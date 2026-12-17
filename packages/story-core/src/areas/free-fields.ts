@@ -1,6 +1,7 @@
 import { readRenamedField } from '../free/aliases';
 import type { ResolvedPicture } from './picture';
 import { readingOrder } from './roles';
+import type { AreaRole } from './types';
 
 /**
  * The fields of a free snapshot that meet its areas: `area` of `arrange` and `slots` entries as the name of an
@@ -64,9 +65,16 @@ export function withAreaFields(snapshot: Readonly<Record<string, unknown>>, pict
   return { snapshot: next, faults };
 }
 
-/** D10: one step per element the picture places that `before` did not, leaves in reading order. */
+/** The roles whose leaves `"one by one"` reveals: what the picture is about, never its frame (header, nav, aside, footer). */
+const REVEALED_ROLES: ReadonlySet<AreaRole> = new Set<AreaRole>(['main', 'section']);
+
+/**
+ * D10: one step per element the picture places that `before` did not, leaves in reading order. Only the
+ * leaves of a `main` or a `section` reveal (P4.1b): what a header, nav, aside or footer holds is there at once.
+ */
 export function oneByOneSteps(picture: ResolvedPicture, before: ResolvedPicture | undefined): string[][] {
   return readingOrder(picture.stored)
+    .filter((area) => REVEALED_ROLES.has(area.role))
     .flatMap((area) => area.ids ?? [])
     .filter((id) => before?.leafOf.has(id) !== true)
     .map((id) => [id]);

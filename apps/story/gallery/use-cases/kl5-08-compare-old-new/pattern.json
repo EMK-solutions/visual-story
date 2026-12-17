@@ -20,6 +20,13 @@
       "style": "cinematic",
       "file": "free-first-gpt-6.2-sol.project.json",
       "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/kl5-08-compare-old-new-free-first-gpt-6.2-sol-2026-12-15T17-33-18.752Z.json"
+    },
+    {
+      "id": "v3-hand",
+      "label": "v3, by hand (frame areas)",
+      "style": "guided",
+      "fixture": "fa-old-new",
+      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-old-new.answer.json (FA P4)"
     }
   ]
 }

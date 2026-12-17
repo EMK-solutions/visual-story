@@ -27,14 +27,15 @@ export function parseAnswer(text: string): unknown {
   }
 }
 
-function shapeFaults(answer: unknown): string[] {
+/** The faults of the answer's outer shape: one object with the four lists. */
+export function answerShapeFaults(answer: unknown): string[] {
   if (!isRecord(answer)) return ['The answer is not one JSON object.'];
   return KEYS.filter((key) => !Array.isArray(answer[key])).map((key) => `The answer has no "${key}" list.`);
 }
 
 /** Builds a schema-2 project around the model's answer and validates it. */
 export function assembleFreeProject(answer: unknown, segments: readonly FreeSegment[], id: string): FreeAssembly {
-  const faults = shapeFaults(answer);
+  const faults = answerShapeFaults(answer);
   if (faults.length > 0 || !isRecord(answer)) return { ok: false, faults };
   const scenes = (answer.scenes as unknown[]).filter(isRecord);
   const icons = isRecord(answer.icons) && Object.keys(answer.icons).length > 0 ? { assets: { icons: answer.icons } } : {};

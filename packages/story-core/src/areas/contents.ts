@@ -1,6 +1,7 @@
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { arranged, type ArrangeLayout, type KnownSizes } from '../free/arrange';
+import { insetBox, loneTextBox, packedBoxes, type LineAlign } from './leaf-fit';
 import { isFreeContents, type AreaContents, type ArrangedContents, type FreeContents, type ResolvedArea } from './types';
 
 /**
@@ -67,20 +68,41 @@ interface LeafInput {
   input: PlaceInput;
 }
 
+/** The cell alignment `free/arrange.ts` reads: `spread` is how `row` and `column` use the leaf, not a cell alignment. */
+const cellAlign = (align: LineAlign | undefined): 'start' | 'center' | 'end' | undefined => (align === 'spread' ? undefined : align);
+
+/** A text alone in a `center` (or implicit) leaf, without `fit`: it gets the leaf's box (P4.1b). */
+function loneText({ leaf, entry, input }: LeafInput, layout: ArrangeLayout, area: Box): Record<string, Box> | null {
+  const [id] = entry.ids;
+  if (layout !== 'center' || entry.fit !== undefined || entry.ids.length !== 1 || id === undefined) return null;
+  if (input.shown !== undefined && !input.shown.has(id)) return null;
+  const element = input.elements.find((each) => each.id === id);
+  const box = element === undefined ? null : loneTextBox(element, area, leaf.role, input.unit);
+  return box === null ? null : { [id]: box };
+}
+
 /** center, row, column, grid and an entry without `arrange`: the cells of `free/arrange.ts` in the leaf's box. */
-function arrangedBoxes({ leaf, entry, input }: LeafInput): Record<string, Box> {
+function arrangedBoxes(one: LeafInput): Record<string, Box> {
+  const { leaf, entry, input } = one;
   const layout: ArrangeLayout = entry.arrange === undefined ? implicitLayout(entry.ids.length, leaf.box) : (entry.arrange as ArrangeLayout);
-  const area = layout === 'center' && entry.size !== undefined ? shrunk(leaf.box, entry.size) : leaf.box;
+  const isLine = layout === 'row' || layout === 'column';
+  const area = layout === 'center' && entry.size !== undefined ? shrunk(leaf.box, entry.size) : isLine && entry.inset !== undefined ? insetBox(leaf.box, entry.inset * input.unit) : leaf.box;
+  const lone = loneText(one, layout, area);
+  if (lone !== null) return lone;
+  const align = cellAlign(entry.align);
+  const gap = (entry.gap ?? CONTENTS_GAP) * input.unit;
   const spec = {
     ids: entry.ids,
     layout,
     area,
-    gap: (entry.gap ?? CONTENTS_GAP) * input.unit,
+    gap,
     ...(entry.columns === undefined ? {} : { columns: entry.columns }),
-    ...(entry.align === undefined ? {} : { align: entry.align }),
+    ...(align === undefined ? {} : { align }),
     ...(entry.fit === undefined ? {} : { fit: entry.fit }),
   };
-  return boxesOf(arranged({}, [spec], input.elements, input.shown, input.sizes), entry.ids);
+  const boxes = boxesOf(arranged({}, [spec], input.elements, input.shown, input.sizes), entry.ids);
+  const packs = isLine && align !== undefined;
+  return packs ? packedBoxes(boxes, entry.ids, area, layout, align, gap) : boxes;
 }
 
 /** A stack: each element centred in one cell, the cell moved down and to the right by `offset` per element. */
@@ -94,7 +116,8 @@ function stackBoxes({ leaf, entry, input }: LeafInput): { boxes: Record<string, 
   }
   const boxes = entry.ids.map((id, index) => {
     const cell = { x: leaf.box.x + index * offset, y: leaf.box.y + index * offset, width, height };
-    const spec = { ids: [id], layout: 'center' as const, area: cell, ...(entry.align === undefined ? {} : { align: entry.align }), ...(entry.fit === undefined ? {} : { fit: entry.fit }) };
+    const align = cellAlign(entry.align);
+    const spec = { ids: [id], layout: 'center' as const, area: cell, ...(align === undefined ? {} : { align }), ...(entry.fit === undefined ? {} : { fit: entry.fit }) };
     return boxesOf(arranged({}, [spec], input.elements, undefined, input.sizes), [id]);
   });
   return { boxes: Object.assign({}, ...boxes) as Record<string, Box> };

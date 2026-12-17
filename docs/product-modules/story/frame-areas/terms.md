@@ -93,11 +93,17 @@ Placement in one leaf area, without lines. Each keeps the elements' proportions 
 | Name | Places | Options | Was |
 |---|---|---|---|
 | `center` | one element, as large as it may be | `size` | layout `center` |
-| `row` | side by side | `gap`, `widths`, `align` | layout `row`, `arrange row` |
-| `column` | one under another | `gap`, `heights`, `align`, `numbers` | layout `column`, `arrange column` |
+| `row` | side by side | `gap`, `widths`, `align`, `inset` | layout `row`, `arrange row` |
+| `column` | one under another | `gap`, `heights`, `align`, `inset`, `numbers` | layout `column`, `arrange column` |
 | `grid` | in rows and columns | `columns`, `at` (cells by name: `top-left`…) | layout `grid`, `arrange grid` |
 | `slots` | in equal slots, filled up to a count | `count`, `aspect`, `order`, `placeholders` | free helper `fill` |
 | `stack` | on top of one another, slightly offset (a deck, a pile) | `offset` | new |
+
+`align` of a `row` or `column`: `spread` (the default) gives each element an equal cell over the whole leaf, the element in the middle of its cell; `start`, `center` and `end` pack the elements at that end of the leaf, `gap` apart, each at the size it would have in its cell, so a list starts at the top (`column`) or the left (`row`). In the other arrangements `align` says where an element smaller than its cell stands in it (`start`, `center`, `end`).
+
+`inset` of a `row` or `column`: space kept free inside the leaf on every side, in design pixels scaled like `gap` (0 unless given, at most 200, never more than a third of the leaf). The elements are placed in the leaf shrunk by it, so a list does not touch the edges of its area or of the area's backdrop; an `auto` track counts it on both sides. In `slots`, `inset` is the space between each slot and the element in it.
+
+A text alone in a leaf (`center`, or no `arrange`, and no `fit`) gets the leaf's width and is one line as high as the leaf allows, at most the role's text height (110, 64 in a `footer`) and low enough that its words fit across; its own `align` places the words.
 
 ## Diagrams
 

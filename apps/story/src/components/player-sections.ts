@@ -1,4 +1,5 @@
 import type { FixtureId } from './demo-stories';
+import { FRAME_AREA_IDS, FRAME_AREA_STORIES } from './frame-area-demos';
 
 export interface PlayerGroup {
   title?: string;
@@ -22,6 +23,13 @@ export const PLAYER_SECTIONS: Array<{ title: string; groups: PlayerGroup[] }> = 
       { title: 'Structure', items: ['kl5-04-tree-org-chart', 'kl5-08-compare-old-new', 'kl5-10-sides-pricing-engine', 'kl5-14-bullets-agenda'] },
       { title: 'Voice', items: ['uc-voice-001', 'uc-voice-002', 'uc-voice-003', 'uc-voice-005', 'uc-voice-006', 'uc-voice-007'] },
     ],
+  },
+  {
+    title: 'Frame areas',
+    groups: FRAME_AREA_IDS.map((id) => {
+      const { label, old } = FRAME_AREA_STORIES[id];
+      return { title: label, items: [id, ...(old ? [old] : [])] };
+    }),
   },
   {
     title: 'Motion verbs',

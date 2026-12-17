@@ -1,0 +1,4983 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "fa-planning-board",
+    "elements": [
+      {
+        "id": "october--slot-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "october--slot-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "october--slot-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "october--slot-4",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "october--slot-5",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "october--slot-6",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "october--slot-7",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "october--slot-8",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "november--slot-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "november--slot-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "november--slot-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "title-oct",
+        "content": {
+          "kind": "text",
+          "text": "Team board · October",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "title-nov",
+        "content": {
+          "kind": "text",
+          "text": "Team board · November",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "label-planned",
+        "content": {
+          "kind": "text",
+          "text": "Planned",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "label-progress",
+        "content": {
+          "kind": "text",
+          "text": "In progress",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "label-done",
+        "content": {
+          "kind": "text",
+          "text": "Done",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "label-carried",
+        "content": {
+          "kind": "text",
+          "text": "From October",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "team-note",
+        "content": {
+          "kind": "text",
+          "text": "Five items, a team of five",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "invoice",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "invoice--name",
+        "content": {
+          "kind": "text",
+          "text": "Invoice layout",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "invoice"
+      },
+      {
+        "id": "reminders",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "reminders--name",
+        "content": {
+          "kind": "text",
+          "text": "Reminder emails",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "reminders"
+      },
+      {
+        "id": "excel",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "excel--name",
+        "content": {
+          "kind": "text",
+          "text": "Excel export",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "excel"
+      },
+      {
+        "id": "login-fix",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "login-fix--name",
+        "content": {
+          "kind": "text",
+          "text": "Login fix",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "login-fix"
+      },
+      {
+        "id": "price-page",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "price-page--name",
+        "content": {
+          "kind": "text",
+          "text": "Price page",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "price-page"
+      },
+      {
+        "id": "portal",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "portal--name",
+        "content": {
+          "kind": "text",
+          "text": "Customer portal ½",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "portal"
+      },
+      {
+        "id": "dark-mode",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "dark-mode--name",
+        "content": {
+          "kind": "text",
+          "text": "Dark mode",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "dark-mode"
+      },
+      {
+        "id": "partner-reports",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "partner-reports--name",
+        "content": {
+          "kind": "text",
+          "text": "Partner reports",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "partner-reports"
+      },
+      {
+        "id": "checkout",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "checkout--name",
+        "content": {
+          "kind": "text",
+          "text": "Mobile checkout",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "checkout"
+      },
+      {
+        "id": "dashboard",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "dashboard--name",
+        "content": {
+          "kind": "text",
+          "text": "Usage dashboard",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "dashboard"
+      },
+      {
+        "id": "privacy",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "privacy--name",
+        "content": {
+          "kind": "text",
+          "text": "Privacy export",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "privacy"
+      },
+      {
+        "id": "part-login",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "part-login--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:log-in",
+          "shape": "rounded"
+        },
+        "parentId": "part-login"
+      },
+      {
+        "id": "part-login--name",
+        "content": {
+          "kind": "text",
+          "text": "Login",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "part-login"
+      },
+      {
+        "id": "part-orders",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "part-orders--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:list-ordered",
+          "shape": "rounded"
+        },
+        "parentId": "part-orders"
+      },
+      {
+        "id": "part-orders--name",
+        "content": {
+          "kind": "text",
+          "text": "Order list",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "part-orders"
+      },
+      {
+        "id": "part-payments",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "part-payments--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:credit-card",
+          "shape": "rounded"
+        },
+        "parentId": "part-payments"
+      },
+      {
+        "id": "part-payments--name",
+        "content": {
+          "kind": "text",
+          "text": "Payments",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "part-payments"
+      },
+      {
+        "id": "part-invoices",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "part-invoices--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:receipt",
+          "shape": "rounded"
+        },
+        "parentId": "part-invoices"
+      },
+      {
+        "id": "part-invoices--name",
+        "content": {
+          "kind": "text",
+          "text": "Invoices",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "part-invoices"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "The board",
+        "kind": "key",
+        "states": {
+          "title-oct": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 960,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1420,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "october--slot-1": {
+            "x": 80,
+            "y": 367.50305810397555,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 203.6,
+            "y": 405.3012232415902,
+            "width": 164.8,
+            "height": 50.39755351681958,
+            "opacity": 0
+          },
+          "october--slot-2": {
+            "x": 508,
+            "y": 367.50305810397555,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 631.6,
+            "y": 405.3012232415902,
+            "width": 164.8,
+            "height": 50.39755351681958,
+            "opacity": 0
+          },
+          "october--slot-3": {
+            "x": 80,
+            "y": 532.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 203.6,
+            "y": 570.3012232415902,
+            "width": 164.8,
+            "height": 50.39755351681958,
+            "opacity": 0
+          },
+          "october--slot-4": {
+            "x": 508,
+            "y": 532.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 631.6,
+            "y": 570.3012232415902,
+            "width": 164.8,
+            "height": 50.39755351681958,
+            "opacity": 0
+          },
+          "october--slot-5": {
+            "x": 80,
+            "y": 697.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 203.6,
+            "y": 735.3012232415902,
+            "width": 164.8,
+            "height": 50.39755351681958,
+            "opacity": 0
+          },
+          "october--slot-6": {
+            "x": 508,
+            "y": 697.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 631.6,
+            "y": 735.3012232415902,
+            "width": 164.8,
+            "height": 50.39755351681958,
+            "opacity": 0
+          },
+          "october--slot-7": {
+            "x": 80,
+            "y": 862.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 203.6,
+            "y": 900.3012232415902,
+            "width": 164.8,
+            "height": 50.39755351681958,
+            "opacity": 0
+          },
+          "october--slot-8": {
+            "x": 508,
+            "y": 862.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "partner-reports": {
+            "x": 631.6,
+            "y": 900.3012232415902,
+            "width": 164.8,
+            "height": 50.39755351681958,
+            "opacity": 0
+          },
+          "invoice--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "reminders--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "excel--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "login-fix--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "price-page--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-oct"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 644
+            },
+            "ids": [
+              "invoice",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "dark-mode",
+              "partner-reports"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "Eight planned",
+        "kind": "key",
+        "states": {
+          "title-oct": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 960,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1420,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "october--slot-1": {
+            "x": 80,
+            "y": 367.50305810397555,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 80,
+            "y": 367.50305810397555,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "october--slot-2": {
+            "x": 508,
+            "y": 367.50305810397555,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 508,
+            "y": 367.50305810397555,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "october--slot-3": {
+            "x": 80,
+            "y": 532.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 80,
+            "y": 532.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "october--slot-4": {
+            "x": 508,
+            "y": 532.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 508,
+            "y": 532.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "october--slot-5": {
+            "x": 80,
+            "y": 697.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 80,
+            "y": 697.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "october--slot-6": {
+            "x": 508,
+            "y": 697.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 508,
+            "y": 697.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "october--slot-7": {
+            "x": 80,
+            "y": 862.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 80,
+            "y": 862.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "october--slot-8": {
+            "x": 508,
+            "y": 862.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "partner-reports": {
+            "x": 508,
+            "y": 862.5030581039755,
+            "width": 412,
+            "height": 125.99388379204893,
+            "opacity": 1
+          },
+          "invoice--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "reminders--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "excel--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "login-fix--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "price-page--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-oct"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 644
+            },
+            "ids": [
+              "invoice",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page",
+              "portal",
+              "dark-mode",
+              "partner-reports"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "Five done",
+        "kind": "key",
+        "states": {
+          "title-oct": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 80,
+            "y": 356,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 80,
+            "y": 539.1111111111111,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 1
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 722.2222222222222,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 680,
+            "y": 230,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1280,
+            "y": 230,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 1280,
+            "y": 356,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 1280,
+            "y": 487.20000000000005,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 1280,
+            "y": 618.4000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 1280,
+            "y": 749.6000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 1280,
+            "y": 880.8000000000002,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "invoice--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "reminders--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "excel--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "login-fix--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "price-page--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-oct"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 560,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 560,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 560,
+              "height": 644
+            },
+            "ids": [
+              "portal",
+              "dark-mode",
+              "partner-reports"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 680,
+              "y": 230,
+              "width": 560,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 680,
+              "y": 230,
+              "width": 560,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1280,
+              "y": 230,
+              "width": 560,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1280,
+              "y": 230,
+              "width": 560,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          },
+          {
+            "name": "done-list",
+            "role": "section",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1280,
+              "y": 356,
+              "width": 560,
+              "height": 644
+            },
+            "ids": [
+              "invoice",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p4",
+        "title": "Half done",
+        "kind": "key",
+        "states": {
+          "title-oct": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 80,
+            "y": 356,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 1
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 539.1111111111111,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 680,
+            "y": 230,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 680,
+            "y": 356,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1280,
+            "y": 230,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 1280,
+            "y": 356,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 1280,
+            "y": 487.20000000000005,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 1280,
+            "y": 618.4000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 1280,
+            "y": 749.6000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 1280,
+            "y": 880.8000000000002,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "invoice--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "reminders--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "excel--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "login-fix--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "price-page--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-oct"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 560,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 560,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 560,
+              "height": 644
+            },
+            "ids": [
+              "dark-mode",
+              "partner-reports"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 680,
+              "y": 230,
+              "width": 560,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 680,
+              "y": 230,
+              "width": 560,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "progress-list",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 680,
+              "y": 356,
+              "width": 560,
+              "height": 644
+            },
+            "ids": [
+              "portal"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1280,
+              "y": 230,
+              "width": 560,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1280,
+              "y": 230,
+              "width": 560,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          },
+          {
+            "name": "done-list",
+            "role": "section",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1280,
+              "y": 356,
+              "width": 560,
+              "height": 644
+            },
+            "ids": [
+              "invoice",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p5",
+        "title": "Four parts",
+        "kind": "key",
+        "states": {
+          "title-oct": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 80,
+            "y": 356,
+            "width": 420,
+            "height": 128.33333333333334,
+            "opacity": 1
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 496.33333333333337,
+            "width": 420,
+            "height": 128.33333333333334,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 540,
+            "y": 230,
+            "width": 756,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 609.7090909090907,
+            "y": 366.46666666666664,
+            "width": 616.5818181818183,
+            "height": 188.40000000000003,
+            "opacity": 1
+          },
+          "part-login": {
+            "x": 540,
+            "y": 608.9736842105264,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 1
+          },
+          "part-orders": {
+            "x": 926,
+            "y": 608.9736842105264,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 1
+          },
+          "part-payments": {
+            "x": 540,
+            "y": 826.3070175438597,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 1
+          },
+          "part-invoices": {
+            "x": 926,
+            "y": 826.3070175438597,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1336,
+            "y": 230,
+            "width": 504,
+            "height": 110,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 1336,
+            "y": 356,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 1336,
+            "y": 487.20000000000005,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 1336,
+            "y": 618.4000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 1336,
+            "y": 749.6000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 1336,
+            "y": 880.8000000000002,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "invoice--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "reminders--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "excel--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "login-fix--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "price-page--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "part-login--icon": {
+            "x": 0.042105263157894736,
+            "y": 0.16666666666666666,
+            "width": 0.2631578947368421,
+            "height": 0.6666666666666666,
+            "opacity": 1
+          },
+          "part-login--name": {
+            "x": 0.34210526315789475,
+            "y": 0.26666666666666666,
+            "width": 0.6157894736842106,
+            "height": 0.4666666666666667,
+            "opacity": 1
+          },
+          "part-orders--icon": {
+            "x": 0.042105263157894736,
+            "y": 0.16666666666666666,
+            "width": 0.2631578947368421,
+            "height": 0.6666666666666666,
+            "opacity": 1
+          },
+          "part-orders--name": {
+            "x": 0.34210526315789475,
+            "y": 0.26666666666666666,
+            "width": 0.6157894736842106,
+            "height": 0.4666666666666667,
+            "opacity": 1
+          },
+          "part-payments--icon": {
+            "x": 0.042105263157894736,
+            "y": 0.16666666666666666,
+            "width": 0.2631578947368421,
+            "height": 0.6666666666666666,
+            "opacity": 1
+          },
+          "part-payments--name": {
+            "x": 0.34210526315789475,
+            "y": 0.26666666666666666,
+            "width": 0.6157894736842106,
+            "height": 0.4666666666666667,
+            "opacity": 1
+          },
+          "part-invoices--icon": {
+            "x": 0.042105263157894736,
+            "y": 0.16666666666666666,
+            "width": 0.2631578947368421,
+            "height": 0.6666666666666666,
+            "opacity": 1
+          },
+          "part-invoices--name": {
+            "x": 0.34210526315789475,
+            "y": 0.26666666666666666,
+            "width": 0.6157894736842106,
+            "height": 0.4666666666666667,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-oct"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 420,
+              "height": 644
+            },
+            "ids": [
+              "dark-mode",
+              "partner-reports"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 540,
+              "y": 230,
+              "width": 756,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 540,
+              "y": 230,
+              "width": 756,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "portal-head",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 540,
+              "y": 356,
+              "width": 756,
+              "height": 209.33333333333337
+            },
+            "ids": [
+              "portal"
+            ]
+          },
+          {
+            "name": "parts",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 540,
+              "y": 581.3333333333334,
+              "width": 756,
+              "height": 418.66666666666663
+            }
+          },
+          {
+            "name": "part-a",
+            "role": "section",
+            "level": 3,
+            "parent": "parts",
+            "box": {
+              "x": 540,
+              "y": 581.3333333333334,
+              "width": 370,
+              "height": 201.33333333333331
+            },
+            "ids": [
+              "part-login"
+            ]
+          },
+          {
+            "name": "part-b",
+            "role": "section",
+            "level": 3,
+            "parent": "parts",
+            "box": {
+              "x": 926,
+              "y": 581.3333333333334,
+              "width": 370,
+              "height": 201.33333333333331
+            },
+            "ids": [
+              "part-orders"
+            ]
+          },
+          {
+            "name": "part-c",
+            "role": "section",
+            "level": 3,
+            "parent": "parts",
+            "box": {
+              "x": 540,
+              "y": 798.6666666666667,
+              "width": 370,
+              "height": 201.33333333333331
+            },
+            "ids": [
+              "part-payments"
+            ]
+          },
+          {
+            "name": "part-d",
+            "role": "section",
+            "level": 3,
+            "parent": "parts",
+            "box": {
+              "x": 926,
+              "y": 798.6666666666667,
+              "width": 370,
+              "height": 201.33333333333331
+            },
+            "ids": [
+              "part-invoices"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1336,
+              "y": 230,
+              "width": 504,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1336,
+              "y": 230,
+              "width": 504,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          },
+          {
+            "name": "done-list",
+            "role": "section",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1336,
+              "y": 356,
+              "width": 504,
+              "height": 644
+            },
+            "ids": [
+              "invoice",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p6",
+        "title": "Two live",
+        "kind": "key",
+        "states": {
+          "part-payments": {
+            "x": 540,
+            "y": 826.3070175438597,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 0.55
+          },
+          "part-invoices": {
+            "x": 926,
+            "y": 826.3070175438597,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 0.55
+          },
+          "title-oct": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "dark-mode": {
+            "x": 80,
+            "y": 356,
+            "width": 420,
+            "height": 128.33333333333334,
+            "opacity": 1
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 496.33333333333337,
+            "width": 420,
+            "height": 128.33333333333334,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 540,
+            "y": 230,
+            "width": 756,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 609.7090909090907,
+            "y": 366.46666666666664,
+            "width": 616.5818181818183,
+            "height": 188.40000000000003,
+            "opacity": 1
+          },
+          "part-login": {
+            "x": 540,
+            "y": 608.9736842105264,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 1
+          },
+          "part-orders": {
+            "x": 926,
+            "y": 608.9736842105264,
+            "width": 370,
+            "height": 146.05263157894737,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1336,
+            "y": 230,
+            "width": 504,
+            "height": 110,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 1336,
+            "y": 356,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 1336,
+            "y": 487.20000000000005,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 1336,
+            "y": 618.4000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 1336,
+            "y": 749.6000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 1336,
+            "y": 880.8000000000002,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "invoice--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "reminders--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "excel--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "login-fix--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "price-page--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "part-login--icon": {
+            "x": 0.042105263157894736,
+            "y": 0.16666666666666666,
+            "width": 0.2631578947368421,
+            "height": 0.6666666666666666,
+            "opacity": 1
+          },
+          "part-login--name": {
+            "x": 0.34210526315789475,
+            "y": 0.26666666666666666,
+            "width": 0.6157894736842106,
+            "height": 0.4666666666666667,
+            "opacity": 1
+          },
+          "part-orders--icon": {
+            "x": 0.042105263157894736,
+            "y": 0.16666666666666666,
+            "width": 0.2631578947368421,
+            "height": 0.6666666666666666,
+            "opacity": 1
+          },
+          "part-orders--name": {
+            "x": 0.34210526315789475,
+            "y": 0.26666666666666666,
+            "width": 0.6157894736842106,
+            "height": 0.4666666666666667,
+            "opacity": 1
+          },
+          "part-payments--icon": {
+            "x": 0.042105263157894736,
+            "y": 0.16666666666666666,
+            "width": 0.2631578947368421,
+            "height": 0.6666666666666666,
+            "opacity": 1
+          },
+          "part-payments--name": {
+            "x": 0.34210526315789475,
+            "y": 0.26666666666666666,
+            "width": 0.6157894736842106,
+            "height": 0.4666666666666667,
+            "opacity": 1
+          },
+          "part-invoices--icon": {
+            "x": 0.042105263157894736,
+            "y": 0.16666666666666666,
+            "width": 0.2631578947368421,
+            "height": 0.6666666666666666,
+            "opacity": 1
+          },
+          "part-invoices--name": {
+            "x": 0.34210526315789475,
+            "y": 0.26666666666666666,
+            "width": 0.6157894736842106,
+            "height": 0.4666666666666667,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-oct"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 420,
+              "height": 644
+            },
+            "ids": [
+              "dark-mode",
+              "partner-reports"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 540,
+              "y": 230,
+              "width": 756,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 540,
+              "y": 230,
+              "width": 756,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "portal-head",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 540,
+              "y": 356,
+              "width": 756,
+              "height": 209.33333333333337
+            },
+            "ids": [
+              "portal"
+            ]
+          },
+          {
+            "name": "parts",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 540,
+              "y": 581.3333333333334,
+              "width": 756,
+              "height": 418.66666666666663
+            }
+          },
+          {
+            "name": "part-a",
+            "role": "section",
+            "level": 3,
+            "parent": "parts",
+            "box": {
+              "x": 540,
+              "y": 581.3333333333334,
+              "width": 370,
+              "height": 201.33333333333331
+            },
+            "ids": [
+              "part-login"
+            ]
+          },
+          {
+            "name": "part-b",
+            "role": "section",
+            "level": 3,
+            "parent": "parts",
+            "box": {
+              "x": 926,
+              "y": 581.3333333333334,
+              "width": 370,
+              "height": 201.33333333333331
+            },
+            "ids": [
+              "part-orders"
+            ]
+          },
+          {
+            "name": "part-c",
+            "role": "section",
+            "level": 3,
+            "parent": "parts",
+            "box": {
+              "x": 540,
+              "y": 798.6666666666667,
+              "width": 370,
+              "height": 201.33333333333331
+            },
+            "ids": [
+              "part-payments"
+            ]
+          },
+          {
+            "name": "part-d",
+            "role": "section",
+            "level": 3,
+            "parent": "parts",
+            "box": {
+              "x": 926,
+              "y": 798.6666666666667,
+              "width": 370,
+              "height": 201.33333333333331
+            },
+            "ids": [
+              "part-invoices"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1336,
+              "y": 230,
+              "width": 504,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1336,
+              "y": 230,
+              "width": 504,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          },
+          {
+            "name": "done-list",
+            "role": "section",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1336,
+              "y": 356,
+              "width": 504,
+              "height": 644
+            },
+            "ids": [
+              "invoice",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7",
+        "title": "Not started",
+        "kind": "key",
+        "states": {
+          "dark-mode": {
+            "x": 80,
+            "y": 356,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 0.55
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 539.1111111111111,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 0.55
+          },
+          "title-oct": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 680,
+            "y": 230,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 680,
+            "y": 356,
+            "width": 560,
+            "height": 171.11111111111111,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1280,
+            "y": 230,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 1280,
+            "y": 356,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "reminders": {
+            "x": 1280,
+            "y": 487.20000000000005,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "excel": {
+            "x": 1280,
+            "y": 618.4000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "login-fix": {
+            "x": 1280,
+            "y": 749.6000000000001,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "price-page": {
+            "x": 1280,
+            "y": 880.8000000000002,
+            "width": 390.1090909090909,
+            "height": 119.20000000000002,
+            "opacity": 1
+          },
+          "invoice--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "reminders--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "excel--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "login-fix--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "price-page--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-oct"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 560,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 560,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 560,
+              "height": 644
+            },
+            "ids": [
+              "dark-mode",
+              "partner-reports"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 680,
+              "y": 230,
+              "width": 560,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 680,
+              "y": 230,
+              "width": 560,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "progress-list",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 680,
+              "y": 356,
+              "width": 560,
+              "height": 644
+            },
+            "ids": [
+              "portal"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1280,
+              "y": 230,
+              "width": 560,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1280,
+              "y": 230,
+              "width": 560,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          },
+          {
+            "name": "done-list",
+            "role": "section",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1280,
+              "y": 356,
+              "width": 560,
+              "height": 644
+            },
+            "ids": [
+              "invoice",
+              "reminders",
+              "excel",
+              "login-fix",
+              "price-page"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p8",
+        "title": "November",
+        "kind": "key",
+        "states": {
+          "dark-mode": {
+            "x": 80,
+            "y": 882,
+            "width": 386.1818181818182,
+            "height": 118,
+            "opacity": 0.55
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 752,
+            "width": 386.1818181818182,
+            "height": 118,
+            "opacity": 0.55
+          },
+          "title-nov": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 960,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 960,
+            "y": 356,
+            "width": 420,
+            "height": 128.33333333333334,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1420,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "november--slot-1": {
+            "x": 80,
+            "y": 380.61467889908255,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "checkout": {
+            "x": 202.39999999999998,
+            "y": 418.045871559633,
+            "width": 163.20000000000002,
+            "height": 49.908256880733944,
+            "opacity": 0
+          },
+          "november--slot-2": {
+            "x": 512,
+            "y": 380.61467889908255,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "dashboard": {
+            "x": 634.4,
+            "y": 418.045871559633,
+            "width": 163.20000000000002,
+            "height": 49.908256880733944,
+            "opacity": 0
+          },
+          "november--slot-3": {
+            "x": 80,
+            "y": 578.6146788990826,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "privacy": {
+            "x": 202.39999999999998,
+            "y": 616.045871559633,
+            "width": 163.20000000000002,
+            "height": 49.908256880733944,
+            "opacity": 0
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "checkout--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dashboard--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "privacy--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-nov"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 644
+            }
+          },
+          {
+            "name": "new",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 372
+            },
+            "ids": [
+              "checkout",
+              "dashboard",
+              "privacy"
+            ]
+          },
+          {
+            "name": "carried",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 752,
+              "width": 840,
+              "height": 248
+            },
+            "ids": [
+              "partner-reports",
+              "dark-mode"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "progress-list",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 356,
+              "width": 420,
+              "height": 644
+            },
+            "ids": [
+              "portal"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p9",
+        "title": "Three new",
+        "kind": "key",
+        "states": {
+          "dark-mode": {
+            "x": 80,
+            "y": 882,
+            "width": 386.1818181818182,
+            "height": 118,
+            "opacity": 0.55
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 752,
+            "width": 386.1818181818182,
+            "height": 118,
+            "opacity": 0.55
+          },
+          "title-nov": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 960,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 960,
+            "y": 356,
+            "width": 420,
+            "height": 128.33333333333334,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1420,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "november--slot-1": {
+            "x": 80,
+            "y": 380.61467889908255,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "checkout": {
+            "x": 80,
+            "y": 380.61467889908255,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "november--slot-2": {
+            "x": 512,
+            "y": 380.61467889908255,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "dashboard": {
+            "x": 512,
+            "y": 380.61467889908255,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "november--slot-3": {
+            "x": 80,
+            "y": 578.6146788990826,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "privacy": {
+            "x": 80,
+            "y": 578.6146788990826,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "checkout--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dashboard--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "privacy--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-nov"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 644
+            }
+          },
+          {
+            "name": "new",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 372
+            },
+            "ids": [
+              "checkout",
+              "dashboard",
+              "privacy"
+            ]
+          },
+          {
+            "name": "carried",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 752,
+              "width": 840,
+              "height": 248
+            },
+            "ids": [
+              "partner-reports",
+              "dark-mode"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "progress-list",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 356,
+              "width": 420,
+              "height": 644
+            },
+            "ids": [
+              "portal"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p10",
+        "title": "Left over",
+        "kind": "key",
+        "states": {
+          "dark-mode": {
+            "x": 80,
+            "y": 905.6,
+            "width": 308.9454545454546,
+            "height": 94.4,
+            "opacity": 0.55
+          },
+          "title-nov": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-carried": {
+            "x": 80,
+            "y": 673.2,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 799.2,
+            "width": 308.9454545454546,
+            "height": 94.4,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 960,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 960,
+            "y": 356,
+            "width": 420,
+            "height": 128.33333333333334,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1420,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "november--slot-1": {
+            "x": 80,
+            "y": 362.91467889908256,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "checkout": {
+            "x": 80,
+            "y": 362.91467889908256,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "november--slot-2": {
+            "x": 512,
+            "y": 362.91467889908256,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "dashboard": {
+            "x": 512,
+            "y": 362.91467889908256,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "november--slot-3": {
+            "x": 80,
+            "y": 525.5146788990826,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "privacy": {
+            "x": 80,
+            "y": 525.5146788990826,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dark-mode--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "checkout--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dashboard--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "privacy--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-nov"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 644
+            }
+          },
+          {
+            "name": "new",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 301.2
+            },
+            "ids": [
+              "checkout",
+              "dashboard",
+              "privacy"
+            ]
+          },
+          {
+            "name": "header-carried",
+            "role": "header",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 673.2,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-carried"
+            ]
+          },
+          {
+            "name": "carried",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 799.2,
+              "width": 840,
+              "height": 200.8
+            },
+            "ids": [
+              "partner-reports",
+              "dark-mode"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "progress-list",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 356,
+              "width": 420,
+              "height": 644
+            },
+            "ids": [
+              "portal"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p11",
+        "title": "Dark mode dropped",
+        "kind": "key",
+        "states": {
+          "title-nov": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-carried": {
+            "x": 80,
+            "y": 673.2,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 799.2,
+            "width": 657.1636363636364,
+            "height": 200.8,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 960,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 960,
+            "y": 356,
+            "width": 420,
+            "height": 128.33333333333334,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1420,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "november--slot-1": {
+            "x": 80,
+            "y": 362.91467889908256,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "checkout": {
+            "x": 80,
+            "y": 362.91467889908256,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "november--slot-2": {
+            "x": 512,
+            "y": 362.91467889908256,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "dashboard": {
+            "x": 512,
+            "y": 362.91467889908256,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "november--slot-3": {
+            "x": 80,
+            "y": 525.5146788990826,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "privacy": {
+            "x": 80,
+            "y": 525.5146788990826,
+            "width": 408,
+            "height": 124.77064220183486,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "checkout--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dashboard--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "privacy--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-nov"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 644
+            }
+          },
+          {
+            "name": "new",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 301.2
+            },
+            "ids": [
+              "checkout",
+              "dashboard",
+              "privacy"
+            ]
+          },
+          {
+            "name": "header-carried",
+            "role": "header",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 673.2,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-carried"
+            ]
+          },
+          {
+            "name": "carried",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 799.2,
+              "width": 840,
+              "height": 200.8
+            },
+            "ids": [
+              "partner-reports"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "progress-list",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 356,
+              "width": 420,
+              "height": 644
+            },
+            "ids": [
+              "portal"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 770
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p12",
+        "title": "Five for five",
+        "kind": "key",
+        "states": {
+          "title-nov": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-planned": {
+            "x": 80,
+            "y": 230,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-carried": {
+            "x": 80,
+            "y": 610.8,
+            "width": 840,
+            "height": 110,
+            "opacity": 1
+          },
+          "partner-reports": {
+            "x": 80,
+            "y": 736.8,
+            "width": 521.0181818181818,
+            "height": 159.2,
+            "opacity": 1
+          },
+          "label-progress": {
+            "x": 960,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 960,
+            "y": 356,
+            "width": 420,
+            "height": 128.33333333333334,
+            "opacity": 1
+          },
+          "label-done": {
+            "x": 1420,
+            "y": 230,
+            "width": 420,
+            "height": 110,
+            "opacity": 1
+          },
+          "team-note": {
+            "x": 80,
+            "y": 936,
+            "width": 1760,
+            "height": 64,
+            "opacity": 1
+          },
+          "november--slot-1": {
+            "x": 108.40099999999998,
+            "y": 356,
+            "width": 351.19800000000004,
+            "height": 107.4,
+            "opacity": 1
+          },
+          "checkout": {
+            "x": 108.40099999999998,
+            "y": 356,
+            "width": 351.19800000000004,
+            "height": 107.4,
+            "opacity": 1
+          },
+          "november--slot-2": {
+            "x": 540.401,
+            "y": 356,
+            "width": 351.19800000000004,
+            "height": 107.4,
+            "opacity": 1
+          },
+          "dashboard": {
+            "x": 540.401,
+            "y": 356,
+            "width": 351.19800000000004,
+            "height": 107.4,
+            "opacity": 1
+          },
+          "november--slot-3": {
+            "x": 108.40099999999998,
+            "y": 487.4,
+            "width": 351.19800000000004,
+            "height": 107.4,
+            "opacity": 1
+          },
+          "privacy": {
+            "x": 108.40099999999998,
+            "y": 487.4,
+            "width": 351.19800000000004,
+            "height": 107.4,
+            "opacity": 1
+          },
+          "portal--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "partner-reports--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "checkout--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "dashboard--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          },
+          "privacy--name": {
+            "x": 0.044444444444444446,
+            "y": 0.19090909090909092,
+            "width": 0.9111111111111111,
+            "height": 0.6181818181818182,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title-nov"
+            ]
+          },
+          {
+            "name": "planned",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 666
+            }
+          },
+          {
+            "name": "header-planned",
+            "role": "header",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-planned"
+            ]
+          },
+          {
+            "name": "planned-list",
+            "role": "section",
+            "level": 2,
+            "parent": "planned",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 540
+            }
+          },
+          {
+            "name": "new",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 840,
+              "height": 238.8
+            },
+            "ids": [
+              "checkout",
+              "dashboard",
+              "privacy"
+            ]
+          },
+          {
+            "name": "header-carried",
+            "role": "header",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 610.8,
+              "width": 840,
+              "height": 110
+            },
+            "ids": [
+              "label-carried"
+            ]
+          },
+          {
+            "name": "carried",
+            "role": "section",
+            "level": 3,
+            "parent": "planned-list",
+            "box": {
+              "x": 80,
+              "y": 736.8,
+              "width": 840,
+              "height": 159.2
+            },
+            "ids": [
+              "partner-reports"
+            ]
+          },
+          {
+            "name": "progress",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 666
+            }
+          },
+          {
+            "name": "header-progress",
+            "role": "header",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-progress"
+            ]
+          },
+          {
+            "name": "progress-list",
+            "role": "section",
+            "level": 2,
+            "parent": "progress",
+            "box": {
+              "x": 960,
+              "y": 356,
+              "width": 420,
+              "height": 540
+            },
+            "ids": [
+              "portal"
+            ]
+          },
+          {
+            "name": "done",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 666
+            }
+          },
+          {
+            "name": "header-done",
+            "role": "header",
+            "level": 2,
+            "parent": "done",
+            "box": {
+              "x": 1420,
+              "y": 230,
+              "width": 420,
+              "height": 110
+            },
+            "ids": [
+              "label-done"
+            ]
+          },
+          {
+            "name": "footer",
+            "role": "footer",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 936,
+              "width": 1760,
+              "height": 64
+            },
+            "ids": [
+              "team-note"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "october",
+      "november"
+    ],
+    "scenes": {
+      "october": {
+        "id": "october",
+        "title": "October: planned against done",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3",
+            "moreSegmentIds": [
+              "s4"
+            ]
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b5",
+            "snapshotId": "p5",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b6",
+            "snapshotId": "p6",
+            "speechSegmentId": "s7"
+          },
+          {
+            "id": "b7",
+            "snapshotId": "p7",
+            "speechSegmentId": "s8"
+          }
+        ]
+      },
+      "november": {
+        "id": "november",
+        "title": "November: the plan",
+        "beats": [
+          {
+            "id": "b8",
+            "snapshotId": "p8",
+            "speechSegmentId": "s9"
+          },
+          {
+            "id": "b9",
+            "snapshotId": "p9",
+            "speechSegmentId": "s10"
+          },
+          {
+            "id": "b10",
+            "snapshotId": "p10",
+            "speechSegmentId": "s11"
+          },
+          {
+            "id": "b11",
+            "snapshotId": "p11",
+            "speechSegmentId": "s12"
+          },
+          {
+            "id": "b12",
+            "snapshotId": "p12",
+            "speechSegmentId": "s13"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "invoice": {
+            "start": 0.05,
+            "end": 0.3
+          },
+          "reminders": {
+            "start": 0.15,
+            "end": 0.4
+          },
+          "excel": {
+            "start": 0.25,
+            "end": 0.5
+          },
+          "login-fix": {
+            "start": 0.35,
+            "end": 0.6
+          },
+          "price-page": {
+            "start": 0.45,
+            "end": 0.7
+          },
+          "portal": {
+            "start": 0.55,
+            "end": 0.8
+          },
+          "dark-mode": {
+            "start": 0.65,
+            "end": 0.9
+          },
+          "partner-reports": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 2.4,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "invoice": {
+            "start": 0,
+            "end": 0.197
+          },
+          "reminders": {
+            "start": 0.138,
+            "end": 0.336
+          },
+          "excel": {
+            "start": 0.276,
+            "end": 0.474
+          },
+          "login-fix": {
+            "start": 0.414,
+            "end": 0.612
+          },
+          "price-page": {
+            "start": 0.553,
+            "end": 0.75
+          },
+          "label-planned": {
+            "start": 0.45,
+            "end": 0.7
+          },
+          "portal": {
+            "start": 0.51,
+            "end": 0.76
+          },
+          "dark-mode": {
+            "start": 0.57,
+            "end": 0.82
+          },
+          "partner-reports": {
+            "start": 0.63,
+            "end": 0.88
+          },
+          "label-progress": {
+            "start": 0.69,
+            "end": 0.94
+          },
+          "label-done": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "portal": {
+            "start": 0,
+            "end": 0.588
+          },
+          "dark-mode": {
+            "start": 0.412,
+            "end": 1
+          },
+          "partner-reports": {
+            "start": 0.412,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t4",
+        "fromSnapshotId": "p4",
+        "toSnapshotId": "p5",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "portal": {
+            "start": 0,
+            "end": 0.441
+          },
+          "part-login": {
+            "start": 0.309,
+            "end": 0.75
+          },
+          "part-orders": {
+            "start": 0.309,
+            "end": 0.75
+          },
+          "part-payments": {
+            "start": 0.309,
+            "end": 0.75
+          },
+          "part-invoices": {
+            "start": 0.309,
+            "end": 0.75
+          },
+          "label-planned": {
+            "start": 0.45,
+            "end": 0.7
+          },
+          "dark-mode": {
+            "start": 0.483,
+            "end": 0.733
+          },
+          "partner-reports": {
+            "start": 0.517,
+            "end": 0.767
+          },
+          "label-progress": {
+            "start": 0.55,
+            "end": 0.8
+          },
+          "label-done": {
+            "start": 0.583,
+            "end": 0.833
+          },
+          "invoice": {
+            "start": 0.617,
+            "end": 0.867
+          },
+          "reminders": {
+            "start": 0.65,
+            "end": 0.9
+          },
+          "excel": {
+            "start": 0.683,
+            "end": 0.933
+          },
+          "login-fix": {
+            "start": 0.717,
+            "end": 0.967
+          },
+          "price-page": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t5",
+        "fromSnapshotId": "p5",
+        "toSnapshotId": "p6",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {}
+      },
+      {
+        "id": "t6",
+        "fromSnapshotId": "p6",
+        "toSnapshotId": "p7",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "part-login": {
+            "start": 0,
+            "end": 0.441
+          },
+          "part-orders": {
+            "start": 0,
+            "end": 0.441
+          },
+          "part-payments": {
+            "start": 0,
+            "end": 0.441
+          },
+          "part-invoices": {
+            "start": 0,
+            "end": 0.441
+          },
+          "portal": {
+            "start": 0.309,
+            "end": 0.75
+          },
+          "dark-mode": {
+            "start": 0.45,
+            "end": 0.7
+          },
+          "partner-reports": {
+            "start": 0.483,
+            "end": 0.733
+          },
+          "label-planned": {
+            "start": 0.517,
+            "end": 0.767
+          },
+          "label-progress": {
+            "start": 0.55,
+            "end": 0.8
+          },
+          "label-done": {
+            "start": 0.583,
+            "end": 0.833
+          },
+          "invoice": {
+            "start": 0.617,
+            "end": 0.867
+          },
+          "reminders": {
+            "start": 0.65,
+            "end": 0.9
+          },
+          "excel": {
+            "start": 0.683,
+            "end": 0.933
+          },
+          "login-fix": {
+            "start": 0.717,
+            "end": 0.967
+          },
+          "price-page": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t7",
+        "fromSnapshotId": "p7",
+        "toSnapshotId": "p8",
+        "durationSeconds": 2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "november--slot-1": {
+            "start": 0,
+            "end": 0.3
+          },
+          "november--slot-2": {
+            "start": 0,
+            "end": 0.3
+          },
+          "november--slot-3": {
+            "start": 0,
+            "end": 0.3
+          },
+          "invoice": {
+            "start": 0,
+            "end": 0.441
+          },
+          "reminders": {
+            "start": 0,
+            "end": 0.441
+          },
+          "excel": {
+            "start": 0,
+            "end": 0.441
+          },
+          "login-fix": {
+            "start": 0,
+            "end": 0.441
+          },
+          "price-page": {
+            "start": 0,
+            "end": 0.441
+          },
+          "partner-reports": {
+            "start": 0.309,
+            "end": 0.75
+          },
+          "dark-mode": {
+            "start": 0.309,
+            "end": 0.75
+          },
+          "label-planned": {
+            "start": 0.45,
+            "end": 0.7
+          },
+          "label-progress": {
+            "start": 0.55,
+            "end": 0.8
+          },
+          "portal": {
+            "start": 0.65,
+            "end": 0.9
+          },
+          "label-done": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t8",
+        "fromSnapshotId": "p8",
+        "toSnapshotId": "p9",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "checkout": {
+            "start": 0.05,
+            "end": 0.557
+          },
+          "dashboard": {
+            "start": 0.272,
+            "end": 0.778
+          },
+          "privacy": {
+            "start": 0.493,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t9",
+        "fromSnapshotId": "p9",
+        "toSnapshotId": "p10",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "dark-mode": {
+            "start": 0.2,
+            "end": 1
+          },
+          "partner-reports": {
+            "start": 0.2,
+            "end": 1
+          },
+          "november--slot-1": {
+            "start": 0.2,
+            "end": 1
+          },
+          "checkout": {
+            "start": 0.2,
+            "end": 1
+          },
+          "november--slot-2": {
+            "start": 0.2,
+            "end": 1
+          },
+          "dashboard": {
+            "start": 0.2,
+            "end": 1
+          },
+          "november--slot-3": {
+            "start": 0.2,
+            "end": 1
+          },
+          "privacy": {
+            "start": 0.2,
+            "end": 1
+          },
+          "label-carried": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t10",
+        "fromSnapshotId": "p10",
+        "toSnapshotId": "p11",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "dark-mode": {
+            "start": 0,
+            "end": 0.6
+          },
+          "partner-reports": {
+            "start": 0.2,
+            "end": 1
+          },
+          "dark-mode--name": {
+            "start": 0,
+            "end": 0.4
+          }
+        }
+      },
+      {
+        "id": "t11",
+        "fromSnapshotId": "p11",
+        "toSnapshotId": "p12",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "label-carried": {
+            "start": 0.2,
+            "end": 1
+          },
+          "partner-reports": {
+            "start": 0.2,
+            "end": 1
+          },
+          "november--slot-1": {
+            "start": 0.2,
+            "end": 1
+          },
+          "checkout": {
+            "start": 0.2,
+            "end": 1
+          },
+          "november--slot-2": {
+            "start": 0.2,
+            "end": 1
+          },
+          "dashboard": {
+            "start": 0.2,
+            "end": 1
+          },
+          "november--slot-3": {
+            "start": 0.2,
+            "end": 1
+          },
+          "privacy": {
+            "start": 0.2,
+            "end": 1
+          },
+          "team-note": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Here is our team's board for the November planning."
+      },
+      {
+        "id": "s2",
+        "text": "In October we planned eight items."
+      },
+      {
+        "id": "s3",
+        "text": "Five are done:"
+      },
+      {
+        "id": "s4",
+        "text": "the new invoice layout, the reminder emails, the export to Excel, the login fix and the price page."
+      },
+      {
+        "id": "s5",
+        "text": "The customer portal is only half done."
+      },
+      {
+        "id": "s6",
+        "text": "It has four parts: login, order list, payments and invoices."
+      },
+      {
+        "id": "s7",
+        "text": "Login and the order list are live, but payments and invoices are not built yet."
+      },
+      {
+        "id": "s8",
+        "text": "Two items did not start at all: dark mode and the partner reports."
+      },
+      {
+        "id": "s9",
+        "text": "For November, we plan five items."
+      },
+      {
+        "id": "s10",
+        "text": "Three are new: the mobile checkout, the usage dashboard and the data export for privacy requests."
+      },
+      {
+        "id": "s11",
+        "text": "Two are left over from October: the rest of the customer portal, and the partner reports."
+      },
+      {
+        "id": "s12",
+        "text": "And we decided to drop dark mode: only three customers asked for it."
+      },
+      {
+        "id": "s13",
+        "text": "That makes a full but realistic month: five items for a team of five."
+      }
+    ]
+  }
+}

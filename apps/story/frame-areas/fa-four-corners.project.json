@@ -1,0 +1,1638 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "fa-four-corners",
+    "elements": [
+      {
+        "id": "strengths--area",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "flat",
+          "corners": 24,
+          "shadow": "none",
+          "fill": {
+            "tone": "positive",
+            "strength": 0.15
+          }
+        }
+      },
+      {
+        "id": "weaknesses--area",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "negative",
+        "look": {
+          "surface": "flat",
+          "corners": 24,
+          "shadow": "none",
+          "fill": {
+            "tone": "negative",
+            "strength": 0.15
+          }
+        }
+      },
+      {
+        "id": "opportunities--area",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "accent",
+        "look": {
+          "surface": "flat",
+          "corners": 24,
+          "shadow": "none",
+          "fill": {
+            "tone": "accent",
+            "strength": 0.15
+          }
+        }
+      },
+      {
+        "id": "threats--area",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "warning",
+        "look": {
+          "surface": "flat",
+          "corners": 24,
+          "shadow": "none",
+          "fill": {
+            "tone": "warning",
+            "strength": 0.15
+          }
+        }
+      },
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "Assessment",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "label-strengths",
+        "content": {
+          "kind": "text",
+          "text": "Strengths",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "label-weaknesses",
+        "content": {
+          "kind": "text",
+          "text": "Weaknesses",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "label-opportunities",
+        "content": {
+          "kind": "text",
+          "text": "Opportunities",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "label-threats",
+        "content": {
+          "kind": "text",
+          "text": "Threats",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "donors",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "donors--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:heart-handshake",
+          "shape": "circle"
+        },
+        "parentId": "donors"
+      },
+      {
+        "id": "donors--name",
+        "content": {
+          "kind": "text",
+          "text": "Loyal donors",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "donors"
+      },
+      {
+        "id": "staff",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "negative"
+      },
+      {
+        "id": "staff--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "circle"
+        },
+        "parentId": "staff"
+      },
+      {
+        "id": "staff--name",
+        "content": {
+          "kind": "text",
+          "text": "Small staff",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "staff"
+      },
+      {
+        "id": "grants",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "grants--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:building-2",
+          "shape": "circle"
+        },
+        "parentId": "grants"
+      },
+      {
+        "id": "grants--name",
+        "content": {
+          "kind": "text",
+          "text": "New city grants",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "grants"
+      },
+      {
+        "id": "costs",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "costs--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:trending-up",
+          "shape": "circle"
+        },
+        "parentId": "costs"
+      },
+      {
+        "id": "costs--name",
+        "content": {
+          "kind": "text",
+          "text": "Rising costs",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "costs"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1--step-1",
+        "title": "Four corners (1/4)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-strengths": {
+            "x": 80,
+            "y": 230,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "donors": {
+            "x": 204.07999999999998,
+            "y": 379.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "label-weaknesses": {
+            "x": 980,
+            "y": 230,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "staff": {
+            "x": 1104.08,
+            "y": 446.82,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 0
+          },
+          "label-opportunities": {
+            "x": 80,
+            "y": 635,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "grants": {
+            "x": 204.07999999999998,
+            "y": 851.8199999999999,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 0
+          },
+          "label-threats": {
+            "x": 980,
+            "y": 635,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "costs": {
+            "x": 1104.08,
+            "y": 851.8199999999999,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 0
+          },
+          "donors--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "donors--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "staff--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "staff--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "grants--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "grants--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "costs--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "costs--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "strengths--area": {
+            "x": 80,
+            "y": 230,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "weaknesses--area": {
+            "x": 980,
+            "y": 230,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "opportunities--area": {
+            "x": 80,
+            "y": 635,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "threats--area": {
+            "x": 980,
+            "y": 635,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "strengths",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-strengths",
+            "role": "header",
+            "level": 2,
+            "parent": "strengths",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-strengths"
+            ]
+          },
+          {
+            "name": "strengths-item",
+            "role": "section",
+            "level": 2,
+            "parent": "strengths",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "donors"
+            ]
+          },
+          {
+            "name": "weaknesses",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-weaknesses",
+            "role": "header",
+            "level": 2,
+            "parent": "weaknesses",
+            "box": {
+              "x": 980,
+              "y": 230,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-weaknesses"
+            ]
+          },
+          {
+            "name": "weaknesses-item",
+            "role": "section",
+            "level": 2,
+            "parent": "weaknesses",
+            "box": {
+              "x": 980,
+              "y": 356,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "staff"
+            ]
+          },
+          {
+            "name": "opportunities",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-opportunities",
+            "role": "header",
+            "level": 2,
+            "parent": "opportunities",
+            "box": {
+              "x": 80,
+              "y": 635,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-opportunities"
+            ]
+          },
+          {
+            "name": "opportunities-item",
+            "role": "section",
+            "level": 2,
+            "parent": "opportunities",
+            "box": {
+              "x": 80,
+              "y": 761,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "grants"
+            ]
+          },
+          {
+            "name": "threats",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-threats",
+            "role": "header",
+            "level": 2,
+            "parent": "threats",
+            "box": {
+              "x": 980,
+              "y": 635,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-threats"
+            ]
+          },
+          {
+            "name": "threats-item",
+            "role": "section",
+            "level": 2,
+            "parent": "threats",
+            "box": {
+              "x": 980,
+              "y": 761,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "costs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1--step-2",
+        "title": "Four corners (2/4)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-strengths": {
+            "x": 80,
+            "y": 230,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "donors": {
+            "x": 204.07999999999998,
+            "y": 379.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "label-weaknesses": {
+            "x": 980,
+            "y": 230,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "staff": {
+            "x": 1104.08,
+            "y": 379.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "label-opportunities": {
+            "x": 80,
+            "y": 635,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "grants": {
+            "x": 204.07999999999998,
+            "y": 851.8199999999999,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 0
+          },
+          "label-threats": {
+            "x": 980,
+            "y": 635,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "costs": {
+            "x": 1104.08,
+            "y": 851.8199999999999,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 0
+          },
+          "donors--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "donors--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "staff--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "staff--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "grants--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "grants--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "costs--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "costs--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "strengths--area": {
+            "x": 80,
+            "y": 230,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "weaknesses--area": {
+            "x": 980,
+            "y": 230,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "opportunities--area": {
+            "x": 80,
+            "y": 635,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "threats--area": {
+            "x": 980,
+            "y": 635,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "strengths",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-strengths",
+            "role": "header",
+            "level": 2,
+            "parent": "strengths",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-strengths"
+            ]
+          },
+          {
+            "name": "strengths-item",
+            "role": "section",
+            "level": 2,
+            "parent": "strengths",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "donors"
+            ]
+          },
+          {
+            "name": "weaknesses",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-weaknesses",
+            "role": "header",
+            "level": 2,
+            "parent": "weaknesses",
+            "box": {
+              "x": 980,
+              "y": 230,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-weaknesses"
+            ]
+          },
+          {
+            "name": "weaknesses-item",
+            "role": "section",
+            "level": 2,
+            "parent": "weaknesses",
+            "box": {
+              "x": 980,
+              "y": 356,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "staff"
+            ]
+          },
+          {
+            "name": "opportunities",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-opportunities",
+            "role": "header",
+            "level": 2,
+            "parent": "opportunities",
+            "box": {
+              "x": 80,
+              "y": 635,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-opportunities"
+            ]
+          },
+          {
+            "name": "opportunities-item",
+            "role": "section",
+            "level": 2,
+            "parent": "opportunities",
+            "box": {
+              "x": 80,
+              "y": 761,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "grants"
+            ]
+          },
+          {
+            "name": "threats",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-threats",
+            "role": "header",
+            "level": 2,
+            "parent": "threats",
+            "box": {
+              "x": 980,
+              "y": 635,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-threats"
+            ]
+          },
+          {
+            "name": "threats-item",
+            "role": "section",
+            "level": 2,
+            "parent": "threats",
+            "box": {
+              "x": 980,
+              "y": 761,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "costs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1--step-3",
+        "title": "Four corners (3/4)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-strengths": {
+            "x": 80,
+            "y": 230,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "donors": {
+            "x": 204.07999999999998,
+            "y": 379.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "label-weaknesses": {
+            "x": 980,
+            "y": 230,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "staff": {
+            "x": 1104.08,
+            "y": 379.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "label-opportunities": {
+            "x": 80,
+            "y": 635,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "grants": {
+            "x": 204.07999999999998,
+            "y": 784.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "label-threats": {
+            "x": 980,
+            "y": 635,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "costs": {
+            "x": 1104.08,
+            "y": 851.8199999999999,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 0
+          },
+          "donors--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "donors--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "staff--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "staff--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "grants--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "grants--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "costs--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "costs--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "strengths--area": {
+            "x": 80,
+            "y": 230,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "weaknesses--area": {
+            "x": 980,
+            "y": 230,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "opportunities--area": {
+            "x": 80,
+            "y": 635,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "threats--area": {
+            "x": 980,
+            "y": 635,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "strengths",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-strengths",
+            "role": "header",
+            "level": 2,
+            "parent": "strengths",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-strengths"
+            ]
+          },
+          {
+            "name": "strengths-item",
+            "role": "section",
+            "level": 2,
+            "parent": "strengths",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "donors"
+            ]
+          },
+          {
+            "name": "weaknesses",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-weaknesses",
+            "role": "header",
+            "level": 2,
+            "parent": "weaknesses",
+            "box": {
+              "x": 980,
+              "y": 230,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-weaknesses"
+            ]
+          },
+          {
+            "name": "weaknesses-item",
+            "role": "section",
+            "level": 2,
+            "parent": "weaknesses",
+            "box": {
+              "x": 980,
+              "y": 356,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "staff"
+            ]
+          },
+          {
+            "name": "opportunities",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-opportunities",
+            "role": "header",
+            "level": 2,
+            "parent": "opportunities",
+            "box": {
+              "x": 80,
+              "y": 635,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-opportunities"
+            ]
+          },
+          {
+            "name": "opportunities-item",
+            "role": "section",
+            "level": 2,
+            "parent": "opportunities",
+            "box": {
+              "x": 80,
+              "y": 761,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "grants"
+            ]
+          },
+          {
+            "name": "threats",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-threats",
+            "role": "header",
+            "level": 2,
+            "parent": "threats",
+            "box": {
+              "x": 980,
+              "y": 635,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-threats"
+            ]
+          },
+          {
+            "name": "threats-item",
+            "role": "section",
+            "level": 2,
+            "parent": "threats",
+            "box": {
+              "x": 980,
+              "y": 761,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "costs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1",
+        "title": "Four corners",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "label-strengths": {
+            "x": 80,
+            "y": 230,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "donors": {
+            "x": 204.07999999999998,
+            "y": 379.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "label-weaknesses": {
+            "x": 980,
+            "y": 230,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "staff": {
+            "x": 1104.08,
+            "y": 379.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "label-opportunities": {
+            "x": 80,
+            "y": 635,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "grants": {
+            "x": 204.07999999999998,
+            "y": 784.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "label-threats": {
+            "x": 980,
+            "y": 635,
+            "width": 860,
+            "height": 110,
+            "opacity": 1
+          },
+          "costs": {
+            "x": 1104.08,
+            "y": 784.9,
+            "width": 611.84,
+            "height": 191.20000000000002,
+            "opacity": 1
+          },
+          "donors--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "donors--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "staff--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "staff--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "grants--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "grants--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "costs--icon": {
+            "x": 0.0375,
+            "y": 0.15,
+            "width": 0.21875,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "costs--name": {
+            "x": 0.296875,
+            "y": 0.25,
+            "width": 0.671875,
+            "height": 0.5,
+            "opacity": 1
+          },
+          "strengths--area": {
+            "x": 80,
+            "y": 230,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "weaknesses--area": {
+            "x": 980,
+            "y": 230,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "opportunities--area": {
+            "x": 80,
+            "y": 635,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          },
+          "threats--area": {
+            "x": 980,
+            "y": 635,
+            "width": 860,
+            "height": 365,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "strengths",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-strengths",
+            "role": "header",
+            "level": 2,
+            "parent": "strengths",
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-strengths"
+            ]
+          },
+          {
+            "name": "strengths-item",
+            "role": "section",
+            "level": 2,
+            "parent": "strengths",
+            "box": {
+              "x": 80,
+              "y": 356,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "donors"
+            ]
+          },
+          {
+            "name": "weaknesses",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 230,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-weaknesses",
+            "role": "header",
+            "level": 2,
+            "parent": "weaknesses",
+            "box": {
+              "x": 980,
+              "y": 230,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-weaknesses"
+            ]
+          },
+          {
+            "name": "weaknesses-item",
+            "role": "section",
+            "level": 2,
+            "parent": "weaknesses",
+            "box": {
+              "x": 980,
+              "y": 356,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "staff"
+            ]
+          },
+          {
+            "name": "opportunities",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-opportunities",
+            "role": "header",
+            "level": 2,
+            "parent": "opportunities",
+            "box": {
+              "x": 80,
+              "y": 635,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-opportunities"
+            ]
+          },
+          {
+            "name": "opportunities-item",
+            "role": "section",
+            "level": 2,
+            "parent": "opportunities",
+            "box": {
+              "x": 80,
+              "y": 761,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "grants"
+            ]
+          },
+          {
+            "name": "threats",
+            "role": "section",
+            "level": 1,
+            "box": {
+              "x": 980,
+              "y": 635,
+              "width": 860,
+              "height": 365
+            }
+          },
+          {
+            "name": "header-threats",
+            "role": "header",
+            "level": 2,
+            "parent": "threats",
+            "box": {
+              "x": 980,
+              "y": 635,
+              "width": 860,
+              "height": 110
+            },
+            "ids": [
+              "label-threats"
+            ]
+          },
+          {
+            "name": "threats-item",
+            "role": "section",
+            "level": 2,
+            "parent": "threats",
+            "box": {
+              "x": 980,
+              "y": 761,
+              "width": 860,
+              "height": 239
+            },
+            "ids": [
+              "costs"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "assessment"
+    ],
+    "scenes": {
+      "assessment": {
+        "id": "assessment",
+        "title": "Assessment",
+        "beats": [
+          {
+            "id": "b1--step-1",
+            "snapshotId": "p1--step-1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b1--step-2",
+            "snapshotId": "p1--step-2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b1--step-3",
+            "snapshotId": "p1--step-3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b1--step-4",
+            "snapshotId": "p1",
+            "speechSegmentId": "s4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "p1--build-1",
+        "fromSnapshotId": "p1--step-1",
+        "toSnapshotId": "p1--step-2",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p1--build-2",
+        "fromSnapshotId": "p1--step-2",
+        "toSnapshotId": "p1--step-3",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p1--build-3",
+        "fromSnapshotId": "p1--step-3",
+        "toSnapshotId": "p1",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Our strengths are loyal donors."
+      },
+      {
+        "id": "s2",
+        "text": "Our weakness is a small staff."
+      },
+      {
+        "id": "s3",
+        "text": "Our opportunity is new city grants."
+      },
+      {
+        "id": "s4",
+        "text": "Our threat is rising costs."
+      }
+    ]
+  }
+}

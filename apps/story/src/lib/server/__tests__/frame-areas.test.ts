@@ -1,0 +1,374 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { ROLE_FACTS, storyLines, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
+import { DEMO_STORIES } from '@/components/demo-stories';
+import { FRAME_AREA_IDS, FRAME_AREA_PROJECTS, FRAME_AREA_STORIES, frameAreaStory, type FrameAreaId } from '@/components/frame-area-demos';
+import { PLAYER_SECTIONS } from '@/components/player-sections';
+import { compileFrameAreaStory } from '../frame-areas';
+import { isKnownIcon } from '../icons';
+
+type Json = Record<string, unknown>;
+type Box = Pick<ElementState, 'x' | 'y' | 'width' | 'height'>;
+
+interface Expected {
+  /** Key snapshots (not reveal steps) in story order. */
+  keys: string[];
+  /** Each scene: its id and the first and last segment number it speaks. */
+  scenes: Array<[string, number, number]>;
+  /** An element that keeps the same box from one key picture to another while no picture after the first lists it in `contents` (keep by role). */
+  kept: Array<{ id: string; from: string; to: string }>;
+  /** Elements the engine draws that the story must have (backdrops, dividers, placeholders). */
+  drawn: string[];
+  /** The deepest area level of the story. */
+  levels: 1 | 2 | 3;
+}
+
+const EXPECTED: Record<FrameAreaId, Expected> = {
+  'fa-agenda': { keys: ['p1'], scenes: [['agenda', 1, 3]], kept: [], drawn: [], levels: 1 },
+  'fa-quarterly-results': { keys: ['p1', 'p2', 'p3', 'p4'], scenes: [['results', 1, 4]], kept: [{ id: 'title', from: 'p1', to: 'p4' }], drawn: [], levels: 1 },
+  'fa-now-next-later': {
+    keys: ['p1', 'p2', 'p3'],
+    scenes: [['plans', 1, 6]],
+    kept: [
+      { id: 'title', from: 'p1', to: 'p3' },
+      { id: 'label-now', from: 'p1', to: 'p3' },
+      { id: 'label-later', from: 'p1', to: 'p3' },
+    ],
+    drawn: ['now--area', 'next--area', 'later--area'],
+    levels: 2,
+  },
+  'fa-four-corners': {
+    keys: ['p1'],
+    scenes: [['assessment', 1, 4]],
+    kept: [],
+    drawn: ['strengths--area', 'weaknesses--area', 'opportunities--area', 'threats--area'],
+    levels: 2,
+  },
+  'fa-old-new': {
+    keys: ['p1', 'p2'],
+    scenes: [['onboarding', 1, 6]],
+    kept: [
+      { id: 'title', from: 'p1', to: 'p2' },
+      { id: 'label-old', from: 'p1', to: 'p2' },
+      { id: 'label-new', from: 'p1', to: 'p2' },
+    ],
+    drawn: ['view--divider-1'],
+    levels: 2,
+  },
+  'fa-planning-board': {
+    keys: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12'],
+    scenes: [
+      ['october', 1, 8],
+      ['november', 9, 13],
+    ],
+    kept: [
+      { id: 'title-oct', from: 'p1', to: 'p7' },
+      { id: 'title-nov', from: 'p8', to: 'p12' },
+      { id: 'label-done', from: 'p3', to: 'p4' },
+      { id: 'label-carried', from: 'p10', to: 'p11' },
+    ],
+    drawn: ['october--slot-1', 'november--slot-1'],
+    levels: 3,
+  },
+};
+
+const compiled = new Map<FrameAreaId, Promise<Awaited<ReturnType<typeof compileFrameAreaStory>>>>();
+/** Each story is compiled once for all its cases. */
+const compile = (id: FrameAreaId) => {
+  const known = compiled.get(id);
+  if (known) return known;
+  const fresh = compileFrameAreaStory(id);
+  compiled.set(id, fresh);
+  return fresh;
+};
+
+const near = (a: Box | undefined, b: Box | undefined): boolean =>
+  a !== undefined && b !== undefined && Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1 && Math.abs(a.width - b.width) <= 1 && Math.abs(a.height - b.height) <= 1;
+const snapshotOf = (project: Project, id: string): Snapshot => {
+  const snapshot = project.story.snapshots.find((one) => one.id === id);
+  if (!snapshot) throw new Error(`No snapshot "${id}"`);
+  return snapshot;
+};
+const stateOf = (project: Project, snapshot: string, id: string): ElementState | undefined => snapshotOf(project, snapshot).states[id];
+const isSeen = (project: Project, snapshot: string, id: string): boolean => (stateOf(project, snapshot, id)?.opacity ?? 0) > 0.5;
+const beatsOf = (project: Project) => project.story.sceneIds.flatMap((scene) => project.story.scenes[scene]?.beats ?? []);
+const segmentNumber = (id: string): number => Number(id.replace(/^s/, ''));
+const sceneBeats = (project: Project, scene: string) => project.story.scenes[scene]?.beats ?? [];
+const areaOf = (project: Project, snapshot: string, name: string) => snapshotOf(project, snapshot).areas?.find((area) => area.name === name)?.box;
+const timingOf = (project: Project, to: string) => project.story.transitions.find((transition) => transition.toSnapshotId === to)?.timing ?? {};
+const answerSnapshots = (answer: unknown): Json[] => ((answer as { snapshots?: Json[] }).snapshots ?? []);
+const contentIds = (snapshot: Json): string[] =>
+  Object.values((snapshot.contents ?? {}) as Record<string, { ids?: string[]; free?: Json }>).flatMap((entry) => entry.ids ?? Object.keys(entry.free ?? {}));
+
+/** Ids that moved inside a keeping area whose box stayed, between consecutive beat pictures. */
+function continuityBreaks(project: Project): string[] {
+  const pictures = beatsOf(project).map((beat) => snapshotOf(project, beat.snapshotId));
+  const breaks: string[] = [];
+  pictures.slice(1).forEach((b, index) => {
+    const a = pictures[index];
+    if (!a?.areas || !b.areas) return;
+    for (const leaf of a.areas) {
+      const other = b.areas.find((area) => area.name === leaf.name && area.role === leaf.role);
+      if (!other || !ROLE_FACTS[leaf.role].keeps || !near(leaf.box, other.box)) continue;
+      for (const id of (leaf.ids ?? []).filter((one) => other.ids?.includes(one))) {
+        if (!near(a.states[id], b.states[id])) breaks.push(`${a.id} → ${b.id}: "${id}" moved in the kept area "${leaf.name}"`);
+      }
+    }
+  });
+  return breaks;
+}
+
+describe.each(FRAME_AREA_IDS)('frame-area story %s', (id) => {
+  const expected = EXPECTED[id];
+
+  it('compiles without faults to the project file the player shows', async () => {
+    const { project, faults } = await compile(id);
+    expect(faults).toEqual([]);
+    expect(project).not.toBeNull();
+    expect(JSON.parse(JSON.stringify(project))).toEqual(FRAME_AREA_PROJECTS[id]);
+  });
+
+  it('speaks the words of its gallery pattern, in order', async () => {
+    const { segments } = await compile(id);
+    expect(storyLines(frameAreaStory(id)).map((line) => line.text)).toEqual(segments.map((segment) => segment.text));
+  });
+
+  it('has areas in every key picture, known icons and no moves inside a kept area', async () => {
+    const { answer } = await compile(id);
+    const project = frameAreaStory(id);
+    for (const snapshot of project.story.snapshots.filter((one) => one.kind !== 'interim')) expect(snapshot.areas, snapshot.id).toBeDefined();
+    const icons = [...JSON.stringify(answer).matchAll(/"lucide:([a-z0-9-]+)"/g)].map((match) => `lucide:${match[1]}`);
+    expect(icons.filter((icon) => !isKnownIcon(icon))).toEqual([]);
+    expect(continuityBreaks(project)).toEqual([]);
+  });
+
+  it('is listed in the player and in the gallery', async () => {
+    const { label, old, gallery } = FRAME_AREA_STORIES[id];
+    const section = PLAYER_SECTIONS.find((one) => one.title === 'Frame areas');
+    expect(section?.groups.find((group) => group.title === label)?.items).toEqual([id, ...(old ? [old] : [])]);
+    expect(DEMO_STORIES[id]).toBeDefined();
+    const pattern = JSON.parse(await readFile(path.join(process.cwd(), 'gallery', gallery, 'pattern.json'), 'utf8')) as { versions: Json[] };
+    expect(pattern.versions).toContainEqual(expect.objectContaining({ id: 'v3-hand', fixture: id }));
+  });
+
+  it('has the key pictures, scenes, kept elements, drawn elements and levels of the plan', async () => {
+    const { answer } = await compile(id);
+    const project = frameAreaStory(id);
+    const keys = beatsOf(project).map((beat) => beat.snapshotId).filter((snapshot) => !snapshot.includes('--step-'));
+    expect([...new Set(keys)]).toEqual(expected.keys);
+    const scenes = project.story.sceneIds.map((scene) => {
+      const numbers = sceneBeats(project, scene).flatMap((beat) => [beat.speechSegmentId, ...(beat.moreSegmentIds ?? [])]).map(segmentNumber);
+      return [scene, Math.min(...numbers), Math.max(...numbers)];
+    });
+    expect(scenes).toEqual(expected.scenes);
+    for (const { id: element, from, to } of expected.kept) {
+      const span = expected.keys.slice(expected.keys.indexOf(from), expected.keys.indexOf(to) + 1);
+      for (const key of span) expect(near(stateOf(project, key, element), stateOf(project, from, element)), `${element} in ${key}`).toBe(true);
+      const later = answerSnapshots(answer).filter((snapshot) => span.slice(1).includes(String(snapshot.id)));
+      for (const snapshot of later) expect(contentIds(snapshot), `${String(snapshot.id)} names ${element}`).not.toContain(element);
+    }
+    const elementIds = new Set(project.story.elements.map((element) => element.id));
+    expect(expected.drawn.filter((drawn) => !elementIds.has(drawn))).toEqual([]);
+    expect(Math.max(...project.story.snapshots.flatMap((snapshot) => (snapshot.areas ?? []).map((area) => area.level)))).toBe(expected.levels);
+  });
+});
+
+describe('Agenda (fa-agenda)', () => {
+  const project = frameAreaStory('fa-agenda');
+
+  it('stacks the three topics in one column, in order', () => {
+    const [results, customers, plan] = ['results', 'customers', 'plan'].map((id) => stateOf(project, 'p1', id));
+    for (const topic of [customers, plan]) {
+      expect(topic?.x).toBeCloseTo(results?.x ?? 0);
+      expect(topic?.width).toBeCloseTo(results?.width ?? 0);
+    }
+    expect(results?.y ?? 0).toBeLessThan(customers?.y ?? 0);
+    expect(customers?.y ?? 0).toBeLessThan(plan?.y ?? 0);
+  });
+
+  it('brings the topics one by one, one segment each, with the title there at once', () => {
+    const beats = sceneBeats(project, 'agenda');
+    expect(beats.map((beat) => beat.id)).toEqual(['b1--step-1', 'b1--step-2', 'b1--step-3']);
+    expect(beats.map((beat) => beat.speechSegmentId)).toEqual(['s1', 's2', 's3']);
+    expect(beats.at(-1)?.snapshotId).toBe('p1');
+    expect(isSeen(project, 'p1--step-1', 'results')).toBe(true);
+    expect(stateOf(project, 'p1--step-1', 'customers')?.opacity ?? 0).toBeLessThan(0.5);
+    expect(isSeen(project, 'p1--step-1', 'title')).toBe(true);
+  });
+});
+
+describe('Quarterly results (fa-quarterly-results)', () => {
+  const project = frameAreaStory('fa-quarterly-results');
+  const figures = ['revenue', 'customers', 'churn'];
+
+  it('counts revenue in p1, customers in p2 and churn never', () => {
+    expect(stateOf(project, 'p1', 'revenue')?.counting).toBe(true);
+    expect(stateOf(project, 'p2', 'customers')?.counting).toBe(true);
+    expect(project.story.snapshots.some((snapshot) => snapshot.states.churn?.counting === true)).toBe(false);
+  });
+
+  it('lines the three figures up in p3 and keeps each figure in one shape', () => {
+    const [revenue, ...rest] = figures.map((id) => stateOf(project, 'p3', id));
+    for (const other of rest) {
+      expect(other?.y).toBeCloseTo(revenue?.y ?? 0);
+      expect(other?.height).toBeCloseTo(revenue?.height ?? 0);
+    }
+    for (const id of figures) {
+      const shapes = ['p1', 'p2', 'p3'].map((key) => stateOf(project, key, id)).filter((state) => (state?.opacity ?? 0) > 0.5).map((state) => (state?.width ?? 0) / (state?.height ?? 1));
+      for (const shape of shapes) expect(shape, id).toBeCloseTo(shapes[0] ?? 0, 2);
+    }
+  });
+
+  it('moves revenue to make room before customers comes in', () => {
+    const timing = timingOf(project, 'p2');
+    expect(timing.revenue?.start ?? 1).toBeLessThan(timing.customers?.start ?? 0);
+  });
+
+  it('thanks the team under the kept title', () => {
+    for (const id of ['thanks', 'thanks-icon', 'title']) expect(isSeen(project, 'p4', id), id).toBe(true);
+  });
+});
+
+describe('Now, next, later (fa-now-next-later)', () => {
+  const project = frameAreaStory('fa-now-next-later');
+
+  it('brings the later plans one by one, one segment each', () => {
+    const steps = sceneBeats(project, 'plans').filter((beat) => beat.id.startsWith('b3'));
+    expect(steps.map((beat) => beat.id)).toEqual(['b3--step-1', 'b3--step-2', 'b3--step-3']);
+    expect(steps.map((beat) => beat.snapshotId)).toEqual(['p3--step-1', 'p3--step-2', 'p3']);
+    expect(steps.map((beat) => beat.speechSegmentId)).toEqual(['s4', 's5', 's6']);
+    expect(isSeen(project, 'p3--step-1', 'camp')).toBe(true);
+    expect(isSeen(project, 'p3--step-1', 'supplies')).toBe(false);
+  });
+
+  it('keeps the three backdrops in one place', () => {
+    for (const id of ['now--area', 'next--area', 'later--area']) expect(near(stateOf(project, 'p1', id), stateOf(project, 'p3', id)), id).toBe(true);
+  });
+
+  it('starts every list at the top, equally wide, inside its backdrop', () => {
+    const [food, ...rest] = ['food-drive', 'coats', 'camp'].map((id) => stateOf(project, 'p3', id));
+    for (const other of rest) {
+      expect(other?.y).toBeCloseTo(food?.y ?? 0);
+      expect(other?.width).toBeCloseTo(food?.width ?? 0);
+    }
+    const backdrop = stateOf(project, 'p3', 'now--area');
+    expect(food?.x ?? 0).toBeGreaterThan(backdrop?.x ?? 0);
+    expect((food?.x ?? 0) + (food?.width ?? 0)).toBeLessThan((backdrop?.x ?? 0) + (backdrop?.width ?? 0));
+  });
+});
+
+describe('Four-corner assessment (fa-four-corners)', () => {
+  const project = frameAreaStory('fa-four-corners');
+  const QUADRANTS = [
+    ['strengths', 'donors', 'positive'],
+    ['weaknesses', 'staff', 'negative'],
+    ['opportunities', 'grants', 'accent'],
+    ['threats', 'costs', 'warning'],
+  ] as const;
+
+  it('lays the four corners out as a two-by-two grid', () => {
+    const [strengths, weaknesses, opportunities, threats] = QUADRANTS.map(([name]) => areaOf(project, 'p1', `${name}-item`));
+    expect(strengths?.x ?? 0).toBeLessThan(weaknesses?.x ?? 0);
+    expect(strengths?.y).toBeCloseTo(weaknesses?.y ?? 0);
+    expect(opportunities?.x).toBeCloseTo(strengths?.x ?? 0);
+    expect(strengths?.y ?? 0).toBeLessThan(opportunities?.y ?? 0);
+    expect(threats?.x).toBeCloseTo(weaknesses?.x ?? 0);
+    expect(threats?.y).toBeCloseTo(opportunities?.y ?? 0);
+  });
+
+  it('tints each backdrop in its tone and holds each item inside its quadrant', () => {
+    for (const [name, item, tone] of QUADRANTS) {
+      expect(project.story.elements.find((element) => element.id === `${name}--area`)?.tone).toBe(tone);
+      const quadrant = areaOf(project, 'p1', name);
+      const box = stateOf(project, 'p1', item);
+      expect(box?.x ?? 0).toBeGreaterThanOrEqual(quadrant?.x ?? 0);
+      expect(box?.y ?? 0).toBeGreaterThanOrEqual(quadrant?.y ?? 0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual((quadrant?.x ?? 0) + (quadrant?.width ?? 0));
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual((quadrant?.y ?? 0) + (quadrant?.height ?? 0));
+    }
+  });
+
+  it('brings donors, staff, grants and costs in this order', () => {
+    const pictures = sceneBeats(project, 'assessment').map((beat) => beat.snapshotId);
+    const arrivals = pictures.map((picture, index) => QUADRANTS.map(([, item]) => item).filter((item) => isSeen(project, picture, item) && (index === 0 || !isSeen(project, pictures[index - 1] ?? '', item))));
+    expect(arrivals).toEqual([['donors'], ['staff'], ['grants'], ['costs']]);
+  });
+});
+
+describe('Old way and new way (fa-old-new)', () => {
+  const project = frameAreaStory('fa-old-new');
+  const OLD = ['forms', 'meetings', 'laptop-late'];
+
+  it('draws the divider between the two sides in both pictures', () => {
+    for (const key of ['p1', 'p2']) {
+      const divider = stateOf(project, key, 'view--divider-1');
+      const before = areaOf(project, key, 'before');
+      const after = areaOf(project, key, 'after');
+      expect(divider?.x ?? 0).toBeGreaterThanOrEqual((before?.x ?? 0) + (before?.width ?? 0));
+      expect((divider?.x ?? 0) + (divider?.width ?? 0)).toBeLessThanOrEqual(after?.x ?? 0);
+    }
+  });
+
+  it('brings the new way one item per segment', () => {
+    const steps = sceneBeats(project, 'onboarding').filter((beat) => beat.id.startsWith('b2'));
+    expect(steps.map((beat) => beat.speechSegmentId)).toEqual(['s4', 's5', 's6']);
+    const pictures = steps.map((beat) => beat.snapshotId);
+    const arrivals = pictures.map((picture, index) => ['checklist', 'call', 'laptop-ready'].filter((id) => isSeen(project, picture, id) && (index === 0 || !isSeen(project, pictures[index - 1] ?? '', id))));
+    expect(arrivals).toEqual([['checklist'], ['call'], ['laptop-ready']]);
+  });
+
+  it('dims the old way in p2 and keeps it in place', () => {
+    for (const id of OLD) {
+      expect(stateOf(project, 'p2', id)?.opacity, id).toBeCloseTo(0.6);
+      expect(near(stateOf(project, 'p2', id), stateOf(project, 'p1', id)), id).toBe(true);
+    }
+  });
+});
+
+describe('Monthly planning board (fa-planning-board)', () => {
+  const project = frameAreaStory('fa-planning-board');
+  const DONE = ['invoice', 'reminders', 'excel', 'login-fix', 'price-page'];
+  const KEYS = EXPECTED['fa-planning-board'].keys;
+  const areaNamed = (snapshot: string, name: string) => snapshotOf(project, snapshot).areas?.find((area) => area.name === name);
+
+  it('splits to a third level in p5 and p8', () => {
+    expect(areaNamed('p5', 'part-a')?.level).toBe(3);
+    expect(areaNamed('p8', 'new')?.level).toBe(3);
+  });
+
+  it('moves the five done items into the done list one after another', () => {
+    expect(areaNamed('p3', 'done-list')?.ids).toEqual(DONE);
+    const tops = DONE.map((id) => stateOf(project, 'p3', id)?.y ?? 0);
+    expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+    const starts = DONE.map((id) => timingOf(project, 'p3')[id]?.start ?? 0);
+    starts.slice(1).forEach((start, index) => expect(start).toBeGreaterThan(starts[index] ?? 0));
+  });
+
+  it('widens the planned column in p1 and the progress column in p5', () => {
+    expect(areaOf(project, 'p1', 'planned')?.width ?? 0).toBeGreaterThan(areaOf(project, 'p1', 'progress')?.width ?? 0);
+    expect(areaOf(project, 'p5', 'planned')?.width ?? 0).toBeLessThan(areaOf(project, 'p5', 'progress')?.width ?? 0);
+  });
+
+  it('shows the October title up to p7 and the November title from p8 on', () => {
+    KEYS.forEach((key, index) => {
+      expect(isSeen(project, key, 'title-oct'), `title-oct in ${key}`).toBe(index < 7);
+      expect(isSeen(project, key, 'title-nov'), `title-nov in ${key}`).toBe(index >= 7);
+    });
+  });
+
+  it('drops dark mode after p10', () => {
+    expect(isSeen(project, 'p10', 'dark-mode')).toBe(true);
+    for (const key of ['p11', 'p12']) expect(isSeen(project, key, 'dark-mode'), key).toBe(false);
+  });
+
+  it('adds a footer in p12 only, with the team note inside it', () => {
+    for (const key of KEYS) expect(Boolean(areaNamed(key, 'footer')), key).toBe(key === 'p12');
+    const footer = areaOf(project, 'p12', 'footer');
+    const note = stateOf(project, 'p12', 'team-note');
+    expect(note?.x ?? 0).toBeGreaterThanOrEqual(footer?.x ?? 0);
+    expect(note?.y ?? 0).toBeGreaterThanOrEqual(footer?.y ?? 0);
+    expect((note?.x ?? 0) + (note?.width ?? 0)).toBeLessThanOrEqual((footer?.x ?? 0) + (footer?.width ?? 0));
+    expect((note?.y ?? 0) + (note?.height ?? 0)).toBeLessThanOrEqual((footer?.y ?? 0) + (footer?.height ?? 0));
+  });
+});
