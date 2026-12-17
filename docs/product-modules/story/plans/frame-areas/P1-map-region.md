@@ -120,7 +120,7 @@ const slotContent = z.preprocess(withCurrentKind, z.discriminatedUnion('kind', [
 - Acceptance: `pnpm check` passes. `git grep -nwE "RegionFace|RegionFaceProps|TiltedRegionFace|RegionFlag|CloseRegion|hasCornerRegion|withRegionsReady|withRegionsReadyFor|isRegion" -- packages apps AGENTS.md` finds nothing (`-w` matches whole words, so `MapRegionFace` and the like do not count). By hand: `/lab?script=uc-map-008` (photo in a country), `map-flag-zoom` (flag), `uc-map-010` (raised countries) look as before.
 - Parallel: no
 
-### [ ] P1.3 Docs that name the kind
+### [x] P1.3 Docs that name the kind
 
 No fixture, script or gallery file writes the kind (see Context), so this step changes docs only.
 
