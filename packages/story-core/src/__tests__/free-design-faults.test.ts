@@ -49,6 +49,22 @@ describe('designFaults', () => {
     expect(faults).not.toContain('"wide"');
   });
 
+  it("measures a label letter by letter at the player's font size, with no slack", () => {
+    const states = { title: box(160, 100, 1600, 160), card: box(560, 300, 800, 500), long: box(160, 860, 370, 88), short: box(900, 860, 370, 88) };
+    const faults = designFaults(story([text('title', 'Nine days'), card, text('long', 'Weekend cleanup'), text('short', 'Food drive')], [{ states }])).join(' ');
+    expect(faults).toContain('text cut off with "…": "long"');
+    expect(faults).not.toContain('"short"');
+  });
+
+  it('names a label in a panel below 56 high as seen, and lets one 60 high stand', () => {
+    const panel = { id: 'tile', content: { kind: 'group' } };
+    const label = (id: string) => ({ id, parentId: 'tile', content: { kind: 'text', text: 'Rota', style: 'title' } });
+    const tile = box(560, 300, 800, 600);
+    const states = { title: box(160, 100, 1600, 160), tile, low: { ...box(0.05, 0.1, 0.4, 50 / 600), opacity: 1 }, high: { ...box(0.55, 0.1, 0.4, 60 / 600), opacity: 1 } };
+    const faults = designFaults(story([text('title', 'Nine days'), panel, label('low'), label('high')], [{ states }]));
+    expect(faults).toEqual(['Picture "P1": labels in panels too small to read: "low" (50). A text in a panel must be at least 56 high as seen: make the panel or the area that arranges it larger.']);
+  });
+
   it('names a large empty band and a picture that is mostly empty', () => {
     const faults = designFaults(story([text('title', 'Alone')], [{ states: { title: box(760, 100, 400, 120) } }]));
     expect(faults.some((fault) => fault.includes('covers only'))).toBe(true);

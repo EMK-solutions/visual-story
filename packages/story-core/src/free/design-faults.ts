@@ -2,7 +2,8 @@ import { ROLE_FACTS } from '../areas/roles';
 import { kindSpec } from '../kinds';
 import { resolveWorldStates } from '../nesting';
 import type { Element, ElementState, Project, Snapshot } from '../types';
-import { textWidth } from '../verbs/children';
+import { textFont } from '../verbs/children';
+import { lineEms } from '../verbs/letters';
 
 /**
  * Picture checks that the author's G1 marks asked for (C3 to C5, C7), as faults a model gets back:
@@ -15,6 +16,8 @@ export const DESIGN_LIMITS = {
   textHeight: 80,
   /** Smallest box of a text as seen in an area whose role allows small text (a footer, D13): letters of about 29 px at 1080p. */
   smallTextHeight: 56,
+  /** Smallest box of a label inside a panel (a text whose parent is a group) as seen: letters of about 29 px at 1080p. */
+  panelTextHeight: 56,
   /** Smallest icon as seen. */
   iconSize: 96,
   /** Smallest letters of a text inside a drawing as seen (its font size). */
@@ -65,8 +68,15 @@ const isBackdrop = ({ element, box }: Seen, frameArea: number): boolean => {
 /** An id without its numbers, so `parcel-12` and `parcel-45` are one kind. */
 const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 
-/** How much wider than its box the estimate may make a line before the player cuts it: the estimate is generous (labels needing 1.24 × showed whole, 1.31 × were cut). */
-const CUT_SLACK = 1.28;
+/** A caption is drawn in regular letters, narrower than the bold of the per-letter estimate. */
+const CAPTION_LETTERS = 0.94;
+
+/** The width a one-line text needs at the player's font size for its box height, letter by letter. */
+const neededWidth = (text: string, height: number, style: string | undefined): number =>
+  lineEms(text) * textFont(height) * (style === 'caption' ? CAPTION_LETTERS : 1);
+
+/** A text placed in a panel (its parent is a group), so the panel's own label limit applies. */
+const isPanelText = (element: Element, groupIds: ReadonlySet<string>): boolean => element.parentId !== undefined && groupIds.has(element.parentId);
 
 /** The ids placed in the leaf areas of a snapshot whose role allows small text (D13). */
 const smallTextIds = (snapshot: Snapshot): ReadonlySet<string> =>
@@ -76,7 +86,8 @@ function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> =
   const kinds = new Map<string, number>();
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
   const isUnit = (element: Element): boolean => element.content.kind === 'icon' && (kinds.get(kindOf(element.id)) ?? 0) >= DESIGN_LIMITS.units;
-  const small = { text: [] as Array<[string, number]>, footer: [] as Array<[string, number]>, icon: [] as Array<[string, number]>, cardIcon: [] as Array<[string, number]>, cut: [] as Array<[string, number]>, stat: [] as Array<[string, number]> };
+  const groupIds = new Set(seen.filter(({ element }) => element.content.kind === 'group').map(({ element }) => element.id));
+  const small = { text: [] as Array<[string, number]>, footer: [] as Array<[string, number]>, panel: [] as Array<[string, number]>, icon: [] as Array<[string, number]>, cardIcon: [] as Array<[string, number]>, cut: [] as Array<[string, number]>, stat: [] as Array<[string, number]> };
   for (const { element, box } of seen) {
     if (isUnit(element)) continue;
     const kind = element.content.kind;
@@ -84,6 +95,7 @@ function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> =
       const isSmall = smallText.has(element.id);
       if (box.height < (isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
     }
+    if (kind === 'text' && isPanelText(element, groupIds) && box.height < DESIGN_LIMITS.panelTextHeight) small.panel.push([element.id, box.height]);
     if (kind === 'icon' && Math.min(box.width, box.height) < DESIGN_LIMITS.iconSize) {
       const size = Math.min(box.width, box.height);
       // A plain icon on a panel or card is a mark beside its words (a bullet, a tick), not a picture.
@@ -92,8 +104,8 @@ function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> =
       else if (!isMark) small.cardIcon.push([element.parentId, size]);
     }
     if (element.content.kind === 'text' && element.content.lines !== 2 && element.content.style !== 'body') {
-      const needed = textWidth(element.content.text, box.height);
-      if (needed > box.width * CUT_SLACK) small.cut.push([element.id, needed]);
+      const needed = neededWidth(element.content.text, box.height, element.content.style);
+      if (needed > box.width) small.cut.push([element.id, needed]);
     }
     if (kind === 'stat' && box.height < DESIGN_LIMITS.statHeight) small.stat.push([element.id, box.height]);
     if (element.content.kind === 'drawing') {
@@ -106,6 +118,7 @@ function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> =
   return [
     ...(small.text.length ? [`${name}: text too small to read: ${list(small.text)}. A text box must be at least ${DESIGN_LIMITS.textHeight} high as seen, camera included; its letters are about half of it.`] : []),
     ...(small.footer.length ? [`${name}: footer text too small to read: ${list(small.footer)}. A text box in a footer must be at least ${DESIGN_LIMITS.smallTextHeight} high as seen.`] : []),
+    ...(small.panel.length ? [`${name}: labels in panels too small to read: ${list(small.panel)}. A text in a panel must be at least ${DESIGN_LIMITS.panelTextHeight} high as seen: make the panel or the area that arranges it larger.`] : []),
     ...(small.icon.length ? [`${name}: icons too small: ${list(small.icon)}. Make each at least ${DESIGN_LIMITS.iconSize} across as seen.`] : []),
     ...(small.cardIcon.length ? [`${name}: panels or cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). Their icon grows with them: make each larger, or the area that arranges it, so its icon is at least ${DESIGN_LIMITS.iconSize} across.`] : []),
     ...(small.cut.length ? [`${name}: text cut off with "…": ${list(small.cut)} (the width it needs at its height). Make its box that wide, lower its box, or say it in fewer words.`] : []),

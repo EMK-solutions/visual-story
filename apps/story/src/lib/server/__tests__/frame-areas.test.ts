@@ -179,8 +179,10 @@ describe('Agenda (fa-agenda)', () => {
 
   it('stacks the three topics in one column, in order', () => {
     const [results, customers, plan] = ['results', 'customers', 'plan'].map((id) => stateOf(project, 'p1', id));
-    expect(customers?.x).toBeCloseTo(results?.x ?? 0);
-    expect(plan?.width).toBeCloseTo(results?.width ?? 0);
+    for (const topic of [customers, plan]) {
+      expect(topic?.x).toBeCloseTo(results?.x ?? 0);
+      expect(topic?.width).toBeCloseTo(results?.width ?? 0);
+    }
     expect(results?.y ?? 0).toBeLessThan(customers?.y ?? 0);
     expect(customers?.y ?? 0).toBeLessThan(plan?.y ?? 0);
   });

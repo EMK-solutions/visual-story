@@ -20,7 +20,7 @@ const STORY = JSON.stringify({
       title: 'Seats',
       mode: 'free',
       elements: [{ id: 'note', content: { kind: 'text', text: 'Twenty seats', style: 'title', align: 'center' } }],
-      snapshots: [{ id: 'p1', title: 'Seats', kind: 'key', camera, states: { note: { x: 160, y: 300, width: 1600, height: 480, opacity: 1 } } }],
+      snapshots: [{ id: 'p1', title: 'Seats', kind: 'key', camera, states: { note: { x: 160, y: 340, width: 1600, height: 400, opacity: 1 } } }],
       beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }],
       transitions: [],
     },

@@ -257,9 +257,9 @@
           },
           "forms--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "meetings--icon": {
@@ -271,9 +271,9 @@
           },
           "meetings--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "laptop-late--icon": {
@@ -285,9 +285,9 @@
           },
           "laptop-late--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "view--divider-1": {
@@ -440,9 +440,9 @@
           },
           "forms--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "meetings--icon": {
@@ -454,9 +454,9 @@
           },
           "meetings--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "laptop-late--icon": {
@@ -468,9 +468,9 @@
           },
           "laptop-late--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "view--divider-1": {
@@ -623,9 +623,9 @@
           },
           "forms--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "meetings--icon": {
@@ -637,9 +637,9 @@
           },
           "meetings--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "laptop-late--icon": {
@@ -651,9 +651,9 @@
           },
           "laptop-late--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "view--divider-1": {
@@ -827,9 +827,9 @@
           },
           "forms--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "meetings--icon": {
@@ -841,9 +841,9 @@
           },
           "meetings--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "laptop-late--icon": {
@@ -855,9 +855,9 @@
           },
           "laptop-late--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "checklist--icon": {
@@ -869,9 +869,9 @@
           },
           "checklist--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "call--icon": {
@@ -883,9 +883,9 @@
           },
           "call--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "laptop-ready--icon": {
@@ -897,9 +897,9 @@
           },
           "laptop-ready--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "view--divider-1": {
@@ -1090,9 +1090,9 @@
           },
           "forms--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "meetings--icon": {
@@ -1104,9 +1104,9 @@
           },
           "meetings--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "laptop-late--icon": {
@@ -1118,9 +1118,9 @@
           },
           "laptop-late--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "checklist--icon": {
@@ -1132,9 +1132,9 @@
           },
           "checklist--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "call--icon": {
@@ -1146,9 +1146,9 @@
           },
           "call--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "laptop-ready--icon": {
@@ -1160,9 +1160,9 @@
           },
           "laptop-ready--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "view--divider-1": {
@@ -1353,9 +1353,9 @@
           },
           "forms--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "meetings--icon": {
@@ -1367,9 +1367,9 @@
           },
           "meetings--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "laptop-late--icon": {
@@ -1381,9 +1381,9 @@
           },
           "laptop-late--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "checklist--icon": {
@@ -1395,9 +1395,9 @@
           },
           "checklist--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "call--icon": {
@@ -1409,9 +1409,9 @@
           },
           "call--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "laptop-ready--icon": {
@@ -1423,9 +1423,9 @@
           },
           "laptop-ready--name": {
             "x": 0.2236842105263158,
-            "y": 0.1875,
+            "y": 0.225,
             "width": 0.75,
-            "height": 0.625,
+            "height": 0.55,
             "opacity": 1
           },
           "view--divider-1": {

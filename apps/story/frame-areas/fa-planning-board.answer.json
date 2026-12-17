@@ -19,9 +19,9 @@
             },
             "box": {
               "x": 16,
-              "y": 19,
+              "y": 21,
               "width": 328,
-              "height": 72
+              "height": 68
             }
           }
         ]
@@ -918,9 +918,9 @@
           "planned progress done"
         ],
         "columns": [
-          "1fr",
-          "1fr",
-          "1fr"
+          "50%",
+          "25%",
+          "25%"
         ],
         "split": {
           "planned": {
@@ -1025,9 +1025,9 @@
           "planned progress done"
         ],
         "columns": [
-          "1fr",
-          "1fr",
-          "1fr"
+          "50%",
+          "25%",
+          "25%"
         ],
         "split": {
           "planned": {
@@ -1124,9 +1124,9 @@
           "planned progress done"
         ],
         "columns": [
-          "1fr",
-          "1fr",
-          "1fr"
+          "50%",
+          "25%",
+          "25%"
         ],
         "split": {
           "planned": {
@@ -1226,9 +1226,9 @@
           "planned progress done"
         ],
         "columns": [
-          "1fr",
-          "1fr",
-          "1fr"
+          "50%",
+          "25%",
+          "25%"
         ],
         "split": {
           "planned": {
@@ -1323,9 +1323,9 @@
           "footer footer footer"
         ],
         "columns": [
-          "1fr",
-          "1fr",
-          "1fr"
+          "50%",
+          "25%",
+          "25%"
         ],
         "split": {
           "planned": {

@@ -91,7 +91,7 @@ Steps (refined by the planner):
 
 ### P4 — Reference set, part 1
 
-- Status: done
+- Status: in review
 - Phase file: `P4-reference-set.md`
 - Delivery: branch `feat/frame-areas-p4`
 - Detail: needed · Review: opus · Implementer: sonnet (authoring), opus review
@@ -118,7 +118,7 @@ Steps:
 - P5.2 `Element.anchor: "view"` in the timeline
 - P5.3 Move presets `walkthrough`, `pin`, `dim`; the compact look in `aside` and `nav`, the lit `nav` entry
 - P5.4 The other six reference stories (rows 5, 6, 8, 9, 10, 12)
-- P5.5 Open gaps of P4 ([P4-reference-set.md](./P4-reference-set.md#gaps-for-p5)): G2 a backdrop (`<area>--area`) exempt from the panel shape check, so an area whose shape changes keeps its backdrop; G5 named columns for `columns` and `header-columns` (or the P6 guide says to write the grid); G6 `dim` (with P5.3), then stories 7 and 11 drop their hand-written `opacity`; G7 the title morph in a header (with P5.3), then story 11 drops its two title elements; G9 a test that a figure counts once across `reveal` steps; afterwards re-run `scripts/frame-areas.ts` and commit the projects
+- P5.5 Open gaps of P4 ([P4-reference-set.md](./P4-reference-set.md#gaps-for-p5)): G2 a backdrop (`<area>--area`) exempt from the panel shape check, so an area whose shape changes keeps its backdrop; G5 named columns for `columns` and `header-columns` (or the P6 guide says to write the grid); G6 `dim` (with P5.3), then stories 7 and 11 drop their hand-written `opacity`; G7 the title morph in a header (with P5.3), then story 11 drops its two title elements; G9 a test that a figure counts once across `reveal` steps; G10 packed items of one template share one size in a picture (or a list takes `size`); G11 a nested header steps its text height down; G12 stats in one row or slots share one type size (Quarterly results p3: the churn number about 33% larger than its neighbours); afterwards re-run `scripts/frame-areas.ts` and commit the projects
 
 ### P6 — Spec v3 guide and model drafts
 
@@ -147,4 +147,4 @@ None.
 - 2026-12-17 · P2 · done · free helpers in `story-core/src/free/`, `reveal` and `slots` with old names read (#58)
 - 2026-12-17 · P3 · done · areas engine in `story-core/src/areas/`, two review rounds
 - 2026-12-17 · P3 · in review · areas engine in `story-core/src/areas/` (grid, roles, tracks with `auto`, contents, keep or replace, backdrops, dividers, `Snapshot.areas`, checks); free scenes take pictures with areas; box demos unchanged
-- 2026-12-17 · P4 · done · six reference stories in spec v3, player section *Frame areas*
+- 2026-12-17 · P4 · in review · six reference stories; review round 1 fixed

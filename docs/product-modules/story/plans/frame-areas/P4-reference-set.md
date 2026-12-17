@@ -1,6 +1,6 @@
 # P4 — Reference set, part 1
 
-Master plan: [master-plan.md](./master-plan.md) · Status: done
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -177,7 +177,7 @@ Transitions: `t1` p1→p2 1.2 s, `stagger: { groups: [["revenue"], ["customers"]
 Words (`use-cases/kl2-06-columns-now-next-later`): s1 "The food drive is happening now." · s2 "Join us for the weekend cleanup." · s3 "Next up is the winter coat collection." · s4 "Later, we have summer camp." · s5 "We'll collect school supplies, too." · s6 "And our annual gala is coming up." Exercises: a header over three columns (the grid written out, gap G5), sections with their own `header` leaf (level 2), backdrops, a `column` list packed at the top (`align: "start"`), `reveal: "one by one"`.
 
 - `title`: "Volunteer update". One scene `plans`, title "Volunteer update".
-- Template `plan`: `{ "tone": "primary", "content": { "kind": "panel", "width": 600, "height": 150, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (20, 15, 120, 120); text `name` "{{label}}" title, left, box (160, 25, 420, 100) ] } }`.
+- Template `plan`: `{ "tone": "primary", "content": { "kind": "panel", "width": 600, "height": 150, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (20, 15, 120, 120); text `name` "{{label}}" title, left, box (160, 30, 420, 90) ] } }` (90 high since review round 1: at 100 the per-letter estimate cut "Weekend cleanup").
 - Elements: `title` "Volunteer update" (left); `label-now` "Now", `label-next` "Next", `label-later` "Later" (all center); `food-drive` (`plan`: "Food drive", `lucide:shopping-basket`), `cleanup` ("Weekend cleanup", `lucide:leaf`), `coats` ("Winter coats", `lucide:shirt`), `camp` ("Summer camp", `lucide:tent`), `supplies` ("School supplies", `lucide:backpack`), `gala` ("Annual gala", `lucide:sparkles`).
 - The grid of every picture: `template: ["header header header", "now next later"]`, `show: { "now": {}, "next": {}, "later": {} }` (the three backdrops keep one shape: gap G2), and `split` per column `{ "template": ["header-<col>", "<col>-list" or "."], "rows": ["auto", "1fr"], "gap": 24 }`.
 - A list is `{ arrange: column, ids, align: start, gap: 16, inset: 16 }` (items from the top, P4.1b; `inset` keeps them off the backdrop's edges, P4.3; the panels are as wide as the column less the inset, so they are equal in all columns).
@@ -210,7 +210,7 @@ No transitions.
 Words (`use-cases/kl5-08-compare-old-new`): s1 "The old way starts with a pile of forms." · s2 "Then there are three separate meetings." · s3 "And the laptop arrives late." · s4 "The new way starts with one online checklist." · s5 "There's a single welcome call." · s6 "And the laptop is ready on day one." Exercises: the `compare` template, its divider, splits of template areas, `reveal: "one by one"`, keep by role.
 
 - `title`: "Onboarding, old and new". One scene `onboarding`, title "Two ways to onboard".
-- Template `way`: `{ "tone": "{{tone}}", "content": { "kind": "panel", "width": 760, "height": 160, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (24, 20, 120, 120); text `name` "{{label}}" title, left, box (170, 30, 570, 100) ] } }` (760 wide: at 640 a first try cut "Laptop ready on day one").
+- Template `way`: `{ "tone": "{{tone}}", "content": { "kind": "panel", "width": 760, "height": 160, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (24, 20, 120, 120); text `name` "{{label}}" title, left, box (170, 36, 570, 88) ] } }` (760 wide: at 640 a first try cut "Laptop ready on day one"; 88 high since review round 1, when the per-letter estimate still cut it at 100).
 - Elements: `title` "Onboarding, old and new" (left); `label-old` "Old way", `label-new` "New way" (left); `forms` (`way`: "Pile of forms", `lucide:files`, `neutral`), `meetings` ("Three meetings", `lucide:calendar-days`, `neutral`), `laptop-late` ("Laptop arrives late", `lucide:laptop`, `negative`), `checklist` ("One online checklist", `lucide:list-checks`, `positive`), `call` ("One welcome call", `lucide:phone`, `positive`), `laptop-ready` ("Laptop ready on day one", `lucide:laptop`, `positive`).
 - Areas of both pictures: `template: "compare"` (header over `before after`, a divider), `split.before: { template: ["header-before", "before-list"], rows: ["auto", "1fr"], gap: 24 }`, `split.after: { template: ["header-after", <"." in p1, "after-list" in p2>], rows: ["auto", "1fr"], gap: 24 }`.
 
@@ -226,7 +226,7 @@ Transition `t1` p1→p2 1.0 s.
 Words (`business/monthly-planning-board`, 13 segments by `freeSegments`): s1 "Here is our team's board for the November planning." · s2 "In October we planned eight items." · s3 "Five are done:" · s4 "the new invoice layout, the reminder emails, the export to Excel, the login fix and the price page." · s5 "The customer portal is only half done." · s6 "It has four parts: login, order list, payments and invoices." · s7 "Login and the order list are live, but payments and invoices are not built yet." · s8 "Two items did not start at all: dark mode and the partner reports." · s9 "For November, we plan five items." · s10 "Three are new: the mobile checkout, the usage dashboard and the data export for privacy requests." · s11 "Two are left over from October: the rest of the customer portal, and the partner reports." · s12 "And we decided to drop dark mode: only three customers asked for it." · s13 "That makes a full but realistic month: five items for a team of five." The author's scenes (`words.scenes.md`): s1 to s8 and s9 to s13. Exercises: three columns under a header, three levels of areas (twice), `slots` filling, `column` lists packed at the top, items moving between columns with `stagger`, area moves when the tracks change, a `footer`, two scenes with one chain of pictures.
 
 - `title`: "Monthly planning board". Scenes `october` "October: planned against done" (b1 to b7) and `november` "November: the plan" (b8 to b12).
-- Template `tile`: `{ "tone": "{{tone}}", "content": { "kind": "panel", "width": 360, "height": 110, "paper": "dark", "children": [ text `name` "{{label}}" title, left, box (16, 19, 328, 72) ] } }`. Template `part`: `{ "tone": "primary", "content": { "kind": "panel", "width": 300, "height": 150, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (16, 25, 100, 100); text `name` "{{label}}" title, left, box (130, 40, 160, 70) ] } }`.
+- Template `tile`: `{ "tone": "{{tone}}", "content": { "kind": "panel", "width": 360, "height": 110, "paper": "dark", "children": [ text `name` "{{label}}" title, left, box (16, 21, 328, 68) ] } }` (68 high since review round 1: at 72 the per-letter estimate cut "Customer portal ½"). Template `part`: `{ "tone": "primary", "content": { "kind": "panel", "width": 300, "height": 150, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (16, 25, 100, 100); text `name` "{{label}}" title, left, box (130, 40, 160, 70) ] } }`.
 - Elements: `title-oct` "Team board · October", `title-nov` "Team board · November" (left); `label-planned` "Planned", `label-progress` "In progress", `label-done` "Done" (center); `label-carried` "From October" (left); `team-note` "Five items, a team of five" (center); tiles (`tile`, tone `primary`): `invoice` "Invoice layout", `reminders` "Reminder emails", `excel` "Excel export", `login-fix` "Login fix", `price-page` "Price page", `portal` "Customer portal ½" (tone `warning`), `dark-mode` "Dark mode", `partner-reports` "Partner reports"; new tiles (tone `accent`): `checkout` "Mobile checkout", `dashboard` "Usage dashboard", `privacy` "Privacy export"; parts (`part`): `part-login` "Login" `lucide:log-in`, `part-orders` "Order list" `lucide:list-ordered`, `part-payments` "Payments" `lucide:credit-card`, `part-invoices` "Invoices" `lucide:receipt`.
 - No backdrops in this story: its column widths change (gap G2).
 - Grid: `template: ["header header header", "planned progress done"]` (p12 adds `"footer footer footer"`), `columns` per picture below. Each column is split `{ "template": ["header-<col>", <list cell>], "rows": ["auto", "1fr"], "gap": 16 }` with `<col>` one of `planned`, `progress`, `done`, unless the table says otherwise. A *list* is `{ arrange: column, ids, align: start, gap: 12 }` (P4.1b); the `slots` of the table (`october`, `november`) fill up to a count and keep their fields.
@@ -240,11 +240,11 @@ Words (`business/monthly-planning-board`, 13 segments by `freeSegments`): s1 "He
 | `p5` "Four parts" | `b5`: s6 | `25% 45% 30%` | progress split `{ template: ["header-progress", "portal-head", "parts"], rows: ["auto", "1fr", "2fr"], gap: 16 }`, and `parts` split `{ template: ["part-a part-b", "part-c part-d"], gap: 16 }` (level 3); `portal-head`: `{ arrange: center, ids: [portal], size: 0.9 }`; `part-a` [part-login], `part-b` [part-orders], `part-c` [part-payments], `part-d` [part-invoices] (implicit center); planned and done lists as p4 | `{}` |
 | `p6` "Two live" | `b6`: s7 | `25% 45% 30%` | as p5 | `part-payments`, `part-invoices`: `{ opacity: 0.55 }` |
 | `p7` "Not started" | `b7`: s8 | `1fr 1fr 1fr` | as p4 | `dark-mode`, `partner-reports`: `{ opacity: 0.55 }` |
-| `p8` "November" | `b8`: s9 | `1fr 1fr 1fr` | header: `title-nov`; planned split `{ template: ["header-planned", "planned-list"], rows: ["auto", "1fr"], gap: 16 }` and `planned-list` split `{ template: ["new", "carried"], rows: ["3fr", "2fr"], gap: 24 }` (level 3); `new`: slots `name: november`, [checkout, dashboard, privacy], `capacity: 3, count: 0, placeholders: true`; `carried`: list [partner-reports, dark-mode]; `progress-list`: list [portal]; done split `["header-done", "."]` | `dark-mode`, `partner-reports`: `{ opacity: 0.55 }` |
-| `p9` "Three new" | `b9`: s10 | `1fr 1fr 1fr` | as p8 with `new` `count: 3` | as p8 |
-| `p10` "Left over" | `b10`: s11 | `1fr 1fr 1fr` | `planned-list` split `{ template: ["new", "header-carried", "carried"], rows: ["3fr", "auto", "2fr"], gap: 16 }`; `header-carried`: label-carried; `new` (count 3), `carried`, `progress-list` as p9 | `dark-mode`: `{ opacity: 0.55 }` (partner-reports back to full: it is part of November) |
-| `p11` "Dark mode dropped" | `b11`: s12 | `1fr 1fr 1fr` | as p10, `carried`: list [partner-reports] | `{}` |
-| `p12` "Five for five" | `b12`: s13 | `1fr 1fr 1fr` | grid adds the row `"footer footer footer"`; `footer`: team-note; the rest as p11 (header and labels kept) | `{}` |
+| `p8` "November" | `b8`: s9 | `50% 25% 25%` (p8 to p12 since review round 1: at `1fr 1fr 1fr` the names of the new tiles in p9 to p12 were 54 high as seen, below a panel label's 56) | header: `title-nov`; planned split `{ template: ["header-planned", "planned-list"], rows: ["auto", "1fr"], gap: 16 }` and `planned-list` split `{ template: ["new", "carried"], rows: ["3fr", "2fr"], gap: 24 }` (level 3); `new`: slots `name: november`, [checkout, dashboard, privacy], `capacity: 3, count: 0, placeholders: true`; `carried`: list [partner-reports, dark-mode]; `progress-list`: list [portal]; done split `["header-done", "."]` | `dark-mode`, `partner-reports`: `{ opacity: 0.55 }` |
+| `p9` "Three new" | `b9`: s10 | `50% 25% 25%` | as p8 with `new` `count: 3` | as p8 |
+| `p10` "Left over" | `b10`: s11 | `50% 25% 25%` | `planned-list` split `{ template: ["new", "header-carried", "carried"], rows: ["3fr", "auto", "2fr"], gap: 16 }`; `header-carried`: label-carried; `new` (count 3), `carried`, `progress-list` as p9 | `dark-mode`: `{ opacity: 0.55 }` (partner-reports back to full: it is part of November) |
+| `p11` "Dark mode dropped" | `b11`: s12 | `50% 25% 25%` | as p10, `carried`: list [partner-reports] | `{}` |
+| `p12` "Five for five" | `b12`: s13 | `50% 25% 25%` | grid adds the row `"footer footer footer"`; `footer`: team-note; the rest as p11 (header and labels kept) | `{}` |
 
 Transitions (`path: "straight"`):
 
@@ -435,6 +435,9 @@ Found while designing and trying the stories; each story uses what exists.
 | G6 | `dim` is not built | Stories 7 and 11 write `opacity` by hand | `dim` (already P5.3) |
 | G7 | The title morph in a header is not built | Story 11 swaps two title elements | Already in the role facts; P5.3 |
 | G9 | `counting` together with `reveal` steps was not tried (a step picture copies the state, so a figure might count again) | Story 2 counts in separate pictures, without `reveal` | A test in P5 that a figure counts once across reveal steps |
+| G10 | Packed items of one template take their size from their leaf, so the same tile is a different size in two columns of one picture | Found in review round 1; the stories live with it | Packed items of one template share one size in a picture, or a list takes `size` |
+| G11 | A nested header (a header leaf inside a section) has the text height of the top header | Found in review round 1; the stories live with it | A nested header steps its text height down a level |
+| G12 | Stats in one row or in slots each fit their own cell, so their type sizes differ | Quarterly results p3: the churn number is about 33% larger than its neighbours | Stats in one row or slots share one type size |
 
 ### Fixed
 
@@ -456,4 +459,23 @@ The lead chose to fix G1, G4 and G8 in P4.1b, before the stories were written, a
 5. **The old versions are compared in two places**: in the player (each story's group holds the old use case) and in the gallery (a `v3-hand` version in each of the six patterns). The master plan names only the player section.
 
 ## Review
-<!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1
+
+Findings:
+
+1. (blocking) The cut-off check of `designFaults` (`packages/story-core/src/free/design-faults.ts`) used the flat estimate `textWidth` with a slack of 1.28: labels the player cuts with "…" passed ("Weekend cleanup" in a 370 × 88 box, the planning board's "Customer portal ½").
+2. (blocking) A label inside a panel had no smallest height: the planning board's new tiles in p9 to p12 showed their names 54 high as seen.
+3. Story numbers: three templates and the November grid of story 11 had to change once the two checks above held.
+4. (nit) `areas/leaf-fit.ts` was missing from the feature map rows; the agenda test did not assert that the three topics line up; the status said done before the review.
+5. (plan) Three more gaps for P5: G10, G11, G12.
+
+Lead's decisions and what was fixed:
+
+1. The cut-off estimate is per letter at the player's font size, with no slack: `needed = lineEms(text) × textFont(box height) × (0.94 for a caption, else 1)`, a fault when `needed > box width`. `CUT_SLACK` is gone. Tests: "Weekend cleanup" at 370 × 88 is a fault, "Food drive" at 370 × 88 is not, the "Manager call" case still holds. Over the 126 stored projects (gallery, v2 use cases, box demos, the reference set) the only new faults are the P4 stories before the number changes and two near-misses: `gallery/business/support-board/l0-by-content-helperwords-gpt-6.2-sol` ("m1-invoice--label") and `gallery/numbers-and-data/one-big-number/e-gpt-6.2-sol` ("annualUnit"). One fault went away (`gallery/use-cases/kl3-10-back-saas-whole/open-gpt-6.2-sol`, two titles in "PDF"); two kept their fault with a smaller width. The box demos get no new fault. One test fixture tripped the new estimate: the mixed-agent question test's "Twenty seats" in a 1600 × 480 box needs 1727 by the estimate (about 1505 in the real letters); its box is now 1600 × 400.
+2. `DESIGN_LIMITS.panelTextHeight: 56`: a text whose parent is a group (a dark panel) must be at least 56 high as seen, with its own message. Only planning board p9 to p12 faulted before the number changes.
+3. `plan` name box (160, 30, 420, 90); `way` name box (170, 36, 570, 88); `tile` name box (16, 21, 328, 68); planning board p8 to p12 columns `50% 25% 25%`. The tables above say so. All six stories compile with 0 faults.
+4. `areas/leaf-fit.ts` is in the root `AGENTS.md` row *Story frame areas* and in the `areas/` row of `packages/story-core/AGENTS.md`; the agenda test asserts the three topics share x and width; status back to *in review* (the lead sets done at merge).
+5. G10, G11, G12 in *Gaps for P5* and in the master plan's P5.5.
+
+Fix commit: `fix(story): review fixes for the reference set (FA P4.fix)`.
