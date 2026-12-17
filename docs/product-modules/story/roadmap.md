@@ -18,6 +18,7 @@ This is the master plan from the motion engine to a product a business user can 
 | M6 | Voice | Split: voice sync (`VS0` to `VS3`), then text to speech, your own audio and your own video. See [Voice](#voice) and [Main scenarios](#main-scenarios) | player | `InProgress` |
 | M7 | Multi-topic projects | several storylines in one project (schema 3, `Project.stories[]`); topic menu; bridges between topics; replaces the hard-coded story groups | player, editor | `ToDo` |
 | TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
+| LM | Local model | Stories drafted by a local model (Ollama, Qwen 3.5 9B). One round on 8 business stories: none came out without faults, while the cloud model passed all 8 ([report](./plans/mixed-mode/local-model-qwen.md)). Runnable, no further work: the focus is on capable cloud APIs | `mixed-run --provider ollama` | `Parked` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
 
 ## Main scenarios
@@ -108,6 +109,15 @@ What the [storyboard spec](./plans/key-snapshot-layouts/vocabulary.md) can't say
 | **Other providers** | The same briefs on Anthropic, Google and Ollama | The runner takes `--provider`; only `gpt-6-luna` was measured |
 
 Open technical points of the KL plan: "Open, for KL6" in [P4-tier1.md](./plans/key-snapshot-layouts/P4-tier1.md) and [P3-via.md](./plans/key-snapshot-layouts/P3-via.md), without those marked as done.
+
+## Free-scene helpers, later
+
+The helpers of a free scene (`fill`, `stagger`; [mixed-mode plan](./plans/mixed-mode/business-set-plan.md)) write boxes and timings a model would otherwise write by hand. Candidates, when stories show they are needed often:
+
+| Helper | What it would make | Options it needs | Status |
+|---|---|---|---|
+| **Breakdown** | One element shows what is inside it | Parts hidden or already there at the start; where the opened element goes (stays, grows in place into a box that holds the parts, centre, one half); where the parts go (inside it, below, beside, around in a ring); the others (stay where they are, dimmed or not; make room; leave); lines (none, elbow, straight); several in one story, in their own part of the frame (two items, left one opens, then the right one); a ring with its own options (arrows around the circle, their heads, the circle drawn as a line). A first `open` helper with one form (the opened one at the top, its parts in a row below, the others in a side strip) was used by no model and taken out on 2026-12-17; the guide shows how to write the most common form by hand | `ToDo` |
+| **Dim the others** | Everything but the named elements fades back in one picture | A level, and which elements stay bright | `ToDo` |
 
 ## Maps
 

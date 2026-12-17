@@ -17,6 +17,12 @@ describe('pictureIssues', () => {
     expect(issues(PAIR, { a: box(100, 100), b: box(194, 100) })).toEqual([{ kind: 'overlap', ids: ['a', 'b'], share: expect.closeTo(0.06) }]);
   });
 
+  it('reports a group that only partly holds an element, or is not much larger', () => {
+    const group: Element = { id: 'g', content: { kind: 'group' } };
+    expect(issues([icon('a'), group], { a: box(380, 100), g: box(50, 50, 400, 400) })).toHaveLength(1);
+    expect(issues([icon('a'), group], { a: box(100, 100), g: box(90, 90, 140, 140) })).toHaveLength(1);
+  });
+
   it('measures the overlap against the smaller box', () => {
     expect(issues(PAIR, { a: box(100, 100, 1000, 800), b: box(1090, 100, 20, 20) })[0]).toMatchObject({ kind: 'overlap', share: expect.closeTo(0.5) });
   });
@@ -33,6 +39,7 @@ describe('pictureIssues', () => {
     ['a plate', [icon('a'), { id: 'p', content: { kind: 'plate' } }], { a: box(100, 100), p: box(50, 50, 400, 400) }],
     ['a lane', [icon('a'), { id: 'l', content: { kind: 'lane', title: 'Lane' } } as Element], { a: box(100, 100), l: box(0, 50, 1900, 200) }],
     ['a shape', [icon('a'), { id: 's', content: { kind: 'shape', shape: 'circle' } }], { a: box(100, 100), s: box(50, 50, 400, 400) }],
+    ['an element wholly on a much larger group, its container', [icon('a'), { id: 'g', content: { kind: 'group' } }], { a: box(100, 100), g: box(50, 50, 400, 400) }],
     ['a hidden element', PAIR, { a: box(100, 100), b: box(100, 100, 100, 100, { opacity: 0 }) }],
     ['an element that covers the view', PAIR, { a: box(100, 100), b: box(-200, -200, 3000, 3000) }],
     ['elements outside the view', PAIR, { a: box(3000, 100), b: box(3000, 100) }],

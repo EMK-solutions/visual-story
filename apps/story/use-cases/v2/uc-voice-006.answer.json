@@ -1,0 +1,1410 @@
+{
+  "demo": "uc-voice-006",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "uc-voice-006-free-first-gpt-6.2-sol-2026-12-15T17-45-33.585Z.json",
+  "answer": {
+    "title": "What Made the Difference",
+    "palette": {
+      "primary": "#4D9DFF",
+      "accent": "#AF93FF",
+      "warning": "#FFBA69"
+    },
+    "scenes": [
+      {
+        "title": "Fewer customers walk away",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "first",
+            "tone": "primary",
+            "content": {
+              "kind": "shape",
+              "shape": "pill"
+            }
+          },
+          {
+            "id": "second",
+            "tone": "neutral",
+            "content": {
+              "kind": "shape",
+              "shape": "pill"
+            }
+          },
+          {
+            "id": "third",
+            "tone": "neutral",
+            "content": {
+              "kind": "shape",
+              "shape": "pill"
+            }
+          },
+          {
+            "id": "checkout",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:shopping-cart",
+              "shape": "rounded"
+            }
+          },
+          {
+            "id": "before",
+            "content": {
+              "kind": "text",
+              "text": "Before",
+              "style": "title",
+              "align": "left"
+            },
+            "look": {
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "now",
+            "content": {
+              "kind": "text",
+              "text": "Now",
+              "style": "title",
+              "align": "left"
+            },
+            "look": {
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "leaving",
+            "tone": "warning",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:log-out",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "shopper-a",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "shopper-b",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "shopper-c",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "shopper-d",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "key",
+            "content": {
+              "kind": "text",
+              "text": "Left without paying",
+              "style": "caption",
+              "align": "center"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "three",
+            "title": "Three equal marks",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "first": {
+                "x": 248,
+                "y": 304,
+                "width": 360,
+                "height": 472,
+                "opacity": 0.7
+              },
+              "second": {
+                "x": 780,
+                "y": 304,
+                "width": 360,
+                "height": 472,
+                "opacity": 0.7
+              },
+              "third": {
+                "x": 1312,
+                "y": 304,
+                "width": 360,
+                "height": 472,
+                "opacity": 0.7
+              },
+              "checkout": {
+                "x": 248,
+                "y": 360,
+                "width": 360,
+                "height": 360,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "lead",
+            "title": "Checkout takes the lead",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "first": {
+                "x": 194,
+                "y": 196,
+                "width": 560,
+                "height": 688,
+                "opacity": 0.19
+              },
+              "checkout": {
+                "x": 214,
+                "y": 280,
+                "width": 520,
+                "height": 520,
+                "opacity": 1
+              },
+              "second": {
+                "x": 932,
+                "y": 392,
+                "width": 256,
+                "height": 296,
+                "opacity": 0.31
+              },
+              "third": {
+                "x": 1360,
+                "y": 392,
+                "width": 256,
+                "height": 296,
+                "opacity": 0.31
+              },
+              "before": {
+                "x": 328,
+                "y": 100,
+                "width": 400,
+                "height": 152,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "old",
+            "title": "One exit in three",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "checkout": {
+                "x": 128,
+                "y": 100,
+                "width": 152,
+                "height": 152,
+                "opacity": 1
+              },
+              "before": {
+                "x": 328,
+                "y": 100,
+                "width": 400,
+                "height": 152,
+                "opacity": 1
+              },
+              "now": {
+                "x": 752,
+                "y": 100,
+                "width": 320,
+                "height": 152,
+                "opacity": 0
+              },
+              "leaving": {
+                "x": 378,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 1
+              },
+              "shopper-a": {
+                "x": 810,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 1
+              },
+              "shopper-b": {
+                "x": 1242,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 1
+              },
+              "shopper-c": {
+                "x": 1200,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 0
+              },
+              "shopper-d": {
+                "x": 1520,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 0
+              },
+              "key": {
+                "x": 270,
+                "y": 830,
+                "width": 516,
+                "height": 96,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "new",
+            "title": "One exit in five",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "checkout": {
+                "x": 128,
+                "y": 100,
+                "width": 152,
+                "height": 152,
+                "opacity": 1
+              },
+              "before": {
+                "x": 328,
+                "y": 100,
+                "width": 400,
+                "height": 152,
+                "opacity": 0
+              },
+              "now": {
+                "x": 752,
+                "y": 100,
+                "width": 320,
+                "height": 152,
+                "opacity": 1
+              },
+              "leaving": {
+                "x": 100,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 1
+              },
+              "shopper-a": {
+                "x": 470,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 1
+              },
+              "shopper-b": {
+                "x": 850,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 1
+              },
+              "shopper-c": {
+                "x": 1200,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 1
+              },
+              "shopper-d": {
+                "x": 1520,
+                "y": 478,
+                "width": 300,
+                "height": 300,
+                "opacity": 1
+              },
+              "key": {
+                "x": 80,
+                "y": 830,
+                "width": 340,
+                "height": 90,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "three",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "lead",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "old",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "new",
+            "speechSegmentId": "s4"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "three",
+            "toSnapshotId": "lead",
+            "durationSeconds": 0.85,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "checkout": {
+                "start": 0.18,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "lead",
+            "toSnapshotId": "old",
+            "durationSeconds": 0.85,
+            "ease": "arrive",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "checkout": {
+                "start": 0,
+                "end": 0.43
+              },
+              "before": {
+                "start": 0.56,
+                "end": 0.88
+              },
+              "leaving": {
+                "start": 0.48,
+                "end": 1
+              },
+              "shopper-a": {
+                "start": 0.54,
+                "end": 1
+              },
+              "shopper-b": {
+                "start": 0.6,
+                "end": 1
+              },
+              "key": {
+                "start": 0.65,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t3",
+            "fromSnapshotId": "old",
+            "toSnapshotId": "new",
+            "durationSeconds": 1.05,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "before": {
+                "start": 0,
+                "end": 0.24
+              },
+              "now": {
+                "start": 0.28,
+                "end": 0.55
+              },
+              "shopper-c": {
+                "start": 0.64,
+                "end": 0.86
+              },
+              "shopper-d": {
+                "start": 0.78,
+                "end": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "Partners bring new faces",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "handshake",
+            "tone": "accent",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:handshake",
+              "shape": "rounded"
+            }
+          },
+          {
+            "id": "rank",
+            "content": {
+              "kind": "text",
+              "text": "02",
+              "style": "title",
+              "align": "center"
+            },
+            "look": {
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "stores",
+            "content": {
+              "kind": "drawing",
+              "width": 480,
+              "height": 360,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 480,
+                    "height": 360,
+                    "rx": 25,
+                    "fill": "#182642"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M32 80H448 M32 180H448 M32 280H448 M90 40V320 M190 40V320 M290 40V320 M390 40V320",
+                    "fill": "none",
+                    "stroke": "#35466C",
+                    "strokeWidth": 2
+                  }
+                },
+                {
+                  "tag": "g",
+                  "attrs": {
+                    "fill": "#AF93FF",
+                    "stroke": "#E6DDFF",
+                    "strokeWidth": 2,
+                    "strokeLinejoin": "round"
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(90 80)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(190 80)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(290 80)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(390 80)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(90 180)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(190 180)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(290 180)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(390 180)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(90 280)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(190 280)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(290 280)"
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                        "transform": "translate(390 280)"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "routes",
+            "tone": "accent",
+            "content": {
+              "kind": "drawing",
+              "width": 340,
+              "height": 340,
+              "parts": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M10 54C150 54 170 170 304 170 M10 170H304 M10 286C150 286 170 170 304 170",
+                    "fill": "none",
+                    "stroke": "#AF93FF",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M294 151L318 170L294 189",
+                    "fill": "none",
+                    "stroke": "#AF93FF",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "people",
+            "tone": "positive",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:users",
+              "shape": "rounded"
+            }
+          },
+          {
+            "id": "caption",
+            "content": {
+              "kind": "text",
+              "text": "New customers",
+              "style": "body",
+              "align": "center"
+            },
+            "look": {
+              "weight": "bold"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "partner",
+            "title": "The second contributor",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "handshake": {
+                "x": 680,
+                "y": 194,
+                "width": 560,
+                "height": 560,
+                "opacity": 1
+              },
+              "rank": {
+                "x": 760,
+                "y": 784,
+                "width": 400,
+                "height": 148,
+                "opacity": 1
+              },
+              "stores": {
+                "x": 742,
+                "y": 334,
+                "width": 960,
+                "height": 720,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "shops",
+            "title": "A dozen storefronts",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "handshake": {
+                "x": 170,
+                "y": 355,
+                "width": 370,
+                "height": 370,
+                "opacity": 1
+              },
+              "stores": {
+                "x": 742,
+                "y": 180,
+                "width": 960,
+                "height": 720,
+                "opacity": 1
+              },
+              "routes": {
+                "x": 870,
+                "y": 370,
+                "width": 340,
+                "height": 340,
+                "opacity": 0
+              },
+              "people": {
+                "x": 1250,
+                "y": 318,
+                "width": 440,
+                "height": 440,
+                "opacity": 0
+              },
+              "caption": {
+                "x": 1200,
+                "y": 780,
+                "width": 540,
+                "height": 104,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "reach",
+            "title": "The shops reach new people",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "handshake": {
+                "x": 128,
+                "y": 90,
+                "width": 132,
+                "height": 132,
+                "opacity": 1
+              },
+              "stores": {
+                "x": 128,
+                "y": 270,
+                "width": 720,
+                "height": 540,
+                "opacity": 1
+              },
+              "routes": {
+                "x": 870,
+                "y": 370,
+                "width": 340,
+                "height": 340,
+                "opacity": 1
+              },
+              "people": {
+                "x": 1250,
+                "y": 318,
+                "width": 440,
+                "height": 440,
+                "opacity": 1
+              },
+              "caption": {
+                "x": 1200,
+                "y": 780,
+                "width": 540,
+                "height": 104,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "partner",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "shops",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "reach",
+            "speechSegmentId": "s7"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "partner",
+            "toSnapshotId": "shops",
+            "durationSeconds": 0.9,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "rank": {
+                "start": 0,
+                "end": 0.3
+              },
+              "stores": {
+                "start": 0.58,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "shops",
+            "toSnapshotId": "reach",
+            "durationSeconds": 1.4,
+            "ease": "arrive",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "handshake": {
+                "start": 0,
+                "end": 0.48
+              },
+              "stores": {
+                "start": 0.08,
+                "end": 0.59
+              },
+              "routes": {
+                "start": 0.57,
+                "end": 0.9
+              },
+              "people": {
+                "start": 0.7,
+                "end": 1
+              },
+              "caption": {
+                "start": 0.8,
+                "end": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "Support answers faster",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "faster support",
+            "via": null,
+            "zoomInto": null,
+            "layout": "center",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Faster support",
+                "icon": "message-square",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "hero",
+            "bigger": null,
+            "reveal": "together",
+            "lines": null,
+            "say": [
+              [
+                8
+              ]
+            ]
+          },
+          {
+            "name": "response time",
+            "via": null,
+            "zoomInto": null,
+            "layout": "center",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "2 hours",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": "Within that time for most questions"
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "stat",
+            "size": "hero",
+            "bigger": null,
+            "reveal": "together",
+            "lines": null,
+            "say": [
+              [
+                9
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "One priority for the last quarter",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "quarter",
+            "content": {
+              "kind": "text",
+              "text": "Q4",
+              "style": "title",
+              "align": "left"
+            },
+            "look": {
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "slot",
+            "content": {
+              "kind": "drawing",
+              "width": 640,
+              "height": 560,
+              "gradients": [
+                {
+                  "id": "panel",
+                  "kind": "linear",
+                  "x1": 0,
+                  "y1": 0,
+                  "x2": 1,
+                  "y2": 1,
+                  "stops": [
+                    {
+                      "offset": 0,
+                      "color": "#1E3E6D"
+                    },
+                    {
+                      "offset": 1,
+                      "color": "#10203D"
+                    }
+                  ]
+                }
+              ],
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 4,
+                    "y": 4,
+                    "width": 632,
+                    "height": 552,
+                    "rx": 40,
+                    "fill": "url(#panel)",
+                    "stroke": "#4D9DFF",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M52 124V54H122 M518 54H588V124 M52 436V506H122 M518 506H588V436",
+                    "fill": "none",
+                    "stroke": "#86C3FF",
+                    "strokeWidth": 4,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "one",
+            "content": {
+              "kind": "text",
+              "text": "1",
+              "style": "title",
+              "align": "center"
+            },
+            "look": {
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "phone",
+            "content": {
+              "kind": "drawing",
+              "width": 230,
+              "height": 400,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 13,
+                    "y": 5,
+                    "width": 204,
+                    "height": 390,
+                    "rx": 35,
+                    "fill": "#0D1B33",
+                    "stroke": "#D1EBFF",
+                    "strokeWidth": 8
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 30,
+                    "y": 25,
+                    "width": 170,
+                    "height": 347,
+                    "rx": 22,
+                    "fill": "#C7E5FF"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 80,
+                    "y": 34,
+                    "width": 70,
+                    "height": 12,
+                    "rx": 6,
+                    "fill": "#0D1B33"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 52,
+                    "y": 76,
+                    "width": 126,
+                    "height": 120,
+                    "rx": 16,
+                    "fill": "#4D9DFF"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M87 118L115 102L143 118V151L115 167L87 151Z M87 118L115 134L143 118 M115 134V167",
+                    "fill": "none",
+                    "stroke": "#0D1B33",
+                    "strokeWidth": 4,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M55 224H175 M55 245H147 M55 267H157",
+                    "fill": "none",
+                    "stroke": "#52709A",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 52,
+                    "y": 297,
+                    "width": 126,
+                    "height": 37,
+                    "rx": 16,
+                    "fill": "#235EA9"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 82,
+                    "y": 351,
+                    "width": 66,
+                    "height": 5,
+                    "rx": 2,
+                    "fill": "#0D1B33"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "app",
+            "content": {
+              "kind": "text",
+              "text": "Mobile app",
+              "style": "body",
+              "align": "center"
+            },
+            "look": {
+              "weight": "bold"
+            }
+          },
+          {
+            "id": "queue",
+            "content": {
+              "kind": "drawing",
+              "width": 420,
+              "height": 370,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 100,
+                    "y": 52,
+                    "width": 280,
+                    "height": 188,
+                    "rx": 26,
+                    "fill": "#17243B",
+                    "stroke": "#45556E",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 73,
+                    "y": 92,
+                    "width": 280,
+                    "height": 188,
+                    "rx": 26,
+                    "fill": "#1C2B44",
+                    "stroke": "#53627B",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 46,
+                    "y": 132,
+                    "width": 280,
+                    "height": 188,
+                    "rx": 26,
+                    "fill": "#23334E",
+                    "stroke": "#73839E",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 161,
+                    "y": 190,
+                    "width": 16,
+                    "height": 72,
+                    "rx": 6,
+                    "fill": "#A3B1C8"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 195,
+                    "y": 190,
+                    "width": 16,
+                    "height": 72,
+                    "rx": 6,
+                    "fill": "#A3B1C8"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "later",
+            "content": {
+              "kind": "text",
+              "text": "Later",
+              "style": "body",
+              "align": "center"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "focus",
+            "title": "One place at the front",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "quarter": {
+                "x": 140,
+                "y": 84,
+                "width": 290,
+                "height": 144,
+                "opacity": 1
+              },
+              "slot": {
+                "x": 568,
+                "y": 228,
+                "width": 784,
+                "height": 686,
+                "opacity": 1
+              },
+              "one": {
+                "x": 770,
+                "y": 377,
+                "width": 380,
+                "height": 380,
+                "opacity": 1
+              },
+              "phone": {
+                "x": 469,
+                "y": 334,
+                "width": 230,
+                "height": 400,
+                "opacity": 0
+              },
+              "app": {
+                "x": 334,
+                "y": 775,
+                "width": 500,
+                "height": 104,
+                "opacity": 0
+              },
+              "queue": {
+                "x": 1140,
+                "y": 368,
+                "width": 504,
+                "height": 444,
+                "opacity": 0
+              },
+              "later": {
+                "x": 1232,
+                "y": 812,
+                "width": 320,
+                "height": 96,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "decision",
+            "title": "The app goes first",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "quarter": {
+                "x": 140,
+                "y": 84,
+                "width": 290,
+                "height": 144,
+                "opacity": 1
+              },
+              "slot": {
+                "x": 192,
+                "y": 228,
+                "width": 784,
+                "height": 686,
+                "opacity": 1
+              },
+              "phone": {
+                "x": 435,
+                "y": 272,
+                "width": 298,
+                "height": 518.26,
+                "opacity": 1
+              },
+              "app": {
+                "x": 334,
+                "y": 790,
+                "width": 500,
+                "height": 104,
+                "opacity": 1
+              },
+              "queue": {
+                "x": 1140,
+                "y": 348,
+                "width": 504,
+                "height": 444,
+                "opacity": 1
+              },
+              "later": {
+                "x": 1232,
+                "y": 792,
+                "width": 320,
+                "height": 96,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "focus",
+            "speechSegmentId": "s10"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "decision",
+            "speechSegmentId": "s11"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "focus",
+            "toSnapshotId": "decision",
+            "durationSeconds": 1.75,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "one": {
+                "start": 0,
+                "end": 0.22
+              },
+              "slot": {
+                "start": 0,
+                "end": 0.47
+              },
+              "phone": {
+                "start": 0.15,
+                "end": 0.55
+              },
+              "app": {
+                "start": 0.32,
+                "end": 0.59
+              },
+              "queue": {
+                "start": 0.68,
+                "end": 0.94
+              },
+              "later": {
+                "start": 0.78,
+                "end": 1
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

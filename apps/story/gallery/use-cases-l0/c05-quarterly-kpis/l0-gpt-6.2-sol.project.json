@@ -1,0 +1,1166 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-stage",
+        "content": {
+          "kind": "drawing",
+          "width": 960,
+          "height": 540,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "width": 960,
+                "height": 540,
+                "fill": "url(#wash)"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M40 67V40H67 M893 40H920V67 M920 473V500H893 M67 500H40V473",
+                "fill": "none",
+                "stroke": "#506789",
+                "strokeWidth": 1
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "wash",
+              "kind": "radial",
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#1e3655"
+                },
+                {
+                  "offset": 1,
+                  "color": "#0b1427"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-quarter",
+        "content": {
+          "kind": "drawing",
+          "width": 900,
+          "height": 480,
+          "parts": [
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 344,
+                "ry": 32,
+                "cx": 450,
+                "cy": 425,
+                "fill": "#0a1629",
+                "opacity": 0.74
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M185 117L236 77H708L755 117V370L704 416H185Z",
+                "fill": "#284671",
+                "stroke": "#789cce",
+                "strokeWidth": 3,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 145,
+                "y": 114,
+                "width": 560,
+                "height": 302,
+                "rx": 27,
+                "fill": "#dae7ff"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M146 194V143Q146 114 175 114H675Q704 114 704 143V194Z",
+                "fill": "#568bff"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M261 86V139M589 86V139",
+                "fill": "none",
+                "stroke": "#dcedff",
+                "strokeWidth": 20,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 180,
+                "y": 225,
+                "width": 150,
+                "height": 146,
+                "rx": 18,
+                "fill": "#bceee0"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 350,
+                "y": 225,
+                "width": 150,
+                "height": 146,
+                "rx": 18,
+                "fill": "#88e7c9"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 520,
+                "y": 225,
+                "width": 150,
+                "height": 146,
+                "rx": 18,
+                "fill": "#55d8b0"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M226 296l20 20 38-38 M396 296l20 20 38-38 M566 296l20 20 38-38",
+                "fill": "none",
+                "stroke": "#104f4a",
+                "strokeWidth": 9,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M784 115V183M750 149H818 M102 260V307M79 283H125 M771 296V330M754 313H788",
+                "fill": "none",
+                "stroke": "#92e9d4",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-revenue-art",
+        "content": {
+          "kind": "drawing",
+          "width": 500,
+          "height": 350,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M38 82H456M38 146H456M38 210H456",
+                "fill": "none",
+                "stroke": "#607da4",
+                "opacity": 0.6,
+                "strokeWidth": 1.5,
+                "strokeDasharray": "4 7"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M80 274V132Q80 124 88 124H190Q198 124 198 132V274Z",
+                "fill": "#58759a"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M297 274V96Q297 88 305 88H407Q415 88 415 96V274Z",
+                "fill": "#65dfbd"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M193 99C236 99 259 55 312 55 M300 44L312 55L300 67",
+                "fill": "none",
+                "stroke": "#b5f5e0",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M38 274H456",
+                "fill": "none",
+                "stroke": "#a9bfdc",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 139,
+                "y": 317,
+                "fill": "#cfdef3",
+                "fontSize": 24,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Prior"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 356,
+                "y": 317,
+                "fill": "#b5f5e0",
+                "fontSize": 24,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Now"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-revenue",
+        "content": {
+          "kind": "stat",
+          "value": 24,
+          "label": "Revenue growth",
+          "prefix": "+",
+          "suffix": "%",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "glow"
+        }
+      },
+      {
+        "id": "m1-doorway",
+        "content": {
+          "kind": "drawing",
+          "width": 500,
+          "height": 350,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M49 286H465M156 316H415",
+                "fill": "none",
+                "stroke": "#6783a7",
+                "strokeWidth": 1.5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M264 218H391L454 286H186Z",
+                "fill": "#4ba891",
+                "opacity": 0.27
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M264 285V58Q264 46 276 46H396Q408 46 408 58V285Z",
+                "fill": "#b7f3e0",
+                "stroke": "#7397c9",
+                "strokeWidth": 10,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M403 51L454 73V301L403 285Z",
+                "fill": "#4775bb",
+                "stroke": "#8db5ec",
+                "strokeWidth": 2,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 416,
+                "cy": 169,
+                "r": 4,
+                "fill": "#dcebff"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M73 270C138 270 171 264 219 238 M204 236L221 237L215 253",
+                "fill": "none",
+                "stroke": "#9bebd6",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round",
+                "strokeDasharray": "8 9"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M199 80V115M181 97H217",
+                "fill": "none",
+                "stroke": "#9bebd6",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-arrivals",
+        "content": {
+          "kind": "drawing",
+          "width": 310,
+          "height": 150,
+          "parts": [
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M15 134V91Q15 67 41 65Q69 67 69 91V134Z",
+                    "fill": "#568bff"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 42,
+                    "cy": 45,
+                    "r": 20,
+                    "fill": "#b47c61"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M22 43Q20 18 42 20Q63 20 63 40Q49 43 39 32Q32 41 22 43Z",
+                    "fill": "#24253d"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M111 123V77Q111 51 141 50Q171 52 171 77V123Z",
+                    "fill": "#b6a5fa"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 141,
+                    "cy": 29,
+                    "r": 20,
+                    "fill": "#edb696"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M121 30Q117 6 140 6Q162 7 163 29Q147 29 140 16Q133 28 121 30Z",
+                    "fill": "#534052"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M222 114V65Q222 39 253 39Q284 40 284 65V114Z",
+                    "fill": "#247c77"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 253,
+                    "cy": 22,
+                    "r": 18,
+                    "fill": "#865141"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M235 20Q232 2 250 1Q272 1 272 21Q263 16 256 12Q247 20 235 20Z",
+                    "fill": "#222238"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-signups",
+        "content": {
+          "kind": "stat",
+          "value": 1200,
+          "label": "New customers",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "glow"
+        }
+      },
+      {
+        "id": "m1-retention",
+        "content": {
+          "kind": "drawing",
+          "width": 500,
+          "height": 350,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 220,
+                "cy": 177,
+                "r": 133,
+                "fill": "#17344a"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 220,
+                "cy": 177,
+                "r": 132,
+                "fill": "none",
+                "stroke": "#65dfbd",
+                "strokeWidth": 24,
+                "strokeDasharray": "804.53 24.88",
+                "transform": "rotate(-25 220 177)"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 220,
+                "cy": 177,
+                "r": 109,
+                "fill": "none",
+                "stroke": "#507e8b",
+                "strokeWidth": 1.5,
+                "strokeDasharray": "2 6"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M141 219V191Q141 173 163 173Q185 173 185 191V219Z M250 219V191Q250 173 272 173Q294 173 294 191V219Z",
+                "fill": "#6d95c2"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 163,
+                "cy": 155,
+                "r": 14,
+                "fill": "#a8c8f2"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 272,
+                "cy": 155,
+                "r": 14,
+                "fill": "#a8c8f2"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M191 223V177Q191 151 218 151Q245 151 245 177V223Z",
+                "fill": "#65dfbd"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 218,
+                "cy": 128,
+                "r": 18,
+                "fill": "#b7f3e0"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M362 108C389 97 410 78 425 55",
+                "fill": "none",
+                "stroke": "#f3bf83",
+                "strokeWidth": 2.5,
+                "strokeLinecap": "round",
+                "strokeDasharray": "4 6"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-departing-slice",
+        "content": {
+          "kind": "drawing",
+          "width": 50,
+          "height": 50,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M20 13A132 132 0 0 1 32.7 34.3",
+                "fill": "none",
+                "stroke": "#f3bf83",
+                "strokeWidth": 12
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-churn",
+        "content": {
+          "kind": "stat",
+          "value": 3,
+          "label": "Customers who left",
+          "suffix": "%",
+          "sizedBy": "box"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "m1-team",
+        "content": {
+          "kind": "drawing",
+          "width": 900,
+          "height": 480,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M129 405V296Q129 76 450 60Q771 76 771 296V405Z",
+                "fill": "#203c59",
+                "stroke": "#3d6080",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M92 179V219M72 199H112 M796 119V169M771 144H821 M698 59V87M684 73H712 M189 65V95M174 80H204",
+                "fill": "none",
+                "stroke": "#9bebd6",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M135 406V335Q138 278 230 274Q307 278 317 335V406Z",
+                    "fill": "#568bff"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M179 208Q172 148 224 145Q277 142 278 204L272 260H172Z",
+                    "fill": "#282743"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 211,
+                    "y": 251,
+                    "width": 32,
+                    "height": 42,
+                    "rx": 11,
+                    "fill": "#bb8067"
+                  }
+                },
+                {
+                  "tag": "ellipse",
+                  "attrs": {
+                    "rx": 43,
+                    "ry": 49,
+                    "cx": 226,
+                    "cy": 215,
+                    "fill": "#d69b7e"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M183 208Q178 165 211 157Q251 145 270 184Q241 201 216 176Q209 199 183 208Z",
+                    "fill": "#282743"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M210 216h1M242 216h1M217 235q10 9 20 0",
+                    "fill": "none",
+                    "stroke": "#58363e",
+                    "strokeWidth": 3.5,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M579 406V339Q586 278 671 275Q756 278 765 339V406Z",
+                    "fill": "#ad9af6"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 652,
+                    "y": 249,
+                    "width": 34,
+                    "height": 43,
+                    "rx": 11,
+                    "fill": "#e3a280"
+                  }
+                },
+                {
+                  "tag": "ellipse",
+                  "attrs": {
+                    "rx": 44,
+                    "ry": 50,
+                    "cx": 670,
+                    "cy": 214,
+                    "fill": "#f3ba98"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M625 209Q613 186 633 173Q639 151 661 158Q683 141 696 160Q721 161 719 187Q717 202 710 208Q703 182 682 187Q658 198 642 183Q642 201 625 209Z",
+                    "fill": "#5d3b4c"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M651 214h1M686 214h1M660 235q10 9 21 -1",
+                    "fill": "none",
+                    "stroke": "#623943",
+                    "strokeWidth": 3.5,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M313 406V327Q313 270 405 259H490Q582 275 585 327V406Z",
+                    "fill": "#65dfbd"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 431,
+                    "y": 231,
+                    "width": 40,
+                    "height": 49,
+                    "rx": 13,
+                    "fill": "#8f5447"
+                  }
+                },
+                {
+                  "tag": "ellipse",
+                  "attrs": {
+                    "rx": 52,
+                    "ry": 60,
+                    "cx": 451,
+                    "cy": 188,
+                    "fill": "#a96c58"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M400 185Q385 173 396 155Q393 137 411 132Q419 111 440 122Q456 107 470 122Q499 117 500 143Q515 156 502 183L487 161Q450 171 417 155Z",
+                    "fill": "#212439"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M428 188h1M472 188h1M436 213q15 13 30 0",
+                    "fill": "none",
+                    "stroke": "#432931",
+                    "strokeWidth": 4,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M403 358Q428 333 461 319L483 310Q491 307 495 312Q499 318 490 323L470 334L484 333Q492 333 492 339Q491 345 481 346L461 350L435 373Z",
+                    "fill": "#a96c58"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M337 369L405 350L440 376L406 406H337Z",
+                    "fill": "#40b99e"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M106 406H794",
+                "fill": "none",
+                "stroke": "#9bebd6",
+                "strokeWidth": 3,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "Three months checked off",
+        "kind": "key",
+        "states": {
+          "m1-stage": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "m1-quarter": {
+            "x": 210,
+            "y": 135,
+            "width": 1500,
+            "height": 800,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-revenue-art": {
+            "x": 115,
+            "y": 175,
+            "width": 1100,
+            "height": 770,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "A taller bar",
+        "kind": "key",
+        "states": {
+          "m1-stage": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "m1-revenue-art": {
+            "x": 115,
+            "y": 155,
+            "width": 1100,
+            "height": 770,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-revenue": {
+            "x": 1260,
+            "y": 385,
+            "width": 540,
+            "height": 290,
+            "opacity": 1
+          },
+          "m1-doorway": {
+            "x": 115,
+            "y": 155,
+            "width": 1100,
+            "height": 770,
+            "opacity": 0
+          },
+          "m1-arrivals": {
+            "x": 165,
+            "y": 425,
+            "width": 620,
+            "height": 300,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Through the open door",
+        "kind": "key",
+        "states": {
+          "m1-stage": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "m1-doorway": {
+            "x": 115,
+            "y": 155,
+            "width": 1100,
+            "height": 770,
+            "opacity": 1
+          },
+          "m1-arrivals": {
+            "x": 270,
+            "y": 399,
+            "width": 620,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-signups": {
+            "x": 1260,
+            "y": 385,
+            "width": 540,
+            "height": 290,
+            "opacity": 1
+          },
+          "m1-departing-slice": {
+            "x": 818,
+            "y": 354,
+            "width": 110,
+            "height": 110,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "Almost everyone stays",
+        "kind": "key",
+        "states": {
+          "m1-stage": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "m1-retention": {
+            "x": 115,
+            "y": 155,
+            "width": 1100,
+            "height": 770,
+            "opacity": 1
+          },
+          "m1-departing-slice": {
+            "x": 999,
+            "y": 239,
+            "width": 110,
+            "height": 110,
+            "opacity": 1
+          },
+          "m1-churn": {
+            "x": 1260,
+            "y": 385,
+            "width": 540,
+            "height": 290,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 270,
+            "y": 195,
+            "width": 1380,
+            "height": 736,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "A hand over the heart",
+        "kind": "key",
+        "states": {
+          "m1-stage": {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 210,
+            "y": 132,
+            "width": 1500,
+            "height": 800,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "From the numbers to the people",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-quarter": {
+            "start": 0,
+            "end": 0.38
+          },
+          "m1-revenue": {
+            "start": 0.32,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 0.8,
+        "ease": "arrive",
+        "path": "straight",
+        "timing": {
+          "m1-revenue-art": {
+            "start": 0,
+            "end": 0.38
+          },
+          "m1-revenue": {
+            "start": 0,
+            "end": 0.38
+          },
+          "m1-arrivals": {
+            "start": 0.27,
+            "end": 1
+          },
+          "m1-signups": {
+            "start": 0.38,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-doorway": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m1-arrivals": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m1-signups": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m1-retention": {
+            "start": 0.23,
+            "end": 0.68
+          },
+          "m1-departing-slice": {
+            "start": 0.48,
+            "end": 1
+          },
+          "m1-churn": {
+            "start": 0.54,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 1.1,
+        "ease": "arrive",
+        "path": "straight",
+        "timing": {
+          "m1-retention": {
+            "start": 0,
+            "end": 0.46
+          },
+          "m1-departing-slice": {
+            "start": 0,
+            "end": 0.46
+          },
+          "m1-churn": {
+            "start": 0,
+            "end": 0.46
+          },
+          "m1-team": {
+            "start": 0.26,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "It was a strong quarter."
+      },
+      {
+        "id": "m1-s2",
+        "text": "Revenue grew by 24 percent."
+      },
+      {
+        "id": "m1-s3",
+        "text": "1,200 new customers signed up."
+      },
+      {
+        "id": "m1-s4",
+        "text": "And fewer customers left us: only 3 percent this quarter."
+      },
+      {
+        "id": "m1-s5",
+        "text": "None of this happens without you. Thank you."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#568bff"
+    }
+  }
+}

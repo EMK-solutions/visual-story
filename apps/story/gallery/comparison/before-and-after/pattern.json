@@ -1,0 +1,32 @@
+{
+  "id": "GAL-COMP-01",
+  "title": "Before and after",
+  "group": "Comparison",
+  "phase": "G1",
+  "useCase": null,
+  "about": "The old way against the new way, side by side.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "a",
+      "label": "Sol's draft",
+      "style": "calm",
+      "file": "a.spec.md",
+      "source": "gpt-6.2-sol, run run-20261215-113132-gal-comp-01 of set gallery-g1"
+    },
+    {
+      "id": "b",
+      "label": "Best today, by hand (spec)",
+      "style": "guided",
+      "file": "b.spec.md",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "e",
+      "label": "Free by gpt-6.2-sol, with drawings, revised after the judge",
+      "style": "cinematic",
+      "file": "e-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run GR.7: first draft test-runs/gallery-free/before-and-after-gpt-6.2-sol-2026-12-15T13-38-35.897Z.json; judge test-runs/gallery-judge/2026-12-15T13-40-54.696Z/GAL-COMP-01/e0/judge.json; revision test-runs/gallery-free/before-and-after-gpt-6.2-sol-2026-12-15T13-43-34.846Z.json"
+    }
+  ]
+}

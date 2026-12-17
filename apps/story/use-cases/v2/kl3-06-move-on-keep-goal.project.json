@@ -1,0 +1,689 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-goal",
+        "content": {
+          "kind": "stat",
+          "value": 10000,
+          "label": "trees to plant",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "raised"
+        }
+      },
+      {
+        "id": "m1-grove",
+        "content": {
+          "kind": "drawing",
+          "width": 1000,
+          "height": 800,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 530,
+                "cy": 396,
+                "r": 374,
+                "fill": "#163c43"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 688,
+                "cy": 231,
+                "r": 78,
+                "fill": "#ffd68c"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M172 502 Q339 302 554 469 T880 462 C846 635 705 770 530 770 C350 770 212 659 172 502Z",
+                "fill": "#245855"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M192 560 Q389 422 575 553 T860 548 C797 686 686 770 530 770 C375 770 246 682 192 560Z",
+                "fill": "#307369"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M320 558V389 M721 574V401 M808 547V421",
+                "fill": "none",
+                "stroke": "#263e3e",
+                "strokeWidth": 14,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M243 487L320 335L398 487Z M647 511L721 350L795 511Z M750 480L808 365L866 480Z",
+                "fill": "#6abf92"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 193,
+                "ry": 35,
+                "cx": 518,
+                "cy": 692,
+                "fill": "#245855"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M516 686V337",
+                "fill": "none",
+                "stroke": "#a46e54",
+                "strokeWidth": 29,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M515 160L626 339H590L664 448H620L696 566H336L408 448H368L441 339H406Z",
+                "fill": "url(#canopy)"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M515 160L406 339H441L368 448H408L336 566H515Z",
+                "fill": "#c9f4ac",
+                "fillOpacity": 0.24
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M273 636l-15-25m15 25l12-21M738 643l-15-22m15 22l15-28M643 725l-12-22m12 22l13-18",
+                "fill": "none",
+                "stroke": "#9cdca3",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "canopy",
+              "kind": "linear",
+              "x1": 0,
+              "y1": 0,
+              "x2": 1,
+              "y2": 1,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#b4ef9e"
+                },
+                {
+                  "offset": 1,
+                  "color": "#39ad87"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-3",
+        "content": {
+          "kind": "stat",
+          "value": 3,
+          "label": "funding sources",
+          "sizedBy": "box"
+        }
+      },
+      {
+        "id": "m2-funding-sources",
+        "content": {
+          "kind": "text",
+          "text": "Funding sources"
+        }
+      },
+      {
+        "id": "m2-schools",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m2-schools-icon",
+          "titleId": "m2-schools-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 341
+        }
+      },
+      {
+        "id": "m2-schools-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:graduation-cap"
+        },
+        "parentId": "m2-schools"
+      },
+      {
+        "id": "m2-schools-title",
+        "content": {
+          "kind": "text",
+          "text": "Schools",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m2-schools"
+      },
+      {
+        "id": "m2-local-companies",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m2-local-companies-icon",
+          "titleId": "m2-local-companies-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 341
+        }
+      },
+      {
+        "id": "m2-local-companies-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:building-2"
+        },
+        "parentId": "m2-local-companies"
+      },
+      {
+        "id": "m2-local-companies-title",
+        "content": {
+          "kind": "text",
+          "text": "Local companies",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m2-local-companies"
+      },
+      {
+        "id": "m2-monthly-donors",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m2-monthly-donors-icon",
+          "titleId": "m2-monthly-donors-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 341
+        }
+      },
+      {
+        "id": "m2-monthly-donors-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:calendar-heart"
+        },
+        "parentId": "m2-monthly-donors"
+      },
+      {
+        "id": "m2-monthly-donors-title",
+        "content": {
+          "kind": "text",
+          "text": "Monthly donors",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m2-monthly-donors"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "A future forest",
+        "kind": "key",
+        "states": {
+          "m1-goal": {
+            "x": 108,
+            "y": 370,
+            "width": 620,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-grove": {
+            "x": 760,
+            "y": 100,
+            "width": 1100,
+            "height": 880,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-mixed-story-2-s1",
+        "title": "funding sources",
+        "states": {
+          "m2-3": {
+            "x": 3501,
+            "y": 190.00000000000006,
+            "width": 1158,
+            "height": 700,
+            "opacity": 1,
+            "value": 3,
+            "counting": true
+          },
+          "m2-funding-sources": {
+            "x": 3805.2366764418375,
+            "y": 173.34107526881724,
+            "width": 549.5266471163246,
+            "height": 113.41075268817207,
+            "opacity": 0
+          },
+          "m2-schools": {
+            "x": 3216,
+            "y": 691.1734115347019,
+            "width": 549.3333333333334,
+            "height": 431.7341153470186,
+            "opacity": 0
+          },
+          "m2-schools-icon": {
+            "x": 0.32404692082111436,
+            "y": 0.1044776119402985,
+            "width": 0.3519061583577713,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-schools-title": {
+            "x": 0.07038123167155426,
+            "y": 0.6567164179104478,
+            "width": 0.8592375366568915,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-mixed-story-2-s2",
+        "title": "Schools",
+        "kind": "interim",
+        "states": {
+          "m2-3": {
+            "x": 3501,
+            "y": 190.00000000000006,
+            "width": 1158,
+            "height": 700,
+            "opacity": 0,
+            "value": 3
+          },
+          "m2-funding-sources": {
+            "x": 3805.2366764418375,
+            "y": 105.29462365591398,
+            "width": 549.5266471163246,
+            "height": 113.41075268817207,
+            "opacity": 1
+          },
+          "m2-schools": {
+            "x": 3216,
+            "y": 432.13294232649076,
+            "width": 549.3333333333334,
+            "height": 431.7341153470186,
+            "opacity": 1
+          },
+          "m2-schools-icon": {
+            "x": 0.32404692082111436,
+            "y": 0.1044776119402985,
+            "width": 0.3519061583577713,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-schools-title": {
+            "x": 0.07038123167155426,
+            "y": 0.6567164179104478,
+            "width": 0.8592375366568915,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-local-companies": {
+            "x": 3805.3333333333335,
+            "y": 691.1734115347019,
+            "width": 549.3333333333334,
+            "height": 431.7341153470186,
+            "opacity": 0
+          },
+          "m2-local-companies-icon": {
+            "x": 0.32404692082111436,
+            "y": 0.1044776119402985,
+            "width": 0.3519061583577713,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-local-companies-title": {
+            "x": 0.07038123167155426,
+            "y": 0.6567164179104478,
+            "width": 0.8592375366568915,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-mixed-story-2-s3",
+        "title": "Local companies",
+        "kind": "interim",
+        "states": {
+          "m2-funding-sources": {
+            "x": 3805.2366764418375,
+            "y": 105.29462365591398,
+            "width": 549.5266471163246,
+            "height": 113.41075268817207,
+            "opacity": 1
+          },
+          "m2-schools": {
+            "x": 3216,
+            "y": 432.13294232649076,
+            "width": 549.3333333333334,
+            "height": 431.7341153470186,
+            "opacity": 1
+          },
+          "m2-local-companies": {
+            "x": 3805.3333333333335,
+            "y": 432.13294232649076,
+            "width": 549.3333333333334,
+            "height": 431.7341153470186,
+            "opacity": 1
+          },
+          "m2-schools-icon": {
+            "x": 0.32404692082111436,
+            "y": 0.1044776119402985,
+            "width": 0.3519061583577713,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-schools-title": {
+            "x": 0.07038123167155426,
+            "y": 0.6567164179104478,
+            "width": 0.8592375366568915,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-local-companies-icon": {
+            "x": 0.32404692082111436,
+            "y": 0.1044776119402985,
+            "width": 0.3519061583577713,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-local-companies-title": {
+            "x": 0.07038123167155426,
+            "y": 0.6567164179104478,
+            "width": 0.8592375366568915,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-monthly-donors": {
+            "x": 4394.666666666667,
+            "y": 691.1734115347019,
+            "width": 549.3333333333334,
+            "height": 431.7341153470186,
+            "opacity": 0
+          },
+          "m2-monthly-donors-icon": {
+            "x": 0.32404692082111436,
+            "y": 0.1044776119402985,
+            "width": 0.3519061583577713,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-monthly-donors-title": {
+            "x": 0.07038123167155426,
+            "y": 0.6567164179104478,
+            "width": 0.8592375366568915,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-mixed-story-2-s4",
+        "title": "Monthly donors",
+        "states": {
+          "m2-funding-sources": {
+            "x": 3805.2366764418375,
+            "y": 105.29462365591398,
+            "width": 549.5266471163246,
+            "height": 113.41075268817207,
+            "opacity": 1
+          },
+          "m2-schools": {
+            "x": 3216,
+            "y": 432.13294232649076,
+            "width": 549.3333333333334,
+            "height": 431.7341153470186,
+            "opacity": 1
+          },
+          "m2-local-companies": {
+            "x": 3805.3333333333335,
+            "y": 432.13294232649076,
+            "width": 549.3333333333334,
+            "height": 431.7341153470186,
+            "opacity": 1
+          },
+          "m2-monthly-donors": {
+            "x": 4394.666666666667,
+            "y": 432.13294232649076,
+            "width": 549.3333333333334,
+            "height": 431.7341153470186,
+            "opacity": 1
+          },
+          "m2-schools-icon": {
+            "x": 0.32404692082111436,
+            "y": 0.1044776119402985,
+            "width": 0.3519061583577713,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-schools-title": {
+            "x": 0.07038123167155426,
+            "y": 0.6567164179104478,
+            "width": 0.8592375366568915,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-local-companies-icon": {
+            "x": 0.32404692082111436,
+            "y": 0.1044776119402985,
+            "width": 0.3519061583577713,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-local-companies-title": {
+            "x": 0.07038123167155426,
+            "y": 0.6567164179104478,
+            "width": 0.8592375366568915,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m2-monthly-donors-icon": {
+            "x": 0.32404692082111436,
+            "y": 0.1044776119402985,
+            "width": 0.3519061583577713,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m2-monthly-donors-title": {
+            "x": 0.07038123167155426,
+            "y": 0.6567164179104478,
+            "width": 0.8592375366568915,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-mixed-story-2-scene-1"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "The planting goal",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          }
+        ]
+      },
+      "m2-mixed-story-2-scene-1": {
+        "id": "m2-mixed-story-2-scene-1",
+        "title": "Funding sources",
+        "beats": [
+          {
+            "id": "m2-mixed-story-2-beat-1",
+            "snapshotId": "m2-mixed-story-2-s1",
+            "speechSegmentId": "m2-mixed-story-2-seg-1"
+          },
+          {
+            "id": "m2-mixed-story-2-beat-2",
+            "snapshotId": "m2-mixed-story-2-s2",
+            "speechSegmentId": "m2-mixed-story-2-seg-2"
+          },
+          {
+            "id": "m2-mixed-story-2-beat-3",
+            "snapshotId": "m2-mixed-story-2-s3",
+            "speechSegmentId": "m2-mixed-story-2-seg-3"
+          },
+          {
+            "id": "m2-mixed-story-2-beat-4",
+            "snapshotId": "m2-mixed-story-2-s4",
+            "speechSegmentId": "m2-mixed-story-2-seg-4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m2-mixed-story-2-tx-1",
+        "fromSnapshotId": "m2-mixed-story-2-s1",
+        "toSnapshotId": "m2-mixed-story-2-s2",
+        "durationSeconds": 1.5,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m2-3": {
+            "start": 0,
+            "end": 0.5
+          },
+          "m2-funding-sources": {
+            "start": 0.25,
+            "end": 0.85
+          },
+          "m2-schools": {
+            "start": 0.25,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-mixed-story-2-tx-2",
+        "fromSnapshotId": "m2-mixed-story-2-s2",
+        "toSnapshotId": "m2-mixed-story-2-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m2-mixed-story-2-tx-3",
+        "fromSnapshotId": "m2-mixed-story-2-s3",
+        "toSnapshotId": "m2-mixed-story-2-s4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m2-mixed-story-2-s1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Our goal: plant ten thousand trees!"
+      },
+      {
+        "id": "m2-mixed-story-2-seg-1",
+        "text": "Now, here are the three funding sources!"
+      },
+      {
+        "id": "m2-mixed-story-2-seg-2",
+        "text": "Schools are one source."
+      },
+      {
+        "id": "m2-mixed-story-2-seg-3",
+        "text": "Local companies are another."
+      },
+      {
+        "id": "m2-mixed-story-2-seg-4",
+        "text": "And monthly donors make up the third."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#38a98d"
+    }
+  }
+}

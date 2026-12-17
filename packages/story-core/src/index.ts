@@ -9,6 +9,7 @@ export type {
   CustomIcon,
   Element,
   ElementFit,
+  ElementLook,
   ElementFrameState,
   ElementState,
   Frame,
@@ -81,7 +82,7 @@ export type { ValidationResult } from './validate';
 export { DEFAULT_WORDS_PER_MINUTE, MIN_SPEECH_SECONDS, estimateSpeechSeconds, joinLines, lineSegments, segmentIdsOf, segmentSeconds, speechReader } from './speech';
 export type { SpeechEstimateOptions, SpokenSegments } from './speech';
 export { keySnapshotGroups, nextStop, previousStop, stillTime, stopTime, storylineOutline } from './outline';
-export type { KeySnapshotGroup, OutlineBeat, OutlineScene, StorylineOutline } from './outline';
+export type { KeySnapshotGroup, OutlineBeat, OutlinePass, OutlineScene, StorylineOutline } from './outline';
 export { assertFrameParents, subframesOf } from './frames';
 export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';
 export { blendedMenuOpacity, choiceForTrigger, choiceSnapshot, menuForSnapshot, menuOpacity, menuSwapMotion, sceneMenu } from './menu';
@@ -118,6 +119,7 @@ export {
 } from './fixtures/chapters';
 export { POINT_SNAPSHOTS, pointsPreset, pointsStory } from './fixtures/points';
 export { beyondSlidesStory } from './fixtures/beyond-slides';
+export { goldWarehouseStory } from './fixtures/gold-warehouse';
 export { columnZoomStory, rowGrowthStory } from './fixtures/sequence-demos';
 export {
   branchStory,
@@ -135,7 +137,7 @@ export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 export { MAX_MAP_ZOOM, MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
 export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
-export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, textFont } from './verbs/children';
+export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, textFont, textWidth, withChildren } from './verbs/children';
 export type { CompositeLayout } from './verbs/children';
 export { STOP_TEXT_MARGIN, towardsDot } from './verbs/stop-card';
 export { FIRST_LINE_MARGIN, SECOND_LINE, drawnAlignOf, shareUnderIcon, underIcon } from './verbs/icon-top-text';
@@ -181,8 +183,8 @@ export { entryBox, exitBox, staggerWindows } from './verbs/common';
 export type { Area, Enter, EnterStyle, Entrance, Exit, ExitStyle, MotionContext, Origin, RevealKeys } from './verbs/common';
 export { countsUp } from './verbs/counting';
 export { STATUS_WORDS } from './verbs/features/status';
-export { STAT_CAPTION_FONT, STAT_HEIGHT, STAT_MOST, STAT_NUMBER_FONT, STAT_SIDE, measureStat, statHeight, statText } from './verbs/stat-size';
-export type { StatContent, StatMeasure } from './verbs/stat-size';
+export { STAT_CAPTION_FONT, STAT_HEIGHT, STAT_MOST, STAT_NUMBER_FONT, STAT_SIDE, measureStat, statFit, statHeight, statText } from './verbs/stat-size';
+export type { StatContent, StatFit, StatMeasure } from './verbs/stat-size';
 export { formatStat, parseStat } from './verbs/stat-value';
 export type { ParsedStat, StatFormat } from './verbs/stat-value';
 export { start } from './verbs/start';
@@ -205,7 +207,7 @@ export type { Direction, TravelStep } from './verbs/travel';
 export { ScriptError, agentScriptJsonSchema, agentScriptSchema, applyVerb, compileScript, parseScript, storyScriptSchema } from './verbs/script';
 export type { ScriptScene, StepTrace, StoryScript, VerbStep } from './verbs/script';
 export { cameraMovesStory, quarterlyReviewStory, verbsDemoStory } from './fixtures/verb-demos';
-export { USE_CASE_DEMO_IDS, useCaseStory } from './fixtures/use-case-demos';
+export { USE_CASE_DEMO_IDS, useCaseSpec, useCaseStory } from './fixtures/use-case-demos';
 export type { UseCaseDemoId } from './fixtures/use-case-demos';
 export { BASELINE_INSTRUCTIONS, OUTLINE_INSTRUCTIONS, check as checkScriptReply, generateScript, outlineShapeIssues } from './verbs/generate';
 export type { ChatFn, ChatMessage, GenerateInput, GenerateOptions, GenerateResult, GenerateSettings } from './verbs/generate';
@@ -238,6 +240,8 @@ export { generateSpecFromNarration, narrationRequest, spokenSeconds } from './ve
 export type { GenerateFromNarrationOptions } from './verbs/generate-narration';
 export { LONG_STILL_SECONDS, MIN_SECONDS_PER_ITEM, stepTimes, timeHints } from './verbs/narration-times';
 export type { StepTime } from './verbs/narration-times';
+export { varietyReport } from './verbs/variety-report';
+export type { VarietyReport, VarietyChange, VarietyStill, ChangeKind, CameraMove, ScriptCounts, SpecCounts } from './verbs/variety-report';
 export { narrationReport } from './verbs/narration-report';
 export type { NarrationReport } from './verbs/narration-report';
 export { spokenSegments } from './verbs/segment-marks';
@@ -303,3 +307,8 @@ export { captionAt, captionParts, MAX_CAPTION_WORDS } from './voice/captions';
 export type { Caption } from './voice/captions';
 export { splitSegments, segmentTimes } from './voice/narration';
 export type { ScriptSegment, TimedSegment } from './voice/narration';
+export { isSceneLine, maskSceneLines, scenePlan, sceneRequest, spokenScript } from './voice/scene-notes';
+export type { SceneNote, ScenePlan } from './voice/scene-notes';
+export { DRAWING_LIMITS, DRAWING_TAGS, drawingContentSchema, drawingIssues, drawingReveal, gradientLink, scopedGradientId, toneOfColour } from './drawing';
+export type { DrawingAttrs, DrawingContent, DrawingGradient, DrawingGradientStop, DrawingNode, DrawingTag } from './drawing';
+export { countBucket, frameLabels, type Arrangement as FrameArrangement, type ElementType, type FrameLabels, type FrameRole, type MoveIn } from './frame-labels';

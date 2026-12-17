@@ -77,6 +77,8 @@ export function contentDetail(content: SlotContent): string {
       return `${content.fromId} → ${content.toId}${content.flow ? ' (flow)' : ''}`;
     case 'path':
       return `${content.points.length} points`;
+    case 'drawing':
+      return `${content.parts.length} parts`;
     case 'plate':
       return '';
     case 'group':

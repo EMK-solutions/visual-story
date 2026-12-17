@@ -1,0 +1,25 @@
+{
+  "id": "GAL-UC-16",
+  "title": "Old way and new way",
+  "group": "Use cases (mixed mode)",
+  "phase": "MX",
+  "useCase": "kl5-08-compare-old-new",
+  "about": "v1 is the story of the player today; the other versions are mixed-mode drafts of the same words.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "v1",
+      "label": "v1, the player today",
+      "style": "guided",
+      "fixture": "kl5-08-compare-old-new",
+      "source": "storyboard spec of the KL rounds, or a voice demo"
+    },
+    {
+      "id": "free-first",
+      "label": "Mixed, free-first",
+      "style": "cinematic",
+      "file": "free-first-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/kl5-08-compare-old-new-free-first-gpt-6.2-sol-2026-12-15T17-33-18.752Z.json"
+    }
+  ]
+}

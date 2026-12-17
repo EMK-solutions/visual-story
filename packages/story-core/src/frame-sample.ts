@@ -38,10 +38,20 @@ export function typed(frame: ElementFrameState, isTyping: boolean, letters: numb
   return isTyping && letters < 1 ? { ...frame, letters } : frame;
 }
 
-/** A counting number has reached its value at this share of its still's hold, before the line ends. */
+/** A counting number has reached its value at this share of its still's hold at the latest, before the line ends. */
 export const COUNTING_SHARE = 0.6;
 
+/** A counting number counts for this long, whatever its value and however long the line is: quick, and the same in every story. */
+export const COUNTING_SECONDS = 1;
+
+/** Share of a count done `elapsed` seconds into a hold whose first segment lasts `segmentSeconds`. */
+export function countedShare(elapsed: number, segmentSeconds: number): number {
+  const seconds = Math.min(COUNTING_SECONDS, COUNTING_SHARE * segmentSeconds);
+  return seconds <= 0 ? 1 : Math.max(0, elapsed / seconds);
+}
+
 /** A counting stat shows this share of its value, eased as a move is. `progress` is that of the count, over its share of the hold. */
-export function counting(frame: ElementFrameState, isCounting: boolean, progress: number): ElementFrameState {
-  return isCounting && progress < 1 ? { ...frame, counted: easeProgress('settle', progress) } : frame;
+export function counting(frame: ElementFrameState, isCounting: boolean, progress: number, countFrom?: number): ElementFrameState {
+  if (!isCounting || progress >= 1) return frame;
+  return { ...frame, counted: easeProgress('settle', progress), ...(countFrom != null ? { countFrom } : {}) };
 }

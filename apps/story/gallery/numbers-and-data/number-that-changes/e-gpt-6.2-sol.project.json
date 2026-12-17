@@ -1,0 +1,888 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "free-story",
+    "elements": [
+      {
+        "id": "board",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 920,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1760,
+                "height": 920,
+                "rx": 48,
+                "fill": "#f7f5ef"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 2,
+                "width": 1756,
+                "height": 916,
+                "rx": 46,
+                "fill": "none",
+                "stroke": "#e2ded4",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 92,
+                "y": 481,
+                "width": 1576,
+                "height": 342,
+                "rx": 30,
+                "fill": "#eeece5"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "customer",
+        "content": {
+          "kind": "drawing",
+          "width": 184,
+          "height": 184,
+          "parts": [
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 92,
+                "cy": 92,
+                "r": 89,
+                "fill": "#e4e8ee"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M26 151 C36 123 56 116 78 111 H106 C129 117 149 124 158 151 C142 169 119 181 92 181 C65 181 42 169 26 151Z",
+                "fill": "#496087"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M78 94 H106 V118 Q92 139 78 118 Z",
+                "fill": "#b7795d"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M52 68 C52 41 69 28 92 28 C118 28 133 43 132 70 L124 94 H60Z",
+                "fill": "#243049"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M62 69 C76 68 88 61 96 50 C104 60 114 66 123 67 V80 C123 100 108 114 92 114 C76 114 62 100 62 80Z",
+                "fill": "#d99875"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 81,
+                "cy": 78,
+                "r": 3,
+                "fill": "#243049"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 105,
+                "cy": 78,
+                "r": 3,
+                "fill": "#243049"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M85 93 Q92 99 100 93",
+                "fill": "none",
+                "stroke": "#773e38",
+                "strokeWidth": 3,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "invoice",
+        "content": {
+          "kind": "drawing",
+          "width": 264,
+          "height": 328,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M27 25 H176 L253 102 V291 Q253 321 223 321 H43 Q14 321 14 292 V45 Q14 25 27 25Z",
+                "fill": "#d8ddd8"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M34 11 H172 L243 82 V281 Q243 306 218 306 H36 Q12 306 12 282 V34 Q12 11 34 11Z",
+                "fill": "#ffffff",
+                "stroke": "#354864",
+                "strokeWidth": 6,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M172 11 V66 Q172 82 188 82 H243Z",
+                "fill": "#d6ece4",
+                "stroke": "#354864",
+                "strokeWidth": 6,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 78,
+                "cy": 80,
+                "r": 34,
+                "fill": "#17695a"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M86 67 H75 A6.5 6.5 0 0 0 75 80 H81 A6.5 6.5 0 0 1 81 93 H70 M78 61 V99",
+                "fill": "none",
+                "stroke": "#ffffff",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M45 143 H133 M45 170 H117 M45 197 H127 M165 143 H204 M174 170 H204 M165 197 H199",
+                "fill": "none",
+                "stroke": "#73849a",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M45 223 H204",
+                "fill": "none",
+                "stroke": "#cdd6de",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 135,
+                "y": 244,
+                "width": 69,
+                "height": 26,
+                "rx": 9,
+                "fill": "#d6ece4"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "startMarker",
+        "content": {
+          "kind": "drawing",
+          "width": 24,
+          "height": 48,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 0 V31",
+                "fill": "none",
+                "stroke": "#495b6d",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 12,
+                "cy": 38,
+                "r": 8,
+                "fill": "#f7f5ef",
+                "stroke": "#495b6d",
+                "strokeWidth": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "arrivalMarker",
+        "content": {
+          "kind": "drawing",
+          "width": 24,
+          "height": 48,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 0 V31",
+                "fill": "none",
+                "stroke": "#495b6d",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 12,
+                "cy": 38,
+                "r": 8,
+                "fill": "#f7f5ef",
+                "stroke": "#495b6d",
+                "strokeWidth": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "dayScale",
+        "content": {
+          "kind": "drawing",
+          "width": 1448,
+          "height": 208,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 40,
+                "y": 0,
+                "width": 1368,
+                "height": 72,
+                "fill": "#e1e0d9"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M40 0H192V72H40Z M344 0H496V72H344Z M648 0H800V72H648Z M952 0H1104V72H952Z M1256 0H1408V72H1256Z",
+                "fill": "#e9e7df"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M40 0V89 M192 0V83 M344 0V89 M496 0V83 M648 0V83 M800 0V83 M952 0V83 M1104 0V83 M1256 0V83 M1408 0V89",
+                "fill": "none",
+                "stroke": "#8b9191",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M40 72 H1408",
+                "fill": "none",
+                "stroke": "#586773",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 40,
+                "y": 139,
+                "fill": "#354864",
+                "fontSize": 46,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "0"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 344,
+                "y": 139,
+                "fill": "#354864",
+                "fontSize": 46,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "2"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1408,
+                "y": 139,
+                "fill": "#354864",
+                "fontSize": 46,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "9"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 724,
+                "y": 178,
+                "fill": "#495b6d",
+                "fontSize": 46,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Days"
+            }
+          ]
+        }
+      },
+      {
+        "id": "oldSpan",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "newSpan",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "oldHeadline",
+        "content": {
+          "kind": "text",
+          "text": "9 days",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "primary",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "newHeadline",
+        "content": {
+          "kind": "text",
+          "text": "New flow: 2 days",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "positive",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "previous",
+        "content": {
+          "kind": "text",
+          "text": "Previous: 9 days",
+          "style": "caption",
+          "align": "right"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "savedBracket",
+        "content": {
+          "kind": "drawing",
+          "width": 1064,
+          "height": 90,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M4 84V77 Q4 46 32 46H502 Q532 46 532 16 Q532 46 562 46H1032 Q1060 46 1060 77V84",
+                "fill": "none",
+                "stroke": "#17695a",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "savingsHeadline",
+        "content": {
+          "kind": "text",
+          "text": "7 days sooner",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "positive",
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "savingsSubtitle",
+        "content": {
+          "kind": "text",
+          "text": "on every first invoice",
+          "style": "body",
+          "align": "center"
+        },
+        "tone": "primary"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Nine-day baseline",
+        "kind": "key",
+        "states": {
+          "board": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "customer": {
+            "x": 188,
+            "y": 365,
+            "width": 184,
+            "height": 184,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 1555.6,
+            "y": 319.4,
+            "width": 184.8,
+            "height": 229.6,
+            "opacity": 1
+          },
+          "startMarker": {
+            "x": 268,
+            "y": 549,
+            "width": 24,
+            "height": 48,
+            "opacity": 1
+          },
+          "arrivalMarker": {
+            "x": 1636,
+            "y": 549,
+            "width": 24,
+            "height": 48,
+            "opacity": 1
+          },
+          "dayScale": {
+            "x": 240,
+            "y": 621,
+            "width": 1448,
+            "height": 208,
+            "opacity": 1
+          },
+          "oldSpan": {
+            "x": 280,
+            "y": 597,
+            "width": 1368,
+            "height": 24,
+            "opacity": 1
+          },
+          "newSpan": {
+            "x": 280,
+            "y": 597,
+            "width": 304,
+            "height": 24,
+            "opacity": 0
+          },
+          "oldHeadline": {
+            "x": 564,
+            "y": 158,
+            "width": 800,
+            "height": 180,
+            "opacity": 1
+          },
+          "newHeadline": {
+            "x": 140,
+            "y": 158,
+            "width": 888,
+            "height": 160,
+            "opacity": 0
+          },
+          "previous": {
+            "x": 1228,
+            "y": 210,
+            "width": 420,
+            "height": 96,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "Two days on the same scale",
+        "kind": "key",
+        "states": {
+          "board": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "customer": {
+            "x": 188,
+            "y": 365,
+            "width": 184,
+            "height": 184,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 491.6,
+            "y": 319.4,
+            "width": 184.8,
+            "height": 229.6,
+            "opacity": 1
+          },
+          "startMarker": {
+            "x": 268,
+            "y": 549,
+            "width": 24,
+            "height": 48,
+            "opacity": 1
+          },
+          "arrivalMarker": {
+            "x": 572,
+            "y": 549,
+            "width": 24,
+            "height": 48,
+            "opacity": 1
+          },
+          "dayScale": {
+            "x": 240,
+            "y": 621,
+            "width": 1448,
+            "height": 208,
+            "opacity": 1
+          },
+          "oldSpan": {
+            "x": 280,
+            "y": 597,
+            "width": 304,
+            "height": 24,
+            "opacity": 0
+          },
+          "newSpan": {
+            "x": 280,
+            "y": 597,
+            "width": 304,
+            "height": 24,
+            "opacity": 1
+          },
+          "oldHeadline": {
+            "x": 564,
+            "y": 158,
+            "width": 800,
+            "height": 180,
+            "opacity": 0
+          },
+          "newHeadline": {
+            "x": 140,
+            "y": 158,
+            "width": 888,
+            "height": 160,
+            "opacity": 1
+          },
+          "previous": {
+            "x": 1228,
+            "y": 210,
+            "width": 420,
+            "height": 96,
+            "opacity": 0.83
+          },
+          "savedBracket": {
+            "x": 584,
+            "y": 554,
+            "width": 1064,
+            "height": 90,
+            "opacity": 0,
+            "draw": 0
+          },
+          "savingsHeadline": {
+            "x": 706,
+            "y": 158,
+            "width": 820,
+            "height": 170,
+            "opacity": 0
+          },
+          "savingsSubtitle": {
+            "x": 706,
+            "y": 328,
+            "width": 820,
+            "height": 100,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p3",
+        "title": "The seven-day difference",
+        "kind": "key",
+        "states": {
+          "board": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 920,
+            "opacity": 1
+          },
+          "customer": {
+            "x": 188,
+            "y": 365,
+            "width": 184,
+            "height": 184,
+            "opacity": 1
+          },
+          "invoice": {
+            "x": 491.6,
+            "y": 319.4,
+            "width": 184.8,
+            "height": 229.6,
+            "opacity": 1
+          },
+          "startMarker": {
+            "x": 268,
+            "y": 549,
+            "width": 24,
+            "height": 48,
+            "opacity": 1
+          },
+          "arrivalMarker": {
+            "x": 572,
+            "y": 549,
+            "width": 24,
+            "height": 48,
+            "opacity": 1
+          },
+          "dayScale": {
+            "x": 240,
+            "y": 621,
+            "width": 1448,
+            "height": 208,
+            "opacity": 1
+          },
+          "newSpan": {
+            "x": 280,
+            "y": 597,
+            "width": 304,
+            "height": 24,
+            "opacity": 1
+          },
+          "newHeadline": {
+            "x": 140,
+            "y": 158,
+            "width": 888,
+            "height": 160,
+            "opacity": 0
+          },
+          "previous": {
+            "x": 1228,
+            "y": 210,
+            "width": 420,
+            "height": 96,
+            "opacity": 0
+          },
+          "savedBracket": {
+            "x": 600,
+            "y": 527,
+            "width": 1048,
+            "height": 88.6466,
+            "opacity": 1,
+            "draw": 1
+          },
+          "savingsHeadline": {
+            "x": 706,
+            "y": 158,
+            "width": 820,
+            "height": 170,
+            "opacity": 1
+          },
+          "savingsSubtitle": {
+            "x": 706,
+            "y": 328,
+            "width": 820,
+            "height": 100,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "The first invoice",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.35,
+        "ease": "arrive",
+        "path": "straight",
+        "timing": {
+          "oldHeadline": {
+            "start": 0,
+            "end": 0.24
+          },
+          "invoice": {
+            "start": 0,
+            "end": 0.86
+          },
+          "arrivalMarker": {
+            "start": 0,
+            "end": 0.86
+          },
+          "oldSpan": {
+            "start": 0,
+            "end": 0.86
+          },
+          "newSpan": {
+            "start": 0.5,
+            "end": 0.86
+          },
+          "newHeadline": {
+            "start": 0.29,
+            "end": 0.78
+          },
+          "previous": {
+            "start": 0.63,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 1.1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "newHeadline": {
+            "start": 0,
+            "end": 0.25
+          },
+          "previous": {
+            "start": 0,
+            "end": 0.25
+          },
+          "savedBracket": {
+            "start": 0.24,
+            "end": 0.83
+          },
+          "savingsHeadline": {
+            "start": 0.32,
+            "end": 0.76
+          },
+          "savingsSubtitle": {
+            "start": 0.57,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Today, a new customer waits nine days for their first invoice."
+      },
+      {
+        "id": "s2",
+        "text": "With the new billing flow, they wait two."
+      },
+      {
+        "id": "s3",
+        "text": "Seven days sooner, every time."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#354864",
+      "positive": "#17695a"
+    }
+  }
+}

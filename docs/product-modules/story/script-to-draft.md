@@ -128,6 +128,18 @@ Examples, with the cuts marked ¦:
 
 Sentences without a capital letter after the point are not cut ("iPhone sales grew. iPads did not."); a line break helps. The code is `splitSegments` in `packages/story-core/src/voice/narration.ts`; `segmentTimes` gives each segment its start from a transcript, and a segment that was not heard a guessed time between its neighbours.
 
+## Scenes the author describes — `Done`
+
+A script may carry the author's scenes beside its words. A line `# Title` starts a scene; lines `> …` under it say what the author expects to see in it. Neither is spoken: the voice, the segments and their times see only the other lines, and words before the first heading belong to the first scene.
+
+```
+# October: planned against done
+> A Kanban board with three columns: Planned, In progress, Done.
+Here is our team's board for the November planning.
+```
+
+The model that drafts the animation gets the scenes with the segments each one speaks (`scenePlan`, `sceneRequest` in `packages/story-core/src/voice/scene-notes.ts`) and makes exactly these scenes; how each looks and moves stays its choice. In the lab this works in the script box of *Draft animation*. In mixed mode (`mixed-agent`, `scenes` in the request) an answer with other scenes gets a fault and is asked again; a use case of a gallery group gives its scenes in `words.scenes.md` beside its words (`mixed-run` sends them and names the version `…-scenes`). Later a model may propose the scenes for a script.
+
 ## Left for the fine-tuning plan
 
 Not planned here, kept in the [roadmap](./roadmap.md#from-script-to-draft):

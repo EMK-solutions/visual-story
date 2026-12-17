@@ -1,0 +1,11 @@
+{
+  "id": "GAL-BIZ-15",
+  "title": "Approving a purchase",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A business process, written as a presenter would say it.",
+  "style": "Approval flow for all employees: one request branching by amount to three approvers; the branch most requests take is the widest.",
+  "words": "words.narration.md",
+  "versions": []
+}

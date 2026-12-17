@@ -1,0 +1,26 @@
+{
+  "id": "GAL-BIZ-01",
+  "title": "Monthly support review",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
+  "style": "Dashboard for a monthly team review: four figures in a tidy grid, then one of them as a six-month trend. One colour for better, one for worse. No illustrations.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0",
+      "label": "Mixed, l0",
+      "style": "cinematic",
+      "file": "l0-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0, test-runs/mixed/monthly-support-review-l0-gpt-6.2-sol-2026-12-16T09-45-16.133Z.json"
+    },
+    {
+      "id": "l0-by-content",
+      "label": "Mixed, l0-by-content",
+      "style": "cinematic",
+      "file": "l0-by-content-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content, test-runs/mixed/monthly-support-review-l0-by-content-gpt-6.2-sol-2026-12-16T15-27-37.416Z.json"
+    }
+  ]
+}

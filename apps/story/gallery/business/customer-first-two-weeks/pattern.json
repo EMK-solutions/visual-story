@@ -1,0 +1,11 @@
+{
+  "id": "GAL-BIZ-12",
+  "title": "A new customer's first two weeks",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": "c03-onboarding-steps",
+  "about": "A business process, written as a presenter would say it.",
+  "style": "Process with owners for the customer success team: steps along a time line of two weeks, each with who does it; the handovers between teams visible.",
+  "words": "words.narration.md",
+  "versions": []
+}

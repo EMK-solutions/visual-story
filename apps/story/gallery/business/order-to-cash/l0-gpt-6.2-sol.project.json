@@ -1,0 +1,2031 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-rail",
+        "content": {
+          "kind": "drawing",
+          "width": 1720,
+          "height": 124,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M225 62H415m-13-11 13 11-13 11 M585 62H775m-13-11 13 11-13 11 M945 62H1135m-13-11 13 11-13 11 M1305 62H1495m-13-11 13 11-13 11",
+                "fill": "none",
+                "stroke": "#64748b",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-order",
+        "content": {
+          "kind": "group"
+        },
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-order-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:clipboard-list",
+          "shape": "outline"
+        },
+        "tone": "primary",
+        "parentId": "m1-order"
+      },
+      {
+        "id": "m1-order-label",
+        "content": {
+          "kind": "text",
+          "text": "Order",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-order"
+      },
+      {
+        "id": "m1-credit",
+        "content": {
+          "kind": "group"
+        },
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-credit-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:search",
+          "shape": "outline"
+        },
+        "tone": "primary",
+        "parentId": "m1-credit"
+      },
+      {
+        "id": "m1-credit-label",
+        "content": {
+          "kind": "text",
+          "text": "Credit",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-credit"
+      },
+      {
+        "id": "m1-warehouse",
+        "content": {
+          "kind": "group"
+        },
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-warehouse-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:warehouse",
+          "shape": "outline"
+        },
+        "tone": "primary",
+        "parentId": "m1-warehouse"
+      },
+      {
+        "id": "m1-warehouse-label",
+        "content": {
+          "kind": "text",
+          "text": "Warehouse",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-warehouse"
+      },
+      {
+        "id": "m1-dispatch",
+        "content": {
+          "kind": "group"
+        },
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-dispatch-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:truck",
+          "shape": "outline"
+        },
+        "tone": "primary",
+        "parentId": "m1-dispatch"
+      },
+      {
+        "id": "m1-dispatch-label",
+        "content": {
+          "kind": "text",
+          "text": "Dispatch",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-dispatch"
+      },
+      {
+        "id": "m1-payment",
+        "content": {
+          "kind": "group"
+        },
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-payment-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:coins",
+          "shape": "outline"
+        },
+        "tone": "positive",
+        "parentId": "m1-payment"
+      },
+      {
+        "id": "m1-payment-label",
+        "content": {
+          "kind": "text",
+          "text": "Payment",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-payment"
+      },
+      {
+        "id": "m1-overview",
+        "content": {
+          "kind": "drawing",
+          "width": 1280,
+          "height": 460,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 48,
+                "y": 42,
+                "width": 350,
+                "height": 376,
+                "rx": 42,
+                "fill": "#172b46"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M146 94h121l53 53v218H146z M267 94v53h53 M185 196h96 M185 246h96 M185 296h65",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 12,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M456 230h365m-34-29 34 29-34 29",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "strokeWidth": 9,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 882,
+                "y": 42,
+                "width": 350,
+                "height": 376,
+                "rx": 42,
+                "fill": "#14352f"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M948 175c0-21 48-38 108-38s108 17 108 38-48 38-108 38-108-17-108-38z M948 175v52c0 21 48 38 108 38s108-17 108-38v-52 M948 227v52c0 21 48 38 108 38s108-17 108-38v-52",
+                "fill": "none",
+                "stroke": "#86efac",
+                "strokeWidth": 12,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-intake",
+        "content": {
+          "kind": "drawing",
+          "width": 1240,
+          "height": 520,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M415 128h175l140 132h130 M415 392h175l140-132m106-21 24 21-24 21",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "strokeWidth": 8,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 48,
+                "y": 25,
+                "width": 350,
+                "height": 206,
+                "rx": 30,
+                "fill": "#172b46"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 48,
+                "y": 289,
+                "width": 350,
+                "height": 206,
+                "rx": 30,
+                "fill": "#172b46"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 151,
+                "y": 53,
+                "width": 144,
+                "height": 90,
+                "rx": 10,
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 8
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M151 75h144 M193 88h13l9 25h30l8-19h-41 M220 127h1m18 0h1",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 223,
+                "cy": 339,
+                "r": 23,
+                "fill": "#93c5fd"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M175 410v-9a48 30 0 0 1 96 0v9z",
+                "fill": "#93c5fd"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 223,
+                "y": 199,
+                "fill": "#e2e8f0",
+                "fontSize": 37,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Web shop"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 223,
+                "y": 466,
+                "fill": "#e2e8f0",
+                "fontSize": 37,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "Sales rep"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 886,
+                "y": 76,
+                "width": 302,
+                "height": 368,
+                "rx": 38,
+                "fill": "#172b46"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M962 138h100l50 50v192H962z M1062 138v50h50 M994 234h86 M994 277h86 M994 320h58",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 10,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-review",
+        "content": {
+          "kind": "drawing",
+          "width": 620,
+          "height": 500,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 65,
+                "y": 36,
+                "width": 490,
+                "height": 428,
+                "rx": 44,
+                "fill": "#172b46"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 141,
+                "y": 104,
+                "width": 320,
+                "height": 266,
+                "rx": 19,
+                "fill": "#0f2036",
+                "stroke": "#93c5fd",
+                "strokeWidth": 9
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 219,
+                "cy": 189,
+                "r": 25,
+                "fill": "#93c5fd"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M169 267v-7a50 36 0 0 1 100 0v7z",
+                "fill": "#93c5fd"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M301 175h103m-103 40h103m-103 40h69",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 9,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 403,
+                "cy": 308,
+                "r": 85,
+                "fill": "#183454",
+                "stroke": "#60a5fa",
+                "fillOpacity": 0.55,
+                "strokeWidth": 13
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M464 369l53 53",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "strokeWidth": 15,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-packing",
+        "content": {
+          "kind": "drawing",
+          "width": 840,
+          "height": 480,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 44,
+                "y": 53,
+                "width": 320,
+                "height": 374,
+                "rx": 36,
+                "fill": "#172b46"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M103 366V116h202v250 M103 228h202 M103 341h202",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 9,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M126 153h64v69h-64z M214 172h62v50h-62z M136 265h66v70h-66z M220 279h64v56h-64z",
+                "fill": "#60a5fa"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M384 240h124m-22-19 22 19-22 19 M710 240h117m-22-19 22 19-22 19",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "strokeWidth": 8,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 530,
+                "y": 159,
+                "width": 157,
+                "height": 162,
+                "rx": 14,
+                "fill": "#23466d",
+                "stroke": "#93c5fd",
+                "strokeWidth": 9
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M590 162v64h36v-64",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 9,
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-truck",
+        "content": {
+          "kind": "drawing",
+          "width": 440,
+          "height": 240,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M28 56h242v128H28z M270 97h76l63 60v27H270z",
+                "fill": "#23466d",
+                "stroke": "#93c5fd",
+                "strokeWidth": 9,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M316 112v39h68",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 9,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 109,
+                "cy": 186,
+                "r": 25,
+                "fill": "#0f172a",
+                "stroke": "#93c5fd",
+                "strokeWidth": 9
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 337,
+                "cy": 186,
+                "r": 25,
+                "fill": "#0f172a",
+                "stroke": "#93c5fd",
+                "strokeWidth": 9
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-send",
+        "content": {
+          "kind": "drawing",
+          "width": 780,
+          "height": 480,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 66,
+                "y": 95,
+                "width": 336,
+                "height": 290,
+                "rx": 35,
+                "fill": "#172b46"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M133 195l101-55 101 55v147H133z M164 342V225h140v117 M164 257h140 M164 288h140",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 10,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M426 240h101q40 0 40-40v-80h194 M527 240q40 0 40 40v80h194 M737 99l24 21-24 21 M737 339l24 21-24 21",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "strokeWidth": 8,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 527,
+                "cy": 240,
+                "r": 10,
+                "fill": "#93c5fd"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-invoice",
+        "content": {
+          "kind": "drawing",
+          "width": 440,
+          "height": 240,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M36 29h111l43 43v137H36z M147 29v43h43 M69 108h89 M69 144h89 M69 180h52",
+                "fill": "#23466d",
+                "stroke": "#93c5fd",
+                "strokeWidth": 8,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 225,
+                "y": 134,
+                "fill": "#e2e8f0",
+                "fontSize": 47,
+                "fontWeight": 700
+              },
+              "text": "Invoice"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-settlement",
+        "content": {
+          "kind": "drawing",
+          "width": 1200,
+          "height": 500,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 90,
+                "width": 340,
+                "height": 320,
+                "rx": 38,
+                "fill": "#172b46"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 144,
+                "y": 155,
+                "width": 212,
+                "height": 195,
+                "rx": 17,
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 10
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M144 211h212 M197 136v42 M303 136v42 M201 255h14m28 0h14m28 0h14 M201 299h14m28 0h14m28 0h14",
+                "fill": "none",
+                "stroke": "#93c5fd",
+                "strokeWidth": 10,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M472 250h232m-28-24 28 24-28 24",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "strokeWidth": 8,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 753,
+                "y": 43,
+                "width": 390,
+                "height": 414,
+                "rx": 46,
+                "fill": "#14352f"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M826 192c0-24 55-43 122-43s122 19 122 43-55 43-122 43-122-19-122-43z M826 192v57c0 24 55 43 122 43s122-19 122-43v-57 M826 249v57c0 24 55 43 122 43s122-19 122-43v-57",
+                "fill": "none",
+                "stroke": "#86efac",
+                "strokeWidth": 12,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-same-day",
+        "content": {
+          "kind": "text",
+          "text": "Same day",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-net-time",
+        "content": {
+          "kind": "text",
+          "text": "30 days",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-credit-mark",
+        "content": {
+          "kind": "drawing",
+          "width": 264,
+          "height": 250,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 4,
+                "width": 256,
+                "height": 242,
+                "rx": 28,
+                "fill": "#3c2c18",
+                "stroke": "tone:warning",
+                "strokeWidth": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-hold",
+        "content": {
+          "kind": "stat",
+          "value": 2,
+          "label": "average order hold",
+          "suffix": " days",
+          "sizedBy": "box"
+        },
+        "tone": "warning",
+        "look": {
+          "surface": "none"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "The full route",
+        "kind": "key",
+        "states": {
+          "m1-overview": {
+            "x": 320,
+            "y": 120,
+            "width": 1280,
+            "height": 460,
+            "opacity": 1
+          },
+          "m1-rail": {
+            "x": 100,
+            "y": 775,
+            "width": 1720,
+            "height": 124,
+            "opacity": 0.7
+          },
+          "m1-order": {
+            "x": 100,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-credit": {
+            "x": 460,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-warehouse": {
+            "x": 820,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-dispatch": {
+            "x": 1180,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-payment": {
+            "x": 1540,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-order-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-order-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-credit-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-credit-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-warehouse-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-warehouse-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-dispatch-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-dispatch-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-payment-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-payment-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "Two channels, one order",
+        "kind": "key",
+        "states": {
+          "m1-intake": {
+            "x": 340,
+            "y": 90,
+            "width": 1240,
+            "height": 520,
+            "opacity": 1
+          },
+          "m1-rail": {
+            "x": 100,
+            "y": 775,
+            "width": 1720,
+            "height": 124,
+            "opacity": 0.7
+          },
+          "m1-order": {
+            "x": 100,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-credit": {
+            "x": 460,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-warehouse": {
+            "x": 820,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-dispatch": {
+            "x": 1180,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-payment": {
+            "x": 1540,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-order-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-order-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-credit-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-credit-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-warehouse-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-warehouse-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-dispatch-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-dispatch-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-payment-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-payment-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Finance review",
+        "kind": "key",
+        "states": {
+          "m1-review": {
+            "x": 588,
+            "y": 74,
+            "width": 744,
+            "height": 600,
+            "opacity": 1
+          },
+          "m1-rail": {
+            "x": 100,
+            "y": 775,
+            "width": 1720,
+            "height": 124,
+            "opacity": 0.7
+          },
+          "m1-order": {
+            "x": 100,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.6
+          },
+          "m1-credit": {
+            "x": 460,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-warehouse": {
+            "x": 820,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-dispatch": {
+            "x": 1180,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-payment": {
+            "x": 1540,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-order-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-order-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-credit-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-credit-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-warehouse-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-warehouse-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-dispatch-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-dispatch-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-payment-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-payment-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "Shelf to shipment",
+        "kind": "key",
+        "states": {
+          "m1-packing": {
+            "x": 248,
+            "y": 110,
+            "width": 840,
+            "height": 480,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-truck": {
+            "x": 1130,
+            "y": 230,
+            "width": 440,
+            "height": 240,
+            "opacity": 1
+          },
+          "m1-same-day": {
+            "x": 1010,
+            "y": 670,
+            "width": 260,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-rail": {
+            "x": 100,
+            "y": 775,
+            "width": 1720,
+            "height": 124,
+            "opacity": 0.7
+          },
+          "m1-order": {
+            "x": 100,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.6
+          },
+          "m1-credit": {
+            "x": 460,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.6
+          },
+          "m1-warehouse": {
+            "x": 820,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-dispatch": {
+            "x": 1180,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-payment": {
+            "x": 1540,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-order-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-order-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-credit-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-credit-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-warehouse-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-warehouse-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-dispatch-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-dispatch-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-payment-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-payment-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "One departure, two outputs",
+        "kind": "key",
+        "states": {
+          "m1-send": {
+            "x": 323,
+            "y": 110,
+            "width": 780,
+            "height": 480,
+            "opacity": 1
+          },
+          "m1-truck": {
+            "x": 1130,
+            "y": 110,
+            "width": 440,
+            "height": 240,
+            "opacity": 1
+          },
+          "m1-invoice": {
+            "x": 1130,
+            "y": 350,
+            "width": 440,
+            "height": 240,
+            "opacity": 1
+          },
+          "m1-same-day": {
+            "x": 1010,
+            "y": 670,
+            "width": 260,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-rail": {
+            "x": 100,
+            "y": 775,
+            "width": 1720,
+            "height": 124,
+            "opacity": 0.7
+          },
+          "m1-order": {
+            "x": 100,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.6
+          },
+          "m1-credit": {
+            "x": 460,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.6
+          },
+          "m1-warehouse": {
+            "x": 820,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.6
+          },
+          "m1-dispatch": {
+            "x": 1180,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-payment": {
+            "x": 1540,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.48
+          },
+          "m1-order-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-order-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-credit-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-credit-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-warehouse-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-warehouse-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-dispatch-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-dispatch-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-payment-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-payment-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p6",
+        "title": "Customer settlement",
+        "kind": "key",
+        "states": {
+          "m1-settlement": {
+            "x": 360,
+            "y": 100,
+            "width": 1200,
+            "height": 500,
+            "opacity": 1
+          },
+          "m1-same-day": {
+            "x": 1010,
+            "y": 670,
+            "width": 260,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-net-time": {
+            "x": 1370,
+            "y": 670,
+            "width": 260,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-rail": {
+            "x": 100,
+            "y": 775,
+            "width": 1720,
+            "height": 124,
+            "opacity": 0.7
+          },
+          "m1-order": {
+            "x": 100,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.6
+          },
+          "m1-credit": {
+            "x": 460,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.6
+          },
+          "m1-warehouse": {
+            "x": 820,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.6
+          },
+          "m1-dispatch": {
+            "x": 1180,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.65
+          },
+          "m1-payment": {
+            "x": 1540,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-order-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-order-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-credit-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-credit-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-warehouse-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-warehouse-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-dispatch-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-dispatch-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-payment-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-payment-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p7",
+        "title": "The order bottleneck",
+        "kind": "key",
+        "states": {
+          "m1-review": {
+            "x": 316,
+            "y": 96,
+            "width": 620,
+            "height": 500,
+            "opacity": 1
+          },
+          "m1-hold": {
+            "x": 945,
+            "y": 190,
+            "width": 590,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-same-day": {
+            "x": 1010,
+            "y": 670,
+            "width": 260,
+            "height": 90,
+            "opacity": 0.75
+          },
+          "m1-net-time": {
+            "x": 1370,
+            "y": 670,
+            "width": 260,
+            "height": 90,
+            "opacity": 0.75
+          },
+          "m1-rail": {
+            "x": 100,
+            "y": 775,
+            "width": 1720,
+            "height": 124,
+            "opacity": 0.7
+          },
+          "m1-credit-mark": {
+            "x": 468,
+            "y": 760,
+            "width": 264,
+            "height": 250,
+            "opacity": 1
+          },
+          "m1-order": {
+            "x": 100,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.65
+          },
+          "m1-credit": {
+            "x": 460,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 1
+          },
+          "m1-warehouse": {
+            "x": 820,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.65
+          },
+          "m1-dispatch": {
+            "x": 1180,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.65
+          },
+          "m1-payment": {
+            "x": 1540,
+            "y": 775,
+            "width": 280,
+            "height": 220,
+            "opacity": 0.65
+          },
+          "m1-order-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-order-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-credit-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-credit-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-warehouse-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-warehouse-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-dispatch-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-dispatch-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          },
+          "m1-payment-icon": {
+            "x": 0.2785714285714286,
+            "y": 0,
+            "width": 0.44285714285714284,
+            "height": 0.5636363636363636,
+            "opacity": 1
+          },
+          "m1-payment-label": {
+            "x": 0,
+            "y": 0.5909090909090909,
+            "width": 1,
+            "height": 0.4090909090909091,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "From intake to settlement",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          },
+          {
+            "id": "m1-b6",
+            "snapshotId": "m1-p6",
+            "speechSegmentId": "m1-s6"
+          },
+          {
+            "id": "m1-b7",
+            "snapshotId": "m1-p7",
+            "speechSegmentId": "m1-s7"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 0.95,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-overview": {
+            "start": 0,
+            "end": 0.47
+          },
+          "m1-intake": {
+            "start": 0.45,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 0.7,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-intake": {
+            "start": 0,
+            "end": 0.46
+          },
+          "m1-review": {
+            "start": 0.42,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 1.55,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-review": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-packing": {
+            "start": 0.28,
+            "end": 0.75
+          },
+          "m1-truck": {
+            "start": 0.59,
+            "end": 0.92
+          },
+          "m1-same-day": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 1.05,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-packing": {
+            "start": 0,
+            "end": 0.43
+          },
+          "m1-truck": {
+            "start": 0.09,
+            "end": 0.72
+          },
+          "m1-send": {
+            "start": 0.41,
+            "end": 1
+          },
+          "m1-invoice": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t5",
+        "fromSnapshotId": "m1-p5",
+        "toSnapshotId": "m1-p6",
+        "durationSeconds": 0.9,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-send": {
+            "start": 0,
+            "end": 0.45
+          },
+          "m1-truck": {
+            "start": 0,
+            "end": 0.45
+          },
+          "m1-invoice": {
+            "start": 0,
+            "end": 0.45
+          },
+          "m1-net-time": {
+            "start": 0.29,
+            "end": 0.84
+          },
+          "m1-settlement": {
+            "start": 0.42,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t6",
+        "fromSnapshotId": "m1-p6",
+        "toSnapshotId": "m1-p7",
+        "durationSeconds": 2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-settlement": {
+            "start": 0,
+            "end": 0.32
+          },
+          "m1-credit-mark": {
+            "start": 0.22,
+            "end": 0.61
+          },
+          "m1-review": {
+            "start": 0.31,
+            "end": 0.74
+          },
+          "m1-hold": {
+            "start": 0.67,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Here is how an order turns into cash."
+      },
+      {
+        "id": "m1-s2",
+        "text": "An order comes in through the web shop or from a sales rep."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Finance checks the customer's credit."
+      },
+      {
+        "id": "m1-s4",
+        "text": "The warehouse picks and packs the order, and it ships the same day."
+      },
+      {
+        "id": "m1-s5",
+        "text": "The invoice goes out when the parcel leaves."
+      },
+      {
+        "id": "m1-s6",
+        "text": "And the customer pays thirty days later."
+      },
+      {
+        "id": "m1-s7",
+        "text": "The step that holds orders up the longest is the credit check: two days on average."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa",
+      "positive": "#4ade80",
+      "warning": "#fbbf24"
+    }
+  }
+}

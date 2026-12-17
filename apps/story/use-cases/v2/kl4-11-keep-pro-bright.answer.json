@@ -1,0 +1,126 @@
+{
+  "demo": "kl4-11-keep-pro-bright",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl4-11-keep-pro-bright-free-first-gpt-6.2-sol-2026-12-15T17-18-58.384Z.json",
+  "answer": {
+    "title": "The Sweet Spot",
+    "scenes": [
+      {
+        "title": "Four plans",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Plan lineup",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Free",
+                "icon": "gift",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Pro",
+                "icon": "zap",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Team",
+                "icon": "users",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Enterprise",
+                "icon": "building-2",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ]
+            ]
+          },
+          {
+            "name": "Pro stands out",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Pro",
+                "icon": "zap",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": "dim",
+            "look": null,
+            "size": null,
+            "bigger": "Pro",
+            "reveal": "together",
+            "lines": null,
+            "say": [
+              [
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

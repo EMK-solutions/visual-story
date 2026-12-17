@@ -1,0 +1,32 @@
+{
+  "id": "GAL-DATA-01",
+  "title": "One big number",
+  "group": "Numbers and data",
+  "phase": "G1",
+  "useCase": null,
+  "about": "One number fills the frame, then a second number puts it in scale.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "a",
+      "label": "Sol's draft",
+      "style": "calm",
+      "file": "a.spec.md",
+      "source": "gpt-6.2-sol, run run-20261215-113040-gal-data-01 of set gallery-g1"
+    },
+    {
+      "id": "b",
+      "label": "Best today, by hand (spec)",
+      "style": "calm",
+      "file": "b.spec.md",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "e",
+      "label": "Free by gpt-6.2-sol, with drawings, revised after the judge",
+      "style": "cinematic",
+      "file": "e-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run GR.7: first draft test-runs/gallery-free/one-big-number-gpt-6.2-sol-2026-12-15T13-37-50.168Z.json; judge test-runs/gallery-judge/2026-12-15T13-40-00.039Z/GAL-DATA-01/e0/judge.json; revision test-runs/gallery-free/one-big-number-gpt-6.2-sol-2026-12-15T13-43-03.630Z.json; Claude Code set \"tone\": \"dark\" on the words that lie on a light drawing (lastYear, division, annualUnit, weeklyUnit)"
+    }
+  ]
+}

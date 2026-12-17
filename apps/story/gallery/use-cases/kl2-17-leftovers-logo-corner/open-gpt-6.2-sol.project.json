@@ -1,0 +1,617 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-northwind",
+        "content": {
+          "kind": "text",
+          "text": "Northwind"
+        }
+      },
+      {
+        "id": "m1-line-3-upgrade",
+        "content": {
+          "kind": "text",
+          "text": "Line 3 Upgrade"
+        }
+      },
+      {
+        "id": "m1-new-press",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-new-press-icon",
+          "titleId": "m1-new-press-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 270
+        }
+      },
+      {
+        "id": "m1-new-press-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:stamp"
+        },
+        "parentId": "m1-new-press"
+      },
+      {
+        "id": "m1-new-press-title",
+        "content": {
+          "kind": "text",
+          "text": "New press",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-new-press"
+      },
+      {
+        "id": "m1-sensors",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-sensors-icon",
+          "titleId": "m1-sensors-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 270
+        }
+      },
+      {
+        "id": "m1-sensors-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:radar"
+        },
+        "parentId": "m1-sensors"
+      },
+      {
+        "id": "m1-sensors-title",
+        "content": {
+          "kind": "text",
+          "text": "Sensors",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-sensors"
+      },
+      {
+        "id": "m1-safety-gates",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-safety-gates-icon",
+          "titleId": "m1-safety-gates-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 270
+        }
+      },
+      {
+        "id": "m1-safety-gates-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:fence"
+        },
+        "parentId": "m1-safety-gates"
+      },
+      {
+        "id": "m1-safety-gates-title",
+        "content": {
+          "kind": "text",
+          "text": "Safety gates",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-safety-gates"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Northwind",
+        "states": {
+          "m1-northwind": {
+            "x": 609,
+            "y": 430.00000000000006,
+            "width": 702,
+            "height": 220,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "Line 3 Upgrade · settle",
+        "kind": "interim",
+        "states": {
+          "m1-northwind": {
+            "x": 684.3054545454545,
+            "y": 75.60000000000001,
+            "width": 551.3890909090909,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-line-3-upgrade": {
+            "x": 467,
+            "y": 670,
+            "width": 986,
+            "height": 220,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Line 3 Upgrade",
+        "states": {
+          "m1-northwind": {
+            "x": 684.3054545454545,
+            "y": 75.60000000000001,
+            "width": 551.3890909090909,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-line-3-upgrade": {
+            "x": 467,
+            "y": 538,
+            "width": 986,
+            "height": 220,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "Line 3 Upgrade · settle",
+        "kind": "interim",
+        "states": {
+          "m1-northwind": {
+            "x": 684.3054545454545,
+            "y": 75.60000000000001,
+            "width": 551.3890909090909,
+            "height": 172.8,
+            "opacity": 0
+          },
+          "m1-line-3-upgrade": {
+            "x": 572.7709090909091,
+            "y": 75.60000000000001,
+            "width": 774.4581818181819,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-new-press": {
+            "x": 96,
+            "y": 702.5264197530864,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 0
+          },
+          "m1-new-press-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-new-press-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s5",
+        "title": "New press",
+        "kind": "interim",
+        "states": {
+          "m1-line-3-upgrade": {
+            "x": 572.7709090909091,
+            "y": 75.60000000000001,
+            "width": 774.4581818181819,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-new-press": {
+            "x": 96,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m1-new-press-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-new-press-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-sensors": {
+            "x": 685.3333333333334,
+            "y": 702.5264197530864,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 0
+          },
+          "m1-sensors-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-sensors-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s6",
+        "title": "Sensors",
+        "kind": "interim",
+        "states": {
+          "m1-line-3-upgrade": {
+            "x": 572.7709090909091,
+            "y": 75.60000000000001,
+            "width": 774.4581818181819,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-new-press": {
+            "x": 96,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m1-sensors": {
+            "x": 685.3333333333334,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m1-new-press-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-new-press-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-sensors-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-sensors-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-safety-gates": {
+            "x": 1274.6666666666667,
+            "y": 702.5264197530864,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 0
+          },
+          "m1-safety-gates-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-safety-gates-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s7",
+        "title": "Safety gates",
+        "states": {
+          "m1-line-3-upgrade": {
+            "x": 572.7709090909091,
+            "y": 75.60000000000001,
+            "width": 774.4581818181819,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-new-press": {
+            "x": 96,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m1-sensors": {
+            "x": 685.3333333333334,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m1-safety-gates": {
+            "x": 1274.6666666666667,
+            "y": 375.36790123456797,
+            "width": 549.3333333333334,
+            "height": 545.2641975308642,
+            "opacity": 1
+          },
+          "m1-new-press-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-new-press-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-sensors-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-sensors-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-safety-gates-icon": {
+            "x": 0.2777777777777778,
+            "y": 0.1044776119402985,
+            "width": 0.4444444444444444,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-safety-gates-title": {
+            "x": 0.08888888888888889,
+            "y": 0.6567164179104478,
+            "width": 0.8222222222222222,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "Line 3 Upgrade",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-5",
+            "snapshotId": "m1-mixed-story-1-s5",
+            "speechSegmentId": "m1-mixed-story-1-seg-5"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-6",
+            "snapshotId": "m1-mixed-story-1-s6",
+            "speechSegmentId": "m1-mixed-story-1-seg-6"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-7",
+            "snapshotId": "m1-mixed-story-1-s7",
+            "speechSegmentId": "m1-mixed-story-1-seg-7"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-northwind": {
+            "start": 0.2,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1.3,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-northwind": {
+            "start": 0,
+            "end": 0.4
+          },
+          "m1-line-3-upgrade": {
+            "start": 0.2,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-4",
+        "fromSnapshotId": "m1-mixed-story-1-s4",
+        "toSnapshotId": "m1-mixed-story-1-s5",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-5",
+        "fromSnapshotId": "m1-mixed-story-1-s5",
+        "toSnapshotId": "m1-mixed-story-1-s6",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-6",
+        "fromSnapshotId": "m1-mixed-story-1-s6",
+        "toSnapshotId": "m1-mixed-story-1-s7",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "Northwind."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "",
+        "durationSeconds": 0
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "This is the Line 3 upgrade."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "",
+        "durationSeconds": 0
+      },
+      {
+        "id": "m1-mixed-story-1-seg-5",
+        "text": "First, the new press."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-6",
+        "text": "Next, sensors."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-7",
+        "text": "And safety gates."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#087E9B"
+    }
+  }
+}

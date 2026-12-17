@@ -1,0 +1,1238 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-our-story",
+        "content": {
+          "kind": "text",
+          "text": "Our story"
+        }
+      },
+      {
+        "id": "m1-church-basement",
+        "content": {
+          "kind": "card",
+          "variant": "stop",
+          "titleId": "m1-church-basement-title",
+          "captionId": "m1-church-basement-caption",
+          "dotId": "m1-church-basement-dot",
+          "align": "center",
+          "surface": "none",
+          "width": 251
+        }
+      },
+      {
+        "id": "m1-church-basement-dot",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:church",
+          "shape": "circle"
+        },
+        "tone": "accent",
+        "parentId": "m1-church-basement"
+      },
+      {
+        "id": "m1-church-basement-title",
+        "content": {
+          "kind": "text",
+          "text": "Church basement",
+          "style": "title",
+          "lines": 2
+        },
+        "parentId": "m1-church-basement"
+      },
+      {
+        "id": "m1-church-basement-caption",
+        "content": {
+          "kind": "text",
+          "text": "1999",
+          "style": "caption"
+        },
+        "parentId": "m1-church-basement"
+      },
+      {
+        "id": "m1-first-warehouse",
+        "content": {
+          "kind": "card",
+          "variant": "stop",
+          "titleId": "m1-first-warehouse-title",
+          "captionId": "m1-first-warehouse-caption",
+          "dotId": "m1-first-warehouse-dot",
+          "align": "center",
+          "surface": "none",
+          "width": 251
+        }
+      },
+      {
+        "id": "m1-first-warehouse-dot",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:warehouse",
+          "shape": "circle"
+        },
+        "tone": "accent",
+        "parentId": "m1-first-warehouse"
+      },
+      {
+        "id": "m1-first-warehouse-title",
+        "content": {
+          "kind": "text",
+          "text": "First warehouse",
+          "style": "title",
+          "lines": 2
+        },
+        "parentId": "m1-first-warehouse"
+      },
+      {
+        "id": "m1-first-warehouse-caption",
+        "content": {
+          "kind": "text",
+          "text": "2006",
+          "style": "caption"
+        },
+        "parentId": "m1-first-warehouse"
+      },
+      {
+        "id": "m1-mobile-pantry-van",
+        "content": {
+          "kind": "card",
+          "variant": "stop",
+          "titleId": "m1-mobile-pantry-van-title",
+          "captionId": "m1-mobile-pantry-van-caption",
+          "dotId": "m1-mobile-pantry-van-dot",
+          "align": "center",
+          "surface": "none",
+          "width": 251
+        }
+      },
+      {
+        "id": "m1-mobile-pantry-van-dot",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:truck",
+          "shape": "circle"
+        },
+        "tone": "accent",
+        "parentId": "m1-mobile-pantry-van"
+      },
+      {
+        "id": "m1-mobile-pantry-van-title",
+        "content": {
+          "kind": "text",
+          "text": "Mobile pantry van",
+          "style": "title",
+          "lines": 2
+        },
+        "parentId": "m1-mobile-pantry-van"
+      },
+      {
+        "id": "m1-mobile-pantry-van-caption",
+        "content": {
+          "kind": "text",
+          "text": "2014",
+          "style": "caption"
+        },
+        "parentId": "m1-mobile-pantry-van"
+      },
+      {
+        "id": "m1-3-as-many-families",
+        "content": {
+          "kind": "card",
+          "variant": "stop",
+          "titleId": "m1-3-as-many-families-title",
+          "captionId": "m1-3-as-many-families-caption",
+          "dotId": "m1-3-as-many-families-dot",
+          "align": "center",
+          "surface": "none",
+          "width": 251
+        }
+      },
+      {
+        "id": "m1-3-as-many-families-dot",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "circle"
+        },
+        "tone": "accent",
+        "parentId": "m1-3-as-many-families"
+      },
+      {
+        "id": "m1-3-as-many-families-title",
+        "content": {
+          "kind": "text",
+          "text": "3× as many families",
+          "style": "title",
+          "lines": 2
+        },
+        "parentId": "m1-3-as-many-families"
+      },
+      {
+        "id": "m1-3-as-many-families-caption",
+        "content": {
+          "kind": "text",
+          "text": "2020",
+          "style": "caption"
+        },
+        "parentId": "m1-3-as-many-families"
+      },
+      {
+        "id": "m1-1-000-000-meals",
+        "content": {
+          "kind": "card",
+          "variant": "stop",
+          "titleId": "m1-1-000-000-meals-title",
+          "captionId": "m1-1-000-000-meals-caption",
+          "dotId": "m1-1-000-000-meals-dot",
+          "align": "center",
+          "surface": "none",
+          "width": 251
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m1-1-000-000-meals-dot",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:utensils",
+          "shape": "circle"
+        },
+        "tone": "accent",
+        "parentId": "m1-1-000-000-meals"
+      },
+      {
+        "id": "m1-1-000-000-meals-title",
+        "content": {
+          "kind": "text",
+          "text": "1,000,000 meals",
+          "style": "title",
+          "lines": 2
+        },
+        "parentId": "m1-1-000-000-meals"
+      },
+      {
+        "id": "m1-1-000-000-meals-caption",
+        "content": {
+          "kind": "text",
+          "text": "2024",
+          "style": "caption"
+        },
+        "parentId": "m1-1-000-000-meals"
+      },
+      {
+        "id": "m1-church-basement-dot--first-warehouse-dot--line",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-church-basement-dot",
+          "toId": "m1-first-warehouse-dot",
+          "arrow": "none"
+        }
+      },
+      {
+        "id": "m1-first-warehouse-dot--mobile-pantry-van-dot--line",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-first-warehouse-dot",
+          "toId": "m1-mobile-pantry-van-dot",
+          "arrow": "none"
+        }
+      },
+      {
+        "id": "m1-mobile-pantry-van-dot--3-as-many-families-dot--line",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-mobile-pantry-van-dot",
+          "toId": "m1-3-as-many-families-dot",
+          "arrow": "none"
+        }
+      },
+      {
+        "id": "m1-3-as-many-families-dot--1-000-000-meals-dot--line",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-3-as-many-families-dot",
+          "toId": "m1-1-000-000-meals-dot",
+          "arrow": "none"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Our story",
+        "states": {
+          "m1-our-story": {
+            "x": 627,
+            "y": 430.00000000000006,
+            "width": 666,
+            "height": 220,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "Our story · settle",
+        "kind": "interim",
+        "states": {
+          "m1-our-story": {
+            "x": 698.4436363636364,
+            "y": 75.60000000000001,
+            "width": 523.1127272727273,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-church-basement": {
+            "x": 96,
+            "y": 690.4796812749005,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 0
+          },
+          "m1-church-basement-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Church basement",
+        "kind": "interim",
+        "states": {
+          "m1-our-story": {
+            "x": 698.4436363636364,
+            "y": 75.60000000000001,
+            "width": 523.1127272727273,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-church-basement": {
+            "x": 96,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-church-basement-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-first-warehouse": {
+            "x": 449.6,
+            "y": 690.4796812749005,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 0
+          },
+          "m1-church-basement-dot--first-warehouse-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-first-warehouse-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "First warehouse",
+        "kind": "interim",
+        "states": {
+          "m1-our-story": {
+            "x": 698.4436363636364,
+            "y": 75.60000000000001,
+            "width": 523.1127272727273,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-church-basement": {
+            "x": 96,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-first-warehouse": {
+            "x": 449.6,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-church-basement-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-first-warehouse-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-church-basement-dot--first-warehouse-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-mobile-pantry-van": {
+            "x": 803.2,
+            "y": 690.4796812749005,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 0
+          },
+          "m1-first-warehouse-dot--mobile-pantry-van-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-mobile-pantry-van-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s5",
+        "title": "Mobile pantry van",
+        "kind": "interim",
+        "states": {
+          "m1-our-story": {
+            "x": 698.4436363636364,
+            "y": 75.60000000000001,
+            "width": 523.1127272727273,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-church-basement": {
+            "x": 96,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-first-warehouse": {
+            "x": 449.6,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van": {
+            "x": 803.2,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-church-basement-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-first-warehouse-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-church-basement-dot--first-warehouse-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-first-warehouse-dot--mobile-pantry-van-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-3-as-many-families": {
+            "x": 1156.8000000000002,
+            "y": 690.4796812749005,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 0
+          },
+          "m1-mobile-pantry-van-dot--3-as-many-families-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-3-as-many-families-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-3-as-many-families-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-3-as-many-families-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s6",
+        "title": "3× as many families",
+        "kind": "interim",
+        "states": {
+          "m1-our-story": {
+            "x": 698.4436363636364,
+            "y": 75.60000000000001,
+            "width": 523.1127272727273,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-church-basement": {
+            "x": 96,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-first-warehouse": {
+            "x": 449.6,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van": {
+            "x": 803.2,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-3-as-many-families": {
+            "x": 1156.8000000000002,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-church-basement-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-first-warehouse-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-3-as-many-families-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-3-as-many-families-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-3-as-many-families-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-church-basement-dot--first-warehouse-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-first-warehouse-dot--mobile-pantry-van-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-mobile-pantry-van-dot--3-as-many-families-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-1-000-000-meals": {
+            "x": 1510.4,
+            "y": 690.4796812749005,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 0
+          },
+          "m1-3-as-many-families-dot--1-000-000-meals-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-1-000-000-meals-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-1-000-000-meals-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-1-000-000-meals-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s7",
+        "title": "1,000,000 meals",
+        "states": {
+          "m1-our-story": {
+            "x": 698.4436363636364,
+            "y": 75.60000000000001,
+            "width": 523.1127272727273,
+            "height": 172.8,
+            "opacity": 1
+          },
+          "m1-church-basement": {
+            "x": 96,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-first-warehouse": {
+            "x": 449.6,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van": {
+            "x": 803.2,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-3-as-many-families": {
+            "x": 1156.8000000000002,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-1-000-000-meals": {
+            "x": 1510.4,
+            "y": 435.601593625498,
+            "width": 313.6,
+            "height": 424.79681274900406,
+            "opacity": 1
+          },
+          "m1-church-basement-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-church-basement-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-first-warehouse-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-first-warehouse-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-mobile-pantry-van-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-3-as-many-families-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-3-as-many-families-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-3-as-many-families-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-1-000-000-meals-caption": {
+            "x": 0,
+            "y": 0.16136470588235297,
+            "width": 1,
+            "height": 0.18823529411764706,
+            "opacity": 1
+          },
+          "m1-1-000-000-meals-title": {
+            "x": 0,
+            "y": 0.6596235294117647,
+            "width": 1,
+            "height": 0.2823529411764706,
+            "opacity": 1
+          },
+          "m1-1-000-000-meals-dot": {
+            "x": 0.33266932270916333,
+            "y": 0.3764705882352941,
+            "width": 0.3346613545816733,
+            "height": 0.24705882352941178,
+            "opacity": 1
+          },
+          "m1-church-basement-dot--first-warehouse-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-first-warehouse-dot--mobile-pantry-van-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-mobile-pantry-van-dot--3-as-many-families-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-3-as-many-families-dot--1-000-000-meals-dot--line": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "Our story",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-5",
+            "snapshotId": "m1-mixed-story-1-s5",
+            "speechSegmentId": "m1-mixed-story-1-seg-5"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-6",
+            "snapshotId": "m1-mixed-story-1-s6",
+            "speechSegmentId": "m1-mixed-story-1-seg-6"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-7",
+            "snapshotId": "m1-mixed-story-1-s7",
+            "speechSegmentId": "m1-mixed-story-1-seg-7"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-our-story": {
+            "start": 0.2,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-church-basement-dot--first-warehouse-dot--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-4",
+        "fromSnapshotId": "m1-mixed-story-1-s4",
+        "toSnapshotId": "m1-mixed-story-1-s5",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-first-warehouse-dot--mobile-pantry-van-dot--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-5",
+        "fromSnapshotId": "m1-mixed-story-1-s5",
+        "toSnapshotId": "m1-mixed-story-1-s6",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-mobile-pantry-van-dot--3-as-many-families-dot--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-6",
+        "fromSnapshotId": "m1-mixed-story-1-s6",
+        "toSnapshotId": "m1-mixed-story-1-s7",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-3-as-many-families-dot--1-000-000-meals-dot--line": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "Our story."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "",
+        "durationSeconds": 0
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "We opened in a church basement in 1999."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "In 2006, we had our first warehouse."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-5",
+        "text": "In 2014, our mobile pantry van hit the road."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-6",
+        "text": "By 2020, we were serving three times as many families."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-7",
+        "text": "And in 2024, we served one million meals."
+      }
+    ]
+  }
+}

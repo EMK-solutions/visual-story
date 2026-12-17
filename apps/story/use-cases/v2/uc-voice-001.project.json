@@ -1,0 +1,2402 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-pc",
+        "content": {
+          "kind": "drawing",
+          "width": 1000,
+          "height": 700,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 55,
+                "y": 35,
+                "width": 890,
+                "height": 550,
+                "rx": 38,
+                "fill": "#293a55",
+                "stroke": "#6583a5",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 84,
+                "y": 64,
+                "width": 832,
+                "height": 492,
+                "rx": 20,
+                "fill": "#101d33"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M24 585H976L941 632Q930 647 900 647H100Q70 647 59 632Z",
+                "fill": "#6583a5"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M390 585H610L588 605H412Z",
+                "fill": "#293a55"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 118,
+                "y": 105,
+                "width": 470,
+                "height": 405,
+                "rx": 20,
+                "fill": "#174964"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 472,
+                "cy": 202,
+                "r": 47,
+                "fill": "#fde68a"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M118 416L260 223L363 370L430 283L588 415V489Q588 510 567 510H139Q118 510 118 489Z",
+                "fill": "#3c8b8d"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M118 451Q227 407 327 450T588 443V489Q588 510 567 510H139Q118 510 118 489Z",
+                "fill": "#7dd3fc"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 613,
+                "y": 105,
+                "width": 270,
+                "height": 190,
+                "rx": 20,
+                "fill": "#5b467b"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 748,
+                "cy": 200,
+                "r": 40,
+                "fill": "#31244f"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M738 179L768 200L738 221Z",
+                "fill": "#f5eaff"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 613,
+                "y": 320,
+                "width": 270,
+                "height": 190,
+                "rx": 20,
+                "fill": "#244e5f"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 714,
+                "y": 379,
+                "width": 68,
+                "height": 72,
+                "rx": 12,
+                "fill": "none",
+                "stroke": "#7dd3fc",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M725 379V361M748 379V361M771 379V361M725 451V469M748 451V469M771 451V469M714 391H695M714 415H695M714 439H695M782 391H801M782 415H801M782 439H801",
+                "fill": "none",
+                "stroke": "#7dd3fc",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 735,
+                "y": 401,
+                "width": 26,
+                "height": 28,
+                "rx": 5,
+                "fill": "#7dd3fc"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-google",
+        "content": {
+          "kind": "text",
+          "text": "Google Photos",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-apple",
+        "content": {
+          "kind": "text",
+          "text": "Apple Photos",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-cloud",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:cloud",
+          "shape": "outline"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-private",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:shield-check",
+          "shape": "circle"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m2-panel",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "m2-search",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:search",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m2-query",
+        "content": {
+          "kind": "text",
+          "text": "Cabin by a lake",
+          "style": "body",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-lake",
+        "content": {
+          "kind": "drawing",
+          "width": 640,
+          "height": 400,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "width": 640,
+                "height": 400,
+                "rx": 26,
+                "fill": "#195372"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 490,
+                "cy": 104,
+                "r": 46,
+                "fill": "#fde68a"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 243L160 85L273 215L365 119L590 268H0Z",
+                "fill": "#417b83"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 265Q150 217 322 259T640 250V374Q640 400 614 400H26Q0 400 0 374Z",
+                "fill": "#81cfe3"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M35 300Q140 273 257 300M345 335Q464 307 585 335",
+                "fill": "none",
+                "stroke": "#d0f5ff",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M121 270H252V201L186 147L121 201Z",
+                "fill": "#823f38"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M103 207L186 137L270 207",
+                "fill": "none",
+                "stroke": "#f2a16d",
+                "strokeWidth": 13,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 171,
+                "y": 215,
+                "width": 32,
+                "height": 55,
+                "fill": "#ffc77d"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-faces",
+        "content": {
+          "kind": "drawing",
+          "width": 1000,
+          "height": 620,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "width": 1000,
+                "height": 620,
+                "rx": 28,
+                "fill": "#233954"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 412Q245 327 491 409T1000 397V592Q1000 620 972 620H28Q0 620 0 592Z",
+                "fill": "#304964"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M110 585V520Q110 423 280 419Q450 423 450 520V585Z",
+                "fill": "#9462ad"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M550 585V520Q550 423 720 419Q890 423 890 520V585Z",
+                "fill": "#347f82"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 105,
+                "ry": 125,
+                "cx": 280,
+                "cy": 302,
+                "fill": "#f2bca3"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 105,
+                "ry": 125,
+                "cx": 720,
+                "cy": 302,
+                "fill": "#b87754"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M173 285Q158 163 280 158Q379 163 386 263Q327 248 281 204Q253 256 173 285Z",
+                "fill": "#503544"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M614 266Q601 166 713 158Q820 155 830 271Q793 258 770 218Q699 256 614 266Z",
+                "fill": "#292631"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M231 305H245M316 305H330M670 305H684M755 305H769M251 359Q280 384 310 359M691 359Q720 384 750 359",
+                "fill": "none",
+                "stroke": "#542f31",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M143 204V145H205M355 145H417V204M143 391V450H205M355 450H417V391M583 204V145H645M795 145H857V204M583 391V450H645M795 450H857V391",
+                "fill": "none",
+                "stroke": "#7dd3fc",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 412,
+                "y": 534,
+                "width": 176,
+                "height": 62,
+                "rx": 31,
+                "fill": "#142136"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M489 548L518 565L489 582Z",
+                "fill": "#f5f9ff"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-match",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user-check",
+          "shape": "circle"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m2-secondLake",
+        "content": {
+          "kind": "drawing",
+          "width": 640,
+          "height": 400,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "width": 640,
+                "height": 400,
+                "rx": 26,
+                "fill": "#365775"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 120,
+                "cy": 104,
+                "r": 42,
+                "fill": "#ffd992"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 253L146 133L247 226L396 86L640 269Z",
+                "fill": "#537d83"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 263Q178 237 351 265T640 258V374Q640 400 614 400H26Q0 400 0 374Z",
+                "fill": "#8fcbd9"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M63 318Q155 287 265 312M327 346Q444 316 562 345",
+                "fill": "none",
+                "stroke": "#d0f5ff",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M407 278H538V209L473 155L407 209Z",
+                "fill": "#823f38"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M390 215L473 145L556 215",
+                "fill": "none",
+                "stroke": "#f2a16d",
+                "strokeWidth": 13,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 459,
+                "y": 222,
+                "width": 32,
+                "height": 56,
+                "fill": "#ffc77d"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-similar",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:images",
+          "shape": "circle"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m3-invoice",
+        "content": {
+          "kind": "drawing",
+          "width": 480,
+          "height": 620,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M28 0H355L480 125V592Q480 620 452 620H28Q0 620 0 592V28Q0 0 28 0Z",
+                "fill": "#eaf3fc"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M355 0V125H480Z",
+                "fill": "#b2c7dd"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 49,
+                "y": 130,
+                "fill": "#152846",
+                "fontSize": 64,
+                "fontWeight": 700
+              },
+              "text": "Invoice"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M53 205H285M53 252H232M53 342H423M53 397H423M53 452H423",
+                "fill": "none",
+                "stroke": "#a4b8ce",
+                "strokeWidth": 10,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 50,
+                "y": 507,
+                "width": 380,
+                "height": 79,
+                "rx": 13,
+                "fill": "#d7c7ff"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 77,
+                "y": 560,
+                "fill": "#282050",
+                "fontSize": 46,
+                "fontWeight": 700
+              },
+              "text": "Total"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m3-audio",
+        "content": {
+          "kind": "drawing",
+          "width": 480,
+          "height": 620,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "width": 480,
+                "height": 620,
+                "rx": 30,
+                "fill": "#193751"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 202,
+                "y": 105,
+                "width": 76,
+                "height": 145,
+                "rx": 38,
+                "fill": "#7dd3fc"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M174 199V217A66 66 0 0 0 306 217V199M240 283V324M203 324H277",
+                "fill": "none",
+                "stroke": "#7dd3fc",
+                "strokeWidth": 12,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M48 459H78L102 415L128 503L156 377L188 525L222 424L248 481L276 404L309 522L339 387L370 483L394 443L417 459H433",
+                "fill": "none",
+                "stroke": "#a78bfa",
+                "strokeWidth": 9,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m3-output",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "ink"
+      },
+      {
+        "id": "m3-arrow",
+        "content": {
+          "kind": "connector",
+          "fromId": "m3-source",
+          "toId": "m3-output",
+          "arrow": "end",
+          "route": "straight"
+        },
+        "tone": "primary",
+        "look": {
+          "lineWidth": 8
+        }
+      },
+      {
+        "id": "m3-source",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m3-field1",
+        "content": {
+          "kind": "chip",
+          "text": "Line items"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m3-field2",
+        "content": {
+          "kind": "chip",
+          "text": "Total"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m3-field3",
+        "content": {
+          "kind": "chip",
+          "text": "Invoice date"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m3-transcript",
+        "content": {
+          "kind": "text",
+          "text": "Meet me at the lake.",
+          "style": "body",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m3-find",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:search",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m3-keyword",
+        "content": {
+          "kind": "chip",
+          "text": "lake"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m4-workbench",
+        "content": {
+          "kind": "drawing",
+          "width": 1200,
+          "height": 720,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "width": 1200,
+                "height": 720,
+                "rx": 30,
+                "fill": "#152740",
+                "stroke": "#4c6887",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M0 66V28Q0 0 28 0H1172Q1200 0 1200 28V66Z",
+                "fill": "#304762"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 38,
+                "cy": 34,
+                "r": 8,
+                "fill": "#b0c4df"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 65,
+                "cy": 34,
+                "r": 8,
+                "fill": "#b0c4df"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 92,
+                "cy": 34,
+                "r": 8,
+                "fill": "#b0c4df"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 43,
+                "y": 115,
+                "width": 315,
+                "height": 553,
+                "rx": 18,
+                "fill": "#223954"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 405,
+                "y": 115,
+                "width": 748,
+                "height": 553,
+                "rx": 18,
+                "fill": "#0c182b"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M85 179H289M85 247H253M85 315H282M85 383H210M85 451H270",
+                "fill": "none",
+                "stroke": "#6f8dad",
+                "strokeWidth": 13,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-route",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 800,
+              "y": 688
+            },
+            {
+              "x": 917,
+              "y": 688
+            },
+            {
+              "x": 917,
+              "y": 502
+            },
+            {
+              "x": 1050,
+              "y": 502
+            },
+            {
+              "x": 1050,
+              "y": 635
+            },
+            {
+              "x": 1220,
+              "y": 635
+            },
+            {
+              "x": 1220,
+              "y": 389
+            },
+            {
+              "x": 1404,
+              "y": 389
+            }
+          ]
+        },
+        "tone": "primary",
+        "look": {
+          "lineWidth": 12
+        }
+      },
+      {
+        "id": "m4-snag",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:triangle-alert",
+          "shape": "circle"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "m4-success",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:circle-check",
+          "shape": "circle"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "glow"
+        }
+      },
+      {
+        "id": "m4-portrait",
+        "content": {
+          "kind": "drawing",
+          "width": 600,
+          "height": 500,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "width": 600,
+                "height": 500,
+                "rx": 24,
+                "fill": "#233954"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M83 475V437Q83 347 300 347Q517 347 517 437V475Z",
+                "fill": "#9462ad"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 106,
+                "ry": 121,
+                "cx": 300,
+                "cy": 237,
+                "fill": "#f2bca3"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M192 221Q178 104 299 102Q407 107 409 199Q348 190 301 148Q263 199 192 221Z",
+                "fill": "#503544"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M251 237H266M336 237H351M272 291Q300 315 329 291",
+                "fill": "none",
+                "stroke": "#542f31",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M161 158V93H223M377 93H439V158M161 318V383H223M377 383H439V318",
+                "fill": "none",
+                "stroke": "#7dd3fc",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-identity",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user-check",
+          "shape": "circle"
+        },
+        "tone": "positive"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "Library on a laptop",
+        "kind": "key",
+        "states": {
+          "m1-pc": {
+            "x": 360,
+            "y": 120,
+            "width": 1200,
+            "height": 840,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "Data stays inside",
+        "kind": "key",
+        "states": {
+          "m1-pc": {
+            "x": 95,
+            "y": 150,
+            "width": 1100,
+            "height": 770,
+            "opacity": 1
+          },
+          "m1-google": {
+            "x": 1220,
+            "y": 450,
+            "width": 580,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-apple": {
+            "x": 1220,
+            "y": 540,
+            "width": 580,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-cloud": {
+            "x": 1390,
+            "y": 190,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.65
+          },
+          "m1-private": {
+            "x": 850,
+            "y": 615,
+            "width": 215,
+            "height": 215,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p1",
+        "title": "A search in plain language",
+        "kind": "key",
+        "states": {
+          "m2-panel": {
+            "x": 3225,
+            "y": 95,
+            "width": 1710,
+            "height": 890,
+            "opacity": 1
+          },
+          "m2-search": {
+            "x": 3445,
+            "y": 135,
+            "width": 126,
+            "height": 126,
+            "opacity": 1
+          },
+          "m2-query": {
+            "x": 3605,
+            "y": 145,
+            "width": 1030,
+            "height": 106,
+            "opacity": 1,
+            "typing": true
+          },
+          "m2-lake": {
+            "x": 3584,
+            "y": 307,
+            "width": 992,
+            "height": 620,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p2",
+        "title": "Faces in a video",
+        "kind": "key",
+        "states": {
+          "m2-panel": {
+            "x": 3225,
+            "y": 95,
+            "width": 1710,
+            "height": 890,
+            "opacity": 1
+          },
+          "m2-faces": {
+            "x": 3365,
+            "y": 177,
+            "width": 1120,
+            "height": 694.4,
+            "opacity": 1
+          },
+          "m2-match": {
+            "x": 4580,
+            "y": 416,
+            "width": 220,
+            "height": 220,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p3",
+        "title": "A visual match",
+        "kind": "key",
+        "states": {
+          "m2-panel": {
+            "x": 3225,
+            "y": 95,
+            "width": 1710,
+            "height": 890,
+            "opacity": 1
+          },
+          "m2-similar": {
+            "x": 4007,
+            "y": 196,
+            "width": 146,
+            "height": 146,
+            "opacity": 1
+          },
+          "m2-lake": {
+            "x": 3297,
+            "y": 410,
+            "width": 748,
+            "height": 467.5,
+            "opacity": 1
+          },
+          "m2-secondLake": {
+            "x": 4115,
+            "y": 435,
+            "width": 668,
+            "height": 417.5,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-p1",
+        "title": "An invoice becomes data",
+        "kind": "key",
+        "states": {
+          "m3-source": {
+            "x": 6370,
+            "y": 154,
+            "width": 600,
+            "height": 775,
+            "opacity": 0
+          },
+          "m3-invoice": {
+            "x": 6370,
+            "y": 154,
+            "width": 600,
+            "height": 775,
+            "opacity": 1
+          },
+          "m3-output": {
+            "x": 7212,
+            "y": 256,
+            "width": 803,
+            "height": 572,
+            "opacity": 1
+          },
+          "m3-arrow": {
+            "x": 6240,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m3-field1": {
+            "x": 7330,
+            "y": 324,
+            "width": 566,
+            "height": 110,
+            "opacity": 1
+          },
+          "m3-field2": {
+            "x": 7330,
+            "y": 486,
+            "width": 566,
+            "height": 110,
+            "opacity": 1
+          },
+          "m3-field3": {
+            "x": 7330,
+            "y": 648,
+            "width": 566,
+            "height": 110,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-p2",
+        "title": "Speech becomes searchable",
+        "kind": "key",
+        "states": {
+          "m3-source": {
+            "x": 6370,
+            "y": 154,
+            "width": 600,
+            "height": 775,
+            "opacity": 0
+          },
+          "m3-audio": {
+            "x": 6370,
+            "y": 154,
+            "width": 600,
+            "height": 775,
+            "opacity": 1
+          },
+          "m3-output": {
+            "x": 7212,
+            "y": 256,
+            "width": 803,
+            "height": 572,
+            "opacity": 1
+          },
+          "m3-arrow": {
+            "x": 6240,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m3-transcript": {
+            "x": 7305,
+            "y": 345,
+            "width": 640,
+            "height": 100,
+            "opacity": 1,
+            "typing": true
+          },
+          "m3-find": {
+            "x": 7305,
+            "y": 585,
+            "width": 132,
+            "height": 132,
+            "opacity": 1
+          },
+          "m3-keyword": {
+            "x": 7475,
+            "y": 596,
+            "width": 340,
+            "height": 110,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-p1",
+        "title": "Building the prototype",
+        "kind": "key",
+        "states": {
+          "m4-workbench": {
+            "x": 9620,
+            "y": 120,
+            "width": 1400,
+            "height": 840,
+            "opacity": 1
+          },
+          "m4-route": {
+            "x": 9360,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0.31
+          }
+        },
+        "camera": {
+          "x": 9360,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-p2",
+        "title": "The detour",
+        "kind": "key",
+        "states": {
+          "m4-workbench": {
+            "x": 9620,
+            "y": 120,
+            "width": 1400,
+            "height": 840,
+            "opacity": 1
+          },
+          "m4-route": {
+            "x": 9360,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0.62
+          },
+          "m4-snag": {
+            "x": 10380,
+            "y": 695,
+            "width": 138,
+            "height": 138,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 9360,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-p3",
+        "title": "It works",
+        "kind": "key",
+        "states": {
+          "m4-workbench": {
+            "x": 9620,
+            "y": 120,
+            "width": 1400,
+            "height": 840,
+            "opacity": 1
+          },
+          "m4-route": {
+            "x": 9360,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m4-success": {
+            "x": 10771,
+            "y": 298,
+            "width": 182,
+            "height": 182,
+            "opacity": 1
+          },
+          "m4-portrait": {
+            "x": 9983,
+            "y": 307,
+            "width": 696,
+            "height": 580,
+            "opacity": 0
+          },
+          "m4-identity": {
+            "x": 10780,
+            "y": 505,
+            "width": 184,
+            "height": 184,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 9360,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-bridge",
+        "title": "Portrait opens in the workbench",
+        "kind": "interim",
+        "states": {
+          "m4-workbench": {
+            "x": 9620,
+            "y": 120,
+            "width": 1400,
+            "height": 840,
+            "opacity": 0.7
+          },
+          "m4-portrait": {
+            "x": 9983,
+            "y": 307,
+            "width": 696,
+            "height": 580,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 9510,
+          "y": 84.375,
+          "width": 1720,
+          "height": 967.5
+        }
+      },
+      {
+        "id": "m4-p4",
+        "title": "The first face match",
+        "kind": "key",
+        "states": {
+          "m4-portrait": {
+            "x": 9983,
+            "y": 307,
+            "width": 696,
+            "height": 580,
+            "opacity": 1
+          },
+          "m4-identity": {
+            "x": 10780,
+            "y": 505,
+            "width": 184,
+            "height": 184,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 9720,
+          "y": 202.5,
+          "width": 1440,
+          "height": 810
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main",
+      "m3-main",
+      "m4-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Inside your PC",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Finding memories",
+        "beats": [
+          {
+            "id": "m2-b1",
+            "snapshotId": "m2-p1",
+            "speechSegmentId": "m2-s3"
+          },
+          {
+            "id": "m2-b2",
+            "snapshotId": "m2-p2",
+            "speechSegmentId": "m2-s4"
+          },
+          {
+            "id": "m2-b3",
+            "snapshotId": "m2-p3",
+            "speechSegmentId": "m2-s5"
+          }
+        ]
+      },
+      "m3-main": {
+        "id": "m3-main",
+        "title": "Making media searchable",
+        "beats": [
+          {
+            "id": "m3-b1",
+            "snapshotId": "m3-p1",
+            "speechSegmentId": "m3-s6"
+          },
+          {
+            "id": "m3-b2",
+            "snapshotId": "m3-p2",
+            "speechSegmentId": "m3-s7",
+            "moreSegmentIds": [
+              "m3-s8"
+            ]
+          }
+        ]
+      },
+      "m4-main": {
+        "id": "m4-main",
+        "title": "From prototype to first demo",
+        "beats": [
+          {
+            "id": "m4-b1",
+            "snapshotId": "m4-p1",
+            "speechSegmentId": "m4-s9"
+          },
+          {
+            "id": "m4-b2",
+            "snapshotId": "m4-p2",
+            "speechSegmentId": "m4-s10"
+          },
+          {
+            "id": "m4-b3",
+            "snapshotId": "m4-p3",
+            "speechSegmentId": "m4-s11"
+          },
+          {
+            "id": "m4-b4",
+            "snapshotId": "m4-p4",
+            "speechSegmentId": "m4-s12"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 2.2,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m1-cloud": {
+            "start": 0.1,
+            "end": 0.5
+          },
+          "m1-google": {
+            "start": 0.16,
+            "end": 0.5
+          },
+          "m1-apple": {
+            "start": 0.3,
+            "end": 0.63
+          },
+          "m1-private": {
+            "start": 0.65,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-t1",
+        "fromSnapshotId": "m2-p1",
+        "toSnapshotId": "m2-p2",
+        "durationSeconds": 1.5,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m2-lake": {
+            "start": 0,
+            "end": 0.38
+          },
+          "m2-faces": {
+            "start": 0.25,
+            "end": 0.74
+          },
+          "m2-match": {
+            "start": 0.72,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-t2",
+        "fromSnapshotId": "m2-p2",
+        "toSnapshotId": "m2-p3",
+        "durationSeconds": 0.7,
+        "ease": "arrive",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m2-faces": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m2-match": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m2-lake": {
+            "start": 0.25,
+            "end": 0.7
+          },
+          "m2-secondLake": {
+            "start": 0.45,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m3-t1",
+        "fromSnapshotId": "m3-p1",
+        "toSnapshotId": "m3-p2",
+        "durationSeconds": 1.9,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m3-invoice": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m3-audio": {
+            "start": 0.16,
+            "end": 0.55
+          },
+          "m3-field1": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m3-field2": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m3-field3": {
+            "start": 0,
+            "end": 0.35
+          },
+          "m3-transcript": {
+            "start": 0.35,
+            "end": 0.7
+          },
+          "m3-find": {
+            "start": 0.74,
+            "end": 1
+          },
+          "m3-keyword": {
+            "start": 0.8,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m4-t1",
+        "fromSnapshotId": "m4-p1",
+        "toSnapshotId": "m4-p2",
+        "durationSeconds": 1.45,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m4-route": {
+            "start": 0,
+            "end": 0.78
+          },
+          "m4-snag": {
+            "start": 0.7,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m4-t2",
+        "fromSnapshotId": "m4-p2",
+        "toSnapshotId": "m4-p3",
+        "durationSeconds": 0.8,
+        "ease": "arrive",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m4-snag": {
+            "start": 0,
+            "end": 0.42
+          },
+          "m4-route": {
+            "start": 0,
+            "end": 0.8
+          },
+          "m4-success": {
+            "start": 0.55,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m4-t3",
+        "fromSnapshotId": "m4-p3",
+        "toSnapshotId": "m4-p4",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight",
+        "via": [
+          {
+            "snapshotId": "m4-bridge",
+            "durationSeconds": 0.65
+          }
+        ],
+        "timing": {}
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m2-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-2",
+        "fromSnapshotId": "m2-p3",
+        "toSnapshotId": "m3-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-3",
+        "fromSnapshotId": "m3-p2",
+        "toSnapshotId": "m4-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Can local AI power your photo and video library?"
+      },
+      {
+        "id": "m1-s2",
+        "text": "Can your PC do what Google Photos and Apple Photos do, while keeping your data fully private?"
+      },
+      {
+        "id": "m2-s3",
+        "text": "Find a photo or video by describing it in plain language."
+      },
+      {
+        "id": "m2-s4",
+        "text": "Detect faces automatically, and recognize family and friends in both photos and videos."
+      },
+      {
+        "id": "m2-s5",
+        "text": "Find similar images."
+      },
+      {
+        "id": "m3-s6",
+        "text": "Analyze images and extract the data, for example from an invoice."
+      },
+      {
+        "id": "m3-s7",
+        "text": "Transcribe speech to text, and then search it."
+      },
+      {
+        "id": "m3-s8",
+        "text": "And even more."
+      },
+      {
+        "id": "m4-s9",
+        "text": "That's the challenge I took on a few months ago, as a proof of concept."
+      },
+      {
+        "id": "m4-s10",
+        "text": "It wasn't as easy as I thought,"
+      },
+      {
+        "id": "m4-s11",
+        "text": "but it worked!"
+      },
+      {
+        "id": "m4-s12",
+        "text": "Let's start with face detection and recognition."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#38bdf8",
+      "accent": "#a78bfa",
+      "positive": "#4ade80"
+    }
+  },
+  "voice": {
+    "durationSeconds": 47.49,
+    "beats": [
+      {
+        "beatId": "m1-b1",
+        "startSeconds": 0,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 0.4,
+            "endSeconds": 0.69
+          },
+          {
+            "index": 1,
+            "startSeconds": 0.69,
+            "endSeconds": 1.07
+          },
+          {
+            "index": 2,
+            "startSeconds": 1.07,
+            "endSeconds": 1.31
+          },
+          {
+            "index": 3,
+            "startSeconds": 1.31,
+            "endSeconds": 1.7
+          },
+          {
+            "index": 4,
+            "startSeconds": 1.7,
+            "endSeconds": 2.03
+          },
+          {
+            "index": 5,
+            "startSeconds": 2.03,
+            "endSeconds": 2.42
+          },
+          {
+            "index": 6,
+            "startSeconds": 2.42,
+            "endSeconds": 2.7
+          },
+          {
+            "index": 7,
+            "startSeconds": 2.7,
+            "endSeconds": 3.09
+          },
+          {
+            "index": 8,
+            "startSeconds": 3.09,
+            "endSeconds": 3.52
+          }
+        ]
+      },
+      {
+        "beatId": "m1-b2",
+        "startSeconds": 3.8199999999999994,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 4.02,
+            "endSeconds": 4.31
+          },
+          {
+            "index": 1,
+            "startSeconds": 4.31,
+            "endSeconds": 4.65
+          },
+          {
+            "index": 2,
+            "startSeconds": 4.65,
+            "endSeconds": 4.89
+          },
+          {
+            "index": 3,
+            "startSeconds": 4.89,
+            "endSeconds": 5.13
+          },
+          {
+            "index": 4,
+            "startSeconds": 5.13,
+            "endSeconds": 5.47
+          },
+          {
+            "index": 5,
+            "startSeconds": 5.47,
+            "endSeconds": 5.9
+          },
+          {
+            "index": 6,
+            "startSeconds": 5.9,
+            "endSeconds": 6.33
+          },
+          {
+            "index": 7,
+            "startSeconds": 6.33,
+            "endSeconds": 6.62
+          },
+          {
+            "index": 8,
+            "startSeconds": 6.62,
+            "endSeconds": 7
+          },
+          {
+            "index": 9,
+            "startSeconds": 7,
+            "endSeconds": 7.43
+          },
+          {
+            "index": 10,
+            "startSeconds": 7.43,
+            "endSeconds": 7.9
+          },
+          {
+            "index": 11,
+            "startSeconds": 7.9,
+            "endSeconds": 8.29
+          },
+          {
+            "index": 12,
+            "startSeconds": 8.29,
+            "endSeconds": 8.76
+          },
+          {
+            "index": 13,
+            "startSeconds": 8.76,
+            "endSeconds": 9.1
+          },
+          {
+            "index": 14,
+            "startSeconds": 9.1,
+            "endSeconds": 9.44
+          },
+          {
+            "index": 15,
+            "startSeconds": 9.44,
+            "endSeconds": 9.82
+          },
+          {
+            "index": 16,
+            "startSeconds": 9.82,
+            "endSeconds": 10.26
+          }
+        ],
+        "cues": [
+          {
+            "elementId": "m1-google",
+            "startSeconds": 5.27,
+            "endSeconds": 5.869999999999999
+          },
+          {
+            "elementId": "m1-apple",
+            "startSeconds": 6.42,
+            "endSeconds": 7.02
+          }
+        ]
+      },
+      {
+        "beatId": "m2-b1",
+        "startSeconds": 10.56,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 10.76,
+            "endSeconds": 11.09
+          },
+          {
+            "index": 1,
+            "startSeconds": 11.09,
+            "endSeconds": 11.29
+          },
+          {
+            "index": 2,
+            "startSeconds": 11.29,
+            "endSeconds": 11.67
+          },
+          {
+            "index": 3,
+            "startSeconds": 11.67,
+            "endSeconds": 11.91
+          },
+          {
+            "index": 4,
+            "startSeconds": 11.91,
+            "endSeconds": 12.29
+          },
+          {
+            "index": 5,
+            "startSeconds": 12.29,
+            "endSeconds": 12.54
+          },
+          {
+            "index": 6,
+            "startSeconds": 12.54,
+            "endSeconds": 13.15
+          },
+          {
+            "index": 7,
+            "startSeconds": 13.15,
+            "endSeconds": 13.4
+          },
+          {
+            "index": 8,
+            "startSeconds": 13.4,
+            "endSeconds": 13.64
+          },
+          {
+            "index": 9,
+            "startSeconds": 13.64,
+            "endSeconds": 14.02
+          },
+          {
+            "index": 10,
+            "startSeconds": 14.02,
+            "endSeconds": 14.5
+          }
+        ]
+      },
+      {
+        "beatId": "m2-b2",
+        "startSeconds": 14.8,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 15,
+            "endSeconds": 15.43
+          },
+          {
+            "index": 1,
+            "startSeconds": 15.43,
+            "endSeconds": 15.82
+          },
+          {
+            "index": 2,
+            "startSeconds": 15.82,
+            "endSeconds": 16.81
+          },
+          {
+            "index": 3,
+            "startSeconds": 16.81,
+            "endSeconds": 17.1
+          },
+          {
+            "index": 4,
+            "startSeconds": 17.1,
+            "endSeconds": 17.67
+          },
+          {
+            "index": 5,
+            "startSeconds": 17.67,
+            "endSeconds": 18.1
+          },
+          {
+            "index": 6,
+            "startSeconds": 18.1,
+            "endSeconds": 18.39
+          },
+          {
+            "index": 7,
+            "startSeconds": 18.39,
+            "endSeconds": 18.87
+          },
+          {
+            "index": 8,
+            "startSeconds": 18.87,
+            "endSeconds": 19.11
+          },
+          {
+            "index": 9,
+            "startSeconds": 19.11,
+            "endSeconds": 19.45
+          },
+          {
+            "index": 10,
+            "startSeconds": 19.45,
+            "endSeconds": 19.88
+          },
+          {
+            "index": 11,
+            "startSeconds": 19.88,
+            "endSeconds": 20.16
+          },
+          {
+            "index": 12,
+            "startSeconds": 20.16,
+            "endSeconds": 20.55
+          }
+        ]
+      },
+      {
+        "beatId": "m2-b3",
+        "startSeconds": 20.85,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 21.05,
+            "endSeconds": 21.39
+          },
+          {
+            "index": 1,
+            "startSeconds": 21.39,
+            "endSeconds": 21.87
+          },
+          {
+            "index": 2,
+            "startSeconds": 21.87,
+            "endSeconds": 22.26
+          }
+        ]
+      },
+      {
+        "beatId": "m3-b1",
+        "startSeconds": 22.560000000000002,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 22.76,
+            "endSeconds": 23.23
+          },
+          {
+            "index": 1,
+            "startSeconds": 23.23,
+            "endSeconds": 23.66
+          },
+          {
+            "index": 2,
+            "startSeconds": 23.66,
+            "endSeconds": 23.95
+          },
+          {
+            "index": 3,
+            "startSeconds": 23.95,
+            "endSeconds": 24.43
+          },
+          {
+            "index": 4,
+            "startSeconds": 24.43,
+            "endSeconds": 24.72
+          },
+          {
+            "index": 5,
+            "startSeconds": 24.72,
+            "endSeconds": 25.29
+          },
+          {
+            "index": 6,
+            "startSeconds": 25.29,
+            "endSeconds": 25.57
+          },
+          {
+            "index": 7,
+            "startSeconds": 25.57,
+            "endSeconds": 26.05
+          },
+          {
+            "index": 8,
+            "startSeconds": 26.05,
+            "endSeconds": 26.39
+          },
+          {
+            "index": 9,
+            "startSeconds": 26.39,
+            "endSeconds": 26.63
+          },
+          {
+            "index": 10,
+            "startSeconds": 26.63,
+            "endSeconds": 27.07
+          }
+        ]
+      },
+      {
+        "beatId": "m3-b2",
+        "startSeconds": 27.37,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 27.57,
+            "endSeconds": 28.19
+          },
+          {
+            "index": 1,
+            "startSeconds": 28.19,
+            "endSeconds": 28.62
+          },
+          {
+            "index": 2,
+            "startSeconds": 28.62,
+            "endSeconds": 28.86
+          },
+          {
+            "index": 3,
+            "startSeconds": 28.86,
+            "endSeconds": 29.42
+          },
+          {
+            "index": 4,
+            "startSeconds": 29.42,
+            "endSeconds": 29.71
+          },
+          {
+            "index": 5,
+            "startSeconds": 29.71,
+            "endSeconds": 30.05
+          },
+          {
+            "index": 6,
+            "startSeconds": 30.05,
+            "endSeconds": 30.48
+          },
+          {
+            "index": 7,
+            "startSeconds": 30.48,
+            "endSeconds": 30.68
+          }
+        ],
+        "more": [
+          {
+            "startSeconds": 31.18,
+            "words": [
+              {
+                "index": 0,
+                "startSeconds": 31.18,
+                "endSeconds": 31.47
+              },
+              {
+                "index": 1,
+                "startSeconds": 31.47,
+                "endSeconds": 31.8
+              },
+              {
+                "index": 2,
+                "startSeconds": 31.8,
+                "endSeconds": 32.1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "beatId": "m4-b1",
+        "startSeconds": 32.4,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 32.6,
+            "endSeconds": 32.98
+          },
+          {
+            "index": 1,
+            "startSeconds": 32.98,
+            "endSeconds": 33.27
+          },
+          {
+            "index": 2,
+            "startSeconds": 33.27,
+            "endSeconds": 33.84
+          },
+          {
+            "index": 3,
+            "startSeconds": 33.84,
+            "endSeconds": 34.04
+          },
+          {
+            "index": 4,
+            "startSeconds": 34.04,
+            "endSeconds": 34.37
+          },
+          {
+            "index": 5,
+            "startSeconds": 34.37,
+            "endSeconds": 34.61
+          },
+          {
+            "index": 6,
+            "startSeconds": 34.61,
+            "endSeconds": 34.81
+          },
+          {
+            "index": 7,
+            "startSeconds": 34.81,
+            "endSeconds": 35.1
+          },
+          {
+            "index": 8,
+            "startSeconds": 35.1,
+            "endSeconds": 35.53
+          },
+          {
+            "index": 9,
+            "startSeconds": 35.53,
+            "endSeconds": 36.05
+          },
+          {
+            "index": 10,
+            "startSeconds": 36.05,
+            "endSeconds": 36.29
+          },
+          {
+            "index": 11,
+            "startSeconds": 36.29,
+            "endSeconds": 36.48
+          },
+          {
+            "index": 12,
+            "startSeconds": 36.48,
+            "endSeconds": 36.87
+          },
+          {
+            "index": 13,
+            "startSeconds": 36.87,
+            "endSeconds": 37.11
+          },
+          {
+            "index": 14,
+            "startSeconds": 37.11,
+            "endSeconds": 37.54
+          }
+        ]
+      },
+      {
+        "beatId": "m4-b2",
+        "startSeconds": 37.839999999999996,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 38.04,
+            "endSeconds": 38.28
+          },
+          {
+            "index": 1,
+            "startSeconds": 38.28,
+            "endSeconds": 38.67
+          },
+          {
+            "index": 2,
+            "startSeconds": 38.67,
+            "endSeconds": 38.91
+          },
+          {
+            "index": 3,
+            "startSeconds": 38.91,
+            "endSeconds": 39.25
+          },
+          {
+            "index": 4,
+            "startSeconds": 39.25,
+            "endSeconds": 39.49
+          },
+          {
+            "index": 5,
+            "startSeconds": 39.49,
+            "endSeconds": 39.68
+          },
+          {
+            "index": 6,
+            "startSeconds": 39.68,
+            "endSeconds": 40.12
+          }
+        ]
+      },
+      {
+        "beatId": "m4-b3",
+        "startSeconds": 40.5,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 40.7,
+            "endSeconds": 40.99
+          },
+          {
+            "index": 1,
+            "startSeconds": 40.99,
+            "endSeconds": 41.23
+          },
+          {
+            "index": 2,
+            "startSeconds": 41.23,
+            "endSeconds": 41.62
+          }
+        ]
+      },
+      {
+        "beatId": "m4-b4",
+        "startSeconds": 43.419999999999995,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 43.62,
+            "endSeconds": 43.95
+          },
+          {
+            "index": 1,
+            "startSeconds": 43.95,
+            "endSeconds": 44.34
+          },
+          {
+            "index": 2,
+            "startSeconds": 44.34,
+            "endSeconds": 44.67
+          },
+          {
+            "index": 3,
+            "startSeconds": 44.67,
+            "endSeconds": 45.01
+          },
+          {
+            "index": 4,
+            "startSeconds": 45.01,
+            "endSeconds": 45.58
+          },
+          {
+            "index": 5,
+            "startSeconds": 45.58,
+            "endSeconds": 45.87
+          },
+          {
+            "index": 6,
+            "startSeconds": 45.87,
+            "endSeconds": 46.49
+          }
+        ]
+      }
+    ]
+  }
+}

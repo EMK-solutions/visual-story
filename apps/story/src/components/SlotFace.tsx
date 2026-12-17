@@ -49,7 +49,9 @@ export function SlotFace({
   value,
   letters,
   counted,
+  countFrom,
   height,
+  width,
   marker,
   align = 'left',
   slide,
@@ -59,6 +61,7 @@ export function SlotFace({
   haloStrength = 1,
   haloAround = tone,
   plate,
+  weight,
 }: {
   content: SlotContent;
   accent: string;
@@ -70,8 +73,12 @@ export function SlotFace({
   letters?: number;
   /** Share of its number a counting stat has reached; omitted means all. */
   counted?: number;
+  /** Where that count starts (0 when omitted). */
+  countFrom?: number;
   /** Height of the box, for a stat or a chip whose type follows it. */
   height?: number;
+  /** Width of the box, for a stat that fits it. */
+  width?: number;
   /** The marker before a list row: a bullet or its number. */
   marker?: string;
   /** How a card's title or body lines up. */
@@ -90,12 +97,15 @@ export function SlotFace({
   haloAround?: 'light' | 'dark';
   /** A plate behind the words of a title or caption, for a name on a flag or a photo. */
   plate?: Plate;
+  /** Weight of a text's letters (`Element.look.weight`). Omitted: by its style. */
+  weight?: 'regular' | 'bold';
 }) {
   const { strong, muted } = INK[tone === 'light' ? 'dark' : 'light'];
   const ink = ownInk ?? strong;
   // A group draws only its frame (Stage); its title and parts are child elements. A map, its regions and its legend have faces of their own.
   if (
     content.kind === 'plate' ||
+    content.kind === 'drawing' ||
     content.kind === 'group' ||
     content.kind === 'card' ||
     content.kind === 'list' ||
@@ -124,7 +134,7 @@ export function SlotFace({
     );
   }
   if (content.kind === 'stat') {
-    return <StatFace content={content} accent={accent} muted={muted} value={value} counted={counted} height={height} />;
+    return <StatFace content={content} accent={accent} muted={muted} value={value} counted={counted} {...(countFrom != null ? { countFrom } : {})} height={height} {...(width !== undefined ? { width } : {})} />;
   }
   // A chip sits on its tone colour: `tone` says whether that colour is light.
   const chipInk = tone === 'light' ? '#0f172a' : '#f8fafc';
@@ -136,7 +146,7 @@ export function SlotFace({
         style={{
           ...(slide === undefined ? { width: '100%' } : { maxWidth: '100%', boxSizing: 'border-box' as const, position: 'relative' as const, left: `${slide * 50}%`, transform: `translateX(${slide * -50}%)` }),
           fontSize: 'inherit',
-          fontWeight: isCaption ? 500 : 700,
+          fontWeight: weight === 'bold' ? 750 : weight === 'regular' ? 450 : isCaption ? 500 : 700,
           color: isCaption ? `color-mix(in srgb, ${ink} ${CAPTION_INK}%, transparent)` : ink,
           textAlign: align,
           lineHeight: 1.15,
@@ -159,7 +169,7 @@ export function SlotFace({
   }
   if (content.kind === 'text') {
     return (
-      <span style={{ fontSize: 'inherit', fontWeight: 650, color: ink, textAlign: 'center', lineHeight: 1.15, ...(content.lines === 2 ? { textWrap: 'balance' as const } : {}) }}>
+      <span style={{ fontSize: 'inherit', fontWeight: weight === 'bold' ? 750 : weight === 'regular' ? 450 : 650, color: ink, textAlign: 'center', lineHeight: 1.15, ...(content.lines === 2 ? { textWrap: 'balance' as const } : {}) }}>
         <TypedText text={content.text} letters={letters} />
       </span>
     );

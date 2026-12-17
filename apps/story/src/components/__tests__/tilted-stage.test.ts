@@ -179,7 +179,8 @@ describe('a story without a tilt', () => {
 
   it.each([
     ['uc-map-001', lightUp, 'db24634c82063975'],
-    ['uc-map-011', byValue, '3a1eb81fc90b1ddc'],
+    // Raised card paper (GR.2) changed its legend card.
+    ['uc-map-011', byValue, '09df7da84d64b8ef'],
   ])('is drawn as before there were tilted maps: %s', (_, script, hash) => {
     const project = compileScript(script);
     const end = projectDuration(project);

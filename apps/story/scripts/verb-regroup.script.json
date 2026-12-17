@@ -1,0 +1,93 @@
+{
+  "id": "verb-regroup",
+  "title": "Regroup: cards become one library",
+  "intent": "Demo of the regroup verb: five feature cards keep only their icons, which gather in a ring around a hub",
+  "elements": [
+    {
+      "id": "search",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:search",
+        "label": "Search"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "tags",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:tags",
+        "label": "Tags"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "share",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:share-2",
+        "label": "Sharing"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "history",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:history",
+        "label": "History"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "review",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:check-check",
+        "label": "Review"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "library",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:library",
+        "label": "One library"
+      },
+      "tone": "accent"
+    }
+  ],
+  "start": {
+    "show": [
+      "search",
+      "tags",
+      "share",
+      "history",
+      "review"
+    ],
+    "arrange": "row",
+    "line": "We built five features this year.",
+    "title": "Five features"
+  },
+  "scenes": [
+    {
+      "title": "Regroup",
+      "steps": [
+        {
+          "verb": "regroup",
+          "group": [
+            "search",
+            "tags",
+            "share",
+            "history",
+            "review"
+          ],
+          "hub": "library",
+          "line": "Together, they make one library.",
+          "title": "One library"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { estimateSpeechSeconds } from '../speech';
 import { splitSegments, type ScriptSegment } from '../voice/narration';
+import { scenePlan, sceneRequest, type SceneNote } from '../voice/scene-notes';
 import { checkNarrationDraft, isChangedWordsIssue } from './check-narration';
 import type { ChatFn, ChatMessage } from './generate';
 import type { GenerateSpecResult } from './generate-spec';
@@ -33,7 +34,7 @@ export async function generateSpecFromNarration(options: GenerateFromNarrationOp
   const maxAttempts = Math.max(1, options.maxAttempts ?? DEFAULT_ATTEMPTS);
   const messages: ChatMessage[] = [
     { role: 'system', content: options.guide },
-    { role: 'user', content: narrationRequest(segments, seconds, options.seconds === null) },
+    { role: 'user', content: narrationRequest(segments, seconds, options.seconds === null, authorScenes(options.text)) },
   ];
   let last: GenerateSpecResult = { ok: false, attempts: 0, text: null, issues: ['The model was not called'], attemptIssues: [] };
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
@@ -72,7 +73,10 @@ export function segmentRow(number: number, text: string, seconds: number, isEsti
 }
 
 /** The prompt: the script in numbered segments, each with the seconds it is spoken. */
-export function narrationRequest(segments: readonly ScriptSegment[], seconds: readonly number[], isEstimated: boolean): string {
+/** The scenes the author described in the script (`# title`, `> what it shows`), if any. */
+const authorScenes = (text: string): SceneNote[] => scenePlan(text, (spoken) => splitSegments(spoken).map((segment) => segment.text)).scenes;
+
+export function narrationRequest(segments: readonly ScriptSegment[], seconds: readonly number[], isEstimated: boolean, scenes: readonly SceneNote[] = []): string {
   const rows = segments.flatMap((segment, index) => {
     return [...(index > 0 && startsParagraph(segment) ? [''] : []), segmentRow(index + 1, segment.text, seconds[index] ?? 0, isEstimated)];
   });
@@ -84,6 +88,7 @@ export function narrationRequest(segments: readonly ScriptSegment[], seconds: re
     '',
     `Together ${totalSeconds(seconds)} s.`,
     ...(isEstimated ? ['The seconds are estimates.'] : []),
+    ...(scenes.length > 0 ? ['', sceneRequest(scenes)] : []),
   ].join('\n');
 }
 

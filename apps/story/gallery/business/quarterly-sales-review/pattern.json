@@ -1,0 +1,11 @@
+{
+  "id": "GAL-BIZ-02",
+  "title": "Quarterly sales review",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
+  "style": "Sales review for the leadership team: one headline figure against its target, a split by region, then eight quarters as bars with this one highlighted.",
+  "words": "words.narration.md",
+  "versions": []
+}

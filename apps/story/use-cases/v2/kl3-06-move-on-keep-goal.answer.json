@@ -1,0 +1,307 @@
+{
+  "demo": "kl3-06-move-on-keep-goal",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl3-06-move-on-keep-goal-free-first-gpt-6.2-sol-2026-12-15T17-18-48.907Z.json",
+  "answer": {
+    "title": "Growing a Forest",
+    "palette": {
+      "primary": "#38a98d"
+    },
+    "scenes": [
+      {
+        "title": "The planting goal",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "goal",
+            "tone": "positive",
+            "look": {
+              "surface": "raised"
+            },
+            "content": {
+              "kind": "stat",
+              "value": 10000,
+              "label": "trees to plant",
+              "sizedBy": "box"
+            }
+          },
+          {
+            "id": "grove",
+            "content": {
+              "kind": "drawing",
+              "width": 1000,
+              "height": 800,
+              "gradients": [
+                {
+                  "id": "canopy",
+                  "kind": "linear",
+                  "x1": 0,
+                  "y1": 0,
+                  "x2": 1,
+                  "y2": 1,
+                  "stops": [
+                    {
+                      "offset": 0,
+                      "color": "#b4ef9e"
+                    },
+                    {
+                      "offset": 1,
+                      "color": "#39ad87"
+                    }
+                  ]
+                }
+              ],
+              "parts": [
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 530,
+                    "cy": 396,
+                    "r": 374,
+                    "fill": "#163c43"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 688,
+                    "cy": 231,
+                    "r": 78,
+                    "fill": "#ffd68c"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M172 502 Q339 302 554 469 T880 462 C846 635 705 770 530 770 C350 770 212 659 172 502Z",
+                    "fill": "#245855"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M192 560 Q389 422 575 553 T860 548 C797 686 686 770 530 770 C375 770 246 682 192 560Z",
+                    "fill": "#307369"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M320 558V389 M721 574V401 M808 547V421",
+                    "fill": "none",
+                    "stroke": "#263e3e",
+                    "strokeWidth": 14,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M243 487L320 335L398 487Z M647 511L721 350L795 511Z M750 480L808 365L866 480Z",
+                    "fill": "#6abf92"
+                  }
+                },
+                {
+                  "tag": "ellipse",
+                  "attrs": {
+                    "cx": 518,
+                    "cy": 692,
+                    "rx": 193,
+                    "ry": 35,
+                    "fill": "#245855"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M516 686V337",
+                    "fill": "none",
+                    "stroke": "#a46e54",
+                    "strokeWidth": 29,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M515 160L626 339H590L664 448H620L696 566H336L408 448H368L441 339H406Z",
+                    "fill": "url(#canopy)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M515 160L406 339H441L368 448H408L336 566H515Z",
+                    "fill": "#c9f4ac",
+                    "fillOpacity": 0.24
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M273 636l-15-25m15 25l12-21M738 643l-15-22m15 22l15-28M643 725l-12-22m12 22l13-18",
+                    "fill": "none",
+                    "stroke": "#9cdca3",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "A future forest",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "goal": {
+                "x": 108,
+                "y": 370,
+                "width": 620,
+                "height": 340,
+                "opacity": 1
+              },
+              "grove": {
+                "x": 760,
+                "y": 100,
+                "width": 1100,
+                "height": 880,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          }
+        ],
+        "transitions": []
+      },
+      {
+        "title": "Funding sources",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Funding introduction",
+            "via": null,
+            "zoomInto": null,
+            "layout": "center",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "3",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": "funding sources"
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "stat",
+            "size": "hero",
+            "bigger": null,
+            "reveal": "together",
+            "lines": null,
+            "say": [
+              [
+                2
+              ]
+            ]
+          },
+          {
+            "name": "Three sources",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [
+              {
+                "label": "Funding sources",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Schools",
+                "icon": "graduation-cap",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Local companies",
+                "icon": "building-2",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Monthly donors",
+                "icon": "calendar-heart",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

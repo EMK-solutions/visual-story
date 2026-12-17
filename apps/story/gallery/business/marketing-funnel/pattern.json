@@ -1,0 +1,11 @@
+{
+  "id": "GAL-BIZ-06",
+  "title": "Monthly marketing funnel",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
+  "style": "Marketing review: a funnel that fills step by step, then one conversion rate as a six-month trend. Clean shapes and figures, no illustrations.",
+  "words": "words.narration.md",
+  "versions": []
+}

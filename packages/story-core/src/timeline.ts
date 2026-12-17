@@ -2,7 +2,7 @@ import { blendNested, resolveWorldStates } from './nesting';
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
 import { windowed } from './interpolate';
-import { COUNTING_SHARE, counting, hiddenFrame, sampleElement, TYPING_SHARE, typed } from './frame-sample';
+import { countedShare, counting, hiddenFrame, sampleElement, TYPING_SHARE, typed } from './frame-sample';
 import { segmentIdsOf, segmentSeconds } from './speech';
 import { retimed } from './voice/retime';
 import type {
@@ -295,9 +295,9 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     const isAgain = isShownBefore(timeline, located);
     const progress = firstSegmentProgress({ segment: located.segment, progress: located.progress }, time);
     const letters = isAgain ? 1 : Math.min(1, progress / TYPING_SHARE);
-    const counted = isAgain ? 1 : progress / COUNTING_SHARE;
+    const counted = isAgain ? 1 : countedShare(time - located.segment.startSeconds, firstSegmentSeconds(located.segment));
     return project.story.elements.map((element) =>
-      counting(typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters), snapshot.states[element.id]?.counting === true, counted),
+      counting(typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters), snapshot.states[element.id]?.counting === true, counted, snapshot.states[element.id]?.countFrom),
     );
   }
 
@@ -316,8 +316,13 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
   return project.story.elements.map((element) => {
     const entering = !isAgain && to.states[element.id]?.typing === true && from.states[element.id]?.typing !== true;
     const isCounting = !isAgain && to.states[element.id]?.counting === true && from.states[element.id]?.counting !== true;
-    return counting(typed(sampleElement(element, world[element.id], time), entering, 0), isCounting, 0);
+    return counting(typed(sampleElement(element, world[element.id], time), entering, 0), isCounting, 0, to.states[element.id]?.countFrom);
   });
+}
+
+/** How long the first speech segment of a hold lasts. */
+function firstSegmentSeconds(segment: HoldSegment): number {
+  return (segment.moreStartSeconds?.[0] ?? segment.startSeconds + segment.durationSeconds) - segment.startSeconds;
 }
 
 /** How much of the first speech segment has passed. Without further segments: the progress of the hold, unchanged. */

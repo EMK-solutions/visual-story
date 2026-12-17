@@ -1,4 +1,4 @@
-import { splitSegments } from '@visual-flow/story-core';
+import { splitSegments, spokenScript } from '@visual-flow/story-core';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { DEFAULT_SPEECH_VOICE, SPEECH_VOICES, scriptProblem } from '@/lib/narration';
@@ -54,7 +54,8 @@ export async function POST(request: NextRequest) {
   await writeScript(name, text, 'narration');
   let spoken: Awaited<ReturnType<typeof speakText>>;
   try {
-    spoken = await speakText(text, voice);
+    // Scene lines (`# title`, `> what it shows`) are for the pictures, never read aloud.
+    spoken = await speakText(spokenScript(text), voice);
   } catch (error) {
     return speechFailure(error);
   }

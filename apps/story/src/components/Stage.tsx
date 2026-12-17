@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_PALETTE,
+  type ElementLook,
   FIRST_LINE_MARGIN,
   STOP_TEXT_MARGIN,
   blendSnapshots,
@@ -42,6 +43,7 @@ import {
   type TextAlign,
   type TransitionEase,
 } from '@visual-flow/story-core';
+import { DrawingFace } from './DrawingFace';
 import { CustomIconsProvider } from './IconGlyph';
 import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
@@ -55,6 +57,7 @@ import { PhotoTimeProvider } from './PhotoFill';
 import { readyPhoto } from './photos';
 import { RegionFace, type ShownFlag } from './RegionFace';
 import { DESCENDERS, SlotFace, type Plate } from './SlotFace';
+import { paperLook } from './paper-look';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';
 import { TiltedRegionFace } from './tilt/TiltedRegionFace';
@@ -182,11 +185,12 @@ function StageView({
           const kind = element.content.kind;
           if (kind === 'connector' || kind === 'path') return null;
           const onMap = kind === 'map' || kind === 'region' || kind === 'marker';
-          const bare = onMap || kind === 'legend' || kind === 'icon' || kind === 'text' || kind === 'copy' || isSurfaceless(element);
+          const bare = onMap || kind === 'legend' || kind === 'icon' || kind === 'text' || kind === 'copy' || kind === 'drawing' || isSurfaceless(element);
           const color = elementColor(project, element, index);
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
-          const group = kind === 'group';
+          // A group without paper (a panel with `paper: none`) draws no box: only its children show.
+          const group = kind === 'group' && !isSurfaceless(element);
           const chip = kind === 'chip';
           const parent = element.parentId ? project.story.elements.find((item) => item.id === element.parentId) : undefined;
           const isRegionLabel = parent?.content.kind === 'region';
@@ -276,15 +280,17 @@ function StageView({
                           ? 'transparent'
                           : onList
                             ? '#eef2f7'
-                            : '#f8fafc',
-                border: group ? `3px solid ${boxColors(color).edge}` : undefined,
+                            : paperOf(element.look?.surface),
+                border: group ? `3px solid ${boxColors(color).edge}` : !bare && !shape && !lane && !chip && !onList && element.look?.surface === 'outline' ? `4px solid ${color}` : undefined,
                 boxSizing: group || side || under ? 'border-box' : undefined,
                 borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28,
                 boxShadow: shape
                   ? shape.shadow
                   : lane || bare || group || chip || onList
                     ? 'none'
-                    : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0),
+                    : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0, element.look?.surface, color),
+                // A panel without paper may still have an edge or a fill of its own.
+                ...((bare && kind !== 'group' && kind !== 'plate') || lane || chip ? {} : paperLook(project, element.look, color)),
                 ...(isTiltedMap || isLeavingTilted ? overFrame(project.frame, frame.camera) : {}),
                 ...(kind === 'map' || hasLeft || isOnTiltedMap ? {} : halfMask(box, frame.camera, half)),
                 overflow: under?.label || kind === 'region' || isMapLabel ? 'visible' : 'hidden',
@@ -311,6 +317,7 @@ function StageView({
               }}
             >
               {under ? <LabelGhost under={under} /> : null}
+              {element.content.kind === 'drawing' ? <DrawingFace elementId={element.id} content={element.content} {...(project.theme?.palette ? { palette: project.theme.palette } : {})} draw={box.draw ?? 1} /> : null}
               {element.content.kind === 'map' && isTiltedMap ? (
                 <TiltedMapFace project={project} mapId={element.id} content={element.content} boxes={flatBoxes} left={leftOf(drawn.stills)} flagOf={flagOf} colors={colors} detail={outlineDetail(project, element.content.map)} camera={frame.camera} isOpening={opensAlone(project.story.elements, element.content.map)} />
               ) : element.content.kind === 'map' ? (
@@ -347,19 +354,23 @@ function StageView({
                       : 'dark'
                     : kind === 'text' && element.content.kind === 'text' && (element.content.tone !== 'dark' || !onPaper(project, drawn, element))
                       ? stageTone
-                      : 'dark'
+                      : kind === 'stat' && isSurfaceless(element) && !onLightPaper(project, drawn, element)
+                        ? stageTone
+                        : 'dark'
                 }
                 layout={rest.width > rest.height * 1.6 ? 'row' : 'stack'}
                 {...(box.value != null ? { value: box.value } : {})}
                 {...(box.letters != null && !wholeText ? { letters: box.letters } : {})}
-                {...(box.counted != null && !wholeText ? { counted: box.counted } : {})}
+                {...(box.counted != null && !wholeText ? { counted: box.counted, ...(box.countFrom != null ? { countFrom: box.countFrom } : {}) } : {})}
                 height={element.fit === 'reflow' ? box.height : rest.height}
+                width={element.fit === 'reflow' ? box.width : rest.width}
                 {...(textAlign ? { align: textAlign } : {})}
                 {...(slide !== undefined ? { slide } : {})}
                 {...(ink ? { ink } : {})}
                 {...(isMapLabel ? labelHalo(project, onCountry, plate?.strength) : {})}
                 {...(plate ? { plate } : {})}
                 {...(kind === 'icon' ? { iconShape: iconShapeOf(project.story.elements, element) } : {})}
+                {...(element.look?.weight ? { weight: element.look.weight } : {})}
                 {...(listRow && parent ? { marker: listMarker(project, parent, element) } : {})}
               />
               {under && under.share < 1 ? <span style={{ flexGrow: 1 }} /> : null}
@@ -422,15 +433,34 @@ const FLEX_ALIGN: Record<TextAlign, 'flex-start' | 'center' | 'flex-end'> = { le
 /** z-index step per nesting level, above any kind rank and the selection lift, so a child sits on its parent. */
 const NEST_LAYER = 200000;
 
-function cardShadow(selection: number): string {
-  const lift = '0 18px 50px rgba(0, 0, 0, 0.28)';
+/** Card paper (`Element.look.surface`): light paper with depth by default, plain when flat. */
+/** A child on the light paper of its parent (a plate or a card that is seen), where dark ink reads; not on a group's tinted box or the stage. */
+function onLightPaper(project: Project, drawn: Parameters<typeof onPaper>[1], element: Element): boolean {
+  const parent = element.parentId == null ? undefined : project.story.elements.find((item) => item.id === element.parentId);
+  return parent !== undefined && parent.content.kind !== 'group' && !isSurfaceless(parent) && onPaper(project, drawn, element);
+}
+
+function paperOf(surface: ElementLook['surface']): string {
+  return surface === 'flat' || surface === 'outline' || surface === 'glow' ? '#f8fafc' : 'linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)';
+}
+
+function cardShadow(selection: number, surface?: ElementLook['surface'], color = '#7dd3fc'): string {
+  const lift =
+    surface === 'flat'
+      ? '0 18px 50px rgba(0, 0, 0, 0.28)'
+      : surface === 'outline'
+        ? 'none'
+        : surface === 'glow'
+          ? `0 0 0 2px color-mix(in srgb, ${color} 60%, transparent), 0 0 64px color-mix(in srgb, ${color} 55%, transparent)`
+          : 'inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.18), 0 24px 60px rgba(0, 0, 0, 0.32)';
   if (selection <= 0.001) return lift;
   return `0 0 0 3px rgba(125, 211, 252, ${selection}), ${lift}`;
 }
 
 function stack(kind: string, width: number): number {
   const rank =
-    kind === 'lane' || kind === 'group'
+    // A drawing is a picture behind the parts that tell: cards, numbers, words.
+    kind === 'lane' || kind === 'group' || kind === 'drawing'
       ? 0
       : kind === 'shape'
         ? 1
@@ -442,7 +472,7 @@ function stack(kind: string, width: number): number {
             ? 2
             : 1;
   // A wide plate or shape is the backdrop. A smaller one, such as a card or a bar, sits on top of it.
-  const within = kind === 'plate' || kind === 'shape' ? Math.round(2000 - Math.min(width, 1999)) : Math.round(width);
+  const within = kind === 'plate' || kind === 'shape' || kind === 'drawing' ? Math.round(2000 - Math.min(width, 1999)) : Math.round(width);
   return rank * 10000 + within;
 }
 

@@ -1,0 +1,87 @@
+{
+  "demo": "c03-onboarding-steps",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "c03-onboarding-steps-free-first-gpt-6.2-sol-2026-12-15T17-30-58.441Z.json",
+  "answer": {
+    "title": "Your First Report",
+    "scenes": [
+      {
+        "title": "From signup to report",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Setup sequence",
+            "via": null,
+            "zoomInto": null,
+            "layout": "sequence",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Sign up",
+                "icon": "user-check",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Connect data",
+                "icon": "database",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Invite your team",
+                "icon": "users",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "First report",
+                "icon": "chart-column",
+                "tone": "accent",
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": "across",
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": true,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

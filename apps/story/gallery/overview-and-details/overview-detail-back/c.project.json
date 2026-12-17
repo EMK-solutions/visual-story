@@ -1,0 +1,783 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "theme": {
+    "palette": {
+      "primary": "#2563eb",
+      "accent": "#f59e0b",
+      "neutral": "#64748b",
+      "surface": "#f8fafc",
+      "ink": "#0f172a",
+      "positive": "#10b981",
+      "warning": "#d9a05b"
+    }
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Our year has four big projects."
+      },
+      {
+        "id": "s2",
+        "text": "Let's look closer at the biggest one, the new mobile app."
+      },
+      {
+        "id": "s3",
+        "text": "It needs two teams and ships in June."
+      },
+      {
+        "id": "s4",
+        "text": "Back to the full picture: the other three can start in parallel."
+      }
+    ]
+  },
+  "story": {
+    "id": "gal-drill-01-c",
+    "elements": [
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "4 projects this year",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "mobile",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "mobile-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:smartphone",
+          "shape": "plain"
+        }
+      },
+      {
+        "id": "mobile-label",
+        "content": {
+          "kind": "text",
+          "text": "Mobile app",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "teams-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "circle"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "teams",
+        "content": {
+          "kind": "text",
+          "text": "2 teams",
+          "style": "title"
+        }
+      },
+      {
+        "id": "june-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:calendar",
+          "shape": "circle"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "june",
+        "content": {
+          "kind": "text",
+          "text": "Ships in June",
+          "style": "title"
+        }
+      },
+      {
+        "id": "billing",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "billing-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:receipt",
+          "shape": "plain"
+        }
+      },
+      {
+        "id": "billing-label",
+        "content": {
+          "kind": "text",
+          "text": "Billing",
+          "style": "title"
+        }
+      },
+      {
+        "id": "billing-now",
+        "content": {
+          "kind": "text",
+          "text": "can start now",
+          "style": "caption"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "data",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "data-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:database",
+          "shape": "plain"
+        }
+      },
+      {
+        "id": "data-label",
+        "content": {
+          "kind": "text",
+          "text": "Data platform",
+          "style": "title"
+        }
+      },
+      {
+        "id": "data-now",
+        "content": {
+          "kind": "text",
+          "text": "can start now",
+          "style": "caption"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "portal",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "portal-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:handshake",
+          "shape": "plain"
+        }
+      },
+      {
+        "id": "portal-label",
+        "content": {
+          "kind": "text",
+          "text": "Partner portal",
+          "style": "title"
+        }
+      },
+      {
+        "id": "portal-now",
+        "content": {
+          "kind": "text",
+          "text": "can start now",
+          "style": "caption"
+        },
+        "tone": "positive"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "year",
+        "title": "Four projects",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 260,
+            "y": 70,
+            "width": 1400,
+            "height": 110,
+            "opacity": 1
+          },
+          "mobile": {
+            "x": 160,
+            "y": 230,
+            "width": 800,
+            "height": 620,
+            "opacity": 1
+          },
+          "mobile-icon": {
+            "x": 430,
+            "y": 300,
+            "width": 260,
+            "height": 260,
+            "opacity": 1
+          },
+          "mobile-label": {
+            "x": 260,
+            "y": 620,
+            "width": 600,
+            "height": 110,
+            "opacity": 1
+          },
+          "billing": {
+            "x": 1040,
+            "y": 230,
+            "width": 720,
+            "height": 180,
+            "opacity": 1
+          },
+          "billing-icon": {
+            "x": 1075,
+            "y": 260,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "billing-label": {
+            "x": 1225,
+            "y": 272,
+            "width": 510,
+            "height": 96,
+            "opacity": 1
+          },
+          "data": {
+            "x": 1040,
+            "y": 450,
+            "width": 720,
+            "height": 180,
+            "opacity": 1
+          },
+          "data-icon": {
+            "x": 1075,
+            "y": 480,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "data-label": {
+            "x": 1225,
+            "y": 492,
+            "width": 510,
+            "height": 96,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 1040,
+            "y": 670,
+            "width": 720,
+            "height": 180,
+            "opacity": 1
+          },
+          "portal-icon": {
+            "x": 1075,
+            "y": 700,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "portal-label": {
+            "x": 1225,
+            "y": 712,
+            "width": 510,
+            "height": 96,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "closer",
+        "title": "Mobile app",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 260,
+            "y": 70,
+            "width": 1400,
+            "height": 110,
+            "opacity": 0
+          },
+          "mobile": {
+            "x": 160,
+            "y": 230,
+            "width": 800,
+            "height": 620,
+            "opacity": 1
+          },
+          "mobile-icon": {
+            "x": 430,
+            "y": 300,
+            "width": 260,
+            "height": 260,
+            "opacity": 1
+          },
+          "mobile-label": {
+            "x": 260,
+            "y": 620,
+            "width": 600,
+            "height": 110,
+            "opacity": 1
+          },
+          "billing": {
+            "x": 1040,
+            "y": 230,
+            "width": 720,
+            "height": 180,
+            "opacity": 0
+          },
+          "billing-icon": {
+            "x": 1075,
+            "y": 260,
+            "width": 120,
+            "height": 120,
+            "opacity": 0
+          },
+          "billing-label": {
+            "x": 1225,
+            "y": 272,
+            "width": 510,
+            "height": 96,
+            "opacity": 0
+          },
+          "data": {
+            "x": 1040,
+            "y": 450,
+            "width": 720,
+            "height": 180,
+            "opacity": 0
+          },
+          "data-icon": {
+            "x": 1075,
+            "y": 480,
+            "width": 120,
+            "height": 120,
+            "opacity": 0
+          },
+          "data-label": {
+            "x": 1225,
+            "y": 492,
+            "width": 510,
+            "height": 96,
+            "opacity": 0
+          },
+          "portal": {
+            "x": 1040,
+            "y": 670,
+            "width": 720,
+            "height": 180,
+            "opacity": 0
+          },
+          "portal-icon": {
+            "x": 1075,
+            "y": 700,
+            "width": 120,
+            "height": 120,
+            "opacity": 0
+          },
+          "portal-label": {
+            "x": 1225,
+            "y": 712,
+            "width": 510,
+            "height": 96,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 20,
+          "y": 220,
+          "width": 1140,
+          "height": 641.25
+        }
+      },
+      {
+        "id": "details",
+        "title": "Two teams, June",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 260,
+            "y": 70,
+            "width": 1400,
+            "height": 110,
+            "opacity": 0
+          },
+          "mobile": {
+            "x": 160,
+            "y": 230,
+            "width": 800,
+            "height": 620,
+            "opacity": 1
+          },
+          "mobile-icon": {
+            "x": 210,
+            "y": 280,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "mobile-label": {
+            "x": 380,
+            "y": 305,
+            "width": 540,
+            "height": 100,
+            "opacity": 1
+          },
+          "billing": {
+            "x": 1040,
+            "y": 230,
+            "width": 720,
+            "height": 180,
+            "opacity": 0
+          },
+          "billing-icon": {
+            "x": 1075,
+            "y": 260,
+            "width": 120,
+            "height": 120,
+            "opacity": 0
+          },
+          "billing-label": {
+            "x": 1225,
+            "y": 272,
+            "width": 510,
+            "height": 96,
+            "opacity": 0
+          },
+          "data": {
+            "x": 1040,
+            "y": 450,
+            "width": 720,
+            "height": 180,
+            "opacity": 0
+          },
+          "data-icon": {
+            "x": 1075,
+            "y": 480,
+            "width": 120,
+            "height": 120,
+            "opacity": 0
+          },
+          "data-label": {
+            "x": 1225,
+            "y": 492,
+            "width": 510,
+            "height": 96,
+            "opacity": 0
+          },
+          "portal": {
+            "x": 1040,
+            "y": 670,
+            "width": 720,
+            "height": 180,
+            "opacity": 0
+          },
+          "portal-icon": {
+            "x": 1075,
+            "y": 700,
+            "width": 120,
+            "height": 120,
+            "opacity": 0
+          },
+          "portal-label": {
+            "x": 1225,
+            "y": 712,
+            "width": 510,
+            "height": 96,
+            "opacity": 0
+          },
+          "teams-icon": {
+            "x": 230,
+            "y": 480,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "teams": {
+            "x": 380,
+            "y": 492,
+            "width": 540,
+            "height": 96,
+            "opacity": 1
+          },
+          "june-icon": {
+            "x": 230,
+            "y": 660,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "june": {
+            "x": 380,
+            "y": 672,
+            "width": 540,
+            "height": 96,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 20,
+          "y": 220,
+          "width": 1140,
+          "height": 641.25
+        }
+      },
+      {
+        "id": "back",
+        "title": "In parallel",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 260,
+            "y": 70,
+            "width": 1400,
+            "height": 110,
+            "opacity": 1
+          },
+          "mobile": {
+            "x": 160,
+            "y": 230,
+            "width": 800,
+            "height": 620,
+            "opacity": 1
+          },
+          "mobile-icon": {
+            "x": 210,
+            "y": 280,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "mobile-label": {
+            "x": 380,
+            "y": 305,
+            "width": 540,
+            "height": 100,
+            "opacity": 1
+          },
+          "billing": {
+            "x": 1040,
+            "y": 230,
+            "width": 720,
+            "height": 180,
+            "opacity": 1
+          },
+          "billing-icon": {
+            "x": 1075,
+            "y": 260,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "billing-label": {
+            "x": 1225,
+            "y": 242,
+            "width": 510,
+            "height": 96,
+            "opacity": 1
+          },
+          "data": {
+            "x": 1040,
+            "y": 450,
+            "width": 720,
+            "height": 180,
+            "opacity": 1
+          },
+          "data-icon": {
+            "x": 1075,
+            "y": 480,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "data-label": {
+            "x": 1225,
+            "y": 462,
+            "width": 510,
+            "height": 96,
+            "opacity": 1
+          },
+          "portal": {
+            "x": 1040,
+            "y": 670,
+            "width": 720,
+            "height": 180,
+            "opacity": 1
+          },
+          "portal-icon": {
+            "x": 1075,
+            "y": 700,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "portal-label": {
+            "x": 1225,
+            "y": 682,
+            "width": 510,
+            "height": 96,
+            "opacity": 1
+          },
+          "teams-icon": {
+            "x": 230,
+            "y": 480,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "teams": {
+            "x": 380,
+            "y": 492,
+            "width": 540,
+            "height": 96,
+            "opacity": 1
+          },
+          "june-icon": {
+            "x": 230,
+            "y": 660,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "june": {
+            "x": 380,
+            "y": 672,
+            "width": 540,
+            "height": 96,
+            "opacity": 1
+          },
+          "billing-now": {
+            "x": 1225,
+            "y": 342,
+            "width": 510,
+            "height": 58,
+            "opacity": 1
+          },
+          "data-now": {
+            "x": 1225,
+            "y": 562,
+            "width": 510,
+            "height": 58,
+            "opacity": 1
+          },
+          "portal-now": {
+            "x": 1225,
+            "y": 782,
+            "width": 510,
+            "height": 58,
+            "opacity": 1
+          }
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "The year",
+        "beats": [
+          {
+            "id": "beat-year",
+            "snapshotId": "year",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "beat-closer",
+            "snapshotId": "closer",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "beat-details",
+            "snapshotId": "details",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "beat-back",
+            "snapshotId": "back",
+            "speechSegmentId": "s4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "year-to-closer",
+        "fromSnapshotId": "year",
+        "toSnapshotId": "closer",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "closer-to-details",
+        "fromSnapshotId": "closer",
+        "toSnapshotId": "details",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "teams-icon": {
+            "start": 0.3,
+            "end": 0.7
+          },
+          "teams": {
+            "start": 0.35,
+            "end": 0.75
+          },
+          "june-icon": {
+            "start": 0.55,
+            "end": 0.95
+          },
+          "june": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "details-to-back",
+        "fromSnapshotId": "details",
+        "toSnapshotId": "back",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "billing-now": {
+            "start": 0.5,
+            "end": 0.75
+          },
+          "data-now": {
+            "start": 0.62,
+            "end": 0.87
+          },
+          "portal-now": {
+            "start": 0.74,
+            "end": 0.99
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "demo": "kl2-06-columns-now-next-later",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl2-06-columns-now-next-later-free-first-gpt-6.2-sol-2026-12-15T17-17-48.141Z.json",
+  "answer": {
+    "title": "What’s Coming Up",
+    "scenes": [
+      {
+        "title": "Community plans",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Now to later",
+            "via": null,
+            "zoomInto": null,
+            "layout": "columns",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [],
+            "columns": [
+              [
+                {
+                  "label": "Food drive",
+                  "icon": "shopping-cart",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                },
+                {
+                  "label": "Weekend cleanup",
+                  "icon": "leaf",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                }
+              ],
+              [
+                {
+                  "label": "Winter coat collection",
+                  "icon": "shirt",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                }
+              ],
+              [
+                {
+                  "label": "Summer camp",
+                  "icon": "tent",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                },
+                {
+                  "label": "School supplies",
+                  "icon": "backpack",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                },
+                {
+                  "label": "Annual gala",
+                  "icon": "sparkles",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                }
+              ]
+            ],
+            "rows": null,
+            "headers": [
+              {
+                "label": "Now"
+              },
+              {
+                "label": "Next"
+              },
+              {
+                "label": "Later"
+              }
+            ],
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-label",
+            "size": null,
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

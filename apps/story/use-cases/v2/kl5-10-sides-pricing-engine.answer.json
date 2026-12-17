@@ -1,0 +1,110 @@
+{
+  "demo": "kl5-10-sides-pricing-engine",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl5-10-sides-pricing-engine-free-first-gpt-6.2-sol-2026-12-15T17-33-26.469Z.json",
+  "answer": {
+    "title": "From Inputs to Price",
+    "scenes": [
+      {
+        "title": "The pricing engine",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "pricing flow",
+            "via": null,
+            "zoomInto": null,
+            "layout": "sides",
+            "title": [],
+            "titleLayout": null,
+            "main": {
+              "label": "Pricing engine",
+              "icon": "settings",
+              "tone": "accent",
+              "status": null,
+              "caption": null
+            },
+            "mainLook": "icon-label",
+            "items": [],
+            "columns": [
+              [
+                {
+                  "label": "Cost data",
+                  "icon": "wallet",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                },
+                {
+                  "label": "Competitor prices",
+                  "icon": "shopping-cart",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                },
+                {
+                  "label": "Demand forecast",
+                  "icon": "chart-line",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                }
+              ],
+              [
+                {
+                  "label": "Suggested price",
+                  "icon": "tag",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                },
+                {
+                  "label": "Margin report",
+                  "icon": "file-text",
+                  "tone": null,
+                  "status": null,
+                  "caption": null
+                }
+              ]
+            ],
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-label",
+            "size": "normal",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": true,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

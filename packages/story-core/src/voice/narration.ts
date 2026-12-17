@@ -6,6 +6,7 @@
 import { LINE_BREAK } from '../speech';
 import { alignWords, type LineStatus } from './align';
 import type { Transcript } from './transcript';
+import { maskSceneLines } from './scene-notes';
 import { lineWords } from './word-units';
 
 /** A piece of the author's script with a time of its own: a sentence or a part of one. */
@@ -73,7 +74,8 @@ type Sentence = readonly string[];
 // ---- Segments --------------------------------------------------------------
 
 export function splitSegments(text: string): ScriptSegment[] {
-  const script = text.trimEnd();
+  // Scene lines (`# title`, `> description`) are never spoken: they count as white space.
+  const script = maskSceneLines(text).trimEnd();
   const words = [...script.matchAll(/\S+/g)].map((match): Word => ({ text: match[0], from: match.index, to: match.index + match[0].length }));
   let spokenTo = 0;
   return linesOf(words, script).flatMap(segmentsOfLine).map(({ from, to }): ScriptSegment => {

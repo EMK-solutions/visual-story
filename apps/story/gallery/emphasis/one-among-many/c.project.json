@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "theme": {
+    "palette": {
+      "primary": "#2563eb",
+      "accent": "#f59e0b",
+      "neutral": "#64748b",
+      "surface": "#f8fafc",
+      "ink": "#0f172a",
+      "positive": "#10b981",
+      "warning": "#d9a05b"
+    }
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "We tested six onboarding ideas this quarter."
+      },
+      {
+        "id": "s2",
+        "text": "Five made little difference."
+      },
+      {
+        "id": "s3",
+        "text": "One of them, the welcome call, doubled the share of customers who stay."
+      }
+    ]
+  },
+  "story": {
+    "id": "gal-emph-01-c",
+    "elements": [
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "6 ideas tested",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "call",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:phone",
+          "shape": "circle"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "call-label",
+        "content": {
+          "kind": "text",
+          "text": "Welcome call",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "video",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:video",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "video-label",
+        "content": {
+          "kind": "text",
+          "text": "Tour video",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "list",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:list-checks",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "list-label",
+        "content": {
+          "kind": "text",
+          "text": "Checklist",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "mail",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:mail",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "mail-label",
+        "content": {
+          "kind": "text",
+          "text": "Tips email",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "webinar",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:presentation",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "webinar-label",
+        "content": {
+          "kind": "text",
+          "text": "Webinar",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "chat",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:message-circle",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "chat-label",
+        "content": {
+          "kind": "text",
+          "text": "Live chat",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "little",
+        "content": {
+          "kind": "text",
+          "text": "little difference",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "bar-before",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "bar-after",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "before-label",
+        "content": {
+          "kind": "text",
+          "text": "Without",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "after-label",
+        "content": {
+          "kind": "text",
+          "text": "With the call",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "double",
+        "content": {
+          "kind": "text",
+          "text": "×2 customers stay",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "accent"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "six",
+        "title": "Six ideas",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 510,
+            "y": 50,
+            "width": 900,
+            "height": 140,
+            "opacity": 1
+          },
+          "call": {
+            "x": 460,
+            "y": 220,
+            "width": 200,
+            "height": 200,
+            "opacity": 1
+          },
+          "call-label": {
+            "x": 365,
+            "y": 435,
+            "width": 390,
+            "height": 80,
+            "opacity": 1
+          },
+          "video": {
+            "x": 860,
+            "y": 220,
+            "width": 200,
+            "height": 200,
+            "opacity": 1
+          },
+          "video-label": {
+            "x": 765,
+            "y": 435,
+            "width": 390,
+            "height": 80,
+            "opacity": 1
+          },
+          "list": {
+            "x": 1260,
+            "y": 220,
+            "width": 200,
+            "height": 200,
+            "opacity": 1
+          },
+          "list-label": {
+            "x": 1165,
+            "y": 435,
+            "width": 390,
+            "height": 80,
+            "opacity": 1
+          },
+          "mail": {
+            "x": 460,
+            "y": 600,
+            "width": 200,
+            "height": 200,
+            "opacity": 1
+          },
+          "mail-label": {
+            "x": 365,
+            "y": 815,
+            "width": 390,
+            "height": 80,
+            "opacity": 1
+          },
+          "webinar": {
+            "x": 860,
+            "y": 600,
+            "width": 200,
+            "height": 200,
+            "opacity": 1
+          },
+          "webinar-label": {
+            "x": 765,
+            "y": 815,
+            "width": 390,
+            "height": 80,
+            "opacity": 1
+          },
+          "chat": {
+            "x": 1260,
+            "y": 600,
+            "width": 200,
+            "height": 200,
+            "opacity": 1
+          },
+          "chat-label": {
+            "x": 1165,
+            "y": 815,
+            "width": 390,
+            "height": 80,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "five",
+        "title": "Little difference",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 510,
+            "y": 50,
+            "width": 900,
+            "height": 140,
+            "opacity": 1
+          },
+          "call": {
+            "x": 460,
+            "y": 220,
+            "width": 200,
+            "height": 200,
+            "opacity": 1
+          },
+          "call-label": {
+            "x": 365,
+            "y": 435,
+            "width": 390,
+            "height": 80,
+            "opacity": 1
+          },
+          "mail": {
+            "x": 710,
+            "y": 870,
+            "width": 100,
+            "height": 100,
+            "opacity": 0.35
+          },
+          "video": {
+            "x": 910,
+            "y": 870,
+            "width": 100,
+            "height": 100,
+            "opacity": 0.35
+          },
+          "webinar": {
+            "x": 1110,
+            "y": 870,
+            "width": 100,
+            "height": 100,
+            "opacity": 0.35
+          },
+          "list": {
+            "x": 1310,
+            "y": 870,
+            "width": 100,
+            "height": 100,
+            "opacity": 0.35
+          },
+          "chat": {
+            "x": 1510,
+            "y": 870,
+            "width": 100,
+            "height": 100,
+            "opacity": 0.35
+          },
+          "little": {
+            "x": 760,
+            "y": 770,
+            "width": 800,
+            "height": 84,
+            "opacity": 1
+          },
+          "bar-before": {
+            "x": 900,
+            "y": 900,
+            "width": 260,
+            "height": 0,
+            "opacity": 0
+          },
+          "bar-after": {
+            "x": 1300,
+            "y": 900,
+            "width": 260,
+            "height": 0,
+            "opacity": 0
+          }
+        }
+      },
+      {
+        "id": "one",
+        "title": "The welcome call",
+        "kind": "key",
+        "states": {
+          "call": {
+            "x": 200,
+            "y": 260,
+            "width": 360,
+            "height": 360,
+            "opacity": 1
+          },
+          "call-label": {
+            "x": 100,
+            "y": 650,
+            "width": 560,
+            "height": 110,
+            "opacity": 1
+          },
+          "double": {
+            "x": 760,
+            "y": 170,
+            "width": 1000,
+            "height": 130,
+            "opacity": 1
+          },
+          "bar-before": {
+            "x": 900,
+            "y": 650,
+            "width": 260,
+            "height": 250,
+            "opacity": 1
+          },
+          "bar-after": {
+            "x": 1300,
+            "y": 400,
+            "width": 260,
+            "height": 500,
+            "opacity": 1
+          },
+          "before-label": {
+            "x": 840,
+            "y": 915,
+            "width": 340,
+            "height": 84,
+            "opacity": 1
+          },
+          "after-label": {
+            "x": 1210,
+            "y": 915,
+            "width": 440,
+            "height": 84,
+            "opacity": 1
+          }
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Onboarding tests",
+        "beats": [
+          {
+            "id": "beat-six",
+            "snapshotId": "six",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "beat-five",
+            "snapshotId": "five",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "beat-one",
+            "snapshotId": "one",
+            "speechSegmentId": "s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "six-to-five",
+        "fromSnapshotId": "six",
+        "toSnapshotId": "five",
+        "durationSeconds": 1.5,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "mail": {
+            "start": 0,
+            "end": 0.5
+          },
+          "webinar": {
+            "start": 0,
+            "end": 0.5
+          },
+          "chat": {
+            "start": 0,
+            "end": 0.5
+          },
+          "video": {
+            "start": 0.4,
+            "end": 1
+          },
+          "list": {
+            "start": 0.4,
+            "end": 1
+          },
+          "video-label": {
+            "start": 0,
+            "end": 0.4
+          },
+          "list-label": {
+            "start": 0,
+            "end": 0.4
+          },
+          "mail-label": {
+            "start": 0,
+            "end": 0.4
+          },
+          "webinar-label": {
+            "start": 0,
+            "end": 0.4
+          },
+          "chat-label": {
+            "start": 0,
+            "end": 0.4
+          },
+          "little": {
+            "start": 0.92,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "five-to-one",
+        "fromSnapshotId": "five",
+        "toSnapshotId": "one",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "bar-before": {
+            "start": 0.4,
+            "end": 0.8
+          },
+          "bar-after": {
+            "start": 0.5,
+            "end": 1
+          },
+          "double": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      }
+    ]
+  }
+}

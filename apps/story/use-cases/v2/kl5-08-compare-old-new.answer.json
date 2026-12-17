@@ -1,0 +1,922 @@
+{
+  "demo": "kl5-08-compare-old-new",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl5-08-compare-old-new-free-first-gpt-6.2-sol-2026-12-15T17-33-18.752Z.json",
+  "answer": {
+    "title": "Ready on Day One",
+    "palette": {
+      "primary": "#60a5fa"
+    },
+    "scenes": [
+      {
+        "title": "Two ways to start",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "old",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Old way",
+              "style": "title",
+              "align": "left"
+            }
+          },
+          {
+            "id": "new",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "New way",
+              "style": "title",
+              "align": "left"
+            }
+          },
+          {
+            "id": "divider",
+            "tone": "neutral",
+            "content": {
+              "kind": "shape",
+              "shape": "rect"
+            }
+          },
+          {
+            "id": "forms",
+            "content": {
+              "kind": "drawing",
+              "width": 360,
+              "height": 240,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 81,
+                    "y": 49,
+                    "width": 201,
+                    "height": 155,
+                    "rx": 12,
+                    "fill": "#64748b",
+                    "transform": "rotate(13 181 126)"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 76,
+                    "y": 47,
+                    "width": 201,
+                    "height": 155,
+                    "rx": 12,
+                    "fill": "#94a3b8",
+                    "transform": "rotate(-12 177 125)"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 80,
+                    "y": 39,
+                    "width": 201,
+                    "height": 155,
+                    "rx": 12,
+                    "fill": "#f1f5f9"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M108 71h80",
+                    "fill": "none",
+                    "stroke": "#475569",
+                    "strokeWidth": 9,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M110 101h13v13h-13z M110 127h13v13h-13z M110 153h13v13h-13z M142 107h108 M142 133h93 M142 159h108",
+                    "fill": "none",
+                    "stroke": "#94a3b8",
+                    "strokeWidth": 4,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "meetings",
+            "content": {
+              "kind": "drawing",
+              "width": 360,
+              "height": 240,
+              "parts": [
+                {
+                  "tag": "g",
+                  "children": [
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M30 74h60q14 0 14 14v51q0 14-14 14H64l-19 17v-17H30q-14 0-14-14V88q0-14 14-14Z",
+                        "fill": "#334155",
+                        "stroke": "#94a3b8",
+                        "strokeWidth": 3
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M37 103h46 M37 124h34",
+                        "fill": "none",
+                        "stroke": "#e2e8f0",
+                        "strokeWidth": 6,
+                        "strokeLinecap": "round"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "g",
+                  "attrs": {
+                    "transform": "translate(120 0)"
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M30 74h60q14 0 14 14v51q0 14-14 14H64l-19 17v-17H30q-14 0-14-14V88q0-14 14-14Z",
+                        "fill": "#334155",
+                        "stroke": "#94a3b8",
+                        "strokeWidth": 3
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M37 103h46 M37 124h34",
+                        "fill": "none",
+                        "stroke": "#e2e8f0",
+                        "strokeWidth": 6,
+                        "strokeLinecap": "round"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "g",
+                  "attrs": {
+                    "transform": "translate(240 0)"
+                  },
+                  "children": [
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M30 74h60q14 0 14 14v51q0 14-14 14H64l-19 17v-17H30q-14 0-14-14V88q0-14 14-14Z",
+                        "fill": "#334155",
+                        "stroke": "#94a3b8",
+                        "strokeWidth": 3
+                      }
+                    },
+                    {
+                      "tag": "path",
+                      "attrs": {
+                        "d": "M37 103h46 M37 124h34",
+                        "fill": "none",
+                        "stroke": "#e2e8f0",
+                        "strokeWidth": 6,
+                        "strokeLinecap": "round"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "late",
+            "content": {
+              "kind": "drawing",
+              "width": 360,
+              "height": 240,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 69,
+                    "y": 47,
+                    "width": 218,
+                    "height": 139,
+                    "rx": 13,
+                    "fill": "#334155",
+                    "stroke": "#94a3b8",
+                    "strokeWidth": 6
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M48 186h260l-13 17H61Z",
+                    "fill": "#94a3b8"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 178,
+                    "cy": 116,
+                    "r": 43,
+                    "fill": "#422d20",
+                    "stroke": "#fbbf24",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M178 91v26l21 11",
+                    "fill": "none",
+                    "stroke": "#fbbf24",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "checklist",
+            "content": {
+              "kind": "drawing",
+              "width": 360,
+              "height": 240,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 53,
+                    "y": 30,
+                    "width": 254,
+                    "height": 181,
+                    "rx": 16,
+                    "fill": "#172e47",
+                    "stroke": "#60a5fa",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M55 66h250",
+                    "fill": "none",
+                    "stroke": "#60a5fa",
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 74,
+                    "cy": 48,
+                    "r": 4,
+                    "fill": "#93c5fd"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 89,
+                    "cy": 48,
+                    "r": 4,
+                    "fill": "#93c5fd"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 104,
+                    "cy": 48,
+                    "r": 4,
+                    "fill": "#93c5fd"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "m84 100 8 8 14-16 m-22 47 8 8 14-16 m-22 47 8 8 14-16",
+                    "fill": "none",
+                    "stroke": "#6ee7b7",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M129 101h136 M129 140h106 M129 179h125",
+                    "fill": "none",
+                    "stroke": "#bfdbfe",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "call",
+            "content": {
+              "kind": "drawing",
+              "width": 360,
+              "height": 240,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 43,
+                    "y": 47,
+                    "width": 274,
+                    "height": 145,
+                    "rx": 20,
+                    "fill": "#172e47",
+                    "stroke": "#60a5fa",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M180 60v119",
+                    "fill": "none",
+                    "stroke": "#355978",
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 111,
+                    "cy": 104,
+                    "r": 20,
+                    "fill": "#bfdbfe"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M73 158c4-33 72-33 76 0Z",
+                    "fill": "#bfdbfe"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 249,
+                    "cy": 104,
+                    "r": 20,
+                    "fill": "#6ee7b7"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M211 158c4-33 72-33 76 0Z",
+                    "fill": "#6ee7b7"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "ready",
+            "content": {
+              "kind": "drawing",
+              "width": 360,
+              "height": 240,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 69,
+                    "y": 47,
+                    "width": 218,
+                    "height": 139,
+                    "rx": 13,
+                    "fill": "#172e47",
+                    "stroke": "#60a5fa",
+                    "strokeWidth": 6
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M48 186h260l-13 17H61Z",
+                    "fill": "#60a5fa"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 178,
+                    "cy": 116,
+                    "r": 43,
+                    "fill": "#164235",
+                    "stroke": "#6ee7b7",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "m158 116 14 14 27-29",
+                    "fill": "none",
+                    "stroke": "#6ee7b7",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "day",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Day 1",
+              "style": "body",
+              "align": "center"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "Paper pile",
+            "kind": "key",
+            "camera": {
+              "x": 205,
+              "y": 35,
+              "width": 1440,
+              "height": 810
+            },
+            "states": {
+              "old": {
+                "x": 310,
+                "y": 137,
+                "width": 510,
+                "height": 115,
+                "opacity": 1
+              },
+              "forms": {
+                "x": 590,
+                "y": 270,
+                "width": 660,
+                "height": 440,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "Separate meetings",
+            "kind": "key",
+            "camera": {
+              "x": 205,
+              "y": 35,
+              "width": 1440,
+              "height": 810
+            },
+            "states": {
+              "old": {
+                "x": 310,
+                "y": 137,
+                "width": 510,
+                "height": 115,
+                "opacity": 1
+              },
+              "forms": {
+                "x": 290,
+                "y": 454,
+                "width": 390,
+                "height": 260,
+                "opacity": 0.8
+              },
+              "meetings": {
+                "x": 722,
+                "y": 406,
+                "width": 534,
+                "height": 356,
+                "opacity": 1,
+                "draw": 1
+              }
+            }
+          },
+          {
+            "id": "p3",
+            "title": "Still waiting",
+            "kind": "key",
+            "camera": {
+              "x": 205,
+              "y": 35,
+              "width": 1440,
+              "height": 810
+            },
+            "states": {
+              "old": {
+                "x": 310,
+                "y": 137,
+                "width": 510,
+                "height": 115,
+                "opacity": 1
+              },
+              "forms": {
+                "x": 290,
+                "y": 454,
+                "width": 390,
+                "height": 260,
+                "opacity": 0.8
+              },
+              "meetings": {
+                "x": 725,
+                "y": 454,
+                "width": 390,
+                "height": 260,
+                "opacity": 0.8
+              },
+              "late": {
+                "x": 1140,
+                "y": 424,
+                "width": 480,
+                "height": 320,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p4",
+            "title": "One online checklist",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "old": {
+                "x": 300,
+                "y": 70,
+                "width": 550,
+                "height": 140,
+                "opacity": 0.76
+              },
+              "forms": {
+                "x": 300,
+                "y": 210,
+                "width": 360,
+                "height": 240,
+                "opacity": 0.64
+              },
+              "meetings": {
+                "x": 750,
+                "y": 210,
+                "width": 360,
+                "height": 240,
+                "opacity": 0.64
+              },
+              "late": {
+                "x": 1200,
+                "y": 210,
+                "width": 360,
+                "height": 240,
+                "opacity": 0.72
+              },
+              "divider": {
+                "x": 300,
+                "y": 497,
+                "width": 1260,
+                "height": 3,
+                "opacity": 0.45
+              },
+              "new": {
+                "x": 300,
+                "y": 515,
+                "width": 550,
+                "height": 140,
+                "opacity": 1
+              },
+              "checklist": {
+                "x": 230,
+                "y": 655,
+                "width": 500,
+                "height": 333.3333,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p5",
+            "title": "One welcome call",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "old": {
+                "x": 300,
+                "y": 70,
+                "width": 550,
+                "height": 140,
+                "opacity": 0.76
+              },
+              "forms": {
+                "x": 300,
+                "y": 210,
+                "width": 360,
+                "height": 240,
+                "opacity": 0.64
+              },
+              "meetings": {
+                "x": 750,
+                "y": 210,
+                "width": 360,
+                "height": 240,
+                "opacity": 0.64
+              },
+              "late": {
+                "x": 1200,
+                "y": 210,
+                "width": 360,
+                "height": 240,
+                "opacity": 0.72
+              },
+              "divider": {
+                "x": 300,
+                "y": 497,
+                "width": 1260,
+                "height": 3,
+                "opacity": 0.45
+              },
+              "new": {
+                "x": 300,
+                "y": 515,
+                "width": 550,
+                "height": 140,
+                "opacity": 1
+              },
+              "checklist": {
+                "x": 300,
+                "y": 678,
+                "width": 360,
+                "height": 240,
+                "opacity": 1
+              },
+              "call": {
+                "x": 680,
+                "y": 632,
+                "width": 500,
+                "height": 333.3333,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p6",
+            "title": "Ready to start",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "old": {
+                "x": 300,
+                "y": 70,
+                "width": 550,
+                "height": 140,
+                "opacity": 0.76
+              },
+              "forms": {
+                "x": 300,
+                "y": 210,
+                "width": 360,
+                "height": 240,
+                "opacity": 0.64
+              },
+              "meetings": {
+                "x": 750,
+                "y": 210,
+                "width": 360,
+                "height": 240,
+                "opacity": 0.64
+              },
+              "late": {
+                "x": 1200,
+                "y": 210,
+                "width": 360,
+                "height": 240,
+                "opacity": 0.72
+              },
+              "divider": {
+                "x": 300,
+                "y": 497,
+                "width": 1260,
+                "height": 3,
+                "opacity": 0.45
+              },
+              "new": {
+                "x": 300,
+                "y": 515,
+                "width": 550,
+                "height": 140,
+                "opacity": 1
+              },
+              "checklist": {
+                "x": 300,
+                "y": 678,
+                "width": 360,
+                "height": 240,
+                "opacity": 1
+              },
+              "call": {
+                "x": 750,
+                "y": 678,
+                "width": 360,
+                "height": 240,
+                "opacity": 1
+              },
+              "ready": {
+                "x": 1155,
+                "y": 614,
+                "width": 450,
+                "height": 300,
+                "opacity": 1
+              },
+              "day": {
+                "x": 1200,
+                "y": 914,
+                "width": 360,
+                "height": 90,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b5",
+            "snapshotId": "p5",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b6",
+            "snapshotId": "p6",
+            "speechSegmentId": "s6"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 1.2,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "forms": {
+                "start": 0,
+                "end": 0.52
+              },
+              "meetings": {
+                "start": 0.4,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "p2",
+            "toSnapshotId": "p3",
+            "durationSeconds": 0.9,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "meetings": {
+                "start": 0,
+                "end": 0.55
+              },
+              "late": {
+                "start": 0.5,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t3",
+            "fromSnapshotId": "p3",
+            "toSnapshotId": "p4",
+            "durationSeconds": 1.3,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "divider": {
+                "start": 0.35,
+                "end": 0.75
+              },
+              "new": {
+                "start": 0.45,
+                "end": 0.82
+              },
+              "checklist": {
+                "start": 0.55,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t4",
+            "fromSnapshotId": "p4",
+            "toSnapshotId": "p5",
+            "durationSeconds": 0.8,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "checklist": {
+                "start": 0,
+                "end": 0.7
+              },
+              "call": {
+                "start": 0.35,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t5",
+            "fromSnapshotId": "p5",
+            "toSnapshotId": "p6",
+            "durationSeconds": 1.1,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "call": {
+                "start": 0,
+                "end": 0.55
+              },
+              "ready": {
+                "start": 0.35,
+                "end": 0.85
+              },
+              "day": {
+                "start": 0.65,
+                "end": 1
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

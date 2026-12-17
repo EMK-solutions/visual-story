@@ -1,0 +1,84 @@
+{
+  "marks": [
+    {
+      "sourceKey": "gallery:GAL-UC-14/open",
+      "snapshotId": "m1-mixed-story-1-s4",
+      "hash": "149d1cb44d",
+      "verdict": "bad",
+      "note": "",
+      "at": "2026-12-15T17:31:39.487Z"
+    },
+    {
+      "sourceKey": "gallery:GAL-UC-14/free-first",
+      "snapshotId": "m1-mixed-story-1-s4",
+      "hash": "dfcb14e23e",
+      "verdict": "bad",
+      "note": "",
+      "at": "2026-12-15T17:31:53.203Z"
+    },
+    {
+      "sourceKey": "gallery:GAL-UC-14/layouts-first",
+      "snapshotId": "m1-mixed-story-1-s4",
+      "hash": "1f749c8c5b",
+      "verdict": "bad",
+      "note": "",
+      "at": "2026-12-15T17:31:57.987Z"
+    },
+    {
+      "sourceKey": "gallery:GAL-UC-07/free-first",
+      "snapshotId": "m1-mixed-story-1-s9",
+      "hash": "c6b5ccffa2",
+      "verdict": "bad",
+      "note": "",
+      "at": "2026-12-15T17:32:27.255Z"
+    },
+    {
+      "sourceKey": "gallery:GAL-CIN-01/b",
+      "snapshotId": "spec-s9",
+      "hash": "943c049d60",
+      "verdict": "bad",
+      "note": "",
+      "at": "2026-12-15T17:53:38.507Z"
+    },
+    {
+      "sourceKey": "gallery:GAL-CIN-01/b",
+      "snapshotId": "spec-s14",
+      "hash": "b51b48a8c1",
+      "verdict": "fix",
+      "note": "Arrows centred in icons row",
+      "at": "2026-12-15T17:54:19.970Z"
+    },
+    {
+      "sourceKey": "v2:kl5-04-tree-org-chart",
+      "snapshotId": "m1-mixed-story-1-s5",
+      "hash": "b7252407aa",
+      "verdict": "bad",
+      "note": "",
+      "at": "2026-12-15T17:54:49.611Z"
+    },
+    {
+      "sourceKey": "gallery:GAL-CIN-01/a",
+      "snapshotId": "spec-s7",
+      "hash": "b563f8942d",
+      "verdict": "bad",
+      "note": "",
+      "at": "2026-12-15T17:55:01.117Z"
+    },
+    {
+      "sourceKey": "v2:kl5-16-cycle-feedback",
+      "snapshotId": "m1-mixed-story-1-s4",
+      "hash": "dfcb14e23e",
+      "verdict": "bad",
+      "note": "",
+      "at": "2026-12-15T17:55:07.827Z"
+    },
+    {
+      "sourceKey": "gallery:GAL-DRILL-01/b",
+      "snapshotId": "spec-s3",
+      "hash": "8f777b228b",
+      "verdict": "fix",
+      "note": "Icon in title + icons in content - bad visual",
+      "at": "2026-12-15T17:56:20.181Z"
+    }
+  ]
+}

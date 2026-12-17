@@ -1,0 +1,667 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-free",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-free-icon",
+          "titleId": "m1-free-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 229
+        }
+      },
+      {
+        "id": "m1-free-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:leaf"
+        },
+        "parentId": "m1-free"
+      },
+      {
+        "id": "m1-free-title",
+        "content": {
+          "kind": "text",
+          "text": "Free",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-free"
+      },
+      {
+        "id": "m1-pro",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-pro-icon",
+          "titleId": "m1-pro-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 229
+        }
+      },
+      {
+        "id": "m1-pro-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:zap"
+        },
+        "parentId": "m1-pro"
+      },
+      {
+        "id": "m1-pro-title",
+        "content": {
+          "kind": "text",
+          "text": "Pro",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-pro"
+      },
+      {
+        "id": "m1-team",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-team-icon",
+          "titleId": "m1-team-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 229
+        }
+      },
+      {
+        "id": "m1-team-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users"
+        },
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-team-title",
+        "content": {
+          "kind": "text",
+          "text": "Team",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-enterprise",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-enterprise-icon",
+          "titleId": "m1-enterprise-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 229
+        }
+      },
+      {
+        "id": "m1-enterprise-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:building-2"
+        },
+        "parentId": "m1-enterprise"
+      },
+      {
+        "id": "m1-enterprise-title",
+        "content": {
+          "kind": "text",
+          "text": "Enterprise",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-enterprise"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Free",
+        "kind": "interim",
+        "states": {
+          "m1-free": {
+            "x": 96,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-free-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-free-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-pro": {
+            "x": 538,
+            "y": 587.0462882096069,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 0
+          },
+          "m1-pro-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-pro-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "Pro",
+        "kind": "interim",
+        "states": {
+          "m1-free": {
+            "x": 96,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-pro": {
+            "x": 538,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-free-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-free-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-pro-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-pro-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 980,
+            "y": 587.0462882096069,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 0
+          },
+          "m1-team-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-team-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Team",
+        "kind": "interim",
+        "states": {
+          "m1-free": {
+            "x": 96,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-pro": {
+            "x": 538,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 980,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-free-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-free-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-pro-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-pro-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-team-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-team-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-enterprise": {
+            "x": 1422,
+            "y": 587.0462882096069,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 0
+          },
+          "m1-enterprise-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-enterprise-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "Enterprise",
+        "states": {
+          "m1-free": {
+            "x": 96,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-pro": {
+            "x": 538,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 980,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-enterprise": {
+            "x": 1422,
+            "y": 304.7685589519651,
+            "width": 402,
+            "height": 470.4628820960699,
+            "opacity": 1
+          },
+          "m1-free-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-free-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-pro-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-pro-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-team-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-team-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-enterprise-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-enterprise-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s5",
+        "title": "Free",
+        "states": {
+          "m1-free": {
+            "x": 96,
+            "y": 330.9053857350801,
+            "width": 357.3333333333333,
+            "height": 418.1892285298399,
+            "opacity": 0.4
+          },
+          "m1-pro": {
+            "x": 493.3333333333333,
+            "y": 226.35807860262014,
+            "width": 536,
+            "height": 627.2838427947598,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1069.3333333333333,
+            "y": 330.9053857350801,
+            "width": 357.3333333333333,
+            "height": 418.1892285298399,
+            "opacity": 0.4
+          },
+          "m1-enterprise": {
+            "x": 1466.6666666666665,
+            "y": 330.9053857350801,
+            "width": 357.3333333333333,
+            "height": 418.1892285298399,
+            "opacity": 0.4
+          },
+          "m1-free-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-free-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-pro-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-pro-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-team-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-team-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-enterprise-icon": {
+            "x": 0.23799126637554585,
+            "y": 0.1044776119402985,
+            "width": 0.5240174672489083,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-enterprise-title": {
+            "x": 0.10480349344978165,
+            "y": 0.6567164179104478,
+            "width": 0.7903930131004366,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "The plans",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-5",
+            "snapshotId": "m1-mixed-story-1-s5",
+            "speechSegmentId": "m1-mixed-story-1-seg-5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-4",
+        "fromSnapshotId": "m1-mixed-story-1-s4",
+        "toSnapshotId": "m1-mixed-story-1-s5",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-free": {
+            "start": 0.15,
+            "end": 0.85
+          },
+          "m1-pro": {
+            "start": 0.15,
+            "end": 0.85
+          },
+          "m1-team": {
+            "start": 0.15,
+            "end": 0.85
+          },
+          "m1-enterprise": {
+            "start": 0.15,
+            "end": 0.85
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "There’s Free."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "There’s Pro."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "There’s Team."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "And there’s Enterprise."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-5",
+        "text": "Pro is the sweet spot for most small businesses."
+      }
+    ]
+  }
+}

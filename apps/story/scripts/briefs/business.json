@@ -1,0 +1,72 @@
+{
+  "about": "Sub-sets of the Business gallery group (gallery/business/): mixed-run --group business --set <name> runs one in turn. Plan: docs/product-modules/story/plans/mixed-mode/business-set-plan.md.",
+  "sets": {
+    "round-1": [
+      "weekly-warehouse-status",
+      "project-status-erp",
+      "roadmap-update",
+      "monthly-support-review",
+      "hiring-steps",
+      "order-to-cash"
+    ],
+    "recurring": [
+      "monthly-support-review",
+      "quarterly-sales-review",
+      "weekly-warehouse-status",
+      "project-status-erp",
+      "roadmap-update",
+      "marketing-funnel",
+      "year-in-review",
+      "budget-vs-actual",
+      "sprint-review",
+      "customer-quarterly-review",
+      "monthly-planning-board"
+    ],
+    "flows": [
+      "hiring-steps",
+      "customer-first-two-weeks",
+      "order-to-cash",
+      "incident-handling",
+      "purchase-approval"
+    ],
+    "history": [
+      "monthly-support-review",
+      "quarterly-sales-review",
+      "weekly-warehouse-status",
+      "marketing-funnel",
+      "budget-vs-actual",
+      "sprint-review",
+      "customer-quarterly-review"
+    ],
+    "planning": [
+      "monthly-planning-board"
+    ],
+    "helpers": [
+      "monthly-planning-board",
+      "sprint-review",
+      "roadmap-update",
+      "weekly-warehouse-status",
+      "order-to-cash",
+      "hiring-steps",
+      "incident-handling",
+      "marketing-funnel",
+      "customer-quarterly-review",
+      "project-status-erp"
+    ],
+    "helper-words": [
+      "training-seats",
+      "release-stages",
+      "support-board"
+    ],
+    "local-qwen": [
+      "training-seats",
+      "release-stages",
+      "support-board",
+      "hiring-steps",
+      "order-to-cash",
+      "incident-handling",
+      "sprint-review",
+      "weekly-warehouse-status"
+    ]
+  }
+}

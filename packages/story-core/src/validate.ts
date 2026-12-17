@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { drawingContentSchema } from './drawing';
 import { countryCode } from './maps/marker-country';
 import { PHOTO_FILE, PHOTO_FILE_ISSUE } from './maps/photo';
 import { RAISE } from './maps/raise';
@@ -32,6 +33,7 @@ const elementState = box.extend({
   value: finite.optional(),
   typing: z.boolean().optional(),
   counting: z.boolean().optional(),
+  countFrom: finite.optional(),
   highlight: unit('highlight').optional(),
   dim: unit('dim').optional(),
   half: z.union([z.literal(1), z.literal(-1)]).optional(),
@@ -48,6 +50,7 @@ const iconShape = z.enum(['circle', 'rounded', 'square', 'outline', 'plain']);
 const colorScale = z.strictObject({ min: finite, max: finite, breaks: z.array(finite).min(2).max(4), tone: tone.optional() });
 
 const slotContent = z.discriminatedUnion('kind', [
+  drawingContentSchema,
   z.object({ kind: z.literal('icon'), icon: id, shape: iconShape.optional() }),
   z.object({
     kind: z.literal('shape'),
@@ -148,6 +151,18 @@ export const elementSchema = z.object({
   focusSnapshotId: id.optional(),
   fit: z.enum(['scale', 'reflow']).optional(),
   tone: tone.optional(),
+  look: z
+    .object({
+      surface: z.enum(['raised', 'flat', 'glow', 'outline', 'none']).optional(),
+      weight: z.enum(['regular', 'bold']).optional(),
+      lineWidth: z.number().min(1).max(80).optional(),
+      corners: z.number().min(0).max(400).optional(),
+      shadow: z.enum(['none', 'soft', 'strong']).optional(),
+      border: z.object({ width: z.number().min(0).max(40), tone: tone.optional() }).strict().optional(),
+      fill: z.object({ tone: tone.optional(), strength: z.number().min(0).max(1).optional() }).strict().optional(),
+    })
+    .strict()
+    .optional(),
   parentId: id.optional(),
 });
 

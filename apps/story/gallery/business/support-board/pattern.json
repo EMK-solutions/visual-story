@@ -1,0 +1,19 @@
+{
+  "id": "GAL-BIZ-19",
+  "title": "The support team's week",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "Words written for one of the move helpers (fill, open, move), to see whether the model takes it.",
+  "style": "Weekly team update: a board with three columns, Waiting, In progress and Done, and short ticket cards that move between them.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0-by-content-helperwords",
+      "label": "Mixed, l0-by-content-helperwords",
+      "style": "cinematic",
+      "file": "l0-by-content-helperwords-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content-helperwords, test-runs/mixed/support-board-l0-by-content-helperwords-gpt-6.2-sol-2026-12-16T21-08-43.591Z.json"
+    }
+  ]
+}

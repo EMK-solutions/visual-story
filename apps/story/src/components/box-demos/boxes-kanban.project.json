@@ -1,0 +1,808 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "boxes-kanban-1",
+    "elements": [
+      {
+        "id": "todo-head",
+        "content": {
+          "kind": "text",
+          "text": "To do",
+          "style": "title"
+        }
+      },
+      {
+        "id": "todo-column",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "fill": {
+            "strength": 0.3
+          }
+        }
+      },
+      {
+        "id": "doing-head",
+        "content": {
+          "kind": "text",
+          "text": "In progress",
+          "style": "title"
+        }
+      },
+      {
+        "id": "doing-column",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 24,
+          "fill": {
+            "strength": 0.3
+          }
+        }
+      },
+      {
+        "id": "done-head",
+        "content": {
+          "kind": "text",
+          "text": "Done",
+          "style": "title"
+        }
+      },
+      {
+        "id": "done-column",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "positive",
+        "look": {
+          "corners": 24,
+          "fill": {
+            "strength": 0.3
+          }
+        }
+      },
+      {
+        "id": "login",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "login--name",
+        "content": {
+          "kind": "text",
+          "text": "Login",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "login"
+      },
+      {
+        "id": "search",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "search--name",
+        "content": {
+          "kind": "text",
+          "text": "Search",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "search"
+      },
+      {
+        "id": "export",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "export--name",
+        "content": {
+          "kind": "text",
+          "text": "Export",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "export"
+      },
+      {
+        "id": "invoices",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "invoices--name",
+        "content": {
+          "kind": "text",
+          "text": "Invoices",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "invoices"
+      },
+      {
+        "id": "reports",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "reports--name",
+        "content": {
+          "kind": "text",
+          "text": "Reports",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "reports"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Week, step 1",
+        "kind": "key",
+        "states": {
+          "todo-head": {
+            "x": 120,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "todo-column": {
+            "x": 100,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "doing-head": {
+            "x": 720,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "doing-column": {
+            "x": 700,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "done-head": {
+            "x": 1320,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "done-column": {
+            "x": 1300,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "login": {
+            "x": 120,
+            "y": 250,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "search": {
+            "x": 120,
+            "y": 404,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "export": {
+            "x": 120,
+            "y": 558,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "invoices": {
+            "x": 120,
+            "y": 712,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "reports": {
+            "x": 120,
+            "y": 866,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "login--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "search--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "export--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "invoices--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "reports--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "Week, step 2",
+        "kind": "key",
+        "states": {
+          "todo-head": {
+            "x": 120,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "todo-column": {
+            "x": 100,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "doing-head": {
+            "x": 720,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "doing-column": {
+            "x": 700,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "done-head": {
+            "x": 1320,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "done-column": {
+            "x": 1300,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "export": {
+            "x": 120,
+            "y": 250,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "invoices": {
+            "x": 120,
+            "y": 404,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "reports": {
+            "x": 120,
+            "y": 558,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "login": {
+            "x": 720,
+            "y": 250,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "search": {
+            "x": 720,
+            "y": 404,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "login--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "search--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "export--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "invoices--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "reports--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p3",
+        "title": "Week, step 3",
+        "kind": "key",
+        "states": {
+          "todo-head": {
+            "x": 120,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "todo-column": {
+            "x": 100,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "doing-head": {
+            "x": 720,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "doing-column": {
+            "x": 700,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "done-head": {
+            "x": 1320,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "done-column": {
+            "x": 1300,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "invoices": {
+            "x": 120,
+            "y": 250,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "reports": {
+            "x": 120,
+            "y": 404,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "search": {
+            "x": 720,
+            "y": 250,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "export": {
+            "x": 720,
+            "y": 404,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "login": {
+            "x": 1320,
+            "y": 250,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "login--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "search--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "export--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "invoices--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "reports--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p4",
+        "title": "Week, step 4",
+        "kind": "key",
+        "states": {
+          "todo-head": {
+            "x": 120,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "todo-column": {
+            "x": 100,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "doing-head": {
+            "x": 720,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "doing-column": {
+            "x": 700,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "done-head": {
+            "x": 1320,
+            "y": 90,
+            "width": 480,
+            "height": 120,
+            "opacity": 1
+          },
+          "done-column": {
+            "x": 1300,
+            "y": 230,
+            "width": 520,
+            "height": 780,
+            "opacity": 1
+          },
+          "reports": {
+            "x": 120,
+            "y": 250,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "export": {
+            "x": 720,
+            "y": 250,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "invoices": {
+            "x": 720,
+            "y": 404,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "login": {
+            "x": 1320,
+            "y": 250,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "search": {
+            "x": 1320,
+            "y": 404,
+            "width": 480,
+            "height": 130,
+            "opacity": 1
+          },
+          "login--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "search--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "export--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "invoices--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "reports--name": {
+            "x": 0.075,
+            "y": 0.15384615384615385,
+            "width": 0.875,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Tasks move across the board",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "login": {
+            "start": 0,
+            "end": 0.75
+          },
+          "search": {
+            "start": 0,
+            "end": 0.75
+          },
+          "export": {
+            "start": 0.45,
+            "end": 0.743
+          },
+          "invoices": {
+            "start": 0.578,
+            "end": 0.872
+          },
+          "reports": {
+            "start": 0.707,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "login": {
+            "start": 0,
+            "end": 0.375
+          },
+          "export": {
+            "start": 0.375,
+            "end": 0.75
+          },
+          "invoices": {
+            "start": 0.45,
+            "end": 0.743
+          },
+          "reports": {
+            "start": 0.578,
+            "end": 0.872
+          },
+          "search": {
+            "start": 0.707,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "search": {
+            "start": 0,
+            "end": 0.75
+          },
+          "invoices": {
+            "start": 0,
+            "end": 0.75
+          },
+          "reports": {
+            "start": 0.45,
+            "end": 0.89
+          },
+          "export": {
+            "start": 0.56,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Five tasks start the week in To do."
+      },
+      {
+        "id": "s2",
+        "text": "On Monday two of them move into progress."
+      },
+      {
+        "id": "s3",
+        "text": "By Wednesday one is done, and another starts."
+      },
+      {
+        "id": "s4",
+        "text": "On Friday two are done, two in progress, and one still waits."
+      }
+    ]
+  }
+}

@@ -1,0 +1,1367 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-month",
+        "content": {
+          "kind": "text",
+          "text": "November",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-team",
+        "content": {
+          "kind": "text",
+          "text": "Support",
+          "style": "caption",
+          "align": "right"
+        }
+      },
+      {
+        "id": "m1-volume",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-volume-label",
+        "content": {
+          "kind": "text",
+          "text": "Tickets handled",
+          "style": "caption"
+        },
+        "parentId": "m1-volume"
+      },
+      {
+        "id": "m1-volume-number",
+        "content": {
+          "kind": "stat",
+          "value": 4180,
+          "label": "",
+          "sizedBy": "box"
+        },
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m1-volume"
+      },
+      {
+        "id": "m1-change",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-change-label",
+        "content": {
+          "kind": "text",
+          "text": "vs. October",
+          "style": "caption"
+        },
+        "parentId": "m1-change"
+      },
+      {
+        "id": "m1-change-number",
+        "content": {
+          "kind": "stat",
+          "value": 6,
+          "label": "",
+          "prefix": "+",
+          "suffix": "%",
+          "sizedBy": "box"
+        },
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m1-change"
+      },
+      {
+        "id": "m1-reply",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-reply-label",
+        "content": {
+          "kind": "text",
+          "text": "Avg. first reply",
+          "style": "caption"
+        },
+        "parentId": "m1-reply"
+      },
+      {
+        "id": "m1-reply-number",
+        "content": {
+          "kind": "stat",
+          "value": 2.1,
+          "label": "",
+          "suffix": " h",
+          "decimals": 1,
+          "sizedBy": "box"
+        },
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m1-reply"
+      },
+      {
+        "id": "m1-reply-highlight",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "positive",
+        "parentId": "m1-reply"
+      },
+      {
+        "id": "m1-rating",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-rating-label",
+        "content": {
+          "kind": "text",
+          "text": "Customer rating",
+          "style": "caption"
+        },
+        "parentId": "m1-rating"
+      },
+      {
+        "id": "m1-rating-number",
+        "content": {
+          "kind": "stat",
+          "value": 4.5,
+          "label": "",
+          "suffix": " / 5",
+          "decimals": 1,
+          "sizedBy": "box"
+        },
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m1-rating"
+      },
+      {
+        "id": "m2-volume-title",
+        "content": {
+          "kind": "text",
+          "text": "Ticket volume",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-reply-title",
+        "content": {
+          "kind": "text",
+          "text": "Avg. first reply",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-range",
+        "content": {
+          "kind": "text",
+          "text": "Six-month view",
+          "style": "caption",
+          "align": "right"
+        }
+      },
+      {
+        "id": "m2-chart",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m2-axis",
+        "content": {
+          "kind": "drawing",
+          "width": 1600,
+          "height": 675,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M115 432H1465 M115 432v16 M385 432v16 M655 432v16 M925 432v16 M1195 432v16 M1465 432v16",
+                "fill": "none",
+                "stroke": "#64748b",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1465,
+                "y": 503,
+                "fill": "#cbd5e1",
+                "fontSize": 37,
+                "textAnchor": "middle"
+              },
+              "text": "November"
+            }
+          ]
+        },
+        "parentId": "m2-chart"
+      },
+      {
+        "id": "m2-steady-band",
+        "content": {
+          "kind": "drawing",
+          "width": 1600,
+          "height": 675,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 115,
+                "y": 190,
+                "width": 1350,
+                "height": 106,
+                "rx": 14,
+                "fill": "#334155"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M115 243H1465",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeDasharray": "14 14"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 790,
+                "y": 152,
+                "fill": "#e2e8f0",
+                "fontSize": 43,
+                "textAnchor": "middle"
+              },
+              "text": "Broadly steady"
+            }
+          ]
+        },
+        "parentId": "m2-chart"
+      },
+      {
+        "id": "m2-sorting-marker",
+        "content": {
+          "kind": "drawing",
+          "width": 1600,
+          "height": 675,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M655 105V420",
+                "fill": "none",
+                "stroke": "#64748b",
+                "strokeWidth": 3,
+                "strokeDasharray": "8 10"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 655,
+                "y": 503,
+                "fill": "#cbd5e1",
+                "fontSize": 37,
+                "textAnchor": "middle"
+              },
+              "text": "August"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 625,
+                "y": 105,
+                "fill": "#cbd5e1",
+                "fontSize": 38,
+                "textAnchor": "end"
+              },
+              "text": "Sorting changed"
+            }
+          ]
+        },
+        "parentId": "m2-chart"
+      },
+      {
+        "id": "m2-monthly-declines",
+        "content": {
+          "kind": "drawing",
+          "width": 1600,
+          "height": 675,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M790 538v37m-15-15 15 15 15-15",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1060 538v37m-15-15 15 15 15-15",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1330 538v37m-15-15 15 15 15-15",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "parentId": "m2-chart"
+      },
+      {
+        "id": "m2-measured-drop",
+        "content": {
+          "kind": "drawing",
+          "width": 1600,
+          "height": 675,
+          "parts": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1195,
+                "y": 503,
+                "fill": "#cbd5e1",
+                "fontSize": 37,
+                "textAnchor": "middle"
+              },
+              "text": "October"
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1195,
+                "cy": 172,
+                "r": 11,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1195,
+                "y": 131,
+                "fill": "#f1f5f9",
+                "fontSize": 50,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "3.4 h"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1195 172L1465 328",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1465,
+                "cy": 328,
+                "r": 13,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1465,
+                "y": 283,
+                "fill": "tone:positive",
+                "fontSize": 50,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "2.1 h"
+            }
+          ]
+        },
+        "parentId": "m2-chart"
+      },
+      {
+        "id": "m3-billing",
+        "content": {
+          "kind": "text",
+          "text": "Billing",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m3-billing-volume",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "m3-billing-number",
+        "content": {
+          "kind": "stat",
+          "value": 2,
+          "label": "Questions this month",
+          "suffix": "×",
+          "sizedBy": "box"
+        },
+        "tone": "warning",
+        "look": {
+          "surface": "none"
+        },
+        "parentId": "m3-billing-volume"
+      },
+      {
+        "id": "m3-billing-wait",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "m3-wait-rule",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "warning",
+        "parentId": "m3-billing-wait"
+      },
+      {
+        "id": "m3-wait-title",
+        "content": {
+          "kind": "text",
+          "text": "Longest wait",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m3-billing-wait"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-overview",
+        "title": "Scorecard opens",
+        "kind": "key",
+        "states": {
+          "m1-month": {
+            "x": 207,
+            "y": 94,
+            "width": 780,
+            "height": 144,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1373,
+            "y": 121,
+            "width": 340,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-volume-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 0
+          },
+          "m1-change-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 0
+          },
+          "m1-reply-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 0
+          },
+          "m1-reply-highlight": {
+            "x": 0.02585034013605442,
+            "y": 0.15333333333333332,
+            "width": 0.00816326530612245,
+            "height": 0.6933333333333334,
+            "opacity": 0
+          },
+          "m1-rating-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 0
+          },
+          "m1-volume": {
+            "x": 207,
+            "y": 262,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-change": {
+            "x": 978,
+            "y": 262,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-reply": {
+            "x": 207,
+            "y": 598,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-rating": {
+            "x": 978,
+            "y": 598,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-volume-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-change-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-reply-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-rating-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-tickets",
+        "title": "Volume and comparison",
+        "kind": "key",
+        "states": {
+          "m1-month": {
+            "x": 207,
+            "y": 94,
+            "width": 780,
+            "height": 144,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1373,
+            "y": 121,
+            "width": 340,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-volume-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 1,
+            "value": 4180
+          },
+          "m1-change-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 1,
+            "value": 6
+          },
+          "m1-reply-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 0
+          },
+          "m1-reply-highlight": {
+            "x": 0.02585034013605442,
+            "y": 0.15333333333333332,
+            "width": 0.00816326530612245,
+            "height": 0.6933333333333334,
+            "opacity": 0
+          },
+          "m1-rating-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 0
+          },
+          "m1-volume": {
+            "x": 207,
+            "y": 262,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-change": {
+            "x": 978,
+            "y": 262,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-reply": {
+            "x": 207,
+            "y": 598,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-rating": {
+            "x": 978,
+            "y": 598,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-volume-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-change-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-reply-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-rating-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-speed",
+        "title": "Reply time counts down",
+        "kind": "key",
+        "states": {
+          "m1-month": {
+            "x": 207,
+            "y": 94,
+            "width": 780,
+            "height": 144,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1373,
+            "y": 121,
+            "width": 340,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-volume-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 1
+          },
+          "m1-change-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 1
+          },
+          "m1-reply-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 1,
+            "value": 2.1,
+            "counting": true,
+            "countFrom": 3.4
+          },
+          "m1-reply-highlight": {
+            "x": 0.02585034013605442,
+            "y": 0.15333333333333332,
+            "width": 0.00816326530612245,
+            "height": 0.6933333333333334,
+            "opacity": 1
+          },
+          "m1-rating-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 0
+          },
+          "m1-volume": {
+            "x": 207,
+            "y": 262,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-change": {
+            "x": 978,
+            "y": 262,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-reply": {
+            "x": 207,
+            "y": 598,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-rating": {
+            "x": 978,
+            "y": 598,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-volume-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-change-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-reply-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-rating-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-complete",
+        "title": "Rating completes the grid",
+        "kind": "key",
+        "states": {
+          "m1-month": {
+            "x": 207,
+            "y": 94,
+            "width": 780,
+            "height": 144,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 1373,
+            "y": 121,
+            "width": 340,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-volume-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 1
+          },
+          "m1-change-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 1
+          },
+          "m1-reply-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 1,
+            "value": 2.1
+          },
+          "m1-reply-highlight": {
+            "x": 0.02585034013605442,
+            "y": 0.15333333333333332,
+            "width": 0.00816326530612245,
+            "height": 0.6933333333333334,
+            "opacity": 1
+          },
+          "m1-rating-number": {
+            "x": 0.04081632653061224,
+            "y": 0.24,
+            "width": 0.9183673469387755,
+            "height": 0.7333333333333333,
+            "opacity": 1,
+            "value": 4.5
+          },
+          "m1-volume": {
+            "x": 207,
+            "y": 262,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-change": {
+            "x": 978,
+            "y": 262,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-reply": {
+            "x": 207,
+            "y": 598,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-rating": {
+            "x": 978,
+            "y": 598,
+            "width": 735,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-volume-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-change-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-reply-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          },
+          "m1-rating-label": {
+            "x": 0.05714285714285714,
+            "y": 0.04,
+            "width": 0.8843537414965986,
+            "height": 0.3,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-steady",
+        "title": "Six months of steady volume",
+        "kind": "key",
+        "states": {
+          "m2-volume-title": {
+            "x": 3280,
+            "y": 95,
+            "width": 900,
+            "height": 144,
+            "opacity": 1
+          },
+          "m2-reply-title": {
+            "x": 3280,
+            "y": 95,
+            "width": 900,
+            "height": 144,
+            "opacity": 0
+          },
+          "m2-range": {
+            "x": 4320,
+            "y": 122,
+            "width": 560,
+            "height": 90,
+            "opacity": 1
+          },
+          "m2-chart": {
+            "x": 3280,
+            "y": 268,
+            "width": 1600,
+            "height": 675,
+            "opacity": 1
+          },
+          "m2-steady-band": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1
+          },
+          "m2-sorting-marker": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m2-monthly-declines": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m2-measured-drop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m2-axis": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-decline",
+        "title": "Faster replies after the sorting change",
+        "kind": "key",
+        "states": {
+          "m2-volume-title": {
+            "x": 3280,
+            "y": 95,
+            "width": 900,
+            "height": 144,
+            "opacity": 0
+          },
+          "m2-reply-title": {
+            "x": 3280,
+            "y": 95,
+            "width": 900,
+            "height": 144,
+            "opacity": 1
+          },
+          "m2-range": {
+            "x": 4320,
+            "y": 122,
+            "width": 560,
+            "height": 90,
+            "opacity": 1
+          },
+          "m2-chart": {
+            "x": 3280,
+            "y": 268,
+            "width": 1600,
+            "height": 675,
+            "opacity": 1
+          },
+          "m2-steady-band": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 0
+          },
+          "m2-sorting-marker": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m2-monthly-declines": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m2-measured-drop": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m2-axis": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-priority",
+        "title": "Billing volume and wait",
+        "kind": "key",
+        "states": {
+          "m3-billing": {
+            "x": 6440,
+            "y": 143,
+            "width": 850,
+            "height": 145,
+            "opacity": 1
+          },
+          "m3-billing-volume": {
+            "x": 6440,
+            "y": 320,
+            "width": 740,
+            "height": 660,
+            "opacity": 1
+          },
+          "m3-billing-wait": {
+            "x": 7220,
+            "y": 320,
+            "width": 740,
+            "height": 660,
+            "opacity": 1
+          },
+          "m3-billing-number": {
+            "x": 0.07432432432432433,
+            "y": 0.12424242424242424,
+            "width": 0.8513513513513513,
+            "height": 0.7575757575757576,
+            "opacity": 1
+          },
+          "m3-wait-rule": {
+            "x": 0.10810810810810811,
+            "y": 0.3696969696969697,
+            "width": 0.10270270270270271,
+            "height": 0.012121212121212121,
+            "opacity": 1
+          },
+          "m3-wait-title": {
+            "x": 0.10810810810810811,
+            "y": 0.42727272727272725,
+            "width": 0.7972972972972973,
+            "height": 0.2196969696969697,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main",
+      "m3-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Monthly scorecard",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-overview",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-tickets",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-speed",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-complete",
+            "speechSegmentId": "m1-s4"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Six-month view",
+        "beats": [
+          {
+            "id": "m2-b5",
+            "snapshotId": "m2-steady",
+            "speechSegmentId": "m2-s5"
+          },
+          {
+            "id": "m2-b6",
+            "snapshotId": "m2-decline",
+            "speechSegmentId": "m2-s6"
+          }
+        ]
+      },
+      "m3-main": {
+        "id": "m3-main",
+        "title": "Billing needs attention",
+        "beats": [
+          {
+            "id": "m3-b7",
+            "snapshotId": "m3-priority",
+            "speechSegmentId": "m3-s7"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-overview",
+        "toSnapshotId": "m1-tickets",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "timing": {
+          "m1-volume-number": {
+            "start": 0,
+            "end": 0.55
+          },
+          "m1-change-number": {
+            "start": 0.55,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-tickets",
+        "toSnapshotId": "m1-speed",
+        "durationSeconds": 0.85,
+        "ease": "settle"
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-speed",
+        "toSnapshotId": "m1-complete",
+        "durationSeconds": 0.7,
+        "ease": "settle"
+      },
+      {
+        "id": "m2-t1",
+        "fromSnapshotId": "m2-steady",
+        "toSnapshotId": "m2-decline",
+        "durationSeconds": 2.1,
+        "ease": "settle",
+        "timing": {
+          "m2-volume-title": {
+            "start": 0,
+            "end": 0.23
+          },
+          "m2-steady-band": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m2-reply-title": {
+            "start": 0.24,
+            "end": 0.48
+          },
+          "m2-sorting-marker": {
+            "start": 0.25,
+            "end": 0.57
+          },
+          "m2-monthly-declines": {
+            "start": 0.49,
+            "end": 0.89
+          },
+          "m2-measured-drop": {
+            "start": 0.57,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-complete",
+        "toSnapshotId": "m2-steady",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-2",
+        "fromSnapshotId": "m2-decline",
+        "toSnapshotId": "m3-priority",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Here is the support team's month of November."
+      },
+      {
+        "id": "m1-s2",
+        "text": "We handled four thousand one hundred and eighty tickets, six percent more than in October."
+      },
+      {
+        "id": "m1-s3",
+        "text": "The first reply now comes after two point one hours on average, down from three point four."
+      },
+      {
+        "id": "m1-s4",
+        "text": "Customers rated us four point five out of five."
+      },
+      {
+        "id": "m2-s5",
+        "text": "Over the last six months, the number of tickets stayed about the same."
+      },
+      {
+        "id": "m2-s6",
+        "text": "But the time to a first reply has fallen every month since we changed how we sort tickets in August."
+      },
+      {
+        "id": "m3-s7",
+        "text": "One thing needs work: questions about billing doubled this month, and they wait the longest."
+      }
+    ]
+  }
+}

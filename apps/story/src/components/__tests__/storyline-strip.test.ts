@@ -46,7 +46,7 @@ describe('the ticks of the storyline', () => {
     beatId, sceneId: 's', snapshotId: beatId, title: beatId, kind: 'key', startSeconds, durationSeconds: 1, joined: false, isStop: true, ...more,
   });
   const interim = { kind: 'interim', isStop: false } as const;
-  const outlineOf = (beats: OutlineBeat[]): StorylineOutline => ({ durationSeconds: 10, stops: beats.filter(({ isStop }) => isStop), scenes: [{ sceneId: 's', title: 's', startSeconds: 0, endSeconds: 10, beats }] });
+  const outlineOf = (beats: OutlineBeat[]): StorylineOutline => ({ durationSeconds: 10, passes: [], stops: beats.filter(({ isStop }) => isStop), scenes: [{ sceneId: 's', title: 's', startSeconds: 0, endSeconds: 10, beats }] });
 
   it('stand where their line starts, but a still on the way where it is held', () => {
     const outline = outlineOf([

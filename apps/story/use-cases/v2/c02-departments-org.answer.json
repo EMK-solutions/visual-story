@@ -1,0 +1,616 @@
+{
+  "demo": "c02-departments-org",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "c02-departments-org-free-first-gpt-6.2-sol-2026-12-15T17-17-39.581Z.json",
+  "answer": {
+    "title": "Departments and Reporting Lines",
+    "palette": {
+      "primary": "#60a5fa"
+    },
+    "scenes": [
+      {
+        "title": "Departments",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Four departments",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Marketing",
+                "icon": "megaphone",
+                "tone": "accent",
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Sales",
+                "icon": "handshake",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Operations",
+                "icon": "settings",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Finance",
+                "icon": "wallet",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "one-by-one",
+            "lines": null,
+            "say": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Reporting to the Manager",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "managerCard",
+            "content": {
+              "kind": "drawing",
+              "width": 580,
+              "height": 280,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 2,
+                    "y": 2,
+                    "width": 576,
+                    "height": 276,
+                    "rx": 36,
+                    "fill": "#172d4b",
+                    "stroke": "#60a5fa",
+                    "strokeWidth": 4
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "managerIcon",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user",
+              "shape": "plain"
+            }
+          },
+          {
+            "id": "manager",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Manager",
+              "style": "body",
+              "align": "center"
+            }
+          },
+          {
+            "id": "stem",
+            "tone": "primary",
+            "look": {
+              "lineWidth": 7
+            },
+            "content": {
+              "kind": "path",
+              "points": [
+                {
+                  "x": 960,
+                  "y": 376
+                },
+                {
+                  "x": 960,
+                  "y": 496
+                }
+              ]
+            }
+          },
+          {
+            "id": "leftBranch",
+            "tone": "primary",
+            "look": {
+              "lineWidth": 7
+            },
+            "content": {
+              "kind": "path",
+              "points": [
+                {
+                  "x": 960,
+                  "y": 496
+                },
+                {
+                  "x": 348,
+                  "y": 496
+                },
+                {
+                  "x": 348,
+                  "y": 618
+                }
+              ]
+            }
+          },
+          {
+            "id": "middleBranch",
+            "tone": "primary",
+            "look": {
+              "lineWidth": 7
+            },
+            "content": {
+              "kind": "path",
+              "points": [
+                {
+                  "x": 960,
+                  "y": 496
+                },
+                {
+                  "x": 960,
+                  "y": 618
+                }
+              ]
+            }
+          },
+          {
+            "id": "rightBranch",
+            "tone": "primary",
+            "look": {
+              "lineWidth": 7
+            },
+            "content": {
+              "kind": "path",
+              "points": [
+                {
+                  "x": 960,
+                  "y": 496
+                },
+                {
+                  "x": 1572,
+                  "y": 496
+                },
+                {
+                  "x": 1572,
+                  "y": 618
+                }
+              ]
+            }
+          },
+          {
+            "id": "prIcon",
+            "tone": "accent",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:message-square",
+              "shape": "circle"
+            }
+          },
+          {
+            "id": "pr",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Public relations",
+              "style": "body",
+              "align": "center"
+            }
+          },
+          {
+            "id": "researchIcon",
+            "tone": "accent",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:search",
+              "shape": "circle"
+            }
+          },
+          {
+            "id": "research",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Market research",
+              "style": "body",
+              "align": "center"
+            }
+          },
+          {
+            "id": "campaignsIcon",
+            "tone": "accent",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:megaphone",
+              "shape": "circle"
+            }
+          },
+          {
+            "id": "campaigns",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Marketing campaigns",
+              "style": "body",
+              "align": "center"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "Public relations",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "managerCard": {
+                "x": 670,
+                "y": 96,
+                "width": 580,
+                "height": 280,
+                "opacity": 1
+              },
+              "managerIcon": {
+                "x": 890,
+                "y": 116,
+                "width": 140,
+                "height": 140,
+                "opacity": 1
+              },
+              "manager": {
+                "x": 730,
+                "y": 260,
+                "width": 460,
+                "height": 100,
+                "opacity": 1
+              },
+              "stem": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "leftBranch": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "prIcon": {
+                "x": 258,
+                "y": 618,
+                "width": 180,
+                "height": 180,
+                "opacity": 1
+              },
+              "pr": {
+                "x": 80,
+                "y": 820,
+                "width": 536,
+                "height": 96,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "Market research",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "managerCard": {
+                "x": 670,
+                "y": 96,
+                "width": 580,
+                "height": 280,
+                "opacity": 1
+              },
+              "managerIcon": {
+                "x": 890,
+                "y": 116,
+                "width": 140,
+                "height": 140,
+                "opacity": 1
+              },
+              "manager": {
+                "x": 730,
+                "y": 260,
+                "width": 460,
+                "height": 100,
+                "opacity": 1
+              },
+              "stem": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "leftBranch": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "middleBranch": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "prIcon": {
+                "x": 258,
+                "y": 618,
+                "width": 180,
+                "height": 180,
+                "opacity": 1
+              },
+              "pr": {
+                "x": 80,
+                "y": 820,
+                "width": 536,
+                "height": 96,
+                "opacity": 1
+              },
+              "researchIcon": {
+                "x": 870,
+                "y": 618,
+                "width": 180,
+                "height": 180,
+                "opacity": 1
+              },
+              "research": {
+                "x": 692,
+                "y": 820,
+                "width": 536,
+                "height": 96,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p3",
+            "title": "Marketing campaigns",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "managerCard": {
+                "x": 670,
+                "y": 96,
+                "width": 580,
+                "height": 280,
+                "opacity": 1
+              },
+              "managerIcon": {
+                "x": 890,
+                "y": 116,
+                "width": 140,
+                "height": 140,
+                "opacity": 1
+              },
+              "manager": {
+                "x": 730,
+                "y": 260,
+                "width": 460,
+                "height": 100,
+                "opacity": 1
+              },
+              "stem": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "leftBranch": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "middleBranch": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "rightBranch": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "prIcon": {
+                "x": 258,
+                "y": 618,
+                "width": 180,
+                "height": 180,
+                "opacity": 1
+              },
+              "pr": {
+                "x": 80,
+                "y": 820,
+                "width": 536,
+                "height": 96,
+                "opacity": 1
+              },
+              "researchIcon": {
+                "x": 870,
+                "y": 618,
+                "width": 180,
+                "height": 180,
+                "opacity": 1
+              },
+              "research": {
+                "x": 692,
+                "y": 820,
+                "width": 536,
+                "height": 96,
+                "opacity": 1
+              },
+              "campaignsIcon": {
+                "x": 1482,
+                "y": 618,
+                "width": 180,
+                "height": 180,
+                "opacity": 1
+              },
+              "campaigns": {
+                "x": 1272,
+                "y": 820,
+                "width": 600,
+                "height": 96,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s7"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 0.7,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "researchIcon": {
+                "start": 0,
+                "end": 0.65
+              },
+              "research": {
+                "start": 0,
+                "end": 0.65
+              },
+              "middleBranch": {
+                "start": 0.35,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "p2",
+            "toSnapshotId": "p3",
+            "durationSeconds": 0.8,
+            "ease": "settle",
+            "path": "straight",
+            "via": [],
+            "timing": {
+              "campaignsIcon": {
+                "start": 0,
+                "end": 0.6
+              },
+              "campaigns": {
+                "start": 0,
+                "end": 0.6
+              },
+              "rightBranch": {
+                "start": 0.3,
+                "end": 1
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

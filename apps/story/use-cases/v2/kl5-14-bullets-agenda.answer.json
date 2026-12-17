@@ -1,0 +1,173 @@
+{
+  "demo": "kl5-14-bullets-agenda",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "kl5-14-bullets-agenda-free-first-gpt-6.2-sol-2026-12-15T17-33-39.498Z.json",
+  "answer": {
+    "title": "Business Review",
+    "scenes": [
+      {
+        "title": "Review at a Glance",
+        "mode": "layouts",
+        "snapshots": [
+          {
+            "name": "Results",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [
+              {
+                "label": "Results",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Revenue",
+                "icon": "dollar-sign",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Churn",
+                "icon": "user-round-minus",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "together",
+            "lines": null,
+            "say": [
+              [
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Customers",
+            "via": null,
+            "zoomInto": null,
+            "layout": "row",
+            "title": [
+              {
+                "label": "Customers",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Top accounts",
+                "icon": "users",
+                "tone": null,
+                "status": null,
+                "caption": null
+              },
+              {
+                "label": "Complaints",
+                "icon": "message-square-warning",
+                "tone": "warning",
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "large",
+            "bigger": null,
+            "reveal": "together",
+            "lines": null,
+            "say": [
+              [
+                2
+              ]
+            ]
+          },
+          {
+            "name": "Hiring",
+            "via": null,
+            "zoomInto": null,
+            "layout": "center",
+            "title": [
+              {
+                "label": "Plan",
+                "icon": null,
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "titleLayout": null,
+            "main": null,
+            "mainLook": null,
+            "items": [
+              {
+                "label": "Hiring",
+                "icon": "user-round-plus",
+                "tone": null,
+                "status": null,
+                "caption": null
+              }
+            ],
+            "columns": null,
+            "rows": null,
+            "headers": null,
+            "gridColumns": null,
+            "widths": null,
+            "heights": null,
+            "at": null,
+            "direction": null,
+            "numbers": null,
+            "others": null,
+            "look": "icon-top",
+            "size": "hero",
+            "bigger": null,
+            "reveal": "together",
+            "lines": null,
+            "say": [
+              [
+                3
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

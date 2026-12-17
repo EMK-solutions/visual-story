@@ -1,0 +1,1 @@
+**How to choose.** Use a `layouts` scene where one of the catalogue's layouts shows the words well: the engine then takes care of sizes, alignment and motion. Write a `free` scene where no layout fits what the words say.

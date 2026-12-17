@@ -1,0 +1,2332 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-overview",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 952,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 140,
+                "width": 850,
+                "height": 786,
+                "rx": 28,
+                "fill": "#152238"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 910,
+                "y": 140,
+                "width": 850,
+                "height": 786,
+                "rx": 28,
+                "fill": "#142b49",
+                "stroke": "#60a5fa",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 48,
+                "y": 240,
+                "fill": "#cbd5e1",
+                "fontSize": 58,
+                "fontWeight": 700
+              },
+              "text": "October"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 958,
+                "y": 240,
+                "fill": "#eff6ff",
+                "fontSize": 58,
+                "fontWeight": 700
+              },
+              "text": "November"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M48 286H802 M958 286H1712 M424 344V854 M1334 344V854",
+                "fill": "none",
+                "stroke": "#425673",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M48 354H378V552H48Z M48 584H378V782H48Z M470 354H802V552H470Z M958 354H1288V552H958Z M1380 354H1712V552H1380Z",
+                "fill": "none",
+                "stroke": "#425673",
+                "strokeWidth": 3,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M808 653H947 M928 635L947 653L928 671",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "strokeWidth": 7,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-oct",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 952,
+          "parts": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 0,
+                "y": 78,
+                "fill": "#f1f5f9",
+                "fontSize": 64,
+                "fontWeight": 700
+              },
+              "text": "October review"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 146,
+                "width": 540,
+                "height": 806,
+                "rx": 24,
+                "fill": "#152238"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 610,
+                "y": 146,
+                "width": 540,
+                "height": 806,
+                "rx": 24,
+                "fill": "#142c32"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1220,
+                "y": 146,
+                "width": 540,
+                "height": 806,
+                "rx": 24,
+                "fill": "#2c2730"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 32,
+                "y": 213,
+                "fill": "#cbd5e1",
+                "fontSize": 40,
+                "fontWeight": 700
+              },
+              "text": "Planned"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 642,
+                "y": 213,
+                "fill": "#6ee7b7",
+                "fontSize": 40,
+                "fontWeight": 700
+              },
+              "text": "Done"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1252,
+                "y": 213,
+                "fill": "#fcd34d",
+                "fontSize": 40,
+                "fontWeight": 700
+              },
+              "text": "In progress"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-detail",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 952,
+          "parts": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 0,
+                "y": 78,
+                "fill": "#f1f5f9",
+                "fontSize": 64,
+                "fontWeight": 700
+              },
+              "text": "October review"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 146,
+                "width": 540,
+                "height": 806,
+                "rx": 24,
+                "fill": "#2c2730"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 610,
+                "y": 146,
+                "width": 540,
+                "height": 806,
+                "rx": 24,
+                "fill": "#142c32"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1220,
+                "y": 146,
+                "width": 540,
+                "height": 806,
+                "rx": 24,
+                "fill": "#252637"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 32,
+                "y": 213,
+                "fill": "#fcd34d",
+                "fontSize": 40,
+                "fontWeight": 700
+              },
+              "text": "Work item"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 642,
+                "y": 213,
+                "fill": "#6ee7b7",
+                "fontSize": 40,
+                "fontWeight": 700
+              },
+              "text": "Live"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1252,
+                "y": 213,
+                "fill": "#cbd5e1",
+                "fontSize": 40,
+                "fontWeight": 700
+              },
+              "text": "Not built"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M270 385V592H1490 M880 592V518 M1490 592V518",
+                "fill": "none",
+                "stroke": "#64748b",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-nov",
+        "content": {
+          "kind": "drawing",
+          "width": 1760,
+          "height": 952,
+          "parts": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 0,
+                "y": 78,
+                "fill": "#f1f5f9",
+                "fontSize": 64,
+                "fontWeight": 700
+              },
+              "text": "November plan"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 146,
+                "width": 540,
+                "height": 806,
+                "rx": 24,
+                "fill": "#152238"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 610,
+                "y": 146,
+                "width": 1150,
+                "height": 806,
+                "rx": 24,
+                "fill": "#142944",
+                "stroke": "#365e88",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1185 172V925",
+                "fill": "none",
+                "stroke": "#365e88",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 642,
+                "y": 213,
+                "fill": "#bfdbfe",
+                "fontSize": 40,
+                "fontWeight": 700
+              },
+              "text": "Carried over"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 1252,
+                "y": 213,
+                "fill": "#bfdbfe",
+                "fontSize": 40,
+                "fontWeight": 700
+              },
+              "text": "New"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-source",
+        "content": {
+          "kind": "text",
+          "text": "October backlog",
+          "style": "caption",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-oct-count",
+        "content": {
+          "kind": "stat",
+          "value": 8,
+          "label": "items",
+          "sizedBy": "box"
+        },
+        "tone": "primary",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-eight",
+        "content": {
+          "kind": "drawing",
+          "width": 400,
+          "height": 240,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M9 14H169 M231 14H391 M9 82H169 M231 82H391 M9 150H169 M231 150H391 M9 218H169 M231 218H391",
+                "fill": "none",
+                "stroke": "#60a5fa",
+                "strokeWidth": 18,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-done-count",
+        "content": {
+          "kind": "stat",
+          "value": 5,
+          "label": "completed",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-nov-count",
+        "content": {
+          "kind": "stat",
+          "value": 5,
+          "label": "planned items",
+          "sizedBy": "box"
+        },
+        "tone": "primary",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-requests",
+        "content": {
+          "kind": "stat",
+          "value": 3,
+          "label": "customer requests",
+          "sizedBy": "box"
+        },
+        "tone": "neutral",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-invoice",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-invoice-label",
+        "content": {
+          "kind": "text",
+          "text": "Invoice layout",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-invoice"
+      },
+      {
+        "id": "m1-reminder",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-reminder-label",
+        "content": {
+          "kind": "text",
+          "text": "Reminder emails",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-reminder"
+      },
+      {
+        "id": "m1-excel",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-excel-label",
+        "content": {
+          "kind": "text",
+          "text": "Excel export",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-excel"
+      },
+      {
+        "id": "m1-login-fix",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-login-fix-label",
+        "content": {
+          "kind": "text",
+          "text": "Login fix",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-login-fix"
+      },
+      {
+        "id": "m1-price",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-price-label",
+        "content": {
+          "kind": "text",
+          "text": "Price page",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-price"
+      },
+      {
+        "id": "m1-portal",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "m1-portal-label",
+        "content": {
+          "kind": "text",
+          "text": "Customer portal",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-portal"
+      },
+      {
+        "id": "m1-portal-progress",
+        "content": {
+          "kind": "drawing",
+          "width": 376,
+          "height": 8,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 376,
+                "height": 8,
+                "rx": 4,
+                "fill": "#5d4c38"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 188,
+                "height": 8,
+                "rx": 4,
+                "fill": "#fbbf24"
+              }
+            }
+          ]
+        },
+        "parentId": "m1-portal"
+      },
+      {
+        "id": "m1-portal-login",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-portal-login-label",
+        "content": {
+          "kind": "text",
+          "text": "Login",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-portal-login"
+      },
+      {
+        "id": "m1-orders",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m1-orders-label",
+        "content": {
+          "kind": "text",
+          "text": "Order list",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-orders"
+      },
+      {
+        "id": "m1-payments",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-payments-label",
+        "content": {
+          "kind": "text",
+          "text": "Payments",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-payments"
+      },
+      {
+        "id": "m1-portal-invoices",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-portal-invoices-label",
+        "content": {
+          "kind": "text",
+          "text": "Invoices",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-portal-invoices"
+      },
+      {
+        "id": "m1-dark-mode",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-dark-mode-label",
+        "content": {
+          "kind": "text",
+          "text": "Dark mode",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-dark-mode"
+      },
+      {
+        "id": "m1-reports",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-reports-label",
+        "content": {
+          "kind": "text",
+          "text": "Partner reports",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-reports"
+      },
+      {
+        "id": "m1-mobile",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-mobile-label",
+        "content": {
+          "kind": "text",
+          "text": "Mobile checkout",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-mobile"
+      },
+      {
+        "id": "m1-usage",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-usage-label",
+        "content": {
+          "kind": "text",
+          "text": "Usage dashboard",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-usage"
+      },
+      {
+        "id": "m1-privacy",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-privacy-label",
+        "content": {
+          "kind": "text",
+          "text": "Privacy data export",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-privacy"
+      },
+      {
+        "id": "m1-team",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-team-label",
+        "content": {
+          "kind": "text",
+          "text": "Team",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-team-a",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-team-b",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-team-c",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-team-d",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-team"
+      },
+      {
+        "id": "m1-team-e",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-team"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "Two months, one review",
+        "kind": "key",
+        "states": {
+          "m1-overview": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "October intake",
+        "kind": "key",
+        "states": {
+          "m1-oct": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-oct-count": {
+            "x": 110,
+            "y": 334,
+            "width": 480,
+            "height": 280,
+            "opacity": 1
+          },
+          "m1-eight": {
+            "x": 150,
+            "y": 656,
+            "width": 400,
+            "height": 240,
+            "opacity": 1
+          },
+          "m1-invoice": {
+            "x": 100,
+            "y": 324,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-reminder": {
+            "x": 100,
+            "y": 460,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-excel": {
+            "x": 100,
+            "y": 596,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-login-fix": {
+            "x": 100,
+            "y": 732,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-price": {
+            "x": 100,
+            "y": 868,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-invoice-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-reminder-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-excel-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-login-fix-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-price-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Completed work moves to Done",
+        "kind": "key",
+        "states": {
+          "m1-oct": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-portal": {
+            "x": 1320,
+            "y": 324,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-invoice": {
+            "x": 710,
+            "y": 324,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-reminder": {
+            "x": 710,
+            "y": 460,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-excel": {
+            "x": 710,
+            "y": 596,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-login-fix": {
+            "x": 710,
+            "y": 732,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-price": {
+            "x": 710,
+            "y": 868,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-invoice-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-reminder-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-excel-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-login-fix-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-price-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-label": {
+            "x": 0.028,
+            "y": 0.05,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-progress": {
+            "x": 0.124,
+            "y": 0.8333333333333334,
+            "width": 0.752,
+            "height": 0.06666666666666667,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "One item halfway through",
+        "kind": "key",
+        "states": {
+          "m1-oct": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-portal": {
+            "x": 1320,
+            "y": 324,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-invoice": {
+            "x": 710,
+            "y": 324,
+            "width": 500,
+            "height": 120,
+            "opacity": 0.55
+          },
+          "m1-reminder": {
+            "x": 710,
+            "y": 460,
+            "width": 500,
+            "height": 120,
+            "opacity": 0.55
+          },
+          "m1-excel": {
+            "x": 710,
+            "y": 596,
+            "width": 500,
+            "height": 120,
+            "opacity": 0.55
+          },
+          "m1-login-fix": {
+            "x": 710,
+            "y": 732,
+            "width": 500,
+            "height": 120,
+            "opacity": 0.55
+          },
+          "m1-price": {
+            "x": 710,
+            "y": 868,
+            "width": 500,
+            "height": 120,
+            "opacity": 0.55
+          },
+          "m1-invoice-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-reminder-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-excel-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-login-fix-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-price-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-label": {
+            "x": 0.028,
+            "y": 0.05,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-progress": {
+            "x": 0.124,
+            "y": 0.8333333333333334,
+            "width": 0.752,
+            "height": 0.06666666666666667,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "Inside the portal tile",
+        "kind": "key",
+        "states": {
+          "m1-detail": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-portal": {
+            "x": 100,
+            "y": 324,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-portal-login": {
+            "x": 710,
+            "y": 324,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-orders": {
+            "x": 710,
+            "y": 462,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-payments": {
+            "x": 1320,
+            "y": 324,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-portal-invoices": {
+            "x": 1320,
+            "y": 462,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-portal-label": {
+            "x": 0.028,
+            "y": 0.05,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-progress": {
+            "x": 0.124,
+            "y": 0.8333333333333334,
+            "width": 0.752,
+            "height": 0.06666666666666667,
+            "opacity": 1
+          },
+          "m1-portal-login-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-orders-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-payments-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-invoices-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p6",
+        "title": "October closes with two unstarted tiles",
+        "kind": "key",
+        "states": {
+          "m1-oct": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-portal": {
+            "x": 1320,
+            "y": 324,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-done-count": {
+            "x": 720,
+            "y": 344,
+            "width": 480,
+            "height": 310,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 100,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-dark-mode": {
+            "x": 100,
+            "y": 594,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-portal-label": {
+            "x": 0.028,
+            "y": 0.05,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-progress": {
+            "x": 0.124,
+            "y": 0.8333333333333334,
+            "width": 0.752,
+            "height": 0.06666666666666667,
+            "opacity": 1
+          },
+          "m1-dark-mode-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-reports-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p7",
+        "title": "November capacity",
+        "kind": "key",
+        "states": {
+          "m1-nov": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-source": {
+            "x": 112,
+            "y": 218,
+            "width": 478,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-nov-count": {
+            "x": 958,
+            "y": 361,
+            "width": 610,
+            "height": 390,
+            "opacity": 1
+          },
+          "m1-mobile": {
+            "x": 1320,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-usage": {
+            "x": 1320,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-privacy": {
+            "x": 1320,
+            "y": 594,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-portal": {
+            "x": 100,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 100,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-dark-mode": {
+            "x": 100,
+            "y": 594,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-portal-label": {
+            "x": 0.028,
+            "y": 0.05,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-progress": {
+            "x": 0.124,
+            "y": 0.8333333333333334,
+            "width": 0.752,
+            "height": 0.06666666666666667,
+            "opacity": 1
+          },
+          "m1-dark-mode-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-reports-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-mobile-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-usage-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-privacy-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p8",
+        "title": "Three new tiles enter the plan",
+        "kind": "key",
+        "states": {
+          "m1-nov": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-source": {
+            "x": 112,
+            "y": 218,
+            "width": 478,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-portal": {
+            "x": 100,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 100,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-dark-mode": {
+            "x": 100,
+            "y": 594,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-mobile": {
+            "x": 1320,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-usage": {
+            "x": 1320,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-privacy": {
+            "x": 1320,
+            "y": 594,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-portal-label": {
+            "x": 0.028,
+            "y": 0.05,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-progress": {
+            "x": 0.124,
+            "y": 0.8333333333333334,
+            "width": 0.752,
+            "height": 0.06666666666666667,
+            "opacity": 1
+          },
+          "m1-dark-mode-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-reports-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-mobile-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-usage-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-privacy-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p9",
+        "title": "Two October tiles join November",
+        "kind": "key",
+        "states": {
+          "m1-nov": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-source": {
+            "x": 112,
+            "y": 218,
+            "width": 478,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-dark-mode": {
+            "x": 100,
+            "y": 594,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-requests": {
+            "x": 110,
+            "y": 330,
+            "width": 480,
+            "height": 250,
+            "opacity": 0
+          },
+          "m1-portal": {
+            "x": 710,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 710,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-mobile": {
+            "x": 1320,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-usage": {
+            "x": 1320,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-privacy": {
+            "x": 1320,
+            "y": 594,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-portal-label": {
+            "x": 0.028,
+            "y": 0.05,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-progress": {
+            "x": 0.124,
+            "y": 0.8333333333333334,
+            "width": 0.752,
+            "height": 0.06666666666666667,
+            "opacity": 1
+          },
+          "m1-dark-mode-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-reports-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-mobile-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-usage-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-privacy-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p10",
+        "title": "Dark mode leaves the board",
+        "kind": "key",
+        "states": {
+          "m1-nov": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-requests": {
+            "x": 110,
+            "y": 330,
+            "width": 480,
+            "height": 250,
+            "opacity": 1
+          },
+          "m1-dark-mode": {
+            "x": 100,
+            "y": 1092,
+            "width": 500,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-portal": {
+            "x": 710,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 710,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-mobile": {
+            "x": 1320,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-usage": {
+            "x": 1320,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-privacy": {
+            "x": 1320,
+            "y": 594,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-portal-label": {
+            "x": 0.028,
+            "y": 0.05,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-progress": {
+            "x": 0.124,
+            "y": 0.8333333333333334,
+            "width": 0.752,
+            "height": 0.06666666666666667,
+            "opacity": 1
+          },
+          "m1-dark-mode-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-reports-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-mobile-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-usage-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-privacy-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p11",
+        "title": "The team beside the final plan",
+        "kind": "key",
+        "states": {
+          "m1-nov": {
+            "x": 80,
+            "y": 64,
+            "width": 1760,
+            "height": 952,
+            "opacity": 1
+          },
+          "m1-team": {
+            "x": 100,
+            "y": 318,
+            "width": 500,
+            "height": 386,
+            "opacity": 1
+          },
+          "m1-portal": {
+            "x": 710,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-reports": {
+            "x": 710,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-mobile": {
+            "x": 1320,
+            "y": 318,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-usage": {
+            "x": 1320,
+            "y": 456,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-privacy": {
+            "x": 1320,
+            "y": 594,
+            "width": 500,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-portal-label": {
+            "x": 0.028,
+            "y": 0.05,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-portal-progress": {
+            "x": 0.124,
+            "y": 0.8333333333333334,
+            "width": 0.752,
+            "height": 0.06666666666666667,
+            "opacity": 1
+          },
+          "m1-reports-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-mobile-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-usage-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-privacy-label": {
+            "x": 0.028,
+            "y": 0.125,
+            "width": 0.944,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-team-label": {
+            "x": 0.04,
+            "y": 0,
+            "width": 0.92,
+            "height": 0.3626943005181347,
+            "opacity": 1
+          },
+          "m1-team-a": {
+            "x": 0.116,
+            "y": 0.3626943005181347,
+            "width": 0.256,
+            "height": 0.31088082901554404,
+            "opacity": 1
+          },
+          "m1-team-b": {
+            "x": 0.372,
+            "y": 0.3626943005181347,
+            "width": 0.256,
+            "height": 0.31088082901554404,
+            "opacity": 1
+          },
+          "m1-team-c": {
+            "x": 0.628,
+            "y": 0.3626943005181347,
+            "width": 0.256,
+            "height": 0.31088082901554404,
+            "opacity": 1
+          },
+          "m1-team-d": {
+            "x": 0.116,
+            "y": 0.6735751295336787,
+            "width": 0.256,
+            "height": 0.31088082901554404,
+            "opacity": 1
+          },
+          "m1-team-e": {
+            "x": 0.372,
+            "y": 0.6735751295336787,
+            "width": 0.256,
+            "height": 0.31088082901554404,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Monthly planning board",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          },
+          {
+            "id": "m1-b6",
+            "snapshotId": "m1-p6",
+            "speechSegmentId": "m1-s6"
+          },
+          {
+            "id": "m1-b7",
+            "snapshotId": "m1-p7",
+            "speechSegmentId": "m1-s7"
+          },
+          {
+            "id": "m1-b8",
+            "snapshotId": "m1-p8",
+            "speechSegmentId": "m1-s8"
+          },
+          {
+            "id": "m1-b9",
+            "snapshotId": "m1-p9",
+            "speechSegmentId": "m1-s9"
+          },
+          {
+            "id": "m1-b10",
+            "snapshotId": "m1-p10",
+            "speechSegmentId": "m1-s10"
+          },
+          {
+            "id": "m1-b11",
+            "snapshotId": "m1-p11",
+            "speechSegmentId": "m1-s11"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 0.85,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 2.5,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-oct-count": {
+            "start": 0,
+            "end": 0.16
+          },
+          "m1-eight": {
+            "start": 0,
+            "end": 0.18
+          },
+          "m1-invoice": {
+            "start": 0.12,
+            "end": 0.42
+          },
+          "m1-reminder": {
+            "start": 0.25,
+            "end": 0.55
+          },
+          "m1-excel": {
+            "start": 0.4,
+            "end": 0.7
+          },
+          "m1-login-fix": {
+            "start": 0.55,
+            "end": 0.85
+          },
+          "m1-price": {
+            "start": 0.7,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 2.5,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-invoice": {
+            "start": 0,
+            "end": 0.16
+          },
+          "m1-reminder": {
+            "start": 0,
+            "end": 0.16
+          },
+          "m1-excel": {
+            "start": 0,
+            "end": 0.16
+          },
+          "m1-login-fix": {
+            "start": 0,
+            "end": 0.16
+          },
+          "m1-price": {
+            "start": 0,
+            "end": 0.16
+          },
+          "m1-portal": {
+            "start": 0.16,
+            "end": 0.58
+          },
+          "m1-detail": {
+            "start": 0.31,
+            "end": 0.65
+          },
+          "m1-portal-login": {
+            "start": 0.48,
+            "end": 0.65
+          },
+          "m1-orders": {
+            "start": 0.59,
+            "end": 0.76
+          },
+          "m1-payments": {
+            "start": 0.71,
+            "end": 0.88
+          },
+          "m1-portal-invoices": {
+            "start": 0.83,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t5",
+        "fromSnapshotId": "m1-p5",
+        "toSnapshotId": "m1-p6",
+        "durationSeconds": 1.9,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-portal-login": {
+            "start": 0,
+            "end": 0.2
+          },
+          "m1-orders": {
+            "start": 0,
+            "end": 0.2
+          },
+          "m1-payments": {
+            "start": 0,
+            "end": 0.2
+          },
+          "m1-portal-invoices": {
+            "start": 0,
+            "end": 0.2
+          },
+          "m1-portal": {
+            "start": 0.18,
+            "end": 0.69
+          },
+          "m1-done-count": {
+            "start": 0.6,
+            "end": 0.95
+          },
+          "m1-dark-mode": {
+            "start": 0.65,
+            "end": 0.86
+          },
+          "m1-reports": {
+            "start": 0.79,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t6",
+        "fromSnapshotId": "m1-p6",
+        "toSnapshotId": "m1-p7",
+        "durationSeconds": 1.9,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-done-count": {
+            "start": 0,
+            "end": 0.27
+          },
+          "m1-portal": {
+            "start": 0.25,
+            "end": 0.83
+          },
+          "m1-nov-count": {
+            "start": 0.75,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t7",
+        "fromSnapshotId": "m1-p7",
+        "toSnapshotId": "m1-p8",
+        "durationSeconds": 2.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-nov-count": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m1-mobile": {
+            "start": 0.22,
+            "end": 0.51
+          },
+          "m1-usage": {
+            "start": 0.47,
+            "end": 0.75
+          },
+          "m1-privacy": {
+            "start": 0.71,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t8",
+        "fromSnapshotId": "m1-p8",
+        "toSnapshotId": "m1-p9",
+        "durationSeconds": 2.35,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-portal": {
+            "start": 0,
+            "end": 0.56
+          },
+          "m1-reports": {
+            "start": 0.44,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t9",
+        "fromSnapshotId": "m1-p9",
+        "toSnapshotId": "m1-p10",
+        "durationSeconds": 2.05,
+        "ease": "depart",
+        "path": "straight",
+        "timing": {
+          "m1-dark-mode": {
+            "start": 0,
+            "end": 0.8
+          },
+          "m1-source": {
+            "start": 0.24,
+            "end": 0.55
+          },
+          "m1-requests": {
+            "start": 0.52,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t10",
+        "fromSnapshotId": "m1-p10",
+        "toSnapshotId": "m1-p11",
+        "durationSeconds": 1.1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-requests": {
+            "start": 0,
+            "end": 0.42
+          },
+          "m1-team": {
+            "start": 0.45,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Here is our team's board for the November planning."
+      },
+      {
+        "id": "m1-s2",
+        "text": "In October we planned eight items."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Five are done: the new invoice layout, the reminder emails, the export to Excel, the login fix and the price page."
+      },
+      {
+        "id": "m1-s4",
+        "text": "The customer portal is only half done."
+      },
+      {
+        "id": "m1-s5",
+        "text": "It has four parts: login, order list, payments and invoices. Login and the order list are live, but payments and invoices are not built yet."
+      },
+      {
+        "id": "m1-s6",
+        "text": "Two items did not start at all: dark mode and the partner reports."
+      },
+      {
+        "id": "m1-s7",
+        "text": "For November, we plan five items."
+      },
+      {
+        "id": "m1-s8",
+        "text": "Three are new: the mobile checkout, the usage dashboard and the data export for privacy requests."
+      },
+      {
+        "id": "m1-s9",
+        "text": "Two are left over from October: the rest of the customer portal, and the partner reports."
+      },
+      {
+        "id": "m1-s10",
+        "text": "And we decided to drop dark mode: only three customers asked for it."
+      },
+      {
+        "id": "m1-s11",
+        "text": "That makes a full but realistic month: five items for a team of five."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#60a5fa",
+      "positive": "#34d399",
+      "warning": "#fbbf24",
+      "neutral": "#94a3b8"
+    }
+  }
+}

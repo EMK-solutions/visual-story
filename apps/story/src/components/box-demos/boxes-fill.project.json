@@ -1,0 +1,1149 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "boxes-fill-1",
+    "elements": [
+      {
+        "id": "booked-1--slot-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-4",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-5",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-6",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-7",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-8",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-9",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-10",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-11",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "booked-1--slot-12",
+        "content": {
+          "kind": "shape",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "room",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "room-name",
+        "content": {
+          "kind": "text",
+          "text": "Workshop room",
+          "style": "title"
+        },
+        "parentId": "room"
+      },
+      {
+        "id": "booked",
+        "content": {
+          "kind": "stat",
+          "value": 0,
+          "label": "seats booked",
+          "sizedBy": "box"
+        }
+      },
+      {
+        "id": "booked-1",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-2",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-3",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-4",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-5",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-6",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-7",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-8",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-9",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-10",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "booked-11",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:armchair",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Twelve free seats",
+        "kind": "key",
+        "states": {
+          "room": {
+            "x": 100,
+            "y": 240,
+            "width": 1100,
+            "height": 600,
+            "opacity": 1
+          },
+          "booked": {
+            "x": 1300,
+            "y": 330,
+            "width": 520,
+            "height": 420,
+            "opacity": 1,
+            "value": 0
+          },
+          "booked-1--slot-1": {
+            "x": 150,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-1": {
+            "x": 199.6,
+            "y": 465.26666666666665,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-2": {
+            "x": 320.66666666666663,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-2": {
+            "x": 370.26666666666665,
+            "y": 465.26666666666665,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-3": {
+            "x": 491.3333333333333,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-3": {
+            "x": 540.9333333333333,
+            "y": 465.26666666666665,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-4": {
+            "x": 662,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-4": {
+            "x": 711.6,
+            "y": 465.26666666666665,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-5": {
+            "x": 832.6666666666666,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-5": {
+            "x": 882.2666666666667,
+            "y": 465.26666666666665,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-6": {
+            "x": 1003.3333333333333,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-6": {
+            "x": 1052.9333333333332,
+            "y": 465.26666666666665,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-7": {
+            "x": 150,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-7": {
+            "x": 199.6,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-8": {
+            "x": 320.66666666666663,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-8": {
+            "x": 370.26666666666665,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-9": {
+            "x": 491.3333333333333,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-9": {
+            "x": 540.9333333333333,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-10": {
+            "x": 662,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-10": {
+            "x": 711.6,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-11": {
+            "x": 832.6666666666666,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-11": {
+            "x": 882.2666666666667,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-12": {
+            "x": 1003.3333333333333,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "room-name": {
+            "x": 0.05454545454545454,
+            "y": 0.05,
+            "width": 0.6363636363636364,
+            "height": 0.16666666666666666,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p2",
+        "title": "5 booked",
+        "kind": "key",
+        "states": {
+          "room": {
+            "x": 100,
+            "y": 240,
+            "width": 1100,
+            "height": 600,
+            "opacity": 1
+          },
+          "booked": {
+            "x": 1300,
+            "y": 330,
+            "width": 520,
+            "height": 420,
+            "opacity": 1,
+            "value": 5
+          },
+          "booked-1--slot-1": {
+            "x": 150,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-1": {
+            "x": 164,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-2": {
+            "x": 320.66666666666663,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-2": {
+            "x": 334.66666666666663,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-3": {
+            "x": 491.3333333333333,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-3": {
+            "x": 505.3333333333333,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-4": {
+            "x": 662,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-4": {
+            "x": 676,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-5": {
+            "x": 832.6666666666666,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-5": {
+            "x": 846.6666666666666,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-6": {
+            "x": 1003.3333333333333,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-6": {
+            "x": 1052.9333333333332,
+            "y": 465.26666666666665,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-7": {
+            "x": 150,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-7": {
+            "x": 199.6,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-8": {
+            "x": 320.66666666666663,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-8": {
+            "x": 370.26666666666665,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-9": {
+            "x": 491.3333333333333,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-9": {
+            "x": 540.9333333333333,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-10": {
+            "x": 662,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-10": {
+            "x": 711.6,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-11": {
+            "x": 832.6666666666666,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-11": {
+            "x": 882.2666666666667,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-12": {
+            "x": 1003.3333333333333,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "room-name": {
+            "x": 0.05454545454545454,
+            "y": 0.05,
+            "width": 0.6363636363636364,
+            "height": 0.16666666666666666,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p3",
+        "title": "9 booked",
+        "kind": "key",
+        "states": {
+          "room": {
+            "x": 100,
+            "y": 240,
+            "width": 1100,
+            "height": 600,
+            "opacity": 1
+          },
+          "booked": {
+            "x": 1300,
+            "y": 330,
+            "width": 520,
+            "height": 420,
+            "opacity": 1,
+            "value": 9
+          },
+          "booked-1--slot-1": {
+            "x": 150,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-1": {
+            "x": 164,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-2": {
+            "x": 320.66666666666663,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-2": {
+            "x": 334.66666666666663,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-3": {
+            "x": 491.3333333333333,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-3": {
+            "x": 505.3333333333333,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-4": {
+            "x": 662,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-4": {
+            "x": 676,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-5": {
+            "x": 832.6666666666666,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-5": {
+            "x": 846.6666666666666,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-6": {
+            "x": 1003.3333333333333,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-6": {
+            "x": 1017.3333333333333,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-7": {
+            "x": 150,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-7": {
+            "x": 164,
+            "y": 631.6666666666666,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-8": {
+            "x": 320.66666666666663,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-8": {
+            "x": 334.66666666666663,
+            "y": 631.6666666666666,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-9": {
+            "x": 491.3333333333333,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-9": {
+            "x": 505.3333333333333,
+            "y": 631.6666666666666,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-10": {
+            "x": 662,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-10": {
+            "x": 711.6,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-11": {
+            "x": 832.6666666666666,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-11": {
+            "x": 882.2666666666667,
+            "y": 667.2666666666667,
+            "width": 47.46666666666667,
+            "height": 47.46666666666667,
+            "opacity": 0
+          },
+          "booked-1--slot-12": {
+            "x": 1003.3333333333333,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "room-name": {
+            "x": 0.05454545454545454,
+            "y": 0.05,
+            "width": 0.6363636363636364,
+            "height": 0.16666666666666666,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "p4",
+        "title": "11 booked",
+        "kind": "key",
+        "states": {
+          "room": {
+            "x": 100,
+            "y": 240,
+            "width": 1100,
+            "height": 600,
+            "opacity": 1
+          },
+          "booked": {
+            "x": 1300,
+            "y": 330,
+            "width": 520,
+            "height": 420,
+            "opacity": 1,
+            "value": 11
+          },
+          "booked-1--slot-1": {
+            "x": 150,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-1": {
+            "x": 164,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-2": {
+            "x": 320.66666666666663,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-2": {
+            "x": 334.66666666666663,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-3": {
+            "x": 491.3333333333333,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-3": {
+            "x": 505.3333333333333,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-4": {
+            "x": 662,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-4": {
+            "x": 676,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-5": {
+            "x": 832.6666666666666,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-5": {
+            "x": 846.6666666666666,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-6": {
+            "x": 1003.3333333333333,
+            "y": 415.6666666666667,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-6": {
+            "x": 1017.3333333333333,
+            "y": 429.6666666666667,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-7": {
+            "x": 150,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-7": {
+            "x": 164,
+            "y": 631.6666666666666,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-8": {
+            "x": 320.66666666666663,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-8": {
+            "x": 334.66666666666663,
+            "y": 631.6666666666666,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-9": {
+            "x": 491.3333333333333,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-9": {
+            "x": 505.3333333333333,
+            "y": 631.6666666666666,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-10": {
+            "x": 662,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-10": {
+            "x": 676,
+            "y": 631.6666666666666,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-11": {
+            "x": 832.6666666666666,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "booked-11": {
+            "x": 846.6666666666666,
+            "y": 631.6666666666666,
+            "width": 118.66666666666666,
+            "height": 118.66666666666666,
+            "opacity": 1
+          },
+          "booked-1--slot-12": {
+            "x": 1003.3333333333333,
+            "y": 617.6666666666666,
+            "width": 146.66666666666666,
+            "height": 146.66666666666666,
+            "opacity": 1
+          },
+          "room-name": {
+            "x": 0.05454545454545454,
+            "y": 0.05,
+            "width": 0.6363636363636364,
+            "height": 0.16666666666666666,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Seats fill one by one",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "booked-1": {
+            "start": 0.05,
+            "end": 0.354
+          },
+          "booked-2": {
+            "start": 0.211,
+            "end": 0.516
+          },
+          "booked-3": {
+            "start": 0.373,
+            "end": 0.677
+          },
+          "booked-4": {
+            "start": 0.535,
+            "end": 0.839
+          },
+          "booked-5": {
+            "start": 0.696,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "booked-6": {
+            "start": 0.05,
+            "end": 0.43
+          },
+          "booked-7": {
+            "start": 0.24,
+            "end": 0.62
+          },
+          "booked-8": {
+            "start": 0.43,
+            "end": 0.81
+          },
+          "booked-9": {
+            "start": 0.62,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 1.8,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "booked-10": {
+            "start": 0.05,
+            "end": 0.81
+          },
+          "booked-11": {
+            "start": 0.24,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "The workshop room has twelve seats."
+      },
+      {
+        "id": "s2",
+        "text": "Five were booked in the first week."
+      },
+      {
+        "id": "s3",
+        "text": "Four more in the second week."
+      },
+      {
+        "id": "s4",
+        "text": "Two in the last days, and one stays free."
+      }
+    ]
+  }
+}

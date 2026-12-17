@@ -28,11 +28,9 @@ describe('captions in the viewer', () => {
     expect(band.querySelector('[data-current]')?.textContent).toBe('Can');
   });
 
-  it('are off at first without a voice, and show the line without a mark when they are on', () => {
+  it('are on at first also without a voice, and show the line without a mark', () => {
     show(withoutVoice(VOICED));
-    expect(box().checked).toBe(false);
-    expect(screen.queryByTestId('speech')).toBeNull();
-    fireEvent.click(box());
+    expect(box().checked).toBe(true);
     goTo(4);
     const band = screen.getByTestId('speech');
     expect(band.textContent).toBe('Can local AI power your photo and video library?');

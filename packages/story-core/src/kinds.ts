@@ -85,7 +85,8 @@ export const KIND_REGISTRY: Registry = {
     baseSize: { width: 480, height: 320 },
     isCard: true,
     isStroke: false,
-    canHaveChildren: false,
+    // A panel of a free scene: paper that holds what the model puts on it.
+    canHaveChildren: true,
     title: none,
     icon: none,
   },
@@ -145,6 +146,14 @@ export const KIND_REGISTRY: Registry = {
     isStroke: false,
     canHaveChildren: true,
     title: none,
+    icon: none,
+  },
+  drawing: {
+    baseSize: { width: 640, height: 480 },
+    isCard: false,
+    isStroke: false,
+    canHaveChildren: false,
+    title: () => 'Drawing',
     icon: none,
   },
   chip: {

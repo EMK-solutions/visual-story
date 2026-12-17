@@ -1,0 +1,46 @@
+{
+  "id": "GAL-STRUCT-01",
+  "title": "A whole and its parts",
+  "group": "Structure",
+  "phase": "G1",
+  "useCase": null,
+  "about": "One thing that opens up into its three parts.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "a",
+      "label": "Sol's draft",
+      "style": "calm",
+      "file": "a.spec.md",
+      "source": "gpt-6.2-sol, run run-20261215-113144-gal-struct-01 of set gallery-g1"
+    },
+    {
+      "id": "b",
+      "label": "Best today, by hand (spec)",
+      "style": "guided",
+      "file": "b.spec.md",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "c",
+      "label": "Free, by hand",
+      "style": "guided",
+      "file": "c.project.json",
+      "source": "Claude Code, G1"
+    },
+    {
+      "id": "d-sol",
+      "label": "Free, by gpt-6.2-sol",
+      "style": "guided",
+      "file": "d-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run, test-runs/gallery-free/whole-and-parts-gpt-6.2-sol-2026-12-15T10-37-03.986Z.json"
+    },
+    {
+      "id": "e",
+      "label": "Free by gpt-6.2-sol, with drawings, revised after the judge",
+      "style": "cinematic",
+      "file": "e-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, free-run GR.7: first draft test-runs/gallery-free/whole-and-parts-gpt-6.2-sol-2026-12-15T13-38-15.000Z.json; judge test-runs/gallery-judge/2026-12-15T13-41-08.534Z/GAL-STRUCT-01/e0/judge.json; revision test-runs/gallery-free/whole-and-parts-gpt-6.2-sol-2026-12-15T13-44-36.819Z.json"
+    }
+  ]
+}

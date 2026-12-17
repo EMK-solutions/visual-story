@@ -18,3 +18,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-004 | 2026-12-13 | [Story maps: regions drawn from geographic data](./adr-004-story-maps.md) | Accepted |
 | ADR-005 | 2026-12-13 | [A voice with word times drives the story](./adr-005-voice-drives-the-story.md) | Accepted |
 | ADR-006 | 2026-12-14 | [From a speech script to a draft animation](./adr-006-script-to-draft.md) | Accepted |
+| ADR-007 | 2026-12-15 | [Free pictures: a model writes the whole picture, including its own drawings](./adr-007-free-pictures.md) | Proposed |

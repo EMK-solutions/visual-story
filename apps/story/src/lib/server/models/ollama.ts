@@ -5,9 +5,12 @@ export function ollamaBaseUrl(env: Record<string, string | undefined> = process.
   return (env.OLLAMA_URL ?? env.STORY_AGENT_BASE_URL ?? 'http://localhost:11434').replace(/\/$/, '');
 }
 
-/** Context window. Ollama's default (4096) is smaller than the guide plus a script. */
+/**
+ * Context window. Ollama's default (4096) is smaller than the guide plus a script; a second attempt
+ * carries the guide, the first answer and its faults, and with 16k its answer was cut off midway.
+ */
 function contextTokens(): number {
-  return Number(process.env.STORY_AGENT_NUM_CTX ?? '') || 16384;
+  return Number(process.env.STORY_AGENT_NUM_CTX ?? '') || 32768;
 }
 
 const TIMEOUT_MS = 240_000;

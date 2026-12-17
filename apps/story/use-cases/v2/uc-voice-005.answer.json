@@ -1,0 +1,1313 @@
+{
+  "demo": "uc-voice-005",
+  "variant": "free-first",
+  "model": "gpt-6.2-sol",
+  "guideVersion": "94218fca",
+  "run": "uc-voice-005-free-first-gpt-6.2-sol-2026-12-15T17-42-18.626Z.json",
+  "answer": {
+    "title": "What Made the Difference",
+    "palette": {
+      "primary": "#38A9E8"
+    },
+    "scenes": [
+      {
+        "title": "The checkout",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "checkout",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:shopping-cart",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "slot2",
+            "tone": "neutral",
+            "content": {
+              "kind": "shape",
+              "shape": "rounded"
+            }
+          },
+          {
+            "id": "slot3",
+            "tone": "neutral",
+            "content": {
+              "kind": "shape",
+              "shape": "rounded"
+            }
+          },
+          {
+            "id": "slot1",
+            "tone": "neutral",
+            "content": {
+              "kind": "shape",
+              "shape": "rounded"
+            }
+          },
+          {
+            "id": "exit",
+            "tone": "warning",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:log-out",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "paid1",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user-check",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "paid2",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user-check",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "paid3",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user-check",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "paid4",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:user-check",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "before",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Before  ·  1 in 3 left",
+              "style": "body",
+              "align": "center"
+            }
+          },
+          {
+            "id": "now",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Now  ·  1 in 5 leave",
+              "style": "body",
+              "align": "center"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "Three equal tiles",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "slot1": {
+                "x": 220,
+                "y": 320,
+                "width": 440,
+                "height": 440,
+                "opacity": 0.38
+              },
+              "slot2": {
+                "x": 740,
+                "y": 320,
+                "width": 440,
+                "height": 440,
+                "opacity": 0.38
+              },
+              "slot3": {
+                "x": 1260,
+                "y": 320,
+                "width": 440,
+                "height": 440,
+                "opacity": 0.38
+              },
+              "checkout": {
+                "x": 290,
+                "y": 390,
+                "width": 300,
+                "height": 300,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "Checkout pulls ahead",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "checkout": {
+                "x": 180,
+                "y": 190,
+                "width": 700,
+                "height": 700,
+                "opacity": 1
+              },
+              "slot2": {
+                "x": 1010,
+                "y": 390,
+                "width": 300,
+                "height": 300,
+                "opacity": 0.23
+              },
+              "slot3": {
+                "x": 1390,
+                "y": 390,
+                "width": 300,
+                "height": 300,
+                "opacity": 0.23
+              }
+            }
+          },
+          {
+            "id": "p3",
+            "title": "One exit among three",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "checkout": {
+                "x": 800,
+                "y": 110,
+                "width": 320,
+                "height": 320,
+                "opacity": 1
+              },
+              "exit": {
+                "x": 558,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 1
+              },
+              "paid1": {
+                "x": 853,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 1
+              },
+              "paid2": {
+                "x": 1148,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 1
+              },
+              "paid3": {
+                "x": 1148,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 0
+              },
+              "paid4": {
+                "x": 1443,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 0
+              },
+              "before": {
+                "x": 420,
+                "y": 805,
+                "width": 1080,
+                "height": 128,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p4",
+            "title": "One exit among five",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "checkout": {
+                "x": 800,
+                "y": 110,
+                "width": 320,
+                "height": 320,
+                "opacity": 1
+              },
+              "exit": {
+                "x": 263,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 1
+              },
+              "paid1": {
+                "x": 558,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 1
+              },
+              "paid2": {
+                "x": 853,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 1
+              },
+              "paid3": {
+                "x": 1148,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 1
+              },
+              "paid4": {
+                "x": 1443,
+                "y": 500,
+                "width": 214,
+                "height": 214,
+                "opacity": 1
+              },
+              "now": {
+                "x": 420,
+                "y": 805,
+                "width": 1080,
+                "height": 128,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 0.8,
+            "ease": "settle",
+            "path": "straight",
+            "timing": {
+              "slot1": {
+                "start": 0,
+                "end": 0.3
+              },
+              "checkout": {
+                "start": 0.18,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "p2",
+            "toSnapshotId": "p3",
+            "durationSeconds": 0.9,
+            "ease": "settle",
+            "path": "straight",
+            "timing": {
+              "slot2": {
+                "start": 0,
+                "end": 0.3
+              },
+              "slot3": {
+                "start": 0,
+                "end": 0.3
+              },
+              "exit": {
+                "start": 0.5,
+                "end": 0.85
+              },
+              "paid1": {
+                "start": 0.58,
+                "end": 1
+              },
+              "paid2": {
+                "start": 0.66,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t3",
+            "fromSnapshotId": "p3",
+            "toSnapshotId": "p4",
+            "durationSeconds": 0.8,
+            "ease": "settle",
+            "path": "straight",
+            "timing": {
+              "before": {
+                "start": 0,
+                "end": 0.35
+              },
+              "paid3": {
+                "start": 0.48,
+                "end": 0.85
+              },
+              "paid4": {
+                "start": 0.6,
+                "end": 1
+              },
+              "now": {
+                "start": 0.55,
+                "end": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "The partner program",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "handshake",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:handshake",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "count",
+            "tone": "primary",
+            "look": {
+              "surface": "none"
+            },
+            "content": {
+              "kind": "stat",
+              "value": 12,
+              "label": "partner shops",
+              "sizedBy": "box"
+            }
+          },
+          {
+            "id": "block",
+            "content": {
+              "kind": "drawing",
+              "width": 480,
+              "height": 360,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 480,
+                    "height": 360,
+                    "rx": 26,
+                    "fill": "#172941"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M30 120H450 M30 240H450",
+                    "fill": "none",
+                    "stroke": "#37516c",
+                    "strokeWidth": 2,
+                    "strokeDasharray": "5 7"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M30 55l8 -18h44l8 18v39h-60z M30 55h60 M54 94V70h12v24 M150 55l8 -18h44l8 18v39h-60z M150 55h60 M174 94V70h12v24 M270 55l8 -18h44l8 18v39h-60z M270 55h60 M294 94V70h12v24 M390 55l8 -18h44l8 18v39h-60z M390 55h60 M414 94V70h12v24 M30 175l8 -18h44l8 18v39h-60z M30 175h60 M54 214v-24h12v24 M150 175l8 -18h44l8 18v39h-60z M150 175h60 M174 214v-24h12v24 M270 175l8 -18h44l8 18v39h-60z M270 175h60 M294 214v-24h12v24 M390 175l8 -18h44l8 18v39h-60z M390 175h60 M414 214v-24h12v24 M30 295l8 -18h44l8 18v39h-60z M30 295h60 M54 334v-24h12v24 M150 295l8 -18h44l8 18v39h-60z M150 295h60 M174 334v-24h12v24 M270 295l8 -18h44l8 18v39h-60z M270 295h60 M294 334v-24h12v24 M390 295l8 -18h44l8 18v39h-60z M390 295h60 M414 334v-24h12v24",
+                    "fill": "none",
+                    "stroke": "#79D5FF",
+                    "strokeWidth": 4,
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "route",
+            "tone": "primary",
+            "look": {
+              "lineWidth": 8
+            },
+            "content": {
+              "kind": "connector",
+              "fromId": "block",
+              "toId": "people",
+              "route": "straight",
+              "arrow": "end"
+            }
+          },
+          {
+            "id": "people",
+            "tone": "positive",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:users",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "new",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "New customers",
+              "style": "body",
+              "align": "center"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "A new partnership",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "handshake": {
+                "x": 600,
+                "y": 180,
+                "width": 720,
+                "height": 720,
+                "opacity": 1
+              },
+              "count": {
+                "x": 140,
+                "y": 448,
+                "width": 540,
+                "height": 350,
+                "opacity": 0
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "Twelve storefronts",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "handshake": {
+                "x": 298,
+                "y": 200,
+                "width": 224,
+                "height": 224,
+                "opacity": 1
+              },
+              "count": {
+                "x": 140,
+                "y": 448,
+                "width": 540,
+                "height": 350,
+                "opacity": 1
+              },
+              "block": {
+                "x": 790,
+                "y": 180,
+                "width": 960,
+                "height": 720,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p3",
+            "title": "A route to new customers",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "block": {
+                "x": 160,
+                "y": 210,
+                "width": 880,
+                "height": 660,
+                "opacity": 1
+              },
+              "route": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "people": {
+                "x": 1320,
+                "y": 330,
+                "width": 420,
+                "height": 420,
+                "opacity": 1
+              },
+              "new": {
+                "x": 1240,
+                "y": 778,
+                "width": 580,
+                "height": 108,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s7"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 0.85,
+            "ease": "settle",
+            "path": "straight",
+            "timing": {
+              "handshake": {
+                "start": 0,
+                "end": 0.5
+              },
+              "block": {
+                "start": 0.38,
+                "end": 1
+              },
+              "count": {
+                "start": 0.58,
+                "end": 1
+              }
+            }
+          },
+          {
+            "id": "t2",
+            "fromSnapshotId": "p2",
+            "toSnapshotId": "p3",
+            "durationSeconds": 1.2,
+            "ease": "settle",
+            "path": "straight",
+            "timing": {
+              "count": {
+                "start": 0,
+                "end": 0.26
+              },
+              "handshake": {
+                "start": 0,
+                "end": 0.26
+              },
+              "block": {
+                "start": 0.16,
+                "end": 0.73
+              },
+              "route": {
+                "start": 0.58,
+                "end": 0.92
+              },
+              "people": {
+                "start": 0.67,
+                "end": 1
+              },
+              "new": {
+                "start": 0.8,
+                "end": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "Faster support",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "question",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:message-circle-question-mark",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "answer",
+            "tone": "positive",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:message-circle-check",
+              "shape": "outline"
+            }
+          },
+          {
+            "id": "line1",
+            "tone": "primary",
+            "look": {
+              "lineWidth": 7
+            },
+            "content": {
+              "kind": "connector",
+              "fromId": "question",
+              "toId": "clock",
+              "route": "straight",
+              "arrow": "end"
+            }
+          },
+          {
+            "id": "line2",
+            "tone": "positive",
+            "look": {
+              "lineWidth": 7
+            },
+            "content": {
+              "kind": "connector",
+              "fromId": "clock",
+              "toId": "answer",
+              "route": "straight",
+              "arrow": "end"
+            }
+          },
+          {
+            "id": "clock",
+            "content": {
+              "kind": "drawing",
+              "width": 300,
+              "height": 300,
+              "parts": [
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 150,
+                    "cy": 150,
+                    "r": 141,
+                    "fill": "#172941",
+                    "stroke": "#37516c",
+                    "strokeWidth": 3
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M150 150V24A126 126 0 0 1 259.1 87Z",
+                    "fill": "#226889"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M150 24A126 126 0 0 1 259.1 87",
+                    "fill": "none",
+                    "stroke": "#79D5FF",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M150 48V62 M252 150H238 M150 252V238 M48 150H62 M150 150L210 115",
+                    "fill": "none",
+                    "stroke": "#EBF7FF",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 150,
+                    "cy": 150,
+                    "r": 8,
+                    "fill": "#EBF7FF"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "hours",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Within 2 hours",
+              "style": "body",
+              "align": "center"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "A support question",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "question": {
+                "x": 620,
+                "y": 200,
+                "width": 680,
+                "height": 680,
+                "opacity": 1
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "An answer within two hours",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "question": {
+                "x": 128,
+                "y": 326,
+                "width": 310,
+                "height": 310,
+                "opacity": 1
+              },
+              "line1": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "clock": {
+                "x": 697,
+                "y": 218,
+                "width": 526,
+                "height": 526,
+                "opacity": 1
+              },
+              "line2": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1,
+                "opacity": 1,
+                "draw": 1
+              },
+              "answer": {
+                "x": 1482,
+                "y": 326,
+                "width": 310,
+                "height": 310,
+                "opacity": 1
+              },
+              "hours": {
+                "x": 550,
+                "y": 788,
+                "width": 820,
+                "height": 124,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s8"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s9"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 1.15,
+            "ease": "settle",
+            "path": "straight",
+            "timing": {
+              "question": {
+                "start": 0,
+                "end": 0.57
+              },
+              "clock": {
+                "start": 0.42,
+                "end": 0.8
+              },
+              "line1": {
+                "start": 0.46,
+                "end": 0.72
+              },
+              "line2": {
+                "start": 0.65,
+                "end": 0.94
+              },
+              "answer": {
+                "start": 0.72,
+                "end": 1
+              },
+              "hours": {
+                "start": 0.58,
+                "end": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "title": "Last-quarter priority",
+        "mode": "free",
+        "elements": [
+          {
+            "id": "first",
+            "content": {
+              "kind": "drawing",
+              "width": 400,
+              "height": 560,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 3,
+                    "y": 3,
+                    "width": 394,
+                    "height": 554,
+                    "rx": 40,
+                    "fill": "#142B45",
+                    "stroke": "#79D5FF",
+                    "strokeWidth": 5
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M36 112V52Q36 35 53 35H112 M288 525H347Q364 525 364 508V448",
+                    "fill": "none",
+                    "stroke": "#79D5FF",
+                    "strokeWidth": 6,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "queue1",
+            "tone": "neutral",
+            "content": {
+              "kind": "shape",
+              "shape": "rounded"
+            }
+          },
+          {
+            "id": "queue2",
+            "tone": "neutral",
+            "content": {
+              "kind": "shape",
+              "shape": "rounded"
+            }
+          },
+          {
+            "id": "queue3",
+            "tone": "neutral",
+            "content": {
+              "kind": "shape",
+              "shape": "rounded"
+            }
+          },
+          {
+            "id": "target",
+            "tone": "primary",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:target",
+              "shape": "plain"
+            }
+          },
+          {
+            "id": "quarter",
+            "look": {
+              "weight": "bold"
+            },
+            "content": {
+              "kind": "text",
+              "text": "Q4",
+              "style": "title",
+              "align": "center"
+            }
+          },
+          {
+            "id": "phone",
+            "content": {
+              "kind": "drawing",
+              "width": 220,
+              "height": 360,
+              "parts": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 15,
+                    "y": 6,
+                    "width": 190,
+                    "height": 348,
+                    "rx": 28,
+                    "fill": "#08172A",
+                    "stroke": "#E9F7FF",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 89,
+                    "y": 23,
+                    "width": 42,
+                    "height": 7,
+                    "rx": 3,
+                    "fill": "#79D5FF"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 36,
+                    "y": 53,
+                    "width": 148,
+                    "height": 124,
+                    "rx": 14,
+                    "fill": "#227BB4"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M84 104h52l-5 34H89z M97 104v-9a13 13 0 0 1 26 0v9",
+                    "fill": "none",
+                    "stroke": "#E9F7FF",
+                    "strokeWidth": 5,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 36,
+                    "y": 193,
+                    "width": 66,
+                    "height": 68,
+                    "rx": 10,
+                    "fill": "#193C58"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 118,
+                    "y": 193,
+                    "width": 66,
+                    "height": 68,
+                    "rx": 10,
+                    "fill": "#193C58"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 36,
+                    "y": 280,
+                    "width": 148,
+                    "height": 29,
+                    "rx": 14,
+                    "fill": "#79D5FF"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 79,
+                    "y": 333,
+                    "width": 62,
+                    "height": 5,
+                    "rx": 2,
+                    "fill": "#E9F7FF"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "pause",
+            "tone": "neutral",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:pause",
+              "shape": "outline"
+            }
+          }
+        ],
+        "snapshots": [
+          {
+            "id": "p1",
+            "title": "One priority slot",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "quarter": {
+                "x": 272,
+                "y": 104,
+                "width": 480,
+                "height": 170,
+                "opacity": 1
+              },
+              "first": {
+                "x": 280,
+                "y": 280,
+                "width": 460,
+                "height": 644,
+                "opacity": 1
+              },
+              "target": {
+                "x": 340,
+                "y": 432,
+                "width": 340,
+                "height": 340,
+                "opacity": 1
+              },
+              "queue1": {
+                "x": 950,
+                "y": 340,
+                "width": 165,
+                "height": 524,
+                "opacity": 0.35
+              },
+              "queue2": {
+                "x": 1180,
+                "y": 340,
+                "width": 165,
+                "height": 524,
+                "opacity": 0.27
+              },
+              "queue3": {
+                "x": 1410,
+                "y": 340,
+                "width": 165,
+                "height": 524,
+                "opacity": 0.19
+              }
+            }
+          },
+          {
+            "id": "p2",
+            "title": "The app goes first",
+            "kind": "key",
+            "camera": {
+              "x": 0,
+              "y": 0,
+              "width": 1920,
+              "height": 1080
+            },
+            "states": {
+              "quarter": {
+                "x": 272,
+                "y": 104,
+                "width": 480,
+                "height": 170,
+                "opacity": 1
+              },
+              "first": {
+                "x": 260,
+                "y": 252,
+                "width": 500,
+                "height": 700,
+                "opacity": 1
+              },
+              "phone": {
+                "x": 345,
+                "y": 332,
+                "width": 330,
+                "height": 540,
+                "opacity": 1
+              },
+              "queue1": {
+                "x": 1190,
+                "y": 400,
+                "width": 128,
+                "height": 406.5,
+                "opacity": 0.28
+              },
+              "queue2": {
+                "x": 1370,
+                "y": 400,
+                "width": 128,
+                "height": 406.5,
+                "opacity": 0.21
+              },
+              "queue3": {
+                "x": 1550,
+                "y": 400,
+                "width": 128,
+                "height": 406.5,
+                "opacity": 0.15
+              },
+              "pause": {
+                "x": 890,
+                "y": 528,
+                "width": 150,
+                "height": 150,
+                "opacity": 1
+              }
+            }
+          }
+        ],
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s10"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s11"
+          }
+        ],
+        "transitions": [
+          {
+            "id": "t1",
+            "fromSnapshotId": "p1",
+            "toSnapshotId": "p2",
+            "durationSeconds": 1.6,
+            "ease": "settle",
+            "path": "straight",
+            "timing": {
+              "target": {
+                "start": 0,
+                "end": 0.22
+              },
+              "phone": {
+                "start": 0.15,
+                "end": 0.6
+              },
+              "queue1": {
+                "start": 0.52,
+                "end": 1
+              },
+              "queue2": {
+                "start": 0.56,
+                "end": 1
+              },
+              "queue3": {
+                "start": 0.6,
+                "end": 1
+              },
+              "pause": {
+                "start": 0.69,
+                "end": 1
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

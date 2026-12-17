@@ -1,0 +1,1609 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-board",
+        "content": {
+          "kind": "drawing",
+          "width": 1740,
+          "height": 745,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 1,
+                "width": 558,
+                "height": 743,
+                "rx": 26,
+                "fill": "#142239",
+                "stroke": "#314762",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 591,
+                "y": 1,
+                "width": 558,
+                "height": 743,
+                "rx": 26,
+                "fill": "#142239",
+                "stroke": "#314762",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1181,
+                "y": 1,
+                "width": 558,
+                "height": 743,
+                "rx": 26,
+                "fill": "#142239",
+                "stroke": "#314762",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M28 144H532 M618 144H1122 M1208 144H1712",
+                "fill": "none",
+                "stroke": "#314762",
+                "strokeWidth": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-now",
+        "content": {
+          "kind": "text",
+          "text": "Now",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-next",
+        "content": {
+          "kind": "text",
+          "text": "Next",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-later",
+        "content": {
+          "kind": "text",
+          "text": "Later",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-pdf",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-pdf-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:file-down",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-pdf"
+      },
+      {
+        "id": "m1-pdf-label",
+        "content": {
+          "kind": "text",
+          "text": "PDF export",
+          "style": "body"
+        },
+        "parentId": "m1-pdf"
+      },
+      {
+        "id": "m1-sso",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-sso-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:key-round",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-sso"
+      },
+      {
+        "id": "m1-sso-label",
+        "content": {
+          "kind": "text",
+          "text": "Single sign-on",
+          "style": "body"
+        },
+        "parentId": "m1-sso"
+      },
+      {
+        "id": "m1-offline",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-offline-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:wifi-off",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-offline"
+      },
+      {
+        "id": "m1-offline-label",
+        "content": {
+          "kind": "text",
+          "text": "Offline mode",
+          "style": "body"
+        },
+        "parentId": "m1-offline"
+      },
+      {
+        "id": "m1-phone",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m1-phone-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:smartphone",
+          "shape": "plain"
+        },
+        "tone": "accent",
+        "parentId": "m1-phone"
+      },
+      {
+        "id": "m1-phone-label",
+        "content": {
+          "kind": "text",
+          "text": "Phone view",
+          "style": "body"
+        },
+        "parentId": "m1-phone"
+      },
+      {
+        "id": "m1-api",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m1-api-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:plug",
+          "shape": "plain"
+        },
+        "tone": "accent",
+        "parentId": "m1-api"
+      },
+      {
+        "id": "m1-api-label",
+        "content": {
+          "kind": "text",
+          "text": "Partner API",
+          "style": "body"
+        },
+        "parentId": "m1-api"
+      },
+      {
+        "id": "m1-december",
+        "content": {
+          "kind": "chip",
+          "text": "Ships in December",
+          "icon": "lucide:calendar-check"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-previous",
+        "content": {
+          "kind": "text",
+          "text": "Last quarter",
+          "style": "body",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-customers",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-customers-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "accent",
+        "parentId": "m1-customers"
+      },
+      {
+        "id": "m1-customers-label",
+        "content": {
+          "kind": "text",
+          "text": "Customer requests",
+          "style": "body"
+        },
+        "parentId": "m1-customers"
+      },
+      {
+        "id": "m1-readiness",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m1-readiness-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:calendar-clock",
+          "shape": "plain"
+        },
+        "tone": "accent",
+        "parentId": "m1-readiness"
+      },
+      {
+        "id": "m1-readiness-label",
+        "content": {
+          "kind": "text",
+          "text": "Partner readiness: summer at earliest",
+          "style": "body"
+        },
+        "parentId": "m1-readiness"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-overview",
+        "title": "Three roadmap columns",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 90,
+            "y": 95,
+            "width": 1740,
+            "height": 745,
+            "opacity": 1
+          },
+          "m1-pdf": {
+            "x": 118,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 0
+          },
+          "m1-sso": {
+            "x": 118,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 0
+          },
+          "m1-december": {
+            "x": 118,
+            "y": 625,
+            "width": 504,
+            "height": 90,
+            "opacity": 0
+          },
+          "m1-now": {
+            "x": 118,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 708,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1298,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-pdf-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-pdf-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-sso-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-sso-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-now-filled",
+        "title": "December delivery",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 90,
+            "y": 95,
+            "width": 1740,
+            "height": 745,
+            "opacity": 1
+          },
+          "m1-december": {
+            "x": 118,
+            "y": 625,
+            "width": 504,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-offline": {
+            "x": 708,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 0
+          },
+          "m1-phone": {
+            "x": 708,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 0
+          },
+          "m1-now": {
+            "x": 118,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 708,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1298,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-pdf": {
+            "x": 118,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-sso": {
+            "x": 118,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-pdf-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-pdf-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-sso-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-sso-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-offline-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-offline-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-phone-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-phone-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-next-filled",
+        "title": "The next two priorities",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 90,
+            "y": 95,
+            "width": 1740,
+            "height": 745,
+            "opacity": 1
+          },
+          "m1-december": {
+            "x": 118,
+            "y": 625,
+            "width": 504,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-api": {
+            "x": 1298,
+            "y": 625,
+            "width": 504,
+            "height": 148,
+            "opacity": 0
+          },
+          "m1-now": {
+            "x": 118,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 708,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1298,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-pdf": {
+            "x": 118,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-offline": {
+            "x": 708,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-sso": {
+            "x": 118,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-phone": {
+            "x": 708,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-pdf-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-pdf-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-sso-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-sso-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-offline-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-offline-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-phone-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-phone-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-api-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-api-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-current",
+        "title": "The completed roadmap",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 90,
+            "y": 95,
+            "width": 1740,
+            "height": 745,
+            "opacity": 1
+          },
+          "m1-api": {
+            "x": 1298,
+            "y": 625,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-december": {
+            "x": 118,
+            "y": 625,
+            "width": 504,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-previous": {
+            "x": 640,
+            "y": 865,
+            "width": 640,
+            "height": 110,
+            "opacity": 0
+          },
+          "m1-now": {
+            "x": 118,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 708,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1298,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-pdf": {
+            "x": 118,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-offline": {
+            "x": 708,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-sso": {
+            "x": 118,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-phone": {
+            "x": 708,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-pdf-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-pdf-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-sso-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-sso-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-offline-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-offline-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-phone-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-phone-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-api-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-api-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-prior",
+        "title": "Last quarter’s placement",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 90,
+            "y": 95,
+            "width": 1740,
+            "height": 745,
+            "opacity": 1
+          },
+          "m1-december": {
+            "x": 118,
+            "y": 625,
+            "width": 504,
+            "height": 90,
+            "opacity": 0
+          },
+          "m1-previous": {
+            "x": 640,
+            "y": 865,
+            "width": 640,
+            "height": 110,
+            "opacity": 1
+          },
+          "m1-api": {
+            "x": 708,
+            "y": 625,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-customers": {
+            "x": 695,
+            "y": 880,
+            "width": 530,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-now": {
+            "x": 118,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 708,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1298,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-pdf": {
+            "x": 118,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-offline": {
+            "x": 708,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-sso": {
+            "x": 118,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-phone": {
+            "x": 1298,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-pdf-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-pdf-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-sso-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-sso-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-offline-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-offline-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-phone-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-phone-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-api-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-api-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-customers-icon": {
+            "x": 0,
+            "y": 0,
+            "width": 0.22641509433962265,
+            "height": 1,
+            "opacity": 1
+          },
+          "m1-customers-label": {
+            "x": 0.2622641509433962,
+            "y": 0.125,
+            "width": 0.7377358490566037,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-phone-next",
+        "title": "Phone view moves to Next",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 90,
+            "y": 95,
+            "width": 1740,
+            "height": 745,
+            "opacity": 1
+          },
+          "m1-previous": {
+            "x": 640,
+            "y": 865,
+            "width": 640,
+            "height": 110,
+            "opacity": 0
+          },
+          "m1-api": {
+            "x": 708,
+            "y": 625,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-customers": {
+            "x": 695,
+            "y": 880,
+            "width": 530,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-readiness": {
+            "x": 525,
+            "y": 880,
+            "width": 870,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-now": {
+            "x": 118,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 708,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1298,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-pdf": {
+            "x": 118,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-offline": {
+            "x": 708,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-sso": {
+            "x": 118,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-phone": {
+            "x": 708,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-pdf-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-pdf-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-sso-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-sso-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-offline-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-offline-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-phone-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-phone-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-api-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-api-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-customers-icon": {
+            "x": 0,
+            "y": 0,
+            "width": 0.22641509433962265,
+            "height": 1,
+            "opacity": 1
+          },
+          "m1-customers-label": {
+            "x": 0.2622641509433962,
+            "y": 0.125,
+            "width": 0.7377358490566037,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-readiness-icon": {
+            "x": 0,
+            "y": 0,
+            "width": 0.13793103448275862,
+            "height": 1,
+            "opacity": 1
+          },
+          "m1-readiness-label": {
+            "x": 0.15977011494252874,
+            "y": 0.125,
+            "width": 0.8402298850574713,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-api-later",
+        "title": "Partner API settles in Later",
+        "kind": "key",
+        "states": {
+          "m1-board": {
+            "x": 90,
+            "y": 95,
+            "width": 1740,
+            "height": 745,
+            "opacity": 1
+          },
+          "m1-api": {
+            "x": 1298,
+            "y": 625,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-customers": {
+            "x": 695,
+            "y": 880,
+            "width": 530,
+            "height": 120,
+            "opacity": 0
+          },
+          "m1-readiness": {
+            "x": 525,
+            "y": 880,
+            "width": 870,
+            "height": 120,
+            "opacity": 1
+          },
+          "m1-now": {
+            "x": 118,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-next": {
+            "x": 708,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-later": {
+            "x": 1298,
+            "y": 97,
+            "width": 504,
+            "height": 140,
+            "opacity": 1
+          },
+          "m1-pdf": {
+            "x": 118,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-offline": {
+            "x": 708,
+            "y": 265,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-sso": {
+            "x": 118,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-phone": {
+            "x": 708,
+            "y": 445,
+            "width": 504,
+            "height": 148,
+            "opacity": 1
+          },
+          "m1-pdf-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-pdf-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-sso-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-sso-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-offline-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-offline-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-phone-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-phone-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-api-icon": {
+            "x": 0.031746031746031744,
+            "y": 0.0945945945945946,
+            "width": 0.23809523809523808,
+            "height": 0.8108108108108109,
+            "opacity": 1
+          },
+          "m1-api-label": {
+            "x": 0.30158730158730157,
+            "y": 0.19594594594594594,
+            "width": 0.6547619047619048,
+            "height": 0.6081081081081081,
+            "opacity": 1
+          },
+          "m1-customers-icon": {
+            "x": 0,
+            "y": 0,
+            "width": 0.22641509433962265,
+            "height": 1,
+            "opacity": 1
+          },
+          "m1-customers-label": {
+            "x": 0.2622641509433962,
+            "y": 0.125,
+            "width": 0.7377358490566037,
+            "height": 0.75,
+            "opacity": 1
+          },
+          "m1-readiness-icon": {
+            "x": 0,
+            "y": 0,
+            "width": 0.13793103448275862,
+            "height": 1,
+            "opacity": 1
+          },
+          "m1-readiness-label": {
+            "x": 0.15977011494252874,
+            "y": 0.125,
+            "width": 0.8402298850574713,
+            "height": 0.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Now, Next and Later",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-overview",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-now-filled",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-next-filled",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-current",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-prior",
+            "speechSegmentId": "m1-s5"
+          },
+          {
+            "id": "m1-b6",
+            "snapshotId": "m1-phone-next",
+            "speechSegmentId": "m1-s6"
+          },
+          {
+            "id": "m1-b7",
+            "snapshotId": "m1-api-later",
+            "speechSegmentId": "m1-s7"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-overview",
+        "toSnapshotId": "m1-now-filled",
+        "durationSeconds": 2.3,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-pdf": {
+            "start": 0,
+            "end": 0.25
+          },
+          "m1-sso": {
+            "start": 0.3,
+            "end": 0.6
+          },
+          "m1-december": {
+            "start": 0.65,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-now-filled",
+        "toSnapshotId": "m1-next-filled",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-offline": {
+            "start": 0,
+            "end": 0.45
+          },
+          "m1-phone": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-next-filled",
+        "toSnapshotId": "m1-current",
+        "durationSeconds": 0.85,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-current",
+        "toSnapshotId": "m1-prior",
+        "durationSeconds": 1.25,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-december": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m1-previous": {
+            "start": 0,
+            "end": 0.4
+          },
+          "m1-phone": {
+            "start": 0.25,
+            "end": 1
+          },
+          "m1-api": {
+            "start": 0.25,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t5",
+        "fromSnapshotId": "m1-prior",
+        "toSnapshotId": "m1-phone-next",
+        "durationSeconds": 1.5,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-previous": {
+            "start": 0,
+            "end": 0.25
+          },
+          "m1-phone": {
+            "start": 0.05,
+            "end": 0.77
+          },
+          "m1-customers": {
+            "start": 0.7,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t6",
+        "fromSnapshotId": "m1-phone-next",
+        "toSnapshotId": "m1-api-later",
+        "durationSeconds": 1.85,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-customers": {
+            "start": 0,
+            "end": 0.25
+          },
+          "m1-api": {
+            "start": 0.08,
+            "end": 0.77
+          },
+          "m1-readiness": {
+            "start": 0.72,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Here is our product roadmap for the coming quarter."
+      },
+      {
+        "id": "m1-s2",
+        "text": "Now, we are building export to PDF and single sign-on, and both ship in December."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Next come offline mode and a better view on phones."
+      },
+      {
+        "id": "m1-s4",
+        "text": "Later, we plan an API for partners."
+      },
+      {
+        "id": "m1-s5",
+        "text": "Two things changed since last quarter."
+      },
+      {
+        "id": "m1-s6",
+        "text": "The phone view moved up from Later to Next, because so many customers asked for it."
+      },
+      {
+        "id": "m1-s7",
+        "text": "And the partner API moved down, because our first partner will not be ready before summer."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#4d91ef",
+      "accent": "#a28af2"
+    }
+  }
+}

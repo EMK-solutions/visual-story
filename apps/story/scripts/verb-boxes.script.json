@@ -1,0 +1,159 @@
+{
+  "id": "verb-boxes",
+  "title": "Boxes: a row of containers that fill",
+  "intent": "Demo of the boxes verb: titled boxes enter side by side, and one fills with its items one per line",
+  "elements": [
+    {
+      "id": "title",
+      "content": {
+        "kind": "text",
+        "text": "Where the orders go"
+      }
+    },
+    {
+      "id": "intake",
+      "content": {
+        "kind": "group",
+        "titleId": "intake-title",
+        "layout": "column"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "intake-title",
+      "parentId": "intake",
+      "content": {
+        "kind": "text",
+        "text": "Intake"
+      }
+    },
+    {
+      "id": "web",
+      "parentId": "intake",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:globe",
+        "label": "Web shop"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "phone",
+      "parentId": "intake",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:phone",
+        "label": "Phone"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "rep",
+      "parentId": "intake",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:user",
+        "label": "Sales rep"
+      },
+      "tone": "primary"
+    },
+    {
+      "id": "warehouse",
+      "content": {
+        "kind": "group",
+        "titleId": "warehouse-title",
+        "layout": "column"
+      },
+      "tone": "positive"
+    },
+    {
+      "id": "warehouse-title",
+      "parentId": "warehouse",
+      "content": {
+        "kind": "text",
+        "text": "Warehouse"
+      }
+    },
+    {
+      "id": "pick",
+      "parentId": "warehouse",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:hand",
+        "label": "Pick"
+      },
+      "tone": "positive"
+    },
+    {
+      "id": "pack",
+      "parentId": "warehouse",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:package",
+        "label": "Pack"
+      },
+      "tone": "positive"
+    },
+    {
+      "id": "ship",
+      "parentId": "warehouse",
+      "content": {
+        "kind": "icon-label",
+        "icon": "lucide:truck",
+        "label": "Ship"
+      },
+      "tone": "positive"
+    }
+  ],
+  "start": {
+    "show": [
+      "title"
+    ],
+    "line": "Every order passes through two places.",
+    "title": "Orders"
+  },
+  "scenes": [
+    {
+      "title": "Boxes",
+      "steps": [
+        {
+          "verb": "boxes",
+          "boxes": [
+            "intake"
+          ],
+          "fill": "intake",
+          "add": [
+            "web",
+            "phone",
+            "rep"
+          ],
+          "header": "title",
+          "lines": [
+            "Orders come in from the web shop,",
+            "by phone,",
+            "and through our sales reps."
+          ]
+        },
+        {
+          "verb": "boxes",
+          "boxes": [
+            "intake",
+            "warehouse"
+          ],
+          "fill": "warehouse",
+          "add": [
+            "pick",
+            "pack",
+            "ship"
+          ],
+          "header": "title",
+          "lines": [
+            "In the warehouse, they are picked,",
+            "packed,",
+            "and shipped."
+          ]
+        }
+      ]
+    }
+  ]
+}

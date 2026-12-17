@@ -1,0 +1,2024 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-first",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-second",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-third",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-checkout",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:shopping-cart",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-before",
+        "content": {
+          "kind": "text",
+          "text": "Before",
+          "style": "title",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-now",
+        "content": {
+          "kind": "text",
+          "text": "Now",
+          "style": "title",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-leaving",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:log-out",
+          "shape": "outline"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "m1-shopper-a",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-shopper-b",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-shopper-c",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-shopper-d",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "outline"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-key",
+        "content": {
+          "kind": "text",
+          "text": "Left without paying",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m2-handshake",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:handshake",
+          "shape": "rounded"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m2-rank",
+        "content": {
+          "kind": "text",
+          "text": "02",
+          "style": "title",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-stores",
+        "content": {
+          "kind": "drawing",
+          "width": 480,
+          "height": 360,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 480,
+                "height": 360,
+                "rx": 25,
+                "fill": "#182642"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M32 80H448 M32 180H448 M32 280H448 M90 40V320 M190 40V320 M290 40V320 M390 40V320",
+                "fill": "none",
+                "stroke": "#35466C",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "fill": "#AF93FF",
+                "stroke": "#E6DDFF",
+                "strokeWidth": 2,
+                "strokeLinejoin": "round"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(90 80)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(190 80)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(290 80)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(390 80)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(90 180)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(190 180)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(290 180)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(390 180)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(90 280)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(190 280)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(290 280)"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M-31 -5L-24 -27H24L31 -5H25V25H7V8H-7V25H-25V-5Z",
+                    "transform": "translate(390 280)"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-routes",
+        "content": {
+          "kind": "drawing",
+          "width": 340,
+          "height": 340,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M10 54C150 54 170 170 304 170 M10 170H304 M10 286C150 286 170 170 304 170",
+                "fill": "none",
+                "stroke": "#AF93FF",
+                "strokeWidth": 6,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M294 151L318 170L294 189",
+                "fill": "none",
+                "stroke": "#AF93FF",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m2-people",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "rounded"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "m2-caption",
+        "content": {
+          "kind": "text",
+          "text": "New customers",
+          "style": "body",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m3-faster-support",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m3-faster-support-icon",
+          "titleId": "m3-faster-support-title",
+          "iconShape": "plain",
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m3-faster-support-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:message-square"
+        },
+        "parentId": "m3-faster-support"
+      },
+      {
+        "id": "m3-faster-support-title",
+        "content": {
+          "kind": "text",
+          "text": "Faster support",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m3-faster-support"
+      },
+      {
+        "id": "m3-2-hours",
+        "content": {
+          "kind": "stat",
+          "value": 2,
+          "label": "Within that time for most questions",
+          "suffix": " hours",
+          "sizedBy": "box"
+        }
+      },
+      {
+        "id": "m4-quarter",
+        "content": {
+          "kind": "text",
+          "text": "Q4",
+          "style": "title",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m4-slot",
+        "content": {
+          "kind": "drawing",
+          "width": 640,
+          "height": 560,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 4,
+                "width": 632,
+                "height": 552,
+                "rx": 40,
+                "fill": "url(#panel)",
+                "stroke": "#4D9DFF",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M52 124V54H122 M518 54H588V124 M52 436V506H122 M518 506H588V436",
+                "fill": "none",
+                "stroke": "#86C3FF",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "panel",
+              "kind": "linear",
+              "x1": 0,
+              "y1": 0,
+              "x2": 1,
+              "y2": 1,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#1E3E6D"
+                },
+                {
+                  "offset": 1,
+                  "color": "#10203D"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-one",
+        "content": {
+          "kind": "text",
+          "text": "1",
+          "style": "title",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m4-phone",
+        "content": {
+          "kind": "drawing",
+          "width": 230,
+          "height": 400,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 13,
+                "y": 5,
+                "width": 204,
+                "height": 390,
+                "rx": 35,
+                "fill": "#0D1B33",
+                "stroke": "#D1EBFF",
+                "strokeWidth": 8
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 30,
+                "y": 25,
+                "width": 170,
+                "height": 347,
+                "rx": 22,
+                "fill": "#C7E5FF"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 34,
+                "width": 70,
+                "height": 12,
+                "rx": 6,
+                "fill": "#0D1B33"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 52,
+                "y": 76,
+                "width": 126,
+                "height": 120,
+                "rx": 16,
+                "fill": "#4D9DFF"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M87 118L115 102L143 118V151L115 167L87 151Z M87 118L115 134L143 118 M115 134V167",
+                "fill": "none",
+                "stroke": "#0D1B33",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M55 224H175 M55 245H147 M55 267H157",
+                "fill": "none",
+                "stroke": "#52709A",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 52,
+                "y": 297,
+                "width": 126,
+                "height": 37,
+                "rx": 16,
+                "fill": "#235EA9"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 82,
+                "y": 351,
+                "width": 66,
+                "height": 5,
+                "rx": 2,
+                "fill": "#0D1B33"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-app",
+        "content": {
+          "kind": "text",
+          "text": "Mobile app",
+          "style": "body",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m4-queue",
+        "content": {
+          "kind": "drawing",
+          "width": 420,
+          "height": 370,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 100,
+                "y": 52,
+                "width": 280,
+                "height": 188,
+                "rx": 26,
+                "fill": "#17243B",
+                "stroke": "#45556E",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 73,
+                "y": 92,
+                "width": 280,
+                "height": 188,
+                "rx": 26,
+                "fill": "#1C2B44",
+                "stroke": "#53627B",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 46,
+                "y": 132,
+                "width": 280,
+                "height": 188,
+                "rx": 26,
+                "fill": "#23334E",
+                "stroke": "#73839E",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 161,
+                "y": 190,
+                "width": 16,
+                "height": 72,
+                "rx": 6,
+                "fill": "#A3B1C8"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 195,
+                "y": 190,
+                "width": 16,
+                "height": 72,
+                "rx": 6,
+                "fill": "#A3B1C8"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m4-later",
+        "content": {
+          "kind": "text",
+          "text": "Later",
+          "style": "body",
+          "align": "center"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-three",
+        "title": "Three equal marks",
+        "kind": "key",
+        "states": {
+          "m1-first": {
+            "x": 248,
+            "y": 304,
+            "width": 360,
+            "height": 472,
+            "opacity": 0.7
+          },
+          "m1-second": {
+            "x": 780,
+            "y": 304,
+            "width": 360,
+            "height": 472,
+            "opacity": 0.7
+          },
+          "m1-third": {
+            "x": 1312,
+            "y": 304,
+            "width": 360,
+            "height": 472,
+            "opacity": 0.7
+          },
+          "m1-checkout": {
+            "x": 248,
+            "y": 360,
+            "width": 360,
+            "height": 360,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-lead",
+        "title": "Checkout takes the lead",
+        "kind": "key",
+        "states": {
+          "m1-first": {
+            "x": 194,
+            "y": 196,
+            "width": 560,
+            "height": 688,
+            "opacity": 0.19
+          },
+          "m1-checkout": {
+            "x": 214,
+            "y": 280,
+            "width": 520,
+            "height": 520,
+            "opacity": 1
+          },
+          "m1-second": {
+            "x": 932,
+            "y": 392,
+            "width": 256,
+            "height": 296,
+            "opacity": 0.31
+          },
+          "m1-third": {
+            "x": 1360,
+            "y": 392,
+            "width": 256,
+            "height": 296,
+            "opacity": 0.31
+          },
+          "m1-before": {
+            "x": 328,
+            "y": 100,
+            "width": 400,
+            "height": 152,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-old",
+        "title": "One exit in three",
+        "kind": "key",
+        "states": {
+          "m1-checkout": {
+            "x": 128,
+            "y": 100,
+            "width": 152,
+            "height": 152,
+            "opacity": 1
+          },
+          "m1-before": {
+            "x": 328,
+            "y": 100,
+            "width": 400,
+            "height": 152,
+            "opacity": 1
+          },
+          "m1-now": {
+            "x": 752,
+            "y": 100,
+            "width": 320,
+            "height": 152,
+            "opacity": 0
+          },
+          "m1-leaving": {
+            "x": 378,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-shopper-a": {
+            "x": 810,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-shopper-b": {
+            "x": 1242,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-shopper-c": {
+            "x": 1200,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 0
+          },
+          "m1-shopper-d": {
+            "x": 1520,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 0
+          },
+          "m1-key": {
+            "x": 270,
+            "y": 830,
+            "width": 516,
+            "height": 96,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-new",
+        "title": "One exit in five",
+        "kind": "key",
+        "states": {
+          "m1-checkout": {
+            "x": 128,
+            "y": 100,
+            "width": 152,
+            "height": 152,
+            "opacity": 1
+          },
+          "m1-before": {
+            "x": 328,
+            "y": 100,
+            "width": 400,
+            "height": 152,
+            "opacity": 0
+          },
+          "m1-now": {
+            "x": 752,
+            "y": 100,
+            "width": 320,
+            "height": 152,
+            "opacity": 1
+          },
+          "m1-leaving": {
+            "x": 100,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-shopper-a": {
+            "x": 470,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-shopper-b": {
+            "x": 850,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-shopper-c": {
+            "x": 1200,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-shopper-d": {
+            "x": 1520,
+            "y": 478,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "m1-key": {
+            "x": 80,
+            "y": 830,
+            "width": 340,
+            "height": 90,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-partner",
+        "title": "The second contributor",
+        "kind": "key",
+        "states": {
+          "m2-handshake": {
+            "x": 3800,
+            "y": 194,
+            "width": 560,
+            "height": 560,
+            "opacity": 1
+          },
+          "m2-rank": {
+            "x": 3880,
+            "y": 784,
+            "width": 400,
+            "height": 148,
+            "opacity": 1
+          },
+          "m2-stores": {
+            "x": 3862,
+            "y": 334,
+            "width": 960,
+            "height": 720,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-shops",
+        "title": "A dozen storefronts",
+        "kind": "key",
+        "states": {
+          "m2-handshake": {
+            "x": 3290,
+            "y": 355,
+            "width": 370,
+            "height": 370,
+            "opacity": 1
+          },
+          "m2-stores": {
+            "x": 3862,
+            "y": 180,
+            "width": 960,
+            "height": 720,
+            "opacity": 1
+          },
+          "m2-routes": {
+            "x": 3990,
+            "y": 370,
+            "width": 340,
+            "height": 340,
+            "opacity": 0
+          },
+          "m2-people": {
+            "x": 4370,
+            "y": 318,
+            "width": 440,
+            "height": 440,
+            "opacity": 0
+          },
+          "m2-caption": {
+            "x": 4320,
+            "y": 780,
+            "width": 540,
+            "height": 104,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-reach",
+        "title": "The shops reach new people",
+        "kind": "key",
+        "states": {
+          "m2-handshake": {
+            "x": 3248,
+            "y": 90,
+            "width": 132,
+            "height": 132,
+            "opacity": 1
+          },
+          "m2-stores": {
+            "x": 3248,
+            "y": 270,
+            "width": 720,
+            "height": 540,
+            "opacity": 1
+          },
+          "m2-routes": {
+            "x": 3990,
+            "y": 370,
+            "width": 340,
+            "height": 340,
+            "opacity": 1
+          },
+          "m2-people": {
+            "x": 4370,
+            "y": 318,
+            "width": 440,
+            "height": 440,
+            "opacity": 1
+          },
+          "m2-caption": {
+            "x": 4320,
+            "y": 780,
+            "width": 540,
+            "height": 104,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-mixed-story-3-s1",
+        "title": "Faster support",
+        "states": {
+          "m3-faster-support": {
+            "x": 6880,
+            "y": 272.00000000000006,
+            "width": 640,
+            "height": 536,
+            "opacity": 1
+          },
+          "m3-faster-support-icon": {
+            "x": 0.3125,
+            "y": 0.1044776119402985,
+            "width": 0.375,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m3-faster-support-title": {
+            "x": 0.075,
+            "y": 0.6567164179104478,
+            "width": 0.85,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m3-2-hours": {
+            "x": 6465.6,
+            "y": 584.4321521175455,
+            "width": 1468.8,
+            "height": 444.32152117545377,
+            "opacity": 0,
+            "value": 2
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-mixed-story-3-s2",
+        "title": "Within that time for most questions",
+        "states": {
+          "m3-faster-support": {
+            "x": 6880,
+            "y": 272.00000000000006,
+            "width": 640,
+            "height": 536,
+            "opacity": 0
+          },
+          "m3-2-hours": {
+            "x": 6465.6,
+            "y": 317.8392394122732,
+            "width": 1468.8,
+            "height": 444.32152117545377,
+            "opacity": 1,
+            "value": 2,
+            "counting": true
+          },
+          "m3-faster-support-icon": {
+            "x": 0.3125,
+            "y": 0.1044776119402985,
+            "width": 0.375,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m3-faster-support-title": {
+            "x": 0.075,
+            "y": 0.6567164179104478,
+            "width": 0.85,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-focus",
+        "title": "One place at the front",
+        "kind": "key",
+        "states": {
+          "m4-quarter": {
+            "x": 9500,
+            "y": 84,
+            "width": 290,
+            "height": 144,
+            "opacity": 1
+          },
+          "m4-slot": {
+            "x": 9928,
+            "y": 228,
+            "width": 784,
+            "height": 686,
+            "opacity": 1
+          },
+          "m4-one": {
+            "x": 10130,
+            "y": 377,
+            "width": 380,
+            "height": 380,
+            "opacity": 1
+          },
+          "m4-phone": {
+            "x": 9829,
+            "y": 334,
+            "width": 230,
+            "height": 400,
+            "opacity": 0
+          },
+          "m4-app": {
+            "x": 9694,
+            "y": 775,
+            "width": 500,
+            "height": 104,
+            "opacity": 0
+          },
+          "m4-queue": {
+            "x": 10500,
+            "y": 368,
+            "width": 504,
+            "height": 444,
+            "opacity": 0
+          },
+          "m4-later": {
+            "x": 10592,
+            "y": 812,
+            "width": 320,
+            "height": 96,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 9360,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m4-decision",
+        "title": "The app goes first",
+        "kind": "key",
+        "states": {
+          "m4-quarter": {
+            "x": 9500,
+            "y": 84,
+            "width": 290,
+            "height": 144,
+            "opacity": 1
+          },
+          "m4-slot": {
+            "x": 9552,
+            "y": 228,
+            "width": 784,
+            "height": 686,
+            "opacity": 1
+          },
+          "m4-phone": {
+            "x": 9795,
+            "y": 272,
+            "width": 298,
+            "height": 518.26,
+            "opacity": 1
+          },
+          "m4-app": {
+            "x": 9694,
+            "y": 790,
+            "width": 500,
+            "height": 104,
+            "opacity": 1
+          },
+          "m4-queue": {
+            "x": 10500,
+            "y": 348,
+            "width": 504,
+            "height": 444,
+            "opacity": 1
+          },
+          "m4-later": {
+            "x": 10592,
+            "y": 792,
+            "width": 320,
+            "height": 96,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 9360,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main",
+      "m3-mixed-story-3-scene-1",
+      "m4-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Fewer customers walk away",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-three",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-lead",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-old",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-new",
+            "speechSegmentId": "m1-s4"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Partners bring new faces",
+        "beats": [
+          {
+            "id": "m2-b1",
+            "snapshotId": "m2-partner",
+            "speechSegmentId": "m2-s5"
+          },
+          {
+            "id": "m2-b2",
+            "snapshotId": "m2-shops",
+            "speechSegmentId": "m2-s6"
+          },
+          {
+            "id": "m2-b3",
+            "snapshotId": "m2-reach",
+            "speechSegmentId": "m2-s7"
+          }
+        ]
+      },
+      "m3-mixed-story-3-scene-1": {
+        "id": "m3-mixed-story-3-scene-1",
+        "title": "Support answers faster",
+        "beats": [
+          {
+            "id": "m3-mixed-story-3-beat-1",
+            "snapshotId": "m3-mixed-story-3-s1",
+            "speechSegmentId": "m3-mixed-story-3-seg-1"
+          },
+          {
+            "id": "m3-mixed-story-3-beat-2",
+            "snapshotId": "m3-mixed-story-3-s2",
+            "speechSegmentId": "m3-mixed-story-3-seg-2"
+          }
+        ]
+      },
+      "m4-main": {
+        "id": "m4-main",
+        "title": "One priority for the last quarter",
+        "beats": [
+          {
+            "id": "m4-b1",
+            "snapshotId": "m4-focus",
+            "speechSegmentId": "m4-s10"
+          },
+          {
+            "id": "m4-b2",
+            "snapshotId": "m4-decision",
+            "speechSegmentId": "m4-s11"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-three",
+        "toSnapshotId": "m1-lead",
+        "durationSeconds": 0.85,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m1-checkout": {
+            "start": 0.18,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-lead",
+        "toSnapshotId": "m1-old",
+        "durationSeconds": 0.85,
+        "ease": "arrive",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m1-checkout": {
+            "start": 0,
+            "end": 0.43
+          },
+          "m1-before": {
+            "start": 0.56,
+            "end": 0.88
+          },
+          "m1-leaving": {
+            "start": 0.48,
+            "end": 1
+          },
+          "m1-shopper-a": {
+            "start": 0.54,
+            "end": 1
+          },
+          "m1-shopper-b": {
+            "start": 0.6,
+            "end": 1
+          },
+          "m1-key": {
+            "start": 0.65,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-old",
+        "toSnapshotId": "m1-new",
+        "durationSeconds": 1.05,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m1-before": {
+            "start": 0,
+            "end": 0.24
+          },
+          "m1-now": {
+            "start": 0.28,
+            "end": 0.55
+          },
+          "m1-shopper-c": {
+            "start": 0.64,
+            "end": 0.86
+          },
+          "m1-shopper-d": {
+            "start": 0.78,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-t1",
+        "fromSnapshotId": "m2-partner",
+        "toSnapshotId": "m2-shops",
+        "durationSeconds": 0.9,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m2-rank": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m2-stores": {
+            "start": 0.58,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-t2",
+        "fromSnapshotId": "m2-shops",
+        "toSnapshotId": "m2-reach",
+        "durationSeconds": 1.4,
+        "ease": "arrive",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m2-handshake": {
+            "start": 0,
+            "end": 0.48
+          },
+          "m2-stores": {
+            "start": 0.08,
+            "end": 0.59
+          },
+          "m2-routes": {
+            "start": 0.57,
+            "end": 0.9
+          },
+          "m2-people": {
+            "start": 0.7,
+            "end": 1
+          },
+          "m2-caption": {
+            "start": 0.8,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m3-mixed-story-3-tx-1",
+        "fromSnapshotId": "m3-mixed-story-3-s1",
+        "toSnapshotId": "m3-mixed-story-3-s2",
+        "durationSeconds": 1.5,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m3-faster-support": {
+            "start": 0,
+            "end": 0.5
+          },
+          "m3-2-hours": {
+            "start": 0.25,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m4-t1",
+        "fromSnapshotId": "m4-focus",
+        "toSnapshotId": "m4-decision",
+        "durationSeconds": 1.75,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m4-one": {
+            "start": 0,
+            "end": 0.22
+          },
+          "m4-slot": {
+            "start": 0,
+            "end": 0.47
+          },
+          "m4-phone": {
+            "start": 0.15,
+            "end": 0.55
+          },
+          "m4-app": {
+            "start": 0.32,
+            "end": 0.59
+          },
+          "m4-queue": {
+            "start": 0.68,
+            "end": 0.94
+          },
+          "m4-later": {
+            "start": 0.78,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-new",
+        "toSnapshotId": "m2-partner",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-2",
+        "fromSnapshotId": "m2-reach",
+        "toSnapshotId": "m3-mixed-story-3-s1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-3",
+        "fromSnapshotId": "m3-mixed-story-3-s2",
+        "toSnapshotId": "m4-focus",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Three things made the difference."
+      },
+      {
+        "id": "m1-s2",
+        "text": "The new checkout had the biggest effect."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Before, one in three customers left without paying."
+      },
+      {
+        "id": "m1-s4",
+        "text": "Now it is one in five."
+      },
+      {
+        "id": "m2-s5",
+        "text": "The partner program came second."
+      },
+      {
+        "id": "m2-s6",
+        "text": "Twelve shops now sell our products,"
+      },
+      {
+        "id": "m2-s7",
+        "text": "and each of them brings customers we never met before."
+      },
+      {
+        "id": "m3-mixed-story-3-seg-1",
+        "text": "Faster support was the third."
+      },
+      {
+        "id": "m3-mixed-story-3-seg-2",
+        "text": "Most questions get an answer within two hours."
+      },
+      {
+        "id": "m4-s10",
+        "text": "So we have one priority for the last quarter."
+      },
+      {
+        "id": "m4-s11",
+        "text": "The mobile app comes first, and everything else waits."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#4D9DFF",
+      "accent": "#AF93FF",
+      "warning": "#FFBA69"
+    }
+  },
+  "voice": {
+    "durationSeconds": 36.62,
+    "beats": [
+      {
+        "beatId": "m1-b1",
+        "startSeconds": 0,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 0.4,
+            "endSeconds": 0.81
+          },
+          {
+            "index": 1,
+            "startSeconds": 0.81,
+            "endSeconds": 1.26
+          },
+          {
+            "index": 2,
+            "startSeconds": 1.26,
+            "endSeconds": 1.61
+          },
+          {
+            "index": 3,
+            "startSeconds": 1.61,
+            "endSeconds": 1.93
+          },
+          {
+            "index": 4,
+            "startSeconds": 1.93,
+            "endSeconds": 2.52
+          }
+        ]
+      },
+      {
+        "beatId": "m1-b2",
+        "startSeconds": 2.82,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 3.02,
+            "endSeconds": 3.33
+          },
+          {
+            "index": 1,
+            "startSeconds": 3.33,
+            "endSeconds": 3.65
+          },
+          {
+            "index": 2,
+            "startSeconds": 3.65,
+            "endSeconds": 4.19
+          },
+          {
+            "index": 3,
+            "startSeconds": 4.19,
+            "endSeconds": 4.5
+          },
+          {
+            "index": 4,
+            "startSeconds": 4.5,
+            "endSeconds": 4.82
+          },
+          {
+            "index": 5,
+            "startSeconds": 4.82,
+            "endSeconds": 5.31
+          },
+          {
+            "index": 6,
+            "startSeconds": 5.31,
+            "endSeconds": 5.72
+          }
+        ]
+      },
+      {
+        "beatId": "m1-b3",
+        "startSeconds": 5.87,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 6.07,
+            "endSeconds": 6.68
+          },
+          {
+            "index": 1,
+            "startSeconds": 6.68,
+            "endSeconds": 7
+          },
+          {
+            "index": 2,
+            "startSeconds": 7,
+            "endSeconds": 7.27
+          },
+          {
+            "index": 3,
+            "startSeconds": 7.27,
+            "endSeconds": 7.67
+          },
+          {
+            "index": 4,
+            "startSeconds": 7.67,
+            "endSeconds": 8.26
+          },
+          {
+            "index": 5,
+            "startSeconds": 8.26,
+            "endSeconds": 8.62
+          },
+          {
+            "index": 6,
+            "startSeconds": 8.62,
+            "endSeconds": 9.11
+          },
+          {
+            "index": 7,
+            "startSeconds": 9.11,
+            "endSeconds": 9.52
+          }
+        ],
+        "cues": [
+          {
+            "elementId": "m1-before",
+            "startSeconds": 6.346,
+            "endSeconds": 6.946
+          },
+          {
+            "elementId": "m1-key",
+            "startSeconds": 8.06,
+            "endSeconds": 8.66
+          }
+        ]
+      },
+      {
+        "beatId": "m1-b4",
+        "startSeconds": 9.72,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 9.92,
+            "endSeconds": 10.24
+          },
+          {
+            "index": 1,
+            "startSeconds": 10.24,
+            "endSeconds": 10.51
+          },
+          {
+            "index": 2,
+            "startSeconds": 10.51,
+            "endSeconds": 10.78
+          },
+          {
+            "index": 3,
+            "startSeconds": 10.78,
+            "endSeconds": 11.09
+          },
+          {
+            "index": 4,
+            "startSeconds": 11.09,
+            "endSeconds": 11.36
+          },
+          {
+            "index": 5,
+            "startSeconds": 11.36,
+            "endSeconds": 11.68
+          }
+        ]
+      },
+      {
+        "beatId": "m2-b1",
+        "startSeconds": 12.180000000000001,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 12.38,
+            "endSeconds": 12.7
+          },
+          {
+            "index": 1,
+            "startSeconds": 12.7,
+            "endSeconds": 13.19
+          },
+          {
+            "index": 2,
+            "startSeconds": 13.19,
+            "endSeconds": 13.69
+          },
+          {
+            "index": 3,
+            "startSeconds": 13.69,
+            "endSeconds": 14.05
+          },
+          {
+            "index": 4,
+            "startSeconds": 14.05,
+            "endSeconds": 14.46
+          }
+        ]
+      },
+      {
+        "beatId": "m2-b2",
+        "startSeconds": 14.610000000000001,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 14.81,
+            "endSeconds": 15.26
+          },
+          {
+            "index": 1,
+            "startSeconds": 15.26,
+            "endSeconds": 15.66
+          },
+          {
+            "index": 2,
+            "startSeconds": 15.66,
+            "endSeconds": 15.98
+          },
+          {
+            "index": 3,
+            "startSeconds": 15.98,
+            "endSeconds": 16.34
+          },
+          {
+            "index": 4,
+            "startSeconds": 16.34,
+            "endSeconds": 16.65
+          },
+          {
+            "index": 5,
+            "startSeconds": 16.65,
+            "endSeconds": 17.15
+          }
+        ]
+      },
+      {
+        "beatId": "m2-b3",
+        "startSeconds": 17.25,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 17.45,
+            "endSeconds": 17.77
+          },
+          {
+            "index": 1,
+            "startSeconds": 17.77,
+            "endSeconds": 18.13
+          },
+          {
+            "index": 2,
+            "startSeconds": 18.13,
+            "endSeconds": 18.4
+          },
+          {
+            "index": 3,
+            "startSeconds": 18.4,
+            "endSeconds": 18.76
+          },
+          {
+            "index": 4,
+            "startSeconds": 18.76,
+            "endSeconds": 19.21
+          },
+          {
+            "index": 5,
+            "startSeconds": 19.21,
+            "endSeconds": 19.79
+          },
+          {
+            "index": 6,
+            "startSeconds": 19.79,
+            "endSeconds": 20.06
+          },
+          {
+            "index": 7,
+            "startSeconds": 20.06,
+            "endSeconds": 20.47
+          },
+          {
+            "index": 8,
+            "startSeconds": 20.47,
+            "endSeconds": 20.78
+          },
+          {
+            "index": 9,
+            "startSeconds": 20.78,
+            "endSeconds": 21.19
+          }
+        ]
+      },
+      {
+        "beatId": "m3-mixed-story-3-beat-1",
+        "startSeconds": 21.79,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 21.99,
+            "endSeconds": 22.44
+          },
+          {
+            "index": 1,
+            "startSeconds": 22.44,
+            "endSeconds": 22.94
+          },
+          {
+            "index": 2,
+            "startSeconds": 22.94,
+            "endSeconds": 23.25
+          },
+          {
+            "index": 3,
+            "startSeconds": 23.25,
+            "endSeconds": 23.57
+          },
+          {
+            "index": 4,
+            "startSeconds": 23.57,
+            "endSeconds": 23.93
+          }
+        ]
+      },
+      {
+        "beatId": "m3-mixed-story-3-beat-2",
+        "startSeconds": 24.080000000000002,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 24.28,
+            "endSeconds": 24.64
+          },
+          {
+            "index": 1,
+            "startSeconds": 24.64,
+            "endSeconds": 25.23
+          },
+          {
+            "index": 2,
+            "startSeconds": 25.23,
+            "endSeconds": 25.54
+          },
+          {
+            "index": 3,
+            "startSeconds": 25.54,
+            "endSeconds": 25.81
+          },
+          {
+            "index": 4,
+            "startSeconds": 25.81,
+            "endSeconds": 26.26
+          },
+          {
+            "index": 5,
+            "startSeconds": 26.26,
+            "endSeconds": 26.71
+          },
+          {
+            "index": 6,
+            "startSeconds": 26.71,
+            "endSeconds": 27.03
+          },
+          {
+            "index": 7,
+            "startSeconds": 27.03,
+            "endSeconds": 27.39
+          }
+        ]
+      },
+      {
+        "beatId": "m4-b1",
+        "startSeconds": 28.09,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 28.29,
+            "endSeconds": 28.56
+          },
+          {
+            "index": 1,
+            "startSeconds": 28.56,
+            "endSeconds": 28.83
+          },
+          {
+            "index": 2,
+            "startSeconds": 28.83,
+            "endSeconds": 29.19
+          },
+          {
+            "index": 3,
+            "startSeconds": 29.19,
+            "endSeconds": 29.51
+          },
+          {
+            "index": 4,
+            "startSeconds": 29.51,
+            "endSeconds": 30.05
+          },
+          {
+            "index": 5,
+            "startSeconds": 30.05,
+            "endSeconds": 30.36
+          },
+          {
+            "index": 6,
+            "startSeconds": 30.36,
+            "endSeconds": 30.68
+          },
+          {
+            "index": 7,
+            "startSeconds": 30.68,
+            "endSeconds": 31.04
+          },
+          {
+            "index": 8,
+            "startSeconds": 31.04,
+            "endSeconds": 31.5
+          }
+        ]
+      },
+      {
+        "beatId": "m4-b2",
+        "startSeconds": 31.69,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 31.89,
+            "endSeconds": 32.21
+          },
+          {
+            "index": 1,
+            "startSeconds": 32.21,
+            "endSeconds": 32.66
+          },
+          {
+            "index": 2,
+            "startSeconds": 32.66,
+            "endSeconds": 32.97
+          },
+          {
+            "index": 3,
+            "startSeconds": 32.97,
+            "endSeconds": 33.38
+          },
+          {
+            "index": 4,
+            "startSeconds": 33.38,
+            "endSeconds": 33.95
+          },
+          {
+            "index": 5,
+            "startSeconds": 33.95,
+            "endSeconds": 34.26
+          },
+          {
+            "index": 6,
+            "startSeconds": 34.26,
+            "endSeconds": 34.89
+          },
+          {
+            "index": 7,
+            "startSeconds": 34.89,
+            "endSeconds": 35.25
+          },
+          {
+            "index": 8,
+            "startSeconds": 35.25,
+            "endSeconds": 35.62
+          }
+        ]
+      }
+    ]
+  }
+}

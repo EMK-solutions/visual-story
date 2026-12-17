@@ -1,0 +1,1358 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-heading",
+        "content": {
+          "kind": "text",
+          "text": "Product usage",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-projects-symbol",
+        "content": {
+          "kind": "drawing",
+          "width": 800,
+          "height": 580,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 38,
+                "y": 40,
+                "width": 724,
+                "height": 500,
+                "rx": 38,
+                "fill": "#142b4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 128,
+                "y": 109,
+                "width": 544,
+                "height": 86,
+                "rx": 18,
+                "fill": "#253f65"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 128,
+                "y": 247,
+                "width": 544,
+                "height": 86,
+                "rx": 18,
+                "fill": "#253f65"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 128,
+                "y": 385,
+                "width": 544,
+                "height": 86,
+                "rx": 18,
+                "fill": "#253f65"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M175 151h32 M175 289h32 M175 427h32",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M252 152h315 M252 290h255 M252 428h290",
+                "fill": "none",
+                "stroke": "tone:primary",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-projects",
+        "content": {
+          "kind": "stat",
+          "value": 4200,
+          "label": "Projects this quarter",
+          "sizedBy": "box"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 34,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m1-change",
+        "content": {
+          "kind": "stat",
+          "value": 30,
+          "label": "vs. last quarter",
+          "prefix": "+",
+          "suffix": "%",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m2-daily-count",
+        "content": {
+          "kind": "stat",
+          "value": 3,
+          "label": "Teams active daily",
+          "suffix": " / 5",
+          "sizedBy": "box"
+        },
+        "tone": "positive",
+        "look": {
+          "surface": "none"
+        }
+      },
+      {
+        "id": "m2-daily-a",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive",
+        "look": {
+          "corners": 26,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m2-daily-a--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "positive",
+        "parentId": "m2-daily-a"
+      },
+      {
+        "id": "m2-daily-a--label",
+        "content": {
+          "kind": "text",
+          "text": "Daily",
+          "style": "body",
+          "align": "center"
+        },
+        "parentId": "m2-daily-a"
+      },
+      {
+        "id": "m2-daily-b",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive",
+        "look": {
+          "corners": 26,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m2-daily-b--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "positive",
+        "parentId": "m2-daily-b"
+      },
+      {
+        "id": "m2-daily-b--label",
+        "content": {
+          "kind": "text",
+          "text": "Daily",
+          "style": "body",
+          "align": "center"
+        },
+        "parentId": "m2-daily-b"
+      },
+      {
+        "id": "m2-daily-c",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive",
+        "look": {
+          "corners": 26,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m2-daily-c--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "positive",
+        "parentId": "m2-daily-c"
+      },
+      {
+        "id": "m2-daily-c--label",
+        "content": {
+          "kind": "text",
+          "text": "Daily",
+          "style": "body",
+          "align": "center"
+        },
+        "parentId": "m2-daily-c"
+      },
+      {
+        "id": "m2-logistics",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 26,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m2-logistics--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "neutral",
+        "parentId": "m2-logistics"
+      },
+      {
+        "id": "m2-logistics--label",
+        "content": {
+          "kind": "text",
+          "text": "Logistics",
+          "style": "body",
+          "align": "center"
+        },
+        "parentId": "m2-logistics"
+      },
+      {
+        "id": "m2-service",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "neutral",
+        "look": {
+          "corners": 26,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m2-service--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "neutral",
+        "parentId": "m2-service"
+      },
+      {
+        "id": "m2-service--label",
+        "content": {
+          "kind": "text",
+          "text": "Customer Service",
+          "style": "body",
+          "align": "center"
+        },
+        "parentId": "m2-service"
+      },
+      {
+        "id": "m2-pending",
+        "content": {
+          "kind": "text",
+          "text": "Yet to start",
+          "style": "title",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-trend-heading",
+        "content": {
+          "kind": "text",
+          "text": "Four-quarter trend",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-trend-note",
+        "content": {
+          "kind": "text",
+          "text": "Direction only",
+          "style": "caption",
+          "align": "right"
+        }
+      },
+      {
+        "id": "m2-trend",
+        "content": {
+          "kind": "drawing",
+          "width": 1580,
+          "height": 620,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1580,
+                "height": 620,
+                "rx": 34,
+                "fill": "#132640"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 205,
+                "cy": 482,
+                "r": 19,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M205 482L595 376",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 595,
+                "cy": 376,
+                "r": 19,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M595 376L985 270",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 985,
+                "cy": 270,
+                "r": 19,
+                "fill": "tone:positive"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M985 270L1375 164",
+                "fill": "none",
+                "stroke": "tone:positive",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 1375,
+                "cy": 164,
+                "r": 26,
+                "fill": "tone:positive"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m3-session",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 32,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m3-calendar",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:calendar",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m3-session"
+      },
+      {
+        "id": "m3-month",
+        "content": {
+          "kind": "text",
+          "text": "January",
+          "style": "title"
+        },
+        "look": {
+          "weight": "bold"
+        },
+        "parentId": "m3-session"
+      },
+      {
+        "id": "m3-purpose",
+        "content": {
+          "kind": "text",
+          "text": "Proposed training",
+          "style": "caption"
+        },
+        "parentId": "m3-session"
+      },
+      {
+        "id": "m3-branches",
+        "content": {
+          "kind": "drawing",
+          "width": 470,
+          "height": 118,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M235 0v53 M6 118V69Q6 53 22 53H448Q464 53 464 69v49",
+                "fill": "none",
+                "stroke": "tone:primary",
+                "strokeWidth": 5
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m3-logistics",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 26,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m3-logistics--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m3-logistics"
+      },
+      {
+        "id": "m3-logistics--label",
+        "content": {
+          "kind": "text",
+          "text": "Logistics",
+          "style": "body",
+          "align": "center"
+        },
+        "parentId": "m3-logistics"
+      },
+      {
+        "id": "m3-service",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary",
+        "look": {
+          "corners": 26,
+          "shadow": "none"
+        }
+      },
+      {
+        "id": "m3-service--symbol",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m3-service"
+      },
+      {
+        "id": "m3-service--label",
+        "content": {
+          "kind": "text",
+          "text": "Customer Service",
+          "style": "body",
+          "align": "center"
+        },
+        "parentId": "m3-service"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-welcome",
+        "title": "Review opener",
+        "kind": "key",
+        "states": {
+          "m1-heading": {
+            "x": 108,
+            "y": 446,
+            "width": 720,
+            "height": 158,
+            "opacity": 1
+          },
+          "m1-projects-symbol": {
+            "x": 866,
+            "y": 207,
+            "width": 896,
+            "height": 649.6,
+            "opacity": 1
+          },
+          "m1-projects": {
+            "x": 108,
+            "y": 340,
+            "width": 986,
+            "height": 494,
+            "opacity": 0
+          },
+          "m1-change": {
+            "x": 1160,
+            "y": 443,
+            "width": 610,
+            "height": 288,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-results",
+        "title": "Project volume and quarterly growth",
+        "kind": "key",
+        "states": {
+          "m1-heading": {
+            "x": 108,
+            "y": 119,
+            "width": 720,
+            "height": 158,
+            "opacity": 1
+          },
+          "m1-projects-symbol": {
+            "x": 866,
+            "y": 207,
+            "width": 896,
+            "height": 649.6,
+            "opacity": 0
+          },
+          "m1-projects": {
+            "x": 108,
+            "y": 340,
+            "width": 986,
+            "height": 494,
+            "opacity": 1,
+            "value": 4200,
+            "counting": true
+          },
+          "m1-change": {
+            "x": 1160,
+            "y": 443,
+            "width": 610,
+            "height": 288,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-coverage",
+        "title": "Daily use across five teams",
+        "kind": "key",
+        "states": {
+          "m2-daily-count": {
+            "x": 3670,
+            "y": 117,
+            "width": 820,
+            "height": 284,
+            "opacity": 1
+          },
+          "m2-logistics": {
+            "x": 4270,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0.58
+          },
+          "m2-service": {
+            "x": 4620,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0.58
+          },
+          "m2-logistics--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 0
+          },
+          "m2-service--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 0
+          },
+          "m2-pending": {
+            "x": 4270,
+            "y": 275,
+            "width": 670,
+            "height": 150,
+            "opacity": 0
+          },
+          "m2-daily-a": {
+            "x": 3220,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 1
+          },
+          "m2-daily-b": {
+            "x": 3570,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 1
+          },
+          "m2-daily-c": {
+            "x": 3920,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 1
+          },
+          "m2-daily-a--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-daily-a--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-daily-b--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-daily-b--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-daily-c--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-daily-c--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-logistics--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-service--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-remaining",
+        "title": "Teams yet to start",
+        "kind": "key",
+        "states": {
+          "m2-daily-count": {
+            "x": 3670,
+            "y": 117,
+            "width": 820,
+            "height": 284,
+            "opacity": 0
+          },
+          "m2-daily-a": {
+            "x": 3220,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0.31
+          },
+          "m2-daily-b": {
+            "x": 3570,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0.31
+          },
+          "m2-daily-c": {
+            "x": 3920,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0.31
+          },
+          "m2-logistics": {
+            "x": 4270,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 1
+          },
+          "m2-service": {
+            "x": 4620,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 1
+          },
+          "m2-logistics--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-service--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-pending": {
+            "x": 4270,
+            "y": 275,
+            "width": 670,
+            "height": 150,
+            "opacity": 1
+          },
+          "m2-trend-heading": {
+            "x": 3290,
+            "y": 113,
+            "width": 1000,
+            "height": 145,
+            "opacity": 0
+          },
+          "m2-trend-note": {
+            "x": 4440,
+            "y": 143,
+            "width": 430,
+            "height": 94,
+            "opacity": 0
+          },
+          "m2-trend": {
+            "x": 3290,
+            "y": 300,
+            "width": 1580,
+            "height": 620,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m2-daily-a--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-daily-a--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-daily-b--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-daily-b--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-daily-c--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-daily-c--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-logistics--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-service--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-trajectory",
+        "title": "Growth across four quarters",
+        "kind": "key",
+        "states": {
+          "m2-daily-a": {
+            "x": 3220,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0
+          },
+          "m2-daily-b": {
+            "x": 3570,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0
+          },
+          "m2-daily-c": {
+            "x": 3920,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0
+          },
+          "m2-logistics": {
+            "x": 4270,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0
+          },
+          "m2-service": {
+            "x": 4620,
+            "y": 484,
+            "width": 320,
+            "height": 340,
+            "opacity": 0
+          },
+          "m2-pending": {
+            "x": 4270,
+            "y": 275,
+            "width": 670,
+            "height": 150,
+            "opacity": 0
+          },
+          "m2-trend-heading": {
+            "x": 3290,
+            "y": 113,
+            "width": 1000,
+            "height": 145,
+            "opacity": 1
+          },
+          "m2-trend-note": {
+            "x": 4440,
+            "y": 143,
+            "width": 430,
+            "height": 94,
+            "opacity": 1
+          },
+          "m2-trend": {
+            "x": 3290,
+            "y": 300,
+            "width": 1580,
+            "height": 620,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m2-daily-a--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-daily-a--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-daily-b--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-daily-b--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-daily-c--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-daily-c--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-logistics--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-logistics--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m2-service--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m2-service--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m3-next-step",
+        "title": "Proposed January training for both teams",
+        "kind": "key",
+        "states": {
+          "m3-session": {
+            "x": 6715,
+            "y": 137,
+            "width": 970,
+            "height": 290,
+            "opacity": 1
+          },
+          "m3-branches": {
+            "x": 6965,
+            "y": 427,
+            "width": 470,
+            "height": 118,
+            "opacity": 1
+          },
+          "m3-logistics": {
+            "x": 6789,
+            "y": 545,
+            "width": 364,
+            "height": 386.75,
+            "opacity": 1
+          },
+          "m3-service": {
+            "x": 7247,
+            "y": 545,
+            "width": 364,
+            "height": 386.75,
+            "opacity": 1
+          },
+          "m3-calendar": {
+            "x": 0.07010309278350516,
+            "y": 0.22413793103448276,
+            "width": 0.16494845360824742,
+            "height": 0.5517241379310345,
+            "opacity": 1
+          },
+          "m3-month": {
+            "x": 0.2865979381443299,
+            "y": 0.07241379310344828,
+            "width": 0.6391752577319587,
+            "height": 0.5172413793103449,
+            "opacity": 1
+          },
+          "m3-purpose": {
+            "x": 0.2865979381443299,
+            "y": 0.603448275862069,
+            "width": 0.6391752577319587,
+            "height": 0.32413793103448274,
+            "opacity": 1
+          },
+          "m3-logistics--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m3-logistics--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          },
+          "m3-service--symbol": {
+            "x": 0.26875,
+            "y": 0.1588235294117647,
+            "width": 0.4625,
+            "height": 0.43529411764705883,
+            "opacity": 1
+          },
+          "m3-service--label": {
+            "x": 0.05625,
+            "y": 0.6352941176470588,
+            "width": 0.8875,
+            "height": 0.3058823529411765,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 6240,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main",
+      "m2-main",
+      "m3-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "Quarter in review",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-welcome",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-results",
+            "speechSegmentId": "m1-s2"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Adoption and momentum",
+        "beats": [
+          {
+            "id": "m2-b3",
+            "snapshotId": "m2-coverage",
+            "speechSegmentId": "m2-s3"
+          },
+          {
+            "id": "m2-b4",
+            "snapshotId": "m2-remaining",
+            "speechSegmentId": "m2-s4"
+          },
+          {
+            "id": "m2-b5",
+            "snapshotId": "m2-trajectory",
+            "speechSegmentId": "m2-s5"
+          }
+        ]
+      },
+      "m3-main": {
+        "id": "m3-main",
+        "title": "Training proposal",
+        "beats": [
+          {
+            "id": "m3-b6",
+            "snapshotId": "m3-next-step",
+            "speechSegmentId": "m3-s6"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-welcome",
+        "toSnapshotId": "m1-results",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-projects-symbol": {
+            "start": 0,
+            "end": 0.36
+          },
+          "m1-heading": {
+            "start": 0,
+            "end": 0.48
+          },
+          "m1-projects": {
+            "start": 0.44,
+            "end": 0.74
+          },
+          "m1-change": {
+            "start": 0.72,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-t2",
+        "fromSnapshotId": "m2-coverage",
+        "toSnapshotId": "m2-remaining",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "timing": {
+          "m2-daily-count": {
+            "start": 0,
+            "end": 0.3
+          },
+          "m2-pending": {
+            "start": 0.3,
+            "end": 0.74
+          },
+          "m2-logistics": {
+            "start": 0.18,
+            "end": 0.52
+          },
+          "m2-logistics--label": {
+            "start": 0.22,
+            "end": 0.59
+          },
+          "m2-service": {
+            "start": 0.48,
+            "end": 0.85
+          },
+          "m2-service--label": {
+            "start": 0.53,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-t3",
+        "fromSnapshotId": "m2-remaining",
+        "toSnapshotId": "m2-trajectory",
+        "durationSeconds": 2.2,
+        "ease": "linear",
+        "timing": {
+          "m2-trend-heading": {
+            "start": 0,
+            "end": 0.23
+          },
+          "m2-trend-note": {
+            "start": 0.06,
+            "end": 0.28
+          },
+          "m2-daily-a": {
+            "start": 0.16,
+            "end": 0.36
+          },
+          "m2-daily-b": {
+            "start": 0.16,
+            "end": 0.36
+          },
+          "m2-daily-c": {
+            "start": 0.16,
+            "end": 0.36
+          },
+          "m2-logistics": {
+            "start": 0.16,
+            "end": 0.36
+          },
+          "m2-service": {
+            "start": 0.16,
+            "end": 0.36
+          },
+          "m2-pending": {
+            "start": 0.16,
+            "end": 0.36
+          },
+          "m2-trend": {
+            "start": 0.24,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-results",
+        "toSnapshotId": "m2-coverage",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "scene-move-2",
+        "fromSnapshotId": "m2-trajectory",
+        "toSnapshotId": "m3-next-step",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Thank you for joining our quarterly review."
+      },
+      {
+        "id": "m1-s2",
+        "text": "This quarter, your teams ran four thousand two hundred projects in our product, thirty percent more than last quarter."
+      },
+      {
+        "id": "m2-s3",
+        "text": "Three of your five teams now use it every day."
+      },
+      {
+        "id": "m2-s4",
+        "text": "Logistics and Customer Service have not started yet."
+      },
+      {
+        "id": "m2-s5",
+        "text": "Over the last four quarters, use has grown every single quarter."
+      },
+      {
+        "id": "m3-s6",
+        "text": "Next, we would like to run a training session for those two teams in January."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#4b8ef7",
+      "positive": "#39ce9a"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "GAL-UC-24",
+  "title": "Sentence across scenes",
+  "group": "Use cases (mixed mode)",
+  "phase": "MX",
+  "useCase": "uc-voice-007",
+  "about": "v1 is the story of the player today; the other versions are mixed-mode drafts of the same words.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "v1",
+      "label": "v1, the player today",
+      "style": "guided",
+      "fixture": "uc-voice-007",
+      "source": "storyboard spec of the KL rounds, or a voice demo"
+    },
+    {
+      "id": "free-first",
+      "label": "Mixed, free-first",
+      "style": "cinematic",
+      "file": "free-first-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/uc-voice-007-free-first-gpt-6.2-sol-2026-12-15T17-46-15.205Z.json"
+    }
+  ]
+}

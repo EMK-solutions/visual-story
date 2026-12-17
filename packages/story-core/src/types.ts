@@ -1,5 +1,7 @@
 /** In-memory story document. Loadable from JSON. No database. */
 
+import type { DrawingContent } from './drawing';
+
 /**
  * 2: `kind` moved from the beat to the snapshot, speech durations may be estimated,
  * and a project may carry a theme and custom icon assets. `loadProject` migrates 1.
@@ -87,6 +89,8 @@ export type SlotContent =
       route?: ConnectorRoute;
     }
   | { kind: 'path'; points: Array<{ x: number; y: number }> }
+  /** A picture the model draws itself as SVG nodes (ADR-007), scaled into its box. */
+  | DrawingContent
   | { kind: 'lane'; title: string }
   | {
       /**
@@ -312,12 +316,36 @@ export interface Element {
   fit?: ElementFit;
   /** Colour role from `Project.theme`. Omitted means the renderer's default for the kind. */
   tone?: ToneRole;
+  /** How it looks beyond its kind: paper, weight of its words, width of its line. */
+  look?: ElementLook;
   /**
    * The composite this element is part of, such as a `group`. An attached child's
    * state is stored as fractions (0–1) of the parent's box, so it moves with the
    * parent. Its parent's kind must allow children (`KindSpec.canHaveChildren`).
    */
   parentId?: string;
+}
+
+/** How an element looks beyond its kind (ADR-007). */
+export interface ElementLook {
+  /**
+   * The paper of a card-like element. `raised` (the default): light paper with depth;
+   * `flat`: plain paper; `glow`: a soft halo in its tone; `outline`: a border in its tone;
+   * `none`: no paper, it stands on the stage.
+   */
+  surface?: 'raised' | 'flat' | 'glow' | 'outline' | 'none';
+  /** Weight of a text's letters. Omitted: by its style. */
+  weight?: 'regular' | 'bold';
+  /** Width of a connector's or path's line in design pixels. Omitted: 10. Its colour is its tone. */
+  lineWidth?: number;
+  /** Corner radius of its paper or shape in design pixels; 0 is square. Omitted: by its kind (about 28). */
+  corners?: number;
+  /** Depth under its paper. Omitted: by its surface. */
+  shadow?: 'none' | 'soft' | 'strong';
+  /** An edge around its paper: width in design pixels (0 for none) and its tone (omitted: its own tone). */
+  border?: { width: number; tone?: ToneRole };
+  /** The colour of its paper: a tone and how strongly it shows (0 to 1; omitted: 1). Omitted: by its kind. */
+  fill?: { tone?: ToneRole; strength?: number };
 }
 
 /**
@@ -399,6 +427,11 @@ export interface ElementState {
    * has its value before the line ends. What `typing` is for a text.
    */
   counting?: boolean;
+  /**
+   * Where a `counting` stat starts instead of 0: above its value it counts down (`countFrom: 120`
+   * with `value: 0`), below it counts up from there. Shown from the start of the move into the still.
+   */
+  countFrom?: number;
   /** For a `region`: 0 looks like the rest of the map, 1 shows its own colour. For a `marker`: 0 is normal, 1 is emphasised, and its box is larger. Omitted means 0. */
   highlight?: number;
   /** Only for a `map`: 0 is normal, 1 makes the backdrop invisible. Its children keep their opacity. Omitted means 0. */

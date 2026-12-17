@@ -7,6 +7,8 @@ interface StorylineStripProps {
   outline: StorylineOutline;
   timeSeconds: number;
   onJump: (beat: OutlineBeat) => void;
+  /** Pauses at a moment: the ticks of interim snapshots that a move passes through. */
+  onSeek?: (seconds: number) => void;
 }
 
 /**
@@ -14,7 +16,7 @@ interface StorylineStripProps {
  * (a slide in step mode), a tick per interim snapshot, and the playhead.
  * Dots and ticks both jump to their snapshot.
  */
-export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripProps) {
+export function StorylineStrip({ outline, timeSeconds, onJump, onSeek }: StorylineStripProps) {
   const total = outline.durationSeconds || 1;
   const percent = (seconds: number) => `${(seconds / total) * 100}%`;
   const current = currentStop(outline, timeSeconds);
@@ -61,6 +63,20 @@ export function StorylineStrip({ outline, timeSeconds, onJump }: StorylineStripP
               );
             }),
         )}
+        {outline.passes.map((pass, index) => (
+          <button
+            key={`${pass.snapshotId}-${index}`}
+            type="button"
+            data-testid="storyline-pass"
+            aria-label={`Interim snapshot on the way: ${pass.title}`}
+            title={pass.title}
+            onClick={() => onSeek?.(pass.timeSeconds)}
+            className="group absolute top-7 flex h-5 w-3 -translate-x-1/2 justify-center"
+            style={{ left: percent(pass.timeSeconds) }}
+          >
+            <span className="mt-1 h-3 w-0.5 rounded-full bg-slate-400 group-hover:bg-amber-400" />
+          </button>
+        ))}
         {outline.stops.map((stop) => {
           const active = current?.beatId === stop.beatId;
           return (

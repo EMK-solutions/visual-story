@@ -1,0 +1,1488 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-brief",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-brief-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:file-pen-line",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-brief"
+      },
+      {
+        "id": "m1-brief-label",
+        "content": {
+          "kind": "text",
+          "text": "Role brief",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-brief"
+      },
+      {
+        "id": "m1-recruit",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-recruit-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:post-sort",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-recruit"
+      },
+      {
+        "id": "m1-recruit-label",
+        "content": {
+          "kind": "text",
+          "text": "Recruit",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-recruit"
+      },
+      {
+        "id": "m1-call",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-call-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:phone",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-call"
+      },
+      {
+        "id": "m1-call-label",
+        "content": {
+          "kind": "text",
+          "text": "Call",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-call"
+      },
+      {
+        "id": "m1-task",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-task-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "custom:shared-task",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-task"
+      },
+      {
+        "id": "m1-task-label",
+        "content": {
+          "kind": "text",
+          "text": "Team task",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-task"
+      },
+      {
+        "id": "m1-offer",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-offer-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:mail-check",
+          "shape": "plain"
+        },
+        "tone": "primary",
+        "parentId": "m1-offer"
+      },
+      {
+        "id": "m1-offer-label",
+        "content": {
+          "kind": "text",
+          "text": "Offer",
+          "style": "caption",
+          "align": "center"
+        },
+        "parentId": "m1-offer"
+      },
+      {
+        "id": "m1-arrows",
+        "content": {
+          "kind": "drawing",
+          "width": 1097,
+          "height": 32,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M3 16h42m-12-10 12 10-12 10",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M352 16h42m-12-10 12 10-12 10",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M701 16h42m-12-10 12 10-12 10",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M1050 16h42m-12-10 12 10-12 10",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-focus",
+        "content": {
+          "kind": "shape",
+          "shape": "pill"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m1-half-day",
+        "content": {
+          "kind": "text",
+          "text": "½ day",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-elapsed",
+        "content": {
+          "kind": "drawing",
+          "width": 1000,
+          "height": 48,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 10v26H995V10",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-offer-window",
+        "content": {
+          "kind": "text",
+          "text": "Usually within a week",
+          "style": "caption",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-full-span",
+        "content": {
+          "kind": "drawing",
+          "width": 1406,
+          "height": 48,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M5 10v26H1401V10",
+                "fill": "none",
+                "stroke": "#94a3b8",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-total-time",
+        "content": {
+          "kind": "text",
+          "text": "About 4 weeks",
+          "style": "caption",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "Five steps at a glance",
+        "kind": "key",
+        "states": {
+          "m1-arrows": {
+            "x": 414,
+            "y": 442,
+            "width": 1097,
+            "height": 32,
+            "opacity": 1
+          },
+          "m1-focus": {
+            "x": 212,
+            "y": 694,
+            "width": 100,
+            "height": 8,
+            "opacity": 0
+          },
+          "m1-brief": {
+            "x": 120,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-recruit": {
+            "x": 469,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-call": {
+            "x": 818,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-task": {
+            "x": 1167,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-offer": {
+            "x": 1516,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-brief-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-brief-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-recruit-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-recruit-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-call-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-call-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-task-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-task-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-offer-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-offer-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "Define the role",
+        "kind": "key",
+        "states": {
+          "m1-recruit": {
+            "x": 469,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-call": {
+            "x": 818,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-task": {
+            "x": 1167,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-offer": {
+            "x": 1516,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-arrows": {
+            "x": 414,
+            "y": 442,
+            "width": 1097,
+            "height": 32,
+            "opacity": 0.76
+          },
+          "m1-focus": {
+            "x": 212,
+            "y": 694,
+            "width": 100,
+            "height": 8,
+            "opacity": 1
+          },
+          "m1-brief": {
+            "x": 120,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-brief-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-brief-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-recruit-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-recruit-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-call-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-call-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-task-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-task-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-offer-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-offer-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Post and sort",
+        "kind": "key",
+        "states": {
+          "m1-brief": {
+            "x": 120,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-call": {
+            "x": 818,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-task": {
+            "x": 1167,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-offer": {
+            "x": 1516,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-arrows": {
+            "x": 414,
+            "y": 442,
+            "width": 1097,
+            "height": 32,
+            "opacity": 0.76
+          },
+          "m1-focus": {
+            "x": 561,
+            "y": 694,
+            "width": 100,
+            "height": 8,
+            "opacity": 1
+          },
+          "m1-recruit": {
+            "x": 469,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-brief-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-brief-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-recruit-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-recruit-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-call-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-call-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-task-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-task-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-offer-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-offer-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "Manager call",
+        "kind": "key",
+        "states": {
+          "m1-brief": {
+            "x": 120,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-recruit": {
+            "x": 469,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-task": {
+            "x": 1167,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-offer": {
+            "x": 1516,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-arrows": {
+            "x": 414,
+            "y": 442,
+            "width": 1097,
+            "height": 32,
+            "opacity": 0.76
+          },
+          "m1-focus": {
+            "x": 910,
+            "y": 694,
+            "width": 100,
+            "height": 8,
+            "opacity": 1
+          },
+          "m1-half-day": {
+            "x": 1167,
+            "y": 748,
+            "width": 284,
+            "height": 90,
+            "opacity": 0
+          },
+          "m1-call": {
+            "x": 818,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-brief-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-brief-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-recruit-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-recruit-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-call-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-call-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-task-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-task-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-offer-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-offer-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "Work together",
+        "kind": "key",
+        "states": {
+          "m1-brief": {
+            "x": 120,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-recruit": {
+            "x": 469,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-call": {
+            "x": 818,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-offer": {
+            "x": 1516,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-arrows": {
+            "x": 414,
+            "y": 442,
+            "width": 1097,
+            "height": 32,
+            "opacity": 0.76
+          },
+          "m1-focus": {
+            "x": 1259,
+            "y": 694,
+            "width": 100,
+            "height": 8,
+            "opacity": 1
+          },
+          "m1-half-day": {
+            "x": 1167,
+            "y": 748,
+            "width": 284,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-elapsed": {
+            "x": 1307,
+            "y": 750,
+            "width": 353,
+            "height": 16.944,
+            "opacity": 0
+          },
+          "m1-offer-window": {
+            "x": 1143,
+            "y": 786,
+            "width": 681,
+            "height": 90,
+            "opacity": 0
+          },
+          "m1-task": {
+            "x": 1167,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-brief-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-brief-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-recruit-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-recruit-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-call-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-call-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-task-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-task-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-offer-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-offer-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p6",
+        "title": "Team task to offer",
+        "kind": "key",
+        "states": {
+          "m1-brief": {
+            "x": 120,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-recruit": {
+            "x": 469,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-call": {
+            "x": 818,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.62
+          },
+          "m1-task": {
+            "x": 1167,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 0.8
+          },
+          "m1-arrows": {
+            "x": 414,
+            "y": 442,
+            "width": 1097,
+            "height": 32,
+            "opacity": 0.76
+          },
+          "m1-focus": {
+            "x": 1608,
+            "y": 694,
+            "width": 100,
+            "height": 8,
+            "opacity": 1
+          },
+          "m1-half-day": {
+            "x": 1167,
+            "y": 748,
+            "width": 284,
+            "height": 90,
+            "opacity": 0
+          },
+          "m1-elapsed": {
+            "x": 1307,
+            "y": 750,
+            "width": 353,
+            "height": 16.944,
+            "opacity": 1
+          },
+          "m1-offer-window": {
+            "x": 1143,
+            "y": 786,
+            "width": 681,
+            "height": 90,
+            "opacity": 1
+          },
+          "m1-full-span": {
+            "x": 257,
+            "y": 729,
+            "width": 1406,
+            "height": 48,
+            "opacity": 0,
+            "draw": 0
+          },
+          "m1-total-time": {
+            "x": 630,
+            "y": 786,
+            "width": 660,
+            "height": 100,
+            "opacity": 0
+          },
+          "m1-offer": {
+            "x": 1516,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-brief-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-brief-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-recruit-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-recruit-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-call-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-call-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-task-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-task-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-offer-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-offer-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p7",
+        "title": "The full timeline",
+        "kind": "key",
+        "states": {
+          "m1-arrows": {
+            "x": 414,
+            "y": 442,
+            "width": 1097,
+            "height": 32,
+            "opacity": 1
+          },
+          "m1-focus": {
+            "x": 1608,
+            "y": 694,
+            "width": 100,
+            "height": 8,
+            "opacity": 0
+          },
+          "m1-elapsed": {
+            "x": 1307,
+            "y": 750,
+            "width": 353,
+            "height": 16.944,
+            "opacity": 0
+          },
+          "m1-offer-window": {
+            "x": 1143,
+            "y": 786,
+            "width": 681,
+            "height": 90,
+            "opacity": 0
+          },
+          "m1-full-span": {
+            "x": 257,
+            "y": 729,
+            "width": 1406,
+            "height": 48,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-total-time": {
+            "x": 630,
+            "y": 786,
+            "width": 660,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-brief": {
+            "x": 120,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-recruit": {
+            "x": 469,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-call": {
+            "x": 818,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-task": {
+            "x": 1167,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-offer": {
+            "x": 1516,
+            "y": 330,
+            "width": 284,
+            "height": 340,
+            "opacity": 1
+          },
+          "m1-brief-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-brief-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-recruit-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-recruit-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-call-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-call-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-task-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-task-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          },
+          "m1-offer-icon": {
+            "x": 0.21830985915492956,
+            "y": 0.1411764705882353,
+            "width": 0.5633802816901409,
+            "height": 0.47058823529411764,
+            "opacity": 1
+          },
+          "m1-offer-label": {
+            "x": 0.02464788732394366,
+            "y": 0.6588235294117647,
+            "width": 0.9507042253521126,
+            "height": 0.2647058823529412,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "The hiring sequence",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          },
+          {
+            "id": "m1-b6",
+            "snapshotId": "m1-p6",
+            "speechSegmentId": "m1-s6"
+          },
+          {
+            "id": "m1-b7",
+            "snapshotId": "m1-p7",
+            "speechSegmentId": "m1-s7"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 1.1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-half-day": {
+            "start": 0.45,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t5",
+        "fromSnapshotId": "m1-p5",
+        "toSnapshotId": "m1-p6",
+        "durationSeconds": 1.35,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-half-day": {
+            "start": 0,
+            "end": 0.32
+          },
+          "m1-elapsed": {
+            "start": 0.44,
+            "end": 0.85
+          },
+          "m1-offer-window": {
+            "start": 0.58,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t6",
+        "fromSnapshotId": "m1-p6",
+        "toSnapshotId": "m1-p7",
+        "durationSeconds": 1.45,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-elapsed": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-offer-window": {
+            "start": 0,
+            "end": 0.28
+          },
+          "m1-full-span": {
+            "start": 0.28,
+            "end": 0.9
+          },
+          "m1-total-time": {
+            "start": 0.65,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Every hire at our company goes through the same five steps."
+      },
+      {
+        "id": "m1-s2",
+        "text": "It starts when a manager writes down what the role needs."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Recruiting then posts the job and sorts the applications."
+      },
+      {
+        "id": "m1-s4",
+        "text": "The best candidates get one call with the manager."
+      },
+      {
+        "id": "m1-s5",
+        "text": "After that comes a half day with the team, where they solve a real task together."
+      },
+      {
+        "id": "m1-s6",
+        "text": "And then we make the offer, usually within a week of that day."
+      },
+      {
+        "id": "m1-s7",
+        "text": "From the first note to the offer, it takes about four weeks."
+      }
+    ]
+  },
+  "assets": {
+    "icons": {
+      "post-sort": {
+        "viewBox": "0 0 24 24",
+        "paths": [
+          "M12 20H4V3h10l4 4v3M14 3v5h4M7 8h3M7 12h3",
+          "M13 13h9l-3.5 4v4l-2-1v-3z"
+        ],
+        "strokeWidth": 1.7
+      },
+      "shared-task": {
+        "viewBox": "0 0 24 24",
+        "paths": [
+          "M7 6a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0zM22 6a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0z",
+          "M1.5 14v-1a2.5 2.5 0 0 1 2.5-2.5h2M22.5 14v-1a2.5 2.5 0 0 0-2.5-2.5h-2",
+          "M8 10h8v11H8zM10 16l1.5 1.5L14 15"
+        ],
+        "strokeWidth": 1.7
+      }
+    }
+  }
+}

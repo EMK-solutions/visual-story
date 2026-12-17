@@ -1,0 +1,799 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-payments",
+        "content": {
+          "kind": "drawing",
+          "width": 400,
+          "height": 300,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 111,
+                "width": 254,
+                "height": 147,
+                "rx": 21,
+                "fill": "#172e50",
+                "transform": "rotate(9 207 184)"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 63,
+                "y": 91,
+                "width": 254,
+                "height": 147,
+                "rx": 21,
+                "fill": "#244c85",
+                "transform": "rotate(-8 190 164)"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 53,
+                "y": 65,
+                "width": 294,
+                "height": 163,
+                "rx": 24,
+                "fill": "#3b82f6",
+                "stroke": "#93c5fd",
+                "strokeWidth": 2
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 78,
+                "y": 94,
+                "width": 47,
+                "height": 35,
+                "rx": 8,
+                "fill": "#bfdbfe"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M78 111H125 M101 94V129",
+                "fill": "none",
+                "stroke": "#3b82f6",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M80 185H133 M145 185H173",
+                "fill": "none",
+                "stroke": "#dbeafe",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 292,
+                "cy": 174,
+                "r": 23,
+                "fill": "#60a5fa"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 269,
+                "cy": 174,
+                "r": 23,
+                "fill": "#dbeafe",
+                "fillOpacity": 0.9
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M285 38H308 M296.5 26V50 M328 36L338 26",
+                "fill": "none",
+                "stroke": "#bfdbfe",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-checkout",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:shopping-cart",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-refunds",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:undo-2",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-fraud",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:shield",
+          "shape": "rounded"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "m1-other",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:ellipsis",
+          "shape": "rounded"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "m1-checkout-label",
+        "content": {
+          "kind": "text",
+          "text": "Checkout",
+          "style": "body",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m1-refunds-label",
+        "content": {
+          "kind": "text",
+          "text": "Refunds",
+          "style": "body",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-fraud-label",
+        "content": {
+          "kind": "text",
+          "text": "Fraud",
+          "style": "body",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-other-label",
+        "content": {
+          "kind": "text",
+          "text": "Smaller topics",
+          "style": "body",
+          "align": "center"
+        }
+      },
+      {
+        "id": "m1-customers",
+        "content": {
+          "kind": "drawing",
+          "width": 600,
+          "height": 360,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 4,
+                "width": 592,
+                "height": 352,
+                "rx": 38,
+                "fill": "#132641",
+                "stroke": "#325988",
+                "strokeWidth": 3
+              }
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "fill": "#93c5fd"
+              },
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M69 151V137a41 41 0 0 1 82 0v14z M259 151V137a41 41 0 0 1 82 0v14z M449 151V137a41 41 0 0 1 82 0v14z M69 299V285a41 41 0 0 1 82 0v14z M259 299V285a41 41 0 0 1 82 0v14z M449 299V285a41 41 0 0 1 82 0v14z"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "fill": "#dbeafe"
+              },
+              "children": [
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 110,
+                    "cy": 73,
+                    "r": 22
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 300,
+                    "cy": 73,
+                    "r": 22
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 490,
+                    "cy": 73,
+                    "r": 22
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 110,
+                    "cy": 221,
+                    "r": 22
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 300,
+                    "cy": 221,
+                    "r": 22
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 490,
+                    "cy": 221,
+                    "r": 22
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-reach",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-checkout",
+          "toId": "m1-customers",
+          "arrow": "end",
+          "route": "straight"
+        },
+        "tone": "primary",
+        "look": {
+          "lineWidth": 10
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "The priority",
+        "kind": "key",
+        "states": {
+          "m1-payments": {
+            "x": 440,
+            "y": 150,
+            "width": 1040,
+            "height": 780,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "The work",
+        "kind": "key",
+        "states": {
+          "m1-payments": {
+            "x": 708,
+            "y": 86,
+            "width": 504,
+            "height": 378,
+            "opacity": 1
+          },
+          "m1-checkout": {
+            "x": 222,
+            "y": 512,
+            "width": 240,
+            "height": 240,
+            "opacity": 1
+          },
+          "m1-refunds": {
+            "x": 634,
+            "y": 512,
+            "width": 240,
+            "height": 240,
+            "opacity": 1
+          },
+          "m1-fraud": {
+            "x": 1046,
+            "y": 512,
+            "width": 240,
+            "height": 240,
+            "opacity": 1
+          },
+          "m1-other": {
+            "x": 1493,
+            "y": 547,
+            "width": 170,
+            "height": 170,
+            "opacity": 0.76
+          },
+          "m1-checkout-label": {
+            "x": 174,
+            "y": 780,
+            "width": 336,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-refunds-label": {
+            "x": 586,
+            "y": 780,
+            "width": 336,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-fraud-label": {
+            "x": 998,
+            "y": 780,
+            "width": 336,
+            "height": 100,
+            "opacity": 1
+          },
+          "m1-other-label": {
+            "x": 1378,
+            "y": 780,
+            "width": 400,
+            "height": 90,
+            "opacity": 0.76
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Every customer",
+        "kind": "key",
+        "states": {
+          "m1-payments": {
+            "x": 760,
+            "y": 74,
+            "width": 400,
+            "height": 300,
+            "opacity": 0.55
+          },
+          "m1-checkout": {
+            "x": 137,
+            "y": 377,
+            "width": 410,
+            "height": 410,
+            "opacity": 1
+          },
+          "m1-checkout-label": {
+            "x": 132,
+            "y": 815,
+            "width": 420,
+            "height": 112,
+            "opacity": 1
+          },
+          "m1-customers": {
+            "x": 970,
+            "y": 342,
+            "width": 800,
+            "height": 480,
+            "opacity": 1
+          },
+          "m1-reach": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "The payments priority",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 2.5,
+        "ease": "linear",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m1-payments": {
+            "start": 0,
+            "end": 0.29
+          },
+          "m1-checkout": {
+            "start": 0.21,
+            "end": 0.39
+          },
+          "m1-checkout-label": {
+            "start": 0.21,
+            "end": 0.39
+          },
+          "m1-refunds": {
+            "start": 0.41,
+            "end": 0.57
+          },
+          "m1-refunds-label": {
+            "start": 0.41,
+            "end": 0.57
+          },
+          "m1-fraud": {
+            "start": 0.59,
+            "end": 0.73
+          },
+          "m1-fraud-label": {
+            "start": 0.59,
+            "end": 0.73
+          },
+          "m1-other": {
+            "start": 0.84,
+            "end": 1
+          },
+          "m1-other-label": {
+            "start": 0.84,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 2.5,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m1-payments": {
+            "start": 0,
+            "end": 0.42
+          },
+          "m1-checkout": {
+            "start": 0.04,
+            "end": 0.49
+          },
+          "m1-checkout-label": {
+            "start": 0.04,
+            "end": 0.49
+          },
+          "m1-refunds": {
+            "start": 0,
+            "end": 0.24
+          },
+          "m1-refunds-label": {
+            "start": 0,
+            "end": 0.24
+          },
+          "m1-fraud": {
+            "start": 0,
+            "end": 0.24
+          },
+          "m1-fraud-label": {
+            "start": 0,
+            "end": 0.24
+          },
+          "m1-other": {
+            "start": 0,
+            "end": 0.24
+          },
+          "m1-other-label": {
+            "start": 0,
+            "end": 0.24
+          },
+          "m1-customers": {
+            "start": 0.72,
+            "end": 1
+          },
+          "m1-reach": {
+            "start": 0.68,
+            "end": 0.96
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Payments come first this quarter."
+      },
+      {
+        "id": "m1-s2",
+        "text": "The work covers checkout, refunds and fraud, and a few smaller topics."
+      },
+      {
+        "id": "m1-s3",
+        "text": "Checkout gets the most time, because every customer sees it."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#3b82f6"
+    }
+  },
+  "voice": {
+    "durationSeconds": 12.44,
+    "beats": [
+      {
+        "beatId": "m1-b1",
+        "startSeconds": 0,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 0.4,
+            "endSeconds": 0.93
+          },
+          {
+            "index": 1,
+            "startSeconds": 0.93,
+            "endSeconds": 1.26
+          },
+          {
+            "index": 2,
+            "startSeconds": 1.26,
+            "endSeconds": 1.64
+          },
+          {
+            "index": 3,
+            "startSeconds": 1.64,
+            "endSeconds": 1.98
+          },
+          {
+            "index": 4,
+            "startSeconds": 1.98,
+            "endSeconds": 2.42
+          }
+        ]
+      },
+      {
+        "beatId": "m1-b2",
+        "startSeconds": 2.7199999999999998,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 2.92,
+            "endSeconds": 3.2
+          },
+          {
+            "index": 1,
+            "startSeconds": 3.2,
+            "endSeconds": 3.54
+          },
+          {
+            "index": 2,
+            "startSeconds": 3.54,
+            "endSeconds": 3.98
+          },
+          {
+            "index": 3,
+            "startSeconds": 3.98,
+            "endSeconds": 4.38
+          },
+          {
+            "index": 4,
+            "startSeconds": 4.38,
+            "endSeconds": 4.66
+          },
+          {
+            "index": 5,
+            "startSeconds": 4.66,
+            "endSeconds": 4.78
+          },
+          {
+            "index": 6,
+            "startSeconds": 4.78,
+            "endSeconds": 5.33
+          },
+          {
+            "index": 7,
+            "startSeconds": 5.33,
+            "endSeconds": 5.62
+          },
+          {
+            "index": 8,
+            "startSeconds": 5.62,
+            "endSeconds": 5.81
+          },
+          {
+            "index": 9,
+            "startSeconds": 5.81,
+            "endSeconds": 6.1
+          },
+          {
+            "index": 10,
+            "startSeconds": 6.1,
+            "endSeconds": 6.58
+          },
+          {
+            "index": 11,
+            "startSeconds": 6.58,
+            "endSeconds": 6.97
+          }
+        ],
+        "cues": [
+          {
+            "elementId": "m1-checkout",
+            "startSeconds": 3.78,
+            "endSeconds": 4.38
+          },
+          {
+            "elementId": "m1-checkout-label",
+            "startSeconds": 3.78,
+            "endSeconds": 4.38
+          },
+          {
+            "elementId": "m1-refunds",
+            "startSeconds": 4.18,
+            "endSeconds": 4.779999999999999
+          },
+          {
+            "elementId": "m1-refunds-label",
+            "startSeconds": 4.18,
+            "endSeconds": 4.779999999999999
+          },
+          {
+            "elementId": "m1-fraud",
+            "startSeconds": 4.58,
+            "endSeconds": 5.18
+          },
+          {
+            "elementId": "m1-fraud-label",
+            "startSeconds": 4.58,
+            "endSeconds": 5.18
+          },
+          {
+            "elementId": "m1-other",
+            "startSeconds": 5.8999999999999995,
+            "endSeconds": 6.499999999999999
+          },
+          {
+            "elementId": "m1-other-label",
+            "startSeconds": 5.8999999999999995,
+            "endSeconds": 6.499999999999999
+          }
+        ]
+      },
+      {
+        "beatId": "m1-b3",
+        "startSeconds": 7.27,
+        "words": [
+          {
+            "index": 0,
+            "startSeconds": 7.47,
+            "endSeconds": 7.99
+          },
+          {
+            "index": 1,
+            "startSeconds": 7.99,
+            "endSeconds": 8.33
+          },
+          {
+            "index": 2,
+            "startSeconds": 8.33,
+            "endSeconds": 8.62
+          },
+          {
+            "index": 3,
+            "startSeconds": 8.62,
+            "endSeconds": 8.95
+          },
+          {
+            "index": 4,
+            "startSeconds": 8.95,
+            "endSeconds": 9.52
+          },
+          {
+            "index": 5,
+            "startSeconds": 9.52,
+            "endSeconds": 10
+          },
+          {
+            "index": 6,
+            "startSeconds": 10,
+            "endSeconds": 10.38
+          },
+          {
+            "index": 7,
+            "startSeconds": 10.38,
+            "endSeconds": 10.91
+          },
+          {
+            "index": 8,
+            "startSeconds": 10.91,
+            "endSeconds": 11.24
+          },
+          {
+            "index": 9,
+            "startSeconds": 11.24,
+            "endSeconds": 11.44
+          }
+        ]
+      }
+    ]
+  }
+}

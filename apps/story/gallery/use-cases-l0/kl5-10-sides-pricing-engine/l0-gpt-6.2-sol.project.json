@@ -1,0 +1,1634 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-worksheets",
+        "content": {
+          "kind": "drawing",
+          "width": 1040,
+          "height": 810,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1040,
+                "height": 810,
+                "rx": 46,
+                "fill": "#142238"
+              }
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(109 142) rotate(-9 325 250)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 650,
+                    "height": 500,
+                    "rx": 15,
+                    "fill": "#7890a8"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M50 100H600 M50 160H600 M50 220H600 M50 280H600 M50 340H600 M50 400H600",
+                    "stroke": "#aabccd",
+                    "strokeWidth": 5
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(234 99) rotate(8 325 250)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 650,
+                    "height": 500,
+                    "rx": 15,
+                    "fill": "#aabccd"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M50 100H600 M50 160H600 M50 220H600 M50 280H600 M50 340H600 M50 400H600",
+                    "stroke": "#7890a8",
+                    "strokeWidth": 5
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "attrs": {
+                "transform": "translate(155 182)"
+              },
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 696,
+                    "height": 480,
+                    "rx": 17,
+                    "fill": "#edf4fb"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M17 0H679Q696 0 696 17V73H0V17Q0 0 17 0Z",
+                    "fill": "#28745f"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M50 122H646V431H50Z M50 184H646 M50 246H646 M50 308H646 M50 370H646 M199 122V431 M348 122V431 M497 122V431",
+                    "fill": "none",
+                    "stroke": "#a3b6c8",
+                    "strokeWidth": 4
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M74 153h68m68 62h95m61-62h81m72 124h89m-243 62h93m-235 62h98m-248-62h65m358 62h83",
+                    "stroke": "#546c85",
+                    "strokeWidth": 11,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "ellipse",
+                  "attrs": {
+                    "rx": 68,
+                    "ry": 32,
+                    "cx": 568,
+                    "cy": 276,
+                    "fill": "none",
+                    "stroke": "#d47722",
+                    "strokeWidth": 7
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M367 329l82 21m-80 2 82-22 M523 389l79 26m-80-2 84-23",
+                    "stroke": "#d47722",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M802 646l106-226 20 10-106 226-22 21Z",
+                "fill": "#f3be63"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-guess",
+        "content": {
+          "kind": "drawing",
+          "width": 560,
+          "height": 700,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M82 342L192 231Q202 221 216 221H467Q498 221 498 252V557Q498 588 467 588H216Q202 588 192 578L82 466Q71 455 71 440V367Q71 353 82 342Z",
+                "fill": "#37281f",
+                "stroke": "#f0ae58",
+                "strokeWidth": 9
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 128,
+                "cy": 404,
+                "r": 17,
+                "fill": "#0f172a",
+                "stroke": "#f0ae58",
+                "strokeWidth": 7
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 310,
+                "y": 466,
+                "fill": "#ffd496",
+                "fontSize": 170,
+                "fontWeight": 700,
+                "textAnchor": "middle"
+              },
+              "text": "?"
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 44,
+                    "y": 35,
+                    "width": 120,
+                    "height": 120,
+                    "rx": 16,
+                    "fill": "#273750"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 220,
+                    "y": 35,
+                    "width": 120,
+                    "height": 120,
+                    "rx": 16,
+                    "fill": "#273750"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 396,
+                    "y": 35,
+                    "width": 120,
+                    "height": 120,
+                    "rx": 16,
+                    "fill": "#273750"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M44 75H164 M220 75H340 M396 75H516 M83 22V49 M125 22V49 M259 22V49 M301 22V49 M435 22V49 M477 22V49",
+                    "stroke": "#9fb5ca",
+                    "strokeWidth": 8,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M82 111l15 14 28-29 M258 111l15 14 28-29 M434 111l15 14 28-29",
+                    "fill": "none",
+                    "stroke": "#f0ae58",
+                    "strokeWidth": 7,
+                    "strokeLinecap": "round",
+                    "strokeLinejoin": "round"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-engine",
+        "content": {
+          "kind": "drawing",
+          "width": 730,
+          "height": 730,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 31,
+                "y": 21,
+                "width": 668,
+                "height": 688,
+                "rx": 63,
+                "fill": "#15283e",
+                "stroke": "#365776",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 69,
+                "y": 64,
+                "width": 591,
+                "height": 601,
+                "rx": 39,
+                "fill": "#101d31",
+                "stroke": "#233f5a",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M12 126H138Q193 126 193 181V239Q193 275 229 275H265 M12 365H265 M12 604H138Q193 604 193 549V491Q193 455 229 455H265 M545 365H713",
+                "fill": "none",
+                "stroke": "#355b76",
+                "strokeWidth": 13,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 409,
+                "cy": 365,
+                "r": 153,
+                "fill": "#193653",
+                "stroke": "#4799c8",
+                "strokeWidth": 6
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 409,
+                "cy": 365,
+                "r": 122,
+                "fill": "none",
+                "stroke": "#5fb7e2",
+                "strokeWidth": 4,
+                "strokeDasharray": "4 12"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M329 313h158 M329 365h158 M329 417h158",
+                "stroke": "#7ac9ee",
+                "strokeWidth": 9,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 380,
+                "cy": 313,
+                "r": 15,
+                "fill": "#e0f4ff"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 449,
+                "cy": 365,
+                "r": 15,
+                "fill": "#e0f4ff"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 400,
+                "cy": 417,
+                "r": 15,
+                "fill": "#e0f4ff"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 12,
+                "cy": 126,
+                "r": 11,
+                "fill": "#355b76"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 12,
+                "cy": 365,
+                "r": 11,
+                "fill": "#355b76"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 12,
+                "cy": 604,
+                "r": 11,
+                "fill": "#355b76"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 713,
+                "cy": 365,
+                "r": 11,
+                "fill": "#79d7fb"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-cost",
+        "content": {
+          "kind": "drawing",
+          "width": 630,
+          "height": 218,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 630,
+                "height": 218,
+                "rx": 30,
+                "fill": "#192f46"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M80 52h42v38l23 16v62H57v-62l23-16Z",
+                "fill": "#70d4fa"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 78,
+                "y": 41,
+                "width": 46,
+                "height": 19,
+                "rx": 5,
+                "fill": "#c2efff"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M58 122h87v26H58Z",
+                "fill": "#235379"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 32,
+                "ry": 17,
+                "cx": 177,
+                "cy": 154,
+                "fill": "#e5ad5f"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 32,
+                "ry": 17,
+                "cx": 177,
+                "cy": 142,
+                "fill": "#ffd496"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 240,
+                "y": 131,
+                "fill": "#e8f6ff",
+                "fontSize": 55,
+                "fontWeight": 700
+              },
+              "text": "Unit cost"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-market",
+        "content": {
+          "kind": "drawing",
+          "width": 630,
+          "height": 218,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 630,
+                "height": 218,
+                "rx": 30,
+                "fill": "#192f46"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M47 84l14-27h75l14 27v18H47Z M55 105h87v61H55Z",
+                "fill": "#9bb5d2"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M66 65v31m21-33v33m22-33v33m22-31v31 M81 164v-36h32v36",
+                "stroke": "#233f5a",
+                "strokeWidth": 9
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M128 110l29-30h40v55l-29 24Z",
+                "fill": "#bcb3fb",
+                "stroke": "#192f46",
+                "strokeWidth": 4,
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 184,
+                "cy": 94,
+                "r": 5,
+                "fill": "#192f46"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 240,
+                "y": 131,
+                "fill": "#e8f6ff",
+                "fontSize": 50,
+                "fontWeight": 700
+              },
+              "text": "Rival prices"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-forecast",
+        "content": {
+          "kind": "drawing",
+          "width": 630,
+          "height": 218,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 630,
+                "height": 218,
+                "rx": 30,
+                "fill": "#192f46"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 50,
+                "y": 51,
+                "width": 149,
+                "height": 122,
+                "rx": 15,
+                "fill": "#224963",
+                "stroke": "#73c8ed",
+                "strokeWidth": 5
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M51 84h147 M85 41v24 M163 41v24",
+                "stroke": "#a5dff6",
+                "strokeWidth": 7,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M74 148l31-20 22 8 43-34",
+                "fill": "none",
+                "stroke": "#a5dff6",
+                "strokeWidth": 7,
+                "strokeLinecap": "round",
+                "strokeDasharray": "9 9"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M153 102l18-2-2 18",
+                "fill": "none",
+                "stroke": "#a5dff6",
+                "strokeWidth": 6,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 240,
+                "y": 105,
+                "fill": "#e8f6ff",
+                "fontSize": 48,
+                "fontWeight": 700
+              },
+              "text": "Sales forecast"
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 242,
+                "y": 158,
+                "fill": "#abc7dd",
+                "fontSize": 37
+              },
+              "text": "Next month"
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-feedCost",
+        "content": {
+          "kind": "drawing",
+          "width": 400,
+          "height": 166,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M8 17H274Q326 17 326 72V130Q326 159 361 159H392",
+                "fill": "none",
+                "stroke": "#70d4fa",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 234,
+                "cy": 17,
+                "r": 10,
+                "fill": "#daf6ff"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-feedMarket",
+        "content": {
+          "kind": "drawing",
+          "width": 400,
+          "height": 32,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M8 16H392",
+                "fill": "none",
+                "stroke": "#bcb3fb",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 244,
+                "cy": 16,
+                "r": 10,
+                "fill": "#eeeaff"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-feedForecast",
+        "content": {
+          "kind": "drawing",
+          "width": 400,
+          "height": 166,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M8 149H274Q326 149 326 94V36Q326 5 361 5H392",
+                "fill": "none",
+                "stroke": "#a5dff6",
+                "strokeWidth": 8,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 254,
+                "cy": 149,
+                "r": 10,
+                "fill": "#daf6ff"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-output",
+        "content": {
+          "kind": "drawing",
+          "width": 150,
+          "height": 64,
+          "parts": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M7 32H137 M112 9l25 23-25 23",
+                "fill": "none",
+                "stroke": "#79d7fb",
+                "strokeWidth": 9,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-prices",
+        "content": {
+          "kind": "drawing",
+          "width": 830,
+          "height": 760,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 830,
+                "height": 760,
+                "rx": 38,
+                "fill": "#162b42",
+                "stroke": "#365776",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 62,
+                "y": 96,
+                "fill": "#edf8ff",
+                "fontSize": 51,
+                "fontWeight": 700
+              },
+              "text": "Suggested price"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M48 324H782 M48 523H782",
+                "stroke": "#365776",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M119 157h46v41l24 19v76H95v-76l24-19Z",
+                    "fill": "#70d4fa"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 115,
+                    "y": 147,
+                    "width": 54,
+                    "height": 21,
+                    "rx": 5,
+                    "fill": "#c2efff"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M95 236h94v29H95Z",
+                    "fill": "#235379"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M380 174l45-37h315q20 0 20 20v125q0 20-20 20H425l-57-50v-63Z",
+                    "fill": "#204c6a"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 411,
+                    "cy": 220,
+                    "r": 9,
+                    "fill": "#7dd9fa"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 587,
+                    "y": 253,
+                    "fill": "#edf8ff",
+                    "fontSize": 90,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "$60"
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M95 389h106l14 101H81Z",
+                    "fill": "#bcb3fb"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M122 401v-22a26 26 0 0 1 52 0v22",
+                    "fill": "none",
+                    "stroke": "#ece8ff",
+                    "strokeWidth": 9,
+                    "strokeLinecap": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M380 373l45-37h315q20 0 20 20v125q0 20-20 20H425l-57-50v-63Z",
+                    "fill": "#204c6a"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 411,
+                    "cy": 419,
+                    "r": 9,
+                    "fill": "#7dd9fa"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 587,
+                    "y": 452,
+                    "fill": "#edf8ff",
+                    "fontSize": 90,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "$40"
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M80 580l65-35 65 35v82l-65 37-65-37Z",
+                    "fill": "#e9bd88"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M80 580l65 36 65-36 M145 616v83 M109 564l65 36",
+                    "fill": "none",
+                    "stroke": "#916345",
+                    "strokeWidth": 6,
+                    "strokeLinejoin": "round"
+                  }
+                },
+                {
+                  "tag": "path",
+                  "attrs": {
+                    "d": "M380 572l45-37h315q20 0 20 20v125q0 20-20 20H425l-57-50v-63Z",
+                    "fill": "#204c6a"
+                  }
+                },
+                {
+                  "tag": "circle",
+                  "attrs": {
+                    "cx": 411,
+                    "cy": 618,
+                    "r": 9,
+                    "fill": "#7dd9fa"
+                  }
+                },
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 587,
+                    "y": 651,
+                    "fill": "#edf8ff",
+                    "fontSize": 90,
+                    "fontWeight": 700,
+                    "textAnchor": "middle"
+                  },
+                  "text": "$80"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m1-margin",
+        "content": {
+          "kind": "drawing",
+          "width": 440,
+          "height": 760,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 440,
+                "height": 760,
+                "rx": 38,
+                "fill": "#142d32",
+                "stroke": "#336158",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 48,
+                "y": 96,
+                "fill": "#e3fbef",
+                "fontSize": 51,
+                "fontWeight": 700
+              },
+              "text": "Margin"
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M35 324H405 M35 523H405",
+                "stroke": "#336158",
+                "strokeWidth": 4
+              }
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 48,
+                    "y": 232,
+                    "fill": "#a2efc3",
+                    "fontSize": 76,
+                    "fontWeight": 700
+                  },
+                  "text": "40%"
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 48,
+                    "y": 260,
+                    "width": 344,
+                    "height": 25,
+                    "rx": 12,
+                    "fill": "#365562"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 254,
+                    "y": 260,
+                    "width": 138,
+                    "height": 25,
+                    "rx": 12,
+                    "fill": "#69d9a5"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 48,
+                    "y": 431,
+                    "fill": "#a2efc3",
+                    "fontSize": 76,
+                    "fontWeight": 700
+                  },
+                  "text": "25%"
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 48,
+                    "y": 459,
+                    "width": 344,
+                    "height": 25,
+                    "rx": 12,
+                    "fill": "#365562"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 306,
+                    "y": 459,
+                    "width": 86,
+                    "height": 25,
+                    "rx": 12,
+                    "fill": "#69d9a5"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "g",
+              "children": [
+                {
+                  "tag": "text",
+                  "attrs": {
+                    "x": 48,
+                    "y": 630,
+                    "fill": "#a2efc3",
+                    "fontSize": 76,
+                    "fontWeight": 700
+                  },
+                  "text": "35%"
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 48,
+                    "y": 658,
+                    "width": 344,
+                    "height": 25,
+                    "rx": 12,
+                    "fill": "#365562"
+                  }
+                },
+                {
+                  "tag": "rect",
+                  "attrs": {
+                    "x": 272,
+                    "y": 658,
+                    "width": 120,
+                    "height": 25,
+                    "rx": 12,
+                    "fill": "#69d9a5"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-p1",
+        "title": "The old desk",
+        "kind": "key",
+        "states": {
+          "m1-worksheets": {
+            "x": 94,
+            "y": 135,
+            "width": 1040,
+            "height": 810,
+            "opacity": 1
+          },
+          "m1-guess": {
+            "x": 1240,
+            "y": 206,
+            "width": 560,
+            "height": 700,
+            "opacity": 1
+          },
+          "m1-engine": {
+            "x": 950,
+            "y": 175,
+            "width": 730,
+            "height": 730,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m1-cost": {
+            "x": 190,
+            "y": 192,
+            "width": 630,
+            "height": 218,
+            "opacity": 0,
+            "draw": 1
+          },
+          "m1-feedCost": {
+            "x": 820,
+            "y": 284,
+            "width": 400,
+            "height": 166,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p2",
+        "title": "First signal",
+        "kind": "key",
+        "states": {
+          "m1-worksheets": {
+            "x": 94,
+            "y": 135,
+            "width": 1040,
+            "height": 810,
+            "opacity": 0
+          },
+          "m1-guess": {
+            "x": 1240,
+            "y": 206,
+            "width": 560,
+            "height": 700,
+            "opacity": 0
+          },
+          "m1-engine": {
+            "x": 950,
+            "y": 175,
+            "width": 730,
+            "height": 730,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-cost": {
+            "x": 190,
+            "y": 192,
+            "width": 630,
+            "height": 218,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-feedCost": {
+            "x": 820,
+            "y": 284,
+            "width": 400,
+            "height": 166,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-feedMarket": {
+            "x": 820,
+            "y": 524,
+            "width": 400,
+            "height": 32,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 50,
+          "y": 62,
+          "width": 1800,
+          "height": 1012.5
+        }
+      },
+      {
+        "id": "m1-p3",
+        "title": "Market signal",
+        "kind": "key",
+        "states": {
+          "m1-engine": {
+            "x": 950,
+            "y": 175,
+            "width": 730,
+            "height": 730,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-cost": {
+            "x": 190,
+            "y": 192,
+            "width": 630,
+            "height": 218,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-market": {
+            "x": 190,
+            "y": 431,
+            "width": 630,
+            "height": 218,
+            "opacity": 1
+          },
+          "m1-feedCost": {
+            "x": 820,
+            "y": 284,
+            "width": 400,
+            "height": 166,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-feedMarket": {
+            "x": 820,
+            "y": 524,
+            "width": 400,
+            "height": 32,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-feedForecast": {
+            "x": 820,
+            "y": 630,
+            "width": 400,
+            "height": 166,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 38,
+          "y": 49,
+          "width": 1830,
+          "height": 1029.375
+        }
+      },
+      {
+        "id": "m1-p4",
+        "title": "The completed picture",
+        "kind": "key",
+        "states": {
+          "m1-engine": {
+            "x": 950,
+            "y": 175,
+            "width": 730,
+            "height": 730,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-cost": {
+            "x": 190,
+            "y": 192,
+            "width": 630,
+            "height": 218,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-market": {
+            "x": 190,
+            "y": 431,
+            "width": 630,
+            "height": 218,
+            "opacity": 1
+          },
+          "m1-forecast": {
+            "x": 190,
+            "y": 670,
+            "width": 630,
+            "height": 218,
+            "opacity": 1
+          },
+          "m1-feedCost": {
+            "x": 820,
+            "y": 284,
+            "width": 400,
+            "height": 166,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-feedMarket": {
+            "x": 820,
+            "y": 524,
+            "width": 400,
+            "height": 32,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-feedForecast": {
+            "x": 820,
+            "y": 630,
+            "width": 400,
+            "height": 166,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 8,
+          "y": 10,
+          "width": 1900,
+          "height": 1068.75
+        }
+      },
+      {
+        "id": "m1-p5",
+        "title": "Three products, three tags",
+        "kind": "key",
+        "states": {
+          "m1-engine": {
+            "x": 118,
+            "y": 264,
+            "width": 552,
+            "height": 552,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-output": {
+            "x": 670,
+            "y": 508,
+            "width": 150,
+            "height": 64,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-prices": {
+            "x": 847,
+            "y": 160,
+            "width": 830,
+            "height": 760,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-margin": {
+            "x": 1388,
+            "y": 160,
+            "width": 440,
+            "height": 760,
+            "opacity": 0,
+            "draw": 0
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-p6",
+        "title": "The share left after cost",
+        "kind": "key",
+        "states": {
+          "m1-engine": {
+            "x": 86,
+            "y": 354,
+            "width": 372,
+            "height": 372,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-output": {
+            "x": 458,
+            "y": 523,
+            "width": 80,
+            "height": 34.1333333333,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-prices": {
+            "x": 550,
+            "y": 160,
+            "width": 830,
+            "height": 760,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-margin": {
+            "x": 1388,
+            "y": 160,
+            "width": 440,
+            "height": 760,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-main"
+    ],
+    "scenes": {
+      "m1-main": {
+        "id": "m1-main",
+        "title": "From guesswork to a recommendation",
+        "beats": [
+          {
+            "id": "m1-b1",
+            "snapshotId": "m1-p1",
+            "speechSegmentId": "m1-s1"
+          },
+          {
+            "id": "m1-b2",
+            "snapshotId": "m1-p2",
+            "speechSegmentId": "m1-s2"
+          },
+          {
+            "id": "m1-b3",
+            "snapshotId": "m1-p3",
+            "speechSegmentId": "m1-s3"
+          },
+          {
+            "id": "m1-b4",
+            "snapshotId": "m1-p4",
+            "speechSegmentId": "m1-s4"
+          },
+          {
+            "id": "m1-b5",
+            "snapshotId": "m1-p5",
+            "speechSegmentId": "m1-s5"
+          },
+          {
+            "id": "m1-b6",
+            "snapshotId": "m1-p6",
+            "speechSegmentId": "m1-s6"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-t1",
+        "fromSnapshotId": "m1-p1",
+        "toSnapshotId": "m1-p2",
+        "durationSeconds": 1.25,
+        "ease": "linear",
+        "path": "straight",
+        "timing": {
+          "m1-guess": {
+            "start": 0,
+            "end": 0.4
+          },
+          "m1-engine": {
+            "start": 0.03,
+            "end": 0.43
+          },
+          "m1-worksheets": {
+            "start": 0.43,
+            "end": 0.8
+          },
+          "m1-cost": {
+            "start": 0.46,
+            "end": 0.84
+          },
+          "m1-feedCost": {
+            "start": 0.69,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t2",
+        "fromSnapshotId": "m1-p2",
+        "toSnapshotId": "m1-p3",
+        "durationSeconds": 0.75,
+        "ease": "settle",
+        "timing": {
+          "m1-market": {
+            "start": 0,
+            "end": 0.64
+          },
+          "m1-feedMarket": {
+            "start": 0.35,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t3",
+        "fromSnapshotId": "m1-p3",
+        "toSnapshotId": "m1-p4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "timing": {
+          "m1-forecast": {
+            "start": 0,
+            "end": 0.65
+          },
+          "m1-feedForecast": {
+            "start": 0.32,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t4",
+        "fromSnapshotId": "m1-p4",
+        "toSnapshotId": "m1-p5",
+        "durationSeconds": 1.8,
+        "ease": "arrive",
+        "path": "straight",
+        "timing": {
+          "m1-cost": {
+            "start": 0,
+            "end": 0.25
+          },
+          "m1-market": {
+            "start": 0,
+            "end": 0.25
+          },
+          "m1-forecast": {
+            "start": 0,
+            "end": 0.25
+          },
+          "m1-feedCost": {
+            "start": 0,
+            "end": 0.25
+          },
+          "m1-feedMarket": {
+            "start": 0,
+            "end": 0.25
+          },
+          "m1-feedForecast": {
+            "start": 0,
+            "end": 0.25
+          },
+          "m1-engine": {
+            "start": 0.2,
+            "end": 0.68
+          },
+          "m1-output": {
+            "start": 0.64,
+            "end": 0.82
+          },
+          "m1-prices": {
+            "start": 0.67,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-t5",
+        "fromSnapshotId": "m1-p5",
+        "toSnapshotId": "m1-p6",
+        "durationSeconds": 1.65,
+        "ease": "settle",
+        "timing": {
+          "m1-engine": {
+            "start": 0,
+            "end": 0.55
+          },
+          "m1-output": {
+            "start": 0,
+            "end": 0.55
+          },
+          "m1-prices": {
+            "start": 0,
+            "end": 0.55
+          },
+          "m1-margin": {
+            "start": 0.55,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-s1",
+        "text": "Setting a price used to take days of spreadsheets and guessing."
+      },
+      {
+        "id": "m1-s2",
+        "text": "Now our pricing engine looks at what each product costs us,"
+      },
+      {
+        "id": "m1-s3",
+        "text": "at what our competitors charge,"
+      },
+      {
+        "id": "m1-s4",
+        "text": "and at how much we expect to sell next month."
+      },
+      {
+        "id": "m1-s5",
+        "text": "From all of that, it suggests a price for every product,"
+      },
+      {
+        "id": "m1-s6",
+        "text": "and it shows the margin we would make at that price."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#38bdf8"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+- **Few colours, each with a meaning.** Red and orange are a problem, green a success, grey "not the point". Text stands out clearly from what it lies on.

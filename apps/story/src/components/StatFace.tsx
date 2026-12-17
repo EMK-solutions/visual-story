@@ -1,14 +1,15 @@
-import { STAT_CAPTION_FONT, STAT_NUMBER_FONT, STAT_SIDE, formatStat, statHeight, type StatContent } from '@visual-flow/story-core';
+import { STAT_CAPTION_FONT, STAT_NUMBER_FONT, STAT_SIDE, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
 
 /** Space between the number and its caption, at the natural size of a stat that follows its box. */
-const GAP = 8;
+const GAP = 18;
 const CAPTION_LINE = 1.15;
 /** Type sizes of one that does not. */
-const FIXED = { number: 112, caption: 34, side: 44, gap: 8 };
+const FIXED = { number: 112, caption: 34, side: 44, gap: 16 };
 
 /**
- * A large number and its label. With `content.sizedBy` the type follows `height`, the box
- * the number is drawn in (`measureStat` in story-core gives the proportions), and the
+ * A large number and its label. With `content.sizedBy` the type follows the box the number is
+ * drawn in, `width` and `height`, and fits it both ways (`statFit` in story-core); its label takes
+ * two lines when that lets it be larger. The
  * number counts up from 0 while `counted` runs from 0 to 1; without it the sizes are fixed.
  */
 export function StatFace({
@@ -17,6 +18,8 @@ export function StatFace({
   muted,
   value,
   counted = 1,
+  countFrom = 0,
+  width,
   height,
 }: {
   content: StatContent;
@@ -27,31 +30,37 @@ export function StatFace({
   value?: number;
   /** Share of the number it has counted up to. */
   counted?: number;
+  /** Where the count starts: 0 counts up, a number above the value counts down. */
+  countFrom?: number;
+  /** Width of the box in design pixels, as `height`. Omitted: the height alone sets the type. */
+  width?: number;
   /** Height of the box in design pixels, before the box is scaled on its way to another one. */
   height?: number;
 }) {
   const final = value ?? content.value;
-  const shown = formatStat(content, final * counted);
+  const shown = formatStat(content, countFrom + (final - countFrom) * counted);
+  // A number that will count up from 0 is not seen before it starts: no long 0. One that starts elsewhere shows where it starts.
+  const digits = counted <= 0 && countFrom === 0 ? ('hidden' as const) : ('visible' as const);
   if (content.sizedBy !== 'box' || height === undefined) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: FIXED.gap, width: '100%', padding: `0 ${FIXED.side}px`, boxSizing: 'border-box' }}>
-        <span style={{ fontSize: FIXED.number, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{shown}</span>
+        <span style={{ fontSize: FIXED.number, fontWeight: 750, color: accent, lineHeight: 1, fontVariantNumeric: 'tabular-nums', visibility: digits }}>{shown}</span>
         <span style={{ fontSize: FIXED.caption, fontWeight: 600, color: muted }}>{content.label}</span>
       </div>
     );
   }
-  const scale = height / statHeight(content);
+  const { scale, lines } = statFit(content, width, height);
   const caption = STAT_CAPTION_FONT * scale;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: GAP * scale, width: '100%', height: '100%', padding: `0 ${STAT_SIDE * scale}px`, boxSizing: 'border-box', textAlign: 'center' }}>
       {/* The number in its final width sets the box, so the digits that come do not move it. */}
       <span style={{ display: 'grid', fontSize: STAT_NUMBER_FONT * scale, fontWeight: 750, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
         <span aria-hidden style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{formatStat(content, final)}</span>
-        <span style={{ gridArea: '1 / 1', color: accent }}>{shown}</span>
+        <span style={{ gridArea: '1 / 1', color: accent, visibility: digits }}>{shown}</span>
       </span>
       {/* With room for two lines a caption of one keeps it too, so the numbers of a row stand on one line. */}
-      {content.label || content.labelLines ? (
-        <span style={{ fontSize: caption, lineHeight: CAPTION_LINE, fontWeight: 600, color: muted, ...(content.labelLines ? { minHeight: caption * CAPTION_LINE * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }) }}>{content.label}</span>
+      {content.label || lines === 2 ? (
+        <span style={{ fontSize: caption, lineHeight: CAPTION_LINE, fontWeight: 600, color: muted, ...(lines === 2 ? { minHeight: caption * CAPTION_LINE * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }) }}>{content.label}</span>
       ) : null}
     </div>
   );

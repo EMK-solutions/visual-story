@@ -1,0 +1,1060 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-marketing",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-marketing-icon",
+          "titleId": "m1-marketing-title",
+          "surface": "none",
+          "width": 235
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m1-marketing-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:megaphone"
+        },
+        "tone": "accent",
+        "parentId": "m1-marketing"
+      },
+      {
+        "id": "m1-marketing-title",
+        "content": {
+          "kind": "text",
+          "text": "Marketing",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-marketing"
+      },
+      {
+        "id": "m1-sales",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-sales-icon",
+          "titleId": "m1-sales-title",
+          "surface": "none",
+          "width": 235
+        }
+      },
+      {
+        "id": "m1-sales-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:handshake"
+        },
+        "parentId": "m1-sales"
+      },
+      {
+        "id": "m1-sales-title",
+        "content": {
+          "kind": "text",
+          "text": "Sales",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-sales"
+      },
+      {
+        "id": "m1-operations",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-operations-icon",
+          "titleId": "m1-operations-title",
+          "surface": "none",
+          "width": 235
+        }
+      },
+      {
+        "id": "m1-operations-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:settings"
+        },
+        "parentId": "m1-operations"
+      },
+      {
+        "id": "m1-operations-title",
+        "content": {
+          "kind": "text",
+          "text": "Operations",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-operations"
+      },
+      {
+        "id": "m1-finance",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-finance-icon",
+          "titleId": "m1-finance-title",
+          "surface": "none",
+          "width": 235
+        }
+      },
+      {
+        "id": "m1-finance-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:wallet"
+        },
+        "parentId": "m1-finance"
+      },
+      {
+        "id": "m1-finance-title",
+        "content": {
+          "kind": "text",
+          "text": "Finance",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-finance"
+      },
+      {
+        "id": "m2-pr-line",
+        "content": {
+          "kind": "connector",
+          "fromId": "m2-pr-card",
+          "toId": "m2-manager-card",
+          "arrow": "end",
+          "route": "straight"
+        },
+        "tone": "neutral",
+        "look": {
+          "lineWidth": 6
+        }
+      },
+      {
+        "id": "m2-research-line",
+        "content": {
+          "kind": "connector",
+          "fromId": "m2-research-card",
+          "toId": "m2-manager-card",
+          "arrow": "end",
+          "route": "straight"
+        },
+        "tone": "neutral",
+        "look": {
+          "lineWidth": 6
+        }
+      },
+      {
+        "id": "m2-campaigns-line",
+        "content": {
+          "kind": "connector",
+          "fromId": "m2-campaigns-card",
+          "toId": "m2-manager-card",
+          "arrow": "end",
+          "route": "straight"
+        },
+        "tone": "neutral",
+        "look": {
+          "lineWidth": 6
+        }
+      },
+      {
+        "id": "m2-manager-card",
+        "content": {
+          "kind": "drawing",
+          "width": 640,
+          "height": 250,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 4,
+                "width": 632,
+                "height": 242,
+                "rx": 32,
+                "fill": "#312e81",
+                "stroke": "#a5b4fc",
+                "strokeWidth": 4
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-marketing-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:megaphone",
+          "shape": "circle"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m2-manager",
+        "content": {
+          "kind": "text",
+          "text": "Manager",
+          "style": "title",
+          "align": "left"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-pr-card",
+        "content": {
+          "kind": "drawing",
+          "width": 520,
+          "height": 172,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 3,
+                "width": 514,
+                "height": 166,
+                "rx": 26,
+                "fill": "#172554",
+                "stroke": "#60a5fa",
+                "strokeWidth": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-research-card",
+        "content": {
+          "kind": "drawing",
+          "width": 520,
+          "height": 172,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 3,
+                "width": 514,
+                "height": 166,
+                "rx": 26,
+                "fill": "#172554",
+                "stroke": "#60a5fa",
+                "strokeWidth": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-campaigns-card",
+        "content": {
+          "kind": "drawing",
+          "width": 520,
+          "height": 172,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 3,
+                "width": 514,
+                "height": 166,
+                "rx": 26,
+                "fill": "#172554",
+                "stroke": "#60a5fa",
+                "strokeWidth": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-pr",
+        "content": {
+          "kind": "text",
+          "text": "Public relations",
+          "style": "body",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-research",
+        "content": {
+          "kind": "text",
+          "text": "Market research",
+          "style": "body",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      },
+      {
+        "id": "m2-campaigns",
+        "content": {
+          "kind": "text",
+          "text": "Marketing campaigns",
+          "style": "body",
+          "align": "center"
+        },
+        "look": {
+          "weight": "bold"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "Marketing",
+        "kind": "interim",
+        "states": {
+          "m1-marketing": {
+            "x": 96,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-marketing-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-marketing-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-sales": {
+            "x": 538,
+            "y": 585.8451063829788,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 0
+          },
+          "m1-sales-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-sales-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "Sales",
+        "kind": "interim",
+        "states": {
+          "m1-marketing": {
+            "x": 96,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-sales": {
+            "x": 538,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-marketing-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-marketing-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-sales-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-sales-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-operations": {
+            "x": 980,
+            "y": 585.8451063829788,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 0
+          },
+          "m1-operations-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-operations-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Operations",
+        "kind": "interim",
+        "states": {
+          "m1-marketing": {
+            "x": 96,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-sales": {
+            "x": 538,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-operations": {
+            "x": 980,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-marketing-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-marketing-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-sales-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-sales-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-operations-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-operations-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-finance": {
+            "x": 1422,
+            "y": 585.8451063829788,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 0
+          },
+          "m1-finance-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-finance-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "Finance",
+        "states": {
+          "m1-marketing": {
+            "x": 96,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-sales": {
+            "x": 538,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-operations": {
+            "x": 980,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-finance": {
+            "x": 1422,
+            "y": 310.77446808510643,
+            "width": 402,
+            "height": 458.45106382978724,
+            "opacity": 1
+          },
+          "m1-marketing-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-marketing-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-sales-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-sales-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-operations-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-operations-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-finance-icon": {
+            "x": 0.24468085106382978,
+            "y": 0.1044776119402985,
+            "width": 0.5106382978723404,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-finance-title": {
+            "x": 0.10212765957446808,
+            "y": 0.6567164179104478,
+            "width": 0.7957446808510639,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p1",
+        "title": "Public relations reports up",
+        "kind": "key",
+        "states": {
+          "m2-manager-card": {
+            "x": 3760,
+            "y": 156,
+            "width": 640,
+            "height": 250,
+            "opacity": 1
+          },
+          "m2-marketing-icon": {
+            "x": 3825,
+            "y": 216,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "m2-manager": {
+            "x": 3987,
+            "y": 208,
+            "width": 353,
+            "height": 146,
+            "opacity": 1
+          },
+          "m2-pr-card": {
+            "x": 3820,
+            "y": 720,
+            "width": 520,
+            "height": 172,
+            "opacity": 1
+          },
+          "m2-pr": {
+            "x": 3834,
+            "y": 760,
+            "width": 492,
+            "height": 92,
+            "opacity": 1
+          },
+          "m2-pr-line": {
+            "x": 3120,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p2",
+        "title": "Market research joins",
+        "kind": "key",
+        "states": {
+          "m2-manager-card": {
+            "x": 3760,
+            "y": 156,
+            "width": 640,
+            "height": 250,
+            "opacity": 1
+          },
+          "m2-marketing-icon": {
+            "x": 3825,
+            "y": 216,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "m2-manager": {
+            "x": 3987,
+            "y": 208,
+            "width": 353,
+            "height": 146,
+            "opacity": 1
+          },
+          "m2-pr-card": {
+            "x": 3224,
+            "y": 720,
+            "width": 520,
+            "height": 172,
+            "opacity": 1
+          },
+          "m2-pr": {
+            "x": 3238,
+            "y": 760,
+            "width": 492,
+            "height": 92,
+            "opacity": 1
+          },
+          "m2-pr-line": {
+            "x": 3120,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m2-research-card": {
+            "x": 3820,
+            "y": 720,
+            "width": 520,
+            "height": 172,
+            "opacity": 1
+          },
+          "m2-research": {
+            "x": 3834,
+            "y": 760,
+            "width": 492,
+            "height": 92,
+            "opacity": 1
+          },
+          "m2-research-line": {
+            "x": 3120,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p3",
+        "title": "Campaigns completes the team",
+        "kind": "key",
+        "states": {
+          "m2-manager-card": {
+            "x": 3760,
+            "y": 156,
+            "width": 640,
+            "height": 250,
+            "opacity": 1
+          },
+          "m2-marketing-icon": {
+            "x": 3825,
+            "y": 216,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "m2-manager": {
+            "x": 3987,
+            "y": 208,
+            "width": 353,
+            "height": 146,
+            "opacity": 1
+          },
+          "m2-pr-card": {
+            "x": 3224,
+            "y": 720,
+            "width": 520,
+            "height": 172,
+            "opacity": 1
+          },
+          "m2-pr": {
+            "x": 3238,
+            "y": 760,
+            "width": 492,
+            "height": 92,
+            "opacity": 1
+          },
+          "m2-pr-line": {
+            "x": 3120,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m2-research-card": {
+            "x": 3820,
+            "y": 720,
+            "width": 520,
+            "height": 172,
+            "opacity": 1
+          },
+          "m2-research": {
+            "x": 3834,
+            "y": 760,
+            "width": 492,
+            "height": 92,
+            "opacity": 1
+          },
+          "m2-research-line": {
+            "x": 3120,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m2-campaigns-card": {
+            "x": 4416,
+            "y": 720,
+            "width": 520,
+            "height": 172,
+            "opacity": 1
+          },
+          "m2-campaigns": {
+            "x": 4426,
+            "y": 760,
+            "width": 500,
+            "height": 92,
+            "opacity": 1
+          },
+          "m2-campaigns-line": {
+            "x": 3120,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1",
+      "m2-main"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "Four departments",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Marketing reporting lines",
+        "beats": [
+          {
+            "id": "m2-b1",
+            "snapshotId": "m2-p1",
+            "speechSegmentId": "m2-s5"
+          },
+          {
+            "id": "m2-b2",
+            "snapshotId": "m2-p2",
+            "speechSegmentId": "m2-s6"
+          },
+          {
+            "id": "m2-b3",
+            "snapshotId": "m2-p3",
+            "speechSegmentId": "m2-s7"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "m2-t1",
+        "fromSnapshotId": "m2-p1",
+        "toSnapshotId": "m2-p2",
+        "durationSeconds": 1.1,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m2-pr-card": {
+            "start": 0,
+            "end": 0.52
+          },
+          "m2-pr": {
+            "start": 0,
+            "end": 0.52
+          },
+          "m2-research-card": {
+            "start": 0.53,
+            "end": 0.87
+          },
+          "m2-research": {
+            "start": 0.53,
+            "end": 0.87
+          },
+          "m2-research-line": {
+            "start": 0.72,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-t2",
+        "fromSnapshotId": "m2-p2",
+        "toSnapshotId": "m2-p3",
+        "durationSeconds": 0.85,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m2-campaigns-card": {
+            "start": 0,
+            "end": 0.65
+          },
+          "m2-campaigns": {
+            "start": 0,
+            "end": 0.65
+          },
+          "m2-campaigns-line": {
+            "start": 0.35,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-mixed-story-1-s4",
+        "toSnapshotId": "m2-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "Marketing."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "Sales."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "Operations."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "Finance."
+      },
+      {
+        "id": "m2-s5",
+        "text": "Public relations reports to the manager."
+      },
+      {
+        "id": "m2-s6",
+        "text": "Market research reports to the manager."
+      },
+      {
+        "id": "m2-s7",
+        "text": "Marketing campaigns reports to the manager."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#3b82f6"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "GAL-UCL-10",
+  "title": "Support team: one week in numbers",
+  "group": "Use cases L0 (new words)",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A new story for round 2 of L0, chosen because it fits plain shapes and icons more than drawings.",
+  "style": "Dashboard look for a weekly team update: four figures in a tidy grid with small icons, one colour for what got better and one for what needs work.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0",
+      "label": "Mixed, l0",
+      "style": "cinematic",
+      "file": "l0-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0, test-runs/mixed/new-support-week-l0-gpt-6.2-sol-2026-12-15T22-25-22.045Z.json"
+    }
+  ]
+}

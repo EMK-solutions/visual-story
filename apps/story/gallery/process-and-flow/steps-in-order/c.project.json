@@ -1,0 +1,748 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "theme": {
+    "palette": {
+      "primary": "#2563eb",
+      "accent": "#f59e0b",
+      "neutral": "#64748b",
+      "surface": "#f8fafc",
+      "ink": "#0f172a",
+      "positive": "#10b981",
+      "warning": "#d9a05b"
+    }
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Every order goes through four steps."
+      },
+      {
+        "id": "s2",
+        "text": "The customer pays online."
+      },
+      {
+        "id": "s3",
+        "text": "The warehouse picks the items."
+      },
+      {
+        "id": "s4",
+        "text": "A courier collects the parcel."
+      },
+      {
+        "id": "s5",
+        "text": "And the customer gets a tracking link."
+      }
+    ]
+  },
+  "story": {
+    "id": "gal-flow-01-c",
+    "elements": [
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "Every order, 4 steps",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "step-1",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:credit-card",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "step-2",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:warehouse",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "step-3",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:truck",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "step-4",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:map-pin",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "label-1",
+        "content": {
+          "kind": "text",
+          "text": "Pay online",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "label-2",
+        "content": {
+          "kind": "text",
+          "text": "Pick items",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "label-3",
+        "content": {
+          "kind": "text",
+          "text": "Courier",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "label-4",
+        "content": {
+          "kind": "text",
+          "text": "Tracking",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "path-1",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 455,
+              "y": 550
+            },
+            {
+              "x": 625,
+              "y": 550
+            }
+          ]
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "path-2",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 875,
+              "y": 550
+            },
+            {
+              "x": 1045,
+              "y": 550
+            }
+          ]
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "path-3",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 1295,
+              "y": 550
+            },
+            {
+              "x": 1465,
+              "y": 550
+            }
+          ]
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "parcel",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:package",
+          "shape": "plain"
+        },
+        "tone": "accent"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "steps",
+        "title": "Four steps",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 210,
+            "y": 110,
+            "width": 1500,
+            "height": 160,
+            "opacity": 1
+          },
+          "step-1": {
+            "x": 210,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "step-2": {
+            "x": 630,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "step-3": {
+            "x": 1050,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "step-4": {
+            "x": 1470,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "path-1": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          },
+          "path-2": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          },
+          "path-3": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          },
+          "parcel": {
+            "x": 40,
+            "y": 250,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "at-1",
+        "title": "Pay online",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 460,
+            "y": 50,
+            "width": 1000,
+            "height": 100,
+            "opacity": 1
+          },
+          "step-1": {
+            "x": 180,
+            "y": 400,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "step-2": {
+            "x": 630,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "step-3": {
+            "x": 1050,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "step-4": {
+            "x": 1470,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "label-1": {
+            "x": 130,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "path-1": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          },
+          "path-2": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          },
+          "path-3": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          },
+          "parcel": {
+            "x": 270,
+            "y": 250,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "at-2",
+        "title": "Pick items",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 460,
+            "y": 50,
+            "width": 1000,
+            "height": 100,
+            "opacity": 1
+          },
+          "step-1": {
+            "x": 210,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 1
+          },
+          "step-2": {
+            "x": 600,
+            "y": 400,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "step-3": {
+            "x": 1050,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "step-4": {
+            "x": 1470,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "label-1": {
+            "x": 130,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "label-2": {
+            "x": 550,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "path-1": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "path-2": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          },
+          "path-3": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          },
+          "parcel": {
+            "x": 690,
+            "y": 250,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "at-3",
+        "title": "Courier",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 460,
+            "y": 50,
+            "width": 1000,
+            "height": 100,
+            "opacity": 1
+          },
+          "step-1": {
+            "x": 210,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 1
+          },
+          "step-2": {
+            "x": 630,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 1
+          },
+          "step-3": {
+            "x": 1020,
+            "y": 400,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "step-4": {
+            "x": 1470,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 0.45
+          },
+          "label-1": {
+            "x": 130,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "label-2": {
+            "x": 550,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "label-3": {
+            "x": 970,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "path-1": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "path-2": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "path-3": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0
+          },
+          "parcel": {
+            "x": 1110,
+            "y": 250,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "at-4",
+        "title": "Tracking",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 460,
+            "y": 50,
+            "width": 1000,
+            "height": 100,
+            "opacity": 1
+          },
+          "step-1": {
+            "x": 210,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 1
+          },
+          "step-2": {
+            "x": 630,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 1
+          },
+          "step-3": {
+            "x": 1050,
+            "y": 430,
+            "width": 240,
+            "height": 240,
+            "opacity": 1
+          },
+          "step-4": {
+            "x": 1440,
+            "y": 400,
+            "width": 300,
+            "height": 300,
+            "opacity": 1
+          },
+          "label-1": {
+            "x": 130,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "label-2": {
+            "x": 550,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "label-3": {
+            "x": 970,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "label-4": {
+            "x": 1390,
+            "y": 715,
+            "width": 400,
+            "height": 100,
+            "opacity": 1
+          },
+          "path-1": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "path-2": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "path-3": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "parcel": {
+            "x": 1530,
+            "y": 250,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          }
+        }
+      }
+    ],
+    "sceneIds": [
+      "main"
+    ],
+    "scenes": {
+      "main": {
+        "id": "main",
+        "title": "Order",
+        "beats": [
+          {
+            "id": "beat-steps",
+            "snapshotId": "steps",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "beat-at-1",
+            "snapshotId": "at-1",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "beat-at-2",
+            "snapshotId": "at-2",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "beat-at-3",
+            "snapshotId": "at-3",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "beat-at-4",
+            "snapshotId": "at-4",
+            "speechSegmentId": "s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "steps-to-at-1",
+        "fromSnapshotId": "steps",
+        "toSnapshotId": "at-1",
+        "durationSeconds": 1.3,
+        "ease": "settle",
+        "path": "arc",
+        "timing": {
+          "parcel": {
+            "start": 0,
+            "end": 0.8
+          },
+          "label-1": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "at-1-to-at-2",
+        "fromSnapshotId": "at-1",
+        "toSnapshotId": "at-2",
+        "durationSeconds": 1.3,
+        "ease": "settle",
+        "path": "arc",
+        "timing": {
+          "parcel": {
+            "start": 0,
+            "end": 0.8
+          },
+          "path-1": {
+            "start": 0,
+            "end": 0.7
+          },
+          "label-2": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "at-2-to-at-3",
+        "fromSnapshotId": "at-2",
+        "toSnapshotId": "at-3",
+        "durationSeconds": 1.3,
+        "ease": "settle",
+        "path": "arc",
+        "timing": {
+          "parcel": {
+            "start": 0,
+            "end": 0.8
+          },
+          "path-2": {
+            "start": 0,
+            "end": 0.7
+          },
+          "label-3": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "at-3-to-at-4",
+        "fromSnapshotId": "at-3",
+        "toSnapshotId": "at-4",
+        "durationSeconds": 1.3,
+        "ease": "settle",
+        "path": "arc",
+        "timing": {
+          "parcel": {
+            "start": 0,
+            "end": 0.8
+          },
+          "path-3": {
+            "start": 0,
+            "end": 0.7
+          },
+          "label-4": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      }
+    ]
+  }
+}

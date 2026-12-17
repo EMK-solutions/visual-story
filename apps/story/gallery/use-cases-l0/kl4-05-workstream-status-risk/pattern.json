@@ -1,0 +1,18 @@
+{
+  "id": "GAL-UCL-01",
+  "title": "Migration status",
+  "group": "Use cases L0 (new words)",
+  "phase": "MX",
+  "useCase": "kl4-05-workstream-status-risk",
+  "about": "The same facts as the use case, written as a presenter would say them, with no layout words. The old words stay in gallery/use-cases/kl4-05-workstream-status-risk/.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0",
+      "label": "Mixed, l0",
+      "style": "cinematic",
+      "file": "l0-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0, test-runs/mixed/kl4-05-workstream-status-risk-l0-gpt-6.2-sol-2026-12-15T21-16-02.629Z.json"
+    }
+  ]
+}

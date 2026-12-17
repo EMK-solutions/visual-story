@@ -1,0 +1,19 @@
+{
+  "id": "GAL-BIZ-18",
+  "title": "The four stages of a release",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "Words written for one of the move helpers (fill, open, move), to see whether the model takes it.",
+  "style": "Engineering all-hands: four stages in a row, one stage opened into its parts, plain shapes and icons, little text.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0-by-content-helperwords",
+      "label": "Mixed, l0-by-content-helperwords",
+      "style": "cinematic",
+      "file": "l0-by-content-helperwords-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content-helperwords, test-runs/mixed/release-stages-l0-by-content-helperwords-gpt-6.2-sol-2026-12-16T21-07-07.565Z.json"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "GAL-BIZ-09",
+  "title": "Sprint review",
+  "group": "Business",
+  "phase": "MX",
+  "useCase": null,
+  "about": "A recurring business presentation, written as a presenter would say it, with every figure in the words.",
+  "style": "Engineering sprint review: done against committed, the shipped items as a short list, then six sprints as bars with this one highlighted. Plain and factual.",
+  "words": "words.narration.md",
+  "versions": [
+    {
+      "id": "l0-by-content-helpers",
+      "label": "Mixed, l0-by-content-helpers",
+      "style": "cinematic",
+      "file": "l0-by-content-helpers-gpt-6.2-sol.project.json",
+      "source": "gpt-6.2-sol, mixed-run l0-by-content-helpers, test-runs/mixed/sprint-review-l0-by-content-helpers-gpt-6.2-sol-2026-12-16T20-31-34.644Z.json"
+    }
+  ]
+}

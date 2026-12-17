@@ -121,7 +121,7 @@ Each adapter returns the same `ChatFn` (`(messages) → text`) that the story-co
 | Anthropic | `@anthropic-ai/sdk` | `output_config.format` (JSON schema) | Adaptive thinking; refusal fallback `"default"`; prompt caching on the guide and catalogue |
 | OpenAI | `openai` | JSON schema output, strict mode | Strict mode wants every field required plus `additionalProperties: false`, so the adapter rewrites optional fields as nullable (the same trick as for Ollama today) |
 | Google | `@google/genai` | `responseMimeType: application/json` plus a response schema | Gemini accepts a subset of JSON Schema; the adapter drops what it can't take, and story-core's own checker still validates every reply |
-| Ollama | none (HTTP, as today) | `format` (JSON schema) | Qwen-only workarounds stay in this adapter |
+| Ollama | none (HTTP, as today) | `format` (JSON schema) | Qwen-only workarounds stay in this adapter. `Parked` since 2026-12-17: kept runnable, no further work ([report](./plans/mixed-mode/local-model-qwen.md)) |
 
 **Keys and config** (`apps/story/.env.local`, never committed; placeholders in `.env.example`):
 

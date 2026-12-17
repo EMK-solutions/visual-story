@@ -1,0 +1,1532 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "mixed-story",
+    "elements": [
+      {
+        "id": "m1-ai-media-library",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-ai-media-library-icon",
+          "titleId": "m1-ai-media-library-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 347
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "m1-ai-media-library-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:layers"
+        },
+        "tone": "accent",
+        "parentId": "m1-ai-media-library"
+      },
+      {
+        "id": "m1-ai-media-library-title",
+        "content": {
+          "kind": "text",
+          "text": "AI Media Library",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-ai-media-library"
+      },
+      {
+        "id": "m1-detect-faces",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-detect-faces-icon",
+          "titleId": "m1-detect-faces-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 300
+        }
+      },
+      {
+        "id": "m1-detect-faces-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:scan-face"
+        },
+        "parentId": "m1-detect-faces"
+      },
+      {
+        "id": "m1-detect-faces-title",
+        "content": {
+          "kind": "text",
+          "text": "Detect faces",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-detect-faces"
+      },
+      {
+        "id": "m1-find-media",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-find-media-icon",
+          "titleId": "m1-find-media-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 300
+        }
+      },
+      {
+        "id": "m1-find-media-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:search"
+        },
+        "parentId": "m1-find-media"
+      },
+      {
+        "id": "m1-find-media-title",
+        "content": {
+          "kind": "text",
+          "text": "Find media",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-find-media"
+      },
+      {
+        "id": "m1-analyze-media",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-analyze-media-icon",
+          "titleId": "m1-analyze-media-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 300
+        }
+      },
+      {
+        "id": "m1-analyze-media-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:chart-line"
+        },
+        "parentId": "m1-analyze-media"
+      },
+      {
+        "id": "m1-analyze-media-title",
+        "content": {
+          "kind": "text",
+          "text": "Analyze media",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-analyze-media"
+      },
+      {
+        "id": "m1-extract-data",
+        "content": {
+          "kind": "card",
+          "variant": "icon-top",
+          "iconId": "m1-extract-data-icon",
+          "titleId": "m1-extract-data-title",
+          "iconShape": "plain",
+          "surface": "none",
+          "width": 300
+        }
+      },
+      {
+        "id": "m1-extract-data-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:file-text"
+        },
+        "parentId": "m1-extract-data"
+      },
+      {
+        "id": "m1-extract-data-title",
+        "content": {
+          "kind": "text",
+          "text": "Extract data",
+          "tone": "dark",
+          "style": "title"
+        },
+        "parentId": "m1-extract-data"
+      },
+      {
+        "id": "m1-ai-media-library--detect-faces",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-ai-media-library",
+          "toId": "m1-detect-faces",
+          "arrow": "end"
+        }
+      },
+      {
+        "id": "m1-ai-media-library--find-media",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-ai-media-library",
+          "toId": "m1-find-media",
+          "arrow": "end"
+        }
+      },
+      {
+        "id": "m1-ai-media-library--analyze-media",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-ai-media-library",
+          "toId": "m1-analyze-media",
+          "arrow": "end"
+        }
+      },
+      {
+        "id": "m1-ai-media-library--extract-data",
+        "content": {
+          "kind": "connector",
+          "fromId": "m1-ai-media-library",
+          "toId": "m1-extract-data",
+          "arrow": "end"
+        }
+      },
+      {
+        "id": "m2-photo",
+        "content": {
+          "kind": "drawing",
+          "width": 400,
+          "height": 300,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 400,
+                "height": 300,
+                "rx": 22,
+                "fill": "url(#sky)"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 306,
+                "cy": 88,
+                "r": 53,
+                "fill": "#65a3a9",
+                "opacity": 0.32
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M77 278 C88 230 129 209 175 205 H225 C272 209 310 230 324 278 Z",
+                "fill": "#8871d7"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 181,
+                "y": 179,
+                "width": 38,
+                "height": 44,
+                "rx": 15,
+                "fill": "#bb765e"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 49,
+                "ry": 64,
+                "cx": 200,
+                "cy": 132,
+                "fill": "#dc9e7f"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M151 137 C134 103 155 62 185 58 C227 45 256 74 251 119 C225 105 213 92 209 83 C191 102 178 112 151 117 Z",
+                "fill": "#232039"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M174 131 h7 M219 131 h7 M187 160 Q200 172 214 160",
+                "fill": "none",
+                "stroke": "#573646",
+                "strokeWidth": 4,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M134 80 V55 H160 M240 55 H266 V80 M266 171 V196 H240 M160 196 H134 V171",
+                "fill": "none",
+                "stroke": "#67e8f9",
+                "strokeWidth": 4,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ],
+          "gradients": [
+            {
+              "id": "sky",
+              "kind": "linear",
+              "x1": 0,
+              "y1": 0,
+              "x2": 1,
+              "y2": 1,
+              "stops": [
+                {
+                  "offset": 0,
+                  "color": "#225768"
+                },
+                {
+                  "offset": 1,
+                  "color": "#122c4c"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-video",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 216,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 360,
+                "height": 216,
+                "rx": 16,
+                "fill": "#303b60"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M17 171 Q46 127 99 127 Q154 127 181 171 M155 171 Q183 125 238 125 Q292 125 323 171",
+                "fill": "#557ab2"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 99,
+                "cy": 89,
+                "r": 33,
+                "fill": "#e2af86"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M67 89 Q59 58 85 53 Q115 44 131 75 Q104 78 93 65 Q82 83 67 89",
+                "fill": "#463036"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 238,
+                "cy": 87,
+                "r": 33,
+                "fill": "#aa6d56"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M205 84 Q201 49 231 49 Q266 46 271 80 Q249 66 227 73 Z",
+                "fill": "#1b2035"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M54 65 V44 H75 M122 44 H144 V65 M144 112 V132 H122 M75 132 H54 V112 M193 65 V44 H214 M261 44 H283 V65 M283 112 V132 H261 M214 132 H193 V112",
+                "fill": "none",
+                "stroke": "#67e8f9",
+                "strokeWidth": 3,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 171,
+                "width": 360,
+                "height": 45,
+                "rx": 12,
+                "fill": "#131d35"
+              }
+            },
+            {
+              "tag": "polygon",
+              "attrs": {
+                "points": "20,182 20,205 40,193.5",
+                "fill": "#eef2ff"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M58 194 H334",
+                "fill": "none",
+                "stroke": "#657590",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M58 194 H151",
+                "fill": "none",
+                "stroke": "#67e8f9",
+                "strokeWidth": 5,
+                "strokeLinecap": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-secondPhoto",
+        "content": {
+          "kind": "drawing",
+          "width": 360,
+          "height": 216,
+          "parts": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 360,
+                "height": 216,
+                "rx": 16,
+                "fill": "#3f315f"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 285,
+                "cy": 72,
+                "r": 40,
+                "fill": "#a982bc",
+                "opacity": 0.4
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M58 201 Q80 143 141 143 Q203 143 229 201 Z",
+                "fill": "#8871d7"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 129,
+                "y": 126,
+                "width": 25,
+                "height": 29,
+                "rx": 10,
+                "fill": "#bb765e"
+              }
+            },
+            {
+              "tag": "ellipse",
+              "attrs": {
+                "rx": 34,
+                "ry": 44,
+                "cx": 141,
+                "cy": 93,
+                "fill": "#dc9e7f"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M108 95 Q97 59 129 43 Q175 31 176 83 Q153 72 147 58 Q128 79 108 80 Z",
+                "fill": "#232039"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M123 93 h5 M154 93 h5 M133 112 Q141 120 150 112",
+                "fill": "none",
+                "stroke": "#573646",
+                "strokeWidth": 3,
+                "strokeLinecap": "round"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M95 60 V39 H117 M165 39 H187 V60 M187 119 V140 H165 M117 140 H95 V119",
+                "fill": "none",
+                "stroke": "#67e8f9",
+                "strokeWidth": 3,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            },
+            {
+              "tag": "circle",
+              "attrs": {
+                "cx": 277,
+                "cy": 135,
+                "r": 28,
+                "fill": "#0e5b4a"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M264 135 L273 144 L290 126",
+                "fill": "none",
+                "stroke": "#a7f3d0",
+                "strokeWidth": 5,
+                "strokeLinecap": "round",
+                "strokeLinejoin": "round"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "m2-tag",
+        "content": {
+          "kind": "chip",
+          "text": "Known person",
+          "icon": "lucide:tag"
+        },
+        "tone": "accent"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1-mixed-story-1-s1",
+        "title": "AI Media Library",
+        "states": {
+          "m1-ai-media-library": {
+            "x": 613,
+            "y": 272.00000000000006,
+            "width": 694,
+            "height": 536,
+            "opacity": 1
+          },
+          "m1-ai-media-library-icon": {
+            "x": 0.3270893371757925,
+            "y": 0.1044776119402985,
+            "width": 0.345821325648415,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-ai-media-library-title": {
+            "x": 0.069164265129683,
+            "y": 0.6567164179104478,
+            "width": 0.861671469740634,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s2",
+        "title": "AI Media Library · settle",
+        "kind": "interim",
+        "states": {
+          "m1-ai-media-library": {
+            "x": 597.1722377588811,
+            "y": 259.7756764247266,
+            "width": 725.6555244822378,
+            "height": 560.4486471505468,
+            "opacity": 1
+          },
+          "m1-ai-media-library-icon": {
+            "x": 0.3270893371757925,
+            "y": 0.1044776119402985,
+            "width": 0.345821325648415,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-ai-media-library-title": {
+            "x": 0.069164265129683,
+            "y": 0.6567164179104478,
+            "width": 0.861671469740634,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-detect-faces": {
+            "x": 904.6440098292919,
+            "y": 490.5486487808341,
+            "width": 110.71198034141618,
+            "height": 98.90270243833177,
+            "opacity": 0
+          },
+          "m1-ai-media-library--detect-faces": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-detect-faces-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-detect-faces-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s3",
+        "title": "Detect faces",
+        "kind": "interim",
+        "states": {
+          "m1-ai-media-library": {
+            "x": 597.1722377588811,
+            "y": 259.7756764247266,
+            "width": 725.6555244822378,
+            "height": 560.4486471505468,
+            "opacity": 1
+          },
+          "m1-detect-faces": {
+            "x": 133.88830035703535,
+            "y": 75.59999999999997,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-ai-media-library-icon": {
+            "x": 0.3270893371757925,
+            "y": 0.1044776119402985,
+            "width": 0.345821325648415,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-ai-media-library-title": {
+            "x": 0.069164265129683,
+            "y": 0.6567164179104478,
+            "width": 0.861671469740634,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-detect-faces-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-detect-faces-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-ai-media-library--detect-faces": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-find-media": {
+            "x": 904.6440098292919,
+            "y": 490.5486487808341,
+            "width": 110.71198034141618,
+            "height": 98.90270243833177,
+            "opacity": 0
+          },
+          "m1-ai-media-library--find-media": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-find-media-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-find-media-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s4",
+        "title": "Find media",
+        "kind": "interim",
+        "states": {
+          "m1-ai-media-library": {
+            "x": 597.1722377588811,
+            "y": 259.7756764247266,
+            "width": 725.6555244822378,
+            "height": 560.4486471505468,
+            "opacity": 1
+          },
+          "m1-detect-faces": {
+            "x": 133.88830035703535,
+            "y": 75.59999999999997,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-find-media": {
+            "x": 1417.0717651715775,
+            "y": 75.59999999999997,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-ai-media-library-icon": {
+            "x": 0.3270893371757925,
+            "y": 0.1044776119402985,
+            "width": 0.345821325648415,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-ai-media-library-title": {
+            "x": 0.069164265129683,
+            "y": 0.6567164179104478,
+            "width": 0.861671469740634,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-detect-faces-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-detect-faces-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-find-media-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-find-media-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-ai-media-library--detect-faces": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-ai-media-library--find-media": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-analyze-media": {
+            "x": 904.6440098292919,
+            "y": 490.5486487808341,
+            "width": 110.71198034141618,
+            "height": 98.90270243833177,
+            "opacity": 0
+          },
+          "m1-ai-media-library--analyze-media": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-analyze-media-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-analyze-media-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s5",
+        "title": "Analyze media",
+        "kind": "interim",
+        "states": {
+          "m1-ai-media-library": {
+            "x": 597.1722377588811,
+            "y": 259.7756764247266,
+            "width": 725.6555244822378,
+            "height": 560.4486471505468,
+            "opacity": 1
+          },
+          "m1-detect-faces": {
+            "x": 133.88830035703535,
+            "y": 75.59999999999997,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-find-media": {
+            "x": 1417.0717651715775,
+            "y": 75.59999999999997,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-analyze-media": {
+            "x": 1417.0717651715775,
+            "y": 674.7243252055607,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-ai-media-library-icon": {
+            "x": 0.3270893371757925,
+            "y": 0.1044776119402985,
+            "width": 0.345821325648415,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-ai-media-library-title": {
+            "x": 0.069164265129683,
+            "y": 0.6567164179104478,
+            "width": 0.861671469740634,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-detect-faces-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-detect-faces-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-find-media-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-find-media-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-analyze-media-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-analyze-media-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-ai-media-library--detect-faces": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-ai-media-library--find-media": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-ai-media-library--analyze-media": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-extract-data": {
+            "x": 904.6440098292919,
+            "y": 490.5486487808341,
+            "width": 110.71198034141618,
+            "height": 98.90270243833177,
+            "opacity": 0
+          },
+          "m1-ai-media-library--extract-data": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 0
+          },
+          "m1-extract-data-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-extract-data-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-s6",
+        "title": "Extract data",
+        "states": {
+          "m1-ai-media-library": {
+            "x": 597.1722377588811,
+            "y": 259.7756764247266,
+            "width": 725.6555244822378,
+            "height": 560.4486471505468,
+            "opacity": 1
+          },
+          "m1-detect-faces": {
+            "x": 133.88830035703535,
+            "y": 75.59999999999997,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-find-media": {
+            "x": 1417.0717651715775,
+            "y": 75.59999999999997,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-analyze-media": {
+            "x": 1417.0717651715775,
+            "y": 674.7243252055607,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-extract-data": {
+            "x": 133.88830035703535,
+            "y": 674.7243252055607,
+            "width": 369.03993447138726,
+            "height": 329.67567479443926,
+            "opacity": 1
+          },
+          "m1-ai-media-library-icon": {
+            "x": 0.3270893371757925,
+            "y": 0.1044776119402985,
+            "width": 0.345821325648415,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-ai-media-library-title": {
+            "x": 0.069164265129683,
+            "y": 0.6567164179104478,
+            "width": 0.861671469740634,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-detect-faces-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-detect-faces-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-find-media-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-find-media-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-analyze-media-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-analyze-media-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-extract-data-icon": {
+            "x": 0.3,
+            "y": 0.1044776119402985,
+            "width": 0.4,
+            "height": 0.44776119402985076,
+            "opacity": 1
+          },
+          "m1-extract-data-title": {
+            "x": 0.08,
+            "y": 0.6567164179104478,
+            "width": 0.84,
+            "height": 0.23880597014925373,
+            "opacity": 1
+          },
+          "m1-ai-media-library--detect-faces": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-ai-media-library--find-media": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-ai-media-library--analyze-media": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          },
+          "m1-ai-media-library--extract-data": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "opacity": 1,
+            "draw": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p1",
+        "title": "Face in focus",
+        "kind": "key",
+        "states": {
+          "m2-photo": {
+            "x": 3520,
+            "y": 120,
+            "width": 1120,
+            "height": 840,
+            "opacity": 1
+          },
+          "m2-video": {
+            "x": 4260,
+            "y": 360,
+            "width": 600,
+            "height": 360,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p2",
+        "title": "Image and video",
+        "kind": "key",
+        "states": {
+          "m2-photo": {
+            "x": 3260,
+            "y": 188,
+            "width": 896,
+            "height": 672,
+            "opacity": 1
+          },
+          "m2-video": {
+            "x": 4260,
+            "y": 360,
+            "width": 600,
+            "height": 360,
+            "opacity": 1
+          },
+          "m2-tag": {
+            "x": 3515,
+            "y": 884,
+            "width": 386,
+            "height": 92,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p3",
+        "title": "Known face tagged",
+        "kind": "key",
+        "states": {
+          "m2-photo": {
+            "x": 3260,
+            "y": 188,
+            "width": 896,
+            "height": 672,
+            "opacity": 1
+          },
+          "m2-video": {
+            "x": 4260,
+            "y": 360,
+            "width": 600,
+            "height": 360,
+            "opacity": 1
+          },
+          "m2-tag": {
+            "x": 3515,
+            "y": 884,
+            "width": 386,
+            "height": 92,
+            "opacity": 1
+          },
+          "m2-secondPhoto": {
+            "x": 4260,
+            "y": 564,
+            "width": 600,
+            "height": 360,
+            "opacity": 0
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      },
+      {
+        "id": "m2-p4",
+        "title": "Same face recognized",
+        "kind": "key",
+        "states": {
+          "m2-photo": {
+            "x": 3260,
+            "y": 188,
+            "width": 896,
+            "height": 672,
+            "opacity": 1
+          },
+          "m2-video": {
+            "x": 4260,
+            "y": 156,
+            "width": 600,
+            "height": 360,
+            "opacity": 0.6
+          },
+          "m2-tag": {
+            "x": 3515,
+            "y": 884,
+            "width": 386,
+            "height": 92,
+            "opacity": 1
+          },
+          "m2-secondPhoto": {
+            "x": 4260,
+            "y": 564,
+            "width": 600,
+            "height": 360,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 3120,
+          "y": 0,
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    ],
+    "sceneIds": [
+      "m1-mixed-story-1-scene-1",
+      "m2-main"
+    ],
+    "scenes": {
+      "m1-mixed-story-1-scene-1": {
+        "id": "m1-mixed-story-1-scene-1",
+        "title": "AI Media Library",
+        "beats": [
+          {
+            "id": "m1-mixed-story-1-beat-1",
+            "snapshotId": "m1-mixed-story-1-s1",
+            "speechSegmentId": "m1-mixed-story-1-seg-1"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-2",
+            "snapshotId": "m1-mixed-story-1-s2",
+            "speechSegmentId": "m1-mixed-story-1-seg-2"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-3",
+            "snapshotId": "m1-mixed-story-1-s3",
+            "speechSegmentId": "m1-mixed-story-1-seg-3"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-4",
+            "snapshotId": "m1-mixed-story-1-s4",
+            "speechSegmentId": "m1-mixed-story-1-seg-4"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-5",
+            "snapshotId": "m1-mixed-story-1-s5",
+            "speechSegmentId": "m1-mixed-story-1-seg-5"
+          },
+          {
+            "id": "m1-mixed-story-1-beat-6",
+            "snapshotId": "m1-mixed-story-1-s6",
+            "speechSegmentId": "m1-mixed-story-1-seg-6"
+          }
+        ]
+      },
+      "m2-main": {
+        "id": "m2-main",
+        "title": "Face detection",
+        "beats": [
+          {
+            "id": "m2-b1",
+            "snapshotId": "m2-p1",
+            "speechSegmentId": "m2-s6"
+          },
+          {
+            "id": "m2-b2",
+            "snapshotId": "m2-p2",
+            "speechSegmentId": "m2-s7"
+          },
+          {
+            "id": "m2-b3",
+            "snapshotId": "m2-p3",
+            "speechSegmentId": "m2-s8"
+          },
+          {
+            "id": "m2-b4",
+            "snapshotId": "m2-p4",
+            "speechSegmentId": "m2-s9"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "m1-mixed-story-1-tx-1",
+        "fromSnapshotId": "m1-mixed-story-1-s1",
+        "toSnapshotId": "m1-mixed-story-1-s2",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-ai-media-library": {
+            "start": 0.2,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-2",
+        "fromSnapshotId": "m1-mixed-story-1-s2",
+        "toSnapshotId": "m1-mixed-story-1-s3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-ai-media-library--detect-faces": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-3",
+        "fromSnapshotId": "m1-mixed-story-1-s3",
+        "toSnapshotId": "m1-mixed-story-1-s4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-ai-media-library--find-media": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-4",
+        "fromSnapshotId": "m1-mixed-story-1-s4",
+        "toSnapshotId": "m1-mixed-story-1-s5",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-ai-media-library--analyze-media": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m1-mixed-story-1-tx-5",
+        "fromSnapshotId": "m1-mixed-story-1-s5",
+        "toSnapshotId": "m1-mixed-story-1-s6",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "m1-ai-media-library--extract-data": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-t1",
+        "fromSnapshotId": "m2-p1",
+        "toSnapshotId": "m2-p2",
+        "durationSeconds": 1.1,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m2-photo": {
+            "start": 0,
+            "end": 0.66
+          },
+          "m2-video": {
+            "start": 0.66,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "m2-t2",
+        "fromSnapshotId": "m2-p2",
+        "toSnapshotId": "m2-p3",
+        "durationSeconds": 0.65,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {}
+      },
+      {
+        "id": "m2-t3",
+        "fromSnapshotId": "m2-p3",
+        "toSnapshotId": "m2-p4",
+        "durationSeconds": 1.15,
+        "ease": "settle",
+        "path": "straight",
+        "via": [],
+        "timing": {
+          "m2-video": {
+            "start": 0,
+            "end": 0.65
+          },
+          "m2-secondPhoto": {
+            "start": 0.65,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "scene-move-1",
+        "fromSnapshotId": "m1-mixed-story-1-s6",
+        "toSnapshotId": "m2-p1",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "m1-mixed-story-1-seg-1",
+        "text": "Meet the AI Media Library."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-2",
+        "text": "",
+        "durationSeconds": 0
+      },
+      {
+        "id": "m1-mixed-story-1-seg-3",
+        "text": "It detects faces."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-4",
+        "text": "It finds what you need."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-5",
+        "text": "It analyzes your media."
+      },
+      {
+        "id": "m1-mixed-story-1-seg-6",
+        "text": "And it extracts the data."
+      },
+      {
+        "id": "m2-s6",
+        "text": "Face detection"
+      },
+      {
+        "id": "m2-s7",
+        "text": "It detects faces in images and videos."
+      },
+      {
+        "id": "m2-s8",
+        "text": "It tags faces of known people."
+      },
+      {
+        "id": "m2-s9",
+        "text": "It automatically recognizes the faces in images."
+      }
+    ]
+  },
+  "theme": {
+    "palette": {
+      "primary": "#38bdf8"
+    }
+  }
+}
