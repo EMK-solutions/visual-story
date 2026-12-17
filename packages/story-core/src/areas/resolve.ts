@@ -1,5 +1,5 @@
 import type { AreaNode, AreaTree, GridNode } from './parse';
-import { trackSpans, type TrackSpan } from './tracks';
+import { trackSpans, tracksNeed, type TrackSpan } from './tracks';
 import type { ResolvedArea } from './types';
 
 /**
@@ -55,21 +55,15 @@ const runLength = (spans: readonly TrackSpan[], first: number, count: number): n
 const inLine = (node: GridNode, line: 'column' | 'row', index: number): AreaNode[] =>
   node.areas.filter((area) => (line === 'column' ? area.cell.column === index && area.cell.columnSpan === 1 : area.cell.row === index && area.cell.rowSpan === 1));
 
-/** The lines of a grid, one after the other with their gaps; undefined when no line needs anything. */
-function lineSum(needs: readonly (number | undefined)[], gap: number): number | undefined {
-  if (needs.every((need) => need === undefined)) return undefined;
-  return needs.reduce((sum: number, need) => sum + (need ?? 0), 0) + gap * Math.max(0, needs.length - 1);
-}
-
-/** What an area needs along one axis: a leaf what its contents need, a split area what its grid needs. */
+/** What an area needs along one axis: a leaf what its contents need, a split area what its grid needs (`tracksNeed`). */
 function needOf(area: AreaNode, axis: 'width' | 'height', across: number | undefined, context: Context): number | undefined {
   if (area.split === undefined) return context.needs(area.name, axis, across);
   const node = area.split;
   const gap = node.gap * context.unit;
-  if (axis === 'width') return lineSum(node.columns.map((_, c) => largestNeed(inLine(node, 'column', c).map((each) => needOf(each, 'width', undefined, context)))), gap);
+  if (axis === 'width') return tracksNeed(node.columns, node.columns.map((_, c) => largestNeed(inLine(node, 'column', c).map((each) => needOf(each, 'width', undefined, context)))), gap);
   const columns = across === undefined ? undefined : columnSpans(node, across, gap, context, '').spans;
   const widthOf = (each: AreaNode) => (columns === undefined ? undefined : runLength(columns, each.cell.column, each.cell.columnSpan));
-  return lineSum(node.rows.map((_, r) => largestNeed(inLine(node, 'row', r).map((each) => needOf(each, 'height', widthOf(each), context)))), gap);
+  return tracksNeed(node.rows, node.rows.map((_, r) => largestNeed(inLine(node, 'row', r).map((each) => needOf(each, 'height', widthOf(each), context)))), gap);
 }
 
 /** The column spans of a grid `width` long, `auto` columns from what their areas need. */

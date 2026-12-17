@@ -12,6 +12,12 @@ export const AREA_MOVE_WINDOWS = {
   entering: { start: 0.5, end: 1 },
 } as const;
 
+/** An area's backdrop that changes its look (a new id, D12): the old one fades out while the new one fades in. */
+export const BACKDROP_SWAP_WINDOWS = {
+  leaving: { start: 0, end: 0.5 },
+  entering: { start: 0.3, end: 0.8 },
+} as const;
+
 /** An element is seen above this opacity. */
 const SEEN_OPACITY = 0.01;
 /** A box that changes less than this (world units) on every side stays. */
@@ -31,6 +37,16 @@ function windowOf(before: ElementState | undefined, after: ElementState | undefi
   if (!wasSeen && isSeen) return { ...AREA_MOVE_WINDOWS.entering };
   if (wasSeen && isSeen && before !== undefined && after !== undefined && boxChanged(before, after)) return { ...AREA_MOVE_WINDOWS.moving };
   return null;
+}
+
+/** The windows of the backdrops that change their id between two pictures, by area (`DrawnParts.backdrops` of each). */
+export function backdropSwapTiming(before: Readonly<Record<string, string>>, after: Readonly<Record<string, string>>): Record<string, Window> {
+  return Object.fromEntries(
+    Object.entries(after).flatMap(([area, id]) => {
+      const old = before[area];
+      return old === undefined || old === id ? [] : [[old, { ...BACKDROP_SWAP_WINDOWS.leaving }], [id, { ...BACKDROP_SWAP_WINDOWS.entering }]];
+    }),
+  );
 }
 
 /** D11: timing windows of the move between two area pictures. */

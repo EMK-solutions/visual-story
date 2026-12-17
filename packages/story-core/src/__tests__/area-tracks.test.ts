@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AUTO_FALLBACK, AUTO_MOST, trackSpans } from '../areas/tracks';
+import { AUTO_FALLBACK, AUTO_MOST, trackSpans, tracksNeed } from '../areas/tracks';
 import type { AreaTrack } from '../areas/types';
 
 const where = 'Snapshot "p2": areas';
@@ -53,6 +53,10 @@ describe('trackSpans', () => {
     expect(spans(['1fr', '1fr', '1fr'], 80, 40).faults).toEqual([]);
   });
 
+  it('gives a single track no gaps, so no gap fault', () => {
+    expect(spans(['1fr'], 10, 400).faults).toEqual([]);
+  });
+
   it('turns a 0fr track into a fault', () => {
     expect(spans(['0fr', '1fr'], 1000, 0).faults).toEqual([`${where}: a "fr" track must be above 0; "0fr" is not.`]);
   });
@@ -62,5 +66,23 @@ describe('trackSpans', () => {
       { start: 0, size: 200 },
       { start: 240, size: 300 },
     ]);
+  });
+});
+
+describe('tracksNeed', () => {
+  it('gives fr tracks the largest need per share times all shares, plus the gaps', () => {
+    expect(tracksNeed(['1fr', '1fr'], [150, 250], 20)).toBe(520);
+    expect(tracksNeed(['1fr', '2fr'], [100, 100], 0)).toBe(300);
+  });
+
+  it('adds auto tracks and divides a % need by its share', () => {
+    expect(tracksNeed(['auto', '1fr'], [110, 200], 40)).toBe(350);
+    expect(tracksNeed(['25%', '1fr'], [100, 100], 0)).toBe(400);
+    expect(tracksNeed(['50%', '1fr'], [10, 100], 0)).toBe(200);
+  });
+
+  it('says nothing when no track needs anything, and counts a silent track as 0', () => {
+    expect(tracksNeed(['1fr', '1fr'], [undefined, undefined], 40)).toBeUndefined();
+    expect(tracksNeed(['1fr', '1fr'], [undefined, 60], 40)).toBe(160);
   });
 });

@@ -14,6 +14,8 @@ import type { AreaShow } from './types';
 export interface DrawnParts {
   elements: Element[];
   states: Record<string, ElementState>;
+  /** The id of each shown area's backdrop, by area name. */
+  backdrops: Record<string, string>;
 }
 
 export const BACKDROP_DEFAULTS = { fill: 'neutral', strength: 0.12, corners: 24 } as const;
@@ -59,7 +61,7 @@ function runsAt(cells: ReadonlyArray<ReadonlyArray<string | null>>, column: numb
 
 /** The dividers of one grid, numbered from 1, gap by gap, top to bottom. */
 function dividers(grid: ResolvedGrid, unit: number): DrawnParts {
-  const parts: DrawnParts = { elements: [], states: {} };
+  const parts: DrawnParts = { elements: [], states: {}, backdrops: {} };
   if (!grid.divider) return parts;
   const width = DIVIDER_WIDTH * unit;
   const lines = grid.columns.slice(0, -1).flatMap((left, column) => {
@@ -91,17 +93,19 @@ export function drawnParts(
 ): DrawnParts {
   const elements: Element[] = [];
   const states: Record<string, ElementState> = {};
+  const backdrops: Record<string, string> = {};
   for (const area of layout.areas) {
     const entry = show[area.name];
     if (entry === undefined || entry === false || !tree.byName.has(area.name)) continue;
     const element = backdrop(area.name, entry, earlier);
     elements.push(element);
     states[element.id] = { ...area.box, opacity: 1 };
+    backdrops[area.name] = element.id;
   }
   for (const grid of layout.grids) {
     const parts = dividers(grid, unit);
     elements.push(...parts.elements);
     Object.assign(states, parts.states);
   }
-  return { elements, states };
+  return { elements, states, backdrops };
 }

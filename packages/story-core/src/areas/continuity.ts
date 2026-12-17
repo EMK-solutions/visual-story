@@ -10,7 +10,7 @@ import { isFreeContents, type AreaContents, type AreaShow } from './types';
  */
 
 /** An entry without the ids the next picture places elsewhere; null when nothing is left to carry. */
-function without(entry: AreaContents, placed: ReadonlySet<string>): AreaContents | null {
+export function without(entry: AreaContents, placed: ReadonlySet<string>): AreaContents | null {
   if (isFreeContents(entry)) {
     const free = Object.fromEntries(Object.entries(entry.free).filter(([id]) => !placed.has(id)));
     return Object.keys(free).length === 0 ? null : { free };

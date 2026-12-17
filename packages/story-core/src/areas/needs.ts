@@ -22,7 +22,7 @@ export interface NeedsInput {
 }
 
 /** The size an element needs in a leaf of a role, design pixels: a text one line of the role's height, a panel its own size, a drawing its own. */
-function elementNeed(element: Element, role: AreaRole, elements: readonly Element[], sizes: KnownSizes): Size {
+function ownNeed(element: Element, role: AreaRole, elements: readonly Element[], sizes: KnownSizes): Size {
   const known = sizes.get(element.id);
   if (known) return known;
   const { content } = element;
@@ -32,6 +32,21 @@ function elementNeed(element: Element, role: AreaRole, elements: readonly Elemen
   }
   if (content.kind === 'drawing') return { width: content.width, height: content.height };
   return naturalSize(element, elements);
+}
+
+const isTwoLineText = (element: Element): boolean => element.content.kind === 'text' && element.content.lines === 2;
+
+/**
+ * The size an element needs, design pixels. In a leaf whose role has `auto` rows (`header`, `nav`, `footer`) an
+ * element is at most one line high (`autoTextHeight`): an icon or a logo scales to one line, so the row stays one
+ * line high; a text of two lines keeps them.
+ */
+function elementNeed(element: Element, role: AreaRole, elements: readonly Element[], sizes: KnownSizes): Size {
+  const size = ownNeed(element, role, elements, sizes);
+  const facts = ROLE_FACTS[role];
+  if (facts.defaultRow !== 'auto' || isTwoLineText(element) || size.height <= facts.autoTextHeight) return size;
+  const share = facts.autoTextHeight / size.height;
+  return { width: size.width * share, height: facts.autoTextHeight };
 }
 
 /** The share an element of length `own` keeps in `room`: at most 1, so it never grows. */

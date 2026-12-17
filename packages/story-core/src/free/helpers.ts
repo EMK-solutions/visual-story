@@ -1,6 +1,6 @@
 import { DEMO_FRAME, type Element, type ElementState } from '../types';
-import { REVEAL_ONE_BY_ONE, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
-import { areaMoveTiming } from '../areas/move-timing';
+import { REVEAL_ONE_BY_ONE, REVEAL_TOGETHER, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
+import { areaMoveTiming, backdropSwapTiming } from '../areas/move-timing';
 import { resolvePicture, withExplicitBoxes, type ResolvedPicture } from '../areas/picture';
 import type { Box } from '../verbs/arrange';
 import { expandCards, type ScriptElement } from '../verbs/cards';
@@ -94,6 +94,7 @@ function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: stri
   const faults = [...(picture?.faults ?? []), ...missing, ...fields.faults];
   const { reveal, ...source } = fields.snapshot;
   if (picture === null || typeof reveal !== 'string') return { source: fields.snapshot, picture, faults };
+  if (reveal === REVEAL_TOGETHER) return { source, picture, faults };
   if (!isOneByOne(reveal)) return { source, picture, faults: [...faults, `${where}: reveal "${reveal}" is not known; write "${REVEAL_ONE_BY_ONE}" or { "steps": [ … ] }.`] };
   return { source: picture.faults.length > 0 ? source : { ...source, reveal: { steps: oneByOneSteps(picture, before) } }, picture, faults };
 }
@@ -145,13 +146,15 @@ function timedTransitions(
     const before = pictures.get(String(transition.fromSnapshotId));
     const after = pictures.get(String(transition.toSnapshotId));
     // D11: between two pictures with areas, and only without a stagger.
-    const derived = !spec && hasAreas(done.get(String(transition.fromSnapshotId))) && hasAreas(into);
+    const from = done.get(String(transition.fromSnapshotId));
+    const derived = !spec && hasAreas(from) && hasAreas(into);
     if (!before || !after || ((!into || !hasHelpers(into.helpers)) && !spec && !derived)) return transition;
     if (spec) staggered.push(String(transition.toSnapshotId));
     const own = isRecord(transition.timing) ? transition.timing : {};
     const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
     const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
-    const timing = { ...(derived ? areaMoveTiming(before, after) : {}), ...helped, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
+    const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
+    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped } : {}), ...helped, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
     return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
   });
   return { transitions: timed, staggered, faults };

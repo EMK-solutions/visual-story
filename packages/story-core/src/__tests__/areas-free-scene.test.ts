@@ -126,6 +126,13 @@ describe('free scenes with areas: reveal one by one', () => {
     expect(faults).toContain('Snapshot "p2": write "reveal" only; "build" is its old name.');
   });
 
+  it('reads "together" as no reveal, without a fault', () => {
+    const written = scene([lead, { ...p2, reveal: 'together' }]);
+    const { faults, snapshots } = expanded(written);
+    expect(faults).toEqual([]);
+    expect(snapshots.map((snapshot) => snapshot.id)).toEqual(['p1', 'p2']);
+  });
+
   it('accepts "one-by-one" too, and faults another word', () => {
     const steps = (reveal: string) => {
       const written = scene([lead, { ...p2, reveal }]);
@@ -152,6 +159,24 @@ describe('free scenes with areas: reveal one by one', () => {
 });
 
 describe('free scenes with areas: a kept area and the snapshot\'s own arrange', () => {
+  it('does not keep in an area an element the next picture moves out of it with its own box', () => {
+    const lead = { id: 'p1', areas: HEADER_MAIN, contents: { header: { ids: ['title'] }, main: { ids: ['a'] } } };
+    const next = { id: 'p2', areas: HEADER_MAIN, contents: { main: { ids: ['b'] } }, states: { title: { x: 100, y: 800, width: 600, height: 150, opacity: 1 } } };
+    const written = scene([lead, next]);
+    const { faults } = assembleFreeScene(written, segments, 'areas');
+    expect(faults.filter((fault) => fault.includes('outside its area'))).toEqual([]);
+    const header = (expanded(written).snapshots[1]?.areas as Json[]).find((each) => each.name === 'header');
+    expect(header?.ids).toEqual([]);
+  });
+
+  it('keeps an element nudged inside its kept area', () => {
+    const lead = { id: 'p1', areas: HEADER_MAIN, contents: { header: { ids: ['title'] }, main: { ids: ['a'] } } };
+    const next = { id: 'p2', areas: HEADER_MAIN, contents: { main: { ids: ['b'] } }, states: { title: { x: 300, y: 90, width: 900, height: 100, opacity: 1 } } };
+    const { faults, snapshots } = expanded(scene([lead, next]));
+    expect(faults).toEqual([]);
+    expect((snapshots[1]?.areas as Json[]).find((each) => each.name === 'header')?.ids).toEqual(['title']);
+  });
+
   it('does not keep an element the next picture arranges itself (no placed-twice fault)', () => {
     const lead = { id: 'p1', areas: HEADER_MAIN, contents: { header: { ids: ['title'] }, main: { ids: ['a'] } } };
     const area = { x: 100, y: 800, width: 600, height: 200 };
@@ -238,6 +263,13 @@ describe('free scenes with areas: drawn parts, chain, faults', () => {
     expect(states('p3')['view--divider-1']).toBeDefined();
   });
 
+  it('crosses the old and the new backdrop of an area that changes its look', () => {
+    const shown = (id: string, fill: string) => ({ id, areas: { template: 'aside-main', show: { aside: { fill } } }, contents: { aside: { ids: ['a'] }, main: { ids: ['b'] } } });
+    const { faults, transitions } = expanded(scene([shown('p1', 'accent'), shown('p2', 'positive')]));
+    expect(faults).toEqual([]);
+    expect(transitions[0]?.timing).toEqual({ 'aside--area': { start: 0, end: 0.5 }, 'aside--area-2': { start: 0.3, end: 0.8 } });
+  });
+
   it('gives a backdrop shown later with another look a new id, and keeps the id of the same look', () => {
     const compare = (id: string, fill: string) => ({ id, areas: { template: 'compare', show: { before: { fill } } }, contents: { header: { ids: ['title'] }, before: { ids: ['a'] }, after: { ids: ['b'] } } });
     const plain = { id: 'p2', areas: HEADER_MAIN, contents: { header: { ids: ['title'] }, main: { ids: ['c'] } } };
@@ -282,6 +314,22 @@ describe('free scenes with areas: checks per area', () => {
     const written = scene([{ id: 'p1', areas, contents: { 'header-title': { ids: ['title'] }, 'header-logo': { ids: ['a'] }, main: { ids: ['b', 'c'] } } }]);
     const { faults } = assembleFreeScene(written, segments, 'areas');
     expect(faults).toEqual([]);
+  });
+
+  it('keeps a header with a title and an icon one line high', () => {
+    const written = scene([{ id: 'p1', areas: HEADER_MAIN, contents: { header: { ids: ['title', 'a'] }, main: { ids: ['b'] } } }]);
+    const { faults, project } = assembleFreeScene(written, segments, 'areas');
+    expect(faults).toEqual([]);
+    expect(project?.story.snapshots[0]?.areas?.find((area) => area.name === 'header')?.box.height).toBeCloseTo(110, 6);
+  });
+
+  it('gives each row of a header split into two rows what it needs', () => {
+    const areas = { template: 'header-main', split: { header: { template: ['header-title', 'header-logo'] } } };
+    const written = scene([{ id: 'p1', areas, contents: { 'header-title': { ids: ['title'] }, 'header-logo': { ids: ['a'] }, main: { ids: ['b'] } } }]);
+    const { faults, project } = assembleFreeScene(written, segments, 'areas');
+    expect(faults).toEqual([]);
+    const stored = project?.story.snapshots[0]?.areas ?? [];
+    for (const name of ['header-title', 'header-logo']) expect(stored.find((area) => area.name === name)?.box.height).toBeGreaterThanOrEqual(110 - 1e-6);
   });
 
   it('counts the placeholders of a slots leaf as its content, before any slot is filled', () => {

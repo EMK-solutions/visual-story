@@ -11,6 +11,8 @@ export const REVEAL_ONE_BY_ONE = 'one by one';
 /** The ways of writing `"one by one"` that a picture with areas accepts. */
 const ONE_BY_ONE_WORDS: readonly string[] = [REVEAL_ONE_BY_ONE, 'one-by-one'];
 export const isOneByOne = (value: unknown): boolean => typeof value === 'string' && ONE_BY_ONE_WORDS.includes(value);
+/** Spec v2's other `reveal` word: everything at once, that is no reveal. */
+export const REVEAL_TOGETHER = 'together';
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);

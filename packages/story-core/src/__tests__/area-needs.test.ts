@@ -112,6 +112,22 @@ describe('contentNeeds: other elements', () => {
     expect(needsOf({ main: { ids: ['star'] } })('main', 'height')).toBe(naturalSize(star, elements).height);
   });
 
+  it('caps an element at one line in a header or footer, keeping its shape; not in main', () => {
+    const star = elements.find((element) => element.id === 'star') as Element;
+    const own = naturalSize(star, elements);
+    expect(own.height).toBeGreaterThan(110);
+    const header = needsOf({ header: { ids: ['star'] } });
+    expect(header('header', 'height')).toBe(110);
+    expect(header('header', 'width')).toBeCloseTo((own.width * 110) / own.height, 6);
+    expect(needsOf({ footer: { ids: ['star'] } })('footer', 'height')).toBe(LABEL_HEIGHT);
+    expect(needsOf({ header: { ids: ['sketch'] } })('header', 'height')).toBe(110);
+    expect(needsOf({ main: { ids: ['star'] } })('main', 'height')).toBe(own.height);
+  });
+
+  it('keeps the two lines of a two-line text in a header', () => {
+    expect(needsOf({ header: { ids: ['long'] } })('header', 'height')).toBe(textSize('A title long enough for two lines', 110, 2).height);
+  });
+
   it('says nothing for slots, free boxes and a leaf without contents', () => {
     const needs = needsOf({ main: { arrange: 'slots', ids: ['star'] }, header: { free: { title: { x: 0, y: 0, width: 1, height: 1 } } } });
     expect(needs('main', 'height')).toBeUndefined();

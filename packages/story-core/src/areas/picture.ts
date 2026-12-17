@@ -3,13 +3,13 @@ import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
 import { readRenamedField } from '../free/aliases';
 import { placeContents } from './contents';
-import { withKept } from './continuity';
+import { withKept, without } from './continuity';
 import { drawnParts, type DrawnParts } from './drawn';
 import { contentNeeds } from './needs';
 import { areaTree } from './parse';
 import { resolveAreas, type ResolvedGrid } from './resolve';
 import { readAreasSpec, readContents } from './schema';
-import type { AreaContents, AreaShow, ResolvedArea, SnapshotArea } from './types';
+import { isFreeContents, type AreaContents, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
 
 /**
  * One picture with areas measured: its areas in the view (or the camera window), the contents in effect
@@ -62,7 +62,7 @@ const faulty = (id: string, faults: string[]): ResolvedPicture => ({
   leafOf: new Map(),
   boxes: () => ({}),
   slots: [],
-  drawn: { elements: [], states: {} },
+  drawn: { elements: [], states: {}, backdrops: {} },
   stored: [],
   faults,
 });
@@ -83,6 +83,31 @@ function placedOutside(snapshot: Json, where: string): Set<string> {
   return new Set(ids.filter((id): id is string => typeof id === 'string'));
 }
 
+/** The centre of a box written in full in `states`, or undefined. */
+function writtenCentre(states: unknown, id: string): { x: number; y: number } | undefined {
+  const state = isRecord(states) ? states[id] : undefined;
+  return isBox(state) ? { x: state.x + state.width / 2, y: state.y + state.height / 2 } : undefined;
+}
+
+/** Kept leaves (D8) without the ids the picture's own `states` move away (a full box whose centre lies outside the leaf); null when none moves. */
+function withoutMovedAway(contents: Readonly<Record<string, AreaContents>>, kept: readonly string[], areas: readonly ResolvedArea[], states: unknown): Record<string, AreaContents> | null {
+  const isAway = (id: string, box: Box): boolean => {
+    const centre = writtenCentre(states, id);
+    return centre !== undefined && (centre.x < box.x || centre.x > box.x + box.width || centre.y < box.y || centre.y > box.y + box.height);
+  };
+  let isChanged = false;
+  const next = Object.entries(contents).flatMap(([name, entry]): Array<[string, AreaContents]> => {
+    const box = areas.find((area) => area.name === name)?.box;
+    if (!kept.includes(name) || box === undefined) return [[name, entry]];
+    const away = new Set((isFreeContents(entry) ? Object.keys(entry.free) : entry.ids).filter((id) => isAway(id, box)));
+    if (away.size === 0) return [[name, entry]];
+    isChanged = true;
+    const left = without(entry, away);
+    return left === null ? [] : [[name, left]];
+  });
+  return isChanged ? Object.fromEntries(next) : null;
+}
+
 /** A snapshot's areas and contents measured; null when it has no `areas` (`null` counts as none). With faults, everything but `faults` is empty. */
 export function resolvePicture(snapshot: Json, context: PictureContext): ResolvedPicture | null {
   if (snapshot.areas === undefined || snapshot.areas === null) return null;
@@ -98,9 +123,11 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
   const view = isBox(snapshot.camera) ? snapshot.camera : { x: 0, y: 0, width: frame.designWidth, height: frame.designHeight };
   const unit = view.width / frame.designWidth;
   const kept = withKept(tree, written.contents, context.before, placedOutside(snapshot, where));
-  const needs = contentNeeds({ contents: kept.contents, roles: new Map(Object.entries(tree.roles)), elements, sizes, unit });
-  const layout = resolveAreas(tree, view, unit, needs, where);
-  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents: kept.contents, elements, sizes, unit, where, ...(shown ? { shown } : {}) });
+  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), elements, sizes, unit }), where);
+  const measured = measure(kept.contents);
+  const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
+  const layout = contents === kept.contents ? measured : measure(contents);
+  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, ...(shown ? { shown } : {}) });
   const placement = place();
   const drawn = drawnParts(tree, layout, kept.show, unit, context.drawn);
   const names = new Set(elements.map((element) => element.id));
@@ -111,7 +138,7 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
     id,
     areas: layout.areas,
     grids: layout.grids,
-    contents: kept.contents,
+    contents,
     show: kept.show,
     leafOf: new Map(Object.entries(placement.idsByLeaf).flatMap(([leaf, ids]) => ids.map((each) => [each, leaf] as const))),
     boxes: (shown) => (shown === undefined ? placement.boxes : place(shown).boxes),

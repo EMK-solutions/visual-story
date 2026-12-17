@@ -76,6 +76,16 @@ describe('areaFaults', () => {
     expect(areaFaults(projectWith([picture(states, leaves(['panel'], ['b']))]))).toEqual([]);
   });
 
+  it('counts only shapes with a placeholder id as the placeholders of a slots leaf', () => {
+    const withElements = (kind: 'shape' | 'icon'): Project => {
+      const project = projectWith([picture({ a: at(100, 100, 300, 300), 'seats--slot-1': at(600, 100, 200, 200) }, leaves(['a'], []))]);
+      const placeholder = kind === 'shape' ? { id: 'seats--slot-1', content: { kind: 'shape' as const, shape: 'rounded' as const } } : { id: 'seats--slot-1', content: { kind: 'icon' as const, icon: 'lucide:star' } };
+      return { ...project, story: { ...project.story, elements: [...project.story.elements, placeholder] } };
+    };
+    expect(areaFaults(withElements('shape'))).toEqual([]);
+    expect(areaFaults(withElements('icon'))).toEqual(['Picture "Plan": the area "main" is empty. A main replaces what it held: place elements in it, or leave the area out.']);
+  });
+
   it('gives nothing for a snapshot without areas', () => {
     expect(areaFaults(projectWith([picture({ a: at(-500, 0, 300, 300) })]))).toEqual([]);
   });

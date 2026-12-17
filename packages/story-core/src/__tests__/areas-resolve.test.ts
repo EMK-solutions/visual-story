@@ -135,6 +135,24 @@ describe('resolveAreas: gaps', () => {
   });
 });
 
+describe('resolveAreas: what a split needs (review round 2)', () => {
+  it('gives each fr column of an auto column over a split what it needs', () => {
+    const spec: AreasSpec = { template: ['nav main'], columns: ['auto', '1fr'], split: { nav: { template: ['nav-a nav-b'], gap: 20 } } };
+    const layout = resolveAreas(treeOf(spec), VIEW, 1, needsOf({ 'nav-a': { width: 150 }, 'nav-b': { width: 250 } }), where);
+    expect(boxOf(layout, 'nav-b')?.width).toBeGreaterThanOrEqual(250 - 1e-6);
+    expect(boxOf(layout, 'nav-a')?.width).toBeGreaterThanOrEqual(150);
+  });
+
+  it('measures three levels: an auto row over a split whose area is split again', () => {
+    const spec: AreasSpec = { template: ['top', 'body'], rows: ['auto', '1fr'], split: { top: { template: ['left right'] }, right: { template: ['r1', 'r2'] } } };
+    const layout = resolveAreas(treeOf(spec), VIEW, 1, needsOf({ left: { height: 100 }, r1: { height: 60 }, r2: { height: 70 } }), where);
+    expect(layout.faults).toEqual([]);
+    expect(boxOf(layout, 'r2')?.height).toBeGreaterThanOrEqual(70 - 1e-6);
+    expect(boxOf(layout, 'r1')?.height).toBeGreaterThanOrEqual(60);
+    expect(boxOf(layout, 'left')?.height).toBeGreaterThanOrEqual(100);
+  });
+});
+
 describe('resolveAreas: tracks inside a split', () => {
   it('gives tracks without sizes 1fr inside a split: an aside split into two rows fills the aside', () => {
     const layout = resolveAreas(treeOf({ template: ['aside main'], split: { aside: { template: ['aside-top', 'aside-bottom'] } } }), VIEW, 1, needsOf({}), where);

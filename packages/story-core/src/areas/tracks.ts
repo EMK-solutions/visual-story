@@ -69,6 +69,25 @@ export function trackSpans(tracks: readonly AreaTrack[], total: number, gap: num
   return { spans, faults };
 }
 
+/**
+ * The length a grid needs along one axis so that each track gets what its contents need (`needs[i]`, world units;
+ * undefined: nothing). `auto` tracks add their need; `fr` tracks need the largest need per share times all shares;
+ * a `%` track needs its need divided by its share of what is left after the gaps. Undefined when no track needs anything.
+ */
+export function tracksNeed(tracks: readonly AreaTrack[], needs: readonly (number | undefined)[], gap: number): number | undefined {
+  if (needs.every((need) => need === undefined)) return undefined;
+  const parsed = tracks.map(parseTrack);
+  const needOf = (i: number): number => needs[i] ?? 0;
+  const autoSum = parsed.reduce((sum, track, i) => sum + (track.kind === 'auto' ? needOf(i) : 0), 0);
+  const shares = parsed.reduce((sum, track) => sum + (track.kind === 'fr' ? Math.max(0, track.value) : 0), 0);
+  const perShare = Math.max(0, ...parsed.map((track, i) => (track.kind === 'fr' && track.value > 0 ? needOf(i) / track.value : 0)));
+  const percent = parsed.reduce((sum, track) => sum + (track.kind === 'percent' ? track.value : 0), 0) / PERCENT;
+  const byPercent = Math.max(0, ...parsed.map((track, i) => (track.kind === 'percent' && track.value > 0 ? (needOf(i) * PERCENT) / track.value : 0)));
+  const rest = autoSum + perShare * shares;
+  const free = Math.max(byPercent, percent < 1 ? rest / (1 - percent) : rest);
+  return free + gap * Math.max(0, tracks.length - 1);
+}
+
 /** D6: the track of a line whose named cells all have the same default for their role; else `1fr`. */
 function defaultTrack(names: readonly string[], roles: Readonly<Record<string, AreaRole>> | undefined, pick: (role: AreaRole) => AreaTrack | undefined): AreaTrack {
   const tracks = names.filter((name) => name !== '.').map((name) => pick(areaRoleOf(name, roles)));

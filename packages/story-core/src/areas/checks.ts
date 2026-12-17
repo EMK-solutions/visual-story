@@ -33,11 +33,11 @@ function outsideShare(inner: Box, outer: Box): number {
 
 const isSeen = (state: ElementState | undefined): state is ElementState => state !== undefined && state.opacity >= AREA_CHECK_LIMITS.seenOpacity;
 
-/** Whether a seen placeholder of the slots helper stands in the leaf (its centre inside the leaf's box). */
-function holdsPlaceholders(area: SnapshotArea, world: Readonly<Record<string, ElementState>>): boolean {
+/** Whether a seen placeholder of the slots helper (a `shape` with a placeholder id) stands in the leaf (its centre inside the leaf's box). */
+function holdsPlaceholders(area: SnapshotArea, world: Readonly<Record<string, ElementState>>, shapes: ReadonlySet<string>): boolean {
   const { box } = area;
   return Object.entries(world).some(([id, state]) => {
-    if (!PLACEHOLDER_ID.test(id) || !isSeen(state)) return false;
+    if (!shapes.has(id) || !PLACEHOLDER_ID.test(id) || !isSeen(state)) return false;
     const x = state.x + state.width / 2;
     const y = state.y + state.height / 2;
     return x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;
@@ -45,9 +45,9 @@ function holdsPlaceholders(area: SnapshotArea, world: Readonly<Record<string, El
 }
 
 /** The faults of one leaf: empty, or elements that reach outside it. */
-function leafFaults(name: string, area: SnapshotArea, world: Readonly<Record<string, ElementState>>): string[] {
+function leafFaults(name: string, area: SnapshotArea, world: Readonly<Record<string, ElementState>>, shapes: ReadonlySet<string>): string[] {
   const seen = (area.ids ?? []).filter((id) => isSeen(world[id]));
-  if (seen.length === 0 && holdsPlaceholders(area, world)) return [];
+  if (seen.length === 0 && holdsPlaceholders(area, world, shapes)) return [];
   if (seen.length === 0) {
     const replaces = !ROLE_FACTS[area.role].keeps;
     return [
@@ -68,7 +68,8 @@ function snapshotFaults(project: Project, snapshot: Snapshot): string[] {
   if (leaves.length === 0) return [];
   const name = `Picture "${snapshot.title || snapshot.id}"`;
   const world = resolveWorldStates(project.story.elements, snapshot.states);
-  return leaves.flatMap((area) => leafFaults(name, area, world));
+  const shapes = new Set(project.story.elements.filter((element) => element.content.kind === 'shape').map((element) => element.id));
+  return leaves.flatMap((area) => leafFaults(name, area, world, shapes));
 }
 
 /** Faults of the key snapshots with areas: empty leaf areas, elements outside their area. */
