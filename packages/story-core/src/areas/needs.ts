@@ -4,8 +4,8 @@ import type { Size } from '../verbs/arrange';
 import { naturalSize, textSize, textWidth } from '../verbs/children';
 import { CONTENTS_GAP, STACK_OFFSET } from './contents';
 import type { AreaNeed } from './resolve';
-import { ROLE_FACTS } from './roles';
-import { isFreeContents, type AreaContents, type AreaRole, type ArrangedContents } from './types';
+import { ROLE_FACTS, textHeightOf } from './roles';
+import { isDiagramContents, isFreeContents, type AreaContents, type AreaRole, type ArrangedContents } from './types';
 
 /**
  * What the contents of a leaf need along one axis, for `auto` tracks: estimates from the sizes the
@@ -19,15 +19,19 @@ export interface NeedsInput {
   elements: readonly Element[];
   sizes: KnownSizes;
   unit: number;
+  /** The level of each leaf (G11: a nested header's text is smaller). Omitted: 1. */
+  levels?: ReadonlyMap<string, 1 | 2 | 3>;
+  /** Panels in their compact look (F7): already one row high, so an `auto` row does not shrink them to one line. */
+  compact?: ReadonlySet<string>;
 }
 
-/** The size an element needs in a leaf of a role, design pixels: a text one line of the role's height, a panel its own size, a drawing its own. */
-function ownNeed(element: Element, role: AreaRole, elements: readonly Element[], sizes: KnownSizes): Size {
+/** The size an element needs in a leaf of a role, design pixels: a text one line of the role's height (`textHeight`), a panel its own size, a drawing its own. */
+function ownNeed(element: Element, textHeight: number, elements: readonly Element[], sizes: KnownSizes): Size {
   const known = sizes.get(element.id);
   if (known) return known;
   const { content } = element;
   if (content.kind === 'text') {
-    const height = ROLE_FACTS[role].autoTextHeight;
+    const height = textHeight;
     return content.lines === 2 ? textSize(content.text, height, 2) : { width: textWidth(content.text, height), height };
   }
   if (content.kind === 'drawing') return { width: content.width, height: content.height };
@@ -41,12 +45,13 @@ const isTwoLineText = (element: Element): boolean => element.content.kind === 't
  * element is at most one line high (`autoTextHeight`): an icon or a logo scales to one line, so the row stays one
  * line high; a text of two lines keeps them.
  */
-function elementNeed(element: Element, role: AreaRole, elements: readonly Element[], sizes: KnownSizes): Size {
-  const size = ownNeed(element, role, elements, sizes);
-  const facts = ROLE_FACTS[role];
-  if (facts.defaultRow !== 'auto' || isTwoLineText(element) || size.height <= facts.autoTextHeight) return size;
-  const share = facts.autoTextHeight / size.height;
-  return { width: size.width * share, height: facts.autoTextHeight };
+function elementNeed(element: Element, leaf: { role: AreaRole; level: 1 | 2 | 3 }, elements: readonly Element[], sizes: KnownSizes, isCompact = false): Size {
+  // G11: a text in a nested header is one smaller line; an icon or a logo keeps the role's line, so it stays large enough to see.
+  const line = element.content.kind === 'text' ? textHeightOf(leaf.role, leaf.level) : ROLE_FACTS[leaf.role].autoTextHeight;
+  const size = ownNeed(element, line, elements, sizes);
+  if (isCompact || ROLE_FACTS[leaf.role].defaultRow !== 'auto' || isTwoLineText(element) || size.height <= line) return size;
+  const share = line / size.height;
+  return { width: size.width * share, height: line };
 }
 
 /** The share an element of length `own` keeps in `room`: at most 1, so it never grows. */
@@ -113,14 +118,14 @@ export function contentNeeds(input: NeedsInput): AreaNeed {
   const byId = new Map(input.elements.map((element) => [element.id, element]));
   return (leaf, axis, across) => {
     const entry = input.contents[leaf];
-    if (entry === undefined || isFreeContents(entry)) return undefined;
+    if (entry === undefined || isFreeContents(entry) || isDiagramContents(entry)) return undefined;
     const arrangement = measuredAs(entry, axis);
     if (arrangement === null) return undefined;
     const role = input.roles.get(leaf) ?? 'section';
     const sizes = entry.ids.flatMap((id) => {
       const element = byId.get(id);
       if (element === undefined) return [];
-      const size = elementNeed(element, role, input.elements, input.sizes);
+      const size = elementNeed(element, { role, level: input.levels?.get(leaf) ?? 1 }, input.elements, input.sizes, input.compact?.has(id) ?? false);
       return [{ width: size.width * input.unit, height: size.height * input.unit }];
     });
     if (sizes.length === 0) return undefined;

@@ -1,6 +1,9 @@
-import { DEMO_FRAME, type Element, type ElementState } from '../types';
+import { DEMO_FRAME, type Element, type ElementState, type Snapshot, type Transition } from '../types';
+import { anchoredIn, keptAcross, viewAnchors, type PictureIndex } from '../areas/anchor-fields';
+import { withSharedStatWidths } from '../areas/stat-widths';
+import { compactChildren } from '../areas/compact';
+import { fadedStates, readDim, readLit } from '../areas/fade';
 import { REVEAL_ONE_BY_ONE, REVEAL_TOGETHER, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
-import { areaMoveTiming, backdropSwapTiming } from '../areas/move-timing';
 import { resolvePicture, withExplicitBoxes, type ResolvedPicture } from '../areas/picture';
 import type { Box } from '../verbs/arrange';
 import { expandCards, type ScriptElement } from '../verbs/cards';
@@ -8,9 +11,13 @@ import { withChildren } from '../verbs/children';
 import { arranged, readArrange, type KnownSizes } from './arrange';
 import { expandPanels } from './panel';
 import { readRenamedField } from './aliases';
-import { readReveal, splitBeats, stepId, waiting, type RevealSpec } from './reveal';
-import { helperElements, helperTiming, readHelpers, readStagger, staggerTiming, withHelpers, type Helpers } from './moves';
+import { readReveal, splitBeats } from './reveal';
+import { helperElements, readHelpers, withHelpers } from './moves';
+import { countOnce, stepPictures } from './steps';
+import { hasHelpers, timedStepMoves, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
+import { unknownFieldFaults } from './fields';
+import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
 
 /**
  * The helpers a free scene may use, turned into plain project parts before it is assembled:
@@ -28,7 +35,14 @@ export interface ExpandedScene {
   faults: string[];
   /** Snapshots whose move into them a move helper timed (`slots` or the `stagger` of the transition). */
   choreographed?: string[];
+  /** The panels each picture (step pictures included, by snapshot id) draws in the compact look (F7). */
+  compact?: Record<string, string[]>;
 }
+
+/** The compact panels of an expanded scene as the design checks read them. */
+export const compactPanels = (compact: Readonly<Record<string, readonly string[]>>): ReadonlyMap<string, ReadonlySet<string>> =>
+  new Map(Object.entries(compact).map(([id, ids]) => [id, new Set(ids)]));
+
 
 interface Expanded {
   elements: Element[];
@@ -54,31 +68,28 @@ function expandedElements(scene: Json): Expanded {
   }
 }
 
-/** Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay. */
-function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[]): Record<string, ElementState> {
+/**
+ * Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay.
+ * The children of a compact panel (F7) take their compact places; the ones it hides wait unseen at their own.
+ */
+function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[], compact: ReadonlySet<string> = new Set()): Record<string, ElementState> {
   const next = { ...states };
+  const look = compact.size === 0 ? null : compactChildren(compact, elements);
   for (const element of elements) {
-    const place = places.get(element.id);
+    const place = look?.places.get(element.id) ?? places.get(element.id);
     if (!place || element.parentId === undefined || !next[element.parentId]) continue;
-    next[element.id] = { ...next[element.id], ...place, opacity: next[element.id]?.opacity ?? 1 };
+    const isHidden = look?.hidden.has(element.id) ?? false;
+    next[element.id] = { ...next[element.id], ...place, opacity: isHidden ? 0 : (next[element.id]?.opacity ?? 1) };
   }
   return next;
-}
-
-/** One snapshot with its helpers applied: its own picture, and the pictures of its reveal steps before it. */
-interface ExpandedSnapshot {
-  pictures: Json[];
-  reveal: RevealSpec | null;
-  helpers: Helpers;
-  /** Its areas measured; null for a picture without areas. */
-  picture: ResolvedPicture | null;
-  faults: string[];
 }
 
 /** Where a snapshot stands among the pictures with areas: the one before it (D9) and what the engine drew so far (D12). */
 interface Chain {
   before: ResolvedPicture | undefined;
   drawn: ReadonlyMap<string, Element>;
+  /** The version of each text this snapshot's `texts` names (F10). */
+  texts: Readonly<Record<string, string>> | undefined;
 }
 
 /**
@@ -86,10 +97,13 @@ interface Chain {
  * Without areas a string `reveal` is left as it is: the readers ignore it, as before (a `build` beside it still reveals).
  */
 function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: string): { source: Json; picture: ResolvedPicture | null; faults: string[] } {
-  const { before, drawn } = chain;
-  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, drawn, ...(before ? { before } : {}) });
+  const { before, drawn, texts } = chain;
+  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, drawn, ...(before ? { before } : {}), ...(texts ? { texts } : {}) });
   const hasContents = snapshot.contents !== undefined && snapshot.contents !== null;
   const missing = picture === null && hasContents ? [`${where}: "contents" needs "areas": name the areas of the picture first.`] : [];
+  if (picture === null && snapshot.walkthrough !== undefined) missing.push(`${where}: walkthrough needs areas: an aside or a nav for the items.`);
+  if (picture === null && snapshot.pin !== undefined) missing.push(`${where}: pin needs areas.`);
+  if (picture === null) missing.push(...Object.keys(texts ?? {}).map((id) => `${where}: texts names "${id}", which no header area of the picture holds.`));
   const fields = withAreaFields(snapshot, picture, where);
   const faults = [...(picture?.faults ?? []), ...missing, ...fields.faults];
   const { reveal, ...source } = fields.snapshot;
@@ -108,79 +122,27 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const read = readRenamedField(source, 'reveal', where);
   const reveal = readReveal(read.value, where, known, read.written);
   const { helpers, faults: helperFaults } = readHelpers(source, where, known);
-  const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults];
-  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, ...own } = snapshot;
+  const dim = readDim(snapshot.dim, where, known);
+  const lit = readLit(snapshot.lit, where, known);
+  const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults, ...dim.faults, ...lit.faults];
+  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, walkthrough: _walkthrough, pin: _pin, texts: _texts, ...own } = snapshot;
   const rest = area !== null && area.faults.length === 0 ? { ...own, areas: area.stored } : own;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = arrange.specs;
   const base = (shown?: ReadonlySet<string>): Record<string, ElementState> => (area ? { ...states, ...withExplicitBoxes(states, area.boxes(shown)) } : states);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes)), places, elements)),
+    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes)), places, elements, area?.compact)),
     ...area?.drawn.states,
   });
   const whole = picture();
-  if (faults.length > 0 || reveal.reveal === null) return { pictures: [{ ...rest, states: whole }], reveal: null, helpers, picture: area, faults };
+  // F6: dim and lit fade the whole picture and every step of it.
+  const fadeWith = (each: Record<string, ElementState>) => fadedStates(each, { dim: dim.dim, lit: lit.lit, written: states, picture: area, where });
+  if (area === null || area.faults.length === 0) faults.push(...fadeWith(whole).faults);
+  const fade = (each: Json): Json => ({ ...each, states: fadeWith(each.states as Record<string, ElementState>).states });
+  if (faults.length > 0 || reveal.reveal === null) return { pictures: [fade({ ...rest, states: whole })], reveal: null, helpers, picture: area, faults };
   const placedIds = [...specs.flatMap((spec) => spec.ids), ...(area?.leafOf.keys() ?? [])];
-  return { pictures: [...stepPictures(rest, reveal.reveal, placedIds, whole, picture), { ...rest, states: whole }], reveal: reveal.reveal, helpers, picture: area, faults };
-}
-
-const hasHelpers = (helpers: Helpers): boolean => helpers.slots.length > 0;
-const hasAreas = (one: ExpandedSnapshot | undefined): boolean => one !== undefined && one.picture !== null && one.picture.faults.length === 0;
-
-/**
- * The moves into pictures with the timing their helpers give, and the moves with a `stagger`, timed by it
- * (its path too); what the model wrote for an element wins. Also the snapshots whose move a helper timed.
- */
-function timedTransitions(
-  transitions: Json[],
-  done: ReadonlyMap<string, ExpandedSnapshot>,
-  pictures: ReadonlyMap<string, Record<string, ElementState>>,
-  known: ReadonlySet<string>,
-): { transitions: Json[]; staggered: string[]; faults: string[] } {
-  const faults: string[] = [];
-  const staggered: string[] = [];
-  const timed = transitions.map((entry) => {
-    const { stagger: staggerField, ...transition } = entry;
-    const spec = readStagger(staggerField, `Transition "${String(entry.id)}": stagger`, known, faults);
-    const into = done.get(String(transition.toSnapshotId));
-    const before = pictures.get(String(transition.fromSnapshotId));
-    const after = pictures.get(String(transition.toSnapshotId));
-    // D11: between two pictures with areas, and only without a stagger.
-    const from = done.get(String(transition.fromSnapshotId));
-    const derived = !spec && hasAreas(from) && hasAreas(into);
-    if (!before || !after || ((!into || !hasHelpers(into.helpers)) && !spec && !derived)) return transition;
-    if (spec) staggered.push(String(transition.toSnapshotId));
-    const own = isRecord(transition.timing) ? transition.timing : {};
-    const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
-    const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
-    const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
-    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped } : {}), ...helped, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
-    return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
-  });
-  return { transitions: timed, staggered, faults };
-}
-
-/** The pictures of steps 1 to n−1: what has arrived stands (made room for, with `reflow`), the rest waits unseen. */
-function stepPictures(
-  snapshot: Json,
-  reveal: RevealSpec,
-  placedIds: readonly string[],
-  whole: Record<string, ElementState>,
-  picture: (shown?: ReadonlySet<string>) => Record<string, ElementState>,
-): Json[] {
-  const arrangedIds = new Set(placedIds);
-  const building = new Set(reveal.steps.flat());
-  return reveal.steps.slice(0, -1).map((_, index) => {
-    const arrived = new Set(reveal.steps.slice(0, index + 1).flat());
-    const shown = new Set([...arrangedIds].filter((id) => !building.has(id) || arrived.has(id)));
-    const base = reveal.reflow ? picture(shown) : whole;
-    const states = { ...base };
-    for (const id of building) {
-      if (arrived.has(id) || !whole[id]) continue;
-      states[id] = waiting(whole[id], reveal.enter);
-    }
-    return { ...snapshot, id: stepId(String(snapshot.id), index + 1), title: `${String(snapshot.title ?? snapshot.id)} (${index + 1}/${reveal.steps.length})`, kind: 'interim', states };
-  });
+  const pictures = countOnce([...stepPictures(rest, reveal.reveal, placedIds, whole, picture, area?.drawn.lines), { ...rest, states: whole }].map(fade));
+  return { pictures, reveal: reveal.reveal, helpers, picture: area, faults };
 }
 
 /** A free scene with its helpers turned into plain project parts. */
@@ -204,27 +166,50 @@ export function withStatDecimals(elements: readonly Element[], snapshots: readon
   });
 }
 
+/** F10: the versions of the texts whose words a picture changes, each right after its text (so it is drawn where the text is). */
+function withVersions(expanded: Expanded, scene: Json): { expanded: Expanded; versions: TextVersions } {
+  const versions = textVersions(list(scene.snapshots), expanded.elements);
+  if (versions.elements.length === 0) return { expanded, versions };
+  const elements = expanded.elements.flatMap((element) => [element, ...versions.elements.filter((version) => isVersionOf(version.id, element.id))]);
+  return { expanded: { ...expanded, elements }, versions };
+}
+
 export function expandFreeScene(scene: Json): ExpandedScene {
-  const expanded = expandedElements(scene);
-  const { elements, faults } = expanded;
-  if (faults.length > 0) return { scene, faults };
+  // Fields the engine does not read are faults: a field of spec v3 written in the wrong place, or misspelled.
+  const fields = unknownFieldFaults(scene);
+  const read = expandedElements(scene);
+  if (fields.length > 0 || read.faults.length > 0) return { scene, faults: [...fields, ...read.faults] };
+  const versioned = withVersions(read, scene);
+  const { versions } = versioned;
+  // G12: numbers one entry sets side by side take one natural width, so they have one type size.
+  const expanded = { ...versioned.expanded, elements: withSharedStatWidths(versioned.expanded.elements, list(scene.snapshots)) };
+  const { elements } = expanded;
+  const faults = [...versions.faults];
   const known = new Set(elements.map((element) => element.id));
   let beats = list(scene.beats);
   const snapshots: Json[] = [];
   const done = new Map<string, ExpandedSnapshot>();
   const drawn = new Map<string, Element>();
+  const beforeOf = new Map<ResolvedPicture, ResolvedPicture | undefined>();
   // D9: the chain of pictures with areas follows the written order; a picture without areas breaks it.
   let before: ResolvedPicture | undefined;
   for (const snapshot of list(scene.snapshots)) {
-    const one = expandSnapshot(snapshot, expanded, known, { before, drawn });
+    const one = expandSnapshot(snapshot, expanded, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)) });
     faults.push(...one.faults);
     snapshots.push(...one.pictures);
     done.set(String(snapshot.id), one);
+    if (one.picture) beforeOf.set(one.picture, before);
     before = one.picture ?? undefined;
     for (const element of one.picture?.drawn.elements ?? []) if (!drawn.has(element.id)) drawn.set(element.id, element);
   }
   const pictures = new Map(snapshots.map((snapshot) => [String(snapshot.id), (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>]));
-  const timed = timedTransitions(list(scene.transitions), done, pictures, known);
+  const bases = new Map(versions.elements.flatMap((version) => {
+    const base = version.id.slice(0, version.id.lastIndexOf(TEXT_VERSION_MARK));
+    return [[version.id, base], [base, base]] as const;
+  }));
+  const baseOf = (id: string): string | undefined => bases.get(id);
+  const parents = new Map(elements.flatMap((element) => (element.parentId === undefined ? [] : [[element.id, element.parentId] as const])));
+  const timed = timedTransitions(list(scene.transitions), done, pictures, known, baseOf, (id) => parents.get(id));
   faults.push(...timed.faults);
   let { transitions } = timed;
   for (const [id, one] of done) {
@@ -234,7 +219,11 @@ export function expandFreeScene(scene: Json): ExpandedScene {
     beats = split.beats;
     transitions = split.transitions;
   }
+  transitions = timedStepMoves(transitions, done, pictures);
   const choreographed = [...new Set([...[...done].filter(([, one]) => hasHelpers(one.helpers)).map(([id]) => id), ...timed.staggered])];
-  const all = [...drawn.values(), ...elements];
-  return { scene: { ...scene, elements: withStatDecimals(all, snapshots), snapshots, beats, transitions }, faults, choreographed };
+  const all = withStatDecimals([...drawn.values(), ...elements], snapshots);
+  const index: PictureIndex = { pictureOf: new Map([...done.values()].flatMap((one) => one.pictures.map((picture) => [String(picture.id), one.picture] as const))), beforeOf };
+  const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], frame: DEMO_FRAME, anchoredIn: anchoredIn(index), keptAcross: keptAcross(index) });
+  const compact = Object.fromEntries([...done.values()].flatMap((one) => (one.picture && one.picture.compact.size > 0 ? one.pictures.map((picture) => [String(picture.id), [...(one.picture?.compact ?? [])]]) : [])));
+  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}) };
 }

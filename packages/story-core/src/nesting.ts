@@ -1,3 +1,4 @@
+import { fromView, toView, type MoveCameras } from './anchor';
 import { easeProgress, interpolateElementState, windowProgress, type MotionSample } from './interpolate';
 import { partsMap } from './maps/stack';
 import { pictureTilt } from './maps/tilt';
@@ -129,6 +130,8 @@ export interface NestedMove {
   /** The same for its opacity alone, where that has a window of its own. */
   opacityOf?: (element: Element) => number | undefined;
   motion: MotionSample;
+  /** The two cameras of the move and the camera of this moment: an element anchored to the view blends where it is seen (F4). */
+  cameras?: MoveCameras;
   /** Replaces a top-level element's two ends, such as the `return` note slide. */
   endsOf?: (element: Element, from: ElementState | undefined, to: ElementState | undefined) => { from: ElementState; to: ElementState } | null;
 }
@@ -162,7 +165,13 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
     const fade = move.opacityOf?.(element);
     if (element.parentId == null) {
       const custom = move.endsOf?.(element, from, to) ?? null;
-      world[element.id] = stripDetached(between(custom?.from ?? from, custom?.to ?? to, t, move.motion, fade));
+      const [start, end] = [custom?.from ?? from, custom?.to ?? to];
+      const { cameras } = move;
+      const blended =
+        element.anchor === 'view' && cameras !== undefined
+          ? fromView(between(start && toView(start, cameras.from), end && toView(end, cameras.to), t, move.motion, fade), cameras.now)
+          : between(start, end, t, move.motion, fade);
+      world[element.id] = stripDetached(blended);
       continue;
     }
     if (from?.detached !== true && to?.detached !== true && !changesSide(element, move, regions) && !keepsSizeOnMap(element, move, onMap)) {

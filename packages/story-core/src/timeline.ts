@@ -1,3 +1,4 @@
+import type { MoveCameras } from './anchor';
 import { blendNested, resolveWorldStates } from './nesting';
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
@@ -175,13 +176,16 @@ export function blendSnapshots(
   const clock = clampTime(progress, 1);
   const from = requireSnapshot(project.story, move.reverse ? toSnapshotId : fromSnapshotId);
   const to = requireSnapshot(project.story, move.reverse ? fromSnapshotId : toSnapshotId);
+  const progressed = move.reverse ? 1 - clock : clock;
+  const cameras = moveCameras(project, from, to, progressed, move.ease);
   const world = blendNested(project.story.elements, {
     from: from.states,
     to: to.states,
-    progressOf: (element) => windowed(move.reverse ? 1 - clock : clock, move.timing?.[element.id]).progress,
-    opacityOf: (element) => windowed(move.reverse ? 1 - clock : clock, move.timing?.[element.id]).opacity,
-    progress: move.reverse ? 1 - clock : clock,
+    progressOf: (element) => windowed(progressed, move.timing?.[element.id]).progress,
+    opacityOf: (element) => windowed(progressed, move.timing?.[element.id]).opacity,
+    progress: progressed,
     motion: { ease: move.ease, path: move.path },
+    cameras,
     ...(motion === 'return'
       ? { endsOf: (element: Element, fromState?: ElementState, toState?: ElementState) => returnContent(element.content.kind, fromState, toState) }
       : {}),
@@ -193,13 +197,15 @@ export function blendSnapshots(
   return {
     timeSeconds: 0,
     elements,
-    camera: interpolateCamera(
-      cameraOrFrame(project.frame, from.camera),
-      cameraOrFrame(project.frame, to.camera),
-      move.reverse ? 1 - clock : clock,
-      move.ease,
-    ),
+    camera: cameras.now,
   };
+}
+
+/** The two cameras of a move between two stills, and the camera at `progress` of it: one place for both the boxes and the camera, so they always agree. */
+function moveCameras(project: Project, from: Snapshot, to: Snapshot, progress: number, ease: TransitionEase): MoveCameras {
+  const start = cameraOrFrame(project.frame, from.camera);
+  const end = cameraOrFrame(project.frame, to.camera);
+  return { from: start, to: end, now: interpolateCamera(start, end, progress, ease) };
 }
 
 function returnContent(
@@ -312,6 +318,7 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
     opacityOf: (element) => windowed(located.progress, segment.timing?.[element.id]).opacity,
     progress: located.progress,
     motion: { ease: segment.ease, path: segment.path },
+    cameras: moveCameras(project, from, to, located.progress, segment.ease),
   });
   return project.story.elements.map((element) => {
     const entering = !isAgain && to.states[element.id]?.typing === true && from.states[element.id]?.typing !== true;
@@ -348,12 +355,7 @@ function cameraAt(project: Project, timeline: Timeline, time: number): Camera {
   }
   const from = requireSnapshot(project.story, located.segment.fromSnapshotId);
   const to = requireSnapshot(project.story, located.segment.toSnapshotId);
-  return interpolateCamera(
-    cameraOrFrame(project.frame, from.camera),
-    cameraOrFrame(project.frame, to.camera),
-    located.progress,
-    located.segment.ease,
-  );
+  return moveCameras(project, from, to, located.progress, located.segment.ease).now;
 }
 
 function orderedBeats(project: Project): OrderedBeat[] {

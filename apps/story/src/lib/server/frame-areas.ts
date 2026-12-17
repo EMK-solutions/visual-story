@@ -13,10 +13,16 @@ export interface FrameAreaCompiled {
   answer: unknown;
 }
 
-/** Reads `frame-areas/<id>.answer.json` and the words of its gallery pattern, and assembles the story. */
+/** The file of a story's words: its own words file, or the words of its gallery pattern. */
+export function frameAreaWordsPath(id: FrameAreaId, root = process.cwd()): string {
+  const story = FRAME_AREA_STORIES[id];
+  return story.words !== undefined ? path.join(root, story.words) : path.join(root, 'gallery', story.gallery, 'words.narration.md');
+}
+
+/** Reads `frame-areas/<id>.answer.json` and its words (a words file of its own, or its gallery pattern's), and assembles the story. */
 export async function compileFrameAreaStory(id: FrameAreaId, root = process.cwd()): Promise<FrameAreaCompiled> {
   const answer: unknown = JSON.parse(await readFile(path.join(frameAreasDir(root), `${id}.answer.json`), 'utf8'));
-  const words = await readFile(path.join(root, 'gallery', FRAME_AREA_STORIES[id].gallery, 'words.narration.md'), 'utf8');
+  const words = await readFile(frameAreaWordsPath(id, root), 'utf8');
   const segments = freeSegments(words);
   const { project, faults } = assembleFreeStory(answer, segments, id);
   return { project, faults, segments, answer };

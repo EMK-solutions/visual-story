@@ -1,0 +1,889 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "fa-keep-goal",
+    "elements": [
+      {
+        "id": "goal",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive",
+        "anchor": "view"
+      },
+      {
+        "id": "goal--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:trees",
+          "shape": "rounded"
+        },
+        "parentId": "goal"
+      },
+      {
+        "id": "goal--name",
+        "content": {
+          "kind": "text",
+          "text": "Plant 10,000 trees",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "goal"
+      },
+      {
+        "id": "sources-title",
+        "content": {
+          "kind": "text",
+          "text": "Three funding sources",
+          "style": "title",
+          "align": "left"
+        },
+        "anchor": "view"
+      },
+      {
+        "id": "schools",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "schools--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:school",
+          "shape": "rounded"
+        },
+        "parentId": "schools"
+      },
+      {
+        "id": "schools--name",
+        "content": {
+          "kind": "text",
+          "text": "Schools",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "schools"
+      },
+      {
+        "id": "companies",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "companies--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:building-2",
+          "shape": "rounded"
+        },
+        "parentId": "companies"
+      },
+      {
+        "id": "companies--name",
+        "content": {
+          "kind": "text",
+          "text": "Local companies",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "companies"
+      },
+      {
+        "id": "donors",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "donors--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:heart-handshake",
+          "shape": "rounded"
+        },
+        "parentId": "donors"
+      },
+      {
+        "id": "donors--name",
+        "content": {
+          "kind": "text",
+          "text": "Monthly donors",
+          "style": "title",
+          "align": "center"
+        },
+        "parentId": "donors"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "The goal",
+        "kind": "key",
+        "states": {
+          "goal": {
+            "x": 255.99999999999997,
+            "y": 336.6222222222222,
+            "width": 1408,
+            "height": 406.7555555555556,
+            "opacity": 1
+          },
+          "goal--icon": {
+            "x": 0.03333333333333333,
+            "y": 0.15384615384615385,
+            "width": 0.2,
+            "height": 0.6923076923076923,
+            "opacity": 1
+          },
+          "goal--name": {
+            "x": 0.26666666666666666,
+            "y": 0.2692307692307692,
+            "width": 0.6888888888888889,
+            "height": 0.46153846153846156,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 920
+            },
+            "ids": [
+              "goal"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "Three sources",
+        "kind": "key",
+        "states": {
+          "sources-title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "schools": {
+            "x": 80,
+            "y": 355.11111111111114,
+            "width": 554.6666666666666,
+            "height": 369.7777777777777,
+            "opacity": 1
+          },
+          "companies": {
+            "x": 682.6666666666666,
+            "y": 355.11111111111114,
+            "width": 554.6666666666666,
+            "height": 369.7777777777777,
+            "opacity": 1
+          },
+          "donors": {
+            "x": 1285.3333333333333,
+            "y": 355.11111111111114,
+            "width": 554.6666666666666,
+            "height": 369.7777777777777,
+            "opacity": 1
+          },
+          "goal": {
+            "x": 729.092832,
+            "y": 890,
+            "width": 461.81433599999997,
+            "height": 110,
+            "opacity": 1
+          },
+          "goal--icon": {
+            "x": 0.03464595780759825,
+            "y": 0.14545454545454545,
+            "width": 0.16889904431204147,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "goal--name": {
+            "x": 0.23819095992723796,
+            "y": 0.2,
+            "width": 0.7271630822651638,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "schools--icon": {
+            "x": 0.3541666666666667,
+            "y": 0.09375,
+            "width": 0.2916666666666667,
+            "height": 0.4375,
+            "opacity": 1
+          },
+          "schools--name": {
+            "x": 0.041666666666666664,
+            "y": 0.625,
+            "width": 0.9166666666666666,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "companies--icon": {
+            "x": 0.3541666666666667,
+            "y": 0.09375,
+            "width": 0.2916666666666667,
+            "height": 0.4375,
+            "opacity": 1
+          },
+          "companies--name": {
+            "x": 0.041666666666666664,
+            "y": 0.625,
+            "width": 0.9166666666666666,
+            "height": 0.28125,
+            "opacity": 1
+          },
+          "donors--icon": {
+            "x": 0.3541666666666667,
+            "y": 0.09375,
+            "width": 0.2916666666666667,
+            "height": 0.4375,
+            "opacity": 1
+          },
+          "donors--name": {
+            "x": 0.041666666666666664,
+            "y": 0.625,
+            "width": 0.9166666666666666,
+            "height": 0.28125,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "sources-title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 620
+            },
+            "ids": [
+              "schools",
+              "companies",
+              "donors"
+            ]
+          },
+          {
+            "name": "footer",
+            "role": "footer",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 890,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "goal"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "Schools",
+        "kind": "key",
+        "states": {
+          "sources-title": {
+            "x": -229.66666666666669,
+            "y": 233.33333333333331,
+            "width": 1173.3333333333333,
+            "height": 73.33333333333333,
+            "opacity": 1
+          },
+          "schools": {
+            "x": 140,
+            "y": 395.3333333333333,
+            "width": 433.99999999999994,
+            "height": 289.3333333333333,
+            "opacity": 1
+          },
+          "goal": {
+            "x": 203.06188799999995,
+            "y": 773.3333333333333,
+            "width": 307.876224,
+            "height": 73.33333333333334,
+            "opacity": 1
+          },
+          "goal--icon": {
+            "x": 0.03464595780759825,
+            "y": 0.14545454545454545,
+            "width": 0.16889904431204147,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "goal--name": {
+            "x": 0.23819095992723796,
+            "y": 0.2,
+            "width": 0.7271630822651638,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "schools--icon": {
+            "x": 0.3541666666666667,
+            "y": 0.09375,
+            "width": 0.2916666666666667,
+            "height": 0.4375,
+            "opacity": 1
+          },
+          "schools--name": {
+            "x": 0.041666666666666664,
+            "y": 0.625,
+            "width": 0.9166666666666666,
+            "height": 0.28125,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": -283,
+          "y": 180,
+          "width": 1280,
+          "height": 720
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": -229.66666666666669,
+              "y": 233.33333333333331,
+              "width": 1173.3333333333333,
+              "height": 73.33333333333333
+            },
+            "ids": [
+              "sources-title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": -229.66666666666669,
+              "y": 333.3333333333333,
+              "width": 1173.3333333333333,
+              "height": 413.33333333333337
+            },
+            "ids": [
+              "schools"
+            ]
+          },
+          {
+            "name": "footer",
+            "role": "footer",
+            "level": 1,
+            "box": {
+              "x": -229.66666666666669,
+              "y": 773.3333333333333,
+              "width": 1173.3333333333333,
+              "height": 73.33333333333337
+            },
+            "ids": [
+              "goal"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p4",
+        "title": "Local companies",
+        "kind": "key",
+        "states": {
+          "sources-title": {
+            "x": 373.3333333333333,
+            "y": 233.33333333333331,
+            "width": 1173.3333333333333,
+            "height": 73.33333333333333,
+            "opacity": 1
+          },
+          "companies": {
+            "x": 743,
+            "y": 395.3333333333333,
+            "width": 433.99999999999994,
+            "height": 289.3333333333333,
+            "opacity": 1
+          },
+          "goal": {
+            "x": 806.061888,
+            "y": 773.3333333333333,
+            "width": 307.876224,
+            "height": 73.33333333333334,
+            "opacity": 1
+          },
+          "goal--icon": {
+            "x": 0.03464595780759825,
+            "y": 0.14545454545454545,
+            "width": 0.16889904431204147,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "goal--name": {
+            "x": 0.23819095992723796,
+            "y": 0.2,
+            "width": 0.7271630822651638,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "companies--icon": {
+            "x": 0.3541666666666667,
+            "y": 0.09375,
+            "width": 0.2916666666666667,
+            "height": 0.4375,
+            "opacity": 1
+          },
+          "companies--name": {
+            "x": 0.041666666666666664,
+            "y": 0.625,
+            "width": 0.9166666666666666,
+            "height": 0.28125,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 320,
+          "y": 180,
+          "width": 1280,
+          "height": 720
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 373.3333333333333,
+              "y": 233.33333333333331,
+              "width": 1173.3333333333333,
+              "height": 73.33333333333333
+            },
+            "ids": [
+              "sources-title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 373.3333333333333,
+              "y": 333.3333333333333,
+              "width": 1173.3333333333333,
+              "height": 413.33333333333337
+            },
+            "ids": [
+              "companies"
+            ]
+          },
+          {
+            "name": "footer",
+            "role": "footer",
+            "level": 1,
+            "box": {
+              "x": 373.3333333333333,
+              "y": 773.3333333333333,
+              "width": 1173.3333333333333,
+              "height": 73.33333333333337
+            },
+            "ids": [
+              "goal"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p5",
+        "title": "Monthly donors",
+        "kind": "key",
+        "states": {
+          "sources-title": {
+            "x": 976.3333333333334,
+            "y": 233.33333333333331,
+            "width": 1173.3333333333333,
+            "height": 73.33333333333333,
+            "opacity": 1
+          },
+          "donors": {
+            "x": 1346.0000000000002,
+            "y": 395.3333333333333,
+            "width": 433.99999999999994,
+            "height": 289.3333333333333,
+            "opacity": 1
+          },
+          "goal": {
+            "x": 1409.061888,
+            "y": 773.3333333333333,
+            "width": 307.876224,
+            "height": 73.33333333333334,
+            "opacity": 1
+          },
+          "goal--icon": {
+            "x": 0.03464595780759825,
+            "y": 0.14545454545454545,
+            "width": 0.16889904431204147,
+            "height": 0.7090909090909091,
+            "opacity": 1
+          },
+          "goal--name": {
+            "x": 0.23819095992723796,
+            "y": 0.2,
+            "width": 0.7271630822651638,
+            "height": 0.6,
+            "opacity": 1
+          },
+          "donors--icon": {
+            "x": 0.3541666666666667,
+            "y": 0.09375,
+            "width": 0.2916666666666667,
+            "height": 0.4375,
+            "opacity": 1
+          },
+          "donors--name": {
+            "x": 0.041666666666666664,
+            "y": 0.625,
+            "width": 0.9166666666666666,
+            "height": 0.28125,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 923,
+          "y": 180,
+          "width": 1280,
+          "height": 720
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 976.3333333333334,
+              "y": 233.33333333333331,
+              "width": 1173.3333333333333,
+              "height": 73.33333333333333
+            },
+            "ids": [
+              "sources-title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 976.3333333333334,
+              "y": 333.3333333333333,
+              "width": 1173.3333333333333,
+              "height": 413.33333333333337
+            },
+            "ids": [
+              "donors"
+            ]
+          },
+          {
+            "name": "footer",
+            "role": "footer",
+            "level": 1,
+            "box": {
+              "x": 976.3333333333334,
+              "y": 773.3333333333333,
+              "width": 1173.3333333333333,
+              "height": 73.33333333333337
+            },
+            "ids": [
+              "goal"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "goal",
+      "sources"
+    ],
+    "scenes": {
+      "goal": {
+        "id": "goal",
+        "title": "The goal",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          }
+        ]
+      },
+      "sources": {
+        "id": "sources",
+        "title": "Three sources",
+        "beats": [
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b5",
+            "snapshotId": "p5",
+            "speechSegmentId": "s5"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "goal": {
+            "start": 0.2,
+            "end": 1
+          },
+          "sources-title": {
+            "start": 0.5,
+            "end": 1
+          },
+          "schools": {
+            "start": 0.5,
+            "end": 1
+          },
+          "companies": {
+            "start": 0.5,
+            "end": 1
+          },
+          "donors": {
+            "start": 0.5,
+            "end": 1
+          },
+          "schools--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "schools--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "companies--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "companies--name": {
+            "start": 0.5,
+            "end": 1
+          },
+          "donors--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "donors--name": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "sources-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "schools": {
+            "start": 0.2,
+            "end": 1
+          },
+          "companies": {
+            "start": 0,
+            "end": 0.4
+          },
+          "donors": {
+            "start": 0,
+            "end": 0.4
+          },
+          "goal": {
+            "start": 0.2,
+            "end": 1
+          },
+          "companies--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "companies--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "donors--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "donors--name": {
+            "start": 0,
+            "end": 0.4
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "sources-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "schools": {
+            "start": 0,
+            "end": 0.4
+          },
+          "goal": {
+            "start": 0.2,
+            "end": 1
+          },
+          "schools--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "schools--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "companies": {
+            "start": 0.5,
+            "end": 1
+          },
+          "companies--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "companies--name": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t4",
+        "fromSnapshotId": "p4",
+        "toSnapshotId": "p5",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "sources-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "companies": {
+            "start": 0,
+            "end": 0.4
+          },
+          "goal": {
+            "start": 0.2,
+            "end": 1
+          },
+          "companies--icon": {
+            "start": 0,
+            "end": 0.4
+          },
+          "companies--name": {
+            "start": 0,
+            "end": 0.4
+          },
+          "donors": {
+            "start": 0.5,
+            "end": 1
+          },
+          "donors--icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "donors--name": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Our goal: plant ten thousand trees!"
+      },
+      {
+        "id": "s2",
+        "text": "Now, here are the three funding sources!"
+      },
+      {
+        "id": "s3",
+        "text": "Schools are one source."
+      },
+      {
+        "id": "s4",
+        "text": "Local companies are another."
+      },
+      {
+        "id": "s5",
+        "text": "And monthly donors make up the third."
+      }
+    ]
+  }
+}

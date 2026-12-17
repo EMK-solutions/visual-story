@@ -266,19 +266,19 @@
             "x": 80,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "food-drive": {
             "x": 96,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "cleanup": {
             "x": 96,
-            "y": 574.2,
+            "y": 552.2,
             "width": 528,
             "height": 132,
             "opacity": 0
@@ -287,14 +287,14 @@
             "x": 680,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "label-later": {
             "x": 1280,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "food-drive--icon": {
@@ -382,7 +382,7 @@
               "x": 80,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-now"
@@ -395,9 +395,9 @@
             "parent": "now",
             "box": {
               "x": 80,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "food-drive",
@@ -424,7 +424,7 @@
               "x": 680,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-next"
@@ -450,7 +450,7 @@
               "x": 1280,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-later"
@@ -474,19 +474,19 @@
             "x": 80,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "food-drive": {
             "x": 96,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "cleanup": {
             "x": 96,
-            "y": 528,
+            "y": 506,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -495,14 +495,14 @@
             "x": 680,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "label-later": {
             "x": 1280,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "food-drive--icon": {
@@ -590,7 +590,7 @@
               "x": 80,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-now"
@@ -603,9 +603,9 @@
             "parent": "now",
             "box": {
               "x": 80,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "food-drive",
@@ -632,7 +632,7 @@
               "x": 680,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-next"
@@ -658,7 +658,7 @@
               "x": 1280,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-later"
@@ -682,19 +682,19 @@
             "x": 80,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "food-drive": {
             "x": 96,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "cleanup": {
             "x": 96,
-            "y": 528,
+            "y": 506,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -703,12 +703,12 @@
             "x": 680,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "coats": {
             "x": 696,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -717,7 +717,7 @@
             "x": 1280,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "food-drive--icon": {
@@ -819,7 +819,7 @@
               "x": 80,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-now"
@@ -832,9 +832,9 @@
             "parent": "now",
             "box": {
               "x": 80,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "food-drive",
@@ -861,7 +861,7 @@
               "x": 680,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-next"
@@ -874,9 +874,9 @@
             "parent": "next",
             "box": {
               "x": 680,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "coats"
@@ -902,7 +902,7 @@
               "x": 1280,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-later"
@@ -926,19 +926,19 @@
             "x": 80,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "food-drive": {
             "x": 96,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "cleanup": {
             "x": 96,
-            "y": 528,
+            "y": 506,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -947,12 +947,12 @@
             "x": 680,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "coats": {
             "x": 696,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -961,26 +961,26 @@
             "x": 1280,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "camp": {
             "x": 1296,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "supplies": {
             "x": 1296,
-            "y": 574.2,
+            "y": 552.2,
             "width": 528,
             "height": 132,
             "opacity": 0
           },
           "gala": {
             "x": 1296,
-            "y": 722.2,
+            "y": 700.2,
             "width": 528,
             "height": 132,
             "opacity": 0
@@ -1126,7 +1126,7 @@
               "x": 80,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-now"
@@ -1139,9 +1139,9 @@
             "parent": "now",
             "box": {
               "x": 80,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "food-drive",
@@ -1168,7 +1168,7 @@
               "x": 680,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-next"
@@ -1181,9 +1181,9 @@
             "parent": "next",
             "box": {
               "x": 680,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "coats"
@@ -1209,7 +1209,7 @@
               "x": 1280,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-later"
@@ -1222,9 +1222,9 @@
             "parent": "later",
             "box": {
               "x": 1280,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "camp",
@@ -1250,19 +1250,19 @@
             "x": 80,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "food-drive": {
             "x": 96,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "cleanup": {
             "x": 96,
-            "y": 528,
+            "y": 506,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -1271,12 +1271,12 @@
             "x": 680,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "coats": {
             "x": 696,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -1285,26 +1285,26 @@
             "x": 1280,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "camp": {
             "x": 1296,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "supplies": {
             "x": 1296,
-            "y": 528,
+            "y": 506,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "gala": {
             "x": 1296,
-            "y": 722.2,
+            "y": 700.2,
             "width": 528,
             "height": 132,
             "opacity": 0
@@ -1450,7 +1450,7 @@
               "x": 80,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-now"
@@ -1463,9 +1463,9 @@
             "parent": "now",
             "box": {
               "x": 80,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "food-drive",
@@ -1492,7 +1492,7 @@
               "x": 680,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-next"
@@ -1505,9 +1505,9 @@
             "parent": "next",
             "box": {
               "x": 680,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "coats"
@@ -1533,7 +1533,7 @@
               "x": 1280,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-later"
@@ -1546,9 +1546,9 @@
             "parent": "later",
             "box": {
               "x": 1280,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "camp",
@@ -1574,19 +1574,19 @@
             "x": 80,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "food-drive": {
             "x": 96,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "cleanup": {
             "x": 96,
-            "y": 528,
+            "y": 506,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -1595,12 +1595,12 @@
             "x": 680,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "coats": {
             "x": 696,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -1609,26 +1609,26 @@
             "x": 1280,
             "y": 230,
             "width": 560,
-            "height": 110,
+            "height": 88,
             "opacity": 1
           },
           "camp": {
             "x": 1296,
-            "y": 380,
+            "y": 358,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "supplies": {
             "x": 1296,
-            "y": 528,
+            "y": 506,
             "width": 528,
             "height": 132,
             "opacity": 1
           },
           "gala": {
             "x": 1296,
-            "y": 676,
+            "y": 654,
             "width": 528,
             "height": 132,
             "opacity": 1
@@ -1774,7 +1774,7 @@
               "x": 80,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-now"
@@ -1787,9 +1787,9 @@
             "parent": "now",
             "box": {
               "x": 80,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "food-drive",
@@ -1816,7 +1816,7 @@
               "x": 680,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-next"
@@ -1829,9 +1829,9 @@
             "parent": "next",
             "box": {
               "x": 680,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "coats"
@@ -1857,7 +1857,7 @@
               "x": 1280,
               "y": 230,
               "width": 560,
-              "height": 110
+              "height": 88
             },
             "ids": [
               "label-later"
@@ -1870,9 +1870,9 @@
             "parent": "later",
             "box": {
               "x": 1280,
-              "y": 364,
+              "y": 342,
               "width": 560,
-              "height": 636
+              "height": 658
             },
             "ids": [
               "camp",

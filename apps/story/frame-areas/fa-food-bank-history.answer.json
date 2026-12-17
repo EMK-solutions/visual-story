@@ -1,0 +1,200 @@
+{
+  "title": "Food bank history",
+  "templates": {
+    "stop": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "width": 360,
+        "height": 480,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "icon",
+            "content": {
+              "kind": "icon",
+              "icon": "{{icon}}",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 100,
+              "y": 40,
+              "width": 160,
+              "height": 160
+            }
+          },
+          {
+            "id": "year",
+            "content": {
+              "kind": "text",
+              "text": "{{year}}",
+              "style": "title",
+              "align": "center"
+            },
+            "box": {
+              "x": 20,
+              "y": 230,
+              "width": 320,
+              "height": 90
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "{{label}}",
+              "style": "title",
+              "align": "center"
+            },
+            "box": {
+              "x": 10,
+              "y": 350,
+              "width": 340,
+              "height": 72
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "content": {
+        "kind": "text",
+        "text": "Our story",
+        "style": "title",
+        "align": "center"
+      }
+    },
+    {
+      "id": "y1999",
+      "use": "stop",
+      "with": {
+        "year": "1999",
+        "label": "Church basement",
+        "icon": "lucide:church",
+        "tone": "primary"
+      }
+    },
+    {
+      "id": "y2006",
+      "use": "stop",
+      "with": {
+        "year": "2006",
+        "label": "First warehouse",
+        "icon": "lucide:warehouse",
+        "tone": "primary"
+      }
+    },
+    {
+      "id": "y2014",
+      "use": "stop",
+      "with": {
+        "year": "2014",
+        "label": "Pantry van",
+        "icon": "lucide:truck",
+        "tone": "primary"
+      }
+    },
+    {
+      "id": "y2020",
+      "use": "stop",
+      "with": {
+        "year": "2020",
+        "label": "3× families",
+        "icon": "lucide:users",
+        "tone": "primary"
+      }
+    },
+    {
+      "id": "y2024",
+      "use": "stop",
+      "with": {
+        "year": "2024",
+        "label": "1 million meals",
+        "icon": "lucide:utensils",
+        "tone": "accent"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Our story",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": "main"
+      },
+      "contents": {
+        "main": {
+          "ids": [
+            "title"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p2",
+      "title": "Five stops",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "title"
+          ]
+        },
+        "main": {
+          "diagram": "timeline",
+          "ids": [
+            "y1999",
+            "y2006",
+            "y2014",
+            "y2020",
+            "y2024"
+          ]
+        }
+      },
+      "reveal": "one by one"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "history",
+      "title": "Our story",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1"
+        },
+        {
+          "id": "b2",
+          "snapshotId": "p2",
+          "speechSegmentId": "s2",
+          "moreSegmentIds": [
+            "s3",
+            "s4",
+            "s5",
+            "s6"
+          ]
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "fromSnapshotId": "p1",
+      "toSnapshotId": "p2",
+      "durationSeconds": 1.4,
+      "ease": "settle",
+      "path": "straight"
+    }
+  ]
+}

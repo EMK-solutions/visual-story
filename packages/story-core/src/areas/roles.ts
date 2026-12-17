@@ -52,6 +52,18 @@ export const ROLE_FACTS: Readonly<Record<AreaRole, RoleFacts>> = {
   footer: { ...QUIET, keeps: true, readingRank: 5, smallText: true, autoTextHeight: LABEL_HEIGHT, defaultRow: 'auto', anchoredToView: true, presetTarget: 'pin' },
 };
 
+/**
+ * Design pixels: the line of a title card, a text alone in a `main` leaf that is the whole view (the picture has no
+ * other leaf). Still one line, and still no higher than the leaf and the words' width allow.
+ */
+export const TITLE_CARD_LINE = 200;
+
+/** Design pixels: one line of text in a header nested in another area (level 2 or 3), smaller than the top header's (G11); above the text minimum of 80. */
+export const NESTED_HEADER_TEXT = 88;
+
+/** Design pixels of one line of text in an area of a role at a level: a nested header's is smaller than the top one's (G11). */
+export const textHeightOf = (role: AreaRole, level: 1 | 2 | 3): number => (role === 'header' && level > 1 ? NESTED_HEADER_TEXT : ROLE_FACTS[role].autoTextHeight);
+
 /** A role word a name may stand for by itself; `section` is the role of every other name, never a word to match. */
 const isNamedRole = (word: string): word is AreaRole => word !== 'section' && (AREA_ROLES as readonly string[]).includes(word);
 

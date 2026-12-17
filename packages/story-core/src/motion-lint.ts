@@ -1,3 +1,4 @@
+import { toView } from './anchor';
 import { isStrokeContent } from './kinds';
 import { BACKDROPS } from './lint';
 import { viewOfMap } from './maps/half';
@@ -83,18 +84,15 @@ function shareOf(first: ElementFrameState, second: ElementFrameState, camera: Ca
   return (across * down) / Math.min(a.width * a.height, b.width * b.height);
 }
 
-/** The picture at a moment as it is seen, so with the labels of a tilted map at their places. */
-const seenAt = (project: Project, seconds: number): FrameState => seenFrame(project, stateAt(project, seconds));
-
 interface Crossing {
   ids: [string, string];
   share: number;
 }
 
-/** The pairs of elements that are seen and cross over each other at one moment. */
-function crossingsAt(project: Project, seconds: number, minOpacity: number): Crossing[] {
+/** The pairs of elements that are seen and cross over each other in one picture as it is seen. */
+function crossingsIn(project: Project, frame: FrameState, minOpacity: number): Crossing[] {
   const { elements } = project.story;
-  const { elements: states, camera } = seenAt(project, seconds);
+  const { elements: states, camera } = frame;
   const kinds = new Map(elements.map((element) => [element.id, element]));
   const seen = states.filter((state) => {
     const element = kinds.get(state.elementId);
@@ -121,10 +119,29 @@ function crossingsAt(project: Project, seconds: number, minOpacity: number): Cro
 
 const pairKey = (ids: readonly string[]): string => [...ids].sort().join('|');
 
+/** One end of a move, read once: the picture as the timeline gives it and as it is seen (a tilted map's labels at their places). */
+interface MoveEnd {
+  states: ReadonlyMap<string, ElementFrameState>;
+  camera: Camera;
+  seen: FrameState;
+}
+
+/** What every check of one move reads: its two ends and the elements anchored to the view. */
+interface MoveContext {
+  from: MoveEnd;
+  to: MoveEnd;
+  anchored: ReadonlySet<string>;
+}
+
+function moveEnd(project: Project, seconds: number): MoveEnd {
+  const frame = stateAt(project, seconds);
+  return { states: new Map(frame.elements.map((state) => [state.elementId, state])), camera: frame.camera, seen: seenFrame(project, frame) };
+}
+
 /** The pairs in which one element enters out of the other, along the line between them: an item of a ring comes out of its hub by design. */
-function poppingPairs(project: Project, move: TransitionSegment): string[] {
-  const states = new Map(seenAt(project, move.startSeconds).elements.map((state) => [state.elementId, state]));
-  const after = new Map(seenAt(project, move.startSeconds + move.durationSeconds).elements.map((state) => [state.elementId, state]));
+function poppingPairs(project: Project, { from, to }: MoveContext): string[] {
+  const states = new Map(from.seen.elements.map((state) => [state.elementId, state]));
+  const after = new Map(to.seen.elements.map((state) => [state.elementId, state]));
   const seen = new Set([...after.values()].filter((state) => state.opacity > SEEN_OPACITY).map((state) => state.elementId));
   const entersFrom = (id: string, hub: string): boolean => {
     const [own, other] = [states.get(id), states.get(hub)];
@@ -139,33 +156,62 @@ function poppingPairs(project: Project, move: TransitionSegment): string[] {
   });
 }
 
+const SIDES = ['x', 'y', 'width', 'height'] as const;
+
 /** Whether one element takes the place of the other: both stand still in the same box, and one goes while the other comes (`replace`). */
-function isReplaced(project: Project, move: TransitionSegment, [first, second]: readonly string[]): boolean {
-  const [before, after] = [move.startSeconds, move.startSeconds + move.durationSeconds].map((seconds) => new Map(stateAt(project, seconds).elements.map((state) => [state.elementId, state])));
-  const ends = [before?.get(first ?? ''), before?.get(second ?? ''), after?.get(first ?? ''), after?.get(second ?? '')];
+function isReplaced({ from: before, to: after }: MoveContext, [first, second]: readonly string[]): boolean {
+  const ends = [before.states.get(first ?? ''), before.states.get(second ?? ''), after.states.get(first ?? ''), after.states.get(second ?? '')];
   const [from, other, to, next] = ends;
   if (!from || !other || !to || !next) return false;
-  const isOneBox = ends.every((state) => state !== undefined && (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(state[side] - from[side]) < 1));
+  const isOneBox = ends.every((state) => state !== undefined && SIDES.every((side) => Math.abs(state[side] - from[side]) < 1));
   return isOneBox && from.opacity > SEEN_OPACITY !== other.opacity > SEEN_OPACITY && to.opacity > SEEN_OPACITY !== next.opacity > SEEN_OPACITY && from.opacity > SEEN_OPACITY !== to.opacity > SEEN_OPACITY;
+}
+
+const sameCamera = (a: Camera, b: Camera): boolean => SIDES.every((side) => a[side] === b[side]);
+
+/** Whether a box as seen through two cameras is the same, within a design pixel. */
+function isSameOnScreen(project: Project, first: ElementFrameState, firstCamera: Camera, second: ElementFrameState, secondCamera: Camera): boolean {
+  const [a, b] = [toView(first, firstCamera), toView(second, secondCamera)];
+  const { designWidth, designHeight } = project.frame;
+  const scale = { x: designWidth, y: designHeight, width: designWidth, height: designHeight };
+  return SIDES.every((side) => Math.abs(a[side] - b[side]) * scale[side] <= 1);
+}
+
+/**
+ * Whether the pair is an element anchored to the view and a world element that passes under it only because the camera
+ * moves: the move changes the camera, the anchored element is at the same place on screen at both ends, and the world
+ * element's world box stays the same (it may fade where it is), as content scrolls under a header that stays. An anchored
+ * element that moves on screen through a world element counts, with or without a camera move.
+ */
+function isUnderView(project: Project, context: MoveContext, ids: readonly string[]): boolean {
+  const { from, to, anchored } = context;
+  const [first, second] = ids;
+  if (first === undefined || second === undefined || anchored.has(first) === anchored.has(second)) return false;
+  if (sameCamera(from.camera, to.camera)) return false;
+  const [top, world] = anchored.has(first) ? [first, second] : [second, first];
+  const [topFrom, topTo, worldFrom, worldTo] = [from.states.get(top), to.states.get(top), from.states.get(world), to.states.get(world)];
+  if (!topFrom || !topTo || !worldFrom || !worldTo) return false;
+  return isSameOnScreen(project, topFrom, from.camera, topTo, to.camera) && SIDES.every((side) => Math.abs(worldFrom[side] - worldTo[side]) < 1);
 }
 
 function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
   const base = { fromSnapshotId: move.fromSnapshotId, toSnapshotId: move.toSnapshotId };
-  const standing = new Set([...crossingsAt(project, move.startSeconds, SEEN_OPACITY), ...crossingsAt(project, move.startSeconds + move.durationSeconds, SEEN_OPACITY)].map(({ ids }) => pairKey(ids)));
-  const popping = new Set(poppingPairs(project, move));
+  const anchored = new Set(project.story.elements.filter((element) => element.anchor === 'view').map((element) => element.id));
+  const context: MoveContext = { from: moveEnd(project, move.startSeconds), to: moveEnd(project, move.startSeconds + move.durationSeconds), anchored };
+  const standing = new Set([...crossingsIn(project, context.from.seen, SEEN_OPACITY), ...crossingsIn(project, context.to.seen, SEEN_OPACITY)].map(({ ids }) => pairKey(ids)));
+  const popping = new Set(poppingPairs(project, context));
   const worst = new Map<string, MotionIssue>();
   const blanks: MotionIssue[] = [];
-  const before = seenAt(project, move.startSeconds).camera;
-  const after = seenAt(project, move.startSeconds + move.durationSeconds).camera;
+  const [before, after] = [context.from.seen.camera, context.to.seen.camera];
   const travels = Math.hypot(after.x - before.x, after.y - before.y) >= TRAVEL_SHARE * before.width;
   for (let index = 1; index <= SAMPLES; index += 1) {
     const seconds = move.startSeconds + (move.durationSeconds * index) / (SAMPLES + 1);
-    for (const { ids, share } of crossingsAt(project, seconds, SEEN_OPACITY)) {
+    const frame = seenFrame(project, stateAt(project, seconds));
+    for (const { ids, share } of crossingsIn(project, frame, SEEN_OPACITY)) {
       const key = pairKey(ids);
-      if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share || isReplaced(project, move, ids)) continue;
+      if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share || isReplaced(context, ids) || isUnderView(project, context, ids)) continue;
       worst.set(key, { kind: 'crossing', ...base, seconds, elements: [...ids], overlap: share });
     }
-    const frame = seenAt(project, seconds);
     const isBlank = frame.elements.every((state) => state.opacity <= BLANK_OPACITY || !clipped(state, frame.camera));
     if (isBlank && !travels) blanks.push({ kind: 'empty', ...base, seconds, elements: [] });
   }
@@ -176,7 +222,8 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
  * What looks wrong while the story moves between stills: two seen elements that pass
  * through each other (they do not overlap in the still before or after), and a view with
  * nothing in it in the middle of a move. Strokes, backdrops, a part and its own parent,
- * an item that pops out of its hub and thin overlaps do not count. A move that carries the camera far away may be empty.
+ * an item that pops out of its hub, a world element that passes under one anchored to the view only because the
+ * camera moves (the anchored one stays at its place on screen), and thin overlaps do not count. A move that carries the camera far away may be empty.
  * Chronological. Never throws on what it finds.
  * A check for the story as written: for a project with a voice, pass `withoutVoice(project)`.
  */

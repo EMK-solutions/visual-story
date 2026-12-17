@@ -20,6 +20,13 @@
       "style": "cinematic",
       "fixture": "gold-warehouse",
       "source": "Claude Code, Phase 1: packages/story-core/src/fixtures/gold-warehouse.ts"
+    },
+    {
+      "id": "v3-hand",
+      "label": "v3, by hand (frame areas)",
+      "style": "cinematic",
+      "fixture": "fa-place-route",
+      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-place-route.answer.json (FA P5)"
     }
   ]
 }

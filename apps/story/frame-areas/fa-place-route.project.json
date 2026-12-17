@@ -1,0 +1,3027 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "fa-place-route",
+    "elements": [
+      {
+        "id": "header--area",
+        "content": {
+          "kind": "plate"
+        },
+        "tone": "neutral",
+        "look": {
+          "surface": "flat",
+          "corners": 24,
+          "shadow": "none",
+          "fill": {
+            "tone": "neutral",
+            "strength": 0.12
+          }
+        },
+        "anchor": "view"
+      },
+      {
+        "id": "parcels",
+        "content": {
+          "kind": "text",
+          "text": "≈900",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "parcels-label",
+        "content": {
+          "kind": "text",
+          "text": "parcels every morning",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "packing-hours",
+        "content": {
+          "kind": "text",
+          "text": "2 h",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "packing-label",
+        "content": {
+          "kind": "text",
+          "text": "Packing",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "finding-hours",
+        "content": {
+          "kind": "text",
+          "text": "5 h",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "finding-label",
+        "content": {
+          "kind": "text",
+          "text": "Finding items",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "route-title",
+        "content": {
+          "kind": "text",
+          "text": "One order through the hall",
+          "style": "title",
+          "align": "left"
+        },
+        "anchor": "view"
+      },
+      {
+        "id": "door",
+        "content": {
+          "kind": "text",
+          "text": "Door",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "lamp-label",
+        "content": {
+          "kind": "text",
+          "text": "Lamp",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "cable-label",
+        "content": {
+          "kind": "text",
+          "text": "Cable",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "screws-label",
+        "content": {
+          "kind": "text",
+          "text": "Screws",
+          "style": "title",
+          "align": "center"
+        }
+      },
+      {
+        "id": "same-shelf",
+        "content": {
+          "kind": "text",
+          "text": "Same shelf",
+          "style": "title",
+          "align": "center"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "hall",
+        "content": {
+          "kind": "lane",
+          "title": "Ground floor"
+        }
+      },
+      {
+        "id": "upper",
+        "content": {
+          "kind": "lane",
+          "title": "Upstairs"
+        }
+      },
+      {
+        "id": "shelf-1",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "shelf-2",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "shelf-3",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "shelf-4",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "shelf-5",
+        "content": {
+          "kind": "shape",
+          "shape": "rect"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "lamp",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:lamp",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "cable",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:cable",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "screws",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:bolt",
+          "shape": "circle"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "person",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user",
+          "shape": "circle"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "distance",
+        "content": {
+          "kind": "stat",
+          "value": 400,
+          "label": "for one parcel",
+          "suffix": " m",
+          "sizedBy": "box"
+        },
+        "tone": "neutral"
+      },
+      {
+        "id": "way-lamp",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 240,
+              "y": 1180
+            },
+            {
+              "x": 475,
+              "y": 1180
+            }
+          ]
+        }
+      },
+      {
+        "id": "way-cable",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 475,
+              "y": 1180
+            },
+            {
+              "x": 2185,
+              "y": 1180
+            }
+          ]
+        }
+      },
+      {
+        "id": "way-screws",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 2185,
+              "y": 1180
+            },
+            {
+              "x": 2240,
+              "y": 1180
+            },
+            {
+              "x": 2240,
+              "y": 600
+            },
+            {
+              "x": 1525,
+              "y": 600
+            }
+          ]
+        }
+      },
+      {
+        "id": "way-home",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 1525,
+              "y": 600
+            },
+            {
+              "x": 1525,
+              "y": 640
+            },
+            {
+              "x": 2270,
+              "y": 640
+            },
+            {
+              "x": 2270,
+              "y": 1220
+            },
+            {
+              "x": 240,
+              "y": 1220
+            }
+          ]
+        }
+      },
+      {
+        "id": "way-short",
+        "content": {
+          "kind": "path",
+          "points": [
+            {
+              "x": 240,
+              "y": 1180
+            },
+            {
+              "x": 557,
+              "y": 1180
+            },
+            {
+              "x": 557,
+              "y": 1220
+            },
+            {
+              "x": 240,
+              "y": 1220
+            }
+          ]
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "m1",
+        "title": "900 parcels",
+        "kind": "key",
+        "states": {
+          "parcels": {
+            "x": 360,
+            "y": 180,
+            "width": 1200,
+            "height": 460,
+            "opacity": 1
+          },
+          "parcels-label": {
+            "x": 260,
+            "y": 680,
+            "width": 1400,
+            "height": 150,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "m2",
+        "title": "Two hours",
+        "kind": "key",
+        "states": {
+          "parcels": {
+            "x": 160,
+            "y": 200,
+            "width": 760,
+            "height": 420,
+            "opacity": 1
+          },
+          "parcels-label": {
+            "x": 160,
+            "y": 700,
+            "width": 760,
+            "height": 130,
+            "opacity": 1
+          },
+          "packing-hours": {
+            "x": 1000,
+            "y": 200,
+            "width": 760,
+            "height": 420,
+            "opacity": 1
+          },
+          "packing-label": {
+            "x": 1000,
+            "y": 700,
+            "width": 760,
+            "height": 130,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "m3",
+        "title": "Five hours",
+        "kind": "key",
+        "states": {
+          "packing-hours": {
+            "x": 160,
+            "y": 200,
+            "width": 760,
+            "height": 420,
+            "opacity": 1
+          },
+          "packing-label": {
+            "x": 160,
+            "y": 700,
+            "width": 760,
+            "height": 130,
+            "opacity": 1
+          },
+          "finding-hours": {
+            "x": 1000,
+            "y": 200,
+            "width": 760,
+            "height": 420,
+            "opacity": 1
+          },
+          "finding-label": {
+            "x": 1000,
+            "y": 700,
+            "width": 760,
+            "height": 130,
+            "opacity": 1
+          }
+        }
+      },
+      {
+        "id": "h1",
+        "title": "The hall",
+        "kind": "key",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 1
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 1
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 1
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 1
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 1
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 100,
+            "y": 100,
+            "width": 2200,
+            "height": 137.5,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 100,
+            "y": 100,
+            "width": 2200,
+            "height": 137.5,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 2400,
+          "height": 1350
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 100,
+              "y": 100,
+              "width": 2200,
+              "height": 137.5
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h2",
+        "title": "Three items",
+        "kind": "key",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 100,
+            "y": 100,
+            "width": 2200,
+            "height": 137.5,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 100,
+            "y": 100,
+            "width": 2200,
+            "height": 137.5,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 2400,
+          "height": 1350
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 100,
+              "y": 100,
+              "width": 2200,
+              "height": 137.5
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h3",
+        "title": "Near the door",
+        "kind": "key",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "person": {
+            "x": 415,
+            "y": 1120,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 50,
+            "y": 610,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 50,
+            "y": 610,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 560,
+          "width": 1200,
+          "height": 675
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 50,
+              "y": 610,
+              "width": 1100,
+              "height": 68.75
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h4",
+        "title": "The other end",
+        "kind": "key",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "person": {
+            "x": 2125,
+            "y": 1120,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 1290,
+            "y": 650,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 1290,
+            "y": 650,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 1240,
+          "y": 600,
+          "width": 1200,
+          "height": 675
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 1290,
+              "y": 650,
+              "width": 1100,
+              "height": 68.75
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h4-stairs",
+        "title": "To the stairs",
+        "kind": "interim",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-screws": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0.041
+          },
+          "person": {
+            "x": 2180,
+            "y": 1120,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 1290,
+            "y": 650,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 1290,
+            "y": 650,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 1240,
+          "y": 600,
+          "width": 1200,
+          "height": 675
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 1290,
+              "y": 650,
+              "width": 1100,
+              "height": 68.75
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h4-up",
+        "title": "Up the stairs",
+        "kind": "interim",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-screws": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0.47
+          },
+          "person": {
+            "x": 2180,
+            "y": 540,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 1290,
+            "y": 210,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 1290,
+            "y": 210,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 1240,
+          "y": 160,
+          "width": 1200,
+          "height": 675
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 1290,
+              "y": 210,
+              "width": 1100,
+              "height": 68.75
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h5",
+        "title": "Upstairs",
+        "kind": "key",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-screws": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "person": {
+            "x": 1465,
+            "y": 540,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 1230,
+            "y": 210,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 1230,
+            "y": 210,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 1180,
+          "y": 160,
+          "width": 1200,
+          "height": 675
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 1230,
+              "y": 210,
+              "width": 1100,
+              "height": 68.75
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h5-step",
+        "title": "Off the shelf",
+        "kind": "interim",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-screws": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-home": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0.012
+          },
+          "person": {
+            "x": 1465,
+            "y": 580,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 1230,
+            "y": 210,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 1230,
+            "y": 210,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 1180,
+          "y": 160,
+          "width": 1200,
+          "height": 675
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 1230,
+              "y": 210,
+              "width": 1100,
+              "height": 68.75
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h5-stairs",
+        "title": "Back to the stairs",
+        "kind": "interim",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-screws": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-home": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0.231
+          },
+          "person": {
+            "x": 2210,
+            "y": 580,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 1290,
+            "y": 210,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 1290,
+            "y": 210,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 1240,
+          "y": 160,
+          "width": 1200,
+          "height": 675
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 1290,
+              "y": 210,
+              "width": 1100,
+              "height": 68.75
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h5-down",
+        "title": "Down the stairs",
+        "kind": "interim",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-screws": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-home": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 0.402
+          },
+          "person": {
+            "x": 2210,
+            "y": 1160,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 1290,
+            "y": 650,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 1290,
+            "y": 650,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 1240,
+          "y": 600,
+          "width": 1200,
+          "height": 675
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 1290,
+              "y": 650,
+              "width": 1100,
+              "height": 68.75
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "h6",
+        "title": "400 meters",
+        "kind": "key",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 400,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 2010,
+            "y": 860,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 1450,
+            "y": 380,
+            "width": 150,
+            "height": 150,
+            "opacity": 1
+          },
+          "lamp-label": {
+            "x": 325,
+            "y": 1005,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "cable-label": {
+            "x": 1965,
+            "y": 720,
+            "width": 240,
+            "height": 100,
+            "opacity": 1
+          },
+          "screws-label": {
+            "x": 1620,
+            "y": 400,
+            "width": 300,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-screws": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "way-home": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "person": {
+            "x": 180,
+            "y": 1160,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "distance": {
+            "x": 160,
+            "y": 300,
+            "width": 1100,
+            "height": 360,
+            "opacity": 1,
+            "counting": true
+          },
+          "route-title": {
+            "x": 100,
+            "y": 100,
+            "width": 2200,
+            "height": 137.5,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 100,
+            "y": 100,
+            "width": 2200,
+            "height": 137.5,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 2400,
+          "height": 1350
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 100,
+              "y": 100,
+              "width": 2200,
+              "height": 137.5
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c1",
+        "title": "Side by side",
+        "kind": "key",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "upper": {
+            "x": 1360,
+            "y": 300,
+            "width": 920,
+            "height": 340,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 880,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-2": {
+            "x": 1150,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-3": {
+            "x": 1420,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-4": {
+            "x": 1690,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "shelf-5": {
+            "x": 1960,
+            "y": 820,
+            "width": 190,
+            "height": 250,
+            "opacity": 0.55
+          },
+          "door": {
+            "x": 140,
+            "y": 800,
+            "width": 240,
+            "height": 110,
+            "opacity": 1
+          },
+          "way-lamp": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 0.55,
+            "draw": 1
+          },
+          "way-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 0.55,
+            "draw": 1
+          },
+          "way-screws": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 0.55,
+            "draw": 1
+          },
+          "way-home": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 0.55,
+            "draw": 1
+          },
+          "way-short": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "opacity": 1,
+            "draw": 1
+          },
+          "person": {
+            "x": 180,
+            "y": 1160,
+            "width": 120,
+            "height": 120,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 310,
+            "y": 960,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 450,
+            "y": 960,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 590,
+            "y": 960,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "distance": {
+            "x": 160,
+            "y": 300,
+            "width": 1100,
+            "height": 360,
+            "opacity": 1,
+            "value": 40
+          },
+          "route-title": {
+            "x": 100,
+            "y": 100,
+            "width": 2200,
+            "height": 137.5,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 100,
+            "y": 100,
+            "width": 2200,
+            "height": 137.5,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 0,
+          "width": 2400,
+          "height": 1350
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 100,
+              "y": 100,
+              "width": 2200,
+              "height": 137.5
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "title": "The same shelf",
+        "kind": "key",
+        "states": {
+          "hall": {
+            "x": 120,
+            "y": 700,
+            "width": 2160,
+            "height": 560,
+            "opacity": 1
+          },
+          "lamp": {
+            "x": 310,
+            "y": 960,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "cable": {
+            "x": 450,
+            "y": 960,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "screws": {
+            "x": 590,
+            "y": 960,
+            "width": 130,
+            "height": 130,
+            "opacity": 1
+          },
+          "shelf-1": {
+            "x": 290,
+            "y": 1100,
+            "width": 460,
+            "height": 40,
+            "opacity": 1
+          },
+          "same-shelf": {
+            "x": 300,
+            "y": 800,
+            "width": 600,
+            "height": 140,
+            "opacity": 1
+          },
+          "route-title": {
+            "x": 50,
+            "y": 610,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          },
+          "header--area": {
+            "x": 50,
+            "y": 610,
+            "width": 1100,
+            "height": 68.75,
+            "opacity": 1
+          }
+        },
+        "camera": {
+          "x": 0,
+          "y": 560,
+          "width": 1200,
+          "height": 675
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 50,
+              "y": 610,
+              "width": 1100,
+              "height": 68.75
+            },
+            "ids": [
+              "route-title"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "morning",
+      "hall",
+      "change"
+    ],
+    "scenes": {
+      "morning": {
+        "id": "morning",
+        "title": "Every morning",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "m1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "m2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "m3",
+            "speechSegmentId": "s3"
+          }
+        ]
+      },
+      "hall": {
+        "id": "hall",
+        "title": "One order",
+        "beats": [
+          {
+            "id": "b4",
+            "snapshotId": "h1",
+            "speechSegmentId": "s4",
+            "moreSegmentIds": [
+              "s5"
+            ]
+          },
+          {
+            "id": "b5",
+            "snapshotId": "h2",
+            "speechSegmentId": "s6",
+            "moreSegmentIds": [
+              "s7"
+            ]
+          },
+          {
+            "id": "b6",
+            "snapshotId": "h3",
+            "speechSegmentId": "s8"
+          },
+          {
+            "id": "b7",
+            "snapshotId": "h4",
+            "speechSegmentId": "s9"
+          },
+          {
+            "id": "b8",
+            "snapshotId": "h5",
+            "speechSegmentId": "s10"
+          },
+          {
+            "id": "b9",
+            "snapshotId": "h6",
+            "speechSegmentId": "s11"
+          }
+        ]
+      },
+      "change": {
+        "id": "change",
+        "title": "From 400 to 40",
+        "beats": [
+          {
+            "id": "b10",
+            "snapshotId": "c1",
+            "speechSegmentId": "s12"
+          },
+          {
+            "id": "b11",
+            "snapshotId": "c2",
+            "speechSegmentId": "s13",
+            "moreSegmentIds": [
+              "s14"
+            ]
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "m1",
+        "toSnapshotId": "m2",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "parcels": {
+            "start": 0,
+            "end": 0.5
+          },
+          "parcels-label": {
+            "start": 0,
+            "end": 0.5
+          },
+          "packing-hours": {
+            "start": 0.5,
+            "end": 1
+          },
+          "packing-label": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "m2",
+        "toSnapshotId": "m3",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "parcels": {
+            "start": 0,
+            "end": 0.35
+          },
+          "parcels-label": {
+            "start": 0,
+            "end": 0.35
+          },
+          "packing-hours": {
+            "start": 0.3,
+            "end": 0.8
+          },
+          "packing-label": {
+            "start": 0.3,
+            "end": 0.8
+          },
+          "finding-hours": {
+            "start": 0.6,
+            "end": 1
+          },
+          "finding-label": {
+            "start": 0.6,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "m3",
+        "toSnapshotId": "h1",
+        "durationSeconds": 2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "packing-hours": {
+            "start": 0,
+            "end": 0.35
+          },
+          "packing-label": {
+            "start": 0,
+            "end": 0.35
+          },
+          "finding-hours": {
+            "start": 0,
+            "end": 0.35
+          },
+          "finding-label": {
+            "start": 0,
+            "end": 0.35
+          }
+        }
+      },
+      {
+        "id": "t4",
+        "fromSnapshotId": "h1",
+        "toSnapshotId": "h2",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "lamp": {
+            "start": 0.5,
+            "end": 1
+          },
+          "cable": {
+            "start": 0.5,
+            "end": 1
+          },
+          "screws": {
+            "start": 0.5,
+            "end": 1
+          },
+          "lamp-label": {
+            "start": 0.5,
+            "end": 1
+          },
+          "cable-label": {
+            "start": 0.5,
+            "end": 1
+          },
+          "screws-label": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t5",
+        "fromSnapshotId": "h2",
+        "toSnapshotId": "h3",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "route-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "header--area": {
+            "start": 0.2,
+            "end": 1
+          },
+          "way-lamp": {
+            "start": 0.5,
+            "end": 1
+          },
+          "person": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t6",
+        "fromSnapshotId": "h3",
+        "toSnapshotId": "h4",
+        "durationSeconds": 2.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "person": {
+            "start": 0.2,
+            "end": 1
+          },
+          "route-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "header--area": {
+            "start": 0.2,
+            "end": 1
+          },
+          "way-cable": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t7",
+        "fromSnapshotId": "h4",
+        "toSnapshotId": "h5",
+        "durationSeconds": 0.8,
+        "ease": "settle",
+        "path": "straight",
+        "via": [
+          {
+            "snapshotId": "h4-stairs",
+            "durationSeconds": 0.3
+          },
+          {
+            "snapshotId": "h4-up",
+            "durationSeconds": 0.8
+          }
+        ],
+        "timing": {
+          "person": {
+            "start": 0.2,
+            "end": 1
+          },
+          "route-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "header--area": {
+            "start": 0.2,
+            "end": 1
+          },
+          "way-screws": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t8",
+        "fromSnapshotId": "h5",
+        "toSnapshotId": "h6",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "via": [
+          {
+            "snapshotId": "h5-step",
+            "durationSeconds": 0.2
+          },
+          {
+            "snapshotId": "h5-stairs",
+            "durationSeconds": 0.6
+          },
+          {
+            "snapshotId": "h5-down",
+            "durationSeconds": 0.5
+          }
+        ],
+        "timing": {
+          "person": {
+            "start": 0.2,
+            "end": 1
+          },
+          "route-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "header--area": {
+            "start": 0.2,
+            "end": 1
+          },
+          "way-home": {
+            "start": 0.5,
+            "end": 1
+          },
+          "distance": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t9",
+        "fromSnapshotId": "h6",
+        "toSnapshotId": "c1",
+        "durationSeconds": 1.6,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "lamp": {
+            "start": 0.2,
+            "end": 1
+          },
+          "cable": {
+            "start": 0.2,
+            "end": 1
+          },
+          "screws": {
+            "start": 0.2,
+            "end": 1
+          },
+          "lamp-label": {
+            "start": 0,
+            "end": 0.4
+          },
+          "cable-label": {
+            "start": 0,
+            "end": 0.4
+          },
+          "screws-label": {
+            "start": 0,
+            "end": 0.4
+          },
+          "way-short": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      },
+      {
+        "id": "t10",
+        "fromSnapshotId": "c1",
+        "toSnapshotId": "c2",
+        "durationSeconds": 1.4,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "upper": {
+            "start": 0,
+            "end": 0.4
+          },
+          "shelf-1": {
+            "start": 0.2,
+            "end": 1
+          },
+          "shelf-2": {
+            "start": 0,
+            "end": 0.4
+          },
+          "shelf-3": {
+            "start": 0,
+            "end": 0.4
+          },
+          "shelf-4": {
+            "start": 0,
+            "end": 0.4
+          },
+          "shelf-5": {
+            "start": 0,
+            "end": 0.4
+          },
+          "door": {
+            "start": 0,
+            "end": 0.4
+          },
+          "way-lamp": {
+            "start": 0,
+            "end": 0.4
+          },
+          "way-cable": {
+            "start": 0,
+            "end": 0.4
+          },
+          "way-screws": {
+            "start": 0,
+            "end": 0.4
+          },
+          "way-home": {
+            "start": 0,
+            "end": 0.4
+          },
+          "way-short": {
+            "start": 0,
+            "end": 0.4
+          },
+          "person": {
+            "start": 0,
+            "end": 0.4
+          },
+          "distance": {
+            "start": 0,
+            "end": 0.4
+          },
+          "route-title": {
+            "start": 0.2,
+            "end": 1
+          },
+          "header--area": {
+            "start": 0.2,
+            "end": 1
+          },
+          "same-shelf": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Every morning, our warehouse in Basel sends out about 900 parcels."
+      },
+      {
+        "id": "s2",
+        "text": "Packing them takes two hours."
+      },
+      {
+        "id": "s3",
+        "text": "Finding the right items takes five."
+      },
+      {
+        "id": "s4",
+        "text": "That's why we looked at the shelves first,"
+      },
+      {
+        "id": "s5",
+        "text": "and to see what we found there,"
+      },
+      {
+        "id": "s6",
+        "text": "let's walk through one single order."
+      },
+      {
+        "id": "s7",
+        "text": "It has three items: a lamp, a cable and a box of screws."
+      },
+      {
+        "id": "s8",
+        "text": "The lamp is near the door."
+      },
+      {
+        "id": "s9",
+        "text": "The cable is at the other end of the hall."
+      },
+      {
+        "id": "s10",
+        "text": "And the screws are upstairs."
+      },
+      {
+        "id": "s11",
+        "text": "So one person walks 400 meters for one parcel."
+      },
+      {
+        "id": "s12",
+        "text": "If the three items stood side by side, it would be 40."
+      },
+      {
+        "id": "s13",
+        "text": "That's what we want to change:"
+      },
+      {
+        "id": "s14",
+        "text": "items that are often ordered together move to the same shelf."
+      }
+    ]
+  }
+}

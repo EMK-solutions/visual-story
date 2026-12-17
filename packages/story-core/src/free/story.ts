@@ -1,6 +1,6 @@
 import { answerShapeFaults, assembleFreeProject, type FreeSceneAssembly } from './assemble';
 import { freeFaults, type FreeSegment } from './faults';
-import { expandFreeScene } from './helpers';
+import { compactPanels, expandFreeScene } from './helpers';
 
 /**
  * A free answer with several story scenes, assembled as one project. All pictures are expanded as one
@@ -89,7 +89,7 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   if (shape.length > 0 || !isRecord(answer)) return { project: null, faults: shape };
   const read = storyScenes(answer.scenes);
   if (read.faults.length > 0) return { project: null, faults: read.faults };
-  const { scene, faults, choreographed = [] } = expandFreeScene({
+  const { scene, faults, choreographed = [], compact = {} } = expandFreeScene({
     elements: answer.elements,
     snapshots: answer.snapshots,
     transitions: answer.transitions,
@@ -107,5 +107,5 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   };
   const assembled = assembleFreeProject(piece, segments, id);
   if (!assembled.ok) return { project: null, faults: assembled.faults };
-  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed)) };
+  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed), compactPanels(compact)) };
 }

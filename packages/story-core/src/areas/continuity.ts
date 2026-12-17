@@ -1,7 +1,8 @@
+import { idsOf } from './contents';
 import type { AreaTree } from './parse';
 import type { ResolvedPicture } from './picture';
 import { ROLE_FACTS } from './roles';
-import { isFreeContents, type AreaContents, type AreaShow } from './types';
+import { isDiagramContents, isFreeContents, type AreaContents, type AreaShow } from './types';
 
 /**
  * Keep or replace (D8): a leaf the next picture names but fills with nothing keeps what the picture before
@@ -9,8 +10,9 @@ import { isFreeContents, type AreaContents, type AreaShow } from './types';
  * `footer`). The entry is carried before placement, so kept elements follow the area when the grid changes.
  */
 
-/** An entry without the ids the next picture places elsewhere; null when nothing is left to carry. */
+/** An entry without the ids the next picture places elsewhere; null when nothing is left to carry. A diagram is carried whole or not at all. */
 export function without(entry: AreaContents, placed: ReadonlySet<string>): AreaContents | null {
+  if (isDiagramContents(entry)) return idsOf(entry).some((id) => placed.has(id)) ? null : entry;
   if (isFreeContents(entry)) {
     const free = Object.fromEntries(Object.entries(entry.free).filter(([id]) => !placed.has(id)));
     return Object.keys(free).length === 0 ? null : { free };
@@ -36,7 +38,7 @@ export function withKept(
   before: ResolvedPicture | undefined,
   elsewhere: ReadonlySet<string> = new Set(),
 ): { contents: Record<string, AreaContents>; show: Record<string, AreaShow>; kept: string[] } {
-  const placed = new Set([...elsewhere, ...Object.values(contents).flatMap((entry) => (isFreeContents(entry) ? Object.keys(entry.free) : entry.ids))]);
+  const placed = new Set([...elsewhere, ...Object.values(contents).flatMap(idsOf)]);
   const next: Record<string, AreaContents> = { ...contents };
   const kept: string[] = [];
   for (const leaf of before === undefined ? [] : tree.leaves) {

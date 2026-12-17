@@ -28,7 +28,7 @@ export const PLAYER_SECTIONS: Array<{ title: string; groups: PlayerGroup[] }> = 
     title: 'Frame areas',
     groups: FRAME_AREA_IDS.map((id) => {
       const { label, old } = FRAME_AREA_STORIES[id];
-      return { title: label, items: [id, ...(old ? [old] : [])] };
+      return { title: label, items: [id, ...(old ?? [])] };
     }),
   },
   {

@@ -18,6 +18,15 @@ export const BACKDROP_SWAP_WINDOWS = {
   entering: { start: 0.3, end: 0.8 },
 } as const;
 
+/**
+ * The lines of a diagram (P5.1): a line that loses an end retracts early in the move, a new line draws once its
+ * ends have landed. The values of `RETRACT_WINDOW` and `DRAW_WINDOW` in `verbs/builder.ts`.
+ */
+export const LINE_WINDOWS = {
+  leaving: { start: 0, end: 0.35 },
+  entering: { start: 0.6, end: 1 },
+} as const;
+
 /** An element is seen above this opacity. */
 const SEEN_OPACITY = 0.01;
 /** A box that changes less than this (world units) on every side stays. */
@@ -56,6 +65,75 @@ export function areaMoveTiming(before: Readonly<Record<string, ElementState>>, a
     ids.flatMap((id) => {
       const window = windowOf(before[id], after[id]);
       return window === null ? [] : [[id, window]];
+    }),
+  );
+}
+
+/** The windows of the diagram lines that are seen on one side of the move only. */
+export function lineTiming(before: Readonly<Record<string, ElementState>>, after: Readonly<Record<string, ElementState>>, lineIds: Iterable<string>): Record<string, Window> {
+  return Object.fromEntries(
+    [...new Set(lineIds)].flatMap((id): Array<[string, Window]> => {
+      const wasSeen = seen(before[id]);
+      const isSeen = seen(after[id]);
+      if (isSeen && !wasSeen) return [[id, { ...LINE_WINDOWS.entering }]];
+      if (wasSeen && !isSeen) return [[id, { ...LINE_WINDOWS.leaving }]];
+      return [];
+    }),
+  );
+}
+
+/**
+ * The windows of the diagram lines in a move with a `stagger` (whose groups do not name the lines): a line that enters
+ * takes the later window of its two ends, so it draws with the end that arrives last; a line that leaves takes the
+ * earlier one, so it is gone with the first end that goes. A line whose ends have no window keeps `LINE_WINDOWS`.
+ */
+export function staggeredLineTiming(
+  before: Readonly<Record<string, ElementState>>,
+  after: Readonly<Record<string, ElementState>>,
+  lines: Readonly<Record<string, { fromId: string; toId: string }>>,
+  ends: Readonly<Record<string, Window>>,
+): Record<string, Window> {
+  const plain = lineTiming(before, after, Object.keys(lines));
+  return Object.fromEntries(
+    Object.entries(plain).map(([id, window]): [string, Window] => {
+      const line = lines[id];
+      const own = [line && ends[line.fromId], line && ends[line.toId]].filter((each): each is Window => each !== undefined);
+      if (own.length === 0) return [id, window];
+      const isEntering = seen(after[id]);
+      const later = (a: Window, b: Window): Window => (b.start > a.start || (b.start === a.start && b.end > a.end) ? b : a);
+      const earlier = (a: Window, b: Window): Window => (later(a, b) === a ? b : a);
+      const chosen = own.reduce(isEntering ? later : earlier);
+      return [id, { start: chosen.start, end: chosen.end }];
+    }),
+  );
+}
+
+/** The title morph (P5.5): the old words fade out while the new ones fade in, in place. */
+export const TEXT_SWAP_WINDOWS = {
+  leaving: { start: 0, end: 0.5 },
+  entering: { start: 0.3, end: 0.8 },
+} as const;
+
+/**
+ * The windows of two versions of one text, one seen only before the move and one seen only after it. `baseOf`: the
+ * text an id is a version of, undefined for an id that is none.
+ */
+export function textSwapTiming(
+  before: Readonly<Record<string, ElementState>>,
+  after: Readonly<Record<string, ElementState>>,
+  baseOf: (id: string) => string | undefined,
+): Record<string, Window> {
+  const leaving = new Map<string, string>();
+  for (const id of Object.keys(before)) {
+    const base = baseOf(id);
+    if (base !== undefined && seen(before[id]) && !seen(after[id])) leaving.set(base, id);
+  }
+  return Object.fromEntries(
+    Object.keys(after).flatMap((id): Array<[string, Window]> => {
+      const base = baseOf(id);
+      const old = base === undefined ? undefined : leaving.get(base);
+      if (old === undefined || !seen(after[id]) || seen(before[id])) return [];
+      return [[old, { ...TEXT_SWAP_WINDOWS.leaving }], [id, { ...TEXT_SWAP_WINDOWS.entering }]];
     }),
   );
 }

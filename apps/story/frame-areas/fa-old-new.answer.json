@@ -189,16 +189,12 @@
       "id": "p2",
       "title": "New way",
       "kind": "key",
-      "states": {
-        "forms": {
-          "opacity": 0.6
-        },
-        "meetings": {
-          "opacity": 0.6
-        },
-        "laptop-late": {
-          "opacity": 0.6
-        }
+      "dim": {
+        "ids": [
+          "forms",
+          "meetings",
+          "laptop-late"
+        ]
       },
       "areas": {
         "template": "compare",

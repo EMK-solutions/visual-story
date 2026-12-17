@@ -1,0 +1,322 @@
+{
+  "title": "Planting ten thousand trees",
+  "templates": {
+    "goal": {
+      "tone": "positive",
+      "content": {
+        "kind": "panel",
+        "width": 900,
+        "height": 260,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "icon",
+            "content": {
+              "kind": "icon",
+              "icon": "lucide:trees",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 30,
+              "y": 40,
+              "width": 180,
+              "height": 180
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "Plant 10,000 trees",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 240,
+              "y": 70,
+              "width": 620,
+              "height": 120
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "width": 480,
+        "height": 320,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "icon",
+            "content": {
+              "kind": "icon",
+              "icon": "{{icon}}",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 170,
+              "y": 30,
+              "width": 140,
+              "height": 140
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "{{name}}",
+              "style": "title",
+              "align": "center"
+            },
+            "box": {
+              "x": 20,
+              "y": 200,
+              "width": 440,
+              "height": 90
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "goal",
+      "use": "goal"
+    },
+    {
+      "id": "sources-title",
+      "content": {
+        "kind": "text",
+        "text": "Three funding sources",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "schools",
+      "use": "source",
+      "with": {
+        "name": "Schools",
+        "icon": "lucide:school",
+        "tone": "primary"
+      }
+    },
+    {
+      "id": "companies",
+      "use": "source",
+      "with": {
+        "name": "Local companies",
+        "icon": "lucide:building-2",
+        "tone": "accent"
+      }
+    },
+    {
+      "id": "donors",
+      "use": "source",
+      "with": {
+        "name": "Monthly donors",
+        "icon": "lucide:heart-handshake",
+        "tone": "positive"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "The goal",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": "main"
+      },
+      "contents": {
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "goal"
+          ],
+          "size": 0.8
+        }
+      }
+    },
+    {
+      "id": "p2",
+      "title": "Three sources",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": "header-main-footer"
+      },
+      "pin": {
+        "ids": [
+          "goal"
+        ]
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "sources-title"
+          ]
+        },
+        "main": {
+          "arrange": "row",
+          "ids": [
+            "schools",
+            "companies",
+            "donors"
+          ],
+          "gap": 48
+        }
+      }
+    },
+    {
+      "id": "p3",
+      "title": "Schools",
+      "kind": "key",
+      "states": {},
+      "camera": {
+        "x": -283,
+        "y": 180,
+        "width": 1280,
+        "height": 720
+      },
+      "areas": {
+        "template": "header-main-footer"
+      },
+      "contents": {
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "schools"
+          ],
+          "size": 0.7
+        }
+      }
+    },
+    {
+      "id": "p4",
+      "title": "Local companies",
+      "kind": "key",
+      "states": {},
+      "camera": {
+        "x": 320,
+        "y": 180,
+        "width": 1280,
+        "height": 720
+      },
+      "areas": {
+        "template": "header-main-footer"
+      },
+      "contents": {
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "companies"
+          ],
+          "size": 0.7
+        }
+      }
+    },
+    {
+      "id": "p5",
+      "title": "Monthly donors",
+      "kind": "key",
+      "states": {},
+      "camera": {
+        "x": 923,
+        "y": 180,
+        "width": 1280,
+        "height": 720
+      },
+      "areas": {
+        "template": "header-main-footer"
+      },
+      "contents": {
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "donors"
+          ],
+          "size": 0.7
+        }
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "goal",
+      "title": "The goal",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "Three sources",
+      "beats": [
+        {
+          "id": "b2",
+          "snapshotId": "p2",
+          "speechSegmentId": "s2"
+        },
+        {
+          "id": "b3",
+          "snapshotId": "p3",
+          "speechSegmentId": "s3"
+        },
+        {
+          "id": "b4",
+          "snapshotId": "p4",
+          "speechSegmentId": "s4"
+        },
+        {
+          "id": "b5",
+          "snapshotId": "p5",
+          "speechSegmentId": "s5"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "fromSnapshotId": "p1",
+      "toSnapshotId": "p2",
+      "durationSeconds": 1.6,
+      "ease": "settle",
+      "path": "straight"
+    },
+    {
+      "id": "t2",
+      "fromSnapshotId": "p2",
+      "toSnapshotId": "p3",
+      "durationSeconds": 1.4,
+      "ease": "settle",
+      "path": "straight"
+    },
+    {
+      "id": "t3",
+      "fromSnapshotId": "p3",
+      "toSnapshotId": "p4",
+      "durationSeconds": 1.4,
+      "ease": "settle",
+      "path": "straight"
+    },
+    {
+      "id": "t4",
+      "fromSnapshotId": "p4",
+      "toSnapshotId": "p5",
+      "durationSeconds": 1.4,
+      "ease": "settle",
+      "path": "straight"
+    }
+  ]
+}
