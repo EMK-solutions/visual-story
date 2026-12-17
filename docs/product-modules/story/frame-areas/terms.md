@@ -99,6 +99,10 @@ Placement in one leaf area, without lines. Each keeps the elements' proportions 
 | `slots` | in equal slots, filled up to a count | `count`, `aspect`, `order`, `placeholders` | free helper `fill` |
 | `stack` | on top of one another, slightly offset (a deck, a pile) | `offset` | new |
 
+`align` of a `row` or `column`: `spread` (the default) gives each element an equal cell over the whole leaf, the element in the middle of its cell; `start`, `center` and `end` pack the elements at that end of the leaf, `gap` apart, each at the size it would have in its cell, so a list starts at the top (`column`) or the left (`row`). In the other arrangements `align` says where an element smaller than its cell stands in it (`start`, `center`, `end`).
+
+A text alone in a leaf (`center`, or no `arrange`, and no `fit`) gets the leaf's width and is one line as high as the leaf allows, at most the role's text height (110, 64 in a `footer`) and low enough that its words fit across; its own `align` places the words.
+
 ## Diagrams
 
 An arrangement with lines and a meaning. Lines are an option with a default, never forced. Each diagram lists what it can't do; for anything else the model writes free boxes and its own lines.

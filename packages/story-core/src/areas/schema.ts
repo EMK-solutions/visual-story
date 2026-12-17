@@ -74,6 +74,8 @@ const common = {
   fit: z.enum(['contain', 'fill']).optional(),
 };
 
+const LINE_ALIGNS = ['start', 'center', 'end', 'spread'] as const;
+
 const arranged = (name: ArrangementName) => ({ arrange: z.literal(name), ...common });
 
 const ARRANGEMENT_SCHEMAS: Readonly<Record<ArrangementName, z.ZodType>> = {
@@ -82,8 +84,9 @@ const ARRANGEMENT_SCHEMAS: Readonly<Record<ArrangementName, z.ZodType>> = {
     ids: idList().refine((ids) => ids.length <= 1, 'center holds one element; use row, column or grid for more'),
     size: z.number().min(CENTER_SIZE.least).max(CENTER_SIZE.most).optional(),
   }),
-  row: z.strictObject(arranged('row')),
-  column: z.strictObject(arranged('column')),
+  // P4.1b: a row or column spreads over its leaf in equal cells, or packs at one end.
+  row: z.strictObject({ ...arranged('row'), align: z.enum(LINE_ALIGNS).optional() }),
+  column: z.strictObject({ ...arranged('column'), align: z.enum(LINE_ALIGNS).optional() }),
   grid: z.strictObject({ ...arranged('grid'), columns: z.number().int().min(1).max(MOST_GRID_COLUMNS).optional() }),
   stack: z.strictObject({ ...arranged('stack'), offset: z.number().min(0).max(MOST_OFFSET).optional() }),
   slots: z.strictObject({

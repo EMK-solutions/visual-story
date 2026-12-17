@@ -14,9 +14,9 @@ What earlier phases left:
 
 - **P2**: the free helpers in `packages/story-core/src/free/` (`arrange`, `reveal`, `slots`, `stagger`, templates, panels).
 - **P3**: the areas engine in `packages/story-core/src/areas/`; a free scene (`expandFreeScene`, `assembleFreeScene`) takes pictures with areas. Its notes for P4: `assembleFreeScene` assembles **one** story scene, so a story with several scenes needs a story-level assembly (P4.1 here); `grid … at` is not built, so row 4 places its four cells as named areas (which is the v3 way of "cells by name").
-- **Not built until P5**: diagrams, `walkthrough`, `pin`, `dim`, `Element.anchor`, the compact look, the title morph in a header. The stories below use only what exists; every gap they meet is listed in *Gaps for P5*.
+- **Not built until P5**: diagrams, `walkthrough`, `pin`, `dim`, `Element.anchor`, the compact look, the title morph in a header. The stories below use only what exists; every gap they meet is listed in *Gaps for P5*. Three gaps (G1, G4, G8) were fixed in this phase, in P4.1b, before the stories were written, so the stories use the plain forms.
 
-Stories 2, 3 and 7 and the first three pictures of story 11 were tried against the engine at `9d08cdd` with throw-away scripts (not committed): the grids, splits, `.` cells, kept headers inside splits, backdrops, the divider, `slots` in `contents`, `reveal` (both forms) and `stagger` all compile. What remained were size and space faults that the numbers below already correct, and the gaps listed at the end. Stories 1 and 4 use only parts that were tried in the others.
+Stories 2, 3 and 7 and the first three pictures of story 11 were tried against the engine at `9d08cdd` with throw-away scripts (not committed): the grids, splits, `.` cells, kept headers inside splits, backdrops, the divider, `slots` in `contents`, `reveal` (both forms) and `stagger` all compile. What remained were size and space faults that the numbers below already correct, and the gaps listed at the end. Stories 1 and 4 use only parts that were tried in the others. After P4.1b, stories 1, 3, 4 and 7 (all pictures), story 2 and story 11 (all twelve pictures) were tried again in their plain forms with a throw-away script: see the notes of P4.1b.
 
 ## Design
 
@@ -135,7 +135,7 @@ Player and stories:
 - **Snapshots**: each has `id`, `title`, `kind: "key"`, `states` (`{}` or the partial states given below), `areas`, `contents`, and `reveal` where given. No `camera` (every picture's view is the frame), no snapshot-level `arrange` or `slots`. Every key picture has areas.
 - **Scenes**: `{ "id", "title", "beats": [ { "id", "snapshotId", "speechSegmentId", "moreSegmentIds"? } ] }`, beats `b1`, `b2`, … in story order.
 - **Transitions**: one into every key picture after the first, `ease: "settle"`, `path: "straight"`, the duration given; the reveal's steps get theirs from the engine.
-- **Text elements**: `{ "kind": "text", "text", "style": "title", "align" }`. A text alone in a leaf is placed with `fit: "fill"` (its box is the leaf; see gap G4).
+- **Text elements**: `{ "kind": "text", "text", "style": "title", "align" }`. A text alone in a leaf is written plainly (`{ "ids": ["title"] }`): the engine gives it the leaf's box (P4.1b, G4).
 - **Tones**: the default palette (`primary`, `accent`, `positive`, `warning`, `negative`, `neutral`).
 - **Numbers you may change to clear a check's fault** (and nothing else): a template's `width`, `height` and child boxes; `%` tracks; `gap`; `inset`; `size`; a slots `aspect`; `durationSeconds` (0.6 to 2.5); `"lines": 2` on a tile's label. Record each change and the fault it cleared in the commit body. When a fault cannot be cleared that way, stop: do not commit, and report the fault and the picture.
 - **After each edit**: run the script for the story; commit the answer and the project together.
@@ -150,7 +150,7 @@ Words (`use-cases/kl5-14-bullets-agenda`): s1 "Results: revenue and churn." · s
 
 | Picture | Beat | Areas | Contents | Reveal |
 |---|---|---|---|---|
-| `p1` "Agenda" | `b1`: s1, more s2, s3 | `{ "template": "header-main" }` | `header`: `{ ids: [title], fit: fill }`; `main`: `{ arrange: column, ids: [results, customers, plan], gap: 40 }` | `{ "steps": ["results", "customers", "plan"], "enter": "rise" }` (object form: `"one by one"` would make the title a step, gap G1) |
+| `p1` "Agenda" | `b1`: s1, more s2, s3 | `{ "template": "header-main" }` | `header`: `{ ids: [title] }`; `main`: `{ arrange: column, ids: [results, customers, plan], gap: 40 }` | `"one by one"` (the title in the header is there at once, P4.1b; the entrance is the default `rise`) |
 
 No transitions.
 
@@ -163,7 +163,7 @@ Words (`use-cases/c05-quarterly-kpis`): s1 "Revenue is up 24%." · s2 "We gained
 
 | Picture | Beat | Areas | Contents | States |
 |---|---|---|---|---|
-| `p1` "Revenue" | `b1`: s1 | `header-main` | `header`: `{ ids: [title], fit: fill }`; `main`: `{ arrange: center, ids: [revenue], size: 0.7 }` | `revenue: { counting: true }` |
+| `p1` "Revenue" | `b1`: s1 | `header-main` | `header`: `{ ids: [title] }`; `main`: `{ arrange: center, ids: [revenue], size: 0.7 }` | `revenue: { counting: true }` |
 | `p2` "New customers" | `b2`: s2 | `header-main` | `main`: `{ arrange: row, ids: [revenue, customers], fit: fill }` (header not listed: kept) | `customers: { counting: true }` |
 | `p3` "Churn" | `b3`: s3 | `header-main` | `main`: `{ arrange: row, ids: [revenue, customers, churn], fit: fill }` | `{}` (churn does not count: the words give no earlier value) |
 | `p4` "Thank you" | `b4`: s4 | `header-main` | `main`: `{ arrange: column, ids: [thanks-icon, thanks] }` | `{}` |
@@ -172,19 +172,19 @@ Transitions: `t1` p1→p2 1.2 s, `stagger: { groups: [["revenue"], ["customers"]
 
 ### Story 3: Now, next, later (`fa-now-next-later`, row 3)
 
-Words (`use-cases/kl2-06-columns-now-next-later`): s1 "The food drive is happening now." · s2 "Join us for the weekend cleanup." · s3 "Next up is the winter coat collection." · s4 "Later, we have summer camp." · s5 "We'll collect school supplies, too." · s6 "And our annual gala is coming up." Exercises: a header over three columns (the grid written out, gap G5), sections with their own `header` leaf (level 2), backdrops, `slots` as a list, `reveal: "one by one"`.
+Words (`use-cases/kl2-06-columns-now-next-later`): s1 "The food drive is happening now." · s2 "Join us for the weekend cleanup." · s3 "Next up is the winter coat collection." · s4 "Later, we have summer camp." · s5 "We'll collect school supplies, too." · s6 "And our annual gala is coming up." Exercises: a header over three columns (the grid written out, gap G5), sections with their own `header` leaf (level 2), backdrops, a `column` list packed at the top (`align: "start"`), `reveal: "one by one"`.
 
 - `title`: "Volunteer update". One scene `plans`, title "Volunteer update".
 - Template `plan`: `{ "tone": "primary", "content": { "kind": "panel", "width": 600, "height": 150, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (20, 15, 120, 120); text `name` "{{label}}" title, left, box (160, 25, 420, 100) ] } }`.
 - Elements: `title` "Volunteer update" (left); `label-now` "Now", `label-next` "Next", `label-later` "Later" (all center); `food-drive` (`plan`: "Food drive", `lucide:shopping-basket`), `cleanup` ("Weekend cleanup", `lucide:leaf`), `coats` ("Winter coats", `lucide:shirt`), `camp` ("Summer camp", `lucide:tent`), `supplies` ("School supplies", `lucide:backpack`), `gala` ("Annual gala", `lucide:sparkles`).
 - The grid of every picture: `template: ["header header header", "now next later"]`, `show: { "now": {}, "next": {}, "later": {} }` (the three backdrops keep one shape: gap G2), and `split` per column `{ "template": ["header-<col>", "<col>-list" or "."], "rows": ["auto", "1fr"], "gap": 24 }`.
-- A list is `{ arrange: slots, ids, capacity: 3, columns: 1, aspect: 4, placeholders: false, inset: 16, gap: 16, name: "<col>" }` (items from the top, equal in all columns: gap G8).
+- A list is `{ arrange: column, ids, align: start, gap: 16 }` (items from the top, P4.1b; the panels are as wide as the column, so they are equal in all columns).
 
 | Picture | Beat | Splits (list cell) | Contents | Reveal |
 |---|---|---|---|---|
-| `p1` "Now" | `b1`: s1, more s2 | now `now-list`, next `.`, later `.` | `header`: title (fill); `header-now`, `header-next`, `header-later`: their label (fill); `now-list`: slots [food-drive, cleanup] | `{ "steps": ["food-drive", "cleanup"] }` (gap G1: the title and labels are new here) |
-| `p2` "Next" | `b2`: s3 | now `now-list`, next `next-list`, later `.` | `now-list`: slots [food-drive, cleanup]; `next-list`: slots [coats] | — |
-| `p3` "Later" | `b3`: s4, more s5, s6 | all three lists | `now-list`, `next-list` as in p2; `later-list`: slots [camp, supplies, gala] | `"one by one"` (the new elements are exactly camp, supplies, gala) |
+| `p1` "Now" | `b1`: s1, more s2 | now `now-list`, next `.`, later `.` | `header`: title; `header-now`, `header-next`, `header-later`: their label; `now-list`: list [food-drive, cleanup] | `"one by one"` (the title and labels are in header leaves, so they are there at once) |
+| `p2` "Next" | `b2`: s3 | now `now-list`, next `next-list`, later `.` | `now-list`: list [food-drive, cleanup]; `next-list`: list [coats] | — |
+| `p3` "Later" | `b3`: s4, more s5, s6 | all three lists | `now-list`, `next-list` as in p2; `later-list`: list [camp, supplies, gala] | `"one by one"` (the new elements are exactly camp, supplies, gala) |
 
 Transitions: `t1` p1→p2 1.0 s; `t2` p2→p3 1.0 s. No `stagger` (deviation 3).
 
@@ -199,7 +199,7 @@ Words (`use-cases/kl2-13-grid-quadrants`): s1 "Our strengths are loyal donors." 
 
 | Picture | Beat | Contents | Reveal |
 |---|---|---|---|
-| `p1` "Four corners" | `b1`: s1, more s2, s3, s4 | `header`: title (fill); `header-<q>`: its label (fill); `<q>-item`: `{ arrange: center, ids: [<item>], size: 0.8 }` (strengths donors, weaknesses staff, opportunities grants, threats costs) | `{ "steps": ["donors", "staff", "grants", "costs"], "enter": "grow" }` (gap G1) |
+| `p1` "Four corners" | `b1`: s1, more s2, s3, s4 | `header`: title; `header-<q>`: its label; `<q>-item`: `{ arrange: center, ids: [<item>], size: 0.8 }` (strengths donors, weaknesses staff, opportunities grants, threats costs) | `"one by one"` (reading order gives donors, staff, grants, costs; the entrance is the default `rise`, no longer `grow`) |
 
 No transitions.
 
@@ -214,35 +214,35 @@ Words (`use-cases/kl5-08-compare-old-new`): s1 "The old way starts with a pile o
 
 | Picture | Beat | Contents | States | Reveal |
 |---|---|---|---|---|
-| `p1` "Old way" | `b1`: s1, more s2, s3 | `header`: title (fill); `header-before`: label-old (fill); `header-after`: label-new (fill); `before-list`: `{ arrange: column, ids: [forms, meetings, laptop-late] }` | `{}` | `{ "steps": ["forms", "meetings", "laptop-late"] }` (gap G1) |
+| `p1` "Old way" | `b1`: s1, more s2, s3 | `header`: title; `header-before`: label-old; `header-after`: label-new; `before-list`: `{ arrange: column, ids: [forms, meetings, laptop-late] }` | `{}` | `"one by one"` |
 | `p2` "New way" | `b2`: s4, more s5, s6 | `before-list` as in p1; `after-list`: `{ arrange: column, ids: [checklist, call, laptop-ready] }` (header and labels kept) | `forms`, `meetings`, `laptop-late`: `{ opacity: 0.6 }` (by hand: gap G6) | `"one by one"` |
 
 Transition `t1` p1→p2 1.0 s.
 
 ### Story 11: Monthly planning board (`fa-planning-board`, row 11)
 
-Words (`business/monthly-planning-board`, 13 segments by `freeSegments`): s1 "Here is our team's board for the November planning." · s2 "In October we planned eight items." · s3 "Five are done:" · s4 "the new invoice layout, the reminder emails, the export to Excel, the login fix and the price page." · s5 "The customer portal is only half done." · s6 "It has four parts: login, order list, payments and invoices." · s7 "Login and the order list are live, but payments and invoices are not built yet." · s8 "Two items did not start at all: dark mode and the partner reports." · s9 "For November, we plan five items." · s10 "Three are new: the mobile checkout, the usage dashboard and the data export for privacy requests." · s11 "Two are left over from October: the rest of the customer portal, and the partner reports." · s12 "And we decided to drop dark mode: only three customers asked for it." · s13 "That makes a full but realistic month: five items for a team of five." The author's scenes (`words.scenes.md`): s1 to s8 and s9 to s13. Exercises: three columns under a header, three levels of areas (twice), `slots` filling and as lists, items moving between columns with `stagger`, area moves when the tracks change, a `footer`, two scenes with one chain of pictures.
+Words (`business/monthly-planning-board`, 13 segments by `freeSegments`): s1 "Here is our team's board for the November planning." · s2 "In October we planned eight items." · s3 "Five are done:" · s4 "the new invoice layout, the reminder emails, the export to Excel, the login fix and the price page." · s5 "The customer portal is only half done." · s6 "It has four parts: login, order list, payments and invoices." · s7 "Login and the order list are live, but payments and invoices are not built yet." · s8 "Two items did not start at all: dark mode and the partner reports." · s9 "For November, we plan five items." · s10 "Three are new: the mobile checkout, the usage dashboard and the data export for privacy requests." · s11 "Two are left over from October: the rest of the customer portal, and the partner reports." · s12 "And we decided to drop dark mode: only three customers asked for it." · s13 "That makes a full but realistic month: five items for a team of five." The author's scenes (`words.scenes.md`): s1 to s8 and s9 to s13. Exercises: three columns under a header, three levels of areas (twice), `slots` filling, `column` lists packed at the top, items moving between columns with `stagger`, area moves when the tracks change, a `footer`, two scenes with one chain of pictures.
 
 - `title`: "Monthly planning board". Scenes `october` "October: planned against done" (b1 to b7) and `november` "November: the plan" (b8 to b12).
 - Template `tile`: `{ "tone": "{{tone}}", "content": { "kind": "panel", "width": 360, "height": 110, "paper": "dark", "children": [ text `name` "{{label}}" title, left, box (16, 19, 328, 72) ] } }`. Template `part`: `{ "tone": "primary", "content": { "kind": "panel", "width": 300, "height": 150, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (16, 25, 100, 100); text `name` "{{label}}" title, left, box (130, 40, 160, 70) ] } }`.
 - Elements: `title-oct` "Team board · October", `title-nov` "Team board · November" (left); `label-planned` "Planned", `label-progress` "In progress", `label-done` "Done" (center); `label-carried` "From October" (left); `team-note` "Five items, a team of five" (center); tiles (`tile`, tone `primary`): `invoice` "Invoice layout", `reminders` "Reminder emails", `excel` "Excel export", `login-fix` "Login fix", `price-page` "Price page", `portal` "Customer portal ½" (tone `warning`), `dark-mode` "Dark mode", `partner-reports` "Partner reports"; new tiles (tone `accent`): `checkout` "Mobile checkout", `dashboard` "Usage dashboard", `privacy` "Privacy export"; parts (`part`): `part-login` "Login" `lucide:log-in`, `part-orders` "Order list" `lucide:list-ordered`, `part-payments` "Payments" `lucide:credit-card`, `part-invoices` "Invoices" `lucide:receipt`.
 - No backdrops in this story: its column widths change (gap G2).
-- Grid: `template: ["header header header", "planned progress done"]` (p12 adds `"footer footer footer"`), `columns` per picture below. Each column is split `{ "template": ["header-<col>", <list cell>], "rows": ["auto", "1fr"], "gap": 16 }` with `<col>` one of `planned`, `progress`, `done`, unless the table says otherwise. Lists use `slots` with `columns: 1, aspect: 3.27, gap: 12, placeholders: false` unless the table says otherwise; `name` is given per list.
+- Grid: `template: ["header header header", "planned progress done"]` (p12 adds `"footer footer footer"`), `columns` per picture below. Each column is split `{ "template": ["header-<col>", <list cell>], "rows": ["auto", "1fr"], "gap": 16 }` with `<col>` one of `planned`, `progress`, `done`, unless the table says otherwise. A *list* is `{ arrange: column, ids, align: start, gap: 12 }` (P4.1b); the `slots` of the table (`october`, `november`) fill up to a count and keep their fields.
 
 | Picture | Beat | Columns | Splits and contents | States |
 |---|---|---|---|---|
-| `p1` "The board" | `b1`: s1 | `50% 25% 25%` | header: `title-oct` (fill); the three `header-<col>`: their labels (fill); `planned-list`: slots `name: october`, ids [invoice, reminders, excel, login-fix, price-page, portal, dark-mode, partner-reports], `capacity: 8, count: 0, columns: 2, aspect: 3.27, gap: 16, placeholders: true`; progress and done lists `.` | `{}` |
+| `p1` "The board" | `b1`: s1 | `50% 25% 25%` | header: `title-oct`; the three `header-<col>`: their labels; `planned-list`: slots `name: october`, ids [invoice, reminders, excel, login-fix, price-page, portal, dark-mode, partner-reports], `capacity: 8, count: 0, columns: 2, aspect: 3.27, gap: 16, placeholders: true`; progress and done lists `.` | `{}` |
 | `p2` "Eight planned" | `b2`: s2 | `50% 25% 25%` | `planned-list`: the same slots with `count: 8` | `{}` |
-| `p3` "Five done" | `b3`: s3, more s4 | `1fr 1fr 1fr` | `planned-list`: slots `name: planned`, [portal, dark-mode, partner-reports], `capacity: 3`; `done-list`: slots `name: done`, [invoice, reminders, excel, login-fix, price-page], `capacity: 5`; progress list `.` | `{}` |
-| `p4` "Half done" | `b4`: s5 | `1fr 1fr 1fr` | `planned-list`: slots `planned` [dark-mode, partner-reports], `capacity: 3`; `progress-list`: slots `name: progress`, [portal], `capacity: 3`; `done-list` as p3 | `{}` |
+| `p3` "Five done" | `b3`: s3, more s4 | `1fr 1fr 1fr` | `planned-list`: list [portal, dark-mode, partner-reports]; `done-list`: list [invoice, reminders, excel, login-fix, price-page]; progress list `.` | `{}` |
+| `p4` "Half done" | `b4`: s5 | `1fr 1fr 1fr` | `planned-list`: list [dark-mode, partner-reports]; `progress-list`: list [portal]; `done-list` as p3 | `{}` |
 | `p5` "Four parts" | `b5`: s6 | `25% 45% 30%` | progress split `{ template: ["header-progress", "portal-head", "parts"], rows: ["auto", "1fr", "2fr"], gap: 16 }`, and `parts` split `{ template: ["part-a part-b", "part-c part-d"], gap: 16 }` (level 3); `portal-head`: `{ arrange: center, ids: [portal], size: 0.9 }`; `part-a` [part-login], `part-b` [part-orders], `part-c` [part-payments], `part-d` [part-invoices] (implicit center); planned and done lists as p4 | `{}` |
 | `p6` "Two live" | `b6`: s7 | `25% 45% 30%` | as p5 | `part-payments`, `part-invoices`: `{ opacity: 0.55 }` |
 | `p7` "Not started" | `b7`: s8 | `1fr 1fr 1fr` | as p4 | `dark-mode`, `partner-reports`: `{ opacity: 0.55 }` |
-| `p8` "November" | `b8`: s9 | `1fr 1fr 1fr` | header: `title-nov` (fill); planned split `{ template: ["header-planned", "planned-list"], rows: ["auto", "1fr"], gap: 16 }` and `planned-list` split `{ template: ["new", "carried"], rows: ["3fr", "2fr"], gap: 24 }` (level 3); `new`: slots `name: november`, [checkout, dashboard, privacy], `capacity: 3, count: 0, placeholders: true`; `carried`: slots `name: carried`, [partner-reports, dark-mode], `capacity: 2`; `progress-list`: slots `progress` [portal]; done split `["header-done", "."]` | `dark-mode`, `partner-reports`: `{ opacity: 0.55 }` |
+| `p8` "November" | `b8`: s9 | `1fr 1fr 1fr` | header: `title-nov`; planned split `{ template: ["header-planned", "planned-list"], rows: ["auto", "1fr"], gap: 16 }` and `planned-list` split `{ template: ["new", "carried"], rows: ["3fr", "2fr"], gap: 24 }` (level 3); `new`: slots `name: november`, [checkout, dashboard, privacy], `capacity: 3, count: 0, placeholders: true`; `carried`: list [partner-reports, dark-mode]; `progress-list`: list [portal]; done split `["header-done", "."]` | `dark-mode`, `partner-reports`: `{ opacity: 0.55 }` |
 | `p9` "Three new" | `b9`: s10 | `1fr 1fr 1fr` | as p8 with `new` `count: 3` | as p8 |
-| `p10` "Left over" | `b10`: s11 | `1fr 1fr 1fr` | `planned-list` split `{ template: ["new", "header-carried", "carried"], rows: ["3fr", "auto", "2fr"], gap: 16 }`; `header-carried`: label-carried (fill); `new` (count 3), `carried`, `progress-list` as p9 | `dark-mode`: `{ opacity: 0.55 }` (partner-reports back to full: it is part of November) |
-| `p11` "Dark mode dropped" | `b11`: s12 | `1fr 1fr 1fr` | as p10, `carried`: slots `carried` [partner-reports] | `{}` |
-| `p12` "Five for five" | `b12`: s13 | `1fr 1fr 1fr` | grid adds the row `"footer footer footer"`; `footer`: team-note (fill); the rest as p11 (header and labels kept) | `{}` |
+| `p10` "Left over" | `b10`: s11 | `1fr 1fr 1fr` | `planned-list` split `{ template: ["new", "header-carried", "carried"], rows: ["3fr", "auto", "2fr"], gap: 16 }`; `header-carried`: label-carried; `new` (count 3), `carried`, `progress-list` as p9 | `dark-mode`: `{ opacity: 0.55 }` (partner-reports back to full: it is part of November) |
+| `p11` "Dark mode dropped" | `b11`: s12 | `1fr 1fr 1fr` | as p10, `carried`: list [partner-reports] | `{}` |
+| `p12` "Five for five" | `b12`: s13 | `1fr 1fr 1fr` | grid adds the row `"footer footer footer"`; `footer`: team-note; the rest as p11 (header and labels kept) | `{}` |
 
 Transitions (`path: "straight"`):
 
@@ -315,6 +315,22 @@ Checked for each story: the project's key snapshot ids equal `keys`; the scenes 
 - Acceptance: `pnpm --filter @visual-flow/story-core test` and `typecheck` pass; `pnpm --filter @visual-flow/story test` passes unchanged (box demos, mixed story).
 - Parallel: no.
 
+### [x] P4.1b Engine gaps G1, G4, G8
+
+Added by the lead after P4.1: three of the gaps below are fixed before the stories are written, so the reference stories use the plain forms of v3.
+
+- Implementer: opus.
+- Files:
+  - `packages/story-core/src/areas/free-fields.ts` (change): `oneByOneSteps` takes only the leaves whose role is `main` or `section` (G1).
+  - `packages/story-core/src/areas/leaf-fit.ts` (create): `loneTextBox` (G4) and `packedBoxes` (G8).
+  - `packages/story-core/src/areas/contents.ts` (change): a text alone in a `center` or implicit leaf without `fit` gets `loneTextBox`; a `row` or `column` with `align` `start`, `center` or `end` is packed; `spread` is no cell alignment.
+  - `packages/story-core/src/areas/types.ts`, `schema.ts` (change): `align` takes `spread`, for `row` and `column` only.
+  - `docs/product-modules/story/frame-areas/terms.md` (`align` of `row` and `column`, a text alone in a leaf), `README.md` (section 5, rules as built).
+- Tests: `packages/story-core/src/__tests__/areas-leaf-fit.test.ts`: a header title takes the header's box; column labels at least 80 high and no text fault; a lone text in a large leaf is the role's text height, centred; long words fit a narrow leaf; `fit` keeps the natural box; `column` spreads by default (and `spread` equals it), `start` stacks from the top at the spread size `gap` apart, `end` and `center`, a `row` from the left; `spread` only for `row` and `column`; `"one by one"` leaves a new header, section headers, an aside and a footer out of the steps.
+- Defaults: `align` omitted stays `spread`, so every stored answer (v2 answers, box demos) and every P3 test compiles as before.
+- Tried after the change with a throw-away script (not committed), the plain forms of this file: stories 1, 3, 4 and 7 compile without faults. Story 11 (all twelve pictures, lists as `column`) gives two faults that the `slots` lists give too: "part-orders--name" is cut off in `p5` and `p6` (the `part` template's name box, 160 wide, is too narrow for "Order list"; a template number for P4.5). Story 2 gives three faults at `9d08cdd` as well, before and after P4.1b: "revenue" and "customers" change their shape between `p1`, `p2` and `p3` (a figure centred at `size: 0.7`, then in a `row` with `fit: "fill"`); P4.2 has to clear them.
+- Acceptance: `pnpm --filter @visual-flow/story-core lint typecheck test`, `pnpm --filter @visual-flow/story test` pass; `pnpm check` passes.
+
 ### [ ] P4.2 The reference set in the app; Agenda and Quarterly results
 
 - Implementer: sonnet.
@@ -331,7 +347,7 @@ Checked for each story: the project's key snapshot ids equal `keys`; the scenes 
   - `fa-agenda`: keys `['p1']`; scenes `[['agenda', 1, 3]]`; kept `[]`; drawn `[]`; levels 1;
   - `fa-quarterly-results`: keys `p1`…`p4`; scenes `[['results', 1, 4]]`; kept `[{ id: 'title', from: 'p1', to: 'p4' }]`; drawn `[]`; levels 1;
   and the cases:
-  - agenda: in `p1` the three topics share `x` and `width` and stand in the order results, customers, plan from top to bottom; the scene's beats are `b1--step-1`, `b1--step-2`, `b1`, speaking s1, s2, s3; `p1--step-1` shows `results` and not `customers` (opacity below 0.5); the title is seen in `p1--step-1`;
+  - agenda: in `p1` the three topics share `x` and `width` and stand in the order results, customers, plan from top to bottom; the scene's beats are `b1--step-1`, `b1--step-2`, `b1--step-3` (`splitBeats` names every split beat by its step; the last shows `p1`), speaking s1, s2, s3; `p1--step-1` shows `results` and not `customers` (opacity below 0.5); the title is seen in `p1--step-1`;
   - quarterly results: `revenue` has `counting: true` in `p1`, `customers` in `p2`, `churn` in no picture; in `p3` the three figures share `y` and `height`; in the transition into `p2` the window of `revenue` starts before the window of `customers`; `p4` shows `thanks` and `thanks-icon` and still shows `title`.
 - Docs: none (P4.6).
 - Acceptance: the script prints `ok` for both and exits 0; `pnpm --filter @visual-flow/story test` and `typecheck` pass (`gallery-entries.test.ts` compiles the new `v3-hand` versions and finds their words); by hand: `pnpm dev:story`, http://localhost:3001, section *Frame areas*: both stories play, each beside its old use case; look at every key picture (screenshot each; the run-app skill opens the page).
@@ -346,7 +362,7 @@ Checked for each story: the project's key snapshot ids equal `keys`; the scenes 
   - `apps/story/gallery/use-cases/kl2-06-columns-now-next-later/pattern.json`, `apps/story/gallery/use-cases/kl2-13-grid-quadrants/pattern.json` (change): the `v3-hand` version.
 - Tests: `frame-areas.test.ts` (extend):
   - `EXPECTED`: `fa-now-next-later`: keys `p1`…`p3`; scenes `[['plans', 1, 6]]`; kept `[{ id: 'title', from: 'p1', to: 'p3' }, { id: 'label-now', from: 'p1', to: 'p3' }, { id: 'label-later', from: 'p1', to: 'p3' }]`; drawn `['now--area', 'next--area', 'later--area']`; levels 2. `fa-four-corners`: keys `['p1']`; scenes `[['assessment', 1, 4]]`; kept `[]`; drawn `['strengths--area', 'weaknesses--area', 'opportunities--area', 'threats--area']`; levels 2;
-  - now, next, later: the beats of `p3` are `b3--step-1`, `b3--step-2`, `b3` speaking s4, s5, s6, and `p3--step-1` shows `camp` but not `supplies`; the three backdrops have the same box in `p1` and `p3`; in `p3` `food-drive`, `coats` and `camp` share `y` (lists start at the top) and `width`;
+  - now, next, later: the beats of `b3` are `b3--step-1`, `b3--step-2`, `b3--step-3` (showing `p3--step-1`, `p3--step-2`, `p3`) speaking s4, s5, s6, and `p3--step-1` shows `camp` but not `supplies`; the three backdrops have the same box in `p1` and `p3`; in `p3` `food-drive`, `coats` and `camp` share `y` (lists start at the top) and `width`;
   - four corners: the item areas lie strengths top left, weaknesses top right, opportunities bottom left, threats bottom right (compare the `x` and `y` of their stored boxes); each backdrop's `tone` is the quadrant's (`positive`, `negative`, `accent`, `warning`); each item lies inside its quadrant's box; the steps bring donors, staff, grants, costs in this order.
 - Docs: none.
 - Acceptance: as P4.2, for these two stories.
@@ -387,7 +403,7 @@ Checked for each story: the project's key snapshot ids equal `keys`; the scenes 
 - Implementer: sonnet.
 - Files: docs only.
   - `docs/product-modules/story/frame-areas/migration.md`: the first-wave table gets a column *v3 by hand* (rows 1, 2, 3, 4, 7, 11: the player id and "P4"; the others: "P5"); the row 3 and row 4 notes of deviations 3 and 4; *Order of work* FA2 says part 1 is built.
-  - `docs/product-modules/story/frame-areas/README.md`: in section 5, a paragraph *Stories with several scenes* (`assembleFreeStory`: one element set, one chain of pictures, beats grouped back into scenes) and a paragraph *The reference set* (where the answers and projects are, the script, the player section, the gallery versions); *Waiting for P5* gets the gaps G1 to G9 of this file, one line each.
+  - `docs/product-modules/story/frame-areas/README.md`: in section 5, a paragraph *Stories with several scenes* (`assembleFreeStory`: one element set, one chain of pictures, beats grouped back into scenes) and a paragraph *The reference set* (where the answers and projects are, the script, the player section, the gallery versions); *Waiting for P5* gets the open gaps of this file (G2, G3, G5, G6, G7, G9), one line each (G1, G4, G8 are in section 5 since P4.1b).
   - `docs/product-modules/story/roadmap.md`: FA2 row: part 1 (six stories) built in P4, part 2 with P5.
   - `packages/story-core/AGENTS.md`: the `free/` row names `story.ts`: `assembleFreeStory`.
   - Root `AGENTS.md`, feature map row *Story frame areas*: the status text says P4 built six reference stories; code entry points add `packages/story-core/src/free/story.ts`, `apps/story/frame-areas/` (hand-written v3 answers and their projects), `apps/story/scripts/frame-areas.ts`, `apps/story/src/components/frame-area-demos.ts`, `apps/story/src/lib/server/frame-areas.ts`; tests add `packages/story-core/src/__tests__/free-story.test.ts`, `apps/story/src/lib/server/__tests__/frame-areas.test.ts`.
@@ -400,7 +416,7 @@ Checked for each story: the project's key snapshot ids equal `keys`; the scenes 
 - **Size faults.** The checks are strict (text 80 as seen, labels cut off, empty bands, coverage). The numbers above were tried for the parts marked as tried; the rest may need tuning within the allowed knobs. A fault that the knobs cannot clear stops the step: the lead decides, not the implementer.
 - **The planning board's eight tiles.** Eight tiles fit only in a planned column of 50% and two slot columns; the label box of a tile is close to the minimum. If `"lines": 2` and the template knobs cannot clear it, report it: the fallback (shorter labels) is a product decision.
 - **Crossings.** Moves without a `stagger` are checked for crossings; tiles that change column may cross. The rule of story 11 adds a `stagger`; elsewhere, a crossing fault stops the step.
-- **`slots` and `reveal` in one picture** (story 3, `p1` and `p3`): tried in `p3`; the slots helper times the move into the first step and the reveal holds the rest back. The test on `p3`'s steps guards it.
+- **A packed `column` and `reveal` in one picture** (story 3, `p1` and `p3`): tried after P4.1b; the reveal holds the later items back at their final places. The test on `p3`'s steps guards it.
 - **Generated files.** The `.project.json` files are only ever written by the script; the equality test catches a hand edit or a stale file after an engine change.
 - **Engine changes later.** P5 changes to the engine may change the compiled projects; P5 then re-runs the script and commits the projects with its change (the equality test fails until it does).
 - **Concurrent edits.** Other sessions merge into `dev`: sync with `origin/dev` before the PR (memory: *Sync dev before merge*), especially `AGENTS.md`, `roadmap.md`, `demo-stories.ts`, `player-sections.ts` and the gallery's `pattern.json` files.
@@ -411,15 +427,22 @@ Found while designing and trying the stories; each story uses what exists.
 
 | # | Gap | What the stories do | Proposal for P5 |
 |---|---|---|---|
-| G1 | `reveal: "one by one"` makes a step of every element new in the picture, so in a first picture the header's title and the column labels become steps too | Stories 1, 3, 4, 7 write `{ "steps": [ … ] }` in their first picture; `"one by one"` is used where only the items are new (story 3 `p3`, story 7 `p2`) | `"one by one"` reveals only leaves whose role replaces (`main`, `section`), or takes `{ "area": "<name>" }` |
 | G2 | A backdrop (`show`) is a card for the check "a panel keeps its shape between neighbouring pictures": an area whose shape changes cannot keep its backdrop | Story 3 keeps its three columns fixed; story 11 has no backdrops | Exempt `<area>--area` backdrops from the shape check; they follow their area by design |
-| G3 | No padding inside a split or a shown area: a leaf's content touches its area's edge, and so its backdrop's | Labels are centred; lists use `inset`; single items use `size` | A `padding` on a split (design pixels, scaled like `gap`) |
-| G4 | A text alone in a leaf takes its natural box scaled to the leaf's width (a column label in a 560-wide leaf was 64 high) | Every such text is placed with `fit: "fill"` | A text alone in a leaf fills the leaf's height by default |
+| G3 | No padding inside a split or a shown area: a leaf's content touches its area's edge, and so its backdrop's | Labels are centred; single items use `size`; story 3's lists (a `column` since P4.1b, which has no `inset`) touch the sides of their backdrops | A `padding` on a split (design pixels, scaled like `gap`) |
 | G5 | `header-columns` names its columns `a`, `b`, `c`; a story whose columns keep their names across pictures writes the grid itself | Story 3 writes `["header header header", "now next later"]` | Named columns for `columns` and `header-columns` (`"names": ["now", "next", "later"]`), or the guide (P6) says to write the grid |
 | G6 | `dim` is not built | Stories 7 and 11 write `opacity` by hand | `dim` (already P5.3) |
 | G7 | The title morph in a header is not built | Story 11 swaps two title elements | Already in the role facts; P5.3 |
-| G8 | `column` spreads its items over the whole leaf (equal cells, each item centred), so a list does not start at the top | Lists use `slots` with `placeholders: false` | `column` and `row` with `pack: "start"`, or `heights` (terms.md lists it) |
 | G9 | `counting` together with `reveal` steps was not tried (a step picture copies the state, so a figure might count again) | Story 2 counts in separate pictures, without `reveal` | A test in P5 that a figure counts once across reveal steps |
+
+### Fixed in P4.1b
+
+The lead chose to fix these three before the stories were written, so the stories are written as v3 is meant to be written.
+
+| # | Gap | Fixed in P4.1b |
+|---|---|---|
+| G1 | `reveal: "one by one"` made a step of every element new in the picture, so in a first picture the header's title and the column labels became steps too | `"one by one"` reveals only the new elements of `main` and section leaves, in reading order; a header, nav, aside or footer is there at once. Stories 1, 3, 4 and 7 write `"one by one"` |
+| G4 | A text alone in a leaf took its natural box scaled to the leaf's width (a column label in a 560-wide leaf was 64 high) | A text alone in a `center` (or implicit) leaf without `fit` gets the leaf's width and one line as high as the leaf allows, at most the role's text height, low enough to fit across. No `fit: "fill"` by hand |
+| G8 | `column` spread its items over the whole leaf (equal cells, each item centred), so a list did not start at the top | `row` and `column` take `align`: `spread` (the default, as before), `start`, `center`, `end` (packed at that end, `gap` apart). Lists of stories 3 and 11 are `column` with `align: "start"` instead of `slots` with `placeholders: false` |
 
 ## Deviations from the master plan
 

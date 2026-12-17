@@ -56,7 +56,12 @@ export interface ArrangedContents {
   arrange?: ArrangementName;
   ids: string[];
   gap?: number;
-  align?: 'start' | 'center' | 'end';
+  /**
+   * `row`, `column`: `spread` (omitted) gives each element an equal cell over the whole leaf; `start`, `center`,
+   * `end` pack them at that end, `gap` apart, each at the size it has in its cell (P4.1b). Other arrangements:
+   * where an element smaller than its cell stands in it.
+   */
+  align?: 'start' | 'center' | 'end' | 'spread';
   fit?: 'contain' | 'fill';
   /** `grid`, `slots`. */
   columns?: number;
