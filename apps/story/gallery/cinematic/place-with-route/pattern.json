@@ -27,6 +27,13 @@
       "style": "cinematic",
       "fixture": "fa-place-route",
       "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-place-route.answer.json (FA P5)"
+    },
+    {
+      "id": "v3-opus",
+      "label": "v3, Opus 5.5 (agent)",
+      "style": "guided",
+      "file": "v3-opus-claude-opus-5-5.project.json",
+      "source": "claude-opus-5-5 (agent), /api/v3-agent, test-runs/v3/fa-place-route-by-content-claude-opus-5-5-agent-2026-12-17T17-42-42.362Z.json"
     }
   ]
 }

@@ -1,0 +1,328 @@
+{
+  "title": "The course, and a closer look at Genetics",
+  "palette": {
+    "primary": "#2563eb"
+  },
+  "icons": {
+    "evolution": {
+      "viewBox": "0 0 24 24",
+      "paths": [
+        "M12 22V13",
+        "M12 13L6 7",
+        "M12 13L18 7",
+        "M6 7V3",
+        "M18 7V3",
+        "M9 10L9 5",
+        "M15 10L15 5"
+      ],
+      "strokeWidth": 2
+    }
+  },
+  "templates": {
+    "unit": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "width": 480,
+        "height": 760,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "icon",
+            "content": {
+              "kind": "icon",
+              "icon": "{{icon}}",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 90,
+              "y": 130,
+              "width": 300,
+              "height": 300
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "{{name}}",
+              "style": "title",
+              "align": "center"
+            },
+            "box": {
+              "x": 30,
+              "y": 500,
+              "width": 420,
+              "height": 140
+            }
+          }
+        ]
+      }
+    },
+    "topic": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "width": 1000,
+        "height": 170,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "icon",
+            "content": {
+              "kind": "icon",
+              "icon": "{{icon}}",
+              "shape": "circle"
+            },
+            "box": {
+              "x": 30,
+              "y": 25,
+              "width": 120,
+              "height": 120
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "{{name}}",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 190,
+              "y": 30,
+              "width": 780,
+              "height": 110
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "content": {
+        "kind": "text",
+        "text": "What we'll cover",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "cells",
+      "use": "unit",
+      "with": {
+        "tone": "primary",
+        "icon": "lucide:microscope",
+        "name": "Cells"
+      }
+    },
+    {
+      "id": "genetics",
+      "use": "unit",
+      "with": {
+        "tone": "accent",
+        "icon": "lucide:dna",
+        "name": "Genetics"
+      }
+    },
+    {
+      "id": "ecology",
+      "use": "unit",
+      "with": {
+        "tone": "primary",
+        "icon": "lucide:leaf",
+        "name": "Ecology"
+      }
+    },
+    {
+      "id": "evolution",
+      "use": "unit",
+      "with": {
+        "tone": "primary",
+        "icon": "custom:evolution",
+        "name": "Evolution"
+      }
+    },
+    {
+      "id": "dna-genes",
+      "use": "topic",
+      "with": {
+        "tone": "accent",
+        "icon": "lucide:dna",
+        "name": "DNA and genes"
+      }
+    },
+    {
+      "id": "inheritance",
+      "use": "topic",
+      "with": {
+        "tone": "accent",
+        "icon": "lucide:users",
+        "name": "Inheritance"
+      }
+    },
+    {
+      "id": "mutations",
+      "use": "topic",
+      "with": {
+        "tone": "accent",
+        "icon": "lucide:shuffle",
+        "name": "Mutations"
+      }
+    },
+    {
+      "id": "traits-lab",
+      "use": "topic",
+      "with": {
+        "tone": "accent",
+        "icon": "lucide:flask-conical",
+        "name": "Lab: traits"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Four units",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "title"
+          ]
+        },
+        "main": {
+          "arrange": "row",
+          "ids": [
+            "cells",
+            "genetics",
+            "ecology",
+            "evolution"
+          ]
+        }
+      },
+      "reveal": "one by one"
+    },
+    {
+      "id": "p2",
+      "title": "Genetics up close",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "main": {
+          "arrange": "center",
+          "ids": [
+            "genetics"
+          ]
+        }
+      },
+      "texts": {
+        "title": "Genetics"
+      }
+    },
+    {
+      "id": "p3",
+      "title": "What Genetics covers",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": [
+          "header header",
+          "topic list"
+        ],
+        "columns": [
+          "30%",
+          "1fr"
+        ]
+      },
+      "contents": {
+        "topic": {
+          "arrange": "center",
+          "ids": [
+            "genetics"
+          ]
+        },
+        "list": {
+          "arrange": "column",
+          "ids": [
+            "dna-genes",
+            "inheritance",
+            "mutations",
+            "traits-lab"
+          ],
+          "gap": 24
+        }
+      },
+      "reveal": "one by one"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "fromSnapshotId": "p1",
+      "toSnapshotId": "p2",
+      "durationSeconds": 1.2,
+      "ease": "settle",
+      "path": "straight",
+      "via": []
+    },
+    {
+      "id": "t2",
+      "fromSnapshotId": "p2",
+      "toSnapshotId": "p3",
+      "durationSeconds": 1,
+      "ease": "settle",
+      "path": "straight",
+      "via": []
+    }
+  ],
+  "scenes": [
+    {
+      "id": "units",
+      "title": "The four units",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1",
+          "moreSegmentIds": [
+            "s2",
+            "s3",
+            "s4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "genetics-close",
+      "title": "A closer look at Genetics",
+      "beats": [
+        {
+          "id": "b2",
+          "snapshotId": "p2",
+          "speechSegmentId": "s5"
+        },
+        {
+          "id": "b3",
+          "snapshotId": "p3",
+          "speechSegmentId": "s6",
+          "moreSegmentIds": [
+            "s7",
+            "s8",
+            "s9"
+          ]
+        }
+      ]
+    }
+  ]
+}

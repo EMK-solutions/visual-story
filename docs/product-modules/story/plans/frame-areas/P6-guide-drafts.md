@@ -383,7 +383,7 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 - Acceptance: `pnpm --filter @visual-flow/story test` passes (`gallery-entries.test.ts` reads the new versions); by eye: each draft in the gallery (`http://localhost:3021/lab/gallery`) plays to its end. Commit: `test(story): spec v3 drafts by GPT-6.2 Sol (FA P6.3a)`, the body lists per story attempts, faults left and cost.
 - Parallel: no.
 
-### [ ] P6.3b Drafts by Opus 5.5
+### [x] P6.3b Drafts by Opus 5.5
 
 - Needs the lead: model runs or the Opus agent, looking by eye.
 - If `GET /api/models` shows Anthropic with a key: `mixed-run --format v3 --set opus --provider anthropic --model claude-opus-5-5 --gallery --keep-faults --host http://localhost:3021`.

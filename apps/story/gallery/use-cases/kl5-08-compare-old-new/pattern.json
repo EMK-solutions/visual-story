@@ -27,6 +27,13 @@
       "style": "guided",
       "fixture": "fa-old-new",
       "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-old-new.answer.json (FA P4)"
+    },
+    {
+      "id": "v3-opus",
+      "label": "v3, Opus 5.5 (agent)",
+      "style": "guided",
+      "file": "v3-opus-claude-opus-5-5.project.json",
+      "source": "claude-opus-5-5 (agent), /api/v3-agent, test-runs/v3/fa-old-new-by-content-claude-opus-5-5-agent-2026-12-17T17-37-28.024Z.json"
     }
   ]
 }
