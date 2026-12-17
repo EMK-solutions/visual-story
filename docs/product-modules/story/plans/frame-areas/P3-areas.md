@@ -737,7 +737,7 @@ None of these names is exported today (checked: `index.ts` exports the unrelated
 - Acceptance: story-core `test` and `typecheck` pass.
 - Parallel: no (needs P3.2 to P3.5).
 
-### [ ] P3.7 Free scenes accept pictures with areas
+### [x] P3.7 Free scenes accept pictures with areas
 - Files:
   - `packages/story-core/src/areas/free-fields.ts` (create): `REVEAL_ONE_BY_ONE`, `withAreaFields`, `oneByOneSteps`.
   - `packages/story-core/src/areas/move-timing.ts` (create): `AREA_MOVE_WINDOWS`, `areaMoveTiming`.
