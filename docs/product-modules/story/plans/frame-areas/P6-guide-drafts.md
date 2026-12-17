@@ -1,6 +1,6 @@
 # P6 — Spec v3 guide and model drafts
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -402,7 +402,7 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 - Acceptance: the report's numbers match the run files and judge answers (rerun `scripts/v3-report.ts` and compare); every one of the ten drafts has its row and notes. Commit: `docs(story): spec v3 drafts, judged against the hand versions (FA P6.3c)`.
 - Parallel: no.
 
-### [ ] P6.4 Docs and status
+### [x] P6.4 Docs and status
 
 - Implementer: sonnet.
 - Files: docs only.

@@ -51,7 +51,7 @@ Option C.
 
 **Authoring:**
 
-- One guide for spec v3 replaces the mixed guides (layouts part and free part). It opens with areas and placement, and keeps the free guide's design rules.
+- One guide for spec v3 replaces the mixed guides (layouts part and free part). It opens with areas and placement, and keeps the free guide's design rules. The guide is `apps/story/mixed/v3/core.md`; the mixed guides stay for old runs.
 - The runners (`mixed-run`, `run-briefs`) and the lab gain a v3 route; the v2 route stays for replays.
 - Review notes can name an area or a role: "move the legend to the aside", "drop the footer".
 

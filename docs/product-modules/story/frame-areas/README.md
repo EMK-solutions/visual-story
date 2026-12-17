@@ -1,7 +1,7 @@
 # Frame areas: how a picture divides its space
 
 > **Module:** Story playback
-> **Status:** `InProgress` (the engine is built, see [section 5](#5-what-the-engine-does-today); diagrams, move presets, the view anchor and the spec v3 guide are to come)
+> **Status:** `InProgress` (the engine is built, see [section 5](#5-what-the-engine-does-today); diagrams, move presets and the view anchor are built; the spec v3 guide and a first round of model drafts exist, P6)
 > **Decision:** [ADR-008](../../../technical-architecture/adr-008-frame-areas.md) (Proposed)
 > **Terms:** [terms.md](./terms.md) · **Versions and migration:** [migration.md](./migration.md)
 
@@ -256,7 +256,9 @@ Phase P3 of the [plan](../plans/frame-areas/master-plan.md) built the engine in 
 
 **Checks of every still** (review of P5, `free/still-faults.ts`): in every picture of a free answer, key or interim, a camera keeps the frame's shape (`a camera keeps the frame's shape (height = width × 9/16); this one is 960 × 720.`, within 1 unit), and no text covers more than 20% of the smaller box of another seen text or icon (`texts overlap: "door" and "hall".`); two parts of one panel, and a part and its parent, do not count, and a lane's title counts as a text in the lane's top left corner.
 
-**Not built:** named columns for `header-columns` (G5): the guide says to write the grid when columns keep their names (`["header header header", "now next later"]`). The camera `zoom` preset and the check that one element leads in `main` wait for the guide (P6); the stories write their camera.
+**Not built:** named columns for `header-columns` (G5): the guide says to write the grid when columns keep their names (`["header header header", "now next later"]`). The camera `zoom` preset and the check that one element leads in `main` stay unbuilt: the P6 guide does not ask for them and the stories write their camera.
+
+**The guide and the drafts (P6):** the spec v3 guide is `apps/story/mixed/v3/core.md` (loaded by `src/lib/server/v3-guide.ts`; the style, pace and colour parts are the L0 part files). It teaches areas, the templates `main`, `header-main`, `header-main-footer`, `columns`, `header-columns`, `rows`, `aside-main`, `main-aside`, `holy-grail` and `compare`, contents, the six diagrams, keep or replace, derived moves, `reveal`, `dim`, `pin`, `texts`, `stagger`, `timing`, `via` and pictures without areas. It leaves out `walkthrough`, `lit`, the role `nav`, the compact look as a technique and writing `anchor`, because they wait for playback modes; the engine still accepts them. The route `/api/v3-agent` has three modes: `model` (up to three attempts in one chat), `prompt` (the system prompt and user message, no model call) and `answers` (checks answers written elsewhere, for the agent path). The runner is `mixed-run --format v3` with `--set sol|opus`, `--prompt <dir>`, `--answers <dir>`, `--gallery` and `--keep-faults`; the report tables come from `scripts/v3-report.ts`. A worktree's server reads the main checkout's `.env.local` once at start (`src/instrumentation.ts`, `shared-env.ts`). Ten drafts (five by GPT-6.2 Sol, five by Opus 5.5) are gallery versions `v3-sol` and `v3-opus`, judged against `v3-hand`: see [the report](../test-plans/frame-areas-v3-drafts.md).
 
 **The reference set, part 2** (P5): rows 5, 6, 8, 9, 10 and 12 (`fa-genetics`, `fa-keep-goal`, `fa-food-bank-history`, `fa-org-chart`, `fa-launch-review`, `fa-place-route`), beside part 1 in the player and the gallery. Row 10 speaks words of its own (`apps/story/frame-areas/fa-launch-review.narration.md`) and has no gallery version.
 

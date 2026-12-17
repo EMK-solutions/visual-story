@@ -131,6 +131,8 @@ A diagram is one entry of `contents`: `{ "diagram": "timeline", "ids": [ … ] }
 | `dim` | the named elements fade back, or everything but the named ones | `others: dim` |
 | `zoom`, `travel`, `back` | camera moves; `zoom` may name an element or an area (not built: the stories write their camera) | `via` |
 
+`walkthrough`, `lit` and the compact look are built but not in the v3 guide; they wait for playback modes (roadmap PB).
+
 As built (FA P5), a picture writes these fields beside `areas` and `contents`:
 
 - **`walkthrough: { "ids": [ … ], "to"?: "<area>" }`** writes the target leaf as a column packed at the top (gap 16): `to`, else the first `aside`, else the first `nav`. The target must be an `aside` or `nav` the picture does not fill itself. In the move into the picture all its ids start one after another, in order, over the first 60%, whether they move or enter, each with its parts; what else enters comes from 60%. The next pictures keep the target (keep by role).
