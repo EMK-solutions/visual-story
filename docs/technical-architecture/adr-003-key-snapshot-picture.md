@@ -1,7 +1,7 @@
 # ADR-003: Key snapshot as a picture: regions, layouts, derived motion
 
 **Date:** 2026-12-11
-**Status:** Accepted
+**Status:** Accepted. [ADR-008](./adr-008-frame-areas.md) (Proposed) would replace its regions and layout catalogue; derived motion stays
 **Deciders:** Product Owner
 
 ## Context

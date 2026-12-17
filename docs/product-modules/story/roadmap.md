@@ -13,10 +13,13 @@ This is the master plan from the motion engine to a product a business user can 
 | M3 | Outline → storyboard | outline guide and example in the lab; agent: outline → script; storyboard tab (static key frames per section, approve per section); static or print export of key frames | `/lab` (`q4-platform`), `/lab/storyboard` | `Done` |
 | KS | Key-snapshot storyboard | [master plan](./key-snapshot-storyboard-plan.md): model providers (Anthropic, OpenAI, Google, Ollama) and a model comparison report, interim snapshots under each key snapshot, storyboard spec compiled by code (the first format, with its pattern catalogue, was replaced by spec v2 in KL2), engine capabilities for four example briefs, revision loop from notes | `/lab` | `InProgress` |
 | KL | Key-snapshot layouts | [master plan](./plans/key-snapshot-layouts/master-plan.md): spec v2 with a title region, atomic layouts, `via`, `others`, widths and cells; the `place` verb; tier 1 and 2 layouts; brief sets on OpenAI ([vocabulary](./plans/key-snapshot-layouts/vocabulary.md)). 13 layouts, numbers, captions, status and highlights; 70 of 70 test briefs valid in the [last round](./plans/key-snapshot-layouts/tests/kl6-report.md). Later: [Layouts, later](#layouts-later) | `/lab` | `Done` |
-| M4 | Animate per section, review mode | motion pass per section; approve and lock; regenerate one section with alternatives; rollback (script versions); D1 presenter notes; D1r fixed-hold review | `/lab` | `ToDo` |
+| M4 | Animate per section, review mode | motion pass per section; approve and lock; regenerate one section with alternatives; rollback (script versions); D1 presenter notes and D1r review moved to [Playback modes](#playback-modes) | `/lab` | `ToDo` |
 | M5 | Editor prototype | projects and scripts stored in **localStorage** (Supabase with RLS later); opened in the editor; a step-list editor instead of raw JSON; content edits on the frame, such as a status list kept current in two clicks ([UC-LIST-010](./use-cases/lists-and-bullets.md#uc-list-010-edit-a-status-list-in-place)) | editor | `ToDo` |
 | M6 | Voice | Split: voice sync (`VS0` to `VS3`), then text to speech, your own audio and your own video. See [Voice](#voice) and [Main scenarios](#main-scenarios) | player | `InProgress` |
 | M7 | Multi-topic projects | several storylines in one project (schema 3, `Project.stories[]`); topic menu; bridges between topics; replaces the hard-coded story groups | player, editor | `ToDo` |
+| FA | Frame areas (spec v3) | [Frame areas](#frame-areas): named, nested areas of the frame with roles (header, main, aside, nav, footer), arrangements, diagrams and move presets, free placement in any area; one format for layouts and free scenes ([concept](./frame-areas/README.md), [ADR-008](../../technical-architecture/adr-008-frame-areas.md), Proposed, [plan](./plans/frame-areas/master-plan.md)) | `/lab`, gallery | `InProgress` |
+| PS | Product story | [Product story](#product-story): an animation that presents VisualStory, built part by part, each as a hand-made ideal and as a model's draft | player, gallery | `ToDo` |
+| PB | Playback modes | [Playback modes](#playback-modes): *Review* (skim the motion, skip still moments, from one key frame to another or the whole project), *Present* (live, click to the next key snapshot, sound optional), stories without speech. Takes over D1 and D1r from M4 | player | `ToDo` |
 | TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
 | LM | Local model | Stories drafted by a local model (Ollama, Qwen 3.5 9B). One round on 8 business stories: none came out without faults, while the cloud model passed all 8 ([report](./plans/mixed-mode/local-model-qwen.md)). Runnable, no further work: the focus is on capable cloud APIs | `mixed-run --provider ollama` | `Parked` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
@@ -88,6 +91,8 @@ Text that moves *during* a line, rather than between stills. Built on the hold s
 Rules for all of them: the effect never changes the text's box (no reflow, no layout jump); it finishes before the line ends; a still in step mode and the storyboard show the finished text.
 
 ## Layouts, later
+
+> If [ADR-008](../../technical-architecture/adr-008-frame-areas.md) is accepted, [frame areas](#frame-areas) cover the footer region, the band across the frame, the sidebar on the right, more than one level in the title and free placement. The rest of this list moves into the FA plan; spec v2 itself gets no new fields.
 
 What the [storyboard spec](./plans/key-snapshot-layouts/vocabulary.md) can't say yet, from the KL plan and its [test round](./plans/key-snapshot-layouts/tests/kl6-report.md). In the order of use expected; nothing is planned yet. All `ToDo`.
 
@@ -182,6 +187,87 @@ Not planned yet. All `ToDo`.
 | **Say what to show** | Saying per segment what should be shown, and linking words to new or existing items | |
 | **Sentence across scenes in step mode** | Step mode that plays a sentence to its end across scenes | Step mode stops at the last picture of the first scene today |
 | **Transitions over several segments** | Transitions without a camera move that span several segments | |
+
+## Frame areas
+
+Concept: [frame areas](./frame-areas/README.md), with [terms](./frame-areas/terms.md) and [versions and migration](./frame-areas/migration.md). Decision: [ADR-008](../../technical-architecture/adr-008-frame-areas.md) (Proposed). Plan: [master plan](./plans/frame-areas/master-plan.md) (phases P0 to P7; FA1 to FA5 below are its P2 to P7). Status `InProgress`.
+
+**Goal.** A model places elements in areas it names itself, in any grid, nested up to 3 levels, and the engine gives each area behaviour by its role. Free pictures stay for cinematic scenes, and free boxes can sit in any area. One format, spec v3, replaces spec v2's two regions and 13 layouts and the separate free answer.
+
+| Part | Delivers | Testable via |
+|---|---|---|
+| **FA0 Concept** | Concept, terms, ADR-008, migration marks; the product owner's review | review |
+| **FA1 Engine areas** | `story-core/src/areas/`: types and schema, template parser, resolver to `FrameLayout` (with `auto` tracks), role registry, `Element.anchor: "view"`; the free helpers (`arrange`, `fill`, `build`, `stagger`, templates) moved into story-core | engine tests |
+| **FA2 Reference set by hand** | The twelve first-wave stories of [migration.md](./frame-areas/migration.md#first-wave-the-v3-reference-set-proposed) written in v3 by hand: the acceptance tests of FA1 | player, gallery |
+| **FA3 Diagrams and move presets** | `timeline`, `tree`, `flow`, `hub`, `cycle`, `in-out`; `walkthrough`, `pin`, `dim`; derived moves per area. Each kept only if a reference story needs it | engine tests, player |
+| **FA4 Guide and runs** | The spec v3 guide (replacing the mixed guides); model drafts of the reference set, then the business set; gallery and judge against the free versions | gallery, key frames |
+| **FA5 Retire** | Spec v2 versions leave the player and the gallery; the mixed route closes for new work | player |
+
+## Product story
+
+Not planned yet; it gets its own plan. All `ToDo`.
+
+**Why it is needed.**
+
+- **A demo for buyers.** People judge an animation tool by its own presentation, so the product needs a story about itself that shows what it says.
+- **A test of the engine on its hardest case.** The story explains abstract things (a beat, a snapshot), mixes diagrams, free pictures and camera moves, and is told with a voice.
+- **A shared vocabulary.** Authors, the team and the models learn project, story, scene, beat, snapshot and the frame areas from one picture-led explanation instead of a glossary.
+
+**What it must show.** How an animated story differs from a static deck:
+
+- elements persist and move instead of cutting from slide to slide;
+- the camera goes into detail and back out to the whole;
+- motion carries meaning (a step forward, a split, a merge);
+- the voice and the pictures keep time;
+- the same story can be watched, presented live or skimmed ([Playback modes](#playback-modes)).
+
+[Beyond slides](./beyond-slides-demo.md) is a first, short version of parts 1 and 2.
+
+**Parts.** Each part is a group of scenes with its own words. Each is built twice:
+
+- **the ideal**, by hand, as the reference, like the gold warehouse;
+- **a model's draft**, from the same words and the current guide.
+
+The two are compared in the gallery and with the judge. A part is done when the product owner accepts the ideal and the draft comes close enough to show where the guide or the engine falls short.
+
+| Part | Scenes about | Key ideas it shows |
+|---|---|---|
+| **PS1 Why** | The recurring presentation: the same deck rebuilt every month, slides that cut, a context lost between pages | The problem, from the business user's side (the primary ICP) |
+| **PS2 Beyond slides** | One canvas, elements that persist, a camera that zooms in and back | What makes it different from a deck; reuses Beyond slides |
+| **PS3 How a story is built** | Project → story → scenes → beats → snapshots (key and interim) → elements; speech segments; transitions | The data model, as pictures that build on each other |
+| **PS4 How a picture is built** | Areas with roles, arrangements and diagrams in them, free pictures, moves between pictures | [Frame areas](#frame-areas): the story dogfoods spec v3 |
+| **PS5 From script to story** | Words in, a draft out, review notes, a voice, timing that follows the voice | [Script to draft](#from-script-to-draft), [Voice](#voice) |
+| **PS6 Ways to show it** | Watch, present live, skim; a closing picture of the whole journey | [Playback modes](#playback-modes); a closing zoom-out over all parts |
+
+Order: PS2 and PS3 first (Beyond slides and the data model exist), PS4 once FA2 has its reference set, PS5 and PS6 last.
+
+## Playback modes
+
+Not planned yet; it gets its own plan. Status `ToDo`. Takes over the delivery modes D1 (presenter) and D1r (review) of the [authoring experience](./authoring-experience.md#delivery-modes).
+
+**User needs.**
+
+- **Review fast.** As an author, I want to watch the animation without listening to the whole speech, so I can check the motion between two key frames, or of the whole project, in seconds. While a line is spoken, several things can move with still moments between them; I want to see the moves and skip the still moments.
+- **Present live.** As a presenter, I want to click from one key snapshot to the next while I talk, with or without the recorded voice, so the story works like a slide deck in a meeting.
+- **No speech at all.** As an author, I want a story without speech, an "advanced PowerPoint", that moves on by itself after a time that fits what is on screen, or on a click.
+
+**Today.** Step mode (*Play all* off) plays the move into the next key snapshot and stops ([storyline playback](./storyline-playback.md)). With a voice a step stops at the end of its line, which suits a recorded talk but not a presenter who speaks over it. Every beat needs a speech segment; without a voice the hold comes from its words (`estimateSpeechSeconds`), and a silent beat can only be faked with an empty text and a `durationSeconds`. Nothing skips the still moments.
+
+**Proposed solution.** One timeline and one `stateAt(t)`; the modes differ only in how the clock runs and where it stops.
+
+| Mode | Clock | Moves on | Stops at | Sound |
+|---|---|---|---|---|
+| **Watch** (exists) | voice or estimated | by itself | — | on |
+| **Review** | still moments squeezed to about 0.4 s, motion at real speed | by itself | end of the chosen range | off |
+| **Present** | real time for moves | a click (keys, clicker) | end of the motion (option: end of the line) | optional |
+
+| Part | What it delivers | Notes |
+|---|---|---|
+| **PB1 Review** | A story-core function that finds the still intervals (no move, `via` leg, timing window, typing, counting or camera change running) and a time map that squeezes them; the player remaps its clock; a range from key frame A to B on the key-frame rail, or the whole project | No data change. Keeps voice cues: items that arrive on their words still move, only the gaps between them shrink |
+| **PB2 Present** | A *stop at* option, end of motion (live default) or end of line (today); sound and captions optional; full-screen stage; presenter notes (D1) | Later: reveal steps as click stops, like PowerPoint builds (reveal interim snapshots and voice cues), as a presenter option, not a change to `Snapshot.kind` |
+| **PB3 Without speech** | `Beat.speechSegmentId` optional; `Beat.hold`: seconds or `'click'`; without speech the hold defaults to the reading time of the new words on screen; drafts from a brief or outline instead of a narration | Changes the data model: an amendment to [ADR-002](../../technical-architecture/adr-002-story-engine.md) |
+
+Order: PB1 first (cheap, no data change, useful for gallery reviews now), then PB2, then PB3.
 
 ## Notes on order
 

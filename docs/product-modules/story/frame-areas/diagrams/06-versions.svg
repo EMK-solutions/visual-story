@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730" height="400" viewBox="0 0 730 400" font-family="Inter, Segoe UI, Arial, sans-serif">
+<style>
+.th{font-size:14px;font-weight:600;fill:#2C2C2C}.ts{font-size:12px;fill:#5E5E5E}.cap{font-size:12px;font-weight:600;fill:#5E5E5E}
+.old{fill:#F1EFE8;stroke:#888780}.new{fill:#E1F5EE;stroke:#0F6E56;stroke-width:1.5}.out{fill:#EEEDFE;stroke:#534AB7}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" stroke-width="1.5"/></marker></defs>
+<rect width="730" height="400" fill="#FFFFFF"/>
+<text class="th" x="30" y="30">Authoring formats change; the project and the player do not</text>
+<text class="cap" x="30" y="58">What the model writes</text><text class="cap" x="290" y="58">Code that compiles it</text><text class="cap" x="520" y="58">What plays</text>
+
+<rect class="old" x="30" y="70" width="220" height="56" rx="8"/><text class="th" x="44" y="92">Spec v2 · frozen</text><text class="ts" x="44" y="112">title and body, 13 layouts</text>
+<rect class="old" x="290" y="70" width="190" height="56" rx="8"/><text class="th" x="304" y="92">place</text><text class="ts" x="304" y="112">kept for old specs and tests</text>
+
+<rect class="old" x="30" y="150" width="220" height="56" rx="8"/><text class="th" x="44" y="172">Free answer v1</text><text class="ts" x="44" y="192">boxes, arrange, build, stagger</text>
+<rect class="old" x="290" y="150" width="190" height="56" rx="8"/><text class="th" x="304" y="172">assembleFreeProject</text><text class="ts" x="304" y="192">moves into story-core</text>
+
+<rect class="new" x="30" y="250" width="220" height="56" rx="8"/><text class="th" x="44" y="272">Spec v3 · new</text><text class="ts" x="44" y="292">areas, placement, moves</text>
+<rect class="new" x="290" y="250" width="190" height="56" rx="8"/><text class="th" x="304" y="272">resolveAreas</text><text class="ts" x="304" y="292">story-core, uses measureLayout</text>
+
+<line x1="140" y1="206" x2="140" y2="246" stroke="#0F6E56" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text class="ts" x="150" y="231">a free picture is a v3 picture without areas</text>
+
+<line x1="250" y1="98" x2="286" y2="98" stroke="#5E5E5E" marker-end="url(#a)"/>
+<line x1="250" y1="178" x2="286" y2="178" stroke="#5E5E5E" marker-end="url(#a)"/>
+<line x1="250" y1="278" x2="286" y2="278" stroke="#5E5E5E" marker-end="url(#a)"/>
+
+<rect class="out" x="520" y="70" width="180" height="236" rx="8"/>
+<text class="th" x="534" y="94">Project</text>
+<text class="ts" x="534" y="116">snapshots with one box</text><text class="ts" x="534" y="132">per element, camera,</text><text class="ts" x="534" y="148">transitions, speech</text>
+<text class="ts" x="534" y="180">new, optional:</text><text class="ts" x="534" y="196">Snapshot.areas (the tree,</text><text class="ts" x="534" y="212">for editing and roles)</text><text class="ts" x="534" y="228">Element.anchor: view</text>
+<line x1="480" y1="98" x2="516" y2="98" stroke="#5E5E5E" marker-end="url(#a)"/>
+<line x1="480" y1="178" x2="516" y2="178" stroke="#5E5E5E" marker-end="url(#a)"/>
+<line x1="480" y1="278" x2="516" y2="278" stroke="#5E5E5E" marker-end="url(#a)"/>
+
+<line x1="610" y1="306" x2="610" y2="326" stroke="#5E5E5E" marker-end="url(#a)"/>
+<rect class="out" x="520" y="330" width="180" height="44" rx="8"/><text class="th" x="534" y="357">Player: stateAt(t)</text>
+<text class="ts" x="30" y="345">Every story already compiled keeps playing: the player reads boxes, not formats.</text>
+<text class="ts" x="30" y="363">Only sources we want to edit or regenerate in v3 need to migrate.</text>
+</svg>

@@ -1,0 +1,138 @@
+# Frame areas (spec v3): master plan
+
+Plan folder: `docs/product-modules/story/plans/frame-areas/` (this file is `master-plan.md`)
+Status: in progress
+Auto-merge: no. Each pull request opens, then execution stops and asks the product owner before the merge (answer of 2026-12-17)
+
+## Goal
+
+Build [frame areas](../../frame-areas/README.md) ([ADR-008](../../../../technical-architecture/adr-008-frame-areas.md)). A picture splits its view into named areas, nested up to 3 levels. Each area has a role (`header`, `main`, `aside`, `nav`, `footer`, `section`) that the engine acts on. A leaf area holds an arrangement, a diagram or free boxes. Pictures without areas stay free. One authoring format, spec v3, takes over from spec v2 and the separate free answer. Every compiled project keeps playing.
+
+## Scope
+
+- **In scope:**
+  - the concept, terms and names;
+  - the rename of the map element kind `region` to `map-region`;
+  - the free helpers moved into story-core, with their v3 names (`reveal`, `slots`);
+  - the areas engine: types, parser, resolver, roles, contents, derived moves per area, view anchor;
+  - a reference set of stories written by hand;
+  - diagrams and move presets;
+  - the spec v3 guide, route, runner and model drafts.
+- **Out of scope:**
+  - retiring the stories and gallery versions marked in [migration.md](../../frame-areas/migration.md): this waits for the product owner's marks (P7);
+  - areas in the slide editor (M5);
+  - playback modes (roadmap PB).
+
+## Execution
+
+- Base: `dev`
+- Branch: `feat/frame-areas` (P0), then `feat/frame-areas-p<n>` per phase from the updated `dev`. P1 and P2 are independent of P0 and of each other, so each has its own branch and worktree and runs in parallel.
+- Worktree: yes. `../VisualStory-frame-areas` (plan), `../VisualStory-map-region` (P1), `../VisualStory-free-core` (P2)
+- Check: `pnpm check` (lint, typecheck, test across the workspace)
+- Commits: Conventional Commits, `type(story): <what> (FA P<n>.<step>)`, body says why. Attribution lines as the session requires
+- Pull requests: title from the phase name; body: summary, changes, test plan; `gh pr create --base dev`
+- Merge: squash, after green CI on a branch synced with the latest `origin/dev` and the product owner's confirmation. Delete the branch, sync `dev`
+- Checkpoints: blocking findings, and every merge
+- Release: `dev` to `main` is a separate request
+
+## Phases
+
+### P0 — Concept, terms and names
+
+- Status: in review
+- Phase file: none (docs only)
+- Delivery: branch `feat/frame-areas`, plan worktree, PR "docs(story): frame areas concept (FA P0)"
+- Detail: ready · Review: verify-only · Implementer: lead
+- Blocking questions: none
+
+Steps:
+- P0.1 Concept, terms with the names reviewed, migration marks, six diagrams, ADR-008 (Proposed), roadmap FA, PS and PB, this plan
+
+### P1 — Map region rename
+
+- Status: todo
+- Phase file: `P1-map-region.md`
+- Delivery: branch `feat/map-region-kind`, worktree `../VisualStory-map-region`, PR "refactor(story): map region kind is map-region (FA P1)"; parallel to P0 and P2
+- Detail: needed · Review: verify-only · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P1.1 Element kind `region` → `map-region` in types, kinds, schema and validation; `region` still read and turned into `map-region` on load
+- P1.2 Code names: `RegionFace` → `MapRegionFace` and the like in story-core and `apps/story`; map verbs and tests
+- P1.3 Fixtures, scripts and docs that write the kind
+
+### P2 — Free helpers into story-core, with v3 names
+
+- Status: todo
+- Phase file: `P2-free-core.md`
+- Delivery: branch `feat/frame-areas-p2`, worktree `../VisualStory-free-core`, PR "refactor(story): free-scene helpers in story-core (FA P2)"; parallel to P0 and P1
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P2.1 Move `arrange`, `build`, `fill`, `stagger`, templates and the panel helpers from `apps/story/src/lib/server/free-*.ts` to `packages/story-core/src/free/`, with their tests; the app imports them
+- P2.2 v3 names `reveal` and `slots`, the old names `build` and `fill` accepted
+- P2.3 Guides and docs name the new names
+
+### P3 — Areas engine
+
+- Status: todo
+- Phase file: `P3-areas.md`
+- Delivery: branch `feat/frame-areas-p3` from `dev` after P2, plan worktree
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps (refined by the planner):
+- P3.1 `packages/story-core/src/areas/`: types and Zod schema (template, columns, rows, gap, split, roles, contents, show)
+- P3.2 Template parser (names to rectangles, checks) and resolver to `FrameLayout`, measured with `measureLayout`; `auto` tracks; area templates by name
+- P3.3 Role registry; contents per leaf (arrangements from P2, free boxes as shares); explicit boxes win
+- P3.4 Keep-or-replace by role between pictures, derived moves per area; `Snapshot.areas`
+- P3.5 Free assembly accepts pictures with areas; checks per area
+
+### P4 — Reference set, part 1
+
+- Status: todo
+- Delivery: branch `feat/frame-areas-p4`
+- Detail: needed · Review: opus · Implementer: sonnet (authoring), opus review
+- Blocking questions: none
+
+Steps:
+- P4.1 Six first-wave stories of [migration.md](../../frame-areas/migration.md#first-wave-the-v3-reference-set-proposed) by hand in v3 (rows 1, 2, 3, 4, 7, 11); a player section *Frame areas*
+- P4.2 Tests that they compile, have no faults, and keep their areas from picture to picture
+
+### P5 — Diagrams, move presets, view anchor; reference set, part 2
+
+- Status: todo
+- Delivery: branch `feat/frame-areas-p5`
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps:
+- P5.1 Diagrams `flow`, `timeline`, `tree`, `hub`, `cycle`, `in-out` in a leaf area, lines as options
+- P5.2 `Element.anchor: "view"` in the timeline
+- P5.3 Move presets `walkthrough`, `pin`, `dim`; the compact look in `aside` and `nav`, the lit `nav` entry
+- P5.4 The other six reference stories (rows 5, 6, 8, 9, 10, 12)
+
+### P6 — Spec v3 guide and model drafts
+
+- Status: todo
+- Delivery: branch `feat/frame-areas-p6`
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: model and budget for the draft runs (asked when the phase starts)
+
+Steps:
+- P6.1 The spec v3 guide, from the L0 guide and the concept
+- P6.2 Route and runner (`mixed-run --format v3`), gallery versions
+- P6.3 Model drafts of the twelve reference stories; judge; a report beside the hand-made versions
+
+### P7 — Retire
+
+- Status: blocked: waits for the product owner's marks in [migration.md](../../frame-areas/migration.md)
+
+## Open questions
+
+None.
+
+## Progress log
+
+- 2026-12-17 · P0 · in review · concept, terms, names, plan

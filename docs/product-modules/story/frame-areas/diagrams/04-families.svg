@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730" height="470" viewBox="0 0 730 470" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="730" height="470" fill="#FFFFFF"/>
+<text x="20" y="32" font-size="15" font-weight="600" fill="#2C2C2C">Four families: the 13 old layouts and the move fields find their place</text>
+<rect x="20" y="52" width="160" height="54" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="100" y="74" font-size="14" font-weight="600" text-anchor="middle" fill="#085041">Areas</text>
+<text x="100" y="94" font-size="11" text-anchor="middle" fill="#0F6E56">how the frame is split</text>
+<rect x="20" y="120" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="30" y="142" font-size="12" font-weight="600" fill="#085041">any grid of areas</text>
+<rect x="20" y="162" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="30" y="184" font-size="12" font-weight="600" fill="#085041">header + main</text>
+<rect x="20" y="204" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="30" y="219" font-size="12" font-weight="600" fill="#085041">columns</text>
+<text x="30" y="233" font-size="11" fill="#5E5E5E">was the layout columns</text>
+<rect x="20" y="246" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="30" y="268" font-size="12" font-weight="600" fill="#085041">rows</text>
+<rect x="20" y="288" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="30" y="303" font-size="12" font-weight="600" fill="#085041">aside + main</text>
+<text x="30" y="317" font-size="11" fill="#5E5E5E">was the layout sidebar</text>
+<rect x="20" y="330" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="30" y="345" font-size="12" font-weight="600" fill="#085041">compare</text>
+<text x="30" y="359" font-size="11" fill="#5E5E5E">was the layout compare</text>
+<rect x="20" y="372" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="30" y="394" font-size="12" font-weight="600" fill="#085041">nav + main</text>
+<rect x="197" y="52" width="160" height="54" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="277" y="74" font-size="14" font-weight="600" text-anchor="middle" fill="#3C3489">Arrangements</text>
+<text x="277" y="94" font-size="11" text-anchor="middle" fill="#534AB7">elements inside one area</text>
+<rect x="197" y="120" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#534AB7" stroke-width="0.8"/>
+<text x="207" y="135" font-size="12" font-weight="600" fill="#3C3489">center</text>
+<text x="207" y="149" font-size="11" fill="#5E5E5E">was the layout center</text>
+<rect x="197" y="162" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#534AB7" stroke-width="0.8"/>
+<text x="207" y="177" font-size="12" font-weight="600" fill="#3C3489">row</text>
+<text x="207" y="191" font-size="11" fill="#5E5E5E">was the layout row</text>
+<rect x="197" y="204" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#534AB7" stroke-width="0.8"/>
+<text x="207" y="219" font-size="12" font-weight="600" fill="#3C3489">column</text>
+<text x="207" y="233" font-size="11" fill="#5E5E5E">was the layout column</text>
+<rect x="197" y="246" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#534AB7" stroke-width="0.8"/>
+<text x="207" y="261" font-size="12" font-weight="600" fill="#3C3489">grid, cells by name</text>
+<text x="207" y="275" font-size="11" fill="#5E5E5E">was the layout grid</text>
+<rect x="197" y="288" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#534AB7" stroke-width="0.8"/>
+<text x="207" y="303" font-size="12" font-weight="600" fill="#3C3489">slots</text>
+<text x="207" y="317" font-size="11" fill="#5E5E5E">was the free helper fill</text>
+<rect x="197" y="330" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#534AB7" stroke-width="0.8"/>
+<text x="207" y="352" font-size="12" font-weight="600" fill="#3C3489">stack</text>
+<rect x="197" y="372" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#534AB7" stroke-width="0.8"/>
+<text x="207" y="387" font-size="12" font-weight="600" fill="#3C3489">free boxes</text>
+<text x="207" y="401" font-size="11" fill="#5E5E5E">free scenes</text>
+<rect x="374" y="52" width="160" height="54" rx="8" fill="#E6F1FB" stroke="#185FA5"/>
+<text x="454" y="74" font-size="14" font-weight="600" text-anchor="middle" fill="#0C447C">Diagrams</text>
+<text x="454" y="94" font-size="11" text-anchor="middle" fill="#185FA5">arrangement + lines + meaning</text>
+<rect x="374" y="120" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+<text x="384" y="135" font-size="12" font-weight="600" fill="#0C447C">flow</text>
+<text x="384" y="149" font-size="11" fill="#5E5E5E">was sequence</text>
+<rect x="374" y="162" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+<text x="384" y="177" font-size="12" font-weight="600" fill="#0C447C">timeline</text>
+<text x="384" y="191" font-size="11" fill="#5E5E5E">was timeline</text>
+<rect x="374" y="204" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+<text x="384" y="219" font-size="12" font-weight="600" fill="#0C447C">tree</text>
+<text x="384" y="233" font-size="11" fill="#5E5E5E">was tree</text>
+<rect x="374" y="246" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+<text x="384" y="261" font-size="12" font-weight="600" fill="#0C447C">hub</text>
+<text x="384" y="275" font-size="11" fill="#5E5E5E">was ring</text>
+<rect x="374" y="288" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+<text x="384" y="303" font-size="12" font-weight="600" fill="#0C447C">cycle</text>
+<text x="384" y="317" font-size="11" fill="#5E5E5E">was cycle</text>
+<rect x="374" y="330" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.8"/>
+<text x="384" y="345" font-size="12" font-weight="600" fill="#0C447C">in-out</text>
+<text x="384" y="359" font-size="11" fill="#5E5E5E">was sides</text>
+<rect x="551" y="52" width="160" height="54" rx="8" fill="#FAECE7" stroke="#993C1D"/>
+<text x="631" y="74" font-size="14" font-weight="600" text-anchor="middle" fill="#712B13">Moves</text>
+<text x="631" y="94" font-size="11" text-anchor="middle" fill="#993C1D">from one picture to the next</text>
+<rect x="551" y="120" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#993C1D" stroke-width="0.8"/>
+<text x="561" y="142" font-size="12" font-weight="600" fill="#712B13">derived: move, enter, leave</text>
+<rect x="551" y="162" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#993C1D" stroke-width="0.8"/>
+<text x="561" y="177" font-size="12" font-weight="600" fill="#712B13">reveal (one by one)</text>
+<text x="561" y="191" font-size="11" fill="#5E5E5E">was free helper build</text>
+<rect x="551" y="204" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#993C1D" stroke-width="0.8"/>
+<text x="561" y="219" font-size="12" font-weight="600" fill="#712B13">stagger</text>
+<text x="561" y="233" font-size="11" fill="#5E5E5E">free helper stagger</text>
+<rect x="551" y="246" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#993C1D" stroke-width="0.8"/>
+<text x="561" y="261" font-size="12" font-weight="600" fill="#712B13">zoom, travel, back</text>
+<text x="561" y="275" font-size="11" fill="#5E5E5E">was via</text>
+<rect x="551" y="288" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#993C1D" stroke-width="0.8"/>
+<text x="561" y="303" font-size="12" font-weight="600" fill="#712B13">walkthrough</text>
+<text x="561" y="317" font-size="11" fill="#5E5E5E">was zoom into + sidebar</text>
+<rect x="551" y="330" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#993C1D" stroke-width="0.8"/>
+<text x="561" y="345" font-size="12" font-weight="600" fill="#712B13">pin</text>
+<text x="561" y="359" font-size="11" fill="#5E5E5E">was others: keep, corners</text>
+<rect x="551" y="372" width="160" height="36" rx="5" fill="#FFFFFF" stroke="#993C1D" stroke-width="0.8"/>
+<text x="561" y="387" font-size="12" font-weight="600" fill="#712B13">dim</text>
+<text x="561" y="401" font-size="11" fill="#5E5E5E">was others: dim</text>
+<text x="20" y="440" font-size="12" fill="#5E5E5E">Areas say where. An arrangement or a diagram says how elements sit in one leaf area. Moves say how a picture becomes the next.</text>
+<text x="20" y="458" font-size="12" fill="#5E5E5E">None of them holds a title: a title is an element in a header area.</text>
+</svg>
