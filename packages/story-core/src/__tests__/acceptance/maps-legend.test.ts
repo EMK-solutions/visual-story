@@ -134,7 +134,7 @@ describe('UC-MAP-004: a country leaves the map and becomes the legend', () => {
     const [europe, ...rest] = script.elements;
     const regions = (europe as { content: { regions: Array<string | { code: string; flag?: true }> } }).content.regions;
     const plain = compileScript({ ...script, elements: [{ ...europe, content: { ...europe!.content, regions: regions.map((each) => (typeof each === 'string' ? each : each.code)) } }, ...rest] } as Parameters<typeof compileScript>[0]);
-    const flagged = ({ story }: typeof plain): string[] => story.elements.filter(({ content }) => content.kind === 'region' && content.flag).map(({ id }) => id);
+    const flagged = ({ story }: typeof plain): string[] => story.elements.filter(({ content }) => content.kind === 'map-region' && content.flag).map(({ id }) => id);
     expect([flagged(demo('uc-map-004')), flagged(plain)]).toEqual([[FR.id], []]);
     expect(demo('uc-map-004').story.snapshots).toEqual(plain.story.snapshots);
     expect(demo('uc-map-004').story.transitions).toEqual(plain.story.transitions);

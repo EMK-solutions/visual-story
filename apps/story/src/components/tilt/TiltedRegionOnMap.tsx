@@ -3,7 +3,7 @@ import { mixColors, regionFill, type MapColors, type RegionPaint } from '@visual
 import { BORDER_PIXELS } from '../map-border';
 import { HATCH_OPACITY, HatchPattern } from '../MapHatch';
 import { FlagFill } from '../FlagFill';
-import { FLAG_EDGE, type ShownFlag } from '../RegionFace';
+import { FLAG_EDGE, type ShownFlag } from '../MapRegionFace';
 import { PhotoFill, type PhotoPlace } from '../PhotoFill';
 import { readyPhoto } from '../photos';
 import { PATH_UNITS } from './tilted-path';
@@ -11,7 +11,7 @@ import { PATH_UNITS } from './tilted-path';
 /** The borders of a tilted map. At this width nobody sees the kind of corner, and this one is drawn fastest. */
 export const TILTED_STROKE = { fill: 'none', strokeWidth: BORDER_PIXELS * PATH_UNITS, strokeLinejoin: 'bevel' } as const;
 
-/** A region of the story in its place on a tilted map, painted as by `RegionFace` with a `share`. */
+/** A region of the story in its place on a tilted map, painted as by `MapRegionFace` with a `share`. */
 export function TiltedRegionOnMap({ code, path, borders, paint, flag, highlight, share, dim, colors, hatch, photoBox }: {
   code: string;
   /** Its outline and its borders with other land, as seen on the frame. */

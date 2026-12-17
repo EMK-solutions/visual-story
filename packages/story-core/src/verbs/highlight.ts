@@ -51,9 +51,9 @@ const VISIBLE = 0.01;
 /** With numbers that count to new values, so that the eye can follow both. */
 const COUNTING_SECONDS = 1.6;
 
-interface Region {
+interface MapRegionElement {
   id: string;
-  content: ContentOf<'region'>;
+  content: ContentOf<'map-region'>;
 }
 
 export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
@@ -70,7 +70,7 @@ export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
   const hidden = [...(isDimmed ? lit.flatMap(({ content }) => content.figureId ?? []) : []), ...onMarkers.hidden];
   const held = new Set([...draft.held, ...hidden].filter((id) => !shown.includes(id)));
   /** Opacity for the labels of a region that show in this still. */
-  const labelLooks = ({ content }: Region, opacity: number): Array<[string, MapLook]> =>
+  const labelLooks = ({ content }: MapRegionElement, opacity: number): Array<[string, MapLook]> =>
     [content.nameId, content.figureId].flatMap((id): Array<[string, MapLook]> => (id !== undefined && !held.has(id) && (shown.includes(id) || (states[id]?.opacity ?? 0) > VISIBLE) ? [[id, { opacity }]] : []));
   const looks: Record<string, MapLook> = {
     [mapId]: { dim: isDimmed ? MAP_FOCUS.dim : 0 },
@@ -99,16 +99,16 @@ export function highlight(draft: StoryDraft, step: HighlightStep): StoryDraft {
   );
 }
 
-const isRegion = (element: Element): element is Element & Region => element.content.kind === 'region';
-const regionsOf = (draft: StoryDraft, mapId: string): Region[] => childrenOf(draft.elements, mapId).filter(isRegion);
+const isMapRegion = (element: Element): element is Element & MapRegionElement => element.content.kind === 'map-region';
+const regionsOf = (draft: StoryDraft, mapId: string): MapRegionElement[] => childrenOf(draft.elements, mapId).filter(isMapRegion);
 
 /** The map a step is about, and the regions and markers it names, each once. */
-function namedParts(draft: StoryDraft, on: readonly string[]): { mapId: string; named: Region[]; markers: Marker[] } {
+function namedParts(draft: StoryDraft, on: readonly string[]): { mapId: string; named: MapRegionElement[]; markers: Marker[] } {
   const found = on.map((id) => {
     const element = requireElement(draft, id);
     if (element.content.kind === 'map') return { mapId: id, regions: regionsOf(draft, id), markers: [] };
     if (isMarker(element) && element.parentId !== undefined) return { mapId: element.parentId, regions: [], markers: [element] };
-    if (!isRegion(element) || element.parentId === undefined) throw new Error(`"highlight": "${id}" is a ${element.content.kind}, not a region of a map or a map`);
+    if (!isMapRegion(element) || element.parentId === undefined) throw new Error(`"highlight": "${id}" is a ${element.content.kind}, not a region of a map or a map`);
     return { mapId: element.parentId, regions: [element], markers: [] };
   });
   const maps = [...new Set(found.map(({ mapId }) => mapId))];
@@ -136,7 +136,7 @@ function legendBox(draft: StoryDraft, { legend, legendAt }: HighlightStep, mapId
   return cornerBox({ width: width * unit, height: height * unit }, viewOfMap(still.camera, halfNow(draft, mapId)), legendAt ?? 'bottom-left');
 }
 
-function labelsToShow({ id, content }: Region, label: 'none' | 'name' | 'figure'): string[] {
+function labelsToShow({ id, content }: MapRegionElement, label: 'none' | 'name' | 'figure'): string[] {
   if (label === 'none') return [];
   if (label === 'figure' && content.figureId === undefined) throw new Error(`"highlight": "${id}" has no figure to show`);
   return [content.nameId, ...(label === 'figure' ? [content.figureId] : [])].filter((each) => each !== undefined);

@@ -77,7 +77,7 @@ const REFUSED = {
 /** A region that shows as a part of its map, not one that a step took off it. */
 export function isRegionInPlace(draft: StoryDraft, id: string): boolean {
   const element = draft.elements.find((each) => each.id === id);
-  if (element?.content.kind !== 'region' || element.parentId === undefined) return false;
+  if (element?.content.kind !== 'map-region' || element.parentId === undefined) return false;
   const states = fullStates(draft);
   const map = resolveWorldStates(draft.elements, states)[element.parentId];
   return isAttached(element, states[id]) && map !== undefined && map.opacity > VISIBLE;
@@ -252,7 +252,7 @@ function revealed(draft: StoryDraft, { into, reveal = [], revealAt, line }: Zoom
 /** The windows of the labels of a region that the earlier picture does not show. */
 function namesLeave({ snapshots }: StoryDraft, { content }: Element, earlierId: string): Record<string, TimingWindow> {
   const earlier = snapshots.find(({ id }) => id === earlierId)?.states ?? {};
-  const labels = content.kind === 'region' ? [content.nameId, content.figureId] : [];
+  const labels = content.kind === 'map-region' ? [content.nameId, content.figureId] : [];
   return Object.fromEntries(labels.flatMap((id) => (id === undefined || (earlier[id]?.opacity ?? 0) > VISIBLE ? [] : [[id, NAME_LEAVES]])));
 }
 
@@ -296,13 +296,13 @@ interface Fading {
 function fading(start: StoryDraft, region: Element, { level, label, carry }: FadingChoice, verb: string): Fading {
   const { content } = region;
   const mapId = region.parentId as string;
-  if (content.kind !== 'region') throw new Error(`"${region.id}" is not a region`);
+  if (content.kind !== 'map-region') throw new Error(`"${region.id}" is not a region`);
   if (label === 'figure' && content.figureId === undefined) throw new Error(`"${verb}": "${region.id}" has no figure to show`);
   const states = fullStates(start);
   const shown = new Set(label === 'none' ? [] : [content.nameId, ...(label === 'figure' ? [content.figureId] : [])]);
-  const others = childrenOf(start.elements, mapId).filter((each) => each.content.kind === 'region' && each.id !== region.id && isAttached(each, states[each.id]));
+  const others = childrenOf(start.elements, mapId).filter((each) => each.content.kind === 'map-region' && each.id !== region.id && isAttached(each, states[each.id]));
   // The other regions are quiet, and a quiet region shows no label: theirs wait until a step asks for them again.
-  const waiting = others.flatMap(({ content: each }) => (each.kind === 'region' ? [each.nameId, each.figureId].filter((id) => id !== undefined) : []));
+  const waiting = others.flatMap(({ content: each }) => (each.kind === 'map-region' ? [each.nameId, each.figureId].filter((id) => id !== undefined) : []));
   const held = new Set([...start.held, ...waiting].filter((id) => !shown.has(id)));
   const far = markersOutside(start, region, mapId);
   const faint = { ...faintElsewhere(start, mapId), ...Object.fromEntries(far.map((id) => [id, 0])) };
@@ -328,7 +328,7 @@ function fading(start: StoryDraft, region: Element, { level, label, carry }: Fad
 function markersOutside(draft: StoryDraft, region: Element, mapId: string): string[] {
   const map = requireElement(draft, mapId).content;
   const index = map.kind === 'map' ? getMap(map.map) : undefined;
-  const code = region.content.kind === 'region' ? splitRegionRef(region.content.region)?.code : undefined;
+  const code = region.content.kind === 'map-region' ? splitRegionRef(region.content.region)?.code : undefined;
   if (!index || code === undefined) return [];
   return markersOn(draft, mapId).flatMap(({ id, content }) => (markerCountry(index, content) === code ? [] : [id, content.nameId, content.figureId].filter((each) => each !== undefined)));
 }

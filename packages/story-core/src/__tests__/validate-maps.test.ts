@@ -5,7 +5,7 @@ import { compileScript } from '../verbs/script';
 
 const SCALE: ColorScale = { min: 6, max: 412, breaks: [60, 150, 300] };
 
-const FRANCE = { kind: 'region', region: 'western-europe/FR', nameId: 'europe-fr-name', figureId: 'europe-fr-figure' } as const;
+const FRANCE = { kind: 'map-region', region: 'western-europe/FR', nameId: 'europe-fr-name', figureId: 'europe-fr-figure' } as const;
 
 /** A valid project: a map with a scale, France with a value and both labels, Germany with a tone, and a legend. */
 function project(): Project {
@@ -43,7 +43,7 @@ const withOffice = (extra: Partial<Extract<Element['content'], { kind: 'marker' 
 };
 
 /** Content for the region `europe-de`, which holds its name. */
-const region = (code: string, extra = {}): Element['content'] => ({ kind: 'region', region: `western-europe/${code}`, nameId: 'europe-de-name', ...extra });
+const region = (code: string, extra = {}): Element['content'] => ({ kind: 'map-region', region: `western-europe/${code}`, nameId: 'europe-de-name', ...extra });
 const scaled = (scale: Partial<ColorScale>): Project => changed(project(), 'europe', { kind: 'map', map: 'western-europe', scale: { ...SCALE, ...scale } });
 
 describe('validation of maps', () => {
@@ -61,7 +61,7 @@ describe('validation of maps', () => {
   it('wants a region on its own map, once', () => {
     const loose = project();
     expect(issuesOf(withElements(loose, [...loose.story.elements, { id: 'ch', content: region('CH', { nameId: undefined }) }]))).toEqual(['element "ch": a region must be the child of a map']);
-    expect(issuesOf(changed(project(), 'europe-de', { kind: 'region', region: 'ch/cantons/ZH' }))).toContain(
+    expect(issuesOf(changed(project(), 'europe-de', { kind: 'map-region', region: 'ch/cantons/ZH' }))).toContain(
       'element "europe-de": region "ch/cantons/ZH" is not on the map "western-europe" it is a child of',
     );
     expect(issuesOf(changed(project(), 'europe-de', region('FR')))).toEqual(['element "europe-de": region "western-europe/FR" is on this map already']);
@@ -217,9 +217,9 @@ describe('validation of heights', () => {
     expect(issuesOf(withState('europe', { raise: 36, tilt: 45 }))).toEqual([expect.stringContaining('"europe" has a "raise", but is not a region')]);
     const base = raised(45, {});
     const [still] = base.story.snapshots;
-    const more = ['DE', 'ES', 'IT', 'AT', 'PT'].map((code): Element => ({ id: code, parentId: 'europe', content: { kind: 'region', region: `western-europe/${code}` }, tone: 'primary' }));
+    const more = ['DE', 'ES', 'IT', 'AT', 'PT'].map((code): Element => ({ id: code, parentId: 'europe', content: { kind: 'map-region', region: `western-europe/${code}` }, tone: 'primary' }));
     const states = { ...still!.states, ...Object.fromEntries(more.map(({ id }) => [id, still!.states['europe-fr']!])) };
-    const six = withElements({ ...base, story: { ...base.story, snapshots: [{ ...still!, states }] } }, [...base.story.elements.filter(({ content }) => content.kind !== 'region' || !more.some((each) => each.content.kind === 'region' && each.content.region === content.region)), ...more]);
+    const six = withElements({ ...base, story: { ...base.story, snapshots: [{ ...still!, states }] } }, [...base.story.elements.filter(({ content }) => content.kind !== 'map-region' || !more.some((each) => each.content.kind === 'map-region' && each.content.region === content.region)), ...more]);
     expect(issuesOf(six).join()).toContain('6 countries are raised; at most 5 can be');
   });
 });

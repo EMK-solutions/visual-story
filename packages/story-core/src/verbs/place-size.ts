@@ -148,7 +148,7 @@ export function smallestScale(element: Element, elements: readonly Element[], si
   if (content.kind === 'icon') return MIN_ICON / size.width;
   const parts = canHaveChildren(content) ? partSizes(element, elements, size) : [];
   // Markers and their labels are as large on the frame whatever the size of their map, so they set no limit.
-  const limiting = content.kind === 'map' ? parts.filter((part) => part.element.content.kind === 'region') : parts;
+  const limiting = content.kind === 'map' ? parts.filter((part) => part.element.content.kind === 'map-region') : parts;
   if (limiting.length === 0) return MIN_PLAIN;
   return Math.max(...limiting.map((part) => smallestScale(part.element, elements, part.size, unit)));
 }

@@ -16,7 +16,7 @@ const VISIBLE = 0.01;
 export function projectMaps(project: Project): string[] {
   const ids = project.story.elements.flatMap(({ content }) => {
     if (content.kind === 'map') return [content.map];
-    if (content.kind === 'region') return splitRegionRef(content.region)?.mapId ?? [];
+    if (content.kind === 'map-region') return splitRegionRef(content.region)?.mapId ?? [];
     return [];
   });
   return [...new Set(ids)];
@@ -34,7 +34,7 @@ function closeMaps({ frame, story: { elements, snapshots } }: Project): Readonly
       return [
         ...maps.flatMap(({ id, map }) => (isClose(world[id], world[id]?.width ?? 0) ? [map] : [])),
         ...elements.flatMap(({ id, content }) => {
-          if (content.kind !== 'region' || states[id]?.detached !== true) return [];
+          if (content.kind !== 'map-region' || states[id]?.detached !== true) return [];
           const [mapId, region] = [splitRegionRef(content.region)?.mapId, getRegion(content.region)];
           const whole = mapId === undefined ? undefined : getMap(mapId);
           return mapId !== undefined && whole && region && isClose(world[id], ((world[id]?.width ?? 0) * whole.width) / region.box.width) ? [mapId] : [];

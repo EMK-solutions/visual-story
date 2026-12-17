@@ -21,7 +21,7 @@ export type {
   ListMarker,
   MarkerSide,
   NameSize,
-  RegionFlag,
+  MapRegionFlag,
   GroupLayout,
   TextStyle,
   TextAlign,

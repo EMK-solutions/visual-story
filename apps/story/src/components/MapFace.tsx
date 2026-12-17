@@ -51,7 +51,7 @@ export function MapFace({
   const map = getMap(content.map);
   const outlines = outlinesOf(content.map, detail);
   if (!map || !outlines) return null;
-  const own = new Set(elements.flatMap(({ parentId, content: each }) => (parentId === mapId && each.kind === 'region' ? [splitRegionRef(each.region)?.code] : [])));
+  const own = new Set(elements.flatMap(({ parentId, content: each }) => (parentId === mapId && each.kind === 'map-region' ? [splitRegionRef(each.region)?.code] : [])));
   const strokeWidth = borderWidth(map, drawnWidth, cameraScale);
   return (
     <svg viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={map.title} style={{ display: 'block', width: '100%', height: '100%', ...edgeMask(edges, cut) }}>

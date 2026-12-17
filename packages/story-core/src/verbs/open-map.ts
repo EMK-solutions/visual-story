@@ -81,8 +81,8 @@ export function openMap(draft: StoryDraft, step: OpenStep): StoryDraft {
   const isExact = kind === 'exact';
   // A map that tipped back only to raise the country lies flat again, so its parts are seen from above.
   const tilt = isLeaning(draft) ? 0 : (pictureTilt(draft.elements, still.states) ?? 0);
-  const regions = childrenOf(draft.elements, outerId).filter(({ content }) => content.kind === 'region');
-  const quiet = [...regions, ...childrenOf(draft.elements, inner.id).filter(({ content }) => content.kind === 'region')];
+  const regions = childrenOf(draft.elements, outerId).filter(({ content }) => content.kind === 'map-region');
+  const quiet = [...regions, ...childrenOf(draft.elements, inner.id).filter(({ content }) => content.kind === 'map-region')];
   // A marker on the map goes out on its city. One that waits stands above it, so these don't wait.
   const going = markersOn(draft, outerId).flatMap((marker) => [marker.id, ...labelsOf(marker)].filter((id) => !draft.held.has(id)));
   const waiting = [...quiet.flatMap(labelsOf), ...markersOn(draft, inner.id).flatMap((marker) => [marker.id, ...labelsOf(marker)])];
@@ -152,7 +152,7 @@ function changeOver(elements: readonly Element[], { innerId, outerId, place }: {
   const partsOf = (mapId: string, regionWindow: (element: Element) => TimingWindow, labels: TimingWindow): Array<[string, TimingWindow]> =>
     childrenOf(elements, mapId).flatMap((part): Array<[string, TimingWindow]> => {
       const own: Array<[string, TimingWindow]> = labelsOf(part).map((id) => [id, labels]);
-      if (part.content.kind === 'region') return [[part.id, regionWindow(part)], ...own];
+      if (part.content.kind === 'map-region') return [[part.id, regionWindow(part)], ...own];
       return part.content.kind === 'marker' ? [[part.id, labels], ...own] : [];
     });
   // On the way in nothing is lit or named on the inner map yet, so these windows are for the way back.
@@ -160,17 +160,17 @@ function changeOver(elements: readonly Element[], { innerId, outerId, place }: {
   return Object.fromEntries([
     [outerId, windows.outer],
     [innerId, windows.inner],
-    ...partsOf(outerId, ({ content }) => (content.kind === 'region' && splitRegionRef(content.region)?.code === place.region ? windows.region : windows.others), LABELS_GO),
+    ...partsOf(outerId, ({ content }) => (content.kind === 'map-region' && splitRegionRef(content.region)?.code === place.region ? windows.region : windows.others), LABELS_GO),
     ...partsOf(innerId, () => mirrored, { ...mirrored, only: 'opacity' }),
   ]);
 }
 
-const labelsOf = ({ content }: Pick<Element, 'content'>): string[] => (content.kind === 'region' || content.kind === 'marker' ? [content.nameId, content.figureId].filter((id) => id !== undefined) : []);
+const labelsOf = ({ content }: Pick<Element, 'content'>): string[] => (content.kind === 'map-region' || content.kind === 'marker' ? [content.nameId, content.figureId].filter((id) => id !== undefined) : []);
 
 /** The inner map and where it lies, or an error that says what to use instead. */
 function pairOf(draft: StoryDraft, { region, into }: OpenStep): { inner: Element; outerId: string; place: MapPlace } {
   const { content, parentId } = requireElement(draft, region);
-  if (content.kind !== 'region' || parentId === undefined) throw new Error(`"open": "${region}" is a ${content.kind}; only a region of a map opens into a map`);
+  if (content.kind !== 'map-region' || parentId === undefined) throw new Error(`"open": "${region}" is a ${content.kind}; only a region of a map opens into a map`);
   if (!isRegionInPlace(draft, region)) throw new Error(`"open": "${region}" is not in its place on a map on screen; bring its map back first`);
   if (requireElement(draft, parentId).parentId !== undefined) throw new Error(`"open": the map of "${region}" is part of "${requireElement(draft, parentId).parentId}"; only a map on its own can be opened`);
   const ref = splitRegionRef(content.region);

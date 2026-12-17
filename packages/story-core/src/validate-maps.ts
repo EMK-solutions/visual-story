@@ -18,7 +18,7 @@ export function mapIssues({ story }: Project): string[] {
     const found =
       content.kind === 'map'
         ? [...(getMap(content.map) ? [] : [`unknown map "${content.map}"`]), ...(content.scale ? scaleIssues(content.scale) : [])]
-        : content.kind === 'region'
+        : content.kind === 'map-region'
           ? regionIssues(element, content, byId)
           : content.kind === 'marker'
           ? markerIssues(element, content, byId)
@@ -38,7 +38,7 @@ function scaleIssues({ min, max, breaks }: ColorScale): string[] {
   return breaks.some((limit) => limit <= min || limit > max) ? [`the "breaks" of its scale must be above ${min} and at most ${max}`] : [];
 }
 
-function regionIssues(element: Element, content: ContentOf<'region'>, byId: ById): string[] {
+function regionIssues(element: Element, content: ContentOf<'map-region'>, byId: ById): string[] {
   const issues: string[] = [];
   if (!getRegion(content.region)) issues.push(`unknown region "${content.region}"`);
   const parent = element.parentId == null ? undefined : byId.get(element.parentId)?.content;
@@ -68,7 +68,7 @@ function markerIssues({ parentId }: Element, { lon, lat, nameId, figureId }: Con
 }
 
 /** A value and a scale go together, or the region would have a colour that says something else. */
-function valueIssues({ tone }: Element, { value, photo }: ContentOf<'region'>, scale: ColorScale | undefined): string[] {
+function valueIssues({ tone }: Element, { value, photo }: ContentOf<'map-region'>, scale: ColorScale | undefined): string[] {
   if (photo !== undefined && value !== undefined) return [PHOTO_WITH_VALUE_ISSUE];
   if (!scale) return value === undefined ? [] : ['it has a "value", but its map has no colour scale; give the map a "scale", or leave the value out'];
   if (value === undefined && photo !== undefined) return tone ? [] : ['it has a "photo" and no "tone" on a map that is coloured by value, so without its photo it would look like the highest step; give it a "tone" of its own'];
@@ -81,9 +81,9 @@ function strangeChildren(elements: readonly Element[], byId: ById): string[] {
   const markerLabels = new Set(elements.flatMap(({ parentId, content }) => (content.kind === 'marker' ? [content.nameId, content.figureId].flatMap((id) => (id === undefined ? [] : [`${parentId ?? ''}|${id}`])) : [])));
   return elements.flatMap(({ id, parentId, content }) => {
     const parent = parentId == null ? undefined : byId.get(parentId)?.content;
-    const isMapPart = content.kind === 'region' || content.kind === 'marker' || markerLabels.has(`${parentId ?? ''}|${id}`);
+    const isMapPart = content.kind === 'map-region' || content.kind === 'marker' || markerLabels.has(`${parentId ?? ''}|${id}`);
     if (parent?.kind === 'map' && !isMapPart) return [`element "${id}": a map holds only regions and markers with their labels, and this is a ${content.kind}; leave out "parentId" to place it over the map`];
-    if (parent?.kind === 'region' && id !== parent.nameId && id !== parent.figureId) return [`element "${id}": a region holds only its name ("nameId") and its figure ("figureId"); leave out "parentId" to place it over the map`];
+    if (parent?.kind === 'map-region' && id !== parent.nameId && id !== parent.figureId) return [`element "${id}": a region holds only its name ("nameId") and its figure ("figureId"); leave out "parentId" to place it over the map`];
     return [];
   });
 }
@@ -99,7 +99,7 @@ function legendIssues({ mapId, decimals }: ContentOf<'legend'>, byId: ById): str
 function repeatedRegions(elements: readonly Element[]): string[] {
   const seen = new Set<string>();
   return elements.flatMap(({ id, parentId, content }) => {
-    if (content.kind !== 'region') return [];
+    if (content.kind !== 'map-region') return [];
     const key = `${parentId ?? ''}|${content.region}`;
     if (seen.has(key)) return [`element "${id}": region "${content.region}" is on this map already`];
     seen.add(key);
@@ -115,10 +115,10 @@ function lookIssues(snapshots: Project['story']['snapshots'], byId: ById): strin
     ...Object.entries(still.states).flatMap(([id, state]) => {
       const kind = byId.get(id)?.content.kind;
       return [
-        ...(state.highlight !== undefined && kind !== 'region' && kind !== 'marker' ? [`snapshot "${still.id}": "${id}" has a "highlight" but is not a region or a marker`] : []),
+        ...(state.highlight !== undefined && kind !== 'map-region' && kind !== 'marker' ? [`snapshot "${still.id}": "${id}" has a "highlight" but is not a region or a marker`] : []),
         ...(state.dim !== undefined && kind !== 'map' ? [`snapshot "${still.id}": "${id}" has a "dim" but is not a map`] : []),
         ...(state.half !== undefined && kind !== 'map' ? [`snapshot "${still.id}": "${id}" has a "half" but is not a map`] : []),
-        ...(state.closeUp !== undefined && kind !== 'region' ? [`snapshot "${still.id}": "${id}" has a "closeUp" but is not a region`] : []),
+        ...(state.closeUp !== undefined && kind !== 'map-region' ? [`snapshot "${still.id}": "${id}" has a "closeUp" but is not a region`] : []),
       ];
     }),
   ]);
@@ -140,7 +140,7 @@ function raiseIssues({ id: stillId, states }: Project['story']['snapshots'][numb
     const element = byId.get(id);
     const tilt = states[element?.parentId ?? '']?.tilt ?? 0;
     const issue =
-      element?.content.kind !== 'region' || detached === true
+      element?.content.kind !== 'map-region' || detached === true
         ? 'is not a region in its place on a map'
         : highlight <= 0
           ? 'is not highlighted'

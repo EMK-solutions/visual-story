@@ -29,7 +29,7 @@ export function isCloseUp(region: Pick<ElementState, 'highlight' | 'closeUp'> | 
  */
 export function withCloseUps(elements: readonly Element[], states: Record<string, ElementState>, before: Pick<Snapshot, 'states' | 'camera'> | undefined, camera: Camera, frame: Frame): Record<string, ElementState> {
   if (!before || !isSameView(cameraOrFrame(frame, before.camera), camera)) return states;
-  const regions = elements.filter((element) => element.content.kind === 'region' && isAttached(element, states[element.id]) && isAttached(element, before.states[element.id]));
+  const regions = elements.filter((element) => element.content.kind === 'map-region' && isAttached(element, states[element.id]) && isAttached(element, before.states[element.id]));
   if (regions.length === 0) return states;
   const worlds = { before: resolveWorldStates(elements, before.states), now: resolveWorldStates(elements, states) };
   const zoomIn = (world: Readonly<Record<string, ElementState>>, { parentId }: Element): number => {
@@ -65,7 +65,7 @@ export function withMapSizes(
   camera: Camera,
   frame: Frame,
 ): Record<string, ElementState> {
-  const parts = elements.filter(({ id, content }) => (content.kind === 'marker' || content.kind === 'region') && states[id]);
+  const parts = elements.filter(({ id, content }) => (content.kind === 'marker' || content.kind === 'map-region') && states[id]);
   if (parts.length === 0) return states;
   const world = resolveWorldStates(elements, states);
   return parts.reduce((next, part) => {
@@ -82,7 +82,7 @@ export function withMapSizes(
 export function sizedIds(elements: readonly Element[]): ReadonlySet<string> {
   return new Set(
     elements.flatMap(({ id, content }) => {
-      if (content.kind !== 'marker' && content.kind !== 'region') return [];
+      if (content.kind !== 'marker' && content.kind !== 'map-region') return [];
       return [...(content.kind === 'marker' ? [id] : []), content.nameId, content.figureId].filter((each) => each !== undefined);
     }),
   );
@@ -144,7 +144,7 @@ function markerStates(marker: Element, elements: readonly Element[], states: Rea
 
 /** The labels of a region in its place on the map. One that has left it takes them along as they are. */
 function regionLabelStates(region: Element, elements: readonly Element[], states: Readonly<Record<string, ElementState>>, held: ReadonlySet<string>, zoom: number, isZoomedInto: boolean): Record<string, ElementState> {
-  if (region.content.kind !== 'region' || !attached(elements, states, region.id)) return {};
+  if (region.content.kind !== 'map-region' || !attached(elements, states, region.id)) return {};
   const { width, height } = regionBox(region.content);
   return Object.fromEntries(
     Object.entries(regionLayout(region, elements, zoom, isZoomedInto).boxes).flatMap(([id, box]): Array<[string, ElementState]> => {

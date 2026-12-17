@@ -3,7 +3,7 @@ import { resolveWorldStates } from '../nesting';
 import { cameraOrFrame } from '../camera';
 import type { Camera, ElementState, TimingWindow, TransitionEase } from '../types';
 import { bounds, center, type Box } from './arrange';
-import { commitStill, fullStates, isVisible, requireElement, requireStill, withRegionsReady, type StoryDraft } from './builder';
+import { commitStill, fullStates, isVisible, requireElement, requireStill, withMapRegionsReady, type StoryDraft } from './builder';
 import { partId, verbStates } from './children';
 import { assertDistinct, exitStates, resolveExit, stillTitle, type ExitFields } from './common';
 import { fadeFirst, othersOnScreen, type FadeFirstFields } from './fade-first';
@@ -127,7 +127,7 @@ function toCorner(draft: StoryDraft, step: DecomposeStep, keep: readonly string[
   const [regionId] = keep;
   if (regionId === undefined || keep.length !== 1) throw new Error(`"decompose": "into": "corner" takes one region of a map, and "keep" names ${keep.length}`);
   const { content } = requireElement(draft, regionId);
-  if (content.kind !== 'region') throw new Error(`"decompose": "${regionId}" is a ${content.kind}; only a region of a map can stand in a corner`);
+  if (content.kind !== 'map-region') throw new Error(`"decompose": "${regionId}" is a ${content.kind}; only a region of a map can stand in a corner`);
   const { region, labels } = regionInCorner(draft, regionId, step.at ?? 'top-left');
   const world = resolveWorldStates(draft.elements, fullStates(draft));
   const leaving = Object.entries(still.states)
@@ -195,7 +195,7 @@ export function recompose(draft: StoryDraft, step: RecomposeStep): StoryDraft {
   const isFromCorner = [...parts].some((id) => isInCorner(draft.elements, fullStates(draft), id));
   const before = mapsAsBefore(draft.elements, maps, target, draft, draft.waiting[target.id] ?? draft);
   const picture = { title: step.title ?? target.title, states: { ...gone, ...restored }, inside: before.inside, looks: before.looks, park: before.park };
-  const ready = withRegionsReady({ ...draft, held: before.held, faint: before.faint }, picture, [...alone]);
+  const ready = withMapRegionsReady({ ...draft, held: before.held, faint: before.faint }, picture, [...alone]);
   return commitStill(ready, {
     ...picture,
     line: step.line,

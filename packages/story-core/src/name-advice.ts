@@ -45,7 +45,7 @@ interface ShownName {
 
 /** The names that are read on a still: in view and at full strength. */
 function shownNames({ story, frame }: Project, still: Snapshot): ShownName[] {
-  const nameOwners = new Map(story.elements.flatMap(({ content }) => ((content.kind === 'region' || content.kind === 'marker') && content.nameId !== undefined ? [[content.nameId, content.kind] as const] : [])));
+  const nameOwners = new Map(story.elements.flatMap(({ content }) => ((content.kind === 'map-region' || content.kind === 'marker') && content.nameId !== undefined ? [[content.nameId, content.kind] as const] : [])));
   if (nameOwners.size === 0) return [];
   const view = cameraOrFrame(frame, still.camera);
   const world = seenBoxes(story.elements, resolveWorldStates(story.elements, still.states), view, frame);

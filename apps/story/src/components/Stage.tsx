@@ -55,12 +55,12 @@ import { markerInk } from './marker-ink';
 import { MarkerFace } from './MarkerFace';
 import { PhotoTimeProvider } from './PhotoFill';
 import { readyPhoto } from './photos';
-import { RegionFace, type ShownFlag } from './RegionFace';
+import { MapRegionFace, type ShownFlag } from './MapRegionFace';
 import { DESCENDERS, SlotFace, type Plate } from './SlotFace';
 import { paperLook } from './paper-look';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';
-import { TiltedRegionFace } from './tilt/TiltedRegionFace';
+import { TiltedMapRegionFace } from './tilt/TiltedMapRegionFace';
 import { boxColors, elementColor, isLightColor, stageInk, toneColor, wordColor } from './theme';
 import { outlineDetail, useMapOutlines } from './use-map-outlines';
 
@@ -153,7 +153,7 @@ function StageView({
   };
   /** The plate behind the labels of a region, which a flag or a photo would make hard to read. */
   const plateOf = (region: Element): Plate | undefined => {
-    const hasPhoto = region.content.kind === 'region' && region.content.photo !== undefined && readyPhoto(regionPaint(project, region.id)) !== undefined;
+    const hasPhoto = region.content.kind === 'map-region' && region.content.photo !== undefined && readyPhoto(regionPaint(project, region.id)) !== undefined;
     const strength = plateNow(project, ends, region.id, flatBoxes[region.id], hasPhoto ? (boxes[region.id]?.highlight ?? 0) : (flagOf(region)?.opacity ?? 0));
     return strength > 0 ? { color: stageBackground(project), strength } : undefined;
   };
@@ -179,12 +179,12 @@ function StageView({
         <div data-testid="camera" style={{ position: 'absolute', inset: 0, transform: view.transform, transformOrigin: '0 0' }}>
         <Strokes project={project} frame={frame} />
         {project.story.elements.map((element, index) => {
-          const box = (element.content.kind === 'region' ? flatBoxes : boxes)[element.id];
+          const box = (element.content.kind === 'map-region' ? flatBoxes : boxes)[element.id];
           const rest = resting[element.id];
           if (!box || !rest) return null;
           const kind = element.content.kind;
           if (kind === 'connector' || kind === 'path') return null;
-          const onMap = kind === 'map' || kind === 'region' || kind === 'marker';
+          const onMap = kind === 'map' || kind === 'map-region' || kind === 'marker';
           const bare = onMap || kind === 'legend' || kind === 'icon' || kind === 'text' || kind === 'copy' || kind === 'drawing' || isSurfaceless(element);
           const color = elementColor(project, element, index);
           const shape = shapeLook(element, color);
@@ -193,7 +193,7 @@ function StageView({
           const group = kind === 'group' && !isSurfaceless(element);
           const chip = kind === 'chip';
           const parent = element.parentId ? project.story.elements.find((item) => item.id === element.parentId) : undefined;
-          const isRegionLabel = parent?.content.kind === 'region';
+          const isRegionLabel = parent?.content.kind === 'map-region';
           // The labels of markers are children of the map itself.
           const isMapLabel = isRegionLabel || (kind === 'text' && parent?.content.kind === 'map');
           // A card that is a row of a list sits flat on the list's paper.
@@ -205,14 +205,14 @@ function StageView({
           const content = bareList && element.content.kind === 'text' ? { ...element.content, style: 'caption' as const } : element.content;
           // A map with the stage behind it, and a region in its place there.
           const isLightMap = isCloseStory && kind === 'map' && !element.parentId;
-          const onLightMap = isCloseStory && kind === 'region' && parent?.content.kind === 'map' && !parent.parentId && !hasLeft ? boxes[parent.id] : undefined;
+          const onLightMap = isCloseStory && kind === 'map-region' && parent?.content.kind === 'map' && !parent.parentId && !hasLeft ? boxes[parent.id] : undefined;
           /** The half of the view in which its map stands. What is on the map ends with it at the middle. */
           const half = !onMap && !isMapLabel ? 0 : boxes[(isRegionLabel ? parent?.parentId : element.parentId) ?? '']?.half ?? 0;
           const isTiltedMap = isLightMap && (box.tilt ?? 0) > 0;
           const isOnTiltedMap = (onLightMap?.tilt ?? 0) > 0;
           const flag = flagOf(element);
           // On its way off a tilted map or back: its own tilt says how far it still lies down.
-          const isLeavingTilted = kind === 'region' && hasLeft && (box.tilt ?? 0) > 0;
+          const isLeavingTilted = kind === 'map-region' && hasLeft && (box.tilt ?? 0) > 0;
           const textStyle = content.kind === 'text' ? content.style : undefined;
           // Also as the heading of a zoom into its stop, so its words do not hop when the move starts.
           const side = towardsDot(project.story.elements, element);
@@ -293,7 +293,7 @@ function StageView({
                 ...((bare && kind !== 'group' && kind !== 'plate') || lane || chip ? {} : paperLook(project, element.look, color)),
                 ...(isTiltedMap || isLeavingTilted ? overFrame(project.frame, frame.camera) : {}),
                 ...(kind === 'map' || hasLeft || isOnTiltedMap ? {} : halfMask(box, frame.camera, half)),
-                overflow: under?.label || kind === 'region' || isMapLabel ? 'visible' : 'hidden',
+                overflow: under?.label || kind === 'map-region' || isMapLabel ? 'visible' : 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems:
@@ -323,10 +323,10 @@ function StageView({
               ) : element.content.kind === 'map' ? (
                 <MapFace mapId={element.id} content={element.content} elements={project.story.elements} colors={colors} detail={outlineDetail(project, element.content.map)} dim={box.dim ?? 0} drawnWidth={box.width} cameraScale={view.scale} edges={edgeFades(box, frame.camera, opensAlone(project.story.elements, element.content.map))} {...cutOf(box)} isLight={isLightMap} />
               ) : null}
-              {element.content.kind === 'region' && isLeavingTilted ? (
-                <TiltedRegionFace content={element.content} box={box} paint={regionPaint(project, element.id)} colors={colors} detail={outlineDetail(project, splitRegionRef(element.content.region)?.mapId ?? '')} dim={(parent && boxes[parent.id]?.dim) ?? 0} camera={frame.camera} frame={project.frame} stage={stageLook(project)} half={pictureHalf(project.story.elements, boxes)} {...(flag ? { flag } : {})} />
-              ) : element.content.kind === 'region' && !isOnTiltedMap ? (
-                <RegionFace
+              {element.content.kind === 'map-region' && isLeavingTilted ? (
+                <TiltedMapRegionFace content={element.content} box={box} paint={regionPaint(project, element.id)} colors={colors} detail={outlineDetail(project, splitRegionRef(element.content.region)?.mapId ?? '')} dim={(parent && boxes[parent.id]?.dim) ?? 0} camera={frame.camera} frame={project.frame} stage={stageLook(project)} half={pictureHalf(project.story.elements, boxes)} {...(flag ? { flag } : {})} />
+              ) : element.content.kind === 'map-region' && !isOnTiltedMap ? (
+                <MapRegionFace
                   content={element.content}
                   paint={regionPaint(project, element.id)}
                   colors={colors}

@@ -24,7 +24,7 @@ import {
 
 describe('UC-MAP-006: from continent to country', () => {
   const project = demo('uc-map-006');
-  const regionsOn = (map: string): string[] => project.story.elements.filter(({ parentId, content }) => parentId === map && content.kind === 'region').map(({ id }) => id);
+  const regionsOn = (map: string): string[] => project.story.elements.filter(({ parentId, content }) => parentId === map && content.kind === 'map-region').map(({ id }) => id);
   const [continents, countries] = [regionsOn('world'), regionsOn('europe')];
   /** Continents and countries with a name or a figure. */
   const labelled = (frame: FrameState): string[] => [...continents, ...countries].filter((id) => opacityOf(frame, `${id}-name`) > 0 || opacityOf(frame, `${id}-figure`) > 0).sort();

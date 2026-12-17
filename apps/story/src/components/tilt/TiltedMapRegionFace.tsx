@@ -4,7 +4,7 @@ import { outlinesOf, ringsOf } from '@visual-flow/story-maps';
 import { BORDER_PIXELS } from '../map-border';
 import { HATCH_OPACITY, HatchPattern } from '../MapHatch';
 import { FlagFill } from '../FlagFill';
-import { FLAG_EDGE, type ShownFlag } from '../RegionFace';
+import { FLAG_EDGE, type ShownFlag } from '../MapRegionFace';
 import { PhotoFill } from '../PhotoFill';
 import { readyPhoto } from '../photos';
 import { raisedOutline, raisedParts, raisedShadow } from './raised-paths';
@@ -12,12 +12,12 @@ import { PATH_UNITS, lyingAt, pathViewBox, photoPlace, tiltedPath, type Box } fr
 
 /**
  * A region on its way off a tilted map or back to it, in a box as large as the frame. It has a tilt
- * of its own, which ends at 0 where the region stands upright; there `RegionFace` draws it. When it
+ * of its own, which ends at 0 where the region stands upright; there `MapRegionFace` draws it. When it
  * stood raised, it still has sides and a shadow, which go as it straightens. Painted
- * as by `RegionFace` for a region that lies elsewhere, perhaps over other things.
+ * as by `MapRegionFace` for a region that lies elsewhere, perhaps over other things.
  */
-export function TiltedRegionFace({ content, box, paint, colors, detail, dim, camera, frame, half, stage, flag }: {
-  content: ContentOf<'region'>;
+export function TiltedMapRegionFace({ content, box, paint, colors, detail, dim, camera, frame, half, stage, flag }: {
+  content: ContentOf<'map-region'>;
   /** Its box as if its map lay flat, in the world, with its own tilt. */
   box: ElementState;
   paint: RegionPaint;

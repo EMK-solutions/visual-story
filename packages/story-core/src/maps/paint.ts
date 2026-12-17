@@ -46,7 +46,7 @@ export function mapColors(project: Pick<Project, 'theme'>): MapColors {
  */
 export function regionPaint(project: Pick<Project, 'story' | 'theme'>, regionId: string): RegionPaint {
   const region = project.story.elements.find(({ id }) => id === regionId);
-  if (region?.content.kind !== 'region') throw new Error(`"${regionId}" is not a region`);
+  if (region?.content.kind !== 'map-region') throw new Error(`"${regionId}" is not a region`);
   const { value, photo } = region.content;
   const map = project.story.elements.find(({ id }) => id === region.parentId)?.content;
   const scale = map?.kind === 'map' ? map.scale : undefined;
@@ -74,7 +74,7 @@ export function legendText(content: ContentOf<'legend'>, elements: readonly Elem
   const map = elements.find(({ id }) => id === content.mapId)?.content;
   const scale = map?.kind === 'map' ? map.scale : undefined;
   if (!scale) throw new Error(`The legend explains the map "${content.mapId}", which has no colour scale`);
-  const hasGap = elements.some(({ parentId, content: each }) => parentId === content.mapId && each.kind === 'region' && each.value === null);
+  const hasGap = elements.some(({ parentId, content: each }) => parentId === content.mapId && each.kind === 'map-region' && each.value === null);
   const decimals = content.decimals ?? scaleDecimals(scale);
   return { scale, labels: scaleEdges(scale).map((value) => formatStat({ ...content, decimals }, roundTo(value, decimals))), ...(hasGap ? { noData: content.noData ?? 'No data' } : {}) };
 }

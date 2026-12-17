@@ -14,7 +14,7 @@ import { readyPhoto } from './photos';
 export const FLAG_EDGE = { opacity: 0.9, width: 2.2 } as const;
 
 /** How a region is drawn in a story that goes close to its map. */
-export interface CloseRegion {
+export interface CloseMapRegion {
   /** Width of its resting box. The picture then gets a size in whole pixels, as a browser would round it and the border would leave its place. */
   restWidth: number;
   /**
@@ -34,8 +34,8 @@ export interface ShownFlag {
   edge: string;
 }
 
-interface RegionFaceProps {
-  content: ContentOf<'region'>;
+interface MapRegionFaceProps {
+  content: ContentOf<'map-region'>;
   paint: RegionPaint;
   colors: MapColors;
   /** The level of the outlines, the same for the whole story. */
@@ -46,13 +46,13 @@ interface RegionFaceProps {
   /** Width of the region's box before the camera. */
   drawnWidth: number;
   cameraScale: number;
-  /** In a story that goes close to the map, see `CloseRegion`. */
-  close?: CloseRegion;
+  /** In a story that goes close to the map, see `CloseMapRegion`. */
+  close?: CloseMapRegion;
   flag?: ShownFlag;
 }
 
 /** A region of a map in its own box. It shows its colour, or its photo, as far as it is highlighted, and else the land of the map, as faint as that is. */
-export function RegionFace({ content, paint, colors, detail, highlight, dim, drawnWidth, cameraScale, close, flag }: RegionFaceProps) {
+export function MapRegionFace({ content, paint, colors, detail, highlight, dim, drawnWidth, cameraScale, close, flag }: MapRegionFaceProps) {
   const hatchId = useId();
   const ref = splitRegionRef(content.region);
   const map = ref && getMap(ref.mapId);

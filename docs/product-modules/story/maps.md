@@ -35,6 +35,8 @@ Maps are drawn as SVG from boundary data, not from finished pictures. The aim is
 
 A map is written inline in a story script. `regions` lists the countries the story acts on, as a code (`"FR"`) or with more fields; all others are part of the quiet backdrop.
 
+The engine makes one element of kind `map-region` for each entry of `regions`, a child of the map, with its name and figure as `text` children. Stories saved before the kind had this name say `region`; they still load and play.
+
 ```jsonc
 { "id": "europe", "content": { "kind": "map", "map": "western-europe", "names": "full",
   "regions": [{ "code": "ES", "value": 214 }, { "code": "FR", "value": 368, "figure": "368" }, { "code": "IE", "value": null }, "…"] } }

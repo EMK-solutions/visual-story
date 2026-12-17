@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="600" viewBox="0 0 720 600" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="720" height="600" fill="#FFFFFF"/>
+<text x="30" y="32" font-size="15" font-weight="600" fill="#2C2C2C">Top-level area templates: a few common ones, any grid is allowed</text>
+<rect x="30" y="56" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="35.0" y="61.0" width="140.0" height="15.4" rx="2" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="105.0" y="72.7" font-size="10" text-anchor="middle" fill="#085041">header</text>
+<rect x="35.0" y="79.4" width="140.0" height="55.6" rx="2" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="105.0" y="111.2" font-size="11" text-anchor="middle" fill="#3C3489">main</text>
+<text x="30" y="160" font-size="13" font-weight="600" fill="#2C2C2C">Header + main</text>
+<text x="30" y="178" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"header"</text>
+<text x="30" y="192" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"main"</text>
+<rect x="200" y="56" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="205.0" y="61.0" width="140.0" height="74.0" rx="2" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="275.0" y="102.0" font-size="11" text-anchor="middle" fill="#3C3489">main</text>
+<text x="200" y="160" font-size="13" font-weight="600" fill="#2C2C2C">Main only</text>
+<text x="200" y="178" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"main"</text>
+<rect x="370" y="56" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="375.0" y="61.0" width="44.7" height="74.0" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="397.3" y="102.0" font-size="11" text-anchor="middle" fill="#0C447C">now</text>
+<rect x="422.7" y="61.0" width="44.7" height="74.0" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="445.0" y="102.0" font-size="11" text-anchor="middle" fill="#0C447C">next</text>
+<rect x="470.3" y="61.0" width="44.7" height="74.0" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="492.7" y="102.0" font-size="11" text-anchor="middle" fill="#0C447C">later</text>
+<text x="370" y="160" font-size="13" font-weight="600" fill="#2C2C2C">Columns</text>
+<text x="370" y="178" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"now next later"</text>
+<rect x="540" y="56" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="545.0" y="61.0" width="140.0" height="15.4" rx="2" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="615.0" y="72.7" font-size="10" text-anchor="middle" fill="#085041">header</text>
+<rect x="545.0" y="79.4" width="44.7" height="55.6" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="567.3" y="111.2" font-size="11" text-anchor="middle" fill="#0C447C">now</text>
+<rect x="592.7" y="79.4" width="44.7" height="55.6" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="615.0" y="111.2" font-size="11" text-anchor="middle" fill="#0C447C">next</text>
+<rect x="640.3" y="79.4" width="44.7" height="55.6" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="662.7" y="111.2" font-size="11" text-anchor="middle" fill="#0C447C">later</text>
+<text x="540" y="160" font-size="13" font-weight="600" fill="#2C2C2C">Header + columns</text>
+<text x="540" y="178" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"header header header"</text>
+<text x="540" y="192" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"now next later"</text>
+<rect x="30" y="226" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="35.0" y="231.0" width="140.0" height="35.5" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="105.0" y="252.8" font-size="11" text-anchor="middle" fill="#0C447C">top</text>
+<rect x="35.0" y="269.5" width="140.0" height="35.5" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="105.0" y="291.3" font-size="11" text-anchor="middle" fill="#0C447C">bottom</text>
+<text x="30" y="330" font-size="13" font-weight="600" fill="#2C2C2C">Rows</text>
+<text x="30" y="348" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"top"</text>
+<text x="30" y="362" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"bottom"</text>
+<rect x="200" y="226" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="205.0" y="231.0" width="140.0" height="14.8" rx="2" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="275.0" y="242.4" font-size="10" text-anchor="middle" fill="#085041">header</text>
+<rect x="205.0" y="248.8" width="140.0" height="26.6" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="275.0" y="266.1" font-size="11" text-anchor="middle" fill="#0C447C">top</text>
+<rect x="205.0" y="278.4" width="140.0" height="26.6" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="275.0" y="295.7" font-size="11" text-anchor="middle" fill="#0C447C">bottom</text>
+<text x="200" y="330" font-size="13" font-weight="600" fill="#2C2C2C">Header + rows</text>
+<text x="200" y="348" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"header"</text>
+<text x="200" y="362" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"top"</text>
+<text x="200" y="376" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"bottom"</text>
+<rect x="370" y="226" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="375.0" y="231.0" width="34.3" height="74.0" rx="2" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="392.1" y="272.0" font-size="11" text-anchor="middle" fill="#712B13">aside</text>
+<rect x="412.3" y="231.0" width="102.8" height="74.0" rx="2" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="463.6" y="272.0" font-size="11" text-anchor="middle" fill="#3C3489">main</text>
+<text x="370" y="330" font-size="13" font-weight="600" fill="#2C2C2C">Aside + main</text>
+<text x="370" y="348" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"aside main"</text>
+<rect x="540" y="226" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="545.0" y="231.0" width="140.0" height="15.4" rx="2" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="615.0" y="242.7" font-size="10" text-anchor="middle" fill="#085041">header</text>
+<rect x="545.0" y="249.4" width="34.3" height="55.6" rx="2" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="562.1" y="281.2" font-size="11" text-anchor="middle" fill="#712B13">aside</text>
+<rect x="582.3" y="249.4" width="102.8" height="55.6" rx="2" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="633.6" y="281.2" font-size="11" text-anchor="middle" fill="#3C3489">main</text>
+<text x="540" y="330" font-size="13" font-weight="600" fill="#2C2C2C">Header + aside + main</text>
+<text x="540" y="348" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"header header"</text>
+<text x="540" y="362" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"aside main"</text>
+<rect x="30" y="396" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="35.0" y="401.0" width="26.8" height="74.0" rx="2" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<rect x="64.8" y="401.0" width="80.4" height="74.0" rx="2" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="105.0" y="442.0" font-size="11" text-anchor="middle" fill="#3C3489">main</text>
+<rect x="148.2" y="401.0" width="26.8" height="74.0" rx="2" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="30" y="500" font-size="13" font-weight="600" fill="#2C2C2C">Aside, main, aside</text>
+<text x="30" y="518" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"aside-l main aside-r"</text>
+<rect x="200" y="396" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="205.0" y="401.0" width="140.0" height="12.1" rx="2" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="275.0" y="411.1" font-size="10" text-anchor="middle" fill="#085041">header</text>
+<rect x="205.0" y="416.1" width="140.0" height="48.6" rx="2" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="275.0" y="444.4" font-size="11" text-anchor="middle" fill="#3C3489">main</text>
+<rect x="205.0" y="467.7" width="140.0" height="7.3" rx="2" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="0.8"/>
+<text x="200" y="500" font-size="13" font-weight="600" fill="#2C2C2C">Header, main, footer</text>
+<text x="200" y="518" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"header"</text>
+<text x="200" y="532" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"main"</text>
+<text x="200" y="546" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"footer"</text>
+<rect x="370" y="396" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="375.0" y="401.0" width="31.1" height="74.0" rx="2" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+<text x="390.6" y="442.0" font-size="11" text-anchor="middle" fill="#633806">nav</text>
+<rect x="409.1" y="401.0" width="105.9" height="74.0" rx="2" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="462.1" y="442.0" font-size="11" text-anchor="middle" fill="#3C3489">main</text>
+<text x="370" y="500" font-size="13" font-weight="600" fill="#2C2C2C">Nav + main</text>
+<text x="370" y="518" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"nav main"</text>
+<rect x="540" y="396" width="150" height="84" rx="4" fill="#F7F7F5" stroke="#2C2C2C"/>
+<rect x="545.0" y="401.0" width="140.0" height="15.4" rx="2" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+<text x="615.0" y="412.7" font-size="10" text-anchor="middle" fill="#085041">header</text>
+<rect x="545.0" y="419.4" width="68.5" height="55.6" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="579.3" y="451.2" font-size="11" text-anchor="middle" fill="#0C447C">before</text>
+<rect x="616.5" y="419.4" width="68.5" height="55.6" rx="2" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+<text x="650.8" y="451.2" font-size="11" text-anchor="middle" fill="#0C447C">after</text>
+<line x1="615" y1="422" x2="615" y2="472" stroke="#2C2C2C" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="540" y="500" font-size="13" font-weight="600" fill="#2C2C2C">Compare</text>
+<text x="540" y="518" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"header header"</text>
+<text x="540" y="532" font-size="11" font-family="Consolas, Menlo, monospace" fill="#5E5E5E">"before after"</text>
+<rect x="30" y="570" width="14" height="14" rx="2" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="50" y="582" font-size="12" fill="#5E5E5E">header</text>
+<rect x="110" y="570" width="14" height="14" rx="2" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="130" y="582" font-size="12" fill="#5E5E5E">main</text>
+<rect x="176" y="570" width="14" height="14" rx="2" fill="#FAECE7" stroke="#993C1D"/>
+<text x="196" y="582" font-size="12" fill="#5E5E5E">aside</text>
+<rect x="249" y="570" width="14" height="14" rx="2" fill="#FAEEDA" stroke="#854F0B"/>
+<text x="269" y="582" font-size="12" fill="#5E5E5E">nav</text>
+<rect x="308" y="570" width="14" height="14" rx="2" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="328" y="582" font-size="12" fill="#5E5E5E">footer</text>
+<rect x="388" y="570" width="14" height="14" rx="2" fill="#E6F1FB" stroke="#185FA5"/>
+<text x="408" y="582" font-size="12" fill="#5E5E5E">section (any other name)</text>
+</svg>

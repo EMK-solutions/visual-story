@@ -1,4 +1,4 @@
-import type { RegionFlag } from '../types';
+import type { MapRegionFlag } from '../types';
 import { getMap, splitRegionRef } from './index';
 
 /**
@@ -92,7 +92,7 @@ const flagged = (mapId: string): string[] => (COUNTRY_MAPS.includes(mapId) ? (ge
 
 interface FlagWish {
   region: string;
-  flag?: RegionFlag;
+  flag?: MapRegionFlag;
   photo?: string;
   value?: number | null;
 }

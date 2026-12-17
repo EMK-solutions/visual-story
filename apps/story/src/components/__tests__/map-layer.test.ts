@@ -42,7 +42,7 @@ describe('maps that lie on each other', () => {
 
   it('show a lit canton over its neighbours and over Switzerland, and its name over all cantons', () => {
     const at = layers(opened, last, { 'europe-ch': { highlight: 1 } });
-    const others = opened.story.elements.filter(({ id, parentId, content }) => parentId === 'cantons' && content.kind === 'region' && last.states[id]!.highlight === 0);
+    const others = opened.story.elements.filter(({ id, parentId, content }) => parentId === 'cantons' && content.kind === 'map-region' && last.states[id]!.highlight === 0);
     expect(others).toHaveLength(23);
     for (const { id } of others) expect(at['cantons-zh']!).toBeGreaterThan(at[id]!);
     expect(at['cantons-ai']!).toBeGreaterThan(at['europe-ch']!);
@@ -60,11 +60,11 @@ function layersOfOneMap({ story }: Project, { states }: Snapshot): Record<string
     const parent = elementOf(parentId);
     if (content.kind === 'map') return parent ? undefined : -10000;
     if (isOwnMap(parent)) {
-      if (content.kind === 'region') return states[id]!.detached ? 30000 + Math.min(4999, width(id)) : -7000 + Math.round(1000 * (states[id]!.highlight ?? 0));
+      if (content.kind === 'map-region') return states[id]!.detached ? 30000 + Math.min(4999, width(id)) : -7000 + Math.round(1000 * (states[id]!.highlight ?? 0));
       if (content.kind === 'marker') return -3000 + Math.max(0, 999 - width(id));
       return content.kind === 'text' ? -1500 : undefined;
     }
-    if (parent?.content.kind !== 'region' || !isOwnMap(elementOf(parent.parentId))) return undefined;
+    if (parent?.content.kind !== 'map-region' || !isOwnMap(elementOf(parent.parentId))) return undefined;
     return states[parent.id]!.detached ? 35000 : -4000;
   };
   return Object.fromEntries(story.elements.filter(({ id }) => world[id]).map((element) => [element.id, layerOf(element)]));
@@ -79,7 +79,7 @@ describe('the layers of one map', () => {
   it('has demos with regions, markers and labels', () => {
     const kinds = new Set(ALONE.flatMap((name) => compiled(name).story.elements.filter(({ parentId }) => parentId != null).map(({ content }) => content.kind)));
     expect(ALONE.length).toBeGreaterThan(5);
-    expect([...kinds]).toEqual(expect.arrayContaining(['region', 'marker', 'text']));
+    expect([...kinds]).toEqual(expect.arrayContaining(['map-region', 'marker', 'text']));
   });
 
   it.each(ALONE)('are the same as ever, for every element on every still: %s', (name) => {
