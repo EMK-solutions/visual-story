@@ -19,6 +19,8 @@ export interface NeedsInput {
   elements: readonly Element[];
   sizes: KnownSizes;
   unit: number;
+  /** Panels in their compact look (F7): already one row high, so an `auto` row does not shrink them to one line. */
+  compact?: ReadonlySet<string>;
 }
 
 /** The size an element needs in a leaf of a role, design pixels: a text one line of the role's height, a panel its own size, a drawing its own. */
@@ -41,10 +43,10 @@ const isTwoLineText = (element: Element): boolean => element.content.kind === 't
  * element is at most one line high (`autoTextHeight`): an icon or a logo scales to one line, so the row stays one
  * line high; a text of two lines keeps them.
  */
-function elementNeed(element: Element, role: AreaRole, elements: readonly Element[], sizes: KnownSizes): Size {
+function elementNeed(element: Element, role: AreaRole, elements: readonly Element[], sizes: KnownSizes, isCompact = false): Size {
   const size = ownNeed(element, role, elements, sizes);
   const facts = ROLE_FACTS[role];
-  if (facts.defaultRow !== 'auto' || isTwoLineText(element) || size.height <= facts.autoTextHeight) return size;
+  if (isCompact || facts.defaultRow !== 'auto' || isTwoLineText(element) || size.height <= facts.autoTextHeight) return size;
   const share = facts.autoTextHeight / size.height;
   return { width: size.width * share, height: facts.autoTextHeight };
 }
@@ -120,7 +122,7 @@ export function contentNeeds(input: NeedsInput): AreaNeed {
     const sizes = entry.ids.flatMap((id) => {
       const element = byId.get(id);
       if (element === undefined) return [];
-      const size = elementNeed(element, role, input.elements, input.sizes);
+      const size = elementNeed(element, role, input.elements, input.sizes, input.compact?.has(id) ?? false);
       return [{ width: size.width * input.unit, height: size.height * input.unit }];
     });
     if (sizes.length === 0) return undefined;

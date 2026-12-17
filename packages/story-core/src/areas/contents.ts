@@ -40,6 +40,8 @@ export interface PlaceInput {
   where: string;
   /** Only these take a cell in center, row, column, grid (the steps of a reveal with `reflow`). */
   shown?: ReadonlySet<string>;
+  /** Panels in their compact look (F7): one row high, they never grow past their size (`sizes`) in a cell. */
+  compact?: ReadonlySet<string>;
 }
 
 /** The ids an entry places: an arrangement's `ids`, the keys of `free`, a diagram's ids in reading order. */
@@ -68,6 +70,17 @@ const boxesOf = (states: Readonly<Record<string, Box>>, ids: readonly string[]):
     const state = states[id];
     return state === undefined ? [] : [[id, { x: state.x, y: state.y, width: state.width, height: state.height }]];
   }));
+
+/** The compact panels of `boxes` shrunk about their centre to at most their own size (F7: 110 high), so a wide cell does not grow them. */
+function cappedBoxes(boxes: Record<string, Box>, input: PlaceInput): Record<string, Box> {
+  const { compact } = input;
+  if (compact === undefined || compact.size === 0) return boxes;
+  return Object.fromEntries(Object.entries(boxes).map(([id, box]) => {
+    const size = compact.has(id) ? input.sizes.get(id) : undefined;
+    const share = size === undefined || box.width <= 0 ? 1 : Math.min(1, (size.width * input.unit) / box.width);
+    return [id, share < 1 ? shrunk(box, share) : box];
+  }));
+}
 
 interface LeafInput {
   leaf: ResolvedArea;
@@ -107,7 +120,7 @@ function arrangedBoxes(one: LeafInput): Record<string, Box> {
     ...(align === undefined ? {} : { align }),
     ...(entry.fit === undefined ? {} : { fit: entry.fit }),
   };
-  const boxes = boxesOf(arranged({}, [spec], input.elements, input.shown, input.sizes), entry.ids);
+  const boxes = cappedBoxes(boxesOf(arranged({}, [spec], input.elements, input.shown, input.sizes), entry.ids), input);
   const packs = isLine && align !== undefined;
   return packs ? packedBoxes(boxes, entry.ids, area, layout, align, gap) : boxes;
 }

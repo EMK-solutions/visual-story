@@ -1,5 +1,6 @@
 import { DEMO_FRAME, type Element, type ElementState, type Snapshot, type Transition } from '../types';
 import { viewAnchors } from '../areas/anchor-fields';
+import { compactChildren } from '../areas/compact';
 import { fadedStates, readDim, readLit } from '../areas/fade';
 import { ROLE_FACTS } from '../areas/roles';
 import { REVEAL_ONE_BY_ONE, REVEAL_TOGETHER, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
@@ -58,13 +59,18 @@ function expandedElements(scene: Json): Expanded {
   }
 }
 
-/** Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay. */
-function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[]): Record<string, ElementState> {
+/**
+ * Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay.
+ * The children of a compact panel (F7) take their compact places; the ones it hides wait unseen at their own.
+ */
+function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[], compact: ReadonlySet<string> = new Set()): Record<string, ElementState> {
   const next = { ...states };
+  const look = compact.size === 0 ? null : compactChildren(compact, elements);
   for (const element of elements) {
-    const place = places.get(element.id);
+    const place = look?.places.get(element.id) ?? places.get(element.id);
     if (!place || element.parentId === undefined || !next[element.parentId]) continue;
-    next[element.id] = { ...next[element.id], ...place, opacity: next[element.id]?.opacity ?? 1 };
+    const isHidden = look?.hidden.has(element.id) ?? false;
+    next[element.id] = { ...next[element.id], ...place, opacity: isHidden ? 0 : (next[element.id]?.opacity ?? 1) };
   }
   return next;
 }
@@ -84,6 +90,8 @@ function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: stri
   const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, drawn, ...(before ? { before } : {}) });
   const hasContents = snapshot.contents !== undefined && snapshot.contents !== null;
   const missing = picture === null && hasContents ? [`${where}: "contents" needs "areas": name the areas of the picture first.`] : [];
+  if (picture === null && snapshot.walkthrough !== undefined) missing.push(`${where}: walkthrough needs areas: an aside or a nav for the items.`);
+  if (picture === null && snapshot.pin !== undefined) missing.push(`${where}: pin needs areas.`);
   const fields = withAreaFields(snapshot, picture, where);
   const faults = [...(picture?.faults ?? []), ...missing, ...fields.faults];
   const { reveal, ...source } = fields.snapshot;
@@ -105,13 +113,13 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const dim = readDim(snapshot.dim, where, known);
   const lit = readLit(snapshot.lit, where, known);
   const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults, ...dim.faults, ...lit.faults];
-  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, ...own } = snapshot;
+  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, walkthrough: _walkthrough, pin: _pin, ...own } = snapshot;
   const rest = area !== null && area.faults.length === 0 ? { ...own, areas: area.stored } : own;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = arrange.specs;
   const base = (shown?: ReadonlySet<string>): Record<string, ElementState> => (area ? { ...states, ...withExplicitBoxes(states, area.boxes(shown)) } : states);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes)), places, elements)),
+    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes)), places, elements, area?.compact)),
     ...area?.drawn.states,
   });
   const whole = picture();
@@ -182,7 +190,7 @@ export function expandFreeScene(scene: Json): ExpandedScene {
   return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed };
 }
 
-/** F5: whether a picture (or a step of it) holds an id where it stands still on screen: in a leaf whose role is anchored to the view, or as the backdrop of one. */
+/** F5: whether a picture (or a step of it) holds an id where it stands still on screen: in a leaf whose role is anchored to the view, pinned to a corner, or as the backdrop of such a leaf. */
 function anchoredIn(done: ReadonlyMap<string, ExpandedSnapshot>): (snapshotId: string, id: string) => boolean {
   const pictureOf = new Map([...done].flatMap(([, one]) => one.pictures.map((picture) => [String(picture.id), one.picture] as const)));
   return (snapshotId, id) => {
@@ -192,6 +200,6 @@ function anchoredIn(done: ReadonlyMap<string, ExpandedSnapshot>): (snapshotId: s
       const role = picture.areas.find((area) => area.name === name)?.role;
       return role !== undefined && ROLE_FACTS[role].anchoredToView;
     };
-    return isAnchoredArea(picture.leafOf.get(id)) || Object.entries(picture.drawn.backdrops).some(([area, backdrop]) => backdrop === id && isAnchoredArea(area));
+    return isAnchoredArea(picture.leafOf.get(id)) || picture.pins[id] !== undefined || Object.entries(picture.drawn.backdrops).some(([area, backdrop]) => backdrop === id && isAnchoredArea(area));
   };
 }

@@ -1,6 +1,7 @@
 import type { ElementState } from '../types';
 import { areaMoveTiming, backdropSwapTiming, lineTiming } from '../areas/move-timing';
 import type { ResolvedPicture } from '../areas/picture';
+import { walkthroughTiming } from '../areas/walkthrough';
 import type { RevealSpec } from './reveal';
 import { helperTiming, readStagger, staggerTiming, type Helpers } from './moves';
 
@@ -41,15 +42,18 @@ export function timedTransitions(
     // D11: between two pictures with areas, and only without a stagger.
     const from = done.get(String(transition.fromSnapshotId));
     const derived = !spec && hasAreas(from) && hasAreas(into);
-    if (!before || !after || ((!into || !hasHelpers(into.helpers)) && !spec && !derived)) return transition;
-    if (spec) staggered.push(String(transition.toSnapshotId));
+    // F8: a walkthrough times the move into its picture, unless the transition has a stagger of its own.
+    const walkthrough = !spec && hasAreas(into) ? (into?.picture?.walkthrough ?? []) : [];
+    if (!before || !after || ((!into || !hasHelpers(into.helpers)) && !spec && !derived && walkthrough.length === 0)) return transition;
+    if (spec || walkthrough.length > 0) staggered.push(String(transition.toSnapshotId));
     const own = isRecord(transition.timing) ? transition.timing : {};
     const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
     const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
     const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
     const lineIds = [...Object.keys(from?.picture?.drawn.lines ?? {}), ...Object.keys(into?.picture?.drawn.lines ?? {})];
     const lined = derived ? lineTiming(before, after, lineIds) : {};
-    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped, ...lined } : {}), ...helped, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
+    const walked = walkthrough.length > 0 ? walkthroughTiming(walkthrough, before, after) : {};
+    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped, ...lined } : {}), ...helped, ...walked, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
     return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
   });
   return { transitions: timed, staggered, faults };

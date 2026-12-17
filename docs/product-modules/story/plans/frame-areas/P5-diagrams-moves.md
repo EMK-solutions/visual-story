@@ -588,7 +588,7 @@ Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s
 - Acceptance: as P5.1; the script prints `ok` for all six; only `fa-old-new` and `fa-planning-board` projects change, and in them only the opacity of the faded elements (read the diff). By hand: `pnpm dev:story`, *Frame areas*: both stories look as before (story 7's old items a little fainter).
 - Parallel: no.
 
-### [ ] P5.4 Compact look, `walkthrough`, `pin`
+### [x] P5.4 Compact look, `walkthrough`, `pin`
 
 - Implementer: opus.
 - Files:

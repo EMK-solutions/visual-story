@@ -2,14 +2,18 @@ import type { Element, ElementState, Frame } from '../types';
 import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
 import { readRenamedField } from '../free/aliases';
+import { naturalSize } from '../verbs/children';
+import { compactIds, compactSize, type CompactHistory } from './compact';
 import { idsOf, placeContents } from './contents';
 import { withKept, without } from './continuity';
 import { drawnParts, withLines, type DrawnParts } from './drawn';
 import { contentNeeds } from './needs';
-import { areaTree } from './parse';
+import { areaTree, type AreaTree } from './parse';
 import { resolveAreas, type ResolvedGrid } from './resolve';
+import { cornerBoxes, cornerFaults, pinnedTwice, pinTarget, readPin, withLeafPins, type PinCorner, type PinSpec } from './pin';
 import { readAreasSpec, readContents } from './schema';
-import { type AreaContents, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
+import { type AreaContents, type AreaRole, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
+import { readWalkthrough, withWalkthrough } from './walkthrough';
 
 /**
  * One picture with areas measured: its areas in the view (or the camera window), the contents in effect
@@ -43,6 +47,14 @@ export interface ResolvedPicture {
   slots: Array<Record<string, unknown>>;
   drawn: DrawnParts;
   stored: SnapshotArea[];
+  /** The panels in their compact look (F7). */
+  compact: ReadonlySet<string>;
+  /** The history before, overlaid with this picture's placements. */
+  history: CompactHistory;
+  /** The corner pins in effect: this picture's and those of the pictures before that it does not place (F9). */
+  pins: Readonly<Record<string, PinCorner>>;
+  /** The ids of the picture's `walkthrough`, in order; empty without one (F8). */
+  walkthrough: readonly string[];
   faults: string[];
 }
 
@@ -64,6 +76,10 @@ const faulty = (id: string, faults: string[]): ResolvedPicture => ({
   slots: [],
   drawn: { elements: [], states: {}, backdrops: {}, lines: {} },
   stored: [],
+  compact: new Set(),
+  history: new Map(),
+  pins: {},
+  walkthrough: [],
   faults,
 });
 
@@ -108,6 +124,56 @@ function withoutMovedAway(contents: Readonly<Record<string, AreaContents>>, kept
   return isChanged ? Object.fromEntries(next) : null;
 }
 
+/** The presets that write contents (F8, F9), applied in the order of *Design, P5.4*, with D8 between them. */
+function presetContents(snapshot: Json, tree: AreaTree, written: Readonly<Record<string, AreaContents>>, before: ResolvedPicture | undefined, where: string) {
+  const walk = readWalkthrough(snapshot.walkthrough, where);
+  const walked = walk.walkthrough === null ? { contents: { ...written }, faults: [] } : withWalkthrough(tree, written, walk.walkthrough, where);
+  const read = readPin(snapshot.pin, where);
+  const pin: PinSpec | null = read.pin;
+  const target = pin === null ? { faults: [] } : pinTarget(tree, pin, where);
+  const pinned = pin?.ids ?? [];
+  const twice = pin === null ? [] : pinnedTwice(walked.contents, pinned, target.leaf, where);
+  const isWritten = target.leaf !== undefined && walked.contents[target.leaf] !== undefined;
+  const early = isWritten && target.leaf !== undefined ? withLeafPins(walked.contents, target.leaf, pinned, where) : { contents: walked.contents, faults: [] };
+  const outside = placedOutside(snapshot, where);
+  const kept = withKept(tree, early.contents, before, new Set([...outside, ...pinned]));
+  const late = !isWritten && target.leaf !== undefined ? withLeafPins(kept.contents, target.leaf, pinned, where) : { contents: kept.contents, faults: [] };
+  const placed = new Set([...outside, ...Object.values(late.contents).flatMap(idsOf)]);
+  const carried = Object.entries(before?.pins ?? {}).filter(([id]) => !placed.has(id) && !pinned.includes(id));
+  const own = target.corner === undefined ? [] : pinned.map((id) => [id, target.corner] as const);
+  const faults = [...walk.faults, ...walked.faults, ...read.faults, ...target.faults, ...twice, ...early.faults, ...late.faults];
+  return { contents: late.contents, show: kept.show, kept: kept.kept, pins: Object.fromEntries([...carried, ...own]) as Record<string, PinCorner>, leafPins: target.leaf === undefined ? [] : pinned, walkthrough: walk.walkthrough?.ids ?? [], faults };
+}
+
+/** The leaf of each id the contents place, before they are placed. */
+const leavesOf = (contents: Readonly<Record<string, AreaContents>>): Map<string, string> =>
+  new Map(Object.entries(contents).flatMap(([leaf, entry]) => idsOf(entry).map((id) => [id, leaf] as const)));
+
+/** The sizes with the compact panels at their compact size (F7), and the compact ids that have one. */
+function compactSizes(input: { leafOf: ReadonlyMap<string, string>; roles: Readonly<Record<string, AreaRole>>; before?: ResolvedPicture; pinned: ReadonlySet<string> }, context: PictureContext) {
+  const { elements, sizes } = context;
+  const candidates = compactIds(input.leafOf, (leaf) => input.roles[leaf] ?? 'section', input.before?.history, input.pinned, sizes);
+  const next = new Map(sizes);
+  const compact = new Set<string>();
+  for (const id of candidates) {
+    const panel = elements.find((element) => element.id === id);
+    const look = panel === undefined ? null : compactSize(panel, elements);
+    if (look === null) continue;
+    next.set(id, look.size);
+    compact.add(id);
+  }
+  return { sizes: next, compact };
+}
+
+/** Design pixels: the height of a corner pin that is not a compact panel. */
+const PIN_HEIGHT = 110;
+
+/** The size a corner pin takes, design pixels: its known (or compact) size, else its natural one, 110 high at its own proportions. */
+function pinSize(id: string, sizes: KnownSizes, elements: readonly Element[]): { width: number; height: number } {
+  const element = elements.find((each) => each.id === id);
+  const own = sizes.get(id) ?? (element === undefined ? { width: PIN_HEIGHT, height: PIN_HEIGHT } : naturalSize(element, elements));
+  return own.height > 0 ? { width: (own.width * PIN_HEIGHT) / own.height, height: PIN_HEIGHT } : { width: PIN_HEIGHT, height: PIN_HEIGHT };
+}
 /** A snapshot's areas and contents measured; null when it has no `areas` (`null` counts as none). With faults, everything but `faults` is empty. */
 export function resolvePicture(snapshot: Json, context: PictureContext): ResolvedPicture | null {
   if (snapshot.areas === undefined || snapshot.areas === null) return null;
@@ -119,32 +185,44 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
   const early = [...read.faults, ...written.faults, ...built.faults];
   if (built.tree === null || early.length > 0) return faulty(id, early);
   const { tree } = built;
-  const { frame, elements, sizes } = context;
+  const { frame, elements } = context;
   const view = isBox(snapshot.camera) ? snapshot.camera : { x: 0, y: 0, width: frame.designWidth, height: frame.designHeight };
   const unit = view.width / frame.designWidth;
-  const kept = withKept(tree, written.contents, context.before, placedOutside(snapshot, where));
-  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), elements, sizes, unit }), where);
+  const kept = presetContents(snapshot, tree, written.contents, context.before, where);
+  if (kept.faults.length > 0) return faulty(id, kept.faults);
+  const pinned = new Set([...kept.leafPins, ...Object.keys(kept.pins)]);
+  const { sizes, compact } = compactSizes({ leafOf: leavesOf(kept.contents), roles: tree.roles, pinned, ...(context.before ? { before: context.before } : {}) }, context);
+  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), elements, sizes, unit, compact }), where);
   const measured = measure(kept.contents);
   const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
   const layout = contents === kept.contents ? measured : measure(contents);
-  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, ...(shown ? { shown } : {}) });
+  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, compact, ...(shown ? { shown } : {}) });
   const placement = place();
+  const corner = cornerBoxes(kept.pins, view, unit, (each) => pinSize(each, sizes, elements));
   const drawn = withLines(drawnParts(tree, layout, kept.show, unit, context.drawn), placement.lines);
   const names = new Set(elements.map((element) => element.id));
   const reserved = drawn.elements.filter((element) => names.has(element.id)).map((element) => `${where}: "${element.id}" is a name the engine uses for areas; rename the element.`);
-  const faults = [...layout.faults, ...placement.faults, ...reserved];
+  const faults = [...layout.faults, ...placement.faults, ...reserved, ...cornerFaults(corner, placement.boxes, where)];
   if (faults.length > 0) return faulty(id, faults);
+  const leafOf = new Map(Object.entries(placement.idsByLeaf).flatMap(([leaf, ids]) => ids.map((each) => [each, leaf] as const)));
+  const roleOf = (leaf: string): AreaRole => layout.areas.find((area) => area.name === leaf)?.role ?? 'section';
+  const history = new Map(context.before?.history);
+  for (const [each, leaf] of leafOf) history.set(each, { role: roleOf(leaf), isCompact: compact.has(each) });
   return {
     id,
     areas: layout.areas,
     grids: layout.grids,
     contents,
     show: kept.show,
-    leafOf: new Map(Object.entries(placement.idsByLeaf).flatMap(([leaf, ids]) => ids.map((each) => [each, leaf] as const))),
-    boxes: (shown) => (shown === undefined ? placement.boxes : place(shown).boxes),
+    leafOf,
+    boxes: (shown) => ({ ...(shown === undefined ? placement.boxes : place(shown).boxes), ...corner }),
     slots: placement.slots,
     drawn,
     stored: layout.areas.map((area) => storedArea(area, placement.idsByLeaf)),
+    compact,
+    history,
+    pins: kept.pins,
+    walkthrough: kept.walkthrough,
     faults: [],
   };
 }
