@@ -702,7 +702,7 @@ None of these names is exported today (checked: `index.ts` exports the unrelated
 - Acceptance: story-core `test` and `typecheck` pass.
 - Parallel: yes (after P3.1, with P3.2 and P3.5).
 
-### [ ] P3.4 Track sizes and the resolver
+### [x] P3.4 Track sizes and the resolver
 - Files:
   - `packages/story-core/src/areas/tracks.ts` (create): `TrackSpan`, `trackSpans`, `AUTO_FALLBACK`, `AUTO_MOST`.
   - `packages/story-core/src/areas/resolve.ts` (create): `AreaNeed`, `ResolvedGrid`, `AreaLayout`, `resolveAreas` (the algorithm of *Tracks and resolver*).

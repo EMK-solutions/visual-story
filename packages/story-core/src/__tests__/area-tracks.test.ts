@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { AUTO_FALLBACK, AUTO_MOST, trackSpans } from '../areas/tracks';
+import type { AreaTrack } from '../areas/types';
+
+const where = 'Snapshot "p2": areas';
+const spans = (tracks: AreaTrack[], total: number, gap: number, autoSizes: (number | undefined)[] = []) => trackSpans(tracks, total, gap, autoSizes, where);
+
+describe('trackSpans', () => {
+  it('shares the room after the gaps among fr tracks', () => {
+    expect(spans(['1fr', '2fr', '1fr'], 1760, 40)).toEqual({
+      spans: [
+        { start: 0, size: 420 },
+        { start: 460, size: 840 },
+        { start: 1340, size: 420 },
+      ],
+      faults: [],
+    });
+  });
+
+  it('takes "%" of the length less the gaps (D5)', () => {
+    expect(spans(['25%', '1fr'], 1760, 40).spans).toEqual([
+      { start: 0, size: 430 },
+      { start: 470, size: 1290 },
+    ]);
+  });
+
+  it('sizes auto tracks from the contents, else from the fallback, at most half', () => {
+    expect(spans(['auto', '1fr'], 920, 40, [110]).spans).toEqual([
+      { start: 0, size: 110 },
+      { start: 150, size: 770 },
+    ]);
+    expect(spans(['auto', '1fr'], 920, 40).spans[0]?.size).toBeCloseTo(880 * AUTO_FALLBACK, 6);
+    expect(spans(['auto', '1fr'], 920, 40, [800]).spans[0]?.size).toBeCloseTo(880 * AUTO_MOST, 6);
+  });
+
+  it('turns a "%" below 10 into a fault', () => {
+    expect(spans(['9%', '1fr'], 1000, 0).faults).toEqual([`${where}: a "%" track must be at least 10%; "9%" is less.`]);
+  });
+
+  it('turns "%" that add up past 100 into a fault', () => {
+    expect(spans(['50%', '60%'], 1000, 0).faults).toEqual([`${where}: the "%" tracks add up to 110%; at most 100%.`]);
+    expect(spans(['60%', '60%', '1fr'], 1000, 0).faults).toEqual([`${where}: the "%" tracks add up to 120%; at most 100%.`]);
+  });
+
+  it('turns fixed tracks longer than the room into a fault, leaving fr at 0', () => {
+    const result = spans(['auto', '60%', '1fr'], 1000, 0, [480]);
+    expect(result.faults).toEqual([`${where}: the tracks need more room than the area has; use fewer or smaller "%" tracks.`]);
+    expect(result.spans[2]?.size).toBe(0);
+  });
+
+  it('turns a 0fr track into a fault', () => {
+    expect(spans(['0fr', '1fr'], 1000, 0).faults).toEqual([`${where}: a "fr" track must be above 0; "0fr" is not.`]);
+  });
+
+  it('leaves room no track takes empty at the end', () => {
+    expect(spans(['20%', '30%'], 1040, 40).spans).toEqual([
+      { start: 0, size: 200 },
+      { start: 240, size: 300 },
+    ]);
+  });
+});

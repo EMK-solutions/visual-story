@@ -1,4 +1,4 @@
-import { ROLE_FACTS, areaRoleOf } from './roles';
+import { defaultTracks } from './tracks';
 import type { AreaGridSpec, AreaRole, AreaTrack } from './types';
 
 /** Area templates: named, common grids, shorthand for a grid the model could write out (terms.md, *Area templates*). */
@@ -78,21 +78,6 @@ export interface ExpandedGrid {
 }
 
 const EMPTY: Omit<ExpandedGrid, 'faults'> = { rows: [], columns: [], rowTracks: [], divider: false };
-
-/** D6: the track of a line whose named cells all have the same default for their role; else `1fr`. */
-function defaultTrack(names: readonly string[], roles: Readonly<Record<string, AreaRole>> | undefined, pick: (role: AreaRole) => AreaTrack | undefined): AreaTrack {
-  const named = names.filter((name) => name !== '.');
-  const tracks = named.map((name) => pick(areaRoleOf(name, roles)));
-  const first = tracks[0];
-  return first !== undefined && tracks.every((track) => track === first) ? first : '1fr';
-}
-
-/** D6: tracks by role for a grid that gives none. */
-export function defaultTracks(rows: readonly (readonly string[])[], roles: Readonly<Record<string, AreaRole>> | undefined): { columns: AreaTrack[]; rows: AreaTrack[] } {
-  const columnCount = rows[0]?.length ?? 0;
-  const columns = Array.from({ length: columnCount }, (_, column) => defaultTrack(rows.map((row) => row[column] ?? '.'), roles, (role) => ROLE_FACTS[role].defaultColumn));
-  return { columns, rows: rows.map((row) => defaultTrack(row, roles, (role) => ROLE_FACTS[role].defaultRow)) };
-}
 
 /** The template of a grid spec: a known name, rows written as one string (D7) or as an array; or the fault. */
 function templateOf(spec: AreaGridSpec, where: string): { rows: string[][]; template?: AreaTemplateName; fault?: string; count?: number } {
