@@ -680,7 +680,7 @@ None of these names is exported today (checked: `index.ts` exports the unrelated
 - Acceptance: `pnpm --filter @visual-flow/story-core test` and `typecheck` pass; the new tests cover every fault text of `schema.ts`.
 - Parallel: no (every later step needs it).
 
-### [ ] P3.2 `Snapshot.areas` in the project
+### [x] P3.2 `Snapshot.areas` in the project
 - Files:
   - `packages/story-core/src/areas/stored.ts` (create): `snapshotAreaSchema`, `storedAreaIssues`, as in *Stored areas*.
   - `packages/story-core/src/types.ts` (change): the import and the `Snapshot.areas` field of *Types*; stays ≤ 800 lines.

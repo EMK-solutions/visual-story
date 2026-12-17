@@ -1,6 +1,7 @@
 /** In-memory story document. Loadable from JSON. No database. */
 
 import type { DrawingContent } from './drawing';
+import type { SnapshotArea } from './areas/types';
 
 /**
  * 2: `kind` moved from the beat to the snapshot, speech durations may be estimated,
@@ -526,6 +527,8 @@ export interface Snapshot {
   states: Record<string, ElementState>;
   /** Window onto this still. Omitted means the whole frame. */
   camera?: Camera;
+  /** The areas of a picture of spec v3, measured: for editing, roles and labels. The player ignores it. */
+  areas?: SnapshotArea[];
 }
 
 /**
