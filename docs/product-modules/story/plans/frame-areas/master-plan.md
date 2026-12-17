@@ -39,7 +39,7 @@ Build [frame areas](../../frame-areas/README.md) ([ADR-008](../../../../technica
 
 ### P0 — Concept, terms and names
 
-- Status: in review
+- Status: done (#56)
 - Phase file: none (docs only)
 - Delivery: branch `feat/frame-areas`, plan worktree, PR "docs(story): frame areas concept (FA P0)"
 - Detail: ready · Review: verify-only · Implementer: lead
@@ -50,7 +50,7 @@ Steps:
 
 ### P1 — Map region rename
 
-- Status: todo
+- Status: done (#57)
 - Phase file: `P1-map-region.md`
 - Delivery: branch `feat/map-region-kind`, worktree `../VisualStory-map-region`, PR "refactor(story): map region kind is map-region (FA P1)"; parallel to P0 and P2
 - Detail: needed · Review: verify-only · Implementer: sonnet
@@ -135,4 +135,5 @@ None.
 
 ## Progress log
 
-- 2026-12-17 · P0 · in review · concept, terms, names, plan
+- 2026-12-17 · P0 · done · concept, terms, names, plan (#56)
+- 2026-12-17 · P1 · done · map kind `map-region`, old `region` still loads (#57)
