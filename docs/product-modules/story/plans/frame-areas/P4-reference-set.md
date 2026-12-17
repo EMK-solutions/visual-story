@@ -383,7 +383,7 @@ Added by the lead after P4.1: three of the gaps below are fixed before the stori
 - Acceptance: as P4.2, for this story.
 - Parallel: no.
 
-### [ ] P4.5 Monthly planning board
+### [x] P4.5 Monthly planning board
 
 - Implementer: opus (twelve pictures, two scenes, many moves).
 - Files:

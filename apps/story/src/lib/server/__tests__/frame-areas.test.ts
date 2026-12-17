@@ -56,6 +56,21 @@ const EXPECTED: Record<FrameAreaId, Expected> = {
     drawn: ['view--divider-1'],
     levels: 2,
   },
+  'fa-planning-board': {
+    keys: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12'],
+    scenes: [
+      ['october', 1, 8],
+      ['november', 9, 13],
+    ],
+    kept: [
+      { id: 'title-oct', from: 'p1', to: 'p7' },
+      { id: 'title-nov', from: 'p8', to: 'p12' },
+      { id: 'label-done', from: 'p3', to: 'p4' },
+      { id: 'label-carried', from: 'p10', to: 'p11' },
+    ],
+    drawn: ['october--slot-1', 'november--slot-1'],
+    levels: 3,
+  },
 };
 
 const compiled = new Map<FrameAreaId, Promise<Awaited<ReturnType<typeof compileFrameAreaStory>>>>();
@@ -306,5 +321,52 @@ describe('Old way and new way (fa-old-new)', () => {
       expect(stateOf(project, 'p2', id)?.opacity, id).toBeCloseTo(0.6);
       expect(near(stateOf(project, 'p2', id), stateOf(project, 'p1', id)), id).toBe(true);
     }
+  });
+});
+
+describe('Monthly planning board (fa-planning-board)', () => {
+  const project = frameAreaStory('fa-planning-board');
+  const DONE = ['invoice', 'reminders', 'excel', 'login-fix', 'price-page'];
+  const KEYS = EXPECTED['fa-planning-board'].keys;
+  const areaNamed = (snapshot: string, name: string) => snapshotOf(project, snapshot).areas?.find((area) => area.name === name);
+
+  it('splits to a third level in p5 and p8', () => {
+    expect(areaNamed('p5', 'part-a')?.level).toBe(3);
+    expect(areaNamed('p8', 'new')?.level).toBe(3);
+  });
+
+  it('moves the five done items into the done list one after another', () => {
+    expect(areaNamed('p3', 'done-list')?.ids).toEqual(DONE);
+    const tops = DONE.map((id) => stateOf(project, 'p3', id)?.y ?? 0);
+    expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+    const starts = DONE.map((id) => timingOf(project, 'p3')[id]?.start ?? 0);
+    starts.slice(1).forEach((start, index) => expect(start).toBeGreaterThan(starts[index] ?? 0));
+  });
+
+  it('widens the planned column in p1 and the progress column in p5', () => {
+    expect(areaOf(project, 'p1', 'planned')?.width ?? 0).toBeGreaterThan(areaOf(project, 'p1', 'progress')?.width ?? 0);
+    expect(areaOf(project, 'p5', 'planned')?.width ?? 0).toBeLessThan(areaOf(project, 'p5', 'progress')?.width ?? 0);
+  });
+
+  it('shows the October title up to p7 and the November title from p8 on', () => {
+    KEYS.forEach((key, index) => {
+      expect(isSeen(project, key, 'title-oct'), `title-oct in ${key}`).toBe(index < 7);
+      expect(isSeen(project, key, 'title-nov'), `title-nov in ${key}`).toBe(index >= 7);
+    });
+  });
+
+  it('drops dark mode after p10', () => {
+    expect(isSeen(project, 'p10', 'dark-mode')).toBe(true);
+    for (const key of ['p11', 'p12']) expect(isSeen(project, key, 'dark-mode'), key).toBe(false);
+  });
+
+  it('adds a footer in p12 only, with the team note inside it', () => {
+    for (const key of KEYS) expect(Boolean(areaNamed(key, 'footer')), key).toBe(key === 'p12');
+    const footer = areaOf(project, 'p12', 'footer');
+    const note = stateOf(project, 'p12', 'team-note');
+    expect(note?.x ?? 0).toBeGreaterThanOrEqual(footer?.x ?? 0);
+    expect(note?.y ?? 0).toBeGreaterThanOrEqual(footer?.y ?? 0);
+    expect((note?.x ?? 0) + (note?.width ?? 0)).toBeLessThanOrEqual((footer?.x ?? 0) + (footer?.width ?? 0));
+    expect((note?.y ?? 0) + (note?.height ?? 0)).toBeLessThanOrEqual((footer?.y ?? 0) + (footer?.height ?? 0));
   });
 });
