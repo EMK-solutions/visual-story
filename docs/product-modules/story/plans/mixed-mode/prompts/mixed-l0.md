@@ -100,7 +100,7 @@ A panel is drawn in its own units, `0 0 width height`, like a drawing, and scale
     { "id": "team-chart", "content": { "kind": "drawing", "width": 400, "height": 200, "parts": [ … ] }, "box": { "x": 60, "y": 420, "width": 400, "height": 200 } } ] } }
 ```
 
-- **`children`**: any elements, each with a `box` in the panel's units. Their ids are ids of the scene like any other: a snapshot may set a child's `opacity`, `value` or `draw`, a `build` step may name a child, and a line may join two children. Their boxes come from the panel; leave them out of `states`.
+- **`children`**: any elements, each with a `box` in the panel's units. Their ids are ids of the scene like any other: a snapshot may set a child's `opacity`, `value` or `draw`, a `reveal` step may name a child, and a line may join two children. Their boxes come from the panel; leave them out of `states`.
 - **`arrange`** inside a panel places its children in equal cells of an area in its units, as the snapshot's `arrange` does (then they need no `box`).
 - **`paper`**: `light` (the default: white paper; its words are drawn dark), `dark` (a tinted pane in the panel's tone with a fine edge, words light) or `none` (only its children show). A figure on a panel needs no paper of its own.
 - **Presets** fill a panel with ready-made children; use one only if it is the thing the words mean, and add your own children beside it if needed. Each has a default size:
@@ -109,7 +109,7 @@ A panel is drawn in its own units, `0 0 width height`, like a drawing, and scale
   - `person` (360 × 420): `"name"`, `"role"`, `"icon"`: a person symbol over a name and role;
   - `plan` (520 × 720): `"name"`, `"price"`, `"per"`, `"features"` (up to 5), `"badge"`: a price plan;
   - `status` (640 × 260): `"title"`, `"state"`, `"stateTone"` (`positive`, `warning`, `negative`, `neutral`), `"note"`: a status with its word in colour.
-  Their children are named `<panel id>--<part>` (`team--figure`, `team--feature-2`): use those ids to light, dim or build them.
+  Their children are named `<panel id>--<part>` (`team--figure`, `team--feature-2`): use those ids to light, dim or reveal them.
 - **Panels hold panels:** a dashboard is a dark panel holding four `figure` panels placed by its own `arrange`.
 - **A panel is also a container:** things placed wholly on a much larger dark panel (tiles in a column of a board) count as lying on it, not as overlapping it.
 
@@ -125,7 +125,7 @@ When several elements share one design and differ only in words, icon, colour or
 ```
 
 - Every slot used in the template must be given in `with`. A slot that is a whole value (`"{{tone}}"`) takes the value as it is, a number too.
-- Ids inside a template get the element's id in front: the copy above has the children `login--icon` and `login--name`, to light, build or join like any other.
+- Ids inside a template get the element's id in front: the copy above has the children `login--icon` and `login--name`, to light, reveal or join like any other.
 - What the element writes beside `use` (`tone`, `look`) wins over the template. A template can be any block, not only a panel. Copies differ only in their slots: for another structure, write another template or a plain element.
 
 ### Looks
@@ -153,37 +153,37 @@ A snapshot may hold `"arrange"`: a list of groups of elements that code places i
 - **It places for one snapshot only; it fixes nothing.** Each snapshot has its own `arrange`: the same element may be in a row in one picture, in another group's column in the next, or in a box of your own; the move between them animates like any other (a tile moving from one column to the next, a row that opens up to make room).
 - **It only places.** It draws no lines, gives no look, and every cell is the same size. For an uneven picture, a diagram or anything that leans or overlaps on purpose, write the boxes yourself.
 
-### Move helpers: `fill`, `stagger`
+### Move helpers: `slots`, `stagger`
 
-Some common pictures and their moves take many boxes and timings to write by hand. A snapshot may name `fill`: code writes its boxes and the timing of the move **into** it. A transition may name `stagger`: code writes the timing of that move only. Use one only when it makes what you mean; boxes, opacities and timings you write yourself win over it.
+Some common pictures and their moves take many boxes and timings to write by hand. A snapshot may name `slots`: code writes its boxes and the timing of the move **into** it. A transition may name `stagger`: code writes the timing of that move only. Use one only when it makes what you mean; boxes, opacities and timings you write yourself win over it.
 
 | Helper | What it makes | What is fixed | Use something else when |
 |---|---|---|---|
-| `fill` | A fixed container whose slots fill in order up to a count, one after another: seats booked, orders coming in, 7 of 10 | Equal slots in a grid over the area (square unless you give `aspect`), filled row by row or column by column; the first `count` of `ids` are shown; new ones come in one by one | The slots are not equal, not in a grid, or the container itself must grow (write the boxes, or a new picture per step) |
+| `slots` | A fixed container whose slots fill in order up to a count, one after another: seats booked, orders coming in, 7 of 10 | Equal slots in a grid over the area (square unless you give `aspect`), filled row by row or column by column; the first `count` of `ids` are shown; new ones come in one by one | The slots are not equal, not in a grid, or the container itself must grow (write the boxes, or a new picture per step) |
 | `stagger` (on a transition) | The things of a move go one group after another instead of all at once: tiles moving between columns of a board, items re-sorted, a label that changes before the cards move | The groups you list go in their order, the elements of a group together, whatever they do (move, come, leave); whatever else moves makes room, from the middle of the move. Without groups, what changes column or row goes one by one from the left. Every group gets a window of the same length | Each element needs a window of its own length: write the `timing` |
 
 ```json
-"fill": { "ids": ["seat-1", "seat-2", "…"], "capacity": 12, "count": 5, "area": { "x": 160, "y": 380, "width": 1000, "height": 380 }, "columns": 6, "gap": 24, "placeholders": true, "inset": 12, "enter": "grow" }
+"slots": { "ids": ["seat-1", "seat-2", "…"], "capacity": 12, "count": 5, "area": { "x": 160, "y": 380, "width": 1000, "height": 380 }, "columns": 6, "gap": 24, "placeholders": true, "inset": 12, "enter": "grow" }
 ```
 
-- `fill`: `ids` in the order they fill; `count` how many are shown in this picture (default all); `capacity` the number of slots (default the number of ids). Give the container as `area`, or as `"in": "<id>"` with a `padding`, and draw the container yourself (a panel, a shape). `placeholders: true` (the default) draws an empty slot for each place; `false` shows only what has come. `inset`: 0 (the default) makes each item the size of its slot; more puts it inside its slot with that margin. `enter`: `grow` (the default) or `fade`. The next picture with a higher `count` brings the new ones in one after another. `aspect`: the width ÷ height of a slot, 1 (square) by default, 3 for a wide card, or `"cell"` for the whole cell of the grid; `columns` sets how many slots stand side by side. `order`: `rows` (the default) fills each row from the left, `columns` each column from the top (a column of tickets, a shelf filled from the top).
+- `slots`: `ids` in the order they fill; `count` how many are shown in this picture (default all); `capacity` the number of slots (default the number of ids). Give the container as `area`, or as `"in": "<id>"` with a `padding`, and draw the container yourself (a panel, a shape). `placeholders: true` (the default) draws an empty slot for each place; `false` shows only what has come. `inset`: 0 (the default) makes each item the size of its slot; more puts it inside its slot with that margin. `enter`: `grow` (the default) or `fade`. The next picture with a higher `count` brings the new ones in one after another. `aspect`: the width ÷ height of a slot, 1 (square) by default, 3 for a wide card, or `"cell"` for the whole cell of the grid; `columns` sets how many slots stand side by side. `order`: `rows` (the default) fills each row from the left, `columns` each column from the top (a column of tickets, a shelf filled from the top).
 - `stagger`: on the transition, `true`, or `{ "groups": ["day-label", ["password-a", "password-b"], "invoice"], "overlap": 0.3, "path": "arc" | "straight" }`. A group is an id or a list of ids that go together. `overlap`: how much of a group's window the next one starts before it ends; 0 waits for it, 0.3 by default. `path`: the transition's own unless given. Place the things yourself or with `arrange`; `stagger` only times the move.
 - Moves timed by a helper are not checked for crossings: the helper is responsible for them.
 - **One element that opens into its parts** (a stage that shows what is inside it) has no helper: write it. A way that reads well: the element grows in place into a box (a panel with `"paper": "none"` and a `look`) that holds its parts, its own icon and name as the box's header; the others shrink, dim and stay where they are; a `stagger` brings the box first and the parts after it. To close it, the parts leave first.
 
-### `build`: one picture that builds up while it is spoken
+### `reveal`: one picture whose parts come in while it is spoken
 
-When one picture fills in as the words go on (four ideas named one by one), write it **once**, as one key snapshot with everything in its final place, and add `"build"`:
+When one picture fills in as the words go on (four ideas named one by one), write it **once**, as one key snapshot with everything in its final place, and add `"reveal"`:
 
 ```json
-"build": { "steps": ["plan", "team", ["launch", "launch-line"]], "enter": "rise", "reflow": false }
+"reveal": { "steps": ["plan", "team", ["launch", "launch-line"]], "enter": "rise", "reflow": false }
 ```
 
 - One step per segment of that snapshot's beat: the beat speaks `speechSegmentId` and its `moreSegmentIds`, and step *k* arrives while segment *k* is spoken. A step names one element or a list of them; a panel's children come with it, and a single child may be a step of its own.
 - Elements not named in a step are there from the start.
 - `enter`: how an element comes to its place: `fade`, `rise` (the default), `left`, `right` or `grow`.
 - `reflow: true`: arranged elements that have arrived share the area until the rest come, so the row grows as it fills.
-- Code writes the steps as in-between pictures; your snapshot stays the one main picture. Exactly one beat shows a built snapshot.
+- Code writes the steps as in-between pictures; your snapshot stays the one main picture. Exactly one beat shows a revealed snapshot.
 - **It only brings things in.** To move, change or take something away as a line is spoken, write a new snapshot.
 
 ## Snapshots
@@ -215,7 +215,7 @@ When one picture fills in as the words go on (four ideas named one by one), writ
 - **Don't overload a picture with text**, unless the picture needs it: words meant to be read while the voice speaks are few, come in one by one with their line, or stay long enough to be read.
 - **Few things on screen:** at most about 6 per picture. If a picture needs more, it is two pictures, or a group placed by `arrange`.
 - **Only what the script says.** Show no number, name, date or result the script does not say: draw a chart without figures, a price tag without a price. A chart or trend shows only the values the words give: two months named are two points, not a line through invented months between them.
-- **One by one when the words go one by one** (`build`, `timing`, or `draw`).
+- **One by one when the words go one by one** (`reveal`, `timing`, or `draw`).
 - **Show the meaning.** "Six ideas, and only one made a difference" is six equal things, then one lit. "Slow" should look slow; a process should look like a path that is walked.
 
 **Size and space**

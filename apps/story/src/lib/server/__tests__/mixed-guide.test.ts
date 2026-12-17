@@ -47,6 +47,12 @@ describe('scriptRequest', () => {
 
   it('describes the move helpers, templates and the new looks, with what each fixes', async () => {
     const guide = await loadMixedGuide('l0');
-    for (const words of ['`fill`', '`stagger`', '"groups"', '| What is fixed |', '"templates"', '"use": "task"', '"labelSide"', '"corners"', '"border"', 'one typeface']) expect(guide).toContain(words);
+    for (const words of ['`slots`', '`stagger`', '"groups"', '| What is fixed |', '"templates"', '"use": "task"', '"labelSide"', '"corners"', '"border"', 'one typeface']) expect(guide).toContain(words);
+  });
+
+  it('names the helpers by their v3 names', async () => {
+    const guide = await loadMixedGuide('l0');
+    for (const words of ['"reveal": {', '"slots": {']) expect(guide).toContain(words);
+    for (const words of ['"build": {', '"fill": { "ids"', '### `build`']) expect(guide).not.toContain(words);
   });
 });

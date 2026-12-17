@@ -259,7 +259,7 @@ Out of scope: a `reveal` written as spec v2's string (`"one by one"`), the arran
   - Commit: `feat(story): free helpers named reveal and slots, old names read (FA P2.2)`.
 - Parallel: no
 
-### [ ] P2.3 Guides and docs name `reveal` and `slots`
+### [x] P2.3 Guides and docs name `reveal` and `slots`
 - Files:
   - `apps/story/mixed/l0/core.md` (change), the model's guide of free scenes:
     - section *Move helpers: `fill`, `stagger`* → *Move helpers: `slots`, `stagger`*; in its first paragraph "A snapshot may name `fill`" → "A snapshot may name `slots`"; table row `fill` → `slots`; the JSON example starts `"slots": {`; the bullet `` - `fill`: `ids` in the order they fill; …`` → `` - `slots`: `ids` in the order they fill; …`` (rest unchanged);
