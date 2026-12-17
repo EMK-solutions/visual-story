@@ -1,4 +1,6 @@
-import { DEMO_FRAME, type Element, type ElementState } from '../types';
+import { DEMO_FRAME, type Element, type ElementState, type Snapshot, type Transition } from '../types';
+import { viewAnchors } from '../areas/anchor-fields';
+import { ROLE_FACTS } from '../areas/roles';
 import { REVEAL_ONE_BY_ONE, REVEAL_TOGETHER, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
 import { resolvePicture, withExplicitBoxes, type ResolvedPicture } from '../areas/picture';
 import type { Box } from '../verbs/arrange';
@@ -167,6 +169,21 @@ export function expandFreeScene(scene: Json): ExpandedScene {
     transitions = split.transitions;
   }
   const choreographed = [...new Set([...[...done].filter(([, one]) => hasHelpers(one.helpers)).map(([id]) => id), ...timed.staggered])];
-  const all = [...drawn.values(), ...elements];
-  return { scene: { ...scene, elements: withStatDecimals(all, snapshots), snapshots, beats, transitions }, faults, choreographed };
+  const all = withStatDecimals([...drawn.values(), ...elements], snapshots);
+  const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], frame: DEMO_FRAME, anchoredIn: anchoredIn(done) });
+  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed };
+}
+
+/** F5: whether a picture (or a step of it) holds an id where it stands still on screen: in a leaf whose role is anchored to the view, or as the backdrop of one. */
+function anchoredIn(done: ReadonlyMap<string, ExpandedSnapshot>): (snapshotId: string, id: string) => boolean {
+  const pictureOf = new Map([...done].flatMap(([, one]) => one.pictures.map((picture) => [String(picture.id), one.picture] as const)));
+  return (snapshotId, id) => {
+    const picture = pictureOf.get(snapshotId);
+    if (!picture) return false;
+    const isAnchoredArea = (name: string | undefined): boolean => {
+      const role = picture.areas.find((area) => area.name === name)?.role;
+      return role !== undefined && ROLE_FACTS[role].anchoredToView;
+    };
+    return isAnchoredArea(picture.leafOf.get(id)) || Object.entries(picture.drawn.backdrops).some(([area, backdrop]) => backdrop === id && isAnchoredArea(area));
+  };
 }

@@ -165,6 +165,7 @@ export const elementSchema = z.object({
     .strict()
     .optional(),
   parentId: id.optional(),
+  anchor: z.enum(['world', 'view']).optional(),
 });
 
 const align = z.enum(['start', 'center', 'end', 'stretch']);
@@ -389,6 +390,7 @@ function nestingIssues(elements: readonly Element[], snapshots: readonly Snapsho
   const byId = new Map(elements.map((element) => [element.id, element]));
   for (const element of elements) {
     if (element.parentId == null) continue;
+    if (element.anchor !== undefined) issues.push(`element "${element.id}": "anchor" is for top-level elements; a child follows its parent`);
     const parent = byId.get(element.parentId);
     if (!parent) {
       issues.push(`element "${element.id}": unknown parent "${element.parentId}"`);

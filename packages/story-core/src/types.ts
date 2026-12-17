@@ -325,6 +325,8 @@ export interface Element {
    * parent. Its parent's kind must allow children (`KindSpec.canHaveChildren`).
    */
   parentId?: string;
+  /** `view`: during a move it stands still on screen while the camera moves (F4 of FA P5). Omitted: `world`. Top-level elements only. */
+  anchor?: 'world' | 'view';
 }
 
 /** How an element looks beyond its kind (ADR-007). */

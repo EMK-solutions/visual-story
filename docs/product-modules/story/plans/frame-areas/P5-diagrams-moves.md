@@ -537,7 +537,7 @@ Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s
 - Acceptance: `pnpm --filter @visual-flow/story-core lint typecheck test`, `pnpm --filter @visual-flow/story typecheck test` pass; `replay.test.ts`, the box demos and the v2 answers pass without a change to their stored files; the frame-areas script prints `ok` for all six and changes no project.
 - Parallel: no.
 
-### [ ] P5.2 The view anchor
+### [x] P5.2 The view anchor
 
 - Implementer: opus.
 - Files:
