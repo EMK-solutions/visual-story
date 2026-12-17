@@ -1,0 +1,580 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "fa-agenda",
+    "elements": [
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "Agenda",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "results",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "results--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:chart-column",
+          "shape": "rounded"
+        },
+        "parentId": "results"
+      },
+      {
+        "id": "results--name",
+        "content": {
+          "kind": "text",
+          "text": "Results",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "results"
+      },
+      {
+        "id": "results--points",
+        "content": {
+          "kind": "text",
+          "text": "Revenue · Churn",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "results"
+      },
+      {
+        "id": "customers",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "customers--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:users",
+          "shape": "rounded"
+        },
+        "parentId": "customers"
+      },
+      {
+        "id": "customers--name",
+        "content": {
+          "kind": "text",
+          "text": "Customers",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "customers"
+      },
+      {
+        "id": "customers--points",
+        "content": {
+          "kind": "text",
+          "text": "Top accounts · Complaints",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "customers"
+      },
+      {
+        "id": "plan",
+        "content": {
+          "kind": "group"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "plan--icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:user-plus",
+          "shape": "rounded"
+        },
+        "parentId": "plan"
+      },
+      {
+        "id": "plan--name",
+        "content": {
+          "kind": "text",
+          "text": "Plan",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "plan"
+      },
+      {
+        "id": "plan--points",
+        "content": {
+          "kind": "text",
+          "text": "Hiring",
+          "style": "title",
+          "align": "left"
+        },
+        "parentId": "plan"
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1--step-1",
+        "title": "Agenda (1/3)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "results": {
+            "x": 97.50000000000011,
+            "y": 230,
+            "width": 1724.9999999999998,
+            "height": 229.99999999999997,
+            "opacity": 1
+          },
+          "customers": {
+            "x": 97.50000000000011,
+            "y": 580.5,
+            "width": 1724.9999999999998,
+            "height": 229.99999999999997,
+            "opacity": 0
+          },
+          "plan": {
+            "x": 97.50000000000011,
+            "y": 850.5,
+            "width": 1724.9999999999998,
+            "height": 229.99999999999997,
+            "opacity": 0
+          },
+          "results--icon": {
+            "x": 0.02,
+            "y": 0.15,
+            "width": 0.09333333333333334,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "results--name": {
+            "x": 0.13333333333333333,
+            "y": 0.225,
+            "width": 0.31333333333333335,
+            "height": 0.55,
+            "opacity": 1
+          },
+          "results--points": {
+            "x": 0.48,
+            "y": 0.275,
+            "width": 0.5,
+            "height": 0.45,
+            "opacity": 1
+          },
+          "customers--icon": {
+            "x": 0.02,
+            "y": 0.15,
+            "width": 0.09333333333333334,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "customers--name": {
+            "x": 0.13333333333333333,
+            "y": 0.225,
+            "width": 0.31333333333333335,
+            "height": 0.55,
+            "opacity": 1
+          },
+          "customers--points": {
+            "x": 0.48,
+            "y": 0.275,
+            "width": 0.5,
+            "height": 0.45,
+            "opacity": 1
+          },
+          "plan--icon": {
+            "x": 0.02,
+            "y": 0.15,
+            "width": 0.09333333333333334,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "plan--name": {
+            "x": 0.13333333333333333,
+            "y": 0.225,
+            "width": 0.31333333333333335,
+            "height": 0.55,
+            "opacity": 1
+          },
+          "plan--points": {
+            "x": 0.48,
+            "y": 0.275,
+            "width": 0.5,
+            "height": 0.45,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "results",
+              "customers",
+              "plan"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1--step-2",
+        "title": "Agenda (2/3)",
+        "kind": "interim",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "results": {
+            "x": 97.50000000000011,
+            "y": 230,
+            "width": 1724.9999999999998,
+            "height": 229.99999999999997,
+            "opacity": 1
+          },
+          "customers": {
+            "x": 97.50000000000011,
+            "y": 500,
+            "width": 1724.9999999999998,
+            "height": 229.99999999999997,
+            "opacity": 1
+          },
+          "plan": {
+            "x": 97.50000000000011,
+            "y": 850.5,
+            "width": 1724.9999999999998,
+            "height": 229.99999999999997,
+            "opacity": 0
+          },
+          "results--icon": {
+            "x": 0.02,
+            "y": 0.15,
+            "width": 0.09333333333333334,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "results--name": {
+            "x": 0.13333333333333333,
+            "y": 0.225,
+            "width": 0.31333333333333335,
+            "height": 0.55,
+            "opacity": 1
+          },
+          "results--points": {
+            "x": 0.48,
+            "y": 0.275,
+            "width": 0.5,
+            "height": 0.45,
+            "opacity": 1
+          },
+          "customers--icon": {
+            "x": 0.02,
+            "y": 0.15,
+            "width": 0.09333333333333334,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "customers--name": {
+            "x": 0.13333333333333333,
+            "y": 0.225,
+            "width": 0.31333333333333335,
+            "height": 0.55,
+            "opacity": 1
+          },
+          "customers--points": {
+            "x": 0.48,
+            "y": 0.275,
+            "width": 0.5,
+            "height": 0.45,
+            "opacity": 1
+          },
+          "plan--icon": {
+            "x": 0.02,
+            "y": 0.15,
+            "width": 0.09333333333333334,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "plan--name": {
+            "x": 0.13333333333333333,
+            "y": 0.225,
+            "width": 0.31333333333333335,
+            "height": 0.55,
+            "opacity": 1
+          },
+          "plan--points": {
+            "x": 0.48,
+            "y": 0.275,
+            "width": 0.5,
+            "height": 0.45,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "results",
+              "customers",
+              "plan"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1",
+        "title": "Agenda",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "results": {
+            "x": 97.50000000000011,
+            "y": 230,
+            "width": 1724.9999999999998,
+            "height": 229.99999999999997,
+            "opacity": 1
+          },
+          "customers": {
+            "x": 97.50000000000011,
+            "y": 500,
+            "width": 1724.9999999999998,
+            "height": 229.99999999999997,
+            "opacity": 1
+          },
+          "plan": {
+            "x": 97.50000000000011,
+            "y": 770,
+            "width": 1724.9999999999998,
+            "height": 229.99999999999997,
+            "opacity": 1
+          },
+          "results--icon": {
+            "x": 0.02,
+            "y": 0.15,
+            "width": 0.09333333333333334,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "results--name": {
+            "x": 0.13333333333333333,
+            "y": 0.225,
+            "width": 0.31333333333333335,
+            "height": 0.55,
+            "opacity": 1
+          },
+          "results--points": {
+            "x": 0.48,
+            "y": 0.275,
+            "width": 0.5,
+            "height": 0.45,
+            "opacity": 1
+          },
+          "customers--icon": {
+            "x": 0.02,
+            "y": 0.15,
+            "width": 0.09333333333333334,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "customers--name": {
+            "x": 0.13333333333333333,
+            "y": 0.225,
+            "width": 0.31333333333333335,
+            "height": 0.55,
+            "opacity": 1
+          },
+          "customers--points": {
+            "x": 0.48,
+            "y": 0.275,
+            "width": 0.5,
+            "height": 0.45,
+            "opacity": 1
+          },
+          "plan--icon": {
+            "x": 0.02,
+            "y": 0.15,
+            "width": 0.09333333333333334,
+            "height": 0.7,
+            "opacity": 1
+          },
+          "plan--name": {
+            "x": 0.13333333333333333,
+            "y": 0.225,
+            "width": 0.31333333333333335,
+            "height": 0.55,
+            "opacity": 1
+          },
+          "plan--points": {
+            "x": 0.48,
+            "y": 0.275,
+            "width": 0.5,
+            "height": 0.45,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "results",
+              "customers",
+              "plan"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "agenda"
+    ],
+    "scenes": {
+      "agenda": {
+        "id": "agenda",
+        "title": "Quarterly review",
+        "beats": [
+          {
+            "id": "b1--step-1",
+            "snapshotId": "p1--step-1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b1--step-2",
+            "snapshotId": "p1--step-2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b1--step-3",
+            "snapshotId": "p1",
+            "speechSegmentId": "s3"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "p1--build-1",
+        "fromSnapshotId": "p1--step-1",
+        "toSnapshotId": "p1--step-2",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      },
+      {
+        "id": "p1--build-2",
+        "fromSnapshotId": "p1--step-2",
+        "toSnapshotId": "p1",
+        "durationSeconds": 0.8,
+        "ease": "settle"
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Results: revenue and churn."
+      },
+      {
+        "id": "s2",
+        "text": "Customers: top accounts and complaints."
+      },
+      {
+        "id": "s3",
+        "text": "Plan: hiring."
+      }
+    ]
+  }
+}

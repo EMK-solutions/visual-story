@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 2,
+  "frame": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080
+  },
+  "story": {
+    "id": "fa-quarterly-results",
+    "elements": [
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "Q3 results",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "revenue",
+        "content": {
+          "kind": "stat",
+          "value": 24,
+          "label": "Revenue",
+          "prefix": "+",
+          "suffix": "%",
+          "sizedBy": "box"
+        },
+        "tone": "positive"
+      },
+      {
+        "id": "customers",
+        "content": {
+          "kind": "stat",
+          "value": 1200,
+          "label": "New customers",
+          "sizedBy": "box"
+        },
+        "tone": "primary"
+      },
+      {
+        "id": "churn",
+        "content": {
+          "kind": "stat",
+          "value": 3,
+          "label": "Churn",
+          "suffix": "%",
+          "sizedBy": "box"
+        },
+        "tone": "warning"
+      },
+      {
+        "id": "thanks-icon",
+        "content": {
+          "kind": "icon",
+          "icon": "lucide:heart-handshake",
+          "shape": "circle"
+        },
+        "tone": "accent"
+      },
+      {
+        "id": "thanks",
+        "content": {
+          "kind": "text",
+          "text": "Thank you, team",
+          "style": "title",
+          "align": "center"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Revenue",
+        "kind": "key",
+        "states": {
+          "revenue": {
+            "x": 498,
+            "y": 230,
+            "width": 924,
+            "height": 770,
+            "opacity": 1,
+            "counting": true
+          },
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "revenue"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "title": "New customers",
+        "kind": "key",
+        "states": {
+          "customers": {
+            "x": 972,
+            "y": 253.33333333333331,
+            "width": 868,
+            "height": 723.3333333333334,
+            "opacity": 1,
+            "counting": true
+          },
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "revenue": {
+            "x": 80,
+            "y": 253.33333333333331,
+            "width": 868,
+            "height": 723.3333333333334,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "revenue",
+              "customers"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "title": "Churn",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "revenue": {
+            "x": 80,
+            "y": 377.22222222222223,
+            "width": 570.6666666666666,
+            "height": 475.55555555555554,
+            "opacity": 1
+          },
+          "customers": {
+            "x": 674.6666666666666,
+            "y": 377.22222222222223,
+            "width": 570.6666666666666,
+            "height": 475.55555555555554,
+            "opacity": 1
+          },
+          "churn": {
+            "x": 1269.3333333333333,
+            "y": 377.22222222222223,
+            "width": 570.6666666666666,
+            "height": 475.55555555555554,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "revenue",
+              "customers",
+              "churn"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p4",
+        "title": "Thank you",
+        "kind": "key",
+        "states": {
+          "title": {
+            "x": 80,
+            "y": 80,
+            "width": 1760,
+            "height": 110,
+            "opacity": 1
+          },
+          "thanks-icon": {
+            "x": 777.5,
+            "y": 230,
+            "width": 365,
+            "height": 365,
+            "opacity": 1
+          },
+          "thanks": {
+            "x": 80,
+            "y": 716.9285714285714,
+            "width": 1760,
+            "height": 201.14285714285714,
+            "opacity": 1
+          }
+        },
+        "areas": [
+          {
+            "name": "header",
+            "role": "header",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 80,
+              "width": 1760,
+              "height": 110
+            },
+            "ids": [
+              "title"
+            ]
+          },
+          {
+            "name": "main",
+            "role": "main",
+            "level": 1,
+            "box": {
+              "x": 80,
+              "y": 230,
+              "width": 1760,
+              "height": 770
+            },
+            "ids": [
+              "thanks-icon",
+              "thanks"
+            ]
+          }
+        ]
+      }
+    ],
+    "sceneIds": [
+      "results"
+    ],
+    "scenes": {
+      "results": {
+        "id": "results",
+        "title": "All-hands",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          }
+        ]
+      }
+    },
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "customers": {
+            "start": 0.412,
+            "end": 1
+          },
+          "revenue": {
+            "start": 0,
+            "end": 0.588
+          }
+        }
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "churn": {
+            "start": 0.412,
+            "end": 1
+          },
+          "revenue": {
+            "start": 0,
+            "end": 0.588
+          },
+          "customers": {
+            "start": 0,
+            "end": 0.588
+          }
+        }
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 1.2,
+        "ease": "settle",
+        "path": "straight",
+        "timing": {
+          "revenue": {
+            "start": 0,
+            "end": 0.4
+          },
+          "customers": {
+            "start": 0,
+            "end": 0.4
+          },
+          "churn": {
+            "start": 0,
+            "end": 0.4
+          },
+          "thanks-icon": {
+            "start": 0.5,
+            "end": 1
+          },
+          "thanks": {
+            "start": 0.5,
+            "end": 1
+          }
+        }
+      }
+    ]
+  },
+  "speech": {
+    "segments": [
+      {
+        "id": "s1",
+        "text": "Revenue is up 24%."
+      },
+      {
+        "id": "s2",
+        "text": "We gained 1,200 new customers."
+      },
+      {
+        "id": "s3",
+        "text": "Churn is down to 3%."
+      },
+      {
+        "id": "s4",
+        "text": "Thank you, team."
+      }
+    ]
+  }
+}

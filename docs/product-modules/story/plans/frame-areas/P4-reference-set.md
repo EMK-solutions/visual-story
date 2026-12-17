@@ -170,6 +170,8 @@ Words (`use-cases/c05-quarterly-kpis`): s1 "Revenue is up 24%." · s2 "We gained
 
 Transitions: `t1` p1→p2 1.2 s, `stagger: { groups: [["revenue"], ["customers"]] }`; `t2` p2→p3 1.2 s, `stagger: { groups: [["revenue", "customers"], ["churn"]] }`; `t3` p3→p4 1.2 s (derived windows, D11). The header stays in `p4` so the last picture is not a lone line (a first try without it gave "covers only 11% of the frame" and "a move passes through an empty view").
 
+**Changed in P4.2 (lead's decision):** written as above, `revenue` and `customers` change shape from `p1` to `p2` to `p3` (width to height 1.60 → 1.12 → 0.73: a centred figure, then cells of a `row` with `fit: "fill"`), a shape-change fault. Each figure now keeps one shape: `main` of `p1`, `p2` and `p3` is `{ arrange: slots, ids, capacity: n, count: n, columns: n, aspect: 1.2, placeholders: false }` with `n` = 1, 2, 3 (a box of one shape that grows smaller as the row grows; `size: 0.7` is gone). Aspect 1.6 left the bottom 27% of `p3` empty, 1.4 still 24%; 1.2 clears it. Areas, beats, words and transitions are unchanged.
+
 ### Story 3: Now, next, later (`fa-now-next-later`, row 3)
 
 Words (`use-cases/kl2-06-columns-now-next-later`): s1 "The food drive is happening now." · s2 "Join us for the weekend cleanup." · s3 "Next up is the winter coat collection." · s4 "Later, we have summer camp." · s5 "We'll collect school supplies, too." · s6 "And our annual gala is coming up." Exercises: a header over three columns (the grid written out, gap G5), sections with their own `header` leaf (level 2), backdrops, a `column` list packed at the top (`align: "start"`), `reveal: "one by one"`.
@@ -331,7 +333,7 @@ Added by the lead after P4.1: three of the gaps below are fixed before the stori
 - Tried after the change with a throw-away script (not committed), the plain forms of this file: stories 1, 3, 4 and 7 compile without faults. Story 11 (all twelve pictures, lists as `column`) gives two faults that the `slots` lists give too: "part-orders--name" is cut off in `p5` and `p6` (the `part` template's name box, 160 wide, is too narrow for "Order list"; a template number for P4.5). Story 2 gives three faults at `9d08cdd` as well, before and after P4.1b: "revenue" and "customers" change their shape between `p1`, `p2` and `p3` (a figure centred at `size: 0.7`, then in a `row` with `fit: "fill"`); P4.2 has to clear them.
 - Acceptance: `pnpm --filter @visual-flow/story-core lint typecheck test`, `pnpm --filter @visual-flow/story test` pass; `pnpm check` passes.
 
-### [ ] P4.2 The reference set in the app; Agenda and Quarterly results
+### [x] P4.2 The reference set in the app; Agenda and Quarterly results
 
 - Implementer: sonnet.
 - Files:

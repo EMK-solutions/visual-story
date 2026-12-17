@@ -1,0 +1,144 @@
+{
+  "title": "Agenda",
+  "templates": {
+    "topic": {
+      "tone": "primary",
+      "content": {
+        "kind": "panel",
+        "width": 1500,
+        "height": 200,
+        "paper": "dark",
+        "children": [
+          {
+            "id": "icon",
+            "content": {
+              "kind": "icon",
+              "icon": "{{icon}}",
+              "shape": "rounded"
+            },
+            "box": {
+              "x": 30,
+              "y": 30,
+              "width": 140,
+              "height": 140
+            }
+          },
+          {
+            "id": "name",
+            "content": {
+              "kind": "text",
+              "text": "{{name}}",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 200,
+              "y": 45,
+              "width": 470,
+              "height": 110
+            }
+          },
+          {
+            "id": "points",
+            "content": {
+              "kind": "text",
+              "text": "{{points}}",
+              "style": "title",
+              "align": "left"
+            },
+            "box": {
+              "x": 720,
+              "y": 55,
+              "width": 750,
+              "height": 90
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {
+      "id": "title",
+      "content": {
+        "kind": "text",
+        "text": "Agenda",
+        "style": "title",
+        "align": "left"
+      }
+    },
+    {
+      "id": "results",
+      "use": "topic",
+      "with": {
+        "name": "Results",
+        "points": "Revenue · Churn",
+        "icon": "lucide:chart-column"
+      }
+    },
+    {
+      "id": "customers",
+      "use": "topic",
+      "with": {
+        "name": "Customers",
+        "points": "Top accounts · Complaints",
+        "icon": "lucide:users"
+      }
+    },
+    {
+      "id": "plan",
+      "use": "topic",
+      "with": {
+        "name": "Plan",
+        "points": "Hiring",
+        "icon": "lucide:user-plus"
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Agenda",
+      "kind": "key",
+      "states": {},
+      "areas": {
+        "template": "header-main"
+      },
+      "contents": {
+        "header": {
+          "ids": [
+            "title"
+          ]
+        },
+        "main": {
+          "arrange": "column",
+          "ids": [
+            "results",
+            "customers",
+            "plan"
+          ],
+          "gap": 40
+        }
+      },
+      "reveal": "one by one"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "agenda",
+      "title": "Quarterly review",
+      "beats": [
+        {
+          "id": "b1",
+          "snapshotId": "p1",
+          "speechSegmentId": "s1",
+          "moreSegmentIds": [
+            "s2",
+            "s3"
+          ]
+        }
+      ]
+    }
+  ],
+  "transitions": []
+}
