@@ -87,6 +87,16 @@ describe('gridOf', () => {
     expect(grid({ template: ['header header', '. main'] })).toMatchObject({ rowTracks: ['auto', '1fr'] });
   });
 
+  it('leaves out of a line\'s default a cell that spans the whole grid that way (FA P5.8a)', () => {
+    expect(grid({ template: ['header header', 'aside main'] })).toMatchObject({ columns: ['25%', '1fr'], rowTracks: ['auto', '1fr'] });
+    expect(grid({ template: ['header header', 'nav main'] })).toMatchObject({ columns: ['22%', '1fr'], rowTracks: ['auto', '1fr'] });
+    expect(grid({ template: ['header header', 'nav main', 'footer footer'] })).toMatchObject({ columns: ['22%', '1fr'], rowTracks: ['auto', '1fr', 'auto'] });
+    // A nav that spans every row takes no part in a row's default; the header beside it still does.
+    expect(grid({ template: ['nav header', 'nav main'] })).toMatchObject({ columns: ['22%', '1fr'], rowTracks: ['auto', '1fr'] });
+    // A cell that spans only part of the width still counts.
+    expect(grid({ template: ['header header main', 'aside left main'] })).toMatchObject({ columns: ['1fr', '1fr', '1fr'] });
+  });
+
   it('lets a roles override change a default', () => {
     expect(gridOf({ template: ['agenda main'] }, { agenda: 'nav' }, where).columns).toEqual(['22%', '1fr']);
     expect(gridOf({ template: ['header', 'main'] }, { header: 'section' }, where).rowTracks).toEqual(['1fr', '1fr']);

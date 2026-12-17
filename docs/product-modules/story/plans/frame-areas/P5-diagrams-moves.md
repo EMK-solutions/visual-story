@@ -671,6 +671,14 @@ Two open points of P5.4, decided by the lead after P5.6:
 - Acceptance: the script prints `ok` for all eight; `pnpm --filter @visual-flow/story test typecheck` pass (`gallery-entries.test.ts` reads the new versions); by hand: both stories in *Frame areas* beside their old use cases, every key picture and step looked at (screenshots).
 - Parallel: no.
 
+### [x] P5.8a Role default tracks ignore cells that span the grid
+
+Decided by the lead in P5.8: in D6 (default tracks by role, view's grid only), a cell whose area spans every column (a header or footer across the whole width) takes no part in its column's default, and one that spans every row none in its row's. `["header header", "aside main"]` then gives the aside its 25% and `["header header", "nav main"]` the nav its 22% without `columns`; before, the header in the same column made both `1fr`.
+
+- Files: `packages/story-core/src/areas/tracks.ts` (`defaultTracks`, `spanning`).
+- Tests: `area-templates.test.ts` (header over aside or nav, with a footer, a nav that spans every row beside a header, a cell that spans only part of the width still counts).
+- Acceptance: as P5.1; no stored project changes (the P4 stories and stories 8 and 9 compile to the same files).
+
 ### [ ] P5.8 Stories 5 and 10 (walkthrough, compact look, `lit`, a camera zoom)
 
 - Implementer: opus.

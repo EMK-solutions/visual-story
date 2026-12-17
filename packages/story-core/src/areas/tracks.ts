@@ -95,9 +95,24 @@ function defaultTrack(names: readonly string[], roles: Readonly<Record<string, A
   return first !== undefined && tracks.every((track) => track === first) ? first : '1fr';
 }
 
-/** D6: tracks by role for a grid that gives none. */
+/** The names that fill a whole line of the grid in one direction: every cell of some row (`across`) or of some column. */
+function spanning(rows: readonly (readonly string[])[], across: boolean): Set<string> {
+  const columnCount = rows[0]?.length ?? 0;
+  const lines = across ? rows : Array.from({ length: columnCount }, (_, column) => rows.map((row) => row[column] ?? '.'));
+  return new Set(lines.flatMap((line) => (line.length > 0 && line[0] !== '.' && line.every((name) => name === line[0]) ? [line[0] as string] : [])));
+}
+
+/**
+ * D6: tracks by role for a grid that gives none. A cell whose area spans every column (a header or footer across the
+ * whole width) takes no part in its column's default, and one that spans every row none in its row's (FA P5.8a), so
+ * `["header header", "aside main"]` gives the aside its 25%.
+ */
 export function defaultTracks(rows: readonly (readonly string[])[], roles: Readonly<Record<string, AreaRole>> | undefined): { columns: AreaTrack[]; rows: AreaTrack[] } {
   const columnCount = rows[0]?.length ?? 0;
-  const columns = Array.from({ length: columnCount }, (_, column) => defaultTrack(rows.map((row) => row[column] ?? '.'), roles, (role) => ROLE_FACTS[role].defaultColumn));
-  return { columns, rows: rows.map((row) => defaultTrack(row, roles, (role) => ROLE_FACTS[role].defaultRow)) };
+  const wide = spanning(rows, true);
+  const tall = spanning(rows, false);
+  const columns = Array.from({ length: columnCount }, (_, column) =>
+    defaultTrack(rows.map((row) => row[column] ?? '.').filter((name) => !wide.has(name)), roles, (role) => ROLE_FACTS[role].defaultColumn),
+  );
+  return { columns, rows: rows.map((row) => defaultTrack(row.filter((name) => !tall.has(name)), roles, (role) => ROLE_FACTS[role].defaultRow)) };
 }
