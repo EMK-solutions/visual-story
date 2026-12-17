@@ -74,3 +74,32 @@ describe('designFaults', () => {
     expect(faults.join(' ')).toContain('"scene: its words"');
   });
 });
+
+describe('designFaults: footer text (D13)', () => {
+  const FOOTER = { x: 80, y: 900, width: 1760, height: 100 };
+  const MAIN = { x: 80, y: 80, width: 1760, height: 780 };
+  const note = { id: 'note', content: { kind: 'text', text: 'Source: survey 2026' } };
+
+  /** One picture whose stored areas put `note` in the given leaf and the title and card in the other. */
+  function withAreas(noteIn: 'footer' | 'main', height: number): Project {
+    const project = story([text('title', 'Nine days'), card, note], [{ states: { title: box(160, 100, 1600, 160), card: box(560, 300, 800, 560), note: box(160, 920, 1200, height) } }]);
+    const leaves = [
+      { name: 'main', role: 'main' as const, level: 1 as const, box: MAIN, ids: noteIn === 'main' ? ['title', 'card', 'note'] : ['title', 'card'] },
+      { name: 'footer', role: 'footer' as const, level: 1 as const, box: FOOTER, ids: noteIn === 'footer' ? ['note'] : [] },
+    ];
+    const snapshots = project.story.snapshots.map((snapshot) => ({ ...snapshot, areas: leaves }));
+    return { ...project, story: { ...project.story, snapshots } };
+  }
+
+  it('lets a text 60 high stand in a footer', () => {
+    expect(designFaults(withAreas('footer', 60))).toEqual([]);
+  });
+
+  it('names a footer text below 56 in its own line', () => {
+    expect(designFaults(withAreas('footer', 50))).toEqual(['Picture "P1": footer text too small to read: "note" (50). A text box in a footer must be at least 56 high as seen.']);
+  });
+
+  it('keeps the usual message for a text 60 high in main', () => {
+    expect(designFaults(withAreas('main', 60))).toEqual([expect.stringContaining('Picture "P1": text too small to read: "note" (60). A text box must be at least 80 high')]);
+  });
+});

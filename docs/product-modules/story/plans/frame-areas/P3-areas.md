@@ -1,6 +1,6 @@
 # P3 — Areas engine
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -760,7 +760,7 @@ None of these names is exported today (checked: `index.ts` exports the unrelated
 - Acceptance: `pnpm --filter @visual-flow/story-core test`, `typecheck`; `pnpm --filter @visual-flow/story test`; `pnpm --silent --filter @visual-flow/story exec tsx scripts/box-demos.ts` and then `git status apps/story/src/components/box-demos/` shows no change (free answers v1 compile byte for byte as before).
 - Parallel: no.
 
-### [ ] P3.8 Checks per area, public API and docs
+### [x] P3.8 Checks per area, public API and docs
 - Files:
   - `packages/story-core/src/areas/checks.ts` (create): `AREA_CHECK_LIMITS`, `areaFaults`.
   - `packages/story-core/src/free/design-faults.ts` (change): `DESIGN_LIMITS.smallTextHeight: 56` (with a comment), footer texts by D13; every other message unchanged.

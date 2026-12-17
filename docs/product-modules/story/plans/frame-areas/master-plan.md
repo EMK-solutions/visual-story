@@ -76,7 +76,7 @@ Steps:
 
 ### P3 — Areas engine
 
-- Status: in progress
+- Status: in review
 - Phase file: `P3-areas.md`
 - Delivery: branch `feat/frame-areas-p3` from `dev` after P2, plan worktree
 - Detail: needed · Review: opus · Implementer: opus
@@ -138,3 +138,4 @@ None.
 - 2026-12-17 · P0 · done · concept, terms, names, plan (#56)
 - 2026-12-17 · P1 · done · map kind `map-region`, old `region` still loads (#57)
 - 2026-12-17 · P2 · done · free helpers in `story-core/src/free/`, `reveal` and `slots` with old names read (#58)
+- 2026-12-17 · P3 · in review · areas engine in `story-core/src/areas/` (grid, roles, tracks with `auto`, contents, keep or replace, backdrops, dividers, `Snapshot.areas`, checks); free scenes take pictures with areas; box demos unchanged

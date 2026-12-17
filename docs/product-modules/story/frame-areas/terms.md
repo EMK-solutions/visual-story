@@ -10,7 +10,7 @@ These words are for the model's guide, the docs and the code alike. Where HTML o
 | Term | Meaning | Defined in |
 |---|---|---|
 | **Project, story, scene, beat, speech segment** | The story structure | [AGENTS.md glossary](../../../../AGENTS.md#glossary), [ADR-002](../../../technical-architecture/adr-002-story-engine.md) |
-| **Snapshot** | One still: a box per element, an optional camera. `key` (a stop) or `interim` | `types.ts` |
+| **Snapshot** | One still: a box per element, an optional camera. `key` (a stop) or `interim`. A picture with areas stores them, measured, in `Snapshot.areas` (name, role, level, parent, box, and on a leaf the ids it holds); the player ignores them | `types.ts` |
 | **Picture** | A key snapshot as the author or the model describes it, before code measures it. After measuring it is a snapshot | [ADR-003](../../../technical-architecture/adr-003-key-snapshot-picture.md) |
 | **Element** | Something seen, with a stable id across pictures | `types.ts` |
 | **View** | The camera window of a picture: the part of the world the frame shows | `Snapshot.camera` |
@@ -21,7 +21,10 @@ These words are for the model's guide, the docs and the code alike. Where HTML o
 | Term | Meaning | HTML or CSS analogue |
 |---|---|---|
 | **Area** | A named rectangle of the view. Either a **leaf area**, which holds elements, or a split area, which holds a grid of areas | grid area (`grid-template-areas`) |
-| **Area grid** | How an area (or the whole view) is split: `template` (rows of names), `columns`, `rows`, `gap` | `display: grid` with `grid-template-areas` |
+| **Area name** | Lower case letters and digits, words joined by `-` (`aside-l`, `now`, `q3-plan`), at most 32 characters, unique in a picture | grid area name |
+| **Area grid** | How an area (or the whole view) is split: `template` (rows of names; `.` is an empty cell), `columns`, `rows`, `gap`, and `divider` (a thin line in each column gap where the areas on its two sides differ) | `display: grid` with `grid-template-areas` |
+| **Margin** | Space between the view's edge and its areas: 80 design pixels unless `margin` says otherwise. It and `gap` scale with the view, so they look the same at any zoom | `padding` |
+| **Backdrop** | A flat panel the engine draws behind an area its `show` names. `show: { "header": false }` stops one that would be kept | `background` |
 | **Area tree** | All the areas of one picture, at most 3 levels deep | the DOM tree of the layout boxes |
 | **Level** | 1 is the split of the view, 2 a split inside a level-1 area, 3 a split inside a level-2 area | nesting depth |
 | **Role** | What an area is for. It comes from the area's name (below) and tells the engine how to treat it | semantic element (`<header>`, `<main>`…) |
@@ -45,7 +48,7 @@ The role is the area's name when the name is a role word, or the word before its
 | **`main`** | The largest area | What the picture is about | replaces its content from picture to picture (not listed → leaves); targets it when the camera zooms without a target; checks that one element leads |
 | **`aside`** | A column at the left or right edge (`aside-l`, `aside-r` when there are two) | Context: the topic being explained, items already covered, a legend | keeps its content; gives an element that moves in the compact look (icon and short label); is the target of `walkthrough` |
 | **`nav`** | A column or a row at an edge | The agenda: one entry per scene or chapter | keeps its content; lights the entry of the current scene by itself; anchors it to the view |
-| **`footer`** | A thin row at the bottom | A source, a date, a page topic, a logo | keeps its content; allows smaller type than the usual minimum; anchors it to the view; is the target of `pin` |
+| **`footer`** | A thin row at the bottom | A source, a date, a page topic, a logo | keeps its content; allows smaller type than the usual minimum (a text box 56 high as seen instead of 80); anchors it to the view; is the target of `pin` |
 | **`section`** | Any other named area: a column, a row, a cell | Part of the content: `now`, `next`, `before`, `after`, `inputs` | replaces its content like `main`; follows reading order for `build` (rows top to bottom, then left to right) |
 
 Candidates for later, not in the first version: `caption` (words under a figure that move with it), `legend` (a key that follows its map or chart), `figure` (an area for one visual and its caption).

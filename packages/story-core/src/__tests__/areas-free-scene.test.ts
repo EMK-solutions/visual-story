@@ -204,3 +204,11 @@ describe('free scenes with areas: drawn parts, chain, faults', () => {
     expect(faults).toContain('Snapshot "p1": "contents" needs "areas": name the areas of the picture first.');
   });
 });
+
+describe('free scenes with areas: checks per area', () => {
+  it('returns the empty-area fault of a picture whose main holds nothing', () => {
+    const written = scene([{ id: 'p1', areas: HEADER_MAIN, contents: { header: { ids: ['title'] } }, states: { a: { x: 600, y: 300, width: 600, height: 600, opacity: 1 } } }]);
+    const { faults } = assembleFreeScene(written, segments, 'areas');
+    expect(faults).toContain('Picture "p1": the area "main" is empty. A main replaces what it held: place elements in it, or leave the area out.');
+  });
+});
