@@ -1,0 +1,54 @@
+import type { ElementState } from '../types';
+import { areaMoveTiming, backdropSwapTiming } from '../areas/move-timing';
+import type { ResolvedPicture } from '../areas/picture';
+import type { RevealSpec } from './reveal';
+import { helperTiming, readStagger, staggerTiming, type Helpers } from './moves';
+
+type Json = Record<string, unknown>;
+const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** One snapshot with its helpers applied: its own picture, and the pictures of its reveal steps before it. */
+export interface ExpandedSnapshot {
+  pictures: Json[];
+  reveal: RevealSpec | null;
+  helpers: Helpers;
+  /** Its areas measured; null for a picture without areas. */
+  picture: ResolvedPicture | null;
+  faults: string[];
+}
+
+export const hasHelpers = (helpers: Helpers): boolean => helpers.slots.length > 0;
+const hasAreas = (one: ExpandedSnapshot | undefined): boolean => one !== undefined && one.picture !== null && one.picture.faults.length === 0;
+
+/**
+ * The moves into pictures with the timing their helpers give, and the moves with a `stagger`, timed by it
+ * (its path too); what the model wrote for an element wins. Also the snapshots whose move a helper timed.
+ */
+export function timedTransitions(
+  transitions: Json[],
+  done: ReadonlyMap<string, ExpandedSnapshot>,
+  pictures: ReadonlyMap<string, Record<string, ElementState>>,
+  known: ReadonlySet<string>,
+): { transitions: Json[]; staggered: string[]; faults: string[] } {
+  const faults: string[] = [];
+  const staggered: string[] = [];
+  const timed = transitions.map((entry) => {
+    const { stagger: staggerField, ...transition } = entry;
+    const spec = readStagger(staggerField, `Transition "${String(entry.id)}": stagger`, known, faults);
+    const into = done.get(String(transition.toSnapshotId));
+    const before = pictures.get(String(transition.fromSnapshotId));
+    const after = pictures.get(String(transition.toSnapshotId));
+    // D11: between two pictures with areas, and only without a stagger.
+    const from = done.get(String(transition.fromSnapshotId));
+    const derived = !spec && hasAreas(from) && hasAreas(into);
+    if (!before || !after || ((!into || !hasHelpers(into.helpers)) && !spec && !derived)) return transition;
+    if (spec) staggered.push(String(transition.toSnapshotId));
+    const own = isRecord(transition.timing) ? transition.timing : {};
+    const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
+    const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
+    const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
+    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped } : {}), ...helped, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
+    return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
+  });
+  return { transitions: timed, staggered, faults };
+}

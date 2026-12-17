@@ -1,6 +1,5 @@
 import { DEMO_FRAME, type Element, type ElementState } from '../types';
 import { REVEAL_ONE_BY_ONE, REVEAL_TOGETHER, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
-import { areaMoveTiming, backdropSwapTiming } from '../areas/move-timing';
 import { resolvePicture, withExplicitBoxes, type ResolvedPicture } from '../areas/picture';
 import type { Box } from '../verbs/arrange';
 import { expandCards, type ScriptElement } from '../verbs/cards';
@@ -8,8 +7,10 @@ import { withChildren } from '../verbs/children';
 import { arranged, readArrange, type KnownSizes } from './arrange';
 import { expandPanels } from './panel';
 import { readRenamedField } from './aliases';
-import { readReveal, splitBeats, stepId, waiting, type RevealSpec } from './reveal';
-import { helperElements, helperTiming, readHelpers, readStagger, staggerTiming, withHelpers, type Helpers } from './moves';
+import { readReveal, splitBeats } from './reveal';
+import { helperElements, readHelpers, withHelpers } from './moves';
+import { stepPictures } from './steps';
+import { hasHelpers, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
 
 /**
@@ -65,16 +66,6 @@ function placed(states: Record<string, ElementState>, places: ReadonlyMap<string
   return next;
 }
 
-/** One snapshot with its helpers applied: its own picture, and the pictures of its reveal steps before it. */
-interface ExpandedSnapshot {
-  pictures: Json[];
-  reveal: RevealSpec | null;
-  helpers: Helpers;
-  /** Its areas measured; null for a picture without areas. */
-  picture: ResolvedPicture | null;
-  faults: string[];
-}
-
 /** Where a snapshot stands among the pictures with areas: the one before it (D9) and what the engine drew so far (D12). */
 interface Chain {
   before: ResolvedPicture | undefined;
@@ -122,65 +113,6 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   if (faults.length > 0 || reveal.reveal === null) return { pictures: [{ ...rest, states: whole }], reveal: null, helpers, picture: area, faults };
   const placedIds = [...specs.flatMap((spec) => spec.ids), ...(area?.leafOf.keys() ?? [])];
   return { pictures: [...stepPictures(rest, reveal.reveal, placedIds, whole, picture), { ...rest, states: whole }], reveal: reveal.reveal, helpers, picture: area, faults };
-}
-
-const hasHelpers = (helpers: Helpers): boolean => helpers.slots.length > 0;
-const hasAreas = (one: ExpandedSnapshot | undefined): boolean => one !== undefined && one.picture !== null && one.picture.faults.length === 0;
-
-/**
- * The moves into pictures with the timing their helpers give, and the moves with a `stagger`, timed by it
- * (its path too); what the model wrote for an element wins. Also the snapshots whose move a helper timed.
- */
-function timedTransitions(
-  transitions: Json[],
-  done: ReadonlyMap<string, ExpandedSnapshot>,
-  pictures: ReadonlyMap<string, Record<string, ElementState>>,
-  known: ReadonlySet<string>,
-): { transitions: Json[]; staggered: string[]; faults: string[] } {
-  const faults: string[] = [];
-  const staggered: string[] = [];
-  const timed = transitions.map((entry) => {
-    const { stagger: staggerField, ...transition } = entry;
-    const spec = readStagger(staggerField, `Transition "${String(entry.id)}": stagger`, known, faults);
-    const into = done.get(String(transition.toSnapshotId));
-    const before = pictures.get(String(transition.fromSnapshotId));
-    const after = pictures.get(String(transition.toSnapshotId));
-    // D11: between two pictures with areas, and only without a stagger.
-    const from = done.get(String(transition.fromSnapshotId));
-    const derived = !spec && hasAreas(from) && hasAreas(into);
-    if (!before || !after || ((!into || !hasHelpers(into.helpers)) && !spec && !derived)) return transition;
-    if (spec) staggered.push(String(transition.toSnapshotId));
-    const own = isRecord(transition.timing) ? transition.timing : {};
-    const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
-    const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
-    const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
-    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped } : {}), ...helped, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
-    return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
-  });
-  return { transitions: timed, staggered, faults };
-}
-
-/** The pictures of steps 1 to n−1: what has arrived stands (made room for, with `reflow`), the rest waits unseen. */
-function stepPictures(
-  snapshot: Json,
-  reveal: RevealSpec,
-  placedIds: readonly string[],
-  whole: Record<string, ElementState>,
-  picture: (shown?: ReadonlySet<string>) => Record<string, ElementState>,
-): Json[] {
-  const arrangedIds = new Set(placedIds);
-  const building = new Set(reveal.steps.flat());
-  return reveal.steps.slice(0, -1).map((_, index) => {
-    const arrived = new Set(reveal.steps.slice(0, index + 1).flat());
-    const shown = new Set([...arrangedIds].filter((id) => !building.has(id) || arrived.has(id)));
-    const base = reveal.reflow ? picture(shown) : whole;
-    const states = { ...base };
-    for (const id of building) {
-      if (arrived.has(id) || !whole[id]) continue;
-      states[id] = waiting(whole[id], reveal.enter);
-    }
-    return { ...snapshot, id: stepId(String(snapshot.id), index + 1), title: `${String(snapshot.title ?? snapshot.id)} (${index + 1}/${reveal.steps.length})`, kind: 'interim', states };
-  });
 }
 
 /** A free scene with its helpers turned into plain project parts. */

@@ -108,8 +108,9 @@ Steps:
 
 ### P5 — Diagrams, move presets, view anchor; reference set, part 2
 
-- Status: todo
+- Status: in progress
 - Delivery: branch `feat/frame-areas-p5`
+- Phase file: `P5-diagrams-moves.md`
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
