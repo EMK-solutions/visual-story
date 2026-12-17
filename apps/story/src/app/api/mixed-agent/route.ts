@@ -5,7 +5,8 @@ import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/
 import { devOnly } from '@/lib/server/dev-only';
 import { isKnownIcon } from '@/lib/server/icons';
 import { guideVersion } from '@/lib/server/guide';
-import { DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide, MIXED_VARIANTS, scriptRequest } from '@/lib/server/mixed-guide';
+import { guideSettingsField, retryNote, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
+import { DEFAULT_GUIDE_SETTINGS, loadMixedGuide, MIXED_VARIANTS, scriptRequest } from '@/lib/server/mixed-guide';
 import { assembleMixedProject, type MixedMode } from '@/lib/server/mixed-story';
 import { costOf, createChat, type ModelChoice } from '@/lib/server/models';
 
@@ -21,20 +22,9 @@ const body = z
     /** The author's expected style, in a few words. */
     style: z.string().trim().min(1).max(400).optional(),
     /** Parts of the `l0` guide chosen for this run; omitted ones are the defaults. */
-    guide: z
-      .object({
-        style: z.enum(GUIDE_PARTS.style).optional(),
-        pace: z.enum(GUIDE_PARTS.pace).optional(),
-        colours: z.enum(GUIDE_PARTS.colours).optional(),
-        author: z.string().trim().min(1).max(2000).optional(),
-      })
-      .strict()
-      .optional(),
+    guide: guideSettingsField,
     /** The author's scenes: what each should show, and the segments it speaks (1-based). */
-    scenes: z
-      .array(z.object({ title: z.string().trim().min(1).max(200), description: z.string().max(3000), first: z.number().int().min(1), last: z.number().int().min(1) }).strict())
-      .max(12)
-      .optional(),
+    scenes: scenesField,
     /** Notes on an earlier answer: the model revises that answer. */
     revise: z.object({ answer: z.string().min(2).max(400000), notes: z.string().trim().min(1).max(12000) }).strict().optional(),
     /**
@@ -72,8 +62,6 @@ async function askAbout(choice: ModelChoice, messages: ChatMessage[], answer: st
   return { question, reply, costUsd: costOf(choice, usage) };
 }
 
-const retryNote = (faults: readonly string[]): string => `## Faults of your last answer\n\n${faults.join('\n')}\n\nFix them and answer with the whole corrected JSON object, nothing else.`;
-
 const reviseNote = (notes: string): string =>
   `## A designer looked at the pictures of your story\n\n${notes.trim()}\n\nRevise the story so that every note is fixed, keeping what works. You may change the way of any scene. Answer with the whole corrected JSON object, nothing else.`;
 
@@ -97,7 +85,7 @@ export async function POST(request: NextRequest) {
   const started = Date.now();
   const segments: FreeSegment[] = parsed.data.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
   const scenes = parsed.data.scenes ?? [];
-  if (scenes.some((scene, index) => scene.first > scene.last || scene.last > segments.length || scene.first !== (index === 0 ? 1 : (scenes[index - 1]?.last ?? 0) + 1)) || (scenes.length > 0 && scenes.at(-1)?.last !== segments.length)) {
+  if (!scenesInOrder(scenes, segments.length)) {
     return NextResponse.json({ error: 'The scenes must take the segments in order, from the first to the last.' }, { status: 400 });
   }
   try {

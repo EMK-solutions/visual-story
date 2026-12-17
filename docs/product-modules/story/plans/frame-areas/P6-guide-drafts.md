@@ -293,7 +293,7 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 - Acceptance: `pnpm --filter @visual-flow/story typecheck test` pass. By hand (lead): start the plan worktree's server (`pnpm -C C:/EMK-Dev/VisualStory-frame-areas/apps/story exec next dev --port 3021`, or the launch entry `story-frame-areas`); `GET http://localhost:3021/api/models` shows OpenAI with a key; `git status` shows no `.env*` file in the worktree. Commit: `feat(story): a worktree reads the main checkout's model keys (FA P6.2a)`.
 - Parallel: yes (with P6.1).
 
-### [ ] P6.2b The v3 route
+### [x] P6.2b The v3 route
 
 - Implementer: sonnet.
 - Files:
