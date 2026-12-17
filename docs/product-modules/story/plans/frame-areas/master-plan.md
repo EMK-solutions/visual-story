@@ -76,7 +76,7 @@ Steps:
 
 ### P3 — Areas engine
 
-- Status: todo
+- Status: in progress
 - Phase file: `P3-areas.md`
 - Delivery: branch `feat/frame-areas-p3` from `dev` after P2, plan worktree
 - Detail: needed · Review: opus · Implementer: opus
