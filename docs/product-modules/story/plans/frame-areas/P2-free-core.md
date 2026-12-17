@@ -1,6 +1,6 @@
 # P2 — Free helpers into story-core, with v3 names
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -316,3 +316,10 @@ Out of scope: a `reveal` written as spec v2's string (`"one by one"`), the arran
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+**Round 1.** Findings 1-10 of the review, and the lead's decisions on them, fixed in `fix(story): review fixes for the free helpers in story-core (FA P2.fix)`:
+
+- 1 (blocking): a v3 field (`reveal`, `slots`) whose value is not an object counts as not written (no fault; the old name is read as before). Before P2 a stray key of that name was dropped silently, and P2 changes no behaviour. `build: null` and a bad `fill` keep their faults.
+- 2: the key-frame inspector (`frame-motion.ts`, `frame-origins.ts`, `FrameInspector.tsx`) reads `reveal` then `build` through `readRenamedField` (exported from story-core); the line is labelled `reveal:`.
+- Nits: `Extract` type of `written` in `reveal.ts`; `open` dropped from the `choreographed` comment; root `AGENTS.md` test paths reordered; blank line and weak assertion in `free-assemble.test.ts`; `fill` renamed `spec` in `moves.ts`.
+- 10: `frame-areas/migration.md` skipped because P0 is not merged; noted for the PR body.

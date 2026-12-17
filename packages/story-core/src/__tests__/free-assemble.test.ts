@@ -34,7 +34,6 @@ describe('freeSegments', () => {
       { id: 's2', text: 'This year we sold 90.' },
     ]);
   });
-
 });
 
 describe('assembleFreeProject', () => {
@@ -113,7 +112,7 @@ describe('assembleFreeScene', () => {
   it('returns the assembly faults when the scene is not a valid project', () => {
     const result = assembleFreeScene(sceneOf({ beats: [{ id: 'b1', snapshotId: 'p9', speechSegmentId: 's1' }] }), one, 'x');
     expect(result.project).toBeNull();
-    expect(result.faults.length).toBeGreaterThan(0);
+    expect(result.faults[0]).toContain('Invalid project');
   });
 
   it('puts options.palette and options.icons into the project', () => {

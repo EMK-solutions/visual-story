@@ -69,6 +69,18 @@ describe('free answers under the old and the new names', () => {
     expect(expandFreeScene(scene([{ build: steps, reveal: steps }])).faults).toContain('Snapshot "p1": write "reveal" only; "build" is its old name.');
   });
 
+  it('does not count a reveal that is not an object as written', () => {
+    expect(expandFreeScene(scene([{ reveal: null }])).faults).toEqual([]);
+    expect(expandFreeScene(scene([{ reveal: 'one-by-one' }])).faults).toEqual([]);
+    expect(expandFreeScene(scene([{ reveal: 3 }])).faults).toEqual([]);
+  });
+
+  it('reads build when reveal is null', () => {
+    const out = expandFreeScene(scene([{ build: { steps: ['a', 'b'] }, reveal: null }], { id: 'b1', snapshotId: 'p1', speechSegmentId: 's1', moreSegmentIds: ['s2'] }));
+    expect(out.faults).toEqual([]);
+    expect(out.scene.snapshots as Json[]).toHaveLength(2);
+  });
+
   it('keeps none of the helper fields in the expanded snapshots', () => {
     const spec = { ids: seats, area };
     const expanded = [

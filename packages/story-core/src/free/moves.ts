@@ -61,7 +61,7 @@ export interface Helpers {
   slots: SlotsSpec[];
 }
 
-export const placeholderId = (fill: Pick<SlotsSpec, 'name'>, slot: number): string => `${fill.name}--slot-${slot}`;
+export const placeholderId = (spec: Pick<SlotsSpec, 'name'>, slot: number): string => `${spec.name}--slot-${slot}`;
 
 function readSlots(entry: unknown, at: string, known: ReadonlySet<string>, faults: string[]): SlotsSpec | null {
   if (!isRecord(entry)) return faults.push(`${at} must be an object.`), null;
@@ -137,26 +137,26 @@ export function helperElements(snapshots: readonly Json[], known: ReadonlySet<st
   const out = new Map<string, Json>();
   for (const snapshot of snapshots) {
     const { helpers } = readHelpers(snapshot, '', known);
-    for (const fill of helpers.slots) {
-      if (!fill.placeholders) continue;
-      for (let slot = 1; slot <= fill.capacity; slot += 1) {
-        const id = placeholderId(fill, slot);
-        out.set(id, { id, tone: fill.placeholderTone, content: { kind: 'shape', shape: 'rounded' } });
+    for (const spec of helpers.slots) {
+      if (!spec.placeholders) continue;
+      for (let slot = 1; slot <= spec.capacity; slot += 1) {
+        const id = placeholderId(spec, slot);
+        out.set(id, { id, tone: spec.placeholderTone, content: { kind: 'shape', shape: 'rounded' } });
       }
     }
   }
   return [...out.values()];
 }
 
-/** Slots of one shape in a grid over the area, each centred in its cell, in the order they fill. */
-function slotBoxes(area: Box, fill: Pick<SlotsSpec, 'capacity' | 'gap' | 'columns' | 'aspect' | 'order'>): Box[] {
-  const count = fill.capacity;
-  const columns = Math.max(1, Math.min(count, fill.columns ?? Math.ceil(Math.sqrt(count))));
+/** Slots of one shape in a grid over the area, each centred in its cell, in the order they spec. */
+function slotBoxes(area: Box, spec: Pick<SlotsSpec, 'capacity' | 'gap' | 'columns' | 'aspect' | 'order'>): Box[] {
+  const count = spec.capacity;
+  const columns = Math.max(1, Math.min(count, spec.columns ?? Math.ceil(Math.sqrt(count))));
   const rows = Math.ceil(count / columns);
   // The whole grid, so that a column filled from the top finds its cells when the last row is short.
-  const grid = cells({ layout: 'grid', area, gap: fill.gap, columns }, rows * columns);
-  const at = (index: number): Box => (fill.order === 'columns' ? grid[(index % rows) * columns + Math.floor(index / rows)] : grid[index]) as Box;
-  return Array.from({ length: count }, (_, index) => shaped(at(index), fill.aspect));
+  const grid = cells({ layout: 'grid', area, gap: spec.gap, columns }, rows * columns);
+  const at = (index: number): Box => (spec.order === 'columns' ? grid[(index % rows) * columns + Math.floor(index / rows)] : grid[index]) as Box;
+  return Array.from({ length: count }, (_, index) => shaped(at(index), spec.aspect));
 }
 
 /** The largest box of that width ÷ height in the cell, centred; the cell itself for `cell`. */
@@ -174,18 +174,18 @@ const inset = (box: Box, by: number): Box => {
 const written = (states: States, id: string): boolean => typeof states[id]?.x === 'number';
 const boxOf = (state: ElementState | undefined): Box | undefined => (state ? { x: state.x, y: state.y, width: state.width, height: state.height } : undefined);
 
-function applySlots(fill: SlotsSpec, model: States, next: States): void {
-  const container = fill.in ? boxOf(next[fill.in]) : undefined;
-  const area = fill.area ?? (container ? inset(container, fill.padding) : undefined);
+function applySlots(spec: SlotsSpec, model: States, next: States): void {
+  const container = spec.in ? boxOf(next[spec.in]) : undefined;
+  const area = spec.area ?? (container ? inset(container, spec.padding) : undefined);
   if (!area) return;
-  const boxes = slotBoxes(area, fill);
+  const boxes = slotBoxes(area, spec);
   boxes.forEach((box, index) => {
-    if (fill.placeholders) next[placeholderId(fill, index + 1)] = { ...box, opacity: 1 };
-    const id = fill.ids[index];
+    if (spec.placeholders) next[placeholderId(spec, index + 1)] = { ...box, opacity: 1 };
+    const id = spec.ids[index];
     if (!id) return;
-    const place = inset(box, fill.inset);
-    const shown = index < fill.count;
-    const waiting = !shown && fill.enter === 'grow' && model[id]?.opacity === undefined ? grownFrom({ ...place, opacity: 0 }) : place;
+    const place = inset(box, spec.inset);
+    const shown = index < spec.count;
+    const waiting = !shown && spec.enter === 'grow' && model[id]?.opacity === undefined ? grownFrom({ ...place, opacity: 0 }) : place;
     next[id] = { ...waiting, ...model[id], ...(written(model, id) ? {} : waiting), opacity: model[id]?.opacity ?? (shown ? 1 : 0) };
   });
 }
@@ -193,7 +193,7 @@ function applySlots(fill: SlotsSpec, model: States, next: States): void {
 /** The states of a picture with its slots applied, on top of what arrange placed. */
 export function withHelpers(helpers: Helpers, model: States, arrangedStates: States): States {
   const next = { ...arrangedStates };
-  for (const fill of helpers.slots) applySlots(fill, model, next);
+  for (const spec of helpers.slots) applySlots(spec, model, next);
   return next;
 }
 
@@ -218,9 +218,9 @@ function moved(before: ElementState | undefined, after: ElementState | undefined
 /** The timing the helpers of a picture give the move into it, from the picture before it. */
 export function helperTiming(helpers: Helpers, before: States, after: States): Timing {
   let timing: Timing = {};
-  for (const fill of helpers.slots) {
-    const arriving = fill.ids.filter((id) => seen(after[id]) && !seen(before[id]));
-    const slotsArriving = Array.from({ length: fill.capacity }, (_, index) => placeholderId(fill, index + 1)).filter((id) => seen(after[id]) && !seen(before[id]));
+  for (const spec of helpers.slots) {
+    const arriving = spec.ids.filter((id) => seen(after[id]) && !seen(before[id]));
+    const slotsArriving = Array.from({ length: spec.capacity }, (_, index) => placeholderId(spec, index + 1)).filter((id) => seen(after[id]) && !seen(before[id]));
     timing = { ...timing, ...Object.fromEntries(slotsArriving.map((id) => [id, { start: 0, end: 0.3 }])), ...stagger(arriving, slotsArriving.length > 0 ? 0.25 : 0.05, 1) };
   }
   return timing;

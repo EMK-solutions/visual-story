@@ -1,4 +1,4 @@
-import type { ElementState, Project, Snapshot } from '@visual-flow/story-core';
+import { readRenamedField, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
 import { keySnapshotIds, type FrameOrigin } from './frame-origins';
 
 /**
@@ -77,8 +77,9 @@ function cameraMove(from: Snapshot | undefined, to: Snapshot): FrameMotion['came
 
 function writtenBuild(origin: FrameOrigin | undefined): FrameMotion['build'] {
   if (origin?.mode !== 'free') return null;
-  const source = origin.source as { snapshot?: { build?: { steps?: unknown; enter?: unknown } } } | null;
-  const build = source?.snapshot?.build;
-  if (!build || !Array.isArray(build.steps)) return null;
+  const source = origin.source as { snapshot?: Record<string, unknown> } | null;
+  const written = source?.snapshot ? readRenamedField(source.snapshot, 'reveal', '').value : undefined;
+  const build = written as { steps?: unknown; enter?: unknown } | null | undefined;
+  if (!build || typeof build !== 'object' || !Array.isArray(build.steps)) return null;
   return { steps: build.steps.length, enter: typeof build.enter === 'string' ? build.enter : 'rise' };
 }

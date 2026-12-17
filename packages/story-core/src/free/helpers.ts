@@ -23,7 +23,7 @@ const list = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(is
 export interface ExpandedScene {
   scene: Json;
   faults: string[];
-  /** Snapshots whose move into them a move helper timed (`slots`, `open` or the `stagger` of the transition). */
+  /** Snapshots whose move into them a move helper timed (`slots` or the `stagger` of the transition). */
   choreographed?: string[];
 }
 

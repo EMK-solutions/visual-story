@@ -1,4 +1,4 @@
-import type { Element, Project, StoryboardSpec } from '@visual-flow/story-core';
+import { readRenamedField, type Element, type Project, type StoryboardSpec } from '@visual-flow/story-core';
 
 /**
  * What the pictures of a story were made from, for the player's inspector:
@@ -90,8 +90,9 @@ function mixedOrigins(project: Project, answer: unknown): Map<string, FrameOrigi
       const ownId = id.replace(MIXED_PREFIX, '');
       const snapshot = snapshots.find((each) => isRecord(each) && each.id === ownId);
       if (!isRecord(snapshot)) continue;
-      // Shown: in its states, placed by its arrange, or brought in by its build.
-      const shown = new Set([...(isRecord(snapshot.states) ? Object.keys(snapshot.states) : []), ...writtenIds(snapshot.arrange), ...(isRecord(snapshot.build) ? writtenIds(snapshot.build.steps) : [])]);
+      // Shown: in its states, placed by its arrange, or brought in by its reveal (or build).
+      const revealed = readRenamedField(snapshot, 'reveal', '').value;
+      const shown = new Set([...(isRecord(snapshot.states) ? Object.keys(snapshot.states) : []), ...writtenIds(snapshot.arrange), ...(isRecord(revealed) ? writtenIds(revealed.steps) : [])]);
       const used = elements.filter((element) => isRecord(element) && typeof element.id === 'string' && shown.has(element.id));
       origins.set(id, { mode: 'free', scene: number, sceneTitle, source: { snapshot, elements: used } });
     }

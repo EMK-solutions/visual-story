@@ -23,7 +23,7 @@ type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** The reveal of a snapshot, or the faults that make it unusable. */
-export function readReveal(value: unknown, where: string, known: ReadonlySet<string>, written: WrittenName = 'reveal'): { reveal: RevealSpec | null; faults: string[] } {
+export function readReveal(value: unknown, where: string, known: ReadonlySet<string>, written: Extract<WrittenName, 'reveal' | 'build'> = 'reveal'): { reveal: RevealSpec | null; faults: string[] } {
   if (value === undefined) return { reveal: null, faults: [] };
   const at = `${where}: ${written}`;
   if (!isRecord(value) || !Array.isArray(value.steps)) return { reveal: null, faults: [`${at} must be { "steps": [ … ] }.`] };
