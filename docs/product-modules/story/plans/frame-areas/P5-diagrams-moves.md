@@ -443,7 +443,7 @@ Exercises: `nav-main` with a header, `walkthrough` into a `nav`, the compact loo
 
 - `title`: "Launch review". Scenes `overview` "Three parts" (b1), `audience` "Audience" (b2), `message` "Message" (b3), `ask` "Ask" (b4).
 - Template `chapter`: `{ "tone": "primary", "content": { "kind": "panel", "width": 480, "height": 300, "paper": "dark", "children": [ icon `icon` `{{icon}}` shape `rounded` box (170, 24, 140, 140); text `name` "{{name}}" title, center, box (20, 180, 440, 90) ] } }`.
-- Elements: `title` text "Launch review" (left); chapters (`chapter`): `audience` ("Audience", `lucide:flag`), `message` ("Message", `lucide:users`), `ask` ("Ask", `lucide:check`); notes, each `{ "kind": "text", "style": "title", "align": "center", "lines": 2 }`: `audience-note` "Team leads who present the same update every week", `message-note` "The change, the date, and what the team does next", `ask-note` "One action per person, and the date it is due".
+- Elements: `title` text "Launch review" (left); chapters (`chapter`): `audience` ("Audience", `lucide:users`), `message` ("Message", `lucide:message-square`; review round 1: the two icons were swapped in meaning), `ask` ("Ask", `lucide:check`); notes, each `{ "kind": "text", "style": "title", "align": "center", "lines": 2 }`: `audience-note` "Team leads who present the same update every week", `message-note` "The change, the date, and what the team does next", `ask-note` "One action per person, and the date it is due".
 - Areas of `p2` to `p4`: `{ "template": ["header header", "nav main"] }` (nav 22%, header `auto`, by D6).
 
 | Picture | Beat | Areas | Contents and fields |
@@ -505,7 +505,7 @@ Words (`cinematic/place-with-route`, 14 segments by `freeSegments`): s1 "Every m
 
 Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s; m3→h1 2.0 s; h1→h2 1.2 s; h2→h3 1.6 s; h3→h4 2.2 s; h4→h5 1.6 s; h5→h6 1.4 s; h6→c1 1.6 s; c1→c2 1.4 s. The moves between pictures without areas and into `h1` have no derived windows (D11 needs areas at both ends): their default timing is what the player does today.
 
-**As built (P5.10, with the lead's decisions in *Review*):** `t1` to `t3` write their own `timing` (t1: the parcels 0 to 0.5, packing 0.5 to 1; t2: the parcels 0 to 0.35, packing 0.3 to 0.8, finding 0.6 to 1; t3: the morning texts 0 to 0.35). The hall pictures' areas are `{ "template": ["header", "."], "rows": ["auto", "1fr"], "show": { "header": {} } }`, so the header has a backdrop (`header--area`, anchored with the title). `END` is (1240, 600, 1200 × 675). The person walks the route's corners through five interim pictures: `t7` (h4→h5) via `h4-stairs` (person at (2240, 1180), `way-screws` drawn 0.041, camera `END`, 0.3 s) and `h4-up` ((2240, 600), 0.47, camera (1240, 160), 0.8 s), then 0.8 s into h5; `t8` (h5→h6) via `h5-step` ((1525, 640), `way-home` 0.012, `UP`, 0.2 s), `h5-stairs` ((2270, 640), 0.231, (1240, 160), 0.6 s), `h5-down` ((2270, 1220), 0.402, `END`, 0.5 s), then 1.0 s into h6. Knob: the way up the stairs (x 2240) and down (x 2270) ran through the cable and its label, so `cable` moved to (2010, 860, 150 × 150) and `cable-label` to (1965, 1005, 240 × 110) (x −100, −70; width −20%), which cleared "2 crossings of cable-label x person" and "2 crossings of cable x person".
+**As built (P5.10, with the lead's decisions in *Review*):** `t1` to `t3` write their own `timing` (t1: the parcels 0 to 0.5, packing 0.5 to 1; t2: the parcels 0 to 0.35, packing 0.3 to 0.8, finding 0.6 to 1; t3: the morning texts 0 to 0.35). The hall pictures' areas are `{ "template": ["header", "."], "rows": ["auto", "1fr"], "show": { "header": {} } }`, so the header has a backdrop (`header--area`, anchored with the title). `END` is (1240, 600, 1200 × 675). The person walks the route's corners through five interim pictures: `t7` (h4→h5) via `h4-stairs` (person at (2240, 1180), `way-screws` drawn 0.041, camera `END`, 0.3 s) and `h4-up` ((2240, 600), 0.47, camera (1240, 160), 0.8 s), then 0.8 s into h5; `t8` (h5→h6) via `h5-step` ((1525, 640), `way-home` 0.012, `UP`, 0.2 s), `h5-stairs` ((2270, 640), 0.231, (1240, 160), 0.6 s), `h5-down` ((2270, 1220), 0.402, `END`, 0.5 s), then 1.0 s into h6. Knob: the way up the stairs (x 2240) and down (x 2270) ran through the cable and its label, so `cable` moved to (2010, 860, 150 × 150) and `cable-label` to (1965, 1005, 240 × 110) (x −100, −70; width −20%), which cleared "2 crossings of cable-label x person" and "2 crossings of cable x person". Review round 1: the check of texts that overlap found the lane's title "Ground floor" under `door` and `same-shelf`, and `cable-label` stood on the last shelf; `door` moved to (140, 800), `same-shelf` to (300, 800), and `cable-label` to (1965, 720, 240 × 100), above the shelf.
 
 ## Steps
 
@@ -794,6 +794,37 @@ Decided by the lead in P5.10 (fault C of story 12, and a nit): in the hall tour,
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Review round 1
+
+Status stays *in review*. Findings of the reviewer, the lead's decision on each, and the fix.
+
+**Blocking**
+
+- **B1. Malformed answers threw** instead of faulting: a `via` that is not a list, or entries without a `snapshotId` (`areas/anchor-fields.ts`), a state or `states` that is `null` (`free/steps.ts` `countOnce`, `areas/fade.ts`). Decision: guard them; a malformed answer gives the same `Invalid project` fault as on dev and never throws. Fixed in P5.fix1: `viaStops` skips what is not a stop, `countOnce` and `fadedStates` skip what is not a record; `free-malformed.test.ts` has one test per failing input.
+- **B2. The motion check missed real crossings** (P5.10a): it skipped every crossing with an anchored element, also when the anchored element moved on screen or the camera stayed. Decision: skip only when the two cameras differ, the anchored element is at the same place on screen at both ends (within 1 design px) and the world element's box is unchanged. Fixed in P5.fix1 (`motion-lint.ts` `isUnderView`); two tests in `motion-lint.test.ts`: an anchored element that moves on screen through a still world element counts, with and without a camera move. Also nit 7: the dead branch is gone, the anchored set is computed once, one `stateAt` per time.
+- **B3. An anchored header was drawn under world elements** the world passed through (the player's z order is by kind and size). Decision (a): the player draws elements with `anchor: "view"` and their parts in a layer above every world element, keeping the order inside each layer. Fixed in P5.fix2 (`apps/story/src/components/view-layer.ts`, `Stage.tsx`, `view-layer.test.ts`); F4, the ADR-008 addendum, the README and `storyline-playback.md` say so.
+
+**Nits**
+
+1. A camera that does not keep the frame's shape was accepted. Now a fault of free answers: `a camera keeps the frame's shape (height = width × 9/16); this one is W × H.`, tolerance 1 (`free/still-faults.ts`, P5.fix1). No stored answer faults.
+2. Diagram lines in a move with a `stagger` drew in the move's last 40%, before their end arrived. Now a line that enters takes the later window of its two ends, one that leaves the earlier; lines between `reveal` steps draw in the last 40% of the step, after their newer end arrives (`staggeredLineTiming`, `timedStepMoves`, P5.fix1). The step projects of stories 8 and 9 changed for it.
+3. Dividers were not anchored, nor a kept `aside`. Now dividers are anchored like backdrops, and in a move that changes the camera the elements of a leaf the second picture keeps from the first (D8, any keeping role) are anchored (`keptAcross`, P5.fix1). Tests: a divider and a kept aside stand still on screen.
+4. A panel whose first text has `lines: 2` was made compact and cut. Now it is not compact (`compactSize` returns null).
+5. `pin` named ids without checking them. Now `pin names elements that do not exist: x.` and `pin the panel "goal", not its part "goal-name".`
+6. An element named like a text version (`title--text-2`) collided with it. Now a reserved-name fault, as D12.
+7. See B2.
+8. The *Risks* text on G9 is corrected: it applies to every `reveal`, also with `build` and without areas; stored answers are unaffected.
+9. The import rule names `../camera`; `resolvePicture` is split under 50 lines. Nothing was added to `types.ts`.
+
+**Traps (section 3 of the review).** A field written in the wrong place or misspelt was dropped without a word. Now snapshots, transitions, elements and staggers have a list of known fields (`free/fields.ts`, P5.fix3); any other field is a fault that says where a field of spec v3 belongs or which field a misspelling means. Every key of the stored answers (v2 use cases, the twelve frame-area answers, the box demos) is on the list.
+
+**Pictures**
+
+- **V1. Texts on texts in story 12.** Decision: a design check of every still, key and interim: a text that covers more than 20% of the smaller box of another seen text or icon (not two parts of one panel, not a part and its parent; a lane's title counts as a text) is a fault `texts overlap: "a" and "b"` (`free/still-faults.ts`, P5.fix4). Over the 132 stored projects only `fa-place-route` faulted (the lane title "Ground floor" under `door` in 13 pictures, and under `same-shelf` in *The same shelf*); its layout is fixed (story 12, *As built*), and `cable-label` stands above the last shelf instead of on it.
+- **V2. Story 10's chapter icons were swapped in meaning.** `audience` (and its note) is now `lucide:users`, `message` (and its note) `lucide:message-square` (P5.fix4).
+
+**Fix commits:** P5.fix1 robustness and checks, P5.fix2 the view layer, P5.fix3 unknown fields, P5.fix4 texts that overlap and the stories.
 
 ### Notes: lead decisions for story 12 (P5.10)
 

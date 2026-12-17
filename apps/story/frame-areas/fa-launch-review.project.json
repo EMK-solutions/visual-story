@@ -28,7 +28,7 @@
         "id": "audience--icon",
         "content": {
           "kind": "icon",
-          "icon": "lucide:flag",
+          "icon": "lucide:users",
           "shape": "rounded"
         },
         "parentId": "audience"
@@ -54,7 +54,7 @@
         "id": "message--icon",
         "content": {
           "kind": "icon",
-          "icon": "lucide:users",
+          "icon": "lucide:message-square",
           "shape": "rounded"
         },
         "parentId": "message"
@@ -106,7 +106,7 @@
         "id": "audience-note--icon",
         "content": {
           "kind": "icon",
-          "icon": "lucide:flag",
+          "icon": "lucide:users",
           "shape": "rounded"
         },
         "parentId": "audience-note"
@@ -133,7 +133,7 @@
         "id": "message-note--icon",
         "content": {
           "kind": "icon",
-          "icon": "lucide:users",
+          "icon": "lucide:message-square",
           "shape": "rounded"
         },
         "parentId": "message-note"

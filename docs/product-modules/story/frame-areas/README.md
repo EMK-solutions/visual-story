@@ -254,6 +254,8 @@ Phase P3 of the [plan](../plans/frame-areas/master-plan.md) built the engine in 
 
 **Fields a free answer may write** (review of P5, `free/fields.ts`): snapshots, transitions, elements and a transition's `stagger` have a list of known fields. Any other field is a fault instead of being dropped without a word: a field of spec v3 written in the wrong place says where it belongs (`"show" belongs inside "areas".`, `"stagger" belongs on a transition.`, `"anchor" belongs on an element.`), a misspelling names the field it means (`"dims" is not a field of a snapshot; did you mean "dim"?`).
 
+**Checks of every still** (review of P5, `free/still-faults.ts`): in every picture of a free answer, key or interim, a camera keeps the frame's shape (`a camera keeps the frame's shape (height = width × 9/16); this one is 960 × 720.`, within 1 unit), and no text covers more than 20% of the smaller box of another seen text or icon (`texts overlap: "door" and "hall".`); two parts of one panel, and a part and its parent, do not count, and a lane's title counts as a text in the lane's top left corner.
+
 **Not built:** named columns for `header-columns` (G5): the guide says to write the grid when columns keep their names (`["header header header", "now next later"]`). The camera `zoom` preset and the check that one element leads in `main` wait for the guide (P6); the stories write their camera.
 
 **The reference set, part 2** (P5): rows 5, 6, 8, 9, 10 and 12 (`fa-genetics`, `fa-keep-goal`, `fa-food-bank-history`, `fa-org-chart`, `fa-launch-review`, `fa-place-route`), beside part 1 in the player and the gallery. Row 10 speaks words of its own (`apps/story/frame-areas/fa-launch-review.narration.md`) and has no gallery version.

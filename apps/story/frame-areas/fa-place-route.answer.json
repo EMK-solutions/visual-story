@@ -469,7 +469,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -558,7 +558,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -593,9 +593,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -691,7 +691,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -726,9 +726,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -839,7 +839,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -874,9 +874,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -995,7 +995,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -1030,9 +1030,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -1159,7 +1159,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -1194,9 +1194,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -1323,7 +1323,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -1358,9 +1358,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -1487,7 +1487,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -1522,9 +1522,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -1659,7 +1659,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -1694,9 +1694,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -1831,7 +1831,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -1866,9 +1866,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -2003,7 +2003,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -2038,9 +2038,9 @@
         },
         "cable-label": {
           "x": 1965,
-          "y": 1005,
+          "y": 720,
           "width": 240,
-          "height": 110,
+          "height": 100,
           "opacity": 1
         },
         "screws-label": {
@@ -2183,7 +2183,7 @@
         },
         "door": {
           "x": 140,
-          "y": 740,
+          "y": 800,
           "width": 240,
           "height": 110,
           "opacity": 1
@@ -2340,7 +2340,7 @@
         },
         "same-shelf": {
           "x": 300,
-          "y": 760,
+          "y": 800,
           "width": 600,
           "height": 140,
           "opacity": 1

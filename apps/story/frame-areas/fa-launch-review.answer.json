@@ -98,7 +98,7 @@
       "use": "chapter",
       "with": {
         "name": "Audience",
-        "icon": "lucide:flag"
+        "icon": "lucide:users"
       }
     },
     {
@@ -106,7 +106,7 @@
       "use": "chapter",
       "with": {
         "name": "Message",
-        "icon": "lucide:users"
+        "icon": "lucide:message-square"
       }
     },
     {
@@ -122,7 +122,7 @@
       "use": "note",
       "with": {
         "words": "Team leads who present the same update every week",
-        "icon": "lucide:flag"
+        "icon": "lucide:users"
       }
     },
     {
@@ -130,7 +130,7 @@
       "use": "note",
       "with": {
         "words": "The change, the date, and what the team does next",
-        "icon": "lucide:users"
+        "icon": "lucide:message-square"
       }
     },
     {
