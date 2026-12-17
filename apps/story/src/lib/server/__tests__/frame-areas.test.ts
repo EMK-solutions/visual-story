@@ -118,6 +118,20 @@ const EXPECTED: Record<FrameAreaId, Expected> = {
     levels: 1,
     anchored: [],
   },
+  'fa-keep-goal': {
+    keys: ['p1', 'p2', 'p3', 'p4', 'p5'],
+    scenes: [
+      ['goal', 1, 1],
+      ['sources', 2, 5],
+    ],
+    kept: [
+      { id: 'sources-title', from: 'p2', to: 'p5' },
+      { id: 'goal', from: 'p2', to: 'p5' },
+    ],
+    drawn: [],
+    levels: 1,
+    anchored: ['sources-title', 'goal'],
+  },
 };
 
 const compiled = new Map<FrameAreaId, Promise<Awaited<ReturnType<typeof compileFrameAreaStory>>>>();
@@ -578,5 +592,41 @@ describe('Launch review (fa-launch-review)', () => {
     const story = FRAME_AREA_STORIES['fa-launch-review'];
     expect(story.gallery).toBeUndefined();
     expect(story.words).toBe('frame-areas/fa-launch-review.narration.md');
+  });
+});
+
+describe('Goal stays visible (fa-keep-goal)', () => {
+  const project = frameAreaStory('fa-keep-goal');
+  const KEYS = ['p2', 'p3', 'p4', 'p5'];
+
+  it('pins the goal to the footer, compact, from p2 to p5', () => {
+    for (const key of KEYS) {
+      expect(snapshotOf(project, key).areas?.find((area) => area.name === 'footer')?.ids, key).toEqual(['goal']);
+      expect(seenIn(project, key, 'goal')?.height ?? 0, key).toBeCloseTo(110, 0);
+    }
+  });
+
+  it('anchors the header and the footer, never a source', () => {
+    for (const id of ['schools', 'companies', 'donors']) expect(project.story.elements.find((element) => element.id === id)?.anchor, id).toBeUndefined();
+  });
+
+  it('lets the sources that leave go where they are', () => {
+    for (const id of ['companies', 'donors']) expect(stateOf(project, 'p3', id), `${id} in p3`).toBeUndefined();
+    expect(stateOf(project, 'p4', 'schools')).toBeUndefined();
+  });
+
+  it('moves the camera from source to source, each centred on its box in p2', () => {
+    for (const [key, id] of [['p3', 'schools'], ['p4', 'companies'], ['p5', 'donors']] as const) {
+      const camera = snapshotOf(project, key).camera;
+      const box = stateOf(project, 'p2', id);
+      expect(camera?.width, key).toBe(1280);
+      expect((box?.x ?? 0) + (box?.width ?? 0) / 2).toBeCloseTo((camera?.x ?? 0) + (camera?.width ?? 0) / 2, -1);
+      expect((box?.y ?? 0) + (box?.height ?? 0) / 2).toBeCloseTo((camera?.y ?? 0) + (camera?.height ?? 0) / 2, -1);
+    }
+  });
+
+  it('shows both old use cases beside it in the player', () => {
+    const section = PLAYER_SECTIONS.find((one) => one.title === 'Frame areas');
+    expect(section?.groups.find((group) => group.title === 'Goal stays visible')?.items).toEqual(['fa-keep-goal', 'kl3-06-move-on-keep-goal', 'kl2-17-leftovers-logo-corner']);
   });
 });

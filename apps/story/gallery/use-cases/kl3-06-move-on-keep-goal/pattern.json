@@ -27,6 +27,13 @@
       "style": "cinematic",
       "file": "layouts-first-gpt-6.2-sol.project.json",
       "source": "gpt-6.2-sol, mixed-run layouts-first, test-runs/mixed/kl3-06-move-on-keep-goal-layouts-first-gpt-6.2-sol-2026-12-15T17-21-06.078Z.json"
+    },
+    {
+      "id": "v3-hand",
+      "label": "v3, by hand (frame areas)",
+      "style": "guided",
+      "fixture": "fa-keep-goal",
+      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-keep-goal.answer.json (FA P5)"
     }
   ]
 }

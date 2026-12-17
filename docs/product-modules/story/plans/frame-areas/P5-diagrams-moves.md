@@ -476,6 +476,8 @@ Words (`use-cases/kl3-06-move-on-keep-goal`): s1 "Our goal: plant ten thousand t
 
 Transitions: `t1` p1→p2 1.6 s; `t2` p2→p3, `t3` p3→p4, `t4` p4→p5 1.4 s each.
 
+**As built (P5.9):** cameras `C3` = (−283, 180, 1280 × 720), `C4` = (320, 180, 1280 × 720), `C5` = (923, 180, 1280 × 720), centred on `schools`' (80, 355, 555 × 370), `companies`' (683, 355, 555 × 370) and `donors`' (1285, 355, 555 × 370) boxes in `p2`. No knob changed.
+
 ### Story 12: A place with a route (`fa-place-route`, row 12)
 
 Words (`cinematic/place-with-route`, 14 segments by `freeSegments`): s1 "Every morning, our warehouse in Basel sends out about 900 parcels." · s2 "Packing them takes two hours." · s3 "Finding the right items takes five." · s4 "That's why we looked at the shelves first," · s5 "and to see what we found there," · s6 "let's walk through one single order." · s7 "It has three items: a lamp, a cable and a box of screws." · s8 "The lamp is near the door." · s9 "The cable is at the other end of the hall." · s10 "And the screws are upstairs." · s11 "So one person walks 400 meters for one parcel." · s12 "If the three items stood side by side, it would be 40." · s13 "That's what we want to change:" · s14 "items that are often ordered together move to the same shelf." Exercises (F15): free pictures without areas; pictures whose only area is a header that stays and is anchored while the camera tours a hall written in `states`; `dim` without areas; paths drawn on.
@@ -700,7 +702,7 @@ Decided by the lead in P5.8: in D6 (default tracks by role, view's grid only), a
 - Acceptance: the script prints `ok` for all ten; by hand: Genetics zooms in while the title stands still and the other topics slide out of view; the topics then move one by one into the aside, smaller, Genetics lit; the launch review's chapters move into the rail and the lit one changes per scene. Screenshot every key picture and the middle of each camera move.
 - Parallel: no.
 
-### [ ] P5.9 Story 6 (pin to the footer, a camera tour, anchor)
+### [x] P5.9 Story 6 (pin to the footer, a camera tour, anchor)
 
 - Implementer: opus.
 - Files:
