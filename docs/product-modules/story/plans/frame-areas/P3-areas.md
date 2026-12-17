@@ -724,7 +724,7 @@ None of these names is exported today (checked: `index.ts` exports the unrelated
 - Acceptance: story-core `test` and `typecheck` pass.
 - Parallel: yes (after P3.1, with P3.2 to P3.4; touches only its two new files).
 
-### [ ] P3.6 One picture: keep or replace, backdrops and dividers, stored areas
+### [x] P3.6 One picture: keep or replace, backdrops and dividers, stored areas
 - Files:
   - `packages/story-core/src/areas/continuity.ts` (create): `withKept` (D8).
   - `packages/story-core/src/areas/drawn.ts` (create): `DrawnParts`, `drawnParts` (D12).
