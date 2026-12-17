@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { resolveWorldStates, type Element, type ElementState } from '@visual-flow/story-core';
-import { expandPanels } from '../free-panel';
-import { expandFreeScene } from '../free-helpers';
-import { assembleMixedProject } from '../mixed-story';
+import { assembleFreeScene } from '../free/assemble';
+import { expandFreeScene } from '../free/helpers';
+import { expandPanels } from '../free/panel';
+import { resolveWorldStates } from '../nesting';
+import type { Element, ElementState } from '../types';
 
 const camera = { x: 0, y: 0, width: 1920, height: 1080 };
 
@@ -99,9 +100,7 @@ describe('panels in a free scene', () => {
   it('assembles into a project whose pictures pass the checks', () => {
     const plans = ['starter', 'team', 'business'].map((id, index) => ({ ...plan, id, content: { kind: 'panel', preset: 'plan', name: id, price: `$${index * 10}`, features: ['Comments'] } }));
     const arrange = [{ ids: ['starter', 'team', 'business'], layout: 'row', area: { x: 120, y: 120, width: 1680, height: 840 }, gap: 60 }];
-    const answer = { scenes: [scene(plans, {}, { arrange })] };
-    const assembled = assembleMixedProject(answer, [{ id: 's1', text: 'Three plans, from free to business.' }], 'plans');
-    expect(assembled.faults).toEqual([]);
+    expect(assembleFreeScene(scene(plans, {}, { arrange }), [{ id: 's1', text: 'Three plans, from free to business.' }], 'plans').faults).toEqual([]);
   });
 });
 

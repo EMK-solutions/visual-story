@@ -117,7 +117,7 @@ Open technical points of the KL plan: "Open, for KL6" in [P4-tier1.md](./plans/k
 
 ## Free-scene helpers, later
 
-The helpers of a free scene (`fill`, `stagger`; [mixed-mode plan](./plans/mixed-mode/business-set-plan.md)) write boxes and timings a model would otherwise write by hand. Candidates, when stories show they are needed often:
+The helpers of a free scene (`slots`, was `fill`; `stagger`; [mixed-mode plan](./plans/mixed-mode/business-set-plan.md)) write boxes and timings a model would otherwise write by hand. Candidates, when stories show they are needed often:
 
 | Helper | What it would make | Options it needs | Status |
 |---|---|---|---|

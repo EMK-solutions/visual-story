@@ -1,0 +1,96 @@
+import { ProjectValidationError, parseProject } from '../load';
+import type { Project } from '../types';
+import { splitSegments } from '../voice/narration';
+import { freeFaults, type FreeSegment } from './faults';
+import { expandFreeScene } from './helpers';
+
+type Json = Record<string, unknown>;
+
+/** The words as numbered segments `s1` to `sN`. */
+export function freeSegments(words: string): FreeSegment[] {
+  return splitSegments(words).map(({ text }, index) => ({ id: `s${index + 1}`, text }));
+}
+
+export type FreeAssembly = { ok: true; project: Project } | { ok: false; faults: string[] };
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const KEYS = ['elements', 'snapshots', 'scenes', 'transitions'] as const;
+
+/** The text of a model reply as a value: a code fence is stripped; null when it is not JSON. */
+export function parseAnswer(text: string): unknown {
+  const trimmed = text.trim();
+  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/.exec(trimmed);
+  try {
+    return JSON.parse(fenced?.[1] ?? trimmed);
+  } catch {
+    return null;
+  }
+}
+
+function shapeFaults(answer: unknown): string[] {
+  if (!isRecord(answer)) return ['The answer is not one JSON object.'];
+  return KEYS.filter((key) => !Array.isArray(answer[key])).map((key) => `The answer has no "${key}" list.`);
+}
+
+/** Builds a schema-2 project around the model's answer and validates it. */
+export function assembleFreeProject(answer: unknown, segments: readonly FreeSegment[], id: string): FreeAssembly {
+  const faults = shapeFaults(answer);
+  if (faults.length > 0 || !isRecord(answer)) return { ok: false, faults };
+  const scenes = (answer.scenes as unknown[]).filter(isRecord);
+  const icons = isRecord(answer.icons) && Object.keys(answer.icons).length > 0 ? { assets: { icons: answer.icons } } : {};
+  try {
+    const project = parseProject({
+      schemaVersion: 2,
+      frame: { aspectRatio: '16:9', designWidth: 1920, designHeight: 1080 },
+      ...(isRecord(answer.palette) ? { theme: { palette: answer.palette } } : {}),
+      ...icons,
+      speech: { segments: segments.map(({ id: segmentId, text }) => ({ id: segmentId, text })) },
+      story: {
+        id,
+        elements: answer.elements,
+        snapshots: answer.snapshots,
+        sceneIds: scenes.map((scene) => scene.id),
+        scenes: Object.fromEntries(scenes.map((scene) => [String(scene.id), scene])),
+        transitions: answer.transitions,
+      },
+    });
+    return { ok: true, project };
+  } catch (error) {
+    if (error instanceof ProjectValidationError) return { ok: false, faults: error.issues.slice(0, 30).map((issue) => `Invalid project: ${issue}`) };
+    return { ok: false, faults: ['The answer could not be read as a project.'] };
+  }
+}
+
+export interface FreeSceneOptions {
+  /** Templates known beyond the scene (the whole answer's); the scene's own `templates` win. */
+  templates?: Readonly<Json>;
+  /** The answer's tone colours, for `theme.palette`. */
+  palette?: Readonly<Json>;
+  /** The answer's own icons, for `assets.icons`. */
+  icons?: Readonly<Json>;
+}
+
+export interface FreeSceneAssembly {
+  project: Project | null;
+  /** Empty: the scene is done. */
+  faults: string[];
+}
+
+/** One free scene (elements, snapshots, beats, transitions, helpers) as a checked project of its own. */
+export function assembleFreeScene(written: Json, segments: readonly FreeSegment[], id: string, options: FreeSceneOptions = {}): FreeSceneAssembly {
+  // Templates written for the whole answer are known in every scene; a scene's own win.
+  const templates = { ...(options.templates ?? {}), ...(isRecord(written.templates) ? written.templates : {}) };
+  const { scene, faults, choreographed = [] } = expandFreeScene({ ...written, templates });
+  if (faults.length > 0) return { project: null, faults };
+  const piece = {
+    elements: scene.elements,
+    snapshots: scene.snapshots,
+    scenes: [{ id: 'main', title: typeof scene.title === 'string' ? scene.title : 'Scene', beats: scene.beats }],
+    transitions: scene.transitions ?? [],
+    ...(options.palette ? { palette: options.palette } : {}),
+    ...(options.icons ? { icons: options.icons } : {}),
+  };
+  const assembled = assembleFreeProject(piece, segments, id);
+  if (!assembled.ok) return { project: null, faults: assembled.faults };
+  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed)) };
+}

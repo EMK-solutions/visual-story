@@ -99,7 +99,7 @@ function motionLines(motion: FrameMotion): string[] {
   const move = motion.move;
   return [
     ...(move ? [`move: ${move.seconds} s, ease ${move.ease}, path ${move.path}${move.via > 0 ? `, through ${move.via} interim` : ''}${move.staggered > 0 ? `, ${move.staggered} elements staggered` : ''}`] : []),
-    ...(motion.build ? [`build: ${motion.build.steps} steps, each enters by ${motion.build.enter}`] : []),
+    ...(motion.build ? [`reveal: ${motion.build.steps} steps, each enters by ${motion.build.enter}`] : []),
     `camera: ${motion.camera}`,
     ...named('enter', motion.enters),
     ...named('leave', motion.exits),

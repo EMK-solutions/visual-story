@@ -1,4 +1,7 @@
-import { kindSpec, resolveWorldStates, textWidth, type Element, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
+import { kindSpec } from '../kinds';
+import { resolveWorldStates } from '../nesting';
+import type { Element, ElementState, Project, Snapshot } from '../types';
+import { textWidth } from '../verbs/children';
 
 /**
  * Picture checks that the author's G1 marks asked for (C3 to C5, C7), as faults a model gets back:

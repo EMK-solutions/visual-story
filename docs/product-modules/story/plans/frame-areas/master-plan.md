@@ -63,7 +63,7 @@ Steps:
 
 ### P2 — Free helpers into story-core, with v3 names
 
-- Status: todo
+- Status: done (#58)
 - Phase file: `P2-free-core.md`
 - Delivery: branch `feat/frame-areas-p2`, worktree `../VisualStory-free-core`, PR "refactor(story): free-scene helpers in story-core (FA P2)"; parallel to P0 and P1
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -137,3 +137,4 @@ None.
 
 - 2026-12-17 · P0 · done · concept, terms, names, plan (#56)
 - 2026-12-17 · P1 · done · map kind `map-region`, old `region` still loads (#57)
+- 2026-12-17 · P2 · done · free helpers in `story-core/src/free/`, `reveal` and `slots` with old names read (#58)

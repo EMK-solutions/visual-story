@@ -10,7 +10,7 @@
 | Version | What | From now on |
 |---|---|---|
 | **Spec v2** | Title and body regions, 13 layouts, `via`, `others`; compiled by `place` (`verbs/place*.ts`, `layouts/`) | Frozen: no new fields. Stored specs keep compiling; `replay.test.ts` and the spec tests keep running. The code stays where it is until v3 has replaced it in the lab and the runners; it may then move to `src/legacy/` in one commit of its own |
-| **Free answer v1** | Free scenes: boxes in world units, `arrange`, `build`, `fill`, `stagger`, templates, looks, drawings (`apps/story/src/lib/server/free-*.ts`) | Valid spec v3 (a picture without areas). The helpers move into story-core; their answers keep working |
+| **Free answer v1** | Free scenes: boxes in world units, `arrange`, `reveal` (was `build`), `slots` (was `fill`), `stagger`, templates, looks, drawings (`packages/story-core/src/free/` since FA P2; the old names still read) | Valid spec v3 (a picture without areas). The helpers move into story-core; their answers keep working |
 | **Mixed answer** | Scenes in `layouts` or `free` mode, joined in code (`mixed-story.ts`) | Kept for old runs. New drafts use spec v3, where one picture can be both |
 | **Spec v3** | Areas, roles, placement, move presets ([README](./README.md)) | The format for all new work |
 | **Project** (what plays) | Snapshots with boxes, transitions, speech | Unchanged, plus two optional fields: `Snapshot.areas`, `Element.anchor` |

@@ -1,14 +1,18 @@
-import { expandCards, withChildren, type Element, type ElementState, type ScriptElement } from '@visual-flow/story-core';
-import { arranged, readArrange, type Area, type ArrangeSpec, type KnownSizes } from './free-arrange';
-import { expandPanels } from './free-panel';
-import { readBuild, splitBeats, stepId, waiting, type BuildSpec } from './free-build';
-import { helperElements, helperTiming, readHelpers, readStagger, staggerTiming, withHelpers, type Helpers } from './free-moves';
-import { expandTemplates } from './free-templates';
+import type { Element, ElementState } from '../types';
+import type { Box } from '../verbs/arrange';
+import { expandCards, type ScriptElement } from '../verbs/cards';
+import { withChildren } from '../verbs/children';
+import { arranged, readArrange, type ArrangeSpec, type KnownSizes } from './arrange';
+import { expandPanels } from './panel';
+import { readRenamedField } from './aliases';
+import { readReveal, splitBeats, stepId, waiting, type RevealSpec } from './reveal';
+import { helperElements, helperTiming, readHelpers, readStagger, staggerTiming, withHelpers, type Helpers } from './moves';
+import { expandTemplates } from './templates';
 
 /**
  * The helpers a free scene may use, turned into plain project parts before it is assembled:
  * inline cards (`{ "kind": "card", "title": … }`) become a card and its parts; `arrange` places
- * elements; `build` brings the elements of one key snapshot in, step by step; every composite's
+ * elements; `reveal` brings the elements of one key snapshot in, step by step; every composite's
  * parts get their boxes inside it. A scene that uses none of them comes back as it was.
  */
 
@@ -19,14 +23,14 @@ const list = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(is
 export interface ExpandedScene {
   scene: Json;
   faults: string[];
-  /** Snapshots whose move into them a move helper timed (`fill`, `open` or the `stagger` of the transition). */
+  /** Snapshots whose move into them a move helper timed (`slots` or the `stagger` of the transition). */
   choreographed?: string[];
 }
 
 interface Expanded {
   elements: Element[];
   /** Panel children: their boxes as fractions of their panel. */
-  places: ReadonlyMap<string, Area>;
+  places: ReadonlyMap<string, Box>;
   sizes: KnownSizes;
   faults: string[];
 }
@@ -48,7 +52,7 @@ function expandedElements(scene: Json): Expanded {
 }
 
 /** Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay. */
-function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Area>, elements: readonly Element[]): Record<string, ElementState> {
+function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[]): Record<string, ElementState> {
   const next = { ...states };
   for (const element of elements) {
     const place = places.get(element.id);
@@ -58,10 +62,10 @@ function placed(states: Record<string, ElementState>, places: ReadonlyMap<string
   return next;
 }
 
-/** One snapshot with its helpers applied: its own picture, and the pictures of its build steps before it. */
+/** One snapshot with its helpers applied: its own picture, and the pictures of its reveal steps before it. */
 interface ExpandedSnapshot {
   pictures: Json[];
-  build: BuildSpec | null;
+  reveal: RevealSpec | null;
   helpers: Helpers;
   faults: string[];
 }
@@ -70,20 +74,21 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const { elements, places, sizes } = expanded;
   const where = `Snapshot "${String(snapshot.id)}"`;
   const arrange = readArrange(snapshot.arrange, where, known);
-  const build = readBuild(snapshot.build, where, known);
+  const read = readRenamedField(snapshot, 'reveal', where);
+  const reveal = readReveal(read.value, where, known, read.written);
   const { helpers, faults: helperFaults } = readHelpers(snapshot, where, known);
-  const faults = [...arrange.faults, ...build.faults, ...helperFaults];
-  const { arrange: _arrange, build: _build, fill: _fill, open: _open, move: _move, ...rest } = snapshot;
+  const faults = [...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults];
+  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, ...rest } = snapshot;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = arrange.specs;
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> =>
     withChildren(elements, placed(withHelpers(helpers, states, arranged(states, specs, elements, shown, sizes)), places, elements));
   const whole = picture();
-  if (faults.length > 0 || build.build === null) return { pictures: [{ ...rest, states: whole }], build: null, helpers, faults };
-  return { pictures: [...stepPictures(rest, build.build, arrange.specs, whole, picture), { ...rest, states: whole }], build: build.build, helpers, faults };
+  if (faults.length > 0 || reveal.reveal === null) return { pictures: [{ ...rest, states: whole }], reveal: null, helpers, faults };
+  return { pictures: [...stepPictures(rest, reveal.reveal, arrange.specs, whole, picture), { ...rest, states: whole }], reveal: reveal.reveal, helpers, faults };
 }
 
-const hasHelpers = (helpers: Helpers): boolean => helpers.fill.length > 0;
+const hasHelpers = (helpers: Helpers): boolean => helpers.slots.length > 0;
 
 /**
  * The moves into pictures with the timing their helpers give, and the moves with a `stagger`, timed by it
@@ -116,23 +121,23 @@ function timedTransitions(
 /** The pictures of steps 1 to n−1: what has arrived stands (made room for, with `reflow`), the rest waits unseen. */
 function stepPictures(
   snapshot: Json,
-  build: BuildSpec,
+  reveal: RevealSpec,
   specs: readonly ArrangeSpec[],
   whole: Record<string, ElementState>,
   picture: (shown?: ReadonlySet<string>) => Record<string, ElementState>,
 ): Json[] {
   const arrangedIds = new Set(specs.flatMap((spec) => spec.ids));
-  const building = new Set(build.steps.flat());
-  return build.steps.slice(0, -1).map((_, index) => {
-    const arrived = new Set(build.steps.slice(0, index + 1).flat());
+  const building = new Set(reveal.steps.flat());
+  return reveal.steps.slice(0, -1).map((_, index) => {
+    const arrived = new Set(reveal.steps.slice(0, index + 1).flat());
     const shown = new Set([...arrangedIds].filter((id) => !building.has(id) || arrived.has(id)));
-    const base = build.reflow ? picture(shown) : whole;
+    const base = reveal.reflow ? picture(shown) : whole;
     const states = { ...base };
     for (const id of building) {
       if (arrived.has(id) || !whole[id]) continue;
-      states[id] = waiting(whole[id], build.enter);
+      states[id] = waiting(whole[id], reveal.enter);
     }
-    return { ...snapshot, id: stepId(String(snapshot.id), index + 1), title: `${String(snapshot.title ?? snapshot.id)} (${index + 1}/${build.steps.length})`, kind: 'interim', states };
+    return { ...snapshot, id: stepId(String(snapshot.id), index + 1), title: `${String(snapshot.title ?? snapshot.id)} (${index + 1}/${reveal.steps.length})`, kind: 'interim', states };
   });
 }
 
@@ -176,8 +181,8 @@ export function expandFreeScene(scene: Json): ExpandedScene {
   faults.push(...timed.faults);
   let { transitions } = timed;
   for (const [id, one] of done) {
-    if (one.build === null) continue;
-    const split = splitBeats(id, one.build.steps.length, beats, transitions);
+    if (one.reveal === null) continue;
+    const split = splitBeats(id, one.reveal.steps.length, beats, transitions);
     faults.push(...split.faults);
     beats = split.beats;
     transitions = split.transitions;

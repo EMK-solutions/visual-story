@@ -75,6 +75,11 @@ describe('frameMotion', () => {
     expect(motion?.enters.filter((id) => motion.enters.includes(parents.get(id) ?? ''))).toEqual([]);
   });
 
+  it('reads the reveal the model wrote', () => {
+    const motion = frameMotion(project, keys[0] ?? '', free({ reveal: { steps: ['a', 'b', 'c'], enter: 'fade' } }));
+    expect(motion?.build).toEqual({ steps: 3, enter: 'fade' });
+  });
+
   it('reads the build the model wrote', () => {
     const motion = frameMotion(project, keys[0] ?? '', free({ build: { steps: ['a', ['b', 'c']], enter: 'grow' } }));
     expect(motion?.build).toEqual({ steps: 2, enter: 'grow' });

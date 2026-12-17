@@ -1,4 +1,5 @@
-import { cells, readArrange, type Area } from './free-arrange';
+import type { Box } from '../verbs/arrange';
+import { cells, readArrange } from './arrange';
 
 /**
  * Panels of a free scene: a piece of paper the model fills with any elements. A panel element
@@ -36,7 +37,7 @@ export interface Panels {
   /** Elements as the engine knows them: panels turned into a plate or group, children with `parentId`. */
   elements: Json[];
   /** Each panel child's box as fractions of its panel. */
-  places: Map<string, Area>;
+  places: Map<string, Box>;
   /** Each panel's units, for its proportions when it is arranged. */
   sizes: Map<string, { width: number; height: number }>;
   faults: string[];
@@ -44,7 +45,7 @@ export interface Panels {
 
 interface Child {
   element: Json;
-  box: Area | undefined;
+  box: Box | undefined;
 }
 
 /** Every panel of a scene's elements expanded; other elements pass as they are. */
@@ -110,15 +111,15 @@ function onPaper(element: Json, content: Json, paper: PanelPaper): Json {
   return element;
 }
 
-function areaOf(value: unknown): Area | undefined {
+function areaOf(value: unknown): Box | undefined {
   if (!isRecord(value)) return undefined;
   const { x, y, width, height } = value;
   return typeof x === 'number' && typeof y === 'number' && positive(width) !== undefined && positive(height) !== undefined ? { x, y, width: width as number, height: height as number } : undefined;
 }
 
 /** Boxes of the children a panel's own `arrange` places, in its units. */
-function innerArrange(id: string, value: unknown, children: readonly Child[], out: Panels): Map<string, Area> {
-  const boxes = new Map<string, Area>();
+function innerArrange(id: string, value: unknown, children: readonly Child[], out: Panels): Map<string, Box> {
+  const boxes = new Map<string, Box>();
   if (value === undefined) return boxes;
   const known = new Set(children.map((child) => String(child.element.id)));
   const { specs, faults } = readArrange(value, `Panel "${id}"`, known);
@@ -127,7 +128,7 @@ function innerArrange(id: string, value: unknown, children: readonly Child[], ou
   return boxes;
 }
 
-const textChild = (id: string, words: string, style: 'title' | 'caption', box: Area, align: 'left' | 'center' = 'left'): Child => ({ element: { id, content: { kind: 'text', text: words, style, align } }, box });
+const textChild = (id: string, words: string, style: 'title' | 'caption', box: Box, align: 'left' | 'center' = 'left'): Child => ({ element: { id, content: { kind: 'text', text: words, style, align } }, box });
 
 /** The ready-made children of a preset, laid out in the panel's units. */
 function presetChildren(id: string, preset: Preset, content: Json, size: { width: number; height: number }, tone: unknown): Child[] {
@@ -178,7 +179,7 @@ function itemChildren(id: string, content: Json, size: { width: number; height: 
   const caption = text(content.caption) ?? text(content.sublabel);
   // Beside the label the icon takes at most 45% of the width left, so a square panel keeps room for words.
   const iconSide = across ? Math.min(h - pad * 2, h * share, (w - pad * 3) * 0.45) : Math.min(w - pad * 2, h * share);
-  const icon = (box: Area): Child => ({ element: { id: `${id}--icon`, content: { kind: 'icon', icon: text(content.icon) ?? 'lucide:circle', shape } }, box });
+  const icon = (box: Box): Child => ({ element: { id: `${id}--icon`, content: { kind: 'icon', icon: text(content.icon) ?? 'lucide:circle', shape } }, box });
   if (across) {
     const iconBox = { x: side === 'right' ? pad : w - pad - iconSide, y: (h - iconSide) / 2, width: iconSide, height: iconSide };
     const words = { x: side === 'right' ? pad * 2 + iconSide : pad, y: pad, width: w - iconSide - pad * 3, height: h - pad * 2 };
@@ -191,8 +192,8 @@ function itemChildren(id: string, content: Json, size: { width: number; height: 
 }
 
 /** A label alone in the middle of its area, or a label over its sub-label. */
-function labelChildren(id: string, title: string, caption: string | undefined, area: Area, align: 'left' | 'center' | 'right'): Child[] {
-  const child = (part: string, words: string, style: 'title' | 'caption', box: Area): Child => ({ element: { id: `${id}--${part}`, content: { kind: 'text', text: words, style, align } }, box });
+function labelChildren(id: string, title: string, caption: string | undefined, area: Box, align: 'left' | 'center' | 'right'): Child[] {
+  const child = (part: string, words: string, style: 'title' | 'caption', box: Box): Child => ({ element: { id: `${id}--${part}`, content: { kind: 'text', text: words, style, align } }, box });
   if (!caption) return [child('title', title, 'title', { ...area, y: area.y + area.height * 0.2, height: area.height * 0.6 })];
   return [
     child('title', title, 'title', { ...area, height: area.height * 0.55 }),

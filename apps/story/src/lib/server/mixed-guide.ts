@@ -7,7 +7,7 @@ import { loadScriptSpecGuide } from './guide';
  * The system prompt of mixed mode: the frame (`mixed/mixed-guide.md`) with the advice of one
  * variant on choosing, then the spec guide for a given script (Part A) and the free guide without
  * its own answer format (Part B). The variant `l0` is a guide of its own (`mixed/l0/core.md` with parts chosen per run, `GUIDE_PARTS`):
- * free scenes only, with the building blocks, their limits and two helpers (`arrange`, `build`).
+ * free scenes only, with the building blocks, their limits and helpers (`arrange`, `reveal`, `slots`, `stagger`).
  */
 
 export const MIXED_VARIANTS = ['open', 'layouts-first', 'free-first', 'l0'] as const;

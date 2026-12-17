@@ -45,7 +45,7 @@ const PROVIDERS = ['anthropic', 'openai', 'google', 'ollama'];
 const HELPER_QUESTION = [
   'A question about the story you just wrote; do not change it.',
   'For each of these parts of the guide, say in one or two sentences whether you used it, and if not, why not:',
-  'the move helpers `fill`, `open` and `move`; the `item` preset of a panel; templates; the looks `corners`, `shadow`, `border`, `fill`.',
+  'the helpers `reveal`, `slots` and `stagger`; the `item` preset of a panel; templates; the looks `corners`, `shadow`, `border`, `fill`.',
   'When you did not use one, say which it was: the words did not call for it; you did not notice it; its fixed parts did not fit what you wanted (name the part);',
   'you preferred your own elements and timing (say what they give that the helper does not); or the guide was unclear (quote the unclear words).',
   'Be honest and specific.',

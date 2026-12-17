@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Project } from '@visual-flow/story-core';
-import { assembleFreeProject, freeSegments } from '../free-story';
-import { designFaults } from '../design-faults';
+import { assembleFreeProject, freeSegments } from '../free/assemble';
+import { designFaults } from '../free/design-faults';
+import type { Project } from '../types';
 
 const camera = { x: 0, y: 0, width: 1920, height: 1080 };
 type States = Record<string, { x: number; y: number; width: number; height: number; opacity: number }>;

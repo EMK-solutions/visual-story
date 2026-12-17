@@ -1,13 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import type { ChatMessage, Project } from '@visual-flow/story-core';
+import { parseAnswer, type ChatMessage, type FreeSegment, type Project } from '@visual-flow/story-core';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { devOnly } from '@/lib/server/dev-only';
 import { isKnownIcon } from '@/lib/server/icons';
 import { guideVersion } from '@/lib/server/guide';
 import { DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide, MIXED_VARIANTS, scriptRequest } from '@/lib/server/mixed-guide';
 import { assembleMixedProject, type MixedMode } from '@/lib/server/mixed-story';
-import { parseAnswer, type FreeSegment } from '@/lib/server/free-story';
 import { costOf, createChat, type ModelChoice } from '@/lib/server/models';
 
 const MAX_ATTEMPTS = 3;

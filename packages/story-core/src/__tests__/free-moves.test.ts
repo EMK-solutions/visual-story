@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { ElementState } from '@visual-flow/story-core';
-import { expandFreeScene } from '../free-helpers';
-import { readHelpers, readStagger, staggerTiming, type StaggerSpec } from '../free-moves';
+import type { ElementState } from '../types';
+import { expandFreeScene } from '../free/helpers';
+import { readHelpers, readStagger, staggerTiming, type StaggerSpec } from '../free/moves';
 
 const camera = { x: 0, y: 0, width: 1920, height: 1080 };
 type Json = Record<string, unknown>;
@@ -21,12 +21,12 @@ function scene(elements: Json[], snapshots: Json[]): Json {
 const statesOf = (expanded: Json, index: number): Record<string, ElementState> => ((expanded.snapshots as Json[])[index]?.states ?? {}) as Record<string, ElementState>;
 const timingOf = (expanded: Json, index: number): Record<string, { start: number; end: number }> => ((expanded.transitions as Json[])[index]?.timing ?? {}) as Record<string, { start: number; end: number }>;
 
-describe('fill', () => {
+describe('slots', () => {
   const seats = ['a', 'b', 'c', 'd'];
   const area = { x: 100, y: 100, width: 1000, height: 300 };
 
   it('puts the items in square slots with placeholders behind them, shows the first count, and brings the new ones in one by one', () => {
-    const { scene: out, faults, choreographed } = expandFreeScene(scene(seats.map(icon), [{ fill: { ids: seats, capacity: 6, count: 1, columns: 3, area } }, { fill: { ids: seats, capacity: 6, count: 3, columns: 3, area } }]));
+    const { scene: out, faults, choreographed } = expandFreeScene(scene(seats.map(icon), [{ slots: { ids: seats, capacity: 6, count: 1, columns: 3, area } }, { slots: { ids: seats, capacity: 6, count: 3, columns: 3, area } }]));
     expect(faults).toEqual([]);
     expect((out.elements as Json[]).slice(0, 6).map((element) => element.id)).toEqual(['a--slot-1', 'a--slot-2', 'a--slot-3', 'a--slot-4', 'a--slot-5', 'a--slot-6']);
     const second = statesOf(out, 1);
@@ -40,7 +40,7 @@ describe('fill', () => {
 
   it('draws no placeholders when asked, sets items inside their slot with an inset, and fills the box of a container', () => {
     const tray = { id: 'tray', content: { kind: 'shape', shape: 'rect' } };
-    const { scene: out, faults } = expandFreeScene(scene([tray, ...seats.map(icon)], [{ fill: { ids: seats, in: 'tray', padding: 50, placeholders: false, inset: 10, columns: 4 }, states: { tray: { x: 0, y: 0, width: 1000, height: 400, opacity: 1 } } }]));
+    const { scene: out, faults } = expandFreeScene(scene([tray, ...seats.map(icon)], [{ slots: { ids: seats, in: 'tray', padding: 50, placeholders: false, inset: 10, columns: 4 }, states: { tray: { x: 0, y: 0, width: 1000, height: 400, opacity: 1 } } }]));
     expect(faults).toEqual([]);
     expect((out.elements as Json[]).some((element) => String(element.id).includes('--slot-'))).toBe(false);
     const a = statesOf(out, 0).a;
@@ -50,31 +50,38 @@ describe('fill', () => {
   });
 
   it('keeps a box the model wrote', () => {
-    const { scene: out } = expandFreeScene(scene(seats.map(icon), [{ fill: { ids: seats, area }, states: { a: { x: 5, y: 6, width: 70, height: 70, opacity: 1 } } }]));
+    const { scene: out } = expandFreeScene(scene(seats.map(icon), [{ slots: { ids: seats, area }, states: { a: { x: 5, y: 6, width: 70, height: 70, opacity: 1 } } }]));
     expect(statesOf(out, 0).a).toMatchObject({ x: 5, y: 6, width: 70 });
   });
 
   it('makes slots of the shape asked for: wide cards, or the whole cell', () => {
     const cards = ['a', 'b', 'c', 'd', 'e', 'f'];
     const column = { x: 100, y: 100, width: 400, height: 800 };
-    const { scene: out, faults } = expandFreeScene(scene(cards.map(plate), [{ fill: { ids: cards, area: column, columns: 1, aspect: 3, gap: 20 } }]));
+    const { scene: out, faults } = expandFreeScene(scene(cards.map(plate), [{ slots: { ids: cards, area: column, columns: 1, aspect: 3, gap: 20 } }]));
     expect(faults).toEqual([]);
     const a = statesOf(out, 0)['a--slot-1'];
     // Six cells of 400 × 116.7 in one column: a card three times as wide as high takes the width, 400 × 133 would be too high, so 350 × 116.7.
     expect(a?.width).toBeCloseTo(350, 0);
     expect(a?.height).toBeCloseTo(116.7, 0);
-    const whole = expandFreeScene(scene(cards.map(plate), [{ fill: { ids: cards, area: column, columns: 1, aspect: 'cell', gap: 20 } }])).scene;
+    const whole = expandFreeScene(scene(cards.map(plate), [{ slots: { ids: cards, area: column, columns: 1, aspect: 'cell', gap: 20 } }])).scene;
     expect(statesOf(whole, 0)['a--slot-1']).toMatchObject({ x: 100, width: 400 });
   });
 
   it('fills column by column from the top, also when the last column is short', () => {
     const seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-    const { scene: out } = expandFreeScene(scene(seven.map(icon), [{ fill: { ids: seven, area: { x: 0, y: 0, width: 900, height: 900 }, columns: 3, order: 'columns', gap: 0 } }]));
+    const { scene: out } = expandFreeScene(scene(seven.map(icon), [{ slots: { ids: seven, area: { x: 0, y: 0, width: 900, height: 900 }, columns: 3, order: 'columns', gap: 0 } }]));
     const at = (id: string): [number, number] => [Math.round(statesOf(out, 0)[id]?.x ?? -1), Math.round(statesOf(out, 0)[id]?.y ?? -1)];
     expect(['a', 'b', 'c', 'd', 'g'].map(at)).toEqual([[0, 0], [0, 300], [0, 600], [300, 0], [600, 0]]);
   });
 
   it('names what is wrong', () => {
+    const shapes = readHelpers({ slots: { ids: ['a'], area, aspect: 0, order: 'diagonal' } }, 'Snapshot "p1"', new Set(['a']));
+    expect(shapes.faults).toEqual(['Snapshot "p1": slots: "aspect" must be a number from 0.1 to 20 (width ÷ height of a slot) or "cell".', 'Snapshot "p1": slots: "order" must be rows or columns.']);
+    const { faults } = readHelpers({ slots: { ids: ['x'] } }, 'Snapshot "p1"', new Set(['a']));
+    expect(faults).toEqual(['Snapshot "p1": slots names elements that do not exist: x.', 'Snapshot "p1": slots needs an "area" { "x", "y", "width", "height" } or "in": the id of its container.']);
+  });
+
+  it('still reads fill, its old name, and names it in faults', () => {
     const shapes = readHelpers({ fill: { ids: ['a'], area, aspect: 0, order: 'diagonal' } }, 'Snapshot "p1"', new Set(['a']));
     expect(shapes.faults).toEqual(['Snapshot "p1": fill: "aspect" must be a number from 0.1 to 20 (width ÷ height of a slot) or "cell".', 'Snapshot "p1": fill: "order" must be rows or columns.']);
     const { faults } = readHelpers({ fill: { ids: ['x'] } }, 'Snapshot "p1"', new Set(['a']));
