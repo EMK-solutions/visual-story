@@ -108,7 +108,7 @@ Steps:
 
 ### P5 — Diagrams, move presets, view anchor; reference set, part 2
 
-- Status: in review
+- Status: done
 - Delivery: branch `feat/frame-areas-p5`
 - Phase file: `P5-diagrams-moves.md`
 - Detail: needed · Review: opus · Implementer: opus
@@ -150,3 +150,4 @@ None.
 - 2026-12-17 · P3 · in review · areas engine in `story-core/src/areas/` (grid, roles, tracks with `auto`, contents, keep or replace, backdrops, dividers, `Snapshot.areas`, checks); free scenes take pictures with areas; box demos unchanged
 - 2026-12-17 · P4 · done · six reference stories in spec v3, player section *Frame areas*; review round 1 fixed
 - 2026-12-17 · P5 · in review · diagrams with their lines, the view anchor in the timeline, `dim` and `lit`, the compact look, `walkthrough`, `pin`, the title morph, gaps G2, G6, G7, G9 to G12 (G5 left to the guide), the title card, role tracks that ignore spanning cells, content under an anchored header in the motion check; the other six reference stories (rows 5, 6, 8, 9, 10, 12)
+- 2026-12-17 · P5 · done · diagrams, view anchor, move presets, gaps, six more reference stories; review round 1 fixed
