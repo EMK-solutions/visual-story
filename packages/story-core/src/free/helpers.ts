@@ -112,7 +112,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const whole = picture();
   if (faults.length > 0 || reveal.reveal === null) return { pictures: [{ ...rest, states: whole }], reveal: null, helpers, picture: area, faults };
   const placedIds = [...specs.flatMap((spec) => spec.ids), ...(area?.leafOf.keys() ?? [])];
-  return { pictures: [...stepPictures(rest, reveal.reveal, placedIds, whole, picture), { ...rest, states: whole }], reveal: reveal.reveal, helpers, picture: area, faults };
+  return { pictures: [...stepPictures(rest, reveal.reveal, placedIds, whole, picture, area?.drawn.lines), { ...rest, states: whole }], reveal: reveal.reveal, helpers, picture: area, faults };
 }
 
 /** A free scene with its helpers turned into plain project parts. */

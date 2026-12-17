@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { TONE_ROLES, type ToneRole } from '../types';
-import { AREA_ROLES, ARRANGEMENTS, type AreaContents, type AreasSpec, type ArrangementName } from './types';
+import { AREA_ROLES, ARRANGEMENTS, DIAGRAM_LINES, DIAGRAMS, type AreaContents, type AreasSpec, type ArrangementName, type DiagramName } from './types';
 
 /**
  * The input form of a picture's `areas` and `contents` (spec v3). Every object is strict, so a typo is a fault.
@@ -108,6 +108,59 @@ const ARRANGEMENT_SCHEMAS: Readonly<Record<ArrangementName, z.ZodType>> = {
 
 const implicitSchema = z.strictObject(common);
 
+/** The fields each diagram needs, and those it refuses besides them (P5.1). */
+const DIAGRAM_FIELDS: Readonly<Record<DiagramName, { needs: readonly DiagramField[]; refuses: readonly DiagramField[] }>> = {
+  flow: { needs: ['ids'], refuses: ['main', 'inputs', 'outputs'] },
+  timeline: { needs: ['ids'], refuses: ['main', 'inputs', 'outputs'] },
+  cycle: { needs: ['ids'], refuses: ['main', 'inputs', 'outputs'] },
+  tree: { needs: ['main', 'ids'], refuses: ['inputs', 'outputs'] },
+  hub: { needs: ['main', 'ids'], refuses: ['inputs', 'outputs'] },
+  'in-out': { needs: ['main', 'inputs', 'outputs'], refuses: ['ids'] },
+};
+type DiagramField = 'ids' | 'main' | 'inputs' | 'outputs';
+const ID_FIELDS: readonly DiagramField[] = ['main', 'ids', 'inputs', 'outputs'];
+
+const article = (diagram: DiagramName): string => (diagram === 'in-out' ? 'an' : 'a');
+
+/** The text of a diagram's missing fields. */
+function needsText(diagram: DiagramName): string {
+  if (diagram === 'in-out') return 'an in-out needs "main", "inputs" and "outputs".';
+  if (diagram === 'tree' || diagram === 'hub') return `a ${diagram} needs "main" and "ids".`;
+  return `a ${diagram} lists its items in "ids".`;
+}
+
+/** What the fields of one diagram entry break, beyond their form: missing or refused fields, a `direction` outside a flow, an id listed twice. */
+function diagramIssues(entry: Readonly<Record<string, unknown>>, diagram: DiagramName): string[] {
+  const rule = DIAGRAM_FIELDS[diagram];
+  const has = (field: DiagramField): boolean => entry[field] !== undefined;
+  const issues: string[] = [];
+  if (rule.needs.some((field) => !has(field))) issues.push(needsText(diagram));
+  for (const field of rule.refuses.filter(has)) issues.push(`${article(diagram)} ${diagram} has no "${field}".`);
+  if (diagram !== 'flow' && entry.direction !== undefined) issues.push('only a flow has a "direction".');
+  const ids = ID_FIELDS.flatMap((field) => {
+    const value = entry[field];
+    return typeof value === 'string' ? [value] : Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+  });
+  const twice = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+  issues.push(...twice.map((id) => `"${id}" is listed twice.`));
+  return issues;
+}
+
+const diagramSchema = z
+  .strictObject({
+    diagram: z.enum(DIAGRAMS),
+    ids: idList().optional(),
+    main: z.string().min(1).optional(),
+    inputs: idList().optional(),
+    outputs: idList().optional(),
+    lines: z.enum(DIAGRAM_LINES).optional(),
+    direction: z.enum(['across', 'down']).optional(),
+    size: z.enum(['small', 'normal', 'large']).optional(),
+  })
+  .superRefine((entry, context) => {
+    for (const message of diagramIssues(entry, entry.diagram)) context.addIssue({ code: 'custom', message });
+  });
+
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -127,7 +180,11 @@ export function readAreasSpec(value: unknown, where: string): { spec: AreasSpec 
 function entrySchema(entry: unknown, at: string): z.ZodType | string {
   if (!isRecord(entry)) return implicitSchema;
   if ('free' in entry) return freeSchema;
-  if ('diagram' in entry) return `${at}: diagrams are not built yet; use an arrangement (center, row, column, grid, slots, stack) or free boxes.`;
+  if ('diagram' in entry) {
+    const name = entry.diagram;
+    if (typeof name !== 'string' || !(DIAGRAMS as readonly string[]).includes(name)) return `${at}: "diagram" must be one of ${DIAGRAMS.join(', ')}.`;
+    return diagramSchema;
+  }
   if (!('arrange' in entry)) return implicitSchema;
   const name = entry.arrange;
   if (typeof name !== 'string' || !(ARRANGEMENTS as readonly string[]).includes(name)) return `${at}: "arrange" must be one of ${ARRANGEMENTS.join(', ')}.`;

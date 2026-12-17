@@ -125,10 +125,8 @@ describe('readContents', () => {
     expect(contentFaults({ arrange: 'slots', ids: ['x'], enter: 'fly' })[0]).toMatch(/^Snapshot "p2": contents\.main\.enter: /);
   });
 
-  it('waits for diagrams', () => {
-    expect(contentFaults({ diagram: 'timeline', ids: ['a'] })).toEqual([
-      `${where}: contents.main: diagrams are not built yet; use an arrangement (center, row, column, grid, slots, stack) or free boxes.`,
-    ]);
+  it('reads a diagram (P5.1; its own cases are in areas-diagrams.test.ts)', () => {
+    expect(contentFaults({ diagram: 'timeline', ids: ['a', 'b'] })).toEqual([]);
   });
 
   it('turns an id listed twice, or no ids, into a fault', () => {

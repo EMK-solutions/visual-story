@@ -1,4 +1,5 @@
 import type { Element, ElementState, ToneRole } from '../types';
+import type { DiagramLine } from './diagram';
 import type { AreaTree } from './parse';
 import type { AreaLayout, ResolvedGrid } from './resolve';
 import type { AreaShow } from './types';
@@ -16,7 +17,12 @@ export interface DrawnParts {
   states: Record<string, ElementState>;
   /** The id of each shown area's backdrop, by area name. */
   backdrops: Record<string, string>;
+  /** The lines of the picture's diagrams, by id: the elements they join (P5.1). */
+  lines: Record<string, { fromId: string; toId: string }>;
 }
+
+/** The state of a diagram's line: connectors take their ends from the elements they join (F3). */
+export const LINE_STATE: ElementState = { x: 0, y: 0, width: 0, height: 0, opacity: 1, draw: 1 };
 
 export const BACKDROP_DEFAULTS = { fill: 'neutral', strength: 0.12, corners: 24 } as const;
 /** Width of a divider, design pixels (D4). */
@@ -61,7 +67,7 @@ function runsAt(cells: ReadonlyArray<ReadonlyArray<string | null>>, column: numb
 
 /** The dividers of one grid, numbered from 1, gap by gap, top to bottom. */
 function dividers(grid: ResolvedGrid, unit: number): DrawnParts {
-  const parts: DrawnParts = { elements: [], states: {}, backdrops: {} };
+  const parts: DrawnParts = { elements: [], states: {}, backdrops: {}, lines: {} };
   if (!grid.divider) return parts;
   const width = DIVIDER_WIDTH * unit;
   const lines = grid.columns.slice(0, -1).flatMap((left, column) => {
@@ -107,5 +113,17 @@ export function drawnParts(
     elements.push(...parts.elements);
     Object.assign(states, parts.states);
   }
-  return { elements, states, backdrops };
+  return { elements, states, backdrops, lines: {} };
+}
+
+/** F3: a connector element per line of the picture's diagrams, tone `neutral`, drawn in full. */
+export function withLines(parts: DrawnParts, lines: readonly DiagramLine[]): DrawnParts {
+  if (lines.length === 0) return parts;
+  const elements: Element[] = lines.map(({ id, fromId, toId, arrow, route }) => ({ id, tone: 'neutral', content: { kind: 'connector', fromId, toId, arrow, ...(route ? { route } : {}) } }));
+  return {
+    elements: [...parts.elements, ...elements],
+    states: { ...parts.states, ...Object.fromEntries(lines.map((line) => [line.id, { ...LINE_STATE }])) },
+    backdrops: parts.backdrops,
+    lines: { ...parts.lines, ...Object.fromEntries(lines.map(({ id, fromId, toId }) => [id, { fromId, toId }])) },
+  };
 }

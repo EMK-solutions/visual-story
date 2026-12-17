@@ -510,7 +510,7 @@ Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s
 - Acceptance: `pnpm --filter @visual-flow/story-core lint typecheck test` and `pnpm --filter @visual-flow/story typecheck test` pass; `pnpm --silent --filter @visual-flow/story exec tsx scripts/frame-areas.ts` prints `ok` for all six and `git status` shows no change to any `.project.json`. Commit: `refactor(story): step pictures and move timing in files of their own (FA P5.0)`.
 - Parallel: no.
 
-### [ ] P5.1 Diagrams in a leaf area, with their lines
+### [x] P5.1 Diagrams in a leaf area, with their lines
 
 - Implementer: opus.
 - Files:

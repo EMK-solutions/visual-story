@@ -98,9 +98,34 @@ export interface FreeContents {
   free: Record<string, ShareBox>;
 }
 
-export type AreaContents = ArrangedContents | FreeContents;
+/** The diagrams a leaf may hold (P5.1); `diagram.ts` places them with spec v2's geometry. */
+export const DIAGRAMS = ['flow', 'timeline', 'tree', 'hub', 'cycle', 'in-out'] as const;
+export type DiagramName = (typeof DIAGRAMS)[number];
+/** How the lines of a diagram look: straight with a head, straight, elbows, or none. */
+export const DIAGRAM_LINES = ['arrows', 'line', 'elbow', 'none'] as const;
+export type DiagramLines = (typeof DIAGRAM_LINES)[number];
+
+/** A diagram in a leaf area: its items placed by spec v2's geometry, joined by lines the engine draws. */
+export interface DiagramContents {
+  diagram: DiagramName;
+  /** flow, timeline, cycle: the items in order. tree, hub: the items below or around `main`. Not for in-out. */
+  ids?: string[];
+  /** tree: the element at the top; hub: the one in the middle; in-out: the one between inputs and outputs. */
+  main?: string;
+  inputs?: string[];
+  outputs?: string[];
+  /** Omitted: the diagram's default (F2). */
+  lines?: DiagramLines;
+  /** flow only. Omitted: across. */
+  direction?: 'across' | 'down';
+  /** As spec v2's `size`. */
+  size?: 'small' | 'normal' | 'large';
+}
+
+export type AreaContents = ArrangedContents | FreeContents | DiagramContents;
 
 export const isFreeContents = (contents: AreaContents): contents is FreeContents => 'free' in contents;
+export const isDiagramContents = (contents: AreaContents): contents is DiagramContents => 'diagram' in contents;
 
 /** An area measured in the world. */
 export interface ResolvedArea {

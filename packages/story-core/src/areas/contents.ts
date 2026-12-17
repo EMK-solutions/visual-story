@@ -2,7 +2,8 @@ import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { arranged, type ArrangeLayout, type KnownSizes } from '../free/arrange';
 import { insetBox, loneTextBox, packedBoxes, type LineAlign } from './leaf-fit';
-import { isFreeContents, type AreaContents, type ArrangedContents, type FreeContents, type ResolvedArea } from './types';
+import { diagramBoxes, diagramIds, type DiagramLine } from './diagram';
+import { isDiagramContents, isFreeContents, type AreaContents, type ArrangedContents, type FreeContents, type ResolvedArea } from './types';
 
 /**
  * The contents of the leaf areas of a picture turned into world boxes: an arrangement of `free/arrange.ts`
@@ -17,6 +18,8 @@ export interface Placement {
   slots: Array<Record<string, unknown>>;
   /** The ids each leaf holds, in its `ids` order (for `free`: key order). */
   idsByLeaf: Record<string, string[]>;
+  /** The lines of the diagrams, all leaves, in leaf order (P5.1). */
+  lines: DiagramLine[];
   faults: string[];
 }
 
@@ -39,8 +42,12 @@ export interface PlaceInput {
   shown?: ReadonlySet<string>;
 }
 
-/** The ids an entry places: an arrangement's `ids`, the keys of `free`. */
-export const idsOf = (contents: AreaContents): string[] => (isFreeContents(contents) ? Object.keys(contents.free) : contents.ids);
+/** The ids an entry places: an arrangement's `ids`, the keys of `free`, a diagram's ids in reading order. */
+export const idsOf = (contents: AreaContents): string[] => {
+  if (isFreeContents(contents)) return Object.keys(contents.free);
+  if (isDiagramContents(contents)) return diagramIds(contents);
+  return contents.ids;
+};
 
 /** The arrangement an entry without `arrange` gets: `center` for one element; for more, a row in a wide area, else a column. */
 export function implicitLayout(count: number, box: Box): ArrangeLayout {
@@ -160,8 +167,9 @@ function keyFaults(contents: Readonly<Record<string, AreaContents>>, leaves: rea
 }
 
 /** The boxes of one leaf's entry, or the fault that stops it. */
-function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): { boxes: Record<string, Box>; slots?: Record<string, unknown>; fault?: string } {
+function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): { boxes: Record<string, Box>; slots?: Record<string, unknown>; lines?: DiagramLine[]; fault?: string } {
   if (isFreeContents(entry)) return { boxes: freeBoxes(leaf, entry) };
+  if (isDiagramContents(entry)) return diagramBoxes(entry, leaf.box, { elements: input.elements, sizes: input.sizes, unit: input.unit, where: input.where, leafName: leaf.name });
   const one: LeafInput = { leaf, entry, input };
   if (entry.arrange === 'slots') return { boxes: {}, slots: slotsEntry(one) };
   if (entry.arrange === 'stack') return stackBoxes(one);
@@ -172,7 +180,7 @@ function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): 
 export function placeContents(input: PlaceInput): Placement {
   const { contents, where } = input;
   const byId = new Map(input.elements.map((element) => [element.id, element]));
-  const placement: Placement = { boxes: {}, slots: [], idsByLeaf: {}, faults: keyFaults(contents, input.leaves, where) };
+  const placement: Placement = { boxes: {}, slots: [], idsByLeaf: {}, lines: [], faults: keyFaults(contents, input.leaves, where) };
   const placedIn = new Map<string, string>();
   for (const leaf of input.leaves.filter((area) => area.isLeaf)) {
     const entry = contents[leaf.name];
@@ -191,6 +199,7 @@ export function placeContents(input: PlaceInput): Placement {
     placement.idsByLeaf[leaf.name] = ids;
     Object.assign(placement.boxes, placed.boxes);
     if (placed.slots !== undefined) placement.slots.push(placed.slots);
+    if (placed.lines !== undefined) placement.lines.push(...placed.lines);
   }
   return placement;
 }

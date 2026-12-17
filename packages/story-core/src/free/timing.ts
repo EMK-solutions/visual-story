@@ -1,5 +1,5 @@
 import type { ElementState } from '../types';
-import { areaMoveTiming, backdropSwapTiming } from '../areas/move-timing';
+import { areaMoveTiming, backdropSwapTiming, lineTiming } from '../areas/move-timing';
 import type { ResolvedPicture } from '../areas/picture';
 import type { RevealSpec } from './reveal';
 import { helperTiming, readStagger, staggerTiming, type Helpers } from './moves';
@@ -47,7 +47,9 @@ export function timedTransitions(
     const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
     const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
     const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
-    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped } : {}), ...helped, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
+    const lineIds = [...Object.keys(from?.picture?.drawn.lines ?? {}), ...Object.keys(into?.picture?.drawn.lines ?? {})];
+    const lined = derived ? lineTiming(before, after, lineIds) : {};
+    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped, ...lined } : {}), ...helped, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
     return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
   });
   return { transitions: timed, staggered, faults };

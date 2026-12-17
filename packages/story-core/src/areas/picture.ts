@@ -2,14 +2,14 @@ import type { Element, ElementState, Frame } from '../types';
 import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
 import { readRenamedField } from '../free/aliases';
-import { placeContents } from './contents';
+import { idsOf, placeContents } from './contents';
 import { withKept, without } from './continuity';
-import { drawnParts, type DrawnParts } from './drawn';
+import { drawnParts, withLines, type DrawnParts } from './drawn';
 import { contentNeeds } from './needs';
 import { areaTree } from './parse';
 import { resolveAreas, type ResolvedGrid } from './resolve';
 import { readAreasSpec, readContents } from './schema';
-import { isFreeContents, type AreaContents, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
+import { type AreaContents, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
 
 /**
  * One picture with areas measured: its areas in the view (or the camera window), the contents in effect
@@ -62,7 +62,7 @@ const faulty = (id: string, faults: string[]): ResolvedPicture => ({
   leafOf: new Map(),
   boxes: () => ({}),
   slots: [],
-  drawn: { elements: [], states: {}, backdrops: {} },
+  drawn: { elements: [], states: {}, backdrops: {}, lines: {} },
   stored: [],
   faults,
 });
@@ -99,7 +99,7 @@ function withoutMovedAway(contents: Readonly<Record<string, AreaContents>>, kept
   const next = Object.entries(contents).flatMap(([name, entry]): Array<[string, AreaContents]> => {
     const box = areas.find((area) => area.name === name)?.box;
     if (!kept.includes(name) || box === undefined) return [[name, entry]];
-    const away = new Set((isFreeContents(entry) ? Object.keys(entry.free) : entry.ids).filter((id) => isAway(id, box)));
+    const away = new Set(idsOf(entry).filter((id) => isAway(id, box)));
     if (away.size === 0) return [[name, entry]];
     isChanged = true;
     const left = without(entry, away);
@@ -129,7 +129,7 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
   const layout = contents === kept.contents ? measured : measure(contents);
   const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, ...(shown ? { shown } : {}) });
   const placement = place();
-  const drawn = drawnParts(tree, layout, kept.show, unit, context.drawn);
+  const drawn = withLines(drawnParts(tree, layout, kept.show, unit, context.drawn), placement.lines);
   const names = new Set(elements.map((element) => element.id));
   const reserved = drawn.elements.filter((element) => names.has(element.id)).map((element) => `${where}: "${element.id}" is a name the engine uses for areas; rename the element.`);
   const faults = [...layout.faults, ...placement.faults, ...reserved];

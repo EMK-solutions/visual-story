@@ -18,6 +18,15 @@ export const BACKDROP_SWAP_WINDOWS = {
   entering: { start: 0.3, end: 0.8 },
 } as const;
 
+/**
+ * The lines of a diagram (P5.1): a line that loses an end retracts early in the move, a new line draws once its
+ * ends have landed. The values of `RETRACT_WINDOW` and `DRAW_WINDOW` in `verbs/builder.ts`.
+ */
+export const LINE_WINDOWS = {
+  leaving: { start: 0, end: 0.35 },
+  entering: { start: 0.6, end: 1 },
+} as const;
+
 /** An element is seen above this opacity. */
 const SEEN_OPACITY = 0.01;
 /** A box that changes less than this (world units) on every side stays. */
@@ -56,6 +65,19 @@ export function areaMoveTiming(before: Readonly<Record<string, ElementState>>, a
     ids.flatMap((id) => {
       const window = windowOf(before[id], after[id]);
       return window === null ? [] : [[id, window]];
+    }),
+  );
+}
+
+/** The windows of the diagram lines that are seen on one side of the move only. */
+export function lineTiming(before: Readonly<Record<string, ElementState>>, after: Readonly<Record<string, ElementState>>, lineIds: Iterable<string>): Record<string, Window> {
+  return Object.fromEntries(
+    [...new Set(lineIds)].flatMap((id): Array<[string, Window]> => {
+      const wasSeen = seen(before[id]);
+      const isSeen = seen(after[id]);
+      if (isSeen && !wasSeen) return [[id, { ...LINE_WINDOWS.entering }]];
+      if (wasSeen && !isSeen) return [[id, { ...LINE_WINDOWS.leaving }]];
+      return [];
     }),
   );
 }

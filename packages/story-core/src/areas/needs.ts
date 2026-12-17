@@ -5,7 +5,7 @@ import { naturalSize, textSize, textWidth } from '../verbs/children';
 import { CONTENTS_GAP, STACK_OFFSET } from './contents';
 import type { AreaNeed } from './resolve';
 import { ROLE_FACTS } from './roles';
-import { isFreeContents, type AreaContents, type AreaRole, type ArrangedContents } from './types';
+import { isDiagramContents, isFreeContents, type AreaContents, type AreaRole, type ArrangedContents } from './types';
 
 /**
  * What the contents of a leaf need along one axis, for `auto` tracks: estimates from the sizes the
@@ -113,7 +113,7 @@ export function contentNeeds(input: NeedsInput): AreaNeed {
   const byId = new Map(input.elements.map((element) => [element.id, element]));
   return (leaf, axis, across) => {
     const entry = input.contents[leaf];
-    if (entry === undefined || isFreeContents(entry)) return undefined;
+    if (entry === undefined || isFreeContents(entry) || isDiagramContents(entry)) return undefined;
     const arrangement = measuredAs(entry, axis);
     if (arrangement === null) return undefined;
     const role = input.roles.get(leaf) ?? 'section';
