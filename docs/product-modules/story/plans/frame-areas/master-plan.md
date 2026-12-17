@@ -123,7 +123,7 @@ Steps:
 
 ### P6 — Spec v3 guide and model drafts
 
-- Status: in progress
+- Status: done
 - Delivery: branch `feat/frame-areas-p6`
 - Phase file: `P6-guide-drafts.md`
 - Detail: ready, [P6-guide-drafts.md](./P6-guide-drafts.md) · Review: opus · Implementer: opus
@@ -158,3 +158,4 @@ None.
 - 2026-12-17 · P4 · done · six reference stories in spec v3, player section *Frame areas*; review round 1 fixed
 - 2026-12-17 · P5 · in review · diagrams with their lines, the view anchor in the timeline, `dim` and `lit`, the compact look, `walkthrough`, `pin`, the title morph, gaps G2, G6, G7, G9 to G12 (G5 left to the guide), the title card, role tracks that ignore spanning cells, content under an anchored header in the motion check; the other six reference stories (rows 5, 6, 8, 9, 10, 12)
 - 2026-12-17 · P5 · done · diagrams, view anchor, move presets, gaps, six more reference stories; review round 1 fixed
+- 2026-12-17 · P6 · done · spec v3 guide, v3 route and runner, ten drafts (five by GPT-6.2 Sol, five by Opus 5.5 as an agent), judged against the hand versions; report in test-plans/frame-areas-v3-drafts.md

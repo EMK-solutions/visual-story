@@ -1,6 +1,6 @@
 # P6 — Spec v3 guide and model drafts
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
