@@ -1,7 +1,4 @@
-import { checkNarrationDraft, compileStoryboardSpec, parseProject, ProjectValidationError, type Project } from '@visual-flow/story-core';
-import { assembleFreeProject, type FreeSegment } from './free-story';
-import { freeFaults } from './free-faults';
-import { expandFreeScene } from './free-helpers';
+import { assembleFreeScene, checkNarrationDraft, compileStoryboardSpec, parseProject, ProjectValidationError, type FreeSegment, type Project } from '@visual-flow/story-core';
 import { joinParts } from './mixed-join';
 
 /**
@@ -107,21 +104,11 @@ function layoutsPart(scene: Json, first: number, texts: readonly string[], optio
 
 /** A free scene as a free project of its own, with the script's segment ids. Its helpers (cards, `arrange`, `build`) are applied first. */
 function freePart(written: Json, answer: Json, segments: readonly FreeSegment[], id: string): Pick<MixedPart, 'project' | 'faults'> {
-  // Templates written for the whole answer are known in every scene; a scene's own win.
-  const templates = { ...(isRecord(answer.templates) ? answer.templates : {}), ...(isRecord(written.templates) ? written.templates : {}) };
-  const { scene, faults, choreographed = [] } = expandFreeScene({ ...written, templates });
-  if (faults.length > 0) return { project: null, faults };
-  const piece = {
-    elements: scene.elements,
-    snapshots: scene.snapshots,
-    scenes: [{ id: 'main', title: typeof scene.title === 'string' ? scene.title : 'Scene', beats: scene.beats }],
-    transitions: scene.transitions ?? [],
+  return assembleFreeScene(written, segments, id, {
+    ...(isRecord(answer.templates) ? { templates: answer.templates } : {}),
     ...(isRecord(answer.palette) ? { palette: answer.palette } : {}),
     ...(isRecord(answer.icons) ? { icons: answer.icons } : {}),
-  };
-  const assembled = assembleFreeProject(piece, segments, id);
-  if (!assembled.ok) return { project: null, faults: assembled.faults };
-  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed)) };
+  });
 }
 
 const header = (part: Pick<MixedPart, 'index' | 'mode' | 'title' | 'first'>): string => {

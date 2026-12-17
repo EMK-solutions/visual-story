@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expandTemplates } from '../free-templates';
+import { expandTemplates } from '../free/templates';
 
 const templates = {
   task: {

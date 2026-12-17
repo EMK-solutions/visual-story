@@ -1,4 +1,4 @@
-import type { ElementState } from '@visual-flow/story-core';
+import type { ElementState } from '../types';
 
 /**
  * Build-up in a free scene: one key snapshot whose elements arrive in steps, one step per

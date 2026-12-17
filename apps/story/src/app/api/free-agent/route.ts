@@ -2,10 +2,10 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import type { ChatMessage, Project } from '@visual-flow/story-core';
+import { assembleFreeProject, freeFaults, freeSegments, parseAnswer, type ChatMessage, type FreeSegment, type Project } from '@visual-flow/story-core';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { devOnly } from '@/lib/server/dev-only';
-import { assembleFreeProject, freeFaults, freeNote, freePrompt, reviseNote, freeSegments, parseAnswer, type FreeAttemptReport, type FreeSegment } from '@/lib/server/free-story';
+import { freeNote, freePrompt, reviseNote, type FreeAttemptReport } from '@/lib/server/free-story';
 import { createChat } from '@/lib/server/models';
 
 const MAX_ATTEMPTS = 3;

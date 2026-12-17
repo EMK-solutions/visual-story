@@ -1,9 +1,12 @@
-import { expandCards, withChildren, type Element, type ElementState, type ScriptElement } from '@visual-flow/story-core';
-import { arranged, readArrange, type Area, type ArrangeSpec, type KnownSizes } from './free-arrange';
-import { expandPanels } from './free-panel';
-import { readBuild, splitBeats, stepId, waiting, type BuildSpec } from './free-build';
-import { helperElements, helperTiming, readHelpers, readStagger, staggerTiming, withHelpers, type Helpers } from './free-moves';
-import { expandTemplates } from './free-templates';
+import type { Element, ElementState } from '../types';
+import type { Box } from '../verbs/arrange';
+import { expandCards, type ScriptElement } from '../verbs/cards';
+import { withChildren } from '../verbs/children';
+import { arranged, readArrange, type ArrangeSpec, type KnownSizes } from './arrange';
+import { expandPanels } from './panel';
+import { readBuild, splitBeats, stepId, waiting, type BuildSpec } from './build';
+import { helperElements, helperTiming, readHelpers, readStagger, staggerTiming, withHelpers, type Helpers } from './moves';
+import { expandTemplates } from './templates';
 
 /**
  * The helpers a free scene may use, turned into plain project parts before it is assembled:
@@ -26,7 +29,7 @@ export interface ExpandedScene {
 interface Expanded {
   elements: Element[];
   /** Panel children: their boxes as fractions of their panel. */
-  places: ReadonlyMap<string, Area>;
+  places: ReadonlyMap<string, Box>;
   sizes: KnownSizes;
   faults: string[];
 }
@@ -48,7 +51,7 @@ function expandedElements(scene: Json): Expanded {
 }
 
 /** Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay. */
-function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Area>, elements: readonly Element[]): Record<string, ElementState> {
+function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[]): Record<string, ElementState> {
   const next = { ...states };
   for (const element of elements) {
     const place = places.get(element.id);

@@ -1,17 +1,12 @@
+import type { Project } from '../types';
+import { pictureIssues } from '../lint';
+import { describeMotionIssue, motionIssues, silences } from '../motion-lint';
 import { designFaults } from './design-faults';
-import { describeMotionIssue, motionIssues, pictureIssues, silences, type Project } from '@visual-flow/story-core';
 
 /** One numbered segment of the words, as the model sees it. */
 export interface FreeSegment {
   id: string;
   text: string;
-}
-
-/** What is recorded about one attempt of the free agent. */
-export interface FreeAttemptReport {
-  seconds: number;
-  answerChars: number;
-  faults: string[];
 }
 
 export const MAX_FAULTS = 30;
@@ -64,7 +59,7 @@ const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 
 /** Crossings grouped by the kinds of the two elements, and the empty views counted. */
 /**
- * `choreographed`: pictures whose move in a helper (`open`, `move`, `fill`) timed; their crossings are
+ * `choreographed`: pictures whose move in a helper (`fill`, `stagger`) timed; their crossings are
  * the helper's and are not sent back to the model, which cannot change them.
  */
 function motionFaults(project: Project, choreographed: ReadonlySet<string>): string[] {

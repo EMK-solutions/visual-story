@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { frameAt } from '@visual-flow/story-core';
-import { cells } from '../free-arrange';
-import { expandFreeScene, withStatDecimals } from '../free-helpers';
-import { assembleMixedProject } from '../mixed-story';
+import { cells } from '../free/arrange';
+import { assembleFreeScene } from '../free/assemble';
+import { expandFreeScene, withStatDecimals } from '../free/helpers';
+import { frameAt } from '../timeline';
 
 const segments = [
   { id: 's1', text: 'First the plan.' },
@@ -46,17 +46,17 @@ describe('expandFreeScene', () => {
   });
 
   it('builds a key snapshot up in one step per segment, as interim pictures with their own beats', () => {
-    const result = assembleMixedProject({ title: 'T', scenes: [scene({ arrange, build: { steps: ['plan', 'team', 'launch'], reflow: true } })] }, segments, 'build');
+    const result = assembleFreeScene(scene({ arrange, build: { steps: ['plan', 'team', 'launch'], reflow: true } }), segments, 'build');
     expect(result.faults).toEqual([]);
     const story = result.project?.story;
     expect(story?.snapshots.map((snapshot) => snapshot.kind ?? 'key')).toEqual(['interim', 'interim', 'key']);
     const beats = Object.values(story?.scenes ?? {}).flatMap((each) => each.beats);
-    expect(beats.map((beat) => beat.snapshotId.replace(/^m1-/, ''))).toEqual(['p1--step-1', 'p1--step-2', 'p1']);
+    expect(beats.map((beat) => beat.snapshotId)).toEqual(['p1--step-1', 'p1--step-2', 'p1']);
     const first = story?.snapshots[0].states ?? {};
-    expect(first['m1-plan'].opacity).toBe(1);
-    expect(first['m1-launch'].opacity).toBe(0);
+    expect(first.plan.opacity).toBe(1);
+    expect(first.launch.opacity).toBe(0);
     // With reflow, the first arrival takes the whole row.
-    expect(first['m1-plan'].width).toBeGreaterThan(story?.snapshots[2].states['m1-plan'].width ?? Infinity);
+    expect(first.plan.width).toBeGreaterThan(story?.snapshots[2].states.plan.width ?? Infinity);
     expect(frameAt(result.project!, 0)).toBeDefined();
   });
 
@@ -83,8 +83,8 @@ describe('faults of a card made by code', () => {
     const one = [{ id: 's1', text: 'Four people in one team.' }];
     const people = ['leo', 'priya', 'sam', 'nina'].map((id) => ({ id, content: { kind: 'card', title: id, icon: 'lucide:user', variant: 'icon-left' } }));
     const row = { ids: people.map((person) => person.id), layout: 'row', area: { x: 100, y: 460, width: 1720, height: 156 }, gap: 32, fit: 'fill' };
-    const answer = { scenes: [{ title: 'Team', mode: 'free', elements: people, snapshots: [{ id: 'p1', title: 'One team', kind: 'key', camera: { x: 0, y: 0, width: 1920, height: 1080 }, states: {}, arrange: [row] }], beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }], transitions: [] }] };
-    const faults = assembleMixedProject(answer, one, 'cards').faults.join(' ');
+    const answer = { scenes: [{ title: 'Team', elements: people, snapshots: [{ id: 'p1', title: 'One team', kind: 'key', camera: { x: 0, y: 0, width: 1920, height: 1080 }, states: {}, arrange: [row] }], beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }], transitions: [] }] };
+    const faults = assembleFreeScene(answer.scenes[0]!, one, 'cards').faults.join(' ');
     expect(faults).toContain('panels or cards too small for their icons: "leo"');
     expect(faults).not.toContain('"leo-icon"');
   });

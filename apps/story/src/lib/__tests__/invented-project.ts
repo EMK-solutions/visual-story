@@ -1,4 +1,4 @@
-import { assembleFreeProject, freeSegments } from '../server/free-story';
+import { assembleFreeProject, freeSegments } from '@visual-flow/story-core';
 
 const camera = { x: 0, y: 0, width: 1920, height: 1080 };
 const box = (x: number, y: number) => ({ x, y, width: 400, height: 80, opacity: 1 });

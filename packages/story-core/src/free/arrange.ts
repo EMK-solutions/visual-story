@@ -1,4 +1,6 @@
-import { naturalSize, type Element, type ElementState } from '@visual-flow/story-core';
+import type { Element, ElementState } from '../types';
+import type { Box } from '../verbs/arrange';
+import { naturalSize } from '../verbs/children';
 
 /**
  * `arrange` in a free scene: code places elements the model made, in a row, a column, a grid
@@ -6,20 +8,13 @@ import { naturalSize, type Element, type ElementState } from '@visual-flow/story
  * cell (`contain`), or fills the cell (`fill`). Pure geometry: no look, line or motion.
  */
 
-export interface Area {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 export const ARRANGE_LAYOUTS = ['row', 'column', 'grid', 'center'] as const;
 export type ArrangeLayout = (typeof ARRANGE_LAYOUTS)[number];
 
 export interface ArrangeSpec {
   ids: string[];
   layout: ArrangeLayout;
-  area: Area;
+  area: Box;
   /** Space between cells, in world units. Omitted: 40. */
   gap?: number;
   /** Columns of a grid. Omitted: as square as the count allows. */
@@ -32,7 +27,7 @@ export interface ArrangeSpec {
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isArea = (value: unknown): value is Area => isRecord(value) && ['x', 'y', 'width', 'height'].every((key) => typeof value[key] === 'number');
+const isBox = (value: unknown): value is Box => isRecord(value) && ['x', 'y', 'width', 'height'].every((key) => typeof value[key] === 'number');
 const DEFAULT_GAP = 40;
 
 /** The arrange entries of a snapshot, or the faults that make them unusable. */
@@ -49,7 +44,7 @@ export function readArrange(value: unknown, where: string, known: ReadonlySet<st
     const unknown = ids.filter((id) => !known.has(id));
     if (unknown.length > 0) faults.push(`${at} names elements that do not exist: ${unknown.join(', ')}.`);
     if (!ARRANGE_LAYOUTS.includes(entry.layout as ArrangeLayout)) faults.push(`${at}: "layout" must be one of ${ARRANGE_LAYOUTS.join(', ')}.`);
-    if (!isArea(entry.area)) faults.push(`${at}: "area" must be { "x", "y", "width", "height" }.`);
+    if (!isBox(entry.area)) faults.push(`${at}: "area" must be { "x", "y", "width", "height" }.`);
     if (entry.layout === 'center' && ids.length > 1) faults.push(`${at}: "center" holds one element; use row, column or grid for more.`);
     if (faults.length > 0) return;
     specs.push({ ...(entry as unknown as ArrangeSpec), ids });
@@ -58,7 +53,7 @@ export function readArrange(value: unknown, where: string, known: ReadonlySet<st
 }
 
 /** Equal cells of an area, one per element, in reading order. */
-export function cells(spec: Pick<ArrangeSpec, 'layout' | 'area' | 'gap' | 'columns'>, count: number): Area[] {
+export function cells(spec: Pick<ArrangeSpec, 'layout' | 'area' | 'gap' | 'columns'>, count: number): Box[] {
   const { area } = spec;
   const gap = spec.gap ?? DEFAULT_GAP;
   const columns = spec.layout === 'row' ? count : spec.layout === 'column' || spec.layout === 'center' ? 1 : Math.max(1, Math.min(count, spec.columns ?? Math.ceil(Math.sqrt(count))));
@@ -86,7 +81,7 @@ function proportions(element: Element, elements: readonly Element[], sizes: Know
   return naturalSize(element, elements);
 }
 
-function fitted(cell: Area, size: { width: number; height: number }, align: ArrangeSpec['align']): Area {
+function fitted(cell: Box, size: { width: number; height: number }, align: ArrangeSpec['align']): Box {
   const scale = Math.min(cell.width / size.width, cell.height / size.height);
   const width = size.width * scale;
   const height = size.height * scale;

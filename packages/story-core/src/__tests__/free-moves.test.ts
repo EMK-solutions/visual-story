@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { ElementState } from '@visual-flow/story-core';
-import { expandFreeScene } from '../free-helpers';
-import { readHelpers, readStagger, staggerTiming, type StaggerSpec } from '../free-moves';
+import type { ElementState } from '../types';
+import { expandFreeScene } from '../free/helpers';
+import { readHelpers, readStagger, staggerTiming, type StaggerSpec } from '../free/moves';
 
 const camera = { x: 0, y: 0, width: 1920, height: 1080 };
 type Json = Record<string, unknown>;

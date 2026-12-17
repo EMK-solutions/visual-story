@@ -1,5 +1,6 @@
-import type { ElementState } from '@visual-flow/story-core';
-import { cells, type Area, type ArrangeSpec } from './free-arrange';
+import type { ElementState } from '../types';
+import type { Box } from '../verbs/arrange';
+import { cells, type ArrangeSpec } from './arrange';
 
 /**
  * Move helpers of a free scene, so the model does not write every box and window by hand. What they
@@ -16,7 +17,7 @@ type Json = Record<string, unknown>;
 type States = Record<string, ElementState>;
 type Timing = Record<string, { start: number; end: number }>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isArea = (value: unknown): value is Area => isRecord(value) && ['x', 'y', 'width', 'height'].every((key) => typeof value[key] === 'number');
+const isBox = (value: unknown): value is Box => isRecord(value) && ['x', 'y', 'width', 'height'].every((key) => typeof value[key] === 'number');
 const ids = (value: unknown): string[] => (Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []);
 const num = (value: unknown, fallback: number, min: number, max: number): number => (typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback);
 
@@ -28,7 +29,7 @@ const FILL_ORDERS = ['rows', 'columns'] as const;
 export interface FillSpec {
   ids: string[];
   /** The area of the container, or the element whose box is the container. */
-  area?: Area;
+  area?: Box;
   in?: string;
   padding: number;
   capacity: number;
@@ -70,7 +71,7 @@ function readFill(entry: unknown, at: string, known: ReadonlySet<string>, faults
   if (unknown.length > 0) faults.push(`${at} names elements that do not exist: ${unknown.join(', ')}.`);
   const inside = typeof entry.in === 'string' ? entry.in : undefined;
   if (inside !== undefined && !known.has(inside)) faults.push(`${at}: "in" names "${inside}", which does not exist.`);
-  if (!isArea(entry.area) && inside === undefined) faults.push(`${at} needs an "area" { "x", "y", "width", "height" } or "in": the id of its container.`);
+  if (!isBox(entry.area) && inside === undefined) faults.push(`${at} needs an "area" { "x", "y", "width", "height" } or "in": the id of its container.`);
   const enter = entry.enter ?? 'grow';
   if (!FILL_ENTRANCES.includes(enter as FillSpec['enter'])) faults.push(`${at}: "enter" must be ${FILL_ENTRANCES.join(' or ')}.`);
   const aspect = entry.aspect ?? 1;
@@ -81,7 +82,7 @@ function readFill(entry: unknown, at: string, known: ReadonlySet<string>, faults
   const capacity = Math.max(items.length, Math.round(num(entry.capacity, items.length, 1, 200)));
   return {
     ids: items,
-    ...(isArea(entry.area) ? { area: entry.area } : {}),
+    ...(isBox(entry.area) ? { area: entry.area } : {}),
     ...(inside ? { in: inside } : {}),
     padding: num(entry.padding, 40, 0, 400),
     capacity,
@@ -145,30 +146,30 @@ export function helperElements(snapshots: readonly Json[], known: ReadonlySet<st
 }
 
 /** Slots of one shape in a grid over the area, each centred in its cell, in the order they fill. */
-function slots(area: Area, fill: Pick<FillSpec, 'capacity' | 'gap' | 'columns' | 'aspect' | 'order'>): Area[] {
+function slots(area: Box, fill: Pick<FillSpec, 'capacity' | 'gap' | 'columns' | 'aspect' | 'order'>): Box[] {
   const count = fill.capacity;
   const columns = Math.max(1, Math.min(count, fill.columns ?? Math.ceil(Math.sqrt(count))));
   const rows = Math.ceil(count / columns);
   // The whole grid, so that a column filled from the top finds its cells when the last row is short.
   const grid = cells({ layout: 'grid', area, gap: fill.gap, columns }, rows * columns);
-  const at = (index: number): Area => (fill.order === 'columns' ? grid[(index % rows) * columns + Math.floor(index / rows)] : grid[index]) as Area;
+  const at = (index: number): Box => (fill.order === 'columns' ? grid[(index % rows) * columns + Math.floor(index / rows)] : grid[index]) as Box;
   return Array.from({ length: count }, (_, index) => shaped(at(index), fill.aspect));
 }
 
 /** The largest box of that width ÷ height in the cell, centred; the cell itself for `cell`. */
-function shaped(cell: Area, aspect: FillSpec['aspect']): Area {
+function shaped(cell: Box, aspect: FillSpec['aspect']): Box {
   if (aspect === 'cell') return cell;
   const width = Math.min(cell.width, cell.height * aspect);
   const height = width / aspect;
   return { x: cell.x + (cell.width - width) / 2, y: cell.y + (cell.height - height) / 2, width, height };
 }
 
-const inset = (box: Area, by: number): Area => {
+const inset = (box: Box, by: number): Box => {
   const step = Math.min(by, box.width / 3, box.height / 3);
   return { x: box.x + step, y: box.y + step, width: box.width - step * 2, height: box.height - step * 2 };
 };
 const written = (states: States, id: string): boolean => typeof states[id]?.x === 'number';
-const boxOf = (state: ElementState | undefined): Area | undefined => (state ? { x: state.x, y: state.y, width: state.width, height: state.height } : undefined);
+const boxOf = (state: ElementState | undefined): Box | undefined => (state ? { x: state.x, y: state.y, width: state.width, height: state.height } : undefined);
 
 function applyFill(fill: FillSpec, model: States, next: States): void {
   const container = fill.in ? boxOf(next[fill.in]) : undefined;
