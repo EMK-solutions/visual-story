@@ -1,5 +1,5 @@
 import type { ElementState } from '../types';
-import { areaMoveTiming, backdropSwapTiming, lineTiming } from '../areas/move-timing';
+import { areaMoveTiming, backdropSwapTiming, lineTiming, textSwapTiming } from '../areas/move-timing';
 import type { ResolvedPicture } from '../areas/picture';
 import { walkthroughTiming } from '../areas/walkthrough';
 import type { RevealSpec } from './reveal';
@@ -30,6 +30,7 @@ export function timedTransitions(
   done: ReadonlyMap<string, ExpandedSnapshot>,
   pictures: ReadonlyMap<string, Record<string, ElementState>>,
   known: ReadonlySet<string>,
+  baseOf: (id: string) => string | undefined = () => undefined,
 ): { transitions: Json[]; staggered: string[]; faults: string[] } {
   const faults: string[] = [];
   const staggered: string[] = [];
@@ -52,8 +53,10 @@ export function timedTransitions(
     const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
     const lineIds = [...Object.keys(from?.picture?.drawn.lines ?? {}), ...Object.keys(into?.picture?.drawn.lines ?? {})];
     const lined = derived ? lineTiming(before, after, lineIds) : {};
+    // F10: the title morph crossfades in place between two pictures with areas, with or without a stagger.
+    const texts = hasAreas(from) && hasAreas(into) ? textSwapTiming(before, after, baseOf) : {};
     const walked = walkthrough.length > 0 ? walkthroughTiming(walkthrough, before, after) : {};
-    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped, ...lined } : {}), ...helped, ...walked, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
+    const timing = { ...(derived ? { ...areaMoveTiming(before, after), ...swapped, ...lined } : {}), ...texts, ...helped, ...walked, ...(spec ? staggerTiming(spec, before, after) : {}), ...own };
     return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
   });
   return { transitions: timed, staggered, faults };

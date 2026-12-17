@@ -81,3 +81,33 @@ export function lineTiming(before: Readonly<Record<string, ElementState>>, after
     }),
   );
 }
+
+/** The title morph (P5.5): the old words fade out while the new ones fade in, in place. */
+export const TEXT_SWAP_WINDOWS = {
+  leaving: { start: 0, end: 0.5 },
+  entering: { start: 0.3, end: 0.8 },
+} as const;
+
+/**
+ * The windows of two versions of one text, one seen only before the move and one seen only after it. `baseOf`: the
+ * text an id is a version of, undefined for an id that is none.
+ */
+export function textSwapTiming(
+  before: Readonly<Record<string, ElementState>>,
+  after: Readonly<Record<string, ElementState>>,
+  baseOf: (id: string) => string | undefined,
+): Record<string, Window> {
+  const leaving = new Map<string, string>();
+  for (const id of Object.keys(before)) {
+    const base = baseOf(id);
+    if (base !== undefined && seen(before[id]) && !seen(after[id])) leaving.set(base, id);
+  }
+  return Object.fromEntries(
+    Object.keys(after).flatMap((id): Array<[string, Window]> => {
+      const base = baseOf(id);
+      const old = base === undefined ? undefined : leaving.get(base);
+      if (old === undefined || !seen(after[id]) || seen(before[id])) return [];
+      return [[old, { ...TEXT_SWAP_WINDOWS.leaving }], [id, { ...TEXT_SWAP_WINDOWS.entering }]];
+    }),
+  );
+}

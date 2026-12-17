@@ -63,8 +63,8 @@ const EXPECTED: Record<FrameAreaId, Expected> = {
       ['november', 9, 13],
     ],
     kept: [
-      { id: 'title-oct', from: 'p1', to: 'p7' },
-      { id: 'title-nov', from: 'p8', to: 'p12' },
+      { id: 'title', from: 'p1', to: 'p7' },
+      { id: 'title--text-2', from: 'p8', to: 'p12' },
       { id: 'label-done', from: 'p3', to: 'p4' },
       { id: 'label-carried', from: 'p10', to: 'p11' },
     ],
@@ -350,11 +350,12 @@ describe('Monthly planning board (fa-planning-board)', () => {
     expect(areaOf(project, 'p5', 'planned')?.width ?? 0).toBeLessThan(areaOf(project, 'p5', 'progress')?.width ?? 0);
   });
 
-  it('shows the October title up to p7 and the November title from p8 on', () => {
+  it('shows the October title up to p7 and the November title from p8 on, in one box', () => {
     KEYS.forEach((key, index) => {
-      expect(isSeen(project, key, 'title-oct'), `title-oct in ${key}`).toBe(index < 7);
-      expect(isSeen(project, key, 'title-nov'), `title-nov in ${key}`).toBe(index >= 7);
+      expect(isSeen(project, key, 'title'), `title in ${key}`).toBe(index < 7);
+      expect(isSeen(project, key, 'title--text-2'), `title--text-2 in ${key}`).toBe(index >= 7);
     });
+    expect(near(stateOf(project, 'p8', 'title--text-2'), stateOf(project, 'p7', 'title'))).toBe(true);
   });
 
   it('drops dark mode after p10', () => {

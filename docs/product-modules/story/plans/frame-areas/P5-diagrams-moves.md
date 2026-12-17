@@ -606,7 +606,7 @@ Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s
 - Acceptance: as P5.1 (the six projects unchanged).
 - Parallel: no.
 
-### [ ] P5.5 The title morph (`texts`); story 11 drops its second title (G7)
+### [x] P5.5 The title morph (`texts`); story 11 drops its second title (G7)
 
 - Implementer: opus.
 - Files:

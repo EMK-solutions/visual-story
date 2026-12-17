@@ -16,6 +16,7 @@ import { helperElements, readHelpers, withHelpers } from './moves';
 import { stepPictures } from './steps';
 import { hasHelpers, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
+import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
 
 /**
  * The helpers a free scene may use, turned into plain project parts before it is assembled:
@@ -79,6 +80,8 @@ function placed(states: Record<string, ElementState>, places: ReadonlyMap<string
 interface Chain {
   before: ResolvedPicture | undefined;
   drawn: ReadonlyMap<string, Element>;
+  /** The version of each text this snapshot's `texts` names (F10). */
+  texts: Readonly<Record<string, string>> | undefined;
 }
 
 /**
@@ -86,12 +89,13 @@ interface Chain {
  * Without areas a string `reveal` is left as it is: the readers ignore it, as before (a `build` beside it still reveals).
  */
 function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: string): { source: Json; picture: ResolvedPicture | null; faults: string[] } {
-  const { before, drawn } = chain;
-  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, drawn, ...(before ? { before } : {}) });
+  const { before, drawn, texts } = chain;
+  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, drawn, ...(before ? { before } : {}), ...(texts ? { texts } : {}) });
   const hasContents = snapshot.contents !== undefined && snapshot.contents !== null;
   const missing = picture === null && hasContents ? [`${where}: "contents" needs "areas": name the areas of the picture first.`] : [];
   if (picture === null && snapshot.walkthrough !== undefined) missing.push(`${where}: walkthrough needs areas: an aside or a nav for the items.`);
   if (picture === null && snapshot.pin !== undefined) missing.push(`${where}: pin needs areas.`);
+  if (picture === null) missing.push(...Object.keys(texts ?? {}).map((id) => `${where}: texts names "${id}", which no header area of the picture holds.`));
   const fields = withAreaFields(snapshot, picture, where);
   const faults = [...(picture?.faults ?? []), ...missing, ...fields.faults];
   const { reveal, ...source } = fields.snapshot;
@@ -113,7 +117,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const dim = readDim(snapshot.dim, where, known);
   const lit = readLit(snapshot.lit, where, known);
   const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults, ...dim.faults, ...lit.faults];
-  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, walkthrough: _walkthrough, pin: _pin, ...own } = snapshot;
+  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, walkthrough: _walkthrough, pin: _pin, texts: _texts, ...own } = snapshot;
   const rest = area !== null && area.faults.length === 0 ? { ...own, areas: area.stored } : own;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = arrange.specs;
@@ -154,10 +158,20 @@ export function withStatDecimals(elements: readonly Element[], snapshots: readon
   });
 }
 
+/** F10: the versions of the texts whose words a picture changes, each right after its text (so it is drawn where the text is). */
+function withVersions(expanded: Expanded, scene: Json): { expanded: Expanded; versions: TextVersions } {
+  const versions = textVersions(list(scene.snapshots), expanded.elements);
+  if (versions.elements.length === 0) return { expanded, versions };
+  const elements = expanded.elements.flatMap((element) => [element, ...versions.elements.filter((version) => isVersionOf(version.id, element.id))]);
+  return { expanded: { ...expanded, elements }, versions };
+}
+
 export function expandFreeScene(scene: Json): ExpandedScene {
-  const expanded = expandedElements(scene);
-  const { elements, faults } = expanded;
-  if (faults.length > 0) return { scene, faults };
+  const read = expandedElements(scene);
+  if (read.faults.length > 0) return { scene, faults: read.faults };
+  const { expanded, versions } = withVersions(read, scene);
+  const { elements } = expanded;
+  const faults = [...versions.faults];
   const known = new Set(elements.map((element) => element.id));
   let beats = list(scene.beats);
   const snapshots: Json[] = [];
@@ -166,7 +180,7 @@ export function expandFreeScene(scene: Json): ExpandedScene {
   // D9: the chain of pictures with areas follows the written order; a picture without areas breaks it.
   let before: ResolvedPicture | undefined;
   for (const snapshot of list(scene.snapshots)) {
-    const one = expandSnapshot(snapshot, expanded, known, { before, drawn });
+    const one = expandSnapshot(snapshot, expanded, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)) });
     faults.push(...one.faults);
     snapshots.push(...one.pictures);
     done.set(String(snapshot.id), one);
@@ -174,7 +188,12 @@ export function expandFreeScene(scene: Json): ExpandedScene {
     for (const element of one.picture?.drawn.elements ?? []) if (!drawn.has(element.id)) drawn.set(element.id, element);
   }
   const pictures = new Map(snapshots.map((snapshot) => [String(snapshot.id), (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>]));
-  const timed = timedTransitions(list(scene.transitions), done, pictures, known);
+  const bases = new Map(versions.elements.flatMap((version) => {
+    const base = version.id.slice(0, version.id.lastIndexOf(TEXT_VERSION_MARK));
+    return [[version.id, base], [base, base]] as const;
+  }));
+  const baseOf = (id: string): string | undefined => bases.get(id);
+  const timed = timedTransitions(list(scene.transitions), done, pictures, known, baseOf);
   faults.push(...timed.faults);
   let { transitions } = timed;
   for (const [id, one] of done) {

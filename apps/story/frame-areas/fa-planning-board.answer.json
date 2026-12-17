@@ -70,19 +70,10 @@
   },
   "elements": [
     {
-      "id": "title-oct",
+      "id": "title",
       "content": {
         "kind": "text",
         "text": "Team board · October",
-        "style": "title",
-        "align": "left"
-      }
-    },
-    {
-      "id": "title-nov",
-      "content": {
-        "kind": "text",
-        "text": "Team board · November",
         "style": "title",
         "align": "left"
       }
@@ -308,7 +299,7 @@
       "contents": {
         "header": {
           "ids": [
-            "title-oct"
+            "title"
           ]
         },
         "header-planned": {
@@ -963,12 +954,10 @@
           }
         }
       },
+      "texts": {
+        "title": "Team board · November"
+      },
       "contents": {
-        "header": {
-          "ids": [
-            "title-nov"
-          ]
-        },
         "new": {
           "arrange": "slots",
           "name": "november",

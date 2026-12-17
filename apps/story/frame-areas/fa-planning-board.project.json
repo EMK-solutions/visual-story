@@ -97,7 +97,7 @@
         "tone": "neutral"
       },
       {
-        "id": "title-oct",
+        "id": "title",
         "content": {
           "kind": "text",
           "text": "Team board · October",
@@ -106,7 +106,7 @@
         }
       },
       {
-        "id": "title-nov",
+        "id": "title--text-2",
         "content": {
           "kind": "text",
           "text": "Team board · November",
@@ -457,7 +457,7 @@
         "title": "The board",
         "kind": "key",
         "states": {
-          "title-oct": {
+          "title": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -666,7 +666,7 @@
               "height": 110
             },
             "ids": [
-              "title-oct"
+              "title"
             ]
           },
           {
@@ -776,7 +776,7 @@
         "title": "Eight planned",
         "kind": "key",
         "states": {
-          "title-oct": {
+          "title": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -985,7 +985,7 @@
               "height": 110
             },
             "ids": [
-              "title-oct"
+              "title"
             ]
           },
           {
@@ -1095,7 +1095,7 @@
         "title": "Five done",
         "kind": "key",
         "states": {
-          "title-oct": {
+          "title": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -1248,7 +1248,7 @@
               "height": 110
             },
             "ids": [
-              "title-oct"
+              "title"
             ]
           },
           {
@@ -1372,7 +1372,7 @@
         "title": "Half done",
         "kind": "key",
         "states": {
-          "title-oct": {
+          "title": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -1525,7 +1525,7 @@
               "height": 110
             },
             "ids": [
-              "title-oct"
+              "title"
             ]
           },
           {
@@ -1663,7 +1663,7 @@
         "title": "Four parts",
         "kind": "key",
         "states": {
-          "title-oct": {
+          "title": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -1900,7 +1900,7 @@
               "height": 110
             },
             "ids": [
-              "title-oct"
+              "title"
             ]
           },
           {
@@ -2110,7 +2110,7 @@
         "title": "Two live",
         "kind": "key",
         "states": {
-          "title-oct": {
+          "title": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -2347,7 +2347,7 @@
               "height": 110
             },
             "ids": [
-              "title-oct"
+              "title"
             ]
           },
           {
@@ -2557,7 +2557,7 @@
         "title": "Not started",
         "kind": "key",
         "states": {
-          "title-oct": {
+          "title": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -2710,7 +2710,7 @@
               "height": 110
             },
             "ids": [
-              "title-oct"
+              "title"
             ]
           },
           {
@@ -2848,7 +2848,7 @@
         "title": "November",
         "kind": "key",
         "states": {
-          "title-nov": {
+          "title--text-2": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -2994,7 +2994,7 @@
               "height": 110
             },
             "ids": [
-              "title-nov"
+              "title--text-2"
             ]
           },
           {
@@ -3142,7 +3142,7 @@
         "title": "Three new",
         "kind": "key",
         "states": {
-          "title-nov": {
+          "title--text-2": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -3288,7 +3288,7 @@
               "height": 110
             },
             "ids": [
-              "title-nov"
+              "title--text-2"
             ]
           },
           {
@@ -3436,7 +3436,7 @@
         "title": "Left over",
         "kind": "key",
         "states": {
-          "title-nov": {
+          "title--text-2": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -3589,7 +3589,7 @@
               "height": 110
             },
             "ids": [
-              "title-nov"
+              "title--text-2"
             ]
           },
           {
@@ -3752,7 +3752,7 @@
         "title": "Dark mode dropped",
         "kind": "key",
         "states": {
-          "title-nov": {
+          "title--text-2": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -3891,7 +3891,7 @@
               "height": 110
             },
             "ids": [
-              "title-nov"
+              "title--text-2"
             ]
           },
           {
@@ -4053,7 +4053,7 @@
         "title": "Five for five",
         "kind": "key",
         "states": {
-          "title-nov": {
+          "title--text-2": {
             "x": 80,
             "y": 80,
             "width": 1760,
@@ -4199,7 +4199,7 @@
               "height": 110
             },
             "ids": [
-              "title-nov"
+              "title--text-2"
             ]
           },
           {
@@ -4728,6 +4728,14 @@
         "ease": "settle",
         "path": "straight",
         "timing": {
+          "title": {
+            "start": 0,
+            "end": 0.5
+          },
+          "title--text-2": {
+            "start": 0.3,
+            "end": 0.8
+          },
           "november--slot-1": {
             "start": 0,
             "end": 0.3

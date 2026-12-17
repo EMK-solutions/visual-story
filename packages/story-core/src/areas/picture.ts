@@ -13,6 +13,7 @@ import { resolveAreas, type ResolvedGrid } from './resolve';
 import { cornerBoxes, cornerFaults, pinnedTwice, pinTarget, readPin, withLeafPins, type PinCorner, type PinSpec } from './pin';
 import { readAreasSpec, readContents } from './schema';
 import { type AreaContents, type AreaRole, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
+import { withTextVersions } from './texts';
 import { readWalkthrough, withWalkthrough } from './walkthrough';
 
 /**
@@ -30,6 +31,8 @@ export interface PictureContext {
   before?: ResolvedPicture;
   /** What the engine drew for the scene's earlier pictures, by id: a backdrop with another look takes a new id (D12). */
   drawn?: ReadonlyMap<string, Element>;
+  /** The version of each text whose words this picture changes (`texts`, F10), by the text's id. */
+  texts?: Readonly<Record<string, string>>;
 }
 
 export interface ResolvedPicture {
@@ -188,8 +191,10 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
   const { frame, elements } = context;
   const view = isBox(snapshot.camera) ? snapshot.camera : { x: 0, y: 0, width: frame.designWidth, height: frame.designHeight };
   const unit = view.width / frame.designWidth;
-  const kept = presetContents(snapshot, tree, written.contents, context.before, where);
-  if (kept.faults.length > 0) return faulty(id, kept.faults);
+  const preset = presetContents(snapshot, tree, written.contents, context.before, where);
+  const texted = context.texts === undefined ? { contents: preset.contents, faults: [] } : withTextVersions(preset.contents, tree, context.texts, where);
+  const kept = { ...preset, contents: texted.contents };
+  if (preset.faults.length > 0 || texted.faults.length > 0) return faulty(id, [...preset.faults, ...texted.faults]);
   const pinned = new Set([...kept.leafPins, ...Object.keys(kept.pins)]);
   const { sizes, compact } = compactSizes({ leafOf: leavesOf(kept.contents), roles: tree.roles, pinned, ...(context.before ? { before: context.before } : {}) }, context);
   const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), elements, sizes, unit, compact }), where);
