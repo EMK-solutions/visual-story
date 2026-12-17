@@ -185,7 +185,7 @@ export type SlotContent =
   | {
       /**
        * A map drawn from boundary data: one quiet backdrop with every region. Only the
-       * regions the story acts on are elements of their own, its `region` children.
+       * regions the story acts on are elements of their own, its `map-region` children.
        */
       kind: 'map';
       /** Id of a built-in map, such as `western-europe`. */
@@ -196,8 +196,8 @@ export type SlotContent =
       raiseHeight?: number;
     }
   | {
-      /** One region of a map, a child of the `map` element. Its labels are its `text` children. */
-      kind: 'region';
+      /** One region of a map (a country, a canton, a state), a child of the `map` element. Its labels are its `text` children. Stories saved before the kind had this name say `region`: it is read as `map-region` (`RENAMED_KINDS`). */
+      kind: 'map-region';
       /** `<map id>/<code>`, split at the last `/`: `western-europe/CH`. */
       region: string;
       /** Its value on the map's `scale`. `null`: no data. Omitted: not coloured by value. */
@@ -205,7 +205,7 @@ export type SlotContent =
       /** File name of a picture that fills it when it is highlighted, instead of its colour: one in the player's folder `photos`. Not together with `value`. */
       photo?: string;
       /** It is filled with its flag: `true` wherever it shows, also while it is quiet; `close` only when a zoom goes into it or it stands off its map, as in a corner. Until then it has its colour, which turns into the flag on the way. Not together with `photo`, and `true` not with a `value`. */
-      flag?: RegionFlag;
+      flag?: MapRegionFlag;
       /** The child that shows its name. */
       nameId?: string;
       /** The child that shows its figure, below the name. */
@@ -269,7 +269,7 @@ export const NAME_SIZES = ['small', 'normal', 'large'] as const;
 export type NameSize = (typeof NAME_SIZES)[number];
 
 /** When a region shows its flag. */
-export type RegionFlag = true | 'close';
+export type MapRegionFlag = true | 'close';
 
 export type TextAlign = 'left' | 'center' | 'right';
 /**
@@ -432,7 +432,7 @@ export interface ElementState {
    * with `value: 0`), below it counts up from there. Shown from the start of the move into the still.
    */
   countFrom?: number;
-  /** For a `region`: 0 looks like the rest of the map, 1 shows its own colour. For a `marker`: 0 is normal, 1 is emphasised, and its box is larger. Omitted means 0. */
+  /** For a `map-region`: 0 looks like the rest of the map, 1 shows its own colour. For a `marker`: 0 is normal, 1 is emphasised, and its box is larger. Omitted means 0. */
   highlight?: number;
   /** Only for a `map`: 0 is normal, 1 makes the backdrop invisible. Its children keep their opacity. Omitted means 0. */
   dim?: number;
@@ -444,9 +444,9 @@ export interface ElementState {
    * the world boxes of a picture, never on a stored still. Omitted means 0.
    */
   tilt?: number;
-  /** Only for a `region` in its place on a tilted map: how high it stands, 0 to 72 px of the frame, as seen from the side. Omitted means 0. */
+  /** Only for a `map-region` in its place on a tilted map: how high it stands, 0 to 72 px of the frame, as seen from the side. Omitted means 0. */
   raise?: number;
-  /** Only for a `region`: its labels keep the size of the close view a zoom gave them, although its look says nothing of a zoom any more. Set as long as the camera stays there. */
+  /** Only for a `map-region`: its labels keep the size of the close view a zoom gave them, although its look says nothing of a zoom any more. Set as long as the camera stays there. */
   closeUp?: boolean;
 }
 

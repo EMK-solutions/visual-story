@@ -276,7 +276,7 @@ const WAITING_SECONDS = 0.1;
  * `alone`, to their places off the map. Nothing on screen changes in that moment: only what
  * comes takes its new look. Unchanged when no region is elsewhere.
  */
-export function withRegionsReady(draft: StoryDraft, options: Pick<CommitOptions, 'title' | 'states' | 'inside' | 'looks' | 'park'>, alone: readonly string[] = []): StoryDraft {
+export function withMapRegionsReady(draft: StoryDraft, options: Pick<CommitOptions, 'title' | 'states' | 'inside' | 'looks' | 'park'>, alone: readonly string[] = []): StoryDraft {
   const { current } = draft;
   const found = current && mapsComing(draft.elements, fullStates(draft), options.states, alone);
   if (!current || !found) return draft;
@@ -305,7 +305,7 @@ export function withRegionsReady(draft: StoryDraft, options: Pick<CommitOptions,
 
 /** The same, with the maps that wait hidden on the still before at full strength and in the colours they come with, so that each comes as one. */
 function withMapsReady(draft: StoryDraft, options: CommitOptions): StoryDraft {
-  const ready = withRegionsReady(draft, options);
+  const ready = withMapRegionsReady(draft, options);
   const still = previousStill(ready);
   if (!still) return ready;
   const from = new Set(ready.transitions.filter(({ toSnapshotId }) => toSnapshotId === still.id).map(({ fromSnapshotId }) => fromSnapshotId));
@@ -316,9 +316,9 @@ function withMapsReady(draft: StoryDraft, options: CommitOptions): StoryDraft {
 }
 
 /** The same before an earlier still shows again, with its maps as they are there. */
-export function withRegionsReadyFor(draft: StoryDraft, target: Snapshot): StoryDraft {
+export function withMapRegionsReadyFor(draft: StoryDraft, target: Snapshot): StoryDraft {
   const { held, faint, ...as } = mapsAsBefore(draft.elements, mapsShown(draft.elements, target.states), target, draft, draft.waiting[target.id] ?? draft);
-  const ready = withRegionsReady({ ...draft, held, faint }, { title: target.title, states: target.states, ...as }, regionsAlone(draft.elements, target.states));
+  const ready = withMapRegionsReady({ ...draft, held, faint }, { title: target.title, states: target.states, ...as }, regionsAlone(draft.elements, target.states));
   return { ...ready, held: draft.held, faint: draft.faint };
 }
 

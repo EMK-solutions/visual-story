@@ -129,7 +129,7 @@ export function seenBoxes<T extends ElementState>(elements: readonly Element[], 
     });
   });
   const regions = elements.flatMap(({ id, parentId, content }): Array<[string, T]> => {
-    const box = content.kind === 'region' ? world[id] : undefined;
+    const box = content.kind === 'map-region' ? world[id] : undefined;
     const tilt = box?.tilt ?? world[parentId ?? '']?.tilt ?? 0;
     const raised = raisedAt(content, box);
     return box && tilt > 0 ? [[id, { ...box, ...aroundSeen(box, planeAt(tilt), { camera, scale, height: raised ? planeAt(tilt).heightFor(raised.at, raised.by) : 0 }) }]] : [];
@@ -154,17 +154,17 @@ interface Raised {
 
 /** Where a region stands raised now. Its anchor is a share of its box, so it holds on the way to a corner too. Undefined for one that lies on the map. */
 function raisedAt(content: Element['content'], box: ElementState | undefined): Raised | undefined {
-  const region = content.kind === 'region' && box?.raise ? getRegion(content.region) : undefined;
+  const region = content.kind === 'map-region' && box?.raise ? getRegion(content.region) : undefined;
   return region && box ? { at: shareOf(region.anchor, region.box, box), by: box.raise as number } : undefined;
 }
 
 /** The raised country that a marker stands on. */
 function raisedUnder(elements: readonly Element[], { parentId, content }: Element, index: MapIndex, world: Readonly<Record<string, ElementState>>): Raised | undefined {
-  const raised = elements.filter((each) => each.parentId === parentId && each.content.kind === 'region' && (world[each.id]?.raise ?? 0) > 0);
+  const raised = elements.filter((each) => each.parentId === parentId && each.content.kind === 'map-region' && (world[each.id]?.raise ?? 0) > 0);
   if (raised.length === 0 || content.kind !== 'marker') return undefined;
   const code = markerCountry(index, content);
   // Of one that leaves the map it is the height now, so its offices go down while it goes.
-  const country = raised.find((each) => each.content.kind === 'region' && splitRegionRef(each.content.region)?.code === code);
+  const country = raised.find((each) => each.content.kind === 'map-region' && splitRegionRef(each.content.region)?.code === code);
   return country && raisedAt(country.content, world[country.id]);
 }
 
@@ -181,10 +181,10 @@ interface PlaceOnMap {
 /** The place of a region's labels, or of a marker and its labels. Undefined for other elements. */
 function placeOnMap(element: Element, elements: readonly Element[], world: Readonly<Record<string, ElementState>>, indexes: ReadonlyMap<string, MapIndex | undefined>): PlaceOnMap | undefined {
   const { id, parentId, content } = element;
-  if ((content.kind !== 'region' && content.kind !== 'marker') || parentId === undefined) return undefined;
+  if ((content.kind !== 'map-region' && content.kind !== 'marker') || parentId === undefined) return undefined;
   const map = world[parentId];
   const labels = [content.nameId, content.figureId].filter((each) => each !== undefined);
-  if (content.kind === 'region') {
+  if (content.kind === 'map-region') {
     const [own, region] = [world[id], getRegion(content.region)];
     return own && region && { at: shareOf(region.anchor, region.box, own), tilt: own.tilt ?? map?.tilt ?? 0, raised: raisedAt(content, own), parts: labels };
   }

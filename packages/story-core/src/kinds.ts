@@ -181,7 +181,7 @@ export const KIND_REGISTRY: Registry = {
     title: (content) => getMap(content.map)?.title ?? '',
     icon: none,
   },
-  region: {
+  'map-region': {
     // Its size comes from the map index (`verbs/map-layout.ts`).
     baseSize: { width: 200, height: 200 },
     isCard: false,
@@ -233,4 +233,18 @@ export function kindTitle(content: SlotContent): string {
 /** Icon reference the content shows, or an empty string. */
 export function kindIcon(content: SlotContent): string {
   return (KIND_REGISTRY[content.kind] as KindSpec).icon(content);
+}
+
+/** Kinds that were renamed: the old name, still read in stored stories and scripts, and the kind it is now. */
+export const RENAMED_KINDS: ReadonlyMap<string, ContentKind> = new Map([['region', 'map-region']]);
+
+/**
+ * Element content with a renamed kind under its current name, as a new object; anything else
+ * as it came. The schema runs it before it checks the kind.
+ */
+export function withCurrentKind(content: unknown): unknown {
+  if (typeof content !== 'object' || content === null || Array.isArray(content)) return content;
+  const { kind } = content as { kind?: unknown };
+  const current = typeof kind === 'string' ? RENAMED_KINDS.get(kind) : undefined;
+  return current === undefined ? content : { ...content, kind: current };
 }

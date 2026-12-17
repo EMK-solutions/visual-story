@@ -152,7 +152,7 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
     ends ??= { from: resolveWorldStates(elements, move.from), to: resolveWorldStates(elements, move.to) };
     return ends;
   };
-  const regions = new Set(elements.filter(({ content }) => content.kind === 'region').map(({ id }) => id));
+  const regions = new Set(elements.filter(({ content }) => content.kind === 'map-region').map(({ id }) => id));
   const onMap = sizedOnMaps(elements);
   for (const element of parentOrder(elements)) {
     const from = move.from[element.id];
@@ -192,7 +192,7 @@ function withHeights(elements: readonly Element[], { from, to, progress, motion 
   const shows = (states: Readonly<Record<string, ElementState>>, id: string): boolean => (states[id]?.opacity ?? 0) > VISIBLE;
   const changed = elements.flatMap(({ id, parentId, content }): Array<[string, ElementState]> => {
     const [state, before, after] = [world[id], from[id], to[id]];
-    if (!state || parentId == null || content.kind !== 'region' || (before?.raise ?? 0) === (after?.raise ?? 0) || before?.detached || after?.detached) return [];
+    if (!state || parentId == null || content.kind !== 'map-region' || (before?.raise ?? 0) === (after?.raise ?? 0) || before?.detached || after?.detached) return [];
     const parts = partsMap(elements, content.region);
     if (parts === undefined || shows(from, parts) === shows(to, parts)) {
       return shows(from, parentId) === shows(to, parentId) ? [] : [[id, { ...state, raise: (shows(from, parentId) ? before : after)?.raise ?? 0 }]];
@@ -248,7 +248,7 @@ function keepsSizeOnMap(element: Element, { from, to, motion }: NestedMove, onMa
 
 /** Markers and the labels of both markers and regions, with the map they stand on. */
 function sizedOnMaps(elements: readonly Element[]): ReadonlyMap<string, string> {
-  return new Map(elements.flatMap(({ id, parentId, content }): Array<[string, string]> => (parentId == null || (content.kind !== 'marker' && content.kind !== 'region') ? [] : [...(content.kind === 'marker' ? [id] : []), content.nameId, content.figureId].flatMap((each) => (each === undefined ? [] : [[each, parentId]])))));
+  return new Map(elements.flatMap(({ id, parentId, content }): Array<[string, string]> => (parentId == null || (content.kind !== 'marker' && content.kind !== 'map-region') ? [] : [...(content.kind === 'marker' ? [id] : []), content.nameId, content.figureId].flatMap((each) => (each === undefined ? [] : [[each, parentId]])))));
 }
 
 function between(from: ElementState | undefined, to: ElementState | undefined, t: number, motion: MotionSample, fade?: number): ElementState {

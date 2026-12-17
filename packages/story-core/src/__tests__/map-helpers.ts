@@ -36,7 +36,7 @@ export const light = (on: string | string[], rest: Partial<Extract<VerbStep, { v
 /** The `highlight` of each region on one still, by the end of its id: `{ fr: 1, de: 0 }`. */
 export function litOn({ snapshots, project }: { snapshots: Compiled['snapshots']; project: Project }, index: number): Record<string, number | undefined> {
   const states: Record<string, ElementState> = snapshots.at(index)?.states ?? {};
-  return Object.fromEntries(project.story.elements.filter(({ content }) => content.kind === 'region').map(({ id }) => [id.slice(-2), states[id]?.highlight]));
+  return Object.fromEntries(project.story.elements.filter(({ content }) => content.kind === 'map-region').map(({ id }) => [id.slice(-2), states[id]?.highlight]));
 }
 
 /** The capitals of the 13 countries of `western-europe`: longitude, latitude. */

@@ -76,7 +76,7 @@ export function tiltProblem(draft: StoryDraft, { maps, camera, grown = {} }: Til
 function standingAtHome({ elements }: StoryDraft, states: Readonly<Record<string, ElementState>>, maps: readonly string[]): string | undefined {
   return elements.find(({ id, parentId, content }) => {
     const [own, whole] = [states[id], states[parentId ?? '']];
-    const at = content.kind === 'region' ? splitRegionRef(content.region) : undefined;
+    const at = content.kind === 'map-region' ? splitRegionRef(content.region) : undefined;
     const index = at && getMap(at.mapId);
     const box = index?.regions.find(({ code }) => code === at?.code)?.box;
     if (!own || own.opacity <= VISIBLE || !whole || !maps.includes(parentId ?? '') || !index || !box) return false;

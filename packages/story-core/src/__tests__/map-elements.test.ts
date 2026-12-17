@@ -26,16 +26,16 @@ describe('a map written inline', () => {
   it('becomes the map, one region per code and a name per region', () => {
     expect(inline(['FR', 'CH'])).toEqual([
       { id: 'europe', content: { kind: 'map', map: 'western-europe' } },
-      { id: 'europe-fr', parentId: 'europe', content: { kind: 'region', region: 'western-europe/FR', nameId: 'europe-fr-name' } },
+      { id: 'europe-fr', parentId: 'europe', content: { kind: 'map-region', region: 'western-europe/FR', nameId: 'europe-fr-name' } },
       { id: 'europe-fr-name', parentId: 'europe-fr', content: { kind: 'text', text: 'France', tone: 'light', style: 'title', align: 'center' } },
-      { id: 'europe-ch', parentId: 'europe', content: { kind: 'region', region: 'western-europe/CH', nameId: 'europe-ch-name' } },
+      { id: 'europe-ch', parentId: 'europe', content: { kind: 'map-region', region: 'western-europe/CH', nameId: 'europe-ch-name' } },
       { id: 'europe-ch-name', parentId: 'europe-ch', content: { kind: 'text', text: 'Switzerland', tone: 'light', style: 'title', align: 'center' } },
     ]);
   });
 
   it('takes a name, a figure and a tone from an object', () => {
     const [, region, name, figure] = inline([{ code: 'DE', name: 'DACH', figure: '412', tone: 'accent' }, 'FR']);
-    expect(region).toEqual({ id: 'europe-de', parentId: 'europe', tone: 'accent', content: { kind: 'region', region: 'western-europe/DE', nameId: 'europe-de-name', figureId: 'europe-de-figure' } });
+    expect(region).toEqual({ id: 'europe-de', parentId: 'europe', tone: 'accent', content: { kind: 'map-region', region: 'western-europe/DE', nameId: 'europe-de-name', figureId: 'europe-de-figure' } });
     expect(name?.content).toMatchObject({ text: 'DACH' });
     expect(figure).toMatchObject({ id: 'europe-de-figure', parentId: 'europe-de', content: { text: '412' } });
   });

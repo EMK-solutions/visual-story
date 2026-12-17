@@ -319,7 +319,7 @@ describe('numbers beside a region', () => {
 
   it('refuse what cannot stand there', () => {
     const tries: Array<[Partial<Zoom>, RegExp]> = [
-      [{ reveal: ['europe-fr'] }, /"europe-fr" is a region; only numbers/],
+      [{ reveal: ['europe-fr'] }, /"europe-fr" is a map-region; only numbers/],
       [{ reveal: ['one', 'two', 'three', 'four'] }, /takes one to 3 numbers beside a region, not 4/],
       [{ reveal: ['one', 'one'] }, /one/],
       [{ reveal: ['one'], others: 'keep' }, /does not go with "others": "keep"/],

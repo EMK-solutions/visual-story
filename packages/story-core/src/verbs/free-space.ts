@@ -32,13 +32,13 @@ export function freeStage(draft: StoryDraft, still: Still, exclude: readonly str
   const full = stageIn(still.camera);
   const occupied = bounds(othersInView(draft, still, exclude));
   if (!occupied) return { stage: full, side: null };
-  return largestBand(full, occupied, still.camera.height * BAND_GAP, hasCornerRegion(draft, exclude)) ?? { stage: full, side: null };
+  return largestBand(full, occupied, still.camera.height * BAND_GAP, hasCornerMapRegion(draft, exclude)) ?? { stage: full, side: null };
 }
 
 /** Whether a region stands in a corner, other than those in `exclude`. */
-export function hasCornerRegion(draft: StoryDraft, exclude: readonly string[] = []): boolean {
+export function hasCornerMapRegion(draft: StoryDraft, exclude: readonly string[] = []): boolean {
   const states = fullStates(draft);
-  return draft.elements.some(({ id, content }) => content.kind === 'region' && !exclude.includes(id) && isVisible(draft.current, id) && isInCorner(draft.elements, states, id));
+  return draft.elements.some(({ id, content }) => content.kind === 'map-region' && !exclude.includes(id) && isVisible(draft.current, id) && isInCorner(draft.elements, states, id));
 }
 
 /** The largest band of `stage` beside `taken`, `gap` away from it, and its side. Null when nothing is left. */
@@ -72,7 +72,7 @@ function othersInView(draft: StoryDraft, still: Still, exclude: readonly string[
   const boxes: Box[] = [];
   const now = fullStates(draft);
   for (const [id, state] of Object.entries(still.states)) {
-    const box = requireElement(draft, id).content.kind === 'region' ? { ...state, ...boxWithLabels(draft.elements, now, id) } : state;
+    const box = requireElement(draft, id).content.kind === 'map-region' ? { ...state, ...boxWithLabels(draft.elements, now, id) } : state;
     if (skip.has(id) || box.opacity <= 0.01 || box.width <= 0) continue;
     if (isStrokeContent(requireElement(draft, id).content)) continue;
     if (overlaps(box, still.camera)) boxes.push(box);

@@ -116,7 +116,7 @@ function tiltedProject([a, b]: Ends, move: Partial<Project['story']['transitions
       ...base.story,
       elements: [
         { id: 'europe', content: { kind: 'map', map: 'western-europe' } },
-        { id: 'fr', parentId: 'europe', content: { kind: 'region', region: 'western-europe/FR' } },
+        { id: 'fr', parentId: 'europe', content: { kind: 'map-region', region: 'western-europe/FR' } },
         { id: 'world', content: { kind: 'map', map: 'world' } },
       ],
       snapshots: [{ id: 'a', title: 'A', states: a }, { id: 'b', title: 'B', states: b, camera: { x: 480, y: 270, width: 960, height: 540 } }],

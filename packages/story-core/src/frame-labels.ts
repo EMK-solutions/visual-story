@@ -29,7 +29,7 @@ export const countBucket = (count: number): string => (count >= 7 ? '7+' : Strin
 
 const MIN_OPACITY = 0.5;
 const BACKDROP_SHARE = 0.5;
-const NOT_LEAD_KINDS: readonly string[] = ['lane', 'plate', 'connector', 'path', 'legend', 'region', 'marker'];
+const NOT_LEAD_KINDS: readonly string[] = ['lane', 'plate', 'connector', 'path', 'legend', 'map-region', 'marker'];
 const ROW_TOLERANCE = 0.15;
 const STACK_TOLERANCE = 0.1;
 const ZOOM_IN_RATIO = 0.8;

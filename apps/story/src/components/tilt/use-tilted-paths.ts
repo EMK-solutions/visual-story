@@ -1,4 +1,4 @@
-import type { ShownFlag } from '../RegionFace';
+import type { ShownFlag } from '../MapRegionFace';
 import { useMemo } from 'react';
 import { RAISE, getMap, tiltPlane, type Camera, type ElementState, type Frame, type MapIndex, type OutlineDetail, type RegionPaint, type TiltPlane } from '@visual-flow/story-core';
 import { bordersOf, outlinesOf, ringsOf, sharedBorders, type MapOutlines } from '@visual-flow/story-maps';

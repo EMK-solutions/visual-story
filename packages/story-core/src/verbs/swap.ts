@@ -76,7 +76,7 @@ export function swap(draft: StoryDraft, step: SwapStep): StoryDraft {
 /** The ids of a region's name and figure, each at most one. */
 function labelsOf(draft: StoryDraft, id: string): { name: string[]; figure: string[] } {
   const { content } = requireElement(draft, id);
-  if (content.kind !== 'region') throw new Error(`"swap": "${id}" is a ${content.kind}; only regions of maps can change places, in a corner`);
+  if (content.kind !== 'map-region') throw new Error(`"swap": "${id}" is a ${content.kind}; only regions of maps can change places, in a corner`);
   const own = (label: string | undefined): string[] => (label === undefined ? [] : [label]);
   return { name: own(content.nameId), figure: own(content.figureId) };
 }

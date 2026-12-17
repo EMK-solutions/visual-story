@@ -189,7 +189,7 @@ describe('a zoom into a country', () => {
   });
 
   it('lands flat where the map cannot be tipped back', () => {
-    const inGroup = [{ id: 'group', content: { kind: 'group' } }, { id: 'europe', parentId: 'group', content: { kind: 'map', map: 'western-europe' } }, { id: 'fr', parentId: 'europe', content: { kind: 'region', region: 'western-europe/FR' } }] as ScriptElement[];
+    const inGroup = [{ id: 'group', content: { kind: 'group' } }, { id: 'europe', parentId: 'group', content: { kind: 'map', map: 'western-europe' } }, { id: 'fr', parentId: 'europe', content: { kind: 'map-region', region: 'western-europe/FR' } }] as ScriptElement[];
     const zoomed = (rest: Partial<Zoom> = {}) => compile(inGroup, [into('fr', rest)], { show: ['group'], line: 'A group.' });
     expect(heightsOn(zoomed().snapshots.at(-1)!.states)).toEqual({});
     expect(() => zoomed({ raise: 'even' })).toThrow('only a map on its own can be tipped back');

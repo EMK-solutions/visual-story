@@ -137,8 +137,8 @@ export interface RegionPlace {
  */
 export function flagNow(project: Project, stills: readonly RegionStill[], element: Element, now: RegionPlace): { flag: Flag; opacity: number } | undefined {
   const { id, parentId, content } = element;
-  const flag = content.kind === 'region' && content.flag !== undefined ? getFlag(content.region) : undefined;
-  if (!flag || content.kind !== 'region') return undefined;
+  const flag = content.kind === 'map-region' && content.flag !== undefined ? getFlag(content.region) : undefined;
+  if (!flag || content.kind !== 'map-region') return undefined;
   if (content.flag === true) return { flag, opacity: 1 };
   const { elements } = project.story;
   const [from, to = from] = stills
@@ -278,7 +278,7 @@ export function edgeFades(map: Box & Pick<ElementState, 'half'>, whole: Camera, 
 export function frameRest(element: Element, rest: ElementState, camera: Camera, frame: Frame): ElementState {
   const { kind } = element.content;
   const by = frame.designWidth / camera.width;
-  if (by <= 1 || kind === 'map' || kind === 'region') return rest;
+  if (by <= 1 || kind === 'map' || kind === 'map-region') return rest;
   const [width, height] = [rest.width * by, rest.height * by];
   return { ...rest, x: rest.x + (rest.width - width) / 2, y: rest.y + (rest.height - height) / 2, width, height };
 }

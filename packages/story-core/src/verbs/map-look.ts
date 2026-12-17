@@ -53,7 +53,7 @@ function sharedTilt(elements: readonly Element[], states: Readonly<Record<string
 
 /** Ids of the labels of every region. */
 function labelIds(elements: readonly Element[]): ReadonlySet<string> {
-  const regions = new Set(elements.filter(({ content }) => content.kind === 'region').map(({ id }) => id));
+  const regions = new Set(elements.filter(({ content }) => content.kind === 'map-region').map(({ id }) => id));
   return new Set(elements.filter(({ parentId }) => parentId != null && regions.has(parentId)).map(({ id }) => id));
 }
 
@@ -87,7 +87,7 @@ export function withLooks(
   looks: Readonly<Record<string, MapLook>>,
   camera: Camera,
 ): Record<string, ElementState> {
-  if (!elements.some(({ content }) => content.kind === 'map' || content.kind === 'region')) return states;
+  if (!elements.some(({ content }) => content.kind === 'map' || content.kind === 'map-region')) return states;
   const labels = labelIds(elements);
   const markerParts = markerPartIds(elements);
   const tilt = sharedTilt(elements, states, looks, camera);
@@ -99,10 +99,10 @@ export function withLooks(
     if (!given) continue;
     const { tilt: _tilt, raise: _raise, ...state } = given;
     const look = looks[id];
-    const takesOpacity = content.kind === 'region' || labels.has(id) || markerParts.has(id);
+    const takesOpacity = content.kind === 'map-region' || labels.has(id) || markerParts.has(id);
     const seen = look?.opacity !== undefined && takesOpacity && !state.detached ? { ...state, opacity: look.opacity } : state;
     if (content.kind === 'marker') next[id] = { ...seen, highlight: look?.highlight ?? 0 };
-    else if (content.kind === 'region') next[id] = { ...seen, highlight: look?.highlight ?? 0, ...(canRise(state, look, parentId) ? { raise: look?.raise as number } : {}), ...(look?.closeUp ? { closeUp: true } : {}) };
+    else if (content.kind === 'map-region') next[id] = { ...seen, highlight: look?.highlight ?? 0, ...(canRise(state, look, parentId) ? { raise: look?.raise as number } : {}), ...(look?.closeUp ? { closeUp: true } : {}) };
     else if (content.kind === 'map') next[id] = { ...state, dim: look?.dim ?? 0, ...(tilt > 0 && parentId == null && state.opacity > VISIBLE ? { tilt } : {}) };
     else next[id] = seen;
   }
@@ -120,7 +120,7 @@ export function withQuietLabels(
   previous: Readonly<Record<string, ElementState>> | undefined,
   held: ReadonlySet<string>,
 ): ReadonlySet<string> {
-  const entering = new Set(elements.filter(({ id, parentId, content }) => content.kind === 'region' && parentId != null && states[parentId] && !previous?.[id]).map(({ id }) => id));
+  const entering = new Set(elements.filter(({ id, parentId, content }) => content.kind === 'map-region' && parentId != null && states[parentId] && !previous?.[id]).map(({ id }) => id));
   const isNew = (id: string): boolean => !states[id] && !held.has(id);
   const shown = elements.filter(({ id, parentId }) => parentId != null && entering.has(parentId) && isNew(id)).map(({ id }) => id);
   const markers = elements.flatMap(({ id, parentId, content }) => (content.kind === 'marker' && parentId != null && states[parentId] && !previous?.[id] ? [id, content.nameId, content.figureId].filter((each) => each !== undefined).filter(isNew) : []));
@@ -139,7 +139,7 @@ export function carriedLooks(
     elements.flatMap(({ id, content }): Array<[string, MapLook]> => {
       const state = previous[id];
       if (!state) return [];
-      if (content.kind === 'region' || content.kind === 'marker') return [[id, { highlight: state.highlight ?? 0, ...(state.raise ? { raise: state.raise } : {}) }]];
+      if (content.kind === 'map-region' || content.kind === 'marker') return [[id, { highlight: state.highlight ?? 0, ...(state.raise ? { raise: state.raise } : {}) }]];
       // A map that comes back after it was hidden lies flat, unless the step says otherwise.
       if (content.kind === 'map') return [[id, { dim: state.dim ?? 0, ...(state.tilt && state.opacity > VISIBLE ? { tilt: state.tilt } : {}) }]];
       return labels.has(id) && !held.has(id) && state.opacity > VISIBLE ? [[id, { opacity: state.opacity }]] : [];

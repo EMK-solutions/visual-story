@@ -80,7 +80,7 @@ export function naturalSize(element: Element, elements: readonly Element[]): Siz
   if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content).size;
   if (content.kind === 'map') return mapSize(content);
   if (content.kind === 'legend') return legendSize(element, elements);
-  if (content.kind === 'region') {
+  if (content.kind === 'map-region') {
     const { width, height } = regionBox(content);
     return { width, height };
   }
@@ -124,7 +124,7 @@ const boxLines = (content: Element['content'] | undefined): number => (content?.
 /** A composite's natural size and the boxes of its children inside it. */
 export function compositeLayout(parent: Element, elements: readonly Element[], width?: number): CompositeLayout {
   if (parent.content.kind === 'map') return mapLayout(parent, elements);
-  if (parent.content.kind === 'region') return regionLayout(parent, elements);
+  if (parent.content.kind === 'map-region') return regionLayout(parent, elements);
   const children = childrenOf(elements, parent.id);
   if (parent.content.kind === 'card') return cardLayout(parent.content.variant, parent, children, width);
   if (parent.content.kind === 'list' && parent.content.surface === 'none') return bareListLayout(children, parent.content.titleId, elements);
