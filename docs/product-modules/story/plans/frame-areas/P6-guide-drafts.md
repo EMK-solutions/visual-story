@@ -341,7 +341,7 @@ The judge runs with `--max-cost 1` per command (three commands). A draft run pri
 - Acceptance: `pnpm --filter @visual-flow/story typecheck test` pass. By hand (lead, server on 3021): `mixed-run fa-org-chart --format v3 --prompt <scratch dir> --host http://localhost:3021` writes the four files and `agent-prompt.md` starts with H12's first line; `mixed-run fa-org-chart --format v3 --answers <scratch dir> --model claude-opus-5-5 --host …` with a copy of `frame-areas/fa-org-chart.answer.json` as `answer-1.txt` reports `ok · attempts 1` (no model call, no cost). Delete the scratch files. Commit: `feat(story): mixed-run --format v3, answers from files, v3 gallery versions (FA P6.2c)`.
 - Parallel: no.
 
-### [ ] P6.2d The report helper
+### [x] P6.2d The report helper
 
 - Implementer: sonnet.
 - Files:
