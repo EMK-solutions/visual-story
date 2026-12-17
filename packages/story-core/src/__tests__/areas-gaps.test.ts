@@ -162,6 +162,28 @@ describe('G11: a nested header has a smaller line', () => {
   });
 });
 
+describe('a title card: a lone text in a main leaf that is the whole view', () => {
+  it('gives it a line of 200, centred, still one line', () => {
+    const { faults, states } = expanded(scene([word('title', 'Our story')], [{ id: 'p1', areas: { template: 'main' }, contents: { main: { ids: ['title'] } } }]));
+    expect(faults).toEqual([]);
+    const title = states('p1').title;
+    expect(title?.height).toBeCloseTo(200);
+    expect((title?.y ?? 0) + (title?.height ?? 0) / 2).toBeCloseTo(540);
+  });
+
+  it('keeps 110 for a lone text in main beside a header', () => {
+    const { faults, states } = expanded(scene([word('title', 'Our story'), word('note', 'Since 1999')], [{ id: 'p1', areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['note'] } } }]));
+    expect(faults).toEqual([]);
+    expect(states('p1').note?.height).toBeCloseTo(110);
+  });
+
+  it('is still capped by the width its words need', () => {
+    const long = 'A very long opening title that has to fit across the whole frame';
+    const { states } = expanded(scene([word('title', long)], [{ id: 'p1', areas: { template: 'main' }, contents: { main: { ids: ['title'] } } }]));
+    expect(states('p1').title?.height ?? 0).toBeLessThan(200);
+  });
+});
+
 describe('G12: numbers side by side share one width', () => {
   const figures = [figure('f1', 3, 'Churn'), figure('f2', 1200, 'New customers'), figure('f3', 24, 'Revenue')];
   const widthOf = (elements: Json[], id: string) => ((elements.find((element) => element.id === id)?.content ?? {}) as { width?: number }).width;

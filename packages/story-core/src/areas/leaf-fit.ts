@@ -1,7 +1,7 @@
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { textSize } from '../verbs/children';
-import { textHeightOf } from './roles';
+import { TITLE_CARD_LINE, textHeightOf } from './roles';
 import type { KnownSizes } from '../free/arrange';
 import type { AreaRole, ArrangedContents, ResolvedArea } from './types';
 
@@ -20,16 +20,17 @@ const MEASURE = 1000;
 /**
  * The box of a text that stands alone in a leaf: the leaf's width, and one line as high as the leaf allows,
  * at most the role's text height at the leaf's level (`textHeightOf`) and low enough that the words fit across. Centred
- * from top to bottom; the text's own `align` places the words in the box.
+ * from top to bottom; the text's own `align` places the words in the box. A title card (`isTitleCard`: a `main` leaf
+ * that is the whole view) has a line of `TITLE_CARD_LINE` instead.
  */
-export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: number, level: 1 | 2 | 3 = 1): Box | null {
+export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: number, level: 1 | 2 | 3 = 1, isTitleCard = false): Box | null {
   const { content } = element;
   if (content.kind !== 'text') return null;
   const lines = content.lines === 2 ? 2 : 1;
   const measured = textSize(content.text, MEASURE, lines);
   const boxPerLine = measured.height / MEASURE;
   const widthPerLine = measured.width / MEASURE;
-  const line = Math.min(textHeightOf(role, level) * unit, area.height / boxPerLine, widthPerLine > 0 ? area.width / widthPerLine : Infinity);
+  const line = Math.min((isTitleCard ? TITLE_CARD_LINE : textHeightOf(role, level)) * unit, area.height / boxPerLine, widthPerLine > 0 ? area.width / widthPerLine : Infinity);
   const height = line * boxPerLine;
   return { x: area.x, y: area.y + (area.height - height) / 2, width: area.width, height };
 }

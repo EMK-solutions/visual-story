@@ -103,7 +103,7 @@ Placement in one leaf area, without lines. Each keeps the elements' proportions 
 
 `inset` of a `row` or `column`: space kept free inside the leaf on every side, in design pixels scaled like `gap` (0 unless given, at most 200, never more than a third of the leaf). The elements are placed in the leaf shrunk by it, so a list does not touch the edges of its area or of the area's backdrop; an `auto` track counts it on both sides. In `slots`, `inset` is the space between each slot and the element in it.
 
-A text alone in a leaf (`center`, or no `arrange`, and no `fit`) gets the leaf's width and is one line as high as the leaf allows, at most the role's text height (110, 64 in a `footer`) and low enough that its words fit across; its own `align` places the words.
+A text alone in a leaf (`center`, or no `arrange`, and no `fit`) gets the leaf's width and is one line as high as the leaf allows, at most the role's text height (110, 64 in a `footer`) and low enough that its words fit across; its own `align` places the words. A **title card** is a text alone in a `main` leaf that is the whole view (the picture has no other leaf, such as the template `main`): its line is 200 instead of 110, still one line and still capped by the leaf and the width its words need (FA P5.7).
 
 ## Diagrams
 

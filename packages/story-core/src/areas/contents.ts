@@ -99,7 +99,9 @@ function loneText({ leaf, entry, input }: LeafInput, layout: ArrangeLayout, area
   if (layout !== 'center' || entry.fit !== undefined || entry.ids.length !== 1 || id === undefined) return null;
   if (input.shown !== undefined && !input.shown.has(id)) return null;
   const element = input.elements.find((each) => each.id === id);
-  const box = element === undefined ? null : loneTextBox(element, area, leaf.role, input.unit, leaf.level);
+  // A title card: a text alone in a main leaf that is the whole view.
+  const isTitleCard = leaf.role === 'main' && input.leaves.filter((each) => each.isLeaf).length === 1;
+  const box = element === undefined ? null : loneTextBox(element, area, leaf.role, input.unit, leaf.level, isTitleCard);
   return box === null ? null : { [id]: box };
 }
 

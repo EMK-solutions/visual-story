@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readContents } from '../areas/schema';
-import { ROLE_FACTS } from '../areas/roles';
+import { ROLE_FACTS, TITLE_CARD_LINE } from '../areas/roles';
 import { assembleFreeScene } from '../free/assemble';
 import { DESIGN_LIMITS } from '../free/design-faults';
 import { expandFreeScene } from '../free/helpers';
@@ -84,11 +84,11 @@ describe('a text alone in a leaf (G4)', () => {
     expect(faults.filter((fault) => /text too small|cut off/.test(fault))).toEqual([]);
   });
 
-  it('is at most the role text height in a large leaf, centred from top to bottom', () => {
+  it('is at most the title card line in a main leaf that is the whole view, centred from top to bottom (F16)', () => {
     const { states, area } = expanded(scene({ areas: { template: 'main' }, contents: { main: { ids: ['title'] } } }, ['s1']));
     const main = area('p1', 'main')?.box;
     const title = states('p1').title;
-    expect(title?.height).toBeCloseTo(ROLE_FACTS.main.autoTextHeight);
+    expect(title?.height).toBeCloseTo(TITLE_CARD_LINE);
     expect(title?.width).toBeCloseTo(main?.width ?? 0);
     expect((title?.y ?? 0) + (title?.height ?? 0) / 2).toBeCloseTo((main?.y ?? 0) + (main?.height ?? 0) / 2);
   });
