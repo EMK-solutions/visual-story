@@ -504,6 +504,8 @@ Words (`cinematic/place-with-route`, 14 segments by `freeSegments`): s1 "Every m
 
 Transitions (`path: "straight"`, `ease: "settle"`): m1→m2 1.2 s; m2→m3 1.2 s; m3→h1 2.0 s; h1→h2 1.2 s; h2→h3 1.6 s; h3→h4 2.2 s; h4→h5 1.6 s; h5→h6 1.4 s; h6→c1 1.6 s; c1→c2 1.4 s. The moves between pictures without areas and into `h1` have no derived windows (D11 needs areas at both ends): their default timing is what the player does today.
 
+**As built (P5.10, with the lead's decisions in *Review*):** `t1` to `t3` write their own `timing` (t1: the parcels 0 to 0.5, packing 0.5 to 1; t2: the parcels 0 to 0.35, packing 0.3 to 0.8, finding 0.6 to 1; t3: the morning texts 0 to 0.35). The hall pictures' areas are `{ "template": ["header", "."], "rows": ["auto", "1fr"], "show": { "header": {} } }`, so the header has a backdrop (`header--area`, anchored with the title). `END` is (1240, 600, 1200 × 675). The person walks the route's corners through five interim pictures: `t7` (h4→h5) via `h4-stairs` (person at (2240, 1180), `way-screws` drawn 0.041, camera `END`, 0.3 s) and `h4-up` ((2240, 600), 0.47, camera (1240, 160), 0.8 s), then 0.8 s into h5; `t8` (h5→h6) via `h5-step` ((1525, 640), `way-home` 0.012, `UP`, 0.2 s), `h5-stairs` ((2270, 640), 0.231, (1240, 160), 0.6 s), `h5-down` ((2270, 1220), 0.402, `END`, 0.5 s), then 1.0 s into h6. Knob: the way up the stairs (x 2240) and down (x 2270) ran through the cable and its label, so `cable` moved to (2010, 860, 150 × 150) and `cable-label` to (1965, 1005, 240 × 110) (x −100, −70; width −20%), which cleared "2 crossings of cable-label x person" and "2 crossings of cable x person".
+
 ## Steps
 
 ### [x] P5.0 Move step pictures and transition timing out of `free/helpers.ts`
@@ -723,7 +725,7 @@ Decided by the lead in P5.10 (fault C of story 12, and a nit): in the hall tour,
 - Tests: `motion-lint.test.ts` (ignored when only the camera moves; counted when the element on top is not anchored; counted when the world element itself moves), `areas-fade.test.ts` (no NaN).
 - Acceptance: as P5.1; no stored project and no other story's faults change.
 
-### [ ] P5.10 Story 12 (free pictures, then a header that stays)
+### [x] P5.10 Story 12 (free pictures, then a header that stays)
 
 - Implementer: opus.
 - Files:

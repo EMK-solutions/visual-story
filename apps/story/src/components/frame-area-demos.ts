@@ -10,6 +10,7 @@ import orgChart from '../../frame-areas/fa-org-chart.project.json';
 import genetics from '../../frame-areas/fa-genetics.project.json';
 import launchReview from '../../frame-areas/fa-launch-review.project.json';
 import keepGoal from '../../frame-areas/fa-keep-goal.project.json';
+import placeRoute from '../../frame-areas/fa-place-route.project.json';
 
 /**
  * The reference set of spec v3 (FA P4, P5): stories written by hand with frame areas, compiled by
@@ -28,6 +29,7 @@ export const FRAME_AREA_IDS = [
   'fa-genetics',
   'fa-launch-review',
   'fa-keep-goal',
+  'fa-place-route',
 ] as const;
 export type FrameAreaId = (typeof FRAME_AREA_IDS)[number];
 
@@ -61,6 +63,7 @@ export const FRAME_AREA_STORIES: Readonly<Record<FrameAreaId, FrameAreaStory>> =
   'fa-genetics': { label: 'Zoom into Genetics', row: 5, gallery: 'use-cases/kl3-04-zoom-sidebar-biology', old: ['kl3-04-zoom-sidebar-biology'] },
   'fa-launch-review': { label: 'Launch review', row: 10, words: 'frame-areas/fa-launch-review.narration.md', old: ['chapters-rail'] },
   'fa-keep-goal': { label: 'Goal stays visible', row: 6, gallery: 'use-cases/kl3-06-move-on-keep-goal', old: ['kl3-06-move-on-keep-goal', 'kl2-17-leftovers-logo-corner'] },
+  'fa-place-route': { label: 'A place with a route', row: 12, gallery: 'cinematic/place-with-route' },
 };
 
 export const FRAME_AREA_PROJECTS: Readonly<Record<FrameAreaId, unknown>> = {
@@ -75,6 +78,7 @@ export const FRAME_AREA_PROJECTS: Readonly<Record<FrameAreaId, unknown>> = {
   'fa-genetics': genetics,
   'fa-launch-review': launchReview,
   'fa-keep-goal': keepGoal,
+  'fa-place-route': placeRoute,
 };
 
 /** A v3 story of the reference set, as the player shows it. */

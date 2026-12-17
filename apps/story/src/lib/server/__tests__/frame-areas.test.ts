@@ -132,6 +132,19 @@ const EXPECTED: Record<FrameAreaId, Expected> = {
     levels: 1,
     anchored: ['sources-title', 'goal'],
   },
+  'fa-place-route': {
+    keys: ['m1', 'm2', 'm3', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'c1', 'c2'],
+    scenes: [
+      ['morning', 1, 3],
+      ['hall', 4, 11],
+      ['change', 12, 14],
+    ],
+    kept: [{ id: 'route-title', from: 'h1', to: 'c2' }],
+    drawn: ['header--area'],
+    levels: 1,
+    free: ['m1', 'm2', 'm3'],
+    anchored: ['route-title', 'header--area'],
+  },
 };
 
 const compiled = new Map<FrameAreaId, Promise<Awaited<ReturnType<typeof compileFrameAreaStory>>>>();
@@ -628,5 +641,49 @@ describe('Goal stays visible (fa-keep-goal)', () => {
   it('shows both old use cases beside it in the player', () => {
     const section = PLAYER_SECTIONS.find((one) => one.title === 'Frame areas');
     expect(section?.groups.find((group) => group.title === 'Goal stays visible')?.items).toEqual(['fa-keep-goal', 'kl3-06-move-on-keep-goal', 'kl2-17-leftovers-logo-corner']);
+  });
+});
+
+describe('A place with a route (fa-place-route)', () => {
+  const project = frameAreaStory('fa-place-route');
+  const HALL_PICTURES = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'c1', 'c2'];
+  const SHELVES = ['shelf-1', 'shelf-2', 'shelf-3', 'shelf-4', 'shelf-5'];
+  /** The share of a box as seen that lies inside another. */
+  const inside = (box: Box, area: Box): number => {
+    const across = Math.max(0, Math.min(box.x + box.width, area.x + area.width) - Math.max(box.x, area.x));
+    const down = Math.max(0, Math.min(box.y + box.height, area.y + area.height) - Math.max(box.y, area.y));
+    return (across * down) / (box.width * box.height);
+  };
+
+  it('starts with three pictures without areas', () => {
+    for (const key of ['m1', 'm2', 'm3']) expect(snapshotOf(project, key).areas, key).toBeUndefined();
+  });
+
+  it('keeps the header clear: nothing but the title and its backdrop lies in it, as seen', () => {
+    for (const key of HALL_PICTURES) {
+      const snapshot = snapshotOf(project, key);
+      const header = asSeen(project, { ...(areaOf(project, key, 'header') ?? { x: 0, y: 0, width: 0, height: 0 }), opacity: 1 }, snapshot.camera);
+      for (const [id, state] of Object.entries(snapshot.states)) {
+        if (id === 'route-title' || id === 'header--area' || state.width <= 1 || state.opacity <= 0) continue;
+        const seen = asSeen(project, state, snapshot.camera);
+        if (header && seen) expect(inside(seen, header), `${id} in ${key}`).toBeLessThanOrEqual(0.02);
+      }
+    }
+  });
+
+  it('dims the shelves while the order is walked', () => {
+    for (const key of ['h2', 'h3', 'h4', 'h5', 'h6']) for (const id of SHELVES) if (stateOf(project, key, id)) expect(stateOf(project, key, id)?.opacity, `${id} in ${key}`).toBe(0.55);
+  });
+
+  it('counts the distance in h6 and shows 40 in c1', () => {
+    expect(stateOf(project, 'h6', 'distance')?.counting).toBe(true);
+    expect(stateOf(project, 'c1', 'distance')?.value).toBe(40);
+  });
+
+  it('walks the person along the route through interim pictures at its corners', () => {
+    const vias = (to: string) => project.story.transitions.find((transition) => transition.toSnapshotId === to)?.via?.map((via) => via.snapshotId);
+    expect(vias('h5')).toEqual(['h4-stairs', 'h4-up']);
+    expect(vias('h6')).toEqual(['h5-step', 'h5-stairs', 'h5-down']);
+    for (const id of ['h4-stairs', 'h4-up', 'h5-step', 'h5-stairs', 'h5-down']) expect(snapshotOf(project, id).kind, id).toBe('interim');
   });
 });
