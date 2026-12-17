@@ -1,5 +1,6 @@
 import type { ElementState } from '../types';
 import type { Box } from '../verbs/arrange';
+import { slotEntriesOf } from '../areas/schema';
 import { readRenamedField } from './aliases';
 import { cells, type ArrangeSpec } from './arrange';
 
@@ -60,6 +61,9 @@ export interface StaggerSpec {
 export interface Helpers {
   slots: SlotsSpec[];
 }
+
+/** A stand-in area for slots whose area is not measured yet. */
+const WHOLE: Box = { x: 0, y: 0, width: 1, height: 1 };
 
 export const placeholderId = (spec: Pick<SlotsSpec, 'name'>, slot: number): string => `${spec.name}--slot-${slot}`;
 
@@ -137,7 +141,9 @@ export function helperElements(snapshots: readonly Json[], known: ReadonlySet<st
   const out = new Map<string, Json>();
   for (const snapshot of snapshots) {
     const { helpers } = readHelpers(snapshot, '', known);
-    for (const spec of helpers.slots) {
+    // The slots of `contents` (spec v3): read here only for their capacity, name and placeholders; their area is measured later.
+    const inAreas = slotEntriesOf(snapshot.contents).flatMap((entry) => readSlots({ ...entry, area: WHOLE }, '', known, []) ?? []);
+    for (const spec of [...helpers.slots, ...inAreas]) {
       if (!spec.placeholders) continue;
       for (let slot = 1; slot <= spec.capacity; slot += 1) {
         const id = placeholderId(spec, slot);

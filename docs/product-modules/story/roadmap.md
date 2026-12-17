@@ -197,7 +197,7 @@ Concept: [frame areas](./frame-areas/README.md), with [terms](./frame-areas/term
 | Part | Delivers | Testable via |
 |---|---|---|
 | **FA0 Concept** | Concept, terms, ADR-008, migration marks; the product owner's review | review |
-| **FA1 Engine areas** | `story-core/src/areas/`: types and schema, template parser, resolver to `FrameLayout` (with `auto` tracks), role registry, `Element.anchor: "view"`; the free helpers (`arrange`, `fill`, `build`, `stagger`, templates) moved into story-core | engine tests |
+| **FA1 Engine areas** | `story-core/src/areas/`: types and schema, area templates and the grid parser, the resolver (track sizes with `%` and `auto` from the contents; `measureLayout` unchanged), the role registry, contents per leaf (six arrangements and free boxes), keep or replace by role, backdrops and dividers, `Snapshot.areas`, checks per area; free scenes take pictures with areas (P3, built, in review). The free helpers (`arrange`, `fill`, `build`, `stagger`, templates) moved into story-core (P2, done). `Element.anchor: "view"` comes with P5 | engine tests |
 | **FA2 Reference set by hand** | The twelve first-wave stories of [migration.md](./frame-areas/migration.md#first-wave-the-v3-reference-set-proposed) written in v3 by hand: the acceptance tests of FA1 | player, gallery |
 | **FA3 Diagrams and move presets** | `timeline`, `tree`, `flow`, `hub`, `cycle`, `in-out`; `walkthrough`, `pin`, `dim`; derived moves per area. Each kept only if a reference story needs it | engine tests, player |
 | **FA4 Guide and runs** | The spec v3 guide (replacing the mixed guides); model drafts of the reference set, then the business set; gallery and judge against the free versions | gallery, key frames |

@@ -1,7 +1,7 @@
 # Frame areas: how a picture divides its space
 
 > **Module:** Story playback
-> **Status:** `ToDo` (concept for review)
+> **Status:** `InProgress` (the engine is built, see [section 5](#5-what-the-engine-does-today); diagrams, move presets, the view anchor and the spec v3 guide are to come)
 > **Decision:** [ADR-008](../../../technical-architecture/adr-008-frame-areas.md) (Proposed)
 > **Terms:** [terms.md](./terms.md) · **Versions and migration:** [migration.md](./migration.md)
 
@@ -202,7 +202,36 @@ The full table is in [terms.md](./terms.md#roles). In short, the engine uses rol
 | **Reading order** | Header, nav, main, aside, footer: the order for reveal steps, captions and screen readers |
 | **Labels** | The key-frame gallery groups frames by their top-level template (`frame-labels.ts`) |
 
-## 5. What it gives over spec v2 and free scenes
+## 5. What the engine does today
+
+Phase P3 of the [plan](../plans/frame-areas/master-plan.md) built the engine in `packages/story-core/src/areas/`. A free scene (`expandFreeScene`, `assembleFreeScene`) takes pictures with areas; the player only reads boxes, and the measured areas are stored on `Snapshot.areas` for editing, roles and labels. The decisions (D1 to D15) are in [P3-areas.md](../plans/frame-areas/P3-areas.md#decisions).
+
+**Fields as built:**
+
+| Field | What it takes |
+|---|---|
+| `areas.template` | the name of an area template (`header-main`, `compare`…), or a grid: rows of names as a list, or one string with `/` between rows. `.` is an empty cell. A single word that is no template is a fault, so a typo never becomes an area |
+| `columns`, `rows` | tracks `"1fr"`, `"25%"`, `"auto"`. Omitted: the template's, else, in the view's grid, by role (`header`, `nav`, `footer` rows `auto`; `aside` columns `25%`, `nav` `22%`), else `1fr`; inside a `split`, `1fr` |
+| `gap`, `margin` | space between tracks (40) and around the areas (80), in design pixels of the 1920 × 1080 frame, scaled with the view: a camera 960 wide halves them on the world, so they look the same on screen. Gaps longer than their grid are a fault |
+| `divider` | a thin line in each column gap where the areas on its two sides differ; `compare` has one |
+| `split` | the grid of an area, by its name; areas nest at most 3 levels, at most 16 leaves |
+| `roles` | a role set by hand; otherwise the name (`aside-l` is an `aside`), else `section` |
+| `show` | a backdrop behind an area (a flat plate, `neutral` at 0.12 unless `fill`, `strength`, `corners` say otherwise); `false` stops one that would be kept. Shown again later with another look, the backdrop gets a new id (`<area>--area-2`): the old one fades out while the new one fades in |
+| `contents` | per leaf: `center` (with `size`), `row`, `column`, `grid`, `slots`, `stack` (with `offset`), an entry without `arrange` (`center` for one id, else a row in a wide leaf and a column in a tall one), or `free` boxes as shares 0 to 1 of the leaf |
+
+**Rules as built:**
+
+- **`%` tracks** are shares of the length less its gaps, so `["25%", "75%"]` with a gap fits exactly. **`auto` tracks** take the size of what the leaf holds: a text one line high (110, 64 in a footer), scaled down to the leaf's width; in a `header`, `nav` or `footer` an icon or logo counts as one line too, so the row stays one line high; an area split into areas, what its grid needs (so that each of its tracks gets what it needs); a leaf of `slots` or `free` boxes gives 15% (open question 1, answered: the resolver measures the contents itself, and `measureLayout` stays as it is; a test checks both agree on `fr` grids).
+- **`area` in `arrange` and `slots`** is the name of an area of the picture, or a rectangle `{ x, y, width, height }` in world units as before.
+- **Explicit boxes win**: a box written in `states` (all of `x`, `y`, `width`, `height`) beats the one `contents` computes; other written fields (`opacity`, `value`…) stay on top of a computed box. The picture-level `arrange` keeps its own rule (its box wins), and an element placed by both is a fault.
+- **Keep or replace**: a leaf the next picture names but fills with nothing keeps what the picture before held in it, when it has the same name and role there and the role keeps (`header`, `nav`, `aside`, `footer`). The kept elements are placed in the leaf's new box, so they follow the area when the grid changes; an element the next picture places itself (in `contents`, `arrange` or `slots`, or with its own box outside the area) is not kept. A `main` or section left empty is a fault. The chain follows the written order of the scene's snapshots; a picture without areas breaks it.
+- **`reveal: "one by one"`** (or `"one-by-one"`; `"together"` is no reveal): one step per element the picture places that the one before did not, leaves in reading order, `ids` order within a leaf. Another word is a fault; in a picture without areas a word is ignored, as in free answers v1.
+- **Moves between two pictures with areas** without a `stagger`: what leaves fades in the first 40%, what moves goes from 20% to the end, what enters comes in the second half. The helpers' timing and the model's own `timing` win.
+- **Checks**: a key picture's leaf with nothing seen in it is a fault (the placeholders of `slots` count as something); so is an element reaching more than 2% (of its own area) outside its leaf. A text in a `footer` may be 56 high as seen instead of 80.
+
+**Waiting for P5:** diagrams in a leaf, the move presets `walkthrough`, `pin` and `dim`, `Element.anchor: "view"` for `header`, `nav` and `footer`, the compact look in `aside` and `nav`, the lit `nav` entry, and the check that one element leads in `main`. The facts these need are already in the role table (`ROLE_FACTS`).
+
+## 6. What it gives over spec v2 and free scenes
 
 | Need | Spec v2 | Free scenes | Areas (v3) |
 |---|---|---|---|
@@ -214,9 +243,9 @@ The full table is in [terms.md](./terms.md#roles). In short, the engine uses rol
 | A review note can name a part | Yes (fields) | Hard (boxes) | Yes (areas and roles) |
 | Cinematic journeys over a large canvas | No | Yes | Yes: a picture without areas |
 
-## 6. Open questions
+## 7. Open questions
 
-1. **Auto tracks.** `measureLayout` takes lengths and `fr` today. `auto` needs the size of what is placed (text measured from its box rule, as `spec-fit.ts` does).
+1. **Auto tracks.** Answered in P3: the resolver computes track sizes itself, `auto` from the size of what the leaf holds; `measureLayout` is unchanged (see [section 5](#5-what-the-engine-does-today)).
 2. **Area moves on a camera move.** When the camera zooms and the new picture has a new grid, should the old areas fade or follow the camera? Proposal: what is anchored to the view stays, the rest follows the world.
 3. **How many presets.** Start with the arrangements and `reveal`, `stagger`, `pin`, then add diagrams and `walkthrough` only where the models' own versions are worse, as in the [L0 levels](../plans/mixed-mode/minimal-guide-proposal.md#the-levels).
 4. **Maps.** A map is an element in a leaf area. The map verbs (`zoom`, `open`, `raise`) keep working inside it, and a country or canton on it is a `map-region`.

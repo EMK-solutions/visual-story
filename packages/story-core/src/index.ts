@@ -322,3 +322,12 @@ export type { ExpandedScene } from './free/helpers';
 export { freeFaults } from './free/faults';
 export type { FreeSegment } from './free/faults';
 export { DESIGN_LIMITS, designFaults } from './free/design-faults';
+
+// Frame areas (spec v3): a picture's areas, their roles and templates, checks (areas/)
+export { AREA_LIMITS, AREA_NAME, AREA_ROLES, ARRANGEMENTS } from './areas/types';
+export type { AreaContents, AreaGridSpec, AreaRole, AreaShow, AreasSpec, AreaTrack, ArrangedContents, ArrangementName, FreeContents, ResolvedArea, ShareBox, SnapshotArea } from './areas/types';
+export { ROLE_FACTS, areaRoleOf, readingOrder } from './areas/roles';
+export type { RoleFacts } from './areas/roles';
+export { AREA_TEMPLATES, AREA_TEMPLATE_NAMES } from './areas/templates';
+export type { AreaTemplate, AreaTemplateName } from './areas/templates';
+export { areaFaults } from './areas/checks';

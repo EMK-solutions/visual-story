@@ -1,0 +1,61 @@
+import type { ElementState } from '../types';
+
+/**
+ * D11: the move between two pictures with areas, timed as `place` times its settle: what leaves fades
+ * first, what stays and changes its box moves after it, what enters comes last. The helpers' timing and
+ * the model's own `timing` win over these windows.
+ */
+
+export const AREA_MOVE_WINDOWS = {
+  leaving: { start: 0, end: 0.4 },
+  moving: { start: 0.2, end: 1 },
+  entering: { start: 0.5, end: 1 },
+} as const;
+
+/** An area's backdrop that changes its look (a new id, D12): the old one fades out while the new one fades in. */
+export const BACKDROP_SWAP_WINDOWS = {
+  leaving: { start: 0, end: 0.5 },
+  entering: { start: 0.3, end: 0.8 },
+} as const;
+
+/** An element is seen above this opacity. */
+const SEEN_OPACITY = 0.01;
+/** A box that changes less than this (world units) on every side stays. */
+const LEAST_CHANGE = 1;
+
+const seen = (state: ElementState | undefined): boolean => state !== undefined && state.opacity > SEEN_OPACITY;
+
+const boxChanged = (before: ElementState, after: ElementState): boolean =>
+  (['x', 'y', 'width', 'height'] as const).some((key) => Math.abs(after[key] - before[key]) >= LEAST_CHANGE);
+
+type Window = { start: number; end: number };
+
+function windowOf(before: ElementState | undefined, after: ElementState | undefined): Window | null {
+  const wasSeen = seen(before);
+  const isSeen = seen(after);
+  if (wasSeen && !isSeen) return { ...AREA_MOVE_WINDOWS.leaving };
+  if (!wasSeen && isSeen) return { ...AREA_MOVE_WINDOWS.entering };
+  if (wasSeen && isSeen && before !== undefined && after !== undefined && boxChanged(before, after)) return { ...AREA_MOVE_WINDOWS.moving };
+  return null;
+}
+
+/** The windows of the backdrops that change their id between two pictures, by area (`DrawnParts.backdrops` of each). */
+export function backdropSwapTiming(before: Readonly<Record<string, string>>, after: Readonly<Record<string, string>>): Record<string, Window> {
+  return Object.fromEntries(
+    Object.entries(after).flatMap(([area, id]) => {
+      const old = before[area];
+      return old === undefined || old === id ? [] : [[old, { ...BACKDROP_SWAP_WINDOWS.leaving }], [id, { ...BACKDROP_SWAP_WINDOWS.entering }]];
+    }),
+  );
+}
+
+/** D11: timing windows of the move between two area pictures. */
+export function areaMoveTiming(before: Readonly<Record<string, ElementState>>, after: Readonly<Record<string, ElementState>>): Record<string, Window> {
+  const ids = [...new Set([...Object.keys(before), ...Object.keys(after)])];
+  return Object.fromEntries(
+    ids.flatMap((id) => {
+      const window = windowOf(before[id], after[id]);
+      return window === null ? [] : [[id, window]];
+    }),
+  );
+}

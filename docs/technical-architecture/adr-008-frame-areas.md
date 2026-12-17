@@ -43,7 +43,7 @@ Option C.
 
 **Engine (story-core):**
 
-- `areas/`: types and a Zod schema; the template parser (names to spans, rectangle check); the resolver (area tree to `FrameLayout`, measured by `measureLayout`, which gains `auto` tracks); the role registry.
+- `areas/`: types and a Zod schema; the template parser (names to spans, rectangle check); the resolver (area tree to world boxes; `%` and `auto` tracks from the contents; `measureLayout` unchanged, its grid semantics checked by a test); the role registry.
 - Arrangements and diagrams in one registry with their limits written out. The diagrams reuse today's code: `layouts/entries/` (timeline, tree, cycle, sides, sequence, compare), `verbs/place-ring.ts`, and the verbs they call (`explain` for sides and below, `reshape` for the cycle).
 - Derived motion per area and the role defaults; the compact look for `aside` and `nav`.
 - `Element.anchor: "view"` in the timeline: an anchored element keeps its place on the frame while the camera moves. The `glide` ease already moves an element with the camera; this makes it a property of the element.

@@ -1,0 +1,130 @@
+import type { Element } from '../types';
+import type { KnownSizes } from '../free/arrange';
+import type { Size } from '../verbs/arrange';
+import { naturalSize, textSize, textWidth } from '../verbs/children';
+import { CONTENTS_GAP, STACK_OFFSET } from './contents';
+import type { AreaNeed } from './resolve';
+import { ROLE_FACTS } from './roles';
+import { isFreeContents, type AreaContents, type AreaRole, type ArrangedContents } from './types';
+
+/**
+ * What the contents of a leaf need along one axis, for `auto` tracks: estimates from the sizes the
+ * engine gives elements everywhere (`textWidth`, `naturalSize`). Elements scale down, never up, to fit
+ * the leaf's length on the other axis when it is known. World units: design sizes × `unit`.
+ */
+
+export interface NeedsInput {
+  contents: Readonly<Record<string, AreaContents>>;
+  roles: ReadonlyMap<string, AreaRole>;
+  elements: readonly Element[];
+  sizes: KnownSizes;
+  unit: number;
+}
+
+/** The size an element needs in a leaf of a role, design pixels: a text one line of the role's height, a panel its own size, a drawing its own. */
+function ownNeed(element: Element, role: AreaRole, elements: readonly Element[], sizes: KnownSizes): Size {
+  const known = sizes.get(element.id);
+  if (known) return known;
+  const { content } = element;
+  if (content.kind === 'text') {
+    const height = ROLE_FACTS[role].autoTextHeight;
+    return content.lines === 2 ? textSize(content.text, height, 2) : { width: textWidth(content.text, height), height };
+  }
+  if (content.kind === 'drawing') return { width: content.width, height: content.height };
+  return naturalSize(element, elements);
+}
+
+const isTwoLineText = (element: Element): boolean => element.content.kind === 'text' && element.content.lines === 2;
+
+/**
+ * The size an element needs, design pixels. In a leaf whose role has `auto` rows (`header`, `nav`, `footer`) an
+ * element is at most one line high (`autoTextHeight`): an icon or a logo scales to one line, so the row stays one
+ * line high; a text of two lines keeps them.
+ */
+function elementNeed(element: Element, role: AreaRole, elements: readonly Element[], sizes: KnownSizes): Size {
+  const size = ownNeed(element, role, elements, sizes);
+  const facts = ROLE_FACTS[role];
+  if (facts.defaultRow !== 'auto' || isTwoLineText(element) || size.height <= facts.autoTextHeight) return size;
+  const share = facts.autoTextHeight / size.height;
+  return { width: size.width * share, height: facts.autoTextHeight };
+}
+
+/** The share an element of length `own` keeps in `room`: at most 1, so it never grows. */
+const fitShare = (room: number | undefined, own: number): number => (room === undefined || own <= 0 ? 1 : Math.min(1, Math.max(0, room) / own));
+
+const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
+const largest = (values: readonly number[]): number => (values.length === 0 ? 0 : Math.max(...values));
+
+type Arrangement = 'center' | 'row' | 'column' | 'grid' | 'stack';
+
+/** The arrangement to measure: an entry without `arrange` with more ids is a row across (height axis) and a column down (width axis). */
+function measuredAs(entry: ArrangedContents, axis: 'width' | 'height'): Arrangement | null {
+  if (entry.arrange === 'slots') return null;
+  if (entry.arrange !== undefined) return entry.arrange;
+  if (entry.ids.length <= 1) return 'center';
+  return axis === 'height' ? 'row' : 'column';
+}
+
+interface Measure {
+  sizes: Size[];
+  gap: number;
+  axis: 'width' | 'height';
+  across?: number;
+}
+
+function rowNeed({ sizes, gap, axis, across }: Measure): number {
+  const gaps = gap * (sizes.length - 1);
+  const widths = sum(sizes.map((size) => size.width));
+  if (axis === 'width') return widths + gaps;
+  return largest(sizes.map((size) => size.height)) * fitShare(across === undefined ? undefined : across - gaps, widths);
+}
+
+function columnNeed({ sizes, gap, axis, across }: Measure): number {
+  if (axis === 'width') return largest(sizes.map((size) => size.width));
+  return sum(sizes.map((size) => size.height * fitShare(across, size.width))) + gap * (sizes.length - 1);
+}
+
+function gridNeed({ sizes, gap, axis, across }: Measure, columns: number | undefined): number {
+  const perRow = Math.max(1, Math.min(sizes.length, columns ?? Math.ceil(Math.sqrt(sizes.length))));
+  const rows = Math.ceil(sizes.length / perRow);
+  const width = largest(sizes.map((size) => size.width));
+  const gapsAcross = gap * (perRow - 1);
+  if (axis === 'width') return perRow * width + gapsAcross;
+  const share = fitShare(across === undefined ? undefined : across - gapsAcross, perRow * width);
+  return rows * largest(sizes.map((size) => size.height)) * share + gap * (rows - 1);
+}
+
+/** What one arranged entry needs along an axis, world units. */
+function arrangedNeed(entry: ArrangedContents, arrangement: Arrangement, measure: Measure, unit: number): number {
+  if (arrangement === 'row') return rowNeed(measure);
+  if (arrangement === 'column') return columnNeed(measure);
+  if (arrangement === 'grid') return gridNeed(measure, entry.columns);
+  if (arrangement === 'stack') {
+    const offset = (entry.offset ?? STACK_OFFSET) * unit * (measure.sizes.length - 1);
+    return largest(measure.sizes.map((size) => size[measure.axis])) + offset;
+  }
+  const [size] = measure.sizes;
+  if (size === undefined) return 0;
+  return measure.axis === 'width' ? size.width : size.height * fitShare(measure.across, size.width);
+}
+
+/** What each leaf's contents need, for `auto` tracks. */
+export function contentNeeds(input: NeedsInput): AreaNeed {
+  const byId = new Map(input.elements.map((element) => [element.id, element]));
+  return (leaf, axis, across) => {
+    const entry = input.contents[leaf];
+    if (entry === undefined || isFreeContents(entry)) return undefined;
+    const arrangement = measuredAs(entry, axis);
+    if (arrangement === null) return undefined;
+    const role = input.roles.get(leaf) ?? 'section';
+    const sizes = entry.ids.flatMap((id) => {
+      const element = byId.get(id);
+      if (element === undefined) return [];
+      const size = elementNeed(element, role, input.elements, input.sizes);
+      return [{ width: size.width * input.unit, height: size.height * input.unit }];
+    });
+    if (sizes.length === 0) return undefined;
+    const gap = (entry.gap ?? CONTENTS_GAP) * input.unit;
+    return arrangedNeed(entry, arrangement, { sizes, gap, axis, ...(across === undefined ? {} : { across }) }, input.unit);
+  };
+}

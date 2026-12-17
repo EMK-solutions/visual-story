@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { snapshotAreaSchema, storedAreaIssues } from './areas/stored';
 import { drawingContentSchema } from './drawing';
 import { countryCode } from './maps/marker-country';
 import { PHOTO_FILE, PHOTO_FILE_ISSUE } from './maps/photo';
@@ -210,6 +211,7 @@ const snapshot = z.object({
   layout: frameLayout.optional(),
   states: z.record(z.string(), elementState),
   camera: box.optional(),
+  areas: z.array(snapshotAreaSchema).optional(),
 });
 
 const menuChoice = z.object({
@@ -355,7 +357,7 @@ function referenceIssues(project: Project): string[] {
       issues.push(`element "${item.id}": unknown focus snapshot "${item.focusSnapshotId}"`);
     }
   }
-  issues.push(...nestingIssues(story.elements, story.snapshots), ...mapIssues(project));
+  issues.push(...nestingIssues(story.elements, story.snapshots), ...storedAreaIssues(story.snapshots, elementIds), ...mapIssues(project));
   for (const still of story.snapshots) {
     for (const key of Object.keys(still.states)) {
       if (!elementIds.has(key)) issues.push(`snapshot "${still.id}": state for unknown element "${key}"`);

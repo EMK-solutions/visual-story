@@ -1,3 +1,4 @@
+import { ROLE_FACTS } from '../areas/roles';
 import { kindSpec } from '../kinds';
 import { resolveWorldStates } from '../nesting';
 import type { Element, ElementState, Project, Snapshot } from '../types';
@@ -12,6 +13,8 @@ import { textWidth } from '../verbs/children';
 export const DESIGN_LIMITS = {
   /** Smallest box of a text as seen; its letters are about half of it. */
   textHeight: 80,
+  /** Smallest box of a text as seen in an area whose role allows small text (a footer, D13): letters of about 29 px at 1080p. */
+  smallTextHeight: 56,
   /** Smallest icon as seen. */
   iconSize: 96,
   /** Smallest letters of a text inside a drawing as seen (its font size). */
@@ -65,15 +68,22 @@ const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 /** How much wider than its box the estimate may make a line before the player cuts it: the estimate is generous (labels needing 1.24 × showed whole, 1.31 × were cut). */
 const CUT_SLACK = 1.28;
 
-function sizeFaults(name: string, seen: Seen[]): string[] {
+/** The ids placed in the leaf areas of a snapshot whose role allows small text (D13). */
+const smallTextIds = (snapshot: Snapshot): ReadonlySet<string> =>
+  new Set((snapshot.areas ?? []).filter((area) => ROLE_FACTS[area.role].smallText).flatMap((area) => area.ids ?? []));
+
+function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> = new Set()): string[] {
   const kinds = new Map<string, number>();
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
   const isUnit = (element: Element): boolean => element.content.kind === 'icon' && (kinds.get(kindOf(element.id)) ?? 0) >= DESIGN_LIMITS.units;
-  const small = { text: [] as Array<[string, number]>, icon: [] as Array<[string, number]>, cardIcon: [] as Array<[string, number]>, cut: [] as Array<[string, number]>, stat: [] as Array<[string, number]> };
+  const small = { text: [] as Array<[string, number]>, footer: [] as Array<[string, number]>, icon: [] as Array<[string, number]>, cardIcon: [] as Array<[string, number]>, cut: [] as Array<[string, number]>, stat: [] as Array<[string, number]> };
   for (const { element, box } of seen) {
     if (isUnit(element)) continue;
     const kind = element.content.kind;
-    if (kind === 'text' && element.parentId === undefined && box.height < DESIGN_LIMITS.textHeight) small.text.push([element.id, box.height]);
+    if (kind === 'text' && element.parentId === undefined) {
+      const isSmall = smallText.has(element.id);
+      if (box.height < (isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
+    }
     if (kind === 'icon' && Math.min(box.width, box.height) < DESIGN_LIMITS.iconSize) {
       const size = Math.min(box.width, box.height);
       // A plain icon on a panel or card is a mark beside its words (a bullet, a tick), not a picture.
@@ -95,6 +105,7 @@ function sizeFaults(name: string, seen: Seen[]): string[] {
   const list = (items: Array<[string, number]>): string => items.map(([id, size]) => `"${id}" (${Math.round(size)})`).join(', ');
   return [
     ...(small.text.length ? [`${name}: text too small to read: ${list(small.text)}. A text box must be at least ${DESIGN_LIMITS.textHeight} high as seen, camera included; its letters are about half of it.`] : []),
+    ...(small.footer.length ? [`${name}: footer text too small to read: ${list(small.footer)}. A text box in a footer must be at least ${DESIGN_LIMITS.smallTextHeight} high as seen.`] : []),
     ...(small.icon.length ? [`${name}: icons too small: ${list(small.icon)}. Make each at least ${DESIGN_LIMITS.iconSize} across as seen.`] : []),
     ...(small.cardIcon.length ? [`${name}: panels or cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). Their icon grows with them: make each larger, or the area that arranges it, so its icon is at least ${DESIGN_LIMITS.iconSize} across.`] : []),
     ...(small.cut.length ? [`${name}: text cut off with "…": ${list(small.cut)} (the width it needs at its height). Make its box that wide, lower its box, or say it in fewer words.`] : []),
@@ -138,7 +149,7 @@ export function designFaults(project: Project): string[] {
   return keys.flatMap((snapshot) => {
     const name = `Picture "${snapshot.title || snapshot.id}"`;
     const seen = seenElements(project, snapshot);
-    const faults = [...sizeFaults(name, seen), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen)];
+    const faults = [...sizeFaults(name, seen, smallTextIds(snapshot)), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen)];
     before = seen;
     return faults;
   });
