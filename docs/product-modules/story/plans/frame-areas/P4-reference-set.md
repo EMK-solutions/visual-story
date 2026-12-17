@@ -371,7 +371,7 @@ Added by the lead after P4.1: three of the gaps below are fixed before the stori
 - Acceptance: as P4.2, for these two stories.
 - Parallel: no (shares the registry and the test file with P4.2, P4.4 and P4.5).
 
-### [ ] P4.4 Old way and new way
+### [x] P4.4 Old way and new way
 
 - Implementer: sonnet.
 - Files:

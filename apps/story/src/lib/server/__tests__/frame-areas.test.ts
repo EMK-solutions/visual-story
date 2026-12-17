@@ -45,6 +45,17 @@ const EXPECTED: Record<FrameAreaId, Expected> = {
     drawn: ['strengths--area', 'weaknesses--area', 'opportunities--area', 'threats--area'],
     levels: 2,
   },
+  'fa-old-new': {
+    keys: ['p1', 'p2'],
+    scenes: [['onboarding', 1, 6]],
+    kept: [
+      { id: 'title', from: 'p1', to: 'p2' },
+      { id: 'label-old', from: 'p1', to: 'p2' },
+      { id: 'label-new', from: 'p1', to: 'p2' },
+    ],
+    drawn: ['view--divider-1'],
+    levels: 2,
+  },
 };
 
 const compiled = new Map<FrameAreaId, Promise<Awaited<ReturnType<typeof compileFrameAreaStory>>>>();
@@ -265,5 +276,35 @@ describe('Four-corner assessment (fa-four-corners)', () => {
     const pictures = sceneBeats(project, 'assessment').map((beat) => beat.snapshotId);
     const arrivals = pictures.map((picture, index) => QUADRANTS.map(([, item]) => item).filter((item) => isSeen(project, picture, item) && (index === 0 || !isSeen(project, pictures[index - 1] ?? '', item))));
     expect(arrivals).toEqual([['donors'], ['staff'], ['grants'], ['costs']]);
+  });
+});
+
+describe('Old way and new way (fa-old-new)', () => {
+  const project = frameAreaStory('fa-old-new');
+  const OLD = ['forms', 'meetings', 'laptop-late'];
+
+  it('draws the divider between the two sides in both pictures', () => {
+    for (const key of ['p1', 'p2']) {
+      const divider = stateOf(project, key, 'view--divider-1');
+      const before = areaOf(project, key, 'before');
+      const after = areaOf(project, key, 'after');
+      expect(divider?.x ?? 0).toBeGreaterThanOrEqual((before?.x ?? 0) + (before?.width ?? 0));
+      expect((divider?.x ?? 0) + (divider?.width ?? 0)).toBeLessThanOrEqual(after?.x ?? 0);
+    }
+  });
+
+  it('brings the new way one item per segment', () => {
+    const steps = sceneBeats(project, 'onboarding').filter((beat) => beat.id.startsWith('b2'));
+    expect(steps.map((beat) => beat.speechSegmentId)).toEqual(['s4', 's5', 's6']);
+    const pictures = steps.map((beat) => beat.snapshotId);
+    const arrivals = pictures.map((picture, index) => ['checklist', 'call', 'laptop-ready'].filter((id) => isSeen(project, picture, id) && (index === 0 || !isSeen(project, pictures[index - 1] ?? '', id))));
+    expect(arrivals).toEqual([['checklist'], ['call'], ['laptop-ready']]);
+  });
+
+  it('dims the old way in p2 and keeps it in place', () => {
+    for (const id of OLD) {
+      expect(stateOf(project, 'p2', id)?.opacity, id).toBeCloseTo(0.6);
+      expect(near(stateOf(project, 'p2', id), stateOf(project, 'p1', id)), id).toBe(true);
+    }
   });
 });
