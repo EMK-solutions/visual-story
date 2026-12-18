@@ -40,7 +40,7 @@ All are variable and cover Latin and Cyrillic. Later: a heading font and a body 
 
 `apps/story/src/app/project-fonts.ts` imports all twelve packages' CSS once, from the root layout. Each package declares `@font-face` rules only (one per script, with `unicode-range`, `font-display: swap`), so the browser downloads a `.woff2` only when the page draws that family in that script; Next serves the files from `/_next/static/media/`, never from Google. The stage sets `font-family` from `fontOf(project.theme)` on its root, the app's own UI uses Inter; judge stills wait for `document.fonts.ready`.
 
-Weights the stage draws (P2 moves them into `text-styles.ts`):
+Weights the stage draws (the weights of texts live in `packages/story-core/src/text-styles.ts`: `TEXT_STYLES`, `textWeight`; see [Text styles](#text-styles)):
 
 | Weight | Where |
 |---|---|
@@ -54,6 +54,22 @@ Weights the stage draws (P2 moves them into `text-styles.ts`):
 
 All twelve fonts cover 400 to 700; IBM Plex Sans and Lora draw 750 as 700 (`drawnWeight`).
 
+## Text styles
+
+`packages/story-core/src/text-styles.ts` holds one table of the text kinds the stage draws. The renderer (`SlotFace.tsx`, `LabelGhost.tsx`) and the engine's checks (`free/still-faults.ts`) read the same values, so the two cannot drift apart. A "box" size follows the height of its box: `textFont(height, lines) = height × 0.52 / (lines === 2 ? 1.5 : 1)`, which `Stage.tsx` sets as the font size of every text but `body`.
+
+| Kind | Drawn for | Font size | Weight | `look.weight` regular / bold | Letter spacing | Padding | Line height | One line |
+|---|---|---|---|---|---|---|---|---|
+| `statement` | `text` without `style` | box (`textFont`) | 650 | 450 / 750 | 0 | none drawn | 1.15 | may wrap; two lines: `text-wrap: balance` |
+| `title` | `text`, `style: 'title'` | box (`textFont`) | 700 | 450 / 750 | 0 | `0.12em` above and below a one-line text (`DESCENDERS`) | 1.15 | cut with "…" (`nowrap`); two lines: balance |
+| `caption` | `text`, `style: 'caption'` | box (`textFont`) | 500 | 450 / 750 | 0 | as `title` | 1.15 | as `title` |
+| `body` | `text`, `style: 'body'` | 30 px, fixed | 400 | not applied | 0 | none | 1.35 | wraps |
+| `lane` | a lane's title | 40 px, fixed | 650 | not applied | 0 | 36 px from the lane's corner | 1.2 (CSS `normal`) | wraps |
+
+The statement's estimate room (0.4 × the box height) is not drawn padding: it belongs to the estimate, not to the table.
+
+Left for later (drawn, but not measured on the areas path yet; they keep their constants where they are): the shape label (`Stage.tsx`), chips (`ChipFace.tsx`), stats (`StatFace.tsx`; their sizes are in story-core's `stat-size.ts`), the older kinds `copy`, `chapter`, `detail` and icon labels, legend texts (`LegendFace`), and the natural sizes of styled texts as card parts (`TEXT_STYLE_SIZES` in `verbs/children.ts`). They join the table when they are measured.
+
 ## Font picker
 
 The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter.
@@ -63,10 +79,11 @@ The player's inspector (*How this frame was made*, shown where a story has key f
 | Part | Path |
 |---|---|
 | Font catalogue (`FONT_CATALOGUE`, `fontOf`, `fontStack`, `drawnWeight`, `fontIssues`, `withFont`) | `packages/story-core/src/fonts.ts` |
+| Text styles (`TEXT_STYLES`, `textFont`, `textWeight`, `textKindOf`, `DESCENDERS`) | `packages/story-core/src/text-styles.ts` |
 | Where the fonts are imported (one side-effect import per package) | `apps/story/src/app/project-fonts.ts` |
 | The stage's font (`stageStyle`) | `apps/story/src/components/Stage.tsx` |
 | The font picker | `apps/story/src/components/FontPicker.tsx`, `FrameInspector.tsx`, `StoryViewer.tsx` (`fontId`) |
-| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts` |
+| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts`, `packages/story-core/src/__tests__/text-styles.test.ts`, `apps/story/src/components/__tests__/slot-face-text.test.ts` |
 
 An unknown `Theme.font` is not an error: the story is drawn in Inter and `compile-script` warns.
 

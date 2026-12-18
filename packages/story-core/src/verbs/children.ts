@@ -10,9 +10,11 @@ import { lineEms, splitLines } from './letters';
 import { legendSize, mapLayout, mapSize, regionBox, regionLayout } from './map-layout';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
+import { STATEMENT_FONT, TWO_LINE_BOX } from '../text-styles';
 
 export { displayName, elementTitle, iconShapeOf, partId, textAlignOf } from './element-parts';
 export { splitLines } from './letters';
+export { STATEMENT_FONT, TWO_LINE_BOX, textFont } from '../text-styles';
 
 /** Room around a group's children and between them, in design pixels at natural size. */
 const GROUP_PADDING = 28;
@@ -40,10 +42,6 @@ const TEXT_STYLE_SIZES: Record<TextStyle, Size> = {
   caption: { width: 560, height: CAPTION_HEIGHT },
   body: { width: 560, height: 120 },
 };
-/** A statement's font is this share of its box height (the player's rule). */
-export const STATEMENT_FONT = 0.52;
-/** The box of a text of two lines is this much higher than that of one line in the same font. */
-export const TWO_LINE_BOX = 1.5;
 /** Average glyph width of a statement, in ems, with room to spare. */
 const STATEMENT_GLYPH = 0.56;
 /** Side padding of a statement, as a share of its height. */
@@ -114,9 +112,6 @@ export function textSize(text: string, height: number, lines: 1 | 2 = 1, split: 
   if (lines === 1) return { width: widthOf(text), height };
   return { width: Math.max(...split(text, widthOf).map(widthOf)), height: height * TWO_LINE_BOX };
 }
-
-/** Font size of a text in a box `height` high. */
-export const textFont = (height: number, lines?: 2): number => (height * STATEMENT_FONT) / (lines === 2 ? TWO_LINE_BOX : 1);
 
 /** How many times higher than one line's the box of a text is. */
 const boxLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? TWO_LINE_BOX : 1);

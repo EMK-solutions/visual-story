@@ -1,3 +1,4 @@
+import { TEXT_STYLES } from '../text-styles';
 import type { Element, Project, Snapshot } from '../types';
 import { lineEms } from '../verbs/letters';
 import { seenElements } from './design-faults';
@@ -11,8 +12,6 @@ import { seenElements } from './design-faults';
 const CAMERA_SHAPE_TOLERANCE = 1;
 /** Two boxes overlap when they share more than this share of the smaller one. */
 const TEXT_OVERLAP_SHARE = 0.2;
-/** A lane draws its title in its top left corner (`SlotFace`): padding, letter size and line height, in the lane's units. */
-const LANE_LABEL = { padding: 36, font: 40, lineHeight: 1.2 } as const;
 
 interface Box {
   x: number;
@@ -68,8 +67,9 @@ function marksOf(project: Project, snapshot: Snapshot): Mark[] {
     if (content.kind === 'text') return [{ id: element.id, isText: true, box }];
     if (content.kind === 'icon') return [{ id: element.id, isText: false, box }];
     if (content.kind !== 'lane') return [];
-    const pad = LANE_LABEL.padding * scale;
-    const label = { x: box.x + pad, y: box.y + pad, width: lineEms(content.title) * LANE_LABEL.font * scale, height: LANE_LABEL.font * LANE_LABEL.lineHeight * scale };
+    // A lane draws its title in its top left corner (`TEXT_STYLES.lane`: inset, letter size and line height, in the lane's units).
+    const pad = TEXT_STYLES.lane.inset * scale;
+    const label = { x: box.x + pad, y: box.y + pad, width: lineEms(content.title) * TEXT_STYLES.lane.size * scale, height: TEXT_STYLES.lane.size * TEXT_STYLES.lane.lineHeight * scale };
     return [{ id: element.id, isText: true, box: label }];
   });
 }

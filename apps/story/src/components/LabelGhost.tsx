@@ -1,4 +1,4 @@
-import { SECOND_LINE, type UnderIcon } from '@visual-flow/story-core';
+import { SECOND_LINE, TEXT_STYLES, type UnderIcon } from '@visual-flow/story-core';
 
 /**
  * What stands above a text under an icon. While the card changes from a row to this shape, the
@@ -19,7 +19,7 @@ export function LabelGhost({ under: { share, label } }: { under: UnderIcon }) {
             alignSelf: 'center',
             width: `${label.width * 100}%`,
             fontSize: `${label.type}em`,
-            fontWeight: 700,
+            fontWeight: TEXT_STYLES.title.weight,
             lineHeight: SECOND_LINE * share,
             marginTop: `${-2 * SECOND_LINE * share}em`,
             textAlign: 'center',
