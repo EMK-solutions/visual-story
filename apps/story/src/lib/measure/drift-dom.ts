@@ -61,10 +61,15 @@ function roomOrigin(parent: HTMLElement, scale: Scale): { left: number; top: num
   };
 }
 
-function wordRects(span: HTMLElement, origin: { left: number; top: number }, scale: Scale): TextRect[] {
+/** The rects of the span's words on screen. */
+function screenRects(span: HTMLElement): DOMRect[] {
   const range = document.createRange();
   range.selectNodeContents(span);
-  return Array.from(range.getClientRects(), (r) => ({
+  return Array.from(range.getClientRects());
+}
+
+function wordRects(rects: readonly DOMRect[], origin: { left: number; top: number }, scale: Scale): TextRect[] {
+  return rects.map((r) => ({
     left: (r.left - origin.left) / scale.x,
     top: (r.top - origin.top) / scale.y,
     width: r.width / scale.x,
@@ -75,15 +80,42 @@ function wordRects(span: HTMLElement, origin: { left: number; top: number }, sca
 /** An axis's computed overflow clips unless it is `visible` (an empty value, as in jsdom, falls back to `overflow`). */
 const clips = (axis: string, both: string): boolean => (axis || both || 'visible') !== 'visible';
 
-/** What the span and each element up to its article cut, per axis only where that element clips (TM P5.4). */
-function clippedBy(span: HTMLElement, article: HTMLElement): DrawnText['clipped'] {
+/** How far `rects` (on screen) reach past `element`'s padding box, design px, both sides together per axis. */
+function pastPaddingBox(element: HTMLElement, rects: readonly DOMRect[], scale: Scale): { x: number; y: number } {
+  if (rects.length === 0) return { x: 0, y: 0 };
+  const style = getComputedStyle(element);
+  const box = element.getBoundingClientRect();
+  const left = box.left + px(style.borderLeftWidth) * scale.x;
+  const right = box.right - px(style.borderRightWidth) * scale.x;
+  const top = box.top + px(style.borderTopWidth) * scale.y;
+  const bottom = box.bottom - px(style.borderBottomWidth) * scale.y;
+  const past = (low: number, high: number, from: number, to: number) => Math.max(0, low - from) + Math.max(0, to - high);
+  return {
+    x: past(left, right, Math.min(...rects.map((r) => r.left)), Math.max(...rects.map((r) => r.right))) / scale.x,
+    y: past(top, bottom, Math.min(...rects.map((r) => r.top)), Math.max(...rects.map((r) => r.bottom))) / scale.y,
+  };
+}
+
+/**
+ * What is cut of the span's words, per axis only where an element clips (TM P5.4): the span's own scroll overflow;
+ * for each element above it up to its article, how far the span's words pass that element's padding box (TM P5.fix),
+ * not the element's scroll overflow, which another span it holds (a stat's number beside its label) can cause.
+ */
+function clippedBy(span: HTMLElement, article: HTMLElement, rects: readonly DOMRect[], scale: Scale): DrawnText['clipped'] {
   const clipped = { x: 0, y: 0 };
-  for (let element: HTMLElement | null = span; element !== null; element = element === article ? null : element.parentElement) {
+  const own = getComputedStyle(span);
+  if (clips(own.overflowX, own.overflow)) clipped.x = span.scrollWidth - span.clientWidth;
+  if (clips(own.overflowY, own.overflow)) clipped.y = span.scrollHeight - span.clientHeight;
+  for (let element = span.parentElement; element !== null; element = element === article ? null : element.parentElement) {
     const style = getComputedStyle(element);
-    if (clips(style.overflowX, style.overflow)) clipped.x = Math.max(clipped.x, element.scrollWidth - element.clientWidth);
-    if (clips(style.overflowY, style.overflow)) clipped.y = Math.max(clipped.y, element.scrollHeight - element.clientHeight);
+    const clipsX = clips(style.overflowX, style.overflow);
+    const clipsY = clips(style.overflowY, style.overflow);
+    if (!clipsX && !clipsY) continue;
+    const past = pastPaddingBox(element, rects, scale);
+    if (clipsX) clipped.x = Math.max(clipped.x, past.x);
+    if (clipsY) clipped.y = Math.max(clipped.y, past.y);
   }
-  return clipped;
+  return { x: Math.max(0, clipped.x), y: Math.max(0, clipped.y) };
 }
 
 /** The marked spans `article` owns: not those of an article inside it. */
@@ -99,6 +131,7 @@ function readSpan(article: HTMLElement, span: HTMLElement): DrawnText | null {
   const rect = article.getBoundingClientRect();
   const scale: Scale = { x: rect.width / box.width, y: rect.height / box.height };
   const origin = roomOrigin(parent, scale);
+  const rects = screenRects(span);
   return {
     elementId: article.dataset.elementId ?? '',
     kind,
@@ -106,9 +139,9 @@ function readSpan(article: HTMLElement, span: HTMLElement): DrawnText | null {
     box,
     room: layoutSize(parent).content,
     roomAt: { left: (origin.left - rect.left) / scale.x, top: (origin.top - rect.top) / scale.y },
-    rects: wordRects(span, origin, scale),
+    rects: wordRects(rects, origin, scale),
     lineHeight: lineHeightOf(span),
-    clipped: clippedBy(span, article),
+    clipped: clippedBy(span, article, rects, scale),
   };
 }
 

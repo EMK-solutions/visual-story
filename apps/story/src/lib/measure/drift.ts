@@ -22,9 +22,10 @@ export interface DrawnText {
   /** CSS line height of the words, design px. */
   lineHeight: number;
   /**
-   * What the browser cuts, design px: scroll minus client size of the span and of each element up to its article, on an
-   * axis only where that element's computed `overflow-x` / `overflow-y` clips (not `visible`); so "…" and line clamps
-   * count, glyphs taller than a line box that nothing clips do not (TM P5.4).
+   * What the browser cuts of these words, design px, on an axis only where an element's computed `overflow-x` /
+   * `overflow-y` clips (not `visible`): the span's scroll minus client size, and for each element above it up to its
+   * article how far the span's words pass that element's padding box. So "…" and line clamps count, glyphs taller than
+   * a line box that nothing clips do not (TM P5.4), and another span's overflow is not blamed on this one (TM P5.fix).
    */
   clipped: { x: number; y: number };
 }

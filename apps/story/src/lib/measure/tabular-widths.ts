@@ -118,3 +118,17 @@ export function domGlyphWidths(doc: Document | null = typeof document === 'undef
     return widths;
   };
 }
+
+const DIGITS = '0123456789';
+
+/** The fallback without a table read from the page: every digit counted as wide as the widest proportional one. Not an upper bound (Lora's and Montserrat's tabular digits are wider). */
+export function widestDigitExtra(text: string, font: string, cached: (font: string, text: string) => number): number {
+  let extra = 0;
+  let widest: number | null = null;
+  for (const char of text) {
+    if (!DIGITS.includes(char)) continue;
+    widest ??= Math.max(...Array.from(DIGITS, (digit) => cached(font, digit)));
+    extra += widest - cached(font, char);
+  }
+  return extra;
+}

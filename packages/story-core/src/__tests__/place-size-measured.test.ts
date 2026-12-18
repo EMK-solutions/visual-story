@@ -30,6 +30,19 @@ describe('itemSpec with a measuring', () => {
     for (const id of ['title', 'stat']) expect(itemSpec(draft(), id, 'whole', 1)).toEqual(itemSpec(draft(), id, 'whole', 1, ESTIMATE_MEASURING));
   });
 
+  it("keeps the estimate's numbers from before P5 (computed on fe73d09)", () => {
+    expect(itemSpec(draft(), 'title', 'whole', 1)).toEqual({
+      size: { width: 641, height: 64 },
+      min: 0.6009615384615384,
+      name: TITLE,
+      font: 33.28,
+      isOpen: true,
+      isText: true,
+    });
+    expect(itemSpec(draft(), 'stat', 'whole', 1)).toEqual({ size: { width: 746, height: 350 }, min: 0.35714285714285715, name: 'Raised this year', most: 2 });
+    expect(smallestScale(elements[1] as Element, elements, { width: 400, height: 200 }, 1)).toBe(0.625);
+  });
+
   it('smallestScale of a stat uses measureStat with the measurer', () => {
     const element = elements[1] as Element;
     const size = { width: 400, height: 200 };

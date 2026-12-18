@@ -39,14 +39,59 @@ const TEXT_CARD: Element[] = [
 ];
 const at = (id: string, width: number, height: number): Record<string, ElementState> => ({ [id]: { x: 100, y: 50, width, height, opacity: 1 } });
 
+/** The boxes as the layout returns them (the boxes of cards carry their opacity too). */
+type Boxes = Record<string, Record<string, number>>;
+
+/** The estimate's numbers before P5, computed on `fe73d09` (the base of the branch). */
+const BEFORE_P5: ReadonlyArray<[string, Element[], { width: number; height: number }, Boxes]> = [
+  [
+    'a group with a title, an icon and two cards',
+    GROUP,
+    { width: 496, height: 448 },
+    {
+      'g-icon': { x: 138.5, y: 32, width: 64, height: 64 },
+      'g-title': { x: 218.5, y: 28, width: 139, height: 72 },
+      a: { x: 28, y: 120, width: 440, height: 140, opacity: 1 },
+      b: { x: 28, y: 280, width: 440, height: 140, opacity: 1 },
+    },
+  ],
+  [
+    'a list of three title rows',
+    LIST,
+    { width: 616, height: 362 },
+    {
+      'l-title': { x: 28, y: 28, width: 560, height: 72 },
+      'l-1': { x: 28, y: 114, width: 560, height: 64 },
+      'l-2': { x: 28, y: 192, width: 560, height: 64 },
+      'l-3': { x: 28, y: 270, width: 560, height: 64 },
+    },
+  ],
+  [
+    'a bare list',
+    BARE,
+    { width: 360, height: 172 },
+    {
+      'bare-title': { x: 0, y: 0, width: 194, height: 64 },
+      'bare-1': { x: 36, y: 72, width: 324, height: 46 },
+      'bare-2': { x: 36, y: 126, width: 262, height: 46 },
+    },
+  ],
+  [
+    'a text card with a caption',
+    TEXT_CARD,
+    { width: 297, height: 140 },
+    {
+      'tc-title': { x: 0, width: 271, y: 23, height: 64 },
+      'tc-caption': { x: 0, width: 297, y: 67, height: 50 },
+    },
+  ],
+];
+
 describe('composites: the estimate is unchanged', () => {
-  it.each([
-    ['a group with a title, an icon and two cards', GROUP],
-    ['a list of three title rows', LIST],
-    ['a bare list', BARE],
-    ['a text card with a caption', TEXT_CARD],
-  ])('%s', (_, elements) => {
+  it.each(BEFORE_P5)('%s', (_, elements, size, boxes) => {
     const [parent] = elements as [Element];
+    expect(naturalSize(parent, elements)).toEqual(size);
+    expect(compositeLayout(parent, elements)).toEqual({ size, boxes });
     expect(naturalSize(parent, elements, ESTIMATE_MEASURING)).toEqual(naturalSize(parent, elements));
     expect(compositeLayout(parent, elements, undefined, ESTIMATE_MEASURING)).toEqual(compositeLayout(parent, elements));
     expect(childLayout(parent, elements, undefined, undefined, ESTIMATE_MEASURING)).toEqual(childLayout(parent, elements));

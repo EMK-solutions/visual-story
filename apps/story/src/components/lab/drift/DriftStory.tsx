@@ -69,6 +69,16 @@ function StillPair({ index, time, stored, measured }: { index: number; time: num
   );
 }
 
+/** The two layouts in the chosen font: the stored one fitted with the estimate, the measured one (once ready) with its measurer. */
+function useDrawnLayouts(stored: Project, measured: MeasuredLayout, font: FontId): { storedDrawn: Drawn; measuredDrawn: Drawn | null } {
+  const storedDrawn = useMemo<Drawn>(() => ({ project: withFont(stored, font), measuring: ESTIMATE_MEASURING }), [stored, font]);
+  const measuredDrawn = useMemo<Drawn | null>(
+    () => (measured.status === 'ready' ? { project: withFont(measured.project, font), measuring: { measurer: measured.measurer, font: measured.font } } : null),
+    [measured, font],
+  );
+  return { storedDrawn, measuredDrawn };
+}
+
 /** One story of the drift check: every key still drawn in the stored and the measured layout, read once all is drawn. */
 export function DriftStory({ id, font, onDone, onError }: Props) {
   const stored = useMemo(() => frameAreaStory(id), [id]);
@@ -76,13 +86,9 @@ export function DriftStory({ id, font, onDone, onError }: Props) {
   const source = useMemo(() => layoutSourceOf(stored, answer.status === 'ready' ? answer.answer : undefined), [stored, answer]);
   const measured = useMeasuredProject(stored, source, font);
   const stills = useMemo(() => keyStillsOf(stored), [stored]);
-  const storedShown = useMemo(() => withFont(stored, font), [stored, font]);
-  const measuredShown = useMemo(() => (measured.status === 'ready' ? withFont(measured.project, font) : null), [measured, font]);
-  const storedDrawn = useMemo<Drawn>(() => ({ project: storedShown, measuring: ESTIMATE_MEASURING }), [storedShown]);
-  const measuredDrawn = useMemo<Drawn | null>(
-    () => (measured.status === 'ready' && measuredShown !== null ? { project: measuredShown, measuring: { measurer: measured.measurer, font: measured.font } } : null),
-    [measured, measuredShown],
-  );
+  const { storedDrawn, measuredDrawn } = useDrawnLayouts(stored, measured, font);
+  const storedShown = storedDrawn.project;
+  const measuredShown = measuredDrawn?.project ?? null;
   const rootRef = useRef<HTMLDivElement>(null);
   const hasRun = useRef(false);
   const callbacks = useRef({ onDone, onError });

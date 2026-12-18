@@ -137,8 +137,8 @@ describe('readDrawnTexts', () => {
       expect(drawn && textDrift(drawn)).toMatchObject({ overflowY: 10, fit: 'overflow' });
     });
 
-    it('counts what a clipping article cuts', () => {
-      vi.spyOn(document, 'createRange').mockReturnValue({ selectNodeContents: () => undefined, getClientRects: () => [domRect({ left: 0, top: 0, width: 20, height: 10 })] } as unknown as Range);
+    it('counts how far the words pass a clipping article', () => {
+      vi.spyOn(document, 'createRange').mockReturnValue({ selectNodeContents: () => undefined, getClientRects: () => [domRect({ left: 0, top: 45, width: 20, height: 13 })] } as unknown as Range);
       const article = sizedArticle('note', [{ kind: 'title', text: 'Words' }]);
       article.style.overflow = 'hidden';
       Object.defineProperty(article, 'scrollHeight', { value: 58 });
@@ -146,6 +146,30 @@ describe('readDrawnTexts', () => {
       const root = document.createElement('div');
       root.append(article);
       expect(readDrawnTexts(root)[0]?.clipped).toEqual({ x: 0, y: 8 });
+    });
+
+    it("does not blame a stat's label for its number cut by the article (TM P5.fix)", () => {
+      // The number runs 30 px past the 100 px article, which clips and scrolls; the label lies inside it.
+      const rects: Record<string, Rect> = { '1,234,567': { left: -15, top: 5, width: 130, height: 25 }, 'new customers': { left: 20, top: 32, width: 60, height: 12 } };
+      let selected = '';
+      vi.spyOn(document, 'createRange').mockImplementation(
+        () =>
+          ({
+            selectNodeContents: (node: Node) => {
+              selected = node.textContent ?? '';
+            },
+            getClientRects: () => [domRect(rects[selected] as Rect)],
+          }) as unknown as Range,
+      );
+      const article = sizedArticle('stat', [{ kind: 'stat-number', text: '1,234,567' }, { kind: 'stat-label', text: 'new customers' }]);
+      article.style.overflow = 'hidden';
+      Object.defineProperty(article, 'scrollWidth', { value: 130 });
+      Object.defineProperty(article, 'clientWidth', { value: 100 });
+      const root = document.createElement('div');
+      root.append(article);
+      const [number, label] = readDrawnTexts(root).map(textDrift);
+      expect(number).toMatchObject({ kind: 'stat-number', overflowX: 30, fit: 'overflow' });
+      expect(label).toMatchObject({ kind: 'stat-label', overflowX: 0, overflowY: 0, fit: 'fits' });
     });
   });
 });

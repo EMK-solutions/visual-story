@@ -1,3 +1,5 @@
+'use client';
+
 import { STAT_SIDE, TEXT_STYLES, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
 import { useStageMeasuring } from './stage-measuring';
 

@@ -111,7 +111,7 @@ function tabularExtra(text: string, font: string, cached: (font: string, text: s
 // widest = max over DIGITS of cached(font, d); returns the sum over the ASCII digits d of `text` of (widest − cached(font, d)).
 ```
 
-`wordsWidth` = `cached(font, collapsed) + letterSpacing × size × codePoints + (style.numerals === 'tabular' ? tabularExtra(collapsed, font, cached) : 0)`. The digit widths go through the same cache (ten keys per font string). The widest proportional digit is an upper bound of the tabular width in the stage fonts, so a measured box is never narrower than the drawn number by more than the P3 error; the cost is some slack where a font's tabular digits are narrower than its widest proportional one. P5.3's probes measure the gap; P5.7 records it.
+`wordsWidth` = `cached(font, collapsed) + letterSpacing × size × codePoints + (style.numerals === 'tabular' ? tabularExtra(collapsed, font, cached) : 0)`. The digit widths go through the same cache (ten keys per font string). ~~The widest proportional digit is an upper bound of the tabular width in the stage fonts, so a measured box is never narrower than the drawn number by more than the P3 error~~ (changed in P5.fix-tabular: it is not an upper bound; Lora's and Montserrat's tabular digits are wider than every proportional one, and fonts change separators, signs and the space under `tabular-nums` too. The browser now reads each character's tabular width from the page, `tabular-widths.ts`, and the widest-digit rule is only the fallback without a DOM; see *Tabular widths read from the page*). P5.3's probes measure the gap; P5.7 records it.
 
 ### D3. The stage fits stats with the shown layout's measurer
 
@@ -572,7 +572,33 @@ All approved by the product owner on 2026-12-18; the sizes left on the estimate 
 7. **Diagrams:** the measurer goes to `itemSpec` and its helpers, not to `placeBody`, which measures no text. No reference story changes: every diagram item in the twelve is a panel.
 8. **Left on the estimate on purpose:** the fixed card variants (no text measured; P6), `groupWidthFor`, `groupCell`, `stopNeed`, `chipWidth`, the chips of panels, maps and legends, `entrySize`, and the older verbs (ADR-009).
 9. **P5.2 touches `apps/story`** (`measure-probes.ts`: its kinds exclude the stat kinds, so its `TextStyle` assignment still types).
+10. **P5.4 follow-up, the drift overflow rule** (8c8a2dd, lead's decision): scroll overflow counts only on an axis where an element clips; where nothing clips, a text overflows by how far its drawn lines pass the article's own box (`DrawnText.roomAt`). It removed the false stat and note-title overflows (*Preview notes*, P5.4 follow-up).
+11. **P5.5 changed `measure-seam.test.ts`**, a test file the step did not name: its case "keeps composites on the estimate" asserted the behaviour P5.5 replaces; it now checks that the estimate is unchanged (a measurer × 1) and that composites follow the measurer (× 2 is wider).
+12. **P5.6 changed `bare-list.ts` and `composites-measured.test.ts`**, files of P5.5: a bare list's rows are measured at their `look.weight`, as the other composites are (a bold row was measured as regular), with a test for it.
+13. **P5.fix-tabular** (75f9310, added after P5.7 showed the widest-digit rule under-measures Lora and Montserrat): `apps/story/src/lib/measure/tabular-widths.ts` reads each character's width under `tabular-nums` from hidden DOM spans, once per font and tabular weight after the faces load; the canvas measurer sums it for a tabular style (option `tabular`) and keeps the widest-digit rule without a DOM. D2 is changed by it.
+14. **P5.fix moved the widest-digit fallback** (`widestDigitExtra`) from `canvas-measurer.ts` to `tabular-widths.ts`, so `canvas-measurer.ts` stays under its 140 lines (131).
 
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (2026-12-18)
+
+0 blocking, 8 nits, all fixed in P5.fix; 1 plan item.
+
+Nits:
+
+1. **Tests that could not fail.** "composites: the estimate is unchanged" (`composites-measured.test.ts`), "is the estimate when the estimate is passed" (`areas-diagrams-measured.test.ts`) and "is the estimate without a measuring" (`place-size-measured.test.ts`) compared a call with `ESTIMATE_MEASURING` to the same call with the default, so a change of the estimate passed them, and bare lists had no other coverage. Fixed: literal numbers computed on `fe73d09` (the branch's base, in a scratch worktree) for `naturalSize` and `compositeLayout` of a group, a list, a bare list and a text card, for the four items of the plain-title diagram, and for `itemSpec` (title, stat) and `smallestScale`. A +1 px change of the bare list's `widthOf` now fails "a bare list".
+2. **"stats in the shown layout"** (`story-viewer-layout.test.ts`) passed with a provider that always gives the estimate, since the measured boxes differ already. Fixed: a new case draws the same measured project in a viewer without an answer (its stage fits with the estimate) and expects a different number size from the measured layout's; it fails when `useStageMeasuring` returns the estimate.
+3. **`drift-dom.ts` `clippedBy`** counted an article's scroll overflow for every span it owns, so a stat's label was blamed for its number. Fixed (option 1): the span's own scroll overflow still counts where the span clips; for each element above it up to the article, only how far the span's own word rects pass that element's padding box on a clipping axis. Dropping the article's term (option 2) was not taken: an element between the span and the article that clips would not be covered by the spill check against the article's box. New jsdom case: a two-span article where only the number overflows, the label fits; the case "counts what a clipping article cuts" now places the words past the article.
+4. **`use-text-measurer.ts`** read the tabular table from the page inside `useMemo`, during render. Fixed: the table is read in the effect, when the load settles (or at once when the faces are already loaded), and kept in state with the font and load it belongs to; the memo only builds the measurer. New case: with a pending font set, `glyphWidths` is not called before the load settles, then once per font, never while rendering.
+5. **`StatFace.tsx`** had no `'use client'` (it uses a hook). Added.
+6. **Phase file**: D2 marked "changed in P5.fix-tabular"; deviations 10 to 14 added (the P5.4 drift-rule follow-up, P5.5's change to `measure-seam.test.ts`, P5.6's `bare-list.ts` look weight and test, P5.fix-tabular, the fallback moved).
+7. **`AGENTS.md`**, row *Story text and fonts*: `tabular-widths.ts` and `tabular-widths.test.ts` added.
+8. **Sizes**: `DriftStory` was 52 lines; the two drawn layouts moved to `useDrawnLayouts`, it is 48. `canvas-measurer.ts` was 145 lines; the widest-digit fallback moved to `tabular-widths.ts`, it is 131.
+
+Plan item (moved by the lead to P6.4):
+
+- **Group and list titles never widen their box.** A title band is as wide as the body or the rows, so a long title is cut. Probe "Everything the regional teams delivered this quarter": a title band of 720 px against 1003 px of measured title, and of 560 px against 1003 px.
+
+Fix commit: P5.fix (`fix(story): P5 review findings (TM P5.fix)`).

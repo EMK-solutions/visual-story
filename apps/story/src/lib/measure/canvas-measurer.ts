@@ -4,7 +4,7 @@
  */
 import { DEFAULT_FONT_ID, FONT_CATALOGUE, fontStack, isFontId, wrapText } from '@visual-flow/story-core';
 import type { MeasureStyle, TextMeasurer, WrappedText } from '@visual-flow/story-core';
-import { tabularTextWidth } from './tabular-widths';
+import { tabularTextWidth, widestDigitExtra } from './tabular-widths';
 import type { TabularWidths } from './tabular-widths';
 
 /** The advance width of `text` in the CSS `font`, as a 2D canvas measures it. The one call to the canvas; tests pass a fake. */
@@ -36,20 +36,6 @@ export interface CanvasMeasurer extends TextMeasurer {
 
 export const CANVAS_MEASURER_ID = 'canvas';
 export const MAX_CACHE_ENTRIES = 5000;
-const DIGITS = '0123456789';
-
-/** The fallback without a table read from the page: every digit counted as wide as the widest proportional one. Not an upper bound (Lora's and Montserrat's tabular digits are wider). */
-function widestDigitExtra(text: string, font: string, cached: (font: string, text: string) => number): number {
-  let extra = 0;
-  let widest: number | null = null;
-  for (const char of text) {
-    if (!DIGITS.includes(char)) continue;
-    widest ??= Math.max(...Array.from(DIGITS, (digit) => cached(font, digit)));
-    extra += widest - cached(font, char);
-  }
-  return extra;
-}
-
 /** CSS `font` shorthand of a style: `<weight> <size>px <fontStack>`. A font outside the catalogue draws as the default font. */
 export function canvasFont(style: MeasureStyle): string {
   const family = fontStack(FONT_CATALOGUE[isFontId(style.font) ? style.font : DEFAULT_FONT_ID]);

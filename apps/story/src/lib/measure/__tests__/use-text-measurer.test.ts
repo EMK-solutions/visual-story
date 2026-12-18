@@ -155,6 +155,39 @@ describe('useTextMeasurer', () => {
       expect(glyphWidths).toHaveBeenCalledTimes(1);
     });
 
+    it('reads the page only once the load settles, once per font, never while rendering', async () => {
+      stubCanvas();
+      const { fonts, pending } = fakeFonts();
+      let isRendering = false;
+      const readWhileRendering: boolean[] = [];
+      const glyphWidths = vi.fn(() => {
+        readWhileRendering.push(isRendering);
+        return null;
+      });
+      const { result, rerender } = renderHook(
+        (props: Props) => {
+          isRendering = true;
+          const measurer = useTextMeasurer(props.fontId, props.sample, { fonts, glyphWidths });
+          isRendering = false;
+          return measurer;
+        },
+        { initialProps: { fontId: 'inter', sample: '1' } as Props },
+      );
+      rerender({ fontId: 'inter', sample: '1' });
+      expect(result.current).toBe(estimateMeasurer);
+      expect(glyphWidths).not.toHaveBeenCalled();
+      await settleAll(pending);
+      expect(result.current.id).toBe('canvas');
+      expect(glyphWidths).toHaveBeenCalledTimes(1);
+      rerender({ fontId: 'inter', sample: '1' });
+      expect(glyphWidths).toHaveBeenCalledTimes(1);
+      rerender({ fontId: 'lora', sample: '1' });
+      expect(glyphWidths).toHaveBeenCalledTimes(1);
+      await settleAll(pending);
+      expect(glyphWidths).toHaveBeenCalledTimes(2);
+      expect(readWhileRendering).toEqual([false, false]);
+    });
+
     it('reads again for another font', () => {
       stubCanvas();
       const { fonts } = fakeFonts(['*']);

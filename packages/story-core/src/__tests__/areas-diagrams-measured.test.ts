@@ -69,6 +69,17 @@ describe('a diagram of plain titles', () => {
   it('is the estimate when the estimate is passed', () => {
     expect(expandFreeScene(plain, { measuring: ESTIMATE_MEASURING })).toEqual(expandFreeScene(plain));
   });
+
+  it("keeps the estimate's boxes from before P5 (computed on fe73d09)", () => {
+    const { faults, states } = statesOf(plain);
+    expect(faults).toEqual([]);
+    expect(ITEMS.map(({ id }) => states[id])).toEqual([
+      { x: 826, y: 379, width: 268, height: 64, opacity: 1 },
+      { x: 602, y: 515, width: 716, height: 64, opacity: 1 },
+      { x: 779, y: 651, width: 362, height: 64, opacity: 1 },
+      { x: 639.5, y: 787, width: 641, height: 64, opacity: 1 },
+    ]);
+  });
 });
 
 describe('a diagram of panels', () => {
