@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ESTIMATE_MEASURING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText, type MeasureStyle, type TextMeasurer } from '../measure';
+import { ESTIMATE_MEASURING, STATEMENT_PADDING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText, type MeasureStyle, type TextMeasurer } from '../measure';
 import { textFont, type TextKind } from '../text-styles';
 import * as children from '../verbs/children';
 import { textSize } from '../verbs/children';
@@ -154,6 +154,29 @@ describe('measureStyle', () => {
     expect(style.font).toBe('inter');
     expect(style.weight).toBe(measureStyle('title', 'inter', { box: 110, look: 'bold' }, 'glyphs').weight);
     expect(estimateMeasurer.lineWidth('Quarterly review', style)).toBe(textWidth('Quarterly review', 110));
+  });
+});
+
+describe('measureStyle room', () => {
+  it('is the estimate padding under glyphs and letters, 0 under slack', () => {
+    expect(measureStyle('title', 'inter', { box: 110 }, 'glyphs').room).toBe(STATEMENT_PADDING * 110);
+    expect(measureStyle('title', 'inter', { box: 110 }, 'letters').room).toBe(STATEMENT_PADDING * 110);
+    expect(measureStyle('title', 'inter', { box: 110 }, { slack: 1 }).room).toBe(0);
+    expect(measureStyle('title', 'inter', { box: 110 }, { slack: 1.08, font: 'box' }).room).toBe(0);
+    expect(measureStyle('body', 'inter', {}, 'glyphs').room).toBe(STATEMENT_PADDING * (30 * 1.35));
+    expect(measureStyle('lane', 'inter', {}, { slack: 1 }).room).toBe(0);
+  });
+
+  it('is ignored by the estimate', () => {
+    const rules = ['glyphs', 'letters', { slack: 1 }] as const;
+    rules.forEach((rule) =>
+      [55, 110].forEach((h) =>
+        STRINGS.forEach((s) => {
+          const style = measureStyle('title', 'inter', { box: h }, rule);
+          expect(estimateMeasurer.lineWidth(s, { ...style, room: 999 })).toBe(estimateMeasurer.lineWidth(s, style));
+        }),
+      ),
+    );
   });
 });
 
