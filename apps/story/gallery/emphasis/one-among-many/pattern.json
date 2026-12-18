@@ -8,13 +8,6 @@
   "words": "words.narration.md",
   "versions": [
     {
-      "id": "a",
-      "label": "Sol's draft",
-      "style": "calm",
-      "file": "a.spec.md",
-      "source": "gpt-6.2-sol, run run-20261215-113158-gal-emph-01 of set gallery-g1"
-    },
-    {
       "id": "b",
       "label": "Best today, by hand (spec)",
       "style": "guided",

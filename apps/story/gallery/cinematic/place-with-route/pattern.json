@@ -8,13 +8,6 @@
   "words": "words.narration.md",
   "versions": [
     {
-      "id": "a",
-      "label": "Sol's draft",
-      "style": "calm",
-      "file": "a.spec.md",
-      "source": "gpt-6.2-sol, run run-20261214-211033-via of set set-20261214-173015"
-    },
-    {
       "id": "c",
       "label": "Free, by hand",
       "style": "cinematic",

@@ -8,13 +8,6 @@
   "words": "words.narration.md",
   "versions": [
     {
-      "id": "v1",
-      "label": "v1, the player today",
-      "style": "guided",
-      "fixture": "uc-voice-002",
-      "source": "storyboard spec of the KL rounds, or a voice demo"
-    },
-    {
       "id": "free-first",
       "label": "Mixed, free-first",
       "style": "cinematic",

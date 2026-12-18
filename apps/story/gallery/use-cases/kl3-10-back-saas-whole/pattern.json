@@ -20,13 +20,6 @@
       "style": "cinematic",
       "file": "free-first-gpt-6.2-sol.project.json",
       "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/kl3-10-back-saas-whole-free-first-gpt-6.2-sol-2026-12-15T17-18-25.529Z.json"
-    },
-    {
-      "id": "layouts-first",
-      "label": "Mixed, layouts-first",
-      "style": "cinematic",
-      "file": "layouts-first-gpt-6.2-sol.project.json",
-      "source": "gpt-6.2-sol, mixed-run layouts-first, test-runs/mixed/kl3-10-back-saas-whole-layouts-first-gpt-6.2-sol-2026-12-15T17-20-53.169Z.json"
     }
   ]
 }
