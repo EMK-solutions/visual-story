@@ -10,7 +10,7 @@ import { frame, jsonResponse, mark } from './fixtures';
 vi.mock('../../Stage', () => ({ Stage: () => createElement('div', { 'data-testid': 'stage' }) }));
 
 const LIST: KeyFrameList = {
-  sources: [{ key: 'demo:a', kind: 'demo', label: 'Story A', group: 'Counting', origin: 'demo', best: true }],
+  sources: [{ key: 'demo:a', kind: 'demo', label: 'Story A', section: 'patterns', group: 'Counting', origin: 'demo', best: true }],
   frames: [frame('s1', { arrangement: 'row' }), frame('s2', { arrangement: 'row' }), frame('s3', { arrangement: 'grid' })],
   problems: ['v2:broken: no script'],
   bestProblem: false,
@@ -112,7 +112,7 @@ describe('KeyFramesPage', () => {
 
   it('shows only the frames of best stories by default, and all with the switch off', async () => {
     serve({
-      sources: [...LIST.sources, { key: 'demo:b', kind: 'demo', label: 'Story B', group: 'Counting', origin: 'demo', best: false }],
+      sources: [...LIST.sources, { key: 'demo:b', kind: 'demo', label: 'Story B', section: 'patterns', group: 'Counting', origin: 'demo', best: false }],
       frames: [...LIST.frames, { ...frame('t1', { arrangement: 'row' }), sourceKey: 'demo:b', id: 'demo:b#t1#h-t1' }],
       problems: [],
       bestProblem: false,
@@ -157,5 +157,24 @@ describe('KeyFramesPage', () => {
     const message = await screen.findByTestId('best-unreadable');
     expect(message.textContent).toContain('The best stories could not be found (see the problems above). Turn off Best stories only to see every frame.');
     expect(screen.queryByTestId('no-best')).toBeNull();
+  });
+
+  it('filters and groups by section', async () => {
+    serve({
+      sources: [LIST.sources[0]!, { key: 'demo:b', kind: 'demo', label: 'Story B', section: 'static-presets', group: 'Static-slide presets / Agenda', origin: 'demo', best: true }],
+      frames: [...LIST.frames, { ...frame('s4', { arrangement: 'row' }), sourceKey: 'demo:b', id: 'demo:b#s4#h-s4' }],
+      problems: [],
+      bestProblem: false,
+    });
+    render(createElement(KeyFramesPage));
+    await screen.findByRole('heading', { name: 'row (3)' });
+    const facet = screen.getByTestId('facet-section');
+    expect([...facet.querySelectorAll('button')].map((button) => button.textContent)).toEqual(['Patterns (3)', 'Static-slide presets (1)']);
+    fireEvent.click(screen.getByRole('button', { name: 'Static-slide presets (1)' }));
+    expect(screen.getByTestId('frame-count').textContent).toBe('1 of 4 frames');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.change(screen.getByLabelText('Group by'), { target: { value: 'section' } });
+    const headings = await screen.findAllByRole('heading', { name: /\(\d+\)$/ });
+    expect(headings.map((heading) => heading.textContent)).toEqual(['Patterns (3)', 'Static-slide presets (1)']);
   });
 });

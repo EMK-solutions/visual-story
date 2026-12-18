@@ -50,10 +50,12 @@ Each version of a story (v1, the demo; v2, the mixed-mode file of a use case) is
 | 2 | **Combined patterns** | Several patterns in one story: Beyond slides, Warehouse, Quarterly review, Motion verbs in one story, Camera moves, Chapters, Launch review, Two scenes, Topic details |
 | 3 | **Maps** | The map verbs and the map use cases (UC-MAP), grouped by the catalogue's sub-categories |
 | 4 | **Storyboards from speech** | Drafted from the words alone: the voice stories (v1 and v2), then the v2 of the other use cases |
-| 5 | **Storyboards from scene descriptions** | Drafted from scene descriptions: the v1 of AI Media Library and Departments |
+| 5 | **Storyboards from scene descriptions** | Drafted from scene descriptions: the v1 of AI Media Library and Departments; in the pattern gallery, also the planning board drafted with its scenes (GAL-BIZ-16) |
 | 6 | **Static-slide presets** (parked) | Slide-like pictures built from layout presets: the Frame areas stories, each beside the kept v1 of its old use case, and the other kept v1 layout stories |
 
 The source of the list is `apps/story/src/components/story-sections.ts`.
+
+The pattern gallery (`/lab/gallery`) and the key frames page (`/review/frames`) use the same six sections (`apps/story/src/lib/sections.ts`). A gallery pattern's section comes from its group or its `section` field (`apps/story/src/lib/gallery-sections.ts`). In key frames every story has a *Section* and a *Group*, and a gallery version built from layout presets (a `.spec.md` or a `v3-…` draft) is in *Static-slide presets*.
 
 Topics, Topic details, the swap pair, Chapters, and Launch review open in the slide editor at `http://localhost:3000/en/slide-editor`. The previous deck is at `http://localhost:3000/en/slide-editor-old`.
 

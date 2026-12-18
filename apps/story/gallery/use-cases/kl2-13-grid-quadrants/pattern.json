@@ -4,7 +4,7 @@
   "group": "Use cases (mixed mode)",
   "phase": "MX",
   "useCase": "kl2-13-grid-quadrants",
-  "about": "v1 is the story of the player today; the other versions are mixed-mode drafts of the same words.",
+  "about": "Mixed-mode drafts of the player's words.",
   "words": "words.narration.md",
   "versions": [
     {

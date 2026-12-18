@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEMO_STORIES, type FixtureId } from '../demo-stories';
 import { FRAME_AREA_IDS, FRAME_AREA_STORIES } from '../frame-area-demos';
 import { holdsVersion, LAYOUT_V1, listedRows, listedVersions, placeLabel, placeOf, STORY_SECTIONS, type StoryPlace, type StorySection } from '../story-sections';
+import { SECTIONS } from '../../lib/sections';
 import { USE_CASES } from '../use-case-versions';
 
 const VOICE: FixtureId[] = ['uc-voice-001', 'uc-voice-002', 'uc-voice-003', 'uc-voice-005', 'uc-voice-006', 'uc-voice-007'];
@@ -29,6 +30,7 @@ describe('STORY_SECTIONS', () => {
       'Static-slide presets',
     ]);
     expect(STORY_SECTIONS.map((section) => section.parked)).toEqual([false, false, false, false, false, true]);
+    expect(STORY_SECTIONS.map(({ id, title, parked }) => ({ id, title, parked }))).toEqual(SECTIONS);
   });
 
   it('shows each version of a story once', () => {

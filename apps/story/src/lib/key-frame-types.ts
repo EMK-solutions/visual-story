@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ElementType, FrameArrangement, FrameRole, MoveIn, Project } from '@visual-flow/story-core';
+import type { SectionId } from './sections';
 
 /**
  * The key-frame gallery (plan: docs/product-modules/story/plans/key-frame-gallery/proposal.md):
@@ -19,7 +20,9 @@ export interface FrameSource {
   kind: 'demo' | 'v2' | 'gallery';
   /** The story's name as people know it, with its version where there are several. */
   label: string;
-  /** The player's section and group (`components/story-sections.ts`), or the gallery pattern's group. */
+  /** One of the six sections (lib/sections.ts), for every source. */
+  section: SectionId;
+  /** The group inside the section, with the section first: the player's `<section> / <group>` (`placeLabel`), `<section> / <pattern group> (gallery)`, or the section title alone for an untitled player group. */
   group: string;
   origin: FrameOrigin;
   /** The author marked this story best in the pattern gallery. */
@@ -87,7 +90,7 @@ export const frameMarkChangeSchema = z
 export type FrameMarkChange = z.infer<typeof frameMarkChangeSchema>;
 
 /** The families a page can group or filter by. */
-export const FRAME_FAMILIES = ['arrangement', 'countBucket', 'types', 'moveIn', 'role', 'group', 'origin', 'mark'] as const;
+export const FRAME_FAMILIES = ['arrangement', 'countBucket', 'types', 'moveIn', 'role', 'section', 'group', 'origin', 'mark'] as const;
 export type FrameFamily = (typeof FRAME_FAMILIES)[number];
 
 /** A frame's mark state: its verdict, `changed` when the picture changed since it was marked, or `unmarked`. */

@@ -13,6 +13,7 @@
 | 👍 / 🔧 / 👎 | The author's mark: good, fix, bad |
 
 **Columns:**
+- **Group:** the gallery group. The page lists it under one of the player's six sections: the single-pattern groups under *Patterns*, *Cinematic* under *Combined patterns*, *Maps* under *Maps*, *Business* and the use cases under *Storyboards from speech*; a pattern may name its own (GAL-BIZ-16: *Storyboards from scene descriptions*).
 - **Phase:** where the pattern is made.
 - **Use case:** the ID in the [use-case catalogue](../../use-cases/README.md), filled in G1.1.
 - **Best:** the version the author prefers.

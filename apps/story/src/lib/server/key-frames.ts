@@ -3,8 +3,11 @@ import { frameLabels, keySnapshotGroups, stopTime, storylineOutline, countBucket
 import { DEMO_STORIES, type FixtureId } from '@/components/demo-stories';
 import { listedRows, placeLabel, placeOf } from '@/components/story-sections';
 import { USE_CASES } from '@/components/use-case-versions';
+import type { GalleryVersionFile } from '@/lib/gallery-types';
 import type { FrameOrigin, FrameSource, KeyFrame, KeyFrameList } from '@/lib/key-frame-types';
-import { compileVersion, findPatterns } from './gallery';
+import { versionSection } from '@/lib/gallery-sections';
+import { sectionInfo, type SectionId } from '@/lib/sections';
+import { compileVersion, findPatterns, type PatternEntry } from './gallery';
 import { readBestSourceKeys } from './best-versions';
 import { galleryRoot } from './gallery-marks';
 import { readV2, v2Ids } from './use-cases-v2';
@@ -27,20 +30,21 @@ function demoSources(): SourceEntry[] {
   return listedRows()
     .filter(({ row }) => row.versions.includes('v1'))
     .map(({ row: { id }, place }) => ({
-      source: { key: `demo:${id}`, kind: 'demo', label: `${DEMO_STORIES[id].label}${USE_CASES.includes(id) ? ' v1' : ''}`, group: placeLabel(place), origin: 'demo', best: false },
+      source: { key: `demo:${id}`, kind: 'demo', label: `${DEMO_STORIES[id].label}${USE_CASES.includes(id) ? ' v1' : ''}`, section: place.section.id, group: placeLabel(place), origin: 'demo', best: false },
       build: async () => DEMO_STORIES[id].build(),
     }));
 }
 
-/** The player's section and group of a v2 file, or `NOT_IN_PLAYER`. */
-function v2Group(id: string): string {
+/** The section and group of a v2 file: its row in the player, else Storyboards from speech / `NOT_IN_PLAYER` (a v2 file is a draft from the words). */
+export function v2Place(id: string): { section: SectionId; group: string } {
   const place = id in DEMO_STORIES ? placeOf(id as FixtureId, 'v2') : undefined;
-  return place ? placeLabel(place) : NOT_IN_PLAYER;
+  if (place) return { section: place.section.id, group: placeLabel(place) };
+  return { section: 'from-speech', group: `${sectionInfo('from-speech').title} / ${NOT_IN_PLAYER}` };
 }
 
 async function v2Sources(): Promise<SourceEntry[]> {
   return (await v2Ids()).map((id) => ({
-    source: { key: `v2:${id}`, kind: 'v2', label: `${(DEMO_STORIES as Record<string, { label: string }>)[id]?.label ?? id} v2`, group: v2Group(id), origin: 'mixed-by-model', best: false },
+    source: { key: `v2:${id}`, kind: 'v2', label: `${(DEMO_STORIES as Record<string, { label: string }>)[id]?.label ?? id} v2`, ...v2Place(id), origin: 'mixed-by-model', best: false },
     build: async () => {
       const project = await readV2(id);
       if (!project) throw new Error(`No v2 for ${id}`);
@@ -56,27 +60,29 @@ export function versionOrigin(file: string, source = ''): FrameOrigin {
   return /mixed-run/.test(source) ? 'mixed-by-model' : 'free-by-model';
 }
 
+function gallerySource(entry: PatternEntry, version: GalleryVersionFile): SourceEntry {
+  const section = versionSection(entry.pattern, version);
+  return {
+    source: {
+      key: `gallery:${entry.pattern.id}/${version.id}`,
+      kind: 'gallery',
+      label: `${entry.pattern.title} · ${version.label}`,
+      section,
+      group: `${sectionInfo(section).title} / ${entry.pattern.group} (gallery)`,
+      origin: versionOrigin(version.file ?? '', version.source),
+      best: false,
+    },
+    build: async () => {
+      const compiled = await compileVersion(entry, version);
+      if (!compiled.ok) throw new Error(compiled.issues.join('; '));
+      return compiled.project;
+    },
+  };
+}
+
 async function gallerySources(root: string): Promise<SourceEntry[]> {
   const { entries } = await findPatterns(root);
-  return entries.flatMap((entry) =>
-    entry.pattern.versions
-      .filter((version) => version.file !== undefined)
-      .map((version) => ({
-        source: {
-          key: `gallery:${entry.pattern.id}/${version.id}`,
-          kind: 'gallery' as const,
-          label: `${entry.pattern.title} · ${version.label}`,
-          group: `Gallery / ${entry.pattern.group}`,
-          origin: versionOrigin(version.file ?? '', version.source),
-          best: false,
-        },
-        build: async () => {
-          const compiled = await compileVersion(entry, version);
-          if (!compiled.ok) throw new Error(compiled.issues.join('; '));
-          return compiled.project;
-        },
-      })),
-  );
+  return entries.flatMap((entry) => entry.pattern.versions.filter((version) => version.file !== undefined).map((version) => gallerySource(entry, version)));
 }
 
 /** Every source, in the order the page shows them; the sources whose key is in `best` are marked best. */

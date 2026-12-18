@@ -6,8 +6,12 @@ import { useCaseStory } from '@visual-flow/story-core';
 import { applyFrameMarkChange, readFrameMarks, writeFrameMarks } from '../frame-marks';
 import { bestSourceKeys } from '../best-versions';
 import { galleryRoot } from '../gallery-marks';
-import { DEMO_STORIES } from '@/components/demo-stories';
-import { framesOf, frameSources, listKeyFrames, NOT_IN_PLAYER, versionOrigin } from '../key-frames';
+import { DEMO_STORIES, type FixtureId } from '@/components/demo-stories';
+import { placeOf } from '@/components/story-sections';
+import { isPresetVersion, patternSection } from '@/lib/gallery-sections';
+import { SECTION_IDS } from '@/lib/sections';
+import { framesOf, frameSources, listKeyFrames, NOT_IN_PLAYER, v2Place, versionOrigin } from '../key-frames';
+import { findPatterns } from '../gallery';
 import { v2Ids } from '../use-cases-v2';
 
 /** These tests read the real gallery file by file and build every story: quick alone, slow when `pnpm check` runs everything at once on Windows. */
@@ -75,11 +79,73 @@ describe('frameSources', () => {
     expect(groupOf('demo:c03-onboarding-steps')).toBe('Static-slide presets / Other layout stories');
     expect(groupOf('demo:uc-map-008')).toBe('Maps / Photos');
     expect(groupOf('demo:uc-map-011')).toBe('Maps / Highlight and colour');
+    const sectionOf = (key: string): string | undefined => sources.get(key)?.section;
+    expect(sectionOf('demo:verb-grow')).toBe('patterns');
+    expect(sectionOf('demo:beyond-slides')).toBe('combined');
+    expect(sectionOf('demo:verb-highlight')).toBe('maps');
+    expect(sectionOf('v2:uc-voice-005')).toBe('from-speech');
+    expect(sectionOf('demo:c01-media-library')).toBe('from-scenes');
+    expect(sectionOf('demo:fa-agenda')).toBe('static-presets');
+  });
+
+  it('gives every source of the real gallery one of the six sections, a gallery file the section of its version', async () => {
+    const sources = new Map((await frameSources(galleryRoot())).map(({ source }) => [source.key, source]));
+    for (const source of sources.values()) expect(SECTION_IDS, source.key).toContain(source.section);
+    const pairs: [string, string, string | undefined][] = [
+      ['gallery:GAL-UC-22/free-first', 'from-speech', 'Storyboards from speech / Use cases (mixed mode) (gallery)'],
+      ['gallery:GAL-DATA-02/c', 'patterns', 'Patterns / Numbers and data (gallery)'],
+      ['gallery:GAL-BIZ-16/l0-by-content-scenes', 'from-scenes', 'Storyboards from scene descriptions / Business (gallery)'],
+      ['gallery:GAL-BIZ-16/v3-sol', 'static-presets', undefined],
+      ['gallery:GAL-CIN-01/v3-opus', 'static-presets', 'Static-slide presets / Cinematic (gallery)'],
+      ['gallery:GAL-FLOW-01/a', 'static-presets', undefined],
+      ['demo:gold-warehouse', 'combined', undefined],
+      ['demo:fa-place-route', 'static-presets', undefined],
+    ];
+    for (const [key, section, group] of pairs) {
+      expect(sources.get(key)?.section, key).toBe(section);
+      if (group !== undefined) expect(sources.get(key)?.group, key).toBe(group);
+    }
+  });
+
+  it('puts the best stories of the real gallery in their sections, whatever the marks', async () => {
+    const root = galleryRoot();
+    const best = (await frameSources(root, await bestSourceKeys(root))).map(({ source }) => source).filter((source) => source.best);
+    expect(best.length).toBeGreaterThan(0);
+    const patterns = new Map((await findPatterns(root)).entries.map((entry) => [entry.pattern.id, entry]));
+    const expectedSection = (key: string): string | undefined => {
+      if (key.startsWith('demo:')) {
+        const id = key.slice('demo:'.length) as FixtureId;
+        return placeOf(id, 'v1')?.section.id;
+      }
+      const [patternId, versionId] = key.slice('gallery:'.length).split('/');
+      const entry = patterns.get(patternId ?? '');
+      const version = entry?.pattern.versions.find((candidate) => candidate.id === versionId);
+      if (!entry || !version) return undefined;
+      return isPresetVersion(version) ? 'static-presets' : patternSection(entry.pattern).section;
+    };
+    for (const source of best) {
+      if (source.kind === 'v2') continue;
+      expect(expectedSection(source.key), source.key).toBeDefined();
+      expect(source.section, source.key).toBe(expectedSection(source.key));
+    }
+    // The named stories, where they are best today.
+    const named: Record<string, string> = { 'demo:gold-warehouse': 'combined', 'demo:kl5-02-timeline-history': 'static-presets', 'gallery:GAL-UC-22/free-first': 'from-speech' };
+    for (const source of best) {
+      const section = named[source.key];
+      if (section !== undefined) expect(source.section, source.key).toBe(section);
+    }
   });
 
   it('puts every v2 on disk in the player', async () => {
     const sources = (await frameSources(await tempRoot())).map(({ source }) => source);
-    expect(sources.filter((source) => source.kind === 'v2' && source.group === NOT_IN_PLAYER).map((source) => source.key)).toEqual([]);
+    expect(sources.filter((source) => source.kind === 'v2' && source.group.endsWith(NOT_IN_PLAYER)).map((source) => source.key)).toEqual([]);
+  });
+
+  it('places a v2 no row lists under Storyboards from speech', () => {
+    const lost = { section: 'from-speech', group: 'Storyboards from speech / Not in the player' };
+    expect(v2Place('no-such-story')).toEqual(lost);
+    expect(v2Place('beyond-slides')).toEqual(lost);
+    expect(v2Place('kl2-06-columns-now-next-later')).toEqual({ section: 'from-speech', group: 'Storyboards from speech / Arrange' });
   });
 
   it('marks the best stories from the real gallery and never a v2', async () => {
