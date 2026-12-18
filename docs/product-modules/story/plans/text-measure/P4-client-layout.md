@@ -450,7 +450,7 @@ Components (`apps/story/src/components/lab/drift/`):
 - Commit: `feat(story): drift check of drawn texts against their boxes (TM P4.3)`
 - Parallel: no
 
-### [ ] P4.4 The drift check page
+### [x] P4.4 The drift check page
 
 - Files:
   - `apps/story/src/lib/key-stills.ts` (create): `keyStillsOf` (D6).

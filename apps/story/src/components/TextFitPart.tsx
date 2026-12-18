@@ -19,7 +19,7 @@ function summaryLine(layout: LayoutChoice, drifts: readonly TextDrift[] | null):
   const name = LAYOUT_NAMES[layout];
   if (drifts === null) return `${name}: not checked yet`;
   const { texts, overflowing, maxOverflow, meanSlack } = driftSummary(drifts);
-  return `${name}: ${texts} texts, ${overflowing} overflow (max ${maxOverflow.toFixed(1)} px), mean slack ${meanSlack.toFixed(1)} px`;
+  return `${name}: ${texts} ${texts === 1 ? 'text' : 'texts'}, ${overflowing} overflow (max ${maxOverflow.toFixed(1)} px), mean slack ${meanSlack.toFixed(1)} px`;
 }
 
 const shortText = (text: string): string => (text.length > TEXT_SHOWN ? `${text.slice(0, TEXT_SHOWN)}…` : text);

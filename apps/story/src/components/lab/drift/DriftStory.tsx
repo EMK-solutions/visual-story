@@ -1,0 +1,98 @@
+'use client';
+
+import { useEffect, useMemo, useRef } from 'react';
+import { withFont } from '@visual-flow/story-core';
+import type { FontId, Project } from '@visual-flow/story-core';
+import { keyStillsOf } from '@/lib/key-stills';
+import { textDrift } from '@/lib/measure/drift';
+import type { TextDrift } from '@/lib/measure/drift';
+import { afterPaint, readDrawnTexts } from '@/lib/measure/drift-dom';
+import { layoutSourceOf } from '@/lib/measure/measured-layout';
+import type { MeasuredLayout } from '@/lib/measure/measured-layout';
+import { useMeasuredProject } from '@/lib/measure/use-measured-project';
+import { FRAME_AREA_STORIES, frameAreaStory } from '../../frame-area-demos';
+import type { FrameAreaId } from '../../frame-area-demos';
+import { Stage } from '../../Stage';
+import { useFrameAreaAnswer } from '../../use-frame-area-answer';
+import type { StillDrift, StoryDrift } from './drift-report';
+
+interface Props {
+  id: FrameAreaId;
+  font: FontId;
+  onDone: (story: StoryDrift) => void;
+  onError: (message: string) => void;
+}
+
+type Layout = 'stored' | 'measured';
+
+function readStill(root: HTMLElement, index: number, layout: Layout): TextDrift[] | null {
+  const wrapper = root.querySelector<HTMLElement>(`[data-still="${index}"][data-layout="${layout}"]`);
+  return wrapper === null ? null : readDrawnTexts(wrapper).map(textDrift);
+}
+
+function storyDrift(id: FrameAreaId, measured: MeasuredLayout, stills: StillDrift[]): StoryDrift {
+  const laidOut = measured.status === 'ready' || measured.status === 'failed';
+  return {
+    id,
+    label: FRAME_AREA_STORIES[id].label,
+    layout: laidOut ? measured.status : 'none',
+    ms: laidOut ? measured.ms : null,
+    checks: laidOut ? measured.faults.length : 0,
+    boxes: measured.status === 'ready' ? measured.boxes : null,
+    stills,
+  };
+}
+
+function StillPair({ index, time, stored, measured }: { index: number; time: number; stored: Project; measured: Project | null }) {
+  const layouts: Array<[Layout, Project | null]> = [['stored', stored], ['measured', measured]];
+  return (
+    <>
+      {layouts.map(([layout, project]) =>
+        project === null ? null : (
+          <div key={layout} data-still={index} data-layout={layout} className="storyboard-still w-[640px] [&_.stage-frame]:!w-full">
+            <Stage project={project} timeSeconds={time} wholeText />
+          </div>
+        ),
+      )}
+    </>
+  );
+}
+
+/** One story of the drift check: every key still drawn in the stored and the measured layout, read once all is drawn. */
+export function DriftStory({ id, font, onDone, onError }: Props) {
+  const stored = useMemo(() => frameAreaStory(id), [id]);
+  const answer = useFrameAreaAnswer(id);
+  const source = useMemo(() => layoutSourceOf(stored, answer.status === 'ready' ? answer.answer : undefined), [stored, answer]);
+  const measured = useMeasuredProject(stored, source, font);
+  const stills = useMemo(() => keyStillsOf(stored), [stored]);
+  const storedShown = useMemo(() => withFont(stored, font), [stored, font]);
+  const measuredShown = useMemo(() => (measured.status === 'ready' ? withFont(measured.project, font) : null), [measured, font]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const hasRun = useRef(false);
+  const callbacks = useRef({ onDone, onError });
+  useEffect(() => {
+    callbacks.current = { onDone, onError };
+  }, [onDone, onError]);
+  const isSettled = answer.status !== 'loading' && measured.status !== 'waiting';
+
+  useEffect(() => {
+    if (!isSettled || hasRun.current) return;
+    hasRun.current = true;
+    afterPaint()
+      .then(() => {
+        const root = rootRef.current;
+        if (root === null) throw new Error('No stills drawn');
+        const drifts = stills.map((still, index) => ({ label: still.label, stored: readStill(root, index, 'stored') ?? [], measured: readStill(root, index, 'measured') }));
+        callbacks.current.onDone(storyDrift(id, measured, drifts));
+      })
+      .catch((caught: unknown) => callbacks.current.onError(caught instanceof Error ? caught.message : String(caught)));
+  }, [isSettled, stills, id, measured]);
+
+  return (
+    <div ref={rootRef} className="flex flex-wrap gap-3">
+      {stills.map((still, index) => (
+        <StillPair key={still.id} index={index} time={still.time} stored={storedShown} measured={measuredShown} />
+      ))}
+    </div>
+  );
+}

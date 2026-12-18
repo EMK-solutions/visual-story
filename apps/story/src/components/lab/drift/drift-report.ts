@@ -1,0 +1,128 @@
+/** The numbers of the drift check page and the Markdown report P4.5 pastes into the phase file (TM P4, D6). Pure. */
+import { FONT_CATALOGUE } from '@visual-flow/story-core';
+import type { FontId } from '@visual-flow/story-core';
+import { driftSummary } from '@/lib/measure/drift';
+import type { DriftSummary, TextDrift } from '@/lib/measure/drift';
+import type { TextBoxChanges } from '@/lib/measure/measured-layout';
+import type { FrameAreaId } from '../../frame-area-demos';
+
+export interface StillDrift {
+  label: string;
+  stored: readonly TextDrift[];
+  measured: readonly TextDrift[] | null;
+}
+
+export interface StoryDrift {
+  id: FrameAreaId;
+  label: string;
+  /** What the browser assembly gave; `none`: the answer could not be loaded. */
+  layout: 'ready' | 'failed' | 'none';
+  ms: number | null;
+  checks: number;
+  boxes: TextBoxChanges | null;
+  stills: readonly StillDrift[];
+}
+
+interface Summaries {
+  stored: DriftSummary;
+  measured: DriftSummary | null;
+}
+
+const MISSING = '—';
+
+const measuredOf = (stills: readonly StillDrift[]): TextDrift[] | null => {
+  const checked = stills.filter((still) => still.measured !== null);
+  return checked.length === 0 ? null : checked.flatMap((still) => still.measured ?? []);
+};
+
+/** The drift of all stills of a story, per layout; `measured` null when no still has a measured check. */
+export function storySummary(story: StoryDrift): Summaries {
+  const measured = measuredOf(story.stills);
+  return { stored: driftSummary(story.stills.flatMap((still) => still.stored)), measured: measured === null ? null : driftSummary(measured) };
+}
+
+const px = (value: number): string => value.toFixed(1);
+const orMissing = <T>(value: T | null, show: (value: T) => string): string => (value === null ? MISSING : show(value));
+const row = (cells: readonly string[]): string => `| ${cells.join(' | ')} |`;
+
+function storyRow(story: StoryDrift): string {
+  const { stored, measured } = storySummary(story);
+  const hasLayout = story.layout !== 'none';
+  return row([
+    story.label,
+    String(story.stills.length),
+    String(stored.texts),
+    orMissing(story.boxes, (boxes) => `${boxes.changed} of ${boxes.texts}`),
+    orMissing(story.ms, px),
+    hasLayout ? String(story.checks) : MISSING,
+    String(stored.overflowing),
+    px(stored.maxOverflow),
+    orMissing(measured, (summary) => String(summary.overflowing)),
+    orMissing(measured, (summary) => px(summary.maxOverflow)),
+    px(stored.meanSlack),
+    orMissing(measured, (summary) => px(summary.meanSlack)),
+  ]);
+}
+
+const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
+const most = (values: readonly number[]): number | null => (values.length === 0 ? null : Math.max(...values));
+
+function allRow(stories: readonly StoryDrift[]): string {
+  const stored = driftSummary(stories.flatMap((story) => story.stills.flatMap((still) => still.stored)));
+  const measuredDrifts = stories.map((story) => measuredOf(story.stills)).filter((drifts): drifts is TextDrift[] => drifts !== null);
+  const measured = measuredDrifts.length === 0 ? null : driftSummary(measuredDrifts.flat());
+  const boxes = stories.flatMap((story) => (story.boxes === null ? [] : [story.boxes]));
+  const ms = most(stories.flatMap((story) => (story.ms === null ? [] : [story.ms])));
+  return row([
+    'All',
+    String(sum(stories.map((story) => story.stills.length))),
+    String(stored.texts),
+    boxes.length === 0 ? MISSING : `${sum(boxes.map((one) => one.changed))} of ${sum(boxes.map((one) => one.texts))}`,
+    orMissing(ms, px),
+    String(sum(stories.map((story) => (story.layout === 'none' ? 0 : story.checks)))),
+    String(stored.overflowing),
+    px(stored.maxOverflow),
+    orMissing(measured, (summary) => String(summary.overflowing)),
+    orMissing(measured, (summary) => px(summary.maxOverflow)),
+    px(stored.meanSlack),
+    orMissing(measured, (summary) => px(summary.meanSlack)),
+  ]);
+}
+
+const cellText = (text: string): string => text.replace(/\|/g, '\\|');
+
+function overflowRows(stories: readonly StoryDrift[]): string[] {
+  return stories.flatMap((story) =>
+    story.stills.flatMap((still) =>
+      (['stored', 'measured'] as const).flatMap((layout) =>
+        (still[layout] ?? [])
+          .filter((drift) => drift.fit === 'overflow')
+          .map((drift) =>
+            row([story.label, still.label, layout, drift.elementId, drift.kind, `+${px(drift.overflowX)} / +${px(drift.overflowY)}`, cellText(drift.text)]),
+          ),
+      ),
+    ),
+  );
+}
+
+const SUMMARY_HEAD = [
+  '| Story | Stills | Texts | Boxes changed | Assembly ms | Checks | Stored: overflow | Stored: max px | Measured: overflow | Measured: max px | Stored: mean slack | Measured: mean slack |',
+  '|---|---|---|---|---|---|---|---|---|---|---|---|',
+];
+const OVERFLOW_HEAD = ['| Story | Still | Layout | Element | Kind | Overflow px (→ / ↓) | Text |', '|---|---|---|---|---|---|---|'];
+
+/** The report: a table per story and over all of them, then every overflowing text (story, still, stored before measured). */
+export function markdownDriftReport(font: FontId, stories: readonly StoryDrift[]): string {
+  const overflows = overflowRows(stories);
+  return [
+    `Font: ${FONT_CATALOGUE[font].label}`,
+    '',
+    ...SUMMARY_HEAD,
+    ...stories.map(storyRow),
+    allRow(stories),
+    '',
+    '### Overflowing texts',
+    '',
+    ...(overflows.length === 0 ? ['none'] : [...OVERFLOW_HEAD, ...overflows]),
+  ].join('\n');
+}

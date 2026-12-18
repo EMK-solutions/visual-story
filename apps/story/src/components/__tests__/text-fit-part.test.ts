@@ -60,8 +60,8 @@ describe('TextFitPart', () => {
   it('lists both layouts, the shown one first, when a measured layout exists', () => {
     const markup = html({ layout: 'measured', hasMeasured: true, current: [FITS], other: [OVER] });
     const [shown, other] = summaries(markup);
-    expect(shown).toMatch(/^Measured here: 1 texts/);
-    expect(other).toMatch(/^Stored: 1 texts, 1 overflow/);
+    expect(shown).toMatch(/^Measured here: 1 text, /);
+    expect(other).toMatch(/^Stored: 1 text, 1 overflow/);
     expect(summaries(html({ current: [FITS] }))).toHaveLength(1);
   });
 
