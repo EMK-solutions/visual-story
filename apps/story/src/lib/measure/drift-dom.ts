@@ -51,19 +51,39 @@ function layoutSize(element: HTMLElement): { border: { width: number; height: nu
   return { border, content: { width: border.width - padX - borderX, height: border.height - padY - borderY } };
 }
 
-function wordRects(span: HTMLElement, parent: HTMLElement, scale: Scale): TextRect[] {
+/** The room's top left on screen: the parent's box inside its border and padding. */
+function roomOrigin(parent: HTMLElement, scale: Scale): { left: number; top: number } {
   const style = getComputedStyle(parent);
   const box = parent.getBoundingClientRect();
-  const originLeft = box.left + (px(style.borderLeftWidth) + px(style.paddingLeft)) * scale.x;
-  const originTop = box.top + (px(style.borderTopWidth) + px(style.paddingTop)) * scale.y;
+  return {
+    left: box.left + (px(style.borderLeftWidth) + px(style.paddingLeft)) * scale.x,
+    top: box.top + (px(style.borderTopWidth) + px(style.paddingTop)) * scale.y,
+  };
+}
+
+function wordRects(span: HTMLElement, origin: { left: number; top: number }, scale: Scale): TextRect[] {
   const range = document.createRange();
   range.selectNodeContents(span);
   return Array.from(range.getClientRects(), (r) => ({
-    left: (r.left - originLeft) / scale.x,
-    top: (r.top - originTop) / scale.y,
+    left: (r.left - origin.left) / scale.x,
+    top: (r.top - origin.top) / scale.y,
     width: r.width / scale.x,
     height: r.height / scale.y,
   }));
+}
+
+/** An axis's computed overflow clips unless it is `visible` (an empty value, as in jsdom, falls back to `overflow`). */
+const clips = (axis: string, both: string): boolean => (axis || both || 'visible') !== 'visible';
+
+/** What the span and each element up to its article cut, per axis only where that element clips (TM P5.4). */
+function clippedBy(span: HTMLElement, article: HTMLElement): DrawnText['clipped'] {
+  const clipped = { x: 0, y: 0 };
+  for (let element: HTMLElement | null = span; element !== null; element = element === article ? null : element.parentElement) {
+    const style = getComputedStyle(element);
+    if (clips(style.overflowX, style.overflow)) clipped.x = Math.max(clipped.x, element.scrollWidth - element.clientWidth);
+    if (clips(style.overflowY, style.overflow)) clipped.y = Math.max(clipped.y, element.scrollHeight - element.clientHeight);
+  }
+  return clipped;
 }
 
 /** The marked spans `article` owns: not those of an article inside it. */
@@ -78,18 +98,17 @@ function readSpan(article: HTMLElement, span: HTMLElement): DrawnText | null {
   const box = layoutSize(article).border;
   const rect = article.getBoundingClientRect();
   const scale: Scale = { x: rect.width / box.width, y: rect.height / box.height };
+  const origin = roomOrigin(parent, scale);
   return {
     elementId: article.dataset.elementId ?? '',
     kind,
     text: collapseSpaces(span.dataset.text ?? span.textContent ?? ''),
     box,
     room: layoutSize(parent).content,
-    rects: wordRects(span, parent, scale),
+    roomAt: { left: (origin.left - rect.left) / scale.x, top: (origin.top - rect.top) / scale.y },
+    rects: wordRects(span, origin, scale),
     lineHeight: lineHeightOf(span),
-    clipped: {
-      x: Math.max(span.scrollWidth - span.clientWidth, article.scrollWidth - article.clientWidth, 0),
-      y: Math.max(span.scrollHeight - span.clientHeight, article.scrollHeight - article.clientHeight, 0),
-    },
+    clipped: clippedBy(span, article),
   };
 }
 

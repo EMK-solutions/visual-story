@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readDrawnTexts } from '../drift-dom';
+import { textDrift } from '../drift';
 
 type Rect = { left: number; top: number; width: number; height: number };
 const domRect = ({ left, top, width, height }: Rect): DOMRect =>
@@ -63,6 +64,8 @@ describe('readDrawnTexts', () => {
     expect(drawn?.box).toEqual({ width: 200.6, height: 100 });
     expect(drawn?.room.width).toBeCloseTo(180.6, 9);
     expect(drawn?.room.height).toBeCloseTo(80, 9);
+    expect(drawn?.roomAt.left).toBeCloseTo(10, 9);
+    expect(drawn?.roomAt.top).toBeCloseTo(10, 9);
     const [rect] = drawn?.rects ?? [];
     expect(rect?.left).toBeCloseTo(0, 9);
     expect(rect?.top).toBeCloseTo(0, 9);
@@ -94,5 +97,55 @@ describe('readDrawnTexts', () => {
     const drawn = readDrawnTexts(root);
     expect(drawn).toHaveLength(1);
     expect(drawn[0]?.elementId).toBe('inner');
+  });
+
+  describe('overflow: cut, or past the box (TM P5.4)', () => {
+    /** A title span in a 100 × 50 article whose words are `words`; the span's scroll and client sizes and its overflow as given. */
+    function spanIn(words: Rect, span: { overflow: string; scroll: { width: number; height: number }; client: { width: number; height: number } }): HTMLElement {
+      vi.spyOn(document, 'createRange').mockReturnValue({ selectNodeContents: () => undefined, getClientRects: () => [domRect(words)] } as unknown as Range);
+      const article = sizedArticle('note', [{ kind: 'title', text: 'Team leads who present' }]);
+      const element = article.querySelector<HTMLElement>('[data-text-kind]') as HTMLElement;
+      element.style.overflow = span.overflow;
+      Object.defineProperty(element, 'scrollWidth', { value: span.scroll.width });
+      Object.defineProperty(element, 'scrollHeight', { value: span.scroll.height });
+      Object.defineProperty(element, 'clientWidth', { value: span.client.width });
+      Object.defineProperty(element, 'clientHeight', { value: span.client.height });
+      const root = document.createElement('div');
+      root.append(article);
+      return root;
+    }
+
+    it('counts what a clipping span cuts: a title cut with "…"', () => {
+      const root = spanIn({ left: 0, top: 10, width: 100, height: 30 }, { overflow: 'hidden', scroll: { width: 130, height: 30 }, client: { width: 100, height: 30 } });
+      const [drawn] = readDrawnTexts(root);
+      expect(drawn?.clipped).toEqual({ x: 30, y: 0 });
+      expect(drawn && textDrift(drawn)).toMatchObject({ overflowX: 30, fit: 'overflow' });
+    });
+
+    it('does not count a visible span whose glyphs are taller than its lines, while its lines stay in the article', () => {
+      // Under the P4 rule this was overflow: the span's scroll height 72 against its client height 60 gave 12 px.
+      const root = spanIn({ left: 0, top: 4, width: 90, height: 42 }, { overflow: 'visible', scroll: { width: 90, height: 72 }, client: { width: 90, height: 60 } });
+      const [drawn] = readDrawnTexts(root);
+      expect(drawn?.clipped).toEqual({ x: 0, y: 0 });
+      expect(drawn && textDrift(drawn)).toMatchObject({ overflowX: 0, overflowY: 0, fit: 'fits' });
+    });
+
+    it('counts a visible span whose lines leave the article', () => {
+      const root = spanIn({ left: 0, top: 30, width: 90, height: 30 }, { overflow: 'visible', scroll: { width: 90, height: 30 }, client: { width: 90, height: 30 } });
+      const [drawn] = readDrawnTexts(root);
+      expect(drawn?.clipped).toEqual({ x: 0, y: 0 });
+      expect(drawn && textDrift(drawn)).toMatchObject({ overflowY: 10, fit: 'overflow' });
+    });
+
+    it('counts what a clipping article cuts', () => {
+      vi.spyOn(document, 'createRange').mockReturnValue({ selectNodeContents: () => undefined, getClientRects: () => [domRect({ left: 0, top: 0, width: 20, height: 10 })] } as unknown as Range);
+      const article = sizedArticle('note', [{ kind: 'title', text: 'Words' }]);
+      article.style.overflow = 'hidden';
+      Object.defineProperty(article, 'scrollHeight', { value: 58 });
+      Object.defineProperty(article, 'clientHeight', { value: 50 });
+      const root = document.createElement('div');
+      root.append(article);
+      expect(readDrawnTexts(root)[0]?.clipped).toEqual({ x: 0, y: 8 });
+    });
   });
 });

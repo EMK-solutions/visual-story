@@ -397,6 +397,23 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 - **Every stat overflow is a false one, downward only** (→ 0.0 everywhere): the `clipped` term reads `span.scrollHeight − span.clientHeight`, and a stat's number has `line-height: 1` (label 1.15) while Inter's content area is taller (ascent + descent about 1.1 to 1.2 em), so the span's scroll height exceeds its box by 15 to 26 px (number) and 1 to 3 px (label) though its `overflow` is `visible` and nothing is hidden. A text span of `SlotFace` has a larger line height, so P4 never met it. Left for the lead to decide (e.g. count a span's own scroll overflow only when its `overflow` is not `visible`); P5.7 must read stat rows with this in mind.
 - No console errors.
 
+**P5.4 follow-up: the overflow rule** (2026-12-18, same server and browser; lead's decision):
+
+- The rule: scroll overflow of a span, or of an element up to its article, counts only on an axis where that element's computed `overflow-x` / `overflow-y` clips (not `visible`: "…" and line clamps count); where nothing clips, a text overflows by how far its drawn lines (the `Range` rects, design px) reach past the article's own box (border box), no longer past the room or the span's line box. Tolerance 1 px, as before. `DrawnText` gains `roomAt` (the room's top left in the article's box).
+- Launch review's two-line note titles (P4: +2.0 px Inter, +5.0 px Lora), checked in the player on frame 2 before the change: the span is `overflow: visible`, `-webkit-line-clamp: none`, `text-wrap: balance`, a flex child of its article; `scrollHeight` 162 against `clientHeight` 160 (the glyphs below the two line boxes). The article clips (`overflow: hidden`) but scrolls nothing (`scrollHeight` 201 = `clientHeight` 201, the span 160 px tall in a 201.24 px article), and the word rects stay inside the article's box (about 20 px of the article's height above and below, as seen in the rail). Nothing is cut and nothing leaves the box, so under the new rule they are not overflows. P4's +2/+5 came from the span's own scroll overflow alone.
+- `/lab/drift`, Inter: no overflowing text. *By kind*:
+
+| Kind | Stored: texts | Stored: overflow | Stored: max px | Stored: mean slack | Measured: texts | Measured: overflow | Measured: max px | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|
+| title | 302 | 0 | 0.0 | 375.5 | 302 | 0 | 0.0 | 375.3 |
+| lane | 14 | 0 | 0.0 | 1346.5 | 14 | 0 | 0.0 | 1346.5 |
+| stat-number | 8 | 0 | 0.0 | 189.1 | 8 | 0 | 0.0 | 188.1 |
+| stat-label | 8 | 0 | 0.0 | 339.0 | 8 | 0 | 0.0 | 338.3 |
+
+  *All*: 50 stills, 332 texts, 15 of 343 boxes changed, slowest assembly 26.7 ms (*Monthly planning board*), mean slack 411.0 stored / 410.8 measured. Before the change, on the same server: title 3 overflow (max 2.0), stat-number 8 (max 25.0 / 26.0), stat-label 7 (max 3.0), *A place with a route*'s stat 4 overflow (max 16.0).
+- Lora, same run: no overflowing text either (*All*: 17 of 343 boxes changed), the note titles included.
+- No console errors.
+
 ## Risks and edge cases
 
 - **The tabular rule over-measures.** Where a font's tabular digits are narrower than its widest proportional digit, a stat's measured box has slack (D2). It never under-measures by more than the canvas error, which is the side that matters (no cut number). P5.7 records the gap; a closer rule (reading the tabular width once from the DOM) is left to P6 if the slack shows.

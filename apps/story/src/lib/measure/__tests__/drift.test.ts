@@ -5,8 +5,11 @@ import type { DrawnText, TextDrift, TextRect } from '../drift';
 const rect = (left: number, right: number, top = 0, height = 36): TextRect => ({ left, top, width: right - left, height });
 
 function drawn(rects: readonly TextRect[], clipped = { x: 0, y: 0 }): DrawnText {
-  return { elementId: 'a', kind: 'title', text: 'Words', box: { width: 400, height: 60 }, room: { width: 400, height: 60 }, rects, lineHeight: 40, clipped };
+  return { elementId: 'a', kind: 'title', text: 'Words', box: { width: 400, height: 60 }, room: { width: 400, height: 60 }, roomAt: { left: 0, top: 0 }, rects, lineHeight: 40, clipped };
 }
+
+/** A room of 300 × 40 at (50, 10) in a box of 400 × 60, as a padded article gives it. */
+const padded = (rects: readonly TextRect[]): DrawnText => ({ ...drawn(rects), room: { width: 300, height: 40 }, roomAt: { left: 50, top: 10 } });
 
 function drift(fit: TextDrift['fit'], amount: number, elementId = 'x'): TextDrift {
   return {
@@ -72,6 +75,15 @@ describe('textDrift', () => {
     const result = textDrift(drawn([rect(0, 400.8)]));
     expect(result.overflowX).toBeCloseTo(0.8, 10);
     expect(result).toMatchObject({ fit: 'fits', slack: 0 });
+  });
+
+  it('measures the spill against the box, not the room: words past the room inside the box fit (TM P5.4)', () => {
+    const result = textDrift(padded([rect(-20, 330, -5, 48)]));
+    expect(result).toMatchObject({ overflowX: 0, overflowY: 0, fit: 'fits' });
+  });
+
+  it('overflows words that leave the box, on each side', () => {
+    expect(textDrift(padded([rect(-60, 360, -15, 70)]))).toMatchObject({ overflowX: 20, overflowY: 10, fit: 'overflow' });
   });
 
   it('has the whole room as slack without words', () => {
