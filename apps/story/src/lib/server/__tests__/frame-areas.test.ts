@@ -1,11 +1,12 @@
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROLE_FACTS, assembleFreeStory, cameraOrFrame, estimateMeasurer, resolveWorldStates, resolveTimeline, stateAt, storyLines, toView, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
 import { DEMO_STORIES } from '@/components/demo-stories';
 import { FRAME_AREA_IDS, FRAME_AREA_PROJECTS, FRAME_AREA_STORIES, frameAreaStory, type FrameAreaId } from '@/components/frame-area-demos';
 import { PLAYER_SECTIONS } from '@/components/player-sections';
-import { compileFrameAreaStory } from '../frame-areas';
+import { compileFrameAreaStory, frameAreasDir, readFrameAreaAnswer } from '../frame-areas';
 import { isKnownIcon } from '../icons';
 
 type Json = Record<string, unknown>;
@@ -696,5 +697,21 @@ describe('A place with a route (fa-place-route)', () => {
     expect(vias('h5')).toEqual(['h4-stairs', 'h4-up']);
     expect(vias('h6')).toEqual(['h5-step', 'h5-stairs', 'h5-down']);
     for (const id of ['h4-stairs', 'h4-up', 'h5-step', 'h5-stairs', 'h5-down']) expect(snapshotOf(project, id).kind, id).toBe('interim');
+  });
+});
+
+describe('readFrameAreaAnswer (TM P4.1)', () => {
+  it('reads the parsed answer file of a story', async () => {
+    const file = await readFile(path.join(frameAreasDir(), 'fa-agenda.answer.json'), 'utf8');
+    expect(await readFrameAreaAnswer('fa-agenda')).toEqual(JSON.parse(file));
+  });
+
+  it('rejects when the file is not there', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'frame-areas-'));
+    try {
+      await expect(readFrameAreaAnswer('fa-agenda', root)).rejects.toThrow();
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 });

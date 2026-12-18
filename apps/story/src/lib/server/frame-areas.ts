@@ -19,9 +19,15 @@ export function frameAreaWordsPath(id: FrameAreaId, root = process.cwd()): strin
   return story.words !== undefined ? path.join(root, story.words) : path.join(root, 'gallery', story.gallery, 'words.narration.md');
 }
 
+/** The parsed `frame-areas/<id>.answer.json`. Rejects when the file is missing or not JSON. */
+export async function readFrameAreaAnswer(id: FrameAreaId, root = process.cwd()): Promise<unknown> {
+  const answer: unknown = JSON.parse(await readFile(path.join(frameAreasDir(root), `${id}.answer.json`), 'utf8'));
+  return answer;
+}
+
 /** Reads `frame-areas/<id>.answer.json` and its words (a words file of its own, or its gallery pattern's), and assembles the story. */
 export async function compileFrameAreaStory(id: FrameAreaId, root = process.cwd()): Promise<FrameAreaCompiled> {
-  const answer: unknown = JSON.parse(await readFile(path.join(frameAreasDir(root), `${id}.answer.json`), 'utf8'));
+  const answer = await readFrameAreaAnswer(id, root);
   const words = await readFile(frameAreaWordsPath(id, root), 'utf8');
   const segments = freeSegments(words);
   const { project, faults } = assembleFreeStory(answer, segments, id);

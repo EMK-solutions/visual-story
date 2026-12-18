@@ -1,19 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { keySnapshotGroups, stopTime, storylineOutline, type Project } from '@visual-flow/story-core';
+import type { Project } from '@visual-flow/story-core';
+import { keyStillsOf } from '@/lib/key-stills';
 import { Stage } from '../../Stage';
 import { StillLightbox, type Still } from './StillLightbox';
 
 /** The key snapshots of a story as stills, wrapping to the next line (about five per row at 1600 px). A click shows one large. */
 export function KeyStills({ project }: { project: Project }) {
-  const stills = useMemo<Still[]>(
-    () =>
-      storylineOutline(project).scenes.flatMap((scene, sceneIndex) =>
-        keySnapshotGroups(scene).map((group, frameIndex) => ({ id: group.key.beatId, label: `${sceneIndex + 1}.${frameIndex + 1} ${group.key.title}`, time: stopTime(group.key) })),
-      ),
-    [project],
-  );
+  const stills = useMemo<Still[]>(() => keyStillsOf(project), [project]);
   const [open, setOpen] = useState<number | null>(null);
   return (
     <>

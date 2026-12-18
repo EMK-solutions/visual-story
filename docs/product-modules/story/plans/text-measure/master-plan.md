@@ -103,7 +103,7 @@ Steps:
 - P2.4 The measurer through the checks (design, still and free faults) and `assembleFreeStory(..., { measurer, font })`; the font option sets `theme.font`. Stats, cards, groups, lists, styled texts and diagrams stay on the estimate until P5
 
 ### P3 — Browser measurer
-- Status: in review · Phase file: `P3-browser.md`
+- Status: done (#69) · Phase file: `P3-browser.md`
 - Delivery: branch `feat/text-measure-p3`, PR "feat(story): browser text measurer (TM P3)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
@@ -115,15 +115,17 @@ Steps:
 - P3.4 Run the check and record the numbers (target: Inter within 1%)
 
 ### P4 — Layout in the browser
-- Status: todo · Phase file: `P4-client-layout.md`
+- Status: in review · Phase file: `P4-client-layout.md`
 - Delivery: branch `feat/text-measure-p4`, PR "feat(story): stories laid out in the browser (TM P4)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
 Steps:
-- P4.1 The player assembles stories with areas (the *Frame areas* section, the v3 drafts) from their `.answer.json` in the browser with the browser measurer; the answers are served beside the projects (`lib/server/frame-areas.ts`)
-- P4.2 Player switch: *Layout: stored | measured here*
-- P4.3 Drift check (dev): each drawn text is compared with its box (overflow, slack) and the list is shown in `FrameInspector`
+- P4.1 The answer of a Frame areas story reaches the browser (`GET /api/frame-areas?id=`) and is laid out there with the browser measurer (`useMeasuredProject`); with the estimate it rebuilds every stored project exactly
+- P4.2 The viewer draws the measured layout; switch *Layout: Stored | Measured here* (measured once fonts load, session only), in the player and in the gallery's Play view for the v3 drafts
+- P4.3 Drift check in the inspector: each drawn text against its box (overflow, slack), on demand
+- P4.4 Check page `/lab/drift`: every key still of the twelve stories in both layouts, with a report
+- P4.5 Run it (Inter, Lora), time the layout, compare with P1's cut-off list, record the numbers; headers that overflow go to P6, layouts slower than 50 ms to P7
 
 ### P5 — Composites on the measurer
 - Status: todo · Phase file: `P5-composites.md`
@@ -210,3 +212,7 @@ none
 - 2026-12-18 P3 in progress: phase file by the planner
 - 2026-12-18 P3 phase file written; four deviations approved (`room` in story-core, check split in build and run, the hook loads scripts, a wider check)
 - 2026-12-18 P3 in review: steps ecbe2dd, 8f4ad34, 63412ea, 06fc01a (accuracy: Inter 0.715% max, all fonts under 1%, no wrap mismatch); review: 0 blocking, 7 nits fixed in f38d64b, 1 plan item carried to P6
+- 2026-12-18 P3 done: PR #69 merged after green CI
+- 2026-12-18 P4 in progress: phase file by the planner
+- 2026-12-18 P4 phase file written; seven deviations approved (P4.1 split, check page and run added, drafts in the gallery, answer only, frame areas in the inspector, text marks, drift check for everyone)
+- 2026-12-18 P4 in review: P4.1–P4.5 committed; review 1 blocking, 1 plan (false cut-off faults of compact names, fixed now by the product owner's decision), 6 nits, all fixed in dd19bb3; re-review no blocking, 4 nits (3 fixed by the lead, 1 left: a failed map on /lab/drift needs a reload)

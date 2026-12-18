@@ -63,4 +63,26 @@ describe('the text a slot draws', () => {
     expect(span).toContain('font-size:40px');
     expect(span).toContain('font-weight:650');
   });
+
+  describe('marks the kind of text it draws, for the drift check', () => {
+    const kindOf = (content: SlotContent): string | undefined => /data-text-kind="([^"]*)"/.exec(htmlOf(content))?.[1];
+
+    it('marks a text without style as a statement', () => {
+      expect(kindOf({ kind: 'text', text: 'A statement' })).toBe('statement');
+    });
+
+    it('marks titles, captions and body by their style', () => {
+      expect(kindOf({ kind: 'text', text: 'Quarterly review', style: 'title' })).toBe('title');
+      expect(kindOf({ kind: 'text', text: 'Second line', style: 'caption' })).toBe('caption');
+      expect(kindOf({ kind: 'text', text: 'Running text.', style: 'body' })).toBe('body');
+    });
+
+    it('marks the span of a lane title', () => {
+      expect(htmlOf({ kind: 'lane', title: 'Ground floor' })).toMatch(/<span data-text-kind="lane"/);
+    });
+
+    it('does not mark a shape label', () => {
+      expect(kindOf({ kind: 'shape', shape: 'rect', label: 'Box' })).toBeUndefined();
+    });
+  });
 });

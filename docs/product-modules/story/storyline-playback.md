@@ -78,6 +78,10 @@ One limit: when a line was not heard in the recording and its picture is interim
 
 `withoutVoice(project)` gives the story on estimated time. The checks for silences and crossings (`silences`, `motionIssues`) look at the story as written, so they run on that.
 
+## Layout switch
+
+A story with frame areas whose spec v3 answer is known (the player's *Frame areas* stories, the gallery's v3 versions in *Play*) is laid out again in the browser with the real text measurer, and a switch under the stage, *Layout: Stored | Measured here*, picks which layout is drawn (measured by default once the font has loaded); switching keeps the key frame. See [Text and fonts, *Layout in the browser*](./text-and-fonts.md#layout-in-the-browser).
+
 ## Playing with a voice
 
 When the project has a voice, the controls get a switch with two timings:
@@ -110,5 +114,5 @@ The player shows them in a band between the stage and the strip (`Captions`). Th
 | Kind | Path |
 |------|------|
 | Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts`, `voice/captions.ts` |
-| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `ViewerControls.tsx`, `TimingSwitch.tsx`, `SoundSwitch.tsx`, `use-sound-choice.ts`, `viewer-time.ts`, `use-playhead.ts`, `use-media-playhead.ts`, `use-story-clock.ts`, `Stage.tsx`, `use-map-outlines.ts`, `map-view.ts`, `marker-ink.ts`; `packages/story-maps/src/borders.ts`, `inside.ts` |
+| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `ViewerControls.tsx`, `TimingSwitch.tsx`, `SoundSwitch.tsx`, `use-sound-choice.ts`, `LayoutSwitch.tsx`, `use-layout-choice.ts`, `viewer-time.ts`, `use-playhead.ts`, `use-media-playhead.ts`, `use-story-clock.ts`, `Stage.tsx`, `use-map-outlines.ts`, `map-view.ts`, `marker-ink.ts`; `packages/story-maps/src/borders.ts`, `inside.ts` |
 | Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-several-segments.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts`, `map-view.test.ts`, `map-stage.test.ts`, `captions.test.ts`, `story-viewer-captions.test.ts`, `story-viewer-voice.test.ts`, `viewer-time.test.ts`, `use-media-playhead.test.ts`, `packages/story-maps/src/__tests__/borders.test.ts` |

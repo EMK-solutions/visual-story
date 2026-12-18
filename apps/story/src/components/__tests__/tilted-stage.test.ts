@@ -178,9 +178,10 @@ describe('a story without a tilt', () => {
   });
 
   it.each([
-    ['uc-map-001', lightUp, 'b6e3c7319436d4e0'],
+    ['uc-map-001', lightUp, 'f4731c8788fc5fbb'],
     // Raised card paper (GR.2) changed its legend card. The stage's own font (TM P1.2) changed both: it is on the stage's root.
-    ['uc-map-011', byValue, 'aa8dfb631f001f04'],
+    // The drift check's marks (`data-text-kind`, TM P4.3) changed both: an attribute on each text's span, nothing drawn differs.
+    ['uc-map-011', byValue, '3fe65cf9b9680568'],
   ])('is drawn as before there were tilted maps: %s', (_, script, hash) => {
     const project = compileScript(script);
     const end = projectDuration(project);

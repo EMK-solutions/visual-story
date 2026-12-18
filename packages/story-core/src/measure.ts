@@ -18,6 +18,11 @@ import { lineEms, splitLines } from './verbs/letters';
  * - `letters`: the larger of `glyphs` and the letter table with 4% slack, rounded up (`letterWidth`);
  * - `{ slack }`: the letter table × the font size × `slack`, no room, not rounded. With `font: 'box'` the font size is
  *   `textFont(box)` whatever the kind (a fixed `body` too), as the old checks measured every text at its box's font.
+ *
+ * `slack` is the estimate's own allowance for its letter table, never room a layout wants: a real measurer ignores it
+ * and gives the words alone (`room` 0). Room a layout wants beside the words with every measurer is either `room`
+ * (rules `glyphs` and `letters`: `STATEMENT_PADDING × box`) or a factor the caller applies to `lineWidth`'s answer
+ * (the compact look: `slack: 1`, then × 1.08), so the estimate's number stays the same and a real measurer keeps the room.
  */
 export type EstimateRule = 'glyphs' | 'letters' | { slack: number; font?: 'box' };
 

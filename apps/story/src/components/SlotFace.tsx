@@ -127,7 +127,7 @@ export function SlotFace({
   if (content.kind === 'lane') {
     return (
       <div style={{ width: '100%', height: '100%', padding: TEXT_STYLES.lane.inset, boxSizing: 'border-box' }}>
-        <span style={{ fontSize: TEXT_STYLES.lane.size, fontWeight: TEXT_STYLES.lane.weight, color: '#e2e8f0' }}>{content.title}</span>
+        <span data-text-kind="lane" style={{ fontSize: TEXT_STYLES.lane.size, fontWeight: TEXT_STYLES.lane.weight, color: '#e2e8f0' }}>{content.title}</span>
       </div>
     );
   }
@@ -142,6 +142,7 @@ export function SlotFace({
     const kind = isCaption ? 'caption' : 'title';
     return (
       <span
+        data-text-kind={kind}
         style={{
           ...(slide === undefined ? { width: '100%' } : { maxWidth: '100%', boxSizing: 'border-box' as const, position: 'relative' as const, left: `${slide * 50}%`, transform: `translateX(${slide * -50}%)` }),
           fontSize: 'inherit',
@@ -161,14 +162,14 @@ export function SlotFace({
   }
   if (content.kind === 'text' && content.style === 'body') {
     return (
-      <span style={{ width: '100%', fontSize: TEXT_STYLES.body.size, fontWeight: TEXT_STYLES.body.weight, lineHeight: TEXT_STYLES.body.lineHeight, color: muted, textAlign: align }}>
+      <span data-text-kind="body" style={{ width: '100%', fontSize: TEXT_STYLES.body.size, fontWeight: TEXT_STYLES.body.weight, lineHeight: TEXT_STYLES.body.lineHeight, color: muted, textAlign: align }}>
         <TypedText text={content.text} letters={letters} />
       </span>
     );
   }
   if (content.kind === 'text') {
     return (
-      <span style={{ fontSize: 'inherit', fontWeight: textWeight('statement', weight), color: ink, textAlign: 'center', lineHeight: TEXT_STYLES.statement.lineHeight, ...(content.lines === 2 ? { textWrap: 'balance' as const } : {}) }}>
+      <span data-text-kind="statement" style={{ fontSize: 'inherit', fontWeight: textWeight('statement', weight), color: ink, textAlign: 'center', lineHeight: TEXT_STYLES.statement.lineHeight, ...(content.lines === 2 ? { textWrap: 'balance' as const } : {}) }}>
         <TypedText text={content.text} letters={letters} />
       </span>
     );
