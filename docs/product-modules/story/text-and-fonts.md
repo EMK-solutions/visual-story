@@ -18,7 +18,7 @@ The engine places every element itself and stores the result as boxes. A text's 
 | Measurer | Where | Used by | Status |
 |---|---|---|---|
 | Estimate | everywhere | `estimateMeasurer`, today's numbers: the engine's default; the model's checks on the server; the older verbs | `Done` (today's numbers) |
-| Browser | player, lab (`apps/story/src/lib/measure/`) | the player's Frame areas stories and the gallery's v3 versions (*Play*), laid out in the browser (`assembleFreeStory(…, { measurer, font })`); the drift check; live edits (later) | `InProgress` (P3: the measurer; P4: layout) |
+| Browser | player, lab (`apps/story/src/lib/measure/`) | the player's Frame areas stories and the gallery's v3 versions (*Play*), laid out in the browser (`assembleFreeStory(…, { measurer, font })`); the drift check; live edits (later) | `InProgress` (P3: the measurer; P4: layout and drift check; P5: composites) |
 | Server | Node | the model's checks, runners, export, with the same font files | `ToDo` (roadmap) |
 
 The estimate was tuned on Segoe UI. The cut-offs found under Inter are listed in [P1-fonts.md](plans/text-measure/P1-fonts.md#cut-offs-under-inter) and are fixed by the measurer (P2 to P5), not by retuning.
@@ -139,6 +139,8 @@ The part shows one summary line per layout (`<layout>: <n> texts, <k> overflow (
 
 The page `/lab/drift` (not in the site bar) runs the same check on every key still of the twelve v3 reference stories, one story at a time: it loads the story's answer, lays it out here in the chosen font (as the player does), draws each key still in the stored and the measured layout (`Stage` with whole text, 640 px wide) and reads every text once fonts are loaded and the stills are painted. It prints a Markdown report: one row per story and an *All* row with the stills, the texts, the text boxes the measured layout changed (`<changed> of <texts>`), the assembly time, the checks of the assembly, and per layout the overflowing texts, the largest overflow and the mean slack; then every overflowing text (story, still, layout, element, kind, overflow → / ↓, words). A story whose answer cannot be loaded shows `—` for the measured columns. Run it as `/lab/measure`: `pnpm dev:story` (from a worktree: `next dev -p 3011` in `apps/story`), open `/lab/drift`, pick the font and press *Run*; the status ends with `Done`. Results: see [P4-client-layout.md](plans/text-measure/P4-client-layout.md) *Drift results*.
 
+Result (2026-12-18, Chromium 156): 50 key stills, 316 texts of the twelve stories, in Inter and in Lora. The measured layout changes 17 of 335 text boxes (all compact panel names in *Zoom into Genetics*, *Launch review* and *Goal stays visible*; the others keep every box). The only overflows, stored and measured alike, are three two-line note titles of *Launch review* (+2.0 px down in Inter, +5.0 px in Lora; none is cut with "…"). The browser assembly takes 3.4 to 27.8 ms per story on the drift page (the largest, *Monthly planning board*, 27.8 ms), 32 to 107 ms in the player's dev server. *Zoom into Genetics* gets one check of the assembly in the measured layout, and none in the stored one. Details: [Drift results](plans/text-measure/P4-client-layout.md#drift-results).
+
 ## Font picker
 
 The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter. A story laid out here (*Layout in the browser*) is laid out again in the chosen font.
@@ -171,7 +173,7 @@ An unknown `Theme.font` is not an error: the story is drawn in Inter and `compil
 The player draws every text of a project in its `Theme.font`; without one, in Inter.
 
 #### US-TF-002: Text sizes come from the real font — `InProgress`
-In the browser, a story with areas is laid out with the measured sizes of its texts; a drift check lists texts whose box and drawn size differ.
+In the browser, a story with areas is laid out with the measured sizes of its texts; a drift check lists texts whose box and drawn size differ. P4: layout in the browser and the drift check; done with P5 (composites).
 
 #### US-TF-003: Content decides heights, and overflow is handled — `ToDo`
 A body text gets the height it needs at its width; a text that does not fit shrinks, is cut or is reported, by the role of its area.

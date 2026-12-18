@@ -471,7 +471,7 @@ Components (`apps/story/src/components/lab/drift/`):
 - Commit: `feat(story): drift check page for the measured layout (TM P4.4)`
 - Parallel: no
 
-### [ ] P4.5 Run the drift check and record it
+### [x] P4.5 Run the drift check and record it
 
 - Files:
   - `docs/product-modules/story/plans/text-measure/P4-client-layout.md` (this file, change): fill *Drift results* and *Preview notes*.
@@ -490,7 +490,57 @@ Components (`apps/story/src/components/lab/drift/`):
 
 ## Drift results
 
-<!-- P4.5 -->
+Run 2026-12-18, built-in browser, `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.39161.1 Chrome/156.0.8078.129 Safari/537.36 MSIX`; dev server of this worktree (`next dev --port 3011` in `apps/story`).
+
+**1. Inter** (the whole report of `/lab/drift`):
+
+Font: Inter
+
+| Story | Stills | Texts | Boxes changed | Assembly ms | Checks | Stored: overflow | Stored: max px | Measured: overflow | Measured: max px | Stored: mean slack | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Agenda | 1 | 7 | 0 of 7 | 14.2 | 0 | 0 | 0.0 | 0 | 0.0 | 533.0 | 533.0 |
+| Quarterly results | 4 | 5 | 0 of 5 | 5.8 | 0 | 0 | 0.0 | 0 | 0.0 | 1360.1 | 1360.1 |
+| Now, next, later | 3 | 23 | 0 of 23 | 11.4 | 0 | 0 | 0.0 | 0 | 0.0 | 387.0 | 387.0 |
+| Four-corner assessment | 1 | 9 | 0 of 9 | 4.5 | 0 | 0 | 0.0 | 0 | 0.0 | 477.8 | 477.8 |
+| Old way and new way | 2 | 15 | 0 of 15 | 5.3 | 0 | 0 | 0.0 | 0 | 0.0 | 443.9 | 443.9 |
+| Monthly planning board | 12 | 133 | 0 of 144 | 27.8 | 0 | 0 | 0.0 | 0 | 0.0 | 283.3 | 283.3 |
+| Food bank history | 2 | 12 | 0 of 12 | 7.6 | 0 | 0 | 0.0 | 0 | 0.0 | 439.3 | 439.3 |
+| Org chart | 2 | 14 | 0 of 14 | 6.6 | 0 | 0 | 0.0 | 0 | 0.0 | 325.4 | 325.4 |
+| Zoom into Genetics | 3 | 16 | 4 of 16 | 14.1 | 1 | 0 | 0.0 | 0 | 0.0 | 382.2 | 378.1 |
+| Launch review | 4 | 19 | 9 of 19 | 3.9 | 0 | 3 | 2.0 | 3 | 2.0 | 404.4 | 396.9 |
+| Goal stays visible | 5 | 15 | 4 of 15 | 5.5 | 0 | 0 | 0.0 | 0 | 0.0 | 391.3 | 368.0 |
+| A place with a route | 11 | 48 | 0 of 56 | 23.4 | 0 | 0 | 0.0 | 0 | 0.0 | 726.9 | 726.9 |
+| All | 50 | 316 | 17 of 335 | 27.8 | 1 | 3 | 2.0 | 3 | 2.0 | 419.3 | 417.6 |
+
+### Overflowing texts
+
+| Story | Still | Layout | Element | Kind | Overflow px (→ / ↓) | Text |
+|---|---|---|---|---|---|---|
+| Launch review | 2.1 Audience | stored | audience-note--words | title | +0.0 / +2.0 | Team leads who present the same update every week |
+| Launch review | 2.1 Audience | measured | audience-note--words | title | +0.0 / +2.0 | Team leads who present the same update every week |
+| Launch review | 3.1 Message | stored | message-note--words | title | +0.0 / +2.0 | The change, the date, and what the team does next |
+| Launch review | 3.1 Message | measured | message-note--words | title | +0.0 / +2.0 | The change, the date, and what the team does next |
+| Launch review | 4.1 Ask | stored | ask-note--words | title | +0.0 / +2.0 | One action per person, and the date it is due |
+| Launch review | 4.1 Ask | measured | ask-note--words | title | +0.0 / +2.0 | One action per person, and the date it is due |
+
+**2. Lora** (the other eight stories have no overflow, 0 changed boxes and 0 checks, as in Inter; the rows that differ, and *All*; the overflowing texts are the same three, now **+0.0 / +5.0** in both layouts):
+
+| Story | Stills | Texts | Boxes changed | Assembly ms | Checks | Stored: overflow | Stored: max px | Measured: overflow | Measured: max px | Stored: mean slack | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Zoom into Genetics | 3 | 16 | 4 of 16 | 8.2 | 1 | 0 | 0.0 | 0 | 0.0 | 385.6 | 380.2 |
+| Launch review | 4 | 19 | 9 of 19 | 3.4 | 0 | 3 | 5.0 | 3 | 5.0 | 416.2 | 400.7 |
+| Goal stays visible | 5 | 15 | 4 of 15 | 4.5 | 0 | 0 | 0.0 | 0 | 0.0 | 407.8 | 379.1 |
+| Monthly planning board | 12 | 133 | 0 of 144 | 22.3 | 0 | 0 | 0.0 | 0 | 0.0 | 288.6 | 288.6 |
+| All | 50 | 316 | 17 of 335 | 22.3 | 1 | 3 | 5.0 | 3 | 5.0 | 426.0 | 423.5 |
+
+**3. Assembly times in the player** (*Monthly planning board, v3 by hand*, Inter, dev server): first load 32.0 ms; after a reload 106.7 ms (cold); then three more selections 74.4, 87.7 and 96.1 ms. On `/lab/drift` the same story takes 27.8 ms (Inter) and 22.3 ms (Lora), and every other story takes 3.4 to 23.4 ms. The player runs the assembly while it also draws the stage, the rail and the inspector, in a development build, so its times are about 3 times those of the drift page. Over 50 ms: only this story in the player (*A place with a route* in the gallery: 38.2 ms, P4.2).
+
+**4. Against P1's cut-offs** (*Cut-offs under Inter*: no header or title cut in the Frame areas stories):
+
+- No title or header is cut with "…" in either layout, so the horizontal cut-off list stays empty.
+- The three overflows are all the two-line note titles of *Launch review* (`audience-note--words`, `message-note--words`, `ask-note--words`, frames 2 to 4): the title is `text-wrap: balance` in a box of two line heights, and the glyphs of the second line reach 2 px (Inter) or 5 px (Lora) below it (the span's `scrollHeight` 162 against `clientHeight` 160). Cause: a two-line title. They are the same in the stored and the measured layout (the note's box comes from the area, not from the words), and P1's check, which looks for "…", does not see them.
+- No lane title, no compact name and no too narrow area overflows. The map labels of *A place with a route* are not listed as overflow.
+- *Zoom into Genetics*, the one check of the measured assembly: `Picture "A closer look": text cut off with "…": "evolution--name" (157) (the width it needs at its height). Make its box that wide, lower its box, or say it in fewer words.` It is **new**: the stored layout has no checks (`measured-layout-stored.test.ts`: `faults` `[]` for all twelve with the estimate). `evolution--name` is one of the compact names: in the measured layout its box is 216 px wide in the browser (stored 238 px) because the box is now the canvas width of "Evolution" plus the room, and the check, which measures the same word in the same font at the height seen through the camera, reports it as wider than the box (157 px needed; the box as seen through the camera was not read, so the size of the gap is not recorded; likely the shorter box and the camera scale). The drift check on the same frame finds no overflow: nothing is clipped (`scrollWidth` equals `clientWidth`) and the words reach no further than the room (Genetics, 0 overflow, both layouts, both fonts). So the check is not a text cut in the browser (it is a size check at the camera's scale); the compact name is the only kind of text that differs between the layouts.
 
 ## Preview notes
 
@@ -511,6 +561,8 @@ Components (`apps/story/src/components/lab/drift/`):
 - The *Measured here* button's disabled look (P4.2 fix) is covered by `layout-switch.test.ts`; no story in the player fails to assemble, so it was not seen in the browser.
 - No console errors.
 - `tilted-stage.test.ts`: the two markup hashes of flat maps changed with the new `data-text-kind` attributes only (the old hashes hold with the attribute stripped); updated with a comment, as P1.2 did.
+
+**P4.5** (2026-12-18, built-in browser (Chromium 156), dev server of this worktree on port 3011): `/lab/drift` ran through the twelve stories in Inter and in Lora, status `Done`, about 60 s each; the numbers are in *Drift results*. In the player, *Zoom into Genetics, v3 by hand*: `Measured here in Inter: 4 of 16 text boxes differ, 17.3 ms, 1 check` and the check text under the switch; *Monthly planning board*: 32.0 ms, then 106.7 ms after a reload. Server stopped, tab closed.
 
 ## Risks and edge cases
 
