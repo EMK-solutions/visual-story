@@ -1,6 +1,6 @@
 # P1 — Project fonts
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -372,4 +372,8 @@ Findings: 1 blocking, 7 nit. All fixed in P1.fix.
 - Nit: `map-loading.test.ts` did not check the waiting text; it does (`Loading the map…`).
 - Nit: the preview notes now say plainly that *Beyond slides* was not looked at in P1.2 and that P1.3 was checked by computed styles, not screenshots.
 
-Fix commit: P1.fix.
+Fix commit: `630b4a2` (P1.fix).
+
+### Round 2 (fix range `f3b1522..630b4a2`)
+
+No blocking findings. All eight round-1 findings confirmed fixed; a mutation run without the `HTMLSelectElement` guard makes the ArrowRight test fail on both of its assertions. One nit (the fix commit named by step, not hash) fixed in the plan-status commit.

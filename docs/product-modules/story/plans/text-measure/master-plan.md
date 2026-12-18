@@ -77,7 +77,7 @@ Steps:
 - P0.2 Module doc `docs/product-modules/story/text-and-fonts.md` (Status), roadmap rows (TM; *Server measurer*; *Font pairs and uploads*), feature map row in `AGENTS.md`, this plan
 
 ### P1 — Project fonts
-- Status: in progress · Phase file: `P1-fonts.md`
+- Status: in review · Phase file: `P1-fonts.md`
 - Delivery: branch `feat/text-measure-p1`, PR "feat(story): project fonts (TM P1)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions:
@@ -185,3 +185,4 @@ none
 - 2026-12-18 P0 done: PR #66 merged (docs, verify-only)
 - 2026-12-18 P1 in progress: phase file by the planner
 - 2026-12-18 P1 phase file written; five deviations accepted (P1.3 split, app font, stills wait for fonts, warning not error, screenshots described)
+- 2026-12-18 P1 in review: steps d7690fb, 4403ce5, 82016d1, f3b1522; review round 1: 1 blocking + 7 nits fixed in 630b4a2; round 2 clean
