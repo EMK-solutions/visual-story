@@ -38,7 +38,24 @@ The story engine is the product (see [Change 002](../../product-summary/key-prod
 | Editor frames | Beats, sub-frames, static menu, and Play / Pause inside the slide editor | `Done` |
 | Story groups | Grouped stories, Story / Group / All playback, and All, Group, and Story rulers | `Done` |
 
-Playback of the demo stories is `http://localhost:3001` while `apps/story` is running; **Beyond slides** opens first; "Use cases" holds 18 of the [tested use cases](./test-plans/tested-use-cases.md). Topics, Topic details, the swap pair, Chapters, and Launch review open in the slide editor at `http://localhost:3000/en/slide-editor`. The previous deck is at `http://localhost:3000/en/slide-editor-old`.
+### Demo stories in the player
+
+The demo stories play at `http://localhost:3001` while `apps/story` is running; **Beyond slides** opens first.
+
+Each version of a story (v1, the demo; v2, the mixed-mode file of a use case) is listed in exactly one section. Section 6 is parked: it comes last, starts closed and says so.
+
+| # | Section | What goes in |
+|---|---|---|
+| 1 | **Patterns** | One visual or motion idea each: build up, rearrange, look closer, camera, links and paths, containers |
+| 2 | **Combined patterns** | Several patterns in one story: Beyond slides, Warehouse, Quarterly review, Motion verbs in one story, Camera moves, Chapters, Launch review, Two scenes, Topic details |
+| 3 | **Maps** | The map verbs and the map use cases (UC-MAP), grouped by the catalogue's sub-categories |
+| 4 | **Storyboards from speech** | Drafted from the words alone: the voice stories (v1 and v2), then the v2 of the other use cases |
+| 5 | **Storyboards from scene descriptions** | Drafted from scene descriptions: the v1 of AI Media Library and Departments |
+| 6 | **Static-slide presets** (parked) | Slide-like pictures built from layout presets: the Frame areas stories, each beside the kept v1 of its old use case, and the other kept v1 layout stories |
+
+The source of the list is `apps/story/src/components/story-sections.ts`.
+
+Topics, Topic details, the swap pair, Chapters, and Launch review open in the slide editor at `http://localhost:3000/en/slide-editor`. The previous deck is at `http://localhost:3000/en/slide-editor-old`.
 
 ## Code
 
@@ -47,7 +64,7 @@ Playback of the demo stories is `http://localhost:3001` while `apps/story` is ru
 | Engine | `packages/story-core/src/` (rules: `packages/story-core/AGENTS.md`) |
 | Engine tests | `packages/story-core/src/__tests__/` |
 | Editor frames and story groups | `apps/web/src/components/slide-editor/story/` (`StoryCanvas`, `StoryBeatList`, `StoryRuler`, `use-story-playback.ts`) |
-| Web player | `apps/story/src/components/` (`Player`, `StoryViewer`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`, `use-playhead.ts`, `theme.ts`) |
+| Web player | `apps/story/src/components/` (`Player`, `StoryNav`, `UseCaseRow`, `story-sections.ts`, `StoryViewer`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`, `use-playhead.ts`, `theme.ts`) |
 | Demo project | `packages/story-core/src/fixtures/projects/beyond-slides.json` |
 | Motion verbs and story script | `packages/story-core/src/verbs/` |
 | Script lab and agent routes | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/`, `apps/story/scripts/` |

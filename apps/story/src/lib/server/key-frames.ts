@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { frameLabels, keySnapshotGroups, stopTime, storylineOutline, countBucket, type Project, type Snapshot } from '@visual-flow/story-core';
 import { DEMO_STORIES, type FixtureId } from '@/components/demo-stories';
-import { PLAYER_SECTIONS } from '@/components/player-sections';
-import { hasV1, USE_CASES } from '@/components/use-case-versions';
+import { listedRows, placeLabel, placeOf } from '@/components/story-sections';
+import { USE_CASES } from '@/components/use-case-versions';
 import type { FrameOrigin, FrameSource, KeyFrame, KeyFrameList } from '@/lib/key-frame-types';
 import { compileVersion, findPatterns } from './gallery';
 import { readBestSourceKeys } from './best-versions';
@@ -19,24 +19,28 @@ export interface SourceEntry {
   build: () => Promise<Project>;
 }
 
-/** Where each demo sits in the player: "Use cases / Arrange". A demo listed twice (as an example of a verb too) keeps its first place. */
-function playerGroups(): Map<FixtureId, string> {
-  const places = PLAYER_SECTIONS.flatMap((section) => section.groups.flatMap((group) => group.items.map((id) => [id, group.title ? `${section.title} / ${group.title}` : section.title] as const)));
-  return new Map([...places].reverse());
-}
+/** The group of a v2 file that no row of the player lists. */
+export const NOT_IN_PLAYER = 'Not in the player';
 
-function demoSources(groups: Map<FixtureId, string>): SourceEntry[] {
-  return [...groups.keys()]
-    .filter((id) => !USE_CASES.includes(id) || hasV1(id))
-    .map((id) => ({
-      source: { key: `demo:${id}`, kind: 'demo', label: `${DEMO_STORIES[id].label}${USE_CASES.includes(id) ? ' v1' : ''}`, group: groups.get(id) ?? '', origin: 'demo', best: false },
+/** One source per row of the player that shows a v1, in list order. */
+function demoSources(): SourceEntry[] {
+  return listedRows()
+    .filter(({ row }) => row.versions.includes('v1'))
+    .map(({ row: { id }, place }) => ({
+      source: { key: `demo:${id}`, kind: 'demo', label: `${DEMO_STORIES[id].label}${USE_CASES.includes(id) ? ' v1' : ''}`, group: placeLabel(place), origin: 'demo', best: false },
       build: async () => DEMO_STORIES[id].build(),
     }));
 }
 
-async function v2Sources(groups: Map<FixtureId, string>): Promise<SourceEntry[]> {
+/** The player's section and group of a v2 file, or `NOT_IN_PLAYER`. */
+function v2Group(id: string): string {
+  const place = id in DEMO_STORIES ? placeOf(id as FixtureId, 'v2') : undefined;
+  return place ? placeLabel(place) : NOT_IN_PLAYER;
+}
+
+async function v2Sources(): Promise<SourceEntry[]> {
   return (await v2Ids()).map((id) => ({
-    source: { key: `v2:${id}`, kind: 'v2', label: `${(DEMO_STORIES as Record<string, { label: string }>)[id]?.label ?? id} v2`, group: groups.get(id as FixtureId) ?? 'Use cases', origin: 'mixed-by-model', best: false },
+    source: { key: `v2:${id}`, kind: 'v2', label: `${(DEMO_STORIES as Record<string, { label: string }>)[id]?.label ?? id} v2`, group: v2Group(id), origin: 'mixed-by-model', best: false },
     build: async () => {
       const project = await readV2(id);
       if (!project) throw new Error(`No v2 for ${id}`);
@@ -77,8 +81,7 @@ async function gallerySources(root: string): Promise<SourceEntry[]> {
 
 /** Every source, in the order the page shows them; the sources whose key is in `best` are marked best. */
 export async function frameSources(root = galleryRoot(), best: ReadonlySet<string> = new Set<string>()): Promise<SourceEntry[]> {
-  const groups = playerGroups();
-  const entries = [...demoSources(groups), ...(await v2Sources(groups)), ...(await gallerySources(root))];
+  const entries = [...demoSources(), ...(await v2Sources()), ...(await gallerySources(root))];
   return entries.map((entry) => ({ ...entry, source: { ...entry.source, best: best.has(entry.source.key) } }));
 }
 

@@ -1,12 +1,17 @@
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useCaseStory } from '@visual-flow/story-core';
 import { applyFrameMarkChange, readFrameMarks, writeFrameMarks } from '../frame-marks';
 import { bestSourceKeys } from '../best-versions';
 import { galleryRoot } from '../gallery-marks';
-import { framesOf, frameSources, listKeyFrames, versionOrigin } from '../key-frames';
+import { DEMO_STORIES } from '@/components/demo-stories';
+import { framesOf, frameSources, listKeyFrames, NOT_IN_PLAYER, versionOrigin } from '../key-frames';
+import { v2Ids } from '../use-cases-v2';
+
+/** These tests read the real gallery file by file and build every story: quick alone, slow when `pnpm check` runs everything at once on Windows. */
+vi.setConfig({ testTimeout: 30_000 });
 
 describe('framesOf', () => {
   it('gives each key snapshot once, with labels, a stop time and a hash that follows the picture', () => {
@@ -41,6 +46,40 @@ describe('frameSources', () => {
     expect(keys).toContain('demo:kl5-02-timeline-history');
     expect(keys).toContain('demo:beyond-slides');
     expect(keys).not.toContain('demo:kl3-06-move-on-keep-goal');
+    expect(keys).toContain('demo:c01-media-library');
+    expect(keys).toContain('demo:c02-departments-org');
+  });
+
+  it('lists every player story once: every demo but the v1 of the six rebuilt use cases', async () => {
+    const keys = (await frameSources(await tempRoot())).map(({ source }) => source.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    const rebuilt = new Set(['kl2-06-columns-now-next-later', 'kl2-17-leftovers-logo-corner', 'kl3-06-move-on-keep-goal', 'kl3-10-back-saas-whole', 'kl4-11-keep-pro-bright', 'kl5-16-cycle-feedback']);
+    const demos = Object.keys(DEMO_STORIES).filter((id) => !rebuilt.has(id)).map((id) => `demo:${id}`).sort();
+    expect(keys.filter((key) => key.startsWith('demo:')).sort()).toEqual(demos);
+    expect(keys.filter((key) => key.startsWith('v2:'))).toEqual((await v2Ids()).map((id) => `v2:${id}`));
+  });
+
+  it('gives each source the section and group of its row', async () => {
+    const sources = new Map((await frameSources(await tempRoot())).map(({ source }) => [source.key, source]));
+    const groupOf = (key: string): string | undefined => sources.get(key)?.group;
+    expect(groupOf('demo:verb-grow')).toBe('Patterns / Build up');
+    expect(groupOf('demo:beyond-slides')).toBe('Combined patterns');
+    expect(groupOf('demo:verb-highlight')).toBe('Maps / Highlight and colour');
+    expect(groupOf('demo:uc-voice-005')).toBe('Storyboards from speech / Recorded voice');
+    expect(groupOf('v2:uc-voice-005')).toBe('Storyboards from speech / Recorded voice');
+    expect(groupOf('v2:kl2-06-columns-now-next-later')).toBe('Storyboards from speech / Arrange');
+    expect(groupOf('demo:c01-media-library')).toBe('Storyboards from scene descriptions');
+    expect(sources.get('demo:c01-media-library')?.label).toBe('AI Media Library v1');
+    expect(groupOf('demo:fa-agenda')).toBe('Static-slide presets / Agenda');
+    expect(groupOf('demo:kl5-14-bullets-agenda')).toBe('Static-slide presets / Agenda');
+    expect(groupOf('demo:c03-onboarding-steps')).toBe('Static-slide presets / Other layout stories');
+    expect(groupOf('demo:uc-map-008')).toBe('Maps / Photos');
+    expect(groupOf('demo:uc-map-011')).toBe('Maps / Highlight and colour');
+  });
+
+  it('puts every v2 on disk in the player', async () => {
+    const sources = (await frameSources(await tempRoot())).map(({ source }) => source);
+    expect(sources.filter((source) => source.kind === 'v2' && source.group === NOT_IN_PLAYER).map((source) => source.key)).toEqual([]);
   });
 
   it('marks the best stories from the real gallery and never a v2', async () => {

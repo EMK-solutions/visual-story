@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { DEMO_STORIES, type FixtureId } from '../src/components/demo-stories';
 import { demoSegments } from './mixed-words';
 import { writeNew } from './run-http';
-import { KEPT_V1, USE_CASES } from '../src/components/use-case-versions';
+import { USE_CASES } from '../src/components/use-case-versions';
+import { listedVersions } from '../src/components/story-sections';
 
 const GROUP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'gallery', 'use-cases');
 
@@ -19,7 +20,7 @@ async function setUp(id: FixtureId, index: number): Promise<string> {
   const dir = join(GROUP_DIR, id);
   await mkdir(dir, { recursive: true });
   const words = `${demoSegments(id).join('\n\n')}\n`;
-  const kept = KEPT_V1.includes(id);
+  const kept = listedVersions(id).includes('v1');
   const pattern = {
     id: `GAL-UC-${String(index + 1).padStart(2, '0')}`,
     title: DEMO_STORIES[id].label,

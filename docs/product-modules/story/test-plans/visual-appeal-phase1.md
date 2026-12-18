@@ -227,7 +227,7 @@ Start the app with `pnpm dev:story`, or on another port with `pnpm --filter @vis
 
 | What | Where |
 |---|---|
-| Gold version | Start page, *Storylines*, **Warehouse (gold, hand-made)**, then *Play* |
+| Gold version | Start page, *Combined patterns* (was *Storylines*), **Warehouse (gold, hand-made)**, then *Play* |
 | Spec-only version | `/lab?script=warehouse-spec-only` |
 | Sol's draft | `/lab?script=script-warehouse`, where the author's local files are |
 
