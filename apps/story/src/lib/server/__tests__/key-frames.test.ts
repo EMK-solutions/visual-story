@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useCaseStory } from '@visual-flow/story-core';
 import { applyFrameMarkChange, readFrameMarks, writeFrameMarks } from '../frame-marks';
 import { bestSourceKeys } from '../best-versions';
@@ -9,6 +9,9 @@ import { galleryRoot } from '../gallery-marks';
 import { DEMO_STORIES } from '@/components/demo-stories';
 import { framesOf, frameSources, listKeyFrames, NOT_IN_PLAYER, versionOrigin } from '../key-frames';
 import { v2Ids } from '../use-cases-v2';
+
+/** These tests read the real gallery file by file and build every story: quick alone, slow when `pnpm check` runs everything at once on Windows. */
+vi.setConfig({ testTimeout: 30_000 });
 
 describe('framesOf', () => {
   it('gives each key snapshot once, with labels, a stop time and a hash that follows the picture', () => {

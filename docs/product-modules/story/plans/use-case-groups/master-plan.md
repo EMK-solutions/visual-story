@@ -58,7 +58,7 @@ Steps:
 
 ### P2 — One section list, and the player regrouped
 
-- Status: in progress
+- Status: in review
 - Phase file: [`P2-sections-player.md`](./P2-sections-player.md)
 - Delivery: branch `feat/use-case-groups-p2`, PR "feat(story): six sections for the player's stories (UG P2)" into `dev`, one commit per step
 - Detail: needed · Review: opus · Implementer: opus
@@ -81,7 +81,7 @@ Deviations (lead, 2026-12-18, within the author's decisions): section 5 in the p
 - Blocking questions: none
 
 Steps:
-- P3.1 Gallery patterns get a section from their group, or from an optional `section` field in `pattern.json`; the gallery groups by section, then group
+- P3.1 GAL-UC-01 and GAL-UC-02 get their v1 back (fixture version, `about` fixed); gallery patterns get a section from their group, or from an optional `section` field in `pattern.json`; the gallery groups by section, then group
 - P3.2 Key frames: the "Group" family becomes "Section", the same six for every source
 - P3.3 Docs: key frame gallery proposal, pattern gallery plan, statuses
 
@@ -96,3 +96,4 @@ None.
 - 2026-12-18 · P1 · in review; rebased on dev fe73d09; review round 1: no blocking, nits fixed (P1.fix); round 2: no blocking, two one-line nits fixed
 - 2026-12-18 · P1 · done; PR #71 squash-merged into dev (0f2ec4c), CI green
 - 2026-12-18 · P2 · in progress on `feat/use-case-groups-p2`
+- 2026-12-18 · P2 · in review; review round 1: no blocking, nits fixed (P2.fix); browser check done; plan finding (c01/c02 v1 in the gallery) moved to P3.1

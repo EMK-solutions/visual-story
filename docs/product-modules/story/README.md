@@ -47,7 +47,7 @@ Each version of a story (v1, the demo; v2, the mixed-mode file of a use case) is
 | # | Section | What goes in |
 |---|---|---|
 | 1 | **Patterns** | One visual or motion idea each: build up, rearrange, look closer, camera, links and paths, containers |
-| 2 | **Combined patterns** | Several patterns in one story: Beyond slides, Warehouse, Quarterly review, Motion verbs in one story, Camera moves, Chapters, Two scenes, Topic details |
+| 2 | **Combined patterns** | Several patterns in one story: Beyond slides, Warehouse, Quarterly review, Motion verbs in one story, Camera moves, Chapters, Launch review, Two scenes, Topic details |
 | 3 | **Maps** | The map verbs and the map use cases (UC-MAP), grouped by the catalogue's sub-categories |
 | 4 | **Storyboards from speech** | Drafted from the words alone: the voice stories (v1 and v2), then the v2 of the other use cases |
 | 5 | **Storyboards from scene descriptions** | Drafted from scene descriptions: the v1 of AI Media Library and Departments |

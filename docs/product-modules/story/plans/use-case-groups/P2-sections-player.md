@@ -1,6 +1,6 @@
 # P2 — One section list, and the player regrouped
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -307,7 +307,12 @@ Scripts: `../../scripts/uc-map-<nnn>.script.json`. `demo-stories.ts` adds `| Map
 5. **Visible effect of "each version once":** the Frame areas groups no longer show the v2-only rows of `kl2-06`, `kl3-06`, `kl2-17` or the `chapters-rail` demo (in *Combined patterns*), and `kl3-10`, `boxes-fill`, `boxes-open`, `boxes-kanban` appear once.
 
 None of these needs the author; no blocking question.
+6. **Row counts.** `listedRows()` returns rows, not (story, version) pairs: 97 rows (103 versions) after P2.2 and 110 rows (116 versions) after P2.3, because each of the six voice rows holds v1 and v2. The tests check both numbers.
 
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+Round 1 (opus, 0f2ec4c..ba5fa5c): no blocking. Nits fixed in P2.fix: phase status, deviation 6 (row counts), Launch review in the README table, old section names in `beyond-slides-demo.md`, `visual-appeal-phase1.md`, `box-demos`; the key-frames tests that read the real gallery get a 30 s timeout (they timed out at 5 s under `pnpm check` load on Windows, 27 ms alone; CI runs them in about 1.5 s). Plan finding: GAL-UC-01 and GAL-UC-02 have no v1 version although the player shows it again, so their v1 cannot be marked best: goes to P3.1.
+
+Browser check (lead, dev server on this worktree, port 3021): six sections, all closed, the last labelled *parked*; every row as designed; ★ on *Picture stays, speech goes on* v2 and *Food bank history* v1; played AI Media Library v1, *A photo inside the country*, *Map beside the card of each country*, Food bank v1, Picture stays v2; no console errors on a fresh load. `/review/frames`: 42 best frames by default; with the switch off the groups read `<section> / <group>`, the 13 map demos and the c01/c02 v1 are there, no problems.
