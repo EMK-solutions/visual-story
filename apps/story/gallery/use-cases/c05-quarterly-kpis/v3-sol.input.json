@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "made": "model",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "Revenue is up 24%.",
+      "We gained 1,200 new customers.",
+      "Churn is down to 3%.",
+      "Thank you, team."
+    ]
+  },
+  "guide": {
+    "core": "mixed/v3/core.md",
+    "version": "38c366e2",
+    "params": [
+      {
+        "name": "style",
+        "preset": "business"
+      },
+      {
+        "name": "pace",
+        "preset": "by-content"
+      },
+      {
+        "name": "colours",
+        "preset": "default"
+      }
+    ],
+    "notes": []
+  },
+  "model": {
+    "provider": "openai",
+    "id": "gpt-6.2-sol",
+    "label": "GPT-6.2 Sol"
+  },
+  "run": {
+    "at": "2026-12-17T17:36:52.634Z",
+    "attempts": 2,
+    "faults": 0,
+    "costUsd": 0.0837,
+    "seconds": 51.9,
+    "file": "test-runs/v3/fa-quarterly-results-by-content-gpt-6.2-sol-2026-12-17T17-36-52.634Z.json"
+  }
+}

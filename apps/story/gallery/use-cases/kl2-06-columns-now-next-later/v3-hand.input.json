@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "made": "hand",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "The food drive is happening now.",
+      "Join us for the weekend cleanup.",
+      "Next up is the winter coat collection.",
+      "Later, we have summer camp.",
+      "We’ll collect school supplies, too.",
+      "And our annual gala is coming up."
+    ]
+  },
+  "note": "Written by hand from the same words (frame areas P4 and P5), as the reference for the model drafts."
+}

@@ -18,7 +18,7 @@ export function marksWithout(file: MarksFile, patternId: string, versionId: stri
 
 /**
  * Takes one version out of the gallery: out of its `pattern.json`, out of the marks, and its project
- * file moved to `<deleted>/<time>/<group>/<pattern>/` beside `version.json` (its entry as it was).
+ * file (with its input and prompt records) moved to `<deleted>/<time>/<group>/<pattern>/` beside `version.json` (its entry as it was).
  * The last version of a pattern stays: a pattern must have one.
  */
 export async function deleteVersion(patternId: string, versionId: string, root: string = galleryRoot(), now: Date = new Date()): Promise<DeleteResult> {
@@ -29,7 +29,9 @@ export async function deleteVersion(patternId: string, versionId: string, root: 
   const keptIn = path.join(deletedDir(), now.toISOString().replace(/:/g, '-'), path.relative(root, entry.dir));
   await mkdir(keptIn, { recursive: true });
   await writeFile(path.join(keptIn, 'version.json'), `${JSON.stringify(version, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
-  if (version.file) await rename(path.join(entry.dir, version.file), path.join(keptIn, version.file));
+  for (const name of [version.file, version.input, version.prompt]) {
+    if (name) await rename(path.join(entry.dir, name), path.join(keptIn, name));
+  }
   const patternFile = path.join(entry.dir, 'pattern.json');
   const written = JSON.parse(await readFile(patternFile, 'utf8')) as { versions: Array<{ id: string }> };
   const next = { ...written, versions: written.versions.filter((candidate) => candidate.id !== versionId) };

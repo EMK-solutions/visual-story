@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "made": "agent",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "First up, Cells.",
+      "Next up, Genetics.",
+      "Then, Ecology.",
+      "And we’ll finish with Evolution.",
+      "Let’s take a closer look at Genetics.",
+      "We’ll explore DNA and genes.",
+      "We’ll see how inheritance works.",
+      "We’ll look at mutations.",
+      "And we’ll do a small lab on traits."
+    ]
+  },
+  "guide": {
+    "core": "mixed/v3/core.md",
+    "version": "38c366e2",
+    "params": [
+      {
+        "name": "style",
+        "preset": "business"
+      },
+      {
+        "name": "pace",
+        "preset": "by-content"
+      },
+      {
+        "name": "colours",
+        "preset": "default"
+      }
+    ],
+    "notes": []
+  },
+  "model": {
+    "provider": "agent",
+    "id": "claude-opus-5-5",
+    "label": "Opus 5.5"
+  },
+  "run": {
+    "at": "2026-12-17T17:37:50.801Z",
+    "attempts": 2,
+    "faults": 0,
+    "costUsd": null,
+    "seconds": 0,
+    "file": "test-runs/v3/fa-genetics-by-content-claude-opus-5-5-agent-2026-12-17T17-37-50.801Z.json"
+  }
+}

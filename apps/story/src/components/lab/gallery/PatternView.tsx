@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { inputDifferences, type GenerationInput } from '@/lib/generation-input';
 import type { GalleryPatternSummary, MarksFile } from '@/lib/gallery-types';
 import { markOf } from './gallery-view';
 import { VersionBlock } from './VersionBlock';
@@ -8,6 +9,11 @@ import { VersionBlock } from './VersionBlock';
 /** One pattern: what it is, its words, and its versions stacked. Only one version plays at a time. */
 export function PatternView({ pattern, marks, onMarks, onDeleted }: { pattern: GalleryPatternSummary; marks: MarksFile; onMarks: (marks: MarksFile) => void; onDeleted: (marks: MarksFile) => void }) {
   const [playing, setPlaying] = useState<string | null>(null);
+  // The variants of one script: what each version's record differs in from the others.
+  const differences = useMemo(
+    () => inputDifferences(new Map(pattern.versions.flatMap((version): Array<[string, GenerationInput]> => (version.input ? [[version.id, version.input]] : [])))),
+    [pattern.versions],
+  );
   return (
     <article className="flex min-w-0 flex-col gap-4">
       <header className="flex flex-col gap-1">
@@ -26,6 +32,8 @@ export function PatternView({ pattern, marks, onMarks, onDeleted }: { pattern: G
           key={`${pattern.id}-${version.id}`}
           patternId={pattern.id}
           version={version}
+          words={pattern.words}
+          differences={differences.get(version.id) ?? []}
           mark={markOf(marks, pattern.id, version.id)}
           isBest={marks.best[pattern.id] === version.id}
           onMarks={onMarks}

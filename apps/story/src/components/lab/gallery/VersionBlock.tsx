@@ -9,11 +9,16 @@ import { GalleryApiError, fetchVersion } from './gallery-api';
 import { countParts } from './gallery-view';
 import { JudgeNotes } from './JudgeNotes';
 import { KeyStills } from './KeyStills';
+import { GivenPanel } from './GivenPanel';
 import { MarkControls } from './MarkControls';
 
 interface VersionBlockProps {
   patternId: string;
   version: GalleryVersionSummary;
+  /** The pattern's words, to say whether the version spoke them. */
+  words: string;
+  /** What its record differs in from the other versions' records. */
+  differences: readonly string[];
   mark: Mark | undefined;
   isBest: boolean;
   onMarks: (marks: MarksFile) => void;
@@ -30,7 +35,7 @@ type Loaded = { state: 'loading' } | { state: 'ready'; project: Project; counts:
  * player as on the start page, with the key-frame rail and how each frame was made (Play). The project
  * loads when the block mounts.
  */
-export function VersionBlock({ patternId, version, mark, isBest, onMarks, onDeleted, isPlaying, onPlay, onClose }: VersionBlockProps) {
+export function VersionBlock({ patternId, version, words, differences, mark, isBest, onMarks, onDeleted, isPlaying, onPlay, onClose }: VersionBlockProps) {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
 
   useEffect(() => {
@@ -70,6 +75,7 @@ export function VersionBlock({ patternId, version, mark, isBest, onMarks, onDele
           </div>
         ) : null}
       </header>
+      <GivenPanel patternId={patternId} version={version} words={words} differences={differences} />
       <MarkControls patternId={patternId} versionId={version.id} mark={mark} isBest={isBest} onMarks={onMarks} onDeleted={onDeleted} />
       <Body loaded={loaded} isPlaying={isPlaying} />
     </section>

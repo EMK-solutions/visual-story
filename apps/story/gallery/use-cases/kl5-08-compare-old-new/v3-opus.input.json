@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "made": "agent",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "The old way starts with a pile of forms.",
+      "Then there are three separate meetings.",
+      "And the laptop arrives late.",
+      "The new way starts with one online checklist.",
+      "There’s a single welcome call.",
+      "And the laptop is ready on day one."
+    ]
+  },
+  "guide": {
+    "core": "mixed/v3/core.md",
+    "version": "38c366e2",
+    "params": [
+      {
+        "name": "style",
+        "preset": "business"
+      },
+      {
+        "name": "pace",
+        "preset": "by-content"
+      },
+      {
+        "name": "colours",
+        "preset": "default"
+      }
+    ],
+    "notes": []
+  },
+  "model": {
+    "provider": "agent",
+    "id": "claude-opus-5-5",
+    "label": "Opus 5.5"
+  },
+  "run": {
+    "at": "2026-12-17T17:37:28.024Z",
+    "attempts": 1,
+    "faults": 0,
+    "costUsd": null,
+    "seconds": 0,
+    "file": "test-runs/v3/fa-old-new-by-content-claude-opus-5-5-agent-2026-12-17T17-37-28.024Z.json"
+  }
+}

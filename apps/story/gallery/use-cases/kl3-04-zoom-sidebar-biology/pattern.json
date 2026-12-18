@@ -26,14 +26,17 @@
       "label": "v3, by hand (frame areas)",
       "style": "guided",
       "fixture": "fa-genetics",
-      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-genetics.answer.json (FA P5)"
+      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-genetics.answer.json (FA P5)",
+      "input": "v3-hand.input.json"
     },
     {
       "id": "v3-opus",
       "label": "v3, Opus 5.5 (agent)",
       "style": "guided",
       "file": "v3-opus-claude-opus-5-5.project.json",
-      "source": "claude-opus-5-5 (agent), /api/v3-agent, test-runs/v3/fa-genetics-by-content-claude-opus-5-5-agent-2026-12-17T17-37-50.801Z.json"
+      "source": "claude-opus-5-5 (agent), /api/v3-agent, test-runs/v3/fa-genetics-by-content-claude-opus-5-5-agent-2026-12-17T17-37-50.801Z.json",
+      "input": "v3-opus.input.json",
+      "prompt": "v3-opus.prompt.json"
     }
   ]
 }

@@ -22,6 +22,7 @@ import {
 import type { FrameSourceInput } from '@/lib/frame-origins';
 import { galleryRoot } from './gallery-marks';
 import { frameAreasDir } from './frame-areas';
+import { readVersionInput } from './generation-input';
 
 export type Compiled = { ok: true; project: Project } | { ok: false; issues: string[] };
 
@@ -143,8 +144,17 @@ async function summaryOf(entry: PatternEntry): Promise<GalleryPatternSummary> {
   const versions = await Promise.all(
     pattern.versions.map(async (version) => {
       const { id, label, style, source } = version;
-      const compiled = await compileVersion(entry, version);
-      return { id, label, style, ...(source !== undefined ? { source } : {}), ok: compiled.ok, issues: compiled.ok ? [] : compiled.issues };
+      const [compiled, input] = await Promise.all([compileVersion(entry, version), readVersionInput(entry.dir, version)]);
+      return {
+        id,
+        label,
+        style,
+        ...(source !== undefined ? { source } : {}),
+        ok: compiled.ok,
+        issues: compiled.ok ? [] : compiled.issues,
+        ...(input ? { input } : {}),
+        ...(version.prompt !== undefined ? { hasPrompt: true } : {}),
+      };
     }),
   );
   const { id, title, group, phase, useCase, about, style } = pattern;

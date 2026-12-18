@@ -33,7 +33,9 @@
       "label": "v3, GPT-6.2 Sol",
       "style": "guided",
       "file": "v3-sol-gpt-6.2-sol.project.json",
-      "source": "gpt-6.2-sol, /api/v3-agent, test-runs/v3/fa-four-corners-by-content-gpt-6.2-sol-2026-12-17T17-37-49.894Z.json"
+      "source": "gpt-6.2-sol, /api/v3-agent, test-runs/v3/fa-four-corners-by-content-gpt-6.2-sol-2026-12-17T17-37-49.894Z.json",
+      "input": "v3-sol.input.json",
+      "prompt": "v3-sol.prompt.json"
     }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "made": "hand",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "Our story.",
+      "We opened in a church basement in 1999.",
+      "In 2006, we had our first warehouse.",
+      "In 2014, our mobile pantry van hit the road.",
+      "By 2020, we were serving three times as many families.",
+      "And in 2024, we served one million meals."
+    ]
+  },
+  "note": "Written by hand from the same words (frame areas P4 and P5), as the reference for the model drafts."
+}

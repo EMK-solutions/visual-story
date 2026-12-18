@@ -26,7 +26,8 @@
       "label": "v3, by hand (frame areas)",
       "style": "guided",
       "fixture": "fa-agenda",
-      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-agenda.answer.json (FA P4)"
+      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-agenda.answer.json (FA P4)",
+      "input": "v3-hand.input.json"
     }
   ]
 }

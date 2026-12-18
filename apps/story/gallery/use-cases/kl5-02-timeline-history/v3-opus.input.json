@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "made": "agent",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "Our story.",
+      "We opened in a church basement in 1999.",
+      "In 2006, we had our first warehouse.",
+      "In 2014, our mobile pantry van hit the road.",
+      "By 2020, we were serving three times as many families.",
+      "And in 2024, we served one million meals."
+    ]
+  },
+  "guide": {
+    "core": "mixed/v3/core.md",
+    "version": "38c366e2",
+    "params": [
+      {
+        "name": "style",
+        "preset": "business"
+      },
+      {
+        "name": "pace",
+        "preset": "by-content"
+      },
+      {
+        "name": "colours",
+        "preset": "default"
+      }
+    ],
+    "notes": []
+  },
+  "model": {
+    "provider": "agent",
+    "id": "claude-opus-5-5",
+    "label": "Opus 5.5"
+  },
+  "run": {
+    "at": "2026-12-17T17:37:36.598Z",
+    "attempts": 1,
+    "faults": 0,
+    "costUsd": null,
+    "seconds": 0,
+    "file": "test-runs/v3/fa-food-bank-history-by-content-claude-opus-5-5-agent-2026-12-17T17-37-36.598Z.json"
+  }
+}
