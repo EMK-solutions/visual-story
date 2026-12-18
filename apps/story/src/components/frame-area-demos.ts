@@ -33,6 +33,9 @@ export const FRAME_AREA_IDS = [
 ] as const;
 export type FrameAreaId = (typeof FRAME_AREA_IDS)[number];
 
+/** A story id of the reference set. */
+export const isFrameAreaId = (id: string): id is FrameAreaId => (FRAME_AREA_IDS as readonly string[]).includes(id);
+
 /** A story that is not a use case: a fixture of the player, shown as a plain button. */
 export type OldStoryId = UseCaseDemoId | 'chapters-rail';
 
