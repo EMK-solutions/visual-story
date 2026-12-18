@@ -103,7 +103,7 @@ Steps:
 - P2.4 The measurer through the checks (design, still and free faults) and `assembleFreeStory(..., { measurer, font })`; the font option sets `theme.font`. Stats, cards, groups, lists, styled texts and diagrams stay on the estimate until P5
 
 ### P3 — Browser measurer
-- Status: in progress · Phase file: `P3-browser.md`
+- Status: in review · Phase file: `P3-browser.md`
 - Delivery: branch `feat/text-measure-p3`, PR "feat(story): browser text measurer (TM P3)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
@@ -151,6 +151,7 @@ Steps:
      Recommended: A (titles stay whole; the model still learns about cut-off text)
 
 Steps:
+- P6.0 (from the P3 review) Contract wording in story-core `measure.ts`: `WrappedText.width` and `wrapText` say "as `lineWidth` measures it"; for a real measurer it is the widest line's words alone, unrounded. Settle the wording, or the behaviour, before heights depend on it
 - P6.1 Height for a width: `body` and two-line texts take their height from `wrap`, so `auto` rows and panels fit their content
 - P6.2 A text-overflow fault in `free/still-faults.ts`, from the measurer
 - P6.3 The policy by role (shrink, cut, fault) in `areas/`, with tests
@@ -208,3 +209,4 @@ none
 - 2026-12-18 P2 done: PR #68 merged after green CI
 - 2026-12-18 P3 in progress: phase file by the planner
 - 2026-12-18 P3 phase file written; four deviations approved (`room` in story-core, check split in build and run, the hook loads scripts, a wider check)
+- 2026-12-18 P3 in review: steps ecbe2dd, 8f4ad34, 63412ea, 06fc01a (accuracy: Inter 0.715% max, all fonts under 1%, no wrap mismatch); review: 0 blocking, 7 nits fixed in f38d64b, 1 plan item carried to P6

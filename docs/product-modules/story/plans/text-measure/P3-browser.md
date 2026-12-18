@@ -1,6 +1,6 @@
 # P3 — Browser measurer
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -517,7 +517,7 @@ All four approved by the product owner on 2026-12-18.
 
 ### Round 1
 
-Findings: 0 blocking, 8 nits, 1 plan item. 7 nits fixed in P3.fix. Fix commit: see the git log (`fix(story): P3 review findings (TM P3.fix)`).
+Findings: 0 blocking, 8 nits, 1 plan item. 7 nits fixed in P3.fix. Fix commit: `f38d64b`. No blocking finding, so no second round.
 
 - Nit: the four test files of `apps/story/src/lib/measure/__tests__/` were not in the tests column of the feature map or in `text-and-fonts.md`; added.
 - Nit: the hook test "does not update state after unmount" could not fail (React 19 does not warn); replaced by a race test (a load for the old font that finishes after the font changed leaves `result.current` as it was), which fails without the `isCurrent` guard.
