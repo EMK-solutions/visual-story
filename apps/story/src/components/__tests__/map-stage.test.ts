@@ -247,12 +247,12 @@ describe('the theme of a map', () => {
   const last = timesOf(BY_VALUE, 2).end;
 
   it('without a background leaves the stage to the stylesheet', () => {
-    expect(/<div [^>]*data-testid="stage"[^>]*>/.exec(stage(BY_VALUE, last))?.[0]).not.toContain('style');
+    expect(/<div [^>]*data-testid="stage"[^>]*>/.exec(stage(BY_VALUE, last))?.[0]).not.toContain('background');
   });
 
   it('puts the map on its background, with light land and borders like the stage', () => {
     const html = stage(onLight(BY_VALUE), last);
-    expect(html).toMatch(/data-testid="stage"[^>]*style="background:#f8fafc"/);
+    expect(html).toMatch(/data-testid="stage"[^>]*style="[^"]*background:#f8fafc"/);
     expect(partOf(html, 'europe')).toMatch(new RegExp(`fill="${MAP_COLORS.light.land}"[^>]* stroke="${BACKGROUND}"`));
     expect(partOf(html, 'europe-ie')).toMatch(new RegExp(`<pattern.*fill="${BACKGROUND}"`));
     for (const color of ['#0b1220', LAND, NO_DATA, '#e2e8f0']) expect([color, html.includes(color)]).toEqual([color, false]);

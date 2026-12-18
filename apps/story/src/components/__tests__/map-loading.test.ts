@@ -67,6 +67,12 @@ describe('a story with a map', () => {
     }
   });
 
+  it('has the font of the project on its waiting stage', () => {
+    const html = stage(MAP, 0).replaceAll('&#x27;', "'");
+    expect(html).toContain('Loading the map…');
+    expect(/<div [^>]*data-testid="stage"[^>]*>/.exec(html)?.[0]).toContain("font-family:'Inter Variable'");
+  });
+
   it('is drawn at the asked time once they are', async () => {
     requestOutlines(COARSE);
     await vi.waitFor(() => expect(stage(MAP, 2)).toContain('data-element-id="one"'));

@@ -67,7 +67,7 @@ The engine stays pure and synchronous: the measurer is passed in, so Node and te
 ## Phases
 
 ### P0 — Decisions and docs
-- Status: in progress · Phase file: none (docs only)
+- Status: done (#66) · Phase file: none (docs only)
 - Delivery: branch `feat/text-measure`, PR "docs(story): text measure and project fonts (TM P0)"
 - Detail: ready · Review: verify-only · Implementer: lead
 - Blocking questions: none
@@ -77,7 +77,7 @@ Steps:
 - P0.2 Module doc `docs/product-modules/story/text-and-fonts.md` (Status), roadmap rows (TM; *Server measurer*; *Font pairs and uploads*), feature map row in `AGENTS.md`, this plan
 
 ### P1 — Project fonts
-- Status: todo · Phase file: `P1-fonts.md`
+- Status: in review · Phase file: `P1-fonts.md`
 - Delivery: branch `feat/text-measure-p1`, PR "feat(story): project fonts (TM P1)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions:
@@ -85,9 +85,10 @@ Steps:
   2. How to ship the fonts: **`@fontsource-variable/*` packages** (answered 2026-12-18)
 
 Steps:
-- P1.1 `packages/story-core/src/fonts.ts`: catalogue (id, family, category, weights, scripts, fallback stack), `fontOf(theme)`; validation of `Theme.font`; tests
-- P1.2 `apps/story`: add the packages, `@font-face` for the catalogue, the font of each project on the `Stage` root (replaces Segoe UI); preview of the demos in the browser
-- P1.3 Font picker with a preview in the player's inspector (only for the session, not saved); check the gallery stills for new cut-offs under Inter, and list them in the phase file
+- P1.1 Font catalogue in story-core (`fonts.ts`: the twelve fonts, `fontOf`, `fontStack`, `drawnWeight`, `fontIssues`); an unknown `Theme.font` is a warning and draws in Inter; tests
+- P1.2 The twelve `@fontsource-variable` packages; the app and the stage draw in the project's font (Inter instead of Segoe UI); judge stills wait for fonts; preview
+- P1.3 Font picker with a preview in the player's inspector (only for the session, not saved); preview
+- P1.4 Check of cut-offs under Inter on the key frames, listed in the phase file (docs only)
 
 ### P2 — Measurer seam in story-core
 - Status: todo · Phase file: `P2-seam.md`
@@ -181,3 +182,7 @@ none
 ## Progress log
 
 - 2026-12-18 plan approved; auto-merge yes; P0 in progress
+- 2026-12-18 P0 done: PR #66 merged (docs, verify-only)
+- 2026-12-18 P1 in progress: phase file by the planner
+- 2026-12-18 P1 phase file written; five deviations accepted (P1.3 split, app font, stills wait for fonts, warning not error, screenshots described)
+- 2026-12-18 P1 in review: steps d7690fb, 4403ce5, 82016d1, f3b1522; review round 1: 1 blocking + 7 nits fixed in 630b4a2; round 2 clean

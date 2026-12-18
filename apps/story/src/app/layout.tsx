@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SiteBar } from '@/components/SiteBar';
+import './project-fonts';
 import './globals.css';
 
 export const metadata: Metadata = {

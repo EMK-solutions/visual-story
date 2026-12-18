@@ -6,7 +6,8 @@ body {
   min-height: 100%;
   background: #e7e5e4;
   color: #1c1917;
-  font-family: 'Segoe UI', sans-serif;
+  /* The app's own UI; the stage sets each project's font. */
+  font-family: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* The strip, the controls and the title fit the screen below and above the stage; so does the caption band. */
