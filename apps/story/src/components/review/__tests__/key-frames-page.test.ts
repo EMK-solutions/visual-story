@@ -53,6 +53,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const serve = (list: KeyFrameList) => {
+  const before = vi.mocked(fetch);
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => (url.startsWith('/api/key-frames') && !url.startsWith('/api/key-frames/marks') && !url.startsWith('/api/key-frames/project') ? jsonResponse(list) : before(url, init))));
+};
+
 const cards = () => screen.getAllByTestId('frame-card');
 
 describe('KeyFramesPage', () => {
@@ -102,5 +107,37 @@ describe('KeyFramesPage', () => {
     await screen.findByRole('alert');
     expect(screen.getByRole('alert').textContent).toContain('disk full');
     expect(screen.queryByTestId('mark-dot')).toBeNull();
+  });
+
+  it('shows only the frames of best stories by default, and all with the switch off', async () => {
+    serve({
+      sources: [...LIST.sources, { key: 'demo:b', kind: 'demo', label: 'Story B', group: 'Counting', origin: 'demo', best: false }],
+      frames: [...LIST.frames, { ...frame('t1', { arrangement: 'row' }), sourceKey: 'demo:b', id: 'demo:b#t1#h-t1' }],
+      problems: [],
+    });
+    render(createElement(KeyFramesPage));
+    await screen.findByRole('heading', { name: 'row (2)' });
+    expect(screen.getByTestId('frame-count').textContent).toBe('3 of 3 frames');
+    fireEvent.click(screen.getByLabelText('Best stories only'));
+    await screen.findByRole('heading', { name: 'row (3)' });
+    expect(screen.getByTestId('frame-count').textContent).toBe('4 of 4 frames');
+  });
+
+  it('says so, with a link to the gallery, when no story is best', async () => {
+    serve({ ...LIST, sources: LIST.sources.map((source) => ({ ...source, best: false })) });
+    render(createElement(KeyFramesPage));
+    const message = await screen.findByTestId('no-best');
+    expect(message.textContent).toContain('No story is marked best yet');
+    expect(message.querySelector('a')?.getAttribute('href')).toBe('/lab/gallery');
+    expect(screen.getByTestId('frame-count').textContent).toBe('0 of 0 frames');
+  });
+
+  it('leaves the best switch on when Clear is pressed', async () => {
+    render(createElement(KeyFramesPage));
+    await screen.findByRole('heading', { name: 'row (2)' });
+    fireEvent.click(screen.getByLabelText('Unmarked only'));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect((screen.getByLabelText('Unmarked only') as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByLabelText('Best stories only') as HTMLInputElement).checked).toBe(true);
   });
 });

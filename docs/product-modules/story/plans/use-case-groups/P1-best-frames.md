@@ -58,7 +58,7 @@ Both read `readMarks(root)` and `findPatterns(root)` (`gallery.ts`). A pattern w
 - Acceptance: `pnpm --filter @visual-flow/story test` and typecheck green.
 - Parallel: no
 
-### [ ] P1.2 "Best stories only" on the key frames page
+### [x] P1.2 "Best stories only" on the key frames page
 - Files: `src/components/review/KeyFramesPage.tsx`, `FrameFilters.tsx` (change); `key-frames-view.ts` only if a pure helper (`onlyBest(frames, sources)`) is cleaner there.
 - Tests: `src/components/review/__tests__/key-frames-page.test.ts`: on by default only best sources' frames show, and the count reads `n of n` over best frames; turning it off shows all; no best source shows the message with the gallery link; Clear leaves the switch on. Update existing tests whose synthetic sources have no `best` (give them `best: true` or turn the switch off).
 - Acceptance: tests green; by hand at `/review/frames`: the seven stories only, about 40–60 frames.
