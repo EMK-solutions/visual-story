@@ -9,9 +9,17 @@ const current = { id: 'beyond-slides' as const, version: 'v1' as const };
 
 describe('UseCaseRow', () => {
   it('shows v1 for a kept use case, v2 when there is one, and the star of the best version', () => {
-    render(createElement(UseCaseRow, { id: 'kl5-02-timeline-history', hasV2: true, current, onSelect: vi.fn() }));
+    render(createElement(UseCaseRow, { id: 'kl5-02-timeline-history', hasV2: true, best: 'v1', current, onSelect: vi.fn() }));
     expect(screen.getByRole('button', { name: 'Food bank history v1' }).textContent).toBe('v1 ★');
     expect(screen.getByRole('button', { name: 'Food bank history v2' }).textContent).toBe('v2');
+  });
+
+  it('puts the star on v2 when v2 is the best, and nowhere without a best', () => {
+    const { rerender } = render(createElement(UseCaseRow, { id: 'kl5-02-timeline-history', hasV2: true, best: 'v2', current, onSelect: vi.fn() }));
+    expect(screen.getByRole('button', { name: 'Food bank history v2' }).textContent).toBe('v2 ★');
+    expect(screen.getByRole('button', { name: 'Food bank history v1' }).textContent).toBe('v1');
+    rerender(createElement(UseCaseRow, { id: 'kl5-02-timeline-history', hasV2: true, current, onSelect: vi.fn() }));
+    expect(screen.queryByText(/★/)).toBeNull();
   });
 
   it('hides a rebuilt use case until its v2 is there', () => {

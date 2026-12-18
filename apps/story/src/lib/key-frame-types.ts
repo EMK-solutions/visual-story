@@ -22,6 +22,8 @@ export interface FrameSource {
   /** The player's section and group, or the gallery pattern's group. */
   group: string;
   origin: FrameOrigin;
+  /** The author marked this story best in the pattern gallery. */
+  best: boolean;
 }
 
 /** One key snapshot of a source. `id` is `<source key>#<snapshot id>#<hash>`; the hash changes with the picture. */
@@ -49,6 +51,8 @@ export interface KeyFrameList {
   frames: KeyFrame[];
   /** Sources that could not be built, with the reason. */
   problems: string[];
+  /** The best marks could not be read, or a best story is not a source. */
+  bestProblem: boolean;
 }
 
 export interface KeyFrameProjectAnswer {

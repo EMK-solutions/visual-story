@@ -1,10 +1,12 @@
-import { mkdtemp, readFile, readdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { useCaseStory } from '@visual-flow/story-core';
 import { applyFrameMarkChange, readFrameMarks, writeFrameMarks } from '../frame-marks';
-import { framesOf, frameSources, versionOrigin } from '../key-frames';
+import { bestSourceKeys } from '../best-versions';
+import { galleryRoot } from '../gallery-marks';
+import { framesOf, frameSources, listKeyFrames, versionOrigin } from '../key-frames';
 
 describe('framesOf', () => {
   it('gives each key snapshot once, with labels, a stop time and a hash that follows the picture', () => {
@@ -23,12 +25,35 @@ describe('framesOf', () => {
   });
 });
 
+const made: string[] = [];
+const tempRoot = async (): Promise<string> => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'kf-'));
+  made.push(dir);
+  return dir;
+};
+afterEach(async () => {
+  await Promise.all(made.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+});
+
 describe('frameSources', () => {
   it('leaves out the v1 of a rebuilt use case and keeps the v1 of a kept one', async () => {
-    const keys = (await frameSources(await mkdtemp(path.join(tmpdir(), 'kf-')))).map(({ source }) => source.key);
+    const keys = (await frameSources(await tempRoot())).map(({ source }) => source.key);
     expect(keys).toContain('demo:kl5-02-timeline-history');
     expect(keys).toContain('demo:beyond-slides');
     expect(keys).not.toContain('demo:kl3-06-move-on-keep-goal');
+  });
+
+  it('marks the best stories from the real gallery and never a v2', async () => {
+    const sources = (await frameSources(galleryRoot(), await bestSourceKeys(galleryRoot()))).map(({ source }) => source);
+    const best = new Map(sources.map((source) => [source.key, source.best]));
+    expect(best.get('demo:kl5-02-timeline-history')).toBe(true);
+    expect(best.get('v2:uc-voice-005')).toBe(false);
+    expect(best.get('gallery:GAL-UC-22/free-first')).toBe(true);
+  });
+
+  it('has a source for every best key of the real gallery', async () => {
+    const keys = new Set((await frameSources(galleryRoot())).map(({ source }) => source.key));
+    for (const key of await bestSourceKeys(galleryRoot())) expect(keys.has(key), key).toBe(true);
   });
 
   it('tells how a gallery version was made', () => {
@@ -36,6 +61,29 @@ describe('frameSources', () => {
     expect(versionOrigin('a.spec.md', 'gpt-6.2-sol, run …')).toBe('spec-by-model');
     expect(versionOrigin('d-x.project.json', 'gpt-6.2-sol, free-run')).toBe('free-by-model');
     expect(versionOrigin('open-x.project.json', 'gpt-6.2-sol, mixed-run open')).toBe('mixed-by-model');
+  });
+});
+
+describe('listKeyFrames', () => {
+  it('lists the frames with no best story and a problem when marks.json is broken', async () => {
+    const root = await tempRoot();
+    await writeFile(path.join(root, 'marks.json'), '{', 'utf8');
+    const list = await listKeyFrames(root);
+    expect(list.frames.length).toBeGreaterThan(0);
+    expect(list.sources.every((source) => !source.best)).toBe(true);
+    expect(list.problems[0]).toMatch(/^marks\.json:/);
+    expect(list.bestProblem).toBe(true);
+  });
+
+  it('reports a best key that is the key of no source', async () => {
+    const root = await tempRoot();
+    await mkdir(path.join(root, 'g', 'one'), { recursive: true });
+    const pattern = { id: 'GAL-TST-01', title: 't', group: 'Test', phase: 'MX', useCase: null, words: 'w.narration.md', versions: [{ id: 'v1', label: 'v1', style: 'calm', fixture: 'no-such-demo' }] };
+    await writeFile(path.join(root, 'g', 'one', 'pattern.json'), JSON.stringify(pattern), 'utf8');
+    await writeFile(path.join(root, 'marks.json'), JSON.stringify({ marks: [], best: { 'GAL-TST-01': 'v1' } }), 'utf8');
+    const list = await listKeyFrames(root);
+    expect(list.problems).toContain('best demo:no-such-demo: no such source');
+    expect(list.bestProblem).toBe(true);
   });
 });
 

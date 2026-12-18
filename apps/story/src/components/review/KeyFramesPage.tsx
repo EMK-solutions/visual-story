@@ -43,6 +43,7 @@ export function KeyFramesPage() {
   const [groupBy, setGroupBy] = useState<FrameFamily>('arrangement');
   const [filters, setFilters] = useState<FrameFilterSet>({});
   const [unmarkedOnly, setUnmarkedOnly] = useState(false);
+  const [bestOnly, setBestOnly] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [largeId, setLargeId] = useState<string | null>(null);
   const [noteSignal, setNoteSignal] = useState(0);
@@ -61,7 +62,11 @@ export function KeyFramesPage() {
   const sources = useMemo(() => new Map((list?.sources ?? []).map((source) => [source.key, source])), [list]);
   const marksByKey = useMemo(() => new Map(marks.marks.map((mark) => [markKey(mark.sourceKey, mark.snapshotId), mark])), [marks]);
   const activeFilters = useMemo<FrameFilterSet>(() => (unmarkedOnly ? { ...filters, mark: UNMARKED_STATES } : filters), [filters, unmarkedOnly]);
-  const allFrames = list?.frames ?? [];
+  const hasBest = useMemo(() => (list?.sources ?? []).some((source) => source.best), [list]);
+  const allFrames = useMemo(() => {
+    const frames = list?.frames ?? [];
+    return bestOnly ? frames.filter((frame) => sources.get(frame.sourceKey)?.best === true) : frames;
+  }, [list, bestOnly, sources]);
   const visible = useMemo(() => filterFrames(allFrames, activeFilters, sources, marksByKey), [allFrames, activeFilters, sources, marksByKey]);
   const sections = useMemo(() => groupFrames(visible, groupBy, sources, marksByKey), [visible, groupBy, sources, marksByKey]);
   const orderedIds = useMemo(() => sections.flatMap((section) => section.frames.map((frame) => frame.id)), [sections]);
@@ -161,7 +166,21 @@ export function KeyFramesPage() {
         </ul>
       ) : null}
       {markError ? <p role="alert" className="text-xs text-red-700">{markError}</p> : null}
-      <FrameFilters groupBy={groupBy} onGroupBy={setGroupBy} filters={filters} facets={facets} onToggle={toggle} unmarkedOnly={unmarkedOnly} onUnmarkedOnly={setUnmarkedOnly} onClear={clear} />
+      <FrameFilters groupBy={groupBy} onGroupBy={setGroupBy} filters={filters} facets={facets} onToggle={toggle} unmarkedOnly={unmarkedOnly} onUnmarkedOnly={setUnmarkedOnly} bestOnly={bestOnly} onBestOnly={setBestOnly} onClear={clear} />
+      {bestOnly && list.bestProblem && !hasBest ? (
+        <p data-testid="best-unreadable" className="text-sm text-red-700">
+          The best stories could not be found (see the problems above). Turn off Best stories only to see every frame.
+        </p>
+      ) : null}
+      {bestOnly && !list.bestProblem && !hasBest ? (
+        <p data-testid="no-best" className="text-sm text-slate-600">
+          No story is marked best yet. Mark one in the{' '}
+          <Link href="/lab/gallery" className="underline">
+            pattern gallery
+          </Link>
+          , or turn off &quot;Best stories only&quot;.
+        </p>
+      ) : null}
       {sections.map((section) => (
         <section key={section.title} className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-slate-800">{`${section.title} (${section.frames.length})`}</h2>

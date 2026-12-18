@@ -54,7 +54,4 @@ export const KEPT_V1: readonly FixtureId[] = [
   'uc-voice-007',
 ];
 
-/** The author's marks on whole stories: the version they marked best. */
-export const BEST_VERSION: Partial<Record<FixtureId, 'v1' | 'v2'>> = { 'kl5-02-timeline-history': 'v1' };
-
 export const hasV1 = (id: FixtureId): boolean => KEPT_V1.includes(id);

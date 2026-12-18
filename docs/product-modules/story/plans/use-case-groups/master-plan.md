@@ -1,0 +1,94 @@
+# Use case groups: master plan
+
+Plan folder: `docs/product-modules/story/plans/use-case-groups/` (this file is `master-plan.md`)
+Status: in progress
+Auto-merge: all automatically (author, 2026-12-18): each phase PR is squash-merged into `dev` once CI is green, after syncing with `dev`.
+
+## Goal
+
+The key frames page shows several hundred frames from every story we keep, and the author wants to look at the good ones. The player, the pattern gallery and the key frames page each group the stories their own way: eight player sections that grew one demo set at a time, gallery groups by catalogue category, and key frames groups copied from both. This plan:
+
+1. limits the key frames page, by default, to the stories the author marked **best** (`gallery/marks.json`), and makes that file the one record of "best" (the player's star reads it too);
+2. regroups every list into six shared sections, by what a story shows and what it was made from.
+
+### The six sections
+
+| # | Section | What goes in |
+|---|---|---|
+| 1 | **Patterns** | One visual or motion idea each: build up, rearrange, look closer, camera, links and paths, containers |
+| 2 | **Combined patterns** | Several patterns in one story: Beyond slides, Warehouse, Quarterly review, Motion verbs in one story, Camera moves, Chapters, Launch review, Two scenes, Topic details |
+| 3 | **Maps** | The map verbs and the map use cases (UC-MAP) |
+| 4 | **Storyboards from speech** | Drafted from the words alone: the voice stories, and the v2 of the use cases |
+| 5 | **Storyboards from scene descriptions** | Drafted from scene descriptions, with or without speech: the v1 of AI Media Library and Departments (briefs written as "Scene 1, Scene 2"), the planning board with scenes |
+| 6 | **Static-slide presets** (parked) | Slide-like pictures built from layout presets: the Frame areas stories and the v1 layout stories |
+
+A story version belongs to exactly one section. Section 6 is parked: it comes last, starts closed and says so.
+
+## Scope
+
+- In scope: the best filter on `/review/frames`; the player's star from `marks.json`; one section module read by the player, the pattern gallery and key frames; the map use cases as player demos; docs and the feature map.
+- Out of scope: moving gallery folders (scripts and tests use their paths); loading gallery files in the player; marks on moves between frames (KF5); deleting parked stories.
+
+## Execution
+
+- Base: `dev`
+- Branch: `feat/use-case-groups`; after a merge, the next phase on `feat/use-case-groups-p<n>` from the updated `dev`, in the same worktree
+- Worktree: yes, `../VisualStory-use-case-groups` (another session works in parallel in its own worktree)
+- Check: `pnpm check` (lint, typecheck, test); `pnpm --filter @visual-flow/story test` while iterating
+- Commits: Conventional Commits, `feat(story): <what> (UG P<n>.<m>)`, body says why, attribution line as the session gives
+- Pull requests: title `feat(story): <phase name> (UG P<n>)`, body: summary, changes, test plan; `gh pr create --base dev`
+- Merge: as `.claude/skills/ship-to-dev/SKILL.md` steps 4–6: sync with `dev` first, green CI (`gh pr checks --watch`), `gh pr merge --squash --delete-branch`, delete the branch everywhere
+- Checkpoints: blocking findings only
+- Release: to `main` is a separate request
+
+## Phases
+
+### P1 — Key frames show best stories only
+
+- Status: in review
+- Phase file: [`P1-best-frames.md`](./P1-best-frames.md)
+- Delivery: branch `feat/use-case-groups`, PR "feat(story): key frames show best stories only (UG P1)" into `dev`, one commit per step
+- Detail: ready · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P1.1 Best versions from `marks.json`, found where key frames lists them (gallery file or demo); `FrameSource.best`
+- P1.2 "Best stories only" switch on the key frames page, on by default; a message when nothing is marked best
+- P1.3 The player's star reads `marks.json` through `/api/use-cases/v2`; `BEST_VERSION` removed
+
+### P2 — One section list, and the player regrouped
+
+- Status: todo
+- Phase file: `P2-sections-player.md` (written when the phase starts)
+- Delivery: branch `feat/use-case-groups-p2`, PR "feat(story): six sections for the player's stories (UG P2)" into `dev`, one commit per step
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none. Answered (author, 2026-12-18): Frame areas stories go in the parked section 6; section 5 brings back the v1 of AI Media Library and Departments.
+
+Steps:
+- P2.1 Docs: the six sections and the rule, in the story README, the use case README and the feature map
+- P2.2 `components/story-sections.ts` replaces `player-sections.ts`: sections, groups, rows with the versions they show; tests (each version once, every verb demo placed, Frame areas rows in section 6)
+- P2.3 The map use case scripts as player demos (`components/map-demos.ts`); a test that each builds
+- P2.4 The player draws the six sections, section 6 marked parked; checked in the browser before the PR
+
+### P3 — Gallery and key frames use the same sections
+
+- Status: todo
+- Phase file: `P3-sections-gallery-frames.md` (written when the phase starts)
+- Delivery: branch `feat/use-case-groups-p3`, PR "feat(story): gallery and key frames by section (UG P3)" into `dev`, one commit per step
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P3.1 Gallery patterns get a section from their group, or from an optional `section` field in `pattern.json`; the gallery groups by section, then group
+- P3.2 Key frames: the "Group" family becomes "Section", the same six for every source
+- P3.3 Docs: key frame gallery proposal, pattern gallery plan, statuses
+
+## Open questions
+
+None.
+
+## Progress log
+
+- 2026-12-18 · plan approved; auto-merge all; P2 questions answered; worktree `../VisualStory-use-case-groups` from `dev` 2dbc2c6
+- 2026-12-18 · P1 · in progress
+- 2026-12-18 · P1 · in review; rebased on dev fe73d09; review round 1: no blocking, nits fixed (P1.fix); round 2: no blocking, two one-line nits fixed
