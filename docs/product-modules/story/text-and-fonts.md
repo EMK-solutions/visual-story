@@ -21,6 +21,8 @@ The engine places every element itself and stores the result as boxes. A text's 
 | Browser | player, lab | stories with areas laid out in the browser, live edits, the drift check | `ToDo` (P3, P4) |
 | Server | Node | the model's checks, runners, export, with the same font files | `ToDo` (roadmap) |
 
+The estimate was tuned on Segoe UI. The cut-offs found under Inter are listed in [P1-fonts.md](plans/text-measure/P1-fonts.md#cut-offs-under-inter) and are fixed by the measurer (P2 to P5), not by retuning.
+
 ## Project fonts
 
 A project picks its font by `Theme.font`, an id from the catalogue. Fonts are self-hosted (`@fontsource-variable/*`), never loaded from Google's servers. The default is Inter.

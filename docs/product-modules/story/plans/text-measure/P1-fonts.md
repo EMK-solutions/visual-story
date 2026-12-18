@@ -273,7 +273,7 @@ Severe means: a header or title text cut in any story of the player's *Frame are
 - Commit: `feat(story): font picker in the player's inspector (TM P1.3)`
 - Parallel: no
 
-### [ ] P1.4 Cut-offs under Inter: check and list
+### [x] P1.4 Cut-offs under Inter: check and list
 
 - Files:
   - `docs/product-modules/story/plans/text-measure/P1-fonts.md` (this file, change): fill *Cut-offs under Inter* below.
@@ -287,7 +287,33 @@ Severe means: a header or title text cut in any story of the player's *Frame are
 
 ## Cut-offs under Inter
 
-<!-- P1.4 fills this section. -->
+Checked on 2026-12-18 on `/review/frames` (dev server of this worktree, port 3011): all 872 key frames the page lists, each once, measured in Inter and again with `'Segoe UI'` set on its stage (D7). Segoe UI is installed on the checking machine.
+
+**Verdict: not severe.** New cut-offs are on 11 of 872 key frames (1.3%, limit 5%), and no header or title is cut in any *Frame areas* story (the 50 `v3 by hand` frames and the v1 stories of the section: no cut-off at all). Nothing is retuned in P1.
+
+| Source kind | Frames checked | Frames with a cut (Inter) | Frames with new cut-offs | New cut-offs (elements) | Gone (cut in Segoe only) |
+|---|---|---|---|---|---|
+| demo | 312 | 12 | 9 | 9 | 0 |
+| v2 | 102 | 1 | 0 | 0 | 0 |
+| gallery | 458 | 16 | 2 | 2 | 0 |
+| total | 872 | 29 | 11 | 11 | 0 |
+
+The other cut-offs (18 frames) exist in Segoe UI too and are not new.
+
+New cut-offs (overflow px: width / height):
+
+| Source | Frame title | Element id | Text | Overflow px |
+|---|---|---|---|---|
+| demo `uc-voice-001`, frames `s14`, `s15`, `s16`, `s17` | Follow the voice v1 · Search | `name` | Local AI Media Library | 0 / 22 |
+| demo `uc-voice-002`, frames `s14`, `s15`, `s16`, `s17` | Follow the voice, with pauses v1 · Search | `name` | Local AI Media Library | 0 / 22 |
+| demo `verb-explain`, frame `explain-layouts-s6` | explain: a thing and its parts · Team | `pm-title` | Product manager | 8 / 0 |
+| gallery `GAL-DATA-01/e`, frame `p1` | One big number · Free by gpt-6.2-sol, with drawings, revised after the judge · Support requests answered over the year | `annualUnit` | support tickets answered | 27 / 0 |
+| gallery `GAL-DATA-01/e`, frame `p2` | same version · Annual total divided across 52 weeks | `division` | 48,000 ÷ 52 weeks ≈ | 3 / 0 |
+
+The first two rows are one element in one story (the hub card of *Local AI Media Library* needs a third line under Inter; the story text shows "Library" cut off), listed as eight frames: four distinct frames, shared by the two demos. So there are 4 distinct frames plus 3 others.
+
+Vertical shifts: looked at the contact sheet of the *Frame areas* stills (cards, stats, org chart, icon labels): nothing seen that sits visibly off. Not checked frame by frame at large size.
+
 
 ## Preview notes
 
