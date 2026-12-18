@@ -1,6 +1,6 @@
 # P3 — Gallery and key frames use the same sections
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 

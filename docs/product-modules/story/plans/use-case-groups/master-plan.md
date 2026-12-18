@@ -1,7 +1,7 @@
 # Use case groups: master plan
 
 Plan folder: `docs/product-modules/story/plans/use-case-groups/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: all automatically (author, 2026-12-18): each phase PR is squash-merged into `dev` once CI is green, after syncing with `dev`.
 
 ## Goal
@@ -74,7 +74,7 @@ Deviations (lead, 2026-12-18, within the author's decisions): section 5 in the p
 
 ### P3 — Gallery and key frames use the same sections
 
-- Status: in progress
+- Status: done
 - Phase file: [`P3-sections-gallery-frames.md`](./P3-sections-gallery-frames.md)
 - Delivery: branch `feat/use-case-groups-p3`, PR "feat(story): gallery and key frames by section (UG P3)" into `dev`, one commit per step
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -104,3 +104,4 @@ None.
 - 2026-12-18 · P2 · in review; review round 1: no blocking, nits fixed (P2.fix); browser check done; plan finding (c01/c02 v1 in the gallery) moved to P3.1
 - 2026-12-18 · P2 · done; PR #72 squash-merged into dev (68f5f7f), CI green
 - 2026-12-18 · P3 · in progress on `feat/use-case-groups-p3`
+- 2026-12-18 · P3 · review round 1: one blocking (docs table) and nits fixed (P3.fix); browser check done; done with its PR (the plan's last), merged after green CI
