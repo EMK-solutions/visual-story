@@ -5,9 +5,14 @@ import { contentNeeds } from '../areas/needs';
 import { resolvePicture, type PictureContext } from '../areas/picture';
 import type { AreaRole } from '../areas/types';
 import { arranged } from '../free/arrange';
+import { assembleFreeProject, freeSegments } from '../free/assemble';
+import { designFaults } from '../free/design-faults';
+import { freeFaults } from '../free/faults';
 import { expandFreeScene } from '../free/helpers';
+import { textOverlapFaults } from '../free/still-faults';
+import { assembleFreeStory } from '../free/story';
 import { estimateMeasurer, type Measuring } from '../measure';
-import { DEMO_FRAME, type Element } from '../types';
+import { DEMO_FRAME, SCHEMA_VERSION, type Element, type ElementState, type Project } from '../types';
 import { kindSpec } from '../kinds';
 import { naturalSize, textSize, textWidth } from '../verbs/children';
 import { recordingMeasurer, scaledMeasurer } from './measurer-helpers';
@@ -160,6 +165,13 @@ describe('compactSize and compactChildren', () => {
     expect(estimate?.height).toBe(110);
   });
 
+  it('measures a body label as before the measurer: at the font of its 66-high box (lead decision)', () => {
+    const body: Element = { ...label, content: { kind: 'text', text: 'Warehouse', style: 'body' } };
+    // `compactSize` at 162c0ca: `lineEms(text) * textFont(66) * 1.08`, whatever the text's style.
+    expect(compactSize(panel, [panel, icon, body])?.size).toEqual({ width: 329.8608, height: 110 });
+    expect(compactSize(panel, [panel, icon, body], scaled(1))?.size).toEqual({ width: 329.8608, height: 110 });
+  });
+
   it('places the label with the wider share', () => {
     const share = (measuring?: Measuring) => compactChildren(new Set(['panel']), elements, measuring).places.get('panel-label')?.width ?? NaN;
     expect(share(scaled(1))).toBe(share());
@@ -204,5 +216,150 @@ describe('expandFreeScene', () => {
   it('the estimate passed in gives the same scene as none', () => {
     const written = scene(NAV_MAIN, NAV_ELEMENTS as unknown as Json[]);
     expect(expandFreeScene(written, { measuring: { measurer: estimateMeasurer, font: 'inter' } })).toEqual(expandFreeScene(written));
+  });
+});
+
+const box = (x: number, y: number, width: number, height: number): ElementState => ({ x, y, width, height, opacity: 1 });
+
+/** One key picture of the given elements, assembled as `free-design-faults.test.ts` builds its projects. */
+function designProject(elements: Json[], states: Record<string, ElementState>): Project {
+  const answer = {
+    elements,
+    snapshots: [{ id: 'p1', title: 'P1', kind: 'key', camera: { x: 0, y: 0, width: 1920, height: 1080 }, states }],
+    scenes: [{ id: 'main', title: 'Main', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
+    transitions: [],
+  };
+  const result = assembleFreeProject(answer, freeSegments('Line number 1.'), 'design-test');
+  if (!result.ok) throw new Error(result.faults.join('; '));
+  return result.project;
+}
+
+const TITLE_600 = designProject([{ id: 'title', content: { kind: 'text', text: 'Weekend cleanup', style: 'title' } }], { title: box(160, 100, 600, 100) });
+const isCut = (faults: readonly string[]): boolean => faults.some((fault) => fault.includes('text cut off with "…": "title"'));
+
+describe('designFaults', () => {
+  it.each([
+    ['estimate', estimateMeasurer],
+    ['scaled 1', scaledMeasurer(1)],
+  ])('finds no cut title with %s', (_, measurer) => {
+    expect(isCut(designFaults(TITLE_600, new Map(), measurer))).toBe(false);
+  });
+
+  it('finds the title cut under a measurer twice as wide', () => {
+    expect(isCut(designFaults(TITLE_600, new Map(), scaledMeasurer(2)))).toBe(true);
+  });
+
+  it("measures in the project's font, Inter without a theme", () => {
+    const lora = recordingMeasurer();
+    designFaults({ ...TITLE_600, theme: { palette: {}, font: 'lora' } }, new Map(), lora.measurer);
+    expect(lora.styles.length).toBeGreaterThan(0);
+    expect(lora.styles.every((style) => style.font === 'lora')).toBe(true);
+    const inter = recordingMeasurer();
+    designFaults({ ...TITLE_600, theme: undefined }, new Map(), inter.measurer);
+    expect(inter.styles.length).toBeGreaterThan(0);
+    expect(inter.styles.every((style) => style.font === 'inter')).toBe(true);
+  });
+
+  it('gives a picture with a body text the faults it had before the measurer (lead decision)', () => {
+    const project = designProject(
+      [
+        { id: 'title', content: { kind: 'text', text: 'Weekend cleanup', style: 'title' } },
+        { id: 'note', content: { kind: 'text', text: 'Weekend cleanup of the whole street', style: 'body' } },
+      ],
+      { title: box(160, 100, 600, 100), note: box(160, 400, 300, 100) },
+    );
+    // `designFaults` at 162c0ca on the same project: a body text is never measured for a cut.
+    const before = [
+      'Picture "P1": what is seen covers only 12% of the frame. Unless the emptiness is the point, make the leading thing larger or bring the camera closer.',
+      'Picture "P1": the bottom 54% of the frame is empty. Move things down or make them larger.',
+    ];
+    expect(designFaults(project)).toEqual(before);
+    expect(designFaults(project, new Map(), scaledMeasurer(1))).toEqual(before);
+    expect(designFaults(project, new Map(), scaledMeasurer(2)).join(' ')).not.toContain('"note"');
+  });
+});
+
+describe('textOverlapFaults', () => {
+  const lane: Element = { id: 'hall', content: { kind: 'lane', title: 'Ground floor' } };
+  const door: Element = { id: 'door', content: { kind: 'text', text: 'Door', style: 'body', align: 'left' } };
+  const project: Project = {
+    schemaVersion: SCHEMA_VERSION,
+    frame: DEMO_FRAME,
+    speech: { segments: [{ id: 's1', text: 'One.', durationSeconds: 2 }] },
+    story: {
+      id: 'story',
+      elements: [lane, door],
+      snapshots: [{ id: 'p1', title: 'Step', states: { hall: box(100, 700, 1800, 500), door: box(1000, 740, 240, 110) } }],
+      sceneIds: ['sc'],
+      scenes: { sc: { id: 'sc', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] } },
+      transitions: [],
+    },
+  };
+
+  it("finds no overlap with the estimate's lane title", () => {
+    expect(textOverlapFaults(project)).toEqual([]);
+    expect(textOverlapFaults(project, scaledMeasurer(1))).toEqual([]);
+  });
+
+  it('finds the lane title on the text under a measurer ten times as wide', () => {
+    expect(textOverlapFaults(project, scaledMeasurer(10))).toEqual(['Picture "Step": texts overlap: "hall" and "door".']);
+  });
+});
+
+describe('freeFaults', () => {
+  it('passes its measurer on to the design checks', () => {
+    const segments = [{ id: 's1', text: 'Line number 1.' }];
+    expect(isCut(freeFaults(TITLE_600, segments))).toBe(false);
+    expect(isCut(freeFaults(TITLE_600, segments, new Set(), new Map(), scaledMeasurer(2)))).toBe(true);
+  });
+});
+
+describe('assembleFreeStory', () => {
+  const segments = [
+    { id: 's1', text: 'This is the plan.' },
+    { id: 's2', text: 'Three teams carry it.' },
+    { id: 's3', text: 'And one more joins.' },
+  ];
+  const icon = (id: string, name: string): Json => ({ id, content: { kind: 'icon', icon: `lucide:${name}`, shape: 'circle' } });
+  const picture = (id: string, extra: Json): Json => ({ id, title: id, kind: 'key', states: {}, ...extra });
+  const HEADER_MAIN = { template: 'header-main' };
+  /** The answer of `free-story.test.ts`, with a longer title. */
+  const answer: Json = {
+    elements: [{ id: 'title', content: { kind: 'text', text: 'The whole plan for the spring of next year, step by step' } }, icon('a', 'star'), icon('b', 'users'), icon('c', 'rocket'), icon('d', 'flag')],
+    snapshots: [picture('p1', { areas: HEADER_MAIN, contents: { header: { ids: ['title'] }, main: { ids: ['a'] } } }), picture('p2', { areas: HEADER_MAIN, contents: { main: { ids: ['b'] } } })],
+    scenes: [
+      { id: 'one', title: 'One', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] },
+      { id: 'two', title: 'Two', beats: [{ id: 'b2', snapshotId: 'p2', speechSegmentId: 's2', moreSegmentIds: ['s3'] }] },
+    ],
+    transitions: [{ id: 't1', fromSnapshotId: 'p1', toSnapshotId: 'p2', durationSeconds: 1, ease: 'settle', path: 'straight' }],
+  };
+  const titleIn = (project: Project | null): ElementState | undefined => project?.story.snapshots.find((snapshot) => snapshot.id === 'p1')?.states.title;
+  const plain = assembleFreeStory(answer, segments, 'story');
+
+  it.each([
+    ['estimate', estimateMeasurer],
+    ['scaled 1', scaledMeasurer(1)],
+  ])('assembles the same story with %s passed in', (_, measurer) => {
+    expect(plain.project).not.toBeNull();
+    expect(assembleFreeStory(answer, segments, 'story', { measurer })).toEqual(plain);
+  });
+
+  it('lays the title out lower under a measurer ten times as wide', () => {
+    const wide = assembleFreeStory(answer, segments, 'story', { measurer: scaledMeasurer(10) });
+    expect(titleIn(wide.project)?.height).toBeLessThan(titleIn(plain.project)?.height ?? -Infinity);
+  });
+
+  it('measures in the font given and draws the project in it, the palette kept', () => {
+    const recording = recordingMeasurer();
+    const palette = { primary: '#123456' };
+    const { project } = assembleFreeStory({ ...answer, palette }, segments, 'story', { measurer: recording.measurer, font: 'lora' });
+    expect(recording.styles.length).toBeGreaterThan(0);
+    expect(recording.styles.every((style) => style.font === 'lora')).toBe(true);
+    expect(project?.theme?.font).toBe('lora');
+    expect(project?.theme?.palette).toMatchObject(palette);
+  });
+
+  it('sets no font without one', () => {
+    expect(plain.project?.theme?.font).toBeUndefined();
   });
 });

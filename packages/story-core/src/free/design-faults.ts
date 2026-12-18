@@ -1,9 +1,9 @@
 import { ROLE_FACTS } from '../areas/roles';
 import { kindSpec } from '../kinds';
 import { resolveWorldStates } from '../nesting';
+import { estimateMeasurer, measureStyle, measuringFor, type Measuring, type TextMeasurer } from '../measure';
+import { textKindOf, type LookWeight, type TextKind } from '../text-styles';
 import type { Element, ElementState, Project, Snapshot } from '../types';
-import { textFont } from '../verbs/children';
-import { lineEms } from '../verbs/letters';
 
 /**
  * Picture checks that the author's G1 marks asked for (C3 to C5, C7), as faults a model gets back:
@@ -70,12 +70,15 @@ const isBackdrop = ({ element, box }: Seen, frameArea: number): boolean => {
 /** An id without its numbers, so `parcel-12` and `parcel-45` are one kind. */
 const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 
-/** A caption is drawn in regular letters, narrower than the bold of the per-letter estimate. */
+/** A caption is drawn in regular letters, narrower than the bold of the per-letter estimate: the caption's slack. */
 const CAPTION_LETTERS = 0.94;
 
-/** The width a one-line text needs at the player's font size for its box height, letter by letter. */
-const neededWidth = (text: string, height: number, style: string | undefined): number =>
-  lineEms(text) * textFont(height) * (style === 'caption' ? CAPTION_LETTERS : 1);
+/**
+ * The width a one-line text needs at the player's font size for its box height, by the measurer in the project's font.
+ * The estimate measures letter by letter at the box's font (`font: 'box'`), as before the measurer.
+ */
+const neededWidth = (text: string, height: number, kind: TextKind, look: LookWeight | undefined, measuring: Measuring): number =>
+  measuring.measurer.lineWidth(text, measureStyle(kind, measuring.font, { box: height, look }, { slack: kind === 'caption' ? CAPTION_LETTERS : 1, font: 'box' }));
 
 /** A text placed in a panel (its parent is a group), so the panel's own label limit applies. */
 const isPanelText = (element: Element, groupIds: ReadonlySet<string>): boolean => element.parentId !== undefined && groupIds.has(element.parentId);
@@ -89,7 +92,7 @@ export type CompactPanels = ReadonlyMap<string, ReadonlySet<string>>;
 
 const NONE: ReadonlySet<string> = new Set();
 
-function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> = NONE, compact: ReadonlySet<string> = NONE): string[] {
+function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText: ReadonlySet<string> = NONE, compact: ReadonlySet<string> = NONE): string[] {
   const kinds = new Map<string, number>();
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
   const isUnit = (element: Element): boolean => element.content.kind === 'icon' && (kinds.get(kindOf(element.id)) ?? 0) >= DESIGN_LIMITS.units;
@@ -115,7 +118,7 @@ function sizeFaults(name: string, seen: Seen[], smallText: ReadonlySet<string> =
       else if (!isMark) small.cardIcon.push([element.parentId, size]);
     }
     if (element.content.kind === 'text' && element.content.lines !== 2 && element.content.style !== 'body') {
-      const needed = neededWidth(element.content.text, box.height, element.content.style);
+      const needed = neededWidth(element.content.text, box.height, textKindOf(element.content), element.look?.weight, measuring);
       if (needed > box.width) small.cut.push([element.id, needed]);
     }
     if (kind === 'stat' && box.height < DESIGN_LIMITS.statHeight) small.stat.push([element.id, box.height]);
@@ -174,9 +177,11 @@ function shapeFaults(name: string, before: Seen[], now: Seen[], compact: Readonl
 /**
  * The design faults of the key pictures, in story order of the snapshots. `compact`: the panels each picture draws
  * in the compact look (F7); their icons have a limit of their own, and going compact or back is no change of shape.
+ * `measurer`: what measures the width a text needs, in the project's font (the estimate by default).
  */
-export function designFaults(project: Project, compact: CompactPanels = new Map()): string[] {
+export function designFaults(project: Project, compact: CompactPanels = new Map(), measurer: TextMeasurer = estimateMeasurer): string[] {
   const { frame } = project;
+  const measuring = measuringFor(project.theme, measurer);
   const keys = project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
   let before: Seen[] = [];
   let compactBefore: ReadonlySet<string> = NONE;
@@ -185,7 +190,7 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     const seen = seenElements(project, snapshot);
     const compactNow = compact.get(snapshot.id) ?? NONE;
     const shapeExempt = new Set([...compactBefore, ...compactNow]);
-    const faults = [...sizeFaults(name, seen, smallTextIds(snapshot), compactNow), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen, shapeExempt)];
+    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), compactNow), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen, shapeExempt)];
     before = seen;
     compactBefore = compactNow;
     return faults;

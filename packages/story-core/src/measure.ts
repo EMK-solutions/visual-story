@@ -16,9 +16,10 @@ import { lineEms, splitLines } from './verbs/letters';
  * so the estimate gives their numbers exactly. Only `estimateMeasurer` reads it; a real measurer ignores it.
  * - `glyphs`: `textWidth`: letters × an average glyph, with room on both sides, rounded up;
  * - `letters`: the larger of `glyphs` and the letter table with 4% slack, rounded up (`letterWidth`);
- * - `{ slack }`: the letter table × the font size × `slack`, no room, not rounded.
+ * - `{ slack }`: the letter table × the font size × `slack`, no room, not rounded. With `font: 'box'` the font size is
+ *   `textFont(box)` whatever the kind (a fixed `body` too), as the old checks measured every text at its box's font.
  */
-export type EstimateRule = 'glyphs' | 'letters' | { slack: number };
+export type EstimateRule = 'glyphs' | 'letters' | { slack: number; font?: 'box' };
 
 /** A text style resolved for one text: what a measurer needs. Design pixels. */
 export interface MeasureStyle {
@@ -102,7 +103,7 @@ function estimateWidth(text: string, style: MeasureStyle): number {
   const rule = style.estimate;
   if (rule === 'glyphs') return textWidth(text, style.box);
   if (rule === 'letters') return letterWidth(text, style.box);
-  return lineEms(text) * style.size * rule.slack;
+  return lineEms(text) * (rule.font === 'box' ? textFont(style.box) : style.size) * rule.slack;
 }
 
 /** The estimate: today's numbers, from the letter tables and the box height. */

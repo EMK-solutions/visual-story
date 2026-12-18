@@ -18,7 +18,7 @@ The engine places every element itself and stores the result as boxes. A text's 
 | Measurer | Where | Used by | Status |
 |---|---|---|---|
 | Estimate | everywhere | `estimateMeasurer`, today's numbers: the engine's default; the model's checks on the server; the older verbs | `Done` (today's numbers) |
-| Browser | player, lab | stories with areas laid out in the browser, live edits, the drift check | `ToDo` (P3, P4) |
+| Browser | player, lab | stories with areas laid out in the browser (through the seam: `assembleFreeStory(answer, segments, id, { measurer, font })`), live edits, the drift check | `ToDo` (P3, P4) |
 | Server | Node | the model's checks, runners, export, with the same font files | `ToDo` (roadmap) |
 
 The estimate was tuned on Segoe UI. The cut-offs found under Inter are listed in [P1-fonts.md](plans/text-measure/P1-fonts.md#cut-offs-under-inter) and are fixed by the measurer (P2 to P5), not by retuning.
@@ -77,7 +77,7 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 - **`TextMeasurer`**: `lineWidth(text, style)` (the width of the words on one line), `wrap(text, style, maxWidth, maxLines?)` (the words broken into lines) and an `id` (`estimate`, later `canvas`). Synchronous: the same answer for the same arguments.
 - **`MeasureStyle`**: a text style resolved for one text (`measureStyle(kind, font, { box, look }, rule)`): kind, font, font size (from the box through `textFont`, or the kind's fixed size), the weight the font draws (`drawnWeight`), letter spacing and line height from `TEXT_STYLES`.
 - **`Measuring`**: the measurer and the project's font (`measuringFor(theme, measurer?)`: `fontOf(theme)`, Inter when omitted or unknown). It is passed in, never global; `ESTIMATE_MEASURING` (the estimate in Inter) is the default.
-- **`estimateMeasurer`** gives today's numbers exactly. Today's call sites estimate one text in different ways, so each keeps its own rule (`EstimateRule`, read only by the estimate): `glyphs` (`textWidth`: letters × an average glyph, with room), `letters` (`letterWidth`: the larger of that and the letter table with 4% slack), `{ slack }` (the letter table × the font size × the slack). It calls the very primitives the old call sites called, in the same order, so the result is the same number, not a close one. It ignores the font and the weight. `measuredWidth` and `measuredSize` are what `textWidth` and `textSize` give under the estimate.
+- **`estimateMeasurer`** gives today's numbers exactly. Today's call sites estimate one text in different ways, so each keeps its own rule (`EstimateRule`, read only by the estimate): `glyphs` (`textWidth`: letters × an average glyph, with room), `letters` (`letterWidth`: the larger of that and the letter table with 4% slack), `{ slack }` (the letter table × the font size × the slack; with `font: 'box'` the font size is `textFont(box)` whatever the kind, as the compact look and the cut-off check measured a `body` text before the measurer). It calls the very primitives the old call sites called, in the same order, so the result is the same number, not a close one. It ignores the font and the weight. `measuredWidth` and `measuredSize` are what `textWidth` and `textSize` give under the estimate.
 - **`wrapText`** breaks lines greedily for every measurer: white space collapses; a line may end after a space or after a hyphen between two letters (`3-4` does not break); a word wider than the line stays whole and the text `overflows`; lines past `maxLines` are dropped (no "…") and the text overflows. Height: lines × font size × line height.
 
 **Where the measurer goes.** The layout of pictures with areas takes a `Measuring` through its input objects; each function resolves the default (`ESTIMATE_MEASURING`) once and passes it on:
@@ -86,7 +86,9 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 - `PictureContext.measuring` (`resolvePicture`): the needs of `auto` tracks, the contents placed in leaves, the compact look of panels and the size of corner pins;
 - `NeedsInput.measuring` (`contentNeeds`): a text needs one line of the role's height, measured;
 - `PlaceInput.measuring` (`placeContents`): a text alone in a leaf (`loneTextBox`) and texts in cells (`arranged`, `naturalSize`);
-- `compactSize`, `compactChildren`: the label of a compact panel, with the estimate's 8% room as its rule.
+- `compactSize`, `compactChildren`: the label of a compact panel, with the estimate's 8% room as its rule;
+- `assembleFreeStory(answer, segments, id, { measurer, font })`: the layout and the checks of an answer measure with `measurer` (the estimate by default) in `font` (Inter by default). When `font` is given, the assembled project's `theme.font` is set to it (the palette kept), so the player draws the font the layout was measured in; without it the project has no `theme.font`;
+- the checks of a free answer: `freeFaults(…, measurer?)`, `designFaults(project, compact?, measurer?)` (the width a one-line text needs, for the cut-off fault) and `stillFaults(project, measurer?)`, `textOverlapFaults(project, measurer?)` (a lane's title), each in the project's font (`measuringFor(project.theme, measurer)`).
 
 **Still on the estimate in P2** (moved in P5, *Composites on the measurer*, or with the older verbs): composites (cards, groups, lists: their parts are laid out from fixed part boxes); stats (`measureStat`, `withSharedStatWidths`: the stage fits a stat's type into its box with the same estimate, `statFit` in `StatFace`, so both sides move together); diagrams (spec v2's `placeBody`); the natural sizes of styled texts (`TEXT_STYLE_SIZES`); the older verbs (`place`, spec v2, mixed mode's `assembleFreeScene`).
 

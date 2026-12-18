@@ -386,7 +386,7 @@ Everything that does not pass a measurer keeps today's numbers: `assembleFreeSce
 - Commit: `feat(story): the measurer through the layout of pictures with areas (TM P2.3)`
 - Parallel: no
 
-### [ ] P2.4 The measurer in the checks and in `assembleFreeStory`; the project font
+### [x] P2.4 The measurer in the checks and in `assembleFreeStory`; the project font
 
 - Files:
   - `packages/story-core/src/free/design-faults.ts` (change): `designFaults(project, compact = new Map(), measurer: TextMeasurer = estimateMeasurer)`; `sizeFaults` and `neededWidth` as in D3 and D4 (`neededWidth(text, height, kind, look, measuring)`); `CAPTION_LETTERS` stays and becomes the caption's slack.
@@ -433,6 +433,7 @@ Approved by the product owner on 2026-12-18. Deviation 5 is approved as a postpo
 4. **More carriers than listed**: besides `NeedsInput`, `leaf-fit.ts`, `compact.ts`, `design-faults.ts`, `PictureContext` and `assembleFreeStory`, the measurer also goes through `PlaceInput`, `arranged` and `naturalSize` (texts placed in cells), `pinSize`, `expandFreeScene`, `still-faults.ts` (a lane's title) and `freeFaults`. Without them a text in a `row` or `column` would stay estimated.
 5. **Not threaded, on purpose**: stats (`measureStat`, `stat-widths.ts`: the renderer's `statFit` uses the same estimate), composites (cards, groups, lists), styled-text natural sizes, diagrams (spec v2's `placeBody`) and `assembleFreeScene` (mixed mode). D3 gives the reasons.
 6. **`assembleFreeStory`'s `font` also sets `theme.font`** on the assembled project (D5), so the player draws the font the layout was measured in.
+7. **The `{ slack }` rule takes `font: 'box'`** (lead decision, keeps the P2 no-change rule). P2.3 measured the compact panel's label (`compactSize`) with its kind from `textKindOf`, and `{ slack }` multiplied by `style.size`: for a `body` label that was the fixed 30, where the old code used `textFont(66)` (34.32). `EstimateRule` is now `'glyphs' | 'letters' | { slack: number; font?: 'box' }`: with `font: 'box'` the estimate multiplies by `textFont(style.box)` (`lineEms × textFont(box) × slack`, the old order), whatever the kind. `compactSize` and `designFaults`' `neededWidth` (the two call sites that used `textFont(box)`) pass it; a lane's title (fixed 40) does not. For a box kind `textFont(style.box)` is `style.size` computed the same way, so nothing else moves; a real measurer still gets the text's true style. `neededWidth` never measures a `body` text (the cut check skips it), so there it guards the rule rather than fixing a change. Tests in `measure-seam.test.ts`: a compact panel with a `body` label is `329.8608` wide as at 162c0ca; a design check with a `body` text gives the faults it gave at 162c0ca.
 
 ## Review
 
