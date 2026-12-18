@@ -6,13 +6,17 @@ import type { Size } from './arrange';
 import { bareListLayout } from './bare-list';
 import { CHIP_HEIGHT, CHIP_MARGIN, NUMBER_BEFORE_ICON, NUMBER_CORNER, NUMBER_OVER_ICON, NUMBER_ROOM, NUMBER_SIZE, TOP_CHIP, TOP_CHIP_ROOM, UNDER_CHIP_GAP, UNDER_CHIP_ROOM, flagRoomFor } from './card-marks';
 import { CAPTIONED_TEXT, CAPTION_HEIGHT, LABEL_HEIGHT, LABEL_LINE, captionUnderIcon, rowHeight, rowText } from './card-text';
-import { lineEms, splitLines } from './letters';
+import { splitLines } from './letters';
 import { legendSize, mapLayout, mapSize, regionBox, regionLayout } from './map-layout';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
+import { TWO_LINE_BOX, type LookWeight } from '../text-styles';
+import { ESTIMATE_MEASURING, STATEMENT_PADDING, letterWidth, measuredSize, measuredWidth, textWidth, type Measuring } from '../measure';
 
 export { displayName, elementTitle, iconShapeOf, partId, textAlignOf } from './element-parts';
 export { splitLines } from './letters';
+export { STATEMENT_FONT, TWO_LINE_BOX, textFont } from '../text-styles';
+export { textWidth } from '../measure';
 
 /** Room around a group's children and between them, in design pixels at natural size. */
 const GROUP_PADDING = 28;
@@ -40,14 +44,6 @@ const TEXT_STYLE_SIZES: Record<TextStyle, Size> = {
   caption: { width: 560, height: CAPTION_HEIGHT },
   body: { width: 560, height: 120 },
 };
-/** A statement's font is this share of its box height (the player's rule). */
-export const STATEMENT_FONT = 0.52;
-/** The box of a text of two lines is this much higher than that of one line in the same font. */
-export const TWO_LINE_BOX = 1.5;
-/** Average glyph width of a statement, in ems, with room to spare. */
-const STATEMENT_GLYPH = 0.56;
-/** Side padding of a statement, as a share of its height. */
-const STATEMENT_PADDING = 0.4;
 const NONE_HELD: ReadonlySet<string> = new Set();
 /** How far below its place a held child waits, as a share of its own height. */
 export const HELD_DROP = 0.35;
@@ -70,13 +66,13 @@ export interface CompositeLayout {
  * that every child keeps its own natural size. There is no fixed size for a group:
  * it grows with its children, so cards inside it are never squeezed.
  */
-export function naturalSize(element: Element, elements: readonly Element[]): Size {
+export function naturalSize(element: Element, elements: readonly Element[], measuring: Measuring = ESTIMATE_MEASURING): Size {
   const { content } = element;
   if (content.kind === 'text' && content.style) {
     const { width, height } = TEXT_STYLE_SIZES[content.style];
     return { width, height: height * boxLines(content) };
   }
-  if (content.kind === 'text') return content.lines === 2 ? textSize(content.text, kindSpec('text').baseSize.height, 2) : statementSize(content.text);
+  if (content.kind === 'text') return measuredStatement(content.text, content.lines === 2 ? 2 : 1, element.look?.weight, measuring);
   if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content).size;
   if (content.kind === 'map') return mapSize(content);
   if (content.kind === 'legend') return legendSize(element, elements);
@@ -89,6 +85,13 @@ export function naturalSize(element: Element, elements: readonly Element[]): Siz
   return compositeLayout(element, elements).size;
 }
 
+/** A statement's natural size by the measurer: split over two lines, or `statementSize` on one. Composites never pass a measurer, so they stay on the estimate. */
+function measuredStatement(text: string, lines: 1 | 2, look: LookWeight | undefined, measuring: Measuring): Size {
+  const base = kindSpec('text').baseSize;
+  if (lines === 2) return measuredSize(measuring, text, 'statement', base.height, 2, look);
+  return { width: Math.max(base.width, measuredWidth(measuring, text, 'statement', base.height, look)), height: base.height };
+}
+
 /**
  * A statement (unstyled text) reads on one line: its font follows the box height,
  * so the box is at least as wide as the words. Never narrower than the kind's base.
@@ -98,25 +101,12 @@ export function statementSize(text: string): Size {
   return { width: Math.max(base.width, textWidth(text, base.height)), height: base.height };
 }
 
-/** Estimated width of one line of text whose font follows its box `height`, with side padding. */
-export function textWidth(text: string, height: number): number {
-  return Math.ceil(text.length * STATEMENT_FONT * STATEMENT_GLYPH * height + STATEMENT_PADDING * height);
-}
-
-/** Room to spare beside a line measured letter by letter. */
-const LETTER_SLACK = 1.04;
-/** `textWidth`, and more for a line of wide letters such as capitals. Only `place` and storyboard specs measure so: the other verbs keep their sizes. */
-const lineWidth = (text: string, height: number): number => Math.max(textWidth(text, height), Math.ceil((lineEms(text) * LETTER_SLACK * STATEMENT_FONT + STATEMENT_PADDING) * height));
-
 /** The box of a text whose one line is `height` high: the words on one line, or shared out over two. `split`: how they are shared out. */
 export function textSize(text: string, height: number, lines: 1 | 2 = 1, split: typeof splitLines = splitLines): Size {
-  const widthOf = (line: string): number => lineWidth(line, height);
+  const widthOf = (line: string): number => letterWidth(line, height);
   if (lines === 1) return { width: widthOf(text), height };
   return { width: Math.max(...split(text, widthOf).map(widthOf)), height: height * TWO_LINE_BOX };
 }
-
-/** Font size of a text in a box `height` high. */
-export const textFont = (height: number, lines?: 2): number => (height * STATEMENT_FONT) / (lines === 2 ? TWO_LINE_BOX : 1);
 
 /** How many times higher than one line's the box of a text is. */
 const boxLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? TWO_LINE_BOX : 1);

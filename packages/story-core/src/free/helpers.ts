@@ -9,6 +9,7 @@ import type { Box } from '../verbs/arrange';
 import { expandCards, type ScriptElement } from '../verbs/cards';
 import { withChildren } from '../verbs/children';
 import { arranged, readArrange, type KnownSizes } from './arrange';
+import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { expandPanels } from './panel';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
@@ -72,9 +73,9 @@ function expandedElements(scene: Json): Expanded {
  * Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay.
  * The children of a compact panel (F7) take their compact places; the ones it hides wait unseen at their own.
  */
-function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[], compact: ReadonlySet<string> = new Set()): Record<string, ElementState> {
+function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[], compact: ReadonlySet<string> = new Set(), measuring: Measuring = ESTIMATE_MEASURING): Record<string, ElementState> {
   const next = { ...states };
-  const look = compact.size === 0 ? null : compactChildren(compact, elements);
+  const look = compact.size === 0 ? null : compactChildren(compact, elements, measuring);
   for (const element of elements) {
     const place = look?.places.get(element.id) ?? places.get(element.id);
     if (!place || element.parentId === undefined || !next[element.parentId]) continue;
@@ -96,9 +97,9 @@ interface Chain {
  * The picture of a snapshot with areas, and the fields that meet them (D2, D10), as the P2 readers read them.
  * Without areas a string `reveal` is left as it is: the readers ignore it, as before (a `build` beside it still reveals).
  */
-function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: string): { source: Json; picture: ResolvedPicture | null; faults: string[] } {
+function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: string, measuring: Measuring): { source: Json; picture: ResolvedPicture | null; faults: string[] } {
   const { before, drawn, texts } = chain;
-  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, drawn, ...(before ? { before } : {}), ...(texts ? { texts } : {}) });
+  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, drawn, measuring, ...(before ? { before } : {}), ...(texts ? { texts } : {}) });
   const hasContents = snapshot.contents !== undefined && snapshot.contents !== null;
   const missing = picture === null && hasContents ? [`${where}: "contents" needs "areas": name the areas of the picture first.`] : [];
   if (picture === null && snapshot.walkthrough !== undefined) missing.push(`${where}: walkthrough needs areas: an aside or a nav for the items.`);
@@ -113,10 +114,10 @@ function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: stri
   return { source: picture.faults.length > 0 ? source : { ...source, reveal: { steps: oneByOneSteps(picture, before) } }, picture, faults };
 }
 
-function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain): ExpandedSnapshot {
+function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain, measuring: Measuring): ExpandedSnapshot {
   const { elements, places, sizes } = expanded;
   const where = `Snapshot "${String(snapshot.id)}"`;
-  const areas = withAreas(snapshot, expanded, chain, where);
+  const areas = withAreas(snapshot, expanded, chain, where, measuring);
   const { source, picture: area } = areas;
   const arrange = readArrange(source.arrange, where, known);
   const read = readRenamedField(source, 'reveal', where);
@@ -131,7 +132,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const specs = arrange.specs;
   const base = (shown?: ReadonlySet<string>): Record<string, ElementState> => (area ? { ...states, ...withExplicitBoxes(states, area.boxes(shown)) } : states);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes)), places, elements, area?.compact)),
+    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring)), places, elements, area?.compact, measuring)),
     ...area?.drawn.states,
   });
   const whole = picture();
@@ -174,7 +175,9 @@ function withVersions(expanded: Expanded, scene: Json): { expanded: Expanded; ve
   return { expanded: { ...expanded, elements }, versions };
 }
 
-export function expandFreeScene(scene: Json): ExpandedScene {
+/** A free scene with its helpers turned into plain project parts. `measuring`: the measurer and font its texts are laid out with (omitted: the estimate). */
+export function expandFreeScene(scene: Json, options: { measuring?: Measuring } = {}): ExpandedScene {
+  const measuring = options.measuring ?? ESTIMATE_MEASURING;
   // Fields the engine does not read are faults: a field of spec v3 written in the wrong place, or misspelled.
   const fields = unknownFieldFaults(scene);
   const read = expandedElements(scene);
@@ -194,7 +197,7 @@ export function expandFreeScene(scene: Json): ExpandedScene {
   // D9: the chain of pictures with areas follows the written order; a picture without areas breaks it.
   let before: ResolvedPicture | undefined;
   for (const snapshot of list(scene.snapshots)) {
-    const one = expandSnapshot(snapshot, expanded, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)) });
+    const one = expandSnapshot(snapshot, expanded, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)) }, measuring);
     faults.push(...one.faults);
     snapshots.push(...one.pictures);
     done.set(String(snapshot.id), one);

@@ -1,3 +1,5 @@
+import { DEFAULT_FONT_ID, isFontId, withFont, type FontId } from '../fonts';
+import { estimateMeasurer, type Measuring, type TextMeasurer } from '../measure';
 import { answerShapeFaults, assembleFreeProject, type FreeSceneAssembly } from './assemble';
 import { freeFaults, type FreeSegment } from './faults';
 import { compactPanels, expandFreeScene } from './helpers';
@@ -8,6 +10,13 @@ import { compactPanels, expandFreeScene } from './helpers';
  * a scene boundary and an element moves from one scene into the next; the beats are then grouped back
  * into the scenes the answer wrote.
  */
+
+/** How `assembleFreeStory` measures texts: the measurer (the estimate by default) and the project's font (Inter by default). */
+export interface FreeStoryOptions {
+  measurer?: TextMeasurer;
+  /** The font the layout is measured in; when given, the assembled project is drawn in it (`theme.font`). */
+  font?: FontId;
+}
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -82,9 +91,14 @@ function regrouped(scenes: readonly StoryScene[], beats: readonly Json[]): Json[
 /**
  * A whole free answer with several story scenes as one checked project: one element set, the
  * pictures expanded in written order (areas kept across scene boundaries), the beats grouped back
- * into their scenes. Returns `{ project: null, faults }` when it cannot be built.
+ * into their scenes. Returns `{ project: null, faults }` when it cannot be built. `options`: the measurer the layout and the
+ * checks measure texts with (the estimate by default) and the font they measure in (Inter by default; when given, the
+ * project's `theme.font` is set to it, the palette kept; a font outside the catalogue counts as none).
  */
-export function assembleFreeStory(answer: unknown, segments: readonly FreeSegment[], id: string): FreeSceneAssembly {
+export function assembleFreeStory(answer: unknown, segments: readonly FreeSegment[], id: string, options: FreeStoryOptions = {}): FreeSceneAssembly {
+  /** A font outside the catalogue (untyped callers) counts as none. */
+  const font = isFontId(options.font) ? options.font : undefined;
+  const measuring: Measuring = { measurer: options.measurer ?? estimateMeasurer, font: font ?? DEFAULT_FONT_ID };
   const shape = answerShapeFaults(answer);
   if (shape.length > 0 || !isRecord(answer)) return { project: null, faults: shape };
   const read = storyScenes(answer.scenes);
@@ -95,7 +109,7 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
     transitions: answer.transitions,
     beats: read.beats,
     ...(isRecord(answer.templates) ? { templates: answer.templates } : {}),
-  });
+  }, { measuring });
   if (faults.length > 0) return { project: null, faults };
   const piece = {
     elements: scene.elements,
@@ -107,5 +121,6 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   };
   const assembled = assembleFreeProject(piece, segments, id);
   if (!assembled.ok) return { project: null, faults: assembled.faults };
-  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed), compactPanels(compact)) };
+  const project = font === undefined ? assembled.project : withFont(assembled.project, font);
+  return { project, faults: freeFaults(project, segments, new Set(choreographed), compactPanels(compact), measuring.measurer) };
 }

@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
-import type { IconShape, SlotContent, TextAlign } from '@visual-flow/story-core';
+import { TEXT_STYLES, textWeight, type IconShape, type SlotContent, type TextAlign } from '@visual-flow/story-core';
 import { ChipFace } from './ChipFace';
 import { IconGlyph } from './IconGlyph';
 import { StatFace } from './StatFace';
 import { INK } from './theme';
 
-/** Room for the tails of g, p and y, which the clipped box of a title would cut off. The same above keeps the line in the middle. */
-export const DESCENDERS = 0.12;
 /**
  * The colour of the stage around the words, so that a label reads on quiet land, on every colour
  * of a region and over the sea. Around light words: close and then wide. Around dark words a wide
@@ -128,8 +126,8 @@ export function SlotFace({
   }
   if (content.kind === 'lane') {
     return (
-      <div style={{ width: '100%', height: '100%', padding: 36, boxSizing: 'border-box' }}>
-        <span style={{ fontSize: 40, fontWeight: 650, color: '#e2e8f0' }}>{content.title}</span>
+      <div style={{ width: '100%', height: '100%', padding: TEXT_STYLES.lane.inset, boxSizing: 'border-box' }}>
+        <span style={{ fontSize: TEXT_STYLES.lane.size, fontWeight: TEXT_STYLES.lane.weight, color: '#e2e8f0' }}>{content.title}</span>
       </div>
     );
   }
@@ -141,16 +139,17 @@ export function SlotFace({
   if (content.kind === 'chip') return <ChipFace content={content} ink={chipInk} height={height} />;
   if (content.kind === 'text' && (content.style === 'title' || content.style === 'caption')) {
     const isCaption = content.style === 'caption';
+    const kind = isCaption ? 'caption' : 'title';
     return (
       <span
         style={{
           ...(slide === undefined ? { width: '100%' } : { maxWidth: '100%', boxSizing: 'border-box' as const, position: 'relative' as const, left: `${slide * 50}%`, transform: `translateX(${slide * -50}%)` }),
           fontSize: 'inherit',
-          fontWeight: weight === 'bold' ? 750 : weight === 'regular' ? 450 : isCaption ? 500 : 700,
+          fontWeight: textWeight(kind, weight),
           color: isCaption ? `color-mix(in srgb, ${ink} ${CAPTION_INK}%, transparent)` : ink,
           textAlign: align,
-          lineHeight: 1.15,
-          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${DESCENDERS}em 0` }),
+          lineHeight: TEXT_STYLES[kind].lineHeight,
+          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${TEXT_STYLES[kind].descenders}em 0` }),
           // Not clipped: the halo is larger than the words.
           ...(haloColor ? { textShadow: haloStrength > 0 ? halo(haloColor, haloAround, haloStrength) : undefined, overflow: 'visible' } : {}),
         }}
@@ -162,14 +161,14 @@ export function SlotFace({
   }
   if (content.kind === 'text' && content.style === 'body') {
     return (
-      <span style={{ width: '100%', fontSize: 30, lineHeight: 1.35, color: muted, textAlign: align }}>
+      <span style={{ width: '100%', fontSize: TEXT_STYLES.body.size, fontWeight: TEXT_STYLES.body.weight, lineHeight: TEXT_STYLES.body.lineHeight, color: muted, textAlign: align }}>
         <TypedText text={content.text} letters={letters} />
       </span>
     );
   }
   if (content.kind === 'text') {
     return (
-      <span style={{ fontSize: 'inherit', fontWeight: weight === 'bold' ? 750 : weight === 'regular' ? 450 : 650, color: ink, textAlign: 'center', lineHeight: 1.15, ...(content.lines === 2 ? { textWrap: 'balance' as const } : {}) }}>
+      <span style={{ fontSize: 'inherit', fontWeight: textWeight('statement', weight), color: ink, textAlign: 'center', lineHeight: TEXT_STYLES.statement.lineHeight, ...(content.lines === 2 ? { textWrap: 'balance' as const } : {}) }}>
         <TypedText text={content.text} letters={letters} />
       </span>
     );

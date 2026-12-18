@@ -3,6 +3,7 @@ import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
 import { readRenamedField } from '../free/aliases';
 import { naturalSize } from '../verbs/children';
+import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { compactIds, compactSize, type CompactHistory } from './compact';
 import { idsOf, placeContents } from './contents';
 import { withKept, without } from './continuity';
@@ -33,6 +34,8 @@ export interface PictureContext {
   drawn?: ReadonlyMap<string, Element>;
   /** The version of each text whose words this picture changes (`texts`, F10), by the text's id. */
   texts?: Readonly<Record<string, string>>;
+  /** The measurer and font the texts of the picture are measured with (needs, cells, compact panels, pins); omitted: the estimate. */
+  measuring?: Measuring;
 }
 
 export interface ResolvedPicture {
@@ -157,14 +160,14 @@ const leavesOf = (contents: Readonly<Record<string, AreaContents>>): Map<string,
   new Map(Object.entries(contents).flatMap(([leaf, entry]) => idsOf(entry).map((id) => [id, leaf] as const)));
 
 /** The sizes with the compact panels at their compact size (F7), and the compact ids that have one. */
-function compactSizes(input: { leafOf: ReadonlyMap<string, string>; roles: Readonly<Record<string, AreaRole>>; before?: ResolvedPicture; pinned: ReadonlySet<string> }, context: PictureContext) {
+function compactSizes(input: { leafOf: ReadonlyMap<string, string>; roles: Readonly<Record<string, AreaRole>>; before?: ResolvedPicture; pinned: ReadonlySet<string> }, context: PictureContext, measuring: Measuring) {
   const { elements, sizes } = context;
   const candidates = compactIds(input.leafOf, (leaf) => input.roles[leaf] ?? 'section', input.before?.history, input.pinned, sizes);
   const next = new Map(sizes);
   const compact = new Set<string>();
   for (const id of candidates) {
     const panel = elements.find((element) => element.id === id);
-    const look = panel === undefined ? null : compactSize(panel, elements);
+    const look = panel === undefined ? null : compactSize(panel, elements, measuring);
     if (look === null) continue;
     next.set(id, look.size);
     compact.add(id);
@@ -176,9 +179,9 @@ function compactSizes(input: { leafOf: ReadonlyMap<string, string>; roles: Reado
 const PIN_HEIGHT = 110;
 
 /** The size a corner pin takes, design pixels: its known (or compact) size, else its natural one, 110 high at its own proportions. */
-function pinSize(id: string, sizes: KnownSizes, elements: readonly Element[]): { width: number; height: number } {
+function pinSize(id: string, sizes: KnownSizes, elements: readonly Element[], measuring: Measuring): { width: number; height: number } {
   const element = elements.find((each) => each.id === id);
-  const own = sizes.get(id) ?? (element === undefined ? { width: PIN_HEIGHT, height: PIN_HEIGHT } : naturalSize(element, elements));
+  const own = sizes.get(id) ?? (element === undefined ? { width: PIN_HEIGHT, height: PIN_HEIGHT } : naturalSize(element, elements, measuring));
   return own.height > 0 ? { width: (own.width * PIN_HEIGHT) / own.height, height: PIN_HEIGHT } : { width: PIN_HEIGHT, height: PIN_HEIGHT };
 }
 /** The contents of a picture before they are measured: presets, D8 and the title morph applied. */
@@ -193,18 +196,19 @@ type InEffect = ReturnType<typeof contentsInEffect>;
 /** The areas measured and the contents placed in them, the corner pins, and what the engine draws. */
 function measuredPicture(snapshot: Json, tree: AreaTree, kept: InEffect, context: PictureContext, where: string) {
   const { frame, elements } = context;
+  const measuring = context.measuring ?? ESTIMATE_MEASURING;
   const view = isBox(snapshot.camera) ? snapshot.camera : { x: 0, y: 0, width: frame.designWidth, height: frame.designHeight };
   const unit = view.width / frame.designWidth;
   const pinned = new Set([...kept.leafPins, ...Object.keys(kept.pins)]);
-  const { sizes, compact } = compactSizes({ leafOf: leavesOf(kept.contents), roles: tree.roles, pinned, ...(context.before ? { before: context.before } : {}) }, context);
+  const { sizes, compact } = compactSizes({ leafOf: leavesOf(kept.contents), roles: tree.roles, pinned, ...(context.before ? { before: context.before } : {}) }, context, measuring);
   const levels = new Map([...tree.byName].map(([name, node]) => [name, node.level]));
-  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), levels, elements, sizes, unit, compact }), where);
+  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), levels, elements, sizes, unit, compact, measuring }), where);
   const measured = measure(kept.contents);
   const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
   const layout = contents === kept.contents ? measured : measure(contents);
-  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, compact, ...(shown ? { shown } : {}) });
+  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, compact, measuring, ...(shown ? { shown } : {}) });
   const placement = place();
-  const corner = cornerBoxes(kept.pins, view, unit, (each) => pinSize(each, sizes, elements));
+  const corner = cornerBoxes(kept.pins, view, unit, (each) => pinSize(each, sizes, elements, measuring));
   const drawn = withLines(drawnParts(tree, layout, kept.show, unit, context.drawn), placement.lines);
   const names = new Set(elements.map((element) => element.id));
   const reserved = drawn.elements.filter((element) => names.has(element.id)).map((element) => `${where}: "${element.id}" is a name the engine uses for areas; rename the element.`);

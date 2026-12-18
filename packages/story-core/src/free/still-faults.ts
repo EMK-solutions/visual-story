@@ -1,5 +1,6 @@
+import { estimateMeasurer, measureStyle, measuringFor, type Measuring, type TextMeasurer } from '../measure';
+import { TEXT_STYLES } from '../text-styles';
 import type { Element, Project, Snapshot } from '../types';
-import { lineEms } from '../verbs/letters';
 import { seenElements } from './design-faults';
 
 /**
@@ -11,8 +12,6 @@ import { seenElements } from './design-faults';
 const CAMERA_SHAPE_TOLERANCE = 1;
 /** Two boxes overlap when they share more than this share of the smaller one. */
 const TEXT_OVERLAP_SHARE = 0.2;
-/** A lane draws its title in its top left corner (`SlotFace`): padding, letter size and line height, in the lane's units. */
-const LANE_LABEL = { padding: 36, font: 40, lineHeight: 1.2 } as const;
 
 interface Box {
   x: number;
@@ -59,8 +58,8 @@ interface Mark {
   box: Box;
 }
 
-/** The texts and icons a still shows, with their boxes as seen: a lane's title counts as a text of the lane. */
-function marksOf(project: Project, snapshot: Snapshot): Mark[] {
+/** The texts and icons a still shows, with their boxes as seen: a lane's title counts as a text of the lane, measured by `measuring`. */
+function marksOf(project: Project, snapshot: Snapshot, measuring: Measuring): Mark[] {
   const camera = snapshot.camera ?? { x: 0, y: 0, width: project.frame.designWidth, height: project.frame.designHeight };
   const scale = project.frame.designWidth / camera.width;
   return seenElements(project, snapshot).flatMap(({ element, box }): Mark[] => {
@@ -68,20 +67,23 @@ function marksOf(project: Project, snapshot: Snapshot): Mark[] {
     if (content.kind === 'text') return [{ id: element.id, isText: true, box }];
     if (content.kind === 'icon') return [{ id: element.id, isText: false, box }];
     if (content.kind !== 'lane') return [];
-    const pad = LANE_LABEL.padding * scale;
-    const label = { x: box.x + pad, y: box.y + pad, width: lineEms(content.title) * LANE_LABEL.font * scale, height: LANE_LABEL.font * LANE_LABEL.lineHeight * scale };
+    // A lane draws its title in its top left corner (`TEXT_STYLES.lane`: inset, letter size and line height, in the lane's units).
+    const pad = TEXT_STYLES.lane.inset * scale;
+    const width = measuring.measurer.lineWidth(content.title, measureStyle('lane', measuring.font, {}, { slack: 1 })) * scale;
+    const label = { x: box.x + pad, y: box.y + pad, width, height: TEXT_STYLES.lane.size * TEXT_STYLES.lane.lineHeight * scale };
     return [{ id: element.id, isText: true, box: label }];
   });
 }
 
 /**
  * A text that covers more than 20% of the smaller box of another seen text or icon, in any still (key or interim). Two parts of one
- * panel, and a part and its parent, do not count.
+ * panel, and a part and its parent, do not count. `measurer`: what measures a lane's title, in the project's font (the estimate by default).
  */
-export function textOverlapFaults(project: Project): string[] {
+export function textOverlapFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
   const byId = new Map(project.story.elements.map((element) => [element.id, element]));
+  const measuring = measuringFor(project.theme, measurer);
   return project.story.snapshots.flatMap((snapshot) => {
-    const marks = marksOf(project, snapshot);
+    const marks = marksOf(project, snapshot, measuring);
     return marks.flatMap((first, index) =>
       marks.slice(index + 1).flatMap((second) => {
         if ((!first.isText && !second.isText) || isFamily(byId, first.id, second.id)) return [];
@@ -91,7 +93,7 @@ export function textOverlapFaults(project: Project): string[] {
   });
 }
 
-/** The faults of every still: camera shape, then texts that overlap. */
-export function stillFaults(project: Project): string[] {
-  return [...cameraShapeFaults(project), ...textOverlapFaults(project)];
+/** The faults of every still: camera shape, then texts that overlap (lane titles measured by `measurer`). */
+export function stillFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
+  return [...cameraShapeFaults(project), ...textOverlapFaults(project, measurer)];
 }

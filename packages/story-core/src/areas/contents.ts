@@ -1,6 +1,7 @@
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { arranged, type ArrangeLayout, type KnownSizes } from '../free/arrange';
+import type { Measuring } from '../measure';
 import { insetBox, loneTextBox, packedBoxes, sharedPackedSizes, type LineAlign, type PackedEntry } from './leaf-fit';
 import { diagramBoxes, diagramIds, type DiagramLine } from './diagram';
 import { isDiagramContents, isFreeContents, type AreaContents, type ArrangedContents, type FreeContents, type ResolvedArea } from './types';
@@ -44,6 +45,8 @@ export interface PlaceInput {
   shown?: ReadonlySet<string>;
   /** Panels in their compact look (F7): one row high, they never grow past their size (`sizes`) in a cell. */
   compact?: ReadonlySet<string>;
+  /** The measurer and font texts are measured with (a lone text, texts in cells); omitted: the estimate. */
+  measuring?: Measuring;
 }
 
 /** The ids an entry places: an arrangement's `ids`, the keys of `free`, a diagram's ids in reading order. */
@@ -101,7 +104,7 @@ function loneText({ leaf, entry, input }: LeafInput, layout: ArrangeLayout, area
   const element = input.elements.find((each) => each.id === id);
   // A title card: a text alone in a main leaf that is the whole view.
   const isTitleCard = leaf.role === 'main' && input.leaves.filter((each) => each.isLeaf).length === 1;
-  const box = element === undefined ? null : loneTextBox(element, area, leaf.role, input.unit, leaf.level, isTitleCard);
+  const box = element === undefined ? null : loneTextBox(element, area, leaf.role, input.unit, leaf.level, isTitleCard, input.measuring);
   return box === null ? null : { [id]: box };
 }
 
@@ -124,7 +127,7 @@ function arrangedBoxes(one: LeafInput): { boxes: Record<string, Box>; packed?: P
     ...(align === undefined ? {} : { align }),
     ...(entry.fit === undefined ? {} : { fit: entry.fit }),
   };
-  const boxes = cappedBoxes(boxesOf(arranged({}, [spec], input.elements, input.shown, input.sizes), entry.ids), input);
+  const boxes = cappedBoxes(boxesOf(arranged({}, [spec], input.elements, input.shown, input.sizes, input.measuring), entry.ids), input);
   if (!isLine || align === undefined) return { boxes };
   return { boxes: packedBoxes(boxes, entry.ids, area, layout, align, gap), packed: { leaf, entry, layout, area, gap } };
 }
@@ -142,7 +145,7 @@ function stackBoxes({ leaf, entry, input }: LeafInput): { boxes: Record<string, 
     const cell = { x: leaf.box.x + index * offset, y: leaf.box.y + index * offset, width, height };
     const align = cellAlign(entry.align);
     const spec = { ids: [id], layout: 'center' as const, area: cell, ...(align === undefined ? {} : { align }), ...(entry.fit === undefined ? {} : { fit: entry.fit }) };
-    return boxesOf(arranged({}, [spec], input.elements, undefined, input.sizes), [id]);
+    return boxesOf(arranged({}, [spec], input.elements, undefined, input.sizes, input.measuring), [id]);
   });
   return { boxes: Object.assign({}, ...boxes) as Record<string, Box> };
 }

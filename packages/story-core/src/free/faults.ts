@@ -1,3 +1,4 @@
+import { estimateMeasurer, type TextMeasurer } from '../measure';
 import type { Project } from '../types';
 import { pictureIssues } from '../lint';
 import { describeMotionIssue, motionIssues, silences } from '../motion-lint';
@@ -98,9 +99,16 @@ function silenceFaults(project: Project): string[] {
 
 /**
  * Plain-English faults of an assembled project, one line each, most important first, at most `MAX_FAULTS`.
- * `compact`: the panels each picture draws in the compact look (F7), for the design checks.
+ * `compact`: the panels each picture draws in the compact look (F7), for the design checks. `measurer`: what the design
+ * and still checks measure texts with, in the project's font (the estimate by default).
  */
-export function freeFaults(project: Project, segments: readonly FreeSegment[], choreographed: ReadonlySet<string> = new Set(), compact: CompactPanels = new Map()): string[] {
-  const found = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project, compact), ...stillFaults(project), ...areaFaults(project), ...motionFaults(project, choreographed), ...silenceFaults(project)];
+export function freeFaults(
+  project: Project,
+  segments: readonly FreeSegment[],
+  choreographed: ReadonlySet<string> = new Set(),
+  compact: CompactPanels = new Map(),
+  measurer: TextMeasurer = estimateMeasurer,
+): string[] {
+  const found = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project, compact, measurer), ...stillFaults(project, measurer), ...areaFaults(project), ...motionFaults(project, choreographed), ...silenceFaults(project)];
   return found.length <= MAX_FAULTS ? found : [...found.slice(0, MAX_FAULTS - 1), `... and ${found.length - MAX_FAULTS + 1} more faults.`];
 }

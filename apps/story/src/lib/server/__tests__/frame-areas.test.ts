@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ROLE_FACTS, cameraOrFrame, resolveWorldStates, resolveTimeline, stateAt, storyLines, toView, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
+import { ROLE_FACTS, assembleFreeStory, cameraOrFrame, estimateMeasurer, resolveWorldStates, resolveTimeline, stateAt, storyLines, toView, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
 import { DEMO_STORIES } from '@/components/demo-stories';
 import { FRAME_AREA_IDS, FRAME_AREA_PROJECTS, FRAME_AREA_STORIES, frameAreaStory, type FrameAreaId } from '@/components/frame-area-demos';
 import { PLAYER_SECTIONS } from '@/components/player-sections';
@@ -231,6 +231,15 @@ describe.each(FRAME_AREA_IDS)('frame-area story %s', (id) => {
     expect(faults).toEqual([]);
     expect(project).not.toBeNull();
     expect(JSON.parse(JSON.stringify(project))).toEqual(FRAME_AREA_PROJECTS[id]);
+  });
+
+  it('assembles the same project with the estimate passed in (TM P2)', async () => {
+    const { answer, segments } = await compile(id);
+    const stored = FRAME_AREA_PROJECTS[id] as Json & { theme?: Json };
+    const passed = assembleFreeStory(answer, segments, id, { measurer: estimateMeasurer });
+    expect(JSON.parse(JSON.stringify(passed.project))).toEqual(stored);
+    const inInter = assembleFreeStory(answer, segments, id, { measurer: estimateMeasurer, font: 'inter' });
+    expect(JSON.parse(JSON.stringify(inInter.project))).toEqual({ ...stored, theme: { ...(stored.theme ?? { palette: {} }), font: 'inter' } });
   });
 
   it('speaks its words (its own file or its gallery pattern\'s), in order', async () => {

@@ -35,6 +35,7 @@ import {
   stageBackground,
   stageLook,
   type Camera,
+  DESCENDERS,
   type Element,
   pictureHalf,
   type ElementState,
@@ -58,7 +59,7 @@ import { MarkerFace } from './MarkerFace';
 import { PhotoTimeProvider } from './PhotoFill';
 import { readyPhoto } from './photos';
 import { MapRegionFace, type ShownFlag } from './MapRegionFace';
-import { DESCENDERS, SlotFace, type Plate } from './SlotFace';
+import { SlotFace, type Plate } from './SlotFace';
 import { paperLook } from './paper-look';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';

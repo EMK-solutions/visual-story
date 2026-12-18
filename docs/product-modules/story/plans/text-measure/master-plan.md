@@ -77,7 +77,7 @@ Steps:
 - P0.2 Module doc `docs/product-modules/story/text-and-fonts.md` (Status), roadmap rows (TM; *Server measurer*; *Font pairs and uploads*), feature map row in `AGENTS.md`, this plan
 
 ### P1 — Project fonts
-- Status: in review · Phase file: `P1-fonts.md`
+- Status: done (#67) · Phase file: `P1-fonts.md`
 - Delivery: branch `feat/text-measure-p1`, PR "feat(story): project fonts (TM P1)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions:
@@ -91,15 +91,16 @@ Steps:
 - P1.4 Check of cut-offs under Inter on the key frames, listed in the phase file (docs only)
 
 ### P2 — Measurer seam in story-core
-- Status: todo · Phase file: `P2-seam.md`
+- Status: in review · Phase file: `P2-seam.md`
 - Delivery: branch `feat/text-measure-p2`, PR "feat(story): text measurer seam (TM P2)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
 Steps:
-- P2.1 `text-styles.ts`: one table of text styles (statement, title, caption, body, label: font size from the box via `textFont`, weight, letter spacing, padding), taken out of `Stage.tsx`, so the renderer and the measurer read the same numbers
-- P2.2 `measure.ts`: `interface TextMeasurer { id; lineWidth(text, style): number; wrap(text, style, maxWidth, maxLines?): { lines; width; height; overflows } }`, synchronous. `estimateMeasurer` gives today's numbers exactly (`textWidth`, `textSize`, `lineEms`)
-- P2.3 Pass the measurer through the areas path: `NeedsInput` (`areas/needs.ts`), `leaf-fit.ts`, `compact.ts`, `free/design-faults.ts`, `PictureContext` (`areas/picture.ts`), `assembleFreeStory(..., { measurer, font })`. Default: the estimate. `replay.test.ts` and the frame-areas tests show no change
+- P2.1 `text-styles.ts`: one table of text styles (statement, title, caption, body, lane) taken from `SlotFace.tsx` and `LabelGhost.tsx`; `textFont` moves there; the renderer reads it
+- P2.2 `measure.ts`: `TextMeasurer` (`id`, `lineWidth`, `wrap`), `estimateMeasurer` giving today's numbers exactly, checked against the old functions
+- P2.3 The measurer through the layout of pictures with areas (needs, leaf fit, compact panels, arrangements, pins, `expandFreeScene`)
+- P2.4 The measurer through the checks (design, still and free faults) and `assembleFreeStory(..., { measurer, font })`; the font option sets `theme.font`. Stats, cards, groups, lists, styled texts and diagrams stay on the estimate until P5
 
 ### P3 — Browser measurer
 - Status: todo · Phase file: `P3-browser.md`
@@ -123,9 +124,22 @@ Steps:
 - P4.2 Player switch: *Layout: stored | measured here*
 - P4.3 Drift check (dev): each drawn text is compared with its box (overflow, slack) and the list is shown in `FrameInspector`
 
-### P5 — Heights from content, and overflow
-- Status: todo · Phase file: `P5-overflow.md`
-- Delivery: branch `feat/text-measure-p5`, PR "feat(story): content heights and text overflow (TM P5)"
+### P5 — Composites on the measurer
+- Status: todo · Phase file: `P5-composites.md`
+- Delivery: branch `feat/text-measure-p5`, PR "feat(story): composites on the measurer (TM P5)"
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+The sizes P2 leaves on the estimate move onto the measurer, so a story with areas is measured as a whole (product owner, 2026-12-18: postponed from P2, not out of scope).
+
+Steps:
+- P5.1 Stats: the engine's `measureStat` and `stat-widths.ts` and the player's `statFit` move together onto the measurer
+- P5.2 Cards, groups and lists: `naturalSize` of composites and the natural sizes of styled texts from the measurer; an unknown text style there gives the validation fault instead of a crash (P2 review round 2)
+- P5.3 Diagrams in areas: their texts measured (the spec v2 `placeBody` they use takes the measurer on this path)
+
+### P6 — Heights from content, and overflow
+- Status: todo · Phase file: `P6-overflow.md`
+- Delivery: branch `feat/text-measure-p6`, PR "feat(story): content heights and text overflow (TM P6)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
   1. What happens when text overflows, by role. Options:
@@ -136,30 +150,30 @@ Steps:
      Recommended: A (titles stay whole; the model still learns about cut-off text)
 
 Steps:
-- P5.1 Height for a width: `body` and two-line texts take their height from `wrap`, so `auto` rows and panels fit their content
-- P5.2 A text-overflow fault in `free/still-faults.ts`, from the measurer
-- P5.3 The policy by role (shrink, cut, fault) in `areas/`, with tests
+- P6.1 Height for a width: `body` and two-line texts take their height from `wrap`, so `auto` rows and panels fit their content
+- P6.2 A text-overflow fault in `free/still-faults.ts`, from the measurer
+- P6.3 The policy by role (shrink, cut, fault) in `areas/`, with tests
 
-### P6 — Live text edits in the lab
-- Status: todo · Phase file: `P6-live-edit.md`
-- Delivery: branch `feat/text-measure-p6`, PR "feat(story): live text edits in the lab (TM P6)"
+### P7 — Live text edits in the lab
+- Status: todo · Phase file: `P7-live-edit.md`
+- Delivery: branch `feat/text-measure-p7`, PR "feat(story): live text edits in the lab (TM P7)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P6.1 Edit an element's text in `FrameInspector` (or on the stage). The answer is assembled again in the browser, with a short debounce, and the picture reflows. Edits stay in localStorage, a prototype for M5
-- P6.2 Time a full assembly per edit in the preview (target: under 50 ms for a reference story); preview step before the commit
+- P7.1 Edit an element's text in `FrameInspector` (or on the stage). The answer is assembled again in the browser, with a short debounce, and the picture reflows. Edits stay in localStorage, a prototype for M5
+- P7.2 Time a full assembly per edit in the preview (target: under 50 ms for a reference story); preview step before the commit
 
-### P7 — Reflow to other aspect ratios
-- Status: todo · Phase file: `P7-reflow.md`
-- Delivery: branch `feat/text-measure-p7`, PR "feat(story): reflow to other aspect ratios (TM P7)"
+### P8 — Reflow to other aspect ratios
+- Status: todo · Phase file: `P8-reflow.md`
+- Delivery: branch `feat/text-measure-p8`, PR "feat(story): reflow to other aspect ratios (TM P8)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
   1. Which ratios. Options: A 16:9, 9:16, 1:1, 4:5; B 16:9 and 9:16 only. Recommended: A
 
 Steps:
-- P7.1 Assembly for a given frame (`Project.frame`): areas are laid out again in the new view, cameras are scaled to it, free pictures are scaled and get a fault when they no longer fit
-- P7.2 Player switch for the ratio, and a contact sheet of the reference stories in each ratio
+- P8.1 Assembly for a given frame (`Project.frame`): areas are laid out again in the new view, cameras are scaled to it, free pictures are scaled and get a fault when they no longer fit
+- P8.2 Player switch for the ratio, and a contact sheet of the reference stories in each ratio
 
 ## Roadmap (not in this plan)
 
@@ -168,12 +182,12 @@ Steps:
   - real metrics in the model's checks, the batch runs and video export;
   - the browser check from P4.3 calibrates it.
 - **Font pairs** (heading and body), and **uploaded fonts** (R2, licence check).
-- **The older verbs** move onto the measurer.
+- **The older verbs** (`place`, spec v2 outside areas, mixed mode `assembleFreeScene`) move onto the measurer.
 
 ## Verification
 
-- `pnpm check` on every phase; `replay.test.ts` and `areas-*.test.ts` show no change until P5 changes behaviour on purpose.
-- Browser preview (`pnpm dev:story`, `/` *Frame areas* section): fonts load, the measured layout matches the drawn one (P3.3, P4.3), editing a text reflows live (P6), the switch between ratios works (P7). Screenshots go into each phase file.
+- `pnpm check` on every phase; `replay.test.ts` and `areas-*.test.ts` show no change until P6 changes behaviour on purpose.
+- Browser preview (`pnpm dev:story`, `/` *Frame areas* section): fonts load, the measured layout matches the drawn one (P3.3, P4.3), editing a text reflows live (P7), the switch between ratios works (P8). Screenshots go into each phase file.
 
 ## Open questions
 
@@ -186,3 +200,7 @@ none
 - 2026-12-18 P1 in progress: phase file by the planner
 - 2026-12-18 P1 phase file written; five deviations accepted (P1.3 split, app font, stills wait for fonts, warning not error, screenshots described)
 - 2026-12-18 P1 in review: steps d7690fb, 4403ce5, 82016d1, f3b1522; review round 1: 1 blocking + 7 nits fixed in 630b4a2; round 2 clean
+- 2026-12-18 P1 done: PR #67 merged after green CI
+- 2026-12-18 P2 in progress: phase file by the planner
+- 2026-12-18 P2 phase file written; six deviations approved; stats, cards, groups, lists, styled texts and diagrams postponed to a new P5 (*Composites on the measurer*); later phases renumbered P6 to P8
+- 2026-12-18 P2 in review: steps b81ae7c, 162c0ca, 520dd02, 28dab99; round 1: 1 blocking + 4 nits fixed in 9ecd174; round 2: no blocking, one-line nits fixed in the status commit, an older `naturalSize` crash moved to P5.2
