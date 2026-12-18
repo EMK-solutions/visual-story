@@ -269,7 +269,7 @@ Scripts: `../../scripts/uc-map-<nnn>.script.json`. `demo-stories.ts` adds `| Map
 - Acceptance: tests and typecheck green.
 - Parallel: no
 
-### [ ] P2.4 The player draws the six sections
+### [x] P2.4 The player draws the six sections
 - Files:
   - `apps/story/src/components/StoryNav.tsx` (create), `Player.tsx`, `UseCaseRow.tsx`, `use-case-versions.ts` (change), `player-sections.ts` (delete): as in the Design.
   - `apps/story/scripts/mixed-gallery.ts` (change): `const kept = listedVersions(id).includes('v1');` (import from `../src/components/story-sections`), no `KEPT_V1`.
