@@ -44,7 +44,7 @@ interface FrameAreaStoryBase {
   label: string;
   /** Its row in the reference set of migration.md. */
   row: number;
-  /** The player's stories with the same content, shown beside it. */
+  /** The stories with the same content. The player shows the v1 of each beside it where that v1 is kept (`LAYOUT_V1` in `story-sections.ts`). */
   old?: readonly OldStoryId[];
 }
 

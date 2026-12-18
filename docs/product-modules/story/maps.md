@@ -9,6 +9,8 @@
 
 A story can show a map: countries lit in turn, one country in focus, regions coloured by value with a legend, markers for offices, a zoom into a country, a country that leaves the map and becomes the legend of a data picture, a map that tips back so that countries can rise out of it, and a photo that fills a country.
 
+The map use cases and the map verbs play in the player's section *Maps* (`apps/story/src/components/map-demos.ts`, `verb-demos.ts`).
+
 **Built:**
 
 | Phase | What a story can show |

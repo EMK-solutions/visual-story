@@ -6,7 +6,7 @@ import kanban from './box-demos/boxes-kanban.project.json';
 import open from './box-demos/boxes-open.project.json';
 import share from './box-demos/boxes-share.project.json';
 
-/** The *Growing boxes* demos: projects assembled by `scripts/box-demos.ts` from `lib/server/box-demos.ts`. */
+/** The box demos, *Patterns / Containers*: projects assembled by `scripts/box-demos.ts` from `lib/server/box-demos.ts`. */
 export const BOX_DEMO_PROJECTS = {
   'boxes-fill': fill,
   'boxes-fill-bare': fillBare,

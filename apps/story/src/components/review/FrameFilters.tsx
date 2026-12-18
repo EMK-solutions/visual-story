@@ -11,11 +11,13 @@ interface Props {
   onToggle: (family: FrameFamily, value: string) => void;
   unmarkedOnly: boolean;
   onUnmarkedOnly: (value: boolean) => void;
+  bestOnly: boolean;
+  onBestOnly: (value: boolean) => void;
   onClear: () => void;
 }
 
-/** Group by, one row of toggle chips per family, "Unmarked only" and Clear. */
-export function FrameFilters({ groupBy, onGroupBy, filters, facets, onToggle, unmarkedOnly, onUnmarkedOnly, onClear }: Props) {
+/** Group by, one row of toggle chips per family, "Best stories only", "Unmarked only" and Clear. */
+export function FrameFilters({ groupBy, onGroupBy, filters, facets, onToggle, unmarkedOnly, onUnmarkedOnly, bestOnly, onBestOnly, onClear }: Props) {
   return (
     <div className="flex flex-col gap-2 text-xs">
       <div className="flex flex-wrap items-center gap-4">
@@ -28,6 +30,10 @@ export function FrameFilters({ groupBy, onGroupBy, filters, facets, onToggle, un
               </option>
             ))}
           </select>
+        </label>
+        <label className="flex items-center gap-1 text-slate-700">
+          <input type="checkbox" checked={bestOnly} onChange={(event) => onBestOnly(event.target.checked)} />
+          Best stories only
         </label>
         <label className="flex items-center gap-1 text-slate-700">
           <input type="checkbox" checked={unmarkedOnly} onChange={(event) => onUnmarkedOnly(event.target.checked)} />

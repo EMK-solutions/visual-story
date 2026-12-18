@@ -170,6 +170,14 @@ Most frequent and least complex first; each wave ends with a lab demo per case.
 | W3 | Later verbs: `emphasize`, `swap`, `clear`, `back`, `compare`, `timeline`, `connect` | Highlight one (EMPH-001), status change in place (LIST-005), before and after (COMP-002), two columns (COMP-001), timeline (TIME-001), recap (DRILL-004), agenda revisited (DRILL-005) | |
 | W4 | Widgets, tree layout, lanes for agents | Bars, progress, funnel, org chart, swimlanes, roadmap lanes | |
 
+## In the player
+
+The player at `http://localhost:3001` lists its stories in six sections ([Demo stories in the player](../README.md#demo-stories-in-the-player)); each version of a story is in one of them.
+
+- **Map cases** play in *Maps*, one group per sub-category of [maps.md](./maps.md) that has a story, each labelled with its catalogue title. UC-MAP-005 and UC-MAP-012 are the demos of the `swap` and `mark` verbs.
+- **Voice cases** ([voice.md](./voice.md)) are in *Storyboards from speech / Recorded voice*, with their v1 and v2.
+- **The 18 [tested use cases](../test-plans/tested-use-cases.md) of the player**: the v2 is in *Storyboards from speech*; the kept v1 in *Static-slide presets* (parked); the v1 of AI Media Library and Departments in *Storyboards from scene descriptions*.
+
 ## Use by the story agent
 
 Recommended, after a first batch is `Confirmed` or `Defined`:

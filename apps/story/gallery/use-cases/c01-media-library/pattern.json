@@ -4,9 +4,16 @@
   "group": "Use cases (mixed mode)",
   "phase": "MX",
   "useCase": "c01-media-library",
-  "about": "Rebuilt: the old v1 left the player. The versions are mixed-mode drafts of its words.",
+  "about": "v1 is the story of the player today, drafted from a brief written scene by scene (player section Storyboards from scene descriptions); the other versions are mixed-mode drafts of the same words.",
   "words": "words.narration.md",
   "versions": [
+    {
+      "id": "v1",
+      "label": "v1, the player today",
+      "style": "guided",
+      "fixture": "c01-media-library",
+      "source": "storyboard spec of the KL rounds, from a brief written scene by scene (scripts/briefs/cases.json)"
+    },
     {
       "id": "open",
       "label": "Mixed, open",

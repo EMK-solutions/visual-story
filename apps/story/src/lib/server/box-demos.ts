@@ -1,5 +1,5 @@
 /**
- * Hand-written free-scene answers for the player's *Growing boxes* section: the common ways
+ * Hand-written free-scene answers for the player's box demos, *Patterns / Containers*: the common ways
  * boxes fill, grow, open and move between containers, built only from the blocks and helpers
  * of the L0 guide. `scripts/box-demos.ts` assembles them into the project files the player
  * shows; a test keeps the two in step.

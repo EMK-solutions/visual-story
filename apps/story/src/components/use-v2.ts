@@ -3,20 +3,28 @@
 import { useEffect, useState } from 'react';
 import type { Project } from '@visual-flow/story-core';
 
-/** The use cases that have a mixed-mode v2, from `/api/use-cases/v2`. Empty until it answers. */
-export function useV2Ids(): ReadonlySet<string> {
-  const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
+export interface V2Index {
+  ids: ReadonlySet<string>;
+  /** The version of each use case that the author marked best in the pattern gallery. */
+  best: Partial<Record<string, 'v1' | 'v2'>>;
+}
+
+const EMPTY_INDEX: V2Index = { ids: new Set(), best: {} };
+
+/** The use cases that have a mixed-mode v2 and their best versions, from `/api/use-cases/v2`. Empty until it answers. */
+export function useV2Index(): V2Index {
+  const [index, setIndex] = useState<V2Index>(EMPTY_INDEX);
   useEffect(() => {
     let live = true;
     fetch('/api/use-cases/v2')
-      .then((response) => (response.ok ? (response.json() as Promise<{ ids?: string[] }>) : { ids: [] }))
-      .then((data) => live && setIds(new Set(data.ids ?? [])))
+      .then((response) => (response.ok ? (response.json() as Promise<{ ids?: string[]; best?: V2Index['best'] }>) : { ids: [], best: {} }))
+      .then((data) => live && setIndex({ ids: new Set(data.ids ?? []), best: data.best ?? {} }))
       .catch(() => undefined);
     return () => {
       live = false;
     };
   }, []);
-  return ids;
+  return index;
 }
 
 export type V2State = { status: 'idle' } | { status: 'loading' } | { status: 'ready'; project: Project; answer: unknown } | { status: 'failed' };

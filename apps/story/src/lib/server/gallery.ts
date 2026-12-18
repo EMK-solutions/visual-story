@@ -20,6 +20,7 @@ import {
   type GalleryVersionFile,
 } from '@/lib/gallery-types';
 import type { FrameSourceInput } from '@/lib/frame-origins';
+import { patternSection } from '@/lib/gallery-sections';
 import { galleryRoot } from './gallery-marks';
 import { frameAreasDir } from './frame-areas';
 import { readVersionInput } from './generation-input';
@@ -158,7 +159,7 @@ async function summaryOf(entry: PatternEntry): Promise<GalleryPatternSummary> {
     }),
   );
   const { id, title, group, phase, useCase, about, style } = pattern;
-  return { id, title, group, phase, useCase, ...(about !== undefined ? { about } : {}), ...(style !== undefined ? { style } : {}), words: await readWords(entry), versions };
+  return { id, title, group, section: patternSection(pattern).section, phase, useCase, ...(about !== undefined ? { about } : {}), ...(style !== undefined ? { style } : {}), words: await readWords(entry), versions };
 }
 
 /** Every pattern sorted by phase, then id; a broken `pattern.json` is in `problems` and hides no other. */

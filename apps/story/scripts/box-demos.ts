@@ -1,5 +1,5 @@
 /**
- * Assembles the hand-written answers of the *Growing boxes* demos (`src/lib/server/box-demos.ts`)
+ * Assembles the hand-written answers of the growing boxes demos (player section *Patterns*, group *Containers*) (`src/lib/server/box-demos.ts`)
  * into the project files the player shows, and prints the checks' faults of each (design warnings are
  * kept: a Kanban board's short columns leave the bottom empty on purpose).
  * Run: `pnpm --silent --filter @visual-flow/story exec tsx scripts/box-demos.ts`.

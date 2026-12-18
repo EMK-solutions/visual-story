@@ -39,5 +39,5 @@ There are 8 key snapshot stops, 2 interim snapshots, and about 45 s of estimated
 | Project document | `packages/story-core/src/fixtures/projects/beyond-slides.json` |
 | Loader | `packages/story-core/src/fixtures/beyond-slides.ts` (`beyondSlidesStory`) |
 | Tests | `packages/story-core/src/__tests__/beyond-slides.test.ts` |
-| Player entry | `apps/story/src/components/Player.tsx` (Storylines section) |
+| Player entry | `apps/story/src/components/story-sections.ts` (section *Combined patterns*), drawn by `StoryNav.tsx` |
 | Data structures page | `apps/web/src/app/[locale]/(app)/data-structures/`, `apps/web/src/components/dev/` |

@@ -61,7 +61,7 @@ Rows of P5 that differ from the proposal ([P5-diagrams-moves.md](../plans/frame-
 - **Row 12** is a story of free pictures (F15): three without areas, then a hall written in world boxes that the camera tours under a header that stays, on a backdrop, anchored to the view. The person walks the route through interim pictures at its corners.
 - **Row 5** writes its camera by hand: the camera `zoom` preset is not built.
 
-The twelve stories are in the player's section *Frame areas* (beside their old use cases where there are some) and, all but row 10, in the gallery as version `v3-hand` of their pattern.
+The twelve stories are in the player's parked section *Static-slide presets*, one group per story, beside the kept v1 of its old use case and, all but row 10, in the gallery as version `v3-hand` of their pattern.
 
 ## Inventory
 
@@ -97,7 +97,7 @@ The twelve stories are in the player's section *Frame areas* (beside their old u
 | Section | Mark | Note |
 |---|---|---|
 | *Motion verbs* (build up, change the picture, camera, maps) | Keep | They test verbs, not formats |
-| *Motion verbs: free scenes* and *Growing boxes* (`boxes-*`) | Valid v3 | Free answers. `boxes-open` shows the hand-written opening that replaced the `open` helper |
+| The box demos, *Patterns / Containers* (`boxes-*`) | Valid v3 | Free answers. `boxes-open` shows the hand-written opening that replaced the `open` helper |
 | *Camera*, *Paths*, *Growth* | Keep | Engine demos |
 | *Stories: Cards* (`four-cards`, `slide-on`, `gather`, `two-scenes`) | Retire? | Early card demos from before the element library |
 | *Stories: Topics* (`shrink-rail`, `shrink-rail-next`, `shrink-rail-swap`, `shrink-rail-swap-next`) | Keep one, retire three? | Keep one as the hand-made model for `walkthrough` |

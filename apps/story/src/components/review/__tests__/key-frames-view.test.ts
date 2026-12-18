@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { markKey, type FrameMark, type FrameSource } from '@/lib/key-frame-types';
-import { facetCounts, filterFrames, groupFrames, markStateOf, stepSelection, valuesOf } from '../key-frames-view';
+import { FRAME_FAMILIES } from '@/lib/key-frame-types';
+import { facetCounts, filterFrames, FAMILY_LABELS, groupFrames, markStateOf, stepSelection, valuesOf } from '../key-frames-view';
 import { frame, mark } from './fixtures';
 
 const sources = new Map<string, FrameSource>([
-  ['demo:a', { key: 'demo:a', kind: 'demo', label: 'A', group: 'Counting', origin: 'demo' }],
-  ['v2:b', { key: 'v2:b', kind: 'v2', label: 'B', group: 'Maps', origin: 'by-hand' }],
+  ['demo:a', { key: 'demo:a', kind: 'demo', label: 'A', section: 'patterns', group: 'Counting', origin: 'demo', best: true }],
+  ['v2:b', { key: 'v2:b', kind: 'v2', label: 'B', section: 'maps', group: 'Maps', origin: 'by-hand', best: true }],
 ]);
+const threeSections = () =>
+  new Map<string, FrameSource>(
+    (['static-presets', 'patterns', 'from-speech'] as const).map((section, i) => [['a', 'b', 'c'][i] ?? '', { key: ['a', 'b', 'c'][i] ?? '', kind: 'demo', label: section, section, group: section, origin: 'demo', best: true }]),
+  );
 const marksOf = (...items: FrameMark[]) => new Map(items.map((item) => [markKey(item.sourceKey, item.snapshotId), item]));
 const none = marksOf();
 
@@ -23,6 +28,10 @@ describe('valuesOf', () => {
   it('takes group and origin from the source', () => {
     expect(valuesOf(f, 'group', sources, none)).toEqual(['Counting']);
     expect(valuesOf(f, 'origin', sources, none)).toEqual(['demo']);
+  });
+  it('takes the section title from the source', () => {
+    expect(valuesOf(f, 'section', sources, none)).toEqual(['Patterns']);
+    expect(valuesOf(frame('s', { sourceKey: 'x' }), 'section', sources, none)).toEqual(['unknown']);
   });
   it('falls back for an unknown source', () => expect(valuesOf(frame('s', { sourceKey: 'x' }), 'group', sources, none)).toEqual(['unknown']));
   it('gives the mark state', () => expect(valuesOf(f, 'mark', sources, marksOf(mark('s1', 'best')))).toEqual(['best']));
@@ -67,9 +76,31 @@ describe('groupFrames', () => {
     expect(groupFrames(frames, 'role', sources, none).map((s) => s.title)).toEqual(['a', 'z']);
   });
   it('is empty for no frames', () => expect(groupFrames([], 'arrangement', sources, none)).toEqual([]));
+  it('orders sections as the six, not alphabetically', () => {
+    const three = threeSections();
+    const frames = ['a', 'b', 'c'].map((key) => frame(key, { sourceKey: key }));
+    expect(groupFrames(frames, 'section', three, none).map((s) => s.title)).toEqual(['Patterns', 'Storyboards from speech', 'Static-slide presets']);
+  });
+  it('orders groups by their section, then alphabetically', () => {
+    const groups = ['Static-slide presets / Agenda', 'Patterns / Camera', 'Storyboards from speech / Arrange', 'Patterns / Build up', 'Combined patterns', 'Counting'];
+    const many = new Map(groups.map((group, i) => [`k${i}`, { key: `k${i}`, kind: 'demo', label: group, section: 'patterns', group, origin: 'demo', best: true } as FrameSource]));
+    const frames = groups.map((_, i) => frame(`s${i}`, { sourceKey: `k${i}` }));
+    expect(groupFrames(frames, 'group', many, none).map((s) => s.title)).toEqual([
+      'Patterns / Build up',
+      'Patterns / Camera',
+      'Combined patterns',
+      'Storyboards from speech / Arrange',
+      'Static-slide presets / Agenda',
+      'Counting',
+    ]);
+  });
 });
 
 describe('facetCounts', () => {
+  it('counts sections in the six order', () => {
+    const frames = ['a', 'b', 'c'].map((key) => frame(key, { sourceKey: key }));
+    expect([...facetCounts(frames, 'section', threeSections(), none).keys()]).toEqual(['Patterns', 'Storyboards from speech', 'Static-slide presets']);
+  });
   it('counts frames per value, counting each type once', () => {
     const frames = [frame('s1', { types: ['text', 'text', 'icon'] as never }), frame('s2', { types: ['icon'] as never })];
     expect(Object.fromEntries(facetCounts(frames, 'types', sources, none))).toEqual({ text: 1, icon: 2 });
@@ -95,4 +126,12 @@ describe('stepSelection', () => {
     expect(stepSelection(ids, 'gone', -1)).toBe('c');
   });
   it('is null for an empty list', () => expect(stepSelection([], 'a', 1)).toBeNull());
+});
+
+describe('families', () => {
+  it('labels the section and the group, the section first', () => {
+    expect(FAMILY_LABELS.section).toBe('Section');
+    expect(FAMILY_LABELS.group).toBe('Group');
+    expect(FRAME_FAMILIES.indexOf('section')).toBe(FRAME_FAMILIES.indexOf('group') - 1);
+  });
 });

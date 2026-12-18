@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { galleryVersionSchema, type MarksFile } from '@/lib/gallery-types';
-import { compileVersion, findVersion, listPatterns, v3AnswerPath, versionCounts } from '../gallery';
+import { galleryPatternSchema, galleryVersionSchema, type MarksFile } from '@/lib/gallery-types';
+import { compileVersion, findPatterns, findVersion, listPatterns, v3AnswerPath, versionCounts } from '../gallery';
 import { applyMarkChange, readMarks, writeMarks } from '../gallery-marks';
 
 const SPEC = `# Parcels
@@ -76,6 +76,36 @@ describe('listPatterns', () => {
     expect(patterns[1]?.versions[1]?.issues.length).toBeGreaterThan(0);
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('two/broken');
+  });
+
+  it("gives each pattern its section: its own, else its group's, else Patterns", async () => {
+    await put('three/third/pattern.json', JSON.stringify({ ...pattern('GAL-TST-03', 'G0', 'w.narration.md', []), group: 'Business', section: 'from-scenes' }));
+    await put('three/third/w.narration.md', 'Words.\n');
+    await put('four/fourth/pattern.json', JSON.stringify({ ...pattern('GAL-TST-04', 'G0', 'w.narration.md', []), group: 'Cinematic' }));
+    await put('four/fourth/w.narration.md', 'Words.\n');
+    const { patterns } = await listPatterns(root);
+    const sectionOf = (id: string) => patterns.find((one) => one.id === id)?.section;
+    expect(sectionOf('GAL-TST-01')).toBe('patterns');
+    expect(sectionOf('GAL-TST-03')).toBe('from-scenes');
+    expect(sectionOf('GAL-TST-04')).toBe('combined');
+  });
+
+  it('lists a pattern.json with an unknown section as a problem', async () => {
+    await put('five/fifth/pattern.json', JSON.stringify({ ...pattern('GAL-TST-05', 'G0', 'w.narration.md', []), section: 'scenes' }));
+    await put('five/fifth/w.narration.md', 'Words.\n');
+    const { entries, problems } = await findPatterns(root);
+    expect(problems.some((line) => line.startsWith('five/fifth:') && line.includes('section'))).toBe(true);
+    expect(entries.some((entry) => entry.pattern.id === 'GAL-TST-05')).toBe(false);
+  });
+});
+
+describe('a gallery pattern', () => {
+  const minimal = { id: 'GAL-TST-01', title: 't', group: 'Test', phase: 'MX', useCase: null, words: 'w.narration.md', versions: [] };
+
+  it('may name one of the six sections, by id', () => {
+    expect(galleryPatternSchema.safeParse(minimal).success).toBe(true);
+    expect(galleryPatternSchema.safeParse({ ...minimal, section: 'from-scenes' }).success).toBe(true);
+    for (const section of ['scenes', 'Static-slide presets', '']) expect(galleryPatternSchema.safeParse({ ...minimal, section }).success, section).toBe(false);
   });
 });
 
