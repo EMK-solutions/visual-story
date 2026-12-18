@@ -268,7 +268,7 @@ Not nested collapsibles: `PanelSection` rotates its arrow with Tailwind `group-o
   - By hand (run-app skill; the other session may hold 3001 and 3011: run a dev server from this worktree on a free port, e.g. a `story-3021` entry in this worktree's `.claude/launch.json`, not committed): `/lab/gallery` shows four sections, in order *Patterns* (8), *Combined patterns* (1), *Storyboards from speech* (53), *Storyboards from scene descriptions* (1), all closed; *Storyboards from speech* opens on the headings *Business*, *Use cases (mixed mode)*, *Use cases L0 (new words)*; `?pattern=GAL-BIZ-16` names *Monthly review and planning board* on the closed *Storyboards from scene descriptions* and its header reads `GAL-BIZ-16 · Storyboards from scene descriptions / Business · MX · no use case`; GAL-UC-01 and GAL-UC-02 show and play their v1; marking a version and the ★ still work. No console errors.
 - Parallel: no
 
-### [ ] P3.5 Key frames: the Section family
+### [x] P3.5 Key frames: the Section family
 - Files:
   - `apps/story/src/lib/gallery-sections.ts` (change): add `isPresetVersion`, `versionSection` as in the Design.
   - `apps/story/src/lib/key-frame-types.ts` (change): `FrameSource.section`, the `group` comment, `FRAME_FAMILIES`, as in the Design.

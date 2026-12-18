@@ -7,7 +7,8 @@ import { applyFrameMarkChange, readFrameMarks, writeFrameMarks } from '../frame-
 import { bestSourceKeys } from '../best-versions';
 import { galleryRoot } from '../gallery-marks';
 import { DEMO_STORIES } from '@/components/demo-stories';
-import { framesOf, frameSources, listKeyFrames, NOT_IN_PLAYER, versionOrigin } from '../key-frames';
+import { SECTION_IDS } from '@/lib/sections';
+import { framesOf, frameSources, listKeyFrames, NOT_IN_PLAYER, v2Place, versionOrigin } from '../key-frames';
 import { v2Ids } from '../use-cases-v2';
 
 /** These tests read the real gallery file by file and build every story: quick alone, slow when `pnpm check` runs everything at once on Windows. */
@@ -75,11 +76,56 @@ describe('frameSources', () => {
     expect(groupOf('demo:c03-onboarding-steps')).toBe('Static-slide presets / Other layout stories');
     expect(groupOf('demo:uc-map-008')).toBe('Maps / Photos');
     expect(groupOf('demo:uc-map-011')).toBe('Maps / Highlight and colour');
+    const sectionOf = (key: string): string | undefined => sources.get(key)?.section;
+    expect(sectionOf('demo:verb-grow')).toBe('patterns');
+    expect(sectionOf('demo:beyond-slides')).toBe('combined');
+    expect(sectionOf('demo:verb-highlight')).toBe('maps');
+    expect(sectionOf('v2:uc-voice-005')).toBe('from-speech');
+    expect(sectionOf('demo:c01-media-library')).toBe('from-scenes');
+    expect(sectionOf('demo:fa-agenda')).toBe('static-presets');
+  });
+
+  it('gives every source of the real gallery one of the six sections, a gallery file the section of its version', async () => {
+    const sources = new Map((await frameSources(galleryRoot())).map(({ source }) => [source.key, source]));
+    for (const source of sources.values()) expect(SECTION_IDS, source.key).toContain(source.section);
+    const pairs: [string, string, string | undefined][] = [
+      ['gallery:GAL-UC-22/free-first', 'from-speech', 'Storyboards from speech / Use cases (mixed mode) (gallery)'],
+      ['gallery:GAL-DATA-02/c', 'patterns', 'Patterns / Numbers and data (gallery)'],
+      ['gallery:GAL-BIZ-16/l0-by-content-scenes', 'from-scenes', 'Storyboards from scene descriptions / Business (gallery)'],
+      ['gallery:GAL-BIZ-16/v3-sol', 'static-presets', undefined],
+      ['gallery:GAL-CIN-01/v3-opus', 'static-presets', 'Static-slide presets / Cinematic (gallery)'],
+      ['gallery:GAL-FLOW-01/a', 'static-presets', undefined],
+      ['demo:gold-warehouse', 'combined', undefined],
+      ['demo:fa-place-route', 'static-presets', undefined],
+    ];
+    for (const [key, section, group] of pairs) {
+      expect(sources.get(key)?.section, key).toBe(section);
+      if (group !== undefined) expect(sources.get(key)?.group, key).toBe(group);
+    }
+  });
+
+  it('puts the best stories of the real gallery in their sections', async () => {
+    // The marks of 2026-12-18: update the list when the author marks another best.
+    const sources = (await frameSources(galleryRoot(), await bestSourceKeys(galleryRoot()))).map(({ source }) => source);
+    const best = sources.filter((source) => source.best);
+    const sectionOf = (key: string) => best.find((source) => source.key === key)?.section;
+    expect(sectionOf('demo:gold-warehouse')).toBe('combined');
+    expect(sectionOf('demo:kl5-02-timeline-history')).toBe('static-presets');
+    expect(sectionOf('gallery:GAL-UC-22/free-first')).toBe('from-speech');
+    const rest = best.filter((source) => !['demo:gold-warehouse', 'demo:kl5-02-timeline-history', 'gallery:GAL-UC-22/free-first'].includes(source.key));
+    expect(rest.map((source) => source.section)).toEqual(rest.map(() => 'patterns'));
   });
 
   it('puts every v2 on disk in the player', async () => {
     const sources = (await frameSources(await tempRoot())).map(({ source }) => source);
-    expect(sources.filter((source) => source.kind === 'v2' && source.group === NOT_IN_PLAYER).map((source) => source.key)).toEqual([]);
+    expect(sources.filter((source) => source.kind === 'v2' && source.group.endsWith(NOT_IN_PLAYER)).map((source) => source.key)).toEqual([]);
+  });
+
+  it('places a v2 no row lists under Storyboards from speech', () => {
+    const lost = { section: 'from-speech', group: 'Storyboards from speech / Not in the player' };
+    expect(v2Place('no-such-story')).toEqual(lost);
+    expect(v2Place('beyond-slides')).toEqual(lost);
+    expect(v2Place('kl2-06-columns-now-next-later')).toEqual({ section: 'from-speech', group: 'Storyboards from speech / Arrange' });
   });
 
   it('marks the best stories from the real gallery and never a v2', async () => {

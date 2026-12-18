@@ -1,4 +1,5 @@
 import { markKey } from '@/lib/key-frame-types';
+import { SECTIONS, sectionInfo } from '@/lib/sections';
 import type { FrameFamily, FrameMark, FrameMarkState, FrameSource, KeyFrame } from '@/lib/key-frame-types';
 
 /** Pure helpers of the key-frame page: a frame's values per family, filters, sections and counts. */
@@ -17,6 +18,7 @@ export const FAMILY_LABELS: Record<FrameFamily, string> = {
   types: 'Element types',
   moveIn: 'Move in',
   role: 'Role',
+  section: 'Section',
   group: 'Group',
   origin: 'Origin',
   mark: 'My mark',
@@ -35,6 +37,10 @@ export function valuesOf(frame: KeyFrame, family: FrameFamily, sources: SourcesB
   switch (family) {
     case 'types':
       return frame.types.map(String);
+    case 'section': {
+      const source = sources.get(frame.sourceKey);
+      return [source ? sectionInfo(source.section).title : 'unknown'];
+    }
     case 'group':
       return [sources.get(frame.sourceKey)?.group ?? 'unknown'];
     case 'origin':
@@ -51,7 +57,17 @@ export function filterFrames(frames: readonly KeyFrame[], filters: FrameFilterSe
   return frames.filter((frame) => active.every(([family, list]) => valuesOf(frame, family, sources, marks).some((value) => list?.includes(value))));
 }
 
+const SECTION_TITLES = SECTIONS.map((section) => section.title);
+
+/** Where a title sorts among the six sections; a title that is no section title goes after them. */
+const sectionIndex = (title: string): number => {
+  const at = SECTION_TITLES.indexOf(title);
+  return at === -1 ? SECTION_TITLES.length : at;
+};
+
 const orderOf = (family: FrameFamily, title: string): number => {
+  if (family === 'section') return sectionIndex(title);
+  if (family === 'group') return sectionIndex(title.split(' / ')[0] ?? title);
   const order = family === 'arrangement' ? ARRANGEMENT_ORDER : family === 'countBucket' ? COUNT_ORDER : null;
   if (!order) return 0;
   const at = order.indexOf(title);
