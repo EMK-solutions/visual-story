@@ -64,7 +64,7 @@ Both read `readMarks(root)` and `findPatterns(root)` (`gallery.ts`). A pattern w
 - Acceptance: tests green; by hand at `/review/frames`: the seven stories only, about 40–60 frames.
 - Parallel: no
 
-### [ ] P1.3 The player's star from `marks.json`
+### [x] P1.3 The player's star from `marks.json`
 - Files: `src/app/api/use-cases/v2/route.ts`, `src/components/use-v2.ts`, `Player.tsx`, `UseCaseRow.tsx`, `use-case-versions.ts` (change).
 - Tests: `src/components/__tests__/use-case-row.test.ts`: the star shows on the version given by `best`, none without it. The route test (find it under `src/app/api/use-cases/`; create `__tests__/route.test.ts` if none) checks `best` in the answer.
 - Docs: `docs/product-modules/story/plans/key-frame-gallery/proposal.md`: a line under *Marking fast* that the page starts on the best stories.

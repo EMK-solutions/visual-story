@@ -1,19 +1,21 @@
 'use client';
 
 import { DEMO_STORIES, type FixtureId } from './demo-stories';
-import { BEST_VERSION, hasV1 } from './use-case-versions';
+import { hasV1 } from './use-case-versions';
 
 export type StoryVersion = 'v1' | 'v2';
 
 interface Props {
   id: FixtureId;
   hasV2: boolean;
+  /** The version the author marked best in the pattern gallery, if any. */
+  best?: StoryVersion;
   current: { id: FixtureId; version: StoryVersion };
   onSelect: (id: FixtureId, version: StoryVersion) => void;
 }
 
 /** A use case in the player's list: its name, and a switch for each version it has. */
-export function UseCaseRow({ id, hasV2, current, onSelect }: Props) {
+export function UseCaseRow({ id, hasV2, best, current, onSelect }: Props) {
   const versions: StoryVersion[] = [...(hasV1(id) ? (['v1'] as const) : []), ...(hasV2 ? (['v2'] as const) : [])];
   if (versions.length === 0) return null;
   const isCurrent = current.id === id;
@@ -33,7 +35,7 @@ export function UseCaseRow({ id, hasV2, current, onSelect }: Props) {
           className={`rounded px-1 text-xs ${isCurrent && current.version === version ? 'bg-white text-slate-900' : isCurrent ? 'text-slate-300' : 'text-slate-500'}`}
         >
           {version}
-          {BEST_VERSION[id] === version ? ' ★' : ''}
+          {best === version ? ' ★' : ''}
         </button>
       ))}
     </div>

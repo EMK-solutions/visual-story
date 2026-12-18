@@ -63,6 +63,7 @@ Each frame links to:
 - **Two clicks:** click a frame to select it. A small bar appears with **Best · Good · Fix · Bad** and an optional note. Clicking a mark saves it and moves to the next frame.
 - **Keys:** the arrow keys move between frames, keys 1–4 mark, N opens a note, Enter opens the larger view (the same popup as in the pattern gallery).
 - *Unmarked only* hides what is already marked.
+- *Best stories only* is on when the page opens: only the stories marked best in the pattern gallery (`gallery/marks.json`) show, and every count and filter counts those. Turn it off to see every story. *Clear* leaves it as it is.
 - Marks are saved in `apps/story/gallery/frame-marks.json`, like `marks.json`.
 
 ### What the marks are used for

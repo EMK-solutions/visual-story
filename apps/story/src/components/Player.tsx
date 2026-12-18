@@ -9,13 +9,13 @@ import { DEMO_STORIES, type FixtureId } from './demo-stories';
 import { UseCaseRow, type StoryVersion } from './UseCaseRow';
 import { USE_CASES } from './use-case-versions';
 import { useFrameAreaAnswer } from './use-frame-area-answer';
-import { useV2Ids, useV2Project } from './use-v2';
+import { useV2Index, useV2Project } from './use-v2';
 import { PLAYER_SECTIONS as SECTIONS } from './player-sections';
 
 export function Player() {
   const [current, setCurrent] = useState<{ id: FixtureId; version: StoryVersion }>({ id: 'beyond-slides', version: 'v1' });
   const fixtureId = current.id;
-  const v2Ids = useV2Ids();
+  const { ids: v2Ids, best } = useV2Index();
   const v2 = useV2Project(current.version === 'v2' ? fixtureId : null);
   const v1 = useMemo(() => (current.version === 'v1' ? DEMO_STORIES[fixtureId].build() : null), [fixtureId, current.version]);
   const project = v1 ?? (v2.status === 'ready' ? v2.project : null);
@@ -58,7 +58,7 @@ export function Player() {
                   {group.title ? <h3 className="px-2 pt-1 text-xs text-slate-500">{group.title}</h3> : null}
                   {group.items.map((id) =>
                     USE_CASES.includes(id) ? (
-                      <UseCaseRow key={id} id={id} hasV2={v2Ids.has(id)} current={current} onSelect={select} />
+                      <UseCaseRow key={id} id={id} hasV2={v2Ids.has(id)} best={best[id]} current={current} onSelect={select} />
                     ) : (
                       <button
                         key={id}
