@@ -6,10 +6,14 @@ import type { FontId, TextMeasurer } from '@visual-flow/story-core';
 import { createCanvasMeasurer } from './canvas-measurer';
 import { browserFonts, isFontLoaded, loadFont, sampleChars } from './font-loading';
 import type { FontSet } from './font-loading';
+import { domGlyphWidths, readTabularWidths } from './tabular-widths';
+import type { GlyphWidthsFn } from './tabular-widths';
 
 export interface TextMeasurerOptions {
   /** The font set to check and load; omitted: `browserFonts()`. Tests pass a fake. */
   fonts?: FontSet | null;
+  /** Reads glyph widths for the tabular table once the faces are loaded; omitted: `domGlyphWidths()`. Tests pass a fake. */
+  glyphWidths?: GlyphWidthsFn | null;
 }
 
 interface Settled {
@@ -19,8 +23,8 @@ interface Settled {
 
 /**
  * The measurer for texts drawn in `fontId`: `estimateMeasurer` (the same object) on the server, on the first render in
- * the browser, and until the faces for `sample` (the story's texts) are loaded; then a canvas measurer, the same object
- * until another load settles. Use it only for styles in `fontId`.
+ * the browser, and until the faces for `sample` (the story's texts) are loaded; then a canvas measurer with the font's
+ * tabular widths read from the page, the same object until the font changes or another load settles. Use it only for styles in `fontId`.
  */
 export function useTextMeasurer(fontId: FontId, sample?: string, options?: TextMeasurerOptions): TextMeasurer {
   const chars = sampleChars(sample ?? '');
@@ -42,7 +46,12 @@ export function useTextMeasurer(fontId: FontId, sample?: string, options?: TextM
     };
   }, [fonts, fontId, chars, key]);
 
-  const canvas = useMemo(() => createCanvasMeasurer(), [settled.generation]);
   const isReady = fonts !== null && (settled.key === key || isFontLoaded(fonts, fontId, chars));
-  return isReady ? canvas : estimateMeasurer;
+  const glyphWidths = options?.glyphWidths;
+  // The tabular widths are read from the page here, after the faces load, once per font and load.
+  const canvas = useMemo(
+    () => (isReady ? createCanvasMeasurer({ tabular: readTabularWidths(fontId, glyphWidths !== undefined ? glyphWidths : domGlyphWidths()) }) : null),
+    [isReady, fontId, glyphWidths, settled.generation],
+  );
+  return canvas ?? estimateMeasurer;
 }

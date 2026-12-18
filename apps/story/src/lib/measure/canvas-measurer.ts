@@ -4,6 +4,8 @@
  */
 import { DEFAULT_FONT_ID, FONT_CATALOGUE, fontStack, isFontId, wrapText } from '@visual-flow/story-core';
 import type { MeasureStyle, TextMeasurer, WrappedText } from '@visual-flow/story-core';
+import { tabularTextWidth } from './tabular-widths';
+import type { TabularWidths } from './tabular-widths';
 
 /** The advance width of `text` in the CSS `font`, as a 2D canvas measures it. The one call to the canvas; tests pass a fake. */
 export type TextWidthFn = (font: string, text: string) => number;
@@ -21,6 +23,8 @@ export interface CanvasMeasurerOptions {
   textWidth?: TextWidthFn;
   /** Most widths kept; omitted: `MAX_CACHE_ENTRIES`. */
   maxEntries?: number;
+  /** How tabular numbers differ from proportional ones, read from the page (`readTabularWidths`). Omitted, null or without the style's font: the widest-digit rule. */
+  tabular?: TabularWidths | null;
 }
 
 export interface CanvasMeasurer extends TextMeasurer {
@@ -34,8 +38,8 @@ export const CANVAS_MEASURER_ID = 'canvas';
 export const MAX_CACHE_ENTRIES = 5000;
 const DIGITS = '0123456789';
 
-/** Width a tabular digit adds over its proportional width: every digit is drawn as wide as the widest of the ten (a canvas has no `tabular-nums`). */
-function tabularExtra(text: string, font: string, cached: (font: string, text: string) => number): number {
+/** The fallback without a table read from the page: every digit counted as wide as the widest proportional one. Not an upper bound (Lora's and Montserrat's tabular digits are wider). */
+function widestDigitExtra(text: string, font: string, cached: (font: string, text: string) => number): number {
   let extra = 0;
   let widest: number | null = null;
   for (const char of text) {
@@ -96,6 +100,8 @@ export function browserTextWidth(prefer: CanvasBackend = 'offscreen'): TextWidth
 export function createCanvasMeasurer(options: CanvasMeasurerOptions = {}): CanvasMeasurer {
   const textWidth = options.textWidth ?? browserTextWidth();
   const maxEntries = options.maxEntries ?? MAX_CACHE_ENTRIES;
+  const tabular = options.tabular ?? undefined;
+  // Holds raw canvas widths only, keyed by CSS font (with size) and text: all they depend on. The tabular table is fixed per measurer.
   const cache = new Map<string, number>();
 
   const cached = (font: string, text: string): number => {
@@ -111,13 +117,19 @@ export function createCanvasMeasurer(options: CanvasMeasurerOptions = {}): Canva
     return width;
   };
 
+  /** The glyphs' advance: tabular numbers from the page's table where it has the style's font and weight, else the widest-digit rule. */
+  const glyphsWidth = (text: string, style: MeasureStyle, font: string): number => {
+    if (style.numerals !== 'tabular') return cached(font, text);
+    const fromPage = tabularTextWidth(text, style, tabular, (run) => cached(font, run));
+    return fromPage ?? cached(font, text) + widestDigitExtra(text, font, cached);
+  };
+
   const wordsWidth = (text: string, style: MeasureStyle): number => {
     if (!Number.isFinite(style.size) || style.size < 0) return 0;
     const collapsed = collapseSpaces(text);
     if (collapsed === '') return 0;
     const font = canvasFont(style);
-    const tabular = style.numerals === 'tabular' ? tabularExtra(collapsed, font, cached) : 0;
-    return cached(font, collapsed) + style.letterSpacing * style.size * Array.from(collapsed).length + tabular;
+    return glyphsWidth(collapsed, style, font) + style.letterSpacing * style.size * Array.from(collapsed).length;
   };
 
   return Object.freeze({

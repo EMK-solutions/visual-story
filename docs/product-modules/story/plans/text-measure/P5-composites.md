@@ -475,11 +475,40 @@ P4 (recorded before the overflow rule of the P5.4 follow-up, 8c8a2dd, and before
 
 A stat's box is its words plus `2 × STAT_SIDE`. At natural size (`/lab/measure`, Inter) the rule makes the four numbers of the real stories wider than the DOM by: `1,200` +33.5 px (7.8%), `+24%` +11.3 px (2.6%), `400 m` +10.6 px (2.3%), `3%` +5.6 px (2.2%). The estimate it replaces added 10% to every number (rule `{ slack: 1.1 }`), so in Inter the measured box is not wider than the stored one: boxes changed 0 in both stories with stats, the stat numbers' type size is within 0.2% (*Quarterly results*, player, Inter: `+24%` 241.46 px measured, 241.04 stored; `1,200` 226.83 / 226.44; `3%` 149.13 / 148.87), and the mean slack of a stat number is 188.1 px measured against 189.1 stored (drift page). The slack the rule adds is therefore at most the estimate's own. In Lora the measured number is *narrower*: 174.6 px mean slack measured against 211.3 stored, and (see above) six of nine numbers are under-measured on the measure page. No stat is cut or leaves its article in the twelve stories in either font.
 
+### Tabular widths read from the page (P5.fix-tabular)
+
+Recorded 2026-12-18, same browser and server setup (`next dev --port 3011` of this worktree), after the fix.
+
+**Why the widest-digit rule failed** (read in the DOM at 100 px, proportional against `tabular-nums`): under `tabular-nums` a font draws other glyphs, not proportional ones padded to one width. (1) The tabular digit can be wider than every proportional digit: Lora 0.650 em against at most 0.636 (`0`), Montserrat 0.700 against 0.695 (`4`); Inter's is narrower (0.646 against 0.683), hence its over-measure. (2) Separators, signs and the space change too: Lora widens `,` (0.25 → 0.325 em), `.`, `$`, `+` and the space (0.263 → 0.600 em) and narrows `%` (0.904 → 0.650); Inter narrows `,` and `.` (0.343 → 0.269) and `+` and widens the space. (3) Tabular glyphs are not kerned, proportional figures are (Inter kerns around `1,`, Manrope `11`, Lora and Montserrat `%` and `+`): a first fix that added per-character deltas to the canvas width still missed by up to 3.2% (Inter `1,111`, 13.7 px narrower) for that reason. Summing tabular widths read from the DOM, with the runs of other characters measured on the canvas, matches the DOM within 0.1 px.
+
+**The fix:** `apps/story/src/lib/measure/tabular-widths.ts` reads the width of each character of `TABULAR_PROBE_CHARS` with `tabular-nums` from hidden DOM spans, once per font and tabular weight, after the faces load (`useTextMeasurer`, and `/lab/measure`'s `measureFont`); the canvas measurer takes the table (`tabular` option) and sums it for a tabular style. Without a DOM or layout it keeps the widest-digit rule.
+
+`/lab/measure`, stat numbers (9 per font), before → after:
+
+| Font | Max error | Narrower by over 1 px | Canvas − DOM px (after) |
+|---|---|---|---|
+| Inter | 7.822% → 0.010% | 0 → 0 | 0.01 to 0.09 |
+| Roboto | 0.005% → 0.008% | 0 → 0 | 0.00 to 0.03 |
+| Open Sans | 0.005% → 0.012% | 0 → 0 | 0.01 to 0.08 |
+| Source Sans 3 | 0.005% → 0.007% | 0 → 0 | 0.01 to 0.04 |
+| IBM Plex Sans | 0.004% → 0.002% | 0 → 0 | 0.00 to 0.01 |
+| Manrope | 7.419% → 0.004% | 0 → 0 | 0.00 to 0.03 |
+| Noto Sans | 0.004% → 0.002% | 0 → 0 | −0.01 to 0.02 |
+| Montserrat | 2.251% → 0.005% | 9 → 0 | 0.01 to 0.03 |
+| Nunito | 0.003% → 0.002% | 0 → 0 | −0.01 to 0.01 |
+| Source Serif 4 | 0.005% → 0.005% | 0 → 0 | 0.01 to 0.02 |
+| Lora | 18.462% → 0.001% | 6 → 0 | −0.01 to 0.00 |
+| JetBrains Mono | 0.004% → 0.000% | 0 → 0 | 0.00 |
+
+(The "before" column is the summary's *Stats: max error*, numbers and labels together; the labels were within 0.005% and did not change.) The target is met: no number narrower than the DOM by more than 1 px, max error under 1% in all twelve fonts. The text columns are unchanged (Inter 0.373% as drawn, 0.715% all). No console errors.
+
+`/lab/drift`, Lora, after: no overflowing text in either layout; 17 of 343 boxes changed (as before: the compact names); slowest assembly 28.7 ms (*Monthly planning board*); *Quarterly results* measured mean slack 517.2 px (503.5 before, 537.3 stored); stat-number mean slack 187.4 px measured (174.6 before, 211.3 stored), stat-label 331.9 (315.6 before); *All* 418.4 stored / 416.4 measured.
+
 ## Plan items for the lead (P5.7)
 
 - Overflow: none, in Inter or Lora, in either layout, on `/lab/drift`.
 - Layout pass over 50 ms: none (slowest 30.4 ms Inter, 31.2 ms Lora, on the drift page; the player's dev build is about three times slower, P4).
-- Tabular gap: **worth a follow-up, but for the opposite reason than slack.** In Inter the over-measure is small and smaller than the estimate's own slack (above). But the widest-digit rule is not an upper bound in Lora and Montserrat: stat numbers are narrower than drawn in six of nine cases in Lora (up to 72.5 px, 10.9%) and in all nine in Montserrat (up to 9.8 px, 2.3%), and Lora's `3%` is 18.5% too wide. The drawn number then reaches into the box's side padding (112 px each side), so nothing is cut in the twelve stories, but a long number in a narrow stat could be. A closer rule is to read the tabular width of the ten digits once per font from the DOM (`font-variant-numeric: tabular-nums` span), instead of the widest proportional digit.
+- Tabular gap: **fixed** in P5.fix-tabular (see *Tabular widths read from the page*). Before: the widest-digit rule over-measured Inter by up to 7.8% and Manrope by 7.4%, and under-measured Lora (6 of 9 numbers, up to 72.5 px) and Montserrat (9 of 9, up to 9.8 px). After: every font's stat numbers within 0.012%, none narrower than the DOM.
 
 ## Preview notes
 
@@ -521,7 +550,7 @@ A stat's box is its words plus `2 × STAT_SIDE`. At natural size (`/lab/measure`
 
 ## Risks and edge cases
 
-- **The tabular rule over-measures.** Where a font's tabular digits are narrower than its widest proportional digit, a stat's measured box has slack (D2). It never under-measures by more than the canvas error, which is the side that matters (no cut number). P5.7 records the gap; a closer rule (reading the tabular width once from the DOM) is left to P6 if the slack shows.
+- **The tabular rule over-measures.** Where a font's tabular digits are narrower than its widest proportional digit, a stat's measured box has slack (D2). P5.7 showed the rule also under-measures (Lora, Montserrat); P5.fix-tabular replaced it in the browser by tabular widths read from the DOM, and it remains only as the fallback without a DOM.
 - **A frame value wider than `content.value`.** `StatFace` draws `value ?? content.value`; `measureStat` measures `content.value`. A count to a longer number on one frame can overflow in both layouts, as today. The drift check now shows it.
 - **Fixed card variants.** `icon-left`, `icon-top`, `title-only`, `icon-title-body` and `stop` keep fixed part boxes; a long title in them is cut with "…" in both layouts. No v3 reference story uses them (panels instead); the gallery's older versions do. Their fit is P6 (overflow policy).
 - **A wider list or group.** With a real measurer a list of long rows, or a group of long titles, is wider at its natural size, so its aspect changes and an area may draw it smaller. That is the intended outcome (no cut row); P6 decides heights and what happens when it no longer fits.

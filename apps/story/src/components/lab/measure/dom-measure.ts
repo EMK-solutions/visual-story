@@ -3,6 +3,7 @@ import type { FontId, StatTextKind } from '@visual-flow/story-core';
 import { browserTextWidth, canvasBackend, collapseSpaces, createCanvasMeasurer } from '@/lib/measure/canvas-measurer';
 import type { CanvasBackend } from '@/lib/measure/canvas-measurer';
 import { browserFonts, loadFont, sampleChars } from '@/lib/measure/font-loading';
+import { domGlyphWidths, readTabularWidths } from '@/lib/measure/tabular-widths';
 import { CASE_VARIANTS, STAT_PARTS, caseLabel, caseStyle, statCaseStyle, statPartText, variantLabel } from './measure-probes';
 import type { MeasureCase, StatProbe, WrapCase } from './measure-probes';
 import { summarizeWidths, summarizeWraps } from './measure-report';
@@ -102,7 +103,7 @@ export async function measureFont(
   await nextFrame();
   await nextFrame();
 
-  const measurer = createCanvasMeasurer({ textWidth: browserTextWidth(backend) });
+  const measurer = createCanvasMeasurer({ textWidth: browserTextWidth(backend), tabular: readTabularWidths(font, domGlyphWidths()) });
   const started = performance.now();
   const canvasWidths = cases.map(({ probe, variant }) => measurer.wordsWidth(probe.text, caseStyle(probe, variant, font)));
   const canvasLines = wraps.map(({ probe, width }) => measurer.wrap(probe.text, caseStyle(probe, { kind: 'body' }, font), width).lines);

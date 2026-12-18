@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FONT_CATALOGUE, fontStack, measureStyle, textFont, textWidth, type MeasureStyle } from '@visual-flow/story-core';
+import { tabularFontKey, type TabularWidths } from '../tabular-widths';
 import { browserTextWidth, canvasBackend, canvasFont, collapseSpaces, contextTextWidth, createCanvasMeasurer, type TextWidthFn } from '../canvas-measurer';
 
 const PADDING = 0.4;
@@ -243,5 +244,39 @@ describe('tabular digits', () => {
     measurer.wordsWidth('9', tabular);
     const font = canvasFont(tabular);
     expect(Array.from('0123456789', (digit) => calls.get(`${font}\n${digit}`))).toEqual(Array.from({ length: 10 }, () => 1));
+  });
+  describe('with widths read from the page', () => {
+    /** Every tabular digit 0.2 em (30 px at 150, wider than every proportional digit), ',' 0.05 em. */
+    const table: TabularWidths = new Map([[tabularFontKey(tabular), new Map([...Array.from('0123456789', (digit): [string, number] => [digit, 0.2]), [',', 0.05]])]]);
+
+    it('measures a tabular digit at its tabular width, wider than every proportional digit, and other runs on the canvas', () => {
+      const measurer = createCanvasMeasurer({ textWidth: digitWidth().fn, tabular: table });
+      expect(measurer.wordsWidth('101', tabular)).toBeCloseTo(90, 9);
+      expect(measurer.wordsWidth('1,011', tabular)).toBeCloseTo(4 * 30 + 7.5, 9);
+      expect(measurer.wordsWidth('ab1cd', tabular)).toBeCloseTo(20 + 30 + 20, 9);
+      expect(measurer.wordsWidth('abc', tabular)).toBe(30);
+      expect(measurer.wordsWidth('101', proportional)).toBe(22);
+    });
+
+    it('keeps the widest-digit rule for a weight or font the table does not hold, and without a table', () => {
+      const measurer = createCanvasMeasurer({ textWidth: digitWidth().fn, tabular: table });
+      expect(measurer.wordsWidth('101', { ...tabular, weight: 400 })).toBe(30);
+      expect(measurer.wordsWidth('101', { ...tabular, font: 'lora' })).toBe(30);
+      expect(createCanvasMeasurer({ textWidth: digitWidth().fn, tabular: null }).wordsWidth('101', tabular)).toBe(30);
+    });
+
+    it('caches only canvas widths, so a tabular and a proportional style of one text never share a result', () => {
+      const { fn, calls } = digitWidth();
+      const measurer = createCanvasMeasurer({ textWidth: fn, tabular: table });
+      const sameFont: MeasureStyle = { ...tabular, numerals: 'proportional' };
+      expect(measurer.wordsWidth('101', tabular)).toBeCloseTo(90, 9);
+      expect(measurer.cacheSize).toBe(0);
+      expect(measurer.wordsWidth('101', sameFont)).toBe(22);
+      expect(measurer.wordsWidth('101', tabular)).toBeCloseTo(90, 9);
+      expect(measurer.cacheSize).toBe(1);
+      expect(calls.get(`${canvasFont(tabular)}\n101`)).toBe(1);
+      measurer.wordsWidth('8 px', tabular);
+      expect(calls.get(`${canvasFont(tabular)}\n px`)).toBe(1);
+    });
   });
 });
