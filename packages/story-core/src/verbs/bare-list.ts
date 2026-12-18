@@ -31,7 +31,7 @@ export function bareListLayout(children: readonly Element[], titleId: string | u
   const points = children.filter((child) => child !== title && child !== icon);
   const left = icon ? ICON_SIZE + ICON_GAP : 0;
   const top = title || icon ? LABEL_HEIGHT + POINT_GAP : 0;
-  const widthOf = ({ content }: Element, height: number): number => (content.kind === 'text' ? measuredSize(measuring, content.text, textKindOf(content), height).width : 0);
+  const widthOf = ({ content, look }: Element, height: number): number => (content.kind === 'text' ? measuredSize(measuring, content.text, textKindOf(content), height, 1, look?.weight).width : 0);
   const boxes: CompositeLayout['boxes'] = {
     ...(icon ? { [icon.id]: { x: 0, y: (LABEL_HEIGHT - ICON_SIZE) / 2, width: ICON_SIZE, height: ICON_SIZE } } : {}),
     ...(title ? { [title.id]: { x: left, y: 0, width: widthOf(title, LABEL_HEIGHT), height: LABEL_HEIGHT } } : {}),

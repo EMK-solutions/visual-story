@@ -129,4 +129,21 @@ describe('composites measured with the measurer', () => {
     naturalSize(group, elements, { measurer: recording.measurer, font: 'inter' });
     expect(recording.styles.map(({ kind }) => kind)).toContain('title');
   });
+
+  it('measures a bold row of a bare list at its weight', () => {
+    // A real-like measurer: the words widen with the weight the font draws.
+    const weighted: Measuring = {
+      measurer: { id: 'weighted', lineWidth: (text, style) => Math.ceil(text.length * 0.5 * style.size * (style.weight / 600) + style.room), wrap: m.measurer.wrap },
+      font: 'inter',
+    };
+    const row = (weight: 'regular' | 'bold'): Element[] => [
+      { id: 'bare', content: { kind: 'list', surface: 'none' } },
+      { id: 'bare-1', parentId: 'bare', content: { kind: 'text', text: 'Fewer late deliveries' }, look: { weight } },
+    ];
+    const widthAt = (weight: 'regular' | 'bold'): number => {
+      const elements = row(weight);
+      return compositeLayout(elements[0] as Element, elements, undefined, weighted).boxes['bare-1']?.width ?? 0;
+    };
+    expect(widthAt('bold')).toBeGreaterThan(widthAt('regular'));
+  });
 });

@@ -98,7 +98,9 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 - styled texts (TM P5.5): the natural size of a `title` or a `caption` is at least as wide as its measured words (one line, or the wider of two), with `STATEMENT_PADDING × box` beside them, and never narrower than the old 560 (rule `{ fixed: 560 }`, so the estimate gives 560 as before). A `body` keeps its fixed 560 × 120 until P6 (heights). A list of long rows is then wider instead of cutting them;
 - a text with a style the engine does not know (a model's `'heading'`) is sized as a statement wherever the expansion meets it (a panel, an arranged row); nothing throws, and `validateProject` reports `content.style: Invalid option`, which the assembly returns as a fault.
 
-**Still on the estimate**: diagrams (spec v2's `placeBody`, until P5.6); the fixed card variants (above); `groupWidthFor`, `groupCell`, chips of cards and panels, maps and legends; the older verbs (`place`, spec v2, mixed mode's `assembleFreeScene`), which pass no measuring.
+**Diagrams** (TM P5.6): a diagram in an area measures its items through `itemSpec(draft, id, form, unit, measuring)` and `smallestScale(…, measuring)` (`verbs/place-size.ts`): a title or statement item is as wide as its measured words, a stat by `measureStat`, a composite by `naturalSize` and `compositeLayout`. `DiagramInput.measuring` carries the scene's measuring from `areas/contents.ts`; a panel item keeps its own size. A bare list measures its rows at their `look.weight`, as the other composites do.
+
+**Still on the estimate**: the fixed card variants (above); `groupWidthFor`, `groupCell`, chips of cards and panels, maps and legends; the older verbs (`place`, spec v2, mixed mode's `assembleFreeScene`), which call `itemSpec` and the rest without a measuring.
 
 ## The browser measurer
 

@@ -339,7 +339,7 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 - Commit: `feat(story): composites and styled texts measured; an unknown style is a fault, not a crash (TM P5.5)`
 - Parallel: no
 
-### [ ] P5.6 Diagrams measure their items
+### [x] P5.6 Diagrams measure their items
 
 - Files:
   - `packages/story-core/src/verbs/place-size.ts` (change): D6 (`itemSpec(…, measuring)`, `smallestScale(…, measuring)`, the internal helpers).

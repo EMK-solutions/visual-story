@@ -189,7 +189,10 @@ function keyFaults(contents: Readonly<Record<string, AreaContents>>, leaves: rea
 /** The boxes of one leaf's entry, or the fault that stops it. */
 function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): { boxes: Record<string, Box>; slots?: Record<string, unknown>; lines?: DiagramLine[]; packed?: PackedEntry; fault?: string } {
   if (isFreeContents(entry)) return { boxes: freeBoxes(leaf, entry) };
-  if (isDiagramContents(entry)) return diagramBoxes(entry, leaf.box, { elements: input.elements, sizes: input.sizes, unit: input.unit, where: input.where, leafName: leaf.name });
+  if (isDiagramContents(entry)) {
+    const measuring = input.measuring ? { measuring: input.measuring } : {};
+    return diagramBoxes(entry, leaf.box, { elements: input.elements, sizes: input.sizes, unit: input.unit, where: input.where, leafName: leaf.name, ...measuring });
+  }
   const one: LeafInput = { leaf, entry, input };
   if (entry.arrange === 'slots') return { boxes: {}, slots: slotsEntry(one) };
   if (entry.arrange === 'stack') return stackBoxes(one);
