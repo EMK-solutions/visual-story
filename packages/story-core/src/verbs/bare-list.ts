@@ -1,5 +1,7 @@
+import { ESTIMATE_MEASURING, measuredSize, type Measuring } from '../measure';
+import { textKindOf } from '../text-styles';
 import type { Element } from '../types';
-import { textSize, type CompositeLayout } from './children';
+import type { CompositeLayout } from './children';
 
 /**
  * A list without paper (`surface: 'none'`): a label, with its icon before it, and its
@@ -22,13 +24,14 @@ const ICON_GAP = 16;
 /** Natural height of a label with so many points. */
 export const bareListHeight = (points: number): number => LABEL_HEIGHT + points * (POINT_GAP + POINT_HEIGHT);
 
-export function bareListLayout(children: readonly Element[], titleId: string | undefined, _elements: readonly Element[]): CompositeLayout {
+/** `measuring`: what its words are measured with (omitted: the estimate). */
+export function bareListLayout(children: readonly Element[], titleId: string | undefined, _elements: readonly Element[], measuring: Measuring = ESTIMATE_MEASURING): CompositeLayout {
   const title = children.find(({ id }) => id === titleId);
   const icon = children.find(({ content }) => content.kind === 'icon');
   const points = children.filter((child) => child !== title && child !== icon);
   const left = icon ? ICON_SIZE + ICON_GAP : 0;
   const top = title || icon ? LABEL_HEIGHT + POINT_GAP : 0;
-  const widthOf = ({ content }: Element, height: number): number => (content.kind === 'text' ? textSize(content.text, height).width : 0);
+  const widthOf = ({ content }: Element, height: number): number => (content.kind === 'text' ? measuredSize(measuring, content.text, textKindOf(content), height).width : 0);
   const boxes: CompositeLayout['boxes'] = {
     ...(icon ? { [icon.id]: { x: 0, y: (LABEL_HEIGHT - ICON_SIZE) / 2, width: ICON_SIZE, height: ICON_SIZE } } : {}),
     ...(title ? { [title.id]: { x: left, y: 0, width: widthOf(title, LABEL_HEIGHT), height: LABEL_HEIGHT } } : {}),

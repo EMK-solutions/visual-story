@@ -312,7 +312,7 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 - Commit: `feat(story): the stage fits stats with the layout's measurer (TM P5.4)`
 - Parallel: no
 
-### [ ] P5.5 Composites and styled texts on the measurer; unknown styles do not crash
+### [x] P5.5 Composites and styled texts on the measurer; unknown styles do not crash
 
 - Files:
   - `packages/story-core/src/measure.ts` (change): `{ fixed: number }` in `EstimateRule` (estimate and room, D5); `measuredSize(…, estimate = 'letters')`; the doc comment of `EstimateRule` names `{ fixed }`.

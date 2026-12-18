@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { ESTIMATE_MEASURING, measuredSize, type Measuring } from '../measure';
+import { textFont } from '../text-styles';
+import type { Element, ElementState } from '../types';
+import { cardElements, listElements } from '../verbs/cards';
+import { LABEL_HEIGHT } from '../verbs/card-text';
+import { childLayout, compositeLayout, naturalSize, withChildren } from '../verbs/children';
+import { perCharMeasurer, recordingMeasurer } from './measurer-helpers';
+
+const m: Measuring = { measurer: perCharMeasurer(0.5), font: 'inter' };
+/** Sixty characters. */
+const LONG = 'Revenue grew in every region we serve, quarter after quarter';
+
+const styled = (id: string, words: string, style: 'title' | 'caption' | 'body', extra: Partial<Element> = {}, lines?: 2): Element => ({
+  id,
+  content: { kind: 'text', text: words, style, ...(lines ? { lines } : {}) },
+  ...extra,
+});
+
+const card = (id: string, parentId: string): Element[] => cardElements({ id, parentId, content: { kind: 'card', icon: 'lucide:star', title: id } });
+const GROUP: Element[] = [
+  { id: 'g', content: { kind: 'group', titleId: 'g-title', iconId: 'g-icon', layout: 'column' } },
+  styled('g-title', 'Team', 'title', { parentId: 'g' }),
+  { id: 'g-icon', parentId: 'g', content: { kind: 'icon', icon: 'lucide:users' } },
+  ...card('a', 'g'),
+  ...card('b', 'g'),
+];
+const LIST = listElements({ id: 'l', content: { kind: 'list', title: 'Feedback', items: ['Late deliveries', 'Packaging', 'The address asked twice'] } });
+const BARE: Element[] = [
+  { id: 'bare', content: { kind: 'list', surface: 'none', titleId: 'bare-title' } },
+  styled('bare-title', 'Our goals', 'title', { parentId: 'bare' }),
+  { id: 'bare-1', parentId: 'bare', content: { kind: 'text', text: 'Fewer late deliveries' } },
+  { id: 'bare-2', parentId: 'bare', content: { kind: 'text', text: 'One address form' } },
+];
+const TEXT_CARD: Element[] = [
+  { id: 'tc', content: { kind: 'card', variant: 'text', titleId: 'tc-title', captionId: 'tc-caption' } },
+  styled('tc-title', 'Revenue grew', 'title', { parentId: 'tc' }),
+  styled('tc-caption', 'Over the whole year', 'caption', { parentId: 'tc' }),
+];
+const at = (id: string, width: number, height: number): Record<string, ElementState> => ({ [id]: { x: 100, y: 50, width, height, opacity: 1 } });
+
+describe('composites: the estimate is unchanged', () => {
+  it.each([
+    ['a group with a title, an icon and two cards', GROUP],
+    ['a list of three title rows', LIST],
+    ['a bare list', BARE],
+    ['a text card with a caption', TEXT_CARD],
+  ])('%s', (_, elements) => {
+    const [parent] = elements as [Element];
+    expect(naturalSize(parent, elements, ESTIMATE_MEASURING)).toEqual(naturalSize(parent, elements));
+    expect(compositeLayout(parent, elements, undefined, ESTIMATE_MEASURING)).toEqual(compositeLayout(parent, elements));
+    expect(childLayout(parent, elements, undefined, undefined, ESTIMATE_MEASURING)).toEqual(childLayout(parent, elements));
+    const states = at(parent.id, 600, 400);
+    expect(withChildren(elements, states, undefined, undefined, undefined, ESTIMATE_MEASURING)).toEqual(withChildren(elements, states));
+  });
+});
+
+describe('styled texts: natural size', () => {
+  it('keeps the fixed sizes under the estimate', () => {
+    expect(naturalSize(styled('t', 'Short', 'title'), [])).toEqual({ width: 560, height: 64 });
+    expect(naturalSize(styled('t', LONG, 'title'), [])).toEqual({ width: 560, height: 64 });
+    expect(naturalSize(styled('t', LONG, 'title', {}, 2), [])).toEqual({ width: 560, height: 96 });
+    expect(naturalSize(styled('t', LONG, 'caption'), [])).toEqual({ width: 560, height: 50 });
+    expect(naturalSize(styled('t', LONG, 'body'), [])).toEqual({ width: 560, height: 120 });
+  });
+
+  it('is never narrower than 560 with a real measurer', () => {
+    expect(naturalSize(styled('t', 'Short', 'title'), [], m)).toEqual({ width: 560, height: 64 });
+  });
+
+  it('is as wide as the words of a long title, with room', () => {
+    expect(LONG).toHaveLength(60);
+    const width = Math.ceil(60 * 0.5 * textFont(64) + 0.4 * 64);
+    expect(width).toBe(1024);
+    expect(naturalSize(styled('t', LONG, 'title'), [], m)).toEqual({ width, height: 64 });
+  });
+
+  it('measures the wider of two lines', () => {
+    const two = measuredSize(m, LONG, 'title', 64, 2);
+    expect(naturalSize(styled('t', LONG, 'title', {}, 2), [], m)).toEqual({ width: Math.max(560, two.width), height: 96 });
+  });
+
+  it('measures a caption in its box of 50', () => {
+    expect(naturalSize(styled('t', LONG, 'caption'), [], m)).toEqual({ width: Math.ceil(60 * 0.5 * textFont(50) + 0.4 * 50), height: 50 });
+  });
+
+  it('keeps a body fixed until P6', () => {
+    expect(naturalSize(styled('t', LONG, 'body'), [], m)).toEqual({ width: 560, height: 120 });
+  });
+});
+
+describe('composites measured with the measurer', () => {
+  it('widens a list for a long row', () => {
+    const list = listElements({ id: 'l', content: { kind: 'list', title: 'Feedback', items: [LONG, 'Packaging'] } });
+    const [parent] = list as [Element];
+    const row = list.find(({ id }) => id === 'l-1') as Element;
+    const padding = naturalSize(parent, list).width - 560;
+    expect(naturalSize(parent, list, m).width).toBeGreaterThan(naturalSize(parent, list).width);
+    expect(naturalSize(parent, list, m).width).toBe(naturalSize(row, list, m).width + padding);
+  });
+
+  it('sizes the title of a group with an icon by its measured words', () => {
+    const [group] = GROUP as [Element];
+    const measured = compositeLayout(group, GROUP, undefined, m).boxes['g-title'];
+    expect(measured?.width).toBe(measuredSize(m, 'Team', 'title', 72).width);
+    expect(measured?.width).not.toBe(compositeLayout(group, GROUP).boxes['g-title']?.width);
+  });
+
+  it('sizes the label of a text card by its measured words', () => {
+    const [textCard] = TEXT_CARD as [Element];
+    expect(compositeLayout(textCard, TEXT_CARD, undefined, m).boxes['tc-title']?.width).toBe(measuredSize(m, 'Revenue grew', 'title', LABEL_HEIGHT).width);
+  });
+
+  it('keeps a fixed card inside a list, and widens the list for a long title row', () => {
+    const items = (row: string) => listElements({ id: 'l', content: { kind: 'list', items: [{ icon: 'lucide:star', title: 'Card' }, row] } });
+    const short = items('Short');
+    const cardOf = (elements: Element[]) => elements.find(({ id }) => id === 'l-1') as Element;
+    expect(cardOf(short).content).toMatchObject({ kind: 'card', iconId: 'l-1-icon' });
+    expect(childLayout(cardOf(short), short, undefined, undefined, m)).toEqual(childLayout(cardOf(short), short));
+    const long = items(LONG);
+    const [list] = long as [Element];
+    expect(compositeLayout(list, long, undefined, m).boxes).not.toEqual(compositeLayout(list, long).boxes);
+  });
+
+  it('passes the measuring down to the texts a group holds', () => {
+    const recording = recordingMeasurer();
+    const group: Element = { id: 'g', content: { kind: 'group', layout: 'column' } };
+    const elements = [group, styled('t', 'Revenue', 'title', { parentId: 'g' })];
+    naturalSize(group, elements, { measurer: recording.measurer, font: 'inter' });
+    expect(recording.styles.map(({ kind }) => kind)).toContain('title');
+  });
+});

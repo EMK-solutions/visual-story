@@ -114,12 +114,13 @@ describe('arranged and naturalSize', () => {
     expect(naturalSize(statement, [statement], scaled(2))).toEqual({ width: Math.max(base.width, 2 * textWidth(WORDS, base.height)), height: base.height });
   });
 
-  it('keeps composites on the estimate', () => {
+  it('measures composites with the measurer since P5.5 (the estimate unchanged)', () => {
     const group: Element = { id: 'g', content: { kind: 'group', titleId: 'g-title', layout: 'column' } };
     const title: Element = { id: 'g-title', parentId: 'g', content: { kind: 'text', text: WORDS } };
     const child: Element = { id: 'g-note', parentId: 'g', content: { kind: 'text', text: WORDS } };
     const elements = [group, title, child];
-    expect(naturalSize(group, elements, scaled(2))).toEqual(naturalSize(group, elements));
+    expect(naturalSize(group, elements, scaled(1))).toEqual(naturalSize(group, elements));
+    expect(naturalSize(group, elements, scaled(2)).width).toBeGreaterThan(naturalSize(group, elements).width);
   });
 });
 

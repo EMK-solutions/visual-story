@@ -190,6 +190,20 @@ describe('measureStyle room', () => {
   });
 });
 
+describe('the estimate rule { fixed }', () => {
+  it('gives the fixed width for any text', () => {
+    STRINGS.forEach((s) => expect(estimateMeasurer.lineWidth(s, measureStyle('title', 'inter', { box: 64 }, { fixed: 560 }))).toBe(560));
+  });
+
+  it('has the room of a statement for a real measurer', () => {
+    expect(measureStyle('title', 'inter', { box: 64 }, { fixed: 560 }).room).toBe(STATEMENT_PADDING * 64);
+  });
+
+  it('keeps the fixed width over two lines', () => {
+    expect(measuredSize(ESTIMATE_MEASURING, 'a b c d', 'title', 64, 2, undefined, { fixed: 560 })).toEqual({ width: 560, height: 96 });
+  });
+});
+
 describe('measuringFor', () => {
   it("takes the project's font, Inter when there is none or it is unknown", () => {
     expect(measuringFor(undefined)).toEqual({ measurer: estimateMeasurer, font: 'inter' });
