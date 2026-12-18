@@ -96,7 +96,7 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 
 `apps/story/src/lib/measure/canvas-measurer.ts`: `createCanvasMeasurer()` is a `TextMeasurer` with id `canvas`. It measures each line with canvas `measureText`, in the CSS font of its `MeasureStyle`:
 
-- **Canvas**: an `OffscreenCanvas` by default, the element canvas (`document.createElement('canvas')`) on request; no silent fallback from one to the other. The canvas call is passed in (`TextWidthFn`), so tests use a fake; no canvas is made at import or when the measurer is created, only at the first non-empty measurement.
+- **Canvas**: an `OffscreenCanvas` by default, the element canvas (`document.createElement('canvas')`) on request; without `OffscreenCanvas` it falls back to the element canvas, and `canvasBackend` names which one is used. The canvas call is passed in (`TextWidthFn`), so tests use a fake; no canvas is made at import or when the measurer is created, only at the first non-empty measurement.
 - **Font string**: `<weight> <size>px <font stack>`, weight already the one the font draws. The fonts are variable with the weight axis only, so the weight in the string selects it.
 - **White space** collapses as CSS does (runs of space, tab and line breaks become one space, none at either end; no-break spaces stay). **Letter spacing** is added by hand per code point.
 - **`lineWidth`** = the words plus `room`, rounded up to a whole pixel, so a one-line title never shows "..." for a sub-pixel. **`wrap`** breaks on the words' own widths through `wrapText`, with no room.
@@ -126,7 +126,7 @@ The player's inspector (*How this frame was made*, shown where a story has key f
 | Where the fonts are imported (one side-effect import per package) | `apps/story/src/app/project-fonts.ts` |
 | The stage's font (`stageStyle`) | `apps/story/src/components/Stage.tsx` |
 | The font picker | `apps/story/src/components/FontPicker.tsx`, `FrameInspector.tsx`, `StoryViewer.tsx` (`fontId`) |
-| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts`, `packages/story-core/src/__tests__/text-styles.test.ts`, `apps/story/src/components/__tests__/slot-face-text.test.ts`, `packages/story-core/src/__tests__/measure.test.ts`, `measure-seam.test.ts`, `apps/story/src/components/lab/measure/__tests__/measure-probes.test.ts`, `measure-report.test.ts`, `measure-check.test.ts` |
+| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts`, `packages/story-core/src/__tests__/text-styles.test.ts`, `apps/story/src/components/__tests__/slot-face-text.test.ts`, `packages/story-core/src/__tests__/measure.test.ts`, `measure-seam.test.ts`, `apps/story/src/lib/measure/__tests__/canvas-measurer.test.ts`, `font-loading.test.ts`, `use-text-measurer.test.ts`, `use-text-measurer-ssr.test.ts`, `apps/story/src/components/lab/measure/__tests__/measure-probes.test.ts`, `measure-report.test.ts`, `measure-check.test.ts` |
 
 An unknown `Theme.font` is not an error: the story is drawn in Inter and `compile-script` warns.
 

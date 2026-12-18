@@ -99,6 +99,7 @@ export function createCanvasMeasurer(options: CanvasMeasurerOptions = {}): Canva
   };
 
   const wordsWidth = (text: string, style: MeasureStyle): number => {
+    if (!Number.isFinite(style.size) || style.size < 0) return 0;
     const collapsed = collapseSpaces(text);
     if (collapsed === '') return 0;
     return cached(canvasFont(style), collapsed) + style.letterSpacing * style.size * Array.from(collapsed).length;

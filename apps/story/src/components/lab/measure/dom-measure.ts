@@ -1,6 +1,6 @@
 /** The browser side of the accuracy check: widths and line breaks as the DOM draws them, against the canvas measurer. Not unit-tested: jsdom has no layout. */
 import type { FontId } from '@visual-flow/story-core';
-import { browserTextWidth, collapseSpaces, createCanvasMeasurer } from '@/lib/measure/canvas-measurer';
+import { browserTextWidth, canvasBackend, collapseSpaces, createCanvasMeasurer } from '@/lib/measure/canvas-measurer';
 import type { CanvasBackend } from '@/lib/measure/canvas-measurer';
 import { browserFonts, loadFont, sampleChars } from '@/lib/measure/font-loading';
 import { CASE_VARIANTS, caseLabel, caseStyle, variantLabel } from './measure-probes';
@@ -91,7 +91,7 @@ export async function measureFont(root: HTMLElement, font: FontId, backend: Canv
   }));
   return {
     font,
-    backend,
+    backend: canvasBackend(backend) ?? backend,
     all: summarizeWidths(widths),
     asDrawn: summarizeWidths(widths.filter((result) => result.isAsDrawn && result.isV3)),
     variants: CASE_VARIANTS.map((variant) => ({ variant: variantLabel(variant), summary: summarizeWidths(widths.filter((result) => result.variant === variantLabel(variant))) })),

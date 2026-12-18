@@ -16,6 +16,10 @@ export interface WidthSummary {
   maxError: number;
   meanError: number;
   over: number;
+  /** The smallest `canvas − dom` in px (negative: the canvas is narrower); 0 for no results. */
+  minSigned: number;
+  /** Cases where the canvas is narrower than the DOM by more than 1 px. */
+  narrower: number;
   worst: WidthResult[];
 }
 export interface WrapResult {
@@ -44,6 +48,8 @@ export interface FontReport {
 
 export const ERROR_LIMIT = 0.01;
 export const WORST_SHOWN = 10;
+/** How much narrower than the DOM, in px, the canvas may be before it counts as narrower. */
+export const NARROWER_PX = 1;
 
 /** `|canvas − dom| / dom`; 0 when both are 0; `Infinity` when only `dom` is 0. */
 export function relativeError({ dom, canvas }: Pick<WidthResult, 'dom' | 'canvas'>): number {
@@ -59,6 +65,8 @@ export function summarizeWidths(results: readonly WidthResult[], limit: number =
     maxError: errors.reduce((max, { error }) => Math.max(max, error), 0),
     meanError: errors.length === 0 ? 0 : errors.reduce((sum, { error }) => sum + error, 0) / errors.length,
     over: errors.filter(({ error }) => error > limit).length,
+    minSigned: results.reduce((min, { canvas, dom }) => Math.min(min, canvas - dom), results.length === 0 ? 0 : Infinity),
+    narrower: results.filter(({ canvas, dom }) => canvas < dom - NARROWER_PX).length,
     worst: sorted.slice(0, worst).map(({ result }) => result),
   };
 }
@@ -77,11 +85,11 @@ const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/\s/g,
 
 function summaryTable(reports: readonly FontReport[]): string[] {
   return [
-    '| Font | Backend | Cases | As drawn (v3): max | All: max | All: mean | Over 1% | Wrap mismatches | Canvas ms |',
-    '|---|---|---|---|---|---|---|---|---|',
+    '| Font | Backend | Cases | As drawn (v3): max | All: max | All: mean | Over 1% | Min canvas − DOM px | Canvas narrower by over 1 px | Wrap mismatches | Canvas ms |',
+    '|---|---|---|---|---|---|---|---|---|---|---|',
     ...reports.map(
       (r) =>
-        `| ${FONT_CATALOGUE[r.font].label} | ${r.backend} | ${r.all.count} | ${percent(r.asDrawn.maxError)} | ${percent(r.all.maxError)} | ${percent(r.all.meanError)} | ${r.all.over} | ${r.wraps.mismatches.length} | ${r.canvasMs.toFixed(1)} |`,
+        `| ${FONT_CATALOGUE[r.font].label} | ${r.backend} | ${r.all.count} | ${percent(r.asDrawn.maxError)} | ${percent(r.all.maxError)} | ${percent(r.all.meanError)} | ${r.all.over} | ${pixels(r.all.minSigned)} | ${r.all.narrower} | ${r.wraps.mismatches.length} | ${r.canvasMs.toFixed(1)} |`,
     ),
   ];
 }

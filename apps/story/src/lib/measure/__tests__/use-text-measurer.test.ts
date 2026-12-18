@@ -114,12 +114,19 @@ describe('useTextMeasurer', () => {
     expect(pending).toHaveLength(0);
   });
 
-  it('does not update state after unmount', async () => {
-    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  it('ignores a load that finishes after the font changed', async () => {
     const { fonts, pending } = fakeFonts();
-    const { unmount } = renderHook(() => useTextMeasurer('inter', 'Revenue', { fonts }));
-    unmount();
-    await settleAll(pending);
-    expect(errors).not.toHaveBeenCalled();
+    const { result, rerender } = renderHook((props: Props) => useTextMeasurer(props.fontId, props.sample, { fonts }), {
+      initialProps: { fontId: 'inter', sample: 'Revenue' } as Props,
+    });
+    const inter = pending.splice(0);
+    rerender({ fontId: 'lora', sample: 'Revenue' });
+    await settleAll(pending, 'reject');
+    const before = result.current;
+    await act(async () => {
+      for (const item of inter) item.resolve();
+      await Promise.resolve();
+    });
+    expect(result.current).toBe(before);
   });
 });

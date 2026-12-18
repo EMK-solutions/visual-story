@@ -56,6 +56,14 @@ describe('wordsWidth', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('gives 0, without measuring or caching, for a size that is negative or not finite', () => {
+    const { fn, calls } = fakeWidth();
+    const measurer = createCanvasMeasurer({ textWidth: fn });
+    for (const size of [-1, NaN, Infinity, -Infinity]) expect(measurer.wordsWidth('Revenue', { ...title(), size })).toBe(0);
+    expect(calls).toHaveLength(0);
+    expect(measurer.cacheSize).toBe(0);
+  });
+
   it('adds letter spacing by code point', () => {
     const { fn } = fakeWidth();
     const measurer = createCanvasMeasurer({ textWidth: fn });

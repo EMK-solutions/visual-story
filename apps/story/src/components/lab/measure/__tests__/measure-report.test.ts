@@ -27,8 +27,15 @@ describe('summarizeWidths', () => {
     expect(summarizeWidths(Array.from({ length: 20 }, (_, i) => result(100, 100 + i))).worst).toHaveLength(WORST_SHOWN);
   });
 
+  it('reports the signed minimum and counts a canvas narrower than the DOM by over 1 px', () => {
+    const summary = summarizeWidths([result(100, 100.5), result(100, 98.5), result(100, 99.5), result(100, 103)]);
+    expect(summary.minSigned).toBeCloseTo(-1.5, 12);
+    expect(summary.narrower).toBe(1);
+    expect(summarizeWidths([result(100, 101)]).minSigned).toBe(1);
+  });
+
   it('is all zero for no results', () => {
-    expect(summarizeWidths([])).toEqual({ count: 0, maxError: 0, meanError: 0, over: 0, worst: [] });
+    expect(summarizeWidths([])).toEqual({ count: 0, maxError: 0, meanError: 0, over: 0, minSigned: 0, narrower: 0, worst: [] });
   });
 });
 
@@ -49,7 +56,7 @@ describe('markdownReport', () => {
   it('writes a summary row per report, a heading, the variant table and none for no wrap mismatch', () => {
     const text = markdownReport([report('inter', 0.00042), report('lora', 0.5)]);
     const rows = text.split('\n').filter((line) => line.startsWith('| Inter |') || line.startsWith('| Lora |'));
-    expect(rows[0]).toContain('| offscreen | 1 | 0.042% | 0.042% | 0.042% | 0 | 0 | 12.3 |');
+    expect(rows[0]).toContain('| offscreen | 1 | 0.042% | 0.042% | 0.042% | 0 | 0.42 | 0 | 0 | 12.3 |');
     expect(rows[1]).toContain('| Lora | offscreen | 1 | 50.000%');
     expect(text).toContain('### Inter (offscreen)');
     expect(text).toContain('| Variant | Cases | Max | Mean | Over 1% |');

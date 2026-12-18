@@ -8,9 +8,16 @@ const v3 = probes.filter(({ source }) => source !== 'extra');
 
 describe('referenceProbes', () => {
   it('has a probe for every text and lane of the twelve stories, then the extra texts', () => {
-    const count = FRAME_AREA_IDS.reduce((sum, id) => sum + frameAreaStory(id).story.elements.filter(({ content }) => content.kind === 'text' || content.kind === 'lane').length, 0);
+    const counted = FRAME_AREA_IDS.flatMap((id) => {
+      const { story } = frameAreaStory(id);
+      const worlds = story.snapshots.map((snapshot) => resolveWorldStates(story.elements, snapshot.states));
+      return story.elements.filter(({ id: elementId, content }) => (content.kind === 'text' || content.kind === 'lane') && worlds.some((world) => world[elementId] !== undefined)).map((element) => ({ source: id, element }));
+    });
     expect(v3.length).toBeGreaterThanOrEqual(100);
-    expect(v3.length).toBeLessThanOrEqual(count);
+    expect(v3).toHaveLength(counted.length);
+    const laneIds = new Set(counted.filter(({ element }) => element.content.kind === 'lane').map(({ source, element }) => `${source}/${element.id}`));
+    expect(laneIds.size).toBeGreaterThan(0);
+    expect(v3.filter(({ kind }) => kind === 'lane').map(({ source, elementId }) => `${source}/${elementId}`).sort()).toEqual([...laneIds].sort());
     expect(new Set(v3.map(({ source }) => source))).toEqual(new Set(FRAME_AREA_IDS));
     expect(v3.every(({ box }) => Number.isFinite(box) && box > 0)).toBe(true);
     expect(v3.some(({ kind }) => kind === 'lane')).toBe(true);

@@ -495,7 +495,7 @@ P3.4 (2026-12-18, built-in browser pane visible, dev server of this worktree on 
 - **Fonts not loaded yet.** A canvas measures in the fallback until the face is loaded, and the cache would keep those widths. The hook gives the estimate until the faces for the sample are loaded and makes a new measurer after each load. A caller that measures a style in another font than the hook's, or a text with a script that was not in the sample, measures in the fallback until a later load.
 - **`wrapText` is not CSS.** It breaks after spaces and after a hyphen between letters. Browsers also break after em and en dashes, around slashes in some contexts, and anywhere in CJK; and `wrapText` collapses no-break spaces (it uses `\s`), which CSS does not. P3.4 lists what the check finds; P6 (heights from `wrap`) fixes what matters.
 - **Two lines.** The stage balances two-line texts (`text-wrap: balance`); the engine splits them with `splitLines`. The check measures them as one line only; P4.3 compares the drawn lines.
-- **Rounding up** makes `lineWidth` up to 1 px wider than words plus room; boxes from the canvas are never narrower than the drawn words.
+- **Rounding up** makes `lineWidth` up to 1 px wider than words plus room; in the worst cases listed under *Accuracy* the canvas is wider than the DOM; the other direction (canvas narrower than the DOM) was not reported in the first run, and `WidthSummary.minSigned` and `narrower` report it from the next run on.
 - **Room is a layout rule, not a drawn padding.** D2 keeps the estimate's 0.4 × box of room for the `glyphs` and `letters` rules so boxes keep their air under the canvas. Whether that much air is right once widths are real is P4's question (drift check), not P3's.
 - **Letter spacing by hand** counts code points; a cluster of several code points (an emoji with a joiner) would get too much. Every text style has 0 today.
 - **Package upgrades and new font files** (an `opsz.css` import, a new version) change widths; the check must be run again.
@@ -514,3 +514,17 @@ All four approved by the product owner on 2026-12-18.
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1
+
+Findings: 0 blocking, 8 nits, 1 plan item. 7 nits fixed in P3.fix. Fix commit: see the git log (`fix(story): P3 review findings (TM P3.fix)`).
+
+- Nit: the four test files of `apps/story/src/lib/measure/__tests__/` were not in the tests column of the feature map or in `text-and-fonts.md`; added.
+- Nit: the hook test "does not update state after unmount" could not fail (React 19 does not warn); replaced by a race test (a load for the old font that finishes after the font changed leaves `result.current` as it was), which fails without the `isCurrent` guard.
+- Nit: `measureFont` reported the requested backend, not the canvas used; it reports `canvasBackend(backend) ?? backend`. `text-and-fonts.md` no longer says "no silent fallback": without `OffscreenCanvas` the element canvas is used, and `canvasBackend` names which.
+- Nit: the report showed only the absolute error; `WidthSummary` has `minSigned` (smallest canvas minus DOM, px) and `narrower` (canvas below DOM by over 1 px), both in the summary table. The Risks sentence about boxes never being narrower than the drawn words is softened. The browser check was not re-run.
+- Nit: `measure-probes.test.ts` checked the probe count with `<=`; it asserts the exact count and that every lane element's probe has kind `lane`.
+- Nit: `wordsWidth` measured a negative or non-finite size; it gives 0 without measuring or caching. Test added.
+- Nit: `MeasureCheck.tsx` had a function over 50 lines; the controls moved to `MeasureControls.tsx`.
+- Nit, not changed: after a failed font load, the hook falls back to the estimate for one round when the sample gains a new character. Noted for **P7**.
+- Plan item, carried to **P6**: the doc comments of `WrappedText.width` and `wrapText` in story-core `measure.ts` say the width is "as `lineWidth` measures it", but a real measurer's `wrap().width` is the widest line's words alone, unrounded. Not changed in P3.
