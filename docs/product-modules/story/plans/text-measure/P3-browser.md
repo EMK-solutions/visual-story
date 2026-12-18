@@ -356,7 +356,7 @@ export async function measureFont(root: HTMLElement, font: FontId, backend: Canv
 - Commit: `feat(story): useTextMeasurer waits for the project font (TM P3.2)`
 - Parallel: no
 
-### [ ] P3.3 The accuracy check page
+### [x] P3.3 The accuracy check page
 
 - Files:
   - `apps/story/src/components/lab/measure/measure-probes.ts` (create): D4 *Probes and cases*. Imports `FRAME_AREA_IDS`, `frameAreaStory`, type `FrameAreaId` from `@/components/frame-area-demos`; `measureStyle`, `resolveWorldStates`, `textKindOf`, `TWO_LINE_BOX` and types from `@visual-flow/story-core`. Under 160 lines.
@@ -409,7 +409,9 @@ export async function measureFont(root: HTMLElement, font: FontId, backend: Canv
 
 ## Preview notes
 
-<!-- P3.3 and P3.4: what was seen in the browser -->
+P3.3 (2026-12-18, built-in browser, dev server of this worktree on port 3011): `/lab/measure` loads, the probe area draws the texts in Inter, *Measure* for Inter with the `offscreen` canvas ends with `Done` and a report (1408 cases, numbers recorded by P3.4), no console errors from the page. Note: animation frames do not run in a hidden browser pane, so `measureFont` waits for a frame or 50 ms, whichever comes first.
+
+<!-- P3.4: what was seen in the browser -->
 
 ## Risks and edge cases
 

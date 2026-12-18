@@ -103,6 +103,10 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 - **Cache**: widths by font string and text, 5000 entries, the oldest out first; a new measurer starts empty.
 - **The hook** `useTextMeasurer(fontId, sample)` (`use-text-measurer.ts`) returns the estimate on the server, on the first render in the browser and until the font's faces are loaded; then a canvas measurer, a new one (with an empty cache) after each load, the same object otherwise. A failed load counts as loaded, since the fallback is what is drawn.
 
+### Accuracy check
+
+The page `/lab/measure` (not in the site bar) measures, for the font and canvas chosen, every text of the twelve v3 stories as the stage draws it (`SlotFace` in the DOM, the width of a `Range` over its words) and with the canvas measurer. Each text is also measured as every other kind and weight the stage draws (the v3 texts are all titles and lane titles), twelve extra texts bring in Cyrillic, Greek, Vietnamese, signs, dashes, tabs and a long word, and the body line breaks are compared at 240, 480 and 720 px. Run it with `pnpm dev:story` (from a worktree: `next dev -p 3011` in `apps/story`), open `/lab/measure`, pick *Canvas* (`offscreen` or `element`) and press *Measure* (the chosen font) or *All fonts*; the page prints a Markdown report. The target is a width within 1% of the DOM's. Results: see [P3-browser.md](plans/text-measure/P3-browser.md) *Accuracy* (filled by P3.4).
+
 ## Font picker
 
 The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter.
@@ -114,12 +118,13 @@ The player's inspector (*How this frame was made*, shown where a story has key f
 | Font catalogue (`FONT_CATALOGUE`, `fontOf`, `fontStack`, `drawnWeight`, `fontIssues`, `withFont`) | `packages/story-core/src/fonts.ts` |
 | Text styles (`TEXT_STYLES`, `textFont`, `textWeight`, `textKindOf`, `DESCENDERS`) | `packages/story-core/src/text-styles.ts` |
 | The browser measurer (`createCanvasMeasurer`, `canvasFont`, `collapseSpaces`, `browserTextWidth`) | `apps/story/src/lib/measure/canvas-measurer.ts` |
+| The accuracy check page (`/lab/measure`: probes, report, DOM side) | `apps/story/src/app/lab/measure/page.tsx`, `apps/story/src/components/lab/measure/` |
 | Waiting for the font (`useTextMeasurer`, `sampleChars`, `fontLoads`, `isFontLoaded`, `loadFont`) | `apps/story/src/lib/measure/use-text-measurer.ts`, `font-loading.ts` |
 | The measurer seam (`TextMeasurer`, `MeasureStyle`, `Measuring`, `estimateMeasurer`, `measureStyle`, `measuredWidth`, `measuredSize`, `wrapText`; the estimate primitives `textWidth`, `letterWidth`) | `packages/story-core/src/measure.ts` |
 | Where the fonts are imported (one side-effect import per package) | `apps/story/src/app/project-fonts.ts` |
 | The stage's font (`stageStyle`) | `apps/story/src/components/Stage.tsx` |
 | The font picker | `apps/story/src/components/FontPicker.tsx`, `FrameInspector.tsx`, `StoryViewer.tsx` (`fontId`) |
-| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts`, `packages/story-core/src/__tests__/text-styles.test.ts`, `apps/story/src/components/__tests__/slot-face-text.test.ts`, `packages/story-core/src/__tests__/measure.test.ts`, `measure-seam.test.ts` |
+| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts`, `packages/story-core/src/__tests__/text-styles.test.ts`, `apps/story/src/components/__tests__/slot-face-text.test.ts`, `packages/story-core/src/__tests__/measure.test.ts`, `measure-seam.test.ts`, `apps/story/src/components/lab/measure/__tests__/measure-probes.test.ts`, `measure-report.test.ts`, `measure-check.test.ts` |
 
 An unknown `Theme.font` is not an error: the story is drawn in Inter and `compile-script` warns.
 
