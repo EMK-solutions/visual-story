@@ -115,7 +115,7 @@ function Played({ project, source }: { project: Project; source: FrameSourceInpu
   const frames = useMemo(() => ({ origins: frameOrigins(project, source ?? null) }), [project, source]);
   return (
     <div data-testid="gallery-player" className="max-w-5xl">
-      <StoryViewer project={project} frames={frames} />
+      <StoryViewer project={project} frames={frames} layoutAnswer={source?.kind === 'v3' ? source.answer : undefined} />
     </div>
   );
 }

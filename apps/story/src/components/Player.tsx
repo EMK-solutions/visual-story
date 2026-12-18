@@ -8,6 +8,7 @@ import { StoryViewer } from './StoryViewer';
 import { DEMO_STORIES, type FixtureId } from './demo-stories';
 import { UseCaseRow, type StoryVersion } from './UseCaseRow';
 import { USE_CASES } from './use-case-versions';
+import { useFrameAreaAnswer } from './use-frame-area-answer';
 import { useV2Ids, useV2Project } from './use-v2';
 import { PLAYER_SECTIONS as SECTIONS } from './player-sections';
 
@@ -18,14 +19,17 @@ export function Player() {
   const v2 = useV2Project(current.version === 'v2' ? fixtureId : null);
   const v1 = useMemo(() => (current.version === 'v1' ? DEMO_STORIES[fixtureId].build() : null), [fixtureId, current.version]);
   const project = v1 ?? (v2.status === 'ready' ? v2.project : null);
+  const answer = useFrameAreaAnswer(current.version === 'v1' ? fixtureId : null);
+  const v3Answer = answer.status === 'ready' ? answer.answer : undefined;
   const frames = useMemo(() => {
     if (project === null) return undefined;
     const source: FrameSourceInput | null =
       current.version === 'v2'
         ? v2.status === 'ready' ? { kind: 'mixed', answer: v2.answer } : null
+        : v3Answer !== undefined ? { kind: 'v3', answer: v3Answer }
         : isSpecCase(fixtureId) ? { kind: 'spec', spec: useCaseSpec(fixtureId) } : null;
     return { origins: frameOrigins(project, source) };
-  }, [project, current.version, v2, fixtureId]);
+  }, [project, current.version, v2, fixtureId, v3Answer]);
   const select = (id: FixtureId, version: StoryVersion = 'v1') => setCurrent({ id, version });
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
@@ -80,7 +84,7 @@ export function Player() {
           <h1 className="text-lg font-semibold">Visual Story</h1>
         </header>
         {project ? (
-          <StoryViewer key={`${fixtureId}-${current.version}`} project={project} frames={frames} />
+          <StoryViewer key={`${fixtureId}-${current.version}`} project={project} frames={frames} layoutAnswer={v3Answer} />
         ) : (
           <p className="text-sm text-slate-500">{v2.status === 'failed' ? 'This v2 could not be loaded.' : 'Loading v2…'}</p>
         )}

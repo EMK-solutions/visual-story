@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createElement } from 'react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StoryViewer } from '../StoryViewer';
+import { frameAreaStory } from '../frame-area-demos';
+
+const PROJECT = frameAreaStory('fa-launch-review');
+const FRAMES = { origins: new Map() };
+const NAME = 'audience--name';
+
+let answer: unknown;
+
+beforeAll(async () => {
+  answer = JSON.parse(await readFile(path.join(process.cwd(), 'frame-areas', 'fa-launch-review.answer.json'), 'utf8'));
+});
+
+const px = (font: string) => Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? 0);
+
+/** `document.fonts`: every face loaded, or every face loading until `release()`. */
+function stubFonts(isLoaded: boolean) {
+  const waiting: Array<() => void> = [];
+  let loaded = isLoaded;
+  const fonts = {
+    check: () => loaded,
+    load: () =>
+      new Promise<unknown>((resolve) => {
+        waiting.push(() => resolve([]));
+      }),
+  };
+  Object.defineProperty(document, 'fonts', { configurable: true, value: fonts });
+  return {
+    release() {
+      loaded = true;
+      waiting.splice(0).forEach((resolve) => resolve());
+    },
+  };
+}
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  const context = {
+    font: '',
+    measureText(text: string) {
+      return { width: text.length * px(this.font) * 0.5 };
+    },
+  };
+  vi.stubGlobal('OffscreenCanvas', class { getContext() { return context; } });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(document, 'fonts');
+});
+
+const group = () => screen.getByRole('group', { name: 'Layout' });
+const status = () => screen.getByTestId('layout-status').textContent ?? '';
+const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+const width = (id: string) => (screen.getAllByTestId('stage')[0]?.querySelector<HTMLElement>(`article[data-element-id="${id}"]`))?.style.width;
+/** The key frames of the rail (the list of checks holds list items too). */
+const railItems = () => screen.getAllByRole('listitem').filter((item) => item.tagName === 'BUTTON');
+const pickFrame = (index: number) => fireEvent.click(railItems()[index] as HTMLElement);
+
+/** The width of the name in the stored layout, on the second key frame. */
+function storedWidth(): string | undefined {
+  const view = render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES }));
+  pickFrame(1);
+  const stored = width(NAME);
+  view.unmount();
+  return stored;
+}
+
+describe('the layout switch in the viewer', () => {
+  it('is not there without an answer', () => {
+    stubFonts(true);
+    render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES }));
+    expect(screen.queryByRole('group', { name: 'Layout' })).toBeNull();
+  });
+
+  it('draws the measured layout by default, and the stored one on the same frame when chosen', () => {
+    stubFonts(true);
+    const stored = storedWidth();
+    expect(stored).toBeDefined();
+    render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES, layoutAnswer: answer }));
+    expect(button('Measured here').getAttribute('aria-pressed')).toBe('true');
+    expect(group().dataset.shown).toBe('measured');
+    expect(status()).toMatch(/^Measured here in Inter:/);
+    pickFrame(1);
+    const measured = width(NAME);
+    expect(measured).not.toBe(stored);
+
+    fireEvent.click(button('Stored'));
+    expect(group().dataset.shown).toBe('stored');
+    expect(width(NAME)).toBe(stored);
+    expect(railItems()[1]?.getAttribute('aria-current')).toBe('true');
+
+    fireEvent.click(button('Measured here'));
+    expect(group().dataset.shown).toBe('measured');
+    expect(width(NAME)).toBe(measured);
+  });
+
+  it('draws the stored layout until the faces are loaded', async () => {
+    const fonts = stubFonts(false);
+    render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES, layoutAnswer: answer }));
+    expect(group().dataset.shown).toBe('stored');
+    expect(status()).toBe('Measuring in Inter…');
+    await act(async () => fonts.release());
+    expect(group().dataset.shown).toBe('measured');
+  });
+
+  it('keeps the stored layout when the answer does not assemble', () => {
+    stubFonts(true);
+    const stored = storedWidth();
+    render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES, layoutAnswer: {} }));
+    expect(status()).toMatch(/^Not laid out here \(/);
+    expect(button('Measured here').disabled).toBe(true);
+    pickFrame(1);
+    expect(width(NAME)).toBe(stored);
+  });
+
+  it('lays the story out again in the font of the picker', async () => {
+    stubFonts(true);
+    render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES, layoutAnswer: answer }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Project font' }), { target: { value: 'lora' } });
+    expect(await screen.findByText(/^Measured here in Lora:/)).toBeTruthy();
+  });
+});

@@ -397,7 +397,7 @@ Components (`apps/story/src/components/lab/drift/`):
 - Commit: `feat(story): stories with areas laid out in the browser (TM P4.1)`
 - Parallel: no
 
-### [ ] P4.2 The viewer draws the measured layout, with a switch
+### [x] P4.2 The viewer draws the measured layout, with a switch
 
 - Files:
   - `apps/story/src/components/use-layout-choice.ts` (create): D4. Under 60 lines.
@@ -495,6 +495,13 @@ Components (`apps/story/src/components/lab/drift/`):
 ## Preview notes
 
 <!-- P4.2 to P4.5 -->
+
+**P4.2** (2026-12-18, built-in browser (Chromium), dev server of this worktree on port 3011):
+
+- Player, *Frame areas* → *Launch review, v3 by hand*: the switch shows *Measured here* pressed, `data-shown="measured"`, status `Measured here in Inter: 9 of 19 text boxes differ, 21.3 ms`. On frame 2 (*Audience*) `audience--name` is 253.7 px wide measured, 265.2 px stored; *Stored* and back to *Measured here* keep `Frame: Audience` and the rail's second item current. The inspector names the areas (`areas: own grid`). Font picker → Lora: `Measured here in Lora: 9 of 19 text boxes differ, 6.8 ms`.
+- Player, *Monthly planning board, v3 by hand*: `Measured here in Inter: 0 of 144 text boxes differ, 44.6 ms` (first assembly after the page loaded; no checks).
+- Gallery, *A place with a route* → *v3, Opus 5.5 (agent)* → *Play*: the switch is there, `Measured here in Inter: 0 of 32 text boxes differ, 38.2 ms`; on key frame 4 (*One order*) *Stored* keeps the frame and the rail item.
+- No console errors on either page.
 
 ## Risks and edge cases
 

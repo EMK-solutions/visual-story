@@ -26,11 +26,13 @@ import type { FrameOrigin } from '@/lib/frame-origins';
 import { Captions } from './Captions';
 import { FrameInspector } from './FrameInspector';
 import { KeyFrameRail } from './KeyFrameRail';
+import { LayoutSwitch } from './LayoutSwitch';
 import { SoundSwitch } from './SoundSwitch';
 import { Stage } from './Stage';
 import { StorylineStrip } from './StorylineStrip';
 import { TimingSwitch, type TimingSource } from './TimingSwitch';
 import { ViewerControls } from './ViewerControls';
+import { useLayoutChoice, type LayoutChoice } from './use-layout-choice';
 import { useMapOutlines } from './use-map-outlines';
 import { useSoundChoice } from './use-sound-choice';
 import { useStoryClock } from './use-story-clock';
@@ -42,6 +44,7 @@ import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
  * Its controls and keys wait until the outlines of the story's maps are loaded; a jump on the strip before that keeps its time.
  * With a voice it plays on the voice's time, or on estimated time without sound; `soundUrl` is the recording, and then the clock; `voiceLabel` names it on the timing switch (default "My voice").
  * With `frames`, a rail of its key frames and an inspector of the current one show below the controls.
+ * With `layoutAnswer`, the story is laid out again here with the browser measurer, and a switch picks the stored or the measured layout.
  * Give it a `key` per project so a new story starts from the beginning.
  */
 export function StoryViewer({
@@ -49,12 +52,15 @@ export function StoryViewer({
   soundUrl = null,
   voiceLabel,
   frames,
+  layoutAnswer,
 }: {
   project: Project;
   soundUrl?: string | null;
   voiceLabel?: string;
   /** How each key snapshot was made, by id; empty when nothing is known. */
   frames?: { origins: ReadonlyMap<string, FrameOrigin> };
+  /** The spec v3 answer the stored project was assembled from: the story is laid out again here with the browser measurer, and a switch picks the layout. */
+  layoutAnswer?: unknown;
 }) {
   const [source, setSource] = useState<TimingSource>('voice');
   const [media, setMedia] = useState<HTMLAudioElement | null>(null);
@@ -67,8 +73,10 @@ export function StoryViewer({
   const sound = project.voice ? soundUrl : null;
   const isOnVoice = project.voice !== undefined && source === 'voice';
   const [fontId, setFontId] = useState<FontId | null>(null);
-  /** The story on the chosen time. */
-  const played = useMemo(() => withFont(isOnVoice ? project : withoutVoice(project), fontId), [project, isOnVoice, fontId]);
+  const shownFont: FontId = fontId ?? fontOf(project.theme).id;
+  const layout = useLayoutChoice(project, layoutAnswer, shownFont);
+  /** The story in the shown layout, on the chosen time. */
+  const played = useMemo(() => withFont(isOnVoice ? layout.base : withoutVoice(layout.base), fontId), [layout.base, isOnVoice, fontId]);
   const fontChoice = useMemo(
     () => ({ own: fontOf(project.theme), issues: fontIssues(project), chosen: fontId, onChange: setFontId }),
     [project, fontId],
@@ -193,6 +201,15 @@ export function StoryViewer({
     setSource(next);
   }
 
+  /** The other layout shows the same picture, paused: beat ids are the same in both. */
+  function changeLayout(next: LayoutChoice) {
+    if (next === layout.choice) return;
+    const nextBase = layout.baseFor(next);
+    const other = storylineOutline(isOnVoice ? nextBase : withoutVoice(nextBase));
+    pauseAt(timeInOther(outline, other, timeSeconds, playAll));
+    layout.setChoice(next);
+  }
+
   function showElement(elementId: string) {
     if (!menuLive || !menu) return;
     const choice = choiceForTrigger(menu, elementId);
@@ -238,6 +255,7 @@ export function StoryViewer({
       >
         {project.voice ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} voiceLabel={voiceLabel} /> : null}
         {sound !== null && isOnVoice ? <SoundSwitch isOn={isSoundOn} onChange={setSoundOn} /> : null}
+        {layout.hasSource ? <LayoutSwitch choice={layout.choice} measured={layout.measured} onChange={changeLayout} /> : null}
       </ViewerControls>
       {sound !== null ? <audio ref={setMedia} src={sound} preload="auto" muted={!isSoundOn} hidden data-testid="story-sound" /> : null}
       <p data-testid="frame" className="text-sm text-slate-600">
