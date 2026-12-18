@@ -1,4 +1,5 @@
 import type { GalleryList, GalleryVersionAnswer, MarkChange, MarksFile } from '@/lib/gallery-types';
+import type { PromptRecord } from '@/lib/generation-input';
 
 /** Browser calls to the gallery routes. Each throws a `GalleryApiError` with the route's plain `error` text. */
 export class GalleryApiError extends Error {
@@ -24,6 +25,12 @@ export async function fetchGallery(): Promise<GalleryList & { problems?: string[
 export async function fetchVersion(patternId: string, versionId: string): Promise<GalleryVersionAnswer> {
   const query = new URLSearchParams({ pattern: patternId, version: versionId });
   return read(await fetch(`/api/gallery/version?${query.toString()}`, { cache: 'no-store' }));
+}
+
+/** The prompt a version's model read, kept beside the version. */
+export async function fetchPrompt(patternId: string, versionId: string): Promise<PromptRecord> {
+  const query = new URLSearchParams({ pattern: patternId, version: versionId });
+  return read(await fetch(`/api/gallery/prompt?${query.toString()}`, { cache: 'no-store' }));
 }
 
 /** Takes a version out of the gallery (its file is kept in `test-runs/gallery-deleted/`); answers the marks without it. */

@@ -2,52 +2,10 @@
   "marks": [
     {
       "patternId": "GAL-CIN-01",
-      "versionId": "a",
-      "verdict": "fix",
-      "note": "Big icons with short labels - good. Cards are good, but card's paper looks too simplistic - could add minor effects like glow, shadow,...",
-      "at": "2026-12-15T10:44:44.653Z"
-    },
-    {
-      "patternId": "GAL-CIN-01",
       "versionId": "c",
       "verdict": "good",
       "note": "Looks great.",
       "at": "2026-12-15T10:40:37.553Z"
-    },
-    {
-      "patternId": "GAL-COMP-01",
-      "versionId": "a",
-      "verdict": "good",
-      "note": "Good, but card's paper could look better with some effects. 1.3 - text could be bigger - a lot of empty space",
-      "at": "2026-12-15T11:30:24.218Z"
-    },
-    {
-      "patternId": "GAL-COMP-01",
-      "versionId": "b",
-      "verdict": "good",
-      "note": "Good, but card's paper could look better with some effects.",
-      "at": "2026-12-15T10:48:57.839Z"
-    },
-    {
-      "patternId": "GAL-DATA-01",
-      "versionId": "a",
-      "verdict": "good",
-      "note": "\"Ticket answered\" is repeated in each card. Could move it to the frame title and make the text below number shorter",
-      "at": "2026-12-15T11:02:27.548Z"
-    },
-    {
-      "patternId": "GAL-DATA-01",
-      "versionId": "b",
-      "verdict": "good",
-      "note": "Different card size is good for transition, but feels less natural in stale. I would see 1.3 after with two cards of same size, but depends on context - hard to say without script",
-      "at": "2026-12-15T11:05:07.111Z"
-    },
-    {
-      "patternId": "GAL-DATA-02",
-      "versionId": "b",
-      "verdict": "fix",
-      "note": "1.1 - card's height is too big if shown as stale, but ok if shown quickly as start of transition. 1.3. is better. Why using different card size in 1.3 than in 1.2? Growing number count - same comment as in Sole's draft - it's engine to fix I guess.",
-      "at": "2026-12-15T11:20:05.082Z"
     },
     {
       "patternId": "GAL-DATA-02",
@@ -58,31 +16,10 @@
     },
     {
       "patternId": "GAL-DATA-02",
-      "versionId": "a",
-      "verdict": "fix",
-      "note": "Good overall, except: (1) 2nd row text in card too close to the 1st row, (2) Not sure number counters are needed here, and if they are used their timing must be fixed - it should count always in the same speed (or have few speed presets) and the zero should not be shown too long. It should feel as number is hidden, then it counts fast and final number is shown",
-      "at": "2026-12-15T11:18:36.105Z"
-    },
-    {
-      "patternId": "GAL-DATA-02",
       "versionId": "d-sol",
       "verdict": "good",
       "note": "Very good overall, but multiple improvements to do: \n- snapshot 1: bigger Invoice icon without circle border and bigger label below it (or even no label - it repeats frame titile)\n- snapshot 3: \"2 days\" should stay left, so this card is aligned with its blue bar below.\nBut this type of improvement could be a feedback cycle during content creation",
       "at": "2026-12-15T11:28:13.134Z"
-    },
-    {
-      "patternId": "GAL-DRILL-01",
-      "versionId": "a",
-      "verdict": "fix",
-      "note": "growing number in card - fix in the engine - common issue across examples\nsnapshot 3: text is too small\ntransition to snapshot 4: it's better if icon and label travel directly to their place in snapshot 4 without passing via center first - does engine enforce this ?",
-      "at": "2026-12-15T11:40:19.640Z"
-    },
-    {
-      "patternId": "GAL-DRILL-01",
-      "versionId": "b",
-      "verdict": "fix",
-      "note": "Why \"Mobile apps\" is bigger in the 1st snapshot? We introduce 4 projects first - it should zoom on transition after.\nMarks of some interim snaphsots are missing in the player ruler (side comment)\nShapshot 2: if icons are shown as main frame content, another icon in frame title feels off - better to keep only label in the title. Could be that engine enforces too much or/and some of its presets should be adjusted.\nSnapshot 3: mobile app is again bigger than others. Also, why entire row raises a bit (from  interim snapshot before)\n",
-      "at": "2026-12-15T11:50:05.498Z"
     },
     {
       "patternId": "GAL-DRILL-01",
@@ -97,13 +34,6 @@
       "verdict": "fix",
       "note": "snapshot 1: Align frame title left side with content left side\n\"Also on the roadmap\" in the same size or bigger as \"new mobile app\" and in the same row below projects - grid where one row is mobile app left and project icons right and 2nd row are titles\nsnapshot 2: add margin on top of the frame, reduce card size\nsnapshot 3: mobile app card ratio should stay consistent across neigburing snapshots as general rule. Other two icons and their lables could be bigger (at least text size)\nsnapshot 4 - similar comments as 1",
       "at": "2026-12-15T12:13:01.884Z"
-    },
-    {
-      "patternId": "GAL-EMPH-01",
-      "versionId": "a",
-      "verdict": "bad",
-      "note": "The story meaning is not well reflected. Cards is likely wrong way (influenced by engine?). The \"6 ideas\" could be shown as boxes, not as number inside card, then 5 + 1 boxes.  \"Made little difference\" is shown green and looks like achievement. \"Onboarding ideas\" is enought as short text in card.",
-      "at": "2026-12-15T12:20:25.152Z"
     },
     {
       "patternId": "GAL-EMPH-01",
@@ -182,6 +112,7 @@
     "GAL-EMPH-01": "c",
     "GAL-FLOW-01": "c",
     "GAL-STRUCT-01": "d-sol",
-    "GAL-UC-13": "v1"
+    "GAL-UC-13": "v1",
+    "GAL-UC-22": "free-first"
   }
 }

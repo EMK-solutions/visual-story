@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Project } from '@visual-flow/story-core';
 import type { FrameSourceInput } from './frame-origins';
+import type { GenerationInput } from './generation-input';
 
 /**
  * The pattern gallery (`apps/story/gallery/`, plan in
@@ -28,6 +29,10 @@ export const galleryVersionSchema = z
     source: z.string().optional(),
     /** A model draft kept with this many faults of its checks (FA P6.2c). */
     faults: z.number().int().min(1).optional(),
+    /** What it was made from (`lib/generation-input.ts`), a file beside it: `<version>.input.json`. */
+    input: z.string().regex(/^[a-z0-9][a-z0-9.-]*\.input\.json$/).optional(),
+    /** The prompt its model read: `<version>.prompt.json`. */
+    prompt: z.string().regex(/^[a-z0-9][a-z0-9.-]*\.prompt\.json$/).optional(),
   })
   .refine((version) => (version.file === undefined) !== (version.fixture === undefined), { message: 'A version has a file or a fixture, not both' });
 
@@ -82,6 +87,10 @@ export interface GalleryVersionSummary {
   ok: boolean;
   /** Why it does not compile, when `ok` is false. */
   issues: string[];
+  /** What it was made from; absent for a version made before records were kept. */
+  input?: GenerationInput;
+  /** Whether the prompt its model read is kept (GET `/api/gallery/prompt`). */
+  hasPrompt?: boolean;
 }
 
 /** GET `/api/gallery`: `{ patterns: GalleryPatternSummary[]; marks: MarksFile }`. */

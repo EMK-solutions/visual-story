@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "made": "hand",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "Revenue is up 24%.",
+      "We gained 1,200 new customers.",
+      "Churn is down to 3%.",
+      "Thank you, team."
+    ]
+  },
+  "note": "Written by hand from the same words (frame areas P4 and P5), as the reference for the model drafts."
+}

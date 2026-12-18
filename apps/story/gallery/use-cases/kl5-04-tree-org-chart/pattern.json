@@ -15,25 +15,21 @@
       "source": "storyboard spec of the KL rounds, or a voice demo"
     },
     {
-      "id": "free-first",
-      "label": "Mixed, free-first",
-      "style": "cinematic",
-      "file": "free-first-gpt-6.2-sol.project.json",
-      "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/kl5-04-tree-org-chart-free-first-gpt-6.2-sol-2026-12-15T17-31-18.024Z.json"
-    },
-    {
       "id": "v3-hand",
       "label": "v3, by hand (frame areas)",
       "style": "guided",
       "fixture": "fa-org-chart",
-      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-org-chart.answer.json (FA P5)"
+      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-org-chart.answer.json (FA P5)",
+      "input": "v3-hand.input.json"
     },
     {
       "id": "v3-sol",
       "label": "v3, GPT-6.2 Sol",
       "style": "guided",
       "file": "v3-sol-gpt-6.2-sol.project.json",
-      "source": "gpt-6.2-sol, /api/v3-agent, test-runs/v3/fa-org-chart-by-content-gpt-6.2-sol-2026-12-17T17-44-44.177Z.json"
+      "source": "gpt-6.2-sol, /api/v3-agent, test-runs/v3/fa-org-chart-by-content-gpt-6.2-sol-2026-12-17T17-44-44.177Z.json",
+      "input": "v3-sol.input.json",
+      "prompt": "v3-sol.prompt.json"
     }
   ]
 }

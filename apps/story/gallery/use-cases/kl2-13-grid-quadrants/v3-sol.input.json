@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "made": "model",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "Our strengths are loyal donors.",
+      "Our weakness is a small staff.",
+      "Our opportunity is new city grants.",
+      "Our threat is rising costs."
+    ]
+  },
+  "guide": {
+    "core": "mixed/v3/core.md",
+    "version": "38c366e2",
+    "params": [
+      {
+        "name": "style",
+        "preset": "business"
+      },
+      {
+        "name": "pace",
+        "preset": "by-content"
+      },
+      {
+        "name": "colours",
+        "preset": "default"
+      }
+    ],
+    "notes": []
+  },
+  "model": {
+    "provider": "openai",
+    "id": "gpt-6.2-sol",
+    "label": "GPT-6.2 Sol"
+  },
+  "run": {
+    "at": "2026-12-17T17:37:49.894Z",
+    "attempts": 2,
+    "faults": 0,
+    "costUsd": 0.0895,
+    "seconds": 57.2,
+    "file": "test-runs/v3/fa-four-corners-by-content-gpt-6.2-sol-2026-12-17T17-37-49.894Z.json"
+  }
+}

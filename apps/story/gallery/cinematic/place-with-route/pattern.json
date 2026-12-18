@@ -8,13 +8,6 @@
   "words": "words.narration.md",
   "versions": [
     {
-      "id": "a",
-      "label": "Sol's draft",
-      "style": "calm",
-      "file": "a.spec.md",
-      "source": "gpt-6.2-sol, run run-20261214-211033-via of set set-20261214-173015"
-    },
-    {
       "id": "c",
       "label": "Free, by hand",
       "style": "cinematic",
@@ -26,14 +19,17 @@
       "label": "v3, by hand (frame areas)",
       "style": "cinematic",
       "fixture": "fa-place-route",
-      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-place-route.answer.json (FA P5)"
+      "source": "hand-written spec v3 answer, apps/story/frame-areas/fa-place-route.answer.json (FA P5)",
+      "input": "v3-hand.input.json"
     },
     {
       "id": "v3-opus",
       "label": "v3, Opus 5.5 (agent)",
       "style": "guided",
       "file": "v3-opus-claude-opus-5-5.project.json",
-      "source": "claude-opus-5-5 (agent), /api/v3-agent, test-runs/v3/fa-place-route-by-content-claude-opus-5-5-agent-2026-12-17T17-42-42.362Z.json"
+      "source": "claude-opus-5-5 (agent), /api/v3-agent, test-runs/v3/fa-place-route-by-content-claude-opus-5-5-agent-2026-12-17T17-42-42.362Z.json",
+      "input": "v3-opus.input.json",
+      "prompt": "v3-opus.prompt.json"
     }
   ]
 }

@@ -256,7 +256,9 @@ describe.each(FRAME_AREA_IDS)('frame-area story %s', (id) => {
     expect(DEMO_STORIES[id]).toBeDefined();
     if (gallery === undefined) return;
     const pattern = JSON.parse(await readFile(path.join(process.cwd(), 'gallery', gallery, 'pattern.json'), 'utf8')) as { versions: Json[] };
-    expect(pattern.versions).toContainEqual(expect.objectContaining({ id: 'v3-hand', fixture: id }));
+    // The author may delete the hand version from the gallery; one that is there shows this story.
+    const hand = pattern.versions.find((version) => version.id === 'v3-hand');
+    if (hand !== undefined) expect(hand).toEqual(expect.objectContaining({ fixture: id }));
   });
 
   it('has the key pictures, scenes, kept elements, drawn elements and levels of the plan', async () => {

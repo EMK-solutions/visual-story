@@ -1,4 +1,4 @@
-import type { Project, Snapshot, Transition } from '@visual-flow/story-core';
+import type { Element, Project, Snapshot, Transition } from '@visual-flow/story-core';
 
 /**
  * Joins the projects of a mixed story's scenes into one. Every id of a scene gets a prefix, each
@@ -59,6 +59,12 @@ function shifted(snapshot: Snapshot, dx: number, tops: ReadonlySet<string>, fram
   return { ...snapshot, camera: { ...camera, x: camera.x + dx }, states, ...(areas ? { areas } : {}) };
 }
 
+/** An element moved right by `dx` where its content holds world points: a path is drawn through its points, not in its box. */
+function shiftedContent(element: Element, dx: number): Element {
+  if (element.content.kind !== 'path') return element;
+  return { ...element, content: { ...element.content, points: element.content.points.map((point) => ({ ...point, x: point.x + dx })) } };
+}
+
 /** The element ids the stored areas of a snapshot list, renamed: `renamed` leaves the `ids` of an area alone. */
 function withAreaIds(snapshot: Snapshot, rename: (id: string) => string): Snapshot {
   if (!snapshot.areas) return snapshot;
@@ -75,7 +81,7 @@ function placed(project: Project, prefix: string, dx: number): Project {
   const ids = definedIds(project);
   const moved: Project = {
     ...project,
-    story: { ...project.story, snapshots: project.story.snapshots.map((snapshot) => shifted(snapshot, dx, new Set(project.story.elements.filter((each) => each.parentId == null).map((each) => each.id)), project.frame)) },
+    story: { ...project.story, elements: project.story.elements.map((element) => shiftedContent(element, dx)), snapshots: project.story.snapshots.map((snapshot) => shifted(snapshot, dx, new Set(project.story.elements.filter((each) => each.parentId == null).map((each) => each.id)), project.frame)) },
   };
   const rename = (id: string): string => (ids.has(id) ? `${prefix}${id}` : id);
   const renamedProject = renamed(moved, rename) as Project;

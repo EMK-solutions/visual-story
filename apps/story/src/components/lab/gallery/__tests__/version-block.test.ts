@@ -14,7 +14,7 @@ const version = pattern('GAL-AAA-01', 'Counting', ['a']).versions[0]!;
 const fetchMock = vi.fn();
 
 function renderBlock(overrides: { onMarks?: () => void; onDeleted?: () => void; isPlaying?: boolean; onPlay?: () => void } = {}) {
-  const props = { patternId: 'GAL-AAA-01', version, mark: undefined, isBest: false, onMarks: overrides.onMarks ?? vi.fn(), onDeleted: overrides.onDeleted ?? vi.fn(), isPlaying: overrides.isPlaying ?? false, onPlay: overrides.onPlay ?? vi.fn(), onClose: vi.fn() };
+  const props = { patternId: 'GAL-AAA-01', version, words: 'Counting.', differences: [], mark: undefined, isBest: false, onMarks: overrides.onMarks ?? vi.fn(), onDeleted: overrides.onDeleted ?? vi.fn(), isPlaying: overrides.isPlaying ?? false, onPlay: overrides.onPlay ?? vi.fn(), onClose: vi.fn() };
   return render(createElement(VersionBlock, props));
 }
 

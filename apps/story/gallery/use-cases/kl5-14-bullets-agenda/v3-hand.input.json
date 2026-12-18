@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "made": "hand",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "Results: revenue and churn.",
+      "Customers: top accounts and complaints.",
+      "Plan: hiring."
+    ]
+  },
+  "note": "Written by hand from the same words (frame areas P4 and P5), as the reference for the model drafts."
+}

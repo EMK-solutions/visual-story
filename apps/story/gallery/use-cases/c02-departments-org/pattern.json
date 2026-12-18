@@ -13,20 +13,6 @@
       "style": "cinematic",
       "file": "open-gpt-6.2-sol.project.json",
       "source": "gpt-6.2-sol, mixed-run open, test-runs/mixed/c02-departments-org-open-gpt-6.2-sol-2026-12-15T17-14-44.994Z.json"
-    },
-    {
-      "id": "free-first",
-      "label": "Mixed, free-first",
-      "style": "cinematic",
-      "file": "free-first-gpt-6.2-sol.project.json",
-      "source": "gpt-6.2-sol, mixed-run free-first, test-runs/mixed/c02-departments-org-free-first-gpt-6.2-sol-2026-12-15T17-17-39.581Z.json"
-    },
-    {
-      "id": "layouts-first",
-      "label": "Mixed, layouts-first",
-      "style": "cinematic",
-      "file": "layouts-first-gpt-6.2-sol.project.json",
-      "source": "gpt-6.2-sol, mixed-run layouts-first, test-runs/mixed/c02-departments-org-layouts-first-gpt-6.2-sol-2026-12-15T17-20-12.161Z.json"
     }
   ]
 }

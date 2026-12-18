@@ -6,8 +6,8 @@ import type { FrameOrigin } from './frame-origins';
  * layouts inside panels. Read from what the model wrote, not from the compiled boxes.
  */
 export interface FrameLayout {
-  /** Who placed the frame: a built-in layout of the catalogue, or the model (with or without `arrange`). */
-  placedBy: 'built-in layout' | 'arrange' | 'own boxes' | 'arrange and own boxes';
+  /** Who placed the frame: a built-in layout of the catalogue, the model (with or without `arrange`), or spec v3's areas (with the template's name). */
+  placedBy: 'built-in layout' | 'arrange' | 'own boxes' | 'arrange and own boxes' | `frame areas (${string})` | `frame areas (${string}) and own boxes`;
   /** The frame's main layout, one line per part. */
   main: string[];
   /** Layouts inside panels, one line per panel, nested ones after their parent. */
@@ -38,7 +38,10 @@ export function frameLayout(origin: FrameOrigin | undefined): FrameLayout | null
   const main = arranges.map(arrangeLine);
   const own = ownBoxes(snapshot, arranged);
   main.push(...own.lines);
-  const placedBy = arranges.length > 0 ? (own.count > 0 ? 'arrange and own boxes' : 'arrange') : 'own boxes';
+  const freely = arranges.length > 0 ? (own.count > 0 ? 'arrange and own boxes' : 'arrange') : 'own boxes';
+  // Spec v3: the areas place what they hold; own boxes are the elements outside them.
+  const inAreas = `frame areas (${origin.areas ?? ''})` as const;
+  const placedBy: FrameLayout['placedBy'] = origin.areas === undefined ? freely : own.count > 0 ? `${inAreas} and own boxes` : inAreas;
   const cellOf = new Map(arranges.flatMap((group) => idsOf(group.ids).map((id) => [id, String(group.layout ?? 'row')] as const)));
   const panels = elements.flatMap((element) => panelLines(element, cellOf.has(String(element.id)) ? `in a cell of the ${cellOf.get(String(element.id))}` : 'placed by its own box', 0));
   return { placedBy, main, panels };

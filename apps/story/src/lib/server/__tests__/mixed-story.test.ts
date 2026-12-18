@@ -95,6 +95,21 @@ describe('assembleMixedProject', () => {
     expect(() => stateAt(project, 1)).not.toThrow();
   });
 
+  it('moves the points of a path with its scene, so the line stays on the picture', () => {
+    const route = { id: 'route', content: { kind: 'path', points: [{ x: 400, y: 500 }, { x: 1500, y: 500 }] } };
+    const withRoute = {
+      ...freeScene,
+      elements: [...freeScene.elements, route],
+      snapshots: [{ ...freeScene.snapshots[0], states: { ...freeScene.snapshots[0].states, route: { x: 0, y: 0, width: 1, height: 1, opacity: 1 } } }],
+    };
+    const project = assembleMixedProject({ scenes: [{ ...layoutScene, mode: 'layouts' }, withRoute] }, segments, 'mixed-route').project;
+    if (!project) throw new Error('no project');
+    const dx = project.story.snapshots.find((each) => each.id === 'm2-p1')?.camera?.x ?? 0;
+    expect(dx).toBeGreaterThan(0);
+    const content = project.story.elements.find((each) => each.id === 'm2-route')?.content;
+    expect(content?.kind === 'path' ? content.points : []).toEqual([{ x: 400 + dx, y: 500 }, { x: 1500 + dx, y: 500 }]);
+  });
+
   it('joins a free scene whose picture has areas: area ids get the prefix, area boxes move with the scene', () => {
     const icon = (id: string, name: string) => ({ id, content: { kind: 'icon', icon: `lucide:${name}`, shape: 'circle' } });
     const areaScene = {

@@ -1,0 +1,90 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import type { SceneNote } from '@visual-flow/story-core';
+import { generationInputSchema, INPUT_SCHEMA, promptRecordSchema, type GenerationInput, type GuideNote, type PromptRecord } from '@/lib/generation-input';
+import type { GalleryVersionFile } from '@/lib/gallery-types';
+import { DEFAULT_GUIDE_SETTINGS } from './mixed-guide';
+
+/** The always-included core of the spec v3 guide, as a path from `apps/story`. */
+export const V3_CORE = 'mixed/v3/core.md';
+
+/** The two files kept beside a gallery version: what it was made from, and the prompt the model read. */
+export const inputFiles = (versionId: string): { input: string; prompt: string } => ({ input: `${versionId}.input.json`, prompt: `${versionId}.prompt.json` });
+
+/** The author's notes of a run: their notes for every story, the expected style of this story, the scenes they described. */
+export function authorNotes(args: { author?: string; style?: string; scenes?: readonly SceneNote[] }): GuideNote[] {
+  const range = (scene: SceneNote): number[] => Array.from({ length: scene.last - scene.first + 1 }, (_, index) => scene.first + index);
+  return [
+    ...(args.author?.trim() ? [{ scope: 'author' as const, text: args.author.trim() }] : []),
+    ...(args.style?.trim() ? [{ scope: 'story' as const, text: args.style.trim() }] : []),
+    ...(args.scenes ?? []).map((scene) => ({ scope: 'scene' as const, target: scene.title, segments: range(scene), text: scene.description })),
+  ];
+}
+
+export interface V3InputArgs {
+  segments: readonly string[];
+  scenes: readonly SceneNote[];
+  style?: string;
+  /** The guide settings of the run; what it leaves out is the route's default. */
+  guide: { style?: string; pace?: string; colours?: string; author?: string };
+  guideVersion: string;
+  provider: string;
+  model: { id: string; label: string };
+  isAgent: boolean;
+  attempts: number;
+  faults: number;
+  costUsd: number | null;
+  seconds: number;
+  at: string;
+  runFile?: string;
+}
+
+/** The record of a spec v3 draft: the script, the v3 guide with its parameters and the author's notes, the model and the run. */
+export function v3Input(args: V3InputArgs): GenerationInput {
+  const settings: { style: string; pace: string; colours: string; author?: string } = { ...DEFAULT_GUIDE_SETTINGS, ...args.guide };
+  return {
+    schema: INPUT_SCHEMA,
+    made: args.isAgent ? 'agent' : 'model',
+    format: 'v3',
+    script: { segments: [...args.segments] },
+    guide: {
+      core: V3_CORE,
+      version: args.guideVersion,
+      params: [
+        { name: 'style', preset: settings.style },
+        { name: 'pace', preset: settings.pace },
+        { name: 'colours', preset: settings.colours },
+      ],
+      notes: authorNotes({ author: settings.author, style: args.style, scenes: args.scenes }),
+    },
+    model: { provider: args.provider, id: args.model.id, label: args.model.label },
+    run: { at: args.at, attempts: args.attempts, faults: args.faults, costUsd: args.costUsd, seconds: args.seconds, ...(args.runFile ? { file: args.runFile } : {}) },
+  };
+}
+
+/** The record of a version written by hand from the same words. */
+export function handInput(format: GenerationInput['format'], segments: readonly string[], note: string): GenerationInput {
+  return { schema: INPUT_SCHEMA, made: 'hand', format, script: { segments: [...segments] }, note };
+}
+
+/** A version's record, or null when it has none or it does not read: an old version shows "no record". */
+export async function readVersionInput(dir: string, version: GalleryVersionFile): Promise<GenerationInput | null> {
+  if (version.input === undefined) return null;
+  try {
+    const parsed = generationInputSchema.safeParse(JSON.parse(await readFile(path.join(dir, version.input), 'utf8')));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The prompt a version's model read, or null. */
+export async function readVersionPrompt(dir: string, version: GalleryVersionFile): Promise<PromptRecord | null> {
+  if (version.prompt === undefined) return null;
+  try {
+    const parsed = promptRecordSchema.safeParse(JSON.parse(await readFile(path.join(dir, version.prompt), 'utf8')));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}

@@ -13,11 +13,12 @@
  * and, with `--gallery`, a version of the story's gallery pattern (`--keep-faults`: also with faults left); both come from the round that built the project, and when no round did, neither is written.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAnswer } from '@visual-flow/story-core';
 import { FRAME_AREA_IDS, type FrameAreaId } from '../src/components/frame-area-demos';
 import { agentAnswerFiles, agentPrompt, builtRound, draftAnswerName, sameWords, v3ModelName, v3Version, v3Words, type StoredWords, type V3Words } from '../src/lib/server/v3-run';
+import { inputFiles, v3Input } from '../src/lib/server/generation-input';
 import { parseFlags, postJson, slugOf, writeNew } from './run-http';
 
 const STORY_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -229,9 +230,50 @@ async function toGallery(context: RunContext, data: V3Answer, built: { faults: n
   const version = v3Version({ taken: new Set(pattern.versions.map((each) => each.id)), model: data.model ?? 'model', isAgent, faults, runFile });
   if (version === null) return report('Not in the gallery: too many versions of this model.');
   if (!(await writeNew(join(dir, version.file), `${JSON.stringify(data.project, null, 2)}\n`))) return report(`Not in the gallery: ${version.file} exists.`);
-  await writeFile(patternFile, `${JSON.stringify({ ...pattern, versions: [...pattern.versions, version] }, null, 2)}\n`, 'utf8');
+  const records = await keepInput(context, data, { dir, versionId: version.id, isAgent, faults, runFile });
+  await writeFile(patternFile, `${JSON.stringify({ ...pattern, versions: [...pattern.versions, { ...version, ...records }] }, null, 2)}\n`, 'utf8');
   console.log(`Gallery: ${galleryDir} version ${version.id}`);
   return { patternId: pattern.id, versionId: version.id };
+}
+
+/**
+ * What the version was made from (`<version>.input.json`) and the prompt the model read (`<version>.prompt.json`,
+ * asked again of the route without a model call; kept only when its guide is the one of the run).
+ */
+async function keepInput(
+  context: RunContext,
+  data: V3Answer,
+  where: { dir: string; versionId: string; isAgent: boolean; faults: number; runFile: string },
+): Promise<{ input?: string; prompt?: string }> {
+  const names = inputFiles(where.versionId);
+  const { words } = context;
+  const model = data.model ?? 'model';
+  const input = v3Input({
+    segments: words.segments,
+    scenes: words.scenes,
+    ...(words.style ? { style: words.style } : {}),
+    guide: { pace: context.pace },
+    guideVersion: data.guideVersion ?? '',
+    provider: data.provider ?? '',
+    model: { id: model, label: v3ModelName(model).label },
+    isAgent: where.isAgent,
+    attempts: (data.attempts ?? []).length,
+    faults: where.faults,
+    costUsd: data.costUsd ?? null,
+    seconds: data.seconds ?? 0,
+    at: new Date().toISOString(),
+    runFile: `test-runs/v3/${basename(where.runFile)}`,
+  });
+  const kept: { input?: string; prompt?: string } = {};
+  if (await writeNew(join(where.dir, names.input), `${JSON.stringify(input, null, 2)}\n`)) kept.input = names.input;
+  const { status, data: asked } = await postJson<V3Answer>(context.host, '/api/v3-agent', { ...baseRequest(context), mode: 'prompt' });
+  if (status !== 200 || asked.system === undefined || asked.user === undefined || asked.guideVersion !== data.guideVersion) {
+    console.log('No prompt kept: the server did not give the prompt of this run.');
+    return kept;
+  }
+  const prompt = { guideVersion: asked.guideVersion, system: asked.system, user: asked.user };
+  if (await writeNew(join(where.dir, names.prompt), `${JSON.stringify(prompt, null, 2)}\n`)) kept.prompt = names.prompt;
+  return kept;
 }
 
 function report(text: string): undefined {

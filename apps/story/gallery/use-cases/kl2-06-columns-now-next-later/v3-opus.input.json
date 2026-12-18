@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "made": "agent",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "The food drive is happening now.",
+      "Join us for the weekend cleanup.",
+      "Next up is the winter coat collection.",
+      "Later, we have summer camp.",
+      "We’ll collect school supplies, too.",
+      "And our annual gala is coming up."
+    ]
+  },
+  "guide": {
+    "core": "mixed/v3/core.md",
+    "version": "38c366e2",
+    "params": [
+      {
+        "name": "style",
+        "preset": "business"
+      },
+      {
+        "name": "pace",
+        "preset": "by-content"
+      },
+      {
+        "name": "colours",
+        "preset": "default"
+      }
+    ],
+    "notes": []
+  },
+  "model": {
+    "provider": "agent",
+    "id": "claude-opus-5-5",
+    "label": "Opus 5.5"
+  },
+  "run": {
+    "at": "2026-12-17T17:37:53.986Z",
+    "attempts": 2,
+    "faults": 0,
+    "costUsd": null,
+    "seconds": 0,
+    "file": "test-runs/v3/fa-now-next-later-by-content-claude-opus-5-5-agent-2026-12-17T17-37-53.986Z.json"
+  }
+}

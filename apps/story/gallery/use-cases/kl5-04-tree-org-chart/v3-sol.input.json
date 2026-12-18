@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "made": "model",
+  "format": "v3",
+  "script": {
+    "segments": [
+      "Meet Dana Kim, Head of Operations.",
+      "Meet Leo, who handles logistics.",
+      "Priya takes care of procurement.",
+      "And Sam looks after facilities.",
+      "Nina runs IT support."
+    ]
+  },
+  "guide": {
+    "core": "mixed/v3/core.md",
+    "version": "38c366e2",
+    "params": [
+      {
+        "name": "style",
+        "preset": "business"
+      },
+      {
+        "name": "pace",
+        "preset": "by-content"
+      },
+      {
+        "name": "colours",
+        "preset": "default"
+      }
+    ],
+    "notes": []
+  },
+  "model": {
+    "provider": "openai",
+    "id": "gpt-6.2-sol",
+    "label": "GPT-6.2 Sol"
+  },
+  "run": {
+    "at": "2026-12-17T17:44:44.177Z",
+    "attempts": 1,
+    "faults": 0,
+    "costUsd": 0.0478,
+    "seconds": 32.8,
+    "file": "test-runs/v3/fa-org-chart-by-content-gpt-6.2-sol-2026-12-17T17-44-44.177Z.json"
+  }
+}
