@@ -212,7 +212,7 @@ export interface DrawnText {
   kind: DriftKind;
   /** The words as drawn, white space collapsed. */
   text: string;
-  /** The element's box (`offsetWidth`, `offsetHeight` of its article), design px. */
+  /** The element's box (the unrounded computed width and height of its article), design px. */
   box: { width: number; height: number };
   /** The room the words have, design px. */
   room: { width: number; height: number };
@@ -260,7 +260,7 @@ export function sortDrifts(drifts: readonly TextDrift[]): TextDrift[];
 
 ```ts
 // apps/story/src/lib/measure/drift-dom.ts (browser only; not unit-tested for numbers: jsdom has no layout)
-/** Every text drawn on the stage under `root` (D5 *Finding the text*), read as `DrawnText`. An article with `offsetWidth` 0 is left out. */
+/** Every text drawn on the stage under `root` (D5 *Finding the text*), read as `DrawnText`. An article with `offsetWidth` or `offsetHeight` 0 is left out. */
 export function readDrawnTexts(root: ParentNode): DrawnText[];
 /** `document.fonts.ready` when there is a font set, then two animation frames (each: `requestAnimationFrame` or 50 ms, whichever first, as P3's `dom-measure.ts`). */
 export function afterPaint(): Promise<void>;
@@ -268,7 +268,7 @@ export function afterPaint(): Promise<void>;
 export function checkTextFit(root: ParentNode): Promise<TextDrift[]>;
 ```
 
-`readDrawnTexts` per article: `span = article.querySelector('[data-text-kind]')`; `parent = span.parentElement`; `scale = article.getBoundingClientRect().width / article.offsetWidth`; `origin` = `parent.getBoundingClientRect()` plus its left and top padding times `scale`; rects = `range.getClientRects()` (a `Range` with `selectNodeContents(span)`) mapped to `{ left: (r.left − origin.left) / scale, top: (r.top − origin.top) / scale, width: r.width / scale, height: r.height / scale }`; `lineHeight` = `parseFloat(getComputedStyle(span).lineHeight)`, or `fontSize × 1.2` when that is `NaN` (`normal`); `text` = `collapseSpaces(span.textContent ?? '')` (from `canvas-measurer.ts`); `kind` from `span.dataset.textKind` (another value: the article is left out).
+`readDrawnTexts` per article: `span = article.querySelector('[data-text-kind]')`; `parent = span.parentElement`; x and y scales apart (`rect.width / offsetWidth`, `rect.height / offsetHeight`; changed in P4.fix, which also reads the box and the room from the unrounded computed sizes); `origin` = `parent.getBoundingClientRect()` plus its left and top padding times `scale`; rects = `range.getClientRects()` (a `Range` with `selectNodeContents(span)`) mapped to `{ left: (r.left − origin.left) / scale, top: (r.top − origin.top) / scale, width: r.width / scale, height: r.height / scale }`; `lineHeight` = `parseFloat(getComputedStyle(span).lineHeight)`, or `fontSize × 1.2` when that is `NaN` (`normal`); `text` = `collapseSpaces(span.textContent ?? '')` (from `canvas-measurer.ts`); `kind` from `span.dataset.textKind` (another value: the article is left out).
 
 **Where it runs.** In the inspector, on demand: a button *Check text fit* reads the main stage of this viewer (`StoryViewer` wraps `<Stage>` in `<div ref={stageRoot} className="contents" data-testid="viewer-stage">`, so the rail's small stages are never read). It is enabled while the story is paused. Results are kept per layout, key frame and font, so after switching the layout and checking again the inspector shows both.
 
@@ -490,6 +490,8 @@ Components (`apps/story/src/components/lab/drift/`):
 
 ## Drift results
 
+These numbers were taken before P4.fix. The counts still hold (17 of 335 boxes changed, the same three overflows), but measured compact names are now 8% wider than their words, so the measured slack columns and the P4.3 preview note's `audience--name` widths are lower than they would be now, and the Genetics check is gone.
+
 Run 2026-12-18, built-in browser, `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.39161.1 Chrome/156.0.8078.129 Safari/537.36 MSIX`; dev server of this worktree (`next dev --port 3011` in `apps/story`).
 
 **1. Inter** (the whole report of `/lab/drift`):
@@ -602,3 +604,9 @@ All seven approved by the product owner on 2026-12-18.
 - **Nit:** `drift-dom.ts` scales x and y apart and reads unrounded sizes (computed width and height, by `box-sizing`) for the box and the room; `drift-dom.test.ts` (jsdom, stubbed boxes).
 - **Nit:** the unmount test of `useTextFit` could not fail: the hook now aborts the `AbortSignal` it passes to `read` on unmount, and the test asserts it.
 - **Nit:** the inspector lists the measured layout's summary only when it was made (not after it failed), so "Measured here: not checked yet" no longer stays forever.
+
+Fix commit: `dd19bb3`. Re-review of `9740fcc..dd19bb3`: no blocking finding; the estimate's layout is the same bit for bit (1.6 million `compactSize` calls), and projects and faults of 71 answers and 133 stored projects are identical to `dev` under the estimate. Four nits, handled by the lead:
+- `CUT_TOLERANCE` applied to the estimate too: now only to a real measurer, and no longer exported (fixed).
+- The `compact.ts` comment, the `DrawnText.box` and `readDrawnTexts` docs, and D5 named the old sizes (fixed).
+- The drift results predate P4.fix: labelled above (fixed by a note, not a re-run).
+- A map that failed once on `/lab/drift` is not retried until the page reloads, because the failure is read before the story asks for its maps again. Left open: a dev page, a reload clears it.

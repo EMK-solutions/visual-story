@@ -9,8 +9,8 @@ import type { AreaRole } from './types';
 /**
  * The compact look (F7): a panel in a `nav` or `aside` that came from a leaf of another role, or a pinned
  * panel, is redrawn as its first icon and its first text in a row, one row high, as wide as its words need.
- * Its other children are hidden. Its label is measured by the measurer (the estimate by default) as the cut-off check
- * measures it (the words alone, rule `{ slack: 1 }`), and the panel then gives it 8% room (`TEXT_ROOM`), with any measurer,
+ * Its other children are hidden. Its label is measured by the measurer (the estimate by default) as the words alone
+ * (rule `{ slack: 1 }`), and the panel then gives it 8% room (`TEXT_ROOM`), with any measurer,
  * so the label is never cut. The estimate measures it at the font of its 66-high box whatever its kind (`font: 'box'`,
  * a `body` too), as before the measurer; a real measurer gets its own style. Under the estimate the width is the one it
  * gave before (letters × font × 1.08).

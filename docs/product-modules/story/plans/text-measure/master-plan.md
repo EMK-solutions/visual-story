@@ -115,7 +115,7 @@ Steps:
 - P3.4 Run the check and record the numbers (target: Inter within 1%)
 
 ### P4 — Layout in the browser
-- Status: in progress · Phase file: `P4-client-layout.md`
+- Status: in review · Phase file: `P4-client-layout.md`
 - Delivery: branch `feat/text-measure-p4`, PR "feat(story): stories laid out in the browser (TM P4)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
@@ -215,3 +215,4 @@ none
 - 2026-12-18 P3 done: PR #69 merged after green CI
 - 2026-12-18 P4 in progress: phase file by the planner
 - 2026-12-18 P4 phase file written; seven deviations approved (P4.1 split, check page and run added, drafts in the gallery, answer only, frame areas in the inspector, text marks, drift check for everyone)
+- 2026-12-18 P4 in review: P4.1–P4.5 committed; review 1 blocking, 1 plan (false cut-off faults of compact names, fixed now by the product owner's decision), 6 nits, all fixed in dd19bb3; re-review no blocking, 4 nits (3 fixed by the lead, 1 left: a failed map on /lab/drift needs a reload)

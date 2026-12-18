@@ -89,7 +89,7 @@ function readArticle(article: HTMLElement): DrawnText | null {
   };
 }
 
-/** Every text drawn on the stage under `root` (D5 *Finding the text*), read as `DrawnText`. An article with `offsetWidth` 0 is left out. */
+/** Every text drawn on the stage under `root` (D5 *Finding the text*), read as `DrawnText`. An article with `offsetWidth` or `offsetHeight` 0 is left out. */
 export function readDrawnTexts(root: ParentNode): DrawnText[] {
   const frame = root.querySelector('.stage-frame')?.getBoundingClientRect() ?? null;
   const articles = Array.from(root.querySelectorAll<HTMLElement>('article[data-element-id]'));

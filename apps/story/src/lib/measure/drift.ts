@@ -10,7 +10,7 @@ export interface DrawnText {
   kind: DriftKind;
   /** The words as drawn, white space collapsed. */
   text: string;
-  /** The element's box (`offsetWidth`, `offsetHeight` of its article), design px. */
+  /** The element's box (the unrounded computed width and height of its article), design px. */
   box: { width: number; height: number };
   /** The room the words have, design px. */
   room: { width: number; height: number };
