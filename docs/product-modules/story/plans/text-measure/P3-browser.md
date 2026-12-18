@@ -386,7 +386,7 @@ export async function measureFont(root: HTMLElement, font: FontId, backend: Canv
 - Commit: `feat(story): accuracy check page for the browser measurer (TM P3.3)`
 - Parallel: no
 
-### [ ] P3.4 Run the accuracy check and record it
+### [x] P3.4 Run the accuracy check and record it
 
 - Files:
   - `docs/product-modules/story/plans/text-measure/P3-browser.md` (this file, change): fill *Accuracy* and *Preview notes* below.
@@ -405,13 +405,88 @@ export async function measureFont(root: HTMLElement, font: FontId, backend: Canv
 
 ## Accuracy
 
-<!-- P3.4: date, browser, reports, verdict -->
+Run on 2026-12-18 in the built-in browser (`Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.39161.1 Chrome/156.0.8078.129 Safari/537.36 MSIX`, so Chromium 156), dev server of this worktree on port 3011, the browser pane visible.
+
+**Verdict: pass, nothing blocking.** Inter with the `offscreen` canvas: `all.maxError` 0.715% (limit 1%). `offscreen` is not worse than `element` (difference 0.000 points). No font is over 1%; no wrap mismatch anywhere.
+
+### Step 1: Inter, `offscreen`
+
+| Font | Backend | Cases | As drawn (v3): max | All: max | All: mean | Over 1% | Wrap mismatches | Canvas ms |
+|---|---|---|---|---|---|---|---|---|
+| Inter | offscreen | 1408 | 0.373% | 0.715% | 0.018% | 0 | 0 | 199.9 |
+
+| Variant | Cases | Max | Mean | Over 1% |
+|---|---|---|---|---|
+| statement | 128 | 0.500% | 0.023% | 0 |
+| statement/regular | 128 | 0.101% | 0.008% | 0 |
+| statement/bold | 128 | 0.715% | 0.031% | 0 |
+| title | 128 | 0.598% | 0.027% | 0 |
+| title/regular | 128 | 0.101% | 0.008% | 0 |
+| title/bold | 128 | 0.715% | 0.031% | 0 |
+| caption | 128 | 0.203% | 0.012% | 0 |
+| caption/regular | 128 | 0.101% | 0.008% | 0 |
+| caption/bold | 128 | 0.715% | 0.031% | 0 |
+| body | 128 | 0.015% | 0.003% | 0 |
+| lane | 128 | 0.500% | 0.021% | 0 |
+
+Worst cases:
+
+| Case | DOM px | Canvas px | Error |
+|---|---|---|---|
+| extra/x4 · statement/bold · "Straße, Œuvre, Ångström, Łódź" | 883.42 | 889.73 | 0.715% |
+| extra/x4 · title/bold · "Straße, Œuvre, Ångström, Łódź" | 883.42 | 889.73 | 0.715% |
+| extra/x4 · caption/bold · "Straße, Œuvre, Ångström, Łódź" | 883.42 | 889.73 | 0.715% |
+| extra/x4 · title · "Straße, Œuvre, Ångström, Łódź" | 877.71 | 882.96 | 0.598% |
+| extra/x7 · statement/bold · "Before—after, 2020–2026, and/or, A/B tes" | 1232.55 | 1238.86 | 0.512% |
+| extra/x7 · title/bold · "Before—after, 2020–2026, and/or, A/B tes" | 1232.55 | 1238.86 | 0.512% |
+| extra/x7 · caption/bold · "Before—after, 2020–2026, and/or, A/B tes" | 1232.55 | 1238.86 | 0.512% |
+| extra/x4 · lane · "Straße, Œuvre, Ångström, Łódź" | 610.53 | 613.59 | 0.500% |
+| extra/x4 · statement · "Straße, Œuvre, Ångström, Łódź" | 873.06 | 877.43 | 0.500% |
+| fa-quarterly-results/thanks · statement/bold · "Thank you, team" | 855.31 | 859.13 | 0.447% |
+
+Wrap mismatches: none. Canvas time (cold cache, all width and wrap cases): 199.9 ms.
+
+### Step 2: Inter, `element`
+
+| Font | Backend | Cases | As drawn (v3): max | All: max | All: mean | Over 1% | Wrap mismatches | Canvas ms |
+|---|---|---|---|---|---|---|---|---|
+| Inter | element | 1408 | 0.373% | 0.715% | 0.018% | 0 | 0 | 201.9 |
+
+The variant table rows match step 1 row for row. Difference between the backends: 0.000 points in `all.maxError` and in the mean (the same pixels to the hundredth); canvas time 201.9 ms against 199.9 ms. The `OffscreenCanvas` on the main thread used the page's fonts in Chromium, so `offscreen` stays the default.
+
+### Step 3: all fonts, `offscreen`
+
+| Font | Backend | Cases | As drawn (v3): max | All: max | All: mean | Over 1% | Wrap mismatches | Canvas ms |
+|---|---|---|---|---|---|---|---|---|
+| Inter | offscreen | 1408 | 0.373% | 0.715% | 0.018% | 0 | 0 | 179.2 |
+| Roboto | offscreen | 1408 | 0.563% | 0.577% | 0.008% | 0 | 0 | 265.6 |
+| Open Sans | offscreen | 1408 | 0.020% | 0.022% | 0.004% | 0 | 0 | 244.0 |
+| Source Sans 3 | offscreen | 1408 | 0.024% | 0.026% | 0.004% | 0 | 0 | 129.7 |
+| IBM Plex Sans | offscreen | 1408 | 0.022% | 0.022% | 0.004% | 0 | 0 | 150.3 |
+| Manrope | offscreen | 1408 | 0.608% | 0.643% | 0.009% | 0 | 0 | 136.9 |
+| Noto Sans | offscreen | 1408 | 0.020% | 0.022% | 0.004% | 0 | 0 | 131.2 |
+| Montserrat | offscreen | 1408 | 0.022% | 0.022% | 0.004% | 0 | 0 | 205.0 |
+| Nunito | offscreen | 1408 | 0.021% | 0.023% | 0.004% | 0 | 0 | 151.4 |
+| Source Serif 4 | offscreen | 1408 | 0.092% | 0.384% | 0.011% | 0 | 0 | 199.4 |
+| Lora | offscreen | 1408 | 0.021% | 0.022% | 0.004% | 0 | 0 | 125.0 |
+| JetBrains Mono | offscreen | 1408 | 0.020% | 0.020% | 0.003% | 0 | 0 | 140.8 |
+
+Where the larger errors sit (the other fonts are at 0.03% or less): Inter, the accented text `Straße, Œuvre, Ångström, Łódź` in bold (0.715%); Roboto and Manrope, the short text `IT support` (0.58% and 0.64%, about 1 px in 145 px); Source Serif 4, `MMMM WWWW iiii llll 0123456789` and a Vietnamese text (0.38%). All are well under 1%.
+
+### Wrap mismatches
+
+None, in any of the 12 fonts (body line breaks at 240, 480 and 720 px). So no break rule of `wrapText` (after an em dash, a slash, or no-break space handling) differs from the browser on the check texts; nothing for P6 from this check.
+
+### Step 4: fonts and files
+
+- `document.fonts.check("400 16px 'Inter Variable'", 'Ж')` is `true`, and the same with `'Ω'` is `true` (the extra texts loaded the Cyrillic and Greek faces).
+- The page fetched five font files, all from `http://localhost:3011/_next/static/media/`: `inter-latin-wght-normal`, `inter-cyrillic-wght-normal`, `inter-greek-wght-normal`, `inter-vietnamese-wght-normal`, `inter-latin-ext-wght-normal` (`.woff2`). None came from a Google host.
 
 ## Preview notes
 
 P3.3 (2026-12-18, built-in browser, dev server of this worktree on port 3011): `/lab/measure` loads, the probe area draws the texts in Inter, *Measure* for Inter with the `offscreen` canvas ends with `Done` and a report (1408 cases, numbers recorded by P3.4), no console errors from the page. Note: animation frames do not run in a hidden browser pane, so `measureFont` waits for a frame or 50 ms, whichever comes first.
 
-<!-- P3.4: what was seen in the browser -->
+P3.4 (2026-12-18, built-in browser pane visible, dev server of this worktree on port 3011, stopped afterwards): `/lab/measure` ran *Measure* for Inter with `offscreen` and with `element`, and *All fonts* with `offscreen`; each ended with `Done` and a report. No blocking finding. Chromium only; Firefox and Safari were not checked.
 
 ## Risks and edge cases
 
