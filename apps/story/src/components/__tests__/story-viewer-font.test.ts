@@ -8,7 +8,6 @@ import { voiceDemo } from '../voice-demos';
 const VOICED = voiceDemo('voice-clean-read');
 const select = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Project font' });
 const stage = () => screen.getAllByTestId('stage')[0] as HTMLElement;
-const time = () => screen.getByRole<HTMLInputElement>('slider', { name: 'Time' }).value;
 
 beforeEach(() => vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} }));
 afterEach(() => {
@@ -28,9 +27,14 @@ describe('the font picker in the viewer', () => {
 
   it('does not step the story on arrow keys in the picker', () => {
     render(createElement(StoryViewer, { project: VOICED, frames: { origins: new Map() } }));
-    const before = time();
-    fireEvent.keyDown(select(), { key: 'ArrowRight' });
-    expect(time()).toBe(before);
+    const play = () => screen.getByRole('button', { name: /^(Play|Pause)$/ }).textContent;
+    expect(play()).toBe('Play');
+    // true: the key was not default-prevented, so the select can use it
+    expect(fireEvent.keyDown(select(), { key: 'ArrowRight' })).toBe(true);
+    expect(play()).toBe('Play');
+    // control: the same key on the page steps the story and starts it
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    expect(play()).toBe('Pause');
   });
 
   it('has no picker without frames', () => {

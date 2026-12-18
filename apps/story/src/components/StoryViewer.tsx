@@ -66,8 +66,8 @@ export function StoryViewer({
   const [pose, setPose] = useState<{ fromSnapshotId: string; toSnapshotId: string; progress: number } | null>(null);
   const sound = project.voice ? soundUrl : null;
   const isOnVoice = project.voice !== undefined && source === 'voice';
-  /** The story on the chosen time. */
   const [fontId, setFontId] = useState<FontId | null>(null);
+  /** The story on the chosen time. */
   const played = useMemo(() => withFont(isOnVoice ? project : withoutVoice(project), fontId), [project, isOnVoice, fontId]);
   const fontChoice = useMemo(
     () => ({ own: fontOf(project.theme), issues: fontIssues(project), chosen: fontId, onChange: setFontId }),

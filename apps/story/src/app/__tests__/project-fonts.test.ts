@@ -1,13 +1,14 @@
 import { FONT_CATALOGUE, FONT_IDS } from '@visual-flow/story-core';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const read = (path: string): string => readFileSync(path, 'utf8');
+const read = (location: URL | string): string => readFileSync(typeof location === 'string' ? location : fileURLToPath(location), 'utf8');
 const fonts = FONT_IDS.map((id) => FONT_CATALOGUE[id]);
-const dependencies: Record<string, string> = JSON.parse(read(new URL('../../../package.json', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))).dependencies;
-const imported = [...read(new URL('../project-fonts.ts', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')).matchAll(/import '(@fontsource-variable\/[a-z0-9-]+)';/g)].map((each) => each[1]);
+const dependencies: Record<string, string> = JSON.parse(read(new URL('../../../package.json', import.meta.url))).dependencies;
+const imported = [...read(new URL('../project-fonts.ts', import.meta.url)).matchAll(/import '(@fontsource-variable\/[a-z0-9-]+)';/g)].map((each) => each[1]);
 
 describe('the project fonts of the player', () => {
   it('are imported once each, and only the catalogue ones', () => {

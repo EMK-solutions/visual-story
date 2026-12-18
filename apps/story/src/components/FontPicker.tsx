@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { FONT_CATALOGUE, FONT_IDS, fontStack, isFontId, type FontCategory, type FontId, type ProjectFont } from '@visual-flow/story-core';
 
 export interface FontChoice {
@@ -20,18 +21,18 @@ const GROUPS: ReadonlyArray<{ category: FontCategory; label: string }> = [
 ];
 
 const PREVIEW_TEXT = 'Quarterly review 2026 · Квартальный обзор · 0123456789';
-const SELECT_ID = 'project-font';
 
 /** Chooses the font the stage draws the project in, for this session only. The options are not drawn in their own fonts, so the list loads no font file. */
 export function FontPicker({ own, issues, chosen, onChange }: FontChoice) {
+  const selectId = useId();
   const shown = chosen === null ? own : FONT_CATALOGUE[chosen];
   return (
     <section data-testid="font-picker" className="flex flex-col gap-1 text-slate-700">
-      <label htmlFor={SELECT_ID} className="font-medium">
+      <label htmlFor={selectId} className="font-medium">
         Project font
       </label>
       <select
-        id={SELECT_ID}
+        id={selectId}
         value={chosen ?? ''}
         onChange={(event) => onChange(isFontId(event.target.value) ? event.target.value : null)}
         className="w-fit rounded border border-slate-300 bg-white px-2 py-1"

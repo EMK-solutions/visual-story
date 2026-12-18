@@ -323,6 +323,7 @@ Vertical shifts: looked at the contact sheet of the *Frame areas* stills (cards,
 - Looked at: *Quarterly results, v3 by hand* (stat card `+24%` / `Revenue`, title `Q3 results`: Inter shapes, the double-storey `a`, the single-storey `g`, the `1` with a flag), `highlight: countries by value` (map names, numbers and the legend `Revenue, M EUR`, `No data` all in Inter). The app's own UI (side list, strip, captions) is Inter as well.
 - `document.fonts` entries with status `loaded`: only `Inter Variable`. The resource list holds one font file, `/_next/static/media/inter-latin-wght-normal.<hash>.woff2`; no request to `fonts.googleapis.com` or `fonts.gstatic.com`.
 - `/lab/gallery/still?pattern=GAL-BIZ-11&version=l0&t=2` reaches `data-ready="true"`, text in Inter Variable.
+- *Beyond slides* was not looked at in P1.2, although the step lists it.
 - Not looked at in P1.2: `c05-quarterly-kpis` by that name (the *Quarterly results, v3 by hand* story is the stats story of the section). The dev server was started with `next dev -p 3011` (Turbopack, without the `--webpack` of `pnpm dev:story`); the fonts load the same way.
 
 ### P1.3 (dev server from the worktree on port 3011, built-in browser; stopped afterwards)
@@ -330,7 +331,7 @@ Vertical shifts: looked at the contact sheet of the *Frame areas* stills (cards,
 - *Quarterly results, v3 by hand*, inspector opened: the picker is the first block; the stage's computed `fontFamily` followed each choice: `Montserrat Variable`, `Source Serif 4 Variable`, `JetBrains Mono Variable`, and `Inter Variable` again on *As in the project*.
 - Font files fetched, in order: `inter-latin` at the start; then `montserrat-latin` and `montserrat-cyrillic` on choosing Montserrat; `source-serif-4-latin` and `-cyrillic` on Source Serif 4; `jetbrains-mono-latin` and `-cyrillic` on JetBrains Mono; `inter-cyrillic` only when Inter was back (the preview line shows Cyrillic). Nothing else, no other family, no Google host. The picker's list loads no file (options are not styled).
 - Lora was chosen in a second pass with the keyboard check: an ArrowRight keydown on the focused select left the time slider where it was. Choosing *Quarterly review (script)* afterwards showed the select on *As in the project* and the stage in Inter.
-- Screenshots were not kept as images (deviation 5); the stage redraw was checked through computed styles and the loaded `document.fonts` entries.
+- Screenshots were not kept as images (deviation 5), and none were taken in P1.3: the stage redraw was checked only through computed styles and the loaded `document.fonts` entries, not by looking at screenshots.
 
 ## Risks and edge cases
 
@@ -357,3 +358,18 @@ All five accepted by the product owner on 2026-12-18.
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1
+
+Findings: 1 blocking, 7 nit. All fixed in P1.fix.
+
+- Blocking: the ArrowRight test in `story-viewer-font.test.ts` could not fail (with a voice demo `stepForward()` only calls `playTo`, time moves on later frames). It now asserts the keydown is not default-prevented and the Play button stays "Play", with a control case on `document.body` that turns it to "Pause". Checked: it fails without `|| target instanceof HTMLSelectElement` in `StoryViewer.tsx`.
+- Nit: `fontId` state sat between a doc comment and `played`; moved.
+- Nit: `FontPicker` used a fixed `SELECT_ID`; now `useId()`.
+- Nit: `project-fonts.test.ts` read files by a hand-fixed `pathname`; now `fileURLToPath`.
+- Nit: `text-and-fonts.md` had the font ids in a separate line; they are in the catalogue table now.
+- Nit: the *Font picker* paragraph said the inspector is redrawn; it says "the stage and the rail".
+- Nit: `map-loading.test.ts` did not check the waiting text; it does (`Loading the map…`).
+- Nit: the preview notes now say plainly that *Beyond slides* was not looked at in P1.2 and that P1.3 was checked by computed styles, not screenshots.
+
+Fix commit: P1.fix.

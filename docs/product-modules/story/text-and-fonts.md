@@ -27,12 +27,12 @@ The estimate was tuned on Segoe UI. The cut-offs found under Inter are listed in
 
 A project picks its font by `Theme.font`, an id from the catalogue. Fonts are self-hosted (`@fontsource-variable/*`), never loaded from Google's servers. The default is Inter.
 
-| Kind | Fonts |
+| Kind | Fonts (id) |
 |---|---|
-| Sans | Inter (default), Roboto, Open Sans, Source Sans 3, IBM Plex Sans, Manrope, Noto Sans |
-| Display | Montserrat, Nunito |
-| Serif | Source Serif 4, Lora |
-| Mono | JetBrains Mono |
+| Sans | Inter (`inter`, default), Roboto (`roboto`), Open Sans (`open-sans`), Source Sans 3 (`source-sans-3`), IBM Plex Sans (`ibm-plex-sans`), Manrope (`manrope`), Noto Sans (`noto-sans`) |
+| Display | Montserrat (`montserrat`), Nunito (`nunito`) |
+| Serif | Source Serif 4 (`source-serif-4`), Lora (`lora`) |
+| Mono | JetBrains Mono (`jetbrains-mono`) |
 
 All are variable and cover Latin and Cyrillic. Later: a heading font and a body font as a pair, and fonts a user uploads.
 
@@ -56,7 +56,7 @@ All twelve fonts cover 400 to 700; IBM Plex Sans and Lora draw 750 as 700 (`draw
 
 ## Font picker
 
-The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage, the rail and the inspector in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter.
+The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter.
 
 ## Code
 
@@ -68,7 +68,7 @@ The player's inspector (*How this frame was made*, shown where a story has key f
 | The font picker | `apps/story/src/components/FontPicker.tsx`, `FrameInspector.tsx`, `StoryViewer.tsx` (`fontId`) |
 | Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts` |
 
-Font ids: `inter`, `roboto`, `open-sans`, `source-sans-3`, `ibm-plex-sans`, `manrope`, `noto-sans`, `montserrat`, `nunito`, `source-serif-4`, `lora`, `jetbrains-mono`. An unknown `Theme.font` is not an error: the story is drawn in Inter and `compile-script` warns.
+An unknown `Theme.font` is not an error: the story is drawn in Inter and `compile-script` warns.
 
 ## User stories
 
