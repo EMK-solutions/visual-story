@@ -216,7 +216,7 @@ Scripts: `../../scripts/uc-map-<nnn>.script.json`. `demo-stories.ts` adds `| Map
 - Acceptance: `pnpm --filter @visual-flow/story-core lint` (the use-case checker) passes; every link added resolves; the files named in the feature map are the ones the later steps create (P2.4 re-checks).
 - Parallel: no
 
-### [ ] P2.2 `story-sections.ts`, and key frames and the tests read it
+### [x] P2.2 `story-sections.ts`, and key frames and the tests read it
 - Files:
   - `apps/story/src/components/story-sections.ts` (create): everything in the Design, with section 3 holding only its `verb-*` rows in four groups: Highlight and colour (`verb-highlight`), Markers and zoom (`verb-mark`, `verb-zoom-region`), Regions and detail (`verb-open`, `verb-corner`, `verb-swap`), Angled view (`verb-raise`).
   - `apps/story/src/components/UseCaseRow.tsx` (change): `export type StoryVersion = 'v1' | 'v2';` becomes `export type { StoryVersion } from './story-sections';` (and `import type { StoryVersion }` for its own use). Nothing else.

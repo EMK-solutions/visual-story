@@ -19,7 +19,7 @@ export interface FrameSource {
   kind: 'demo' | 'v2' | 'gallery';
   /** The story's name as people know it, with its version where there are several. */
   label: string;
-  /** The player's section and group, or the gallery pattern's group. */
+  /** The player's section and group (`components/story-sections.ts`), or the gallery pattern's group. */
   group: string;
   origin: FrameOrigin;
   /** The author marked this story best in the pattern gallery. */

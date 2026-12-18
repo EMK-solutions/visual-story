@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ROLE_FACTS, assembleFreeStory, cameraOrFrame, estimateMeasurer, resolveWorldStates, resolveTimeline, stateAt, storyLines, toView, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
 import { DEMO_STORIES } from '@/components/demo-stories';
 import { FRAME_AREA_IDS, FRAME_AREA_PROJECTS, FRAME_AREA_STORIES, frameAreaStory, type FrameAreaId } from '@/components/frame-area-demos';
-import { PLAYER_SECTIONS } from '@/components/player-sections';
+import { placeOf, STORY_SECTIONS } from '@/components/story-sections';
 import { compileFrameAreaStory, frameAreasDir, readFrameAreaAnswer } from '../frame-areas';
 import { isKnownIcon } from '../icons';
 
@@ -261,8 +261,10 @@ describe.each(FRAME_AREA_IDS)('frame-area story %s', (id) => {
 
   it('is listed in the player and in the gallery', async () => {
     const { label, old, gallery } = FRAME_AREA_STORIES[id];
-    const section = PLAYER_SECTIONS.find((one) => one.title === 'Frame areas');
-    expect(section?.groups.find((group) => group.title === label)?.items).toEqual([id, ...(old ?? [])]);
+    const section = STORY_SECTIONS.find((one) => one.id === 'static-presets');
+    const [first, ...others] = section?.groups.find((group) => group.title === label)?.rows ?? [];
+    expect(first).toEqual({ id, versions: ['v1'] });
+    expect(others.filter((row) => !(old ?? []).some((one) => one === row.id))).toEqual([]);
     expect(DEMO_STORIES[id]).toBeDefined();
     if (gallery === undefined) return;
     const pattern = JSON.parse(await readFile(path.join(process.cwd(), 'gallery', gallery, 'pattern.json'), 'utf8')) as { versions: Json[] };
@@ -650,9 +652,11 @@ describe('Goal stays visible (fa-keep-goal)', () => {
     }
   });
 
-  it('shows both old use cases beside it in the player', () => {
-    const section = PLAYER_SECTIONS.find((one) => one.title === 'Frame areas');
-    expect(section?.groups.find((group) => group.title === 'Goal stays visible')?.items).toEqual(['fa-keep-goal', 'kl3-06-move-on-keep-goal', 'kl2-17-leftovers-logo-corner']);
+  it('is listed alone, the v2 of its old use cases in Storyboards from speech', () => {
+    const section = STORY_SECTIONS.find((one) => one.id === 'static-presets');
+    expect(section?.groups.find((group) => group.title === 'Goal stays visible')?.rows.map((row) => row.id)).toEqual(['fa-keep-goal']);
+    expect(placeOf('kl3-06-move-on-keep-goal', 'v2')?.section.id).toBe('from-speech');
+    expect(placeOf('kl2-17-leftovers-logo-corner', 'v2')?.section.id).toBe('from-speech');
   });
 });
 

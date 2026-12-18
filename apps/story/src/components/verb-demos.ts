@@ -19,7 +19,7 @@ import raise from '../../scripts/map-top-markets.script.json';
 import corner from '../../scripts/map-corner.script.json';
 
 /**
- * The *Motion verbs* demos of the player: one script per verb of the story script (`motion-verbs.md`),
+ * The verb demos of the player, in the sections *Patterns* and *Maps*: one script per verb of the story script (`motion-verbs.md`),
  * compiled when it is opened. Its label names the verbs it shows first.
  */
 export const VERB_DEMOS = {

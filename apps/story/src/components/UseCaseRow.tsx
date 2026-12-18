@@ -1,9 +1,10 @@
 'use client';
 
 import { DEMO_STORIES, type FixtureId } from './demo-stories';
+import type { StoryVersion } from './story-sections';
 import { hasV1 } from './use-case-versions';
 
-export type StoryVersion = 'v1' | 'v2';
+export type { StoryVersion } from './story-sections';
 
 interface Props {
   id: FixtureId;
