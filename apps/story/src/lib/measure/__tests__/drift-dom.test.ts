@@ -31,6 +31,27 @@ function drawnArticle(size: { width: number; height: number }, scale: { x: numbe
   return root;
 }
 
+/** An article `id` of size 100 × 50 on screen at scale 1, its spans each in a div of their own. */
+function sizedArticle(id: string, spans: ReadonlyArray<{ kind: string; text: string; data?: string }>): HTMLElement {
+  const article = document.createElement('article');
+  article.dataset.elementId = id;
+  article.style.width = '100px';
+  article.style.height = '50px';
+  Object.defineProperty(article, 'offsetWidth', { value: 100 });
+  Object.defineProperty(article, 'offsetHeight', { value: 50 });
+  article.getBoundingClientRect = () => domRect({ left: 0, top: 0, width: 100, height: 50 });
+  for (const { kind, text, data } of spans) {
+    const parent = document.createElement('div');
+    const span = document.createElement('span');
+    span.dataset.textKind = kind;
+    if (data !== undefined) span.dataset.text = data;
+    span.textContent = text;
+    parent.append(span);
+    article.append(parent);
+  }
+  return article;
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -52,5 +73,26 @@ describe('readDrawnTexts', () => {
   it('leaves out an article that is not laid out', () => {
     const root = drawnArticle({ width: 0, height: 0 }, { x: 1, y: 1 }, 0, { left: 0, top: 0, width: 0, height: 0 });
     expect(readDrawnTexts(root)).toEqual([]);
+  });
+
+  it('reads every span an article owns, in DOM order, a stat number by its data-text', () => {
+    vi.spyOn(document, 'createRange').mockReturnValue({ selectNodeContents: () => undefined, getClientRects: () => [domRect({ left: 0, top: 0, width: 20, height: 10 })] } as unknown as Range);
+    const root = document.createElement('div');
+    root.append(sizedArticle('stat', [{ kind: 'stat-number', text: '012', data: '12' }, { kind: 'stat-label', text: 'new customers' }]));
+    const drawn = readDrawnTexts(root);
+    expect(drawn.map((one) => one.kind)).toEqual(['stat-number', 'stat-label']);
+    expect(drawn.map((one) => one.text)).toEqual(['12', 'new customers']);
+    expect(drawn.every((one) => one.elementId === 'stat')).toBe(true);
+  });
+
+  it('reads a span of an inner article for the inner article only', () => {
+    vi.spyOn(document, 'createRange').mockReturnValue({ selectNodeContents: () => undefined, getClientRects: () => [domRect({ left: 0, top: 0, width: 20, height: 10 })] } as unknown as Range);
+    const outer = sizedArticle('outer', []);
+    outer.append(sizedArticle('inner', [{ kind: 'title', text: 'Inside' }]));
+    const root = document.createElement('div');
+    root.append(outer);
+    const drawn = readDrawnTexts(root);
+    expect(drawn).toHaveLength(1);
+    expect(drawn[0]?.elementId).toBe('inner');
   });
 });

@@ -129,6 +129,33 @@ describe('the layout switch in the viewer', () => {
   });
 });
 
+describe('stats in the shown layout', () => {
+  /** The type size of the first stat number on the main stage, on the first key frame that shows one. */
+  function statSize(): string | undefined {
+    for (let index = 0; index < railItems().length; index += 1) {
+      pickFrame(index);
+      const number = screen.getAllByTestId('stage')[0]?.querySelector<HTMLElement>('[data-text-kind="stat-number"]');
+      if (number) return number.style.fontSize;
+    }
+    return undefined;
+  }
+
+  it('fits the numbers with the measurer of the measured layout, and with the estimate when stored', async () => {
+    stubFonts(true);
+    const quarterly = frameAreaStory('fa-quarterly-results');
+    const quarterlyAnswer: unknown = JSON.parse(await readFile(path.join(process.cwd(), 'frame-areas', 'fa-quarterly-results.answer.json'), 'utf8'));
+    render(createElement(StoryViewer, { project: quarterly, frames: FRAMES, layoutAnswer: quarterlyAnswer }));
+    expect(group().dataset.shown).toBe('measured');
+    const measured = statSize();
+    expect(measured).toBeDefined();
+    fireEvent.click(button('Stored'));
+    expect(group().dataset.shown).toBe('stored');
+    const stored = statSize();
+    expect(stored).toBeDefined();
+    expect(measured).not.toBe(stored);
+  });
+});
+
 describe('the text fit in the inspector', () => {
   it('checks the drawn texts of the paused frame in the shown layout', async () => {
     stubFonts(true);

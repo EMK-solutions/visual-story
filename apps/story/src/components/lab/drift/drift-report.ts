@@ -1,8 +1,8 @@
 /** The numbers of the drift check page and the Markdown report P4.5 pastes into the phase file (TM P4, D6). Pure. */
 import { FONT_CATALOGUE } from '@visual-flow/story-core';
 import type { FontId } from '@visual-flow/story-core';
-import { driftSummary } from '@/lib/measure/drift';
-import type { DriftSummary, TextDrift } from '@/lib/measure/drift';
+import { DRIFT_KINDS, driftSummary } from '@/lib/measure/drift';
+import type { DriftKind, DriftSummary, TextDrift } from '@/lib/measure/drift';
 import type { TextBoxChanges } from '@/lib/measure/measured-layout';
 import type { FrameAreaId } from '../../frame-area-demos';
 
@@ -89,6 +89,19 @@ function allRow(stories: readonly StoryDrift[]): string {
   ]);
 }
 
+/** One row per kind that occurs in either layout, in `DRIFT_KINDS` order; measured `—` when no story has a measured check. */
+function kindRows(stories: readonly StoryDrift[]): string[] {
+  const stored = stories.flatMap((story) => story.stills.flatMap((still) => still.stored));
+  const measuredDrifts = stories.map((story) => measuredOf(story.stills)).filter((drifts): drifts is TextDrift[] => drifts !== null);
+  const measured = measuredDrifts.length === 0 ? null : measuredDrifts.flat();
+  const ofKind = (drifts: readonly TextDrift[], kind: DriftKind): TextDrift[] => drifts.filter((drift) => drift.kind === kind);
+  const cells = (summary: DriftSummary | null): string[] =>
+    summary === null ? [MISSING, MISSING, MISSING, MISSING] : [String(summary.texts), String(summary.overflowing), px(summary.maxOverflow), px(summary.meanSlack)];
+  return DRIFT_KINDS.filter((kind) => [...stored, ...(measured ?? [])].some((drift) => drift.kind === kind)).map((kind) =>
+    row([kind, ...cells(driftSummary(ofKind(stored, kind))), ...cells(measured === null ? null : driftSummary(ofKind(measured, kind)))]),
+  );
+}
+
 const cellText = (text: string): string => text.replace(/\|/g, '\\|');
 
 function overflowRows(stories: readonly StoryDrift[]): string[] {
@@ -109,9 +122,13 @@ const SUMMARY_HEAD = [
   '| Story | Stills | Texts | Boxes changed | Assembly ms | Checks | Stored: overflow | Stored: max px | Measured: overflow | Measured: max px | Stored: mean slack | Measured: mean slack |',
   '|---|---|---|---|---|---|---|---|---|---|---|---|',
 ];
+const KIND_HEAD = [
+  '| Kind | Stored: texts | Stored: overflow | Stored: max px | Stored: mean slack | Measured: texts | Measured: overflow | Measured: max px | Measured: mean slack |',
+  '|---|---|---|---|---|---|---|---|---|',
+];
 const OVERFLOW_HEAD = ['| Story | Still | Layout | Element | Kind | Overflow px (→ / ↓) | Text |', '|---|---|---|---|---|---|---|'];
 
-/** The report: a table per story and over all of them, then every overflowing text (story, still, stored before measured). */
+/** The report: a table per story and over all of them, a table per kind of text, then every overflowing text (story, still, stored before measured). */
 export function markdownDriftReport(font: FontId, stories: readonly StoryDrift[]): string {
   const overflows = overflowRows(stories);
   return [
@@ -120,6 +137,11 @@ export function markdownDriftReport(font: FontId, stories: readonly StoryDrift[]
     ...SUMMARY_HEAD,
     ...stories.map(storyRow),
     allRow(stories),
+    '',
+    '### By kind',
+    '',
+    ...KIND_HEAD,
+    ...kindRows(stories),
     '',
     '### Overflowing texts',
     '',

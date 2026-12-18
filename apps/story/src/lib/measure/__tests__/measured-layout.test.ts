@@ -85,11 +85,24 @@ describe('textBoxChanges', () => {
   it('leaves out other elements and interim snapshots', () => {
     const shapeKey = project.story.snapshots.find((snapshot) => (snapshot.kind ?? 'key') === 'key');
     const isParent = (id: string) => project.story.elements.some((e) => e.parentId === id);
-    const other = Object.keys(shapeKey?.states ?? {}).find((id) => !isParent(id) && !['text', 'lane'].includes(project.story.elements.find((e) => e.id === id)?.content.kind ?? ''));
+    const other = Object.keys(shapeKey?.states ?? {}).find((id) => !isParent(id) && !['text', 'lane', 'stat'].includes(project.story.elements.find((e) => e.id === id)?.content.kind ?? ''));
     expect(other).toBeDefined();
     expect(textBoxChanges(project, withState(project, shapeKey?.id ?? '', other ?? '', (state) => ({ x: state.x + 10 }))).changed).toBe(0);
     const asInterim: Project = { ...project, story: { ...project.story, snapshots: project.story.snapshots.map((snapshot) => (snapshot.id === keyId ? { ...snapshot, kind: 'interim' as const } : snapshot)) } };
     expect(textBoxChanges(asInterim, withState(asInterim, keyId, textId, (state) => ({ width: state.width + 10 }))).changed).toBe(0);
+  });
+
+  it('counts the stats of a story with its texts and lanes', () => {
+    const quarterly = frameAreaStory('fa-quarterly-results');
+    const kindOf = (id: string) => quarterly.story.elements.find((e) => e.id === id)?.content.kind;
+    const keys = quarterly.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
+    const textsAndLanes = keys.reduce((count, snapshot) => count + Object.keys(snapshot.states).filter((id) => kindOf(id) === 'text' || kindOf(id) === 'lane').length, 0);
+    expect(textBoxChanges(quarterly, quarterly).texts).toBeGreaterThan(textsAndLanes);
+    const statKey = keys.find((snapshot) => Object.keys(snapshot.states).some((id) => kindOf(id) === 'stat'));
+    const statId = Object.keys(statKey?.states ?? {}).find((id) => kindOf(id) === 'stat') ?? '';
+    const changes = textBoxChanges(quarterly, withState(quarterly, statKey?.id ?? '', statId, (state) => ({ width: state.width + 0.5 })));
+    expect(changes.changed).toBe(1);
+    expect(changes.ids).toEqual([`${statKey?.id}/${statId}`]);
   });
 
   it('counts every text of a key snapshot missing in the other layout', () => {
@@ -113,6 +126,7 @@ describe('assembleMeasured', () => {
   it('keeps every box of the agenda, and draws in the font it was laid out in', async () => {
     const { stored, source } = await sourceOf('fa-agenda');
     const inter = assembleMeasured(source, stored, fake, 'inter');
+    expect(inter.status === 'ready' && inter.measurer).toBe(fake);
     expect(inter.status === 'ready' && inter.boxes.changed).toBe(0);
     const lora = assembleMeasured(source, stored, fake, 'lora');
     expect(lora.status === 'ready' && lora.project.theme?.font).toBe('lora');

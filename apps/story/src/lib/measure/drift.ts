@@ -1,7 +1,8 @@
 /** The drift check, pure part: each text as the browser drew it, against the room its box gives it (TM P4, D5). */
 
-export type DriftKind = 'statement' | 'title' | 'caption' | 'body' | 'lane';
-export const DRIFT_KINDS: readonly DriftKind[] = ['statement', 'title', 'caption', 'body', 'lane'];
+/** The kinds of text the stage marks: texts, lanes, and a stat's number and label (TM P5, D4). */
+export type DriftKind = 'statement' | 'title' | 'caption' | 'body' | 'lane' | 'stat-number' | 'stat-label';
+export const DRIFT_KINDS: readonly DriftKind[] = ['statement', 'title', 'caption', 'body', 'lane', 'stat-number', 'stat-label'];
 
 export interface TextRect { left: number; top: number; width: number; height: number }
 

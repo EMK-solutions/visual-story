@@ -1,4 +1,5 @@
 import { STAT_SIDE, TEXT_STYLES, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
+import { useStageMeasuring } from './stage-measuring';
 
 /** Space between the number and its caption, at the natural size of a stat that follows its box. */
 const GAP = 18;
@@ -10,7 +11,7 @@ const FIXED = { number: 112, caption: 34, side: 44, gap: 16 };
 
 /**
  * A large number and its label. With `content.sizedBy` the type follows the box the number is
- * drawn in, `width` and `height`, and fits it both ways (`statFit` in story-core); its label takes
+ * drawn in, `width` and `height`, and fits it both ways (`statFit` in story-core, with the stage's measuring); its label takes
  * two lines when that lets it be larger. The
  * number counts up from 0 while `counted` runs from 0 to 1; without it the sizes are fixed.
  */
@@ -39,6 +40,7 @@ export function StatFace({
   /** Height of the box in design pixels, before the box is scaled on its way to another one. */
   height?: number;
 }) {
+  const measuring = useStageMeasuring();
   const final = value ?? content.value;
   const shown = formatStat(content, countFrom + (final - countFrom) * counted);
   // A number that will count up from 0 is not seen before it starts: no long 0. One that starts elsewhere shows where it starts.
@@ -51,7 +53,7 @@ export function StatFace({
       </div>
     );
   }
-  const { scale, lines } = statFit(content, width, height);
+  const { scale, lines } = statFit(content, width, height, measuring);
   const caption = LABEL.size * scale;
   const finalText = formatStat(content, final);
   return (

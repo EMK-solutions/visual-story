@@ -28,6 +28,9 @@ function story(fields: Partial<StoryDrift> & Pick<StoryDrift, 'stills'>): StoryD
 }
 
 const tableRows = (report: string): string[] => report.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| Story'));
+/** The rows of the table by kind, without its header. */
+const kindRows = (report: string): string[] =>
+  tableRows(report.slice(report.indexOf('### By kind'), report.indexOf('### Overflowing texts'))).filter((line) => !line.startsWith('| Kind'));
 
 describe('storySummary', () => {
   const first: StillDrift = { label: '1.1 One', stored: [over('a', 12), drift('b', { slack: 20 })], measured: null };
@@ -83,5 +86,28 @@ describe('markdownDriftReport', () => {
     const calm = markdownDriftReport('lora', [story({ stills: [{ label: '1.1 Calm', stored: [drift('a')], measured: [drift('a')] }] })]);
     expect(calm.startsWith('Font: Lora\n')).toBe(true);
     expect(calm.endsWith('### Overflowing texts\n\nnone')).toBe(true);
+  });
+
+  it('has a table by kind between the summary and the overflowing texts, stored and measured', () => {
+    const mixed = story({
+      stills: [
+        {
+          label: '1.1 Results',
+          stored: [over('title', 12), drift('kpi', { kind: 'stat-number', slack: 20 })],
+          measured: [drift('title', { slack: 4 }), { ...over('kpi', 2), kind: 'stat-number' }],
+        },
+      ],
+    });
+    const text = markdownDriftReport('inter', [mixed]);
+    expect(text.indexOf('### By kind')).toBeGreaterThan(text.indexOf('| All |'));
+    expect(kindRows(text)).toEqual([
+      '| title | 1 | 1 | 12.0 | 0.0 | 1 | 0 | 0.0 | 4.0 |',
+      '| stat-number | 1 | 0 | 0.0 | 20.0 | 1 | 1 | 2.0 | 0.0 |',
+    ]);
+  });
+
+  it('shows — for measured by kind when there is no measured check', () => {
+    expect(kindRows(report)).toEqual(['| title | 4 | 2 | 12.0 | 30.0 | 3 | 1 | 5.0 | 40.0 |']);
+    expect(kindRows(markdownDriftReport('inter', [quarterly]))).toEqual(['| title | 1 | 1 | 3.0 | 0.0 | — | — | — | — |']);
   });
 });

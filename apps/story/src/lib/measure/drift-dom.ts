@@ -66,18 +66,22 @@ function wordRects(span: HTMLElement, parent: HTMLElement, scale: Scale): TextRe
   }));
 }
 
-function readArticle(article: HTMLElement): DrawnText | null {
-  const span = article.querySelector<HTMLElement>('[data-text-kind]');
-  const parent = span?.parentElement;
-  const kind = span?.dataset.textKind;
-  if (!span || !parent || !isDriftKind(kind) || article.offsetWidth === 0 || article.offsetHeight === 0) return null;
+/** The marked spans `article` owns: not those of an article inside it. */
+const ownSpans = (article: HTMLElement): HTMLElement[] =>
+  Array.from(article.querySelectorAll<HTMLElement>('[data-text-kind]')).filter((span) => span.closest('article[data-element-id]') === article);
+
+/** One marked span of `article`; `data-text` (a stat's final number) before the drawn words. */
+function readSpan(article: HTMLElement, span: HTMLElement): DrawnText | null {
+  const parent = span.parentElement;
+  const kind = span.dataset.textKind;
+  if (!parent || !isDriftKind(kind)) return null;
   const box = layoutSize(article).border;
   const rect = article.getBoundingClientRect();
   const scale: Scale = { x: rect.width / box.width, y: rect.height / box.height };
   return {
     elementId: article.dataset.elementId ?? '',
     kind,
-    text: collapseSpaces(span.textContent ?? ''),
+    text: collapseSpaces(span.dataset.text ?? span.textContent ?? ''),
     box,
     room: layoutSize(parent).content,
     rects: wordRects(span, parent, scale),
@@ -89,14 +93,19 @@ function readArticle(article: HTMLElement): DrawnText | null {
   };
 }
 
-/** Every text drawn on the stage under `root` (D5 *Finding the text*), read as `DrawnText`. An article with `offsetWidth` or `offsetHeight` 0 is left out. */
+/** Every marked span `article` owns, in DOM order; none when the article has no size. */
+function readArticle(article: HTMLElement): DrawnText[] {
+  if (article.offsetWidth === 0 || article.offsetHeight === 0) return [];
+  return ownSpans(article)
+    .map((span) => readSpan(article, span))
+    .filter((drawn): drawn is DrawnText => drawn !== null);
+}
+
+/** Every text drawn on the stage under `root` (D5 *Finding the text*; TM P5: every span an article owns), read as `DrawnText`. An article with `offsetWidth` or `offsetHeight` 0 is left out. */
 export function readDrawnTexts(root: ParentNode): DrawnText[] {
   const frame = root.querySelector('.stage-frame')?.getBoundingClientRect() ?? null;
   const articles = Array.from(root.querySelectorAll<HTMLElement>('article[data-element-id]'));
-  return articles
-    .filter((article) => article.querySelector('[data-text-kind]') !== null && isSeen(article, frame))
-    .map(readArticle)
-    .filter((drawn): drawn is DrawnText => drawn !== null);
+  return articles.filter((article) => ownSpans(article).length > 0 && isSeen(article, frame)).flatMap(readArticle);
 }
 
 /** One animation frame, or 50 ms where the page is hidden and frames do not run. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawnLines, driftSummary, sortDrifts, textDrift } from '../drift';
+import { DRIFT_KINDS, drawnLines, driftSummary, sortDrifts, textDrift } from '../drift';
 import type { DrawnText, TextDrift, TextRect } from '../drift';
 
 const rect = (left: number, right: number, top = 0, height = 36): TextRect => ({ left, top, width: right - left, height });
@@ -98,5 +98,12 @@ describe('sortDrifts', () => {
   it('keeps the order of equal keys', () => {
     const sorted = sortDrifts([drift('fits', 10, 'first'), drift('fits', 10, 'second')]);
     expect(sorted.map((each) => each.elementId)).toEqual(['first', 'second']);
+  });
+});
+
+describe('DRIFT_KINDS', () => {
+  it('holds the two parts of a stat', () => {
+    expect(DRIFT_KINDS).toContain('stat-number');
+    expect(DRIFT_KINDS).toContain('stat-label');
   });
 });

@@ -1,7 +1,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { StatContent } from '@visual-flow/story-core';
+import { wrapText } from '@visual-flow/story-core';
+import type { MeasureStyle, Measuring, StatContent } from '@visual-flow/story-core';
+import { StageMeasuringProvider } from '../stage-measuring';
 import { StatFace } from '../StatFace';
 
 const s1: StatContent = { kind: 'stat', value: 400, label: 'for one parcel', prefix: '≈', suffix: ' m', sizedBy: 'box' };
@@ -43,5 +45,17 @@ describe('StatFace', () => {
   it('does not mark a stat of fixed size', () => {
     const { sizedBy: _sizedBy, ...fixed } = s1;
     expect(draw(fixed, { width: 708, height: 350 })).not.toContain('data-text-kind');
+  });
+
+  it('fits its type with the measuring of the stage', () => {
+    const half = (text: string, style: MeasureStyle): number => text.length * 0.5 * style.size;
+    const measuring: Measuring = {
+      font: 'inter',
+      measurer: { id: 'half', lineWidth: (text, style) => Math.ceil(half(text, style) + style.room), wrap: (text, style, maxWidth, maxLines) => wrapText(text, style, maxWidth, (line) => half(line, style), maxLines) },
+    };
+    const face = createElement(StatFace, { content: s1, accent: '#2563eb', muted: '#475569', width: 281, height: 350 });
+    const measured = renderToStaticMarkup(createElement(StageMeasuringProvider, { measuring, children: face }));
+    expect(styleOf(measured, 'stat-number')).toContain('font-size:75px');
+    expect(styleOf(draw(s1, { width: 281, height: 350 }), 'stat-number')).toContain(`font-size:${150 * (281 / 708)}px`);
   });
 });

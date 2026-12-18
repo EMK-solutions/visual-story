@@ -282,7 +282,7 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 - Commit: `feat(story): stats in the browser measurer and the accuracy check (TM P5.3)`
 - Parallel: no
 
-### [ ] P5.4 The stage fits stats with the layout's measurer; drift reads stats
+### [x] P5.4 The stage fits stats with the layout's measurer; drift reads stats
 
 - Files:
   - `apps/story/src/components/stage-measuring.tsx` (create): D3. Under 30 lines.
@@ -388,6 +388,14 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 - Stats: 15 stat cases (9 numbers: the 4 of the v3 stories and the 5 extras; 6 labels), none where the canvas is narrower by more than 1 px. `stat-label`: max 0.002%, mean 0.001%. `stat-number`: max 7.822% (`1,200` of *Quarterly results*: DOM 427.89, canvas 461.35 px), mean 4.354%, always wider than the DOM.
 - The gap of the tabular rule: in Inter at 750 and 150 px the widest proportional digit is `0` (102.47 px; `1` is 65.41 px) while a tabular digit is drawn 96.90 px wide, so each digit is measured 5.57 px (0.037 em, 5.7%) wider than drawn. The rule never under-measures; the slack is the risk named in *Risks* (a closer rule is left to P6 if it shows).
 - No console errors from the page (one `getComputedStyle` error came from the Browser pane's own injected script, not the app). The server's only warning is the existing `instrumentation.ts` Edge-runtime note.
+
+**P5.4** (2026-12-18, `next dev --port 3011` of this worktree, Chromium of the Browser pane, Inter):
+
+- Player, *Frame areas* → *Quarterly results, v3 by hand*: status `Measured here in Inter: 0 of 11 text boxes differ` (11 now counts the stats). The numbers are drawn at different sizes in the two layouts (box widths equal): `+24%` 241.46 px measured, 241.04 px stored; `1,200` 226.83 / 226.44 px; `3%` 149.13 / 148.87 px. Nothing cut: no number or label has horizontal scroll overflow, the articles clip nothing, the still looks whole.
+- The inspector's *Check text fit* lists `stat-number` and `stat-label` rows beside the title.
+- `/lab/drift` (Inter) runs to `Done`; its report has the *By kind* table: title 302 texts (3 overflow, max 2.0 px: Launch review's three note titles, as P4), lane 14 (0), stat-number 8 (8 overflow, max 25.0 stored / 26.0 measured), stat-label 8 (7 overflow, max 3.0). Boxes changed: 15 of 343 (texts, lanes and stats; P4: 17 of 335 texts and lanes; P4.fix changed the compact names). Slowest assembly 33.2 ms (*Monthly planning board*).
+- **Every stat overflow is a false one, downward only** (→ 0.0 everywhere): the `clipped` term reads `span.scrollHeight − span.clientHeight`, and a stat's number has `line-height: 1` (label 1.15) while Inter's content area is taller (ascent + descent about 1.1 to 1.2 em), so the span's scroll height exceeds its box by 15 to 26 px (number) and 1 to 3 px (label) though its `overflow` is `visible` and nothing is hidden. A text span of `SlotFace` has a larger line height, so P4 never met it. Left for the lead to decide (e.g. count a span's own scroll overflow only when its `overflow` is not `visible`); P5.7 must read stat rows with this in mind.
+- No console errors.
 
 ## Risks and edge cases
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { withFont } from '@visual-flow/story-core';
-import type { FontId, Project } from '@visual-flow/story-core';
+import { ESTIMATE_MEASURING, withFont } from '@visual-flow/story-core';
+import type { FontId, Measuring, Project } from '@visual-flow/story-core';
 import { keyStillsOf } from '@/lib/key-stills';
 import { textDrift } from '@/lib/measure/drift';
 import type { TextDrift } from '@/lib/measure/drift';
@@ -13,6 +13,7 @@ import { useMeasuredProject } from '@/lib/measure/use-measured-project';
 import { FRAME_AREA_STORIES, frameAreaStory } from '../../frame-area-demos';
 import type { FrameAreaId } from '../../frame-area-demos';
 import { Stage } from '../../Stage';
+import { StageMeasuringProvider } from '../../stage-measuring';
 import { useFrameAreaAnswer } from '../../use-frame-area-answer';
 import { useMapOutlines } from '../../use-map-outlines';
 import type { StillDrift, StoryDrift } from './drift-report';
@@ -45,14 +46,22 @@ function storyDrift(id: FrameAreaId, measured: MeasuredLayout, stills: StillDrif
   };
 }
 
-function StillPair({ index, time, stored, measured }: { index: number; time: number; stored: Project; measured: Project | null }) {
-  const layouts: Array<[Layout, Project | null]> = [['stored', stored], ['measured', measured]];
+interface Drawn {
+  project: Project;
+  measuring: Measuring;
+}
+
+/** The stored still fits its stats with the estimate, the measured one with the measurer it was laid out with. */
+function StillPair({ index, time, stored, measured }: { index: number; time: number; stored: Drawn; measured: Drawn | null }) {
+  const layouts: Array<[Layout, Drawn | null]> = [['stored', stored], ['measured', measured]];
   return (
     <>
-      {layouts.map(([layout, project]) =>
-        project === null ? null : (
+      {layouts.map(([layout, drawn]) =>
+        drawn === null ? null : (
           <div key={layout} data-still={index} data-layout={layout} className="storyboard-still w-[640px] [&_.stage-frame]:!w-full">
-            <Stage project={project} timeSeconds={time} wholeText />
+            <StageMeasuringProvider measuring={drawn.measuring}>
+              <Stage project={drawn.project} timeSeconds={time} wholeText />
+            </StageMeasuringProvider>
           </div>
         ),
       )}
@@ -69,6 +78,11 @@ export function DriftStory({ id, font, onDone, onError }: Props) {
   const stills = useMemo(() => keyStillsOf(stored), [stored]);
   const storedShown = useMemo(() => withFont(stored, font), [stored, font]);
   const measuredShown = useMemo(() => (measured.status === 'ready' ? withFont(measured.project, font) : null), [measured, font]);
+  const storedDrawn = useMemo<Drawn>(() => ({ project: storedShown, measuring: ESTIMATE_MEASURING }), [storedShown]);
+  const measuredDrawn = useMemo<Drawn | null>(
+    () => (measured.status === 'ready' && measuredShown !== null ? { project: measuredShown, measuring: { measurer: measured.measurer, font: measured.font } } : null),
+    [measured, measuredShown],
+  );
   const rootRef = useRef<HTMLDivElement>(null);
   const hasRun = useRef(false);
   const callbacks = useRef({ onDone, onError });
@@ -103,7 +117,7 @@ export function DriftStory({ id, font, onDone, onError }: Props) {
   return (
     <div ref={rootRef} className="flex flex-wrap gap-3">
       {stills.map((still, index) => (
-        <StillPair key={still.id} index={index} time={still.time} stored={storedShown} measured={measuredShown} />
+        <StillPair key={still.id} index={index} time={still.time} stored={storedDrawn} measured={measuredDrawn} />
       ))}
     </div>
   );
