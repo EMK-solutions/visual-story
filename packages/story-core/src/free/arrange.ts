@@ -1,6 +1,7 @@
 import type { Element, ElementState } from '../types';
 import type { Box } from '../verbs/arrange';
 import { naturalSize } from '../verbs/children';
+import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 
 /**
  * `arrange` in a free scene: code places elements the model made, in a row, a column, a grid
@@ -72,13 +73,13 @@ export function cells(spec: Pick<ArrangeSpec, 'layout' | 'area' | 'gap' | 'colum
 /** Units of elements whose proportions code knows better than their kind (a panel's own `width` × `height`). */
 export type KnownSizes = ReadonlyMap<string, { width: number; height: number }>;
 
-function proportions(element: Element, elements: readonly Element[], sizes: KnownSizes): { width: number; height: number } {
+function proportions(element: Element, elements: readonly Element[], sizes: KnownSizes, measuring: Measuring): { width: number; height: number } {
   const known = sizes.get(element.id);
   if (known) return known;
   const { content } = element;
   if (content.kind === 'drawing') return { width: content.width, height: content.height };
   if (content.kind === 'icon') return { width: 1, height: 1 };
-  return naturalSize(element, elements);
+  return naturalSize(element, elements, measuring);
 }
 
 function fitted(cell: Box, size: { width: number; height: number }, align: ArrangeSpec['align']): Box {
@@ -92,7 +93,8 @@ function fitted(cell: Box, size: { width: number; height: number }, align: Arran
 /**
  * The states of a snapshot with its arranged elements placed. Fields the model wrote beyond the
  * box (opacity, value, draw…) stay. `shown`: only these take a cell, so the others make room
- * (the steps of a build-up that re-arranges); the rest keep the place they would have.
+ * (the steps of a build-up that re-arranges); the rest keep the place they would have. `measuring`: the measurer and
+ * font a text's natural size is measured with (omitted: the estimate).
  */
 export function arranged(
   states: Readonly<Record<string, ElementState>>,
@@ -100,6 +102,7 @@ export function arranged(
   elements: readonly Element[],
   shown?: ReadonlySet<string>,
   sizes: KnownSizes = new Map(),
+  measuring: Measuring = ESTIMATE_MEASURING,
 ): Record<string, ElementState> {
   const next: Record<string, ElementState> = { ...states };
   const byId = new Map(elements.map((element) => [element.id, element]));
@@ -110,7 +113,7 @@ export function arranged(
       const element = byId.get(id);
       if (!element) return;
       const fill = spec.fit === 'fill' || (spec.fit === undefined && element.content.kind === 'shape');
-      const box = fill ? boxes[index] : fitted(boxes[index], proportions(element, elements, sizes), spec.align);
+      const box = fill ? boxes[index] : fitted(boxes[index], proportions(element, elements, sizes, measuring), spec.align);
       next[id] = { ...states[id], ...box, opacity: states[id]?.opacity ?? 1 };
     });
   }

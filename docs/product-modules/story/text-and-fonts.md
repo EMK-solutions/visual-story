@@ -80,6 +80,16 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 - **`estimateMeasurer`** gives today's numbers exactly. Today's call sites estimate one text in different ways, so each keeps its own rule (`EstimateRule`, read only by the estimate): `glyphs` (`textWidth`: letters × an average glyph, with room), `letters` (`letterWidth`: the larger of that and the letter table with 4% slack), `{ slack }` (the letter table × the font size × the slack). It calls the very primitives the old call sites called, in the same order, so the result is the same number, not a close one. It ignores the font and the weight. `measuredWidth` and `measuredSize` are what `textWidth` and `textSize` give under the estimate.
 - **`wrapText`** breaks lines greedily for every measurer: white space collapses; a line may end after a space or after a hyphen between two letters (`3-4` does not break); a word wider than the line stays whole and the text `overflows`; lines past `maxLines` are dropped (no "…") and the text overflows. Height: lines × font size × line height.
 
+**Where the measurer goes.** The layout of pictures with areas takes a `Measuring` through its input objects; each function resolves the default (`ESTIMATE_MEASURING`) once and passes it on:
+
+- `expandFreeScene(scene, { measuring })` (a free scene, its free `arrange` helper and its pictures with areas);
+- `PictureContext.measuring` (`resolvePicture`): the needs of `auto` tracks, the contents placed in leaves, the compact look of panels and the size of corner pins;
+- `NeedsInput.measuring` (`contentNeeds`): a text needs one line of the role's height, measured;
+- `PlaceInput.measuring` (`placeContents`): a text alone in a leaf (`loneTextBox`) and texts in cells (`arranged`, `naturalSize`);
+- `compactSize`, `compactChildren`: the label of a compact panel, with the estimate's 8% room as its rule.
+
+**Still on the estimate in P2** (moved in P5, *Composites on the measurer*, or with the older verbs): composites (cards, groups, lists: their parts are laid out from fixed part boxes); stats (`measureStat`, `withSharedStatWidths`: the stage fits a stat's type into its box with the same estimate, `statFit` in `StatFace`, so both sides move together); diagrams (spec v2's `placeBody`); the natural sizes of styled texts (`TEXT_STYLE_SIZES`); the older verbs (`place`, spec v2, mixed mode's `assembleFreeScene`).
+
 ## Font picker
 
 The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter.

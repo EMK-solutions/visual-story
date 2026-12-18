@@ -354,7 +354,7 @@ Everything that does not pass a measurer keeps today's numbers: `assembleFreeSce
 - Commit: `feat(story): TextMeasurer and the estimate measurer (TM P2.2)`
 - Parallel: no
 
-### [ ] P2.3 The measurer through the layout of pictures with areas
+### [x] P2.3 The measurer through the layout of pictures with areas
 
 - Files (D3, D4; each function resolves its default once and passes the value on):
   - `packages/story-core/src/verbs/children.ts` (change): `naturalSize(element, elements, measuring = ESTIMATE_MEASURING)`; the two leaf-text branches as in D3, with `look = element.look?.weight`; nothing else.

@@ -1,7 +1,7 @@
 import type { Element } from '../types';
 import type { Box, Size } from '../verbs/arrange';
-import { textFont } from '../verbs/children';
-import { lineEms } from '../verbs/letters';
+import { ESTIMATE_MEASURING, measureStyle, type Measuring } from '../measure';
+import { textKindOf } from '../text-styles';
 import type { KnownSizes } from '../free/arrange';
 import { ROLE_FACTS } from './roles';
 import type { AreaRole } from './types';
@@ -9,7 +9,8 @@ import type { AreaRole } from './types';
 /**
  * The compact look (F7): a panel in a `nav` or `aside` that came from a leaf of another role, or a pinned
  * panel, is redrawn as its first icon and its first text in a row, one row high, as wide as its words need.
- * Its other children are hidden. Measured with the letter widths of the cut-off check, so the label is never cut.
+ * Its other children are hidden. Its label is measured by the measurer (the estimate by default), with the estimate's 8%
+ * room (`TEXT_ROOM`) as its rule, as the cut-off check measures, so the label is never cut.
  */
 
 /** Design pixels: the height of a compact panel. */
@@ -28,13 +29,14 @@ const childrenOf = (panel: Element, elements: readonly Element[]): Element[] => 
  * The size of a panel in its compact look, design pixels, and its children's boxes as shares of it; null when it has no
  * text child, or when its first text is written in two lines (one row cannot hold it: the panel keeps its own look).
  */
-export function compactSize(panel: Element, elements: readonly Element[]): { size: Size; places: Map<string, Box>; hidden: string[] } | null {
+export function compactSize(panel: Element, elements: readonly Element[], measuring: Measuring = ESTIMATE_MEASURING): { size: Size; places: Map<string, Box>; hidden: string[] } | null {
   const children = childrenOf(panel, elements);
   const icon = children.find((child) => child.content.kind === 'icon');
   const text = children.find((child) => child.content.kind === 'text');
   if (text === undefined || text.content.kind !== 'text' || text.content.lines === 2) return null;
   const textX = icon === undefined ? PAD : TEXT.afterIcon;
-  const textWidth = lineEms(text.content.text) * textFont(TEXT.height) * TEXT_ROOM;
+  const style = measureStyle(textKindOf(text.content), measuring.font, { box: TEXT.height, look: text.look?.weight }, { slack: TEXT_ROOM });
+  const textWidth = measuring.measurer.lineWidth(text.content.text, style);
   const size = { width: textX + textWidth + PAD, height: COMPACT_HEIGHT };
   const share = (box: Box): Box => ({ x: box.x / size.width, y: box.y / size.height, width: box.width / size.width, height: box.height / size.height });
   const places = new Map<string, Box>([[text.id, share({ x: textX, y: TEXT.y, width: textWidth, height: TEXT.height })]]);
@@ -72,11 +74,11 @@ export function compactIds(
 }
 
 /** The places of the children of compact panels, and the children they hide. */
-export function compactChildren(compact: ReadonlySet<string>, elements: readonly Element[]): { places: Map<string, Box>; hidden: Set<string> } {
+export function compactChildren(compact: ReadonlySet<string>, elements: readonly Element[], measuring: Measuring = ESTIMATE_MEASURING): { places: Map<string, Box>; hidden: Set<string> } {
   const places = new Map<string, Box>();
   const hidden = new Set<string>();
   for (const panel of elements.filter((element) => compact.has(element.id))) {
-    const look = compactSize(panel, elements);
+    const look = compactSize(panel, elements, measuring);
     if (look === null) continue;
     for (const [id, box] of look.places) places.set(id, box);
     for (const id of look.hidden) hidden.add(id);

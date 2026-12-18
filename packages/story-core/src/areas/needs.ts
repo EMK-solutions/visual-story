@@ -1,15 +1,17 @@
 import type { Element } from '../types';
 import type { KnownSizes } from '../free/arrange';
 import type { Size } from '../verbs/arrange';
-import { naturalSize, textSize, textWidth } from '../verbs/children';
+import { naturalSize } from '../verbs/children';
+import { ESTIMATE_MEASURING, measuredSize, measuredWidth, type Measuring } from '../measure';
+import { textKindOf } from '../text-styles';
 import { CONTENTS_GAP, STACK_OFFSET } from './contents';
 import type { AreaNeed } from './resolve';
 import { ROLE_FACTS, textHeightOf } from './roles';
 import { isDiagramContents, isFreeContents, type AreaContents, type AreaRole, type ArrangedContents } from './types';
 
 /**
- * What the contents of a leaf need along one axis, for `auto` tracks: estimates from the sizes the
- * engine gives elements everywhere (`textWidth`, `naturalSize`). Elements scale down, never up, to fit
+ * What the contents of a leaf need along one axis, for `auto` tracks: texts measured by the measurer the input carries
+ * (`NeedsInput.measuring`; the estimate by default), other elements their natural sizes (`naturalSize`). Elements scale down, never up, to fit
  * the leaf's length on the other axis when it is known. World units: design sizes × `unit`.
  */
 
@@ -23,19 +25,23 @@ export interface NeedsInput {
   levels?: ReadonlyMap<string, 1 | 2 | 3>;
   /** Panels in their compact look (F7): already one row high, so an `auto` row does not shrink them to one line. */
   compact?: ReadonlySet<string>;
+  /** The measurer and font; omitted: the estimate. */
+  measuring?: Measuring;
 }
 
 /** The size an element needs in a leaf of a role, design pixels: a text one line of the role's height (`textHeight`), a panel its own size, a drawing its own. */
-function ownNeed(element: Element, textHeight: number, elements: readonly Element[], sizes: KnownSizes): Size {
+function ownNeed(element: Element, textHeight: number, elements: readonly Element[], sizes: KnownSizes, measuring: Measuring): Size {
   const known = sizes.get(element.id);
   if (known) return known;
   const { content } = element;
   if (content.kind === 'text') {
     const height = textHeight;
-    return content.lines === 2 ? textSize(content.text, height, 2) : { width: textWidth(content.text, height), height };
+    const kind = textKindOf(content);
+    const look = element.look?.weight;
+    return content.lines === 2 ? measuredSize(measuring, content.text, kind, height, 2, look) : { width: measuredWidth(measuring, content.text, kind, height, look), height };
   }
   if (content.kind === 'drawing') return { width: content.width, height: content.height };
-  return naturalSize(element, elements);
+  return naturalSize(element, elements, measuring);
 }
 
 const isTwoLineText = (element: Element): boolean => element.content.kind === 'text' && element.content.lines === 2;
@@ -45,10 +51,10 @@ const isTwoLineText = (element: Element): boolean => element.content.kind === 't
  * element is at most one line high (`autoTextHeight`): an icon or a logo scales to one line, so the row stays one
  * line high; a text of two lines keeps them.
  */
-function elementNeed(element: Element, leaf: { role: AreaRole; level: 1 | 2 | 3 }, elements: readonly Element[], sizes: KnownSizes, isCompact = false): Size {
+function elementNeed(element: Element, leaf: { role: AreaRole; level: 1 | 2 | 3 }, elements: readonly Element[], sizes: KnownSizes, isCompact: boolean, measuring: Measuring): Size {
   // G11: a text in a nested header is one smaller line; an icon or a logo keeps the role's line, so it stays large enough to see.
   const line = element.content.kind === 'text' ? textHeightOf(leaf.role, leaf.level) : ROLE_FACTS[leaf.role].autoTextHeight;
-  const size = ownNeed(element, line, elements, sizes);
+  const size = ownNeed(element, line, elements, sizes, measuring);
   if (isCompact || ROLE_FACTS[leaf.role].defaultRow !== 'auto' || isTwoLineText(element) || size.height <= line) return size;
   const share = line / size.height;
   return { width: size.width * share, height: line };
@@ -116,6 +122,7 @@ function arrangedNeed(entry: ArrangedContents, arrangement: Arrangement, measure
 /** What each leaf's contents need, for `auto` tracks. */
 export function contentNeeds(input: NeedsInput): AreaNeed {
   const byId = new Map(input.elements.map((element) => [element.id, element]));
+  const measuring = input.measuring ?? ESTIMATE_MEASURING;
   return (leaf, axis, across) => {
     const entry = input.contents[leaf];
     if (entry === undefined || isFreeContents(entry) || isDiagramContents(entry)) return undefined;
@@ -125,7 +132,7 @@ export function contentNeeds(input: NeedsInput): AreaNeed {
     const sizes = entry.ids.flatMap((id) => {
       const element = byId.get(id);
       if (element === undefined) return [];
-      const size = elementNeed(element, { role, level: input.levels?.get(leaf) ?? 1 }, input.elements, input.sizes, input.compact?.has(id) ?? false);
+      const size = elementNeed(element, { role, level: input.levels?.get(leaf) ?? 1 }, input.elements, input.sizes, input.compact?.has(id) ?? false, measuring);
       return [{ width: size.width * input.unit, height: size.height * input.unit }];
     });
     if (sizes.length === 0) return undefined;

@@ -10,8 +10,8 @@ import { splitLines } from './letters';
 import { legendSize, mapLayout, mapSize, regionBox, regionLayout } from './map-layout';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
-import { TWO_LINE_BOX } from '../text-styles';
-import { STATEMENT_PADDING, letterWidth, textWidth } from '../measure';
+import { TWO_LINE_BOX, type LookWeight } from '../text-styles';
+import { ESTIMATE_MEASURING, STATEMENT_PADDING, letterWidth, measuredSize, measuredWidth, textWidth, type Measuring } from '../measure';
 
 export { displayName, elementTitle, iconShapeOf, partId, textAlignOf } from './element-parts';
 export { splitLines } from './letters';
@@ -66,13 +66,13 @@ export interface CompositeLayout {
  * that every child keeps its own natural size. There is no fixed size for a group:
  * it grows with its children, so cards inside it are never squeezed.
  */
-export function naturalSize(element: Element, elements: readonly Element[]): Size {
+export function naturalSize(element: Element, elements: readonly Element[], measuring: Measuring = ESTIMATE_MEASURING): Size {
   const { content } = element;
   if (content.kind === 'text' && content.style) {
     const { width, height } = TEXT_STYLE_SIZES[content.style];
     return { width, height: height * boxLines(content) };
   }
-  if (content.kind === 'text') return content.lines === 2 ? textSize(content.text, kindSpec('text').baseSize.height, 2) : statementSize(content.text);
+  if (content.kind === 'text') return measuredStatement(content.text, content.lines === 2 ? 2 : 1, element.look?.weight, measuring);
   if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content).size;
   if (content.kind === 'map') return mapSize(content);
   if (content.kind === 'legend') return legendSize(element, elements);
@@ -83,6 +83,13 @@ export function naturalSize(element: Element, elements: readonly Element[]): Siz
   const children = childrenOf(elements, element.id);
   if (!canHaveChildren(element.content) || children.length === 0) return kindSpec(element.content.kind).baseSize;
   return compositeLayout(element, elements).size;
+}
+
+/** A statement's natural size by the measurer: split over two lines, or `statementSize` on one. Composites never pass a measurer, so they stay on the estimate. */
+function measuredStatement(text: string, lines: 1 | 2, look: LookWeight | undefined, measuring: Measuring): Size {
+  const base = kindSpec('text').baseSize;
+  if (lines === 2) return measuredSize(measuring, text, 'statement', base.height, 2, look);
+  return { width: Math.max(base.width, measuredWidth(measuring, text, 'statement', base.height, look)), height: base.height };
 }
 
 /**

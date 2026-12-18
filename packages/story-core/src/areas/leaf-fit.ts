@@ -1,6 +1,7 @@
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
-import { textSize } from '../verbs/children';
+import { ESTIMATE_MEASURING, measuredSize, type Measuring } from '../measure';
+import { textKindOf } from '../text-styles';
 import { TITLE_CARD_LINE, textHeightOf } from './roles';
 import type { KnownSizes } from '../free/arrange';
 import type { AreaRole, ArrangedContents, ResolvedArea } from './types';
@@ -14,20 +15,20 @@ import type { AreaRole, ArrangedContents, ResolvedArea } from './types';
 /** How `row` and `column` use their leaf: `spread` gives each element an equal cell (the default); the others pack them at that end. */
 export type LineAlign = NonNullable<ArrangedContents['align']>;
 
-/** A height to measure text widths at: large, so the rounding of `textSize` does not count. */
+/** A height to measure text widths at: large, so the rounding of the estimate does not count. */
 const MEASURE = 1000;
 
 /**
  * The box of a text that stands alone in a leaf: the leaf's width, and one line as high as the leaf allows,
  * at most the role's text height at the leaf's level (`textHeightOf`) and low enough that the words fit across. Centred
  * from top to bottom; the text's own `align` places the words in the box. A title card (`isTitleCard`: a `main` leaf
- * that is the whole view) has a line of `TITLE_CARD_LINE` instead.
+ * that is the whole view) has a line of `TITLE_CARD_LINE` instead. The words are measured with `measuring` (omitted: the estimate).
  */
-export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: number, level: 1 | 2 | 3 = 1, isTitleCard = false): Box | null {
+export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: number, level: 1 | 2 | 3 = 1, isTitleCard = false, measuring: Measuring = ESTIMATE_MEASURING): Box | null {
   const { content } = element;
   if (content.kind !== 'text') return null;
   const lines = content.lines === 2 ? 2 : 1;
-  const measured = textSize(content.text, MEASURE, lines);
+  const measured = measuredSize(measuring, content.text, textKindOf(content), MEASURE, lines, element.look?.weight);
   const boxPerLine = measured.height / MEASURE;
   const widthPerLine = measured.width / MEASURE;
   const line = Math.min((isTitleCard ? TITLE_CARD_LINE : textHeightOf(role, level)) * unit, area.height / boxPerLine, widthPerLine > 0 ? area.width / widthPerLine : Infinity);
