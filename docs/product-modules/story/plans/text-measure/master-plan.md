@@ -115,7 +115,7 @@ Steps:
 - P3.4 Run the check and record the numbers (target: Inter within 1%)
 
 ### P4 — Layout in the browser
-- Status: in review · Phase file: `P4-client-layout.md`
+- Status: done (#70) · Phase file: `P4-client-layout.md`
 - Delivery: branch `feat/text-measure-p4`, PR "feat(story): stories laid out in the browser (TM P4)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
@@ -128,7 +128,7 @@ Steps:
 - P4.5 Run it (Inter, Lora), time the layout, compare with P1's cut-off list, record the numbers; headers that overflow go to P6, layouts slower than 50 ms to P7
 
 ### P5 — Composites on the measurer
-- Status: todo · Phase file: `P5-composites.md`
+- Status: in progress · Phase file: `P5-composites.md`
 - Delivery: branch `feat/text-measure-p5`, PR "feat(story): composites on the measurer (TM P5)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
@@ -136,9 +136,13 @@ Steps:
 The sizes P2 leaves on the estimate move onto the measurer, so a story with areas is measured as a whole (product owner, 2026-12-18: postponed from P2, not out of scope).
 
 Steps:
-- P5.1 Stats: the engine's `measureStat` and `stat-widths.ts` and the player's `statFit` move together onto the measurer
-- P5.2 Cards, groups and lists: `naturalSize` of composites and the natural sizes of styled texts from the measurer; an unknown text style there gives the validation fault instead of a crash (P2 review round 2)
-- P5.3 Diagrams in areas: their texts measured (the spec v2 `placeBody` they use takes the measurer on this path)
+- P5.1 Golden numbers of the estimate over every stored project and script, before any change
+- P5.2 Stats measured in the engine (`measureStat`, `statFit`, shared stat widths), as text kinds `stat-number` and `stat-label`
+- P5.3 Stats in the browser: tabular digits in the canvas measurer, `StatFace` reads the style rows, stat probes on `/lab/measure`
+- P5.4 The stage fits stats with the shown layout's measurer; the drift check reads stats and every text of an element
+- P5.5 Cards, groups and lists: composites and styled natural sizes from the measurer (titles and captions never narrower than 560; body fixed until P6); an unknown text style gives a fault instead of a crash
+- P5.6 Diagrams in areas: their items measured (`itemSpec`)
+- P5.7 Browser run of `/lab/measure` and `/lab/drift`, recorded against P4; US-TF-002 done
 
 ### P6 — Heights from content, and overflow
 - Status: todo · Phase file: `P6-overflow.md`
@@ -157,6 +161,7 @@ Steps:
 - P6.1 Height for a width: `body` and two-line texts take their height from `wrap`, so `auto` rows and panels fit their content
 - P6.2 A text-overflow fault in `free/still-faults.ts`, from the measurer
 - P6.3 The policy by role (shrink, cut, fault) in `areas/`, with tests
+- P6.4 (from P5) The sizes still on the estimate: the fixed card variants (`icon-left`, `icon-top`, `title-only`, `icon-title-body`, `stop`), group cells (`groupWidthFor`, `groupCell`), `stopNeed`, chips, map labels and legends (`entrySize`) fit their texts with the measurer
 
 ### P7 — Live text edits in the lab
 - Status: todo · Phase file: `P7-live-edit.md`
@@ -216,3 +221,6 @@ none
 - 2026-12-18 P4 in progress: phase file by the planner
 - 2026-12-18 P4 phase file written; seven deviations approved (P4.1 split, check page and run added, drafts in the gallery, answer only, frame areas in the inspector, text marks, drift check for everyone)
 - 2026-12-18 P4 in review: P4.1–P4.5 committed; review 1 blocking, 1 plan (false cut-off faults of compact names, fixed now by the product owner's decision), 6 nits, all fixed in dd19bb3; re-review no blocking, 4 nits (3 fixed by the lead, 1 left: a failed map on /lab/drift needs a reload)
+- 2026-12-18 P4 done: PR #70 merged after green CI
+- 2026-12-18 P5 in progress: phase file by the planner
+- 2026-12-18 P5 phase file written; deviations approved (seven steps, stats as text kinds, tabular digits, styled widths ≥ 560, fixed cards and chips moved to P6.4)
