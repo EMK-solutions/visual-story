@@ -22,6 +22,8 @@ import {
   towardsDot,
   underIcon,
   cameraOrFrame,
+  fontOf,
+  fontStack,
   cameraView,
   stateAt,
   mapColors,
@@ -104,8 +106,8 @@ export function Stage(props: StageProps) {
   return status === 'ready' ? <StageView {...props} /> : <WaitingStage project={props.project} hasFailed={status === 'failed'} onRetry={retry} />;
 }
 
-/** Without a background in the theme, the stylesheet's dark stage shows. */
-const stageStyle = ({ theme }: Project) => (theme?.background ? { background: theme.background } : undefined);
+/** The project's font; without a background in the theme, the stylesheet's dark stage shows. */
+const stageStyle = ({ theme }: Project) => ({ fontFamily: fontStack(fontOf(theme)), ...(theme?.background ? { background: theme.background } : {}) });
 
 function WaitingStage({ project, hasFailed, onRetry }: { project: Project; hasFailed: boolean; onRetry: () => void }) {
   const ink = stageInk(project);

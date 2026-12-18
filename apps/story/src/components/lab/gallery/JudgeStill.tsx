@@ -5,8 +5,11 @@ import type { Project } from '@visual-flow/story-core';
 import { Stage } from '../../Stage';
 import { fetchVersion } from './gallery-api';
 
-/** Frames to let pass after the picture is mounted, and a wait for maps, photos and fonts to settle. */
+/** A wait, after the frames and the fonts, for maps and photos to settle. */
 const SETTLE_MS = 400;
+
+/** Fonts are swapped in when they arrive; a still waits for them. No `document.fonts` (jsdom): nothing to wait for. */
+const fontsReady = (): Promise<unknown> => ('fonts' in document ? document.fonts.ready : Promise.resolve());
 
 const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
 
@@ -38,6 +41,7 @@ export function JudgeStill({ patternId, versionId, timeSeconds }: Props) {
     let isCurrent = true;
     void nextFrame()
       .then(nextFrame)
+      .then(fontsReady)
       .then(() => new Promise<void>((resolve) => setTimeout(resolve, SETTLE_MS)))
       .then(() => isCurrent && setIsReady(true));
     return () => {

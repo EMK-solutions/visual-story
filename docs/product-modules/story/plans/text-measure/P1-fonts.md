@@ -221,7 +221,7 @@ Severe means: a header or title text cut in any story of the player's *Frame are
 - Commit: `feat(story): font catalogue and Theme.font (TM P1.1)`
 - Parallel: no
 
-### [ ] P1.2 Self-hosted fonts in the player; the stage draws the project's font
+### [x] P1.2 Self-hosted fonts in the player; the stage draws the project's font
 
 - Files:
   - `apps/story/package.json`, `pnpm-lock.yaml` (change): `pnpm --filter @visual-flow/story add -E` the twelve packages at the D1 versions (`@fontsource-variable/inter@5.3.2`, `@fontsource-variable/roboto@5.3.1`, `@fontsource-variable/open-sans@5.3.1`, `@fontsource-variable/source-sans-3@5.3.2`, `@fontsource-variable/ibm-plex-sans@5.3.1`, `@fontsource-variable/manrope@5.3.2`, `@fontsource-variable/noto-sans@5.3.1`, `@fontsource-variable/montserrat@5.3.1`, `@fontsource-variable/nunito@5.3.1`, `@fontsource-variable/source-serif-4@5.3.2`, `@fontsource-variable/lora@5.3.1`, `@fontsource-variable/jetbrains-mono@5.3.1`). If `-E` resolves a newer patch than listed, pin the listed one.
@@ -291,7 +291,13 @@ Severe means: a header or title text cut in any story of the player's *Frame are
 
 ## Preview notes
 
-<!-- P1.2 and P1.3 record what the preview showed. -->
+### P1.2 (dev server from the worktree on port 3011, built-in browser)
+
+- The stage's computed `fontFamily` is `"Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` on the home page.
+- Looked at: *Quarterly results, v3 by hand* (stat card `+24%` / `Revenue`, title `Q3 results`: Inter shapes, the double-storey `a`, the single-storey `g`, the `1` with a flag), `highlight: countries by value` (map names, numbers and the legend `Revenue, M EUR`, `No data` all in Inter). The app's own UI (side list, strip, captions) is Inter as well.
+- `document.fonts` entries with status `loaded`: only `Inter Variable`. The resource list holds one font file, `/_next/static/media/inter-latin-wght-normal.<hash>.woff2`; no request to `fonts.googleapis.com` or `fonts.gstatic.com`.
+- `/lab/gallery/still?pattern=GAL-BIZ-11&version=l0&t=2` reaches `data-ready="true"`, text in Inter Variable.
+- Not looked at in P1.2: `c05-quarterly-kpis` by that name (the *Quarterly results, v3 by hand* story is the stats story of the section). The dev server was started with `next dev -p 3011` (Turbopack, without the `--webpack` of `pnpm dev:story`); the fonts load the same way.
 
 ## Risks and edge cases
 

@@ -68,5 +68,5 @@ An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`,
 |------|------|
 | Types | `packages/story-core/src/types.ts` (`ShapeKind`, `ToneRole`, `Theme`, `CustomIcon`), `theme.ts` (default palette and background, `stageLook`), `fonts.ts` (font catalogue, `fontOf`) |
 | Validation | `packages/story-core/src/validate.ts`, `validate-maps.ts`, `load.ts` |
-| Renderer | `apps/story/src/components/IconGlyph.tsx`, `theme.ts`, `Stage.tsx`, `SlotFace.tsx` |
+| Renderer | `apps/story/src/components/IconGlyph.tsx`, `theme.ts`, `Stage.tsx`, `SlotFace.tsx`, `app/project-fonts.ts` |
 | Tests | `packages/story-core/src/__tests__/validate.test.ts` |

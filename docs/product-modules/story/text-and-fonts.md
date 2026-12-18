@@ -34,18 +34,38 @@ A project picks its font by `Theme.font`, an id from the catalogue. Fonts are se
 
 All are variable and cover Latin and Cyrillic. Later: a heading font and a body font as a pair, and fonts a user uploads.
 
+### How fonts load
+
+`apps/story/src/app/project-fonts.ts` imports all twelve packages' CSS once, from the root layout. Each package declares `@font-face` rules only (one per script, with `unicode-range`, `font-display: swap`), so the browser downloads a `.woff2` only when the page draws that family in that script; Next serves the files from `/_next/static/media/`, never from Google. The stage sets `font-family` from `fontOf(project.theme)` on its root, the app's own UI uses Inter; judge stills wait for `document.fonts.ready`.
+
+Weights the stage draws (P2 moves them into `text-styles.ts`):
+
+| Weight | Where |
+|---|---|
+| 400 | body texts and any text that sets none |
+| 450 | texts with `look.weight: 'regular'` |
+| 500 | captions (`style: 'caption'`) |
+| 600 | stat labels, legend labels |
+| 650 | statements, shape labels, lane titles, icon-label labels |
+| 700 | titles, headings, chips, `LabelGhost`, the legend title |
+| 750 | texts with `look.weight: 'bold'`, stat numbers |
+
+All twelve fonts cover 400 to 700; IBM Plex Sans and Lora draw 750 as 700 (`drawnWeight`).
+
 ## Code
 
 | Part | Path |
 |---|---|
 | Font catalogue (`FONT_CATALOGUE`, `fontOf`, `fontStack`, `drawnWeight`, `fontIssues`, `withFont`) | `packages/story-core/src/fonts.ts` |
-| Tests | `packages/story-core/src/__tests__/fonts.test.ts` |
+| Where the fonts are imported (one side-effect import per package) | `apps/story/src/app/project-fonts.ts` |
+| The stage's font (`stageStyle`) | `apps/story/src/components/Stage.tsx` |
+| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts` |
 
 Font ids: `inter`, `roboto`, `open-sans`, `source-sans-3`, `ibm-plex-sans`, `manrope`, `noto-sans`, `montserrat`, `nunito`, `source-serif-4`, `lora`, `jetbrains-mono`. An unknown `Theme.font` is not an error: the story is drawn in Inter and `compile-script` warns.
 
 ## User stories
 
-#### US-TF-001: A project uses the font its author picked — `ToDo`
+#### US-TF-001: A project uses the font its author picked — `Done`
 The player draws every text of a project in its `Theme.font`; without one, in Inter.
 
 #### US-TF-002: Text sizes come from the real font — `ToDo`
