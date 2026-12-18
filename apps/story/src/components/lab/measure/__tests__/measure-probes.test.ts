@@ -1,7 +1,25 @@
-import { resolveWorldStates, textFont } from '@visual-flow/story-core';
+import { resolveWorldStates, statFit, textFont } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { FRAME_AREA_IDS, frameAreaStory } from '@/components/frame-area-demos';
-import { CASE_VARIANTS, EXTRA_BOX, EXTRA_TEXTS, WRAP_WIDTHS, caseContent, caseLabel, caseStyle, measureCases, referenceProbes, variantLabel, wrapCases } from '../measure-probes';
+import {
+  CASE_VARIANTS,
+  EXTRA_BOX,
+  EXTRA_STATS,
+  EXTRA_TEXTS,
+  STAT_PARTS,
+  WRAP_WIDTHS,
+  caseContent,
+  caseLabel,
+  caseStyle,
+  measureCases,
+  referenceProbes,
+  statCaseStyle,
+  statPartText,
+  statProbeBox,
+  statProbes,
+  variantLabel,
+  wrapCases,
+} from '../measure-probes';
 
 const probes = referenceProbes();
 const v3 = probes.filter(({ source }) => source !== 'extra');
@@ -88,5 +106,44 @@ describe('caseStyle and caseContent', () => {
   it('cuts the text of a label at 40 characters', () => {
     const label = caseLabel({ probe: { ...probe, text: 'x'.repeat(60) }, variant: { kind: 'title', look: 'bold' }, isAsDrawn: false });
     expect(label).toBe(`extra/x1 · title/bold · "${'x'.repeat(40)}"`);
+  });
+});
+
+describe('statProbes', () => {
+  const stats = statProbes();
+  const v3Stats = stats.filter(({ source }) => source !== 'extra');
+
+  it('holds the stats of Quarterly results and Place and route, then the five extras', () => {
+    expect(v3Stats).toHaveLength(4);
+    expect(v3Stats.filter(({ source }) => source === 'fa-quarterly-results')).toHaveLength(3);
+    expect(v3Stats.filter(({ source }) => source === 'fa-place-route')).toHaveLength(1);
+    expect(stats.slice(v3Stats.length).map(({ content }) => content)).toEqual(EXTRA_STATS);
+    expect(stats.slice(v3Stats.length).map(({ elementId }) => elementId)).toEqual(['s1', 's2', 's3', 's4', 's5']);
+  });
+
+  it('keeps only the words: no width and no label lines', () => {
+    expect(stats.every(({ content }) => content.kind === 'stat' && content.sizedBy === 'box' && content.width === undefined && content.labelLines === undefined)).toBe(true);
+  });
+
+  it('gives the words of each part', () => {
+    const money = { kind: 'stat', value: 1234567, prefix: '$', label: 'revenue', sizedBy: 'box' } as const;
+    expect(STAT_PARTS).toEqual(['stat-number', 'stat-label']);
+    expect(statPartText(money, 'stat-number')).toBe('$1,234,567');
+    expect(statPartText(money, 'stat-label')).toBe('revenue');
+  });
+
+  it('measures a part in its row at natural size, without room', () => {
+    const style = statCaseStyle('stat-number', 'inter');
+    expect(style.size).toBe(150);
+    expect(style.numerals).toBe('tabular');
+    expect(style.room).toBe(0);
+    expect(statCaseStyle('stat-label', 'inter').numerals).toBe('proportional');
+  });
+
+  it('draws every probe at scale 1 with one label line', () => {
+    for (const { content } of stats) {
+      const { width, height } = statProbeBox(content);
+      expect(statFit(content, width, height)).toEqual({ scale: 1, lines: 1 });
+    }
   });
 });

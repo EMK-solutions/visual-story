@@ -48,19 +48,54 @@ describe('summarizeWraps', () => {
 });
 
 describe('markdownReport', () => {
+  const none = summarizeWidths([]);
   const report = (font: 'inter' | 'lora', error: number): FontReport => {
     const summary = summarizeWidths([result(1000, 1000 * (1 + error), 'case | one')]);
-    return { font, backend: 'offscreen', all: summary, asDrawn: summary, variants: [{ variant: 'title', summary }], wraps: { count: 3, mismatches: [] }, canvasMs: 12.34 };
+    return {
+      font,
+      backend: 'offscreen',
+      all: summary,
+      asDrawn: summary,
+      variants: [{ variant: 'title', summary }],
+      wraps: { count: 3, mismatches: [] },
+      stats: none,
+      statParts: [{ part: 'stat-number', summary: none }, { part: 'stat-label', summary: none }],
+      canvasMs: 12.34,
+    };
   };
 
   it('writes a summary row per report, a heading, the variant table and none for no wrap mismatch', () => {
     const text = markdownReport([report('inter', 0.00042), report('lora', 0.5)]);
     const rows = text.split('\n').filter((line) => line.startsWith('| Inter |') || line.startsWith('| Lora |'));
-    expect(rows[0]).toContain('| offscreen | 1 | 0.042% | 0.042% | 0.042% | 0 | 0.42 | 0 | 0 | 12.3 |');
+    expect(rows[0]).toContain('| offscreen | 1 | 0.042% | 0.042% | 0.042% | 0 | 0.42 | 0 | 0 | — | — | 12.3 |');
     expect(rows[1]).toContain('| Lora | offscreen | 1 | 50.000%');
     expect(text).toContain('### Inter (offscreen)');
     expect(text).toContain('| Variant | Cases | Max | Mean | Over 1% |');
     expect(text).toContain('| case \\| one | 1000.00 | 1000.42 | 0.042% |');
     expect(text).toContain('Wrap mismatches: none');
+    expect(text).toContain('| Stats: max error | Stats: narrower | Canvas ms |');
+    expect(text).not.toContain('#### Stats');
+  });
+
+  it('writes the stat columns and a Stats table per part with the worst stat cases', () => {
+    const number = { ...result(500, 505, 'fa/a · stat-number · "$1"'), variant: 'stat-number' };
+    const label = { ...result(200, 197, 'fa/a · stat-label · "revenue"'), variant: 'stat-label' };
+    const stats = summarizeWidths([number, label]);
+    const text = markdownReport([
+      {
+        ...report('inter', 0),
+        stats,
+        statParts: [
+          { part: 'stat-number', summary: summarizeWidths([number]) },
+          { part: 'stat-label', summary: summarizeWidths([label]) },
+        ],
+      },
+    ]);
+    expect(text.split('\n').find((line) => line.startsWith('| Inter |'))).toContain('| 1.500% | 1 | 12.3 |');
+    expect(text).toContain('#### Stats');
+    expect(text).toContain('| Part | Cases | Max | Mean | Canvas narrower by over 1 px |');
+    expect(text).toContain('| stat-number | 1 | 1.000% | 1.000% | 0 |');
+    expect(text).toContain('| stat-label | 1 | 1.500% | 1.500% | 1 |');
+    expect(text).toContain('| fa/a · stat-label · "revenue" | 200.00 | 197.00 | 1.500% |');
   });
 });

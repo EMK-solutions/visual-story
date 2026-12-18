@@ -202,3 +202,46 @@ describe('canvas in node and with stubs', () => {
     expect(() => measurer.wordsWidth('abc', title())).toThrow('No 2D canvas');
   });
 });
+
+describe('tabular digits', () => {
+  /** Per character: '1' is 6 wide, every other character 10; counts the calls per font and text. */
+  function digitWidth(): { fn: TextWidthFn; calls: Map<string, number> } {
+    const calls = new Map<string, number>();
+    const fn: TextWidthFn = (font, text) => {
+      const key = `${font}\n${text}`;
+      calls.set(key, (calls.get(key) ?? 0) + 1);
+      return Array.from(text).reduce((sum, char) => sum + (char === '1' ? 6 : 10), 0);
+    };
+    return { fn, calls };
+  }
+  const tabular = measureStyle('stat-number', 'inter', {}, { slack: 1 });
+  const proportional = measureStyle('stat-label', 'inter', {}, { slack: 1 });
+
+  it('draws every digit as wide as the widest one, for a tabular style only', () => {
+    const measurer = createCanvasMeasurer({ textWidth: digitWidth().fn });
+    expect(tabular.numerals).toBe('tabular');
+    expect(measurer.wordsWidth('101', tabular)).toBe(30);
+    expect(measurer.wordsWidth('1,011', tabular)).toBe(50);
+    expect(measurer.wordsWidth('abc', tabular)).toBe(30);
+    expect(measurer.wordsWidth('', tabular)).toBe(0);
+    expect(measurer.wordsWidth('101', proportional)).toBe(22);
+    expect(measurer.wordsWidth('1,011', proportional)).toBe(38);
+    expect(measurer.wordsWidth('abc', proportional)).toBe(30);
+  });
+
+  it('adds letter spacing on top of the tabular width', () => {
+    const measurer = createCanvasMeasurer({ textWidth: digitWidth().fn });
+    const spaced: MeasureStyle = { ...tabular, letterSpacing: 0.1 };
+    expect(measurer.wordsWidth('101', spaced)).toBeCloseTo(30 + 0.1 * 150 * 3, 9);
+  });
+
+  it('measures each digit once per font', () => {
+    const { fn, calls } = digitWidth();
+    const measurer = createCanvasMeasurer({ textWidth: fn });
+    measurer.wordsWidth('101', tabular);
+    measurer.wordsWidth('2026', tabular);
+    measurer.wordsWidth('9', tabular);
+    const font = canvasFont(tabular);
+    expect(Array.from('0123456789', (digit) => calls.get(`${font}\n${digit}`))).toEqual(Array.from({ length: 10 }, () => 1));
+  });
+});

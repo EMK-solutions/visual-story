@@ -259,7 +259,7 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 - Commit: `feat(story): stats measured with the measurer (TM P5.2)`
 - Parallel: no
 
-### [ ] P5.3 Stats in the browser measurer and on `/lab/measure`
+### [x] P5.3 Stats in the browser measurer and on `/lab/measure`
 
 - Files:
   - `apps/story/src/lib/measure/canvas-measurer.ts` (change): D2 (`tabularExtra`, used by `wordsWidth`). Stays under 140 lines.
@@ -381,6 +381,13 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 ## Preview notes
 
 <!-- P5.3, P5.4, P5.7 -->
+
+**P5.3** (2026-12-18, `next dev -p 3011` of this worktree, Chromium of the Browser pane, `/lab/measure`, Inter, `offscreen` canvas):
+
+- Text cases as P3: 1408 cases, as drawn (v3) max 0.373%, all max 0.715% (bold `Straße, Œuvre, Ångström, Łódź`), mean 0.018%, none over 1%, min canvas − DOM −0.07 px, none narrower by over 1 px, no wrap mismatch.
+- Stats: 15 stat cases (9 numbers: the 4 of the v3 stories and the 5 extras; 6 labels), none where the canvas is narrower by more than 1 px. `stat-label`: max 0.002%, mean 0.001%. `stat-number`: max 7.822% (`1,200` of *Quarterly results*: DOM 427.89, canvas 461.35 px), mean 4.354%, always wider than the DOM.
+- The gap of the tabular rule: in Inter at 750 and 150 px the widest proportional digit is `0` (102.47 px; `1` is 65.41 px) while a tabular digit is drawn 96.90 px wide, so each digit is measured 5.57 px (0.037 em, 5.7%) wider than drawn. The rule never under-measures; the slack is the risk named in *Risks* (a closer rule is left to P6 if it shows).
+- No console errors from the page (one `getComputedStyle` error came from the Browser pane's own injected script, not the app). The server's only warning is the existing `instrumentation.ts` Edge-runtime note.
 
 ## Risks and edge cases
 

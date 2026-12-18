@@ -32,6 +32,19 @@ export interface CanvasMeasurer extends TextMeasurer {
 
 export const CANVAS_MEASURER_ID = 'canvas';
 export const MAX_CACHE_ENTRIES = 5000;
+const DIGITS = '0123456789';
+
+/** Width a tabular digit adds over its proportional width: every digit is drawn as wide as the widest of the ten (a canvas has no `tabular-nums`). */
+function tabularExtra(text: string, font: string, cached: (font: string, text: string) => number): number {
+  let extra = 0;
+  let widest: number | null = null;
+  for (const char of text) {
+    if (!DIGITS.includes(char)) continue;
+    widest ??= Math.max(...Array.from(DIGITS, (digit) => cached(font, digit)));
+    extra += widest - cached(font, char);
+  }
+  return extra;
+}
 
 /** CSS `font` shorthand of a style: `<weight> <size>px <fontStack>`. A font outside the catalogue draws as the default font. */
 export function canvasFont(style: MeasureStyle): string {
@@ -102,7 +115,9 @@ export function createCanvasMeasurer(options: CanvasMeasurerOptions = {}): Canva
     if (!Number.isFinite(style.size) || style.size < 0) return 0;
     const collapsed = collapseSpaces(text);
     if (collapsed === '') return 0;
-    return cached(canvasFont(style), collapsed) + style.letterSpacing * style.size * Array.from(collapsed).length;
+    const font = canvasFont(style);
+    const tabular = style.numerals === 'tabular' ? tabularExtra(collapsed, font, cached) : 0;
+    return cached(font, collapsed) + style.letterSpacing * style.size * Array.from(collapsed).length + tabular;
   };
 
   return Object.freeze({
