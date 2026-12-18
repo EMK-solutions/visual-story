@@ -34,6 +34,15 @@ A project picks its font by `Theme.font`, an id from the catalogue. Fonts are se
 
 All are variable and cover Latin and Cyrillic. Later: a heading font and a body font as a pair, and fonts a user uploads.
 
+## Code
+
+| Part | Path |
+|---|---|
+| Font catalogue (`FONT_CATALOGUE`, `fontOf`, `fontStack`, `drawnWeight`, `fontIssues`, `withFont`) | `packages/story-core/src/fonts.ts` |
+| Tests | `packages/story-core/src/__tests__/fonts.test.ts` |
+
+Font ids: `inter`, `roboto`, `open-sans`, `source-sans-3`, `ibm-plex-sans`, `manrope`, `noto-sans`, `montserrat`, `nunito`, `source-serif-4`, `lora`, `jetbrains-mono`. An unknown `Theme.font` is not an error: the story is drawn in Inter and `compile-script` warns.
+
 ## User stories
 
 #### US-TF-001: A project uses the font its author picked — `ToDo`

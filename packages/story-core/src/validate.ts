@@ -279,6 +279,7 @@ export const projectSchema = z.object({
   speech: z.object({
     segments: z.array(z.object({ id, text: z.string(), durationSeconds: nonNegative.optional() })),
   }),
+  // `font` is any string: an unknown id is not an error; `fontOf` falls back to Inter and `fontIssues` warns.
   theme: z
     .object({ palette: z.partialRecord(tone, z.string().min(1)), background: z.string().regex(/^#[0-9a-f]{6}$/i, 'background must be a colour like #f8fafc').optional(), font: z.string().optional() })
     .optional(),

@@ -9,6 +9,7 @@ A framework-free TypeScript package (no React, no DOM, no Node APIs). Consumers:
 | File | Responsibility | Product doc |
 |------|----------------|-------------|
 | `types.ts` | Project, Story, Element, Snapshot, Scene, Beat, Speech, Transition, Camera | `docs/product-modules/story/model.md` |
+| `fonts.ts` | The catalogue of project fonts: `FONT_CATALOGUE`, `fontOf` (a theme's font, Inter when omitted or unknown), `fontStack`, `drawnWeight`, `fontIssues` (advice, not a validation error), `withFont`. Pure data; the font files live in `apps/story` | `story/text-and-fonts.md` |
 | `load.ts`, `validate.ts` | `loadProject` / `parseProject` — migrate schema 1, Zod schema + reference checks (`validateProject`) | `story/vocabulary-and-theme.md` |
 | `outline.ts`, `speech.ts` | `storylineOutline`, step-mode stops; estimated speech timing. `segmentIdsOf` and `speechReader` (`speech.ts`): what is said in a beat or its hold, one or several segments. Read the speech of a beat through them, not through `speechSegmentId` | `story/storyline-playback.md` |
 | `authoring-outline.ts` | The author's plain-text outline (authoring step 2): `parseOutline`, `formatOutline`, `outlineToPrompt`, `outlineBeatCounts`. `verbs/generate-outline.ts` drafts one from a brief (`generateOutline`); `verbs/from-outline.ts` builds its baseline script (`outlineToScript`). Not the same as `storylineOutline` | `story/authoring-experience.md` |

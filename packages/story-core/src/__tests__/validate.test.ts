@@ -108,6 +108,23 @@ describe('validateProject', () => {
   });
 });
 
+describe('validateProject: theme.font', () => {
+  it('accepts a catalogue id', () => {
+    expect(issuesOf(project({}, { theme: { palette: {}, font: 'lora' } }))).toEqual([]);
+  });
+
+  it('accepts an unknown id, which draws in Inter', () => {
+    const value = project({}, { theme: { palette: {}, font: 'comic-sans' } });
+    expect(issuesOf(value)).toEqual([]);
+    expect(core.fontOf(value.theme).id).toBe('inter');
+  });
+
+  it('rejects a font that is not a string', () => {
+    const issues = issuesOf({ ...project(), theme: { palette: {}, font: 42 } });
+    expect(issues.some((issue) => issue.startsWith('theme.font:'))).toBe(true);
+  });
+});
+
 describe('loadProject', () => {
   it('round-trips a v2 project', () => {
     const value = project();

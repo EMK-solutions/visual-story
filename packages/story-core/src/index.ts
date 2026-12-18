@@ -293,6 +293,8 @@ export { naturalBreaks, resolveScale, roundLimit, scaleStep } from './maps/scale
 export type { ScaleSteps, ScaleWish } from './maps/scale';
 export { legendModel, mapColors, regionPaint } from './maps/paint';
 export type { LegendModel, MapColors, RegionPaint } from './maps/paint';
+export { DEFAULT_FONT_ID, FONT_CATALOGUE, FONT_IDS, STAGE_FONT_WEIGHTS, drawnWeight, fontIssues, fontOf, fontStack, isFontId, withFont } from './fonts';
+export type { FontCategory, FontId, FontScript, FontWeights, ProjectFont } from './fonts';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, stageBackground, stageLook } from './theme';
 export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';

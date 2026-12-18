@@ -660,6 +660,7 @@ export interface Theme {
   palette: Partial<Record<ToneRole, string>>;
   /** Colour of the stage, `#rrggbb`. Words on the stage and maps follow it. Omitted: the dark stage. */
   background?: string;
+  /** A font id of the catalogue (`fonts.ts`, `FONT_IDS`). Omitted or unknown: Inter. */
   font?: string;
 }
 
