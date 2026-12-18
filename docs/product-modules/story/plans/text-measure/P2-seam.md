@@ -438,3 +438,13 @@ Approved by the product owner on 2026-12-18. Deviation 5 is approved as a postpo
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1
+
+Findings: 1 blocking, 4 nit. All fixed in P2.fix.
+
+- Blocking: `textKindOf` returned `content.style` as written, so a style the validation refuses (a model's `'heading'`, `''`) reached `measureStyle` as an unknown kind and the layout threw (`areas/needs.ts`, `leaf-fit.ts`, `compact.ts`) before validation could report it. It is total now: `title`, `caption` and `body` are kept, anything else is a statement. `assembleFreeStory` returns `project: null` with the `content.style: Invalid option` faults again, as on dev (checked: both `'heading'` and `''` gave that fault there). Tests in `measure-seam.test.ts` and `text-styles.test.ts`; the `measure-seam` one throws without the fix.
+- Nit: `SlotFace.tsx` imported `DESCENDERS` without using it; dropped.
+- Nit: `measureStyle` threw for a font outside the catalogue (untyped input); it weighs it as the default font now, and `assembleFreeStory` treats an `options.font` that fails `isFontId` as no font (measured in Inter, `theme.font` not set). Tests in `measure.test.ts` and `measure-seam.test.ts`.
+- Nit: `estimateMeasurer` and `ESTIMATE_MEASURING` were mutable shared objects; frozen, with `Readonly` types. Test in `measure.test.ts`.
+- Nit: `text-and-fonts.md` did not list `measure-seam.test.ts` in the *Code* table's Tests row; added.

@@ -3,7 +3,7 @@
  * The measurer is passed in (never global); without one the engine uses `estimateMeasurer`, which gives the
  * numbers the estimate gave before the seam existed, exactly. Text-and-fonts doc: `story/text-and-fonts.md`.
  */
-import { DEFAULT_FONT_ID, FONT_CATALOGUE, drawnWeight, fontOf } from './fonts';
+import { DEFAULT_FONT_ID, FONT_CATALOGUE, drawnWeight, fontOf, isFontId } from './fonts';
 import type { FontId } from './fonts';
 import { STATEMENT_FONT, TEXT_STYLES, TWO_LINE_BOX, textFont, textWeight } from './text-styles';
 import type { LookWeight, TextKind, TextStyleRow } from './text-styles';
@@ -82,7 +82,7 @@ export function letterWidth(text: string, height: number): number {
   return Math.max(textWidth(text, height), Math.ceil((lineEms(text) * LETTER_SLACK * STATEMENT_FONT + STATEMENT_PADDING) * height));
 }
 
-/** The style of a text of `kind` in the project's font. `box`: the height of the box of ONE line (box kinds; ignored by fixed kinds), also for a text of two lines. */
+/** The style of a text of `kind` in the project's font (a font outside the catalogue, from untyped input, weighs as the default font). `box`: the height of the box of ONE line (box kinds; ignored by fixed kinds), also for a text of two lines. */
 export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; look?: LookWeight }, estimate: EstimateRule): MeasureStyle {
   const row: TextStyleRow = TEXT_STYLES[kind];
   const size = row.size === 'box' ? textFont(at.box ?? 0) : row.size;
@@ -90,7 +90,7 @@ export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; l
     kind,
     font,
     size,
-    weight: drawnWeight(FONT_CATALOGUE[font], textWeight(kind, at.look)),
+    weight: drawnWeight(FONT_CATALOGUE[isFontId(font) ? font : DEFAULT_FONT_ID], textWeight(kind, at.look)),
     letterSpacing: row.letterSpacing,
     lineHeight: row.lineHeight,
     box: at.box ?? size * row.lineHeight,
@@ -107,13 +107,13 @@ function estimateWidth(text: string, style: MeasureStyle): number {
 }
 
 /** The estimate: today's numbers, from the letter tables and the box height. */
-export const estimateMeasurer: TextMeasurer = {
+export const estimateMeasurer: Readonly<TextMeasurer> = Object.freeze({
   id: 'estimate',
   lineWidth: estimateWidth,
-  wrap: (text, style, maxWidth, maxLines) => wrapText(text, style, maxWidth, (line) => estimateWidth(line, style), maxLines),
-};
+  wrap: (text: string, style: MeasureStyle, maxWidth: number, maxLines?: number): WrappedText => wrapText(text, style, maxWidth, (line) => estimateWidth(line, style), maxLines),
+});
 
-export const ESTIMATE_MEASURING: Measuring = { measurer: estimateMeasurer, font: DEFAULT_FONT_ID };
+export const ESTIMATE_MEASURING: Readonly<Measuring> = Object.freeze({ measurer: estimateMeasurer, font: DEFAULT_FONT_ID });
 
 /** The measuring of a project: its font (`fontOf(theme).id`, Inter when omitted or unknown) and the measurer (the estimate by default). */
 export function measuringFor(theme: Theme | undefined, measurer: TextMeasurer = estimateMeasurer): Measuring {

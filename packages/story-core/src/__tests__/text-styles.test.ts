@@ -77,4 +77,11 @@ describe('textKindOf', () => {
     expect(textKindOf({ style: 'caption' })).toBe('caption');
     expect(textKindOf({ style: 'body' })).toBe('body');
   });
+
+  it('is a statement for a style the validation refuses, never undefined', () => {
+    const unchecked = (style: unknown) => JSON.parse(JSON.stringify({ style })) as Parameters<typeof textKindOf>[0];
+    expect(textKindOf(unchecked('heading'))).toBe('statement');
+    expect(textKindOf(unchecked(''))).toBe('statement');
+    expect(textKindOf(unchecked(3))).toBe('statement');
+  });
 });

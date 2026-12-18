@@ -1,4 +1,4 @@
-import { DEFAULT_FONT_ID, withFont, type FontId } from '../fonts';
+import { DEFAULT_FONT_ID, isFontId, withFont, type FontId } from '../fonts';
 import { estimateMeasurer, type Measuring, type TextMeasurer } from '../measure';
 import { answerShapeFaults, assembleFreeProject, type FreeSceneAssembly } from './assemble';
 import { freeFaults, type FreeSegment } from './faults';
@@ -93,10 +93,12 @@ function regrouped(scenes: readonly StoryScene[], beats: readonly Json[]): Json[
  * pictures expanded in written order (areas kept across scene boundaries), the beats grouped back
  * into their scenes. Returns `{ project: null, faults }` when it cannot be built. `options`: the measurer the layout and the
  * checks measure texts with (the estimate by default) and the font they measure in (Inter by default; when given, the
- * project's `theme.font` is set to it, the palette kept).
+ * project's `theme.font` is set to it, the palette kept; a font outside the catalogue counts as none).
  */
 export function assembleFreeStory(answer: unknown, segments: readonly FreeSegment[], id: string, options: FreeStoryOptions = {}): FreeSceneAssembly {
-  const measuring: Measuring = { measurer: options.measurer ?? estimateMeasurer, font: options.font ?? DEFAULT_FONT_ID };
+  /** A font outside the catalogue (untyped callers) counts as none. */
+  const font = isFontId(options.font) ? options.font : undefined;
+  const measuring: Measuring = { measurer: options.measurer ?? estimateMeasurer, font: font ?? DEFAULT_FONT_ID };
   const shape = answerShapeFaults(answer);
   if (shape.length > 0 || !isRecord(answer)) return { project: null, faults: shape };
   const read = storyScenes(answer.scenes);
@@ -119,6 +121,6 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   };
   const assembled = assembleFreeProject(piece, segments, id);
   if (!assembled.ok) return { project: null, faults: assembled.faults };
-  const project = options.font === undefined ? assembled.project : withFont(assembled.project, options.font);
+  const project = font === undefined ? assembled.project : withFont(assembled.project, font);
   return { project, faults: freeFaults(project, segments, new Set(choreographed), compactPanels(compact), measuring.measurer) };
 }

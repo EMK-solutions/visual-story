@@ -56,9 +56,14 @@ export const TEXT_STYLES = {
   lane: { size: 40, weight: 650, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.2, descenders: 0, inset: 36, oneLine: 'wrap' },
 } as const satisfies Readonly<Record<TextKind, TextStyleRow>>;
 
-/** The kind of a text content: its `style`, else `statement`. */
+type StyleKind = 'title' | 'caption' | 'body';
+const STYLE_KINDS: readonly StyleKind[] = ['title', 'caption', 'body'];
+const isStyleKind = (value: unknown): value is StyleKind => STYLE_KINDS.some((kind) => kind === value);
+
+/** The kind of a text content: its `style`, else `statement`. Total: a style the validation would refuse (a model's `'heading'`, `''`) is a statement, so layout never throws before validation reports it. */
 export function textKindOf(content: Pick<Extract<SlotContent, { kind: 'text' }>, 'style'>): Exclude<TextKind, 'lane'> {
-  return content.style ?? 'statement';
+  const style: unknown = content.style;
+  return isStyleKind(style) ? style : 'statement';
 }
 
 /** The weight the stage asks for: `LOOK_WEIGHTS[look]` where the kind takes `look.weight` and one is given, else the row's. */

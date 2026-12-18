@@ -106,7 +106,7 @@ The player's inspector (*How this frame was made*, shown where a story has key f
 | Where the fonts are imported (one side-effect import per package) | `apps/story/src/app/project-fonts.ts` |
 | The stage's font (`stageStyle`) | `apps/story/src/components/Stage.tsx` |
 | The font picker | `apps/story/src/components/FontPicker.tsx`, `FrameInspector.tsx`, `StoryViewer.tsx` (`fontId`) |
-| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts`, `packages/story-core/src/__tests__/text-styles.test.ts`, `apps/story/src/components/__tests__/slot-face-text.test.ts`, `packages/story-core/src/__tests__/measure.test.ts` |
+| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts`, `packages/story-core/src/__tests__/text-styles.test.ts`, `apps/story/src/components/__tests__/slot-face-text.test.ts`, `packages/story-core/src/__tests__/measure.test.ts`, `measure-seam.test.ts` |
 
 An unknown `Theme.font` is not an error: the story is drawn in Inter and `compile-script` warns.
 

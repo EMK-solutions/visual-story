@@ -10,7 +10,7 @@ import { designFaults } from '../free/design-faults';
 import { freeFaults } from '../free/faults';
 import { expandFreeScene } from '../free/helpers';
 import { textOverlapFaults } from '../free/still-faults';
-import { assembleFreeStory } from '../free/story';
+import { assembleFreeStory, type FreeStoryOptions } from '../free/story';
 import { estimateMeasurer, type Measuring } from '../measure';
 import { DEMO_FRAME, SCHEMA_VERSION, type Element, type ElementState, type Project } from '../types';
 import { kindSpec } from '../kinds';
@@ -361,5 +361,30 @@ describe('assembleFreeStory', () => {
 
   it('sets no font without one', () => {
     expect(plain.project?.theme?.font).toBeUndefined();
+  });
+
+  it('ignores a font outside the catalogue: measured in Inter, no font set', () => {
+    const unknown = JSON.parse('"Comic Sans"') as FreeStoryOptions['font'];
+    const recording = recordingMeasurer();
+    const { project } = assembleFreeStory(answer, segments, 'story', { measurer: recording.measurer, font: unknown });
+    expect(recording.styles.every((style) => style.font === 'inter')).toBe(true);
+    expect(project?.theme?.font).toBeUndefined();
+    expect(assembleFreeStory(answer, segments, 'story', { font: unknown })).toEqual(plain);
+  });
+
+  it.each(['heading', ''])('reports a text style %j the validation refuses, and does not throw', (style) => {
+    const styled = (id: string, words: string): Json => ({ id, content: { kind: 'text', text: words, style } });
+    const malformed: Json = {
+      elements: [styled('title', 'The plan'), styled('note', 'Alone in main')],
+      snapshots: [picture('p1', { areas: HEADER_MAIN, contents: { header: { ids: ['title'] }, main: { ids: ['note'] } } })],
+      scenes: [{ id: 'one', title: 'One', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1', moreSegmentIds: ['s2', 's3'] }] }],
+      transitions: [],
+    };
+    const result = assembleFreeStory(malformed, segments, 'story');
+    expect(result.project).toBeNull();
+    expect(result.faults).toEqual([
+      'Invalid project: story.elements.0.content.style: Invalid option: expected one of "title"|"body"|"caption"',
+      'Invalid project: story.elements.1.content.style: Invalid option: expected one of "title"|"body"|"caption"',
+    ]);
   });
 });

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { DESCENDERS, TEXT_STYLES, textWeight, type IconShape, type SlotContent, type TextAlign } from '@visual-flow/story-core';
+import { TEXT_STYLES, textWeight, type IconShape, type SlotContent, type TextAlign } from '@visual-flow/story-core';
 import { ChipFace } from './ChipFace';
 import { IconGlyph } from './IconGlyph';
 import { StatFace } from './StatFace';

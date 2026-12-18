@@ -147,6 +147,13 @@ describe('measureStyle', () => {
     expect(style.estimate).toEqual({ slack: 0.94 });
     expect(style.font).toBe('jetbrains-mono');
   });
+
+  it('weighs a font outside the catalogue as Inter, and does not throw', () => {
+    const unknown = JSON.parse('"Comic Sans"') as Parameters<typeof measureStyle>[1];
+    const style = measureStyle('title', unknown, { box: 110, look: 'bold' }, 'glyphs');
+    expect(style.weight).toBe(measureStyle('title', 'inter', { box: 110, look: 'bold' }, 'glyphs').weight);
+    expect(estimateMeasurer.lineWidth('Quarterly review', style)).toBe(textWidth('Quarterly review', 110));
+  });
 });
 
 describe('measuringFor', () => {
@@ -164,6 +171,11 @@ describe('measuringFor', () => {
   it('has the estimate in Inter as the default', () => {
     expect(ESTIMATE_MEASURING).toEqual({ measurer: estimateMeasurer, font: 'inter' });
     expect(estimateMeasurer.id).toBe('estimate');
+  });
+
+  it('cannot be changed by a caller', () => {
+    expect(Object.isFrozen(ESTIMATE_MEASURING)).toBe(true);
+    expect(Object.isFrozen(estimateMeasurer)).toBe(true);
   });
 });
 
