@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { useCaseStory } from '@visual-flow/story-core';
 import { applyFrameMarkChange, readFrameMarks, writeFrameMarks } from '../frame-marks';
+import { galleryRoot } from '../gallery-marks';
 import { framesOf, frameSources, versionOrigin } from '../key-frames';
 
 describe('framesOf', () => {
@@ -29,6 +30,14 @@ describe('frameSources', () => {
     expect(keys).toContain('demo:kl5-02-timeline-history');
     expect(keys).toContain('demo:beyond-slides');
     expect(keys).not.toContain('demo:kl3-06-move-on-keep-goal');
+  });
+
+  it('marks the best stories from the real gallery and never a v2', async () => {
+    const sources = (await frameSources(galleryRoot())).map(({ source }) => source);
+    const best = new Map(sources.map((source) => [source.key, source.best]));
+    expect(best.get('demo:kl5-02-timeline-history')).toBe(true);
+    expect(best.get('v2:uc-voice-005')).toBe(false);
+    expect(best.get('gallery:GAL-UC-22/free-first')).toBe(true);
   });
 
   it('tells how a gallery version was made', () => {

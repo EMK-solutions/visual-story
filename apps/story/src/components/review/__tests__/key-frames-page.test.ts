@@ -10,7 +10,7 @@ import { frame, jsonResponse, mark } from './fixtures';
 vi.mock('../../Stage', () => ({ Stage: () => createElement('div', { 'data-testid': 'stage' }) }));
 
 const LIST: KeyFrameList = {
-  sources: [{ key: 'demo:a', kind: 'demo', label: 'Story A', group: 'Counting', origin: 'demo' }],
+  sources: [{ key: 'demo:a', kind: 'demo', label: 'Story A', group: 'Counting', origin: 'demo', best: true }],
   frames: [frame('s1', { arrangement: 'row' }), frame('s2', { arrangement: 'row' }), frame('s3', { arrangement: 'grid' })],
   problems: ['v2:broken: no script'],
 };

@@ -4,8 +4,8 @@ import { facetCounts, filterFrames, groupFrames, markStateOf, stepSelection, val
 import { frame, mark } from './fixtures';
 
 const sources = new Map<string, FrameSource>([
-  ['demo:a', { key: 'demo:a', kind: 'demo', label: 'A', group: 'Counting', origin: 'demo' }],
-  ['v2:b', { key: 'v2:b', kind: 'v2', label: 'B', group: 'Maps', origin: 'by-hand' }],
+  ['demo:a', { key: 'demo:a', kind: 'demo', label: 'A', group: 'Counting', origin: 'demo', best: true }],
+  ['v2:b', { key: 'v2:b', kind: 'v2', label: 'B', group: 'Maps', origin: 'by-hand', best: true }],
 ]);
 const marksOf = (...items: FrameMark[]) => new Map(items.map((item) => [markKey(item.sourceKey, item.snapshotId), item]));
 const none = marksOf();

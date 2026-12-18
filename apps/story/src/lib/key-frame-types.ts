@@ -22,6 +22,8 @@ export interface FrameSource {
   /** The player's section and group, or the gallery pattern's group. */
   group: string;
   origin: FrameOrigin;
+  /** The author marked this story best in the pattern gallery. */
+  best: boolean;
 }
 
 /** One key snapshot of a source. `id` is `<source key>#<snapshot id>#<hash>`; the hash changes with the picture. */
