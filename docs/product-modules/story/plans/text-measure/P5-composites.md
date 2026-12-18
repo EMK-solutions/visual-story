@@ -356,7 +356,7 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 - Commit: `feat(story): diagram items measured with the measurer (TM P5.6)`
 - Parallel: no
 
-### [ ] P5.7 Run the checks in the browser and record them
+### [x] P5.7 Run the checks in the browser and record them
 
 - Files:
   - `docs/product-modules/story/plans/text-measure/P5-composites.md` (change): *Results* filled.
@@ -377,6 +377,109 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 ## Results
 
 <!-- P5.7: /lab/measure stat numbers; /lab/drift reports (Inter, Lora) with the By kind tables; comparison with P4 -->
+
+Recorded 2026-12-18 (P5.7), Chromium 156 of the Browser pane, `next dev --port 3011` of this worktree at P5.6 (cdaeb59), Inter and Lora, `offscreen` canvas. No console errors.
+
+### `/lab/measure`, all twelve fonts
+
+| Font | Cases | As drawn (v3): max | All: max | All: mean | Over 1% | Min canvas − DOM px | Wrap mismatches | Stats: max error | Stats: narrower (over 1 px) |
+|---|---|---|---|---|---|---|---|---|---|
+| Inter | 1408 | 0.373% | 0.715% | 0.018% | 0 | -0.07 | 0 | 7.822% | 0 |
+| Roboto | 1408 | 0.563% | 0.577% | 0.008% | 0 | -0.06 | 0 | 0.005% | 0 |
+| Open Sans | 1408 | 0.020% | 0.022% | 0.004% | 0 | -0.06 | 0 | 0.005% | 0 |
+| Source Sans 3 | 1408 | 0.024% | 0.026% | 0.004% | 0 | -0.06 | 0 | 0.005% | 0 |
+| IBM Plex Sans | 1408 | 0.022% | 0.022% | 0.004% | 0 | -0.06 | 0 | 0.004% | 0 |
+| Manrope | 1408 | 0.608% | 0.643% | 0.009% | 0 | -0.07 | 0 | 7.419% | 0 |
+| Noto Sans | 1408 | 0.020% | 0.022% | 0.004% | 0 | -0.06 | 0 | 0.004% | 0 |
+| Montserrat | 1408 | 0.022% | 0.022% | 0.004% | 0 | -0.07 | 0 | 2.251% | **9** |
+| Nunito | 1408 | 0.021% | 0.023% | 0.004% | 0 | -0.06 | 0 | 0.003% | 0 |
+| Source Serif 4 | 1408 | 0.092% | 0.384% | 0.011% | 0 | -0.07 | 0 | 0.005% | 0 |
+| Lora | 1408 | 0.021% | 0.022% | 0.004% | 0 | -0.06 | 0 | 18.462% | **6** |
+| JetBrains Mono | 1408 | 0.020% | 0.020% | 0.003% | 0 | -0.07 | 0 | 0.004% | 0 |
+
+The text columns for Inter equal P3's (0.373% as drawn, 0.715% all, mean 0.018%). Text accuracy is unchanged by P5. The "Stats: max error" is the largest absolute error; its sign is in the per-case tables below.
+
+**Stats, Inter and Lora** (per part: cases, max, mean, canvas narrower by over 1 px):
+
+| Font | Part | Cases | Max | Mean | Narrower |
+|---|---|---|---|---|---|
+| Inter | stat-number | 9 | 7.822% | 4.354% | 0 |
+| Inter | stat-label | 6 | 0.002% | 0.001% | 0 |
+| Lora | stat-number | 9 | 18.462% | 7.186% | 6 |
+| Lora | stat-label | 6 | 0.004% | 0.002% | 0 |
+
+Stat numbers, DOM px / canvas px (Inter, all wider): `1,200` 427.89 / 461.35, `$1,234,567` 857.52 / 913.10, `42` 193.80 / 204.93, `1,111` 427.89 / 447.67, `0.5%` 387.46 / 404.57, `8,080 px` 648.41 / 668.24, `+24%` 444.07 / 455.41, `400 m` 468.98 / 479.59, `3%` 250.27 / 255.83. Lora: `3%` 195.00 / 231.00 (over), `400 m` 520.50 / 463.65, `8,080 px` 699.91 / 627.45, `$1,234,567` 877.50 / 831.00, `1,200` and `1,111` 438.75 / 419.10, `+24%` 390.00 / 403.20, `0.5%` 341.25 / 358.80, `42` 195.00 / 190.80. Narrower by over 1 px in Lora: `400 m` (56.9 px), `8,080 px` (72.5), `$1,234,567` (46.5), `1,200` and `1,111` (19.7 each), `42` (4.2). Montserrat: all nine numbers narrower, the largest `+24%` 433.66 / 423.90 (9.8 px, 2.25%); Manrope over by up to 7.4%, never narrower. The labels are within 0.005% in every font.
+
+### `/lab/drift`, Inter
+
+| Story | Stills | Texts | Boxes changed | Assembly ms | Checks | Stored: overflow | Stored: max px | Measured: overflow | Measured: max px | Stored: mean slack | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Agenda | 1 | 7 | 0 of 7 | 14.9 | 0 | 0 | 0.0 | 0 | 0.0 | 532.8 | 532.8 |
+| Quarterly results | 4 | 17 | 0 of 11 | 9.0 | 0 | 0 | 0.0 | 0 | 0.0 | 513.2 | 512.3 |
+| Now, next, later | 3 | 23 | 0 of 23 | 10.8 | 0 | 0 | 0.0 | 0 | 0.0 | 387.0 | 387.0 |
+| Four-corner assessment | 1 | 9 | 0 of 9 | 5.9 | 0 | 0 | 0.0 | 0 | 0.0 | 477.8 | 477.8 |
+| Old way and new way | 2 | 15 | 0 of 15 | 5.8 | 0 | 0 | 0.0 | 0 | 0.0 | 443.9 | 443.9 |
+| Monthly planning board | 12 | 133 | 0 of 144 | 30.4 | 0 | 0 | 0.0 | 0 | 0.0 | 283.2 | 283.2 |
+| Food bank history | 2 | 12 | 0 of 12 | 7.5 | 0 | 0 | 0.0 | 0 | 0.0 | 439.4 | 439.4 |
+| Org chart | 2 | 14 | 0 of 14 | 7.2 | 0 | 0 | 0.0 | 0 | 0.0 | 325.5 | 325.5 |
+| Zoom into Genetics | 3 | 16 | 2 of 16 | 11.7 | 0 | 0 | 0.0 | 0 | 0.0 | 382.0 | 381.6 |
+| Launch review | 4 | 19 | 9 of 19 | 3.7 | 0 | 0 | 0.0 | 0 | 0.0 | 393.5 | 394.8 |
+| Goal stays visible | 5 | 15 | 4 of 15 | 5.9 | 0 | 0 | 0.0 | 0 | 0.0 | 391.4 | 386.5 |
+| A place with a route | 11 | 52 | 0 of 58 | 16.3 | 0 | 0 | 0.0 | 0 | 0.0 | 715.3 | 715.3 |
+| All | 50 | 332 | 15 of 343 | 30.4 | 0 | 0 | 0.0 | 0 | 0.0 | 411.0 | 410.8 |
+
+By kind:
+
+| Kind | Stored: texts | Stored: overflow | Stored: max px | Stored: mean slack | Measured: texts | Measured: overflow | Measured: max px | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|
+| title | 302 | 0 | 0.0 | 375.5 | 302 | 0 | 0.0 | 375.3 |
+| lane | 14 | 0 | 0.0 | 1346.5 | 14 | 0 | 0.0 | 1346.5 |
+| stat-number | 8 | 0 | 0.0 | 189.1 | 8 | 0 | 0.0 | 188.1 |
+| stat-label | 8 | 0 | 0.0 | 339.0 | 8 | 0 | 0.0 | 338.3 |
+
+Overflowing texts: none.
+
+### `/lab/drift`, Lora
+
+Same run, the rows that differ from Inter (the other stories have the same boxes, 0 changed and 0 checks), and *All*:
+
+| Story | Texts | Boxes changed | Assembly ms | Stored: mean slack | Measured: mean slack |
+|---|---|---|---|---|---|
+| Quarterly results | 17 | 0 of 11 | 8.5 | 537.3 | 503.5 |
+| Zoom into Genetics | 16 | 4 of 16 | 10.7 | 385.4 | 383.6 |
+| Launch review | 19 | 9 of 19 | 4.9 | 407.7 | 401.6 |
+| Goal stays visible | 15 | 4 of 15 | 4.9 | 407.9 | 397.3 |
+| Monthly planning board | 133 | 0 of 144 | 31.2 | 288.5 | 288.5 |
+| All | 332 | 17 of 343 | 31.2 | 418.4 | 415.7 |
+
+| Kind | Stored: texts | Stored: overflow | Stored: max px | Stored: mean slack | Measured: texts | Measured: overflow | Measured: max px | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|
+| title | 302 | 0 | 0.0 | 382.6 | 302 | 0 | 0.0 | 381.6 |
+| lane | 14 | 0 | 0.0 | 1346.7 | 14 | 0 | 0.0 | 1346.7 |
+| stat-number | 8 | 0 | 0.0 | 211.3 | 8 | 0 | 0.0 | 174.6 |
+| stat-label | 8 | 0 | 0.0 | 350.8 | 8 | 0 | 0.0 | 315.6 |
+
+Overflowing texts: none.
+
+### Against P4
+
+P4 (recorded before the overflow rule of the P5.4 follow-up, 8c8a2dd, and before stats were read) had 316 texts, 17 of 335 boxes changed in both fonts, and three overflowing texts (Launch review's two-line note titles, +2.0 px in Inter, +5.0 px in Lora; slowest assembly 27.8 ms Inter, 22.3 ms Lora). The numbers are not like for like:
+
+- **Texts and boxes**: 332 texts (+16: the 8 stat numbers and 8 stat labels), 343 boxes (+8: 6 stats in *Quarterly results* 5 → 11, 2 in *A place with a route* 56 → 58; a stat's number and label are one box). Changed boxes: Inter 17 → 15 (*Zoom into Genetics* 4 → 2, which is P4.fix's compact names, not P5); Lora 17 → 17. In both fonts the changed boxes are in the same three stories as P4 (*Zoom into Genetics*, *Launch review*, *Goal stays visible*), all compact panel names; no stat box changes (0 of 11 in *Quarterly results*, 0 of 58 in *A place with a route*).
+- **P5.5 and P5.6**: the totals equal the P5.4 follow-up's (Inter 15, Lora 17) and the stories that changed are the P4 ones, so composites (cards, groups, lists) and diagrams moved no box of the twelve stories: their cards, lists and diagrams are panels sized by `sizes` (Context). The estimate's numbers did not move either (`estimate-golden.txt` unchanged since P5.1).
+- **Overflow**: P4 3 (the note titles), now 0 in both fonts. That is the rule change (overflow counts only what is cut or leaves the article's box), not a fix by P5: the same note titles are in the same place (checked in the P5.4 follow-up: the span's glyphs reach below its line box, the article clips nothing and scrolls nothing). Before the rule change, the same run had 3 title, 8 stat-number (max 25.0 / 26.0 px) and 7 stat-label (max 3.0) false overflows from a stat's line height (P5.4 notes).
+- **Assembly**: slowest 30.4 ms Inter and 31.2 ms Lora (*Monthly planning board*), against 27.8 and 22.3 ms in P4: a few ms more, from the extra measuring of stats and composites, nothing near 50 ms. Every other story takes 3.7 to 16.3 ms (Inter).
+- **Mean slack**: *All* 411.0 / 410.8 px in Inter (P4: 419.3 / 417.6, over 316 texts without stats) and 418.4 / 415.7 px in Lora (P4: 426.0 / 423.5).
+
+### Stat slack from the widest-digit rule
+
+A stat's box is its words plus `2 × STAT_SIDE`. At natural size (`/lab/measure`, Inter) the rule makes the four numbers of the real stories wider than the DOM by: `1,200` +33.5 px (7.8%), `+24%` +11.3 px (2.6%), `400 m` +10.6 px (2.3%), `3%` +5.6 px (2.2%). The estimate it replaces added 10% to every number (rule `{ slack: 1.1 }`), so in Inter the measured box is not wider than the stored one: boxes changed 0 in both stories with stats, the stat numbers' type size is within 0.2% (*Quarterly results*, player, Inter: `+24%` 241.46 px measured, 241.04 stored; `1,200` 226.83 / 226.44; `3%` 149.13 / 148.87), and the mean slack of a stat number is 188.1 px measured against 189.1 stored (drift page). The slack the rule adds is therefore at most the estimate's own. In Lora the measured number is *narrower*: 174.6 px mean slack measured against 211.3 stored, and (see above) six of nine numbers are under-measured on the measure page. No stat is cut or leaves its article in the twelve stories in either font.
+
+## Plan items for the lead (P5.7)
+
+- Overflow: none, in Inter or Lora, in either layout, on `/lab/drift`.
+- Layout pass over 50 ms: none (slowest 30.4 ms Inter, 31.2 ms Lora, on the drift page; the player's dev build is about three times slower, P4).
+- Tabular gap: **worth a follow-up, but for the opposite reason than slack.** In Inter the over-measure is small and smaller than the estimate's own slack (above). But the widest-digit rule is not an upper bound in Lora and Montserrat: stat numbers are narrower than drawn in six of nine cases in Lora (up to 72.5 px, 10.9%) and in all nine in Montserrat (up to 9.8 px, 2.3%), and Lora's `3%` is 18.5% too wide. The drawn number then reaches into the box's side padding (112 px each side), so nothing is cut in the twelve stories, but a long number in a narrow stat could be. A closer rule is to read the tabular width of the ten digits once per font from the DOM (`font-variant-numeric: tabular-nums` span), instead of the widest proportional digit.
 
 ## Preview notes
 
@@ -413,6 +516,8 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
   *All*: 50 stills, 332 texts, 15 of 343 boxes changed, slowest assembly 26.7 ms (*Monthly planning board*), mean slack 411.0 stored / 410.8 measured. Before the change, on the same server: title 3 overflow (max 2.0), stat-number 8 (max 25.0 / 26.0), stat-label 7 (max 3.0), *A place with a route*'s stat 4 overflow (max 16.0).
 - Lora, same run: no overflowing text either (*All*: 17 of 343 boxes changed), the note titles included.
 - No console errors.
+
+**P5.7** (2026-12-18, `next dev --port 3011` of this worktree, Chromium of the Browser pane): the player, *Quarterly results, v3 by hand* and *A place with a route, v3 by hand*, *Stored* and *Measured here*: every stat number and label lies inside its article (the drawn words are 5 to 105 px short of each side), none is cut; the type sizes differ by under 0.3% between the layouts (`+24%` 241.46 / 241.04 px). Nothing odd seen. Server stopped, tab closed.
 
 ## Risks and edge cases
 

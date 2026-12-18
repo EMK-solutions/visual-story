@@ -18,7 +18,7 @@ The engine places every element itself and stores the result as boxes. A text's 
 | Measurer | Where | Used by | Status |
 |---|---|---|---|
 | Estimate | everywhere | `estimateMeasurer`, today's numbers: the engine's default; the model's checks on the server; the older verbs | `Done` (today's numbers) |
-| Browser | player, lab (`apps/story/src/lib/measure/`) | the player's Frame areas stories and the gallery's v3 versions (*Play*), laid out in the browser (`assembleFreeStory(…, { measurer, font })`); the drift check; live edits (later) | `InProgress` (P3: the measurer; P4: layout and drift check; P5: composites) |
+| Browser | player, lab (`apps/story/src/lib/measure/`) | the player's Frame areas stories and the gallery's v3 versions (*Play*), laid out in the browser (`assembleFreeStory(…, { measurer, font })`); the stage's stats, fitted with the shown layout's measurer; the drift check; live edits (later) | `Done` (P3: the measurer; P4: layout and drift check; P5: composites) |
 | Server | Node | the model's checks, runners, export, with the same font files | `ToDo` (roadmap) |
 
 The estimate was tuned on Segoe UI. The cut-offs found under Inter are listed in [P1-fonts.md](plans/text-measure/P1-fonts.md#cut-offs-under-inter) and are fixed by the measurer (P2 to P5), not by retuning.
@@ -72,7 +72,7 @@ Every row also says how its digits are drawn (`numerals`): `tabular` for `stat-n
 
 The statement's estimate room (0.4 × the box height) is not drawn padding: it belongs to the estimate, not to the table.
 
-Left for later (drawn, but not measured on the areas path yet; they keep their constants where they are): the shape label (`Stage.tsx`), chips (`ChipFace.tsx`), stats without `sizedBy` (the fixed branch of `StatFace.tsx`), the older kinds `copy`, `chapter`, `detail` and icon labels, legend texts (`LegendFace`), and the natural sizes of styled texts as card parts (`TEXT_STYLE_SIZES` in `verbs/children.ts`). They join the table when they are measured.
+Left for later (drawn, but not measured on the areas path yet; they keep their constants where they are): the shape label (`Stage.tsx`), chips (`ChipFace.tsx`), stats without `sizedBy` (the fixed branch of `StatFace.tsx`), the older kinds `copy`, `chapter`, `detail` and icon labels, legend texts (`LegendFace`). They join the table when they are measured.
 
 ## The measurer seam
 
@@ -122,6 +122,8 @@ The page `/lab/measure` (not in the site bar) measures, for the font and canvas 
 
 Result (2026-12-18, Chromium 156): Inter, `offscreen` canvas, 1408 cases (11 style variants, 128 texts each): largest error 0.715% (a bold `Straße, Œuvre, Ångström, Łódź`), mean 0.018%, none over 1%, no body line break differs from the browser's. The `element` canvas gives the same numbers. All twelve fonts stay under 1% (largest 0.715% in Inter), and no wrap mismatch in any font.
 
+Result for stats (TM P5.7, 2026-12-18, Chromium 156, `offscreen` canvas, 15 stat cases per font: 9 numbers and 6 labels): the labels are within 0.005% in every font, as the texts are. The numbers are outside the 1% target where a font's tabular digits are not as wide as its widest proportional digit: Inter over-measures by up to 7.8% (`1,200` at 150 px: DOM 427.9 px, canvas 461.4 px; mean 4.4%, never narrower), Manrope by up to 7.4%, and **Lora and Montserrat under-measure**: Montserrat is narrower than the DOM in all nine cases (largest 2.3%, 9.8 px, `+24%`), Lora in six (up to 10.9%, 72.5 px: `8,080 px` DOM 699.9 px, canvas 627.5 px), while its `3%` is 18.5% wider. In those two fonts the widest-digit rule is not an upper bound, so a measured stat box is narrower than the drawn number, which then reaches into the box's side padding (`STAT_SIDE`, 112 px each side at natural size). In the twelve stories nothing leaves its box in either font (see *Drift check*). Details: [P5-composites.md](plans/text-measure/P5-composites.md) *Results*.
+
 ## Layout in the browser
 
 Stories with frame areas are laid out again in the browser with the browser measurer (TM P4), so what is drawn uses real text sizes:
@@ -156,6 +158,8 @@ The page `/lab/drift` (not in the site bar) runs the same check on every key sti
 
 Result (2026-12-18, Chromium 156): 50 key stills, 316 texts of the twelve stories, in Inter and in Lora. The measured layout changes 17 of 335 text boxes (all compact panel names in *Zoom into Genetics*, *Launch review* and *Goal stays visible*; the others keep every box). The only overflows, stored and measured alike, were three two-line note titles of *Launch review* (+2.0 px down in Inter, +5.0 px in Lora; none is cut with "…"); under the rule of TM P5.4 they are not overflows: their spans do not clip (`overflow: visible`, no line clamp), their article clips but scrolls nothing, and their lines stay about 20 px inside the article's box (re-run 2026-12-18: no overflowing text in Inter or Lora). The browser assembly takes 3.4 to 27.8 ms per story on the drift page (the largest, *Monthly planning board*, 27.8 ms), 32 to 107 ms in the player's dev server. *Zoom into Genetics* got one check of the assembly in the measured layout ("`evolution--name`" cut off), and none in the stored one; it was a false fault, fixed in P4.fix: with a real measurer the compact look dropped its 8% room around the name (the room was the estimate's `slack`, which a real measurer ignores), and the cut-off check rounded in the seen space while the layout rounded before the camera's scale, with no tolerance. Now the compact look gives the room with every measurer and the check lets a text be up to 1 px wider than its box as seen (`CUT_TOLERANCE`); the estimate's numbers are unchanged. Details: [Drift results](plans/text-measure/P4-client-layout.md#drift-results).
 
+Result (TM P5.7, 2026-12-18, Chromium 156), with stats and under the overflow rule of TM P5.4: 50 key stills, 332 texts (302 titles, 14 lanes, 8 stat numbers, 8 stat labels), in Inter and in Lora: **no overflowing text in either layout, in either font**. The measured layout changes 15 of 343 text boxes in Inter and 17 of 343 in Lora (texts, lanes and stats; the 8 more boxes than in P4 are the stats): the same compact panel names in *Zoom into Genetics*, *Launch review* and *Goal stays visible*, and no stat box. P5.5 and P5.6 changed no box of the twelve (their cards, lists and diagrams are panels sized by their own `sizes`). The slowest assembly is 30.4 ms in Inter and 31.2 ms in Lora (*Monthly planning board*), so no layout pass is over 50 ms on the drift page. Mean slack by kind, stored / measured: Inter stat numbers 189.1 / 188.1 px, Lora 211.3 / 174.6 px. Details: [P5-composites.md](plans/text-measure/P5-composites.md) *Results*.
+
 ## Font picker
 
 The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter. A story laid out here (*Layout in the browser*) is laid out again in the chosen font.
@@ -188,8 +192,8 @@ An unknown `Theme.font` is not an error: the story is drawn in Inter and `compil
 #### US-TF-001: A project uses the font its author picked — `Done`
 The player draws every text of a project in its `Theme.font`; without one, in Inter.
 
-#### US-TF-002: Text sizes come from the real font — `InProgress`
-In the browser, a story with areas is laid out with the measured sizes of its texts; a drift check lists texts whose box and drawn size differ. P4: layout in the browser and the drift check; done with P5 (composites).
+#### US-TF-002: Text sizes come from the real font — `Done`
+In the browser, a story with areas is laid out with the measured sizes of its texts; a drift check lists texts whose box and drawn size differ. Done with P5: stats, composites, styled texts and diagrams measured; the stage fits stats with the layout's measurer.
 
 #### US-TF-003: Content decides heights, and overflow is handled — `ToDo`
 A body text gets the height it needs at its width; a text that does not fit shrinks, is cut or is reported, by the role of its area.
