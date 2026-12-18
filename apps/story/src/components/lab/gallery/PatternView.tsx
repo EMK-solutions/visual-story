@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { inputDifferences, type GenerationInput } from '@/lib/generation-input';
 import type { GalleryPatternSummary, MarksFile } from '@/lib/gallery-types';
+import { sectionInfo } from '@/lib/sections';
 import { markOf } from './gallery-view';
 import { VersionBlock } from './VersionBlock';
 
@@ -19,7 +20,7 @@ export function PatternView({ pattern, marks, onMarks, onDeleted }: { pattern: G
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">{pattern.title}</h2>
         <p className="text-xs text-slate-600">
-          <span className="font-mono">{pattern.id}</span> · {pattern.group} · {pattern.phase} · {pattern.useCase ?? 'no use case'}
+          <span className="font-mono">{pattern.id}</span> · {sectionInfo(pattern.section).title} / {pattern.group} · {pattern.phase} · {pattern.useCase ?? 'no use case'}
         </p>
         {pattern.about ? <p className="text-sm text-slate-700">{pattern.about}</p> : null}
       </header>

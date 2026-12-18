@@ -1,4 +1,5 @@
 import type { GalleryCounts, GalleryPatternSummary, Mark, MarksFile, Verdict } from '@/lib/gallery-types';
+import { SECTIONS, type SectionInfo } from '@/lib/sections';
 
 export const VERDICT_LABEL: Record<Verdict, string> = { good: 'Good', fix: 'Fix', bad: 'Bad' };
 
@@ -42,6 +43,29 @@ export function groupPatterns(patterns: readonly GalleryPatternSummary[]): { gro
     else groups.push({ group: pattern.group, patterns: [pattern] });
   }
   return groups;
+}
+
+export interface GallerySection {
+  section: SectionInfo;
+  groups: { group: string; patterns: GalleryPatternSummary[] }[];
+  count: number;
+}
+
+/** Patterns by section, in the order of SECTIONS (the parked one last); in a section, by group in the order the groups first appear. Sections without patterns are left out. */
+export function sectionPatterns(patterns: readonly GalleryPatternSummary[]): GallerySection[] {
+  return SECTIONS.flatMap((section) => {
+    const inSection = patterns.filter((pattern) => pattern.section === section.id);
+    return inSection.length > 0 ? [{ section, groups: groupPatterns(inSection), count: inSection.length }] : [];
+  });
+}
+
+/** What a section says beside its title: the chosen pattern's title when it is closed and holds it; else `parked · <count>` for the parked section; else the count. */
+export function sectionMeta(entry: GallerySection, isOpen: boolean, chosenId: string | null): string {
+  if (!isOpen && chosenId !== null) {
+    const held = entry.groups.flatMap((group) => group.patterns).find((pattern) => pattern.id === chosenId);
+    if (held) return held.title;
+  }
+  return entry.section.parked ? `parked · ${entry.count}` : `${entry.count}`;
 }
 
 /** A share 0 to 1 as a whole percent; a dash when there is none. */

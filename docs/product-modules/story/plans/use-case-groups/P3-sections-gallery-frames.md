@@ -246,7 +246,7 @@ Not nested collapsibles: `PanelSection` rotates its arrow with Tailwind `group-o
 - Acceptance: tests and typecheck green; `GET /api/gallery` answers a `section` on every pattern (route test or by hand).
 - Parallel: no
 
-### [ ] P3.4 The gallery page lists by section, then group
+### [x] P3.4 The gallery page lists by section, then group
 - Files:
   - `apps/story/src/components/lab/gallery/gallery-view.ts` (change): `GallerySection`, `sectionPatterns`, `sectionMeta` as in the Design.
   - `apps/story/src/components/lab/gallery/PatternButton.tsx` (create): as in the Design.

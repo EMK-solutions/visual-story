@@ -2,19 +2,21 @@
 
 import { useEffect, useState } from 'react';
 import type { GalleryList, MarksFile } from '@/lib/gallery-types';
+import { PARKED_NOTE, type SectionId } from '@/lib/sections';
 import { PanelSection } from '../PanelSection';
 import { fetchGallery } from './gallery-api';
-import { VERDICT_COLOUR, chosenPattern, groupPatterns, summarizeMarks } from './gallery-view';
+import { chosenPattern, sectionMeta, sectionPatterns } from './gallery-view';
+import { PatternButton } from './PatternButton';
 import { PatternView } from './PatternView';
 
 type Loaded = GalleryList & { problems?: string[] };
 
-/** The pattern gallery: patterns on the left in collapsible groups (closed at first), and the chosen one with its versions on the right. */
+/** The pattern gallery: patterns on the left in the player's six sections, then by group (sections closed at first), and the chosen one with its versions on the right. */
 export function GalleryPage({ patternId }: { patternId: string | null }) {
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(patternId);
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [openSections, setOpenSections] = useState<Partial<Record<SectionId, boolean>>>({});
 
   useEffect(() => {
     fetchGallery()
@@ -48,39 +50,26 @@ export function GalleryPage({ patternId }: { patternId: string | null }) {
             ))}
           </ul>
         ) : null}
-        {groupPatterns(data.patterns).map((entry) => {
-          const isOpen = openGroups[entry.group] ?? false;
-          const holdsChosen = entry.patterns.find((pattern) => pattern.id === chosen?.id);
+        {sectionPatterns(data.patterns).map((entry) => {
+          const isOpen = openSections[entry.section.id] ?? false;
           return (
-          <PanelSection
-            key={entry.group}
-            title={entry.group}
-            meta={!isOpen && holdsChosen ? holdsChosen.title : `${entry.patterns.length}`}
-            open={isOpen}
-            onOpenChange={(next) => setOpenGroups((current) => ({ ...current, [entry.group]: next }))}
-          >
-            {entry.patterns.map((pattern) => {
-              const summary = summarizeMarks(pattern, data.marks);
-              return (
-                <button
-                  key={pattern.id}
-                  type="button"
-                  aria-current={chosen?.id === pattern.id}
-                  onClick={() => choose(pattern.id)}
-                  className={`flex flex-col gap-0.5 rounded-md px-2 py-1 text-left text-sm ${chosen?.id === pattern.id ? 'bg-slate-900 text-white' : 'bg-white text-slate-800'}`}
-                >
-                  <span className="font-mono text-xs opacity-70">{pattern.id}</span>
-                  <span>{pattern.title}</span>
-                  <span className="flex items-center gap-1" aria-label="Marks">
-                    {summary.dots.map((dot) => (
-                      <span key={dot.versionId} title={`${dot.label}: ${dot.verdict ?? 'no mark'}`} className={`inline-block size-2.5 rounded-full ${VERDICT_COLOUR[dot.verdict ?? 'none']}`} />
-                    ))}
-                    {summary.best ? <span className="text-amber-500">★</span> : null}
-                  </span>
-                </button>
-              );
-            })}
-          </PanelSection>
+            <PanelSection
+              key={entry.section.id}
+              title={entry.section.title}
+              meta={sectionMeta(entry, isOpen, chosen?.id ?? null)}
+              open={isOpen}
+              onOpenChange={(next) => setOpenSections((current) => ({ ...current, [entry.section.id]: next }))}
+            >
+              {entry.section.parked ? <p className="px-2 text-xs text-slate-500">{PARKED_NOTE}</p> : null}
+              {entry.groups.map((group) => (
+                <div key={group.group} className="flex flex-col gap-1">
+                  <h3 className="px-2 pt-1 text-xs text-slate-500">{group.group}</h3>
+                  {group.patterns.map((pattern) => (
+                    <PatternButton key={pattern.id} pattern={pattern} marks={data.marks} isChosen={chosen?.id === pattern.id} onChoose={choose} />
+                  ))}
+                </div>
+              ))}
+            </PanelSection>
           );
         })}
       </nav>
