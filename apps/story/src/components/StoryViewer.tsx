@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   captionAt,
   choiceForTrigger,
@@ -36,6 +36,7 @@ import { useLayoutChoice, type LayoutChoice } from './use-layout-choice';
 import { useMapOutlines } from './use-map-outlines';
 import { useSoundChoice } from './use-sound-choice';
 import { useStoryClock } from './use-story-clock';
+import { useTextFit } from './use-text-fit';
 import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
 
 /**
@@ -124,6 +125,9 @@ export function StoryViewer({
 
   const keyStops = useMemo(() => outline.stops.filter((stop) => stop.isStop), [outline]);
   const currentKey = currentStopIndex(keyStops, timeSeconds);
+  const currentSnapshotId = keyStops[currentKey]?.snapshotId ?? null;
+  const stageRoot = useRef<HTMLDivElement>(null);
+  const textFit = useTextFit(stageRoot, { layout: layout.shown, snapshotId: currentSnapshotId, font: shownFont });
   const pickKey = useCallback((index: number) => pauseAt(jumpTime(keyStops[index], playAll)), [keyStops, playAll, pauseAt]);
 
   const stepForward = useCallback(() => {
@@ -224,15 +228,17 @@ export function StoryViewer({
 
   return (
     <>
-      <Stage
-        project={played}
-        timeSeconds={timeSeconds}
-        menu={menuLive ? menu : undefined}
-        menuChoiceId={menuLive ? menuChoiceId : undefined}
-        pose={stagePose}
-        onSelect={showElement}
-        wholeText={!playing && isStill(outline, timeSeconds)}
-      />
+      <div ref={stageRoot} className="contents" data-testid="viewer-stage">
+        <Stage
+          project={played}
+          timeSeconds={timeSeconds}
+          menu={menuLive ? menu : undefined}
+          menuChoiceId={menuLive ? menuChoiceId : undefined}
+          pose={stagePose}
+          onSelect={showElement}
+          wholeText={!playing && isStill(outline, timeSeconds)}
+        />
+      </div>
       {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
       <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} onSeek={pauseAt} />
       <ViewerControls
@@ -266,9 +272,10 @@ export function StoryViewer({
           <KeyFrameRail project={played} stops={keyStops} timeOf={stopTime} currentIndex={currentKey} onPick={pickKey} />
           <FrameInspector
             project={played}
-            snapshotId={keyStops[currentKey]?.snapshotId ?? null}
-            origin={frames.origins.get(keyStops[currentKey]?.snapshotId ?? '')}
+            snapshotId={currentSnapshotId}
+            origin={frames.origins.get(currentSnapshotId ?? '')}
             font={fontChoice}
+            fit={{ ...textFit, layout: layout.shown, hasMeasured: layout.hasSource, canCheck: !playing }}
           />
         </>
       ) : null}

@@ -7,6 +7,7 @@ import { frameMotion, type FrameMotion } from '@/lib/frame-motion';
 import { shownElements, type FrameOrigin } from '@/lib/frame-origins';
 import { FontPicker, type FontChoice } from './FontPicker';
 import { JsonTree } from './JsonTree';
+import { TextFitPart, type TextFitView } from './TextFitPart';
 
 /** How the current key frame was made: layouts or free, which elements are the engine's and which the model's own, and its source as JSON. */
 export function FrameInspector({
@@ -14,12 +15,15 @@ export function FrameInspector({
   snapshotId,
   origin,
   font,
+  fit,
 }: {
   project: Project;
   snapshotId: string | null;
   origin: FrameOrigin | undefined;
   /** When given, a picker of the project font opens the details. */
   font?: FontChoice;
+  /** When given, the text fit of this frame: each drawn text against its box. */
+  fit?: TextFitView;
 }) {
   if (snapshotId === null) return null;
   const snapshot = project.story.snapshots.find((each) => each.id === snapshotId);
@@ -39,6 +43,7 @@ export function FrameInspector({
         <p className="text-slate-700">{originText(known)}</p>
         <LayoutPart layout={frameLayout(known)} />
         <AreasPart rows={frameAreaRows(snapshot, snapshot.camera ?? { width: project.frame.designWidth, height: project.frame.designHeight })} outside={outsideAreas(snapshot, elements)} />
+        {fit ? <TextFitPart {...fit} /> : null}
         <p className="text-slate-700">
           <span className="font-medium">Engine kinds:</span> {kinds.length > 0 ? kinds.join(', ') : 'none'}
         </p>

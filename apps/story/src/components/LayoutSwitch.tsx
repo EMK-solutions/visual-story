@@ -14,6 +14,9 @@ const CHOICES = [
   { value: 'measured', label: 'Measured here' },
 ] as const;
 
+/** Why *Measured here* cannot be chosen. */
+const DISABLED_TITLE = 'The answer could not be laid out here; see the checks beside the switch';
+
 const counted = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The status line: what the layout made here is, or why it is not drawn. */
@@ -37,18 +40,22 @@ export function LayoutSwitch({ choice, measured, onChange }: LayoutSwitchProps) 
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <div role="group" aria-label="Layout" data-shown={shown} className="flex rounded-md bg-white p-0.5">
         <span className="px-2 text-slate-500">Layout</span>
-        {CHOICES.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={pressed === value}
-            disabled={value === 'measured' && isFailed}
-            onClick={() => onChange(value)}
-            className={`rounded px-2.5 py-1 ${pressed === value ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
-          >
-            {label}
-          </button>
-        ))}
+        {CHOICES.map(({ value, label }) => {
+          const isDisabled = value === 'measured' && isFailed;
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={pressed === value}
+              disabled={isDisabled}
+              title={isDisabled ? DISABLED_TITLE : undefined}
+              onClick={() => onChange(value)}
+              className={`rounded px-2.5 py-1 ${pressed === value ? 'bg-slate-900 text-white' : 'text-slate-700'} ${isDisabled ? 'cursor-not-allowed opacity-40' : pressed === value ? '' : 'hover:bg-slate-100'}`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
       <span data-testid="layout-status" className="text-slate-600">
         {statusOf(measured)}

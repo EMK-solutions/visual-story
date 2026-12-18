@@ -128,3 +128,22 @@ describe('the layout switch in the viewer', () => {
     expect(await screen.findByText(/^Measured here in Lora:/)).toBeTruthy();
   });
 });
+
+describe('the text fit in the inspector', () => {
+  it('checks the drawn texts of the paused frame in the shown layout', async () => {
+    stubFonts(true);
+    render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES, layoutAnswer: answer }));
+    const fit = screen.getByTestId('text-fit');
+    expect(fit.textContent).toContain('Text fit:');
+    fireEvent.click(button('Check text fit'));
+    // jsdom has no layout: no text is drawn with a size.
+    expect(await screen.findByText(/^Measured here: 0 texts/)).toBeTruthy();
+  });
+
+  it('cannot check while the story plays', () => {
+    stubFonts(true);
+    render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES, layoutAnswer: answer }));
+    fireEvent.click(button('Play'));
+    expect(button('Check text fit').disabled).toBe(true);
+  });
+});

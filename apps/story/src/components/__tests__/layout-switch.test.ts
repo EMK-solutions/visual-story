@@ -30,6 +30,8 @@ describe('LayoutSwitch', () => {
     expect(status(markup)).toBe('Measured here in Inter: 4 of 19 text boxes differ, 3.1 ms');
     expect(markup).toContain('data-shown="measured"');
     expect(markup).not.toContain('layout-faults');
+    expect(measuredButton(markup)).not.toContain('disabled');
+    expect(measuredButton(markup)).not.toContain('title=');
   });
 
   it('counts and lists the checks of the layout made here', () => {
@@ -51,6 +53,9 @@ describe('LayoutSwitch', () => {
     const markup = html({ status: 'failed', font: 'inter', faults: ['broken'], ms: 1 });
     expect(status(markup)).toBe('Not laid out here (1 fault); stored shown');
     expect(measuredButton(markup)).toContain('disabled');
+    expect(measuredButton(markup)).toContain('cursor-not-allowed');
+    expect(measuredButton(markup)).toContain('opacity-40');
+    expect(measuredButton(markup)).toContain('title="The answer could not be laid out here; see the checks beside the switch"');
     expect(pressed(markup)).toEqual(['Stored']);
     expect(markup).toContain('data-shown="stored"');
   });

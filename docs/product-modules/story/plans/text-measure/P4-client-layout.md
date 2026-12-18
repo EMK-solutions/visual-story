@@ -423,7 +423,7 @@ Components (`apps/story/src/components/lab/drift/`):
 - Commit: `feat(story): stored or measured layout in the player (TM P4.2)`
 - Parallel: no
 
-### [ ] P4.3 Drift check in the inspector
+### [x] P4.3 Drift check in the inspector
 
 - Files:
   - `apps/story/src/components/SlotFace.tsx` (change): `data-text-kind` on the outer span of the title/caption branch (`kind`), the body branch (`body`), the statement branch (`statement`) and the lane title's span (`lane`). Nothing else.
@@ -502,6 +502,15 @@ Components (`apps/story/src/components/lab/drift/`):
 - Player, *Monthly planning board, v3 by hand*: `Measured here in Inter: 0 of 144 text boxes differ, 44.6 ms` (first assembly after the page loaded; no checks).
 - Gallery, *A place with a route* → *v3, Opus 5.5 (agent)* → *Play*: the switch is there, `Measured here in Inter: 0 of 32 text boxes differ, 38.2 ms`; on key frame 4 (*One order*) *Stored* keeps the frame and the rail item.
 - No console errors on either page.
+
+**P4.3** (2026-12-18, built-in browser (Chromium), dev server of this worktree on port 3011, `next dev` from `apps/story`):
+
+- Player, *Frame areas* → *Launch review, v3 by hand*, paused on frame 2 (*Audience*), inspector open, *Check text fit*: `Measured here: 5 texts, 1 overflow (max 2.0 px), mean slack 339.0 px`; the table lists `audience-note--words`, `title`, `audience--name` (253.0 / 254.0 px, slack 1.0), `ask--name`, `message--name`. *Stored*, check again: both summaries show, `Stored: 5 texts, 1 overflow (max 2.0 px), mean slack 349.0 px` first, then the measured line; stored `audience--name` is 252.5 / 265.0 px (slack 12.5): the measured layout gives the compact names their exact width.
+- All four key frames, both layouts: frame 1 has 4 texts and no overflow; frames 2 to 4 each list one overflow of +0.0 → / +2.0 ↓, the two-line note title (`<panel>-note--words`, `text-wrap: balance`, line height 80.2 px): its span's `scrollHeight` is 162 against `clientHeight` 160, the glyphs reach 2 px below the two line boxes. The same in both layouts (the note's box does not depend on the words). Input for P4.5's list and P6's policy, not a fault of the check.
+- A title cut with "…": no title is cut in this story, so the `title` article on frame 1 was narrowed to 200 px in the page for one check (restored after): `title title 406.3 / 200.0 +206.3 → / +0.0 ↓`, red. The ellipsis cut is reported.
+- The *Measured here* button's disabled look (P4.2 fix) is covered by `layout-switch.test.ts`; no story in the player fails to assemble, so it was not seen in the browser.
+- No console errors.
+- `tilted-stage.test.ts`: the two markup hashes of flat maps changed with the new `data-text-kind` attributes only (the old hashes hold with the attribute stripped); updated with a comment, as P1.2 did.
 
 ## Risks and edge cases
 
