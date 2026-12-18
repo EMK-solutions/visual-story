@@ -47,7 +47,8 @@ Every frame carries labels from several families. Each family is a filter. One f
 | **Element types** | card · number · icon with label · list · chart/bars · drawing · map · photo · text only | Content kinds of the lead elements; several per frame |
 | **Move in** | first picture · zoom in · zoom out/back · grows (things added) · explain/decompose · replace · camera travel | The verb of the script step that made it, where there is one; otherwise how it differs from the picture before (camera, carried, new, gone) |
 | **Role** | opening · overview · detail · closing | Place in the story, and the camera compared with the pictures before and after |
-| **Pattern group** | the pattern gallery's groups (comparison, emphasis, numbers and data, …) | From the pattern, or from the use case's category |
+| **Section** | the six sections of the player (Patterns · Combined patterns · Maps · Storyboards from speech · Storyboards from scene descriptions · Static-slide presets) | From the player's list (`story-sections.ts`) for demos and v2; for a gallery version, its pattern's section, or *Static-slide presets* when it is built from layout presets |
+| **Group** | the group inside the section | The player's group, or the gallery group with *(gallery)* |
 | **Origin** | demo · by hand · spec by model · free by model (with the model's name) | From where the story comes from |
 | **Your mark** | best · good · fix · bad · unmarked · changed since marked | From the marks |
 

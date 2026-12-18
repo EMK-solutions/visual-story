@@ -299,7 +299,7 @@ Not nested collapsibles: `PanelSection` rotates its arrow with Tailwind `group-o
   - By hand on the same dev server as P3.4: `/review/frames` with *Best stories only* on: the *Section* row shows *Patterns*, *Combined patterns*, *Storyboards from speech*, *Static-slide presets* with their counts (the seven best stories); *Group by* → *Section* gives those headings in that order. With the switch off: the *Section* row has exactly the six titles; *Group by* → *Group* lists `Patterns / …` first and `Static-slide presets / …` last; gallery groups read `… (gallery)`. Existing frame marks still show their dots.
 - Parallel: no
 
-### [ ] P3.6 Docs: gallery and key frames by section
+### [x] P3.6 Docs: gallery and key frames by section
 - Files: none in code.
 - Docs:
   - `docs/product-modules/story/README.md`, subsection *Demo stories in the player*: the row of section 5 adds "; in the pattern gallery, also the planning board drafted with its scenes (GAL-BIZ-16)". After *The source of the list is …*, a paragraph: the pattern gallery (`/lab/gallery`) and the key frames page (`/review/frames`) use the same six sections (`apps/story/src/lib/sections.ts`); a gallery pattern's section comes from its group or its `section` field (`apps/story/src/lib/gallery-sections.ts`); in key frames every story has a *Section* and a *Group*, and a gallery version built from layout presets (a `.spec.md` or a `v3-…` draft) is in *Static-slide presets*.

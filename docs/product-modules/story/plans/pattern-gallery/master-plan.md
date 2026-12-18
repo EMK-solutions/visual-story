@@ -51,11 +51,13 @@ The patterns, in 12 groups, are listed in [gallery.md](./gallery.md): 30 in all,
 
 | What | Where |
 |---|---|
-| A pattern: ID, group, use case, words, notes | `apps/story/gallery/<group>/<pattern>/pattern.json` |
+| A pattern: ID, group, optional section, use case, words, notes | `apps/story/gallery/<group>/<pattern>/pattern.json` |
 | Its words, as a script the runner can read | `words.narration.md` in the same folder |
 | Versions | `a.spec.md`; `b.spec.md` or `b.script.json`; `c.project.json`, or a fixture in `packages/story-core/src/fixtures/gallery/` when it is written as code; `d-<model>.project.json` |
 | Sol's runs and the model runs for D | `apps/story/test-runs/` as today (git-ignored). The chosen answer is copied into the pattern's folder |
 | The author's marks | `apps/story/gallery/marks.json`, **committed**: the ground truth for the judges |
+
+Since the use-case groups plan (P3, 2026-12-18) the page lists patterns by the six sections of the player, then by group, and the folders keep their names.
 | Page | `apps/story/src/app/lab/gallery/`, `apps/story/src/components/lab/gallery/`, routes in `apps/story/src/app/api/gallery/` |
 | Loader | `apps/story/src/lib/server/gallery.ts` |
 | Tests | Next to the code; plus one test that every entry compiles, speaks its words and has no overlaps |
