@@ -220,7 +220,7 @@ Not nested collapsibles: `PanelSection` rotates its arrow with Tailwind `group-o
 - Acceptance: tests green. By hand (optional here, done in P3.4): `/lab/gallery?pattern=GAL-UC-01` shows *v1, the player today* first, with stills, and it plays.
 - Parallel: yes (with P3.1)
 
-### [ ] P3.3 Every gallery pattern has a section
+### [x] P3.3 Every gallery pattern has a section
 - Files:
   - `apps/story/src/lib/gallery-sections.ts` (create): `GALLERY_GROUP_SECTIONS`, `FALLBACK_SECTION`, `SectionedPattern`, `patternSection` as in the Design (`isPresetVersion` and `versionSection` come in P3.5).
   - `apps/story/src/lib/gallery-types.ts` (change): schema `section`, summary `section`, as in the Design; `import { SECTION_IDS, type SectionId } from './sections';`.
