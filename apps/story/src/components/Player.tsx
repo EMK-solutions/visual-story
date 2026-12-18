@@ -31,7 +31,7 @@ export function Player() {
 
   return (
     <main className="flex min-h-screen gap-4 px-4 py-4">
-      <nav aria-label="Demos" data-testid="demo-nav" className="flex w-56 shrink-0 flex-col gap-2 overflow-y-auto">
+      <nav aria-label="Demos" data-testid="demo-nav" className="sticky top-4 flex max-h-[calc(100vh-4.75rem)] w-56 shrink-0 flex-col gap-2 self-start overflow-y-auto overscroll-contain">
         <a href="/lab" className="rounded-md bg-white px-2 py-1.5 text-sm font-medium text-slate-900 hover:bg-slate-100">
           Script lab →
         </a>
