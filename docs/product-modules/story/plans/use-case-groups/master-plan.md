@@ -19,7 +19,7 @@ The key frames page shows several hundred frames from every story we keep, and t
 | 2 | **Combined patterns** | Several patterns in one story: Beyond slides, Warehouse, Quarterly review, Motion verbs in one story, Camera moves, Chapters, Launch review, Two scenes, Topic details |
 | 3 | **Maps** | The map verbs and the map use cases (UC-MAP) |
 | 4 | **Storyboards from speech** | Drafted from the words alone: the voice stories, and the v2 of the use cases |
-| 5 | **Storyboards from scene descriptions** | Drafted from scene descriptions, with or without speech: the v1 of AI Media Library and Departments (briefs written as "Scene 1, Scene 2"), the planning board with scenes |
+| 5 | **Storyboards from scene descriptions** | Drafted from scene descriptions, with or without speech: the v1 of AI Media Library and Departments (briefs written as "Scene 1, Scene 2"); in the gallery also the planning board with scenes |
 | 6 | **Static-slide presets** (parked) | Slide-like pictures built from layout presets: the Frame areas stories and the v1 layout stories |
 
 A story version belongs to exactly one section. Section 6 is parked: it comes last, starts closed and says so.
@@ -45,7 +45,7 @@ A story version belongs to exactly one section. Section 6 is parked: it comes la
 
 ### P1 — Key frames show best stories only
 
-- Status: in review
+- Status: done
 - Phase file: [`P1-best-frames.md`](./P1-best-frames.md)
 - Delivery: branch `feat/use-case-groups`, PR "feat(story): key frames show best stories only (UG P1)" into `dev`, one commit per step
 - Detail: ready · Review: opus · Implementer: sonnet
@@ -58,17 +58,19 @@ Steps:
 
 ### P2 — One section list, and the player regrouped
 
-- Status: todo
-- Phase file: `P2-sections-player.md` (written when the phase starts)
+- Status: in progress
+- Phase file: [`P2-sections-player.md`](./P2-sections-player.md)
 - Delivery: branch `feat/use-case-groups-p2`, PR "feat(story): six sections for the player's stories (UG P2)" into `dev`, one commit per step
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none. Answered (author, 2026-12-18): Frame areas stories go in the parked section 6; section 5 brings back the v1 of AI Media Library and Departments.
 
 Steps:
-- P2.1 Docs: the six sections and the rule, in the story README, the use case README and the feature map
-- P2.2 `components/story-sections.ts` replaces `player-sections.ts`: sections, groups, rows with the versions they show; tests (each version once, every verb demo placed, Frame areas rows in section 6)
-- P2.3 The map use case scripts as player demos (`components/map-demos.ts`); a test that each builds
-- P2.4 The player draws the six sections, section 6 marked parked; checked in the browser before the PR
+- P2.1 Docs: the six sections and the rule, in the story README, the use case README and the feature map (with P1's files)
+- P2.2 `components/story-sections.ts` (sections, groups, rows with the versions they show); key frames read it (`group` = `<section> / <group>`); tests (each version once, every demo placed, every best key a source)
+- P2.3 The map use case scripts as player demos (`components/map-demos.ts`), Maps grouped by the catalogue's sub-categories; tests
+- P2.4 The player draws the six sections (`StoryNav.tsx`), section 6 marked parked; `player-sections.ts`, `KEPT_V1`, `hasV1` removed; checked in the browser before the PR
+
+Deviations (lead, 2026-12-18, within the author's decisions): section 5 in the player holds the two v1 only (the planning board's scenes version is a gallery file, P3); key frames switch to the new module in P2, not P3; because each version is listed once, Frame areas groups no longer repeat v2-only stories or Launch review. Detail in the phase file.
 
 ### P3 — Gallery and key frames use the same sections
 
@@ -92,3 +94,5 @@ None.
 - 2026-12-18 · plan approved; auto-merge all; P2 questions answered; worktree `../VisualStory-use-case-groups` from `dev` 2dbc2c6
 - 2026-12-18 · P1 · in progress
 - 2026-12-18 · P1 · in review; rebased on dev fe73d09; review round 1: no blocking, nits fixed (P1.fix); round 2: no blocking, two one-line nits fixed
+- 2026-12-18 · P1 · done; PR #71 squash-merged into dev (0f2ec4c), CI green
+- 2026-12-18 · P2 · in progress on `feat/use-case-groups-p2`
