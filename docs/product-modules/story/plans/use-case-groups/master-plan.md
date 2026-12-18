@@ -58,7 +58,7 @@ Steps:
 
 ### P2 — One section list, and the player regrouped
 
-- Status: in review
+- Status: done
 - Phase file: [`P2-sections-player.md`](./P2-sections-player.md)
 - Delivery: branch `feat/use-case-groups-p2`, PR "feat(story): six sections for the player's stories (UG P2)" into `dev`, one commit per step
 - Detail: needed · Review: opus · Implementer: opus
@@ -74,16 +74,21 @@ Deviations (lead, 2026-12-18, within the author's decisions): section 5 in the p
 
 ### P3 — Gallery and key frames use the same sections
 
-- Status: todo
-- Phase file: `P3-sections-gallery-frames.md` (written when the phase starts)
+- Status: in progress
+- Phase file: [`P3-sections-gallery-frames.md`](./P3-sections-gallery-frames.md)
 - Delivery: branch `feat/use-case-groups-p3`, PR "feat(story): gallery and key frames by section (UG P3)" into `dev`, one commit per step
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P3.1 GAL-UC-01 and GAL-UC-02 get their v1 back (fixture version, `about` fixed); gallery patterns get a section from their group, or from an optional `section` field in `pattern.json`; the gallery groups by section, then group
-- P3.2 Key frames: the "Group" family becomes "Section", the same six for every source
-- P3.3 Docs: key frame gallery proposal, pattern gallery plan, statuses
+- P3.1 One list of the six sections (`lib/sections.ts`), read by `story-sections.ts` and `StoryNav`
+- P3.2 GAL-UC-01 and GAL-UC-02 get their v1 back (fixture version, `about` fixed); the `about` of patterns without a v1 no longer claims one
+- P3.3 Every gallery pattern has a section: from its group, or its optional `section` (GAL-BIZ-16: scene descriptions)
+- P3.4 The gallery page lists by section, then group
+- P3.5 Key frames: the Section family, the same six for every source; Group kept as the second level
+- P3.6 Docs: story README, gallery README, pattern gallery plan and tracking, key frame proposal, feature map
+
+Deviations (lead, 2026-12-18): steps split from three to six, same scope; key frames place a gallery file made from layout presets (`.spec.md`, `v3-…` model drafts) in *Static-slide presets*, as the player does with v1 layout and Frame areas stories. Detail in the phase file.
 
 ## Open questions
 
@@ -97,3 +102,5 @@ None.
 - 2026-12-18 · P1 · done; PR #71 squash-merged into dev (0f2ec4c), CI green
 - 2026-12-18 · P2 · in progress on `feat/use-case-groups-p2`
 - 2026-12-18 · P2 · in review; review round 1: no blocking, nits fixed (P2.fix); browser check done; plan finding (c01/c02 v1 in the gallery) moved to P3.1
+- 2026-12-18 · P2 · done; PR #72 squash-merged into dev (68f5f7f), CI green
+- 2026-12-18 · P3 · in progress on `feat/use-case-groups-p3`

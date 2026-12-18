@@ -1,4 +1,5 @@
 import type { FixtureId } from './demo-stories';
+import { sectionInfo, type SectionId, type SectionInfo } from '../lib/sections';
 import { FRAME_AREA_IDS, FRAME_AREA_STORIES } from './frame-area-demos';
 
 /**
@@ -9,7 +10,7 @@ import { FRAME_AREA_IDS, FRAME_AREA_STORIES } from './frame-area-demos';
 /** v1 is the demo (`DEMO_STORIES[id].build()`); v2 is the mixed-mode file of a use case (`use-cases/v2/<id>.project.json`). */
 export type StoryVersion = 'v1' | 'v2';
 
-export type SectionId = 'patterns' | 'combined' | 'maps' | 'from-speech' | 'from-scenes' | 'static-presets';
+export type { SectionId } from '../lib/sections';
 
 /** One line of the player's list: a story and the versions this line shows. */
 export interface StoryRow {
@@ -23,11 +24,7 @@ export interface StoryGroup {
   rows: readonly StoryRow[];
 }
 
-export interface StorySection {
-  id: SectionId;
-  title: string;
-  /** Kept to compare, gets no new work: drawn last, closed, and says so. */
-  parked: boolean;
+export interface StorySection extends SectionInfo {
   groups: readonly StoryGroup[];
 }
 
@@ -57,9 +54,7 @@ export const LAYOUT_V1: readonly FixtureId[] = [
 ];
 
 const PATTERNS: StorySection = {
-  id: 'patterns',
-  title: 'Patterns',
-  parked: false,
+  ...sectionInfo('patterns'),
   groups: [
     { title: 'Build up', rows: rows(V1, ['verb-grow', 'verb-count', 'verb-place', 'points', 'row-growth']) },
     { title: 'Rearrange', rows: rows(V1, ['verb-regroup', 'verb-decompose', 'four-cards', 'slide-on', 'gather']) },
@@ -71,9 +66,7 @@ const PATTERNS: StorySection = {
 };
 
 const COMBINED: StorySection = {
-  id: 'combined',
-  title: 'Combined patterns',
-  parked: false,
+  ...sectionInfo('combined'),
   groups: [
     {
       rows: rows(V1, [
@@ -93,9 +86,7 @@ const COMBINED: StorySection = {
 };
 
 const MAPS: StorySection = {
-  id: 'maps',
-  title: 'Maps',
-  parked: false,
+  ...sectionInfo('maps'),
   groups: [
     { title: 'Highlight and colour', rows: rows(V1, ['verb-highlight', 'uc-map-011', 'uc-map-001', 'uc-map-002']) },
     { title: 'Markers and zoom', rows: rows(V1, ['verb-mark', 'verb-zoom-region', 'uc-map-003']) },
@@ -107,9 +98,7 @@ const MAPS: StorySection = {
 };
 
 const FROM_SPEECH: StorySection = {
-  id: 'from-speech',
-  title: 'Storyboards from speech',
-  parked: false,
+  ...sectionInfo('from-speech'),
   groups: [
     { title: 'Recorded voice', rows: rows(BOTH, ['uc-voice-001', 'uc-voice-002', 'uc-voice-003', 'uc-voice-005', 'uc-voice-006', 'uc-voice-007']) },
     { title: 'Whole stories', rows: rows(V2, ['c01-media-library', 'c02-departments-org']) },
@@ -122,9 +111,7 @@ const FROM_SPEECH: StorySection = {
 };
 
 const FROM_SCENES: StorySection = {
-  id: 'from-scenes',
-  title: 'Storyboards from scene descriptions',
-  parked: false,
+  ...sectionInfo('from-scenes'),
   groups: [{ rows: rows(V1, ['c01-media-library', 'c02-departments-org']) }],
 };
 
@@ -139,9 +126,7 @@ function staticPresetGroups(): StoryGroup[] {
 }
 
 const STATIC_PRESETS: StorySection = {
-  id: 'static-presets',
-  title: 'Static-slide presets',
-  parked: true,
+  ...sectionInfo('static-presets'),
   groups: staticPresetGroups(),
 };
 

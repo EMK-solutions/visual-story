@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PARKED_NOTE } from '@/lib/sections';
 import { PanelSection } from './lab/PanelSection';
 import { DEMO_STORIES, type FixtureId } from './demo-stories';
 import { holdsVersion, STORY_SECTIONS, type SectionId, type StoryRow, type StorySection, type StoryVersion } from './story-sections';
@@ -13,8 +14,6 @@ interface StoryNavProps {
   best: Partial<Record<string, StoryVersion>>;
   onSelect: (id: FixtureId, version?: StoryVersion) => void;
 }
-
-const PARKED_NOTE = 'Parked: kept to compare, gets no new work.';
 
 /** What a closed section says beside its title: the current story when it holds its version, else whether it is parked. */
 function sectionMeta(section: StorySection, open: boolean, current: StoryNavProps['current']): string | undefined {
