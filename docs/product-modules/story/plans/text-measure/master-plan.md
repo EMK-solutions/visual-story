@@ -128,7 +128,7 @@ Steps:
 - P4.5 Run it (Inter, Lora), time the layout, compare with P1's cut-off list, record the numbers; headers that overflow go to P6, layouts slower than 50 ms to P7
 
 ### P5 — Composites on the measurer
-- Status: in progress · Phase file: `P5-composites.md`
+- Status: in review · Phase file: `P5-composites.md`
 - Delivery: branch `feat/text-measure-p5`, PR "feat(story): composites on the measurer (TM P5)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
@@ -161,7 +161,7 @@ Steps:
 - P6.1 Height for a width: `body` and two-line texts take their height from `wrap`, so `auto` rows and panels fit their content
 - P6.2 A text-overflow fault in `free/still-faults.ts`, from the measurer
 - P6.3 The policy by role (shrink, cut, fault) in `areas/`, with tests
-- P6.4 (from P5) The sizes still on the estimate: the fixed card variants (`icon-left`, `icon-top`, `title-only`, `icon-title-body`, `stop`), group cells (`groupWidthFor`, `groupCell`), `stopNeed`, chips, map labels and legends (`entrySize`) fit their texts with the measurer
+- P6.4 (from P5) The sizes still on the estimate: the fixed card variants (`icon-left`, `icon-top`, `title-only`, `icon-title-body`, `stop`), group cells (`groupWidthFor`, `groupCell`), `stopNeed`, chips, map labels and legends (`entrySize`) fit their texts with the measurer; the titles of groups and lists widen their box to their measured words (today the title band is as wide as the body or rows, so a long title is cut with "…", P5 review)
 
 ### P7 — Live text edits in the lab
 - Status: todo · Phase file: `P7-live-edit.md`
@@ -224,3 +224,4 @@ none
 - 2026-12-18 P4 done: PR #70 merged after green CI
 - 2026-12-18 P5 in progress: phase file by the planner
 - 2026-12-18 P5 phase file written; deviations approved (seven steps, stats as text kinds, tabular digits, styled widths ≥ 560, fixed cards and chips moved to P6.4)
+- 2026-12-18 P5 in review: P5.1–P5.7 committed, plus two lead-ordered fixes (drift counts only cut or out-of-box overflow, 8c8a2dd; tabular widths read from the page, 75f9310); review 0 blocking, 8 nits (P5.fix), 1 plan item moved to P6.4 (group and list titles). P4's note-title overflow was a false reading of the old drift rule; P6 has no overflow input from the reference stories
