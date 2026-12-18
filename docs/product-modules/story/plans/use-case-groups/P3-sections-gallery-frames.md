@@ -196,7 +196,7 @@ Not nested collapsibles: `PanelSection` rotates its arrow with Tailwind `group-o
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` green; `story-sections.ts` has no section title literal left (grep `'Storyboards from speech'` finds it only in `lib/sections.ts` and tests).
 - Parallel: yes (with P3.2: disjoint files)
 
-### [ ] P3.2 GAL-UC-01 and GAL-UC-02 get their v1 back
+### [x] P3.2 GAL-UC-01 and GAL-UC-02 get their v1 back
 - Files:
   - `apps/story/gallery/use-cases/c01-media-library/pattern.json` (change): `about` becomes `"v1 is the story of the player today, drafted from a brief written scene by scene (player section Storyboards from scene descriptions); the other versions are mixed-mode drafts of the same words."`; a first version, before `open`:
     ```json
