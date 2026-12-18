@@ -142,6 +142,16 @@ describe('measureStyle', () => {
     expect(measureStyle('title', 'lora', { box: 110, look: 'bold' }, 'glyphs').weight).toBe(700);
   });
 
+  it('resolves the number of a stat at its fixed size, with tabular digits and no room', () => {
+    const style = measureStyle('stat-number', 'inter', {}, { slack: 1.1 });
+    expect(style).toMatchObject({ kind: 'stat-number', size: 150, box: 150, numerals: 'tabular', room: 0 });
+    expect(measureStyle('stat-number', 'lora', {}, { slack: 1.1 }).weight).toBe(700);
+  });
+
+  it('copies proportional digits from the rows of the texts', () => {
+    expect(measureStyle('title', 'inter', { box: 110 }, 'letters').numerals).toBe('proportional');
+  });
+
   it('keeps the estimate rule and the font as given', () => {
     const style = measureStyle('caption', 'jetbrains-mono', { box: 80 }, { slack: 0.94 });
     expect(style.estimate).toEqual({ slack: 0.94 });
@@ -177,6 +187,20 @@ describe('measureStyle room', () => {
         }),
       ),
     );
+  });
+});
+
+describe('the estimate rule { fixed }', () => {
+  it('gives the fixed width for any text', () => {
+    STRINGS.forEach((s) => expect(estimateMeasurer.lineWidth(s, measureStyle('title', 'inter', { box: 64 }, { fixed: 560 }))).toBe(560));
+  });
+
+  it('has the room of a statement for a real measurer', () => {
+    expect(measureStyle('title', 'inter', { box: 64 }, { fixed: 560 }).room).toBe(STATEMENT_PADDING * 64);
+  });
+
+  it('keeps the fixed width over two lines', () => {
+    expect(measuredSize(ESTIMATE_MEASURING, 'a b c d', 'title', 64, 2, undefined, { fixed: 560 })).toEqual({ width: 560, height: 96 });
   });
 });
 

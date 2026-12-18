@@ -296,7 +296,7 @@ export type { LegendModel, MapColors, RegionPaint } from './maps/paint';
 export { DEFAULT_FONT_ID, FONT_CATALOGUE, FONT_IDS, STAGE_FONT_WEIGHTS, drawnWeight, fontIssues, fontOf, fontStack, isFontId, withFont } from './fonts';
 export type { FontCategory, FontId, FontScript, FontWeights, ProjectFont } from './fonts';
 export { DESCENDERS, LOOK_WEIGHTS, STATEMENT_FONT, TEXT_KINDS, TEXT_STYLES, TWO_LINE_BOX, textFont, textKindOf, textWeight } from './text-styles';
-export type { LookWeight, TextKind, TextStyleRow } from './text-styles';
+export type { LookWeight, StatTextKind, TextKind, TextStyleRow } from './text-styles';
 export { ESTIMATE_MEASURING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText } from './measure';
 export type { EstimateRule, MeasureStyle, Measuring, TextMeasurer, WrappedText } from './measure';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, stageBackground, stageLook } from './theme';

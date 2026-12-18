@@ -1,7 +1,8 @@
-/** The drift check, pure part: each text as the browser drew it, against the room its box gives it (TM P4, D5). */
+/** The drift check, pure part: each text as the browser drew it, against its element's box and the room that box gives it (TM P4, D5; overflow rule TM P5.4). */
 
-export type DriftKind = 'statement' | 'title' | 'caption' | 'body' | 'lane';
-export const DRIFT_KINDS: readonly DriftKind[] = ['statement', 'title', 'caption', 'body', 'lane'];
+/** The kinds of text the stage marks: texts, lanes, and a stat's number and label (TM P5, D4). */
+export type DriftKind = 'statement' | 'title' | 'caption' | 'body' | 'lane' | 'stat-number' | 'stat-label';
+export const DRIFT_KINDS: readonly DriftKind[] = ['statement', 'title', 'caption', 'body', 'lane', 'stat-number', 'stat-label'];
 
 export interface TextRect { left: number; top: number; width: number; height: number }
 
@@ -14,11 +15,18 @@ export interface DrawnText {
   box: { width: number; height: number };
   /** The room the words have, design px. */
   room: { width: number; height: number };
+  /** Where the room's top left lies in the element's box (its border box), design px. */
+  roomAt: { left: number; top: number };
   /** The rects of the words, design px, relative to the room's top left. */
   rects: readonly TextRect[];
   /** CSS line height of the words, design px. */
   lineHeight: number;
-  /** What the browser clips (scroll minus client), design px. */
+  /**
+   * What the browser cuts of these words, design px, on an axis only where an element's computed `overflow-x` /
+   * `overflow-y` clips (not `visible`): the span's scroll minus client size, and for each element above it up to its
+   * article how far the span's words pass that element's padding box. So "…" and line clamps count, glyphs taller than
+   * a line box that nothing clips do not (TM P5.4), and another span's overflow is not blamed on this one (TM P5.fix).
+   */
   clipped: { x: number; y: number };
 }
 
@@ -35,7 +43,7 @@ export interface TextDrift {
   wordsWidth: number;
   /** From the top of the first line to the bottom of the last. */
   wordsHeight: number;
-  /** How far the words reach past the room, both sides together, or what is clipped, whichever is larger. */
+  /** How far the drawn lines reach past the element's box (its border box), both sides together, or what is clipped, whichever is larger (TM P5.4: no longer against the room). */
   overflowX: number;
   overflowY: number;
   /** Room left beside the widest line; 0 when it overflows. */
@@ -69,15 +77,18 @@ export function drawnLines(rects: readonly TextRect[], lineHeight: number): Draw
   return [...lines].sort((a, b) => a.top - b.top);
 }
 
-function spills(lines: readonly DrawnLine[], room: DrawnText['room']): { x: number; y: number } {
+/** How far the drawn lines reach past the element's box on each side, both sides of an axis together. */
+function spills(lines: readonly DrawnLine[], drawn: DrawnText): { x: number; y: number } {
   const first = lines[0];
   const last = lines[lines.length - 1];
   if (first === undefined || last === undefined) return { x: 0, y: 0 };
-  const left = Math.min(...lines.map((line) => line.left));
-  const right = Math.max(...lines.map((line) => line.right));
+  const left = Math.min(...lines.map((line) => line.left)) + drawn.roomAt.left;
+  const right = Math.max(...lines.map((line) => line.right)) + drawn.roomAt.left;
+  const top = first.top + drawn.roomAt.top;
+  const bottom = last.bottom + drawn.roomAt.top;
   return {
-    x: Math.max(0, -left) + Math.max(0, right - room.width),
-    y: Math.max(0, -first.top) + Math.max(0, last.bottom - room.height),
+    x: Math.max(0, -left) + Math.max(0, right - drawn.box.width),
+    y: Math.max(0, -top) + Math.max(0, bottom - drawn.box.height),
   };
 }
 
@@ -87,7 +98,7 @@ export function textDrift(drawn: DrawnText): TextDrift {
   const last = lines[lines.length - 1];
   const wordsWidth = lines.reduce((widest, line) => Math.max(widest, line.right - line.left), 0);
   const wordsHeight = first !== undefined && last !== undefined ? last.bottom - first.top : 0;
-  const spill = spills(lines, drawn.room);
+  const spill = spills(lines, drawn);
   const overflowX = Math.max(spill.x, drawn.clipped.x);
   const overflowY = Math.max(spill.y, drawn.clipped.y);
   return {

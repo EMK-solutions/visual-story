@@ -1,14 +1,19 @@
-import { STAT_CAPTION_FONT, STAT_NUMBER_FONT, STAT_SIDE, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
+'use client';
+
+import { STAT_SIDE, TEXT_STYLES, formatStat, statFit, type StatContent } from '@visual-flow/story-core';
+import { useStageMeasuring } from './stage-measuring';
 
 /** Space between the number and its caption, at the natural size of a stat that follows its box. */
 const GAP = 18;
-const CAPTION_LINE = 1.15;
+/** The rows of the text-style table a stat that follows its box is drawn by, as the engine measures it. */
+const NUMBER = TEXT_STYLES['stat-number'];
+const LABEL = TEXT_STYLES['stat-label'];
 /** Type sizes of one that does not. */
 const FIXED = { number: 112, caption: 34, side: 44, gap: 16 };
 
 /**
  * A large number and its label. With `content.sizedBy` the type follows the box the number is
- * drawn in, `width` and `height`, and fits it both ways (`statFit` in story-core); its label takes
+ * drawn in, `width` and `height`, and fits it both ways (`statFit` in story-core, with the stage's measuring); its label takes
  * two lines when that lets it be larger. The
  * number counts up from 0 while `counted` runs from 0 to 1; without it the sizes are fixed.
  */
@@ -37,6 +42,7 @@ export function StatFace({
   /** Height of the box in design pixels, before the box is scaled on its way to another one. */
   height?: number;
 }) {
+  const measuring = useStageMeasuring();
   const final = value ?? content.value;
   const shown = formatStat(content, countFrom + (final - countFrom) * counted);
   // A number that will count up from 0 is not seen before it starts: no long 0. One that starts elsewhere shows where it starts.
@@ -49,18 +55,28 @@ export function StatFace({
       </div>
     );
   }
-  const { scale, lines } = statFit(content, width, height);
-  const caption = STAT_CAPTION_FONT * scale;
+  const { scale, lines } = statFit(content, width, height, measuring);
+  const caption = LABEL.size * scale;
+  const finalText = formatStat(content, final);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: GAP * scale, width: '100%', height: '100%', padding: `0 ${STAT_SIDE * scale}px`, boxSizing: 'border-box', textAlign: 'center' }}>
-      {/* The number in its final width sets the box, so the digits that come do not move it. */}
-      <span style={{ display: 'grid', fontSize: STAT_NUMBER_FONT * scale, fontWeight: 750, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-        <span aria-hidden style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{formatStat(content, final)}</span>
+      {/* The number in its final width sets the box, so the digits that come do not move it. The marks are read by the drift check. */}
+      <span
+        data-text-kind="stat-number"
+        data-text={finalText}
+        style={{ display: 'grid', fontSize: NUMBER.size * scale, fontWeight: NUMBER.weight, lineHeight: NUMBER.lineHeight, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+      >
+        <span aria-hidden style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{finalText}</span>
         <span style={{ gridArea: '1 / 1', color: accent, visibility: digits }}>{shown}</span>
       </span>
       {/* With room for two lines a caption of one keeps it too, so the numbers of a row stand on one line. */}
       {content.label || lines === 2 ? (
-        <span style={{ fontSize: caption, lineHeight: CAPTION_LINE, fontWeight: 600, color: muted, ...(lines === 2 ? { minHeight: caption * CAPTION_LINE * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }) }}>{content.label}</span>
+        <span
+          {...(content.label ? { 'data-text-kind': 'stat-label' } : {})}
+          style={{ fontSize: caption, lineHeight: LABEL.lineHeight, fontWeight: LABEL.weight, color: muted, ...(lines === 2 ? { minHeight: caption * LABEL.lineHeight * 2, textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const }) }}
+        >
+          {content.label}
+        </span>
       ) : null}
     </div>
   );

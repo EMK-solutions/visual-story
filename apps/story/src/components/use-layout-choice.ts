@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import type { FontId, Project } from '@visual-flow/story-core';
+import { ESTIMATE_MEASURING } from '@visual-flow/story-core';
+import type { FontId, Measuring, Project } from '@visual-flow/story-core';
 import { layoutSourceOf, type MeasuredLayout } from '@/lib/measure/measured-layout';
 import { useMeasuredProject } from '@/lib/measure/use-measured-project';
 
@@ -15,6 +16,8 @@ export interface LayoutState {
   /** What is drawn: `measured` only when chosen and ready. */
   shown: LayoutChoice;
   measured: MeasuredLayout;
+  /** What the shown layout was made with: the measured layout's measurer and font, else the estimate. Stats on the stage are fitted with it. */
+  measuring: Measuring;
   /** The project of the shown layout, before the voice and font choices. */
   base: Project;
   /** The project a choice would draw now. */
@@ -35,5 +38,10 @@ export function useLayoutChoice(project: Project, answer: unknown, font: FontId)
     [measured, project],
   );
   const base = baseFor(choice);
-  return { hasSource: source !== null, choice, shown: base === project ? 'stored' : 'measured', measured, base, baseFor, setChoice };
+  const shown: LayoutChoice = base === project ? 'stored' : 'measured';
+  const measuring = useMemo<Measuring>(
+    () => (shown === 'measured' && measured.status === 'ready' ? { measurer: measured.measurer, font: measured.font } : ESTIMATE_MEASURING),
+    [shown, measured],
+  );
+  return { hasSource: source !== null, choice, shown, measured, measuring, base, baseFor, setChoice };
 }

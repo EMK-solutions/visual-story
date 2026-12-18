@@ -28,6 +28,7 @@ import { FrameInspector } from './FrameInspector';
 import { KeyFrameRail } from './KeyFrameRail';
 import { LayoutSwitch } from './LayoutSwitch';
 import { SoundSwitch } from './SoundSwitch';
+import { StageMeasuringProvider } from './stage-measuring';
 import { Stage } from './Stage';
 import { StorylineStrip } from './StorylineStrip';
 import { TimingSwitch, type TimingSource } from './TimingSwitch';
@@ -229,7 +230,7 @@ export function StoryViewer({
   }
 
   return (
-    <>
+    <StageMeasuringProvider measuring={layout.measuring}>
       <div ref={stageRoot} className="contents" data-testid="viewer-stage">
         <Stage
           project={played}
@@ -288,7 +289,7 @@ export function StoryViewer({
             : 'Paused on the last frame. Choose an item on the left. The picture stays, and the note on the right changes.'}
         </p>
       ) : null}
-    </>
+    </StageMeasuringProvider>
   );
 }
 

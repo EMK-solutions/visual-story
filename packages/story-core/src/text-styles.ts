@@ -14,8 +14,10 @@ export const textFont = (height: number, lines?: 2): number => (height * STATEME
 /** Room for the tails of g, p and y, which the clipped box of a title would cut off. The same above keeps the line in the middle. In ems. */
 export const DESCENDERS = 0.12;
 
-export const TEXT_KINDS = ['statement', 'title', 'caption', 'body', 'lane'] as const;
+export const TEXT_KINDS = ['statement', 'title', 'caption', 'body', 'lane', 'stat-number', 'stat-label'] as const;
 export type TextKind = (typeof TEXT_KINDS)[number];
+/** The two texts of a stat that follows its box (`sizedBy: 'box'`): its number and its label. */
+export type StatTextKind = 'stat-number' | 'stat-label';
 export type LookWeight = NonNullable<ElementLook['weight']>;
 
 export interface TextStyleRow {
@@ -35,6 +37,8 @@ export interface TextStyleRow {
   inset: number;
   /** How a text written on one line behaves when it is too wide: cut with "…" (`nowrap`) or wrapped. */
   oneLine: 'nowrap' | 'wrap';
+  /** How digits are drawn: `tabular` (CSS `font-variant-numeric: tabular-nums`, every digit as wide) or `proportional`. */
+  numerals: 'proportional' | 'tabular';
 }
 
 /** The weights `look.weight` asks for, where a kind takes it. */
@@ -45,15 +49,19 @@ const BOX_LINE_HEIGHT = 1.15;
 
 export const TEXT_STYLES = {
   /** A `text` without `style`: centred, scaled to its box; may wrap. */
-  statement: { size: 'box', weight: 650, hasLookWeight: true, letterSpacing: 0, lineHeight: BOX_LINE_HEIGHT, descenders: 0, inset: 0, oneLine: 'wrap' },
+  statement: { size: 'box', weight: 650, hasLookWeight: true, letterSpacing: 0, lineHeight: BOX_LINE_HEIGHT, descenders: 0, inset: 0, oneLine: 'wrap', numerals: 'proportional' },
   /** `style: 'title'`: scaled to its box, one line cut with "…". */
-  title: { size: 'box', weight: 700, hasLookWeight: true, letterSpacing: 0, lineHeight: BOX_LINE_HEIGHT, descenders: DESCENDERS, inset: 0, oneLine: 'nowrap' },
+  title: { size: 'box', weight: 700, hasLookWeight: true, letterSpacing: 0, lineHeight: BOX_LINE_HEIGHT, descenders: DESCENDERS, inset: 0, oneLine: 'nowrap', numerals: 'proportional' },
   /** `style: 'caption'`: as a title, lighter. */
-  caption: { size: 'box', weight: 500, hasLookWeight: true, letterSpacing: 0, lineHeight: BOX_LINE_HEIGHT, descenders: DESCENDERS, inset: 0, oneLine: 'nowrap' },
+  caption: { size: 'box', weight: 500, hasLookWeight: true, letterSpacing: 0, lineHeight: BOX_LINE_HEIGHT, descenders: DESCENDERS, inset: 0, oneLine: 'nowrap', numerals: 'proportional' },
   /** `style: 'body'`: running text at a fixed size. */
-  body: { size: 30, weight: 400, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.35, descenders: 0, inset: 0, oneLine: 'wrap' },
+  body: { size: 30, weight: 400, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.35, descenders: 0, inset: 0, oneLine: 'wrap', numerals: 'proportional' },
   /** A lane's title, in its top left corner. Line height: CSS `normal`, which the face does not set. */
-  lane: { size: 40, weight: 650, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.2, descenders: 0, inset: 36, oneLine: 'wrap' },
+  lane: { size: 40, weight: 650, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.2, descenders: 0, inset: 36, oneLine: 'wrap', numerals: 'proportional' },
+  /** The number of a stat at natural size; its type scales with the stat (`statFit`). Tabular digits, so a counting number does not move. */
+  'stat-number': { size: 150, weight: 750, hasLookWeight: false, letterSpacing: 0, lineHeight: 1, descenders: 0, inset: 0, oneLine: 'nowrap', numerals: 'tabular' },
+  /** The label under a stat's number, at natural size. */
+  'stat-label': { size: 56, weight: 600, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.15, descenders: 0, inset: 0, oneLine: 'nowrap', numerals: 'proportional' },
 } as const satisfies Readonly<Record<TextKind, TextStyleRow>>;
 
 /** Every `TextStyle`, so a new style must be added here (the record is exhaustive). */
@@ -61,7 +69,7 @@ const STYLE_KINDS: Readonly<Record<TextStyle, true>> = { title: true, caption: t
 const isStyleKind = (value: unknown): value is TextStyle => typeof value === 'string' && Object.hasOwn(STYLE_KINDS, value);
 
 /** The kind of a text content: its `style`, else `statement`. Total: a style the validation would refuse (a model's `'heading'`, `''`) is a statement, so measuring it does not throw before validation reports it. */
-export function textKindOf(content: Pick<Extract<SlotContent, { kind: 'text' }>, 'style'>): Exclude<TextKind, 'lane'> {
+export function textKindOf(content: Pick<Extract<SlotContent, { kind: 'text' }>, 'style'>): 'statement' | TextStyle {
   const style: unknown = content.style;
   return isStyleKind(style) ? style : 'statement';
 }

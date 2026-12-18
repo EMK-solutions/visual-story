@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { estimateMeasurer } from '@visual-flow/story-core';
 import type { Project } from '@visual-flow/story-core';
 import type { MeasuredLayout } from '@/lib/measure/measured-layout';
 import { LayoutSwitch } from '../LayoutSwitch';
@@ -15,7 +16,7 @@ const html = (measured: MeasuredLayout, choice: LayoutChoice = 'measured') =>
 const status = (markup: string) => /data-testid="layout-status"[^>]*>([^<]*)</.exec(markup)?.[1];
 const pressed = (markup: string) => [...markup.matchAll(/<button[^>]*aria-pressed="true"[^>]*>([^<]*)</g)].map((match) => match[1]);
 const measuredButton = (markup: string) => /<button[^>]*>Measured here</.exec(markup)?.[0] ?? '';
-const ready = (faults: string[]): MeasuredLayout => ({ status: 'ready', font: 'inter', project: PROJECT, faults, boxes: BOXES, ms: 3.14 });
+const ready = (faults: string[]): MeasuredLayout => ({ status: 'ready', font: 'inter', measurer: estimateMeasurer, project: PROJECT, faults, boxes: BOXES, ms: 3.14 });
 
 describe('LayoutSwitch', () => {
   it('waits for the fonts with Measured here pressed and the stored layout shown', () => {

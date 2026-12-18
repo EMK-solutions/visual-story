@@ -1,10 +1,11 @@
 import { canHaveChildren, kindSpec } from '../kinds';
+import { ESTIMATE_MEASURING, measuredSize, type Measuring } from '../measure';
 import { childrenOf } from '../nesting';
 import type { Element } from '../types';
 import type { Size } from './arrange';
 import { requireElement, type StoryDraft } from './builder';
 import { roomSize } from './boxes';
-import { compositeLayout, displayName, naturalSize, partId, roomElements, textFont, textSize } from './children';
+import { compositeLayout, displayName, naturalSize, partId, roomElements, textFont } from './children';
 import { shownId } from './place-forms';
 import { measureStat } from './stat-size';
 import type { PlaceForm, PlaceSize } from './place-types';
@@ -59,45 +60,46 @@ export interface ItemSpec {
 
 /**
  * The natural size of an element in a form (a group: for the room it has in `draft`), scaled with the camera window (`unit`
- * is the window's width over the frame's), and the smallest scale that can be read.
+ * is the window's width over the frame's), and the smallest scale that can be read. `measuring`: what its words are measured
+ * with (omitted: the estimate; boxes with a room keep their room's size).
  */
-export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: number): ItemSpec {
+export function itemSpec(draft: StoryDraft, id: string, form: PlaceForm, unit: number, measuring: Measuring = ESTIMATE_MEASURING): ItemSpec {
   const element = requireElement(draft, id);
   const shown = shownElement(draft, element, form);
-  const natural = draft.rooms[shown.id] ? roomSize(draft, shown.id) : placedSize(shown, shown.content.kind === 'card' ? roomElements(draft, shown) : draft.elements);
+  const natural = draft.rooms[shown.id] ? roomSize(draft, shown.id) : placedSize(shown, shown.content.kind === 'card' ? roomElements(draft, shown) : draft.elements, measuring);
   return {
     size: { width: natural.width * unit, height: natural.height * unit },
-    min: smallestScale(shown, roomElements(draft, shown), natural, unit),
+    min: smallestScale(shown, roomElements(draft, shown), natural, unit, measuring),
     name: displayName(draft.elements, id),
-    ...iconWidth(shown, draft.elements, unit),
-    ...labelFont(shown, roomElements(draft, shown), natural, unit),
+    ...iconWidth(shown, draft.elements, unit, measuring),
+    ...labelFont(shown, roomElements(draft, shown), natural, unit, measuring),
     ...(isOpen(shown) ? { isOpen: true as const } : {}),
     ...(isTextOnly(shown, roomElements(draft, shown)) ? { isText: true as const } : {}),
-    ...tileMost(shown, roomElements(draft, shown), natural),
+    ...tileMost(shown, roomElements(draft, shown), natural, measuring),
   };
 }
 
 /** Width of the icon the element is or shows, at its natural size. */
-function iconWidth(element: Element, elements: readonly Element[], unit: number): Pick<ItemSpec, 'icon'> {
-  if (element.content.kind === 'icon') return { icon: naturalSize(element, elements).width * unit };
+function iconWidth(element: Element, elements: readonly Element[], unit: number, measuring: Measuring): Pick<ItemSpec, 'icon'> {
+  if (element.content.kind === 'icon') return { icon: naturalSize(element, elements, measuring).width * unit };
   const part = partId(elements, element, 'icon');
-  const box = part ? compositeLayout(element, elements).boxes[part] : undefined;
+  const box = part ? compositeLayout(element, elements, undefined, measuring).boxes[part] : undefined;
   return box ? { icon: box.width * unit } : {};
 }
 
 /** Font size of the label of a text, a stat, a card, a group or a label with points drawn at `size`. */
-function labelFont(element: Element, elements: readonly Element[], size: Size, unit: number): Pick<ItemSpec, 'font'> {
+function labelFont(element: Element, elements: readonly Element[], size: Size, unit: number, measuring: Measuring): Pick<ItemSpec, 'font'> {
   const { content } = element;
   if (content.kind === 'text') return content.style === 'body' ? {} : { font: textFont(size.height, content.lines) * unit };
   if (content.kind === 'stat' && content.sizedBy === 'box') {
-    const { font } = measureStat(content);
+    const { font } = measureStat(content, measuring);
     return font ? { font: font * unit } : {};
   }
   const hasLabel = content.kind === 'card' || content.kind === 'group' || (content.kind === 'list' && content.surface === 'none');
   const title = hasLabel ? partId(elements, element, 'title') : undefined;
   const part = title ? elements.find((each) => each.id === title) : undefined;
-  const box = title ? compositeLayout(element, elements).boxes[title] : undefined;
-  return part && box ? labelFont(part, elements, box, unit) : {};
+  const box = title ? compositeLayout(element, elements, undefined, measuring).boxes[title] : undefined;
+  return part && box ? labelFont(part, elements, box, unit, measuring) : {};
 }
 
 /** Words alone: a text, or one whose caption and marks come later. */
@@ -111,14 +113,14 @@ const isPlainText = ({ content }: Element): boolean => content.kind === 'text' &
 const isOpen = (element: Element): boolean =>
   element.content.kind === 'icon' || isPlainText(element) || (element.content.kind === 'card' && (element.content.variant === 'icon-top' || element.content.variant === 'text'));
 
-function tileMost(element: Element, elements: readonly Element[], size: Size): Pick<ItemSpec, 'most'> {
+function tileMost(element: Element, elements: readonly Element[], size: Size, measuring: Measuring): Pick<ItemSpec, 'most'> {
   const { content } = element;
   if (content.kind === 'stat' && content.sizedBy === 'box') {
-    const { most } = measureStat(content);
+    const { most } = measureStat(content, measuring);
     return most ? { most } : {};
   }
   if ((content.kind !== 'card' && content.kind !== 'group') || content.height === undefined || isOpen(element)) return {};
-  const { font } = labelFont(element, elements, size, 1);
+  const { font } = labelFont(element, elements, size, 1, measuring);
   return font ? { most: LARGEST_LABEL / font } : {};
 }
 
@@ -128,35 +130,35 @@ function shownElement(draft: StoryDraft, element: Element, form: PlaceForm): Ele
 }
 
 /** Natural size in design pixels. A statement or a title is as wide as its words, with no minimum, so it can be centred and aligned by them. */
-function placedSize(element: Element, elements: readonly Element[]): Size {
+function placedSize(element: Element, elements: readonly Element[], measuring: Measuring): Size {
   const { content } = element;
-  if (content.kind !== 'text' || content.style === 'body') return naturalSize(element, elements);
+  if (content.kind !== 'text' || content.style === 'body') return naturalSize(element, elements, measuring);
   const height = content.style === 'title' ? TITLE_HEIGHT : STATEMENT_HEIGHT;
-  return textSize(content.text, height, content.lines);
+  return measuredSize(measuring, content.text, content.style === 'title' ? 'title' : 'statement', height, content.lines, element.look?.weight);
 }
 
 /** The smallest share of `size` at which the element and each of its parts can still be read. */
-export function smallestScale(element: Element, elements: readonly Element[], size: Size, unit: number): number {
+export function smallestScale(element: Element, elements: readonly Element[], size: Size, unit: number, measuring: Measuring = ESTIMATE_MEASURING): number {
   const { content } = element;
   if (content.kind === 'stat' && content.sizedBy === 'box') {
-    const natural = measureStat(content);
+    const natural = measureStat(content, measuring);
     return (natural.min * natural.size.height) / size.height;
   }
   if (content.kind === 'chip' && content.sizedBy === 'box') return MIN_TEXT / (CHIP_FONT * size.height);
   if (FIXED_TYPE.has(content.kind) || (content.kind === 'text' && content.style === 'body')) return 1 / Math.min(unit, 1);
   if (content.kind === 'text') return MIN_TEXT / textFont(size.height, content.lines);
   if (content.kind === 'icon') return MIN_ICON / size.width;
-  const parts = canHaveChildren(content) ? partSizes(element, elements, size) : [];
+  const parts = canHaveChildren(content) ? partSizes(element, elements, size, measuring) : [];
   // Markers and their labels are as large on the frame whatever the size of their map, so they set no limit.
   const limiting = content.kind === 'map' ? parts.filter((part) => part.element.content.kind === 'map-region') : parts;
   if (limiting.length === 0) return MIN_PLAIN;
-  return Math.max(...limiting.map((part) => smallestScale(part.element, elements, part.size, unit)));
+  return Math.max(...limiting.map((part) => smallestScale(part.element, elements, part.size, unit, measuring)));
 }
 
 /** The size of each part when the composite is drawn at `size`. */
-function partSizes(element: Element, elements: readonly Element[], size: Size): Array<{ element: Element; size: Size }> {
-  const natural = compositeLayout(element, elements).size;
-  const layout = compositeLayout(element, elements, (size.width * natural.height) / size.height);
+function partSizes(element: Element, elements: readonly Element[], size: Size, measuring: Measuring): Array<{ element: Element; size: Size }> {
+  const natural = compositeLayout(element, elements, undefined, measuring).size;
+  const layout = compositeLayout(element, elements, (size.width * natural.height) / size.height, measuring);
   const across = size.width / layout.size.width;
   const down = size.height / layout.size.height;
   return childrenOf(elements, element.id).flatMap((child) => {

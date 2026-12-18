@@ -1,10 +1,11 @@
 /** The browser side of the accuracy check: widths and line breaks as the DOM draws them, against the canvas measurer. Not unit-tested: jsdom has no layout. */
-import type { FontId } from '@visual-flow/story-core';
+import type { FontId, StatTextKind } from '@visual-flow/story-core';
 import { browserTextWidth, canvasBackend, collapseSpaces, createCanvasMeasurer } from '@/lib/measure/canvas-measurer';
 import type { CanvasBackend } from '@/lib/measure/canvas-measurer';
 import { browserFonts, loadFont, sampleChars } from '@/lib/measure/font-loading';
-import { CASE_VARIANTS, caseLabel, caseStyle, variantLabel } from './measure-probes';
-import type { MeasureCase, WrapCase } from './measure-probes';
+import { domGlyphWidths, readTabularWidths } from '@/lib/measure/tabular-widths';
+import { CASE_VARIANTS, STAT_PARTS, caseLabel, caseStyle, statCaseStyle, statPartText, variantLabel } from './measure-probes';
+import type { MeasureCase, StatProbe, WrapCase } from './measure-probes';
 import { summarizeWidths, summarizeWraps } from './measure-report';
 import type { FontReport, WidthResult, WrapResult } from './measure-report';
 
@@ -60,16 +61,49 @@ function firstSpan(root: HTMLElement, attribute: string, index: number): Element
   return span;
 }
 
-/** Loads `font` for every text, waits for it to be drawn, then measures every case in the DOM and with the canvas measurer. */
-export async function measureFont(root: HTMLElement, font: FontId, backend: CanvasBackend, cases: readonly MeasureCase[], wraps: readonly WrapCase[]): Promise<FontReport> {
+interface StatCase {
+  probe: StatProbe;
+  index: number;
+  part: StatTextKind;
+  text: string;
+}
+
+/** Per stat probe, each part with words. */
+function statCases(stats: readonly StatProbe[]): StatCase[] {
+  return stats.flatMap((probe, index) => STAT_PARTS.map((part) => ({ probe, index, part, text: statPartText(probe.content, part) })).filter(({ text }) => text !== ''));
+}
+
+/** A stat part as `StatFace` draws it in the DOM, against the canvas measurer's words. */
+function statResult(root: HTMLElement, measurer: ReturnType<typeof createCanvasMeasurer>, font: FontId, { probe, index, part, text }: StatCase): WidthResult {
+  const span = root.querySelector(`[data-stat-case="${index}"] [data-text-kind="${part}"]`);
+  if (!span) throw new Error(`No stat probe ${index} ${part}`);
+  return {
+    label: `${probe.source}/${probe.elementId} · ${part} · "${text.slice(0, 40)}"`,
+    variant: part,
+    isAsDrawn: true,
+    dom: domTextWidth(span),
+    canvas: measurer.wordsWidth(text, statCaseStyle(part, font)),
+  };
+}
+
+/** Loads `font` for every text, waits for it to be drawn, then measures every case and stat part in the DOM and with the canvas measurer. */
+export async function measureFont(
+  root: HTMLElement,
+  font: FontId,
+  backend: CanvasBackend,
+  cases: readonly MeasureCase[],
+  wraps: readonly WrapCase[],
+  stats: readonly StatProbe[],
+): Promise<FontReport> {
   const fonts = browserFonts();
   if (fonts === null) throw new Error('No document.fonts');
-  await loadFont(fonts, font, sampleChars([...cases, ...wraps].map(({ probe }) => probe.text).join(' ')));
+  const parts = statCases(stats);
+  await loadFont(fonts, font, sampleChars([...[...cases, ...wraps].map(({ probe }) => probe.text), ...parts.map(({ text }) => text)].join(' ')));
   await document.fonts.ready;
   await nextFrame();
   await nextFrame();
 
-  const measurer = createCanvasMeasurer({ textWidth: browserTextWidth(backend) });
+  const measurer = createCanvasMeasurer({ textWidth: browserTextWidth(backend), tabular: readTabularWidths(font, domGlyphWidths()) });
   const started = performance.now();
   const canvasWidths = cases.map(({ probe, variant }) => measurer.wordsWidth(probe.text, caseStyle(probe, variant, font)));
   const canvasLines = wraps.map(({ probe, width }) => measurer.wrap(probe.text, caseStyle(probe, { kind: 'body' }, font), width).lines);
@@ -89,6 +123,7 @@ export async function measureFont(root: HTMLElement, font: FontId, backend: Canv
     dom: domLines(firstSpan(root, 'data-wrap', index)),
     canvas: canvasLines[index] ?? [],
   }));
+  const statResults = parts.map((part) => statResult(root, measurer, font, part));
   return {
     font,
     backend: canvasBackend(backend) ?? backend,
@@ -96,6 +131,8 @@ export async function measureFont(root: HTMLElement, font: FontId, backend: Canv
     asDrawn: summarizeWidths(widths.filter((result) => result.isAsDrawn && result.isV3)),
     variants: CASE_VARIANTS.map((variant) => ({ variant: variantLabel(variant), summary: summarizeWidths(widths.filter((result) => result.variant === variantLabel(variant))) })),
     wraps: summarizeWraps(wrapResults),
+    stats: summarizeWidths(statResults),
+    statParts: STAT_PARTS.map((part) => ({ part, summary: summarizeWidths(statResults.filter((result) => result.variant === part)) })),
     canvasMs,
   };
 }

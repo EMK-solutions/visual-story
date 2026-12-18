@@ -201,6 +201,8 @@ Callers:
 - **words**: the client rects of a `Range` over the text's span (one or more per line), divided by the drawn scale (`article.getBoundingClientRect().width / article.offsetWidth`), relative to the room's top left; grouped into lines;
 - **clipped**: what the browser hides: `max(span.scrollWidth − span.clientWidth, article.scrollWidth − article.clientWidth, 0)` and the same for heights (layout pixels; P1's D7 rule), which catches a one-line title cut with "…" even where the rects are cut too.
 
+*Changed in P5.4* ([P5-composites.md](./P5-composites.md), *Preview notes*): scroll overflow of the span, or of an element up to its article, counts only on an axis where that element's computed `overflow-x` / `overflow-y` clips (not `visible`); where nothing clips, a text overflows by how far its drawn lines reach past the article's own box (border box), no longer past the room. The tolerance stays 1 px. The rule below is P4's.
+
 **Finding the text.** `SlotFace` marks the outer span of each text with `data-text-kind`: `statement`, `title`, `caption`, `body` or `lane` (the kind it draws; a bare list point drawn as a caption is `caption`). The reader takes, under the viewer's main stage, every `article[data-element-id]` that holds a `[data-text-kind]`, whose computed `opacity` is above 0.01 and whose rect meets the stage frame's rect. Shape labels, chips, stats and card parts are not read (not on the measurer until P5).
 
 ```ts
@@ -256,7 +258,7 @@ export function driftSummary(drifts: readonly TextDrift[]): DriftSummary;
 export function sortDrifts(drifts: readonly TextDrift[]): TextDrift[];
 ```
 
-`textDrift`: `lines = drawnLines(rects, lineHeight)`; `wordsWidth = max(right − left)` (0 without lines); `wordsHeight = last.bottom − first.top` (0 without lines); `spillX = max(0, −min(left)) + max(0, max(right) − room.width)`; `spillY = max(0, −first.top) + max(0, last.bottom − room.height)` (both 0 without lines); `overflowX = max(spillX, clipped.x)`, `overflowY = max(spillY, clipped.y)`; `slack = max(0, room.width − wordsWidth)` when `overflowX <= DRIFT_TOLERANCE`, else 0; `fit = max(overflowX, overflowY) > DRIFT_TOLERANCE ? 'overflow' : 'fits'`. Values are not rounded.
+`textDrift` (P4's rule; the spill is measured against the article's box since P5.4, see above): `lines = drawnLines(rects, lineHeight)`; `wordsWidth = max(right − left)` (0 without lines); `wordsHeight = last.bottom − first.top` (0 without lines); `spillX = max(0, −min(left)) + max(0, max(right) − room.width)`; `spillY = max(0, −first.top) + max(0, last.bottom − room.height)` (both 0 without lines); `overflowX = max(spillX, clipped.x)`, `overflowY = max(spillY, clipped.y)`; `slack = max(0, room.width − wordsWidth)` when `overflowX <= DRIFT_TOLERANCE`, else 0; `fit = max(overflowX, overflowY) > DRIFT_TOLERANCE ? 'overflow' : 'fits'`. Values are not rounded.
 
 ```ts
 // apps/story/src/lib/measure/drift-dom.ts (browser only; not unit-tested for numbers: jsdom has no layout)

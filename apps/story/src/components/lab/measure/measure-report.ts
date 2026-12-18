@@ -1,6 +1,6 @@
 /** The numbers of the accuracy check and the Markdown report P3.4 pastes into the phase file. Pure. */
 import { FONT_CATALOGUE } from '@visual-flow/story-core';
-import type { FontId } from '@visual-flow/story-core';
+import type { FontId, StatTextKind } from '@visual-flow/story-core';
 import { collapseSpaces } from '@/lib/measure/canvas-measurer';
 import type { CanvasBackend } from '@/lib/measure/canvas-measurer';
 
@@ -42,6 +42,10 @@ export interface FontReport {
   /** Per variant label, in `CASE_VARIANTS` order. */
   variants: ReadonlyArray<{ variant: string; summary: WidthSummary }>;
   wraps: WrapSummary;
+  /** Every stat part (number, label) drawn by `StatFace`. */
+  stats: WidthSummary;
+  /** Per stat part, in `STAT_PARTS` order. */
+  statParts: ReadonlyArray<{ part: StatTextKind; summary: WidthSummary }>;
   /** Time of the canvas side of all width and wrap cases, cold cache. */
   canvasMs: number;
 }
@@ -83,14 +87,36 @@ const percent = (error: number): string => `${(error * 100).toFixed(3)}%`;
 const pixels = (value: number): string => value.toFixed(2);
 const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/\s/g, ' ');
 
+/** A stat column: `—` when no stat was measured. */
+const statCell = (stats: WidthSummary, value: string): string => (stats.count === 0 ? '—' : value);
+
 function summaryTable(reports: readonly FontReport[]): string[] {
   return [
-    '| Font | Backend | Cases | As drawn (v3): max | All: max | All: mean | Over 1% | Min canvas − DOM px | Canvas narrower by over 1 px | Wrap mismatches | Canvas ms |',
-    '|---|---|---|---|---|---|---|---|---|---|---|',
+    '| Font | Backend | Cases | As drawn (v3): max | All: max | All: mean | Over 1% | Min canvas − DOM px | Canvas narrower by over 1 px | Wrap mismatches | Stats: max error | Stats: narrower | Canvas ms |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
     ...reports.map(
       (r) =>
-        `| ${FONT_CATALOGUE[r.font].label} | ${r.backend} | ${r.all.count} | ${percent(r.asDrawn.maxError)} | ${percent(r.all.maxError)} | ${percent(r.all.meanError)} | ${r.all.over} | ${pixels(r.all.minSigned)} | ${r.all.narrower} | ${r.wraps.mismatches.length} | ${r.canvasMs.toFixed(1)} |`,
+        `| ${FONT_CATALOGUE[r.font].label} | ${r.backend} | ${r.all.count} | ${percent(r.asDrawn.maxError)} | ${percent(r.all.maxError)} | ${percent(r.all.meanError)} | ${r.all.over} | ${pixels(r.all.minSigned)} | ${r.all.narrower} | ${r.wraps.mismatches.length} | ${statCell(r.stats, percent(r.stats.maxError))} | ${statCell(r.stats, String(r.stats.narrower))} | ${r.canvasMs.toFixed(1)} |`,
     ),
+  ];
+}
+
+const worstRows = (worst: readonly WidthResult[]): string[] => worst.map((w) => `| ${cell(w.label)} | ${pixels(w.dom)} | ${pixels(w.canvas)} | ${percent(relativeError(w))} |`);
+
+/** Per stat part: count, max and mean error, cases narrower by over 1 px; then the worst stat cases. Nothing when no stat was measured. */
+function statsSection({ stats, statParts }: FontReport): string[] {
+  if (stats.count === 0) return [];
+  return [
+    '',
+    '#### Stats',
+    '',
+    '| Part | Cases | Max | Mean | Canvas narrower by over 1 px |',
+    '|---|---|---|---|---|',
+    ...statParts.map(({ part, summary }) => `| ${part} | ${summary.count} | ${percent(summary.maxError)} | ${percent(summary.meanError)} | ${summary.narrower} |`),
+    '',
+    '| Stat case | DOM px | Canvas px | Error |',
+    '|---|---|---|---|',
+    ...worstRows(stats.worst),
   ];
 }
 
@@ -106,15 +132,16 @@ function fontSection(report: FontReport): string[] {
     '',
     '| Case | DOM px | Canvas px | Error |',
     '|---|---|---|---|',
-    ...report.all.worst.map((w) => `| ${cell(w.label)} | ${pixels(w.dom)} | ${pixels(w.canvas)} | ${percent(relativeError(w))} |`),
+    ...worstRows(report.all.worst),
     '',
     ...(mismatches.length === 0
       ? ['Wrap mismatches: none']
       : ['| Case | Width | DOM lines | Canvas lines |', '|---|---|---|---|', ...mismatches.map((m) => `| ${cell(m.label)} | ${m.width} | ${cell(m.dom.join(' / '))} | ${cell(m.canvas.join(' / '))} |`)]),
+    ...statsSection(report),
   ];
 }
 
-/** The summary table of every report, then per report its variant table, its worst cases and its wrap mismatches. */
+/** The summary table of every report, then per report its variant table, its worst cases, its wrap mismatches and its stats. */
 export function markdownReport(reports: readonly FontReport[]): string {
   return [...summaryTable(reports), ...reports.flatMap(fontSection)].join('\n');
 }

@@ -1,24 +1,27 @@
 /**
  * The texts the accuracy check measures: every text of the twelve v3 stories as drawn and as every other kind and
- * weight, plus extra texts, and body line breaks at three widths. Pure. Text-and-fonts doc: `story/text-and-fonts.md`.
+ * weight, plus extra texts, and body line breaks at three widths; and the number and label of every stat. Pure. Text-and-fonts doc: `story/text-and-fonts.md`.
  */
-import { TWO_LINE_BOX, measureStyle, resolveWorldStates, textKindOf } from '@visual-flow/story-core';
-import type { FontId, LookWeight, MeasureStyle, SlotContent, TextKind, TextStyle } from '@visual-flow/story-core';
+import { TWO_LINE_BOX, measureStat, measureStyle, resolveWorldStates, statHeight, statText, textKindOf } from '@visual-flow/story-core';
+import type { FontId, LookWeight, MeasureStyle, SlotContent, StatContent, StatTextKind, TextKind, TextStyle } from '@visual-flow/story-core';
 import { FRAME_AREA_IDS, frameAreaStory } from '@/components/frame-area-demos';
 import type { FrameAreaId } from '@/components/frame-area-demos';
+
+/** The text kinds a probe is drawn as: the stats' kinds are not texts of `SlotFace`. */
+type ProbeKind = Exclude<TextKind, StatTextKind>;
 
 export interface MeasureProbe {
   source: FrameAreaId | 'extra';
   elementId: string;
   text: string;
-  kind: TextKind;
+  kind: ProbeKind;
   look?: LookWeight;
   /** Height of the box of ONE line (box kinds: the size follows it; fixed kinds ignore it). */
   box: number;
   lines?: 2;
 }
 export interface MeasureVariant {
-  kind: TextKind;
+  kind: ProbeKind;
   look?: LookWeight;
 }
 export interface MeasureCase {
@@ -123,9 +126,57 @@ export function caseStyle(probe: MeasureProbe, variant: MeasureVariant, font: Fo
 }
 
 /** What the stage's `SlotFace` is given for a text drawn as `kind`. */
-export function caseContent(probe: MeasureProbe, kind: TextKind): SlotContent {
+export function caseContent(probe: MeasureProbe, kind: ProbeKind): SlotContent {
   if (kind === 'lane') return { kind: 'lane', title: probe.text };
   if (kind === 'statement') return { kind: 'text', text: probe.text };
   const style: TextStyle = kind;
   return { kind: 'text', text: probe.text, style };
+}
+
+export interface StatProbe {
+  source: FrameAreaId | 'extra';
+  elementId: string;
+  content: StatContent;
+}
+
+const extraStat = (stat: Omit<StatContent, 'kind' | 'sizedBy' | 'label'> & { label?: string }): StatContent => ({ kind: 'stat', label: '', sizedBy: 'box', ...stat });
+
+/** Numbers and labels the v3 stats lack: long and short numbers, a decimal, ones only (the narrowest digit), Cyrillic. */
+export const EXTRA_STATS: readonly StatContent[] = [
+  extraStat({ value: 1234567, prefix: '$' }),
+  extraStat({ value: 0.5, decimals: 1, suffix: '%' }),
+  extraStat({ value: 1111, label: 'ones only' }),
+  extraStat({ value: 8080, suffix: ' px' }),
+  extraStat({ value: 42, label: 'Квартальный рост' }),
+];
+
+/** Only what the words of a stat depend on: no `width` and no `labelLines`, so each is measured on one line at its natural size. */
+function statWords({ value, label, prefix, suffix, decimals, sizedBy }: StatContent): StatContent {
+  return { kind: 'stat', value, label, sizedBy, ...(prefix !== undefined ? { prefix } : {}), ...(suffix !== undefined ? { suffix } : {}), ...(decimals !== undefined ? { decimals } : {}) };
+}
+
+/** Every stat that follows its box (`sizedBy: 'box'`) in the twelve v3 stories, then the extra stats. */
+export function statProbes(): StatProbe[] {
+  const stories = FRAME_AREA_IDS.flatMap((source) =>
+    frameAreaStory(source).story.elements.flatMap(({ id, content }) => (content.kind === 'stat' && content.sizedBy === 'box' ? [{ source, elementId: id, content: statWords(content) }] : [])),
+  );
+  const extras = EXTRA_STATS.map((content, index): StatProbe => ({ source: 'extra', elementId: `s${index + 1}`, content }));
+  return [...stories, ...extras];
+}
+
+export const STAT_PARTS = ['stat-number', 'stat-label'] as const satisfies readonly StatTextKind[];
+
+/** The words of one part: the number at its final value, or the label. */
+export function statPartText(content: StatContent, part: StatTextKind): string {
+  return part === 'stat-number' ? statText(content) : content.label;
+}
+
+/** The style the stage draws a part in at natural size, with no room (`{ slack: 1 }`), so a measurer gives the words. */
+export function statCaseStyle(part: StatTextKind, font: FontId): MeasureStyle {
+  return measureStyle(part, font, {}, { slack: 1 });
+}
+
+/** A box in which the stage draws a stat at natural size with one label line: its natural height, and twice its estimated width. */
+export function statProbeBox(content: StatContent): { width: number; height: number } {
+  return { width: 2 * measureStat(content).size.width, height: statHeight(content) };
 }

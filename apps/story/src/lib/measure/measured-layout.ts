@@ -24,8 +24,8 @@ export type MeasuredLayout =
   | { status: 'none' }
   /** The font's faces are loading: the estimate would only repeat the stored layout. */
   | { status: 'waiting'; font: FontId }
-  /** Laid out here; `faults` are the checks of `assembleFreeStory`, shown, never blocking. */
-  | { status: 'ready'; font: FontId; project: Project; faults: string[]; boxes: TextBoxChanges; ms: number }
+  /** Laid out here with `measurer`; `faults` are the checks of `assembleFreeStory`, shown, never blocking. */
+  | { status: 'ready'; font: FontId; measurer: TextMeasurer; project: Project; faults: string[]; boxes: TextBoxChanges; ms: number }
   /** The answer did not assemble here; the stored layout is drawn. */
   | { status: 'failed'; font: FontId; faults: string[]; ms: number };
 
@@ -62,9 +62,12 @@ const BOX_FIELDS = ['x', 'y', 'width', 'height'] as const;
 const boxChanged = (a: ElementState, b: ElementState | undefined): boolean =>
   b === undefined || BOX_FIELDS.some((field) => Math.abs(a[field] - b[field]) >= BOX_CHANGE);
 
-/** Text and lane boxes of `before`'s key snapshots compared with the same snapshot of `after` (world boxes). */
+/** The kinds whose boxes hold measured words: texts, lanes and stats. */
+const MEASURED_KINDS: ReadonlySet<string> = new Set(['text', 'lane', 'stat']);
+
+/** Text, lane and stat boxes of `before`'s key snapshots compared with the same snapshot of `after` (world boxes). */
 export function textBoxChanges(before: Project, after: Project): TextBoxChanges {
-  const textIds = before.story.elements.filter((element) => element.content.kind === 'text' || element.content.kind === 'lane').map((element) => element.id);
+  const textIds = before.story.elements.filter((element) => MEASURED_KINDS.has(element.content.kind)).map((element) => element.id);
   const changes: TextBoxChanges = { texts: 0, changed: 0, ids: [] };
   for (const snapshot of before.story.snapshots) {
     if ((snapshot.kind ?? 'key') !== 'key') continue;
@@ -101,5 +104,5 @@ export function assembleMeasured(
   }
   const ms = performance.now() - started;
   if (result.project === null) return { status: 'failed', font, faults: result.faults, ms };
-  return { status: 'ready', font, project: result.project, faults: result.faults, boxes: textBoxChanges(stored, result.project), ms };
+  return { status: 'ready', font, measurer, project: result.project, faults: result.faults, boxes: textBoxChanges(stored, result.project), ms };
 }

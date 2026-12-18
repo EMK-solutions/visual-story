@@ -132,7 +132,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const specs = arrange.specs;
   const base = (shown?: ReadonlySet<string>): Record<string, ElementState> => (area ? { ...states, ...withExplicitBoxes(states, area.boxes(shown)) } : states);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring)), places, elements, area?.compact, measuring)),
+    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring)), places, elements, area?.compact, measuring), undefined, undefined, undefined, measuring),
     ...area?.drawn.states,
   });
   const whole = picture();
@@ -185,7 +185,7 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring } 
   const versioned = withVersions(read, scene);
   const { versions } = versioned;
   // G12: numbers one entry sets side by side take one natural width, so they have one type size.
-  const expanded = { ...versioned.expanded, elements: withSharedStatWidths(versioned.expanded.elements, list(scene.snapshots)) };
+  const expanded = { ...versioned.expanded, elements: withSharedStatWidths(versioned.expanded.elements, list(scene.snapshots), measuring) };
   const { elements } = expanded;
   const faults = [...versions.faults];
   const known = new Set(elements.map((element) => element.id));

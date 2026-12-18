@@ -7,7 +7,7 @@ import type { CanvasBackend } from '@/lib/measure/canvas-measurer';
 import { measureFont } from './dom-measure';
 import { MeasureControls } from './MeasureControls';
 import { MeasureProbes } from './MeasureProbes';
-import { measureCases, referenceProbes, wrapCases } from './measure-probes';
+import { measureCases, referenceProbes, statProbes, wrapCases } from './measure-probes';
 import { markdownReport } from './measure-report';
 import type { FontReport } from './measure-report';
 
@@ -16,7 +16,7 @@ interface Run {
   reports: FontReport[];
 }
 
-/** The accuracy check: every text of the v3 stories measured in the DOM and on a canvas, and a Markdown report of the differences. */
+/** The accuracy check: every text and stat of the v3 stories measured in the DOM and on a canvas, and a Markdown report of the differences. */
 export function MeasureCheck() {
   const [font, setFont] = useState<FontId>('inter');
   const [backend, setBackend] = useState<CanvasBackend>('offscreen');
@@ -26,13 +26,14 @@ export function MeasureCheck() {
   const probes = useMemo(() => referenceProbes(), []);
   const cases = useMemo(() => measureCases(probes), [probes]);
   const wraps = useMemo(() => wrapCases(probes), [probes]);
+  const stats = useMemo(() => statProbes(), []);
   const head = run?.queue[0];
 
   useEffect(() => {
     if (head === undefined) return;
     let isCurrent = true;
     const root = probesRef.current;
-    (root ? measureFont(root, head, backend, cases, wraps) : Promise.reject(new Error('No probe area'))).then(
+    (root ? measureFont(root, head, backend, cases, wraps, stats) : Promise.reject(new Error('No probe area'))).then(
       (report) => {
         if (isCurrent) setRun((previous) => previous && { queue: previous.queue.slice(1), reports: [...previous.reports, report] });
       },
@@ -45,7 +46,7 @@ export function MeasureCheck() {
     return () => {
       isCurrent = false;
     };
-  }, [head, backend, cases, wraps]);
+  }, [head, backend, cases, wraps, stats]);
 
   const start = (queue: FontId[]) => {
     setError(null);
@@ -61,7 +62,7 @@ export function MeasureCheck() {
       <p data-testid="measure-status">{status}</p>
       {run && run.reports.length > 0 ? <pre data-testid="measure-report" className="overflow-auto rounded border bg-slate-50 p-3 text-xs">{markdownReport(run.reports)}</pre> : null}
       <div ref={probesRef}>
-        <MeasureProbes font={head ?? font} cases={cases} wraps={wraps} />
+        <MeasureProbes font={head ?? font} cases={cases} wraps={wraps} stats={stats} />
       </div>
     </main>
   );

@@ -10,7 +10,7 @@ import { splitLines } from './letters';
 import { legendSize, mapLayout, mapSize, regionBox, regionLayout } from './map-layout';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
-import { TWO_LINE_BOX, type LookWeight } from '../text-styles';
+import { TWO_LINE_BOX, textKindOf, type LookWeight } from '../text-styles';
 import { ESTIMATE_MEASURING, STATEMENT_PADDING, letterWidth, measuredSize, measuredWidth, textWidth, type Measuring } from '../measure';
 
 export { displayName, elementTitle, iconShapeOf, partId, textAlignOf } from './element-parts';
@@ -38,7 +38,7 @@ const CARD_END = 24;
 const FLAG_SIZE = { width: 140, height: 52 };
 /** Room under the words of an `icon-top` card, below its last part. */
 const ICON_TOP_MARGIN = 28;
-/** Natural sizes of styled text, as a card part or a list row. */
+/** Natural sizes of styled text, as a card part or a list row: a `body`'s whatever its words (until P6), the least of a `title` and a `caption`. */
 const TEXT_STYLE_SIZES: Record<TextStyle, Size> = {
   title: { width: 560, height: LABEL_HEIGHT },
   caption: { width: 560, height: CAPTION_HEIGHT },
@@ -68,12 +68,8 @@ export interface CompositeLayout {
  */
 export function naturalSize(element: Element, elements: readonly Element[], measuring: Measuring = ESTIMATE_MEASURING): Size {
   const { content } = element;
-  if (content.kind === 'text' && content.style) {
-    const { width, height } = TEXT_STYLE_SIZES[content.style];
-    return { width, height: height * boxLines(content) };
-  }
-  if (content.kind === 'text') return measuredStatement(content.text, content.lines === 2 ? 2 : 1, element.look?.weight, measuring);
-  if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content).size;
+  if (content.kind === 'text') return textNaturalSize(content, element.look?.weight, measuring);
+  if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content, measuring).size;
   if (content.kind === 'map') return mapSize(content);
   if (content.kind === 'legend') return legendSize(element, elements);
   if (content.kind === 'map-region') {
@@ -82,10 +78,28 @@ export function naturalSize(element: Element, elements: readonly Element[], meas
   }
   const children = childrenOf(elements, element.id);
   if (!canHaveChildren(element.content) || children.length === 0) return kindSpec(element.content.kind).baseSize;
-  return compositeLayout(element, elements).size;
+  return compositeLayout(element, elements, undefined, measuring).size;
 }
 
-/** A statement's natural size by the measurer: split over two lines, or `statementSize` on one. Composites never pass a measurer, so they stay on the estimate. */
+type TextContent = Extract<Element['content'], { kind: 'text' }>;
+
+/**
+ * A text's natural size. A `body` keeps its fixed size (until P6); a `title` or a `caption` is at least as wide as its
+ * measured words and never narrower than its fixed width (the estimate gives that width: rule `{ fixed }`). A style the
+ * engine does not know (from untyped input) is sized as a statement; validation reports it.
+ */
+function textNaturalSize(content: TextContent, look: LookWeight | undefined, measuring: Measuring): Size {
+  const kind = textKindOf(content);
+  const lines = content.lines === 2 ? 2 : 1;
+  if (kind === 'statement') return measuredStatement(content.text, lines, look, measuring);
+  const base = TEXT_STYLE_SIZES[kind];
+  const height = base.height * boxLines(content);
+  if (kind === 'body') return { width: base.width, height };
+  const words = measuredSize(measuring, content.text, kind, base.height, lines, look, { fixed: base.width });
+  return { width: Math.max(base.width, words.width), height };
+}
+
+/** A statement's natural size by the measurer: split over two lines, or `statementSize` on one. */
 function measuredStatement(text: string, lines: 1 | 2, look: LookWeight | undefined, measuring: Measuring): Size {
   const base = kindSpec('text').baseSize;
   if (lines === 2) return measuredSize(measuring, text, 'statement', base.height, 2, look);
@@ -112,24 +126,29 @@ export function textSize(text: string, height: number, lines: 1 | 2 = 1, split: 
 const boxLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? TWO_LINE_BOX : 1);
 
 /** A composite's natural size and the boxes of its children inside it. */
-export function compositeLayout(parent: Element, elements: readonly Element[], width?: number): CompositeLayout {
+export function compositeLayout(parent: Element, elements: readonly Element[], width?: number, measuring: Measuring = ESTIMATE_MEASURING): CompositeLayout {
   if (parent.content.kind === 'map') return mapLayout(parent, elements);
   if (parent.content.kind === 'map-region') return regionLayout(parent, elements);
   const children = childrenOf(elements, parent.id);
-  if (parent.content.kind === 'card') return cardLayout(parent.content.variant, parent, children, width);
-  if (parent.content.kind === 'list' && parent.content.surface === 'none') return bareListLayout(children, parent.content.titleId, elements);
-  if (parent.content.kind === 'list') return listLayout(children, parent.content.titleId, elements);
-  return groupLayout(children, parent.content.kind === 'group' ? parent.content : { kind: 'group' }, elements);
+  if (parent.content.kind === 'card') return cardLayout(parent.content.variant, parent, children, width, measuring);
+  if (parent.content.kind === 'list' && parent.content.surface === 'none') return bareListLayout(children, parent.content.titleId, elements, measuring);
+  if (parent.content.kind === 'list') return listLayout(children, parent.content.titleId, elements, measuring);
+  return groupLayout(children, parent.content.kind === 'group' ? parent.content : { kind: 'group' }, elements, measuring);
+}
+
+/** The box of a text child whose one line is `height` high, by the measurer (`textSize` under the estimate). */
+function childTextSize(child: Element, content: TextContent, height: number, lines: 1 | 2 | undefined, measuring: Measuring): Size {
+  return measuredSize(measuring, content.text, textKindOf(content), height, lines, child.look?.weight);
 }
 
 type GroupContent = Extract<Element['content'], { kind: 'group' }>;
 
-function groupLayout(children: readonly Element[], group: GroupContent, elements: readonly Element[]): CompositeLayout {
+function groupLayout(children: readonly Element[], group: GroupContent, elements: readonly Element[], measuring: Measuring): CompositeLayout {
   const layout: GroupLayout = group.layout ?? 'column';
   const title = children.find((child) => child.id === group.titleId);
   const icon = children.find((child) => child.id === group.iconId);
   const body = children.filter((child) => child !== title && child !== icon);
-  const sizes = body.map((child) => naturalSize(child, elements));
+  const sizes = body.map((child) => naturalSize(child, elements, measuring));
   const columns = groupColumns(body.length, layout);
   const rows = Math.max(Math.ceil(body.length / columns), body.length > 0 ? 1 : 0);
   const cellWidth = Math.max(0, ...sizes.map((size) => size.width));
@@ -142,7 +161,7 @@ function groupLayout(children: readonly Element[], group: GroupContent, elements
   const natural = GROUP_PADDING * 2 + band + bodyHeight;
   const size = { width: innerWidth + GROUP_PADDING * 2, height: body.length === 0 ? Math.max(natural, group.height ?? 0) : natural };
   const boxes: Record<string, Box> = {};
-  if (title) Object.assign(boxes, headerBoxes(title, icon, { x: GROUP_PADDING, y: GROUP_PADDING + (size.height - natural) / 2, width: innerWidth, height: titleHeight }));
+  if (title) Object.assign(boxes, headerBoxes(title, icon, { x: GROUP_PADDING, y: GROUP_PADDING + (size.height - natural) / 2, width: innerWidth, height: titleHeight }, measuring));
   if (body.length > 0) {
     const grid: FrameLayout = {
       display: 'grid',
@@ -171,10 +190,10 @@ function cardInCell(child: Element, natural: Size, cell: Box): Box {
 }
 
 /** A group's title, centred in its band, with the icon right before its words. */
-function headerBoxes(title: Element, icon: Element | undefined, band: Box): Record<string, Box> {
+function headerBoxes(title: Element, icon: Element | undefined, band: Box, measuring: Measuring): Record<string, Box> {
   if (!icon) return { [title.id]: band };
   const beside = GROUP_ICON + GROUP_ICON_GAP;
-  const words = title.content.kind === 'text' ? textSize(title.content.text, TITLE_BAND, title.content.lines).width : band.width;
+  const words = title.content.kind === 'text' ? childTextSize(title, title.content, TITLE_BAND, title.content.lines, measuring).width : band.width;
   const width = Math.min(words, band.width - beside);
   const x = band.x + (band.width - beside - width) / 2;
   return { [icon.id]: { x, y: band.y + (band.height - GROUP_ICON) / 2, width: GROUP_ICON, height: GROUP_ICON }, [title.id]: { ...band, x: x + beside, width } };
@@ -200,10 +219,10 @@ const groupColumns = (count: number, layout: GroupLayout): number =>
   layout === 'column' ? 1 : layout === 'row' ? Math.max(count, 1) : Math.max(Math.ceil(Math.sqrt(count)), 1);
 
 /** A list: the title band, then each row at its natural height, all as wide as the widest. */
-function listLayout(children: readonly Element[], titleId: string | undefined, elements: readonly Element[]): CompositeLayout {
+function listLayout(children: readonly Element[], titleId: string | undefined, elements: readonly Element[], measuring: Measuring): CompositeLayout {
   const title = children.find((child) => child.id === titleId);
   const rows = children.filter((child) => child !== title);
-  const sizes = rows.map((row) => naturalSize(row, elements));
+  const sizes = rows.map((row) => naturalSize(row, elements, measuring));
   const innerWidth = Math.max(LIST_MIN_WIDTH - GROUP_PADDING * 2, ...sizes.map((size) => size.width));
   const boxes: Record<string, Box> = {};
   let y = GROUP_PADDING;
@@ -230,7 +249,7 @@ function listLayout(children: readonly Element[], titleId: string | undefined, e
  * row of a list as wide as its widest row) keeps its icon round: the title takes
  * the extra width and the flag stays at the right end.
  */
-function cardLayout(variant: CardVariant | undefined, card: Element, children: readonly Element[], width?: number): CompositeLayout {
+function cardLayout(variant: CardVariant | undefined, card: Element, children: readonly Element[], width: number | undefined, measuring: Measuring): CompositeLayout {
   const content = card.content.kind === 'card' ? card.content : null;
   const present = (id: string | undefined): string | undefined => (id && children.some((child) => child.id === id) ? id : undefined);
   const iconId = present(content?.iconId);
@@ -316,7 +335,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
     case 'stop':
       return stopLayout(card, children, width);
     case 'text':
-      return textCardLayout(card, children);
+      return textCardLayout(card, children, measuring);
   }
 }
 
@@ -325,7 +344,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
  * content says a `height`): the label as large as on a card, the caption under it.
  * Until then the card is as large as its label, which is drawn as a loose text.
  */
-function textCardLayout(card: Element, children: readonly Element[]): CompositeLayout {
+function textCardLayout(card: Element, children: readonly Element[], measuring: Measuring): CompositeLayout {
   const content = card.content.kind === 'card' ? card.content : undefined;
   const title = children.find(({ id }) => id === content?.titleId);
   const caption = children.find(({ id }) => id === content?.captionId);
@@ -334,11 +353,11 @@ function textCardLayout(card: Element, children: readonly Element[]): CompositeL
   if (title?.content.kind !== 'text') throw new Error(`"${card.id}": a card of the variant "text" needs a title`);
   const { text, style, lines } = title.content;
   if (!caption && !flag && !badge && content?.height === undefined) {
-    const size = textSize(text, style === 'title' ? LABEL_HEIGHT : kindSpec('text').baseSize.height, lines);
+    const size = childTextSize(title, title.content, style === 'title' ? LABEL_HEIGHT : kindSpec('text').baseSize.height, lines, measuring);
     return { size, boxes: { [title.id]: { x: 0, y: 0, ...size } } };
   }
-  const label = textSize(text, LABEL_HEIGHT, lines);
-  const below = caption?.content.kind === 'text' ? textSize(caption.content.text, CAPTION_HEIGHT, content?.isCaptionOneLine ? 1 : caption.content.lines) : { width: 0, height: 0 };
+  const label = childTextSize(title, title.content, LABEL_HEIGHT, lines, measuring);
+  const below = caption?.content.kind === 'text' ? childTextSize(caption, caption.content, CAPTION_HEIGHT, content?.isCaptionOneLine ? 1 : caption.content.lines, measuring) : { width: 0, height: 0 };
   // Its type follows a box for two lines also where it has one.
   const spare = content?.isCaptionOneLine ? CAPTION_HEIGHT * boxLines(caption?.content) - below.height : 0;
   // Its `width` is the whole of it, with the room of a chip at the right end.
@@ -365,9 +384,9 @@ function textCardLayout(card: Element, children: readonly Element[]): CompositeL
  * natural size, so it looks the same in every still and at every size. `gone`: what
  * its own parent is laid out without, which decides the width it gets there.
  */
-export function childLayout(parent: Element, elements: readonly Element[], held?: ReadonlySet<string>, gone: ReadonlySet<string> = NONE_HELD): Record<string, ElementState> {
+export function childLayout(parent: Element, elements: readonly Element[], held?: ReadonlySet<string>, gone: ReadonlySet<string> = NONE_HELD, measuring: Measuring = ESTIMATE_MEASURING): Record<string, ElementState> {
   const laid = held ? withoutHeld(parent, elements, held) : elements;
-  const { size, boxes } = compositeLayout(parent, laid, assignedWidth(parent, gone.size > 0 ? elements.filter(({ id }) => !gone.has(id)) : elements));
+  const { size, boxes } = compositeLayout(parent, laid, assignedWidth(parent, gone.size > 0 ? elements.filter(({ id }) => !gone.has(id)) : elements, measuring), measuring);
   const whole = { x: 0, y: 0, width: size.width, height: size.height };
   const relative: Record<string, ElementState> = {};
   for (const [id, box] of Object.entries(boxes)) relative[id] = toRelative({ ...box, opacity: 1 }, whole);
@@ -378,12 +397,12 @@ export function childLayout(parent: Element, elements: readonly Element[], held?
  * The width a nested composite is drawn at, scaled to its natural height: the
  * box its own parent gives it (a list stretches its rows to one width).
  */
-function assignedWidth(element: Element, elements: readonly Element[]): number | undefined {
+function assignedWidth(element: Element, elements: readonly Element[], measuring: Measuring): number | undefined {
   const parent = element.parentId ? elements.find((item) => item.id === element.parentId) : undefined;
   if (!parent) return undefined;
-  const box = compositeLayout(parent, elements).boxes[element.id];
+  const box = compositeLayout(parent, elements, undefined, measuring).boxes[element.id];
   if (!box || box.height <= 0) return undefined;
-  return (box.width * naturalSize(element, elements).height) / box.height;
+  return (box.width * naturalSize(element, elements, measuring).height) / box.height;
 }
 
 /**
@@ -397,13 +416,14 @@ export function withChildren(
   held: ReadonlySet<string> = NONE_HELD,
   rooms: Readonly<Record<string, BoxRoom>> = {},
   gone: ReadonlySet<string> = NONE_HELD,
+  measuring: Measuring = ESTIMATE_MEASURING,
 ): Record<string, ElementState> {
   if (!elements.some((element) => element.parentId != null)) return states;
   const next = { ...states };
   for (const parent of parentOrder(elements)) {
     if (!next[parent.id] || childrenOf(elements, parent.id).length === 0) continue;
     const room = rooms[parent.id];
-    const layout = childLayout(parent, elements, room === 'shown' ? held : gone, gone);
+    const layout = childLayout(parent, elements, room === 'shown' ? held : gone, gone, measuring);
     for (const [id, box] of Object.entries(layout)) {
       const own = next[id];
       // A box's children follow its room in every new still, unless a verb took one out of it.

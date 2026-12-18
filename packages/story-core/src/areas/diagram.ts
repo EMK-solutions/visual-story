@@ -1,3 +1,4 @@
+import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
@@ -110,15 +111,17 @@ interface DiagramInput {
   unit: number;
   where: string;
   leafName: string;
+  /** What the items' words are measured with (omitted: the estimate). Panels keep their own size. */
+  measuring?: Measuring;
 }
 
 /** What spec v2's layouts need to know of each id: a panel its own size, any other element what `itemSpec` measures. */
-function specsOf(ids: readonly string[], { elements, sizes, unit }: DiagramInput): Record<string, ItemSpec> {
+function specsOf(ids: readonly string[], { elements, sizes, unit, measuring }: DiagramInput): Record<string, ItemSpec> {
   const draft = startStory({ id: 'diagram', elements: [...elements] });
   return Object.fromEntries(
     ids.map((id) => {
       const size = sizes.get(id);
-      const spec: ItemSpec = size ? { size: { width: size.width * unit, height: size.height * unit }, min: PANEL_MIN, name: id } : itemSpec(draft, id, 'whole', unit);
+      const spec: ItemSpec = size ? { size: { width: size.width * unit, height: size.height * unit }, min: PANEL_MIN, name: id } : itemSpec(draft, id, 'whole', unit, measuring ?? ESTIMATE_MEASURING);
       return [id, spec];
     }),
   );

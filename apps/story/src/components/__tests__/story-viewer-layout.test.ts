@@ -4,6 +4,8 @@ import path from 'node:path';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createCanvasMeasurer } from '@/lib/measure/canvas-measurer';
+import { assembleMeasured, layoutSourceOf } from '@/lib/measure/measured-layout';
 import { StoryViewer } from '../StoryViewer';
 import { frameAreaStory } from '../frame-area-demos';
 
@@ -126,6 +128,52 @@ describe('the layout switch in the viewer', () => {
     render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES, layoutAnswer: answer }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Project font' }), { target: { value: 'lora' } });
     expect(await screen.findByText(/^Measured here in Lora:/)).toBeTruthy();
+  });
+});
+
+describe('stats in the shown layout', () => {
+  /** The type size of the first stat number on the main stage, on the first key frame that shows one. */
+  function statSize(): string | undefined {
+    for (let index = 0; index < railItems().length; index += 1) {
+      pickFrame(index);
+      const number = screen.getAllByTestId('stage')[0]?.querySelector<HTMLElement>('[data-text-kind="stat-number"]');
+      if (number) return number.style.fontSize;
+    }
+    return undefined;
+  }
+
+  it('fits the numbers with the measurer of the measured layout, and with the estimate when stored', async () => {
+    stubFonts(true);
+    const quarterly = frameAreaStory('fa-quarterly-results');
+    const quarterlyAnswer: unknown = JSON.parse(await readFile(path.join(process.cwd(), 'frame-areas', 'fa-quarterly-results.answer.json'), 'utf8'));
+    render(createElement(StoryViewer, { project: quarterly, frames: FRAMES, layoutAnswer: quarterlyAnswer }));
+    expect(group().dataset.shown).toBe('measured');
+    const measured = statSize();
+    expect(measured).toBeDefined();
+    fireEvent.click(button('Stored'));
+    expect(group().dataset.shown).toBe('stored');
+    const stored = statSize();
+    expect(stored).toBeDefined();
+    expect(measured).not.toBe(stored);
+  });
+
+  it("fits them with the measured layout's measurer, not only in its boxes", async () => {
+    stubFonts(true);
+    const quarterly = frameAreaStory('fa-quarterly-results');
+    const quarterlyAnswer: unknown = JSON.parse(await readFile(path.join(process.cwd(), 'frame-areas', 'fa-quarterly-results.answer.json'), 'utf8'));
+    // The same measured project (jsdom has no layout: the hook's canvas measurer has no tabular table either), drawn by a viewer without an answer: its stage fits stats with the estimate.
+    const source = layoutSourceOf(quarterly, quarterlyAnswer);
+    const layout = source && assembleMeasured(source, quarterly, createCanvasMeasurer(), 'inter');
+    if (layout?.status !== 'ready') throw new Error('the answer did not assemble');
+    const view = render(createElement(StoryViewer, { project: layout.project, frames: FRAMES }));
+    const onTheEstimate = statSize();
+    view.unmount();
+    render(createElement(StoryViewer, { project: quarterly, frames: FRAMES, layoutAnswer: quarterlyAnswer }));
+    expect(group().dataset.shown).toBe('measured');
+    const measured = statSize();
+    expect(onTheEstimate).toBeDefined();
+    expect(measured).toBeDefined();
+    expect(measured).not.toBe(onTheEstimate);
   });
 });
 

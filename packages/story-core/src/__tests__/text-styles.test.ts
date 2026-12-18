@@ -30,11 +30,13 @@ describe('TEXT_STYLES', () => {
   });
 
   it.each([
-    ['statement', { size: 'box', weight: 650, hasLookWeight: true, letterSpacing: 0, lineHeight: 1.15, descenders: 0, inset: 0, oneLine: 'wrap' }],
-    ['title', { size: 'box', weight: 700, hasLookWeight: true, letterSpacing: 0, lineHeight: 1.15, descenders: 0.12, inset: 0, oneLine: 'nowrap' }],
-    ['caption', { size: 'box', weight: 500, hasLookWeight: true, letterSpacing: 0, lineHeight: 1.15, descenders: 0.12, inset: 0, oneLine: 'nowrap' }],
-    ['body', { size: 30, weight: 400, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.35, descenders: 0, inset: 0, oneLine: 'wrap' }],
-    ['lane', { size: 40, weight: 650, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.2, descenders: 0, inset: 36, oneLine: 'wrap' }],
+    ['statement', { size: 'box', weight: 650, hasLookWeight: true, letterSpacing: 0, lineHeight: 1.15, descenders: 0, inset: 0, oneLine: 'wrap', numerals: 'proportional' }],
+    ['title', { size: 'box', weight: 700, hasLookWeight: true, letterSpacing: 0, lineHeight: 1.15, descenders: 0.12, inset: 0, oneLine: 'nowrap', numerals: 'proportional' }],
+    ['caption', { size: 'box', weight: 500, hasLookWeight: true, letterSpacing: 0, lineHeight: 1.15, descenders: 0.12, inset: 0, oneLine: 'nowrap', numerals: 'proportional' }],
+    ['body', { size: 30, weight: 400, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.35, descenders: 0, inset: 0, oneLine: 'wrap', numerals: 'proportional' }],
+    ['lane', { size: 40, weight: 650, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.2, descenders: 0, inset: 36, oneLine: 'wrap', numerals: 'proportional' }],
+    ['stat-number', { size: 150, weight: 750, hasLookWeight: false, letterSpacing: 0, lineHeight: 1, descenders: 0, inset: 0, oneLine: 'nowrap', numerals: 'tabular' }],
+    ['stat-label', { size: 56, weight: 600, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.15, descenders: 0, inset: 0, oneLine: 'nowrap', numerals: 'proportional' }],
   ] as const)('draws %s as the stage does', (kind, row) => {
     expect(TEXT_STYLES[kind]).toEqual(row);
   });
@@ -83,5 +85,11 @@ describe('textKindOf', () => {
     expect(textKindOf(unchecked('heading'))).toBe('statement');
     expect(textKindOf(unchecked(''))).toBe('statement');
     expect(textKindOf(unchecked(3))).toBe('statement');
+  });
+
+  it('never returns a stat kind', () => {
+    const unchecked = (style: unknown) => JSON.parse(JSON.stringify({ style })) as Parameters<typeof textKindOf>[0];
+    expect(textKindOf(unchecked('stat-number'))).toBe('statement');
+    expect(textKindOf(unchecked('stat-label'))).toBe('statement');
   });
 });

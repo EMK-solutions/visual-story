@@ -17,14 +17,16 @@ import { lineEms, splitLines } from './verbs/letters';
  * - `glyphs`: `textWidth`: letters × an average glyph, with room on both sides, rounded up;
  * - `letters`: the larger of `glyphs` and the letter table with 4% slack, rounded up (`letterWidth`);
  * - `{ slack }`: the letter table × the font size × `slack`, no room, not rounded. With `font: 'box'` the font size is
- *   `textFont(box)` whatever the kind (a fixed `body` too), as the old checks measured every text at its box's font.
+ *   `textFont(box)` whatever the kind (a fixed `body` too), as the old checks measured every text at its box's font;
+ * - `{ fixed }`: `fixed`, whatever the words: a natural size the estimate never measured (a styled text's 560). Room as
+ *   `glyphs` and `letters`, so a real measurer gives the words with `STATEMENT_PADDING × box` beside them.
  *
  * `slack` is the estimate's own allowance for its letter table, never room a layout wants: a real measurer ignores it
  * and gives the words alone (`room` 0). Room a layout wants beside the words with every measurer is either `room`
  * (rules `glyphs` and `letters`: `STATEMENT_PADDING × box`) or a factor the caller applies to `lineWidth`'s answer
  * (the compact look: `slack: 1`, then × 1.08), so the estimate's number stays the same and a real measurer keeps the room.
  */
-export type EstimateRule = 'glyphs' | 'letters' | { slack: number; font?: 'box' };
+export type EstimateRule = 'glyphs' | 'letters' | { slack: number; font?: 'box' } | { fixed: number };
 
 /** A text style resolved for one text: what a measurer needs. Design pixels. */
 export interface MeasureStyle {
@@ -38,13 +40,15 @@ export interface MeasureStyle {
   letterSpacing: number;
   /** A multiple of `size`. */
   lineHeight: number;
+  /** How digits are drawn (the row's): a real measurer counts every digit of a `tabular` style as wide. The estimate ignores it. */
+  numerals: TextStyleRow['numerals'];
   /** For the estimate only: the height of the box of one line that the size follows (fixed kinds: `size × lineHeight`). */
   box: number;
   /** For the estimate only. */
   estimate: EstimateRule;
   /**
    * Design px the box of one line needs beside the words, both sides together: `STATEMENT_PADDING × box` under the
-   * rules `glyphs` and `letters`, 0 under `{ slack }`. The estimate's formulas already hold it and ignore this field;
+   * rules `glyphs`, `letters` and `{ fixed }`, 0 under `{ slack }`. The estimate's formulas already hold it and ignore this field;
    * a real measurer adds it in `lineWidth`, never in `wrap`.
    */
   room: number;
@@ -106,9 +110,10 @@ export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; l
     weight: drawnWeight(FONT_CATALOGUE[id], textWeight(kind, at.look)),
     letterSpacing: row.letterSpacing,
     lineHeight: row.lineHeight,
+    numerals: row.numerals,
     box,
     estimate,
-    room: estimate === 'glyphs' || estimate === 'letters' ? STATEMENT_PADDING * box : 0,
+    room: typeof estimate === 'string' || 'fixed' in estimate ? STATEMENT_PADDING * box : 0,
   };
 }
 
@@ -117,6 +122,7 @@ function estimateWidth(text: string, style: MeasureStyle): number {
   const rule = style.estimate;
   if (rule === 'glyphs') return textWidth(text, style.box);
   if (rule === 'letters') return letterWidth(text, style.box);
+  if ('fixed' in rule) return rule.fixed;
   return lineEms(text) * (rule.font === 'box' ? textFont(style.box) : style.size) * rule.slack;
 }
 
@@ -139,9 +145,9 @@ export function measuredWidth(measuring: Measuring, text: string, kind: TextKind
   return measuring.measurer.lineWidth(text, measureStyle(kind, measuring.font, { box, look }, 'glyphs'));
 }
 
-/** The box of a text whose one line is `box` high, on one line or split over two: what `textSize(text, box, lines)` gives under the estimate (rule `letters`). */
-export function measuredSize(measuring: Measuring, text: string, kind: TextKind, box: number, lines: 1 | 2 = 1, look?: LookWeight): Size {
-  const style = measureStyle(kind, measuring.font, { box, look }, 'letters');
+/** The box of a text whose one line is `box` high, on one line or split over two: what `textSize(text, box, lines)` gives under the estimate (rule `letters`, the default). */
+export function measuredSize(measuring: Measuring, text: string, kind: TextKind, box: number, lines: 1 | 2 = 1, look?: LookWeight, estimate: EstimateRule = 'letters'): Size {
+  const style = measureStyle(kind, measuring.font, { box, look }, estimate);
   const widthOf = (line: string): number => measuring.measurer.lineWidth(line, style);
   if (lines === 1) return { width: widthOf(text), height: box };
   return { width: Math.max(...splitLines(text, widthOf).map(widthOf)), height: box * TWO_LINE_BOX };
