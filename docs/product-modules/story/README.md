@@ -55,6 +55,14 @@ Each version of a story (v1, the demo; v2, the mixed-mode file of a use case) is
 
 The source of the list is `apps/story/src/components/story-sections.ts`.
 
+**The left panel** of the player and of the pattern gallery has two levels, and both open and close on a click of the heading:
+
+- Sections are closed at first. A closed section that holds the current story names it.
+- Groups inside a section are closed at first too. The only group of a section starts open. In the player, a section whose one group has no title shows its stories with no group heading.
+- The group that holds the current story (in the gallery, the chosen pattern, also from `?pattern=`) starts open, and opens when the current one moves into it. Closed again by hand, its heading names it.
+
+The key frames page has no left panel: its filters are above the frames.
+
 The pattern gallery (`/lab/gallery`) and the key frames page (`/review/frames`) use the same six sections (`apps/story/src/lib/sections.ts`). A gallery pattern's section comes from its group or its `section` field (`apps/story/src/lib/gallery-sections.ts`). In key frames every story has a *Section* and a *Group*, and a gallery version built from layout presets (a `.spec.md` or a `v3-…` draft) is in *Static-slide presets*.
 
 Topics, Topic details, the swap pair, Chapters, and Launch review open in the slide editor at `http://localhost:3000/en/slide-editor`. The previous deck is at `http://localhost:3000/en/slide-editor-old`.
@@ -66,7 +74,7 @@ Topics, Topic details, the swap pair, Chapters, and Launch review open in the sl
 | Engine | `packages/story-core/src/` (rules: `packages/story-core/AGENTS.md`) |
 | Engine tests | `packages/story-core/src/__tests__/` |
 | Editor frames and story groups | `apps/web/src/components/slide-editor/story/` (`StoryCanvas`, `StoryBeatList`, `StoryRuler`, `use-story-playback.ts`) |
-| Web player | `apps/story/src/components/` (`Player`, `StoryNav`, `UseCaseRow`, `story-sections.ts`, `StoryViewer`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`, `use-playhead.ts`, `theme.ts`) |
+| Web player | `apps/story/src/components/` (`Player`, `StoryNav`, `UseCaseRow`, `story-sections.ts`, `StoryViewer`, `Stage`, `StorylineStrip`, `IconGlyph`, `Strokes`, `use-playhead.ts`, `theme.ts`, `lab/PanelSection` and `lab/PanelGroup`: the two levels of the left panel) |
 | Demo project | `packages/story-core/src/fixtures/projects/beyond-slides.json` |
 | Motion verbs and story script | `packages/story-core/src/verbs/` |
 | Script lab and agent routes | `apps/story/src/app/lab/`, `apps/story/src/components/lab/`, `apps/story/src/app/api/`, `apps/story/scripts/` |
