@@ -20,3 +20,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-006 | 2026-12-14 | [From a speech script to a draft animation](./adr-006-script-to-draft.md) | Accepted |
 | ADR-007 | 2026-12-15 | [Free pictures: a model writes the whole picture, including its own drawings](./adr-007-free-pictures.md) | Proposed |
 | ADR-008 | 2026-12-17 | [Frame areas: one picture format with named, nested areas](./adr-008-frame-areas.md) | Proposed |
+| ADR-009 | 2026-12-18 | [Text measurement and project fonts](./adr-009-text-measure-and-fonts.md) | Proposed |

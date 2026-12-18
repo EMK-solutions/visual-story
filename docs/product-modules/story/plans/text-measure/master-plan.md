@@ -1,0 +1,183 @@
+# Text measure and project fonts: master plan
+
+Plan folder: `docs/product-modules/story/plans/text-measure/` (this file is `master-plan.md`)
+Status: in progress
+Auto-merge: yes (product owner, 2026-12-18): merge after green CI on a branch synced with `dev`; stop only for blocking questions
+
+## Context
+
+The engine sizes text from an estimate: `textWidth` = characters × a glyph factor (`packages/story-core/src/verbs/children.ts`). It does not use real fonts, and the player draws in `'Segoe UI'`, a system font that Linux and macOS don't have (`apps/story/src/app/globals.css:9`). So `auto` rows, panel sizes and the model's overflow checks rest on guesses. The player can then cut text off or leave gaps.
+
+This plan does three things:
+1. It brings in **project fonts**: self-hosted web fonts, chosen per project.
+2. It adds a **measurer seam** to story-core.
+3. It adds a **browser measurer**: canvas metrics of the real font. With it, a story with areas is laid out in the browser, stays live while text is edited, gets heights from its content, handles overflow and reflows to other aspect ratios.
+
+The engine stays pure and synchronous: the measurer is passed in, so Node and tests keep the estimate. A **server measurer**, on the same font files, goes into the roadmap.
+
+### Notes on the user's assumptions
+
+- **Live editing:** that is the main reason for doing this in the browser. A text edit lays the story out again on the client right away, with no round trip. story-core already runs in the browser (`SpecPanel.tsx` compiles there).
+- **Load:** the browser does take load off the server, but less than it seems. A layout takes milliseconds; the expensive server work is model calls, voice and video export, and that stays on the server. The real gain is that the server never needs a headless browser to measure text. The catch: checks fed back to the model run on the server and keep the estimate until the server measurer is built (roadmap).
+
+## Fonts: recommendation
+
+- **Source:** fonts from Google Fonts, under the SIL Open Font License, **self-hosted** through `@fontsource-variable/*` npm packages. They are never loaded from Google's servers: a German court ruled that doing so breaks the GDPR (LG München, 2022). The packages are versioned woff2 files in `node_modules`, so the later server measurer reads the same bytes.
+- **Default: Inter** (variable). It was made for screens, has clear digits and tabular figures, covers Latin, Cyrillic and Greek, and stays good at large statement sizes.
+- **Catalogue v1** (all variable, all with Cyrillic):
+
+  | Kind | Fonts |
+  |---|---|
+  | Sans | Inter, Roboto, Open Sans, Source Sans 3, IBM Plex Sans, Manrope, Noto Sans (most scripts) |
+  | Display | Montserrat (geometric, for headings), Nunito (rounded, friendly) |
+  | Serif | Source Serif 4, Lora |
+  | Mono | JetBrains Mono |
+
+- **Per project:** `Theme.font` already exists in `types.ts` and nothing uses it. It becomes a catalogue id, with Inter as the default. An unknown id falls back to Inter with a warning.
+- **The user's choice:** a font picker with a preview in the lab now; in the editor with M5. Roadmap: a heading font and a body font as a pair, and custom font uploads (R2, licence check).
+
+## Scope
+
+- **In scope:**
+  - the font catalogue and project fonts in the player;
+  - the `TextMeasurer` seam in story-core, on the path of stories with areas (v3 and free: `areas/`, `free/`);
+  - the browser measurer;
+  - layout in the browser, with a check of measured against drawn sizes;
+  - heights from content and an overflow policy;
+  - live text edits in the lab;
+  - reflow to other aspect ratios.
+- **Out of scope:**
+  - the server measurer (roadmap);
+  - the older verbs (`place`, spec v2, mixed mode), which keep the estimate;
+  - the editor (M5);
+  - uploaded fonts.
+
+## Execution
+
+- Base: `dev`
+- Branch: `feat/text-measure` (P0), then `feat/text-measure-p<n>` per phase from the updated `dev`
+- Worktree: yes, `../VisualStory-text-measure`
+- Check: `pnpm check`
+- Commits: Conventional Commits, `type(story): <what> (TM P<n>.<step>)`, body says why, attribution lines as the session requires
+- Pull requests: title from the phase name; body: summary, changes, test plan; `gh pr create --base dev`
+- Merge: squash after green CI, on a branch synced with the latest `origin/dev`; delete the branch, sync `dev`
+- Checkpoints: blocking findings only
+- Release: `dev` to `main` is a separate request
+
+## Phases
+
+### P0 — Decisions and docs
+- Status: in progress · Phase file: none (docs only)
+- Delivery: branch `feat/text-measure`, PR "docs(story): text measure and project fonts (TM P0)"
+- Detail: ready · Review: verify-only · Implementer: lead
+- Blocking questions: none
+
+Steps:
+- P0.1 ADR-009 *Text measurement and project fonts* (`docs/technical-architecture/`, in the index): the measurer is passed into the engine; browser first, server in the roadmap; self-hosted catalogue; Inter as the default
+- P0.2 Module doc `docs/product-modules/story/text-and-fonts.md` (Status), roadmap rows (TM; *Server measurer*; *Font pairs and uploads*), feature map row in `AGENTS.md`, this plan
+
+### P1 — Project fonts
+- Status: todo · Phase file: `P1-fonts.md`
+- Delivery: branch `feat/text-measure-p1`, PR "feat(story): project fonts (TM P1)"
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions:
+  1. Default font: **Inter** (answered 2026-12-18)
+  2. How to ship the fonts: **`@fontsource-variable/*` packages** (answered 2026-12-18)
+
+Steps:
+- P1.1 `packages/story-core/src/fonts.ts`: catalogue (id, family, category, weights, scripts, fallback stack), `fontOf(theme)`; validation of `Theme.font`; tests
+- P1.2 `apps/story`: add the packages, `@font-face` for the catalogue, the font of each project on the `Stage` root (replaces Segoe UI); preview of the demos in the browser
+- P1.3 Font picker with a preview in the player's inspector (only for the session, not saved); check the gallery stills for new cut-offs under Inter, and list them in the phase file
+
+### P2 — Measurer seam in story-core
+- Status: todo · Phase file: `P2-seam.md`
+- Delivery: branch `feat/text-measure-p2`, PR "feat(story): text measurer seam (TM P2)"
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps:
+- P2.1 `text-styles.ts`: one table of text styles (statement, title, caption, body, label: font size from the box via `textFont`, weight, letter spacing, padding), taken out of `Stage.tsx`, so the renderer and the measurer read the same numbers
+- P2.2 `measure.ts`: `interface TextMeasurer { id; lineWidth(text, style): number; wrap(text, style, maxWidth, maxLines?): { lines; width; height; overflows } }`, synchronous. `estimateMeasurer` gives today's numbers exactly (`textWidth`, `textSize`, `lineEms`)
+- P2.3 Pass the measurer through the areas path: `NeedsInput` (`areas/needs.ts`), `leaf-fit.ts`, `compact.ts`, `free/design-faults.ts`, `PictureContext` (`areas/picture.ts`), `assembleFreeStory(..., { measurer, font })`. Default: the estimate. `replay.test.ts` and the frame-areas tests show no change
+
+### P3 — Browser measurer
+- Status: todo · Phase file: `P3-browser.md`
+- Delivery: branch `feat/text-measure-p3`, PR "feat(story): browser text measurer (TM P3)"
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P3.1 `apps/story/src/lib/measure/canvas-measurer.ts`: `measureText` on an `OffscreenCanvas` (else a canvas), wrapping word by word the way CSS `white-space: normal` does for the texts the player draws, a cache keyed by font, weight, size and text. The canvas call is passed in, so jsdom tests use a fake
+- P3.2 `use-text-measurer.ts`: waits for `document.fonts.load` of the project font's weights, then returns the measurer; the estimate until then
+- P3.3 Accuracy check in the browser preview: measured against drawn widths (DOM `Range` rects) over all v3 reference texts; the numbers go into the phase file (target: within 1%)
+
+### P4 — Layout in the browser
+- Status: todo · Phase file: `P4-client-layout.md`
+- Delivery: branch `feat/text-measure-p4`, PR "feat(story): stories laid out in the browser (TM P4)"
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps:
+- P4.1 The player assembles stories with areas (the *Frame areas* section, the v3 drafts) from their `.answer.json` in the browser with the browser measurer; the answers are served beside the projects (`lib/server/frame-areas.ts`)
+- P4.2 Player switch: *Layout: stored | measured here*
+- P4.3 Drift check (dev): each drawn text is compared with its box (overflow, slack) and the list is shown in `FrameInspector`
+
+### P5 — Heights from content, and overflow
+- Status: todo · Phase file: `P5-overflow.md`
+- Delivery: branch `feat/text-measure-p5`, PR "feat(story): content heights and text overflow (TM P5)"
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions:
+  1. What happens when text overflows, by role. Options:
+     - A: `header` and labels shrink down to a minimum size; `body` is cut to its lines with a fault; everything else gets a fault;
+     - B: a fault only, everywhere;
+     - C: shrink everywhere.
+
+     Recommended: A (titles stay whole; the model still learns about cut-off text)
+
+Steps:
+- P5.1 Height for a width: `body` and two-line texts take their height from `wrap`, so `auto` rows and panels fit their content
+- P5.2 A text-overflow fault in `free/still-faults.ts`, from the measurer
+- P5.3 The policy by role (shrink, cut, fault) in `areas/`, with tests
+
+### P6 — Live text edits in the lab
+- Status: todo · Phase file: `P6-live-edit.md`
+- Delivery: branch `feat/text-measure-p6`, PR "feat(story): live text edits in the lab (TM P6)"
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P6.1 Edit an element's text in `FrameInspector` (or on the stage). The answer is assembled again in the browser, with a short debounce, and the picture reflows. Edits stay in localStorage, a prototype for M5
+- P6.2 Time a full assembly per edit in the preview (target: under 50 ms for a reference story); preview step before the commit
+
+### P7 — Reflow to other aspect ratios
+- Status: todo · Phase file: `P7-reflow.md`
+- Delivery: branch `feat/text-measure-p7`, PR "feat(story): reflow to other aspect ratios (TM P7)"
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions:
+  1. Which ratios. Options: A 16:9, 9:16, 1:1, 4:5; B 16:9 and 9:16 only. Recommended: A
+
+Steps:
+- P7.1 Assembly for a given frame (`Project.frame`): areas are laid out again in the new view, cameras are scaled to it, free pictures are scaled and get a fault when they no longer fit
+- P7.2 Player switch for the ratio, and a contact sheet of the reference stories in each ratio
+
+## Roadmap (not in this plan)
+
+- **Server measurer:**
+  - same interface, `fontkit` or HarfBuzz as WASM on the same `@fontsource` files;
+  - real metrics in the model's checks, the batch runs and video export;
+  - the browser check from P4.3 calibrates it.
+- **Font pairs** (heading and body), and **uploaded fonts** (R2, licence check).
+- **The older verbs** move onto the measurer.
+
+## Verification
+
+- `pnpm check` on every phase; `replay.test.ts` and `areas-*.test.ts` show no change until P5 changes behaviour on purpose.
+- Browser preview (`pnpm dev:story`, `/` *Frame areas* section): fonts load, the measured layout matches the drawn one (P3.3, P4.3), editing a text reflows live (P6), the switch between ratios works (P7). Screenshots go into each phase file.
+
+## Open questions
+
+none
+
+## Progress log
+
+- 2026-12-18 plan approved; auto-merge yes; P0 in progress
