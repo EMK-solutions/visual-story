@@ -146,4 +146,21 @@ describe('the text fit in the inspector', () => {
     fireEvent.click(button('Play'));
     expect(button('Check text fit').disabled).toBe(true);
   });
+
+  it('cannot check between key frames, and can again on one', () => {
+    stubFonts(true);
+    render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES, layoutAnswer: answer }));
+    expect(button('Check text fit').disabled).toBe(false);
+    fireEvent.change(screen.getByRole('slider', { name: 'Time' }), { target: { value: '1.234' } });
+    expect(button('Check text fit').disabled).toBe(true);
+    pickFrame(1);
+    expect(button('Check text fit').disabled).toBe(false);
+  });
+
+  it('lists only the stored layout when the measured one could not be made', () => {
+    stubFonts(true);
+    render(createElement(StoryViewer, { project: PROJECT, frames: FRAMES, layoutAnswer: {} }));
+    const lines = screen.getAllByTestId('text-fit-summary').map((line) => line.textContent);
+    expect(lines).toEqual(['Stored: not checked yet']);
+  });
 });

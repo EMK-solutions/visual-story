@@ -13,7 +13,7 @@ function drifts(elementId: string): TextDrift[] {
 /** A `read` whose answers the test gives, one by one. */
 function fakeRead() {
   const pending: Array<{ resolve: (value: TextDrift[]) => void; reject: (reason: Error) => void }> = [];
-  const read = vi.fn(() => new Promise<TextDrift[]>((resolve, reject) => pending.push({ resolve, reject })));
+  const read = vi.fn((_root: ParentNode, _signal: AbortSignal) => new Promise<TextDrift[]>((resolve, reject) => pending.push({ resolve, reject })));
   return { read, next: () => pending.shift() ?? expect.fail('no check pending') };
 }
 
@@ -66,21 +66,40 @@ describe('useTextFit', () => {
     expect(hook.result.current.isChecking).toBe(false);
   });
 
-  it('keeps a check under the key frame it was started on', async () => {
+  it('drops a check whose key frame, layout or font changed before it was read', async () => {
     const { hook, next } = setup();
     act(() => hook.result.current.check());
     hook.rerender({ ...AT, snapshotId: 'k2' });
     await act(async () => next().resolve(drifts('first')));
     expect(hook.result.current.current).toBeNull();
+    expect(hook.result.current.isChecking).toBe(false);
     hook.rerender(AT);
+    expect(hook.result.current.current).toBeNull();
+    act(() => hook.result.current.check());
+    hook.rerender({ ...AT, font: 'lora' });
+    await act(async () => next().reject(new Error('late')));
+    expect(hook.result.current.error).toBeNull();
+    hook.rerender(AT);
+    expect(hook.result.current.current).toBeNull();
+  });
+
+  it('keeps a check whose key frame came back before it was read', async () => {
+    const { hook, next } = setup();
+    act(() => hook.result.current.check());
+    hook.rerender({ ...AT, snapshotId: 'k2' });
+    hook.rerender(AT);
+    await act(async () => next().resolve(drifts('first')));
     expect(hook.result.current.current).toEqual(drifts('first'));
   });
 
-  it('stops after it is unmounted', async () => {
-    const { hook, next } = setup();
+  it('aborts its check when it is unmounted, and drops the late result', async () => {
+    const { hook, next, read } = setup();
     act(() => hook.result.current.check());
+    const signal = read.mock.calls[0]?.[1];
+    expect(signal?.aborted).toBe(false);
     hook.unmount();
+    expect(signal?.aborted).toBe(true);
     await act(async () => next().resolve(drifts('late')));
-    expect(hook.result.current.isChecking).toBe(true);
+    expect(hook.result.current.current).toBeNull();
   });
 });

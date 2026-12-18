@@ -26,3 +26,16 @@ export function recordingMeasurer(): { measurer: TextMeasurer; styles: MeasureSt
   };
   return { measurer, styles };
 }
+
+/**
+ * A measurer that behaves as a real one: `em` × the font size per character, plus `style.room`, rounded up to a whole
+ * pixel (as the canvas measurer); `slack` is ignored. Lines break on the words' own widths.
+ */
+export function perCharMeasurer(em: number): TextMeasurer {
+  const words = (text: string, style: MeasureStyle): number => Array.from(text.replace(/\s+/g, ' ').trim()).length * em * style.size;
+  return {
+    id: `per-char-${em}`,
+    lineWidth: (text, style) => Math.ceil(words(text, style) + style.room),
+    wrap: (text, style, maxWidth, maxLines) => wrapText(text, style, maxWidth, (line) => words(line, style), maxLines),
+  };
+}

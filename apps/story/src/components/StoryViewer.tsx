@@ -127,6 +127,8 @@ export function StoryViewer({
   const currentKey = currentStopIndex(keyStops, timeSeconds);
   const currentSnapshotId = keyStops[currentKey]?.snapshotId ?? null;
   const stageRoot = useRef<HTMLDivElement>(null);
+  /** Paused on a finished picture: texts are drawn whole, and the text fit may be checked once the stage draws (no map loading). */
+  const isAtStill = !playing && isStill(outline, timeSeconds);
   const textFit = useTextFit(stageRoot, { layout: layout.shown, snapshotId: currentSnapshotId, font: shownFont });
   const pickKey = useCallback((index: number) => pauseAt(jumpTime(keyStops[index], playAll)), [keyStops, playAll, pauseAt]);
 
@@ -236,7 +238,7 @@ export function StoryViewer({
           menuChoiceId={menuLive ? menuChoiceId : undefined}
           pose={stagePose}
           onSelect={showElement}
-          wholeText={!playing && isStill(outline, timeSeconds)}
+          wholeText={isAtStill}
         />
       </div>
       {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
@@ -275,7 +277,7 @@ export function StoryViewer({
             snapshotId={currentSnapshotId}
             origin={frames.origins.get(currentSnapshotId ?? '')}
             font={fontChoice}
-            fit={{ ...textFit, layout: layout.shown, hasMeasured: layout.hasSource, canCheck: !playing }}
+            fit={{ ...textFit, layout: layout.shown, hasMeasured: layout.hasSource && layout.measured.status !== 'failed', canCheck: isAtStill && !isWaiting }}
           />
         </>
       ) : null}

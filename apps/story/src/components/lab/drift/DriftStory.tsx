@@ -14,7 +14,9 @@ import { FRAME_AREA_STORIES, frameAreaStory } from '../../frame-area-demos';
 import type { FrameAreaId } from '../../frame-area-demos';
 import { Stage } from '../../Stage';
 import { useFrameAreaAnswer } from '../../use-frame-area-answer';
+import { useMapOutlines } from '../../use-map-outlines';
 import type { StillDrift, StoryDrift } from './drift-report';
+import { driftSettle } from './drift-settle';
 
 interface Props {
   id: FrameAreaId;
@@ -73,11 +75,21 @@ export function DriftStory({ id, font, onDone, onError }: Props) {
   useEffect(() => {
     callbacks.current = { onDone, onError };
   }, [onDone, onError]);
-  const isSettled = answer.status !== 'loading' && measured.status !== 'waiting';
+  const storedMaps = useMapOutlines(storedShown).status;
+  const measuredMaps = useMapOutlines(measuredShown).status;
+  const hasMeasured = measuredShown !== null;
+  const settle = useMemo(
+    () => driftSettle({ answer: answer.status, measured: measured.status, storedMaps, measuredMaps: hasMeasured ? measuredMaps : null }),
+    [answer.status, measured.status, storedMaps, measuredMaps, hasMeasured],
+  );
 
   useEffect(() => {
-    if (!isSettled || hasRun.current) return;
+    if (settle.kind === 'wait' || hasRun.current) return;
     hasRun.current = true;
+    if (settle.kind === 'error') {
+      callbacks.current.onError(`${FRAME_AREA_STORIES[id].label}: ${settle.message}`);
+      return;
+    }
     afterPaint()
       .then(() => {
         const root = rootRef.current;
@@ -86,7 +98,7 @@ export function DriftStory({ id, font, onDone, onError }: Props) {
         callbacks.current.onDone(storyDrift(id, measured, drifts));
       })
       .catch((caught: unknown) => callbacks.current.onError(caught instanceof Error ? caught.message : String(caught)));
-  }, [isSettled, stills, id, measured]);
+  }, [settle, stills, id, measured]);
 
   return (
     <div ref={rootRef} className="flex flex-wrap gap-3">

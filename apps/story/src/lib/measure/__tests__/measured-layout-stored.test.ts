@@ -5,6 +5,7 @@ import { estimateMeasurer, parseProject } from '@visual-flow/story-core';
 import { FRAME_AREA_IDS, FRAME_AREA_PROJECTS, frameAreaStory, type FrameAreaId } from '@/components/frame-area-demos';
 import { frameAreasDir, readFrameAreaAnswer } from '@/lib/server/frame-areas';
 import { v3Words } from '@/lib/server/v3-run';
+import { createCanvasMeasurer } from '../canvas-measurer';
 import { assembleMeasured, layoutSourceOf } from '../measured-layout';
 
 type Json = Record<string, unknown> & { theme?: Record<string, unknown> };
@@ -52,5 +53,22 @@ describe('the browser path with the estimate gives the stored project', () => {
     const raw = JSON.parse(await readFile(path.join(galleryDir, file ?? ''), 'utf8')) as Json;
     const answer: unknown = JSON.parse(await readFile(path.join(frameAreasDir(), 'drafts', `${id}.${key}.answer.json`), 'utf8'));
     expectStored(raw, answer);
+  });
+});
+
+describe('the browser path with a real measurer (TM P4.fix)', () => {
+  /** The canvas measurer on a fake canvas as wide as Inter on average: 0.507 em per character (the P4 review's measurer). */
+  const REAL = createCanvasMeasurer({ textWidth: (font, text) => text.length * Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? 0) * 0.507 });
+
+  it('assembles Zoom into Genetics without a false cut-off of its compact names', async () => {
+    const stored = parseProject(FRAME_AREA_PROJECTS['fa-genetics']);
+    const source = layoutSourceOf(stored, await readFrameAreaAnswer('fa-genetics'));
+    expect(source).not.toBeNull();
+    if (source === null) return;
+    const layout = assembleMeasured(source, stored, REAL, 'inter');
+    expect(layout.status).toBe('ready');
+    if (layout.status !== 'ready') return;
+    expect(layout.faults).toEqual([]);
+    expect(layout.boxes.changed).toBeGreaterThan(0);
   });
 });

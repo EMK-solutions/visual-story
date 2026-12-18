@@ -1,4 +1,4 @@
-/** The drift check, browser part: reads every text drawn on a stage (TM P4, D5). Not unit-tested for numbers: jsdom has no layout. */
+/** The drift check, browser part: reads every text drawn on a stage (TM P4, D5). jsdom has no layout: tests stub the boxes. */
 import { collapseSpaces } from './canvas-measurer';
 import { DRIFT_KINDS, textDrift } from './drift';
 import type { DrawnText, DriftKind, TextDrift, TextRect } from './drift';
@@ -23,42 +23,63 @@ function isSeen(article: HTMLElement, frame: DOMRect | null): boolean {
   return frame === null || meets(article.getBoundingClientRect(), frame);
 }
 
-function wordRects(span: HTMLElement, parent: HTMLElement, scale: number): TextRect[] {
+/** The stage's scale of an element, apart for x and y: its box on screen against its own layout size. */
+interface Scale {
+  x: number;
+  y: number;
+}
+
+const px = (value: string): number => parseFloat(value || '0') || 0;
+
+/**
+ * The layout size of an element in CSS px, unrounded (`offsetWidth` and `clientWidth` round to whole pixels): its
+ * computed size, as its `box-sizing` gives it, as the border box and as the content box (the room its words have).
+ */
+function layoutSize(element: HTMLElement): { border: { width: number; height: number }; content: { width: number; height: number } } {
+  const style = getComputedStyle(element);
+  const width = parseFloat(style.width);
+  const height = parseFloat(style.height);
+  const padX = px(style.paddingLeft) + px(style.paddingRight);
+  const padY = px(style.paddingTop) + px(style.paddingBottom);
+  const borderX = px(style.borderLeftWidth) + px(style.borderRightWidth);
+  const borderY = px(style.borderTopWidth) + px(style.borderBottomWidth);
+  if (Number.isNaN(width) || Number.isNaN(height)) {
+    return { border: { width: element.offsetWidth, height: element.offsetHeight }, content: { width: element.clientWidth - padX, height: element.clientHeight - padY } };
+  }
+  const isBorderBox = style.boxSizing === 'border-box';
+  const border = isBorderBox ? { width, height } : { width: width + padX + borderX, height: height + padY + borderY };
+  return { border, content: { width: border.width - padX - borderX, height: border.height - padY - borderY } };
+}
+
+function wordRects(span: HTMLElement, parent: HTMLElement, scale: Scale): TextRect[] {
   const style = getComputedStyle(parent);
   const box = parent.getBoundingClientRect();
-  const originLeft = box.left + parseFloat(style.paddingLeft || '0') * scale;
-  const originTop = box.top + parseFloat(style.paddingTop || '0') * scale;
+  const originLeft = box.left + (px(style.borderLeftWidth) + px(style.paddingLeft)) * scale.x;
+  const originTop = box.top + (px(style.borderTopWidth) + px(style.paddingTop)) * scale.y;
   const range = document.createRange();
   range.selectNodeContents(span);
   return Array.from(range.getClientRects(), (r) => ({
-    left: (r.left - originLeft) / scale,
-    top: (r.top - originTop) / scale,
-    width: r.width / scale,
-    height: r.height / scale,
+    left: (r.left - originLeft) / scale.x,
+    top: (r.top - originTop) / scale.y,
+    width: r.width / scale.x,
+    height: r.height / scale.y,
   }));
-}
-
-function roomOf(parent: HTMLElement): DrawnText['room'] {
-  const style = getComputedStyle(parent);
-  const px = (value: string): number => parseFloat(value || '0');
-  return {
-    width: parent.clientWidth - px(style.paddingLeft) - px(style.paddingRight),
-    height: parent.clientHeight - px(style.paddingTop) - px(style.paddingBottom),
-  };
 }
 
 function readArticle(article: HTMLElement): DrawnText | null {
   const span = article.querySelector<HTMLElement>('[data-text-kind]');
   const parent = span?.parentElement;
   const kind = span?.dataset.textKind;
-  if (!span || !parent || !isDriftKind(kind) || article.offsetWidth === 0) return null;
-  const scale = article.getBoundingClientRect().width / article.offsetWidth;
+  if (!span || !parent || !isDriftKind(kind) || article.offsetWidth === 0 || article.offsetHeight === 0) return null;
+  const box = layoutSize(article).border;
+  const rect = article.getBoundingClientRect();
+  const scale: Scale = { x: rect.width / box.width, y: rect.height / box.height };
   return {
     elementId: article.dataset.elementId ?? '',
     kind,
     text: collapseSpaces(span.textContent ?? ''),
-    box: { width: article.offsetWidth, height: article.offsetHeight },
-    room: roomOf(parent),
+    box,
+    room: layoutSize(parent).content,
     rects: wordRects(span, parent, scale),
     lineHeight: lineHeightOf(span),
     clipped: {

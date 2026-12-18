@@ -70,6 +70,13 @@ const isBackdrop = ({ element, box }: Seen, frameArea: number): boolean => {
 /** An id without its numbers, so `parcel-12` and `parcel-45` are one kind. */
 const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 
+/**
+ * How much wider than its box as seen a one-line text may measure before the check calls it cut. A real measurer rounds
+ * its line up to a whole pixel, at the height seen through the camera, while the layout rounded at the box's own height
+ * and the camera then scaled the box: the two can differ by up to a pixel for a box sized exactly to the words.
+ */
+export const CUT_TOLERANCE = 1;
+
 /** A caption is drawn in regular letters, narrower than the bold of the per-letter estimate: the caption's slack. */
 const CAPTION_LETTERS = 0.94;
 
@@ -119,7 +126,7 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
     }
     if (element.content.kind === 'text' && element.content.lines !== 2 && element.content.style !== 'body') {
       const needed = neededWidth(element.content.text, box.height, textKindOf(element.content), element.look?.weight, measuring);
-      if (needed > box.width) small.cut.push([element.id, needed]);
+      if (needed > box.width + CUT_TOLERANCE) small.cut.push([element.id, needed]);
     }
     if (kind === 'stat' && box.height < DESIGN_LIMITS.statHeight) small.stat.push([element.id, box.height]);
     if (element.content.kind === 'drawing') {

@@ -20,41 +20,47 @@ export interface TextFitState {
 
 const keyOf = (layout: LayoutChoice, snapshotId: string | null, font: FontId): string => `${layout}|${snapshotId}|${font}`;
 
-/** The drift check of the stage under `root`, on demand; results kept per layout, key frame and font. */
+/**
+ * The drift check of the stage under `root`, on demand; results kept per layout, key frame and font. A result is kept only
+ * when the layout, the key frame and the font are still those the check started on (else it describes another drawing);
+ * after unmount the check's signal is aborted and its result dropped.
+ */
 export function useTextFit(
   root: RefObject<HTMLElement | null>,
   at: TextFitAt,
-  read: (root: ParentNode) => Promise<TextDrift[]> = checkTextFit,
+  read: (root: ParentNode, signal: AbortSignal) => Promise<TextDrift[]> = checkTextFit,
 ): TextFitState {
   const [results, setResults] = useState<Record<string, readonly TextDrift[]>>({});
   const [isChecking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const isMounted = useRef(true);
+  const alive = useRef<AbortController | null>(null);
   useEffect(() => {
-    isMounted.current = true;
-    return () => {
-      isMounted.current = false;
-    };
+    const controller = new AbortController();
+    alive.current = controller;
+    return () => controller.abort();
   }, []);
 
   const { layout, snapshotId, font } = at;
+  const latestKey = useRef(keyOf(layout, snapshotId, font));
+  useEffect(() => {
+    latestKey.current = keyOf(layout, snapshotId, font);
+  }, [layout, snapshotId, font]);
+
   const check = useCallback(() => {
     const element = root.current;
-    if (element === null || snapshotId === null || isChecking) return;
+    const signal = alive.current?.signal;
+    if (element === null || signal === undefined || snapshotId === null || isChecking) return;
     const key = keyOf(layout, snapshotId, font);
     setChecking(true);
     setError(null);
-    read(element).then(
-      (drifts) => {
-        if (!isMounted.current) return;
-        setResults((current) => ({ ...current, [key]: drifts }));
-        setChecking(false);
-      },
-      (reason: unknown) => {
-        if (!isMounted.current) return;
-        setError(reason instanceof Error ? reason.message : String(reason));
-        setChecking(false);
-      },
+    const settle = (keep: () => void): void => {
+      if (signal.aborted) return;
+      setChecking(false);
+      if (latestKey.current === key) keep();
+    };
+    read(element, signal).then(
+      (drifts) => settle(() => setResults((current) => ({ ...current, [key]: drifts }))),
+      (reason: unknown) => settle(() => setError(reason instanceof Error ? reason.message : String(reason))),
     );
   }, [root, layout, snapshotId, font, isChecking, read]);
 
