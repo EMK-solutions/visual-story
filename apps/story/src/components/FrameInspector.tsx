@@ -1,6 +1,7 @@
 'use client';
 
 import type { Project } from '@visual-flow/story-core';
+import { areaTypesLine, frameAreaRows, type FrameAreaRow } from '@/lib/frame-area-rows';
 import { frameLayout, type FrameLayout } from '@/lib/frame-layout';
 import { frameMotion, type FrameMotion } from '@/lib/frame-motion';
 import { shownElements, type FrameOrigin } from '@/lib/frame-origins';
@@ -24,6 +25,7 @@ export function FrameInspector({ project, snapshotId, origin }: { project: Proje
       <div className="mt-2 flex flex-col gap-2">
         <p className="text-slate-700">{originText(known)}</p>
         <LayoutPart layout={frameLayout(known)} />
+        <AreasPart rows={frameAreaRows(snapshot, snapshot.camera ?? { width: project.frame.designWidth, height: project.frame.designHeight })} outside={outsideAreas(snapshot, elements)} />
         <p className="text-slate-700">
           <span className="font-medium">Engine kinds:</span> {kinds.length > 0 ? kinds.join(', ') : 'none'}
         </p>
@@ -76,6 +78,33 @@ function LayoutPart({ layout }: { layout: FrameLayout | null }) {
   );
 }
 
+/** Spec v3: the frame's top-level areas, by type, with what each holds. Nothing for a frame without areas. */
+function AreasPart({ rows, outside }: { rows: readonly FrameAreaRow[]; outside: readonly string[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <section data-testid="frame-areas" className="text-slate-700">
+      <p>
+        <span className="font-medium">Frame areas:</span> {areaTypesLine(rows)}
+      </p>
+      <ul className="ml-4 list-disc">
+        {rows.map((row) => (
+          <li key={row.name}>
+            {row.name === row.role ? row.name : `${row.name} (${row.role})`}: {row.share}% of the view, {row.items === 1 ? '1 item' : `${row.items} items`}
+            {row.inner.length > 0 ? `; inside: ${row.inner.join(', ')}` : ''}
+          </li>
+        ))}
+        {outside.length > 0 ? <li>outside the areas, own boxes: {outside.join(', ')}</li> : null}
+      </ul>
+    </section>
+  );
+}
+
+/** The shown elements no area of the frame holds: placed by their own boxes. Parts the engine draws for areas are left out. */
+function outsideAreas(snapshot: Project['story']['snapshots'][number], shown: ReadonlyArray<{ id: string }>): string[] {
+  const held = new Set((snapshot.areas ?? []).flatMap((area) => area.ids ?? []));
+  return shown.map((element) => element.id).filter((id) => !held.has(id) && !id.includes('--'));
+}
+
 /** What moves on the way into the frame. */
 function MotionPart({ motion }: { motion: FrameMotion | null }) {
   if (motion === null) return null;
@@ -117,7 +146,7 @@ function OriginBadge({ origin }: { origin: FrameOrigin }) {
     origin.mode === 'layouts'
       ? [`layout: ${origin.layout}`, 'bg-amber-100 text-amber-900']
       : origin.mode === 'free'
-        ? ['free', 'bg-emerald-100 text-emerald-900']
+        ? [origin.areas === undefined ? 'free' : `areas: ${origin.areas}`, 'bg-emerald-100 text-emerald-900']
         : ['source unknown', 'bg-slate-100 text-slate-600'];
   return <span className={`ml-1 rounded px-1.5 py-0.5 text-xs ${style}`}>{text}</span>;
 }
@@ -125,6 +154,9 @@ function OriginBadge({ origin }: { origin: FrameOrigin }) {
 function originText(origin: FrameOrigin): string {
   if (origin.mode === 'layouts') {
     return `Scene ${origin.scene} "${origin.sceneTitle}": a built-in layout, "${origin.layout}". The model (or the spec) wrote the items; code chose every position, size and move.`;
+  }
+  if (origin.mode === 'free' && origin.areas !== undefined) {
+    return `Scene ${origin.scene} "${origin.sceneTitle}": frame areas (${origin.areas}). The model wrote the areas and what each holds; code placed the items in them. Items outside the areas have the model's own boxes.`;
   }
   if (origin.mode === 'free') return `Scene ${origin.scene} "${origin.sceneTitle}": free. The model wrote every element, box and move itself.`;
   return 'No record of how this frame was made: a hand-made or scripted story.';

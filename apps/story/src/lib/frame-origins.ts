@@ -4,14 +4,17 @@ import { readRenamedField, type Element, type Project, type StoryboardSpec } fro
  * What the pictures of a story were made from, for the player's inspector:
  * a storyboard spec (the use cases' v1), or a mixed-mode answer of a model (v2).
  */
-export type FrameSourceInput = { kind: 'spec'; spec: StoryboardSpec } | { kind: 'mixed'; answer: unknown };
+export type FrameSourceInput = { kind: 'spec'; spec: StoryboardSpec } | { kind: 'mixed'; answer: unknown } | { kind: 'v3'; answer: unknown };
 
 /** How one key snapshot was made. */
 export type FrameOrigin =
   /** Code placed it from a layout of the catalogue; `source` is the key snapshot the spec or the model wrote. */
   | { mode: 'layouts'; scene: number; sceneTitle: string; layout: string; source: unknown }
-  /** The model wrote it: `source` is its snapshot and the elements it shows, as the model wrote them. */
-  | { mode: 'free'; scene: number; sceneTitle: string; source: unknown }
+  /**
+   * The model wrote it: `source` is its snapshot and the elements it shows, as the model wrote them.
+   * `areas` (spec v3): the picture's areas as written, a template's name or "own grid"; left out when it has none.
+   */
+  | { mode: 'free'; scene: number; sceneTitle: string; source: unknown; areas?: string }
   /** Nothing is known of how it was made (a hand-made or scripted story). */
   | { mode: 'unknown' };
 
@@ -46,7 +49,8 @@ export function keySnapshotIds(project: Project): string[] {
 /** The origin of every key snapshot of a story; key snapshots without a known origin are left out. */
 export function frameOrigins(project: Project, input: FrameSourceInput | null): Map<string, FrameOrigin> {
   if (input === null) return new Map();
-  return input.kind === 'spec' ? specOrigins(project, input.spec) : mixedOrigins(project, input.answer);
+  if (input.kind === 'spec') return specOrigins(project, input.spec);
+  return input.kind === 'v3' ? v3Origins(project, input.answer) : mixedOrigins(project, input.answer);
 }
 
 /** A spec gives one key snapshot per key snapshot it writes, in order. When the counts differ, nothing is claimed. */
@@ -100,11 +104,47 @@ function mixedOrigins(project: Project, answer: unknown): Map<string, FrameOrigi
   return origins;
 }
 
-/** Every id in a written `arrange` (its groups' `ids`) or `build` steps, however deep. */
+/**
+ * A spec v3 answer (ADR-008) keeps its snapshot ids in the project. Its pictures are free, with or without areas; the
+ * scene of a picture is the scene whose beats first show it.
+ */
+function v3Origins(project: Project, answer: unknown): Map<string, FrameOrigin> {
+  const origins = new Map<string, FrameOrigin>();
+  if (!isRecord(answer) || !Array.isArray(answer.snapshots)) return origins;
+  const snapshots = answer.snapshots.filter(isRecord);
+  const elements = Array.isArray(answer.elements) ? answer.elements.filter(isRecord) : [];
+  const scenes = Array.isArray(answer.scenes) ? answer.scenes.filter(isRecord) : [];
+  for (const id of keySnapshotIds(project)) {
+    const snapshot = snapshots.find((each) => each.id === id);
+    if (!snapshot) continue;
+    const index = scenes.findIndex((scene) => Array.isArray(scene.beats) && scene.beats.some((beat: unknown) => isRecord(beat) && beat.snapshotId === id));
+    const scene = scenes[index];
+    const sceneTitle = scene && typeof scene.title === 'string' ? scene.title : `Scene ${index + 1}`;
+    const shown = new Set([...(isRecord(snapshot.states) ? Object.keys(snapshot.states) : []), ...writtenIds(snapshot.contents)]);
+    const used = elements.filter((element) => typeof element.id === 'string' && shown.has(element.id));
+    const areas = writtenAreas(snapshot.areas);
+    origins.set(id, { mode: 'free', scene: index + 1, sceneTitle, source: { snapshot, elements: used }, ...(areas ? { areas } : {}) });
+  }
+  return origins;
+}
+
+/** A written `areas`: its template's name, or "own grid" for a grid written out. */
+function writtenAreas(value: unknown): string | undefined {
+  if (!isRecord(value)) return undefined;
+  return typeof value.template === 'string' ? value.template : 'own grid';
+}
+
+/**
+ * Every id in a written `arrange` (its groups' `ids`), `build` steps, or v3 `contents` (each area's `ids`, its `free`
+ * boxes, a diagram's `main`, `inputs` and `outputs`), however deep.
+ */
 function writtenIds(value: unknown): string[] {
   if (typeof value === 'string') return [value];
   if (Array.isArray(value)) return value.flatMap(writtenIds);
-  return isRecord(value) ? writtenIds(value.ids) : [];
+  if (!isRecord(value)) return [];
+  if (!('ids' in value) && !('free' in value) && !('diagram' in value)) return Object.values(value).flatMap((entry) => (isRecord(entry) ? writtenIds(entry) : []));
+  const free = isRecord(value.free) ? Object.keys(value.free) : [];
+  return [...writtenIds(value.ids), ...free, ...writtenIds(value.main), ...writtenIds(value.inputs), ...writtenIds(value.outputs)];
 }
 
 /** One element: the engine's kind, or the model's own drawing or icon. */

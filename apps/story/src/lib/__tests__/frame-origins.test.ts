@@ -10,6 +10,11 @@ const v2Ids = readdirSync(V2_DIR)
   .map((name) => name.slice(0, -'.project.json'.length));
 const readJson = (name: string): unknown => JSON.parse(readFileSync(path.join(V2_DIR, name), 'utf8'));
 
+const FA_DIR = path.join(__dirname, '..', '..', '..', 'frame-areas');
+const FA_IDS = readdirSync(FA_DIR)
+  .filter((name) => name.endsWith('.answer.json'))
+  .map((name) => name.slice(0, -'.answer.json'.length));
+
 describe('frameOrigins', () => {
   it.each(USE_CASE_DEMO_IDS)('finds the layout of every key snapshot of the v1 of %s', (id) => {
     const project = useCaseStory(id);
@@ -25,6 +30,19 @@ describe('frameOrigins', () => {
     const origins = frameOrigins(project, { kind: 'mixed', answer: saved.answer });
     const keys = keySnapshotIds(project);
     expect(keys.filter((key) => !origins.has(key))).toEqual([]);
+  });
+
+  it.each(FA_IDS)('finds every key snapshot of the v3 answer of %s, with its areas as written', (id) => {
+    const project = parseProject(JSON.parse(readFileSync(path.join(FA_DIR, `${id}.project.json`), 'utf8'))) as Project;
+    const answer: unknown = JSON.parse(readFileSync(path.join(FA_DIR, `${id}.answer.json`), 'utf8'));
+    const origins = frameOrigins(project, { kind: 'v3', answer });
+    const keys = keySnapshotIds(project);
+    expect(keys.filter((key) => !origins.has(key))).toEqual([]);
+    const withAreas = keys.filter((key) => (project.story.snapshots.find((snapshot) => snapshot.id === key)?.areas ?? []).length > 0);
+    for (const key of withAreas) {
+      const origin = origins.get(key);
+      expect(origin?.mode === 'free' ? origin.areas : undefined, key).toBeDefined();
+    }
   });
 
   it('claims nothing without a source', () => {

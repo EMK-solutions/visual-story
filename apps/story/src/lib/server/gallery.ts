@@ -21,6 +21,7 @@ import {
 } from '@/lib/gallery-types';
 import type { FrameSourceInput } from '@/lib/frame-origins';
 import { galleryRoot } from './gallery-marks';
+import { frameAreasDir } from './frame-areas';
 
 export type Compiled = { ok: true; project: Project } | { ok: false; issues: string[] };
 
@@ -171,9 +172,23 @@ export const wordsOf = readWords;
 /** The run file a mixed-mode version names in its `source` (`… test-runs/mixed/<file>.json`). */
 const MIXED_RUN = /test-runs\/mixed\/([\w.-]+\.json)/;
 
+/** A spec v3 run's file names its story: `test-runs/v3/<fa-id>-<pace>-<model>….json`. */
+const V3_RUN = /test-runs\/v3\/(fa-[a-z-]+?)-(?:by-content|[a-z]+)-(?:gpt|claude|gemini)/;
+
 /**
- * What a version was made from, for "How this frame was made": the parsed spec of a `.spec.md`, or
- * the model's answer from the run file a mixed version names. Null when neither is there or readable.
+ * The spec v3 answer a version was built from: a hand-written one (`fixture` of `frame-areas/`), or a model draft
+ * (`v3-<key>`, its run in `source`) kept as `frame-areas/drafts/<fa-id>.<key>.answer.json`. Null for other versions.
+ */
+export function v3AnswerPath(version: GalleryVersionFile, root: string = process.cwd()): string | null {
+  if (!version.id.startsWith('v3-')) return null;
+  if (version.fixture?.startsWith('fa-')) return path.join(frameAreasDir(root), `${version.fixture}.answer.json`);
+  const id = V3_RUN.exec(version.source ?? '')?.[1];
+  return id ? path.join(frameAreasDir(root), 'drafts', `${id}.${version.id.slice(3)}.answer.json`) : null;
+}
+
+/**
+ * What a version was made from, for "How this frame was made": the parsed spec of a `.spec.md`, the spec v3 answer
+ * of a `v3-…` version, or the model's answer from the run file a mixed version names. Null when neither is there or readable.
  */
 export async function versionSource(entry: PatternEntry, version: GalleryVersionFile): Promise<FrameSourceInput | null> {
   try {
@@ -181,6 +196,8 @@ export async function versionSource(entry: PatternEntry, version: GalleryVersion
       const parsed = parseStoryboardSpec(await readFile(path.join(entry.dir, version.file), 'utf8'));
       return parsed.ok ? { kind: 'spec', spec: parsed.spec } : null;
     }
+    const v3 = v3AnswerPath(version);
+    if (v3 !== null) return { kind: 'v3', answer: JSON.parse(await readFile(v3, 'utf8')) as unknown };
     const run = MIXED_RUN.exec(version.source ?? '')?.[1];
     if (!run) return null;
     const kept = JSON.parse(await readFile(path.join(process.cwd(), 'test-runs', 'mixed', run), 'utf8')) as { answer?: unknown };

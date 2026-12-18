@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { galleryVersionSchema, type MarksFile } from '@/lib/gallery-types';
-import { compileVersion, findVersion, listPatterns, versionCounts } from '../gallery';
+import { compileVersion, findVersion, listPatterns, v3AnswerPath, versionCounts } from '../gallery';
 import { applyMarkChange, readMarks, writeMarks } from '../gallery-marks';
 
 const SPEC = `# Parcels
@@ -167,5 +167,18 @@ describe('a gallery version', () => {
     expect(galleryVersionSchema.safeParse({ ...version, faults: 2 }).success).toBe(true);
     expect(galleryVersionSchema.safeParse({ ...version, faults: 0 }).success).toBe(false);
     expect(galleryVersionSchema.safeParse({ ...version, faults: 1.5 }).success).toBe(false);
+  });
+});
+
+describe('v3AnswerPath', () => {
+  const root = path.join('story');
+  it('reads a hand-written answer from its fixture and a draft from its run', () => {
+    expect(v3AnswerPath({ id: 'v3-hand', label: 'x', style: 'cinematic', fixture: 'fa-place-route' }, root)).toBe(path.join(root, 'frame-areas', 'fa-place-route.answer.json'));
+    const source = 'claude-opus-5-5 (agent), /api/v3-agent, test-runs/v3/fa-food-bank-history-by-content-claude-opus-5-5-agent-2026-12-17T17-37-36.598Z.json';
+    expect(v3AnswerPath({ id: 'v3-opus', label: 'x', style: 'guided', file: 'a.project.json', source }, root)).toBe(path.join(root, 'frame-areas', 'drafts', 'fa-food-bank-history.opus.answer.json'));
+  });
+
+  it('is null for other versions', () => {
+    expect(v3AnswerPath({ id: 'free-first', label: 'x', style: 'guided', file: 'a.project.json', source: 'test-runs/mixed/a.json' }, root)).toBeNull();
   });
 });
