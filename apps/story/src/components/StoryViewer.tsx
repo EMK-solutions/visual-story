@@ -13,8 +13,12 @@ import {
   projectDuration,
   stillTime,
   stopTime,
+  fontIssues,
+  fontOf,
   storylineOutline,
+  withFont,
   withoutVoice,
+  type FontId,
   type OutlineBeat,
   type Project,
 } from '@visual-flow/story-core';
@@ -63,7 +67,12 @@ export function StoryViewer({
   const sound = project.voice ? soundUrl : null;
   const isOnVoice = project.voice !== undefined && source === 'voice';
   /** The story on the chosen time. */
-  const played = useMemo(() => (isOnVoice ? project : withoutVoice(project)), [project, isOnVoice]);
+  const [fontId, setFontId] = useState<FontId | null>(null);
+  const played = useMemo(() => withFont(isOnVoice ? project : withoutVoice(project), fontId), [project, isOnVoice, fontId]);
+  const fontChoice = useMemo(
+    () => ({ own: fontOf(project.theme), issues: fontIssues(project), chosen: fontId, onChange: setFontId }),
+    [project, fontId],
+  );
   const duration = useMemo(() => projectDuration(played), [played]);
   const outline = useMemo(() => storylineOutline(played), [played]);
   const firstStop = outline.stops[0];
@@ -140,7 +149,7 @@ export function StoryViewer({
     if (isWaiting) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
-      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
       // Space on a section header opens or closes it.
       if (event.key === ' ' && target instanceof Element && target.closest('summary')) return;
       if (event.key === 'ArrowRight' || event.key === 'PageDown') stepForward();
@@ -241,6 +250,7 @@ export function StoryViewer({
             project={played}
             snapshotId={keyStops[currentKey]?.snapshotId ?? null}
             origin={frames.origins.get(keyStops[currentKey]?.snapshotId ?? '')}
+            font={fontChoice}
           />
         </>
       ) : null}

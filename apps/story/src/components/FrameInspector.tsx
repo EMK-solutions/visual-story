@@ -5,10 +5,22 @@ import { areaTypesLine, frameAreaRows, type FrameAreaRow } from '@/lib/frame-are
 import { frameLayout, type FrameLayout } from '@/lib/frame-layout';
 import { frameMotion, type FrameMotion } from '@/lib/frame-motion';
 import { shownElements, type FrameOrigin } from '@/lib/frame-origins';
+import { FontPicker, type FontChoice } from './FontPicker';
 import { JsonTree } from './JsonTree';
 
 /** How the current key frame was made: layouts or free, which elements are the engine's and which the model's own, and its source as JSON. */
-export function FrameInspector({ project, snapshotId, origin }: { project: Project; snapshotId: string | null; origin: FrameOrigin | undefined }) {
+export function FrameInspector({
+  project,
+  snapshotId,
+  origin,
+  font,
+}: {
+  project: Project;
+  snapshotId: string | null;
+  origin: FrameOrigin | undefined;
+  /** When given, a picker of the project font opens the details. */
+  font?: FontChoice;
+}) {
   if (snapshotId === null) return null;
   const snapshot = project.story.snapshots.find((each) => each.id === snapshotId);
   if (!snapshot) return null;
@@ -23,6 +35,7 @@ export function FrameInspector({ project, snapshotId, origin }: { project: Proje
         <span className="font-medium">How this frame was made</span> <OriginBadge origin={known} />
       </summary>
       <div className="mt-2 flex flex-col gap-2">
+        {font ? <FontPicker {...font} /> : null}
         <p className="text-slate-700">{originText(known)}</p>
         <LayoutPart layout={frameLayout(known)} />
         <AreasPart rows={frameAreaRows(snapshot, snapshot.camera ?? { width: project.frame.designWidth, height: project.frame.designHeight })} outside={outsideAreas(snapshot, elements)} />

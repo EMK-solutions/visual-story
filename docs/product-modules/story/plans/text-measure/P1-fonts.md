@@ -249,7 +249,7 @@ Severe means: a header or title text cut in any story of the player's *Frame are
 - Commit: `feat(story): self-hosted project fonts on the stage, Inter by default (TM P1.2)`
 - Parallel: no
 
-### [ ] P1.3 Font picker in the player's inspector
+### [x] P1.3 Font picker in the player's inspector
 
 - Files:
   - `apps/story/src/components/FontPicker.tsx` (create): `FontChoice`, `FontPicker` as in D6. Under 120 lines.
@@ -298,6 +298,13 @@ Severe means: a header or title text cut in any story of the player's *Frame are
 - `document.fonts` entries with status `loaded`: only `Inter Variable`. The resource list holds one font file, `/_next/static/media/inter-latin-wght-normal.<hash>.woff2`; no request to `fonts.googleapis.com` or `fonts.gstatic.com`.
 - `/lab/gallery/still?pattern=GAL-BIZ-11&version=l0&t=2` reaches `data-ready="true"`, text in Inter Variable.
 - Not looked at in P1.2: `c05-quarterly-kpis` by that name (the *Quarterly results, v3 by hand* story is the stats story of the section). The dev server was started with `next dev -p 3011` (Turbopack, without the `--webpack` of `pnpm dev:story`); the fonts load the same way.
+
+### P1.3 (dev server from the worktree on port 3011, built-in browser; stopped afterwards)
+
+- *Quarterly results, v3 by hand*, inspector opened: the picker is the first block; the stage's computed `fontFamily` followed each choice: `Montserrat Variable`, `Source Serif 4 Variable`, `JetBrains Mono Variable`, and `Inter Variable` again on *As in the project*.
+- Font files fetched, in order: `inter-latin` at the start; then `montserrat-latin` and `montserrat-cyrillic` on choosing Montserrat; `source-serif-4-latin` and `-cyrillic` on Source Serif 4; `jetbrains-mono-latin` and `-cyrillic` on JetBrains Mono; `inter-cyrillic` only when Inter was back (the preview line shows Cyrillic). Nothing else, no other family, no Google host. The picker's list loads no file (options are not styled).
+- Lora was chosen in a second pass with the keyboard check: an ArrowRight keydown on the focused select left the time slider where it was. Choosing *Quarterly review (script)* afterwards showed the select on *As in the project* and the stage in Inter.
+- Screenshots were not kept as images (deviation 5); the stage redraw was checked through computed styles and the loaded `document.fonts` entries.
 
 ## Risks and edge cases
 
