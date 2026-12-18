@@ -3,22 +3,25 @@
  * weight, plus extra texts, and body line breaks at three widths. Pure. Text-and-fonts doc: `story/text-and-fonts.md`.
  */
 import { TWO_LINE_BOX, measureStyle, resolveWorldStates, textKindOf } from '@visual-flow/story-core';
-import type { FontId, LookWeight, MeasureStyle, SlotContent, TextKind, TextStyle } from '@visual-flow/story-core';
+import type { FontId, LookWeight, MeasureStyle, SlotContent, StatTextKind, TextKind, TextStyle } from '@visual-flow/story-core';
 import { FRAME_AREA_IDS, frameAreaStory } from '@/components/frame-area-demos';
 import type { FrameAreaId } from '@/components/frame-area-demos';
+
+/** The text kinds a probe is drawn as: the stats' kinds are not texts of `SlotFace`. */
+type ProbeKind = Exclude<TextKind, StatTextKind>;
 
 export interface MeasureProbe {
   source: FrameAreaId | 'extra';
   elementId: string;
   text: string;
-  kind: TextKind;
+  kind: ProbeKind;
   look?: LookWeight;
   /** Height of the box of ONE line (box kinds: the size follows it; fixed kinds ignore it). */
   box: number;
   lines?: 2;
 }
 export interface MeasureVariant {
-  kind: TextKind;
+  kind: ProbeKind;
   look?: LookWeight;
 }
 export interface MeasureCase {
@@ -123,7 +126,7 @@ export function caseStyle(probe: MeasureProbe, variant: MeasureVariant, font: Fo
 }
 
 /** What the stage's `SlotFace` is given for a text drawn as `kind`. */
-export function caseContent(probe: MeasureProbe, kind: TextKind): SlotContent {
+export function caseContent(probe: MeasureProbe, kind: ProbeKind): SlotContent {
   if (kind === 'lane') return { kind: 'lane', title: probe.text };
   if (kind === 'statement') return { kind: 'text', text: probe.text };
   const style: TextStyle = kind;

@@ -65,10 +65,14 @@ All twelve fonts cover 400 to 700; IBM Plex Sans and Lora draw 750 as 700 (`draw
 | `caption` | `text`, `style: 'caption'` | box (`textFont`) | 500 | 450 / 750 | 0 | as `title` | 1.15 | as `title` |
 | `body` | `text`, `style: 'body'` | 30 px, fixed | 400 | not applied | 0 | none | 1.35 | wraps |
 | `lane` | a lane's title | 40 px, fixed | 650 | not applied | 0 | 36 px from the lane's corner | 1.2 (CSS `normal`) | wraps |
+| `stat-number` | the number of a `stat` with `sizedBy: 'box'` | 150 px at natural size (the type scales with the stat, `statFit`) | 750 | not applied | 0 | `STAT_SIDE` (56 px) each side, × the stat's scale | 1 | `nowrap` |
+| `stat-label` | the label under that number | 56 px at natural size (scales as the number) | 600 | not applied | 0 | as `stat-number` | 1.15 | `nowrap`; a label of two lines is split by the engine (`labelLines`) |
+
+Every row also says how its digits are drawn (`numerals`): `tabular` for `stat-number` (CSS `font-variant-numeric: tabular-nums`, every digit as wide, so a counting number does not move), `proportional` for every other kind. `MeasureStyle` carries it, so a real measurer can count tabular digits; the estimate ignores it. `textKindOf` never returns a stat kind (a `text` with `style: 'stat-number'` is a statement): the stat kinds are drawn only by `StatFace`.
 
 The statement's estimate room (0.4 × the box height) is not drawn padding: it belongs to the estimate, not to the table.
 
-Left for later (drawn, but not measured on the areas path yet; they keep their constants where they are): the shape label (`Stage.tsx`), chips (`ChipFace.tsx`), stats (`StatFace.tsx`; their sizes are in story-core's `stat-size.ts`), the older kinds `copy`, `chapter`, `detail` and icon labels, legend texts (`LegendFace`), and the natural sizes of styled texts as card parts (`TEXT_STYLE_SIZES` in `verbs/children.ts`). They join the table when they are measured.
+Left for later (drawn, but not measured on the areas path yet; they keep their constants where they are): the shape label (`Stage.tsx`), chips (`ChipFace.tsx`), stats without `sizedBy` (the fixed branch of `StatFace.tsx`), the older kinds `copy`, `chapter`, `detail` and icon labels, legend texts (`LegendFace`), and the natural sizes of styled texts as card parts (`TEXT_STYLE_SIZES` in `verbs/children.ts`). They join the table when they are measured.
 
 ## The measurer seam
 
@@ -88,9 +92,10 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 - `PlaceInput.measuring` (`placeContents`): a text alone in a leaf (`loneTextBox`) and texts in cells (`arranged`, `naturalSize`);
 - `compactSize`, `compactChildren`: the label of a compact panel, measured as the cut-off check measures it (`{ slack: 1 }`), then given 8% room by the caller, with every measurer (TM P4.fix);
 - `assembleFreeStory(answer, segments, id, { measurer, font })`: the layout and the checks of an answer measure with `measurer` (the estimate by default) in `font` (Inter by default). When `font` is given (a catalogue id; anything else counts as none), the assembled project's `theme.font` is set to it (the palette kept), so the player draws the font the layout was measured in; without it the project has no `theme.font`;
+- stats that follow their box (`sizedBy: 'box'`): `measureStat(content, measuring?)`, `statFit(content, width, height, measuring?)` and `withSharedStatWidths(elements, snapshots, measuring?)` (called by `expandFreeScene` with its measuring), and `naturalSize`'s stat branch. The number (at its final value) and the label are measured as the kinds `stat-number` and `stat-label` without room (rules `{ slack: 1.1 }` and `{ slack: 1.05 }`, the estimate's numbers of before); the room beside the words is `2 × STAT_SIDE` with every measurer, the padding `StatFace` draws. Until P5.4 the stage's `StatFace` still fits a stat's type with the estimate;
 - the checks of a free answer: `freeFaults(…, measurer?)`, `designFaults(project, compact?, measurer?)` (the width a one-line text needs, for the cut-off fault; a text up to `CUT_TOLERANCE` = 1 px wider than its box as seen is not cut, as a real measurer rounds up at the seen height) and `stillFaults(project, measurer?)`, `textOverlapFaults(project, measurer?)` (a lane's title), each in the project's font (`measuringFor(project.theme, measurer)`).
 
-**Still on the estimate in P2** (moved in P5, *Composites on the measurer*, or with the older verbs): composites (cards, groups, lists: their parts are laid out from fixed part boxes); stats (`measureStat`, `withSharedStatWidths`: the stage fits a stat's type into its box with the same estimate, `statFit` in `StatFace`, so both sides move together); diagrams (spec v2's `placeBody`); the natural sizes of styled texts (`TEXT_STYLE_SIZES`); the older verbs (`place`, spec v2, mixed mode's `assembleFreeScene`).
+**Still on the estimate in P2** (moved in P5, *Composites on the measurer*, or with the older verbs): composites (cards, groups, lists: their parts are laid out from fixed part boxes); diagrams (spec v2's `placeBody`); the natural sizes of styled texts (`TEXT_STYLE_SIZES`); the older verbs (`place`, spec v2, mixed mode's `assembleFreeScene`).
 
 ## The browser measurer
 

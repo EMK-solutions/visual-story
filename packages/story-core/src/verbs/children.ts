@@ -73,7 +73,7 @@ export function naturalSize(element: Element, elements: readonly Element[], meas
     return { width, height: height * boxLines(content) };
   }
   if (content.kind === 'text') return measuredStatement(content.text, content.lines === 2 ? 2 : 1, element.look?.weight, measuring);
-  if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content).size;
+  if (content.kind === 'stat' && content.sizedBy === 'box') return measureStat(content, measuring).size;
   if (content.kind === 'map') return mapSize(content);
   if (content.kind === 'legend') return legendSize(element, elements);
   if (content.kind === 'map-region') {

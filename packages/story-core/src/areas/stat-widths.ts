@@ -1,3 +1,5 @@
+import { ESTIMATE_MEASURING } from '../measure';
+import type { Measuring } from '../measure';
 import type { Element } from '../types';
 import { measureStat } from '../verbs/stat-size';
 
@@ -47,8 +49,8 @@ function groupsOf(lists: readonly string[][]): string[][] {
   return [...groups.values()];
 }
 
-/** G12: the stats one entry places together (in any snapshot) with `content.width` set to the widest natural width of their group. */
-export function withSharedStatWidths(elements: readonly Element[], snapshots: readonly Json[]): Element[] {
+/** G12: the stats one entry places together (in any snapshot) with `content.width` set to the widest natural width of their group, measured with `measuring`. */
+export function withSharedStatWidths(elements: readonly Element[], snapshots: readonly Json[], measuring: Measuring = ESTIMATE_MEASURING): Element[] {
   const byId = new Map(elements.map((element) => [element.id, element]));
   const shared = (id: string): boolean => {
     const element = byId.get(id);
@@ -59,7 +61,7 @@ export function withSharedStatWidths(elements: readonly Element[], snapshots: re
   for (const group of groupsOf(lists)) {
     const width = Math.max(...group.map((id) => {
       const content = byId.get(id)?.content;
-      return content?.kind === 'stat' ? measureStat(content).size.width : 0;
+      return content?.kind === 'stat' ? measureStat(content, measuring).size.width : 0;
     }));
     for (const id of group) widths.set(id, width);
   }

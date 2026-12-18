@@ -38,6 +38,8 @@ export interface MeasureStyle {
   letterSpacing: number;
   /** A multiple of `size`. */
   lineHeight: number;
+  /** How digits are drawn (the row's): a real measurer counts every digit of a `tabular` style as wide. The estimate ignores it. */
+  numerals: TextStyleRow['numerals'];
   /** For the estimate only: the height of the box of one line that the size follows (fixed kinds: `size × lineHeight`). */
   box: number;
   /** For the estimate only. */
@@ -106,6 +108,7 @@ export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; l
     weight: drawnWeight(FONT_CATALOGUE[id], textWeight(kind, at.look)),
     letterSpacing: row.letterSpacing,
     lineHeight: row.lineHeight,
+    numerals: row.numerals,
     box,
     estimate,
     room: estimate === 'glyphs' || estimate === 'letters' ? STATEMENT_PADDING * box : 0,

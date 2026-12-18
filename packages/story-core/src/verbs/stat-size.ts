@@ -1,6 +1,9 @@
+import { ESTIMATE_MEASURING, measureStyle } from '../measure';
+import type { Measuring } from '../measure';
+import { TEXT_STYLES } from '../text-styles';
 import type { SlotContent } from '../types';
 import type { Size } from './arrange';
-import { lineEms, splitLines } from './letters';
+import { splitLines } from './letters';
 import { formatStat } from './stat-value';
 
 /** A `stat` whose type follows its box (`sizedBy: 'box'`): its natural size, and what the layouts measure it by. */
@@ -19,12 +22,12 @@ export interface StatMeasure {
 }
 
 /** Type sizes of the number and its caption, at natural size, and the height of the box without a caption, with one and with one of two lines. Twice as large the number is as large as one gets, which is what a hero takes. `StatFace` has the same proportions. */
-export const STAT_NUMBER_FONT = 150;
-export const STAT_CAPTION_FONT = 56;
+export const STAT_NUMBER_FONT = TEXT_STYLES['stat-number'].size;
+export const STAT_CAPTION_FONT = TEXT_STYLES['stat-label'].size;
 export const STAT_HEIGHT = { plain: 268, captioned: 350, wrapped: 414 } as const;
 /** Room beside the words, on each side. */
 export const STAT_SIDE = 56;
-/** Bold figures run wider than the letter table says. */
+/** The estimate's rules: bold figures run wider than the letter table says. A real measurer ignores them. */
 const NUMBER_SLACK = 1.1;
 const CAPTION_SLACK = 1.05;
 /** The smallest type on the frame, in design pixels, and the smallest number. */
@@ -40,12 +43,16 @@ export const statText = (content: StatContent): string => formatStat(content, co
 /** Natural height of a stat: with a caption it is taller. */
 export const statHeight = ({ label, labelLines }: Pick<StatContent, 'label' | 'labelLines'>): number => (labelLines ? STAT_HEIGHT.wrapped : label ? STAT_HEIGHT.captioned : STAT_HEIGHT.plain);
 
-const captionEms = (line: string): number => lineEms(line) * STAT_CAPTION_FONT * CAPTION_SLACK;
-
-/** Width from the letters of the wider of its number and caption, the number at its final value, and at least its `width`. */
-export function measureStat(content: StatContent): StatMeasure {
-  const number = lineEms(statText(content)) * STAT_NUMBER_FONT * NUMBER_SLACK;
-  const caption = Math.max(...(content.labelLines ? splitLines(content.label, captionEms) : [content.label]).map(captionEms));
+/**
+ * Width from the measured words of the wider of its number and caption, the number at its final value, and at least its
+ * `width`. The words are measured without room (`{ slack }`); the room beside them is `2 × STAT_SIDE` with every measurer.
+ */
+export function measureStat(content: StatContent, measuring: Measuring = ESTIMATE_MEASURING): StatMeasure {
+  const numberStyle = measureStyle('stat-number', measuring.font, {}, { slack: NUMBER_SLACK });
+  const labelStyle = measureStyle('stat-label', measuring.font, {}, { slack: CAPTION_SLACK });
+  const captionWidth = (line: string): number => measuring.measurer.lineWidth(line, labelStyle);
+  const number = measuring.measurer.lineWidth(statText(content), numberStyle);
+  const caption = Math.max(...(content.labelLines ? splitLines(content.label, captionWidth) : [content.label]).map(captionWidth));
   const width = Math.max(content.width ?? 0, Math.ceil(Math.max(number, caption) + 2 * STAT_SIDE));
   const min = content.label ? LEAST_CAPTION / STAT_CAPTION_FONT : LEAST_NUMBER / STAT_NUMBER_FONT;
   return { size: { width, height: statHeight(content) }, min, most: STAT_MOST };
@@ -65,8 +72,8 @@ const TWO_LINES_GAIN = 1.08;
  * at the sides of a narrow box. A label of one line that would be small goes on two lines when the box
  * has the height for them; `labelLines: 2` always has two. Without a width, the height alone sets the scale.
  */
-export function statFit(content: StatContent, width: number | undefined, height: number): StatFit {
-  const fit = (shape: StatContent): number => Math.min(height / statHeight(shape), width === undefined ? Infinity : width / measureStat(shape).size.width);
+export function statFit(content: StatContent, width: number | undefined, height: number, measuring: Measuring = ESTIMATE_MEASURING): StatFit {
+  const fit = (shape: StatContent): number => Math.min(height / statHeight(shape), width === undefined ? Infinity : width / measureStat(shape, measuring).size.width);
   if (content.labelLines) return { scale: fit(content), lines: 2 };
   const one = fit(content);
   if (!content.label || width === undefined) return { scale: one, lines: 1 };

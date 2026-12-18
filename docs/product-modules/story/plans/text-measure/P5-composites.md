@@ -229,7 +229,7 @@ Story-core tests use `measurer-helpers.ts`: `perCharMeasurer(em)` (behaves as a 
 - Commit: `test(story): golden numbers of the estimate before composites move (TM P5.1)`
 - Parallel: no
 
-### [ ] P5.2 Stats measured in the engine
+### [x] P5.2 Stats measured in the engine
 
 - Files:
   - `packages/story-core/src/text-styles.ts` (change): D1 (`TEXT_KINDS`, `StatTextKind`, `numerals` on `TextStyleRow` and every row, the two stat rows, `textKindOf` return type `'statement' | TextStyle`).

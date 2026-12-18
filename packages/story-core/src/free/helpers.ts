@@ -185,7 +185,7 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring } 
   const versioned = withVersions(read, scene);
   const { versions } = versioned;
   // G12: numbers one entry sets side by side take one natural width, so they have one type size.
-  const expanded = { ...versioned.expanded, elements: withSharedStatWidths(versioned.expanded.elements, list(scene.snapshots)) };
+  const expanded = { ...versioned.expanded, elements: withSharedStatWidths(versioned.expanded.elements, list(scene.snapshots), measuring) };
   const { elements } = expanded;
   const faults = [...versions.faults];
   const known = new Set(elements.map((element) => element.id));
