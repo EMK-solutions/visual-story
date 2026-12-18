@@ -6,15 +6,17 @@ import type { Size } from './arrange';
 import { bareListLayout } from './bare-list';
 import { CHIP_HEIGHT, CHIP_MARGIN, NUMBER_BEFORE_ICON, NUMBER_CORNER, NUMBER_OVER_ICON, NUMBER_ROOM, NUMBER_SIZE, TOP_CHIP, TOP_CHIP_ROOM, UNDER_CHIP_GAP, UNDER_CHIP_ROOM, flagRoomFor } from './card-marks';
 import { CAPTIONED_TEXT, CAPTION_HEIGHT, LABEL_HEIGHT, LABEL_LINE, captionUnderIcon, rowHeight, rowText } from './card-text';
-import { lineEms, splitLines } from './letters';
+import { splitLines } from './letters';
 import { legendSize, mapLayout, mapSize, regionBox, regionLayout } from './map-layout';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
-import { STATEMENT_FONT, TWO_LINE_BOX } from '../text-styles';
+import { TWO_LINE_BOX } from '../text-styles';
+import { STATEMENT_PADDING, letterWidth, textWidth } from '../measure';
 
 export { displayName, elementTitle, iconShapeOf, partId, textAlignOf } from './element-parts';
 export { splitLines } from './letters';
 export { STATEMENT_FONT, TWO_LINE_BOX, textFont } from '../text-styles';
+export { textWidth } from '../measure';
 
 /** Room around a group's children and between them, in design pixels at natural size. */
 const GROUP_PADDING = 28;
@@ -42,10 +44,6 @@ const TEXT_STYLE_SIZES: Record<TextStyle, Size> = {
   caption: { width: 560, height: CAPTION_HEIGHT },
   body: { width: 560, height: 120 },
 };
-/** Average glyph width of a statement, in ems, with room to spare. */
-const STATEMENT_GLYPH = 0.56;
-/** Side padding of a statement, as a share of its height. */
-const STATEMENT_PADDING = 0.4;
 const NONE_HELD: ReadonlySet<string> = new Set();
 /** How far below its place a held child waits, as a share of its own height. */
 export const HELD_DROP = 0.35;
@@ -96,19 +94,9 @@ export function statementSize(text: string): Size {
   return { width: Math.max(base.width, textWidth(text, base.height)), height: base.height };
 }
 
-/** Estimated width of one line of text whose font follows its box `height`, with side padding. */
-export function textWidth(text: string, height: number): number {
-  return Math.ceil(text.length * STATEMENT_FONT * STATEMENT_GLYPH * height + STATEMENT_PADDING * height);
-}
-
-/** Room to spare beside a line measured letter by letter. */
-const LETTER_SLACK = 1.04;
-/** `textWidth`, and more for a line of wide letters such as capitals. Only `place` and storyboard specs measure so: the other verbs keep their sizes. */
-const lineWidth = (text: string, height: number): number => Math.max(textWidth(text, height), Math.ceil((lineEms(text) * LETTER_SLACK * STATEMENT_FONT + STATEMENT_PADDING) * height));
-
 /** The box of a text whose one line is `height` high: the words on one line, or shared out over two. `split`: how they are shared out. */
 export function textSize(text: string, height: number, lines: 1 | 2 = 1, split: typeof splitLines = splitLines): Size {
-  const widthOf = (line: string): number => lineWidth(line, height);
+  const widthOf = (line: string): number => letterWidth(line, height);
   if (lines === 1) return { width: widthOf(text), height };
   return { width: Math.max(...split(text, widthOf).map(widthOf)), height: height * TWO_LINE_BOX };
 }

@@ -326,7 +326,7 @@ Everything that does not pass a measurer keeps today's numbers: `assembleFreeSce
 - Commit: `refactor(story): one table of text styles for the stage and the engine (TM P2.1)`
 - Parallel: no
 
-### [ ] P2.2 `TextMeasurer` and the estimate measurer
+### [x] P2.2 `TextMeasurer` and the estimate measurer
 
 - Files:
   - `packages/story-core/src/measure.ts` (create): everything in D2. Move `STATEMENT_GLYPH`, `STATEMENT_PADDING`, `LETTER_SLACK`, `textWidth` and the private `lineWidth` (as `letterWidth`, exported) from `verbs/children.ts` without changing an expression. Imports: `lineEms`, `splitLines` from `./verbs/letters`; `TEXT_STYLES`, `TWO_LINE_BOX`, `textFont`, `textWeight` and types from `./text-styles`; `DEFAULT_FONT_ID`, `FONT_CATALOGUE`, `drawnWeight`, `fontOf` from `./fonts`; types `Size` from `./verbs/arrange`, `Theme` from `./types`. Under 200 lines.

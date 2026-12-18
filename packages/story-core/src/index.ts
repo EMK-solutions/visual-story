@@ -138,7 +138,7 @@ export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
 export { MAX_MAP_ZOOM, MAX_ZOOM_PER_MOVE, arrangeBoxes, arrangeInside, frameWindow } from './verbs/arrange';
 export type { Arrangement, Box, Size } from './verbs/arrange';
 export { DRAW_WINDOW, RETRACT_WINDOW, commitStill, currentCamera, finishStory, liftNested, openScene, returnTo, startStory } from './verbs/builder';
-export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, textWidth, withChildren } from './verbs/children';
+export { childLayout, compositeLayout, iconShapeOf, naturalSize, partId, textAlignOf, withChildren } from './verbs/children';
 export type { CompositeLayout } from './verbs/children';
 export { STOP_TEXT_MARGIN, towardsDot } from './verbs/stop-card';
 export { FIRST_LINE_MARGIN, SECOND_LINE, drawnAlignOf, shareUnderIcon, underIcon } from './verbs/icon-top-text';
@@ -297,6 +297,8 @@ export { DEFAULT_FONT_ID, FONT_CATALOGUE, FONT_IDS, STAGE_FONT_WEIGHTS, drawnWei
 export type { FontCategory, FontId, FontScript, FontWeights, ProjectFont } from './fonts';
 export { DESCENDERS, LOOK_WEIGHTS, STATEMENT_FONT, TEXT_KINDS, TEXT_STYLES, TWO_LINE_BOX, textFont, textKindOf, textWeight } from './text-styles';
 export type { LookWeight, TextKind, TextStyleRow } from './text-styles';
+export { ESTIMATE_MEASURING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText } from './measure';
+export type { EstimateRule, MeasureStyle, Measuring, TextMeasurer, WrappedText } from './measure';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, stageBackground, stageLook } from './theme';
 export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';
