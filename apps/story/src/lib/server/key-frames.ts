@@ -121,7 +121,7 @@ export async function listKeyFrames(root = galleryRoot()): Promise<KeyFrameList>
   return {
     sources: built.filter((each) => each.problem === null).map((each) => each.source),
     frames: built.flatMap((each) => each.frames),
-    bestProblem: problem !== null || missing.length > 0,
+    bestProblem: problem !== null || missing.length > 0 || built.some((each) => each.problem !== null && each.source.best),
     problems: [...marksProblem, ...missing, ...built.flatMap((each) => (each.problem === null ? [] : [each.problem]))],
   };
 }

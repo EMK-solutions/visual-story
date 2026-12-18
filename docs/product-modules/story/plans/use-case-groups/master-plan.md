@@ -45,7 +45,7 @@ A story version belongs to exactly one section. Section 6 is parked: it comes la
 
 ### P1 — Key frames show best stories only
 
-- Status: in progress
+- Status: in review
 - Phase file: [`P1-best-frames.md`](./P1-best-frames.md)
 - Delivery: branch `feat/use-case-groups`, PR "feat(story): key frames show best stories only (UG P1)" into `dev`, one commit per step
 - Detail: ready · Review: opus · Implementer: sonnet
@@ -91,3 +91,4 @@ None.
 
 - 2026-12-18 · plan approved; auto-merge all; P2 questions answered; worktree `../VisualStory-use-case-groups` from `dev` 2dbc2c6
 - 2026-12-18 · P1 · in progress
+- 2026-12-18 · P1 · in review; rebased on dev fe73d09; review round 1: no blocking, nits fixed (P1.fix); round 2: no blocking, two one-line nits fixed

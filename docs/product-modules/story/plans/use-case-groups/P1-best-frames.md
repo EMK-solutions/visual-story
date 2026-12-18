@@ -1,6 +1,6 @@
 # P1 — Key frames show best stories only
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -40,7 +40,7 @@ Both read `readMarks(root)` and `findPatterns(root)` (`gallery.ts`). A pattern w
 ### Key frames
 
 - `FrameSource` gets `best: boolean` (`src/lib/key-frame-types.ts`).
-- `frameSources(root)` sets `best` from `bestSourceKeys(root)` for every source (demo, v2, gallery). A `v2:` source is never best (its gallery copy is the one marked), so a story is not shown twice.
+- `listKeyFrames` reads the best keys once (`readBestSourceKeys(root)`: `{ keys, problem }`) and passes them to `frameSources(root, best)`, which sets `best` on every source (demo, v2, gallery). `KeyFrameList.bestProblem` is true when `marks.json` cannot be read, a best key names no source, or a best source fails to build; the page then says the best stories could not be found. A `v2:` source is never best (its gallery copy is the one marked), so a story is not shown twice.
 - `KeyFramesPage`: new state `bestOnly`, default `true`. `filterFrames` stays pure; the page first narrows `allFrames` to frames whose source is best when `bestOnly` is on, and every count (header "x of y frames", facets) uses that narrowed list as its whole. When `bestOnly` is on and no source is best, the page shows: *No story is marked best yet. Mark one in the [pattern gallery](/lab/gallery), or turn off "Best stories only".*
 - `FrameFilters` gets `bestOnly` / `onBestOnly` and a checkbox "Best stories only" before "Unmarked only". *Clear* clears filters and "Unmarked only" but leaves "Best stories only" as it is.
 
@@ -73,7 +73,7 @@ Both read `readMarks(root)` and `findPatterns(root)` (`gallery.ts`). A pattern w
 
 ## Risks and edge cases
 
-- `marks.json` broken: `readMarks` throws; key frames then must still list frames. `frameSources` catches and treats it as no best (logged into `problems`).
+- `marks.json` broken: `readMarks` throws; key frames then must still list frames. `readBestSourceKeys` returns no keys and a problem; `listKeyFrames` lists it in `problems` and sets `bestProblem`.
 - A best version that is a fixture of a `fa-*` story maps to `demo:fa-…`, which is a source; fine.
 - Players outside dev: `/api/use-cases/v2` is it dev-only? Keep its current guard; `best` empty on failure.
 
@@ -86,3 +86,4 @@ None.
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
 
 Round 1: no blocking; nits 1–7 and 9 fixed in P1.fix; nit 8 (feature map) goes to P2.1.
+Round 2 (fix range): no blocking; a best source that fails to build now sets `bestProblem`, and the message says the best stories could not be found (one-line nits, in the plan-status commit). Nit left: an old `fm-` temp folder in `key-frames.test.ts` is not cleaned up.

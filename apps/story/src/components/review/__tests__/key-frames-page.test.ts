@@ -151,11 +151,11 @@ describe('KeyFramesPage', () => {
     expect((screen.getByLabelText('Best stories only') as HTMLInputElement).checked).toBe(false);
   });
 
-  it('says the best marks could not be read, not that none is marked', async () => {
+  it('says the best stories could not be found, not that none is marked', async () => {
     serve({ ...LIST, sources: LIST.sources.map((source) => ({ ...source, best: false })), bestProblem: true });
     render(createElement(KeyFramesPage));
     const message = await screen.findByTestId('best-unreadable');
-    expect(message.textContent).toContain('The best marks could not be read. Turn off Best stories only to see every frame.');
+    expect(message.textContent).toContain('The best stories could not be found (see the problems above). Turn off Best stories only to see every frame.');
     expect(screen.queryByTestId('no-best')).toBeNull();
   });
 });

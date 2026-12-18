@@ -169,7 +169,7 @@ export function KeyFramesPage() {
       <FrameFilters groupBy={groupBy} onGroupBy={setGroupBy} filters={filters} facets={facets} onToggle={toggle} unmarkedOnly={unmarkedOnly} onUnmarkedOnly={setUnmarkedOnly} bestOnly={bestOnly} onBestOnly={setBestOnly} onClear={clear} />
       {bestOnly && list.bestProblem && !hasBest ? (
         <p data-testid="best-unreadable" className="text-sm text-red-700">
-          The best marks could not be read. Turn off Best stories only to see every frame.
+          The best stories could not be found (see the problems above). Turn off Best stories only to see every frame.
         </p>
       ) : null}
       {bestOnly && !list.bestProblem && !hasBest ? (
