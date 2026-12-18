@@ -64,6 +64,7 @@ import { TiltedMapRegionFace } from './tilt/TiltedMapRegionFace';
 import { boxColors, elementColor, isLightColor, stageInk, toneColor, wordColor } from './theme';
 import { outlineDetail, useMapOutlines } from './use-map-outlines';
 import { VIEW_LAYER, viewLayerIds } from './view-layer';
+import { INSIDE_STEP, insideDepths } from './inside-layer';
 
 interface StageProps {
   project: Project;
@@ -149,6 +150,7 @@ function StageView({
   const isCloseStory = goesClose(project, project.story.snapshots.map((snapshot) => ({ snapshot, world: worldStatesOf(project, snapshot) })));
   const depths = nestingDepths(project.story.elements);
   const viewLayer = viewLayerIds(project.story.elements);
+  const inside = insideDepths(project.story.elements, boxes);
   const view = cameraView(frame.camera, project.frame);
   const colors = mapColors(project);
   /** The cut of a map at the middle of the view, when it stands in one half. */
@@ -279,7 +281,7 @@ function StageView({
                 opacity: onLightMap ? onLightMap.opacity : opacity,
                 transform: placed.transform,
                 transformOrigin: 'center center',
-                zIndex: (mapLayer(project.story.elements, element, flatBoxes, ends, view.scale) ?? (depths[element.id] ?? 0) * NEST_LAYER + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000)) + (viewLayer.has(element.id) ? VIEW_LAYER : 0),
+                zIndex: (mapLayer(project.story.elements, element, flatBoxes, ends, view.scale) ?? (depths[element.id] ?? 0) * NEST_LAYER + (inside.get(element.id) ?? 0) * INSIDE_STEP + stack(kind, box.width) + Math.round((box.selection ?? 0) * 80000)) + (viewLayer.has(element.id) ? VIEW_LAYER : 0),
                 background: shape
                   ? shape.background
                   : lane
