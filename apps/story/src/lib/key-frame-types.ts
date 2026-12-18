@@ -51,6 +51,8 @@ export interface KeyFrameList {
   frames: KeyFrame[];
   /** Sources that could not be built, with the reason. */
   problems: string[];
+  /** The best marks could not be read, or a best story is not a source. */
+  bestProblem: boolean;
 }
 
 export interface KeyFrameProjectAnswer {

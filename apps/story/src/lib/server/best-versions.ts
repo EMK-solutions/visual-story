@@ -31,6 +31,15 @@ export async function bestSourceKeys(root: string = galleryRoot()): Promise<Set<
   return new Set(keys);
 }
 
+/** The best keys and, when `marks.json` cannot be read, why (the keys are then empty). */
+export async function readBestSourceKeys(root: string = galleryRoot()): Promise<{ keys: Set<string>; problem: string | null }> {
+  try {
+    return { keys: await bestSourceKeys(root), problem: null };
+  } catch (error) {
+    return { keys: new Set<string>(), problem: `marks.json: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
 const normalised = (text: string): string => JSON.stringify(JSON.parse(text));
 
 async function sameAsV2(entry: PatternEntry, file: string, useCase: string, v2: string): Promise<boolean> {

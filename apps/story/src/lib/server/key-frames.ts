@@ -5,7 +5,7 @@ import { PLAYER_SECTIONS } from '@/components/player-sections';
 import { hasV1, USE_CASES } from '@/components/use-case-versions';
 import type { FrameOrigin, FrameSource, KeyFrame, KeyFrameList } from '@/lib/key-frame-types';
 import { compileVersion, findPatterns } from './gallery';
-import { bestSourceKeys } from './best-versions';
+import { readBestSourceKeys } from './best-versions';
 import { galleryRoot } from './gallery-marks';
 import { readV2, v2Ids } from './use-cases-v2';
 
@@ -75,10 +75,9 @@ async function gallerySources(root: string): Promise<SourceEntry[]> {
   );
 }
 
-/** Every source, in the order the page shows them. A broken `marks.json` leaves every source unmarked as best. */
-export async function frameSources(root = galleryRoot()): Promise<SourceEntry[]> {
+/** Every source, in the order the page shows them; the sources whose key is in `best` are marked best. */
+export async function frameSources(root = galleryRoot(), best: ReadonlySet<string> = new Set<string>()): Promise<SourceEntry[]> {
   const groups = playerGroups();
-  const best = await bestSourceKeys(root).catch(() => new Set<string>());
   const entries = [...demoSources(groups), ...(await v2Sources(groups)), ...(await gallerySources(root))];
   return entries.map((entry) => ({ ...entry, source: { ...entry.source, best: best.has(entry.source.key) } }));
 }
@@ -105,8 +104,11 @@ export function framesOf(sourceKey: string, project: Project): KeyFrame[] {
 
 /** Every source and its frames; a source that fails to build is a problem and hides no other. */
 export async function listKeyFrames(root = galleryRoot()): Promise<KeyFrameList> {
-  const entries = await frameSources(root);
-  const marksProblem = await bestSourceKeys(root).then(() => [], (error: unknown) => [`marks.json: ${error instanceof Error ? error.message : String(error)}`]);
+  const { keys, problem } = await readBestSourceKeys(root);
+  const entries = await frameSources(root, keys);
+  const sourceKeys = new Set(entries.map((entry) => entry.source.key));
+  const missing = [...keys].filter((key) => !sourceKeys.has(key)).map((key) => `best ${key}: no such source`);
+  const marksProblem = problem === null ? [] : [problem];
   const built = await Promise.all(
     entries.map(async ({ source, build }) => {
       try {
@@ -119,7 +121,8 @@ export async function listKeyFrames(root = galleryRoot()): Promise<KeyFrameList>
   return {
     sources: built.filter((each) => each.problem === null).map((each) => each.source),
     frames: built.flatMap((each) => each.frames),
-    problems: [...marksProblem, ...built.flatMap((each) => (each.problem === null ? [] : [each.problem]))],
+    bestProblem: problem !== null || missing.length > 0,
+    problems: [...marksProblem, ...missing, ...built.flatMap((each) => (each.problem === null ? [] : [each.problem]))],
   };
 }
 

@@ -13,6 +13,7 @@ const LIST: KeyFrameList = {
   sources: [{ key: 'demo:a', kind: 'demo', label: 'Story A', group: 'Counting', origin: 'demo', best: true }],
   frames: [frame('s1', { arrangement: 'row' }), frame('s2', { arrangement: 'row' }), frame('s3', { arrangement: 'grid' })],
   problems: ['v2:broken: no script'],
+  bestProblem: false,
 };
 
 let marks: FrameMarksFile;
@@ -114,6 +115,7 @@ describe('KeyFramesPage', () => {
       sources: [...LIST.sources, { key: 'demo:b', kind: 'demo', label: 'Story B', group: 'Counting', origin: 'demo', best: false }],
       frames: [...LIST.frames, { ...frame('t1', { arrangement: 'row' }), sourceKey: 'demo:b', id: 'demo:b#t1#h-t1' }],
       problems: [],
+      bestProblem: false,
     });
     render(createElement(KeyFramesPage));
     await screen.findByRole('heading', { name: 'row (2)' });
@@ -139,5 +141,21 @@ describe('KeyFramesPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect((screen.getByLabelText('Unmarked only') as HTMLInputElement).checked).toBe(false);
     expect((screen.getByLabelText('Best stories only') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('keeps the best switch off when Clear is pressed', async () => {
+    render(createElement(KeyFramesPage));
+    await screen.findByRole('heading', { name: 'row (2)' });
+    fireEvent.click(screen.getByLabelText('Best stories only'));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect((screen.getByLabelText('Best stories only') as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('says the best marks could not be read, not that none is marked', async () => {
+    serve({ ...LIST, sources: LIST.sources.map((source) => ({ ...source, best: false })), bestProblem: true });
+    render(createElement(KeyFramesPage));
+    const message = await screen.findByTestId('best-unreadable');
+    expect(message.textContent).toContain('The best marks could not be read. Turn off Best stories only to see every frame.');
+    expect(screen.queryByTestId('no-best')).toBeNull();
   });
 });

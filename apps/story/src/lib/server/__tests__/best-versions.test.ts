@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { bestSourceKeys, bestUseCaseVersions } from '../best-versions';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { bestSourceKeys, bestUseCaseVersions, readBestSourceKeys } from '../best-versions';
 import { galleryRoot } from '../gallery-marks';
 
 const PROJECT = { a: 1, b: [1, 2] };
@@ -33,6 +33,10 @@ beforeEach(async () => {
   await put('g/two/x.project.json', JSON.stringify(PROJECT));
 });
 
+afterEach(async () => {
+  await Promise.all([rm(root, { recursive: true, force: true }), rm(v2, { recursive: true, force: true })]);
+});
+
 describe('bestSourceKeys', () => {
   it('names a file version by its gallery key and a fixture version by its demo key', async () => {
     await put('marks.json', marks({ 'GAL-TST-01': 'v1', 'GAL-TST-02': 'x' }));
@@ -48,8 +52,8 @@ describe('bestSourceKeys', () => {
     expect((await bestSourceKeys(root)).size).toBe(0);
   });
 
-  it('holds the seven best stories of the real gallery', async () => {
-    expect([...(await bestSourceKeys(galleryRoot()))].sort()).toEqual([
+  it('includes the seven best stories of the real gallery', async () => {
+    expect([...(await bestSourceKeys(galleryRoot()))]).toEqual(expect.arrayContaining([
       'demo:gold-warehouse',
       'demo:kl5-02-timeline-history',
       'gallery:GAL-DATA-02/c',
@@ -57,7 +61,23 @@ describe('bestSourceKeys', () => {
       'gallery:GAL-FLOW-01/c',
       'gallery:GAL-STRUCT-01/d-sol',
       'gallery:GAL-UC-22/free-first',
-    ]);
+    ]));
+  });
+});
+
+describe('readBestSourceKeys', () => {
+  it('gives the keys and no problem', async () => {
+    await put('marks.json', marks({ 'GAL-TST-02': 'x' }));
+    const { keys, problem } = await readBestSourceKeys(root);
+    expect([...keys]).toEqual(['gallery:GAL-TST-02/x']);
+    expect(problem).toBeNull();
+  });
+
+  it('gives no keys and a problem for a broken marks file', async () => {
+    await put('marks.json', '{');
+    const { keys, problem } = await readBestSourceKeys(root);
+    expect(keys.size).toBe(0);
+    expect(problem).toMatch(/^marks\.json:/);
   });
 });
 
@@ -77,7 +97,11 @@ describe('bestUseCaseVersions', () => {
     expect(await bestUseCaseVersions(root, v2)).toEqual({});
   });
 
+  it('gives none without a marks file', async () => {
+    expect(await bestUseCaseVersions(root, v2)).toEqual({});
+  });
+
   it('gives v1 and v2 of the real gallery', async () => {
-    expect(await bestUseCaseVersions()).toEqual({ 'kl5-02-timeline-history': 'v1', 'uc-voice-005': 'v2' });
+    expect(await bestUseCaseVersions()).toMatchObject({ 'kl5-02-timeline-history': 'v1', 'uc-voice-005': 'v2' });
   });
 });

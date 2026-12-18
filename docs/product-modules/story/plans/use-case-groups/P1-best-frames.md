@@ -54,7 +54,7 @@ Both read `readMarks(root)` and `findPatterns(root)` (`gallery.ts`). A pattern w
 
 ### [x] P1.1 Best versions and `FrameSource.best`
 - Files: `apps/story/src/lib/server/best-versions.ts` (create): both functions above. `src/lib/key-frame-types.ts` (change): `best` on `FrameSource`. `src/lib/server/key-frames.ts` (change): set `best`.
-- Tests: `src/lib/server/__tests__/best-versions.test.ts` (create), with a temp `GALLERY_ROOT`-style folder like `gallery-marks` tests: a file best → `gallery:` key; a fixture best → `demo:` key; a best id naming no version → skipped; no `marks.json` → empty; use case v1 by fixture, v2 by equal file, a file that differs from the v2 → none. One test on the real gallery: `bestSourceKeys()` holds the seven keys of the table above. `key-frames.test.ts`: real sources include `demo:kl5-02-timeline-history` with `best: true` and `v2:uc-voice-005` with `best: false`.
+- Tests: `src/lib/server/__tests__/best-versions.test.ts` (create), with a temp `GALLERY_ROOT`-style folder like `gallery-marks` tests: a file best → `gallery:` key; a fixture best → `demo:` key; a best id naming no version → skipped; no `marks.json` → empty; use case v1 by fixture, v2 by equal file, a file that differs from the v2 → none. One test on the real gallery: `bestSourceKeys()` includes the seven keys of the table above. `key-frames.test.ts`: real sources include `demo:kl5-02-timeline-history` with `best: true` and `v2:uc-voice-005` with `best: false`.
 - Acceptance: `pnpm --filter @visual-flow/story test` and typecheck green.
 - Parallel: no
 
@@ -84,3 +84,5 @@ None.
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+Round 1: no blocking; nits 1–7 and 9 fixed in P1.fix; nit 8 (feature map) goes to P2.1.

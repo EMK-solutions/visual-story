@@ -167,7 +167,12 @@ export function KeyFramesPage() {
       ) : null}
       {markError ? <p role="alert" className="text-xs text-red-700">{markError}</p> : null}
       <FrameFilters groupBy={groupBy} onGroupBy={setGroupBy} filters={filters} facets={facets} onToggle={toggle} unmarkedOnly={unmarkedOnly} onUnmarkedOnly={setUnmarkedOnly} bestOnly={bestOnly} onBestOnly={setBestOnly} onClear={clear} />
-      {bestOnly && !hasBest ? (
+      {bestOnly && list.bestProblem && !hasBest ? (
+        <p data-testid="best-unreadable" className="text-sm text-red-700">
+          The best marks could not be read. Turn off Best stories only to see every frame.
+        </p>
+      ) : null}
+      {bestOnly && !list.bestProblem && !hasBest ? (
         <p data-testid="no-best" className="text-sm text-slate-600">
           No story is marked best yet. Mark one in the{' '}
           <Link href="/lab/gallery" className="underline">
