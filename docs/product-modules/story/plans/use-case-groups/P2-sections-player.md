@@ -250,7 +250,7 @@ Scripts: `../../scripts/uc-map-<nnn>.script.json`. `demo-stories.ts` adds `| Map
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` green. The player at `/` is unchanged (still `player-sections.ts`). By hand, optional: `/review/frames` with *Best stories only* off lists the new group values.
 - Parallel: no
 
-### [ ] P2.3 The map use cases as player demos
+### [x] P2.3 The map use cases as player demos
 - Files:
   - `apps/story/src/components/map-demos.ts` (create): as in the Design (13 imports of `../../scripts/uc-map-<nnn>.script.json`, labels from the table).
   - `apps/story/src/components/demo-stories.ts` (change): `FixtureId` adds `| MapDemoFixtureId`; `DEMO_STORIES` spreads `MAP_DEMOS` like `VERB_DEMOS`.

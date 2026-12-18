@@ -70,6 +70,8 @@ describe('frameSources', () => {
     expect(groupOf('demo:fa-agenda')).toBe('Static-slide presets / Agenda');
     expect(groupOf('demo:kl5-14-bullets-agenda')).toBe('Static-slide presets / Agenda');
     expect(groupOf('demo:c03-onboarding-steps')).toBe('Static-slide presets / Other layout stories');
+    expect(groupOf('demo:uc-map-008')).toBe('Maps / Photos');
+    expect(groupOf('demo:uc-map-011')).toBe('Maps / Highlight and colour');
   });
 
   it('puts every v2 on disk in the player', async () => {

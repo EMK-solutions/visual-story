@@ -121,10 +121,10 @@ describe('the helpers', () => {
     expect(holdsVersion(sectionOf('from-scenes'), 'c01-media-library', 'v2')).toBe(false);
   });
 
-  it('list every row in list order: 97 rows, 103 story versions', () => {
+  it('list every row in list order: 110 rows, 116 story versions', () => {
     const rows = listedRows();
-    expect(rows).toHaveLength(97);
-    expect(rows.flatMap(({ row }) => row.versions)).toHaveLength(103);
+    expect(rows).toHaveLength(110);
+    expect(rows.flatMap(({ row }) => row.versions)).toHaveLength(116);
     expect(rows[0]?.row.id).toBe('verb-grow');
   });
 });

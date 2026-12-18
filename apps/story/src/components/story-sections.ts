@@ -97,10 +97,12 @@ const MAPS: StorySection = {
   title: 'Maps',
   parked: false,
   groups: [
-    { title: 'Highlight and colour', rows: rows(V1, ['verb-highlight']) },
-    { title: 'Markers and zoom', rows: rows(V1, ['verb-mark', 'verb-zoom-region']) },
-    { title: 'Regions and detail', rows: rows(V1, ['verb-open', 'verb-corner', 'verb-swap']) },
-    { title: 'Angled view', rows: rows(V1, ['verb-raise']) },
+    { title: 'Highlight and colour', rows: rows(V1, ['verb-highlight', 'uc-map-011', 'uc-map-001', 'uc-map-002']) },
+    { title: 'Markers and zoom', rows: rows(V1, ['verb-mark', 'verb-zoom-region', 'uc-map-003']) },
+    { title: 'Regions and detail', rows: rows(V1, ['verb-open', 'uc-map-007', 'verb-corner', 'uc-map-004', 'verb-swap', 'uc-map-006']) },
+    { title: 'Map and numbers side by side', rows: rows(V1, ['uc-map-014', 'uc-map-015', 'uc-map-016']) },
+    { title: 'Angled view', rows: rows(V1, ['verb-raise', 'uc-map-009', 'uc-map-010']) },
+    { title: 'Photos', rows: rows(V1, ['uc-map-008']) },
   ],
 };
 
