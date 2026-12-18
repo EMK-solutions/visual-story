@@ -91,7 +91,7 @@ Steps:
 - P1.4 Check of cut-offs under Inter on the key frames, listed in the phase file (docs only)
 
 ### P2 — Measurer seam in story-core
-- Status: in review · Phase file: `P2-seam.md`
+- Status: done (#68) · Phase file: `P2-seam.md`
 - Delivery: branch `feat/text-measure-p2`, PR "feat(story): text measurer seam (TM P2)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
@@ -103,15 +103,16 @@ Steps:
 - P2.4 The measurer through the checks (design, still and free faults) and `assembleFreeStory(..., { measurer, font })`; the font option sets `theme.font`. Stats, cards, groups, lists, styled texts and diagrams stay on the estimate until P5
 
 ### P3 — Browser measurer
-- Status: todo · Phase file: `P3-browser.md`
+- Status: in review · Phase file: `P3-browser.md`
 - Delivery: branch `feat/text-measure-p3`, PR "feat(story): browser text measurer (TM P3)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P3.1 `apps/story/src/lib/measure/canvas-measurer.ts`: `measureText` on an `OffscreenCanvas` (else a canvas), wrapping word by word the way CSS `white-space: normal` does for the texts the player draws, a cache keyed by font, weight, size and text. The canvas call is passed in, so jsdom tests use a fake
-- P3.2 `use-text-measurer.ts`: waits for `document.fonts.load` of the project font's weights, then returns the measurer; the estimate until then
-- P3.3 Accuracy check in the browser preview: measured against drawn widths (DOM `Range` rects) over all v3 reference texts; the numbers go into the phase file (target: within 1%)
+- P3.1 Canvas measurer (`apps/story/src/lib/measure/canvas-measurer.ts`): `measureText` in the project font, letter spacing by hand, CSS white space, a bounded cache; story-core's `MeasureStyle` gets `room` (the side room the estimate adds), so both measurers are interchangeable
+- P3.2 `use-text-measurer.ts`: waits for the font's weights and the scripts of the story's text, the estimate until then; safe on the server
+- P3.3 Check page `/lab/measure`: canvas widths and lines against the DOM, for the v3 texts, every style, other scripts, body breaks, all fonts, both canvas kinds
+- P3.4 Run the check and record the numbers (target: Inter within 1%)
 
 ### P4 — Layout in the browser
 - Status: todo · Phase file: `P4-client-layout.md`
@@ -150,6 +151,7 @@ Steps:
      Recommended: A (titles stay whole; the model still learns about cut-off text)
 
 Steps:
+- P6.0 (from the P3 review) Contract wording in story-core `measure.ts`: `WrappedText.width` and `wrapText` say "as `lineWidth` measures it"; for a real measurer it is the widest line's words alone, unrounded. Settle the wording, or the behaviour, before heights depend on it
 - P6.1 Height for a width: `body` and two-line texts take their height from `wrap`, so `auto` rows and panels fit their content
 - P6.2 A text-overflow fault in `free/still-faults.ts`, from the measurer
 - P6.3 The policy by role (shrink, cut, fault) in `areas/`, with tests
@@ -204,3 +206,7 @@ none
 - 2026-12-18 P2 in progress: phase file by the planner
 - 2026-12-18 P2 phase file written; six deviations approved; stats, cards, groups, lists, styled texts and diagrams postponed to a new P5 (*Composites on the measurer*); later phases renumbered P6 to P8
 - 2026-12-18 P2 in review: steps b81ae7c, 162c0ca, 520dd02, 28dab99; round 1: 1 blocking + 4 nits fixed in 9ecd174; round 2: no blocking, one-line nits fixed in the status commit, an older `naturalSize` crash moved to P5.2
+- 2026-12-18 P2 done: PR #68 merged after green CI
+- 2026-12-18 P3 in progress: phase file by the planner
+- 2026-12-18 P3 phase file written; four deviations approved (`room` in story-core, check split in build and run, the hook loads scripts, a wider check)
+- 2026-12-18 P3 in review: steps ecbe2dd, 8f4ad34, 63412ea, 06fc01a (accuracy: Inter 0.715% max, all fonts under 1%, no wrap mismatch); review: 0 blocking, 7 nits fixed in f38d64b, 1 plan item carried to P6

@@ -37,6 +37,12 @@ export interface MeasureStyle {
   box: number;
   /** For the estimate only. */
   estimate: EstimateRule;
+  /**
+   * Design px the box of one line needs beside the words, both sides together: `STATEMENT_PADDING × box` under the
+   * rules `glyphs` and `letters`, 0 under `{ slack }`. The estimate's formulas already hold it and ignore this field;
+   * a real measurer adds it in `lineWidth`, never in `wrap`.
+   */
+  room: number;
 }
 
 export interface WrappedText {
@@ -51,11 +57,11 @@ export interface WrappedText {
 
 /** Synchronous; the same answer for the same arguments. */
 export interface TextMeasurer {
-  /** Names the measurer in logs and caches: `estimate`, later `canvas`. */
+  /** Names the measurer in logs and caches: `estimate` or `canvas`. */
   readonly id: string;
-  /** The width the words take on one line, as drawn (no padding; the estimate includes its own room). */
+  /** The width of the box one line needs: the words as drawn plus `style.room`. The estimate's formulas hold the same room; a real measurer adds it and rounds up to a whole pixel. */
   lineWidth(text: string, style: MeasureStyle): number;
-  /** The words broken into lines no wider than `maxWidth`, at most `maxLines` (omitted: no limit). */
+  /** The words broken into lines no wider than `maxWidth`, at most `maxLines` (omitted: no limit). A real measurer breaks on the words' own widths, without `room`; the estimate breaks on its `lineWidth`. */
   wrap(text: string, style: MeasureStyle, maxWidth: number, maxLines?: number): WrappedText;
 }
 
@@ -87,6 +93,7 @@ export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; l
   const row: TextStyleRow = TEXT_STYLES[kind];
   const id: FontId = isFontId(font) ? font : DEFAULT_FONT_ID;
   const size = row.size === 'box' ? textFont(at.box ?? 0) : row.size;
+  const box = at.box ?? size * row.lineHeight;
   return {
     kind,
     font: id,
@@ -94,8 +101,9 @@ export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; l
     weight: drawnWeight(FONT_CATALOGUE[id], textWeight(kind, at.look)),
     letterSpacing: row.letterSpacing,
     lineHeight: row.lineHeight,
-    box: at.box ?? size * row.lineHeight,
+    box,
     estimate,
+    room: estimate === 'glyphs' || estimate === 'letters' ? STATEMENT_PADDING * box : 0,
   };
 }
 

@@ -18,7 +18,7 @@ The engine places every element itself and stores the result as boxes. A text's 
 | Measurer | Where | Used by | Status |
 |---|---|---|---|
 | Estimate | everywhere | `estimateMeasurer`, today's numbers: the engine's default; the model's checks on the server; the older verbs | `Done` (today's numbers) |
-| Browser | player, lab | stories with areas laid out in the browser (through the seam: `assembleFreeStory(answer, segments, id, { measurer, font })`), live edits, the drift check | `ToDo` (P3, P4) |
+| Browser | player, lab (`apps/story/src/lib/measure/`) | stories with areas laid out in the browser (through the seam: `assembleFreeStory(answer, segments, id, { measurer, font })`), live edits, the drift check | `InProgress` (P3: the measurer; P4: layout) |
 | Server | Node | the model's checks, runners, export, with the same font files | `ToDo` (roadmap) |
 
 The estimate was tuned on Segoe UI. The cut-offs found under Inter are listed in [P1-fonts.md](plans/text-measure/P1-fonts.md#cut-offs-under-inter) and are fixed by the measurer (P2 to P5), not by retuning.
@@ -38,7 +38,7 @@ All are variable and cover Latin and Cyrillic. Later: a heading font and a body 
 
 ### How fonts load
 
-`apps/story/src/app/project-fonts.ts` imports all twelve packages' CSS once, from the root layout. Each package declares `@font-face` rules only (one per script, with `unicode-range`, `font-display: swap`), so the browser downloads a `.woff2` only when the page draws that family in that script; Next serves the files from `/_next/static/media/`, never from Google. The stage sets `font-family` from `fontOf(project.theme)` on its root, the app's own UI uses Inter; judge stills wait for `document.fonts.ready`.
+`apps/story/src/app/project-fonts.ts` imports all twelve packages' CSS once, from the root layout. Each package declares `@font-face` rules only (one per script, with `unicode-range`, `font-display: swap`), so the browser downloads a `.woff2` only when the page draws that family in that script; Next serves the files from `/_next/static/media/`, never from Google. The stage sets `font-family` from `fontOf(project.theme)` on its root, the app's own UI uses Inter; judge stills wait for `document.fonts.ready`. `useTextMeasurer(fontId, sample)` loads the font's faces for the scripts in `sample` at every weight the stage draws (`document.fonts.load`), and gives the estimate until they are loaded.
 
 Weights the stage draws (the weights of texts live in `packages/story-core/src/text-styles.ts`: `TEXT_STYLES`, `textWeight`; see [Text styles](#text-styles)):
 
@@ -74,8 +74,8 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 
 `packages/story-core/src/measure.ts` defines how the engine asks for the size of a text:
 
-- **`TextMeasurer`**: `lineWidth(text, style)` (the width of the words on one line), `wrap(text, style, maxWidth, maxLines?)` (the words broken into lines) and an `id` (`estimate`, later `canvas`). Synchronous: the same answer for the same arguments.
-- **`MeasureStyle`**: a text style resolved for one text (`measureStyle(kind, font, { box, look }, rule)`): kind, font, font size (from the box through `textFont`, or the kind's fixed size), the weight the font draws (`drawnWeight`), letter spacing and line height from `TEXT_STYLES`.
+- **`TextMeasurer`**: `lineWidth(text, style)` (the width of the box one line needs: the words as drawn plus `style.room`), `wrap(text, style, maxWidth, maxLines?)` (the words broken into lines) and an `id` (`estimate` or `canvas`). Synchronous: the same answer for the same arguments.
+- **`MeasureStyle`**: a text style resolved for one text (`measureStyle(kind, font, { box, look }, rule)`): kind, font, font size (from the box through `textFont`, or the kind's fixed size), the weight the font draws (`drawnWeight`), letter spacing and line height from `TEXT_STYLES`, and `room`: the side room the estimate's `glyphs` and `letters` rules hold (`STATEMENT_PADDING × box`, 0.4 × the box height in all) and 0 under `{ slack }`. The estimate ignores `room`, its formulas already include it; a real measurer adds it in `lineWidth` and rounds up, never in `wrap`.
 - **`Measuring`**: the measurer and the project's font (`measuringFor(theme, measurer?)`: `fontOf(theme)`, Inter when omitted or unknown). It is passed in, never global; `ESTIMATE_MEASURING` (the estimate in Inter) is the default.
 - **`estimateMeasurer`** gives today's numbers exactly. Today's call sites estimate one text in different ways, so each keeps its own rule (`EstimateRule`, read only by the estimate): `glyphs` (`textWidth`: letters × an average glyph, with room), `letters` (`letterWidth`: the larger of that and the letter table with 4% slack), `{ slack }` (the letter table × the font size × the slack; with `font: 'box'` the font size is `textFont(box)` whatever the kind, as the compact look and the cut-off check measured a `body` text before the measurer). It calls the very primitives the old call sites called, in the same order, so the result is the same number, not a close one. It ignores the font and the weight. `measuredWidth` and `measuredSize` are what `textWidth` and `textSize` give under the estimate.
 - **`wrapText`** breaks lines greedily for every measurer: white space collapses; a line may end after a space or after a hyphen between two letters (`3-4` does not break); a word wider than the line stays whole and the text `overflows`; lines past `maxLines` are dropped (no "…") and the text overflows. Height: lines × font size × line height.
@@ -92,6 +92,23 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 
 **Still on the estimate in P2** (moved in P5, *Composites on the measurer*, or with the older verbs): composites (cards, groups, lists: their parts are laid out from fixed part boxes); stats (`measureStat`, `withSharedStatWidths`: the stage fits a stat's type into its box with the same estimate, `statFit` in `StatFace`, so both sides move together); diagrams (spec v2's `placeBody`); the natural sizes of styled texts (`TEXT_STYLE_SIZES`); the older verbs (`place`, spec v2, mixed mode's `assembleFreeScene`).
 
+## The browser measurer
+
+`apps/story/src/lib/measure/canvas-measurer.ts`: `createCanvasMeasurer()` is a `TextMeasurer` with id `canvas`. It measures each line with canvas `measureText`, in the CSS font of its `MeasureStyle`:
+
+- **Canvas**: an `OffscreenCanvas` by default, the element canvas (`document.createElement('canvas')`) on request; without `OffscreenCanvas` it falls back to the element canvas, and `canvasBackend` names which one is used. The canvas call is passed in (`TextWidthFn`), so tests use a fake; no canvas is made at import or when the measurer is created, only at the first non-empty measurement.
+- **Font string**: `<weight> <size>px <font stack>`, weight already the one the font draws. The fonts are variable with the weight axis only, so the weight in the string selects it.
+- **White space** collapses as CSS does (runs of space, tab and line breaks become one space, none at either end; no-break spaces stay). **Letter spacing** is added by hand per code point.
+- **`lineWidth`** = the words plus `room`, rounded up to a whole pixel, so a one-line title never shows "..." for a sub-pixel. **`wrap`** breaks on the words' own widths through `wrapText`, with no room.
+- **Cache**: widths by font string and text, 5000 entries, the oldest out first; a new measurer starts empty.
+- **The hook** `useTextMeasurer(fontId, sample)` (`use-text-measurer.ts`) returns the estimate on the server, on the first render in the browser and until the font's faces are loaded; then a canvas measurer, a new one (with an empty cache) after each load, the same object otherwise. A failed load counts as loaded, since the fallback is what is drawn.
+
+### Accuracy check
+
+The page `/lab/measure` (not in the site bar) measures, for the font and canvas chosen, every text of the twelve v3 stories as the stage draws it (`SlotFace` in the DOM, the width of a `Range` over its words) and with the canvas measurer. Each text is also measured as every other kind and weight the stage draws (the v3 texts are all titles and lane titles), twelve extra texts bring in Cyrillic, Greek, Vietnamese, signs, dashes, tabs and a long word, and the body line breaks are compared at 240, 480 and 720 px. Run it with `pnpm dev:story` (from a worktree: `next dev -p 3011` in `apps/story`), open `/lab/measure`, pick *Canvas* (`offscreen` or `element`) and press *Measure* (the chosen font) or *All fonts*; the page prints a Markdown report. The target is a width within 1% of the DOM's. Results: see [P3-browser.md](plans/text-measure/P3-browser.md) *Accuracy*.
+
+Result (2026-12-18, Chromium 156): Inter, `offscreen` canvas, 1408 cases (11 style variants, 128 texts each): largest error 0.715% (a bold `Straße, Œuvre, Ångström, Łódź`), mean 0.018%, none over 1%, no body line break differs from the browser's. The `element` canvas gives the same numbers. All twelve fonts stay under 1% (largest 0.715% in Inter), and no wrap mismatch in any font.
+
 ## Font picker
 
 The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter.
@@ -102,11 +119,14 @@ The player's inspector (*How this frame was made*, shown where a story has key f
 |---|---|
 | Font catalogue (`FONT_CATALOGUE`, `fontOf`, `fontStack`, `drawnWeight`, `fontIssues`, `withFont`) | `packages/story-core/src/fonts.ts` |
 | Text styles (`TEXT_STYLES`, `textFont`, `textWeight`, `textKindOf`, `DESCENDERS`) | `packages/story-core/src/text-styles.ts` |
+| The browser measurer (`createCanvasMeasurer`, `canvasFont`, `collapseSpaces`, `browserTextWidth`) | `apps/story/src/lib/measure/canvas-measurer.ts` |
+| The accuracy check page (`/lab/measure`: probes, report, DOM side) | `apps/story/src/app/lab/measure/page.tsx`, `apps/story/src/components/lab/measure/` |
+| Waiting for the font (`useTextMeasurer`, `sampleChars`, `fontLoads`, `isFontLoaded`, `loadFont`) | `apps/story/src/lib/measure/use-text-measurer.ts`, `font-loading.ts` |
 | The measurer seam (`TextMeasurer`, `MeasureStyle`, `Measuring`, `estimateMeasurer`, `measureStyle`, `measuredWidth`, `measuredSize`, `wrapText`; the estimate primitives `textWidth`, `letterWidth`) | `packages/story-core/src/measure.ts` |
 | Where the fonts are imported (one side-effect import per package) | `apps/story/src/app/project-fonts.ts` |
 | The stage's font (`stageStyle`) | `apps/story/src/components/Stage.tsx` |
 | The font picker | `apps/story/src/components/FontPicker.tsx`, `FrameInspector.tsx`, `StoryViewer.tsx` (`fontId`) |
-| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts`, `packages/story-core/src/__tests__/text-styles.test.ts`, `apps/story/src/components/__tests__/slot-face-text.test.ts`, `packages/story-core/src/__tests__/measure.test.ts`, `measure-seam.test.ts` |
+| Tests | `packages/story-core/src/__tests__/fonts.test.ts`, `apps/story/src/app/__tests__/project-fonts.test.ts`, `apps/story/src/components/__tests__/stage-font.test.ts`, `font-picker.test.ts`, `story-viewer-font.test.ts`, `packages/story-core/src/__tests__/text-styles.test.ts`, `apps/story/src/components/__tests__/slot-face-text.test.ts`, `packages/story-core/src/__tests__/measure.test.ts`, `measure-seam.test.ts`, `apps/story/src/lib/measure/__tests__/canvas-measurer.test.ts`, `font-loading.test.ts`, `use-text-measurer.test.ts`, `use-text-measurer-ssr.test.ts`, `apps/story/src/components/lab/measure/__tests__/measure-probes.test.ts`, `measure-report.test.ts`, `measure-check.test.ts` |
 
 An unknown `Theme.font` is not an error: the story is drawn in Inter and `compile-script` warns.
 
@@ -115,7 +135,7 @@ An unknown `Theme.font` is not an error: the story is drawn in Inter and `compil
 #### US-TF-001: A project uses the font its author picked — `Done`
 The player draws every text of a project in its `Theme.font`; without one, in Inter.
 
-#### US-TF-002: Text sizes come from the real font — `ToDo`
+#### US-TF-002: Text sizes come from the real font — `InProgress`
 In the browser, a story with areas is laid out with the measured sizes of its texts; a drift check lists texts whose box and drawn size differ.
 
 #### US-TF-003: Content decides heights, and overflow is handled — `ToDo`
