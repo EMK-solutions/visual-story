@@ -3,7 +3,7 @@
  * The renderer (`apps/story` `SlotFace.tsx`, `LabelGhost.tsx`) and the engine's checks read the same values, so the two
  * cannot drift apart. Pure data; imports types only. Text-and-fonts doc: `story/text-and-fonts.md`.
  */
-import type { ElementLook, SlotContent } from './types';
+import type { ElementLook, SlotContent, TextStyle } from './types';
 
 /** A share of the box height: a statement's font (the player's rule). */
 export const STATEMENT_FONT = 0.52;
@@ -56,11 +56,11 @@ export const TEXT_STYLES = {
   lane: { size: 40, weight: 650, hasLookWeight: false, letterSpacing: 0, lineHeight: 1.2, descenders: 0, inset: 36, oneLine: 'wrap' },
 } as const satisfies Readonly<Record<TextKind, TextStyleRow>>;
 
-type StyleKind = 'title' | 'caption' | 'body';
-const STYLE_KINDS: readonly StyleKind[] = ['title', 'caption', 'body'];
-const isStyleKind = (value: unknown): value is StyleKind => STYLE_KINDS.some((kind) => kind === value);
+/** Every `TextStyle`, so a new style must be added here (the record is exhaustive). */
+const STYLE_KINDS: Readonly<Record<TextStyle, true>> = { title: true, caption: true, body: true };
+const isStyleKind = (value: unknown): value is TextStyle => typeof value === 'string' && Object.hasOwn(STYLE_KINDS, value);
 
-/** The kind of a text content: its `style`, else `statement`. Total: a style the validation would refuse (a model's `'heading'`, `''`) is a statement, so layout never throws before validation reports it. */
+/** The kind of a text content: its `style`, else `statement`. Total: a style the validation would refuse (a model's `'heading'`, `''`) is a statement, so measuring it does not throw before validation reports it. */
 export function textKindOf(content: Pick<Extract<SlotContent, { kind: 'text' }>, 'style'>): Exclude<TextKind, 'lane'> {
   const style: unknown = content.style;
   return isStyleKind(style) ? style : 'statement';

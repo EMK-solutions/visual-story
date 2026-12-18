@@ -151,6 +151,7 @@ describe('measureStyle', () => {
   it('weighs a font outside the catalogue as Inter, and does not throw', () => {
     const unknown = JSON.parse('"Comic Sans"') as Parameters<typeof measureStyle>[1];
     const style = measureStyle('title', unknown, { box: 110, look: 'bold' }, 'glyphs');
+    expect(style.font).toBe('inter');
     expect(style.weight).toBe(measureStyle('title', 'inter', { box: 110, look: 'bold' }, 'glyphs').weight);
     expect(estimateMeasurer.lineWidth('Quarterly review', style)).toBe(textWidth('Quarterly review', 110));
   });

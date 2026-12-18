@@ -367,6 +367,7 @@ describe('assembleFreeStory', () => {
     const unknown = JSON.parse('"Comic Sans"') as FreeStoryOptions['font'];
     const recording = recordingMeasurer();
     const { project } = assembleFreeStory(answer, segments, 'story', { measurer: recording.measurer, font: unknown });
+    expect(recording.styles.length).toBeGreaterThan(0);
     expect(recording.styles.every((style) => style.font === 'inter')).toBe(true);
     expect(project?.theme?.font).toBeUndefined();
     expect(assembleFreeStory(answer, segments, 'story', { font: unknown })).toEqual(plain);

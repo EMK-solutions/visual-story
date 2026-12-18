@@ -91,7 +91,7 @@ Steps:
 - P1.4 Check of cut-offs under Inter on the key frames, listed in the phase file (docs only)
 
 ### P2 — Measurer seam in story-core
-- Status: in progress · Phase file: `P2-seam.md`
+- Status: in review · Phase file: `P2-seam.md`
 - Delivery: branch `feat/text-measure-p2`, PR "feat(story): text measurer seam (TM P2)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
@@ -134,7 +134,7 @@ The sizes P2 leaves on the estimate move onto the measurer, so a story with area
 
 Steps:
 - P5.1 Stats: the engine's `measureStat` and `stat-widths.ts` and the player's `statFit` move together onto the measurer
-- P5.2 Cards, groups and lists: `naturalSize` of composites and the natural sizes of styled texts from the measurer
+- P5.2 Cards, groups and lists: `naturalSize` of composites and the natural sizes of styled texts from the measurer; an unknown text style there gives the validation fault instead of a crash (P2 review round 2)
 - P5.3 Diagrams in areas: their texts measured (the spec v2 `placeBody` they use takes the measurer on this path)
 
 ### P6 — Heights from content, and overflow
@@ -203,3 +203,4 @@ none
 - 2026-12-18 P1 done: PR #67 merged after green CI
 - 2026-12-18 P2 in progress: phase file by the planner
 - 2026-12-18 P2 phase file written; six deviations approved; stats, cards, groups, lists, styled texts and diagrams postponed to a new P5 (*Composites on the measurer*); later phases renumbered P6 to P8
+- 2026-12-18 P2 in review: steps b81ae7c, 162c0ca, 520dd02, 28dab99; round 1: 1 blocking + 4 nits fixed in 9ecd174; round 2: no blocking, one-line nits fixed in the status commit, an older `naturalSize` crash moved to P5.2

@@ -85,12 +85,13 @@ export function letterWidth(text: string, height: number): number {
 /** The style of a text of `kind` in the project's font (a font outside the catalogue, from untyped input, weighs as the default font). `box`: the height of the box of ONE line (box kinds; ignored by fixed kinds), also for a text of two lines. */
 export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; look?: LookWeight }, estimate: EstimateRule): MeasureStyle {
   const row: TextStyleRow = TEXT_STYLES[kind];
+  const id: FontId = isFontId(font) ? font : DEFAULT_FONT_ID;
   const size = row.size === 'box' ? textFont(at.box ?? 0) : row.size;
   return {
     kind,
-    font,
+    font: id,
     size,
-    weight: drawnWeight(FONT_CATALOGUE[isFontId(font) ? font : DEFAULT_FONT_ID], textWeight(kind, at.look)),
+    weight: drawnWeight(FONT_CATALOGUE[id], textWeight(kind, at.look)),
     letterSpacing: row.letterSpacing,
     lineHeight: row.lineHeight,
     box: at.box ?? size * row.lineHeight,

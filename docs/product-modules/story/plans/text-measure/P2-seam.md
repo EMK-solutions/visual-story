@@ -1,6 +1,6 @@
 # P2 — Measurer seam in story-core
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -441,10 +441,22 @@ Approved by the product owner on 2026-12-18. Deviation 5 is approved as a postpo
 
 ### Round 1
 
-Findings: 1 blocking, 4 nit. All fixed in P2.fix.
+Findings: 1 blocking, 4 nit. All fixed in P2.fix. Fix commit: `9ecd174`.
 
-- Blocking: `textKindOf` returned `content.style` as written, so a style the validation refuses (a model's `'heading'`, `''`) reached `measureStyle` as an unknown kind and the layout threw (`areas/needs.ts`, `leaf-fit.ts`, `compact.ts`) before validation could report it. It is total now: `title`, `caption` and `body` are kept, anything else is a statement. `assembleFreeStory` returns `project: null` with the `content.style: Invalid option` faults again, as on dev (checked: both `'heading'` and `''` gave that fault there). Tests in `measure-seam.test.ts` and `text-styles.test.ts`; the `measure-seam` one throws without the fix.
+- Blocking: `textKindOf` returned `content.style` as written, so a style the validation refuses (a model's `'heading'`, `''`) reached `measureStyle` as an unknown kind and the layout threw (`areas/needs.ts`, `leaf-fit.ts`, `compact.ts`) before validation could report it. It is total now: `title`, `caption` and `body` are kept, anything else is a statement. `assembleFreeStory` returns `project: null` with the `content.style: Invalid option` faults again, as on dev (checked by the round-2 reviewer on a worktree of `origin/dev`: identical results for `'heading'`, `''`, `3`, `null` and `'Title'`). Tests in `measure-seam.test.ts` and `text-styles.test.ts`; the `measure-seam` one throws without the fix.
 - Nit: `SlotFace.tsx` imported `DESCENDERS` without using it; dropped.
 - Nit: `measureStyle` threw for a font outside the catalogue (untyped input); it weighs it as the default font now, and `assembleFreeStory` treats an `options.font` that fails `isFontId` as no font (measured in Inter, `theme.font` not set). Tests in `measure.test.ts` and `measure-seam.test.ts`.
 - Nit: `estimateMeasurer` and `ESTIMATE_MEASURING` were mutable shared objects; frozen, with `Readonly` types. Test in `measure.test.ts`.
 - Nit: `text-and-fonts.md` did not list `measure-seam.test.ts` in the *Code* table's Tests row; added.
+
+### Round 2 (fix range `28dab99..9ecd174`)
+
+No blocking findings. Run against a worktree of `origin/dev` on 145 cases (the 22 v3 answers as written and restyled, unknown look weight, unknown font): HEAD is byte-identical to dev. Six nits:
+
+- `textKindOf` listed the styles by hand: tied to `TextStyle` with an exhaustive record. Fixed in the plan-status commit.
+- `measureStyle` kept an unknown font in `MeasureStyle.font`: it now carries the default font too; the test asserts it. Fixed in the plan-status commit.
+- A `recording.styles.every` check could pass with nothing measured: a length check added. Fixed in the plan-status commit.
+- `text-and-fonts.md` did not say a font outside the catalogue counts as none: added. Fixed in the plan-status commit.
+- The round-1 entry had no fix commit: added.
+- Older crash, not a P2 regression: `naturalSize` (`verbs/children.ts`) indexes `TEXT_STYLE_SIZES[content.style]` for any style, so a `'heading'` text in a panel or card throws on dev and on HEAD alike. Not fixed here; it goes to **P5** (*Composites on the measurer*), which moves `naturalSize`'s styled texts onto the measurer. The JSDoc of `textKindOf` no longer claims layout never throws.
+
