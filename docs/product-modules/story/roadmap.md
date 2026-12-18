@@ -20,6 +20,7 @@ This is the master plan from the motion engine to a product a business user can 
 | FA | Frame areas (spec v3) | [Frame areas](#frame-areas): named, nested areas of the frame with roles (header, main, aside, nav, footer), arrangements, diagrams and move presets, free placement in any area; one format for layouts and free scenes ([concept](./frame-areas/README.md), [ADR-008](../../technical-architecture/adr-008-frame-areas.md), Proposed, [plan](./plans/frame-areas/master-plan.md)) | `/lab`, gallery | `InProgress` |
 | PS | Product story | [Product story](#product-story): an animation that presents VisualStory, built part by part, each as a hand-made ideal and as a model's draft | player, gallery | `ToDo` |
 | PB | Playback modes | [Playback modes](#playback-modes): *Review* (skim the motion, skip still moments, from one key frame to another or the whole project), *Present* (live, click to the next key snapshot, sound optional), stories without speech. Takes over D1 and D1r from M4 | player | `ToDo` |
+| TM | Text measure and project fonts | [Text and fonts](./text-and-fonts.md): project fonts (self-hosted, Inter by default), a text measurer passed into the engine, the browser measurer, stories with areas laid out in the browser, heights from content, overflow, live text edits, reflow to other aspect ratios ([ADR-009](../../technical-architecture/adr-009-text-measure-and-fonts.md), Proposed, [plan](./plans/text-measure/master-plan.md)). Later: [Text measure, later](#text-measure-later) | player, `/lab` | `InProgress` |
 | TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
 | LM | Local model | Stories drafted by a local model (Ollama, Qwen 3.5 9B). One round on 8 business stories: none came out without faults, while the cloud model passed all 8 ([report](./plans/mixed-mode/local-model-qwen.md)). Runnable, no further work: the focus is on capable cloud APIs | `mixed-run --provider ollama` | `Parked` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
@@ -268,6 +269,16 @@ Not planned yet; it gets its own plan. Status `ToDo`. Takes over the delivery mo
 | **PB3 Without speech** | `Beat.speechSegmentId` optional; `Beat.hold`: seconds or `'click'`; without speech the hold defaults to the reading time of the new words on screen; drafts from a brief or outline instead of a narration | Changes the data model: an amendment to [ADR-002](../../technical-architecture/adr-002-story-engine.md) |
 
 Order: PB1 first (cheap, no data change, useful for gallery reviews now), then PB2, then PB3.
+
+## Text measure, later
+
+Not in the [text measure plan](./plans/text-measure/master-plan.md):
+
+| Item | What | Status |
+|---|---|---|
+| Server measurer | The `TextMeasurer` in Node on the same `@fontsource` files (fontkit or HarfBuzz as WASM): real sizes in the model's checks, the batch runners and video export; calibrated by the browser's drift check | `ToDo` |
+| Font pairs and uploads | A heading font and a body font per project; fonts a user uploads (R2, licence check) | `ToDo` |
+| Older verbs on the measurer | `place`, spec v2 and mixed mode measure text with the measurer instead of the estimate | `ToDo` |
 
 ## Notes on order
 
