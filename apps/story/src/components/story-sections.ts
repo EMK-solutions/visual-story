@@ -1,5 +1,5 @@
 import type { FixtureId } from './demo-stories';
-import { sectionInfo, type SectionId, type SectionInfo } from '../lib/sections';
+import { sectionInfo, type SectionInfo } from '../lib/sections';
 import { FRAME_AREA_IDS, FRAME_AREA_STORIES } from './frame-area-demos';
 
 /**

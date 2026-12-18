@@ -1,6 +1,6 @@
 # P3 — Gallery and key frames use the same sections
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -344,3 +344,5 @@ None needs the author; no blocking question.
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+Round 1 (opus): blocking 1 (table split in pattern-gallery master plan) and nits 2–4 fixed in P3.fix; nit 5 (status) fixed. Browser check (lead, port 3021): gallery by section with the planning board in section 5; key frames Section family and Group-by Section in the six-section order, 42 best frames by default, 936 with the switch off, no problems.

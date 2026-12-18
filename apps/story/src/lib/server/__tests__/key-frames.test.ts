@@ -6,9 +6,12 @@ import { useCaseStory } from '@visual-flow/story-core';
 import { applyFrameMarkChange, readFrameMarks, writeFrameMarks } from '../frame-marks';
 import { bestSourceKeys } from '../best-versions';
 import { galleryRoot } from '../gallery-marks';
-import { DEMO_STORIES } from '@/components/demo-stories';
+import { DEMO_STORIES, type FixtureId } from '@/components/demo-stories';
+import { placeOf } from '@/components/story-sections';
+import { isPresetVersion, patternSection } from '@/lib/gallery-sections';
 import { SECTION_IDS } from '@/lib/sections';
 import { framesOf, frameSources, listKeyFrames, NOT_IN_PLAYER, v2Place, versionOrigin } from '../key-frames';
+import { findPatterns } from '../gallery';
 import { v2Ids } from '../use-cases-v2';
 
 /** These tests read the real gallery file by file and build every story: quick alone, slow when `pnpm check` runs everything at once on Windows. */
@@ -104,16 +107,33 @@ describe('frameSources', () => {
     }
   });
 
-  it('puts the best stories of the real gallery in their sections', async () => {
-    // The marks of 2026-12-18: update the list when the author marks another best.
-    const sources = (await frameSources(galleryRoot(), await bestSourceKeys(galleryRoot()))).map(({ source }) => source);
-    const best = sources.filter((source) => source.best);
-    const sectionOf = (key: string) => best.find((source) => source.key === key)?.section;
-    expect(sectionOf('demo:gold-warehouse')).toBe('combined');
-    expect(sectionOf('demo:kl5-02-timeline-history')).toBe('static-presets');
-    expect(sectionOf('gallery:GAL-UC-22/free-first')).toBe('from-speech');
-    const rest = best.filter((source) => !['demo:gold-warehouse', 'demo:kl5-02-timeline-history', 'gallery:GAL-UC-22/free-first'].includes(source.key));
-    expect(rest.map((source) => source.section)).toEqual(rest.map(() => 'patterns'));
+  it('puts the best stories of the real gallery in their sections, whatever the marks', async () => {
+    const root = galleryRoot();
+    const best = (await frameSources(root, await bestSourceKeys(root))).map(({ source }) => source).filter((source) => source.best);
+    expect(best.length).toBeGreaterThan(0);
+    const patterns = new Map((await findPatterns(root)).entries.map((entry) => [entry.pattern.id, entry]));
+    const expectedSection = (key: string): string | undefined => {
+      if (key.startsWith('demo:')) {
+        const id = key.slice('demo:'.length) as FixtureId;
+        return placeOf(id, 'v1')?.section.id;
+      }
+      const [patternId, versionId] = key.slice('gallery:'.length).split('/');
+      const entry = patterns.get(patternId ?? '');
+      const version = entry?.pattern.versions.find((candidate) => candidate.id === versionId);
+      if (!entry || !version) return undefined;
+      return isPresetVersion(version) ? 'static-presets' : patternSection(entry.pattern).section;
+    };
+    for (const source of best) {
+      if (source.kind === 'v2') continue;
+      expect(expectedSection(source.key), source.key).toBeDefined();
+      expect(source.section, source.key).toBe(expectedSection(source.key));
+    }
+    // The named stories, where they are best today.
+    const named: Record<string, string> = { 'demo:gold-warehouse': 'combined', 'demo:kl5-02-timeline-history': 'static-presets', 'gallery:GAL-UC-22/free-first': 'from-speech' };
+    for (const source of best) {
+      const section = named[source.key];
+      if (section !== undefined) expect(source.section, source.key).toBe(section);
+    }
   });
 
   it('puts every v2 on disk in the player', async () => {

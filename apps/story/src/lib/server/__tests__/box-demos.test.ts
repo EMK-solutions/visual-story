@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { storyLines } from '@visual-flow/story-core';
 import { assembleMixedProject } from '../mixed-story';
 import { boxDemos } from '../box-demos';
-import { boxDemoStory, BOX_DEMO_PROJECTS } from '../../../components/box-demos';
+import { boxDemoStory, BOX_DEMO_PROJECTS } from '@/components/box-demos';
 
 describe('the growing boxes demos (Patterns / Containers)', () => {
   it.each(boxDemos().map((demo) => [demo.id, demo] as const))('%s assembles to the project file the player shows', (_id, demo) => {

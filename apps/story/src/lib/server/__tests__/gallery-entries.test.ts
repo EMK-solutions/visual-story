@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEMO_STORIES, type FixtureId } from '../../../components/demo-stories';
+import { DEMO_STORIES, type FixtureId } from '@/components/demo-stories';
 import { patternSection } from '../../gallery-sections';
-import { listedVersions, placeOf } from '../../../components/story-sections';
+import { listedVersions, placeOf } from '@/components/story-sections';
 import { compileVersion, findPatterns, versionCounts, wordsOf } from '../gallery';
 
 const REAL_ROOT = path.join(process.cwd(), 'gallery');
