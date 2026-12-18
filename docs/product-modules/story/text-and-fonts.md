@@ -38,7 +38,7 @@ All are variable and cover Latin and Cyrillic. Later: a heading font and a body 
 
 ### How fonts load
 
-`apps/story/src/app/project-fonts.ts` imports all twelve packages' CSS once, from the root layout. Each package declares `@font-face` rules only (one per script, with `unicode-range`, `font-display: swap`), so the browser downloads a `.woff2` only when the page draws that family in that script; Next serves the files from `/_next/static/media/`, never from Google. The stage sets `font-family` from `fontOf(project.theme)` on its root, the app's own UI uses Inter; judge stills wait for `document.fonts.ready`.
+`apps/story/src/app/project-fonts.ts` imports all twelve packages' CSS once, from the root layout. Each package declares `@font-face` rules only (one per script, with `unicode-range`, `font-display: swap`), so the browser downloads a `.woff2` only when the page draws that family in that script; Next serves the files from `/_next/static/media/`, never from Google. The stage sets `font-family` from `fontOf(project.theme)` on its root, the app's own UI uses Inter; judge stills wait for `document.fonts.ready`. `useTextMeasurer(fontId, sample)` loads the font's faces for the scripts in `sample` at every weight the stage draws (`document.fonts.load`), and gives the estimate until they are loaded.
 
 Weights the stage draws (the weights of texts live in `packages/story-core/src/text-styles.ts`: `TEXT_STYLES`, `textWeight`; see [Text styles](#text-styles)):
 
@@ -101,6 +101,7 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 - **White space** collapses as CSS does (runs of space, tab and line breaks become one space, none at either end; no-break spaces stay). **Letter spacing** is added by hand per code point.
 - **`lineWidth`** = the words plus `room`, rounded up to a whole pixel, so a one-line title never shows "..." for a sub-pixel. **`wrap`** breaks on the words' own widths through `wrapText`, with no room.
 - **Cache**: widths by font string and text, 5000 entries, the oldest out first; a new measurer starts empty.
+- **The hook** `useTextMeasurer(fontId, sample)` (`use-text-measurer.ts`) returns the estimate on the server, on the first render in the browser and until the font's faces are loaded; then a canvas measurer, a new one (with an empty cache) after each load, the same object otherwise. A failed load counts as loaded, since the fallback is what is drawn.
 
 ## Font picker
 
@@ -113,6 +114,7 @@ The player's inspector (*How this frame was made*, shown where a story has key f
 | Font catalogue (`FONT_CATALOGUE`, `fontOf`, `fontStack`, `drawnWeight`, `fontIssues`, `withFont`) | `packages/story-core/src/fonts.ts` |
 | Text styles (`TEXT_STYLES`, `textFont`, `textWeight`, `textKindOf`, `DESCENDERS`) | `packages/story-core/src/text-styles.ts` |
 | The browser measurer (`createCanvasMeasurer`, `canvasFont`, `collapseSpaces`, `browserTextWidth`) | `apps/story/src/lib/measure/canvas-measurer.ts` |
+| Waiting for the font (`useTextMeasurer`, `sampleChars`, `fontLoads`, `isFontLoaded`, `loadFont`) | `apps/story/src/lib/measure/use-text-measurer.ts`, `font-loading.ts` |
 | The measurer seam (`TextMeasurer`, `MeasureStyle`, `Measuring`, `estimateMeasurer`, `measureStyle`, `measuredWidth`, `measuredSize`, `wrapText`; the estimate primitives `textWidth`, `letterWidth`) | `packages/story-core/src/measure.ts` |
 | Where the fonts are imported (one side-effect import per package) | `apps/story/src/app/project-fonts.ts` |
 | The stage's font (`stageStyle`) | `apps/story/src/components/Stage.tsx` |

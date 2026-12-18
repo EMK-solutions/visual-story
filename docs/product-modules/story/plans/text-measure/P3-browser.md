@@ -329,7 +329,7 @@ export async function measureFont(root: HTMLElement, font: FontId, backend: Canv
 - Commit: `feat(story): canvas text measurer and the room beside the words (TM P3.1)`
 - Parallel: no
 
-### [ ] P3.2 `useTextMeasurer`: the estimate until the font is loaded
+### [x] P3.2 `useTextMeasurer`: the estimate until the font is loaded
 
 - Files:
   - `apps/story/src/lib/measure/font-loading.ts` (create): D3's first block. Under 80 lines.
