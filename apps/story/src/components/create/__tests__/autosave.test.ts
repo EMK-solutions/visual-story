@@ -1,0 +1,173 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
+import { createAutosave, AUTOSAVE_DELAY_MS, type SaveState } from '../autosave';
+import type { SaveResult } from '../studio-api';
+import { storedDoc } from './fake-api';
+
+const edit = (name: string, extra: Record<string, unknown> = {}): StoryboardEdit =>
+  ({ name, settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], ...extra }) as StoryboardEdit;
+
+function setup(results: SaveResult[] = []) {
+  const states: SaveState[] = [];
+  const queue = [...results];
+  const save = vi.fn(async (_edit: StoryboardEdit, _options: { keepalive: boolean }): Promise<SaveResult> => queue.shift() ?? { kind: 'ok', doc: storedDoc() });
+  const onSaved = vi.fn();
+  const autosave = createAutosave({ save, onState: (state) => states.push(state), onSaved });
+  return { autosave, save, onSaved, states };
+}
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+describe('autosave', () => {
+  it('saves one push after the delay: waiting, saving, saved', async () => {
+    const { autosave, save, onSaved, states } = setup();
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS - 1);
+    expect(save).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(states.map((state) => state.kind)).toEqual(['waiting', 'saving', 'saved']);
+    expect(onSaved).toHaveBeenCalledWith(storedDoc());
+  });
+
+  it('sends only the last of three pushes within the delay', async () => {
+    const { autosave, save } = setup();
+    autosave.push(edit('A'));
+    autosave.push(edit('B'));
+    autosave.push(edit('C'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0]?.[0].name).toBe('C');
+  });
+
+  it('sends a push made while saving right after, once', async () => {
+    let release: (result: SaveResult) => void = () => undefined;
+    const states: SaveState[] = [];
+    const save = vi
+      .fn<(edit: StoryboardEdit, options: { keepalive: boolean }) => Promise<SaveResult>>()
+      .mockImplementationOnce(() => new Promise((resolve) => (release = resolve)))
+      .mockResolvedValue({ kind: 'ok', doc: storedDoc() });
+    const autosave = createAutosave({ save, onState: (state) => states.push(state), onSaved: () => undefined });
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    autosave.push(edit('B'));
+    autosave.push(edit('C'));
+    expect(save).toHaveBeenCalledTimes(1);
+    release({ kind: 'ok', doc: storedDoc() });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save.mock.calls[1]?.[0].name).toBe('C');
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 3);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(states.at(-1)).toEqual({ kind: 'saved' });
+  });
+
+  it('sends exactly the four fields of an edit', async () => {
+    const { autosave, save } = setup();
+    autosave.push(edit('A', { currentVersionId: 'v1', versions: [], id: 'x' }));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(Object.keys(save.mock.calls[0]?.[0] ?? {}).sort()).toEqual(['name', 'notes', 'scenes', 'settings']);
+  });
+
+  it('refuses a blank name without sending', async () => {
+    const { autosave, save, states } = setup();
+    autosave.push(edit('  '));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).not.toHaveBeenCalled();
+    expect(states.at(-1)).toEqual({ kind: 'refused', message: 'Give the storyboard a name to save it.' });
+  });
+
+  it('refuses a title of 201 characters and names the field', async () => {
+    const { autosave, save, states } = setup();
+    autosave.push({ ...edit('A'), scenes: [{ id: 'scene-1', title: 'x'.repeat(201), shows: '', speech: '' }] });
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).not.toHaveBeenCalled();
+    const last = states.at(-1);
+    expect(last?.kind === 'refused' && last.message).toContain('scenes.0.title');
+  });
+
+  it('keeps a failed edit until retry or a new push', async () => {
+    const { autosave, save, states } = setup([{ kind: 'failed', message: 'Down.' }]);
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(states.at(-1)).toEqual({ kind: 'failed', message: 'Down.' });
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 5);
+    expect(save).toHaveBeenCalledTimes(1);
+    autosave.retry();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save.mock.calls[1]?.[0].name).toBe('A');
+    expect(states.at(-1)).toEqual({ kind: 'saved' });
+  });
+
+  it('sends a new push after a failure', async () => {
+    const { autosave, save } = setup([{ kind: 'failed', message: 'Down.' }]);
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    autosave.push(edit('B'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops for good when the storyboard is gone', async () => {
+    const { autosave, save, states } = setup([{ kind: 'missing' }]);
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(states.at(-1)).toEqual({ kind: 'gone' });
+    autosave.push(edit('B'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a refusal of the route and sends again on the next edit', async () => {
+    const { autosave, save, states } = setup([{ kind: 'refused', message: 'The storyboard is not valid.' }]);
+    autosave.push(edit('A'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(states.at(-1)).toEqual({ kind: 'refused', message: 'The storyboard is not valid.' });
+    autosave.push(edit('B'));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it('flush sends a waiting edit at once and resolves after it', async () => {
+    const { autosave, save, onSaved } = setup();
+    autosave.push(edit('A'));
+    await autosave.flush();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(onSaved).toHaveBeenCalledTimes(1);
+  });
+
+  it('flush passes keepalive on', async () => {
+    const { autosave, save } = setup();
+    autosave.push(edit('A'));
+    await autosave.flush({ keepalive: true });
+    expect(save.mock.calls[0]?.[1]).toEqual({ keepalive: true });
+  });
+
+  it('knows whether anything is unsaved', async () => {
+    const { autosave } = setup([{ kind: 'failed', message: 'Down.' }]);
+    expect(autosave.hasUnsaved()).toBe(false);
+    autosave.push(edit('A'));
+    expect(autosave.hasUnsaved()).toBe(true);
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(autosave.hasUnsaved()).toBe(true);
+    autosave.retry();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(autosave.hasUnsaved()).toBe(false);
+    autosave.push(edit(' '));
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+    expect(autosave.hasUnsaved()).toBe(true);
+  });
+
+  it('on dispose sends a waiting edit at once and stays silent', async () => {
+    const { autosave, save, states, onSaved } = setup();
+    autosave.push(edit('A'));
+    const before = states.length;
+    autosave.dispose();
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(states).toHaveLength(before);
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+});

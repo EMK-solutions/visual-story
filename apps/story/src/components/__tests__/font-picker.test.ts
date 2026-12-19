@@ -44,4 +44,17 @@ describe('the font picker', () => {
     show();
     expect(screen.queryByRole('note')).toBeNull();
   });
+  it('can drop the own option, rename the label and drop the footnote', () => {
+    show({ withOwnOption: false, label: 'Font', footnote: null });
+    const box = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Font' });
+    expect(box.options).toHaveLength(12);
+    expect([...box.options].some((option) => option.textContent?.startsWith('As in the project'))).toBe(false);
+    expect(document.body.textContent).not.toContain('For this session only');
+  });
+
+  it('keeps the defaults: label, 13 options and footnote', () => {
+    show();
+    expect(select().options).toHaveLength(13);
+    expect(document.body.textContent).toContain('For this session only; not saved.');
+  });
 });

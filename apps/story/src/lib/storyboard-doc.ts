@@ -31,7 +31,10 @@ export type StoryboardNoteScope = (typeof STORYBOARD_NOTE_SCOPES)[number];
 export const THEME_CHOICE_MODEL = 'model';
 export type ThemeChoice = ThemePresetId | typeof THEME_CHOICE_MODEL;
 
-const MAX_SCENES = 40;
+/** Limits of the scene list; inputs and imports in the studio use the same numbers as the schema. */
+export const SCENE_LIMITS = { scenes: 40, title: 200, shows: 3000, speech: 20000 } as const;
+export const STORYBOARD_NAME_LIMIT = 120;
+export const DEFAULT_STORYBOARD_NAME = 'Untitled storyboard';
 export const MAX_VERSIONS = 200;
 const MAX_NOTES = 500;
 const MAX_ANSWER_CHARS = 4_000_000;
@@ -157,9 +160,9 @@ const settingsSchema = z.strictObject({
 
 const sceneSchema = z.strictObject({
   id: z.string().regex(SCENE_ID),
-  title: z.string().max(200),
-  shows: z.string().max(3000),
-  speech: z.string().max(20000),
+  title: z.string().max(SCENE_LIMITS.title),
+  shows: z.string().max(SCENE_LIMITS.shows),
+  speech: z.string().max(SCENE_LIMITS.speech),
 });
 
 const noteSchema = z.strictObject({
@@ -193,9 +196,9 @@ const versionSchema = z
 
 const uniqueIds = (items: readonly { id: string }[]): boolean => new Set(items.map((item) => item.id)).size === items.length;
 
-const scenesSchema = z.array(sceneSchema).max(MAX_SCENES).refine(uniqueIds, 'Scene ids must be unique');
+const scenesSchema = z.array(sceneSchema).max(SCENE_LIMITS.scenes).refine(uniqueIds, 'Scene ids must be unique');
 const notesSchema = z.array(noteSchema).max(MAX_NOTES);
-const nameSchema = z.string().trim().min(1).max(120);
+const nameSchema = z.string().trim().min(1).max(STORYBOARD_NAME_LIMIT);
 const currentVersionSchema = z.string().regex(VERSION_ID).nullable();
 
 export const storyboardDocSchema: z.ZodType<StoryboardDoc> = z
