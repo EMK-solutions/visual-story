@@ -884,7 +884,7 @@ A panel that is pinned (`pin`), or that moves into an aside from another area, i
 - Commit: `test(story): a panel-size fixture on the drift page (TM P8.12)`
 - Parallel: no
 
-### [ ] P8.13 Run it in the browser, record it, close the docs
+### [x] P8.13 Run it in the browser, record it, close the docs
 
 - Run (port 3011, config `story-3011`, the Browser pane visible), and record in *Results*:
   1. The player, *Static-slide presets*, in *Measured here*, Inter, each of the 12 reference stories. For the four that change (*Agenda*, *Genetics*, *Keep the goal*, *Launch review*): the changed key frames against Context's table, numbers from the inspector. For the others: no visible change.
@@ -918,6 +918,31 @@ A panel that is pinned (`pin`), or that moves into an aside from another area, i
 
 <!-- P8.13 -->
 
+Run on 2026-12-19, dev server of the worktree (`pnpm exec next dev --port 3011` in `apps/story`), on `365283d`. Boxes are read from the stage (`data-element-id`), in design pixels of the 1920 × 1080 frame. Screenshots (not committed) in `C:/Users/evgen/AppData/Local/Temp/claude/s/217569566906/scratchpad/p8/`.
+
+1. **The player, *Static-slide presets*, *Measured here*, Inter.** The changed key frames match Context's table:
+
+   | Story | Key frame | Measured | Context |
+   |---|---|---|---|
+   | *Agenda* | p1 | 3 bars 1760 × 230; icons 161 square at the left; `results--name` 558 wide | 1760 × 230; 541 → 558 |
+   | *Zoom into Genetics* | p1 | 4 cards 404 × 770; icons 161.6 square, centred | 404 × 770 |
+   | *Zoom into Genetics* | p3 (camera ×2) | 4 bars 645 × 87.3 seen (1290 × 175 at unit 1); the four compact panels 55 seen (110) | 1290 × 175 |
+   | *Goal stays visible* | p2 | 3 cards 555 × 620, *Stored* the same | 555 × 620 |
+   | *Launch review* | p1 | 3 cards 555 × 770; `audience--icon` 265, 453, 184.9 square; `audience--name` 103, 673 | the same |
+
+   Screenshots: `agenda-p1-measured.jpg`, `genetics-p1-measured.jpg`, `genetics-p3-measured.jpg`, `keep-goal-p2-measured.jpg`, `keep-goal-p2-stored.jpg`, `launch-review-p1-measured.jpg`.
+2. **The gallery's *Play*, *Measured here*, Inter**: *Genetics* (Opus) p1 4 cards 410 × 770, p3 4 bars 1204 × 174.5; *Keep the goal* (Sol) p3 to p5 cards 555 × 377; *Old and new* (Opus) 6 bars 860 × 190.7. Each as Context's table. `gallery-genetics-opus-p3-measured.jpg`.
+3. **The *Launch review* trigger** (P7 *Texts* editor, `audience` renamed): "Audience and partners" in Inter: `audience` 378.4 × 110 in `nav` in every picture where it is drawn small, icon 78, `audience--name` 56 high and cut; the faults are one cut fault per picture (*Audience*, *Message*, *Ask*) with the one-row advice, nothing "too small"; the edit laid out in 11.4 ms. In Lora the same boxes and faults (needs 317 against 326 in Inter). The 50-letter name `Audience, partners and team leads in every region!`: the same boxes in Inter and Lora; it is also cut in *Three parts*, where the card cannot hold 50 letters (the panel advice). `launch-review-audience-and-partners-inter.jpg`, `launch-review-50-letters-lora.jpg`. The edits were discarded with *Discard all edits*; `localStorage` holds no text edits.
+4. **`/lab/drift`**:
+   - the twelve stories: Inter and Lora, 0 overflow in both layouts, 0 checks, no faults of the measured layout; text boxes changed between the stored and the measured layout 15 of 343 (Inter), 17 of 343 (Lora): *Genetics*, *Launch review* and *Goal stays visible*, whose labels the real font shrinks less or more;
+   - the panel-size fixture: Inter 4 of 44 boxes changed, 3 checks, 4 overflowing texts in each layout (`badge-3--name`, `chapter-3--name` twice, `chapter-2--name`), the same in Lora; `drift-panel-sizes-inter.jpg`;
+   - the long-text fixture: Inter and Lora, 3 overflowing texts in each layout (`east--name`, `title-cut`, `note-long--words`), the cut body back with its fault; its other faults below.
+5. **The panel-size fixture, p1 to p12** (the estimate, from the test's assembly; `panel-sizes.test.ts` checks each with the estimate and 0.507 em per letter; in the browser the drift check finds 4 of 44 text boxes changed and no panel overflow): generic panels 554.7 × 770 in the spread row and 554.7 × 665.6 packed; cards 554.7 × 770 in the row, 1760 × 240.7 in the column; tiles 856 × 481.5; bars 1760 wide; badges 552, 587.4 (its name whole) and 1760 (cut); matched badges both 932.2 × 365; the note 1232 × 521 (its shape 493 high), body whole; p10's tile keeps 554.7 × 665.6 while the other two fill; p12's three panels 110 high, the long names cut with the one-row advice, no icon fault.
+
+No console errors on any page. The Browser pane could not be brought to the front from this session (`show_pane`: the session is open in no window); no timings were taken in this run, so it does not matter for the numbers.
+
+No finding needed a fix in this step.
+
 ## Preview notes
 
 <!-- P8.12, P8.13 -->
@@ -927,6 +952,10 @@ A panel that is pinned (`pin`), or that moves into an aside from another area, i
 ## Plan items for the lead
 
 <!-- P8.13 -->
+
+- **The cut advice on a badge** says `or give the panel "sizing": { "width": "hug" } (or the type "badge")` also when the panel is already a badge that grew to its cell (panel-size fixture p7). A badge at its cell can only get a larger cell or fewer words; the sentence could leave out the type when the panel already grows on width.
+- **The long-text fixture's faults**: with `note-long` a tile, picture *Cut* has, besides its cut faults, "the bottom 33% of the frame is empty" (both panels keep their shape in a 770-high row); picture *Body* has "the bottom 38% of the frame is empty" and the fixture "2 moves pass through an empty view", in Inter and Lora. The fixture exists to show cut texts; these faults are noise on the drift page's report. Not changed here.
+- **US-TF-006**: the phase file names the user story US-TF-006; the lead's brief said US-TF-005 if none exists, but US-TF-005 is the aspect-ratio story (P9). The P8 story is US-TF-006, `Done`.
 
 ## Risks and edge cases
 
