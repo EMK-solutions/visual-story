@@ -503,7 +503,7 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 - Commit: `feat(story): faults for a body or a two-line text cut off (TM P6.3)`
 - Parallel: no
 
-### [ ] P6.4 The policy by role: shrink, floor, cut
+### [x] P6.4 The policy by role: shrink, floor, cut
 
 - Files:
   - `packages/story-core/src/areas/overflow.ts` (create, under 120 lines): `SHRINK_FLOOR`, `SHRINK_STEP`, `minTextHeight`, `labelShare`, `shrunkLabels` (D6).
@@ -592,7 +592,7 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 - Tests:
   - `apps/story/src/components/lab/drift/__tests__/long-texts.test.ts` (create, node), a local `perChar(em)` fake measurer written as `perCharMeasurer` in story-core's `measurer-helpers.ts` (id `per-char-<em>`):
     - `longTextsStored()` assembles (not null); `longTextsSource().segments` has 4 entries;
-    - assembled with the estimate and with `perChar(0.507)` (`assembleFreeStory(answer, segments, id, { measurer, font: 'inter' })`), each: `faults` contain a fault with `text cut off with "…"` naming `"title-cut"`, one naming `"east--name"`, one matching `/body text cut after \d+ of its \d+ lines: "note-long--words"/`; no fault names `"title-fits"`, `"north--name"`, `"south--name"`, `"note-short--words"` or `"quote-words"`;
+    - assembled with the estimate and with `perChar(0.507)` (`assembleFreeStory(answer, segments, id, { measurer, font: 'inter' })`), each: `faults` contain a fault with `text cut off with "…"` naming `"title-cut"`, one naming `"east--name"`, one matching `/body text longer than its box, \d+ of its \d+ lines fit: "note-long--words"/`; no fault names `"title-fits"`, `"north--name"`, `"south--name"`, `"note-short--words"` or `"quote-words"`;
     - p1: `title-fits` box height at least 80 and at most 110; p2: `title-cut` height 80; `north--name` fraction height 0.45; `east--name` 0.315 (0.7 × 0.45); `south--name` 0.405 (estimate), 0.4275 (`perChar`); p4: `quote-words` fraction height 0.45 (0.75 × 0.6);
     - p3: with the estimate and with `perChar(0.507)` the `summary` box is 1760 × 121.5 (3 lines, P6.2b) and no fault names `"summary"`.
   - `apps/story/src/components/lab/drift/__tests__/drift-report.test.ts` (change): a story with `faults: ['F1']` gives the faults section with `- <label>: F1`; stories without faults give no section; existing cases get `faults: []`.
@@ -693,6 +693,7 @@ All approved by the product owner on 2026-12-19, including the corrected effect 
 12. **The drift page** gets a fixture run and a faults section in its report (P6.8): not in the master plan, needed to see the policy in the browser.
 13. **A lone body takes its wrapped height on the server too — approved by the product owner on 2026-12-19** (the optional question, answered yes). An approved, visible exception to the master plan's "the estimate is unchanged", for lone bodies only: with the estimate, `loneTextBox` gives a body alone in a leaf its wrapped height (a 256-letter body in a 1760-wide leaf: 3 lines, 1760 × 121.5, instead of one line 1760 × 23.48), and `contentNeeds` gives that entry the same need. Its own step, P6.2b. With it, a top-level body is no longer judged "too small" by its box height (D5; otherwise a one-line body box of 40.5 would be faulted on the server and in the browser), so the server raises neither "too small" nor a body-cut fault for such a body. **Correction to the question as it was put:** it said the stored *Monthly planning board* draft would change (its 4 bodies getting taller). It does not: those bodies are placed by `free` shares of `main`, which no rule of P6 resizes; no stored answer places a body alone in a leaf, so **no stored project changes and none is regenerated** (D11). The approval's effect today is on new drafts, the v3 route's checks and the long-text fixture (D10). The earlier version of P6.9's check 5 (the planning board's bodies taking their wrapped height in *Measured here*) was wrong for the same reason and is rewritten.
 14. **The body-cut fault counts 0 lines** for a box lower than one line (`bodyLines` may be 0; the stage clamps at least 1), and its wording is "body text longer than its box, <fits> of its <lines> lines fit", so it reads right with 0.
+15. **Two more tests change on purpose in P6.4 — approved by the lead, answer A.** Both are made-up cases that pinned the shrink below 80 that the floor replaces; D11 had missed them. `area-needs.test.ts` › "shrinks one text that is wider than the leaf": the need of a header title in a leaf half its width is 80 (55 before). `areas-leaf-fit.test.ts` › "is low enough that long words fit across a narrow leaf", renamed "shrinks long words in a narrow leaf down to the floor, then cuts them": the aside title keeps 80 and its words are cut (before: about 30 high, its words fitting the 431-wide aside). No stored project changes.
 
 ## Review
 

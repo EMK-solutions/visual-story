@@ -2,6 +2,7 @@ import { DEMO_FRAME, type Element, type ElementState, type Snapshot, type Transi
 import { anchoredIn, keptAcross, viewAnchors, type PictureIndex } from '../areas/anchor-fields';
 import { withSharedStatWidths } from '../areas/stat-widths';
 import { compactChildren } from '../areas/compact';
+import { shrunkLabels } from '../areas/overflow';
 import { fadedStates, readDim, readLit } from '../areas/fade';
 import { REVEAL_ONE_BY_ONE, REVEAL_TOGETHER, isOneByOne, oneByOneSteps, withAreaFields } from '../areas/free-fields';
 import { resolvePicture, withExplicitBoxes, type ResolvedPicture } from '../areas/picture';
@@ -71,18 +72,21 @@ function expandedElements(scene: Json): Expanded {
 
 /**
  * Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay.
- * The children of a compact panel (F7) take their compact places; the ones it hides wait unseen at their own.
+ * The children of a compact panel (F7) take their compact places; the ones it hides wait unseen at their own. A label
+ * whose words do not fit its place shrinks, down to 70% of it (`shrunkLabels`, TM P6.4).
  */
 function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[], compact: ReadonlySet<string> = new Set(), measuring: Measuring = ESTIMATE_MEASURING): Record<string, ElementState> {
   const next = { ...states };
+  const ids = new Set<string>();
   const look = compact.size === 0 ? null : compactChildren(compact, elements, measuring);
   for (const element of elements) {
     const place = look?.places.get(element.id) ?? places.get(element.id);
     if (!place || element.parentId === undefined || !next[element.parentId]) continue;
     const isHidden = look?.hidden.has(element.id) ?? false;
     next[element.id] = { ...next[element.id], ...place, opacity: isHidden ? 0 : (next[element.id]?.opacity ?? 1) };
+    ids.add(element.id);
   }
-  return next;
+  return ids.size === 0 ? next : shrunkLabels(next, elements, ids, measuring);
 }
 
 /** Where a snapshot stands among the pictures with areas: the one before it (D9) and what the engine drew so far (D12). */

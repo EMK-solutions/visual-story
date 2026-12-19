@@ -120,6 +120,21 @@ What happens when a text does not fit its box (TM P6). The checks run with every
 
 A text counts as seen in a still when its world box has an opacity above 0.001 and a width and height. The **resting box** of a body is its world box in the first snapshot (in story order) that shows it, as the stage's `restingBoxes`: the stage draws a body at that box and scales it, so its lines are the same in every still and it gets one fault, never one per still. `<lines>` are its wrapped lines at the resting width (`wrappedBodyLines`), `<fits>` the lines its resting height holds (`bodyLines`, 0 for a box lower than one line). `stillFaults` lists camera shape, text overlap, two-line cuts and body cuts, in that order.
 
+### The policy by role (TM P6.4)
+
+The product owner's answer A: titles and labels shrink down to a minimum size, a body is cut to its lines, everything else gets a fault, and the model learns about every cut.
+
+| Text | When its words do not fit | Past the limit |
+|---|---|---|
+| A text alone in a leaf (a `header` title, a title card, any lone text but a body) | Shrinks to fit its width, as before (`loneTextBox`) | Never below its role's floor as seen (`minTextHeight`: 80, 56 in a footer; × `unit`); it keeps the floor, is cut with "…" and the one-line cut fault names it. An `auto` row needs at least the floor (`contentNeeds`) |
+| A label in a panel (a one- or two-line title, caption or statement placed by panel units) | Shrinks in steps of 5% (`SHRINK_STEP`) of its box, down to 70% (`SHRINK_FLOOR`, 56 / 80): `labelShare`, `shrunkLabels` | Cut with "…" and faulted (one line: the cut fault; two lines: `twoLineFaults`) |
+| `body` | Never shrunk (its type is fixed) | Cut to the lines its box holds, `bodyCutFaults` |
+| Anything else (texts at the model's `states`, in arranged cells, card parts) | No shrink | The faults above |
+
+**How a text shrinks.** The type of a title, caption or statement follows its box height, so shrinking is a lower box, the width kept, about its middle: `{ y: y + height × (1 − share) / 2, height: height × share }`. `areas/overflow.ts` writes it into the snapshot states (`free/helpers.ts` `placed`, in every snapshot, key and interim, whatever the opacity); the stage draws it as any box. A share from the world box applies to the panel fraction alike. The shrink uses `labelFits`, the cut check's own measure with its tolerance, so a label that shrank never gets a cut fault, and one at 70% that still does not fit does.
+
+**What the model is told.** The faults reach it through `freeFaults` on the server (estimate), and the inspector shows the measured layout's faults in the browser. The v3 guide (`apps/story/mixed/v3/core.md`) says that a long title or caption is drawn smaller down to 70% in a panel and to the least readable size alone in an area, then cut with "…"; that a body in a box the model gives shows the lines that fit, then "…"; and that the checks name every cut.
+
 ## The browser measurer
 
 `apps/story/src/lib/measure/canvas-measurer.ts`: `createCanvasMeasurer()` is a `TextMeasurer` with id `canvas`. It measures each line with canvas `measureText`, in the CSS font of its `MeasureStyle`:

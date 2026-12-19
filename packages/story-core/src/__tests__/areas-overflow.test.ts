@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import { loneTextBox } from '../areas/leaf-fit';
+import { contentNeeds } from '../areas/needs';
+import { SHRINK_FLOOR, SHRINK_STEP, labelShare, minTextHeight, shrunkLabels } from '../areas/overflow';
+import { DESIGN_LIMITS } from '../free/design-faults';
+import { assembleFreeStory } from '../free/story';
+import { ESTIMATE_MEASURING, type Measuring } from '../measure';
+import type { Element, ElementState } from '../types';
+import { perCharMeasurer } from './measurer-helpers';
+
+const real: Measuring = { measurer: perCharMeasurer(0.507), font: 'inter' };
+const WAYS: ReadonlyArray<[string, Measuring]> = [
+  ['the estimate', ESTIMATE_MEASURING],
+  ['a per-character measurer', real],
+];
+
+/** D10's texts: a 73-letter title that shrinks and stays whole, a 98-letter one that reaches the floor. */
+const FITS = 'Everything the regional teams delivered this quarter, and what comes next';
+const CUT = 'Everything the regional teams delivered this quarter, and what each of them plans for the next one';
+/** 84 characters on two lines: a third line until its box is 0.75 of 180 high at 1080 wide. */
+const T2 = 'The change, the date, and what the team does next for every customer in every region';
+const SOUTH = 'Regional team leads';
+const EAST = 'Team leads in every region we serve today';
+
+const title = (id: string, words: string, lines?: 2): Element => ({ id, content: { kind: 'text', text: words, style: 'title', align: 'center', ...(lines ? { lines } : {}) } });
+
+describe('floors and steps (TM P6.4)', () => {
+  it('shrinks a panel label to the share of the small text height', () => {
+    expect(SHRINK_FLOOR).toBe(DESIGN_LIMITS.smallTextHeight / DESIGN_LIMITS.textHeight);
+    expect(SHRINK_STEP).toBe(0.05);
+  });
+
+  it('keeps a lone text at least as high as its role allows', () => {
+    expect(minTextHeight('header')).toBe(80);
+    expect(minTextHeight('main')).toBe(80);
+    expect(minTextHeight('footer')).toBe(56);
+  });
+});
+
+describe('labelShare (TM P6.4)', () => {
+  const BOX = { width: 440, height: 90 };
+
+  it.each(WAYS)('keeps a label that fits, and every non-label, whole with %s', (_name, measuring) => {
+    expect(labelShare(title('n', 'Audience'), BOX, measuring)).toBe(1);
+    expect(labelShare({ id: 'b', content: { kind: 'text', text: EAST, style: 'body', align: 'left' } }, BOX, measuring)).toBe(1);
+    expect(labelShare({ id: 'i', content: { kind: 'icon', icon: 'lucide:box' } }, BOX, measuring)).toBe(1);
+  });
+
+  it('shrinks in steps of 5% until the words fit', () => {
+    expect(labelShare(title('n', SOUTH), BOX, ESTIMATE_MEASURING)).toBe(0.9);
+    expect(labelShare(title('n', SOUTH), BOX, real)).toBe(0.95);
+  });
+
+  it.each(WAYS)('stops at 70%% with %s', (_name, measuring) => {
+    expect(labelShare(title('n', EAST), BOX, measuring)).toBe(0.7);
+  });
+
+  it.each(WAYS)('shrinks a two-line label until two lines hold it with %s', (_name, measuring) => {
+    expect(labelShare(title('q', T2, 2), { width: 1080, height: 180 }, measuring)).toBe(0.75);
+  });
+});
+
+describe('shrunkLabels (TM P6.4)', () => {
+  const panel: Element = { id: 'p', content: { kind: 'group' } };
+  const child: Element = { ...title('n', SOUTH), parentId: 'p' };
+  const place: ElementState = { x: 20 / 480, y: 55 / 200, width: 440 / 480, height: 90 / 200, opacity: 1 };
+  const statesAt = (width: number, height: number): Record<string, ElementState> => ({ p: { x: 100, y: 100, width, height, opacity: 1 }, n: place });
+
+  it('lowers a label that does not fit about its middle, in fractions of its panel', () => {
+    const shrunk = shrunkLabels(statesAt(480, 200), [panel, child], new Set(['n']), ESTIMATE_MEASURING).n;
+    expect(shrunk?.height).toBeCloseTo(0.9 * (90 / 200), 12);
+    expect(shrunk?.y).toBeCloseTo(55 / 200 + (90 / 200) * 0.05, 12);
+    expect(shrunk?.width).toBe(place.width);
+  });
+
+  it('gives the same fractions to a panel twice as large', () => {
+    const shrunk = shrunkLabels(statesAt(960, 400), [panel, child], new Set(['n']), ESTIMATE_MEASURING).n;
+    expect(shrunk?.height).toBeCloseTo(0.9 * (90 / 200), 12);
+  });
+
+  it('leaves an id it was not given', () => {
+    expect(shrunkLabels(statesAt(480, 200), [panel, child], new Set(), ESTIMATE_MEASURING).n).toEqual(place);
+  });
+});
+
+describe('a text alone in a leaf keeps its floor (TM P6.4)', () => {
+  const HEADER = { x: 80, y: 80, width: 1760, height: 300 };
+  const heightIn = (words: string, area: typeof HEADER, role: 'header' | 'footer', unit: number, measuring: Measuring): number =>
+    loneTextBox(title('t', words), area, role, unit, 1, false, measuring)?.height ?? NaN;
+
+  it.each(WAYS)('shrinks a long title as before while it stays above the floor, with %s', (_name, measuring) => {
+    // As before TM P6.4: 81.26 (estimate), 89.6 (per character).
+    const height = heightIn(FITS, HEADER, 'header', 1, measuring);
+    expect(height).toBeGreaterThan(80);
+    expect(height).toBeLessThan(110);
+  });
+
+  it.each(WAYS)('keeps a longer title at the floor, with %s', (_name, measuring) => {
+    // Before TM P6.4: 60.82 (estimate), 67.1 (per character).
+    expect(heightIn(CUT, HEADER, 'header', 1, measuring)).toBe(80);
+    // Before: 34.56 (estimate), in a footer 1000 wide.
+    expect(heightIn(CUT, { x: 0, y: 0, width: 1000, height: 300 }, 'footer', 1, measuring)).toBe(56);
+    // Before: 30.41 (estimate), in a header 880 wide at unit 0.5.
+    expect(heightIn(CUT, { x: 0, y: 0, width: 880, height: 300 }, 'header', 0.5, measuring)).toBe(40);
+  });
+
+  it('gives a body its wrapped height, not the floor', () => {
+    const weekly: Element = { id: 'b', content: { kind: 'text', text: 'Weekly numbers', style: 'body', align: 'left' } };
+    expect(loneTextBox(weekly, { x: 0, y: 0, width: 1000, height: 300 }, 'footer', 1)?.height).toBe(40.5);
+  });
+
+  it('needs the floor in an auto row', () => {
+    const need = contentNeeds({ contents: { header: { ids: ['t'] } }, roles: new Map([['header', 'header']]), elements: [title('t', CUT)], sizes: new Map(), unit: 1 });
+    // Before TM P6.4: 60.80.
+    expect(need('header', 'height', 1760)).toBeGreaterThanOrEqual(80);
+  });
+});
+
+const TEAM = {
+  tone: 'primary',
+  content: { kind: 'panel', width: 480, height: 200, paper: 'dark', children: [{ id: 'name', content: { kind: 'text', text: '{{name}}', style: 'title', align: 'center' }, box: { x: 20, y: 55, width: 440, height: 90 } }] },
+};
+const picture = (id: string, kind: 'key' | 'interim', team: string) => ({ id, title: id, kind, states: {}, areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: [team] } } });
+
+/** One picture (and an interim one) with a header title and a team panel in main. */
+function story(words: string, name: string, withInterim = false) {
+  const snapshots = [picture('p1', 'key', 'team'), ...(withInterim ? [picture('p2', 'interim', 'team')] : [])];
+  const answer = {
+    templates: { team: TEAM },
+    elements: [title('title', words), { id: 'team', use: 'team', with: { name } }],
+    snapshots,
+    scenes: [{ id: 'one', title: 'One', beats: snapshots.map((snapshot, index) => ({ id: `b${index}`, snapshotId: snapshot.id, speechSegmentId: 's1' })) }],
+    transitions: withInterim ? [{ id: 't1', fromSnapshotId: 'p1', toSnapshotId: 'p2', durationSeconds: 1, ease: 'settle', path: 'straight' }] : [],
+  };
+  return assembleFreeStory(answer, [{ id: 's1', text: 'The teams.' }], 'story', {});
+}
+
+const heightOf = (result: ReturnType<typeof story>, snapshot: string, id: string): number | undefined =>
+  result.project?.story.snapshots.find((each) => each.id === snapshot)?.states[id]?.height;
+
+describe('the policy, assembled with the estimate (TM P6.4)', () => {
+  it('cuts and faults a header title at its floor and a panel label at 70%', () => {
+    const result = story(CUT, EAST);
+    expect(result.project).not.toBeNull();
+    const faults = result.faults.join('\n');
+    expect(faults).toContain('text cut off with "…": "title"');
+    expect(faults).toContain('"team--name"');
+    expect(faults).not.toMatch(/text too small to read[^\n]*"title"/);
+    expect(heightOf(result, 'p1', 'team--name')).toBeCloseTo(0.7 * 0.45, 12);
+  });
+
+  it('shrinks a panel label that then fits, with no fault', () => {
+    const result = story('Plan', SOUTH);
+    expect(result.faults.join('\n')).not.toContain('"team--name"');
+    expect(heightOf(result, 'p1', 'team--name')).toBeCloseTo(0.9 * 0.45, 12);
+  });
+
+  it('shrinks a label in an interim picture alike', () => {
+    const result = story('Plan', SOUTH, true);
+    expect(heightOf(result, 'p2', 'team--name')).toBeCloseTo(0.9 * 0.45, 12);
+  });
+});

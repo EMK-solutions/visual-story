@@ -5,6 +5,7 @@ import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, measuredSize, measuredWidth, type Measuring } from '../measure';
 import { textKindOf } from '../text-styles';
 import { BODY_WIDTH, bodyHeight, bodyWidth, hasContentHeights } from '../text-lines';
+import { minTextHeight } from './overflow';
 import { CONTENTS_GAP, STACK_OFFSET } from './contents';
 import type { AreaNeed } from './resolve';
 import { ROLE_FACTS, textHeightOf } from './roles';
@@ -179,6 +180,12 @@ function isLoneBody(entry: ArrangedContents, elements: readonly Element[], axis:
   return measuredAs(entry, axis) === 'center' && entry.ids.length === 1 && entry.fit === undefined && element !== undefined && bodyText(element) !== null;
 }
 
+/** An entry `loneTextBox` places with a text that is not a body: measured as `center`, one id, no `fit` (TM P6.4). */
+function isLoneLabel(entry: ArrangedContents, elements: readonly Element[], axis: 'width' | 'height'): boolean {
+  const [element] = elements;
+  return measuredAs(entry, axis) === 'center' && entry.ids.length === 1 && entry.fit === undefined && element?.content.kind === 'text' && bodyText(element) === null;
+}
+
 /**
  * Whether an entry is measured with its bodies' content heights: with a real measurer when it holds a body (TM P6.2); a
  * lone body with every measurer, as `loneTextBox` places it (TM P6.2b, product owner 2026-12-19).
@@ -213,6 +220,9 @@ export function contentNeeds(input: NeedsInput): AreaNeed {
     const room = across === undefined ? undefined : Math.max(0, across - edges);
     if (withBodies && axis === 'height') return bodyEntryHeight({ entry, arrangement, items, gap, across: room, unit: input.unit, measuring }) + edges;
     const sizes = items.map(({ size }) => size);
-    return arrangedNeed(entry, arrangement, { sizes, gap, axis, ...(room === undefined ? {} : { across: room }) }, input.unit) + edges;
+    const need = arrangedNeed(entry, arrangement, { sizes, gap, axis, ...(room === undefined ? {} : { across: room }) }, input.unit) + edges;
+    // TM P6.4: a text alone in its leaf never needs less than its role's floor, as `loneTextBox` keeps it (at most its full line).
+    if (axis !== 'height' || !isLoneLabel(entry, elements, axis)) return need;
+    return Math.max(need, Math.min(items[0]?.size.height ?? 0, minTextHeight(role) * input.unit));
   };
 }
