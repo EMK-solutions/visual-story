@@ -447,7 +447,7 @@ Key-visual lines: `<name> changed`, `<name> is new`, `<name> is gone` (name from
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass.
 - Parallel: no
 
-### [ ] P5.7 Preview in the browser pane, docs and statuses
+### [x] P5.7 Preview in the browser pane, docs and statuses
 
 - Files: only fixes found in the preview (each named in the commit body), and the docs below.
 - Preview (before the commit; **no paid model call**: never press *Update storyboard*, *Create storyboard* or *Create animated draft*; the doc's model is the paid default): start the launch configuration `story` (port 3001; `story-3011` when taken) from this worktree and open `/create` in the browser pane.
@@ -499,3 +499,5 @@ Approved by the product owner, 2026-12-19: "P5 approved as planned"; fixed input
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+**Preview (lead, browser pane, 2026-12-19).** Seeding v1 from the parcel fixture first failed with 500 "The storyboard version could not be saved.": a scene with an empty *What it shows* made an empty scene note in the version's generation input (`guideNoteSchema` text min 1). The bug is on dev since P3 and would break any real create with an optional field left empty. Fixed in the P5.7 commit (`apps/story/src/lib/server/generation-input.ts`: blank scene notes are left out, blank titles give no target; tests in `lib/server/__tests__/generation-input.test.ts` and `app/api/storyboard-agent/__tests__/route.test.ts`). After the fix: v1 kept; approving 1.1 and 1.2 hides *Note*; the frame note on 2.1 and the key-visual note on *The parcel* written, a scene note typed and cleared (removed); the update bar reads "Sends 2 notes on v1. Stays as it is: frames 1.1, 1.2 · key visuals The warehouse"; notes and approvals are kept over a reload; the `run: 'prompt'` update text lists N1, N2, the fixed frames and key visuals and the `notApplied` rule; v2 seeded from `KEY_FRAMES_UPDATE_FIXTURE` kept with N2 not applied; v2's panel "2 notes sent · 1 not applied" with *Applied* / *Not applied* and the reason, "Stayed as they were: frames 1.1, 1.2 · key visuals The warehouse"; 1.1 and 1.2 approved on v2 (carried); 2.1 shows the truck; *Compare* with v1: "1 of 4 key frames changed", 2.1 Changed (`"house" is gone`, `"truck" is new here`), the rest Same; viewing v1 shows its notes and approvals; *Restore* made v1 current (stepper "Version 1 of 2 · Storyboard") and then v2 again; viewing and comparing sent only GETs, each restore one POST; console errors only from the Player page (HMR websocket, the known FontPicker hydration mismatch). Nit seen: the key visual cards show the approved-frame warning in orange even when they have no note, on every version: noisy; better shown only when the card has a note (left for review). No paid model call was made; the preview storyboard was removed.

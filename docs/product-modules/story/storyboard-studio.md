@@ -204,7 +204,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 - *Update storyboard* sends only what has notes. Approved frames, and key visuals no note names, are fixed: code refuses an answer that changes them.
 - Every *Create* and *Update* is a new version; *Compare* shows two versions side by side with the changed frames marked; *Restore* makes an earlier one current.
 
-Built in P4 (the view side; notes, approval, update, *Compare* and *Restore* come with P5): the sheet shows each key frame as picture | the words, with their segment numbers | the hint (its words, its sentence, and what it keeps by key-visual name; the first frame says "Start of the story"); *Grid* shows the same frames as thumbnails; the key-visuals strip above them shows a close-up of each key visual and the frames it is seen in. The version picker shows any version without changing the current one (view only; *Restore* comes with P5).
+Built in P4 and P5 (P4 the view side; P5 notes, approvals, update, *Compare* and *Restore*, below): the sheet shows each key frame as picture | the words, with their segment numbers | the hint (its words, its sentence, and what it keeps by key-visual name; the first frame says "Start of the story"); *Grid* shows the same frames as thumbnails; the key-visuals strip above them shows a close-up of each key visual and the frames it is seen in. The version picker shows any version without changing the current one; *Restore* makes the shown one current.
 
 Notes and approvals (built in P5): under the hint of each key frame, *Approve* or *Note*, never both: *Approve* is disabled while the frame has a note (with the line "Remove the note to approve this frame."), and an approved frame shows "✓ Approved" and no *Note* button (pressing *Approve* again unapproves it). Each scene has a note box under its frames, each key visual a *Note* button on its card (the card warns when the key visual is in approved frames, because an update cannot change its look then), and the sheet ends with a note on the whole story. One note per place; blank text removes it; a note is cut at 2 000 characters with a line that says so. The grid shows marks for approved frames and frames with a note, without controls. Notes and approvals are kept with the version they were written on: another version shows its own. While a run is under way they are read-only. An animated draft has no notes: "Notes and updates are for storyboards. Make a new animated draft in step 3."
 
@@ -262,14 +262,14 @@ Notes and approvals (built in P5): under the hint of each key frame, *Approve* o
 | AC-SB-004-1 | *Rough play* plays the storyboard from start to end without a model call | auto |
 | AC-SB-004-2 | A key visual that stays moves from its place to its next one; one that is new fades in; one that leaves fades out | auto |
 
-### US-SB-005: Steer the storyboard with notes — `ToDo`
+### US-SB-005: Steer the storyboard with notes — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
-| AC-SB-005-1 | A note can be written on a key frame, a scene, a key visual and the whole story; a key frame can be approved | auto |
-| AC-SB-005-2 | An update never changes an approved frame or a key visual no note names | auto |
-| AC-SB-005-3 | Notes the model did not apply are named | auto |
-| AC-SB-005-4 | Every create and update is a version that can be compared and restored | auto |
+| AC-SB-005-1 | A note can be written on a key frame, a scene, a key visual and the whole story; a key frame can be approved | auto: `components/create/__tests__/review-notes.test.ts` |
+| AC-SB-005-2 | An update never changes an approved frame or a key visual no note names | auto: `packages/story-core/src/__tests__/key-frames-compare.test.ts`, `lib/server/__tests__/storyboard-update.test.ts`, `app/api/storyboard-agent/__tests__/update.test.ts` |
+| AC-SB-005-3 | Notes the model did not apply are named | auto: `components/create/__tests__/update-run.test.ts` |
+| AC-SB-005-4 | Every create and update is a version that can be compared and restored | auto: `components/create/__tests__/update-run.test.ts`, `compare-view.test.ts` |
 
 ### US-SB-006: Still get an animated draft in one go — `Done`
 
@@ -287,7 +287,7 @@ Notes and approvals (built in P5): under the hint of each key frame, *Approve* o
 | FR-SB-003 | Scene cards with import and export of the script format | Must | `Done` |
 | FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `Done` |
 | FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `Done` |
-| FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `ToDo` |
+| FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `Done` |
 | FR-SB-007 | The animated draft in spec v3 from the studio | Should | `Done` |
 
 ## Code
@@ -301,9 +301,10 @@ Filled in as the phases land.
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
 | Page parts | `apps/story/src/components/create/` (`StoryboardStudio`, `StudioEditor`, `BriefStep`, `ScenesStep`, `SceneCard`, `ScriptImport`, `CopyScript`, `ExamplePicker`; `autosave.ts`, `use-storyboard.ts`, `studio-api.ts`; tests in `__tests__/`) (P2) |
 | Examples | `apps/story/src/lib/storyboard-examples.ts`, `lib/server/storyboard-examples.ts`, `app/api/storyboard-examples/` (P2) |
-| Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; the guide `apps/story/mixed/v3/key-frames.md` (an overlay of `mixed/v3/core.md`), `apps/story/src/lib/server/guide-overlay.ts`, `key-frames-guide.ts`, `key-frames-story.ts` (the answer check), `agent-rounds.ts` (up to three answers in one chat), `storyboard-run.ts`, `apps/story/src/app/api/storyboard-agent/` (modes `key-frames` and `animated`) (P3) |
+| Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; the guide `apps/story/mixed/v3/key-frames.md` (an overlay of `mixed/v3/core.md`), `apps/story/src/lib/server/guide-overlay.ts`, `key-frames-guide.ts`, `key-frames-story.ts` (the answer check), `agent-rounds.ts` (up to three answers in one chat), `storyboard-run.ts`, `apps/story/src/app/api/storyboard-agent/` (modes `key-frames`, `animated` and `update`) (P3, `update` P5) |
 | Runner | `pnpm --filter @visual-flow/story mixed-run <fa id> --format v3 --mode key-frames` (also `--prompt <dir>`, `--answers <dir> --model <id>`, `--set`): a storyboard of a frame-area story through `/api/storyboard-agent`; run file `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json` with the sheet (`apps/story/scripts/v3-run.ts`, `lib/server/v3-run.ts`) (P3) |
 | Create and review (P4) | `apps/story/src/components/create/` (`CreateStep`, `CreateProgress`, `ReviewStep`, `StoryboardBoard`, `KeyVisualsStrip`, `SceneRows`, `FrameRow`, `FrameGrid`, `RoughPlay`, `AnimatedDraftView`; `create-outcome.ts`, `storyboard-view.ts`, `key-visual-still.ts`, `use-create-run.ts`, `use-estimates.ts`, `use-storyboard-version.ts`; `LimitedField`, `paste-fit.ts` for long pastes in step 2), `lib/storyboard-estimate.ts`, `lib/server/storyboard-estimate.ts`, `app/api/storyboards/[id]/estimate/` |
+| Notes, update, versions (P5) | `apps/story/src/lib/storyboard-notes.ts`, `lib/server/storyboard-update.ts`, `packages/story-core/src/key-frames/compare.ts`, `update.ts`, `apps/story/src/components/create/` (`FrameReview`, `NoteBox`, `UpdateBar`, `UpdateNotesPanel`, `CompareView`, `CompareRow`; `board-review.ts`, `review-actions.ts`, `storyboard-compare.ts`) |
 
 ## Dependencies
 

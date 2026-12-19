@@ -89,4 +89,16 @@ describe('v3Input with the studio settings', () => {
     expect(authorNotes({ goal: { audience: ' ', takeaway: '', purpose: '' } })).toEqual([]);
     expect(generationInputSchema.safeParse(v3Input({ ...base, guide: { theme: 'sunset', goal: { audience: 'A', takeaway: '', purpose: '' } } })).success).toBe(true);
   });
+
+  it('leaves out the notes of scenes that show nothing, and the target of an untitled scene', () => {
+    const scenes = [
+      { title: 'Order', description: '', first: 1, last: 1 },
+      { title: 'Truck', description: '  \n ', first: 2, last: 2 },
+      { title: ' ', description: ' A truck on the road ', first: 3, last: 4 },
+    ];
+    expect(authorNotes({ scenes })).toEqual([{ scope: 'scene', segments: [3, 4], text: 'A truck on the road' }]);
+    const input = v3Input({ ...base, segments: ['One.', 'Two.', 'Three.', 'Four.'], scenes, guide: {}, format: 'key-frames' });
+    expect(generationInputSchema.safeParse(input).success).toBe(true);
+    expect(authorNotes({ scenes: scenes.slice(0, 2) })).toEqual([]);
+  });
 });
