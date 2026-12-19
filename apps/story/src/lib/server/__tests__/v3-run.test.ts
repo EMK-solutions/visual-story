@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { freeSegments } from '@visual-flow/story-core';
-import { agentAnswerFiles, agentPrompt, builtRound, draftAnswerName, sameWords, v3ModelName, v3Version, v3Words } from '../v3-run';
+import { agentAnswerFiles, agentPrompt, builtRound, draftAnswerName, samePromptMode, sameWords, v3ModelName, v3RunFileName, v3Version, v3Words } from '../v3-run';
 
 const BOARD = path.join('gallery', 'business', 'monthly-planning-board');
 
@@ -150,5 +150,32 @@ describe('sameWords', () => {
     expect(sameWords({ segments: ['One.', 'Three.'], style: 'calm' }, current)).toBe(false);
     expect(sameWords({ segments: ['One.', 'Two.'] }, current)).toBe(false);
     expect(sameWords({ segments: ['One.', 'Two.'], scenes: [{ title: 'A' }], style: 'calm' }, current)).toBe(false);
+  });
+});
+
+describe('v3RunFileName', () => {
+  const run = { id: 'fa-planning-board', pace: 'by-content', model: 'gpt-6.2-sol', isAgent: false, time: '2026-12-19T10-00-00.000Z' };
+
+  it('is the v3 run name without a mode', () => {
+    expect(v3RunFileName(run)).toBe('fa-planning-board-by-content-gpt-6.2-sol-2026-12-19T10-00-00.000Z.json');
+    expect(v3RunFileName({ ...run, model: 'Claude Opus 5.5', isAgent: true })).toBe('fa-planning-board-by-content-claude-opus-5.5-agent-2026-12-19T10-00-00.000Z.json');
+  });
+
+  it('names the key-frames mode before the time, after the agent', () => {
+    expect(v3RunFileName({ ...run, mode: 'key-frames' })).toBe('fa-planning-board-by-content-gpt-6.2-sol-key-frames-2026-12-19T10-00-00.000Z.json');
+    expect(v3RunFileName({ ...run, isAgent: true, mode: 'key-frames' })).toBe('fa-planning-board-by-content-gpt-6.2-sol-agent-key-frames-2026-12-19T10-00-00.000Z.json');
+  });
+});
+
+describe('samePromptMode', () => {
+  it('is true for the same mode and for none on both sides', () => {
+    expect(samePromptMode({ mode: 'key-frames' }, 'key-frames')).toBe(true);
+    expect(samePromptMode({}, undefined)).toBe(true);
+  });
+
+  it('is false when one side has a mode the other has not', () => {
+    expect(samePromptMode({ mode: 'key-frames' }, undefined)).toBe(false);
+    expect(samePromptMode({}, 'key-frames')).toBe(false);
+    expect(samePromptMode({ mode: 'animated' }, 'key-frames')).toBe(false);
   });
 });

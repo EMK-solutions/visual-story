@@ -222,7 +222,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-002-3 | Each scene shows its words, its length and its speech segments as the engine cuts them | auto |
 | AC-SB-002-4 | Leaving and coming back keeps everything, without a *Save* | auto |
 
-### US-SB-003: Get a storyboard of key frames — `ToDo`
+### US-SB-003: Get a storyboard of key frames — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -233,7 +233,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-003-5 | The storyboard costs at most a third of an animated draft of the same script | auto (test round) |
 | AC-SB-003-6 | The hints read as a plan for the motion I would want | eye |
 
-### US-SB-004: See the storyboard move before it is animated — `ToDo`
+### US-SB-004: See the storyboard move before it is animated — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -249,7 +249,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-005-3 | Notes the model did not apply are named | auto |
 | AC-SB-005-4 | Every create and update is a version that can be compared and restored | auto |
 
-### US-SB-006: Still get an animated draft in one go — `ToDo`
+### US-SB-006: Still get an animated draft in one go — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -263,10 +263,10 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `InProgress` (presets and texts built; the UI comes in P2) |
 | FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `Done` |
 | FR-SB-003 | Scene cards with import and export of the script format | Must | `ToDo` |
-| FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `ToDo` |
+| FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `Done` |
 | FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `ToDo` |
 | FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `ToDo` |
-| FR-SB-007 | The animated draft in spec v3 from the studio | Should | `ToDo` |
+| FR-SB-007 | The animated draft in spec v3 from the studio | Should | `InProgress` (route built; the button comes in P4) |
 
 ## Code
 
@@ -277,7 +277,8 @@ Filled in as the phases land.
 | Route / URL | `apps/story/src/app/create/` → `http://localhost:3001/create` (P2) |
 | Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
-| Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; planned: `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
+| Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; the guide `apps/story/mixed/v3/key-frames.md` (an overlay of `mixed/v3/core.md`), `apps/story/src/lib/server/guide-overlay.ts`, `key-frames-guide.ts`, `key-frames-story.ts` (the answer check), `agent-rounds.ts` (up to three answers in one chat), `storyboard-run.ts`, `apps/story/src/app/api/storyboard-agent/` (modes `key-frames` and `animated`) (P3) |
+| Runner | `pnpm --filter @visual-flow/story mixed-run <fa id> --format v3 --mode key-frames` (also `--prompt <dir>`, `--answers <dir> --model <id>`, `--set`): a storyboard of a frame-area story through `/api/storyboard-agent`; run file `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json` with the sheet (`apps/story/scripts/v3-run.ts`, `lib/server/v3-run.ts`) (P3) |
 
 ## Dependencies
 

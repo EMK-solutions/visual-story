@@ -530,7 +530,7 @@ Out of P3: the UI (P4), the update with fixed input and `revise` mode (P5), movi
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass. By hand on `pnpm dev:story` with a model key: create a storyboard (`POST /api/storyboards`), `PUT` it with the scenes of `apps/story/gallery/business/monthly-planning-board/words.scenes.md` (through `scenesFromScript` in a scratch script, or written by hand), then `POST /api/storyboard-agent { "mode": "key-frames", "storyboardId": "<id>" }` → 200 with a sheet, a `v1` with `mode: 'storyboard'` in `apps/story/storyboards/<id>/`; `POST … { "mode": "animated", "storyboardId": "<id>" }` → `v2` with `mode: 'animated'`; both projects open with `GET /api/storyboards/<id>/versions/<v>`. Note the cost and seconds of each in the PR.
 - Parallel: no
 
-### [ ] P3.6 The runner and the status
+### [x] P3.6 The runner and the status
 
 - Files:
   - `apps/story/src/lib/server/v3-run.ts` (change): `V3_RUN_MODES = ['key-frames'] as const`, `v3RunFileName({ id, pace, model, isAgent, mode?, time })` (today's name, with `-key-frames` before the time for that mode), `samePromptMode(meta: { mode?: unknown }, mode: string | undefined): boolean`.
