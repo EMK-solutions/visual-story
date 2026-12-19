@@ -13,6 +13,7 @@ import { ROUND_STEPS, roundNoteIds, spentOf, type LedgerEntry, type RoundState, 
 const MISSING = '—';
 const SPREAD_PRECISION = 100;
 const SECONDS_PRECISION = 100;
+const SECONDS_DECIMAL = 10;
 const MEAN_DIGITS = 1;
 const CELL_USD_DIGITS = 3;
 const TOP_FAULTS = 10;
@@ -310,6 +311,11 @@ const cell = (value: string | number | null | undefined): string => (value === n
 const line = (cells: ReadonlyArray<string | number | null | undefined>): string => `| ${cells.map(cell).join(' | ')} |`;
 const header = (names: readonly string[]): string[] => [line(names), `|${names.map(() => '---').join('|')}|`];
 const usd = (value: number | null, digits = CELL_USD_DIGITS): string => (value === null ? MISSING : `$${value.toFixed(digits)}`);
+/** A median of seconds to one decimal, as the runs' own seconds (a mean of two may carry float noise). */
+const secondsMedian = (values: readonly number[]): number | null => {
+  const value = median(values);
+  return value === null ? null : Math.round(value * SECONDS_DECIMAL) / SECONDS_DECIMAL;
+};
 const yesNo = (value: boolean | null): string => (value === null ? MISSING : value ? 'yes' : 'no');
 
 /** `answers · faults per answer · left`. */
@@ -343,7 +349,7 @@ function runsTotals(rows: readonly StoryRows[]): string[] {
   const animated = pairs.reduce((sum, pair) => sum + pair.animated, 0);
   const ratio = animated === 0 ? MISSING : (keyFrames / animated).toFixed(2);
   const third = pairs.filter(atMostAThird).length;
-  const seconds = median(rows.flatMap((story) => (story.keyFrames === null ? [] : [story.keyFrames.seconds])));
+  const seconds = secondsMedian(rows.flatMap((story) => (story.keyFrames === null ? [] : [story.keyFrames.seconds])));
   return [
     `Total: storyboard ${usd(keyFrames, 2)}, animated ${usd(animated, 2)}, ratio ${ratio}; stories at or under a third: ${third} of ${pairs.length}.`,
     `Median time of a storyboard run: ${seconds ?? MISSING} s.`,
@@ -455,7 +461,7 @@ function basisLine(rows: readonly StoryRows[]): string {
 function spendTable(state: RoundState, rows: readonly StoryRows[]): string[] {
   const body = ROUND_STEPS.map((step) => {
     const calls = state.ledger.filter((entry) => entry.step === step && RAN.has(entry.outcome));
-    return line([step, calls.length, usd(spentOf(calls)), median(calls.map((entry) => entry.seconds))]);
+    return line([step, calls.length, usd(spentOf(calls)), secondsMedian(calls.map((entry) => entry.seconds))]);
   });
   return ['### Spend', '', ...header(['Step', 'Calls', 'USD', 'Median s']), ...body, '', `Total: ${usd(spentOf(state.ledger), 2)} of ${usd(state.cap, 2)}.`, basisLine(rows)];
 }

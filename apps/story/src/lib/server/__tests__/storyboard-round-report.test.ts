@@ -347,4 +347,16 @@ describe('roundTables', () => {
     expect(markdown).toContain('Total: $0.40 of $3.00.');
     expect(markdown).toMatch(/Key-frames basis: \d+ output tokens and [\d.]+ s per answer and segment \(median of 2 runs\)\./);
   });
+
+  it('rounds a median of seconds to one decimal', () => {
+    const update = (seconds: number): RoundState['ledger'][number] => ({ story: 'roadmap-update', step: 'update', at: 'a', outcome: 'kept', costUsd: 0.1, seconds });
+    const state: RoundState = { ...STATE, ledger: [...STATE.ledger, update(61.7), update(84.4)] };
+    const run = COMPLETE.keyFrames;
+    if (run === null) throw new Error('COMPLETE has a storyboard run.');
+    const rows = [COMPLETE, { ...PARTIAL, keyFrames: { ...run, seconds: 84.4 } }];
+    const tables = roundTables(state, rows, []);
+    expect((61.7 + 84.4) / 2).not.toBe(73.05);
+    expect(tables).toContain('| update | 2 | $0.200 | 73.1 |');
+    expect(tables).toContain('Median time of a storyboard run: 62.2 s.');
+  });
 });

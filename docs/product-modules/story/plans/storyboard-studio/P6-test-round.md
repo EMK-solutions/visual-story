@@ -469,7 +469,7 @@ Key implementation changes:
 - Acceptance: the round ended with exit 0 and spent ≤ USD 3; `summary.md` and `summary.json` exist; `pnpm --filter @visual-flow/story typecheck` and `test` pass. By hand (free): a new storyboard in `/create` with the parcel scenes shows under *Create storyboard* "about … · From measured runs of GPT-6.2 Sol, for 4 segments; prices of GPT-6.2 Sol." (no button pressed); `GET /api/storyboards/<a round storyboard>/estimate` answers `last-version` for both modes. The step report gives the total spent, the ledger's per-step totals, and the basis.
 - Parallel: no
 
-### [ ] P6.6 The report
+### [x] P6.6 The report
 - Files: `docs/product-modules/story/test-plans/storyboard-studio-round1.md` (create), in the form of `frame-areas-v3-drafts.md`:
   1. Title `# Storyboard studio, round 1: storyboard against animated draft`, `Status: Done (SB P6, <date>)`, plan link (this file).
   2. *Setup*: date, stamp, both guide versions, model, judge, settings, the six stories with their scenes, the notes rules and texts (§ The round), the cap and what was spent, what the guard skipped.
@@ -523,6 +523,8 @@ Key implementation changes:
 6. **Judged**: the storyboard (v1) and the animated draft of each story; the updates are not judged (budget).
 7. **ADR-010's status follows the round** (Accepted when R1 to R6 pass); the master plan did not say.
 8. **AC-SB-003-6 (eye)** is proposed by the implementer per story and confirmed by the lead in the verify-only review, as a stand-in for the product owner, who tests after the merge.
+9. **P6.6 changes code** (the lead's request): `roundTables` rounds the medians of seconds to one decimal (the round's *Spend* table showed `73.05000000000001`), with a test; the round's `summary.md` and `summary.json` were rebuilt with `--summary` (no request).
+10. **The budget cut the set**: at USD 3 the guard skipped `order-to-cash`, most of `hiring-steps` and the roadmap's animated draft, so only three stories are complete and the criteria have no formal verdict (report, *Criteria*).
 
 ## Review
 
