@@ -19,6 +19,7 @@ const outcome: CreateOutcome = {
   costUsd: null,
   faultsLeft: { shown: [], count: 0 },
   problem: null,
+  notApplied: 0,
 };
 
 describe('CreateProgress', () => {

@@ -1,5 +1,5 @@
 import { keySnapshotGroups, storylineOutline, validateProject } from '@visual-flow/story-core';
-import type { StoryboardMode } from '@/lib/storyboard-doc';
+import type { AgentMode } from '@/lib/storyboard-doc';
 import type { CreateResponse } from './studio-api';
 
 /** What a create run did, in the words the studio shows. Pure. */
@@ -7,7 +7,7 @@ import type { CreateResponse } from './studio-api';
 const SHOWN_FAULTS = 3;
 
 export interface CreateOutcome {
-  mode: StoryboardMode;
+  mode: AgentMode;
   attempts: { number: number; faults: number; seconds: number }[];
   /** From the kept project; [] when there is none or it does not validate. */
   scenes: { number: number; title: string; frames: number }[];
@@ -18,6 +18,8 @@ export interface CreateOutcome {
   faultsLeft: { shown: string[]; count: number };
   /** Why nothing was kept; null when a version was kept. */
   problem: string | null;
+  /** An update: how many of its notes were not carried out (0 for a create). */
+  notApplied: number;
 }
 
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
@@ -48,6 +50,7 @@ export function createOutcome(response: CreateResponse): CreateOutcome {
     costUsd: response.costUsd,
     faultsLeft: { shown: kept?.faults.slice(0, SHOWN_FAULTS) ?? [], count: kept?.faults.length ?? 0 },
     problem: problemOf(response),
+    notApplied: response.notApplied.length,
   };
 }
 

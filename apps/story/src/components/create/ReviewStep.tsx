@@ -5,7 +5,7 @@ import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { AnimatedDraftView } from './AnimatedDraftView';
 import { boardReview } from './board-review';
 import { CreateProgress } from './CreateProgress';
-import type { CreateOutcome } from './create-outcome';
+import { sceneLabel, type CreateOutcome } from './create-outcome';
 import { BoardControls } from './BoardControls';
 import type { ReviewActions } from './review-actions';
 import { StoryboardBoard } from './StoryboardBoard';
@@ -20,7 +20,7 @@ export interface ReviewStepProps {
   /** The version shown. */
   versionId: string;
   onView: (versionId: string) => void;
-  /** What the last create run did, shown above the version until hidden. */
+  /** What the last create run did, shown above the version until hidden (without `actions`; with them, the run's own state is shown). */
   outcome: CreateOutcome | null;
   onHideOutcome: () => void;
   /** Notes, approvals and the run; absent: step 4 is view only. */
@@ -50,7 +50,18 @@ function Version({ view, layout, isPlaying, actions }: VersionProps) {
     );
   }
   const review = actions ? boardReview(actions, version.id) : undefined;
-  return <StoryboardBoard versionId={version.id} project={project} answer={answer} layout={layout} isPlaying={isPlaying} review={review} />;
+  const update = actions ? { actions, onUpdate: () => void actions.run.update(version.id) } : undefined;
+  return <StoryboardBoard version={version} project={project} answer={answer} layout={layout} isPlaying={isPlaying} review={review} update={update} />;
+}
+
+/** The run as it goes (create or update) with `actions`; else the last outcome only. */
+function RunProgress({ outcome, onHideOutcome, actions }: Pick<ReviewStepProps, 'outcome' | 'onHideOutcome' | 'actions'>) {
+  if (actions) {
+    const sceneTitles = actions.scenes.map((scene, index) => sceneLabel(index + 1, scene.title));
+    return <CreateProgress state={actions.run.state} sceneTitles={sceneTitles} estimateSeconds={null} onHide={actions.run.clear} />;
+  }
+  if (outcome === null) return null;
+  return <CreateProgress state={{ kind: 'done', mode: outcome.mode, outcome }} sceneTitles={[]} estimateSeconds={null} onHide={onHideOutcome} />;
 }
 
 /** Step 4: a kept version, shown by its mode. The version bar stays mounted while a version loads. */
@@ -66,9 +77,9 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
   };
   return (
     <div className="space-y-4">
-      {outcome !== null && <CreateProgress state={{ kind: 'done', mode: outcome.mode, outcome }} sceneTitles={[]} estimateSeconds={null} onHide={onHideOutcome} />}
+      <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
       {shown !== null && (
-        <VersionBar versions={versions} currentVersionId={currentVersionId} version={shown} onView={selectVersion}>
+        <VersionBar versions={versions} currentVersionId={currentVersionId} version={shown} onView={selectVersion} onRestore={actions ? () => actions.restore(shown.id) : undefined}>
           {hasBoard && <BoardControls layout={layout} onLayout={setLayout} isPlaying={isPlaying} onPlaying={setPlaying} />}
         </VersionBar>
       )}

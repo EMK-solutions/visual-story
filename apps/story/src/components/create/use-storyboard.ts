@@ -15,7 +15,7 @@ export interface StoryboardState {
   /** After a failed load: load again; after a failed save: send again. */
   retry(): void;
   flush(): Promise<void>;
-  /** Takes a document the server answered (a kept version): its server fields, under the local edit, as `onSaved` does. */
+  /** Takes a document the server answered (a kept version, a restore): its server fields, under the local edit, as `onSaved` does. Ignored when its `updatedAt` is earlier than the local document's. */
   adopt(server: StoryboardDoc): void;
   /** The autosave holds an edit that is not on the server (waiting, saving, failed, refused). */
   hasUnsaved(): boolean;
@@ -38,7 +38,10 @@ export function useStoryboard(id: string): StoryboardState {
   const adopt = useCallback(
     (server: StoryboardDoc) => {
       const local = docRef.current;
-      if (local && local.id === server.id) commit({ ...server, ...editOf(local) });
+      if (!local || local.id !== server.id) return;
+      // A late answer (an autosave sent before a restore or a kept version) never undoes a newer document.
+      if (Date.parse(server.updatedAt) < Date.parse(local.updatedAt)) return;
+      commit({ ...server, ...editOf(local) });
     },
     [commit],
   );

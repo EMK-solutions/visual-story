@@ -1,16 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { StoryboardDoc, StoryboardMode } from '@/lib/storyboard-doc';
+import type { AgentMode, StoryboardDoc, StoryboardMode } from '@/lib/storyboard-doc';
 import { createOutcome, type CreateOutcome } from './create-outcome';
-import { createVersion } from './studio-api';
+import { createVersion, updateVersion, type CreateResponse } from './studio-api';
 
 export type CreateRunState =
   | { kind: 'idle' }
-  | { kind: 'saving'; mode: StoryboardMode }
-  | { kind: 'asking'; mode: StoryboardMode; startedAt: number }
-  | { kind: 'done'; mode: StoryboardMode; outcome: CreateOutcome }
-  | { kind: 'failed'; mode: StoryboardMode; message: string; outcome: CreateOutcome | null };
+  | { kind: 'saving'; mode: AgentMode }
+  | { kind: 'asking'; mode: AgentMode; startedAt: number }
+  | { kind: 'done'; mode: AgentMode; outcome: CreateOutcome }
+  | { kind: 'failed'; mode: AgentMode; message: string; outcome: CreateOutcome | null };
 
 export interface CreateRunOptions {
   storyboardId: string;
@@ -25,12 +25,14 @@ export interface CreateRun {
   /** How many versions this run kept so far; the estimates refresh on it. */
   kept: number;
   start(mode: StoryboardMode): Promise<void>;
+  /** *Update storyboard*: the notes of version `basedOn`, as `start` does (save first, refuse when not saved). */
+  update(basedOn: string): Promise<void>;
   clear(): void;
 }
 
 const NOT_SAVED = 'Your last changes are not saved, so nothing was made. Save them first (see the top of the page).';
 
-/** One create run at a time: save, ask, show. After unmount nothing is set and `onKept` is not called. */
+/** One create or update run at a time: save, ask, show. After unmount nothing is set and `onKept` is not called. */
 export function useCreateRun(options: CreateRunOptions): CreateRun {
   const [state, setState] = useState<CreateRunState>({ kind: 'idle' });
   const [kept, setKept] = useState(0);
@@ -51,8 +53,8 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
     if (isMounted.current) setState(next);
   }, []);
 
-  const start = useCallback(
-    async (mode: StoryboardMode): Promise<void> => {
+  const run = useCallback(
+    async (mode: AgentMode, ask: (storyboardId: string) => Promise<CreateResponse>): Promise<void> => {
       if (stateRef.current.kind === 'saving' || stateRef.current.kind === 'asking') return;
       const { storyboardId, flush, hasUnsaved } = optionsRef.current;
       set({ kind: 'saving', mode });
@@ -60,7 +62,7 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
       if (hasUnsaved()) return set({ kind: 'failed', mode, message: NOT_SAVED, outcome: null });
       set({ kind: 'asking', mode, startedAt: Date.now() });
       try {
-        const response = await createVersion(storyboardId, mode);
+        const response = await ask(storyboardId);
         const outcome = createOutcome(response);
         if (response.saved === null) return set({ kind: 'failed', mode, message: outcome.problem ?? 'Nothing was made.', outcome });
         if (!isMounted.current) return;
@@ -74,7 +76,9 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
     [set],
   );
 
+  const start = useCallback((mode: StoryboardMode) => run(mode, (id) => createVersion(id, mode)), [run]);
+  const update = useCallback((basedOn: string) => run('update', (id) => updateVersion(id, basedOn)), [run]);
   const clear = useCallback(() => set({ kind: 'idle' }), [set]);
 
-  return { state, kept, start, clear };
+  return { state, kept, start, update, clear };
 }

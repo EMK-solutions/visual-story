@@ -14,7 +14,7 @@ export interface CreateProgressProps {
   onHide?: () => void;
 }
 
-const MODE_WORDS = { 'key-frames': 'storyboard', animated: 'animated draft' } as const;
+const MODE_WORDS = { 'key-frames': 'storyboard', animated: 'animated draft', update: 'updated storyboard' } as const;
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
 function Asking({ mode, startedAt, sceneTitles, estimateSeconds }: { mode: keyof typeof MODE_WORDS; startedAt: number; sceneTitles: string[]; estimateSeconds: number | null }) {
@@ -59,6 +59,9 @@ function Result({ outcome }: { outcome: CreateOutcome }) {
         <p className="font-medium text-slate-900">
           Kept as version {outcome.versionId} · {Math.round(outcome.seconds)} s{outcome.costUsd === null ? '' : ` · $${outcome.costUsd.toFixed(2)}`}
         </p>
+      )}
+      {outcome.versionId !== null && outcome.notApplied > 0 && (
+        <p className="text-amber-800">{plural(outcome.notApplied, 'note', 'notes')} not applied: see the notes of this update.</p>
       )}
       {faultsLeft.count > 0 && outcome.problem === null && (
         <div className="text-amber-800">

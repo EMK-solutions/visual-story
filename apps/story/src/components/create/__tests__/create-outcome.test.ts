@@ -14,6 +14,7 @@ function response(over: Partial<CreateResponse> = {}): CreateResponse {
     ok: true,
     done: true,
     mode: 'key-frames',
+    notApplied: [],
     attempts: [attempt(['a', 'b'], 12), attempt([], 10)],
     project: project(),
     projectAttempt: 2,
@@ -70,6 +71,17 @@ describe('createOutcome', () => {
 
   it('has no scenes for a project that does not validate', () => {
     expect(createOutcome(response({ project: { nope: true } })).scenes).toEqual([]);
+  });
+
+  it('counts the notes an update did not carry out; a create has none', () => {
+    const notApplied = [
+      { noteId: 'n-v1-story', partly: false, reason: 'No room.' },
+      { noteId: 'n-v1-frame-1', partly: true, reason: 'Half.' },
+    ];
+    const outcome = createOutcome(response({ mode: 'update', basedOn: 'v1', notApplied }));
+    expect(outcome.notApplied).toBe(2);
+    expect(outcome.mode).toBe('update');
+    expect(createOutcome(response()).notApplied).toBe(0);
   });
 });
 

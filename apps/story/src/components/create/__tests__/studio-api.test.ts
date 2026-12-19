@@ -1,7 +1,7 @@
 import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
-import { createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, readStoryboard, readVersion, restoreStoryboardVersion, saveStoryboard } from '../studio-api';
+import { createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, readStoryboard, readVersion, restoreStoryboardVersion, saveStoryboard, updateVersion } from '../studio-api';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
 
 const edit: StoryboardEdit = { name: 'Q3 review', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], approvals: [] };
@@ -153,6 +153,31 @@ describe('createVersion', () => {
   it('refuses a saved doc that is not one', async () => {
     fakeApi({ [POST]: () => jsonResponse(created({ doc: { nope: true } })) });
     await expect(createVersion(DOC_ID, 'key-frames')).rejects.toThrow('The answer of the run could not be read.');
+  });
+
+  it('reads a response without notApplied as []', async () => {
+    fakeApi({ [POST]: () => jsonResponse(created(null)) });
+    expect((await createVersion(DOC_ID, 'key-frames')).notApplied).toEqual([]);
+  });
+});
+
+describe('updateVersion', () => {
+  const POST = 'POST /api/storyboard-agent';
+  const updated = { ok: false, done: false, mode: 'update', basedOn: 'v1', fixed: { frames: [], approved: [], keyVisuals: [] }, notApplied: [{ noteId: 'n-v1-story', partly: true, reason: 'Only half.' }], attempts: [], project: null, projectAttempt: null, model: 'gpt-6.2-sol', costUsd: null, seconds: 3, saved: null };
+
+  it('posts exactly the update mode, the id and the version it starts from, and parses an update answer', async () => {
+    const api = fakeApi({ [POST]: () => jsonResponse(updated) });
+    const response = await updateVersion(DOC_ID, 'v1');
+    expect(api.calls[0]?.init?.method).toBe('POST');
+    expect(api.calls[0]?.body).toEqual({ mode: 'update', storyboardId: DOC_ID, basedOn: 'v1' });
+    expect(response.mode).toBe('update');
+    expect(response.basedOn).toBe('v1');
+    expect(response.notApplied).toEqual([{ noteId: 'n-v1-story', partly: true, reason: 'Only half.' }]);
+  });
+
+  it('throws the route sentence on 400', async () => {
+    fakeApi({ [POST]: () => jsonResponse({ error: 'Version v1 has no notes: write a note first.' }, 400) });
+    await expect(updateVersion(DOC_ID, 'v1')).rejects.toThrow('Version v1 has no notes: write a note first.');
   });
 });
 

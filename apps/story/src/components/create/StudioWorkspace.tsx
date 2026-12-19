@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { STORYBOARD_NAME_LIMIT, type StoryboardDoc, type StoryboardScene, type StoryboardSettings } from '@/lib/storyboard-doc';
-import { withApproval, withNote } from '@/lib/storyboard-notes';
+import { withApproval, withApprovalsOf, withNote } from '@/lib/storyboard-notes';
 import { BriefStep } from './BriefStep';
 import { CreateStep } from './CreateStep';
 import { ReviewStep } from './ReviewStep';
@@ -38,6 +38,12 @@ function reviewActions(doc: StoryboardDoc, change: StoryboardState['change'], ru
   };
 }
 
+/** An update starts with the approvals of the frames that stayed fixed: the server wrote them, the local edit lacks them. */
+function carryApprovals(doc: StoryboardDoc, server: StoryboardDoc, versionId: string, change: StoryboardState['change']): void {
+  if (withApprovalsOf(doc.approvals, server.approvals, versionId) === doc.approvals) return;
+  change((edit) => ({ ...edit, approvals: withApprovalsOf(edit.approvals, server.approvals, versionId) }));
+}
+
 const BUTTON = 'rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50';
 
 /** A loaded storyboard: header, stepper and the current step. Create run, estimates and the viewed version live here, so they survive step changes. */
@@ -61,6 +67,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
     hasUnsaved,
     onKept: (server, versionId) => {
       adopt(server);
+      carryApprovals(doc, server, versionId, change);
       setViewedVersionId(versionId);
       if (stepRef.current === 3) go(4);
     },

@@ -1,8 +1,9 @@
-import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core';
-import type { StoryboardDoc, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
+import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, assembleKeyFrames, splitUpdateAnswer } from '@visual-flow/story-core';
+import type { StoryboardApproval, StoryboardDoc, StoryboardNote, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
+import { withApproval, withNote } from '@/lib/storyboard-notes';
 import { storedDoc } from './fake-api';
 
-/** The parcel storyboard as the studio's tests keep it: the answer, its project and a doc with v1. */
+/** The parcel storyboard as the studio's tests keep it: the answer, its project and a doc with v1; its update v2. */
 
 const { parcel } = KEY_FRAMES_FIXTURES;
 
@@ -42,4 +43,48 @@ export const PARCEL_V1: StoryboardVersion = {
 /** A stored doc with the parcel scenes and v1, current v1. */
 export function parcelDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
   return storedDoc({ name: 'Parcel', scenes: PARCEL_SCENES, versions: [PARCEL_V1], currentVersionId: 'v1', ...over });
+}
+
+const NOTED_AT = new Date('2026-12-01T12:00:00.000Z');
+const [FRAME_NOTE, VISUAL_NOTE] = KEY_FRAMES_UPDATE_FIXTURE.request.notes;
+
+/** The fixture's two notes on v1 (N1 on key frame p3, N2 on key visual parcel), with their doc ids. */
+export const PARCEL_NOTES: StoryboardNote[] = withNote(
+  withNote([], 'v1', { scope: 'frame', target: 'p3' }, FRAME_NOTE?.text ?? '', NOTED_AT),
+  'v1',
+  { scope: 'key-visual', target: 'parcel' },
+  VISUAL_NOTE?.text ?? '',
+  NOTED_AT,
+);
+
+/** v1's approvals of the fixture: p1 and p2. */
+export const PARCEL_APPROVALS: StoryboardApproval[] = withApproval(withApproval([], 'v1', 'p1', true, NOTED_AT), 'v1', 'p2', true, NOTED_AT);
+
+/** The fixture's update answer as stored text (with its `notApplied`). */
+export const UPDATE_ANSWER = JSON.stringify(KEY_FRAMES_UPDATE_FIXTURE.answer);
+
+/** The update answer assembled (after `splitUpdateAnswer`), through JSON. */
+export const UPDATE_PROJECT = JSON.parse(
+  JSON.stringify(assembleKeyFrames(splitUpdateAnswer(KEY_FRAMES_UPDATE_FIXTURE.answer, KEY_FRAMES_UPDATE_FIXTURE.request).answer, parcel.segments, 'parcel').project),
+) as unknown;
+
+export const UPDATE_REASON = 'The parcel is in the approved key frame 1.2, so its colour stays as it is.';
+
+/** v2: the update of v1 with the fixture's record (both notes sent, N2 not applied, p1 and p2 and the warehouse fixed). */
+export function updateVersion(over: Partial<StoryboardVersion> = {}): StoryboardVersion {
+  return {
+    ...PARCEL_V1,
+    id: 'v2',
+    createdAt: '2026-12-02T11:00:00.000Z',
+    mode: 'update',
+    basedOn: 'v1',
+    answerFile: 'v2.answer.json',
+    projectFile: 'v2.project.json',
+    update: {
+      notes: PARCEL_NOTES,
+      fixed: { frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] },
+      notApplied: [{ noteId: PARCEL_NOTES[1]?.id ?? '', partly: false, reason: UPDATE_REASON }],
+    },
+    ...over,
+  };
 }

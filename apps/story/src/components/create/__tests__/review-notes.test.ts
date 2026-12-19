@@ -41,7 +41,7 @@ function Harness({ runState = { kind: 'idle' }, initialNotes = [], versionId = '
     scenes: PARCEL_SCENES,
     setNote: (version, place, text) => setNotes((list) => withNote(list, version, place, text, NOW)),
     setApproved: (version, frameId, approved) => setApprovals((list) => withApproval(list, version, frameId, approved, NOW)),
-    run: { state: runState, kept: 0, start: vi.fn(), clear: vi.fn() },
+    run: { state: runState, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
   };
   return createElement(ReviewStep, {

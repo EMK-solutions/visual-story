@@ -404,7 +404,7 @@ Key-visual lines: `<name> changed`, `<name> is new`, `<name> is gone` (name from
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass; the P3/P4 route tests pass. By hand with `pnpm dev:story`: `POST /api/storyboard-agent` run `prompt` with `mode: 'update'` on a storyboard with notes shows the update text (no model call).
 - Parallel: no
 
-### [ ] P5.5 *Update storyboard*, the notes of an update, *Restore*
+### [x] P5.5 *Update storyboard*, the notes of an update, *Restore*
 
 - Files:
   - `apps/story/src/components/create/UpdateBar.tsx`, `UpdateNotesPanel.tsx` (create): the table's rows.
