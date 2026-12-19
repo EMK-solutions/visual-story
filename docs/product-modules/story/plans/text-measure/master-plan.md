@@ -186,7 +186,7 @@ Steps:
 - P7.6 Browser run in Inter and Lora, results and docs
 
 ### P8 — Panel size rules
-- Status: in progress · Phase file: `P8-panel-size.md`
+- Status: in review · Phase file: `P8-panel-size.md`
 - Delivery: branch `feat/text-measure-p8`, PR "feat(story): panel size rules (TM P8)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none (rule decided by the product owner, 2026-12-19: the panel's own properties decide whether it can grow; the default is a size the layout gives, not one from its content)
@@ -275,3 +275,4 @@ none
 - 2026-12-19 P7 done: PR #82 merged after green CI
 - 2026-12-19 P8 in progress: phase file by the planner
 - 2026-12-19 P8 phase file revised and approved: grid and flex default, required panel types, 13 steps; 10 stored projects and 8 golden lines change by design
+- 2026-12-19 P8 review: round 1 5 blocking fixed (e0021cf); round 2 5 blocking fixed (79c262d); round 3 1 blocking (guide sentence) fixed with nits (080d484), approved by the product owner; X1 fit-content in auto tracks decided by the product owner
