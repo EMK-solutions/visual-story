@@ -432,7 +432,7 @@ Under the estimate, D3 (`arranged`, `textNaturalSize`), D4 (entries other than a
 - Commit: `feat(story): body texts take their wrapped height with a real measurer (TM P6.1)`
 - Parallel: no
 
-### [ ] P6.2 Body needs for `auto` tracks
+### [x] P6.2 Body needs for `auto` tracks
 
 - Files:
   - `packages/story-core/src/areas/needs.ts` (change): D4. `cellWidthAcross` (internal); `contentNeeds` measures an entry that holds a body by D4 on the height axis, and a body by `bodyWidth` on the width axis, when `hasContentHeights(measuring)`. Under 250 lines; split a helper out if a function passes 50 lines.
