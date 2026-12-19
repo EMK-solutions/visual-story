@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { assembleKeyFrames, KEY_FRAMES_FIXTURES, type KeyFramesSheet } from '@visual-flow/story-core';
 import type { StoryboardApproval, StoryboardNote, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import {
   approvalsOf,
@@ -7,6 +8,7 @@ import {
   noteAt,
   noteId,
   notesOf,
+  updateRequestOf,
   withApproval,
   withApprovalsOf,
   withNote,
@@ -138,5 +140,53 @@ describe('wordsChanged', () => {
     expect(wordsChanged(PARCEL_SCENES, parcelVersion)).toBe(false);
     const changed = PARCEL_SCENES.map((scene, index) => (index === 1 ? { ...scene, speech: scene.speech.replace('door', 'house') } : scene));
     expect(wordsChanged(changed, parcelVersion)).toBe(true);
+  });
+});
+
+describe('updateRequestOf', () => {
+  const { parcel } = KEY_FRAMES_FIXTURES;
+  const sheet = assembleKeyFrames(parcel.answer, parcel.segments, 'parcel').sheet as KeyFramesSheet;
+  const write = (notes: StoryboardNote[], versionId: string, place: Parameters<typeof withNote>[2], text: string) => withNote(notes, versionId, place, text, NOW);
+
+  it('gives handles in the order story, scenes, frames, key visuals, with the doc note ids', () => {
+    let notes = write([], 'v1', { scope: 'key-visual', target: 'parcel' }, 'Green parcel');
+    notes = write(notes, 'v1', { scope: 'frame', target: 'p3' }, 'A truck');
+    notes = write(notes, 'v1', { scope: 'story' }, 'Calmer');
+    notes = write(notes, 'v1', { scope: 'scene', target: 'delivery' }, 'Faster');
+    const { request, noteIds } = updateRequestOf(notes, [], 'v1', sheet);
+    expect(request.notes).toEqual([
+      { handle: 'N1', scope: 'story', text: 'Calmer' },
+      { handle: 'N2', scope: 'scene', target: 'delivery', text: 'Faster' },
+      { handle: 'N3', scope: 'frame', target: 'p3', text: 'A truck' },
+      { handle: 'N4', scope: 'key-visual', target: 'parcel', text: 'Green parcel' },
+    ]);
+    expect(noteIds).toEqual([
+      noteId('v1', { scope: 'story' }),
+      noteId('v1', { scope: 'scene', target: 'delivery' }),
+      noteId('v1', { scope: 'frame', target: 'p3' }),
+      noteId('v1', { scope: 'key-visual', target: 'parcel' }),
+    ]);
+  });
+
+  it("leaves out blank notes and other versions' notes", () => {
+    const blank: StoryboardNote = { id: 'n-v1-frame-x', scope: 'frame', target: 'p1', versionId: 'v1', text: '   ', at: NOW.toISOString() };
+    const notes = [blank, ...write([], 'v2', { scope: 'story' }, 'Other version'), ...write([], 'v1', { scope: 'frame', target: 'p2' }, 'Bigger')];
+    const { request, noteIds } = updateRequestOf(notes, [], 'v1', sheet);
+    expect(request.notes.map((note) => note.target)).toEqual(['p2']);
+    expect(noteIds).toEqual([noteId('v1', { scope: 'frame', target: 'p2' })]);
+  });
+
+  it('gives the approvals of the version in sheet order', () => {
+    const approvals = [approval('v1', 'p3'), approval('v2', 'p2'), approval('v1', 'p1')];
+    expect(updateRequestOf([], approvals, 'v1', sheet).request.approved).toEqual(['p1', 'p3']);
+  });
+
+  it('puts a frame target not in the sheet last among the frame notes', () => {
+    let notes = write([], 'v1', { scope: 'frame', target: 'gone' }, 'Lost');
+    notes = write(notes, 'v1', { scope: 'frame', target: 'p4' }, 'Later');
+    notes = write(notes, 'v1', { scope: 'key-visual', target: 'parcel' }, 'Green');
+    notes = write(notes, 'v1', { scope: 'frame', target: 'p1' }, 'First');
+    const { request } = updateRequestOf(notes, [], 'v1', sheet);
+    expect(request.notes.map((note) => `${note.handle} ${note.target}`)).toEqual(['N1 p1', 'N2 p4', 'N3 gone', 'N4 parcel']);
   });
 });

@@ -1,0 +1,207 @@
+import { NextRequest } from 'next/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, type ChatMessage } from '@visual-flow/story-core';
+import { retryNote } from '@/lib/server/agent-fields';
+import { newStoryboard, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
+import { GET, POST } from '../route';
+
+const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), guideFails: false }));
+const store = vi.hoisted(() => ({ readStoryboard: vi.fn(), addVersion: vi.fn(), readVersion: vi.fn() }));
+vi.mock('@/lib/server/storyboards', () => store);
+vi.mock('@/lib/server/key-frames-guide', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/server/key-frames-guide')>();
+  return {
+    ...actual,
+    loadKeyFramesGuide: (...args: Parameters<typeof actual.loadKeyFramesGuide>) =>
+      mocks.guideFails ? Promise.reject(new Error('ENOENT: C:/secret/path/key-frames.md')) : actual.loadKeyFramesGuide(...args),
+  };
+});
+vi.mock('@/lib/server/models', async () => ({
+  ModelError: (await import('@/lib/server/models/types')).ModelError,
+  isProviderId: (await import('@/lib/server/models/types')).isProviderId,
+  costOf: () => 0.01,
+  resolveChoice: () => ({ provider: 'openai', model: 'test-model' }),
+  createChat: mocks.createChat,
+}));
+
+type Json = Record<string, unknown>;
+const NOW = new Date('2026-12-19T10:00:00.000Z');
+const usage = { calls: 1, inputTokens: 1, outputTokens: 1, cachedInputTokens: 0 };
+const { parcel } = KEY_FRAMES_FIXTURES;
+const TEXTS = parcel.segments.map((segment) => segment.text);
+const PARCEL = JSON.stringify(parcel.answer);
+const UPDATE = JSON.stringify(KEY_FRAMES_UPDATE_FIXTURE.answer);
+/** The parcel turned green: the parcel is in the approved frame p2, so the fixed input is broken. */
+const GREEN = JSON.stringify({ ...parcel.answer, elements: (parcel.answer.elements as Json[]).map((element) => (element.id === 'parcel' ? { ...element, tone: 'positive' } : element)) });
+const ID = 'parcel-1a2b3c';
+const N1 = { scope: 'frame', target: 'p3' } as const;
+const N2 = { scope: 'key-visual', target: 'parcel' } as const;
+const NOT_APPLIED_REASON = 'The parcel is in the approved key frame 1.2, so its colour stays as it is.';
+const SCENES: StoryboardScene[] = [
+  { id: 'scene-aaaa1111', title: 'In the warehouse', shows: 'Where an order starts.', speech: `${TEXTS[0]} ${TEXTS[1]}` },
+  { id: 'scene-bbbb2222', title: 'On the road', shows: 'The parcel travels.', speech: `${TEXTS[2]} ${TEXTS[3]}` },
+];
+
+const versionOf = (over: Partial<StoryboardVersion> = {}): StoryboardVersion => ({
+  id: 'v1',
+  createdAt: NOW.toISOString(),
+  mode: 'storyboard',
+  input: { schema: 1, made: 'model', format: 'key-frames', script: { segments: TEXTS } },
+  answerFile: 'v1.answer.json',
+  projectFile: 'v1.project.json',
+  promptFile: null,
+  costUsd: null,
+  seconds: 1,
+  ...over,
+});
+
+/** v1 = the parcel answer; the fixture's notes on v1; p1 and p2 approved. */
+function parcelDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
+  const doc = newStoryboard(ID, 'Parcel', NOW);
+  const notes = withNote(withNote([], 'v1', N1, 'Show a truck instead of the house.', NOW), 'v1', N2, 'Make the parcel green.', NOW);
+  const approvals = withApproval(withApproval([], 'v1', 'p1', true, NOW), 'v1', 'p2', true, NOW);
+  return { ...doc, scenes: SCENES, versions: [versionOf()], currentVersionId: 'v1', notes, approvals, ...over };
+}
+
+const UPDATE_BODY = { mode: 'update', storyboardId: ID, basedOn: 'v1' };
+const post = (body: unknown) => POST(new NextRequest('http://localhost/api/storyboard-agent', { method: 'POST', body: JSON.stringify(body) }));
+const json = async (body: unknown) => {
+  const response = await post(body);
+  return { status: response.status, data: (await response.json()) as Json };
+};
+const answers = (...given: string[]) => ({ ...UPDATE_BODY, run: 'answers', answers: given, source: 'claude-opus-5-5' });
+const savedOk = () => store.addVersion.mockResolvedValue({ kind: 'ok', value: { doc: { id: ID }, version: { id: 'v2' } } });
+
+beforeEach(() => {
+  vi.stubEnv('NODE_ENV', 'development');
+  mocks.guideFails = false;
+  mocks.chat.mockReset();
+  mocks.createChat.mockReset().mockReturnValue({ chat: mocks.chat, usage });
+  Object.values(store).forEach((fn) => fn.mockReset());
+  store.readStoryboard.mockResolvedValue(parcelDoc());
+  store.readVersion.mockResolvedValue({ version: versionOf(), answer: PARCEL, project: null, prompt: null });
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe('GET /api/storyboard-agent', () => {
+  it('lists the three modes', async () => {
+    expect(((await (await GET()).json()) as Json).modes).toEqual(['key-frames', 'animated', 'update']);
+  });
+});
+
+describe('POST /api/storyboard-agent, mode update', () => {
+  it('keeps the answers of an agent as an update version', async () => {
+    savedOk();
+    const { status, data } = await json(answers(UPDATE));
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ ok: true, done: true, mode: 'update', basedOn: 'v1', fixed: { frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] } });
+    const n2 = { noteId: noteId('v1', N2), partly: false, reason: NOT_APPLIED_REASON };
+    expect(data.notApplied).toEqual([n2]);
+    expect(store.readVersion).toHaveBeenCalledWith(ID, 'v1');
+    expect(store.addVersion).toHaveBeenCalledTimes(1);
+    const [id, version] = store.addVersion.mock.calls[0] as [string, Json & { update: Json }];
+    expect(id).toBe(ID);
+    expect(version).toMatchObject({ mode: 'update', basedOn: 'v1', answer: UPDATE, input: { made: 'agent', format: 'key-frames' } });
+    expect(version.update).toMatchObject({ fixed: data.fixed, notApplied: [n2] });
+    expect((version.update.notes as Json[]).map((note) => note.id)).toEqual([noteId('v1', N1), noteId('v1', N2)]);
+    expect(data.saved).toEqual({ doc: { id: ID }, version: { id: 'v2' } });
+    expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+
+  it('keeps nothing when three answers break the fixed input', async () => {
+    savedOk();
+    const { status, data } = await json(answers(GREEN, GREEN, GREEN));
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ done: true, ok: false, saved: null, projectAttempt: null, project: null, notApplied: [] });
+    const attempts = data.attempts as Array<{ faults: string[] }>;
+    expect(attempts).toHaveLength(3);
+    expect(attempts.at(-1)?.faults.some((fault) => fault.startsWith('Key frame "p2" (1.2) is fixed (approved) but changed'))).toBe(true);
+    expect(store.addVersion).not.toHaveBeenCalled();
+  });
+
+  it('asks the model in one chat that starts with the base answer, and again after a faulty answer', async () => {
+    savedOk();
+    mocks.chat.mockResolvedValueOnce(GREEN).mockResolvedValueOnce(UPDATE);
+    const { status, data } = await json(UPDATE_BODY);
+    expect(status).toBe(200);
+    expect(data.ok).toBe(true);
+    const first = mocks.chat.mock.calls[0]?.[0] as ChatMessage[];
+    expect(first.map((message) => message.role)).toEqual(['system', 'user', 'assistant', 'user']);
+    expect(JSON.parse(first[2]?.content ?? '')).toEqual(parcel.answer);
+    expect(first[3]?.content).toMatch(/^Update the storyboard of your answer above\./);
+    const second = mocks.chat.mock.calls[1]?.[0] as ChatMessage[];
+    expect(second).toHaveLength(6);
+    expect(second[4]).toEqual({ role: 'assistant', content: GREEN });
+    expect(second[5]?.content).toBe(retryNote((data.attempts as Array<{ faults: string[] }>)[0]?.faults ?? []));
+    expect(store.addVersion).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the prompt and the update text without a model call', async () => {
+    const { status, data } = await json({ ...UPDATE_BODY, run: 'prompt' });
+    expect(status).toBe(200);
+    expect(data.mode).toBe('update');
+    expect(String(data.system)).toMatch(/^# Drawing a storyboard/);
+    expect(typeof data.user).toBe('string');
+    expect(String(data.update)).toContain('- N2 · key visual "parcel" (The parcel, element "parcel", in key frames 1.2, 2.1, 2.2): Make the parcel green.');
+    expect(mocks.createChat).not.toHaveBeenCalled();
+    expect(store.addVersion).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/storyboard-agent, mode update, errors', () => {
+  it('refuses a body without the version, and basedOn with a create', async () => {
+    expect(await json({ mode: 'update', storyboardId: ID })).toEqual({ status: 400, data: { error: 'Send the storyboardId and the version to update ("basedOn").' } });
+    expect(await json({ mode: 'update', basedOn: 'v1', segments: TEXTS })).toEqual({ status: 400, data: { error: 'Send the storyboardId and the version to update ("basedOn").' } });
+    expect(await json({ mode: 'key-frames', storyboardId: ID, basedOn: 'v1' })).toEqual({ status: 400, data: { error: 'Only an update takes "basedOn".' } });
+    expect(store.readStoryboard).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 for no such version', async () => {
+    store.readVersion.mockResolvedValue(null);
+    expect(await json(UPDATE_BODY)).toEqual({ status: 404, data: { error: 'No such version.' } });
+  });
+
+  it('refuses an animated base', async () => {
+    store.readVersion.mockResolvedValue({ version: versionOf({ mode: 'animated' }), answer: PARCEL, project: null, prompt: null });
+    expect(await json(UPDATE_BODY)).toEqual({ status: 400, data: { error: 'Only a storyboard can be updated; version v1 is an animated draft.' } });
+  });
+
+  it('refuses when the words changed', async () => {
+    const scenes = SCENES.map((scene, index) => (index === 1 ? { ...scene, speech: `${TEXTS[2]} Most arrive the next day.` } : scene));
+    store.readStoryboard.mockResolvedValue(parcelDoc({ scenes }));
+    expect(await json(UPDATE_BODY)).toEqual({
+      status: 400,
+      data: { error: 'The words changed since version v1. An update keeps the words of the version it starts from: create a new storyboard in step 3.' },
+    });
+  });
+
+  it('refuses a version without notes', async () => {
+    store.readStoryboard.mockResolvedValue(parcelDoc({ notes: [] }));
+    expect(await json(UPDATE_BODY)).toEqual({ status: 400, data: { error: 'Version v1 has no notes: write a note first.' } });
+  });
+
+  it('answers 500 without details when the guide fails to load', async () => {
+    mocks.guideFails = true;
+    expect(await json(UPDATE_BODY)).toEqual({ status: 500, data: { error: 'The guide could not be loaded.' } });
+    expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+
+  it('answers 409 when the storyboard has the most versions it can keep', async () => {
+    store.addVersion.mockResolvedValue({ kind: 'full' });
+    expect(await json(answers(UPDATE))).toEqual({ status: 409, data: { error: 'This storyboard has the most versions it can keep.' } });
+  });
+
+  it('answers 500 with a fixed sentence when the store throws', async () => {
+    store.addVersion.mockRejectedValue(new Error('EPERM: C:/secret/v2'));
+    expect(await json(answers(UPDATE))).toEqual({ status: 500, data: { error: 'The storyboard version could not be saved.' } });
+    store.readVersion.mockRejectedValue(new Error('EPERM: C:/secret/v1'));
+    expect(await json(answers(UPDATE))).toEqual({ status: 500, data: { error: 'The storyboard could not be read.' } });
+  });
+
+  it('answers 404 for an unknown storyboard', async () => {
+    store.readStoryboard.mockResolvedValue(null);
+    expect(await json(UPDATE_BODY)).toEqual({ status: 404, data: { error: 'No such storyboard.' } });
+    expect(store.readVersion).not.toHaveBeenCalled();
+  });
+});

@@ -1,3 +1,4 @@
+import type { KeyFramesSheet, UpdateNote, UpdateRequest } from '@visual-flow/story-core';
 import type { StoryboardApproval, StoryboardNote, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
 
@@ -108,4 +109,45 @@ export function wordsChanged(scenes: readonly StoryboardScene[], version: Storyb
   const now = storyboardPlan(scenes).segments;
   const then = version.input.script.segments;
   return now.length !== then.length || now.some((segment, index) => segment !== then[index]);
+}
+
+/** Where each id of a scope stands in the sheet; an id not in it stands after all that are. */
+function sheetOrder(sheet: KeyFramesSheet): Record<StoryboardNote['scope'], (target: string | undefined) => number> {
+  const sceneIds = [...new Set(sheet.rows.map((row) => row.sceneId))];
+  const frameIds = sheet.rows.map((row) => row.snapshotId);
+  const visualIds = sheet.keyVisuals.map((visual) => visual.id);
+  const rank = (ids: readonly string[]) => (target: string | undefined) => {
+    const index = target === undefined ? -1 : ids.indexOf(target);
+    return index === -1 ? ids.length : index;
+  };
+  return { story: () => 0, scene: rank(sceneIds), frame: rank(frameIds), 'key-visual': rank(visualIds) };
+}
+
+const SCOPE_ORDER: readonly StoryboardNote['scope'][] = ['story', 'scene', 'frame', 'key-visual'];
+
+/**
+ * The base version's notes with non-blank text as the engine's request: handles N1… in the order story, scenes (sheet
+ * order), frames (sheet order), key visuals (sheet order); a target not in the sheet last in its scope. `noteIds[i]` is
+ * the doc note id of handle N(i+1). Approved: the version's approvals, in sheet order (one not in the sheet last).
+ */
+export function updateRequestOf(
+  notes: readonly StoryboardNote[],
+  approvals: readonly StoryboardApproval[],
+  versionId: string,
+  sheet: KeyFramesSheet,
+): { request: UpdateRequest; noteIds: string[] } {
+  const order = sheetOrder(sheet);
+  const kept = notesOf(notes, versionId).filter((note) => note.text.trim() !== '');
+  // Array.prototype.sort is stable, so notes of the same place rank keep their stored order.
+  const sorted = SCOPE_ORDER.flatMap((scope) => kept.filter((note) => note.scope === scope).sort((a, b) => order[scope](a.target) - order[scope](b.target)));
+  const requestNotes: UpdateNote[] = sorted.map((note, index) => ({
+    handle: `N${index + 1}`,
+    scope: note.scope,
+    ...(note.scope !== 'story' && note.target !== undefined ? { target: note.target } : {}),
+    text: note.text,
+  }));
+  const approved = approvalsOf(approvals, versionId)
+    .map((approval) => approval.frameId)
+    .sort((a, b) => order.frame(a) - order.frame(b));
+  return { request: { notes: requestNotes, approved }, noteIds: sorted.map((note) => note.id) };
 }

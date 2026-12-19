@@ -47,22 +47,31 @@ function withRound<T>(rounds: Rounds<T>, answer: string, checked: Checked<T>, se
 
 const NO_ROUNDS = { attempts: [], built: null, answer: '', ok: false } as const;
 
-/** Up to three answers in one chat; after a faulty one, the answer and `retryNote(faults)` are added and the model asked again. `built`: the last round whose answer built a value. */
-export async function chatRounds<T>(chat: ChatFn, system: string, user: string, check: (answer: string) => Checked<T>): Promise<Rounds<T>> {
-  let messages: ChatMessage[] = [
-    { role: 'system', content: system },
-    { role: 'user', content: user },
-  ];
+/** Up to three answers in one chat that starts with `messages`; after a faulty one, the answer and `retryNote(faults)` are added and the model asked again. `built`: the last round whose answer built a value. */
+export async function chatRoundsFrom<T>(chat: ChatFn, messages: readonly ChatMessage[], check: (answer: string) => Checked<T>): Promise<Rounds<T>> {
+  let turns: ChatMessage[] = [...messages];
   let rounds: Rounds<T> = { ...NO_ROUNDS, attempts: [] };
   for (let round = 1; round <= MAX_ROUNDS; round += 1) {
     const started = Date.now();
-    const answer = await chat([...messages]);
+    const answer = await chat([...turns]);
     const checked = check(answer);
     rounds = withRound(rounds, answer, checked, secondsSince(started));
     if (rounds.ok) break;
-    messages = [...messages, { role: 'assistant', content: answer }, { role: 'user', content: retryNote(checked.faults) }];
+    turns = [...turns, { role: 'assistant', content: answer }, { role: 'user', content: retryNote(checked.faults) }];
   }
   return rounds;
+}
+
+/** `chatRoundsFrom` a chat of `[system, user]`. */
+export function chatRounds<T>(chat: ChatFn, system: string, user: string, check: (answer: string) => Checked<T>): Promise<Rounds<T>> {
+  return chatRoundsFrom(
+    chat,
+    [
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+    ],
+    check,
+  );
 }
 
 /** Mode answers: each answer checked in order; `done` when the last has no faults or three were given; `next` = `retryNote` when not done. */

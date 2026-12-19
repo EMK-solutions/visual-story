@@ -87,7 +87,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe('GET /api/storyboard-agent', () => {
   it('names the modes and the runs', async () => {
-    expect(await (await GET()).json()).toEqual({ ok: true, modes: ['key-frames', 'animated'], runs: ['model', 'prompt', 'answers'] });
+    expect(await (await GET()).json()).toEqual({ ok: true, modes: ['key-frames', 'animated', 'update'], runs: ['model', 'prompt', 'answers'] });
   });
 });
 

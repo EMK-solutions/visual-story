@@ -385,7 +385,7 @@ Key-visual lines: `<name> changed`, `<name> is new`, `<name> is gone` (name from
 - Acceptance: `pnpm --filter @visual-flow/story-core test`, `typecheck` and `lint` pass. No file outside `packages/story-core/` and the two docs changes.
 - Parallel: yes (with P5.1 and P5.2: disjoint files; P5.4 needs P5.1 and P5.3)
 
-### [ ] P5.4 The route's `update` mode
+### [x] P5.4 The route's `update` mode
 
 - Files:
   - `apps/story/src/lib/storyboard-notes.ts` (change): `updateRequestOf` (Design).

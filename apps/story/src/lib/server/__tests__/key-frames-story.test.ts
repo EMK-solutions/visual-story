@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES } from '@visual-flow/story-core';
 import { isKnownIcon } from '../icons';
-import { checkKeyFramesAnswer } from '../key-frames-story';
+import { checkKeyFramesAnswer, checkKeyFramesValue } from '../key-frames-story';
 
 type Json = Record<string, unknown>;
 
@@ -53,5 +53,12 @@ describe('checkKeyFramesAnswer', () => {
     const { project, faults } = checkKeyFramesAnswer(text(parcel.answer), parcel.segments, 'parcel', { isKnownIcon, font: 'lora' });
     expect(faults).toEqual([]);
     expect(project?.theme?.font).toBe('lora');
+  });
+});
+
+describe('checkKeyFramesValue', () => {
+  it('checks a parsed answer as checkKeyFramesAnswer checks its text', () => {
+    const options = { scenes: parcel.scenes, isKnownIcon, font: 'inter' as const };
+    expect(checkKeyFramesValue(parcel.answer, parcel.segments, 'parcel', options)).toEqual(checkKeyFramesAnswer(text(parcel.answer), parcel.segments, 'parcel', options));
   });
 });

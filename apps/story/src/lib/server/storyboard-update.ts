@@ -1,0 +1,166 @@
+import {
+  assembleKeyFrames,
+  compareKeyFrames,
+  fixedFrameFaults,
+  fixedInputOf,
+  keyFramesUpdateRequest,
+  parseAnswer,
+  splitUpdateAnswer,
+  updateNoteFaults,
+  updateRequestFaults,
+  withThemePreset,
+  type ChatMessage,
+  type FixedInput,
+  type FreeSegment,
+  type KeyFramesSide,
+  type NotAppliedNote,
+  type UpdateRequest,
+} from '@visual-flow/story-core';
+import type { PromptRecord } from '@/lib/generation-input';
+import type { NewVersion, StoryboardDoc, StoryboardNote, StoryboardVersion, VersionNotApplied } from '@/lib/storyboard-doc';
+import { updateRequestOf } from '@/lib/storyboard-notes';
+import type { Built, Checked } from './agent-rounds';
+import { isKnownIcon } from './icons';
+import { checkKeyFramesValue } from './key-frames-story';
+import { newVersionOf, type NewVersionArgs, type StoryboardPrompt, type StoryboardResult, type StoryboardRun } from './storyboard-run';
+
+/**
+ * *Update storyboard* (SB P5, ADR-010 Decision 4): the notes of a version sent with its answer as the model's own
+ * turn, what stays fixed, the check of an updated answer (a fixed frame changed → nothing built), and the version
+ * kept. The route `/api/storyboard-agent` (mode `update`) stays thin; everything it decides is here.
+ */
+
+/** The story id of an updated project, as a created storyboard's. */
+const STORY_ID = 'key-frames';
+const NO_NOTES: UpdateRequest = { notes: [], approved: [] };
+
+export interface UpdatePlan {
+  /** From `runFromDoc(doc, 'key-frames')`, model override applied by the route. */
+  run: StoryboardRun;
+  basedOn: string;
+  /** The base answer assembled again now (unthemed) and its text without `notApplied` (`JSON.stringify` of the parsed answer). */
+  base: KeyFramesSide & { answerText: string };
+  /** The doc notes sent, in handle order; `request.notes[i]` is `notes[i]`. */
+  notes: StoryboardNote[];
+  request: UpdateRequest;
+  fixed: FixedInput;
+}
+
+export type PlanResult = { ok: true; plan: UpdatePlan } | { ok: false; status: 400 | 404; error: string };
+
+export interface UpdateResult extends StoryboardResult {
+  notApplied: NotAppliedNote[];
+}
+
+const segmentsOf = (run: StoryboardRun): FreeSegment[] => run.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
+const sameWords = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((text, index) => text === b[index]);
+const refuse = (status: 400 | 404, error: string): PlanResult => ({ ok: false, status, error });
+
+/** The base answer without `notApplied`, assembled again with the run's segments and font; null when it cannot be. */
+function baseSide(run: StoryboardRun, answer: string | null): (KeyFramesSide & { answerText: string }) | null {
+  const parsed = answer === null ? null : parseAnswer(answer);
+  if (parsed === null) return null;
+  const { answer: rest } = splitUpdateAnswer(parsed, NO_NOTES);
+  const { project, sheet } = assembleKeyFrames(rest, segmentsOf(run), STORY_ID, { font: run.font });
+  if (project === null || sheet === null) return null;
+  return { project, sheet, answerText: JSON.stringify(rest) };
+}
+
+/** Pure. `base`: what `readVersion` gave, null when none. The refusals in the order of the phase file. */
+export function planUpdate(
+  doc: StoryboardDoc,
+  run: StoryboardRun,
+  basedOn: string,
+  base: { version: StoryboardVersion; answer: string | null } | null,
+): PlanResult {
+  if (base === null) return refuse(404, 'No such version.');
+  if (base.version.mode === 'animated') return refuse(400, `Only a storyboard can be updated; version ${basedOn} is an animated draft.`);
+  if (!sameWords(run.segments, base.version.input.script.segments)) {
+    return refuse(400, `The words changed since version ${basedOn}. An update keeps the words of the version it starts from: create a new storyboard in step 3.`);
+  }
+  const side = baseSide(run, base.answer);
+  if (side === null) return refuse(400, `Version ${basedOn} can no longer be read as a storyboard, so it cannot be updated.`);
+  const { request, noteIds } = updateRequestOf(doc.notes, doc.approvals, basedOn, side.sheet);
+  if (request.notes.length === 0) return refuse(400, `Version ${basedOn} has no notes: write a note first.`);
+  const fault = updateRequestFaults(side.sheet, request)[0];
+  if (fault !== undefined) return refuse(400, fault);
+  const notes = noteIds.map((id) => doc.notes.find((note) => note.id === id)).filter((note): note is StoryboardNote => note !== undefined);
+  return { ok: true, plan: { run, basedOn, base: side, notes, request, fixed: fixedInputOf(side.sheet, request) } };
+}
+
+/** The user turn after the base answer. */
+export function updateText(plan: UpdatePlan): string {
+  return keyFramesUpdateRequest(plan.base, plan.request, plan.fixed);
+}
+
+/** [system, user (script request), assistant (base.answerText), user (keyFramesUpdateRequest)]. */
+export function updateMessages(plan: UpdatePlan, prompt: StoryboardPrompt): ChatMessage[] {
+  return [
+    { role: 'system', content: prompt.system },
+    { role: 'user', content: prompt.user },
+    { role: 'assistant', content: plan.base.answerText },
+    { role: 'user', content: updateText(plan) },
+  ];
+}
+
+/** The prompt as the model read it, the two turns after the script request written into `user`. */
+export function updatePromptRecord(plan: UpdatePlan, prompt: StoryboardPrompt): PromptRecord {
+  const user = `${prompt.user}\n\n--- assistant: the answer of ${plan.basedOn} ---\n${plan.base.answerText}\n\n--- user ---\n${updateText(plan)}`;
+  return { guideVersion: prompt.version, system: prompt.system, user };
+}
+
+/**
+ * One updated answer checked: `parseAnswer` → `splitUpdateAnswer` → the author's scenes (stops) and assembly
+ * (`checkKeyFramesValue`) → `fixedFrameFaults` (any: nothing built) → `updateNoteFaults`. The value drawn in the theme.
+ */
+export function checkUpdateAnswer(plan: UpdatePlan, answer: string): Checked<UpdateResult> {
+  const parsed = parseAnswer(answer);
+  if (parsed === null) return { value: null, faults: ['The answer is not valid JSON.'] };
+  const split = splitUpdateAnswer(parsed, plan.request);
+  const { run } = plan;
+  const checked = checkKeyFramesValue(split.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font });
+  if (checked.project === null || checked.sheet === null) return { value: null, faults: [...split.faults, ...checked.faults] };
+  const after: KeyFramesSide = { project: checked.project, sheet: checked.sheet };
+  const fixedFaults = fixedFrameFaults(plan.base, after, plan.fixed);
+  const noteFaults = updateNoteFaults(plan.base, compareKeyFrames(plan.base, after), plan.request, split.notApplied);
+  const faults = [...split.faults, ...checked.faults, ...fixedFaults, ...noteFaults];
+  if (fixedFaults.length > 0) return { value: null, faults };
+  const value: UpdateResult = { project: withThemePreset(checked.project, run.theme), sheet: checked.sheet, notApplied: split.notApplied };
+  return { value, faults };
+}
+
+/** The entries of `notApplied` by the doc id of their note. */
+export function notAppliedOf(plan: UpdatePlan, notApplied: readonly NotAppliedNote[]): VersionNotApplied[] {
+  return notApplied.flatMap((entry) => {
+    const index = plan.request.notes.findIndex((note) => note.handle === entry.note);
+    const note = plan.notes[index];
+    return note === undefined ? [] : [{ noteId: note.id, partly: entry.partly, reason: entry.reason }];
+  });
+}
+
+const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+/** `Update of <v>: <n> note(s); fixed: <k> key frame(s), <m> key visual(s).` */
+function updateNote(plan: UpdatePlan): string {
+  const { fixed } = plan;
+  return `Update of ${plan.basedOn}: ${plural(plan.notes.length, 'note')}; fixed: ${plural(fixed.frames.length, 'key frame')}, ${plural(fixed.keyVisuals.length, 'key visual')}.`;
+}
+
+export interface UpdateVersionArgs extends Omit<NewVersionArgs, 'built' | 'run'> {
+  plan: UpdatePlan;
+  built: Built<UpdateResult>;
+}
+
+/** The version to keep: as a created storyboard's (`newVersionOf`, format 'key-frames'), of mode `update`, with its note, prompt record and `update` record. */
+export function newUpdateVersionOf(args: UpdateVersionArgs): NewVersion {
+  const { plan, built, ...rest } = args;
+  const made = newVersionOf({ ...rest, run: plan.run, built });
+  return {
+    ...made,
+    mode: 'update',
+    basedOn: plan.basedOn,
+    input: { ...made.input, note: updateNote(plan) },
+    prompt: updatePromptRecord(plan, args.prompt),
+    update: { notes: plan.notes, fixed: plan.fixed, notApplied: notAppliedOf(plan, built.value.notApplied) },
+  };
+}
