@@ -6,7 +6,13 @@ import { checkTextFit } from '@/lib/measure/drift-dom';
 import type { TextDrift } from '@/lib/measure/drift';
 import type { LayoutChoice } from './use-layout-choice';
 
-export interface TextFitAt { layout: LayoutChoice; snapshotId: string | null; font: FontId }
+export interface TextFitAt {
+  layout: LayoutChoice;
+  snapshotId: string | null;
+  font: FontId;
+  /** Which edit of the author's the measured layout has (TM P7); the stored layout does not change with edits. Default 0. */
+  edition?: number;
+}
 
 export interface TextFitState {
   /** The last check of this key frame in the shown layout and font; null: not checked. */
@@ -18,7 +24,7 @@ export interface TextFitState {
   check: () => void;
 }
 
-const keyOf = (layout: LayoutChoice, snapshotId: string | null, font: FontId): string => `${layout}|${snapshotId}|${font}`;
+const keyOf = (layout: LayoutChoice, snapshotId: string | null, font: FontId, edition: number): string => `${layout}|${snapshotId}|${font}|${layout === 'measured' ? edition : 0}`;
 
 /**
  * The drift check of the stage under `root`, on demand; results kept per layout, key frame and font. A result is kept only
@@ -40,17 +46,17 @@ export function useTextFit(
     return () => controller.abort();
   }, []);
 
-  const { layout, snapshotId, font } = at;
-  const latestKey = useRef(keyOf(layout, snapshotId, font));
+  const { layout, snapshotId, font, edition = 0 } = at;
+  const latestKey = useRef(keyOf(layout, snapshotId, font, edition));
   useEffect(() => {
-    latestKey.current = keyOf(layout, snapshotId, font);
-  }, [layout, snapshotId, font]);
+    latestKey.current = keyOf(layout, snapshotId, font, edition);
+  }, [layout, snapshotId, font, edition]);
 
   const check = useCallback(() => {
     const element = root.current;
     const signal = alive.current?.signal;
     if (element === null || signal === undefined || snapshotId === null || isChecking) return;
-    const key = keyOf(layout, snapshotId, font);
+    const key = keyOf(layout, snapshotId, font, edition);
     setChecking(true);
     setError(null);
     const settle = (keep: () => void): void => {
@@ -62,12 +68,12 @@ export function useTextFit(
       (drifts) => settle(() => setResults((current) => ({ ...current, [key]: drifts }))),
       (reason: unknown) => settle(() => setError(reason instanceof Error ? reason.message : String(reason))),
     );
-  }, [root, layout, snapshotId, font, isChecking, read]);
+  }, [root, layout, snapshotId, font, edition, isChecking, read]);
 
   const otherLayout: LayoutChoice = layout === 'stored' ? 'measured' : 'stored';
   return {
-    current: results[keyOf(layout, snapshotId, font)] ?? null,
-    other: results[keyOf(otherLayout, snapshotId, font)] ?? null,
+    current: results[keyOf(layout, snapshotId, font, edition)] ?? null,
+    other: results[keyOf(otherLayout, snapshotId, font, edition)] ?? null,
     isChecking,
     error,
     check,

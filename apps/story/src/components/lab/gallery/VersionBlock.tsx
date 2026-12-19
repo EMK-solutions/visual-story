@@ -77,12 +77,12 @@ export function VersionBlock({ patternId, version, words, differences, mark, isB
       </header>
       <GivenPanel patternId={patternId} version={version} words={words} differences={differences} />
       <MarkControls patternId={patternId} versionId={version.id} mark={mark} isBest={isBest} onMarks={onMarks} onDeleted={onDeleted} />
-      <Body loaded={loaded} isPlaying={isPlaying} />
+      <Body loaded={loaded} isPlaying={isPlaying} patternId={patternId} versionId={version.id} />
     </section>
   );
 }
 
-function Body({ loaded, isPlaying }: { loaded: Loaded; isPlaying: boolean }) {
+function Body({ loaded, isPlaying, patternId, versionId }: { loaded: Loaded; isPlaying: boolean; patternId: string; versionId: string }) {
   if (loaded.state === 'loading') return <p className="text-sm text-slate-500">Loading…</p>;
   if (loaded.state === 'failed') {
     return (
@@ -105,17 +105,17 @@ function Body({ loaded, isPlaying }: { loaded: Loaded; isPlaying: boolean }) {
         {loaded.counts.wordsMatch ? null : <span className="font-semibold text-red-700">words differ</span>}
       </p>
       {loaded.judgement ? <JudgeNotes judgement={loaded.judgement} /> : null}
-      {isPlaying ? <Played project={loaded.project} source={loaded.source} /> : <KeyStills project={loaded.project} />}
+      {isPlaying ? <Played project={loaded.project} source={loaded.source} patternId={patternId} versionId={versionId} /> : <KeyStills project={loaded.project} />}
     </>
   );
 }
 
 /** The player as on the start page: stage, controls, key-frame rail and how each frame was made. */
-function Played({ project, source }: { project: Project; source: FrameSourceInput | undefined }) {
+function Played({ project, source, patternId, versionId }: { project: Project; source: FrameSourceInput | undefined; patternId: string; versionId: string }) {
   const frames = useMemo(() => ({ origins: frameOrigins(project, source ?? null) }), [project, source]);
   return (
     <div data-testid="gallery-player" className="max-w-5xl">
-      <StoryViewer project={project} frames={frames} layoutAnswer={source?.kind === 'v3' ? source.answer : undefined} />
+      <StoryViewer project={project} frames={frames} layoutAnswer={source?.kind === 'v3' ? source.answer : undefined} editKey={`gallery/${patternId}/${versionId}`} />
     </div>
   );
 }

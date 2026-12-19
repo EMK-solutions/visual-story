@@ -103,3 +103,26 @@ describe('useTextFit', () => {
     expect(hook.result.current.current).toBeNull();
   });
 });
+
+describe('useTextFit: editions of the measured layout (TM P7.4)', () => {
+  const MEASURED: TextFitAt = { layout: 'measured', snapshotId: 'k1', font: 'inter', edition: 1 };
+
+  it('shows a result of the measured layout only at the edition it was checked at', async () => {
+    const { hook, next } = setup(document.createElement('div'), MEASURED);
+    act(() => hook.result.current.check());
+    await act(async () => next().resolve(drifts('one')));
+    expect(hook.result.current.current).toEqual(drifts('one'));
+    hook.rerender({ ...MEASURED, edition: 2 });
+    expect(hook.result.current.current).toBeNull();
+    hook.rerender({ ...MEASURED, edition: 1 });
+    expect(hook.result.current.current).toEqual(drifts('one'));
+  });
+
+  it('keeps the stored layout’s result across editions', async () => {
+    const { hook, next } = setup(document.createElement('div'), { ...AT, edition: 1 });
+    act(() => hook.result.current.check());
+    await act(async () => next().resolve(drifts('stored')));
+    hook.rerender({ ...AT, edition: 5 });
+    expect(hook.result.current.current).toEqual(drifts('stored'));
+  });
+});
