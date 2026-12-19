@@ -59,7 +59,7 @@ export function ExamplePicker({ scenes, update, name, rename, onNotices }: Examp
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col items-start gap-2">
       <button type="button" aria-expanded={isOpen} onClick={toggle} className={BUTTON}>
         Start from an example
       </button>

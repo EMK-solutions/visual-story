@@ -165,7 +165,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 ## User stories
 
-### US-SB-001: Set the goal and the look of my story — `ToDo`
+### US-SB-001: Set the goal and the look of my story — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -174,7 +174,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-001-3 | The chosen theme and font are those of every frame and draft made from it | auto |
 | AC-SB-001-4 | A light theme gives dark words on the stage, a dark theme light ones | auto |
 
-### US-SB-002: Write my story as scenes — `ToDo`
+### US-SB-002: Write my story as scenes — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -238,6 +238,7 @@ Filled in as the phases land.
 | Route / URL | `apps/story/src/app/create/`, `apps/story/src/components/create/` → `http://localhost:3001/create` |
 | Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
+| Page parts | `apps/story/src/components/create/` (`StoryboardStudio`, `StudioEditor`, `BriefStep`, `ScenesStep`, `SceneCard`, `ScriptImport`, `CopyScript`, `ExamplePicker`; `autosave.ts`, `use-storyboard.ts`, `studio-api.ts`; tests in `__tests__/`) (P2) |
 | Examples | `apps/story/src/lib/storyboard-examples.ts`, `lib/server/storyboard-examples.ts`, `app/api/storyboard-examples/` (P2) |
 | Key-frames mode | `packages/story-core/src/key-frames/`, `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
 

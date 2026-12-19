@@ -434,7 +434,7 @@ Routes (`devOnly()` first; errors `{ error }` with fixed sentences, never an err
 - Acceptance: `pnpm check` passes. By hand: paste `apps/story/scripts/script-warehouse.narration.md`'s text → one scene; *Start from an example* → the planning board's two scenes; *Copy as text* → the text pasted elsewhere equals the scene list's script.
 - Parallel: no
 
-### [ ] P2.5 Preview in the browser pane, then the docs
+### [x] P2.5 Preview in the browser pane, then the docs
 
 - Files: only fixes found in the preview (each named in the commit body), and the docs below.
 - Preview (before the commit): start the launch configuration `story` (port 3001; `story-3011` when 3001 is taken by the P3 worktree's server) from this worktree, open `/create` in the browser pane, and walk through:
@@ -480,3 +480,5 @@ Routes (`devOnly()` first; errors `{ error }` with fixed sentences, never an err
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+- Preview (lead, 2026-12-19): walk-through held; fix: example button width
