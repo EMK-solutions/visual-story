@@ -581,7 +581,7 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 - Commit: `feat(story): preset chips measure their words (TM P6.7)`
 - Parallel: yes (with P6.6: disjoint files)
 
-### [ ] P6.8 The long-text fixture on `/lab/drift`
+### [x] P6.8 The long-text fixture on `/lab/drift`
 
 - Files:
   - `apps/story/frame-areas/fixtures/long-texts.json` (create): D10, as written there.

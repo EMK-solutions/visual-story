@@ -3,18 +3,19 @@
 import { useCallback, useState } from 'react';
 import { FONT_CATALOGUE, FONT_IDS, isFontId } from '@visual-flow/story-core';
 import type { FontId } from '@visual-flow/story-core';
-import { FRAME_AREA_IDS, FRAME_AREA_STORIES } from '../../frame-area-demos';
-import type { FrameAreaId } from '../../frame-area-demos';
+import { FRAME_AREA_IDS } from '../../frame-area-demos';
 import { markdownDriftReport } from './drift-report';
 import type { StoryDrift } from './drift-report';
 import { DriftStory } from './DriftStory';
+import { LONG_TEXTS_ID, driftLabel } from './long-texts';
+import type { DriftStoryId } from './long-texts';
 
 interface Run {
-  queue: FrameAreaId[];
+  queue: DriftStoryId[];
   stories: StoryDrift[];
 }
 
-/** The drift check page: every key still of the twelve v3 reference stories in both layouts, and a Markdown report. */
+/** The drift check page: every key still of the twelve v3 reference stories, or of the long-text fixture, in both layouts, and a Markdown report. */
 export function DriftCheck() {
   const [font, setFont] = useState<FontId>('inter');
   const [run, setRun] = useState<Run | null>(null);
@@ -29,11 +30,12 @@ export function DriftCheck() {
     setError(message);
     setRun((previous) => previous && { ...previous, queue: [] });
   }, []);
-  const start = () => {
+  const start = (queue: DriftStoryId[]) => {
     setError(null);
-    setRun({ queue: [...FRAME_AREA_IDS], stories: [] });
+    setRun({ queue, stories: [] });
   };
-  const status = error ? `Error: ${error}` : head ? `Checking ${FRAME_AREA_STORIES[head].label}…` : run ? 'Done' : 'Not run yet';
+  const status = error ? `Error: ${error}` : head ? `Checking ${driftLabel(head)}…` : run ? 'Done' : 'Not run yet';
+  const buttonClass = 'rounded bg-slate-800 px-3 py-1 text-white disabled:opacity-40';
 
   return (
     <main className="space-y-4 p-8 text-sm text-slate-800">
@@ -56,8 +58,11 @@ export function DriftCheck() {
             ))}
           </select>
         </label>
-        <button type="button" onClick={start} disabled={isBusy} className="rounded bg-slate-800 px-3 py-1 text-white disabled:opacity-40">
+        <button type="button" onClick={() => start([...FRAME_AREA_IDS])} disabled={isBusy} className={buttonClass}>
           Run
+        </button>
+        <button type="button" onClick={() => start([LONG_TEXTS_ID])} disabled={isBusy} className={buttonClass}>
+          Run the long-text fixture
         </button>
       </p>
       <p data-testid="drift-status">{status}</p>
