@@ -104,6 +104,22 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 
 **Still on the estimate**: the fixed card variants (above); `groupWidthFor`, `groupCell`, chips of cards and panels, maps and legends; the older verbs (`place`, spec v2, mixed mode's `assembleFreeScene`), which call `itemSpec` and the rest without a measuring.
 
+## Overflow
+
+What happens when a text does not fit its box (TM P6). The checks run with every measurer, in the project's font: on the server with the estimate (what the model is told), in the browser with the measured layout (the inspector).
+
+**The shared cut measure** lives in `packages/story-core/src/text-lines.ts`, so the checks and the shrink (P6.4) use one function: `oneLineNeed` (the width a one-line text needs at its box height, rule `labelRule(kind)`: the letter table at the box's font, a caption with the slack `CAPTION_LETTERS` 0.94), `twoLineFits` (whether two lines hold a text at its box: `wrap` at the box of one line, at most two lines), `labelFits` (either, by `lines`; a body and a non-text always fit) and `cutTolerance` (1 px for a real measurer, 0 for the estimate, P4.fix).
+
+**The faults** (a model reads them; `free/still-faults.ts` and `free/design-faults.ts`):
+
+| Fault | Where | Wording |
+|---|---|---|
+| One-line text cut | key pictures, as seen (`sizeFaults`, `design-faults.ts`) | `Picture "<title>": text cut off with "…": "<id>" (<width>) (the width it needs at its height). Make its box that wide, lower its box, or say it in fewer words.` |
+| Two-line text that needs a third line | every still, key and interim, world boxes (`twoLineFaults`); one fault per still, the texts in element order | `Picture "<title>": text cut off after two lines: "a", "b". Make its box wider, lower its box, or say it in fewer words.` |
+| Body longer than its box | once per body, at its resting box (`bodyCutFaults`) | `Picture "<title>": body text longer than its box, <fits> of its <lines> lines fit: "<id>". Give its box more height or width (a body keeps its type size), or say it in fewer words.` |
+
+A text counts as seen in a still when its world box has an opacity above 0.001 and a width and height. The **resting box** of a body is its world box in the first snapshot (in story order) that shows it, as the stage's `restingBoxes`: the stage draws a body at that box and scales it, so its lines are the same in every still and it gets one fault, never one per still. `<lines>` are its wrapped lines at the resting width (`wrappedBodyLines`), `<fits>` the lines its resting height holds (`bodyLines`, 0 for a box lower than one line). `stillFaults` lists camera shape, text overlap, two-line cuts and body cuts, in that order.
+
 ## The browser measurer
 
 `apps/story/src/lib/measure/canvas-measurer.ts`: `createCanvasMeasurer()` is a `TextMeasurer` with id `canvas`. It measures each line with canvas `measureText`, in the CSS font of its `MeasureStyle`:

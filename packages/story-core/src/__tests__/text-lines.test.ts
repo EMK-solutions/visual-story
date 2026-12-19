@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { ESTIMATE_MEASURING, estimateMeasurer, type Measuring } from '../measure';
-import { BODY_LINE, BODY_WIDTH, bodyBox, bodyHeight, bodyLines, bodyWidth, hasContentHeights, wrappedBodyLines } from '../text-lines';
+import {
+  BODY_LINE,
+  BODY_WIDTH,
+  bodyBox,
+  bodyHeight,
+  bodyLines,
+  bodyWidth,
+  cutTolerance,
+  hasContentHeights,
+  labelFits,
+  labelRule,
+  oneLineNeed,
+  twoLineFits,
+  wrappedBodyLines,
+} from '../text-lines';
 import type { Element } from '../types';
 import { naturalSize } from '../verbs/children';
 import { perCharMeasurer, recordingMeasurer, scaledMeasurer } from './measurer-helpers';
@@ -60,5 +74,40 @@ describe('body lines (TM P6.1)', () => {
     bodyHeight({ measurer, font: 'inter' }, LONG, 560);
     expect(styles).toHaveLength(1);
     expect(styles[0]).toMatchObject({ kind: 'body', size: 30, estimate: { slack: 1 }, room: 0 });
+  });
+});
+
+/** 84 characters on two lines: needs a third in a box 1080 wide until its box is 0.75 of 180. */
+const T2 = 'The change, the date, and what the team does next for every customer in every region';
+const real: Measuring = { measurer: perCharMeasurer(0.507), font: 'inter' };
+const title = (words: string, lines?: 2): Element => ({ id: 't', content: { kind: 'text', text: words, style: 'title', ...(lines ? { lines } : {}) } });
+
+describe('the cut measure of a label (TM P6.3)', () => {
+  it('measures a one-line text as the design checks did before the move', () => {
+    // What `designFaults`' `neededWidth` measured on base (7843e3b) for this title at a box 88 high.
+    expect(oneLineNeed(ESTIMATE_MEASURING, 'Weekend cleanup', 88, 'title')).toBeCloseTo(394.9088, 6);
+    expect(labelRule('caption')).toEqual({ slack: 0.94, font: 'box' });
+    expect(labelRule('title')).toEqual({ slack: 1, font: 'box' });
+  });
+
+  it('allows a real measurer one pixel and the estimate none', () => {
+    expect(cutTolerance(estimateMeasurer)).toBe(0);
+    expect(cutTolerance(perCharMeasurer(0.5))).toBe(1);
+  });
+
+  it.each([
+    ['the estimate', ESTIMATE_MEASURING],
+    ['a per-character measurer', real],
+  ])('says whether two lines hold a text, with %s', (_name, measuring) => {
+    expect(twoLineFits(measuring, T2, 180, 'title', undefined, 1080)).toBe(false);
+    expect(twoLineFits(measuring, T2, 135, 'title', undefined, 1080)).toBe(true);
+    expect(twoLineFits(measuring, T2, 144, 'title', undefined, 1080)).toBe(false);
+  });
+
+  it('says whether a label fits its box', () => {
+    expect(labelFits(ESTIMATE_MEASURING, bodyElement, { width: 10, height: 10 })).toBe(true);
+    expect(labelFits(ESTIMATE_MEASURING, title('Regional team leads'), { width: 440, height: 90 })).toBe(false);
+    expect(labelFits(ESTIMATE_MEASURING, title('Regional team leads'), { width: 440, height: 81 })).toBe(true);
+    expect(labelFits(ESTIMATE_MEASURING, title(T2, 2), { width: 1080, height: 135 })).toBe(true);
   });
 });

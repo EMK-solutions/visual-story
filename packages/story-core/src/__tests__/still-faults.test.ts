@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cameraShapeFaults, stillFaults, textOverlapFaults } from '../free/still-faults';
+import { bodyCutFaults, cameraShapeFaults, stillFaults, textOverlapFaults, twoLineFaults } from '../free/still-faults';
+import { perCharMeasurer } from './measurer-helpers';
 import { DEMO_FRAME, SCHEMA_VERSION, type Camera, type Element, type ElementState, type Project, type Snapshot } from '../types';
 
 /** One still with the given camera. */
@@ -67,5 +68,72 @@ describe('textOverlapFaults (review of P5, V1)', () => {
     const project = stills([lane, text('door', 'Door')], [{ id: 'p1', title: 'Step', kind: 'interim', states: { hall: box(100, 700, 1800, 500), door: box(140, 740, 240, 110) } }]);
     expect(textOverlapFaults(project)).toEqual(['Picture "Step": texts overlap: "hall" and "door".']);
     expect(stillFaults(project)).toEqual(['Picture "Step": texts overlap: "hall" and "door".']);
+  });
+});
+
+describe('overflow faults (TM P6.3)', () => {
+  const m = perCharMeasurer(0.5);
+  /** Sixty characters: 900 wide on one line at 30 px and 0.5 em, so two lines at 560. */
+  const LONG = 'Revenue grew in every region we serve, quarter after quarter';
+  /** 84 characters: a two-line title 1080 wide needs a third line at a box 180 high, not at 135. */
+  const T2 = 'The change, the date, and what the team does next for every customer in every region';
+  const body = (id: string, words: string): Element => ({ id, content: { kind: 'text', text: words, style: 'body', align: 'left' } });
+  const twoLine = (id: string, words: string): Element => ({ id, content: { kind: 'text', text: words, style: 'title', lines: 2 } });
+  const hidden = (x: number, y: number, width: number, height: number): ElementState => ({ ...box(x, y, width, height), opacity: 0 });
+  const bodyFault = (picture: string, fits: number, lines: number, id: string): string =>
+    `Picture "${picture}": body text longer than its box, ${fits} of its ${lines} lines fit: "${id}". Give its box more height or width (a body keeps its type size), or say it in fewer words.`;
+
+  it('faults a body whose lines are more than its box holds', () => {
+    expect(bodyCutFaults(stills([body('b', LONG)], [{ id: 'p1', title: 'One', states: { b: box(0, 0, 560, 81) } }]), m)).toEqual([]);
+    expect(bodyCutFaults(stills([body('b', LONG)], [{ id: 'p1', title: 'One', states: { b: box(0, 0, 560, 50) } }]), m)).toEqual([bodyFault('One', 1, 2, 'b')]);
+    expect(bodyCutFaults(stills([body('b', 'Weekly numbers')], [{ id: 'p1', title: 'One', states: { b: box(0, 0, 560, 30) } }]), m)).toEqual([
+      'Picture "One": body text longer than its box, 0 of its 1 lines fit: "b". Give its box more height or width (a body keeps its type size), or say it in fewer words.',
+    ]);
+  });
+
+  it('judges a body at its resting box, once', () => {
+    const resting = stills([body('b', LONG)], [
+      { id: 'p1', title: 'One', states: { b: hidden(0, 0, 560, 50) } },
+      { id: 'p2', title: 'Two', states: { b: box(0, 0, 560, 81) } },
+    ]);
+    expect(bodyCutFaults(resting, m)).toEqual([]);
+    const everywhere = stills([body('b', LONG)], ['One', 'Two', 'Three'].map((title, index) => ({ id: `p${index}`, title, states: { b: box(0, 0, 560, 50) } })));
+    expect(bodyCutFaults(everywhere, m)).toEqual([bodyFault('One', 1, 2, 'b')]);
+  });
+
+  it('measures a body in a group at its world box', () => {
+    const group: Element = { id: 'g', content: { kind: 'group' } };
+    const child: Element = { ...body('b', LONG), parentId: 'g' };
+    const project = stills([group, child], [{ id: 'p1', title: 'One', states: { g: box(0, 0, 1000, 200), b: box(0, 0, 0.56, 0.25) } }]);
+    expect(bodyCutFaults(project, m)).toEqual([bodyFault('One', 1, 2, 'b')]);
+  });
+
+  it('faults a two-line text that needs a third line, in every still, once per still', () => {
+    const cut = (picture: string, ids: string): string => `Picture "${picture}": text cut off after two lines: ${ids}. Make its box wider, lower its box, or say it in fewer words.`;
+    const one = stills([twoLine('q', T2)], [
+      { id: 'p1', title: 'One', states: { q: box(0, 0, 1080, 180) } },
+      { id: 'p2', title: 'Two', kind: 'interim', states: { q: box(0, 0, 1080, 135) } },
+    ]);
+    expect(twoLineFaults(one, m)).toEqual([cut('One', '"q"')]);
+    const two = stills([twoLine('q', T2), twoLine('r', T2), twoLine('s', T2)], [
+      { id: 'p1', title: 'One', states: { r: box(0, 400, 1080, 180), q: box(0, 0, 1080, 180), s: hidden(0, 800, 1080, 180) } },
+    ]);
+    expect(twoLineFaults(two, m)).toEqual([cut('One', '"q", "r"')]);
+  });
+
+  it('lists the faults of every still in order: camera, overlap, two lines, body', () => {
+    const elements = [text('door', 'Door'), text('hall', 'Hall'), twoLine('q', T2), body('b', LONG)];
+    const states = { door: box(100, 100, 240, 110), hall: box(150, 120, 240, 110), q: box(0, 400, 1080, 180), b: box(0, 700, 560, 50) };
+    const project = stills(elements, [{ id: 'p1', title: 'One', states, camera: { x: 0, y: 0, width: 960, height: 720 } }]);
+    expect(stillFaults(project, m)).toEqual([
+      'Picture "One": a camera keeps the frame\'s shape (height = width × 9/16); this one is 960 × 720.',
+      'Picture "One": texts overlap: "door" and "hall".',
+      'Picture "One": text cut off after two lines: "q". Make its box wider, lower its box, or say it in fewer words.',
+      bodyFault('One', 1, 2, 'b'),
+    ]);
+  });
+
+  it('faults a cut body with the estimate too', () => {
+    expect(bodyCutFaults(stills([body('b', LONG)], [{ id: 'p1', title: 'One', states: { b: box(0, 0, 560, 50) } }]))).toEqual([bodyFault('One', 1, 2, 'b')]);
   });
 });

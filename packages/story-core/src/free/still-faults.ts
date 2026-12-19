@@ -1,11 +1,14 @@
 import { estimateMeasurer, measureStyle, measuringFor, type Measuring, type TextMeasurer } from '../measure';
-import { TEXT_STYLES } from '../text-styles';
-import type { Element, Project, Snapshot } from '../types';
+import { resolveWorldStates } from '../nesting';
+import { bodyLines, twoLineFits, wrappedBodyLines } from '../text-lines';
+import { TEXT_STYLES, textKindOf } from '../text-styles';
+import type { Element, ElementState, Project, Snapshot } from '../types';
 import { seenElements } from './design-faults';
 
 /**
- * Checks of every still of a free answer, key and interim: a camera keeps the frame's shape, and no text stands on
- * another text or an icon. Sizes are as seen, in design pixels of the frame.
+ * Checks of every still of a free answer, key and interim: a camera keeps the frame's shape, no text stands on
+ * another text or an icon (sizes as seen, in design pixels of the frame), a two-line text needs no third line and a
+ * body's lines fit its resting box (world boxes, TM P6.3).
  */
 
 /** A camera's height may differ from its width × the frame's shape by this many world units. */
@@ -93,7 +96,67 @@ export function textOverlapFaults(project: Project, measurer: TextMeasurer = est
   });
 }
 
-/** The faults of every still: camera shape, then texts that overlap (lane titles measured by `measurer`). */
+/** Below this opacity a text is not seen in a still. */
+const UNSEEN_OPACITY = 0.001;
+
+/** Whether a world state shows its element: some opacity and a box. */
+const isSeen = (state: ElementState | undefined): state is ElementState => state !== undefined && state.opacity > UNSEEN_OPACITY && state.width > 0 && state.height > 0;
+
+/**
+ * Two-line texts (not a body) that need a third line at their world box, in every still, key and interim: one fault per
+ * still, listing them in element order. `measurer`: in the project's font (the estimate by default).
+ */
+export function twoLineFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
+  const { elements } = project.story;
+  const measuring = measuringFor(project.theme, measurer);
+  return project.story.snapshots.flatMap((snapshot) => {
+    const world = resolveWorldStates(elements, snapshot.states);
+    const cut = elements.filter(({ id, content, look }) => {
+      const state = world[id];
+      if (content.kind !== 'text' || content.lines !== 2 || content.style === 'body' || !isSeen(state)) return false;
+      return !twoLineFits(measuring, content.text, state.height, textKindOf(content), look?.weight, state.width);
+    });
+    if (cut.length === 0) return [];
+    return [`${nameOf(snapshot)}: text cut off after two lines: ${cut.map(({ id }) => `"${id}"`).join(', ')}. Make its box wider, lower its box, or say it in fewer words.`];
+  });
+}
+
+interface WorldStill {
+  snapshot: Snapshot;
+  world: Record<string, ElementState>;
+}
+
+/** The first still (in story order) that shows an element, with its world box there: where the stage rests it. */
+function restingBox(stills: readonly WorldStill[], id: string): { snapshot: Snapshot; state: ElementState } | undefined {
+  for (const { snapshot, world } of stills) {
+    const state = world[id];
+    if (isSeen(state)) return { snapshot, state };
+  }
+  return undefined;
+}
+
+/**
+ * Bodies whose wrapped lines are more than their resting box holds. The stage draws a body at its resting box and scales
+ * it, so its lines are the same in every still: one fault per body, named by the still it rests in.
+ */
+export function bodyCutFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
+  const { elements, snapshots } = project.story;
+  const bodies = elements.filter(({ content }) => content.kind === 'text' && content.style === 'body');
+  if (bodies.length === 0) return [];
+  const measuring = measuringFor(project.theme, measurer);
+  const stills = snapshots.map((snapshot) => ({ snapshot, world: resolveWorldStates(elements, snapshot.states) }));
+  return bodies.flatMap(({ id, content }) => {
+    if (content.kind !== 'text') return [];
+    const rest = restingBox(stills, id);
+    if (rest === undefined) return [];
+    const lines = wrappedBodyLines(measuring, content.text, rest.state.width);
+    const fits = bodyLines(rest.state.height);
+    if (lines <= fits) return [];
+    return [`${nameOf(rest.snapshot)}: body text longer than its box, ${fits} of its ${lines} lines fit: "${id}". Give its box more height or width (a body keeps its type size), or say it in fewer words.`];
+  });
+}
+
+/** The faults of every still: camera shape, texts that overlap (lane titles measured by `measurer`), two-line texts cut, bodies cut. */
 export function stillFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
-  return [...cameraShapeFaults(project), ...textOverlapFaults(project, measurer)];
+  return [...cameraShapeFaults(project), ...textOverlapFaults(project, measurer), ...twoLineFaults(project, measurer), ...bodyCutFaults(project, measurer)];
 }

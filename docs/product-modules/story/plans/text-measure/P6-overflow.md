@@ -476,7 +476,7 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 - Commit: `feat(story): a body alone in an area takes its wrapped height on the server too (TM P6.2b)`; the body lists the before and after numbers and says "approved by the product owner on 2026-12-19".
 - Parallel: no
 
-### [ ] P6.3 Overflow faults
+### [x] P6.3 Overflow faults
 
 - Files:
   - `packages/story-core/src/text-lines.ts` (change): `CUT_TOLERANCE`, `cutTolerance`, `CAPTION_LETTERS`, `labelRule`, `oneLineNeed`, `twoLineFits`, `labelFits` (D5).
