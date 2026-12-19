@@ -1,0 +1,256 @@
+import { z } from 'zod';
+import { frameLabels, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
+import type { KeyFramesSheet } from './sheet';
+
+/**
+ * An update of a storyboard from the author's notes (ADR-010 Decision 4, SB P5): what stays fixed,
+ * why a request cannot be sent, the request the model gets after its own earlier answer, the
+ * `notApplied` field of its answer, and the notes it neither carried out nor listed. The model calls
+ * stay in `apps/story`. Pure and deterministic.
+ */
+
+export const UPDATE_NOTE_SCOPES = ['story', 'scene', 'frame', 'key-visual'] as const;
+export type UpdateNoteScope = (typeof UPDATE_NOTE_SCOPES)[number];
+
+export interface UpdateNote {
+  /** 'N1', 'N2', … */
+  handle: string;
+  scope: UpdateNoteScope;
+  /** Project scene id, snapshot id or key-visual id; absent for 'story'. */
+  target?: string;
+  text: string;
+}
+
+export interface UpdateRequest {
+  notes: readonly UpdateNote[];
+  /** Approved key frames, by snapshot id. */
+  approved: readonly string[];
+}
+
+export interface NotAppliedNote {
+  note: string;
+  partly: boolean;
+  reason: string;
+}
+
+export const notAppliedEntrySchema = z.object({
+  note: z.string().regex(/^N[1-9][0-9]{0,2}$/),
+  partly: z
+    .boolean()
+    .nullish()
+    .transform((value) => value ?? false),
+  reason: z.string().trim().min(1).max(300),
+});
+
+type SheetPart = Pick<KeyFramesSheet, 'rows' | 'keyVisuals'>;
+type Json = Record<string, unknown>;
+const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const notesOf = (request: UpdateRequest, scope: UpdateNoteScope): string[] =>
+  request.notes.filter((note) => note.scope === scope && note.target !== undefined).map((note) => note.target as string);
+
+/** Decision 3. Frames in sheet order; approved = request.approved that are rows; key visuals in sheet order. */
+export function fixedInputOf(sheet: SheetPart, request: UpdateRequest): FixedInput {
+  const hasStoryNote = request.notes.some((note) => note.scope === 'story');
+  const frameNotes = new Set(notesOf(request, 'frame'));
+  const sceneNotes = new Set(notesOf(request, 'scene'));
+  const visualNotes = new Set(notesOf(request, 'key-visual'));
+  const freedByVisuals = new Set(sheet.keyVisuals.filter((visual) => visualNotes.has(visual.id)).flatMap((visual) => visual.frames));
+  const approved = sheet.rows.map((row) => row.snapshotId).filter((id) => request.approved.includes(id));
+  const isFree = (row: SheetPart['rows'][number]): boolean =>
+    hasStoryNote || frameNotes.has(row.snapshotId) || sceneNotes.has(row.sceneId) || freedByVisuals.has(row.snapshotId);
+  return {
+    frames: sheet.rows.filter((row) => approved.includes(row.snapshotId) || !isFree(row)).map((row) => row.snapshotId),
+    approved,
+    keyVisuals: sheet.keyVisuals.filter((visual) => !visualNotes.has(visual.id)).map((visual) => visual.id),
+  };
+}
+
+const TARGET_WORDS: Readonly<Record<Exclude<UpdateNoteScope, 'story'>, string>> = { scene: 'scene', frame: 'key frame', 'key-visual': 'key visual' };
+
+/** Whether a note's target is in the sheet. */
+function isKnownTarget(sheet: SheetPart, scope: Exclude<UpdateNoteScope, 'story'>, target: string): boolean {
+  if (scope === 'scene') return sheet.rows.some((row) => row.sceneId === target);
+  if (scope === 'frame') return sheet.rows.some((row) => row.snapshotId === target);
+  return sheet.keyVisuals.some((visual) => visual.id === target);
+}
+
+/** Why the request cannot be sent; [] when it can. */
+export function updateRequestFaults(sheet: SheetPart, request: UpdateRequest): string[] {
+  const faults: string[] = [];
+  if (request.notes.length === 0) faults.push('There are no notes to update from.');
+  for (const note of request.notes) {
+    if (note.scope === 'story') continue;
+    const target = note.target ?? '';
+    if (!isKnownTarget(sheet, note.scope, target)) faults.push(`A note names ${TARGET_WORDS[note.scope]} "${target}", which is not in this storyboard.`);
+  }
+  const frameNotes = new Set(notesOf(request, 'frame'));
+  for (const id of request.approved) {
+    if (!sheet.rows.some((row) => row.snapshotId === id)) faults.push(`Key frame "${id}" is approved but is not in this storyboard.`);
+    else if (frameNotes.has(id)) faults.push(`Key frame "${id}" is approved and has a note: remove one of the two.`);
+  }
+  return faults;
+}
+
+/** A note's text on one line: trimmed, inner line breaks as spaces. */
+const oneLine = (text: string): string => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
+
+const sceneNumber = (base: KeyFramesSide, sceneId: string): number => base.project.story.sceneIds.indexOf(sceneId) + 1;
+const sceneTitle = (base: KeyFramesSide, sceneId: string): string => base.project.story.scenes[sceneId]?.title ?? sceneId;
+const labelList = (ids: readonly string[], labels: ReadonlyMap<string, string>): string => ids.map((id) => labels.get(id) ?? id).join(', ');
+
+/** Where a note is, in the words of the request. */
+function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<string, string>): string {
+  const target = note.target ?? '';
+  if (note.scope === 'story') return 'the whole story';
+  if (note.scope === 'scene') {
+    const frames = base.sheet.rows.filter((row) => row.sceneId === target).map((row) => row.snapshotId);
+    return `scene ${sceneNumber(base, target)} "${sceneTitle(base, target)}" (key frames ${labelList(frames, labels)})`;
+  }
+  if (note.scope === 'frame') {
+    const row = base.sheet.rows.find((one) => one.snapshotId === target);
+    return row === undefined ? `key frame "${target}"` : `key frame "${target}" (${labels.get(target) ?? '?'} "${row.title}")`;
+  }
+  const visual = base.sheet.keyVisuals.find((one) => one.id === target);
+  if (visual === undefined) return `key visual "${target}"`;
+  const seen = visual.frames.length > 0 ? `in key frames ${labelList(visual.frames, labels)}` : 'in no key frame';
+  return `key visual "${target}" (${visual.name}, element "${visual.elementId}", ${seen})`;
+}
+
+/** Your own icons and the palette are drawn once for the whole storyboard. */
+const SHARED_LINE = '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.';
+
+/** Stat widths and decimals are shared across the story (`areas/stat-widths.ts`, `withStatDecimals`). */
+const NUMBERS_LINE =
+  '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it.';
+
+function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): string[] {
+  const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
+  const frameLine =
+    frames.length === 0
+      ? '- Key frames: none.'
+      : `- Key frames: ${frames.join(', ')}. Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.`;
+  const visualLine =
+    fixed.keyVisuals.length === 0
+      ? '- Key visuals: none.'
+      : `- Key visuals: ${fixed.keyVisuals.join(', ')}. Same id, name, role and element, and the element looks the same.`;
+  return [frameLine, visualLine, SHARED_LINE, NUMBERS_LINE];
+}
+
+const HOW_TO = [
+  'How to carry out the notes:',
+  '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed.',
+  '- A note on a scene may change the key frames of that scene that are not fixed. A note on the whole story may change every key frame that is not fixed.',
+  '- A note on a key visual changes its element, and so every key frame it is in. An element looks the same in every key frame, so an element seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
+  '- Keep the ids of the key frames, elements and key visuals you keep; a new key frame gets a new id.',
+  '- The words are the author\'s: every segment stays, exactly once, in order, in its scene.',
+  '- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.',
+];
+
+const ANSWER_LINES = [
+  'Answer with the whole storyboard as JSON, in the same shape as before, with one more field:',
+  '"notApplied": [{ "note": "N2", "partly": false, "reason": "…" }]',
+  'Use [] when every note was carried out.',
+];
+
+/** The user turn after the base answer. */
+export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateRequest, fixed: FixedInput): string {
+  const labels = frameLabels(base.sheet);
+  const notes = request.notes.map((note) => `- ${note.handle} · ${notePlace(base, note, labels)}: ${oneLine(note.text)}`);
+  return [
+    'Update the storyboard of your answer above. Carry out each note below and change nothing the notes do not ask for.',
+    '',
+    'Notes of the author:',
+    ...notes,
+    '',
+    'Fixed: return these exactly as in your answer above.',
+    ...fixedLines(fixed, labels),
+    '',
+    ...HOW_TO,
+    '',
+    ...ANSWER_LINES,
+  ].join('\n');
+}
+
+const NOT_APPLIED_SHAPE = '"notApplied" is a list of { "note": "N1", "partly": false, "reason": "…" }, [] when every note was carried out.';
+
+/** The entries of a `notApplied` list that read, and the faults of the list. */
+function readNotApplied(list: readonly unknown[], request: UpdateRequest): { notApplied: NotAppliedNote[]; faults: string[] } {
+  const handles = new Set(request.notes.map((note) => note.handle));
+  const notApplied: NotAppliedNote[] = [];
+  const faults: string[] = [];
+  let hasShapeFault = false;
+  for (const entry of list) {
+    const parsed = notAppliedEntrySchema.safeParse(entry);
+    if (!parsed.success) {
+      if (!hasShapeFault) faults.push(NOT_APPLIED_SHAPE);
+      hasShapeFault = true;
+      continue;
+    }
+    const { note } = parsed.data;
+    const twice = `"notApplied" names "${note}" twice.`;
+    if (!handles.has(note)) faults.push(`"notApplied" names "${note}", which is no note.`);
+    else if (notApplied.some((kept) => kept.note === note)) {
+      if (!faults.includes(twice)) faults.push(twice);
+    } else notApplied.push(parsed.data);
+  }
+  return { notApplied, faults };
+}
+
+/** The answer without `notApplied`, its entries, and the faults of the field. Never changes the input; a value that is not an object comes back as it is with no entries. */
+export function splitUpdateAnswer(answer: unknown, request: UpdateRequest): { answer: unknown; notApplied: NotAppliedNote[]; faults: string[] } {
+  if (!isRecord(answer)) return { answer, notApplied: [], faults: [] };
+  const { notApplied: field, ...rest } = answer;
+  if (field === undefined) return { answer: rest, notApplied: [], faults: [] };
+  if (!Array.isArray(field)) return { answer: rest, notApplied: [], faults: [NOT_APPLIED_SHAPE] };
+  return { answer: rest, ...readNotApplied(field, request) };
+}
+
+const carryOut = (handle: string): string => `Carry it out, or list ${handle} in "notApplied" with the reason.`;
+
+/** Whether a note, not listed in `notApplied`, came back with nothing changed where it points. */
+function untouchedNote(base: KeyFramesSide, note: UpdateNote, isSame: (frameId: string) => boolean, visualSame: (id: string) => boolean): string | null {
+  const target = note.target ?? '';
+  const labels = frameLabels(base.sheet);
+  if (note.scope === 'frame') {
+    if (!base.sheet.rows.some((row) => row.snapshotId === target) || !isSame(target)) return null;
+    return `Note ${note.handle} on key frame "${target}" (${labels.get(target) ?? '?'}) is not carried out: the frame came back the same. ${carryOut(note.handle)}`;
+  }
+  if (note.scope === 'scene') {
+    // A new frame of this scene would need a segment of it, which a frame that came back the same still covers.
+    const frames = base.sheet.rows.filter((row) => row.sceneId === target).map((row) => row.snapshotId);
+    if (frames.length === 0 || !frames.every(isSame)) return null;
+    return `Note ${note.handle} on scene ${sceneNumber(base, target)} is not carried out: its key frames came back the same. ${carryOut(note.handle)}`;
+  }
+  if (note.scope === 'key-visual') {
+    const visual = base.sheet.keyVisuals.find((one) => one.id === target);
+    if (visual === undefined || !visualSame(target) || !visual.frames.every(isSame)) return null;
+    return `Note ${note.handle} on key visual "${target}" is not carried out: it and its key frames came back the same. ${carryOut(note.handle)}`;
+  }
+  return null;
+}
+
+/** Some frame changed, is new or gone, or some key visual is not the same. */
+export function keyFramesChanged(comparison: KeyFramesComparison): boolean {
+  return comparison.frames.some((frame) => frame.change !== 'same') || comparison.keyVisuals.some((visual) => visual.change !== 'same');
+}
+
+const NOTHING_CHANGED = 'Nothing changed. Carry out each note, or list it in "notApplied" with the reason.';
+
+/** Notes neither carried out nor listed: their faults and their handles (in note order); only "nothing changed" when nothing changed and nothing is listed (Decision 6). */
+export function ignoredNotes(base: KeyFramesSide, comparison: KeyFramesComparison, request: UpdateRequest, notApplied: readonly NotAppliedNote[]): { faults: string[]; handles: string[] } {
+  if (!keyFramesChanged(comparison) && notApplied.length === 0) return { faults: [NOTHING_CHANGED], handles: [] };
+  const listed = new Set(notApplied.map((entry) => entry.note));
+  const isSame = (frameId: string): boolean => comparison.frames.find((frame) => frame.frameId === frameId)?.change === 'same';
+  const visualSame = (id: string): boolean => comparison.keyVisuals.find((visual) => visual.id === id)?.change === 'same';
+  const ignored = request.notes
+    .filter((note) => !listed.has(note.handle))
+    .map((note) => ({ handle: note.handle, fault: untouchedNote(base, note, isSame, visualSame) }))
+    .filter((entry): entry is { handle: string; fault: string } => entry.fault !== null);
+  return { faults: ignored.map((entry) => entry.fault), handles: ignored.map((entry) => entry.handle) };
+}
+
+/** Notes neither carried out nor listed, and "nothing changed" (Decision 6): the faults of `ignoredNotes`. */
+export function updateNoteFaults(base: KeyFramesSide, comparison: KeyFramesComparison, request: UpdateRequest, notApplied: readonly NotAppliedNote[]): string[] {
+  return ignoredNotes(base, comparison, request, notApplied).faults;
+}

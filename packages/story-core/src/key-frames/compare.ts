@@ -1,0 +1,423 @@
+import { TONE_ROLES, type Camera, type Element, type ElementState, type Project, type Snapshot, type ToneRole } from '../types';
+import { TEXT_VERSION_MARK } from '../areas/texts';
+import { SEEN_OPACITY, type KeyFramesSheet } from './sheet';
+
+/**
+ * Two storyboards compared key frame by key frame (ADR-010 Decision 4, SB P5): is a frame the same,
+ * and if not, what changed. The fixed-input check of an update (`fixedFrameFaults`) and the studio's
+ * *Compare* read the same differences. Judged on assembled projects, so pictures with areas and free
+ * pictures are compared alike, by their resolved boxes. Pure and deterministic.
+ */
+
+/** Place and size in design pixels. */
+export const BOX_TOLERANCE = 0.5;
+/** Place and size of an attached child, in fractions of its parent's box. */
+export const FRACTION_TOLERANCE = 0.0005;
+/** Every other number of a state (opacity, value, draw, …). */
+export const STATE_TOLERANCE = 0.001;
+
+/** One side of a comparison: an assembled storyboard (unthemed or both themed alike). */
+export interface KeyFramesSide {
+  project: Project;
+  sheet: Pick<KeyFramesSheet, 'rows' | 'keyVisuals'>;
+}
+
+export type ChangeKind = 'same' | 'changed' | 'new' | 'gone';
+
+export type FrameDifference =
+  | { kind: 'missing' }
+  | { kind: 'segments'; before: string[]; after: string[] }
+  /** The hint into it (its moves, text or keeps): free in a fixed frame, the frame before it may have changed. */
+  | { kind: 'hint' }
+  /** Its title: free in a fixed frame, as its hint. */
+  | { kind: 'title' }
+  | { kind: 'camera' }
+  /** Seen now, not before. */
+  | { kind: 'shown'; elementId: string }
+  /** Seen before, not now. */
+  | { kind: 'hidden'; elementId: string }
+  /** Place, size or another state field. */
+  | { kind: 'state'; elementId: string }
+  /** Its record: content, tone, look, …, the drawing of a `custom:` icon it uses, and with `palette` the colours of its tones. */
+  | { kind: 'element'; elementId: string };
+
+export interface FrameChange {
+  frameId: string;
+  change: ChangeKind;
+  differences: FrameDifference[];
+}
+
+export interface KeyVisualChange {
+  id: string;
+  change: ChangeKind;
+}
+
+export interface KeyFramesComparison {
+  frames: FrameChange[];
+  keyVisuals: KeyVisualChange[];
+}
+
+/** What an update must return as it was: key frames (approved ones also in `approved`) and key visuals, by id. */
+export interface FixedInput {
+  frames: string[];
+  approved: string[];
+  keyVisuals: string[];
+}
+
+const BOX_FIELDS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height']);
+
+/** JSON with the keys of every object sorted, so two equal records give the same text. */
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`;
+  if (typeof value === 'object' && value !== null) {
+    const entries = Object.entries(value)
+      .filter(([, inner]) => inner !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([key, inner]) => `${JSON.stringify(key)}:${stableJson(inner)}`).join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'undefined';
+}
+
+/**
+ * What else counts as part of an element's look. The drawing of a `custom:` icon it uses (`project.assets.icons`) always
+ * does: one drawing is shared by every key frame.
+ */
+export interface CompareOptions {
+  /** The palette is the model's (theme "Let the model choose"): the colours (`project.theme.palette`) of the tones an element uses count as part of it. Omitted: false. */
+  palette?: boolean;
+  /** For the faults' words only: whether the model wrote an element as in the base answer (`writtenAlike`); a change of it then came from the engine. */
+  isWrittenAlike?: (elementId: string) => boolean;
+}
+
+/** Whether an element is written the same in two answers (the values `parseAnswer` gives), by its id; false when either lacks it. */
+export function writtenAlike(before: unknown, after: unknown): (elementId: string) => boolean {
+  const written = (answer: unknown): Map<string, string> => {
+    const elements = isJson(answer) && Array.isArray(answer.elements) ? answer.elements.filter(isJson) : [];
+    return new Map(elements.filter((element) => typeof element.id === 'string').map((element) => [element.id as string, stableJson(element)]));
+  };
+  const was = written(before);
+  const is = written(after);
+  return (elementId) => was.has(elementId) && was.get(elementId) === is.get(elementId);
+}
+
+const CUSTOM_ICON = /^custom:(.+)$/;
+/** A colour of a drawing (`drawing.ts`, `DrawingFace`): `tone:<role>` takes the theme's colour of the role. */
+const TONE_COLOUR = /^tone:(.+)$/;
+const isToneRole = (value: unknown): value is ToneRole => typeof value === 'string' && (TONE_ROLES as readonly string[]).includes(value);
+
+/** Every `[key, value]` of a value, at any depth, in written order. */
+function entriesDeep(value: unknown, found: Array<[string, unknown]> = []): Array<[string, unknown]> {
+  if (Array.isArray(value)) value.forEach((inner) => entriesDeep(inner, found));
+  else if (typeof value === 'object' && value !== null) {
+    for (const [key, inner] of Object.entries(value)) {
+      found.push([key, inner]);
+      entriesDeep(inner, found);
+    }
+  }
+  return found;
+}
+
+type Json = Record<string, unknown>;
+const isJson = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The tones a renderer uses for a kind when its element names none (`apps/story` components). */
+const DEFAULT_TONES: Readonly<Record<string, readonly ToneRole[]>> = { list: ['primary'], marker: ['accent'], 'map-region': ['primary'] };
+/** Tones a kind always uses, whatever it names: a map's land and regions without data are `neutral`. */
+const ALWAYS_TONES: Readonly<Record<string, readonly ToneRole[]>> = { map: ['neutral'] };
+/** A colour scale (`ColorScale`): its steps are made from its tone, `primary` when it names none. */
+const isScaleWithoutTone = (value: unknown): boolean => isJson(value) && Array.isArray(value.breaks) && typeof value.min === 'number' && value.tone === undefined;
+
+/** A legend shows its map's scale: the scale's tone (`primary` when it names none). */
+function legendTones(project: Project, content: Json): ToneRole[] {
+  const map = typeof content.mapId === 'string' ? elementOf(project, content.mapId) : undefined;
+  const scale = map?.content.kind === 'map' ? map.content.scale : undefined;
+  return scale === undefined ? [] : [scale.tone ?? 'primary'];
+}
+
+/** The roles of the `tone:<role>` colours of a drawing's parts and gradients, at any depth (a `custom:` icon is stroked in its element's colour). */
+function toneColours(value: unknown): ToneRole[] {
+  return entriesDeep(value)
+    .map(([, inner]) => (typeof inner === 'string' ? TONE_COLOUR.exec(inner)?.[1] : undefined))
+    .filter(isToneRole);
+}
+
+/** The `custom:` icons a record names and the tone roles it uses (named, the `tone:<role>` colours of its drawing, its kind's default when it names none, a legend's map scale), sorted, each once. */
+function usesOf(project: Project, record: Json): { icons: string[]; tones: ToneRole[] } {
+  const entries = entriesDeep(record);
+  const icons = entries.map(([, value]) => (typeof value === 'string' ? CUSTOM_ICON.exec(value)?.[1] : undefined)).filter((name): name is string => name !== undefined);
+  const named = entries.filter(([key, value]) => key === 'tone' && isToneRole(value)).map(([, value]) => value as ToneRole);
+  const drawn = toneColours(record);
+  const content = isJson(record.content) ? record.content : {};
+  const kind = typeof content.kind === 'string' ? content.kind : '';
+  const defaults = record.tone === undefined ? (DEFAULT_TONES[kind] ?? []) : [];
+  const scales: ToneRole[] = entries.some(([, value]) => isScaleWithoutTone(value)) ? ['primary'] : [];
+  const legend = kind === 'legend' ? legendTones(project, content) : [];
+  return { icons: [...new Set(icons)].sort(), tones: [...new Set([...named, ...drawn, ...defaults, ...(ALWAYS_TONES[kind] ?? []), ...scales, ...legend])].sort() };
+}
+
+/**
+ * An element's own record: everything but its id, `focusSnapshotId` and `anchor`. `anchor: 'view'` is derived from the
+ * camera moves of the whole storyboard (`areas/anchor-fields.ts`), so a camera move in a noted frame can set it on an
+ * element of a fixed one. In a still it lifts the element above the world (`apps/story` `view-layer.ts`), so it can change
+ * which of two overlapping elements is on top; it stays out of the comparison all the same, or a change in another frame
+ * would fault a fixed one (a known leak, in the phase file's Risks).
+ */
+function ownRecord(element: Element): Json {
+  const { id: _id, focusSnapshotId: _focus, anchor: _anchor, ...record } = element;
+  return { ...record, content: withDefaultDecimals(element.content) };
+}
+
+/** A number with `decimals: 0` is written as one without: the player writes no decimals for both (`formatStat`), and assembly only adds them above 0. */
+function withDefaultDecimals(content: Element['content']): Element['content'] {
+  if (content.kind !== 'stat' || content.decimals !== 0) return content;
+  const { decimals: _decimals, ...rest } = content;
+  return rest;
+}
+
+/** An element's record as compared: its own record, with the drawings of its own icons and, with `palette`, its tones' colours. */
+function recordText(project: Project, element: Element | undefined, options: CompareOptions): string | null {
+  if (element === undefined) return null;
+  const record = ownRecord(element);
+  const uses = usesOf(project, record);
+  const icons = Object.fromEntries(uses.icons.map((name) => [name, project.assets?.icons?.[name] ?? null]));
+  const palette = options.palette === true ? Object.fromEntries(uses.tones.map((tone) => [tone, project.theme?.palette[tone] ?? null])) : {};
+  return stableJson({ record, icons, palette });
+}
+
+const elementOf = (project: Project, id: string): Element | undefined => project.story.elements.find((element) => element.id === id);
+const snapshotOf = (project: Project, id: string): Snapshot | undefined => project.story.snapshots.find((snapshot) => snapshot.id === id);
+const isSeen = (state: ElementState | undefined): state is ElementState => state !== undefined && state.opacity > SEEN_OPACITY;
+
+/** The same record on both sides (both missing counts as the same); `afterId` defaults to `id`. */
+const sameRecord = (before: Project, after: Project, id: string | undefined, options: CompareOptions, afterId = id): boolean =>
+  recordText(before, id === undefined ? undefined : elementOf(before, id), options) === recordText(after, afterId === undefined ? undefined : elementOf(after, afterId), options);
+
+/** Ids the engine numbers in order of first appearance: an area's backdrop by look (`<area>--area`, `<area>--area-2`), a text's wording (`<id>--text-2`). The base the number is on, or null. */
+function numberedBase(id: string): string | null {
+  const backdrop = /^(.+--area)(?:-\d+)?$/.exec(id);
+  if (backdrop?.[1] !== undefined) return backdrop[1];
+  const at = id.lastIndexOf(TEXT_VERSION_MARK);
+  return at > 0 && /^\d+$/.test(id.slice(at + TEXT_VERSION_MARK.length)) ? id.slice(0, at) : null;
+}
+
+/** What an element of a still is matched by: its id, or for an engine-numbered one its base and its own record, so renumbering alone is never a difference. */
+function matchKey(project: Project, id: string): string {
+  const base = numberedBase(id);
+  const element = base === null ? undefined : elementOf(project, id);
+  return base === null || element === undefined ? id : `${base}#${stableJson(ownRecord(element))}`;
+}
+
+/** The ids of a still's states by match key. */
+const keyedIds = (project: Project, still: Snapshot): Map<string, string> => new Map(Object.keys(still.states).map((id) => [matchKey(project, id), id]));
+
+/** `1.2` per snapshot id: scene number in row order of first appearance, frame number in its scene, both from 1. */
+export function frameLabels(sheet: Pick<KeyFramesSheet, 'rows'>): Map<string, string> {
+  const scenes: string[] = [];
+  const counts = new Map<string, number>();
+  const labels = new Map<string, string>();
+  for (const row of sheet.rows) {
+    if (!scenes.includes(row.sceneId)) scenes.push(row.sceneId);
+    const count = (counts.get(row.sceneId) ?? 0) + 1;
+    counts.set(row.sceneId, count);
+    labels.set(row.snapshotId, `${scenes.indexOf(row.sceneId) + 1}.${count}`);
+  }
+  return labels;
+}
+
+/** Two numbers within `tolerance`; anything else must be equal by stable JSON. */
+function sameValue(a: unknown, b: unknown, tolerance: number): boolean {
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= tolerance;
+  return stableJson(a) === stableJson(b);
+}
+
+/** Decision 4: boxes within `BOX_TOLERANCE` (an attached child's within `FRACTION_TOLERANCE`), other numbers within `STATE_TOLERANCE`, a field on one side only differs. */
+function sameState(before: ElementState, after: ElementState, isChild: boolean): boolean {
+  const attached = isChild && before.detached !== true && after.detached !== true;
+  const boxTolerance = attached ? FRACTION_TOLERANCE : BOX_TOLERANCE;
+  const fields = new Set([...Object.keys(before), ...Object.keys(after)]);
+  const beforeFields = before as unknown as Record<string, unknown>;
+  const afterFields = after as unknown as Record<string, unknown>;
+  return [...fields].every((field) => {
+    const a = beforeFields[field];
+    const b = afterFields[field];
+    if (a === undefined || b === undefined) return a === b;
+    return sameValue(a, b, BOX_FIELDS.has(field) ? boxTolerance : STATE_TOLERANCE);
+  });
+}
+
+/** A still's camera; none is the whole frame. */
+function cameraOf(project: Project, snapshot: Snapshot): Camera {
+  return snapshot.camera ?? { x: 0, y: 0, width: project.frame.designWidth, height: project.frame.designHeight };
+}
+
+function sameCamera(a: Camera, b: Camera): boolean {
+  return (['x', 'y', 'width', 'height'] as const).every((field) => Math.abs(a[field] - b[field]) <= BOX_TOLERANCE);
+}
+
+const sameList = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((id, index) => id === b[index]);
+
+/** The ids one element has in the two stills (one may be missing). */
+interface MatchedIds {
+  was?: string;
+  is?: string;
+}
+
+/** The differences of one element in one frame, in the order shown, hidden, state, element; named by its id after (before when it is hidden). */
+function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills: { was: Snapshot; is: Snapshot }, ids: MatchedIds, options: CompareOptions): FrameDifference[] {
+  const was = ids.was === undefined ? undefined : stills.was.states[ids.was];
+  const is = ids.is === undefined ? undefined : stills.is.states[ids.is];
+  if (!isSeen(was) && !isSeen(is)) return [];
+  if (!isSeen(was)) return [{ kind: 'shown', elementId: ids.is ?? '' }];
+  if (!isSeen(is)) return [{ kind: 'hidden', elementId: ids.was ?? '' }];
+  const elementId = ids.is ?? '';
+  const differences: FrameDifference[] = [];
+  const isChild = elementOf(before.project, ids.was ?? '')?.parentId !== undefined;
+  if (!sameState(was, is, isChild)) differences.push({ kind: 'state', elementId });
+  if (!sameRecord(before.project, after.project, ids.was, options, ids.is)) differences.push({ kind: 'element', elementId });
+  return differences;
+}
+
+/** The differences of the elements of two stills, matched by `matchKey`, in key order. */
+function stillDifferences(before: KeyFramesSide, after: KeyFramesSide, stills: { was: Snapshot; is: Snapshot }, options: CompareOptions): FrameDifference[] {
+  const wasIds = keyedIds(before.project, stills.was);
+  const isIds = keyedIds(after.project, stills.is);
+  const keys = [...new Set([...wasIds.keys(), ...isIds.keys()])].sort();
+  return keys.flatMap((key) => elementDifferences(before, after, stills, { was: wasIds.get(key), is: isIds.get(key) }, options));
+}
+
+type SheetRow = KeyFramesSheet['rows'][number];
+
+/** The differences of a frame's row: its segments, the hint into it, its title. */
+function rowDifferences(beforeRow: SheetRow | undefined, afterRow: SheetRow): FrameDifference[] {
+  const differences: FrameDifference[] = [];
+  const beforeSegments = beforeRow?.segmentIds ?? [];
+  if (!sameList(beforeSegments, afterRow.segmentIds)) differences.push({ kind: 'segments', before: [...beforeSegments], after: [...afterRow.segmentIds] });
+  if (beforeRow !== undefined && stableJson(beforeRow.hint) !== stableJson(afterRow.hint)) differences.push({ kind: 'hint' });
+  if (beforeRow !== undefined && beforeRow.title !== afterRow.title) differences.push({ kind: 'title' });
+  return differences;
+}
+
+/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. Order: segments, hint, title, camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, element. */
+export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string, options: CompareOptions = {}): FrameDifference[] {
+  const beforeRow = before.sheet.rows.find((row) => row.snapshotId === frameId);
+  const afterRow = after.sheet.rows.find((row) => row.snapshotId === frameId);
+  const beforeStill = snapshotOf(before.project, frameId);
+  const afterStill = snapshotOf(after.project, frameId);
+  if (afterRow === undefined || afterStill === undefined) return [{ kind: 'missing' }];
+  const differences = rowDifferences(beforeRow, afterRow);
+  if (beforeStill === undefined) return [...differences, { kind: 'camera' }];
+  if (!sameCamera(cameraOf(before.project, beforeStill), cameraOf(after.project, afterStill))) differences.push({ kind: 'camera' });
+  return [...differences, ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options)];
+}
+
+/** A key visual is the same when `after` has it with the same name, role and element, and that element's record is equal. */
+function keyVisualChange(before: KeyFramesSide, after: KeyFramesSide, id: string, options: CompareOptions): ChangeKind {
+  const was = before.sheet.keyVisuals.find((visual) => visual.id === id);
+  const is = after.sheet.keyVisuals.find((visual) => visual.id === id);
+  if (was === undefined) return is === undefined ? 'gone' : 'new';
+  if (is === undefined) return 'gone';
+  const sameEntry = was.name === is.name && was.role === is.role && was.elementId === is.elementId;
+  return sameEntry && sameRecord(before.project, after.project, was.elementId, options) ? 'same' : 'changed';
+}
+
+/** Frames: `after`'s rows in order (same, changed or new), then `before`'s rows that are gone, in their order. Key visuals: `after`'s in order (same, changed, new), then gone ones. */
+export function compareKeyFrames(before: KeyFramesSide, after: KeyFramesSide, options: CompareOptions = {}): KeyFramesComparison {
+  const beforeFrames = new Set(before.sheet.rows.map((row) => row.snapshotId));
+  const afterFrames = new Set(after.sheet.rows.map((row) => row.snapshotId));
+  const kept: FrameChange[] = after.sheet.rows.map(({ snapshotId }) => {
+    if (!beforeFrames.has(snapshotId)) return { frameId: snapshotId, change: 'new', differences: [] };
+    const differences = frameDifferences(before, after, snapshotId, options);
+    return { frameId: snapshotId, change: differences.length === 0 ? 'same' : 'changed', differences };
+  });
+  const gone: FrameChange[] = before.sheet.rows
+    .filter((row) => !afterFrames.has(row.snapshotId))
+    .map((row) => ({ frameId: row.snapshotId, change: 'gone', differences: [{ kind: 'missing' }] }));
+  const beforeVisuals = new Set(before.sheet.keyVisuals.map((visual) => visual.id));
+  const afterVisuals = new Set(after.sheet.keyVisuals.map((visual) => visual.id));
+  const keyVisuals: KeyVisualChange[] = [
+    ...after.sheet.keyVisuals.map((visual) => ({ id: visual.id, change: beforeVisuals.has(visual.id) ? keyVisualChange(before, after, visual.id, options) : ('new' as const) })),
+    ...before.sheet.keyVisuals.filter((visual) => !afterVisuals.has(visual.id)).map((visual) => ({ id: visual.id, change: 'gone' as const })),
+  ];
+  return { frames: [...kept, ...gone], keyVisuals };
+}
+
+/**
+ * What to write on a number of a fixed frame to keep it, from the base's assembled number: its shared width (only when the
+ * engine gave it one: a number with its own `width` keeps it, `areas/stat-widths.ts`) and its decimals. Without a width to
+ * copy, the change may not come from the numbers beside it, so the model is told to list the note instead.
+ */
+function numberAdvice(before: KeyFramesSide, elementId: string): string {
+  const content = elementOf(before.project, elementId)?.content;
+  if (content?.kind !== 'stat') return 'keep the other key frames that show it as they were';
+  const decimals = `"decimals": ${content.decimals ?? 0}`;
+  const shared = 'numbers side by side share one width across the story, and a number keeps the decimals it has anywhere';
+  if (content.sizedBy === 'box' && typeof content.width === 'number') return `${shared}: set "width": ${content.width} and ${decimals} on "${elementId}" to keep this frame`;
+  return `${shared}: set ${decimals} on "${elementId}" to keep this frame; if it still changes, list the note that needs the change in "notApplied"`;
+}
+
+/** Why an element the model wrote as before looks different: the engine changed it because of another key frame. */
+function engineChange(before: KeyFramesSide, elementId: string): string {
+  return `"${elementId}" looks different though it is written as before: the engine changed it because of another key frame (${numberAdvice(before, elementId)})`;
+}
+
+/** One difference of a fixed frame in words for the model. */
+function differencePart(difference: FrameDifference, before: KeyFramesSide, options: CompareOptions): string {
+  if (difference.kind === 'element' && options.isWrittenAlike?.(difference.elementId) === true) return engineChange(before, difference.elementId);
+  switch (difference.kind) {
+    case 'missing':
+      return 'it is missing';
+    case 'segments':
+      return `it covers ${difference.after.join(', ')} instead of ${difference.before.join(', ')}`;
+    case 'hint':
+      return 'the hint into it changed';
+    case 'title':
+      return 'its title changed';
+    case 'camera':
+      return 'its camera moved';
+    case 'shown':
+      return `"${difference.elementId}" is new in it`;
+    case 'hidden':
+      return `"${difference.elementId}" is no longer in it`;
+    case 'state':
+      return `"${difference.elementId}" has another place or size`;
+    case 'element':
+      return `"${difference.elementId}" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame)`;
+  }
+}
+
+interface FaultContext {
+  fixed: FixedInput;
+  labels: ReadonlyMap<string, string>;
+  options: CompareOptions;
+}
+
+function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, frameId: string, context: FaultContext): string | null {
+  const { fixed, labels } = context;
+  // Decision 4: the hint into a fixed frame may change (the frame before it may have changed), and so may its title.
+  const differences = frameDifferences(before, after, frameId, context.options).filter((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
+  if (differences.length === 0) return null;
+  const why = fixed.approved.includes(frameId) ? 'approved' : 'no note is about it';
+  const head = `Key frame "${frameId}" (${labels.get(frameId) ?? '?'}) is fixed (${why})`;
+  if (differences.some((difference) => difference.kind === 'missing')) return `${head} but is missing. Return it exactly as it was.`;
+  return `${head} but changed: ${differences.map((difference) => differencePart(difference, before, context.options)).join('; ')}. Return it exactly as it was.`;
+}
+
+function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: string, options: CompareOptions): string | null {
+  const was = before.sheet.keyVisuals.find((visual) => visual.id === id);
+  const is = after.sheet.keyVisuals.find((visual) => visual.id === id);
+  if (was === undefined) return null;
+  if (is === undefined) return `Key visual "${id}" is fixed (no note names it) but is missing. Keep it in "keyVisuals" with the same element.`;
+  if (was.name !== is.name || was.role !== is.role || was.elementId !== is.elementId) {
+    return `Key visual "${id}" is fixed (no note names it) but changed: its name, role or element changed. Return it as it was.`;
+  }
+  if (sameRecord(before.project, after.project, was.elementId, options)) return null;
+  return `Key visual "${id}" is fixed (no note names it) but changed: its element "${was.elementId}" looks different. Return it as it was.`;
+}
+
+/** The faults of an answer that changed fixed input, in words for the model; [] when it kept it. `options.palette`: the run's theme is the model's. */
+export function fixedFrameFaults(before: KeyFramesSide, after: KeyFramesSide, fixed: FixedInput, options: CompareOptions = {}): string[] {
+  const context: FaultContext = { fixed, labels: frameLabels(before.sheet), options };
+  const frames = fixed.frames.map((id) => fixedFrameFault(before, after, id, context));
+  const visuals = fixed.keyVisuals.map((id) => fixedKeyVisualFault(before, after, id, options));
+  return [...frames, ...visuals].filter((fault): fault is string => fault !== null);
+}

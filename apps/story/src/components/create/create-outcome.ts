@@ -1,5 +1,5 @@
 import { keySnapshotGroups, storylineOutline, validateProject } from '@visual-flow/story-core';
-import type { StoryboardMode } from '@/lib/storyboard-doc';
+import type { AgentMode, VersionNotApplied } from '@/lib/storyboard-doc';
 import type { CreateResponse } from './studio-api';
 
 /** What a create run did, in the words the studio shows. Pure. */
@@ -7,7 +7,7 @@ import type { CreateResponse } from './studio-api';
 const SHOWN_FAULTS = 3;
 
 export interface CreateOutcome {
-  mode: StoryboardMode;
+  mode: AgentMode;
   attempts: { number: number; faults: number; seconds: number }[];
   /** From the kept project; [] when there is none or it does not validate. */
   scenes: { number: number; title: string; frames: number }[];
@@ -18,7 +18,16 @@ export interface CreateOutcome {
   faultsLeft: { shown: string[]; count: number };
   /** Why nothing was kept; null when a version was kept. */
   problem: string | null;
+  /** An update: how many of its notes were not carried out (0 for a create). */
+  notApplied: number;
+  /** An update that stopped with nothing kept because the model changed nothing and said why for every note: the notes with their reasons; [] otherwise. */
+  unapplied: VersionNotApplied[];
 }
+
+/** Product owner, 2026-12-19: an update answer that changed nothing and says why for every note ends the run with no version. */
+const isStoppedUpdate = (response: CreateResponse): boolean => response.mode === 'update' && response.saved === null && response.ok && response.notApplied.length > 0;
+/** The problem of a stopped update. */
+export const NOTHING_UPDATED = 'No version was made: the model changed nothing and said why for each note.';
 
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
@@ -31,6 +40,7 @@ function scenesOf(project: unknown): CreateOutcome['scenes'] {
 
 function problemOf(response: CreateResponse): string | null {
   if (response.saved !== null) return null;
+  if (isStoppedUpdate(response)) return NOTHING_UPDATED;
   if (response.projectAttempt !== null) return 'The storyboard was made but not kept.';
   const last = response.attempts.at(-1);
   const lines = [`No answer passed the checks in ${plural(response.attempts.length, 'answer', 'answers')}:`, ...(last?.faults.slice(0, SHOWN_FAULTS) ?? [])];
@@ -48,6 +58,8 @@ export function createOutcome(response: CreateResponse): CreateOutcome {
     costUsd: response.costUsd,
     faultsLeft: { shown: kept?.faults.slice(0, SHOWN_FAULTS) ?? [], count: kept?.faults.length ?? 0 },
     problem: problemOf(response),
+    notApplied: response.notApplied.length,
+    unapplied: isStoppedUpdate(response) ? response.notApplied : [],
   };
 }
 
@@ -62,12 +74,13 @@ export function formatElapsed(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-/** The lines of the attempts list: `Answer 1: 4 faults, asked again (12 s)`, `Answer 2: passes the checks (10 s)`. */
+/** The lines of the attempts list: `Answer 1: 4 faults, asked again (12 s)`, `Answer 2: passes the checks (10 s)`; a stopped update's last answer `changed nothing and said why for each note`. */
 export function attemptLines(outcome: CreateOutcome): string[] {
   return outcome.attempts.map((attempt, index) => {
     const time = `(${Math.round(attempt.seconds)} s)`;
-    if (attempt.faults === 0) return `Answer ${attempt.number}: passes the checks ${time}`;
     const isLast = index === outcome.attempts.length - 1;
+    if (attempt.faults === 0 && isLast && outcome.unapplied.length > 0) return `Answer ${attempt.number}: changed nothing and said why for each note ${time}`;
+    if (attempt.faults === 0) return `Answer ${attempt.number}: passes the checks ${time}`;
     return `Answer ${attempt.number}: ${plural(attempt.faults, 'fault', 'faults')}${isLast ? '' : ', asked again'} ${time}`;
   });
 }

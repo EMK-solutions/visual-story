@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KEY_FRAMES_FIXTURES, type ChatMessage } from '@visual-flow/story-core';
 import { ModelError } from '@/lib/server/models/types';
 import { KEY_FRAMES_REQUEST_LEAD } from '@/lib/server/key-frames-guide';
-import { newStoryboard, type StoryboardDoc, type StoryboardScene } from '@/lib/storyboard-doc';
+import { newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene } from '@/lib/storyboard-doc';
 import { GET, POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), guideFails: false }));
@@ -87,7 +87,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe('GET /api/storyboard-agent', () => {
   it('names the modes and the runs', async () => {
-    expect(await (await GET()).json()).toEqual({ ok: true, modes: ['key-frames', 'animated'], runs: ['model', 'prompt', 'answers'] });
+    expect(await (await GET()).json()).toEqual({ ok: true, modes: ['key-frames', 'animated', 'update'], runs: ['model', 'prompt', 'answers'] });
   });
 });
 
@@ -189,6 +189,19 @@ describe('POST /api/storyboard-agent, with a storyboard', () => {
     expect(data.provider).toBe('agent');
     expect((store.addVersion.mock.calls[0]?.[1] as { input: Json }).input.made).toBe('agent');
     expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+
+  it('keeps a storyboard whose scenes show nothing, its record without scene notes', async () => {
+    store.readStoryboard.mockResolvedValue(docWith(SCENES.map((scene) => ({ ...scene, shows: '' }))));
+    store.addVersion.mockImplementation(async (_id: string, version: unknown) => {
+      newVersionSchema.parse(version);
+      return { kind: 'ok', value: { doc: { id: ID }, version: { id: 'v1' } } };
+    });
+    const { status, data } = await json({ mode: 'key-frames', storyboardId: ID, run: 'answers', answers: [PARCEL], source: 'claude-opus-5-5' });
+    expect(status).toBeLessThan(300);
+    expect((data.saved as { version: Json }).version.id).toBe('v1');
+    const notes = ((store.addVersion.mock.calls[0]?.[1] as { input: Json }).input.guide as { notes: Json[] }).notes;
+    expect(notes.filter((note) => note.scope === 'scene')).toEqual([]);
   });
 
   it('answers 404 for an unknown storyboard and 500 when it cannot be read, before any model call', async () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '@visual-flow/story-core';
 import { retryNote } from '../agent-fields';
-import { answerRounds, chatRounds, type Checked } from '../agent-rounds';
+import { answerRounds, chatRounds, chatRoundsFrom, type Checked } from '../agent-rounds';
 
 /** An answer is "clean", "faulty" or "builds": faulty with a value. */
 const check = (answer: string): Checked<string> => {
@@ -62,6 +62,29 @@ describe('chatRounds', () => {
         throw new Error('broken check');
       }),
     ).rejects.toThrow('broken check');
+  });
+});
+
+describe('chatRoundsFrom', () => {
+  const START: ChatMessage[] = [
+    { role: 'system', content: 'S' },
+    { role: 'user', content: 'U' },
+    { role: 'assistant', content: 'A' },
+    { role: 'user', content: 'Update' },
+  ];
+
+  it('sends the given messages first, then the answer and the retry note after a faulty one', async () => {
+    const chat = chatOf('first', 'clean');
+    const rounds = await chatRoundsFrom(chat, START, check);
+    expect(rounds.ok).toBe(true);
+    expect(chat.mock.calls[0]?.[0]).toEqual(START);
+    expect(chat.mock.calls[1]?.[0]).toEqual([...START, { role: 'assistant', content: 'first' }, { role: 'user', content: retryNote(['fault of first']) }]);
+  });
+
+  it('never changes the messages given', async () => {
+    const given = [...START];
+    await chatRoundsFrom(chatOf('first', 'second', 'third'), given, check);
+    expect(given).toEqual(START);
   });
 });
 

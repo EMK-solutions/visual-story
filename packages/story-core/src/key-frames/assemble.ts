@@ -5,11 +5,12 @@ import { keyFrameFaults } from './checks';
 import { readKeyFramesAnswer } from './read';
 import { withRoughTiming } from './rough';
 import { keyFramesSheet, type KeyFramesSheet } from './sheet';
+import { withElementTones } from './tones';
 
 /**
  * A storyboard answer (ADR-010) as a checked project: read (`readKeyFramesAnswer`), assembled as a
  * spec v3 answer with the still checks only (the model writes no moves), its moves timed by the hint
- * words (`withRoughTiming`), then checked frame by frame (`keyFrameFaults`) and drawn as a sheet. Pure
+ * words (`withRoughTiming`), every coloured element given a tone (`withElementTones`), then checked frame by frame (`keyFrameFaults`) and drawn as a sheet. Pure
  * and deterministic.
  */
 
@@ -28,7 +29,8 @@ export function assembleKeyFrames(answer: unknown, segments: readonly FreeSegmen
   if (read.v3 === null || !read.canAssemble) return { project: null, sheet: null, faults: read.faults };
   const assembled = assembleFreeStory(read.v3, segments, id, { ...options, faults: 'stills' });
   if (assembled.project === null) return { project: null, sheet: null, faults: capFaults([...read.faults, ...assembled.faults]) };
-  const project = withRoughTiming(assembled.project, read);
+  // Every coloured element gets a tone, so its colour never depends on its position in the element list.
+  const project = withRoughTiming(withElementTones(assembled.project), read);
   const faults = capFaults([...read.faults, ...assembled.faults, ...keyFrameFaults(project, read)]);
   return { project, sheet: keyFramesSheet(project, read), faults };
 }

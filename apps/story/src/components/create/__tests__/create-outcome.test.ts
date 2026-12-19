@@ -14,6 +14,7 @@ function response(over: Partial<CreateResponse> = {}): CreateResponse {
     ok: true,
     done: true,
     mode: 'key-frames',
+    notApplied: [],
     attempts: [attempt(['a', 'b'], 12), attempt([], 10)],
     project: project(),
     projectAttempt: 2,
@@ -26,6 +27,15 @@ function response(over: Partial<CreateResponse> = {}): CreateResponse {
 }
 
 describe('createOutcome', () => {
+  it('gives the notes and reasons of an update that changed nothing and said why for every note', () => {
+    const unapplied = [{ noteId: 'n-v1-frame-x', partly: false, reason: 'A truck does not fit.' }];
+    const outcome = createOutcome(response({ mode: 'update', saved: null, project: null, projectAttempt: null, attempts: [attempt([])], notApplied: unapplied }));
+    expect(outcome.unapplied).toEqual(unapplied);
+    expect(outcome.problem).toBe('No version was made: the model changed nothing and said why for each note.');
+    expect(createOutcome(response({ mode: 'update', notApplied: unapplied })).unapplied).toEqual([]);
+    expect(attemptLines(outcome)).toEqual(['Answer 1: changed nothing and said why for each note (10 s)']);
+  });
+
   it('reads the answers, the scenes with their key frames and the kept version', () => {
     const outcome = createOutcome(response());
     expect(outcome.attempts).toEqual([
@@ -70,6 +80,17 @@ describe('createOutcome', () => {
 
   it('has no scenes for a project that does not validate', () => {
     expect(createOutcome(response({ project: { nope: true } })).scenes).toEqual([]);
+  });
+
+  it('counts the notes an update did not carry out; a create has none', () => {
+    const notApplied = [
+      { noteId: 'n-v1-story', partly: false, reason: 'No room.' },
+      { noteId: 'n-v1-frame-1', partly: true, reason: 'Half.' },
+    ];
+    const outcome = createOutcome(response({ mode: 'update', basedOn: 'v1', notApplied }));
+    expect(outcome.notApplied).toBe(2);
+    expect(outcome.mode).toBe('update');
+    expect(createOutcome(response()).notApplied).toBe(0);
   });
 });
 

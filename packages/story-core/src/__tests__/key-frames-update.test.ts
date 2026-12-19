@@ -1,0 +1,214 @@
+import { describe, expect, it } from 'vitest';
+import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '../fixtures/key-frames';
+import { assembleKeyFrames } from '../key-frames/assemble';
+import { compareKeyFrames, type KeyFramesSide } from '../key-frames/compare';
+import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
+
+type Json = Record<string, unknown>;
+
+const { parcel } = KEY_FRAMES_FIXTURES;
+const { request: FIXTURE_REQUEST, answer: FIXTURE_ANSWER } = KEY_FRAMES_UPDATE_FIXTURE;
+
+function sideOf(answer: unknown): KeyFramesSide {
+  const { project, sheet } = assembleKeyFrames(answer, parcel.segments, 'update');
+  if (project === null || sheet === null) throw new Error('The answer did not assemble.');
+  return { project, sheet };
+}
+
+const BASE = sideOf(parcel.answer);
+const SHEET = BASE.sheet;
+const note = (handle: string, scope: UpdateNote['scope'], target?: string, text = 'Change it.'): UpdateNote => ({ handle, scope, ...(target ? { target } : {}), text });
+const requestOf = (notes: UpdateNote[], approved: string[] = []): UpdateRequest => ({ notes, approved });
+
+describe('fixedInputOf', () => {
+  it('fixes the approved frames and the key visuals no note names, for the fixture', () => {
+    expect(fixedInputOf(SHEET, FIXTURE_REQUEST)).toEqual({ frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] });
+  });
+
+  it('fixes everything when there are no notes', () => {
+    expect(fixedInputOf(SHEET, requestOf([]))).toEqual({ frames: ['p1', 'p2', 'p3', 'p4'], approved: [], keyVisuals: ['warehouse', 'parcel'] });
+  });
+
+  it('frees every frame but the approved ones for a story note, and no key visual', () => {
+    expect(fixedInputOf(SHEET, requestOf([note('N1', 'story')], ['p3']))).toEqual({ frames: ['p3'], approved: ['p3'], keyVisuals: ['warehouse', 'parcel'] });
+  });
+
+  it('frees the frames of a noted scene', () => {
+    expect(fixedInputOf(SHEET, requestOf([note('N1', 'scene', 'delivery')])).frames).toEqual(['p1', 'p2']);
+  });
+
+  it('frees the frames a noted key visual is seen in', () => {
+    expect(fixedInputOf(SHEET, requestOf([note('N1', 'key-visual', 'warehouse')])).frames).toEqual(['p3', 'p4']);
+  });
+});
+
+describe('updateRequestFaults', () => {
+  it('has none for the fixture', () => {
+    expect(updateRequestFaults(SHEET, FIXTURE_REQUEST)).toEqual([]);
+  });
+
+  it('refuses a frame both approved and noted', () => {
+    expect(updateRequestFaults(SHEET, requestOf([note('N1', 'frame', 'p1')], ['p1']))).toEqual(['Key frame "p1" is approved and has a note: remove one of the two.']);
+  });
+
+  it('names targets and approved frames not in the storyboard', () => {
+    const request = requestOf([note('N1', 'frame', 'p9'), note('N2', 'scene', 'nowhere'), note('N3', 'key-visual', 'truck')], ['p7']);
+    expect(updateRequestFaults(SHEET, request)).toEqual([
+      'A note names key frame "p9", which is not in this storyboard.',
+      'A note names scene "nowhere", which is not in this storyboard.',
+      'A note names key visual "truck", which is not in this storyboard.',
+      'Key frame "p7" is approved but is not in this storyboard.',
+    ]);
+  });
+
+  it('refuses a request without notes', () => {
+    expect(updateRequestFaults(SHEET, requestOf([], ['p1']))).toEqual(['There are no notes to update from.']);
+  });
+});
+
+const HOW_TO_AND_ANSWER = [
+  'How to carry out the notes:',
+  '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed.',
+  '- A note on a scene may change the key frames of that scene that are not fixed. A note on the whole story may change every key frame that is not fixed.',
+  '- A note on a key visual changes its element, and so every key frame it is in. An element looks the same in every key frame, so an element seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
+  '- Keep the ids of the key frames, elements and key visuals you keep; a new key frame gets a new id.',
+  "- The words are the author's: every segment stays, exactly once, in order, in its scene.",
+  '- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.',
+  '',
+  'Answer with the whole storyboard as JSON, in the same shape as before, with one more field:',
+  '"notApplied": [{ "note": "N2", "partly": false, "reason": "…" }]',
+  'Use [] when every note was carried out.',
+];
+
+describe('keyFramesUpdateRequest', () => {
+  it('writes the request of the fixture', () => {
+    const text = keyFramesUpdateRequest(BASE, FIXTURE_REQUEST, fixedInputOf(SHEET, FIXTURE_REQUEST));
+    expect(text).toBe(
+      [
+        'Update the storyboard of your answer above. Carry out each note below and change nothing the notes do not ask for.',
+        '',
+        'Notes of the author:',
+        '- N1 · key frame "p3" (2.1 "To the door"): Show a truck instead of the house.',
+        '- N2 · key visual "parcel" (The parcel, element "parcel", in key frames 1.2, 2.1, 2.2): Make the parcel green.',
+        '',
+        'Fixed: return these exactly as in your answer above.',
+        '- Key frames: p1 (1.1, approved), p2 (1.2, approved). Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.',
+        '- Key visuals: warehouse. Same id, name, role and element, and the element looks the same.',
+        '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.',
+        '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it.',
+        '',
+        ...HOW_TO_AND_ANSWER,
+      ].join('\n'),
+    );
+  });
+
+  it('names a story and a scene note, says none when nothing is fixed, and puts a note on one line', () => {
+    const request = requestOf([note('N1', 'story', undefined, '  Calmer,\n  please. '), note('N2', 'scene', 'delivery', 'Faster.'), note('N3', 'key-visual', 'warehouse'), note('N4', 'key-visual', 'parcel')]);
+    const text = keyFramesUpdateRequest(BASE, request, fixedInputOf(SHEET, request));
+    expect(text).toContain('- N1 · the whole story: Calmer, please.\n- N2 · scene 2 "On the road" (key frames 2.1, 2.2): Faster.\n');
+    expect(text).toContain('Fixed: return these exactly as in your answer above.\n- Key frames: none.\n- Key visuals: none.\n- Your own icons');
+  });
+
+  it('marks only approved frames as approved', () => {
+    const request = requestOf([note('N1', 'frame', 'p4')], ['p1']);
+    expect(keyFramesUpdateRequest(BASE, request, fixedInputOf(SHEET, request))).toContain('- Key frames: p1 (1.1, approved), p2 (1.2), p3 (2.1). Same id');
+  });
+});
+
+describe('splitUpdateAnswer', () => {
+  it('takes notApplied off without changing the answer', () => {
+    const copy = JSON.parse(JSON.stringify(FIXTURE_ANSWER)) as Json;
+    const split = splitUpdateAnswer(FIXTURE_ANSWER, FIXTURE_REQUEST);
+    expect(FIXTURE_ANSWER).toEqual(copy);
+    expect('notApplied' in (split.answer as Json)).toBe(false);
+    expect(split.notApplied).toEqual([{ note: 'N2', partly: false, reason: 'The parcel is in the approved key frame 1.2, so its colour stays as it is.' }]);
+    expect(split.faults).toEqual([]);
+  });
+
+  it('reads partly null as false and a missing field as none', () => {
+    expect(splitUpdateAnswer({ ...parcel.answer, notApplied: [{ note: 'N1', partly: null, reason: 'No room.' }] }, FIXTURE_REQUEST).notApplied).toEqual([{ note: 'N1', partly: false, reason: 'No room.' }]);
+    expect(splitUpdateAnswer(parcel.answer, FIXTURE_REQUEST)).toEqual({ answer: parcel.answer, notApplied: [], faults: [] });
+  });
+
+  it('gives back a value that is no object as it is', () => {
+    expect(splitUpdateAnswer('text', FIXTURE_REQUEST)).toEqual({ answer: 'text', notApplied: [], faults: [] });
+  });
+
+  it('faults a list that is no list, entries that do not read, unknown and repeated handles', () => {
+    const shape = '"notApplied" is a list of { "note": "N1", "partly": false, "reason": "…" }, [] when every note was carried out.';
+    expect(splitUpdateAnswer({ ...parcel.answer, notApplied: 'none' }, FIXTURE_REQUEST).faults).toEqual([shape]);
+    const entries = [{ note: 'N1' }, { note: 'N1', partly: true }, { note: 'N9', reason: 'x' }, { note: 'N2', reason: 'a' }, { note: 'N2', reason: 'b' }, { note: 'N2', reason: 'c' }];
+    const split = splitUpdateAnswer({ ...parcel.answer, notApplied: entries }, FIXTURE_REQUEST);
+    expect(split.faults).toEqual([shape, '"notApplied" names "N9", which is no note.', '"notApplied" names "N2" twice.']);
+    expect(split.notApplied).toEqual([{ note: 'N2', partly: false, reason: 'a' }]);
+  });
+});
+
+describe('updateNoteFaults', () => {
+  const update = splitUpdateAnswer(FIXTURE_ANSWER, FIXTURE_REQUEST);
+  const UPDATED = sideOf(update.answer);
+
+  it('has none for the fixture, whose answer assembles without faults', () => {
+    expect(assembleKeyFrames(update.answer, parcel.segments, 'update').faults).toEqual([]);
+    expect(updateNoteFaults(BASE, compareKeyFrames(BASE, UPDATED), FIXTURE_REQUEST, update.notApplied)).toEqual([]);
+  });
+
+  it('says only that nothing changed when the base comes back with nothing listed', () => {
+    expect(updateNoteFaults(BASE, compareKeyFrames(BASE, sideOf(parcel.answer)), FIXTURE_REQUEST, [])).toEqual([
+      'Nothing changed. Carry out each note, or list it in "notApplied" with the reason.',
+    ]);
+  });
+
+  it('names a frame note whose frame came back the same and is not listed', () => {
+    const listed = [{ note: 'N2', partly: false, reason: 'Approved.' }];
+    expect(updateNoteFaults(BASE, compareKeyFrames(BASE, sideOf(parcel.answer)), FIXTURE_REQUEST, listed)).toEqual([
+      'Note N1 on key frame "p3" (2.1) is not carried out: the frame came back the same. Carry it out, or list N1 in "notApplied" with the reason.',
+    ]);
+  });
+
+  it('names a scene note whose frames all came back the same', () => {
+    const request = requestOf([note('N1', 'frame', 'p3'), note('N2', 'scene', 'warehouse')]);
+    expect(updateNoteFaults(BASE, compareKeyFrames(BASE, UPDATED), request, [])).toEqual([
+      'Note N2 on scene 1 is not carried out: its key frames came back the same. Carry it out, or list N2 in "notApplied" with the reason.',
+    ]);
+  });
+
+  it('names a key-visual note only when the key visual and its frames came back the same', () => {
+    const request = requestOf([note('N1', 'frame', 'p3'), note('N2', 'key-visual', 'warehouse')]);
+    expect(updateNoteFaults(BASE, compareKeyFrames(BASE, UPDATED), request, [])).toEqual([
+      'Note N2 on key visual "warehouse" is not carried out: it and its key frames came back the same. Carry it out, or list N2 in "notApplied" with the reason.',
+    ]);
+    const elements = (parcel.answer.elements as Json[]).map((element) => (element.id === 'warehouse' ? { ...element, tone: 'accent' } : element));
+    const recoloured = sideOf({ ...parcel.answer, elements });
+    expect(updateNoteFaults(BASE, compareKeyFrames(BASE, recoloured), requestOf([note('N1', 'key-visual', 'warehouse')]), [])).toEqual([]);
+  });
+});
+
+describe('ignoredNotes and keyFramesChanged', () => {
+  const update = splitUpdateAnswer(FIXTURE_ANSWER, FIXTURE_REQUEST);
+  const UPDATED = sideOf(update.answer);
+
+  it('gives the handles of the notes it faults, in note order', () => {
+    const request = requestOf([note('N1', 'frame', 'p3'), note('N2', 'scene', 'warehouse'), note('N3', 'key-visual', 'warehouse')]);
+    const ignored = ignoredNotes(BASE, compareKeyFrames(BASE, UPDATED), request, []);
+    expect(ignored.handles).toEqual(['N2', 'N3']);
+    expect(ignored.faults).toEqual(updateNoteFaults(BASE, compareKeyFrames(BASE, UPDATED), request, []));
+  });
+
+  it('names no handle for "nothing changed", and none for a listed note', () => {
+    expect(ignoredNotes(BASE, compareKeyFrames(BASE, sideOf(parcel.answer)), FIXTURE_REQUEST, []).handles).toEqual([]);
+    expect(ignoredNotes(BASE, compareKeyFrames(BASE, UPDATED), FIXTURE_REQUEST, update.notApplied)).toEqual({ faults: [], handles: [] });
+  });
+
+  it('counts a hint that changed as a change that carries out a frame note', () => {
+    const snapshots = (parcel.answer.snapshots as Json[]).map((snapshot) => (snapshot.id === 'p3' ? { ...snapshot, hint: { moves: ['cut'], text: 'We cut straight to the door.', keeps: [] } } : snapshot));
+    const comparison = compareKeyFrames(BASE, sideOf({ ...parcel.answer, snapshots }));
+    expect(keyFramesChanged(comparison)).toBe(true);
+    expect(ignoredNotes(BASE, comparison, requestOf([note('N1', 'frame', 'p3', 'Cut straight to the door.')]), [])).toEqual({ faults: [], handles: [] });
+  });
+
+  it('tells a changed answer from the base again', () => {
+    expect(keyFramesChanged(compareKeyFrames(BASE, UPDATED))).toBe(true);
+    expect(keyFramesChanged(compareKeyFrames(BASE, sideOf(parcel.answer)))).toBe(false);
+  });
+});

@@ -30,8 +30,8 @@ export interface KeyFramesSheet {
   rows: KeyFrameRow[];
 }
 
-/** An element is seen above this opacity (as `areas/move-timing.ts`). */
-const SEEN_OPACITY = 0.01;
+/** An element is seen above this opacity (as `areas/move-timing.ts`); also what `compare.ts` counts as seen. */
+export const SEEN_OPACITY = 0.01;
 
 /** The rows of the sheet: scenes in `story.sceneIds` order, then each scene's beats. */
 function sheetRows(project: Project, hints: KeyFramesRead['hints']): KeyFrameRow[] {

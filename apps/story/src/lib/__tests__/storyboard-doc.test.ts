@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AGENT_MODES,
   DEFAULT_STORYBOARD_SETTINGS,
   guideRequestOf,
   newStoryboard,
@@ -98,8 +99,8 @@ describe('storyboardDocSchema', () => {
 
 describe('storyboardEditSchema and newVersionSchema', () => {
   it('take what PUT may change and nothing else', () => {
-    const { name, settings, scenes, notes } = base();
-    const edit = { name, settings, scenes, notes };
+    const { name, settings, scenes, notes, approvals } = base();
+    const edit = { name, settings, scenes, notes, approvals };
     expect(storyboardEditSchema.safeParse(edit).success).toBe(true);
     expect(storyboardEditSchema.safeParse({ ...edit, currentVersionId: null }).success).toBe(false);
     expect(storyboardEditSchema.safeParse({ ...edit, versions: [] }).success).toBe(false);
@@ -112,6 +113,56 @@ describe('storyboardEditSchema and newVersionSchema', () => {
     expect(newVersionSchema.safeParse({ ...body, answer: '{' }).success).toBe(false);
     expect(newVersionSchema.safeParse({ ...body, mode: 'update' }).success).toBe(false);
     expect(newVersionSchema.safeParse({ ...body, mode: 'update', basedOn: 'v1' }).success).toBe(true);
+  });
+});
+
+describe('approvals, update records and limits', () => {
+  const at = NOW.toISOString();
+  const approval = (versionId: string, frameId: string) => ({ versionId, frameId, at });
+  const note = (id: string) => ({ id, scope: 'frame' as const, target: 'p3', versionId: 'v1', text: 'Bigger.', at });
+  const update = (notApplied: { noteId: string; partly: boolean; reason: string }[] = []) => ({
+    notes: [note('n-v1-frame-abc')],
+    fixed: { frames: ['p1', 'p2'], approved: ['p1'], keyVisuals: ['warehouse'] },
+    notApplied,
+  });
+  const withVersions = (...versions: StoryboardVersion[]): StoryboardDoc => ({ ...base(), versions, currentVersionId: versions.at(-1)?.id ?? null });
+
+  it('reads a document written before approvals with approvals []', () => {
+    const old = Object.fromEntries(Object.entries(base()).filter(([key]) => key !== 'approvals'));
+    const parsed = storyboardDocSchema.safeParse(old);
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.approvals).toEqual([]);
+  });
+
+  it('refuses an edit without approvals', () => {
+    const { name, settings, scenes, notes } = base();
+    expect(storyboardEditSchema.safeParse({ name, settings, scenes, notes }).success).toBe(false);
+  });
+
+  it('refuses two approvals of the same version and frame, and a bad version id', () => {
+    expect(storyboardDocSchema.safeParse({ ...base(), approvals: [approval('v1', 'p1'), approval('v2', 'p1')] }).success).toBe(true);
+    expect(refuses({ ...base(), approvals: [approval('v1', 'p1'), approval('v1', 'p1')] })).toBe(true);
+    expect(refuses({ ...base(), approvals: [approval('x1', 'p1')] })).toBe(true);
+  });
+
+  it('keeps an update record only on an update, whose notes not applied are among its notes', () => {
+    expect(refuses(withVersions(version('v1', { update: update() })))).toBe(true);
+    expect(refuses(withVersions(version('v1'), version('v2', { mode: 'update', basedOn: 'v1', update: update([{ noteId: 'n-other', partly: false, reason: 'No.' }]) })))).toBe(true);
+    expect(storyboardDocSchema.safeParse(withVersions(version('v1'), version('v2', { mode: 'update', basedOn: 'v1', update: update([{ noteId: 'n-v1-frame-abc', partly: true, reason: 'Half.' }]) }))).success).toBe(true);
+    expect(storyboardDocSchema.safeParse(withVersions(version('v1'), version('v2', { mode: 'update', basedOn: 'v1' }))).success).toBe(true);
+    const body = { mode: 'storyboard', input, answer: '{}', project: null, costUsd: null, seconds: 1 };
+    expect(newVersionSchema.safeParse({ ...body, update: update() }).success).toBe(false);
+    expect(newVersionSchema.safeParse({ ...body, mode: 'update', basedOn: 'v1', update: update() }).success).toBe(true);
+  });
+
+  it('takes 2000 notes and refuses 2001', () => {
+    const notes = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `n-${index}`, scope: 'story' as const, versionId: 'v1', text: 'T', at }));
+    expect(storyboardDocSchema.safeParse({ ...base(), notes: notes(2000) }).success).toBe(true);
+    expect(refuses({ ...base(), notes: notes(2001) })).toBe(true);
+  });
+
+  it('names the run modes of the agent route', () => {
+    expect(AGENT_MODES).toEqual(['key-frames', 'animated', 'update']);
   });
 });
 

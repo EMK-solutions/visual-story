@@ -28,7 +28,8 @@ export function CreateStep({ doc, estimates, run }: CreateStepProps) {
   const isBusy = state.kind === 'saving' || state.kind === 'asking';
   const isDisabled = estimates.status === 'loading' || isBusy || problem !== null;
   const mode = state.kind === 'idle' ? 'key-frames' : state.mode;
-  const seconds = estimates.status === 'ready' ? (estimates.answer.estimates?.[mode].seconds?.one ?? null) : null;
+  // An update has no estimate yet.
+  const seconds = estimates.status === 'ready' && mode !== 'update' ? (estimates.answer.estimates?.[mode].seconds?.one ?? null) : null;
 
   return (
     <div className="space-y-4">

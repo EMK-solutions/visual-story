@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, configure, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { newStoryboard } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
 
 // The autosave waits 800 ms before it saves.
 configure({ asyncUtilTimeout: 5_000 });
@@ -150,4 +151,47 @@ describe('the Storyboard studio', () => {
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('All changes saved'));
     expect(api.calls.filter((call) => call.method === 'PUT')).toHaveLength(2);
   });
+});
+
+describe('notes and approvals at step 4', () => {
+  it('saves an approval and a frame note in one PUT after the autosave wait, without the current version', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    const api = fakeApi({
+      [GET]: () => jsonResponse({ doc: parcelDoc() }),
+      [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+      [`${GET}/versions/v1`]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+      [PUT]: (init) => jsonResponse({ doc: { ...parcelDoc(), ...(JSON.parse(String(init?.body)) as object) } }),
+    });
+    const user = userEvent.setup();
+    show(DOC_ID, 4);
+    const first = (await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).querySelector<HTMLElement>('[data-snapshot-id="p1"]') as HTMLElement;
+    await user.click(within(first).getByRole('button', { name: 'Approve' }));
+    const second = document.querySelector<HTMLElement>('[data-snapshot-id="p2"]') as HTMLElement;
+    await user.click(within(second).getByRole('button', { name: 'Note' }));
+    await user.type(screen.getByRole('textbox', { name: 'Note on frame 1.2' }), 'Bigger');
+    await waitFor(() => expect(api.calls.some((call) => call.method === 'PUT')).toBe(true));
+    await waitFor(() => expect(screen.getByText('All changes saved')).toBeTruthy());
+    const puts = api.calls.filter((call) => call.method === 'PUT');
+    expect(puts).toHaveLength(1);
+    const body = puts[0]?.body as Record<string, unknown>;
+    expect(body.approvals).toEqual([{ versionId: 'v1', frameId: 'p1', at: expect.any(String) }]);
+    expect(body.notes).toEqual([expect.objectContaining({ scope: 'frame', target: 'p2', versionId: 'v1', text: 'Bigger' })]);
+    expect('currentVersionId' in body).toBe(false);
+  }, 15_000);
+
+  it('sends nothing for blank text in an empty note box', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    const api = fakeApi({
+      [GET]: () => jsonResponse({ doc: parcelDoc() }),
+      [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+      [`${GET}/versions/v1`]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+      [PUT]: (init) => jsonResponse({ doc: { ...parcelDoc(), ...(JSON.parse(String(init?.body)) as object) } }),
+    });
+    const user = userEvent.setup();
+    show(DOC_ID, 4);
+    await user.type(await screen.findByRole('textbox', { name: 'Note on the story' }), '   ');
+    await new Promise((resolve) => setTimeout(resolve, 1_200));
+    expect(api.calls.filter((call) => call.method === 'PUT')).toHaveLength(0);
+    expect(screen.queryByText('Saving…')).toBeNull();
+  }, 15_000);
 });

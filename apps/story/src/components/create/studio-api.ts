@@ -5,13 +5,16 @@ import { PACE_IDS, STYLE_IDS, type GuidePreset, type PacePresetId, type StylePre
 import { EXAMPLE_ID, type StoryboardExample, type StoryboardExampleText } from '@/lib/storyboard-examples';
 import { estimateAnswerSchema, type EstimateAnswer } from '@/lib/storyboard-estimate';
 import {
+  AGENT_MODES,
   storyboardDocSchema,
   storyboardVersionSchema,
+  type AgentMode,
   type StoryboardDoc,
   type StoryboardEdit,
   type StoryboardMode,
   type StoryboardSummary,
   type StoryboardVersion,
+  type VersionNotApplied,
 } from '@/lib/storyboard-doc';
 
 /** Browser calls of the Storyboard studio to `/api/storyboards`. */
@@ -88,6 +91,22 @@ async function errorText(response: Response, fallback: string): Promise<string> 
   return typeof data.error === 'string' ? data.error : fallback;
 }
 
+/** POST /api/storyboards/<id>/restore with exactly `{ versionId }`: the server's document with that version current. Throws the route's sentence. */
+export async function restoreStoryboardVersion(id: string, versionId: string): Promise<StoryboardDoc> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/storyboards/${encodeURIComponent(id)}/restore`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ versionId }),
+      cache: 'no-store',
+    });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  return docOf(await json<unknown>(response), NOT_READ);
+}
+
 /** Never throws. */
 export async function saveStoryboard(id: string, edit: StoryboardEdit, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
   const body = JSON.stringify(edit);
@@ -138,7 +157,11 @@ export interface CreateAttempt {
 export interface CreateResponse {
   ok: boolean;
   done: boolean;
-  mode: StoryboardMode;
+  mode: AgentMode;
+  /** An update: the version it started from. */
+  basedOn?: string;
+  /** An update: the notes of the built round that were not carried out, by note id; [] otherwise. */
+  notApplied: VersionNotApplied[];
   attempts: CreateAttempt[];
   /** The built round's project as sent; checked with `validateProject` where it is used. */
   project: unknown;
@@ -156,11 +179,14 @@ export interface VersionAnswer {
 }
 
 const attemptSchema = z.object({ seconds: z.number(), answerChars: z.number(), faults: z.array(z.string()) });
+const notAppliedSchema = z.object({ noteId: z.string(), partly: z.boolean(), reason: z.string() });
 
 export const createResponseSchema: z.ZodType<CreateResponse> = z.object({
   ok: z.boolean(),
   done: z.boolean(),
-  mode: z.enum(['key-frames', 'animated']),
+  mode: z.enum(AGENT_MODES),
+  basedOn: z.string().optional(),
+  notApplied: z.array(notAppliedSchema).default([]),
   attempts: z.array(attemptSchema),
   project: z.unknown(),
   projectAttempt: z.number().nullable(),
@@ -188,14 +214,13 @@ export async function fetchEstimates(id: string): Promise<EstimateAnswer> {
   return answer.data;
 }
 
-/** POST /api/storyboard-agent with exactly `{ mode, storyboardId: id }`. */
-export async function createVersion(id: string, mode: StoryboardMode): Promise<CreateResponse> {
+async function askAgent(body: Record<string, string>): Promise<CreateResponse> {
   let response: Response;
   try {
     response = await fetch('/api/storyboard-agent', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ mode, storyboardId: id }),
+      body: JSON.stringify(body),
       cache: 'no-store',
     });
   } catch {
@@ -204,6 +229,16 @@ export async function createVersion(id: string, mode: StoryboardMode): Promise<C
   const answer = createResponseSchema.safeParse(await json<unknown>(response));
   if (!answer.success) throw new Error('The answer of the run could not be read.');
   return answer.data;
+}
+
+/** POST /api/storyboard-agent with exactly `{ mode, storyboardId: id }`. */
+export function createVersion(id: string, mode: StoryboardMode): Promise<CreateResponse> {
+  return askAgent({ mode, storyboardId: id });
+}
+
+/** *Update storyboard*: POST /api/storyboard-agent with exactly `{ mode: 'update', storyboardId: id, basedOn }`. */
+export function updateVersion(id: string, basedOn: string): Promise<CreateResponse> {
+  return askAgent({ mode: 'update', storyboardId: id, basedOn });
 }
 
 /** GET /api/storyboards/<id>/versions/<v>; the project is checked with `validateProject`. */

@@ -1,5 +1,6 @@
 'use client';
 
+import type { StoryboardNote } from '@/lib/storyboard-doc';
 import { roundEstimateSeconds } from '@/lib/storyboard-estimate';
 import { attemptLines, formatElapsed, sceneLabel, type CreateOutcome } from './create-outcome';
 import type { CreateRunState } from './use-create-run';
@@ -12,9 +13,11 @@ export interface CreateProgressProps {
   /** About how long one answer takes, when known. */
   estimateSeconds: number | null;
   onHide?: () => void;
+  /** The doc's notes: a stopped update names each note it lists by its text. */
+  notes?: readonly StoryboardNote[];
 }
 
-const MODE_WORDS = { 'key-frames': 'storyboard', animated: 'animated draft' } as const;
+const MODE_WORDS = { 'key-frames': 'storyboard', animated: 'animated draft', update: 'updated storyboard' } as const;
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
 function Asking({ mode, startedAt, sceneTitles, estimateSeconds }: { mode: keyof typeof MODE_WORDS; startedAt: number; sceneTitles: string[]; estimateSeconds: number | null }) {
@@ -37,7 +40,23 @@ function Asking({ mode, startedAt, sceneTitles, estimateSeconds }: { mode: keyof
   );
 }
 
-function Result({ outcome }: { outcome: CreateOutcome }) {
+/** The notes of an update that stopped with nothing kept, each with the model's reason. */
+function Unapplied({ outcome, notes }: { outcome: CreateOutcome; notes: readonly StoryboardNote[] }) {
+  return (
+    <ul aria-label="Notes not applied" className="space-y-0.5 text-slate-700">
+      {outcome.unapplied.map((entry) => {
+        const text = notes.find((note) => note.id === entry.noteId)?.text;
+        return (
+          <li key={entry.noteId}>
+            {text === undefined ? 'A note' : `“${text}”`}: {entry.partly ? 'Partly applied' : 'Not applied'}: {entry.reason}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Result({ outcome, notes = [] }: { outcome: CreateOutcome; notes?: readonly StoryboardNote[] }) {
   const { faultsLeft } = outcome;
   return (
     <>
@@ -60,6 +79,10 @@ function Result({ outcome }: { outcome: CreateOutcome }) {
           Kept as version {outcome.versionId} · {Math.round(outcome.seconds)} s{outcome.costUsd === null ? '' : ` · $${outcome.costUsd.toFixed(2)}`}
         </p>
       )}
+      {outcome.unapplied.length > 0 && <Unapplied outcome={outcome} notes={notes} />}
+      {outcome.versionId !== null && outcome.notApplied > 0 && (
+        <p className="text-amber-800">{plural(outcome.notApplied, 'note', 'notes')} not applied: see the notes of this update.</p>
+      )}
       {faultsLeft.count > 0 && outcome.problem === null && (
         <div className="text-amber-800">
           <p>{plural(faultsLeft.count, 'fault', 'faults')} left in it:</p>
@@ -74,10 +97,10 @@ function Result({ outcome }: { outcome: CreateOutcome }) {
   );
 }
 
-function Failure({ message, outcome }: { message: string; outcome: CreateOutcome | null }) {
+function Failure({ message, outcome, notes }: { message: string; outcome: CreateOutcome | null; notes?: readonly StoryboardNote[] }) {
   return (
     <>
-      {outcome !== null && <Result outcome={outcome} />}
+      {outcome !== null && <Result outcome={outcome} notes={notes} />}
       <p role="alert" className="whitespace-pre-line text-amber-800">
         {message}
       </p>
@@ -86,11 +109,11 @@ function Failure({ message, outcome }: { message: string; outcome: CreateOutcome
 }
 
 function body(props: CreateProgressProps): React.ReactNode {
-  const { state, sceneTitles, estimateSeconds } = props;
+  const { state, sceneTitles, estimateSeconds, notes } = props;
   if (state.kind === 'saving') return <p>Saving your changes…</p>;
   if (state.kind === 'asking') return <Asking mode={state.mode} startedAt={state.startedAt} sceneTitles={sceneTitles} estimateSeconds={estimateSeconds} />;
-  if (state.kind === 'done') return <Result outcome={state.outcome} />;
-  if (state.kind === 'failed') return <Failure message={state.message} outcome={state.outcome} />;
+  if (state.kind === 'done') return <Result outcome={state.outcome} notes={notes} />;
+  if (state.kind === 'failed') return <Failure message={state.message} outcome={state.outcome} notes={notes} />;
   return null;
 }
 
