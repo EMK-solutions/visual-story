@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Project } from '@visual-flow/story-core';
+import { readVersion } from '@/components/create/studio-api';
 import { Stage } from '../../Stage';
 import { fetchVersion } from './gallery-api';
 
@@ -13,28 +14,40 @@ const fontsReady = (): Promise<unknown> => ('fonts' in document ? document.fonts
 
 const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
 
+/** Where the still's version comes from: a gallery version or a storyboard version of the studio. */
+export type StillSource = { kind: 'gallery'; patternId: string; versionId: string } | { kind: 'storyboard'; storyboardId: string; versionId: string };
+
 interface Props {
-  patternId: string;
-  versionId: string;
+  source: StillSource;
   timeSeconds: number;
 }
 
+/** The project of the version; a storyboard version without a project rejects with `This version has no project.` */
+async function loadProject(kind: StillSource['kind'], ownerId: string, versionId: string): Promise<Project> {
+  if (kind === 'gallery') return (await fetchVersion(ownerId, versionId)).project;
+  const read = await readVersion(ownerId, versionId);
+  if (!read.project) throw new Error('This version has no project.');
+  return read.project;
+}
+
 /** One still of a version at 1920 x 1080 and nothing else; `data-ready="true"` appears once it is drawn. */
-export function JudgeStill({ patternId, versionId, timeSeconds }: Props) {
+export function JudgeStill({ source, timeSeconds }: Props) {
+  const { kind, versionId } = source;
+  const ownerId = source.kind === 'gallery' ? source.patternId : source.storyboardId;
   const [project, setProject] = useState<Project | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
-    fetchVersion(patternId, versionId).then(
-      (answer) => isCurrent && setProject(answer.project),
+    loadProject(kind, ownerId, versionId).then(
+      (loaded) => isCurrent && setProject(loaded),
       (error: unknown) => isCurrent && setProblem(error instanceof Error ? error.message : 'The version could not be loaded.'),
     );
     return () => {
       isCurrent = false;
     };
-  }, [patternId, versionId]);
+  }, [kind, ownerId, versionId]);
 
   useEffect(() => {
     if (!project) return undefined;

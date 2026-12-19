@@ -170,7 +170,7 @@ Steps:
 
 ### P5 — Feedback, update and versions
 
-- Status: in review
+- Status: done (#84)
 - Phase file: `P5-feedback-update.md`
 - Delivery: branch `feat/storyboard-studio-p5`, PR "feat(story): storyboard notes and update (SB P5)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -187,17 +187,21 @@ Steps:
 
 ### P6 — Test round and status
 
-- Status: todo
+- Status: in progress
 - Phase file: `P6-test-round.md`
-- Delivery: branch `feat/storyboard-studio-p6`, PR "docs(story): storyboard studio test round (SB P6)"
+- Delivery: branch `feat/storyboard-studio-p6`, PR "feat(story): storyboard studio test round (SB P6)"
 - Detail: needed · Review: verify-only · Implementer: sonnet
 - Blocking questions:
   1. Budget and set. Recommended: six business stories × (key frames, one update with notes, animated draft) on GPT-6.2 Sol, judged with `judge-run`; about USD 3.
 
 Steps:
-- P6.1 Run the set through the studio's route (runner), cost and time per mode; fill `ESTIMATE_BASIS['key-frames']` from the measured runs; run one update with notes outside the UI (route `mode: 'update'`) and log its cost and time
-- P6.2 Report in `test-plans/storyboard-studio-round1.md`: key frames vs one-pass (cost, time, judge scores, key-visual consistency), update applied or not
-- P6.3 Doc status, roadmap, Feature map
+- P6.1 The judge on a storyboard version (`/api/judge` with `{ storyboardId, versionId }`, still page with `?storyboard=&version=`)
+- P6.2 Round brief (six business stories, scenes, fixed notes) and the spending guard (`lib/server/storyboard-round.ts`: ledger, USD 3 cap with reserves per step)
+- P6.3 Round tables (`lib/server/storyboard-round-report.ts`)
+- P6.4 Runner `scripts/storyboard-round.ts` and a free dry run (`run: 'prompt'`)
+- P6.5 The paid round (only paid step, capped at USD 3); fill `ESTIMATE_BASIS['key-frames']` from the measured medians
+- P6.6 Report `test-plans/storyboard-studio-round1.md` with criteria R1–R6 and *Changes since the approved plan*
+- P6.7 Doc status, roadmap, Feature map, ADR-010 status
 
 ## Open questions
 
@@ -236,6 +240,9 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P5 started on `feat/storyboard-studio-p5` in the plan worktree; planner writing the phase file
 - 2026-12-19 · P5 phase file approved with its deviations (seven steps; notes and approvals per version; route mode `update`; strict fixed input: only frames named by a note may change, decided by the product owner; an update that still breaks fixed frames after three answers is not kept; same words as the base; no update of animated drafts; no estimate for updates until P6; Restore without confirm)
 - 2026-12-19 · P5 in review: steps ac3a42b, f145381, d63ae2d, 3fee2ee, e4124de, 9c72243, c7d77e2 (walk-through by the lead found a dev bug since P3: blank scene notes stopped versions from saving; fixed); opus review: round 1 no blocking, two plan findings decided by the product owner (own icons and palette in the fixed check; ignored notes shown not applied) + nits, fixed 0424888; round 2 three blocking (order check, hint-only updates, engine-numbered ids) + plan (no-op update stops and shows reasons) + card warning only with a note, fixed 06718ca; round 3 no blocking, plan (toneless elements coloured by position: tone at key-frames assembly, by the product owner's standing instruction to take recommendations) + nits, fixed eeedf3e; round 4 three small gaps (plates, drawing tones, numbers advice), fixed 34eb9e9
+- 2026-12-19 · P5 done: PR #84 squash-merged (8a1f82d) after green CI
+- 2026-12-19 · P6 started on `feat/storyboard-studio-p6`; budget about USD 3 (the plan's recommendation, taken under the product owner's standing instruction); planner writing the phase file
+- 2026-12-19 · P6 phase file approved with its deviations under the standing instruction (seven steps; judge reads storyboard versions; business-set runner; update cost reported, not estimated in code; ADR-010 status follows the round; AC-SB-003-6 proposed by the implementer, confirmed by the lead); planner expects AC-SB-003-5 ("at most a third of the cost") to fail: prompts are about the same size, so a storyboard saves only output tokens
 
 ## Verification
 

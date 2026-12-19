@@ -1,7 +1,14 @@
-import { JudgeStill } from '@/components/lab/gallery/JudgeStill';
+import { JudgeStill, type StillSource } from '@/components/lab/gallery/JudgeStill';
 
-/** One still of a gallery version at 1920 x 1080, with no other page furniture: what the judge's camera draws. `?pattern=&version=&t=`. */
-export default async function StillRoute({ searchParams }: { searchParams: Promise<{ pattern?: string; version?: string; t?: string }> }) {
-  const { pattern, version, t } = await searchParams;
-  return <JudgeStill patternId={pattern ?? ''} versionId={version ?? ''} timeSeconds={Number(t ?? '0') || 0} />;
+type StillParams = { pattern?: string; storyboard?: string; version?: string; t?: string };
+
+/**
+ * One still at 1920 x 1080, with no other page furniture: what the judge's camera draws. A gallery version:
+ * `?pattern=&version=&t=`; a storyboard version of the studio: `?storyboard=&version=&t=`.
+ */
+export default async function StillRoute({ searchParams }: { searchParams: Promise<StillParams> }) {
+  const { pattern, storyboard, version, t } = await searchParams;
+  const versionId = version ?? '';
+  const source: StillSource = storyboard ? { kind: 'storyboard', storyboardId: storyboard, versionId } : { kind: 'gallery', patternId: pattern ?? '', versionId };
+  return <JudgeStill source={source} timeSeconds={Number(t ?? '0') || 0} />;
 }
