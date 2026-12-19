@@ -369,7 +369,7 @@ Key-visual lines: `<name> changed`, `<name> is new`, `<name> is gone` (name from
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass; P4's `review-step.test.ts` passes unchanged. By hand (P5.7 walks it): notes and approvals survive a reload.
 - Parallel: no
 
-### [ ] P5.3 The update in the engine: compare, fixed input, request, `notApplied`
+### [x] P5.3 The update in the engine: compare, fixed input, request, `notApplied`
 
 - Files:
   - `packages/story-core/src/key-frames/compare.ts` (create): Design § The engine, `compare.ts`.

@@ -1,4 +1,5 @@
 import type { FreeSegment } from '../free/faults';
+import type { UpdateRequest } from '../key-frames/update';
 import type { SceneNote } from '../voice/scene-notes';
 
 /**
@@ -144,3 +145,45 @@ const SHOPS: KeyFramesFixture = {
 
 /** The storyboard examples: `parcel` (areas, two scenes) and `shops` (free pictures with cameras). Each assembles without faults. */
 export const KEY_FRAMES_FIXTURES: Readonly<Record<'parcel' | 'shops', KeyFramesFixture>> = { parcel: PARCEL, shops: SHOPS };
+
+/** An update of a storyboard (SB P5): the base fixture, the author's notes and approvals, and the model's answer. */
+export interface KeyFramesUpdateFixture {
+  base: KeyFramesFixture;
+  request: UpdateRequest;
+  /** The update answer, as `parseAnswer` gives it, with its `notApplied` field. */
+  answer: Record<string, unknown>;
+}
+
+/** The parcel answer with the house replaced by a truck in p3; N2 (a green parcel) is not applied: the parcel is in the approved frame p2. */
+function parcelUpdateAnswer(): Record<string, unknown> {
+  const answer = PARCEL.answer;
+  const elements = (answer.elements as Array<Record<string, unknown>>).map((element) => (element.id === 'house' ? icon('truck', 'truck', 'primary') : element));
+  const snapshots = (answer.snapshots as Array<Record<string, unknown>>).map((snapshot) =>
+    snapshot.id === 'p3'
+      ? {
+          ...snapshot,
+          contents: row(['parcel', 'truck']),
+          hint: { ...(snapshot.hint as Record<string, unknown>), text: "The parcel goes on while a truck takes the warehouse's place." },
+        }
+      : snapshot,
+  );
+  return {
+    ...answer,
+    elements,
+    snapshots,
+    notApplied: [{ note: 'N2', partly: false, reason: 'The parcel is in the approved key frame 1.2, so its colour stays as it is.' }],
+  };
+}
+
+/** An update of `parcel`: a note on p3 (a truck), a note on the parcel (green), p1 and p2 approved. Fixed: p1, p2 (approved), the warehouse. */
+export const KEY_FRAMES_UPDATE_FIXTURE: KeyFramesUpdateFixture = {
+  base: PARCEL,
+  request: {
+    notes: [
+      { handle: 'N1', scope: 'frame', target: 'p3', text: 'Show a truck instead of the house.' },
+      { handle: 'N2', scope: 'key-visual', target: 'parcel', text: 'Make the parcel green.' },
+    ],
+    approved: ['p1', 'p2'],
+  },
+  answer: parcelUpdateAnswer(),
+};

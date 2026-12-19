@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { KEY_FRAMES_FIXTURES } from '../fixtures/key-frames';
+import * as storyCore from '../index';
+import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '../fixtures/key-frames';
+import { assembleKeyFrames } from '../key-frames/assemble';
+import { compareKeyFrames, fixedFrameFaults } from '../key-frames/compare';
 import { moveCombinationFaults, type HintMove } from '../key-frames/types';
+import { fixedInputOf, splitUpdateAnswer, updateNoteFaults, updateRequestFaults } from '../key-frames/update';
 
 type Json = Record<string, unknown>;
 
@@ -39,5 +43,29 @@ describe('KEY_FRAMES_FIXTURES', () => {
     for (const fixture of Object.values(KEY_FRAMES_FIXTURES)) {
       for (const moves of hintMoves(fixture.answer)) expect(moveCombinationFaults('x', moves)).toEqual([]);
     }
+  });
+});
+
+describe('KEY_FRAMES_UPDATE_FIXTURE', () => {
+  const { base, request, answer } = KEY_FRAMES_UPDATE_FIXTURE;
+
+  it('is exported from the package index, on the parcel fixture', () => {
+    expect(storyCore.KEY_FRAMES_UPDATE_FIXTURE).toBe(KEY_FRAMES_UPDATE_FIXTURE);
+    expect(base).toBe(KEY_FRAMES_FIXTURES.parcel);
+  });
+
+  it('passes the update checks: request, fixed input, notApplied and notes', () => {
+    const before = assembleKeyFrames(base.answer, base.segments, 'base');
+    const split = splitUpdateAnswer(answer, request);
+    const after = assembleKeyFrames(split.answer, base.segments, 'update');
+    if (before.project === null || before.sheet === null || after.project === null || after.sheet === null) throw new Error('The fixture did not assemble.');
+    const baseSide = { project: before.project, sheet: before.sheet };
+    const afterSide = { project: after.project, sheet: after.sheet };
+    const fixed = fixedInputOf(before.sheet, request);
+    expect(updateRequestFaults(before.sheet, request)).toEqual([]);
+    expect(fixed).toEqual({ frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] });
+    expect([split.faults, after.faults, fixedFrameFaults(baseSide, afterSide, fixed)]).toEqual([[], [], []]);
+    expect(updateNoteFaults(baseSide, compareKeyFrames(baseSide, afterSide), request, split.notApplied)).toEqual([]);
+    expect(split.notApplied.map((entry) => entry.note)).toEqual(['N2']);
   });
 });
