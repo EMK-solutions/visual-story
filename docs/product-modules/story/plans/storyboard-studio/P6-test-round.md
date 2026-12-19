@@ -487,7 +487,7 @@ Key implementation changes:
 - Acceptance: every number in the report comes from `summary.md`, `summary.json` or `round.json` (no retyped table); the criteria section names pass or fail for each of R1 to R6; the lead confirms R4 in the review (verify-only) and may edit that line in this commit before it is made. `pnpm check` passes.
 - Parallel: no
 
-### [ ] P6.7 Statuses, docs and Feature map
+### [x] P6.7 Statuses, docs and Feature map
 - Files (docs only; the outcomes depend on the criteria, § Pass criteria and § What happens on a fail):
   - `docs/product-modules/story/storyboard-studio.md`: US-SB-003 `Done` when R1, R2 and R4 pass (each AC-SB-003-5 and -6 line names the report as its check), else stays `InProgress` with a line under its table linking the report's failed criteria; *Why this flow* 2: "about a fifth" replaced by the measured ratio, with the report linked; Step 3 *Estimates*: key frames measured on the round (values, date) instead of "not measured until the first storyboard (or the P6 test round)"; *Code* table: rows *Judge of a storyboard version (P6)* (`lib/judge-types.ts`, `app/api/judge/`, `app/lab/gallery/still/`, `components/lab/gallery/JudgeStill.tsx`) and *Test round (P6)* (`lib/server/storyboard-round.ts`, `storyboard-round-report.ts`, `scripts/storyboard-round.ts`, `round-judge.ts`, `scripts/briefs/storyboard-round1.json`, the report); the header Status `Done` when every user story is `Done`.
   - `docs/product-modules/story/README.md`: the Storyboard studio row's Status follows the product doc.

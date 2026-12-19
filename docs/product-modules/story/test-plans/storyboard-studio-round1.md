@@ -191,11 +191,11 @@ The round's rule (P6 § Pass criteria): criteria are evaluated on the stories wh
 | R1 | AC-SB-003-1 to 4 on real answers: every *Create storyboard* kept a version, at least 5 of 6 with no faults left | **no verdict** | 5 of 5 run kept a version; 4 of 5 with no faults left (`hiring-steps` kept one: the bottom 24% of its first frame empty); `order-to-cash` not run, so "every story" and "5 of 6" are open |
 | R2 | AC-SB-003-5: storyboards' total ≤ a third of the animated drafts', and 5 of 6 stories ≤ a third | **fail** (decided: 3 stories already above a third, so 5 of 6 cannot be reached) | total $0.83 against $0.73, ratio **1.14**; per story 0.84, 1.06, 2.93; 0 of 3 at or under a third |
 | R3 | "a reviewable storyboard in about a minute": median *Create storyboard* run ≤ 90 s | **fail** (decided: all five runs took 160 s or more) | median **181.8 s** over 5 runs (160.4 to 305.2 s) |
-| R4 | AC-SB-003-6 (eye): the hints say what moves and what stays, in line with the words, for 5 of 6 | **no verdict**; proposed pass for 5 of 5 kept storyboards (below) | `order-to-cash` has no storyboard; if the lead confirms the five, 5 of 6 is met |
+| R4 | AC-SB-003-6 (eye): the hints say what moves and what stays, in line with the words, for 5 of 6 | **no verdict**; pass for 5 of 5 kept storyboards (below), confirmed by the lead, 2026-12-19, from the report's evidence | `order-to-cash` has no storyboard; with the five confirmed, 5 of 6 is met (`hiring-steps` on the sheet only) |
 | R5 | The update: 4 of 6 kept with the frame note applied; a `blocked` note listed with a reason; no fixed-frame fault in a kept round | **no verdict**; the thresholds are met by the four that ran | 4 of 4 kept, frame note applied in 4; the one `blocked` note listed in `notApplied` with a reason; fixed-input faults 0 in all 5 answers |
 | R6 | Picture quality: storyboard mean ≥ animated mean − 0.5 for meaning, clarity, layout, accuracy | **no verdict**; the threshold is met on the data | all judged (4 storyboards, 3 drafts): meaning 3.8 / 3.0, clarity 3.3 / 3.0, layout 3.5 / 3.7, accuracy 4.3 / 4.0; the three pairs only: 3.7 / 3.0, 3.3 / 3.0, 3.7 / 3.7, 4.0 / 4.0. Reported only: style 4.8 / 4.3, flow 3.8 / 3.7 |
 
-### R4 by story: proposed by the implementer; to be confirmed by the lead
+### R4 by story: proposed by the implementer, confirmed by the lead
 
 Read from each storyboard's sheet (the *Hints* table: moves, sentence, keeps, against the words of the two frames), the judge's stills in the round folder and the judge's notes. The studio page (`/create`, step 4 and *Rough play*) was not opened in this step.
 
@@ -208,7 +208,7 @@ Read from each storyboard's sheet (the *Hints* table: moves, sentence, keeps, ag
 | `hiring-steps` | pass, on the sheet only | The hints follow the five steps in order (`replace` for each step's picture, the row of steps kept) and say what replaces what. The round drew and judged no stills of it (budget), and its storyboard kept one fault (first frame, bottom 24% empty). |
 | `order-to-cash` | — | Not run (budget). |
 
-To be confirmed by the lead.
+Confirmed by the lead, 2026-12-19, from the report's evidence (the stills, the sheet data and the judge's notes; `hiring-steps` on the sheet only).
 
 ### What follows
 
