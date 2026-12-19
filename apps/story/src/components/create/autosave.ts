@@ -1,0 +1,137 @@
+import type { z } from 'zod';
+import { storyboardEditSchema, type StoryboardDoc, type StoryboardEdit } from '@/lib/storyboard-doc';
+import type { SaveResult } from './studio-api';
+
+/** One debounced, one-at-a-time saver of a storyboard's edit. Pure TypeScript, no React. */
+
+export const AUTOSAVE_DELAY_MS = 800;
+
+export type SaveState =
+  | { kind: 'saved' }
+  | { kind: 'waiting' }
+  | { kind: 'saving' }
+  | { kind: 'failed'; message: string }
+  | { kind: 'refused'; message: string }
+  | { kind: 'gone' };
+
+/** The four fields PUT may change, picked by name: never `currentVersionId`, `versions`, `id` or times. */
+export function editOf(doc: StoryboardEdit): StoryboardEdit {
+  return { name: doc.name, settings: doc.settings, scenes: doc.scenes, notes: doc.notes };
+}
+
+/** A plain sentence for the first issue of a refused edit. */
+export function refusalOf(error: z.ZodError): string {
+  const path = error.issues[0]?.path ?? [];
+  if (path.length === 1 && path[0] === 'name') return 'Give the storyboard a name to save it.';
+  return `Not saved: ${path.join('.') || 'the storyboard'} is not valid.`;
+}
+
+export interface AutosaveOptions {
+  save: (edit: StoryboardEdit, options: { keepalive: boolean }) => Promise<SaveResult>;
+  onState: (state: SaveState) => void;
+  onSaved: (doc: StoryboardDoc) => void;
+  delayMs?: number;
+}
+
+export interface Autosave {
+  /** The latest whole edit; (re)starts the delay. */
+  push(edit: StoryboardEdit): void;
+  /** Sends a waiting edit now; resolves when nothing is in flight. */
+  flush(options?: { keepalive?: boolean }): Promise<void>;
+  /** Sends the last unsent edit now (after failed or refused). */
+  retry(): void;
+  /** Waiting, saving, failed or refused. */
+  hasUnsaved(): boolean;
+  /** Clears the timer; a waiting edit is sent at once (result ignored); no more onState or onSaved. */
+  dispose(): void;
+}
+
+export function createAutosave(options: AutosaveOptions): Autosave {
+  const { save, onState, onSaved, delayMs = AUTOSAVE_DELAY_MS } = options;
+  let state: SaveState = { kind: 'saved' };
+  let pending: StoryboardEdit | null = null;
+  let unsent: StoryboardEdit | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let running: Promise<void> | null = null;
+  let isDisposed = false;
+
+  const emit = (next: SaveState): void => {
+    state = next;
+    if (!isDisposed) onState(next);
+  };
+  const clearTimer = (): void => {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+  };
+
+  async function sendOne(edit: StoryboardEdit, keepalive: boolean): Promise<void> {
+    const checked = storyboardEditSchema.safeParse(edit);
+    if (!checked.success) {
+      unsent = edit;
+      emit({ kind: 'refused', message: refusalOf(checked.error) });
+      return;
+    }
+    emit({ kind: 'saving' });
+    const result = await save(edit, { keepalive });
+    if (result.kind === 'ok') {
+      unsent = null;
+      if (!isDisposed) onSaved(result.doc);
+      if (pending === null) emit({ kind: 'saved' });
+    } else if (result.kind === 'missing') {
+      pending = null;
+      unsent = null;
+      emit({ kind: 'gone' });
+    } else {
+      unsent = edit;
+      emit({ kind: result.kind, message: result.message });
+    }
+  }
+
+  function drain(keepalive: boolean): Promise<void> {
+    clearTimer();
+    if (running) return running;
+    running = (async () => {
+      try {
+        while (pending !== null && state.kind !== 'gone') {
+          const edit = pending;
+          pending = null;
+          await sendOne(edit, keepalive);
+        }
+      } finally {
+        running = null;
+      }
+    })();
+    return running;
+  }
+
+  return {
+    push(edit) {
+      if (isDisposed || state.kind === 'gone') return;
+      pending = editOf(edit);
+      if (running) return;
+      emit({ kind: 'waiting' });
+      clearTimer();
+      timer = setTimeout(() => void drain(false), delayMs);
+    },
+    flush(flushOptions) {
+      if (pending === null) return running ?? Promise.resolve();
+      return drain(flushOptions?.keepalive === true);
+    },
+    retry() {
+      if (running || state.kind === 'gone') return;
+      if (pending === null) pending = unsent;
+      if (pending !== null) void drain(false);
+    },
+    hasUnsaved() {
+      return state.kind === 'waiting' || state.kind === 'saving' || state.kind === 'failed' || state.kind === 'refused';
+    },
+    dispose() {
+      clearTimer();
+      isDisposed = true;
+      if (pending === null || running) return;
+      const edit = pending;
+      pending = null;
+      if (storyboardEditSchema.safeParse(edit).success) void save(edit, { keepalive: true }).catch(() => undefined);
+    },
+  };
+}

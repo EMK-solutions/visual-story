@@ -109,7 +109,7 @@ Steps:
 
 ### P1 — Settings, presets and the storyboard document
 
-- Status: in review
+- Status: done (#79)
 - Phase file: `P1-settings.md`
 - Delivery: branch `feat/storyboard-studio-p1`, PR "feat(story): storyboard settings and presets (SB P1)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -123,26 +123,26 @@ Steps:
 
 ### P2 — Create page: brief, look, scenes
 
-- Status: todo
+- Status: in progress
 - Phase file: `P2-create-page.md`
 - Delivery: branch `feat/storyboard-studio-p2`, PR "feat(story): create page, brief and scenes (SB P2)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P2.1 Route `apps/story/src/app/create/`, *Storyboard studio* first in the *Make* area of `site-areas.ts`, stepper shell, open/new storyboard, autosave hook
-- P2.2 Step 1 view: goal fields, style cards with *Customise*/*Reset*, pace segmented control with *Advanced* text, theme swatches, font picker (reuse `FontPicker`), model in *Advanced*
-- P2.3 Step 2 view: scene cards (add, delete, duplicate, reorder), per-scene words/seconds/segments, totals, paste and copy as text, *Start from an example*
-- P2.4 Preview in the browser pane (screenshots of both steps) before the commit; component tests
+- P2.1 The page `/create`, *Storyboard studio* first in *Make*, the storyboard list, the stepper, autosave (800 ms, never `currentVersionId`), save status
+- P2.2 Step 1: goal fields, style cards with *Customise*/*Reset*, pace with *Advanced* text, theme swatches, font picker, model in *Advanced*
+- P2.3 Step 2: scene cards (add, duplicate, delete, *Move up*/*Move down* and Alt+arrows), words, seconds and segments per scene, totals
+- P2.4 Paste a whole script, *Copy as text*, *Start from an example* (read-only route `GET /api/storyboard-examples`)
+- P2.5 Preview in the browser pane with screenshots, fixes, docs and statuses
 
 ### P3 — Key-frames mode in the engine and the route
 
-- Status: todo
+- Status: in progress
 - Phase file: `P3-key-frames-mode.md`
 - Delivery: branch `feat/storyboard-studio-p3`, PR "feat(story): key frames first, engine and route (SB P3)". Independent of P2 (no shared files): may run in parallel, own worktree `../VisualStory-sb-key-frames`
 - Detail: needed · Review: opus · Implementer: opus
-- Blocking questions:
-  1. Shape of the transition hint. Options: A a move word from a small vocabulary + one sentence + `keeps` ids; B free sentence only. Recommended: A, because code can play the rough motion from the word and the later animation pass gets a checkable intent.
+- Blocking questions: none. Answered 2026-12-19: option A, a hint of move words from a small vocabulary + one sentence + `keeps` ids, with **several move words allowed** in one hint
 
 Steps:
 - P3.1 Answer format in story-core (`key-frames/`): spec v3 answer without `transitions` and interim pictures, plus `keyVisuals` [{id, name, role, elementId}] and `hints` per key picture; zod schema, `readKeyFramesAnswer`; tests
@@ -202,6 +202,8 @@ Product owner, 2026-12-19:
 - The two actions are *Create storyboard* (static key frames with transition hints) and *Create animated draft* (today's one-pass mode).
 - The elements that recur across frames are *key visuals* (not "cast": spec v2 code already uses that word in `spec-cast.ts`).
 - Storyboards are files under `apps/story/storyboards/<id>/`, written through an API route, not committed.
+- A transition hint lists one or more move words (not a single word), one sentence, and the key visuals that stay.
+- Scenes are reordered with *Move up* / *Move down* (and Alt+arrows) in P2; drag can come later.
 - Every phase's pull request merges automatically after green CI.
 - A late autosave must never change which version is current: the autosave PUT has no `currentVersionId`; only a new version or *Restore* (its own route, `POST /api/storyboards/[id]/restore`, UI in P5) changes it.
 
@@ -213,6 +215,9 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P1 phase file written; deviations approved by the product owner (presets route, `{{STAGE}}` slot, guide text and hash change, `sceneBlocks`); P1 in progress
 - 2026-12-19 · P1 steps committed (8c5be78, 75296b6, 51fd827, 093940b); `pnpm check` green (one earlier run failed in @visual-flow/story tests, not reproduced); P1 in review
 - 2026-12-19 · P1 review round 1: 2 blocking (version cap, folder id) and flake sources fixed in 04c3609; plan finding (late autosave resets the current version) decided by the product owner, fixed in 382adec; re-review: no blocking, nits recorded in the phase file. `pnpm check` green; one run timed out in the existing `gallery-entries.test.ts` (5 s under load, not touched by P1)
+- 2026-12-19 · P1 done: PR #79 squash-merged (58e2651) after green CI
+- 2026-12-19 · P2 and P3 started in parallel (P2 in the plan worktree, P3 in `../VisualStory-sb-key-frames`); planners writing the phase files
+- 2026-12-19 · P2 phase file approved with its deviations (five steps, examples route, *Move up*/*Move down* instead of drag, user-event); P2 in progress. P3 approved with its deviations (six steps, extra checks, P1 store nits fixed in P3.5, route with storyboard id or inline settings); hint takes several move words; P3 phase file being revised
 
 ## Verification
 

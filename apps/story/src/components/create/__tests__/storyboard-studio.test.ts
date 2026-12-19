@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createElement } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { newStoryboard } from '@/lib/storyboard-doc';
+import { StoryboardStudio } from '../StoryboardStudio';
+import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+
+const summary = (id: string, name: string, scenes: number) => ({ id, name, updatedAt: '2026-12-01T10:00:00.000Z', scenes, versions: 1 });
+const show = (initialId: string | null = null, initialStep: 1 | 2 = 1) => render(createElement(StoryboardStudio, { initialId, initialStep }));
+const GET = `GET /api/storyboards/${DOC_ID}`;
+const PUT = `PUT /api/storyboards/${DOC_ID}`;
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('the Storyboard studio', () => {
+  it('lists the storyboards with their counts', async () => {
+    fakeApi({ 'GET /api/storyboards': () => jsonResponse({ storyboards: [summary(DOC_ID, 'Q3 review', 2), summary('plan-aaaaaa', 'Plan', 0)] }) });
+    show();
+    expect(await screen.findByText('Q3 review')).toBeTruthy();
+    expect(screen.getByText('Plan')).toBeTruthy();
+    expect(document.body.textContent).toContain('2 scenes · 1 version');
+  });
+
+  it('says so when there are none', async () => {
+    fakeApi({ 'GET /api/storyboards': () => jsonResponse({ storyboards: [] }) });
+    show();
+    expect(await screen.findByText('No storyboards yet.')).toBeTruthy();
+  });
+
+  it('makes a new storyboard, opens it at step 1 and writes the URL', async () => {
+    const replace = vi.spyOn(window.history, 'replaceState');
+    const created = { ...newStoryboard(DOC_ID, 'Q3 review', new Date('2026-12-01T10:00:00.000Z')) };
+    const api = fakeApi({
+      'GET /api/storyboards': () => jsonResponse({ storyboards: [] }),
+      'POST /api/storyboards': () => jsonResponse({ doc: created }, 201),
+      [GET]: () => jsonResponse({ doc: created }),
+    });
+    const user = userEvent.setup();
+    show();
+    await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Q3 review');
+    await user.click(screen.getByRole('button', { name: 'New storyboard' }));
+    const name = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Storyboard name' });
+    expect(name.value).toBe('Q3 review');
+    expect(api.calls.find((call) => call.method === 'POST')?.body).toEqual({ name: 'Q3 review' });
+    expect(replace).toHaveBeenLastCalledWith(null, '', `/create?id=${DOC_ID}&step=1`);
+  });
+
+  it('opens a storyboard from its row', async () => {
+    fakeApi({ 'GET /api/storyboards': () => jsonResponse({ storyboards: [summary(DOC_ID, 'Q3 review', 0)] }), [GET]: () => jsonResponse({ doc: storedDoc() }) });
+    const user = userEvent.setup();
+    show();
+    await user.click(await screen.findByRole('button', { name: /Q3 review/ }));
+    expect((await screen.findByRole<HTMLInputElement>('textbox', { name: 'Storyboard name' })).value).toBe('Q3 review');
+  });
+
+  it('disables steps 3 and 4, marks step 1 and switches to step 2', async () => {
+    const replace = vi.spyOn(window.history, 'replaceState');
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }) });
+    const user = userEvent.setup();
+    show(DOC_ID);
+    const steps = await screen.findByRole('navigation', { name: 'Steps' });
+    const buttons = Array.from(steps.querySelectorAll('button'));
+    expect(buttons.map((button) => button.disabled)).toEqual([false, false, true, true]);
+    expect(buttons[0]?.getAttribute('aria-current')).toBe('step');
+    await user.click(buttons[1] as HTMLElement);
+    expect(buttons[1]?.getAttribute('aria-current')).toBe('step');
+    expect(buttons[0]?.hasAttribute('aria-current')).toBe(false);
+    expect(replace).toHaveBeenLastCalledWith(null, '', `/create?id=${DOC_ID}&step=2`);
+  });
+
+  it('says no such storyboard and goes back to the list', async () => {
+    const replace = vi.spyOn(window.history, 'replaceState');
+    fakeApi({ 'GET /api/storyboards': () => jsonResponse({ storyboards: [] }) });
+    const user = userEvent.setup();
+    show(DOC_ID);
+    expect(await screen.findByText('No such storyboard.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'All storyboards' }));
+    expect(await screen.findByText('No storyboards yet.')).toBeTruthy();
+    expect(replace).toHaveBeenLastCalledWith(null, '', '/create');
+  });
+
+  it('saves a rename: Saving…, then All changes saved, and PUTs the name', async () => {
+    const api = fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }), [PUT]: () => jsonResponse({ doc: storedDoc({ name: 'Q3 reviewX' }) }) });
+    const user = userEvent.setup();
+    show(DOC_ID);
+    await user.type(await screen.findByRole('textbox', { name: 'Storyboard name' }), 'X');
+    expect(screen.getByRole('status').textContent).toBe('Saving…');
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('All changes saved'));
+    expect((api.calls.find((call) => call.method === 'PUT')?.body as { name: string }).name).toBe('Q3 reviewX');
+  });
+
+  it('shows Not saved with Retry after a 500 and sends again', async () => {
+    let puts = 0;
+    const api = fakeApi({
+      [GET]: () => jsonResponse({ doc: storedDoc() }),
+      [PUT]: () => (++puts === 1 ? jsonResponse({ error: 'The storyboard could not be saved.' }, 500) : jsonResponse({ doc: storedDoc({ name: 'Q3 reviewX' }) })),
+    });
+    const user = userEvent.setup();
+    show(DOC_ID);
+    await user.type(await screen.findByRole('textbox', { name: 'Storyboard name' }), 'X');
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Not saved: The storyboard could not be saved.'));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('All changes saved'));
+    expect(api.calls.filter((call) => call.method === 'PUT')).toHaveLength(2);
+  });
+});
