@@ -54,6 +54,7 @@ A storyboard is a document of its own (ADR-010), not a project: projects are mad
 | `POST /api/storyboards/<id>/restore` | `{ versionId }`: make an earlier version the current one (*Restore*) |
 | `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one. A project that is not a story is refused (400, also by the store itself); a storyboard that holds the most versions it can keep answers 409 |
 | `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
+| `GET /api/storyboards/<id>/estimate` | What each create action would about cost and take, and why none can run now (no words, too long, a provider without key). Reads the storyboard and the guides; no model call |
 | `GET /api/storyboard-presets` | Style and pace presets with the text of their guide part |
 | `GET /api/storyboard-examples` | The examples of *Start from an example* (id, title, whether they have scenes) |
 | `GET /api/storyboard-examples/<id>` | One example with its script text |
@@ -174,6 +175,8 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 - **Create storyboard**: the model answers with the key visuals, the key frames of every scene and a transition hint into every frame after the first. Code checks the answer and asks again, at most three times, when it has faults.
 - **Create animated draft**: the one-pass mode, in spec v3 with the same settings; it opens in the player.
 - Before the press: about how long and how much. During: progress per scene.
+
+**Estimates.** The numbers under each button come from three sources, in this order, and the studio says which: (1) this storyboard's own last run of the same mode with the model that would answer now, scaled by the number of speech segments; (2) measured runs: the real prompt's length of this storyboard, a measured answer length per segment, and the price list of the chosen model, with the time only for the model that was measured; (3) else "Time and cost not measured yet: the first run shows them." A line says what one answer takes and what up to three answers (the most the route asks) could take. Key frames are not measured until the first storyboard of a storyboard is made (or the P6 test round fills it); the animated draft is measured on five GPT-6.2 Sol runs (2026-12-17).
 
 ### Step 4 · Review and update
 

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, THEME_PRESETS } from '@visual-flow/story-core';
 import { generationInputSchema } from '@/lib/generation-input';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
-import { newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene } from '@/lib/storyboard-doc';
+import { STORYBOARD_MODES as DOC_MODES, newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene } from '@/lib/storyboard-doc';
 import { KEY_FRAMES_REQUEST_LEAD } from '../key-frames-guide';
 import { DEFAULT_GUIDE_SETTINGS } from '../mixed-guide';
-import { checkStoryboardAnswer, newVersionOf, runFromDoc, storyboardPrompt, type StoryboardRun } from '../storyboard-run';
+import { STORYBOARD_MODES, checkStoryboardAnswer, newVersionOf, runFromDoc, storyboardPrompt, type StoryboardRun } from '../storyboard-run';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
 const NOW = new Date('2026-12-19T10:00:00.000Z');
@@ -155,5 +155,11 @@ describe('newVersionOf', () => {
     expect(version.project).not.toBeNull();
     expect(version.project).toBe(project);
     expect(version.prompt).toEqual({ guideVersion: 'abc123', system: 'S', user: 'U' });
+  });
+});
+
+describe('STORYBOARD_MODES', () => {
+  it('is the one of the storyboard document', () => {
+    expect(STORYBOARD_MODES).toBe(DOC_MODES);
   });
 });

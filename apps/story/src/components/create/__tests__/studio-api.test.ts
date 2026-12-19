@@ -1,6 +1,7 @@
+import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
-import { createStoryboard, fetchPresetTexts, readStoryboard, saveStoryboard } from '../studio-api';
+import { createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, readStoryboard, readVersion, saveStoryboard } from '../studio-api';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
 
 const edit: StoryboardEdit = { name: 'Q3 review', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [] };
@@ -86,5 +87,93 @@ describe('createStoryboard', () => {
     await createStoryboard('  ');
     await createStoryboard('Q3');
     expect(api.calls.map((call) => call.body)).toEqual([{}, { name: 'Q3' }]);
+  });
+});
+
+const ESTIMATE = {
+  mode: 'animated',
+  model: { provider: 'openai', id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' },
+  basis: 'measured',
+  costUsd: { one: 0.04, most: 0.13 },
+  seconds: { one: 29, most: 86 },
+  basisNote: 'A note.',
+};
+const ESTIMATES = { problem: null, segments: 4, estimates: { animated: ESTIMATE, 'key-frames': { ...ESTIMATE, mode: 'key-frames', basis: 'not-measured', costUsd: null, seconds: null, basisNote: null } } };
+
+describe('fetchEstimates', () => {
+  it('parses an answer', async () => {
+    const api = fakeApi({ [`GET /api/storyboards/${DOC_ID}/estimate`]: () => jsonResponse(ESTIMATES) });
+    expect((await fetchEstimates(DOC_ID)).segments).toBe(4);
+    expect(api.calls[0]?.init?.cache).toBe('no-store');
+  });
+
+  it('throws the route text on 404', async () => {
+    fakeApi({ [`GET /api/storyboards/${DOC_ID}/estimate`]: () => jsonResponse({ error: 'No such storyboard.' }, 404) });
+    await expect(fetchEstimates(DOC_ID)).rejects.toThrow('No such storyboard.');
+  });
+
+  it('throws when the body is not an estimate', async () => {
+    fakeApi({ [`GET /api/storyboards/${DOC_ID}/estimate`]: () => jsonResponse({ nope: true }) });
+    await expect(fetchEstimates(DOC_ID)).rejects.toThrow('The estimate could not be read.');
+  });
+});
+
+describe('createVersion', () => {
+  const POST = 'POST /api/storyboard-agent';
+  const created = (saved: unknown) => ({ ok: true, done: true, mode: 'key-frames', attempts: [{ seconds: 3, answerChars: 10, faults: [] }], project: null, projectAttempt: 1, model: 'gpt-6.2-sol', costUsd: null, seconds: 3, saved });
+
+  it('posts exactly the mode and the id and parses a saved answer', async () => {
+    const doc = storedDoc();
+    const version = doc.versions[0];
+    const api = fakeApi({ [POST]: () => jsonResponse(created({ doc, version })) });
+    const response = await createVersion(DOC_ID, 'key-frames');
+    expect(api.calls[0]?.init?.method).toBe('POST');
+    expect(api.calls[0]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID });
+    expect(response.saved?.version.id).toBe('v1');
+  });
+
+  it('says there is no connection', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+    await expect(createVersion(DOC_ID, 'animated')).rejects.toThrow('No connection to the app. Nothing was made.');
+  });
+
+  it('throws the route sentence on 409', async () => {
+    fakeApi({ [POST]: () => jsonResponse({ error: 'This storyboard has the most versions it can keep.' }, 409) });
+    await expect(createVersion(DOC_ID, 'key-frames')).rejects.toThrow('This storyboard has the most versions it can keep.');
+  });
+
+  it('refuses a saved doc that is not one', async () => {
+    fakeApi({ [POST]: () => jsonResponse(created({ doc: { nope: true } })) });
+    await expect(createVersion(DOC_ID, 'key-frames')).rejects.toThrow('The answer of the run could not be read.');
+  });
+});
+
+describe('readVersion', () => {
+  const GET = `GET /api/storyboards/${DOC_ID}/versions/v1`;
+  const { parcel } = KEY_FRAMES_FIXTURES;
+  const project = () => JSON.parse(JSON.stringify(assembleKeyFrames(parcel.answer, parcel.segments, 'parcel').project)) as unknown;
+
+  it('returns the version, the answer and a validated project', async () => {
+    const stored = storedDoc().versions[0];
+    fakeApi({ [GET]: () => jsonResponse({ version: stored, answer: '{}', project: project(), prompt: null }) });
+    const read = await readVersion(DOC_ID, 'v1');
+    expect(read.version.id).toBe('v1');
+    expect(read.answer).toBe('{}');
+    expect(read.project?.story.snapshots.length).toBeGreaterThan(0);
+  });
+
+  it('gives a null project as null', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ version: storedDoc().versions[0], answer: '{}', project: null, prompt: null }) });
+    expect((await readVersion(DOC_ID, 'v1')).project).toBeNull();
+  });
+
+  it('refuses a project that is not one', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ version: storedDoc().versions[0], answer: '{}', project: { nope: 1 }, prompt: null }) });
+    await expect(readVersion(DOC_ID, 'v1')).rejects.toThrow('The version could not be read.');
+  });
+
+  it('throws the route text on 404', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ error: 'No such version.' }, 404) });
+    await expect(readVersion(DOC_ID, 'v1')).rejects.toThrow('No such version.');
   });
 });

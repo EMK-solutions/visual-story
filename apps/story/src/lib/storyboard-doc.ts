@@ -26,6 +26,9 @@ export const SCENE_ID = /^scene-[a-z0-9]{1,32}$/;
 export const VERSION_ID = /^v[1-9][0-9]{0,3}$/;
 export const VERSION_MODES = ['storyboard', 'animated', 'update'] as const;
 export type VersionMode = (typeof VERSION_MODES)[number];
+/** The create actions of the studio: *Create storyboard* (`key-frames`) and *Create animated draft* (`animated`). */
+export const STORYBOARD_MODES = ['key-frames', 'animated'] as const;
+export type StoryboardMode = (typeof STORYBOARD_MODES)[number];
 export const STORYBOARD_NOTE_SCOPES = ['story', 'scene', 'frame', 'key-visual'] as const;
 export type StoryboardNoteScope = (typeof STORYBOARD_NOTE_SCOPES)[number];
 export const THEME_CHOICE_MODEL = 'model';
@@ -174,7 +177,7 @@ const noteSchema = z.strictObject({
   at: isoTime,
 });
 
-const versionSchema = z
+export const storyboardVersionSchema = z
   .strictObject({
     id: z.string().regex(VERSION_ID),
     createdAt: isoTime,
@@ -210,7 +213,7 @@ export const storyboardDocSchema: z.ZodType<StoryboardDoc> = z
     updatedAt: isoTime,
     settings: settingsSchema,
     scenes: scenesSchema,
-    versions: z.array(versionSchema).max(MAX_VERSIONS).refine(uniqueIds, 'Version ids must be unique'),
+    versions: z.array(storyboardVersionSchema).max(MAX_VERSIONS).refine(uniqueIds, 'Version ids must be unique'),
     currentVersionId: currentVersionSchema,
     notes: notesSchema,
   })

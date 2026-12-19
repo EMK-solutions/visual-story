@@ -1,5 +1,5 @@
 import { withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
-import { guideRequestOf, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
+import { guideRequestOf, type NewVersion, type StoryboardDoc, type StoryboardMode } from '@/lib/storyboard-doc';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
 import type { Built, Checked, RoundReport } from './agent-rounds';
 import { v3Input } from './generation-input';
@@ -19,8 +19,7 @@ import { v3ModelName } from './v3-run';
  * The route `/api/storyboard-agent` stays thin; everything it decides is here.
  */
 
-export const STORYBOARD_MODES = ['key-frames', 'animated'] as const;
-export type StoryboardMode = (typeof STORYBOARD_MODES)[number];
+export { STORYBOARD_MODES, type StoryboardMode } from '@/lib/storyboard-doc';
 export const AGENT_RUNS = ['model', 'prompt', 'answers'] as const;
 export const RUN_LIMITS = { segments: 80, segmentChars: 600, scenes: 12 } as const;
 
