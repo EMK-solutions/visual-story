@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { composeL0Guide, DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide, scriptRequest } from '../mixed-guide';
+import { composeL0Guide, DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide, readGuideParts, scriptRequest } from '../mixed-guide';
+import { stageText } from '../guide-theme';
 
 const PARTS_DIR = path.join(__dirname, '..', '..', '..', '..', 'mixed', 'l0', 'parts');
 
@@ -27,6 +28,47 @@ describe('the l0 guide in parts', () => {
     const lively = await loadMixedGuide('l0', { ...DEFAULT_GUIDE_SETTINGS, pace: 'lively', author: 'Our logo is never animated.' });
     expect(lively).toContain('## Pace: lively');
     expect(lively).toContain('Our logo is never animated.');
+  });
+});
+
+describe('composeL0Guide slots', () => {
+  const parts = { style: 'S', pace: 'P', colours: 'C' };
+
+  it('fills {{STAGE}} from the parts, or with the legacy sentence when it is left out', () => {
+    expect(composeL0Guide('a {{STAGE}} b', { ...parts, stage: 'The stage.' })).toBe('a The stage. b');
+    expect(composeL0Guide('a {{STAGE}} b', parts)).toBe(`a ${stageText()} b`);
+  });
+
+  it('keeps `$` patterns and slot tokens of inserted text verbatim', () => {
+    const style = 'Cost $& and $1 and $$ ok';
+    expect(composeL0Guide('{{STYLE}}', { ...parts, style })).toBe(style);
+    expect(composeL0Guide('{{STYLE}}|{{PACE}}', { ...parts, style: 'keep {{PACE}}' })).toBe('keep {{PACE}}|P');
+  });
+
+  it('adds the goal section before the author notes, with only the lines given', () => {
+    const text = composeL0Guide('{{AUTHOR}}## Checks', parts, 'Short words.', { audience: 'Board', takeaway: '', purpose: 'A decision' });
+    expect(text).toContain('## The goal of this story');
+    expect(text).toContain('- Audience: Board\n- What it is for: A decision\n');
+    expect(text).not.toContain('takeaway');
+    expect(text.indexOf('## The goal of this story')).toBeLessThan(text.indexOf('## From the author'));
+    expect(composeL0Guide('{{AUTHOR}}## Checks', parts, undefined, { audience: '', takeaway: ' ', purpose: '' })).toBe('## Checks');
+  });
+});
+
+describe('readGuideParts', () => {
+  it('uses the own texts, trimmed, instead of the files', async () => {
+    const parts = await readGuideParts({ ...DEFAULT_GUIDE_SETTINGS, styleText: '  My style.  ', paceText: ' My pace. ' });
+    expect(parts.style).toBe('My style.');
+    expect(parts.pace).toBe('My pace.');
+  });
+
+  it('adds the theme to the stage and the colours, and the legacy stage without one', async () => {
+    const themed = await readGuideParts({ ...DEFAULT_GUIDE_SETTINGS, theme: 'daylight' });
+    expect(themed.stage).toContain('a light stage');
+    expect(themed.colours).toContain('Daylight');
+    const plain = await readGuideParts(DEFAULT_GUIDE_SETTINGS);
+    expect(plain.stage).toBe(stageText());
+    expect(plain.colours).not.toContain("author's theme");
   });
 });
 

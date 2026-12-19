@@ -1,7 +1,7 @@
 # Feature: Storyboard studio
 
 > **Module:** Story playback
-> **Status:** `ToDo`
+> **Status:** `InProgress`
 > **Priority:** `P1-high`
 > **MVP:** Yes
 
@@ -35,6 +35,26 @@ Plan and decisions: [master plan](./plans/storyboard-studio/master-plan.md). Dec
 | **Animated draft** | Every picture and every move from one model call: the mode of the Script lab's *Draft animation*, in spec v3 |
 | **Version** | What one *Create* or *Update* made. Earlier versions can be compared and restored |
 | **Speech segment** | The smallest piece of the script with its own time (as in [script to draft](./script-to-draft.md#words-used)) |
+
+## The storyboard document
+
+A storyboard is a document of its own (ADR-010), not a project: projects are made from its versions. It holds:
+
+- **Settings**: the goal (audience, one takeaway, what it is for), the style and pace presets with the author's own text when they customised one, the theme (a preset, or *Let the model choose*), the font and the model picked under *Advanced*.
+- **Scenes** with stable ids: a title, what the scene shows (never spoken) and its speech. The scenes read from and write to today's script format (`# title`, `> what it shows`, the speech), by the same rules as the script plan, so a pasted script keeps scene ids by position and a plain narration opens as one scene.
+- **Versions**: one record per *Create* or *Update* (mode, the version it was based on, what it was made from, the files of its answer, project and prompt, cost, seconds), and the current version.
+- **Notes** of the author, each for the story, a scene, a frame or a key visual.
+
+**Files and API** (development only, git-ignored, until Supabase in M5): one folder `apps/story/storyboards/<id>/` with `storyboard.json` and, per version, `<v>.answer.json`, `<v>.project.json`, `<v>.prompt.json`. Changes of one storyboard run one after the other; each file is written to a temp file and renamed.
+
+| Route | What it does |
+|---|---|
+| `GET`, `POST /api/storyboards` | List (newest first); create `{ name? }` |
+| `GET`, `PUT /api/storyboards/<id>` | Read the document; replace name, settings, scenes and notes (never the current version: a body with it is refused) |
+| `POST /api/storyboards/<id>/restore` | `{ versionId }`: make an earlier version the current one (*Restore*) |
+| `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one |
+| `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
+| `GET /api/storyboard-presets` | Style and pace presets with the text of their guide part |
 
 ## User experience
 
@@ -197,8 +217,8 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `ToDo` |
-| FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `ToDo` |
+| FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `InProgress` (presets and texts built; the UI comes in P2) |
+| FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `Done` |
 | FR-SB-003 | Scene cards with import and export of the script format | Must | `ToDo` |
 | FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `ToDo` |
 | FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `ToDo` |
@@ -212,8 +232,8 @@ Filled in as the phases land.
 | Kind | Path |
 |------|------|
 | Route / URL | `apps/story/src/app/create/` → `http://localhost:3001/create` (P2) |
-| Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/mixed/l0/parts/`, `apps/story/src/lib/server/mixed-guide.ts` (P1) |
-| Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `lib/server/storyboards.ts`, `app/api/storyboards/` (P1) |
+| Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
+| Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
 | Key-frames mode | `packages/story-core/src/key-frames/`, `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
 
 ## Dependencies
