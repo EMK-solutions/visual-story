@@ -27,6 +27,8 @@ export interface Placement {
   packed: PackedEntry[];
   /** The cell each element of a center, row, column, grid or stack was given (TM P8.4). */
   cells: Record<string, ArrangedCell>;
+  /** The heights, in their units, the bodies of panels asked for in this placement (D5, TM P8.6): the first picture that places a panel decides. */
+  hugHeights: Record<string, number>;
   faults: string[];
 }
 
@@ -214,11 +216,15 @@ function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): 
   return arrangedBoxes(one);
 }
 
+/** The heights the cells of panels decided (D5). */
+export const hugHeightsOf = (cells: Readonly<Record<string, ArrangedCell>>): Record<string, number> =>
+  Object.fromEntries(Object.entries(cells).flatMap(([id, cell]) => (cell.huggedHeight === undefined ? [] : [[id, cell.huggedHeight] as const])));
+
 /** The boxes of every element the contents place. `shown`: only these take a cell in center, row, column, grid (the steps of a reveal with `reflow`). */
 export function placeContents(input: PlaceInput): Placement {
   const { contents, where } = input;
   const byId = new Map(input.elements.map((element) => [element.id, element]));
-  const placement: Placement = { boxes: {}, slots: [], idsByLeaf: {}, lines: [], packed: [], cells: {}, faults: keyFaults(contents, input.leaves, where) };
+  const placement: Placement = { boxes: {}, slots: [], idsByLeaf: {}, lines: [], packed: [], cells: {}, hugHeights: {}, faults: keyFaults(contents, input.leaves, where) };
   const placedIn = new Map<string, string>();
   for (const leaf of input.leaves.filter((area) => area.isLeaf)) {
     const entry = contents[leaf.name];
@@ -241,6 +247,7 @@ export function placeContents(input: PlaceInput): Placement {
     if (placed.packed !== undefined) placement.packed.push(placed.packed);
     if (placed.cells !== undefined) Object.assign(placement.cells, placed.cells);
   }
+  Object.assign(placement.hugHeights, hugHeightsOf(placement.cells));
   // D6 (TM P8.5): panels that name one match take one size, before G10.
   const matched = matchedBoxes(placement.boxes, placement.cells, cellPlans(input), placement.packed);
   if (placement.packed.length === 0) return matched === placement.boxes ? placement : { ...placement, boxes: { ...matched } };

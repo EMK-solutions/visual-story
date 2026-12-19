@@ -1,7 +1,7 @@
 import type { Element, ElementState } from '../types';
 import type { Box, Size } from '../verbs/arrange';
 import type { Measuring } from '../measure';
-import { oneLineNeed } from '../text-lines';
+import { bodyHeight, oneLineNeed } from '../text-lines';
 import { textKindOf } from '../text-styles';
 import type { ArrangeLayout } from './arrange';
 import { PANEL_TYPES, type AxisRule, type PanelType } from './panel-types';
@@ -70,6 +70,11 @@ export interface PanelPlan {
   match?: string;
   units: Size;
   hugged: Size;
+  /**
+   * The direct `body` children of a panel that grows on height, in its units, while its height is not yet decided (D5):
+   * the first picture that places it decides, and the plans of the later pictures carry that height without them.
+   */
+  bodies?: ReadonlyArray<{ text: string; box: Box }>;
 }
 export type PanelPlans = ReadonlyMap<string, PanelPlan>;
 
@@ -123,11 +128,47 @@ export function huggedWidth(id: string, units: Size, words: PanelWords): number 
   return width;
 }
 
-/** A plan with the units its words ask for: the width of its labels when it grows on width (D5). */
+/** The direct `body` children of panel `id`, in its units. */
+function bodiesOf(id: string, units: Size, words: PanelWords): Array<{ text: string; box: Box }> {
+  return words.elements.flatMap((child) => {
+    const place = words.places.get(child.id);
+    const { content } = child;
+    return child.parentId === id && place !== undefined && content.kind === 'text' && content.style === 'body' ? [{ text: content.text, box: inUnits(place, units) }] : [];
+  });
+}
+
+/** A plan with the units its words ask for: the width of its labels when it grows on width, its bodies when it grows on height (D5). */
 export function withWords(plan: PanelPlan, id: string, words: PanelWords | undefined): PanelPlan {
-  if (words === undefined || !plan.width.grows) return plan;
-  const width = huggedWidth(id, plan.units, words);
-  return width > plan.units.width ? { ...plan, hugged: { width, height: plan.hugged.height } } : plan;
+  if (words === undefined) return plan;
+  const width = plan.width.grows ? huggedWidth(id, plan.units, words) : plan.units.width;
+  const bodies = plan.height.grows ? bodiesOf(id, plan.units, words) : [];
+  if (width <= plan.units.width && bodies.length === 0) return plan;
+  return { ...plan, hugged: { width: Math.max(width, plan.units.width), height: plan.hugged.height }, ...(bodies.length > 0 ? { bodies } : {}) };
+}
+
+/**
+ * The height a panel's bodies ask for, in its units (D5), placed at `s0` (the scale of its units in its cell) on a paper
+ * `paperWidth` wide (world units): each body wraps at its world width (its own width at `s0`, plus its share of the extra
+ * paper), its letters 30 px whatever the scale, so it needs `bodyHeight / s0` units; a body whose span gains `g` > 0 of the
+ * extra height asks for `units.height + (need − height) / g`. At least `units.height`.
+ */
+export function huggedHeight(plan: PanelPlan, bodies: ReadonlyArray<{ text: string; box: Box }>, paperWidth: number, s0: number, measuring: Measuring): number {
+  const { units } = plan;
+  let height = units.height;
+  for (const { text, box } of bodies) {
+    const gain = spanGain(box.y, box.y + box.height, units.height);
+    if (gain <= 0) continue;
+    const worldWidth = box.width * s0 + spanGain(box.x, box.x + box.width, units.width) * (paperWidth - units.width * s0);
+    const need = bodyHeight(measuring, text, worldWidth) / s0;
+    height = Math.max(height, units.height + (need - box.height) / gain);
+  }
+  return height;
+}
+
+/** The plan with its height decided: `hugged.height` set, its bodies no longer measured. */
+export function withDecidedHeight(plan: PanelPlan, height: number): PanelPlan {
+  const { bodies: _bodies, ...rest } = plan;
+  return { ...rest, hugged: { width: plan.hugged.width, height } };
 }
 
 /**
@@ -179,6 +220,29 @@ function plannedLength(plan: PanelPlan, axis: 'width' | 'height', cell: Box, sca
   const wanted = plan.hugged[axis] * scale;
   const grown = grows && wanted > length ? Math.min(cell[axis], wanted) : length;
   return typeof rule !== 'object' && !takesCell(rule, axis, layout, spread) && grown === shapeLength ? 'shape' : grown;
+}
+
+/** The plans with the heights `heights` decided (D5): a panel still measuring its bodies takes its decided height; `plans` itself when none does. */
+export function decidedPlans(plans: PanelPlans, heights: Readonly<Record<string, number>> | ReadonlyMap<string, number>): PanelPlans {
+  const entries = heights instanceof Map ? [...heights] : Object.entries(heights);
+  const decided = entries.flatMap(([id, height]) => {
+    const plan = plans.get(id);
+    return plan?.bodies === undefined ? [] : [[id, withDecidedHeight(plan, height)] as const];
+  });
+  return decided.length === 0 ? plans : new Map([...plans, ...decided]);
+}
+
+/**
+ * The box of a panel in `cell` and, for a panel whose bodies are still to be measured, the height they ask for in its units
+ * (D5): its width is planned first, its bodies wrap at it, then its height is planned with them.
+ */
+export function plannedBoxWithBodies(cell: Box, plan: PanelPlan, layout: ArrangeLayout, spread: boolean, align: CellAlign | undefined, measuring: Measuring): { box: Box; isShape: boolean; huggedHeight?: number } {
+  const first = plannedBox(cell, plan, layout, spread, align);
+  if (plan.bodies === undefined || plan.bodies.length === 0) return first;
+  const s0 = Math.min(cell.width / plan.units.width, cell.height / plan.units.height);
+  const height = huggedHeight(plan, plan.bodies, first.box.width, s0, measuring);
+  const planned = height > plan.hugged.height ? plannedBox(cell, withDecidedHeight(plan, height), layout, spread, align) : first;
+  return { ...planned, huggedHeight: height };
 }
 
 /**

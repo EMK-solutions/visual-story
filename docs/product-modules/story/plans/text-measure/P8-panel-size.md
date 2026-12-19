@@ -610,7 +610,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `feat(story): panels that grow for their label, and panels that match (TM P8.5)`
 - Parallel: no
 
-### [ ] P8.6 Growing on height for a body
+### [x] P8.6 Growing on height for a body
 
 - Files:
   - `packages/story-core/src/free/panel-size.ts` (change): `huggedHeight(plan, bodies, paperWidth, s0, measuring)`; `PanelPlan.bodies` (units boxes of direct body children).
@@ -983,6 +983,9 @@ Recorded by the implementer:
 - **P8.5**, the test "three badges in a spread `row` of `main` 1760 wide": in a spread row of three, a 480 × 200 badge's shape already spans its cell (560 × 233 of 560 × 920), so it cannot grow. The test uses a spread `column` of `main` (cells 1760 × 280), where the first badge keeps its shape (672 wide), the second grows to hold its name, and the third, with a longer name (`Team leads in every region we serve today, and the partners who work with each of them`), stops at its cell's width with the cut fault. **P8.12 p7** has the same row of three and the same problem; it is for the lead to decide there.
 - **P8.5**, the test "an `auto` row holding a growing badge is higher than without": a wider panel never needs more height in a row (its need across scales it down), so the test checks the axis that grows: an `auto` **column** (`columns: ["auto", "1fr"]`) holding a growing badge is wider than with a `tile`.
 - **P8.5**: a panel resized by a match is left out of G10 (`sharedPackedSizes`), as a panel its plan stretches is (D3).
+- **P8.6**, an existing test edited: `apps/story/src/components/lab/drift/__tests__/long-texts.test.ts` asserted the body-cut fault of the fixture's `note-long`. That panel is a `note` (P8.2) in a spread row, so it now grows to hold its body and the fault is gone, as D5 says. The assertion now checks that `note-long--words` has no fault and that `note-long` is taller than `note-short`. The fixture no longer shows a cut body in a panel; giving `note-long` the type `tile` would bring it back (for the lead). Context's "no stored panel grows" held for the 22 projects, not for this fixture.
+- **P8.6**, the test "alone in `center` of `main`": in the whole of `main` (s0 = 1.76) the fixture's long words fit the body's box, so nothing grows. The test places the note in `center` with `size: 0.6` (a cell 1056 × 552), where it must grow. A test of the free picture's `arrange` path is added.
+- **P8.6**: the steps of a `reveal` keep the height their whole picture decided (`decidedPlans`), in areas and in a free picture.
 
 ## Review
 

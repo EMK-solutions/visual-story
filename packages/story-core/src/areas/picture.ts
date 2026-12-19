@@ -1,7 +1,7 @@
 import type { Element, ElementState, Frame } from '../types';
 import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
-import { huggedSizes, type PanelPlans } from '../free/panel-size';
+import { decidedPlans, huggedSizes, type PanelPlans } from '../free/panel-size';
 import { readRenamedField } from '../free/aliases';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
@@ -58,6 +58,8 @@ export interface ResolvedPicture {
   stored: SnapshotArea[];
   /** The panels in their compact look (F7). */
   compact: ReadonlySet<string>;
+  /** The heights, in their units, the bodies of panels asked for in this picture (D5, TM P8.6). */
+  hugHeights: Readonly<Record<string, number>>;
   /** The history before, overlaid with this picture's placements. */
   history: CompactHistory;
   /** The corner pins in effect: this picture's and those of the pictures before that it does not place (F9). */
@@ -88,6 +90,7 @@ const faulty = (id: string, faults: string[]): ResolvedPicture => ({
   drawn: { elements: [], states: {}, backdrops: {}, lines: {} },
   stored: [],
   compact: new Set(),
+  hugHeights: {},
   history: new Map(),
   pins: {},
   walkthrough: [],
@@ -211,8 +214,11 @@ function measuredPicture(snapshot: Json, tree: AreaTree, kept: InEffect, context
   const measured = measure(kept.contents);
   const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
   const layout = contents === kept.contents ? measured : measure(contents);
-  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, compact, measuring, ...(context.plans ? { plans: context.plans } : {}), ...(shown ? { shown } : {}) });
-  const placement = place();
+  const placeWith = (plans: PanelPlans | undefined, shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, compact, measuring, ...(plans ? { plans } : {}), ...(shown ? { shown } : {}) });
+  const placement = placeWith(context.plans);
+  // D5: the whole picture decides a panel's height; the steps of its reveal keep it.
+  const stepPlans = context.plans === undefined ? undefined : decidedPlans(context.plans, placement.hugHeights);
+  const place = (shown?: ReadonlySet<string>) => placeWith(stepPlans, shown);
   const corner = cornerBoxes(kept.pins, view, unit, (each) => pinSize(each, sizes, elements, measuring));
   const drawn = withLines(drawnParts(tree, layout, kept.show, unit, context.drawn), placement.lines);
   const names = new Set(elements.map((element) => element.id));
@@ -251,6 +257,7 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
     drawn,
     stored: layout.areas.map((area) => storedArea(area, placement.idsByLeaf)),
     compact,
+    hugHeights: placement.hugHeights,
     history,
     pins: kept.pins,
     walkthrough: kept.walkthrough,

@@ -9,10 +9,10 @@ import { resolvePicture, withExplicitBoxes, type ResolvedPicture } from '../area
 import type { Box } from '../verbs/arrange';
 import { expandCards, type ScriptElement } from '../verbs/cards';
 import { withChildren } from '../verbs/children';
-import { arranged, readArrange, type KnownSizes } from './arrange';
+import { arrangedWithCells, readArrange, type KnownSizes } from './arrange';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { expandPanels } from './panel';
-import { resolvedPlans, spreadChildren, type PanelPlans } from './panel-size';
+import { decidedPlans, resolvedPlans, spreadChildren, type PanelPlans } from './panel-size';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
 import { helperElements, readHelpers, withHelpers } from './moves';
@@ -21,6 +21,7 @@ import { hasHelpers, timedStepMoves, timedTransitions, type ExpandedSnapshot } f
 import { expandTemplates } from './templates';
 import { unknownFieldFaults } from './fields';
 import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
+import { hugHeightsOf } from '../areas/contents';
 
 /**
  * The helpers a free scene may use, turned into plain project parts before it is assembled:
@@ -160,7 +161,10 @@ function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: stri
   return { source: picture.faults.length > 0 ? source : { ...source, reveal: { steps: oneByOneSteps(picture, before) } }, picture, faults };
 }
 
-function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain, measuring: Measuring): ExpandedSnapshot {
+/** A written snapshot expanded, and the heights its panels' bodies asked for where it placed them first (D5, TM P8.6). */
+type SnapshotExpansion = ExpandedSnapshot & { hugHeights: Readonly<Record<string, number>> };
+
+function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain, measuring: Measuring): SnapshotExpansion {
   const { elements, places, sizes, plans } = expanded;
   const where = `Snapshot "${String(snapshot.id)}"`;
   const areas = withAreas(snapshot, expanded, chain, where, measuring);
@@ -178,8 +182,13 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const specs = arrange.specs;
   const { seenScale } = chain;
   const base = (shown?: ReadonlySet<string>): Record<string, ElementState> => (area ? { ...states, ...withExplicitBoxes(states, area.boxes(shown)) } : states);
+  const arrangedAt = (shown: ReadonlySet<string> | undefined, own: PanelPlans) => arrangedWithCells(base(shown), specs, elements, shown, sizes, measuring, own);
+  const wholeArranged = arrangedAt(undefined, plans);
+  // D5: the whole picture decides a panel's height; the steps of its reveal keep it.
+  const hugHeights = { ...hugHeightsOf(wholeArranged.cells), ...area?.hugHeights };
+  const stepPlans = decidedPlans(plans, hugHeights);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring, plans)), { places, sizes }, elements, { ...(area ? { compact: area.compact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
+    ...withChildren(elements, placed(withHelpers(helpers, states, (shown === undefined ? wholeArranged : arrangedAt(shown, stepPlans)).states), { places, sizes }, elements, { ...(area ? { compact: area.compact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
     ...area?.drawn.states,
   });
   const whole = picture();
@@ -187,10 +196,10 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const fadeWith = (each: Record<string, ElementState>) => fadedStates(each, { dim: dim.dim, lit: lit.lit, written: states, picture: area, where });
   if (area === null || area.faults.length === 0) faults.push(...fadeWith(whole).faults);
   const fade = (each: Json): Json => ({ ...each, states: fadeWith(each.states as Record<string, ElementState>).states });
-  if (faults.length > 0 || reveal.reveal === null) return { pictures: [fade({ ...rest, states: whole })], reveal: null, helpers, picture: area, faults };
+  if (faults.length > 0 || reveal.reveal === null) return { pictures: [fade({ ...rest, states: whole })], reveal: null, helpers, picture: area, faults, hugHeights };
   const placedIds = [...specs.flatMap((spec) => spec.ids), ...(area?.leafOf.keys() ?? [])];
   const pictures = countOnce([...stepPictures(rest, reveal.reveal, placedIds, whole, picture, area?.drawn.lines), { ...rest, states: whole }].map(fade));
-  return { pictures, reveal: reveal.reveal, helpers, picture: area, faults };
+  return { pictures, reveal: reveal.reveal, helpers, picture: area, faults, hugHeights };
 }
 
 /** A free scene with its helpers turned into plain project parts. */
@@ -248,8 +257,12 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring; r
   let before: ResolvedPicture | undefined;
   const written = list(scene.snapshots);
   const scales = floorScales(written);
+  // D5 (TM P8.6): the first picture that places a panel decides the height its bodies ask for; later pictures keep it.
+  const decided = new Map<string, number>();
   for (const [index, snapshot] of written.entries()) {
-    const one = expandSnapshot(snapshot, expanded, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index] }, measuring);
+    const current = { ...expanded, plans: decidedPlans(expanded.plans, decided) };
+    const one = expandSnapshot(snapshot, current, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index] }, measuring);
+    for (const [id, height] of Object.entries(one.hugHeights)) if (!decided.has(id)) decided.set(id, height);
     faults.push(...one.faults);
     snapshots.push(...one.pictures);
     done.set(String(snapshot.id), one);

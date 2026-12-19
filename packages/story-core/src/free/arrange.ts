@@ -3,7 +3,7 @@ import type { Box } from '../verbs/arrange';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { bodyBox, bodyHeight, hasContentHeights } from '../text-lines';
-import { fitted, plannedBox, type PanelPlans } from './panel-size';
+import { fitted, plannedBoxWithBodies, type PanelPlans } from './panel-size';
 
 /**
  * `arrange` in a free scene: code places elements the model made, in a row, a column, a grid
@@ -99,6 +99,8 @@ export interface ArrangedCell {
   spread: boolean;
   align?: 'start' | 'center' | 'end';
   isShape: boolean;
+  /** The height, in its units, a panel's bodies asked for when this cell decided it (D5, TM P8.6). */
+  huggedHeight?: number;
 }
 
 /** A row, column or grid without an alignment spreads its cells (D3); `center` and packed lines do not. */
@@ -108,7 +110,8 @@ const isSpread = (spec: ArrangeSpec): boolean => spec.layout !== 'center' && spe
  * The states of a snapshot with its arranged elements placed, and the cell each was given. Fields the model wrote beyond the
  * box (opacity, value, draw…) stay. `shown`: only these take a cell, so the others make room (the steps of a build-up that
  * re-arranges); the rest keep the place they would have. `measuring`: the measurer and font a text's natural size is measured
- * with (omitted: the estimate). `plans`: the panels' plans; a panel with one takes `plannedBox` and ignores `fit`.
+ * with (omitted: the estimate). `plans`: the panels' plans; a panel with one takes `plannedBox` and ignores `fit`; one whose
+ * height is not yet decided measures its bodies in its cell, and the cell keeps the height they asked for (`huggedHeight`).
  */
 export function arrangedWithCells(
   states: Readonly<Record<string, ElementState>>,
@@ -131,11 +134,12 @@ export function arrangedWithCells(
       const cell = boxes[index];
       if (!element || !cell) return;
       const plan = plans.get(id);
-      const planned = plan ? plannedBox(cell, plan, spec.layout, spread, spec.align) : null;
+      const planned = plan ? plannedBoxWithBodies(cell, plan, spec.layout, spread, spec.align, measuring) : null;
       const fill = spec.fit === 'fill' || (spec.fit === undefined && element.content.kind === 'shape');
       const box = planned?.box ?? (fill ? cell : placedIn(cell, element, elements, sizes, measuring, spec.align));
       next[id] = { ...states[id], ...box, opacity: states[id]?.opacity ?? 1 };
-      placedCells[id] = { cell, layout: spec.layout, spread, ...(spec.align === undefined ? {} : { align: spec.align }), isShape: planned?.isShape ?? true };
+      const hugged = planned?.huggedHeight === undefined ? {} : { huggedHeight: planned.huggedHeight };
+      placedCells[id] = { cell, layout: spec.layout, spread, ...(spec.align === undefined ? {} : { align: spec.align }), isShape: planned?.isShape ?? true, ...hugged };
     });
   }
   return { states: next, cells: placedCells };
