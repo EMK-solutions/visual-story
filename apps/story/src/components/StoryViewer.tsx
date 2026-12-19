@@ -37,6 +37,7 @@ import { useLayoutChoice, type LayoutChoice } from './use-layout-choice';
 import { useMapOutlines } from './use-map-outlines';
 import { useSoundChoice } from './use-sound-choice';
 import { useStoryClock } from './use-story-clock';
+import { useTextEdits } from './use-text-edits';
 import { useTextFit } from './use-text-fit';
 import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
 
@@ -55,6 +56,7 @@ export function StoryViewer({
   voiceLabel,
   frames,
   layoutAnswer,
+  editKey,
 }: {
   project: Project;
   soundUrl?: string | null;
@@ -63,6 +65,8 @@ export function StoryViewer({
   frames?: { origins: ReadonlyMap<string, FrameOrigin> };
   /** The spec v3 answer the stored project was assembled from: the story is laid out again here with the browser measurer, and a switch picks the layout. */
   layoutAnswer?: unknown;
+  /** The story's name for its local text edits (`localStorage`); with `layoutAnswer` and `frames`, the inspector can edit its texts. */
+  editKey?: string;
 }) {
   const [source, setSource] = useState<TimingSource>('voice');
   const [media, setMedia] = useState<HTMLAudioElement | null>(null);
@@ -76,7 +80,8 @@ export function StoryViewer({
   const isOnVoice = project.voice !== undefined && source === 'voice';
   const [fontId, setFontId] = useState<FontId | null>(null);
   const shownFont: FontId = fontId ?? fontOf(project.theme).id;
-  const layout = useLayoutChoice(project, layoutAnswer, shownFont);
+  const edits = useTextEdits(layoutAnswer !== undefined ? (editKey ?? null) : null, layoutAnswer);
+  const layout = useLayoutChoice(project, edits.answer, shownFont);
   /** The story in the shown layout, on the chosen time. */
   const played = useMemo(() => withFont(isOnVoice ? layout.base : withoutVoice(layout.base), fontId), [layout.base, isOnVoice, fontId]);
   const fontChoice = useMemo(
@@ -264,7 +269,7 @@ export function StoryViewer({
       >
         {project.voice ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} voiceLabel={voiceLabel} /> : null}
         {sound !== null && isOnVoice ? <SoundSwitch isOn={isSoundOn} onChange={setSoundOn} /> : null}
-        {layout.hasSource ? <LayoutSwitch choice={layout.choice} measured={layout.measured} onChange={changeLayout} /> : null}
+        {layout.hasSource ? <LayoutSwitch choice={layout.choice} measured={layout.measured} onChange={changeLayout} edits={edits.count} isRefreshing={layout.isRefreshing} /> : null}
       </ViewerControls>
       {sound !== null ? <audio ref={setMedia} src={sound} preload="auto" muted={!isSoundOn} hidden data-testid="story-sound" /> : null}
       <p data-testid="frame" className="text-sm text-slate-600">

@@ -7,6 +7,10 @@ export interface LayoutSwitchProps {
   /** Never `none` here (the switch is shown only with a source). */
   measured: MeasuredLayout;
   onChange: (choice: LayoutChoice) => void;
+  /** How many local text edits the story has (TM P7). */
+  edits?: number;
+  /** New letters are loading: the last layout stays drawn. */
+  isRefreshing?: boolean;
 }
 
 const CHOICES = [
@@ -20,18 +24,19 @@ const DISABLED_TITLE = 'The answer could not be laid out here; see the checks be
 const counted = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The status line: what the layout made here is, or why it is not drawn. */
-function statusOf(measured: MeasuredLayout): string {
+function statusOf(measured: MeasuredLayout, isRefreshing: boolean): string {
   if (measured.status === 'none') return '';
   const label = FONT_CATALOGUE[measured.font].label;
   if (measured.status === 'waiting') return `Measuring in ${label}…`;
   if (measured.status === 'failed') return `Not laid out here (${counted(measured.faults.length, 'fault', 'faults')}); stored shown`;
   const { changed, texts } = measured.boxes;
   const checks = measured.faults.length > 0 ? `, ${counted(measured.faults.length, 'check', 'checks')}` : '';
-  return `Measured here in ${label}: ${changed} of ${texts} text boxes differ, ${measured.ms.toFixed(1)} ms${checks}`;
+  const suffix = isRefreshing ? ' · measuring new letters…' : '';
+  return `Measured here in ${label}: ${changed} of ${texts} text boxes differ, ${measured.ms.toFixed(1)} ms${checks}${suffix}`;
 }
 
 /** Which layout the viewer draws: the stored one (made on the server with the estimate) or the one measured here. */
-export function LayoutSwitch({ choice, measured, onChange }: LayoutSwitchProps) {
+export function LayoutSwitch({ choice, measured, onChange, edits = 0, isRefreshing = false }: LayoutSwitchProps) {
   const isFailed = measured.status === 'failed';
   const pressed: LayoutChoice = isFailed ? 'stored' : choice;
   const shown: LayoutChoice = choice === 'measured' && measured.status === 'ready' ? 'measured' : 'stored';
@@ -58,8 +63,13 @@ export function LayoutSwitch({ choice, measured, onChange }: LayoutSwitchProps) 
         })}
       </div>
       <span data-testid="layout-status" className="text-slate-600">
-        {statusOf(measured)}
+        {statusOf(measured, isRefreshing)}
       </span>
+      {edits > 0 ? (
+        <span data-testid="layout-edits" className="rounded bg-amber-100 px-1.5 text-amber-900">
+          {`${edits} local text ${edits === 1 ? 'edit' : 'edits'}: only in Measured here; the story's files are unchanged`}
+        </span>
+      ) : null}
       {faults.length > 0 ? (
         <details data-testid="layout-faults">
           <summary className="cursor-pointer">Checks of the layout made here</summary>

@@ -18,7 +18,7 @@ The engine places every element itself and stores the result as boxes. A text's 
 | Measurer | Where | Used by | Status |
 |---|---|---|---|
 | Estimate | everywhere | `estimateMeasurer`, today's numbers: the engine's default; the model's checks on the server; the older verbs | `Done` (today's numbers) |
-| Browser | player, lab (`apps/story/src/lib/measure/`) | the player's Frame areas stories and the gallery's v3 versions (*Play*), laid out in the browser (`assembleFreeStory(…, { measurer, font })`); the stage's stats, fitted with the shown layout's measurer; the drift check; live edits (later) | `Done` (P3: the measurer; P4: layout and drift check; P5: composites; P6: heights and overflow) |
+| Browser | player, lab (`apps/story/src/lib/measure/`) | the player's Frame areas stories and the gallery's v3 versions (*Play*), laid out in the browser (`assembleFreeStory(…, { measurer, font })`); the stage's stats, fitted with the shown layout's measurer; the drift check; live text edits (P7) | `Done` (P3: the measurer; P4: layout and drift check; P5: composites; P6: heights and overflow) |
 | Server | Node | the model's checks, runners, export, with the same font files | `ToDo` (roadmap) |
 
 The estimate was tuned on Segoe UI. The cut-offs found under Inter are listed in [P1-fonts.md](plans/text-measure/P1-fonts.md#cut-offs-under-inter) and are fixed by the measurer (P2 to P5), not by retuning.
@@ -203,6 +203,17 @@ Result (TM P5.7, 2026-12-18, Chromium 156), with stats and under the overflow ru
 
 Result (TM P6.9, 2026-12-19, Chromium): the twelve stories as in P5 (no overflow in either layout or font; 15 of 343 boxes changed in Inter, 17 in Lora; slowest assembly 33.5 ms Inter, 36.6 ms Lora). The fixture, in Inter and Lora: exactly `title-cut`, `east--name` and `note-long--words` overflow in both layouts, and the measured layout's faults name the same three; `summary` is 3 lines, 1760 × 121.5, in both layouts. Details: [P6-overflow.md](plans/text-measure/P6-overflow.md) *Results*.
 
+## Live text edits
+
+An author can change a text and see the picture reflow in the browser at once (TM P7), without a round trip.
+
+- **Where.** In the player's inspector (*How this frame was made*) of the Frame areas stories (section *Static-slide presets*) and of the gallery's v3 versions in *Play*: wherever `StoryViewer` lays a story out here and the caller names it with `editKey` (`frame-areas/<fa-id>` in the player, `gallery/<patternId>/<versionId>` in the gallery). Not in the Script lab (it compiles older story scripts on the estimate and holds no v3 answer), not on the stage (typing into a box under a camera is the editor's work), and not in gallery stills, judge stills, `/review/frames` or `/lab/drift`'s drift run, which show stored layouts.
+- **What is editable.** The words the engine measures, at their place in the spec v3 answer (`answerTextFields`, `withTextEdits` in `free/text-fields.ts`): texts, lane titles, figure labels, prefixes, suffixes and values, chips, a preset panel's words and a picture's `texts`. Not editable: speech and captions, snapshot and scene titles, the story's title, words inside drawings, a figure's per-picture count value, icons, tones and every other field.
+- **Where an edit is drawn.** Only in *Measured here*; *Stored* stays the file as the server made it. While there are edits the switch says so: `<n> local text edit(s): only in Measured here; the story's files are unchanged`.
+- **Storage.** One `localStorage` entry per story and browser origin, `visual-story:text-edits:v1:<editKey>`, holding `{ version: 1, edits: { <field key>: { from, to } } }`, checked with Zod on read (at most 200 edits, 1000 characters a text). An edit is read after mount (so the server markup is unchanged), written at every change and never sent anywhere. The story's files never change.
+- **Stale edits.** An edit is applied only while its field still holds its `from` value. When the stored story changed under it (a regenerated draft, a hand edit), it is kept apart as stale, never applied, and the author discards it.
+- **New letters.** An edit that brings a character whose face is not loaded makes the measurer wait; `useLayoutChoice` keeps the last measured layout of the same project and font drawn meanwhile (`isRefreshing`; the status line ends ` · measuring new letters…`) instead of falling back to the stored layout. A change of font still shows the stored layout until the new font is measured.
+
 ## Font picker
 
 The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter. A story laid out here (*Layout in the browser*) is laid out again in the chosen font.
@@ -218,7 +229,8 @@ The player's inspector (*How this frame was made*, shown where a story has key f
 | Waiting for the font (`useTextMeasurer`, `sampleChars`, `fontLoads`, `isFontLoaded`, `loadFont`) | `apps/story/src/lib/measure/use-text-measurer.ts`, `font-loading.ts` |
 | The measurer seam (`TextMeasurer`, `MeasureStyle`, `Measuring`, `estimateMeasurer`, `measureStyle`, `measuredWidth`, `measuredSize`, `wrapText`; the estimate primitives `textWidth`, `letterWidth`) | `packages/story-core/src/measure.ts` |
 | Layout in the browser (`layoutSourceOf`, `answerText`, `textBoxChanges`, `assembleMeasured`; the hook `useMeasuredProject`) | `apps/story/src/lib/measure/measured-layout.ts`, `use-measured-project.ts` |
-| The layout switch (`LayoutSwitch`; the choice `useLayoutChoice`) | `apps/story/src/components/LayoutSwitch.tsx`, `use-layout-choice.ts`, `StoryViewer.tsx` (`layoutAnswer`) |
+| The layout switch (`LayoutSwitch`; the choice `useLayoutChoice`) | `apps/story/src/components/LayoutSwitch.tsx`, `use-layout-choice.ts`, `StoryViewer.tsx` (`layoutAnswer`, `editKey`) |
+| Live text edits (the text fields of an answer `answerTextFields`, `withTextEdits`; the store `readEdits`, `writeEdits`, `splitEdits`, `parsedEdit`; the frame's fields `frameFields`, `fieldGroups`; the hooks `useTextEdits`, `useEditDrafts`) | `packages/story-core/src/free/text-fields.ts`, `apps/story/src/lib/text-edits/`, `apps/story/src/components/use-text-edits.ts`, `use-edit-drafts.ts` |
 | The measuring a stage fits stats with (`StageMeasuringProvider`, `useStageMeasuring`; read by `StatFace`) | `apps/story/src/components/stage-measuring.tsx`, `StatFace.tsx` |
 | The drift check (`drawnLines`, `textDrift`, `driftSummary`, `sortDrifts`; the DOM side `readDrawnTexts`, `afterPaint`, `checkTextFit`; the hook `useTextFit`; the inspector part `TextFitPart`; the marks `data-text-kind` in `SlotFace`) | `apps/story/src/lib/measure/drift.ts`, `drift-dom.ts`, `apps/story/src/components/use-text-fit.ts`, `TextFitPart.tsx`, `FrameInspector.tsx`, `SlotFace.tsx` |
 | The drift check page (`/lab/drift`: every key still of the twelve stories in both layouts, the report; `keyStillsOf`, also used by the gallery's `KeyStills`) | `apps/story/src/app/lab/drift/`, `apps/story/src/components/lab/drift/`, `apps/story/src/lib/key-stills.ts` |
@@ -246,8 +258,8 @@ In the browser, a story with areas is laid out with the measured sizes of its te
 #### US-TF-003: Content decides heights, and overflow is handled — `Done`
 A body text gets the height it needs at its width; a text that does not fit shrinks, is cut or is reported, by the role of its area. Done with P6: body heights from content (with a real measurer; a lone body on the server too), the faults of a cut text, titles and labels shrink to a floor, the stage clamps cut texts, cards, groups, lists and preset chips measured; the long-text fixture on `/lab/drift` (results in [P6-overflow.md](plans/text-measure/P6-overflow.md) *Results*).
 
-#### US-TF-004: An edited text reflows at once — `ToDo`
-In the lab, changing a text lays the picture out again in the browser, without a round trip.
+#### US-TF-004: An edited text reflows at once — `InProgress`
+In the player's inspector, changing a text lays the picture out again in the browser, without a round trip; the edits stay in this browser.
 
 #### US-TF-005: A story reflows to another aspect ratio — `ToDo`
 A story with areas plays in 16:9, 9:16, 1:1 and 4:5.

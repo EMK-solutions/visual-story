@@ -411,7 +411,7 @@ Components (`apps/story/src/components/lab/drift/`):
 - Commit: `feat(story): local text edits saved in the browser (TM P7.2)`
 - Parallel: no
 
-### [ ] P7.3 The viewer draws the edits
+### [x] P7.3 The viewer draws the edits
 
 - Files:
   - `apps/story/src/components/use-layout-choice.ts` (change): keep the last measured layout while new letters load; `isRefreshing` (D5). Under 75 lines.

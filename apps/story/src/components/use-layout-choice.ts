@@ -23,15 +23,31 @@ export interface LayoutState {
   /** The project a choice would draw now. */
   baseFor(choice: LayoutChoice): Project;
   setChoice(choice: LayoutChoice): void;
+  /** New letters are loading after an edit: `measured` is the last ready layout of this project and font, still drawn. */
+  isRefreshing: boolean;
+}
+
+type ReadyLayout = Extract<MeasuredLayout, { status: 'ready' }>;
+
+/** The last ready layout, with what it was made for. */
+interface Held {
+  project: Project;
+  font: FontId;
+  layout: ReadyLayout;
 }
 
 /**
  * The stored layout of a project or the one made here from `answer` (TM P4): `measured` is chosen by default and
  * drawn once ready; before that, without an answer, or when the answer does not assemble, the stored one is drawn.
+ * While new letters load after an edit (TM P7), the last ready layout of the same project and font stays drawn.
  */
 export function useLayoutChoice(project: Project, answer: unknown, font: FontId): LayoutState {
   const source = useMemo(() => layoutSourceOf(project, answer), [project, answer]);
-  const measured = useMeasuredProject(project, source, font);
+  const fresh = useMeasuredProject(project, source, font);
+  const [held, setHeld] = useState<Held | null>(null);
+  if (fresh.status === 'ready' && held?.layout !== fresh) setHeld({ project, font, layout: fresh });
+  const isRefreshing = fresh.status === 'waiting' && held !== null && held.project === project && held.font === font;
+  const measured: MeasuredLayout = isRefreshing ? held.layout : fresh;
   const [choice, setChoice] = useState<LayoutChoice>('measured');
   const baseFor = useCallback(
     (next: LayoutChoice) => (next === 'measured' && measured.status === 'ready' ? measured.project : project),
@@ -43,5 +59,5 @@ export function useLayoutChoice(project: Project, answer: unknown, font: FontId)
     () => (shown === 'measured' && measured.status === 'ready' ? { measurer: measured.measurer, font: measured.font } : ESTIMATE_MEASURING),
     [shown, measured],
   );
-  return { hasSource: source !== null, choice, shown, measured, measuring, base, baseFor, setChoice };
+  return { hasSource: source !== null, choice, shown, measured, measuring, base, baseFor, setChoice, isRefreshing };
 }

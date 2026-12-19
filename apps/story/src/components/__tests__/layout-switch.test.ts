@@ -61,3 +61,25 @@ describe('LayoutSwitch', () => {
     expect(markup).toContain('data-shown="stored"');
   });
 });
+
+describe('LayoutSwitch: local edits and refreshing (TM P7.3)', () => {
+  const withProps = (measured: MeasuredLayout, extra: { edits?: number; isRefreshing?: boolean }) =>
+    renderToStaticMarkup(createElement(LayoutSwitch, { choice: 'measured', measured, onChange: () => undefined, ...extra }));
+  const badge = (markup: string) => /data-testid="layout-edits"[^>]*>([^<]*)</.exec(markup)?.[1]?.replace('&#x27;', "'");
+
+  it('says how many local text edits there are', () => {
+    expect(badge(withProps(ready([]), { edits: 2 }))).toBe("2 local text edits: only in Measured here; the story's files are unchanged");
+    expect(badge(withProps(ready([]), { edits: 1 }))).toBe("1 local text edit: only in Measured here; the story's files are unchanged");
+  });
+
+  it('has no badge without edits', () => {
+    expect(withProps(ready([]), { edits: 0 })).not.toContain('layout-edits');
+    expect(html(ready([]))).not.toContain('layout-edits');
+  });
+
+  it('adds a suffix to a ready layout that is refreshing, and only then', () => {
+    expect(status(withProps(ready([]), { isRefreshing: true }))).toMatch(/ · measuring new letters…$/);
+    expect(status(withProps(ready([]), { isRefreshing: false }))).not.toContain('measuring new letters');
+    expect(status(withProps({ status: 'waiting', font: 'inter' }, { isRefreshing: true }))).toBe('Measuring in Inter…');
+  });
+});
