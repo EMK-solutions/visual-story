@@ -52,9 +52,10 @@ A storyboard is a document of its own (ADR-010), not a project: projects are mad
 | `GET`, `POST /api/storyboards` | List (newest first); create `{ name? }` |
 | `GET`, `PUT /api/storyboards/<id>` | Read the document; replace name, settings, scenes and notes (never the current version: a body with it is refused) |
 | `POST /api/storyboards/<id>/restore` | `{ versionId }`: make an earlier version the current one (*Restore*) |
-| `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one |
+| `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one. A project that is not a story is refused (400, also by the store itself); a storyboard that holds the most versions it can keep answers 409 |
 | `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
 | `GET /api/storyboard-presets` | Style and pace presets with the text of their guide part |
+| `POST /api/storyboard-agent` | *Create storyboard* (`mode: 'key-frames'`) and *Animated draft* (`mode: 'animated'`), runs `model`, `prompt`, `answers` as `/api/v3-agent`. Either a `storyboardId` (settings and scenes from the document; a finished run that built a project is kept as a version: `storyboard` or `animated`) or the settings and scenes inline (`segments`, `scenes`, `style`, `guide`, `font`; nothing is kept). Answers with the attempts, the project in the chosen theme and font, the storyboard sheet (key frames only) and `saved`. `GET` lists the modes and runs |
 
 ## The storyboard answer
 

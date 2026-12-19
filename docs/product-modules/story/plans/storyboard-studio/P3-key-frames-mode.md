@@ -504,7 +504,7 @@ Out of P3: the UI (P4), the update with fixed input and `revise` mode (P5), movi
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass. By hand: `loadKeyFramesGuide` output read once end to end (through a scratch script or the P3.5 prompt run): no section speaks of transitions, interim pictures or `reveal` as something to write; the v3 guide's text is unchanged (`POST /api/v3-agent { "segments": ["One."], "mode": "prompt" }` gives the same `guideVersion` as on `dev`).
 - Parallel: yes (with P3.3)
 
-### [ ] P3.5 The route and the store fixes
+### [x] P3.5 The route and the store fixes
 
 - Files:
   - `apps/story/src/lib/server/storyboards.ts` (change): `AddVersionResult` gains `{ kind: 'invalid-project'; issue: string }`; `addVersion` validates a project that is not null with `validateProject` before writing anything and writes the checked project; `updateStoryboard` builds `{ ...doc, name, settings, scenes, notes, updatedAt }` from the edit's fields only.

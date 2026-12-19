@@ -1,0 +1,159 @@
+import { withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
+import { guideRequestOf, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
+import { storyboardPlan } from '@/lib/storyboard-scenes';
+import type { Built, Checked, RoundReport } from './agent-rounds';
+import { v3Input } from './generation-input';
+import { guideVersion } from './guide';
+import { isKnownIcon } from './icons';
+import { keyFramesRequest, loadKeyFramesGuide } from './key-frames-guide';
+import { checkKeyFramesAnswer } from './key-frames-story';
+import { DEFAULT_GUIDE_SETTINGS, type GuideSettings } from './mixed-guide';
+import { isProviderId, type ProviderId } from './models';
+import { loadV3Guide, v3ScriptRequest } from './v3-guide';
+import { checkV3Answer } from './v3-story';
+import { v3ModelName } from './v3-run';
+
+/**
+ * One run of the Storyboard studio's create actions (SB P3.5, ADR-010): *Create storyboard* (`key-frames`) and
+ * *Animated draft* (`animated`, today's one-pass v3 story), from a storyboard document or from settings given inline.
+ * The route `/api/storyboard-agent` stays thin; everything it decides is here.
+ */
+
+export const STORYBOARD_MODES = ['key-frames', 'animated'] as const;
+export type StoryboardMode = (typeof STORYBOARD_MODES)[number];
+export const AGENT_RUNS = ['model', 'prompt', 'answers'] as const;
+export const RUN_LIMITS = { segments: 80, segmentChars: 600, scenes: 12 } as const;
+
+export interface StoryboardRun {
+  mode: StoryboardMode;
+  segments: string[];
+  scenes: SceneNote[];
+  /** The author's expected style, in a few words. */
+  style?: string;
+  /** `{ ...DEFAULT_GUIDE_SETTINGS, ...request }`. */
+  guide: GuideSettings;
+  font: FontId;
+  /** `guide.theme ?? null`: null, the model's palette stays. */
+  theme: ThemePresetId | null;
+  model?: { provider: ProviderId; model?: string };
+}
+
+export interface StoryboardPrompt {
+  system: string;
+  user: string;
+  version: string;
+}
+
+export interface StoryboardResult {
+  project: Project;
+  sheet: KeyFramesSheet | null;
+}
+
+/** Story ids of the projects, per mode. */
+const STORY_IDS: Readonly<Record<StoryboardMode, string>> = { 'key-frames': 'key-frames', animated: 'v3-story' };
+
+/** The answer's JSON schema for the provider: loose and open, so providers fall back to JSON mode. */
+export const ANSWER_SCHEMAS: Readonly<Record<StoryboardMode, Record<string, unknown>>> = {
+  'key-frames': {
+    type: 'object',
+    properties: { title: { type: 'string' }, keyVisuals: { type: 'array' }, elements: { type: 'array' }, snapshots: { type: 'array' }, scenes: { type: 'array' } },
+    required: ['keyVisuals', 'elements', 'snapshots', 'scenes'],
+    additionalProperties: true,
+  },
+  animated: {
+    type: 'object',
+    properties: { title: { type: 'string' }, elements: { type: 'array' }, snapshots: { type: 'array' }, transitions: { type: 'array' }, scenes: { type: 'array' } },
+    required: ['elements', 'snapshots', 'scenes'],
+    additionalProperties: true,
+  },
+};
+
+/** key-frames: `loadKeyFramesGuide` + `keyFramesRequest`; animated: `loadV3Guide` + `v3ScriptRequest`; version = `guideVersion(system)`. */
+export async function storyboardPrompt(run: StoryboardRun): Promise<StoryboardPrompt> {
+  const isKeyFrames = run.mode === 'key-frames';
+  const system = isKeyFrames ? await loadKeyFramesGuide(run.guide) : await loadV3Guide(run.guide);
+  const user = isKeyFrames ? keyFramesRequest(run.segments, run.style, run.scenes) : v3ScriptRequest(run.segments, run.style, run.scenes);
+  return { system, user, version: guideVersion(system) };
+}
+
+const segmentsOf = (run: StoryboardRun): FreeSegment[] => run.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
+
+/** One answer checked; the project drawn in the theme (`withThemePreset(project, run.theme)`) and, for key-frames, its sheet. */
+export function checkStoryboardAnswer(run: StoryboardRun, answer: string): Checked<StoryboardResult> {
+  const options = { scenes: run.scenes, isKnownIcon, font: run.font };
+  const id = STORY_IDS[run.mode];
+  const checked =
+    run.mode === 'key-frames'
+      ? checkKeyFramesAnswer(answer, segmentsOf(run), id, options)
+      : { ...checkV3Answer(answer, segmentsOf(run), id, options), sheet: null };
+  const value = checked.project === null ? null : { project: withThemePreset(checked.project, run.theme), sheet: checked.sheet };
+  return { value, faults: checked.faults };
+}
+
+const TOO_LONG = `The storyboard is too long for one run: at most ${RUN_LIMITS.segments} speech segments of up to ${RUN_LIMITS.segmentChars} characters, and ${RUN_LIMITS.scenes} scenes.`;
+
+/** The run of a document: `storyboardPlan(doc.scenes)`, `guideRequestOf(doc.settings)`, its font, its model. */
+export function runFromDoc(doc: StoryboardDoc, mode: StoryboardMode): { ok: true; run: StoryboardRun } | { ok: false; error: string } {
+  const plan = storyboardPlan(doc.scenes);
+  const problem = plan.problems[0];
+  if (problem !== undefined) return { ok: false, error: problem };
+  if (plan.segments.length === 0) return { ok: false, error: 'The storyboard has no words yet.' };
+  const isTooLong = plan.segments.length > RUN_LIMITS.segments || plan.scenes.length > RUN_LIMITS.scenes || plan.segments.some((text) => text.length > RUN_LIMITS.segmentChars);
+  if (isTooLong) return { ok: false, error: TOO_LONG };
+  const chosen = doc.settings.model;
+  if (chosen !== null && !isProviderId(chosen.provider)) return { ok: false, error: 'The model of this storyboard is not known.' };
+  const guide: GuideSettings = { ...DEFAULT_GUIDE_SETTINGS, ...guideRequestOf(doc.settings) };
+  const run: StoryboardRun = {
+    mode,
+    segments: plan.segments,
+    scenes: plan.scenes,
+    guide,
+    font: doc.settings.font,
+    theme: guide.theme ?? null,
+    ...(chosen !== null && isProviderId(chosen.provider) ? { model: { provider: chosen.provider, model: chosen.model } } : {}),
+  };
+  return { ok: true, run };
+}
+
+export interface NewVersionArgs {
+  run: StoryboardRun;
+  prompt: StoryboardPrompt;
+  built: Built<StoryboardResult>;
+  attempts: readonly RoundReport[];
+  provider: string;
+  model: string;
+  isAgent: boolean;
+  costUsd: number | null;
+  seconds: number;
+  at: string;
+}
+
+/** The version to keep: mode `storyboard` for key-frames, `animated` for animated; `v3Input({ …, format })`; the answer and project of the round that built the project; the prompt record. */
+export function newVersionOf(args: NewVersionArgs): NewVersion {
+  const { run, prompt, built, attempts } = args;
+  const input = v3Input({
+    segments: run.segments,
+    scenes: run.scenes,
+    ...(run.style !== undefined ? { style: run.style } : {}),
+    guide: run.guide,
+    guideVersion: prompt.version,
+    provider: args.provider,
+    model: { id: args.model, label: v3ModelName(args.model).label },
+    isAgent: args.isAgent,
+    attempts: attempts.length,
+    faults: attempts[built.round - 1]?.faults.length ?? 0,
+    costUsd: args.costUsd,
+    seconds: args.seconds,
+    at: args.at,
+    format: run.mode === 'key-frames' ? 'key-frames' : 'v3',
+  });
+  return {
+    mode: run.mode === 'key-frames' ? 'storyboard' : 'animated',
+    input,
+    answer: built.answer,
+    project: built.value.project,
+    prompt: { guideVersion: prompt.version, system: prompt.system, user: prompt.user },
+    costUsd: args.costUsd,
+    seconds: args.seconds,
+  };
+}
