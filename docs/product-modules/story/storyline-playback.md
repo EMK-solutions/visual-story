@@ -46,6 +46,8 @@ Under the stage, `StorylineStrip` draws:
 - a tick per interim snapshot, which you can also click to jump there (paused);
 - the playhead.
 
+Right under the marks, at the same width, runs the time slider (`TimeSlider`): a moment on the slider stands under its place on the strip, and the thumb sits under the playhead. Its track reaches half a thumb past each end, so the thumb's centre, not its edge, lines up with the dots. The buttons, the time and the switches are in the row below.
+
 The line below the strip reads "Key snapshot *n* of *N*: *title*". [Captions](#captions) are off by default, because the visuals come first, and on when the story has a voice; a checkbox turns them on and off.
 
 ## Outline
@@ -114,5 +116,5 @@ The player shows them in a band between the stage and the strip (`Captions`). Th
 | Kind | Path |
 |------|------|
 | Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts`, `voice/captions.ts` |
-| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `ViewerControls.tsx`, `TimingSwitch.tsx`, `SoundSwitch.tsx`, `use-sound-choice.ts`, `LayoutSwitch.tsx`, `use-layout-choice.ts`, `viewer-time.ts`, `use-playhead.ts`, `use-media-playhead.ts`, `use-story-clock.ts`, `Stage.tsx`, `use-map-outlines.ts`, `map-view.ts`, `marker-ink.ts`; `packages/story-maps/src/borders.ts`, `inside.ts` |
+| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `TimeSlider.tsx`, `ViewerControls.tsx`, `TimingSwitch.tsx`, `SoundSwitch.tsx`, `use-sound-choice.ts`, `LayoutSwitch.tsx`, `use-layout-choice.ts`, `viewer-time.ts`, `use-playhead.ts`, `use-media-playhead.ts`, `use-story-clock.ts`, `Stage.tsx`, `use-map-outlines.ts`, `map-view.ts`, `marker-ink.ts`; `packages/story-maps/src/borders.ts`, `inside.ts` |
 | Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-several-segments.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts`, `map-view.test.ts`, `map-stage.test.ts`, `captions.test.ts`, `story-viewer-captions.test.ts`, `story-viewer-voice.test.ts`, `viewer-time.test.ts`, `use-media-playhead.test.ts`, `packages/story-maps/src/__tests__/borders.test.ts` |

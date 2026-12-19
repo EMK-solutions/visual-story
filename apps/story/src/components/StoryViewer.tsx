@@ -33,6 +33,7 @@ import { Stage } from './Stage';
 import { StorylineStrip } from './StorylineStrip';
 import { textEditView } from './TextEditPart';
 import { TimingSwitch, type TimingSource } from './TimingSwitch';
+import { TimeSlider } from './TimeSlider';
 import { ViewerControls } from './ViewerControls';
 import { useLayoutChoice, type LayoutChoice } from './use-layout-choice';
 import { useMapOutlines } from './use-map-outlines';
@@ -265,7 +266,9 @@ export function StoryViewer({
         />
       </div>
       {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
-      <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} onSeek={pauseAt} />
+      <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} onSeek={pauseAt}>
+        <TimeSlider timeSeconds={timeSeconds} durationSeconds={duration} isDisabled={isWaiting} onSeek={pauseAt} />
+      </StorylineStrip>
       <ViewerControls
         timeSeconds={timeSeconds}
         durationSeconds={duration}
@@ -281,7 +284,6 @@ export function StoryViewer({
         onPlayOrPause={togglePlay}
         onForward={stepForward}
         onRestart={restart}
-        onSeek={pauseAt}
         onCaptionsChange={setCaptions}
       >
         {project.voice ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} voiceLabel={voiceLabel} /> : null}

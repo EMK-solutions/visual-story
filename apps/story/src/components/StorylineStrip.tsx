@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { OutlineBeat, StorylineOutline } from '@visual-flow/story-core';
 import { currentStop, markTime } from './viewer-time';
 
@@ -9,6 +10,8 @@ interface StorylineStripProps {
   onJump: (beat: OutlineBeat) => void;
   /** Pauses at a moment: the ticks of interim snapshots that a move passes through. */
   onSeek?: (seconds: number) => void;
+  /** Drawn right under the strip, at its width: the time slider. */
+  children?: ReactNode;
 }
 
 /**
@@ -16,7 +19,7 @@ interface StorylineStripProps {
  * (a slide in step mode), a tick per interim snapshot, and the playhead.
  * Dots and ticks both jump to their snapshot.
  */
-export function StorylineStrip({ outline, timeSeconds, onJump, onSeek }: StorylineStripProps) {
+export function StorylineStrip({ outline, timeSeconds, onJump, onSeek, children }: StorylineStripProps) {
   const total = outline.durationSeconds || 1;
   const percent = (seconds: number) => `${(seconds / total) * 100}%`;
   const current = currentStop(outline, timeSeconds);
@@ -57,7 +60,7 @@ export function StorylineStrip({ outline, timeSeconds, onJump, onSeek }: Storyli
                   style={{ left: percent(markTime(outline, interim)) }}
                 >
                   <span
-                    className={`mt-1 h-3 w-0.5 rounded-full ${active ? 'bg-amber-500' : 'bg-slate-500 group-hover:bg-amber-400'}`}
+                    className={`mt-1 h-3 w-0.5 rounded-full ${active ? 'bg-blue-600' : 'bg-slate-500 group-hover:bg-blue-400'}`}
                   />
                 </button>
               );
@@ -74,7 +77,7 @@ export function StorylineStrip({ outline, timeSeconds, onJump, onSeek }: Storyli
             className="group absolute top-7 flex h-5 w-3 -translate-x-1/2 justify-center"
             style={{ left: percent(pass.timeSeconds) }}
           >
-            <span className="mt-1 h-3 w-0.5 rounded-full bg-slate-400 group-hover:bg-amber-400" />
+            <span className="mt-1 h-3 w-0.5 rounded-full bg-slate-400 group-hover:bg-blue-400" />
           </button>
         ))}
         {outline.stops.map((stop) => {
@@ -89,7 +92,7 @@ export function StorylineStrip({ outline, timeSeconds, onJump, onSeek }: Storyli
               title={stop.title}
               onClick={() => onJump(stop)}
               className={`absolute top-[1.85rem] h-4 w-4 -translate-x-1/2 rounded-full border-2 ${
-                active ? 'border-slate-900 bg-amber-400' : 'border-slate-700 bg-white hover:bg-amber-200'
+                active ? 'border-blue-700 bg-blue-600' : 'border-slate-700 bg-white hover:bg-blue-200'
               }`}
               style={{ left: percent(markTime(outline, stop)) }}
             />
@@ -97,10 +100,11 @@ export function StorylineStrip({ outline, timeSeconds, onJump, onSeek }: Storyli
         })}
         <span
           aria-hidden
-          className="pointer-events-none absolute top-6 h-8 w-0.5 bg-rose-600"
+          className="pointer-events-none absolute top-6 h-8 w-0.5 bg-blue-600"
           style={{ left: percent(timeSeconds) }}
         />
       </div>
+      {children ? <div className="pb-2">{children}</div> : null}
       <p data-testid="storyline-current" className="text-xs text-slate-600">
         {current
           ? `Key snapshot ${stopNumber.get(current.beatId)} of ${outline.stops.length}: ${current.title}`
