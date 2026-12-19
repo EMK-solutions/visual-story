@@ -1,0 +1,32 @@
+import { capFaults, type FreeSegment } from '../free/faults';
+import { assembleFreeStory, type FreeStoryOptions } from '../free/story';
+import type { Project } from '../types';
+import { keyFrameFaults } from './checks';
+import { readKeyFramesAnswer } from './read';
+import { keyFramesSheet, type KeyFramesSheet } from './sheet';
+
+/**
+ * A storyboard answer (ADR-010) as a checked project: read (`readKeyFramesAnswer`), assembled as a
+ * spec v3 answer with the still checks only (the model writes no moves), then checked frame by frame
+ * (`keyFrameFaults`) and drawn as a sheet. Pure and deterministic.
+ */
+
+export interface KeyFramesAssembly {
+  project: Project | null;
+  sheet: KeyFramesSheet | null;
+  faults: string[];
+}
+
+/**
+ * Assembles a storyboard answer (the value `parseAnswer` gives). `options`: as `assembleFreeStory`'s; the fault scope is always
+ * `stills` here. A project with faults is returned, as `assembleFreeStory` does; no project when the answer cannot be assembled.
+ */
+export function assembleKeyFrames(answer: unknown, segments: readonly FreeSegment[], id: string, options: Omit<FreeStoryOptions, 'faults'> = {}): KeyFramesAssembly {
+  const read = readKeyFramesAnswer(answer);
+  if (read.v3 === null || !read.canAssemble) return { project: null, sheet: null, faults: read.faults };
+  const assembled = assembleFreeStory(read.v3, segments, id, { ...options, faults: 'stills' });
+  if (assembled.project === null) return { project: null, sheet: null, faults: capFaults([...read.faults, ...assembled.faults]) };
+  const project = assembled.project;
+  const faults = capFaults([...read.faults, ...assembled.faults, ...keyFrameFaults(project, read)]);
+  return { project, sheet: keyFramesSheet(project, read), faults };
+}

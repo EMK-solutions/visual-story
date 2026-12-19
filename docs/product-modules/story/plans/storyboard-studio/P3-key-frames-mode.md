@@ -444,7 +444,7 @@ Out of P3: the UI (P4), the update with fixed input and `revise` mode (P5), movi
 - Acceptance: `pnpm --filter @visual-flow/story-core test` and `typecheck` pass, the new file included; no other story-core test changes; `key-frames/` imports no Node or DOM module (read the imports).
 - Parallel: no
 
-### [ ] P3.2 Checks, assembly and the sheet (story-core)
+### [x] P3.2 Checks, assembly and the sheet (story-core)
 
 - Files:
   - `packages/story-core/src/free/faults.ts` (change): `FaultScope`; `freeFaults` gains `scope: FaultScope = 'story'` as its last parameter; with `stills` the `motionFaults` and `silenceFaults` are not run.

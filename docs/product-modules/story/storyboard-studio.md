@@ -56,6 +56,35 @@ A storyboard is a document of its own (ADR-010), not a project: projects are mad
 | `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
 | `GET /api/storyboard-presets` | Style and pace presets with the text of their guide part |
 
+## The storyboard answer
+
+What the model answers in *Create storyboard* (ADR-010): a spec v3 answer restricted to key pictures, read by the same code, with these differences.
+
+- **`keyVisuals`**: a top-level list of 1 to 12 entries `{ "id", "name", "role", "elementId" }`: the elements that recur across the frames, each a whole element of `elements` (not a part of one), each named once.
+- **`hint`** on every key frame after the first (also the first frame of a new scene): `{ "moves": ["<word>", …], "text": "<one sentence>", "keeps": ["<id>", …] }`. `moves` holds one to three words of the table below, each once, that together say the move; `text` says what moves, where to and why; `keeps` lists the ids that stay from the frame before (left out: none).
+- **No `transitions`**: code makes one move into every frame from its hint words. No interim frames, and no `reveal` on a frame: a key frame is still, and "one after another" is the word `build`.
+- **Each key frame is shown by one beat**, and the snapshots are written in the order the beats show them. A frame covers more segments through `moreSegmentIds`.
+
+| Word | Use it when | Goes with |
+|---|---|---|
+| `cut` | the next frame stands at once; nothing carries over | nothing: alone |
+| `fade` | one picture dissolves into the next | a camera word only |
+| `move` | what stays goes to its new place; the rest leaves or comes | any but `cut`, `fade` |
+| `build` | the new things arrive one after another | any but `cut`, `fade` |
+| `zoom-in` | the camera goes closer, into a part | any but `cut` and the other camera words |
+| `zoom-out` | the camera goes back out to the whole | the same |
+| `pan` | the camera slides sideways at the same size | the same |
+| `count` | a number changes and counts | any but `cut`, `fade` |
+| `morph` | a thing that stays changes its shape or size | any but `cut`, `fade` |
+| `replace` | one thing gives way to another in its place | any but `cut`, `fade` |
+
+The three combination rules: `cut` stands alone; at most one camera word (`zoom-in`, `zoom-out`, `pan`); `fade` goes only with a camera word. A move lasts as long as its longest word (at most 1.6 s; `cut` 0.3 s).
+
+**Checks** (story-core, sent back to the model in the same chat):
+- *The reader* (`readKeyFramesAnswer`): the shape (one object, no transitions), the frames (key only, no `reveal`), the beats (each frame shown once, in written order); these stop the assembly. Then the key visuals and the hints (words, combinations, text, keeps): a hint with a fault is played as `move` until it is fixed.
+- *The frames* (`keyFrameFaults`, on the assembled project): every key visual is seen in at least two frames; every id of `keeps` is seen in both frames of its move; `zoom-in` needs a smaller camera than the frame before, `zoom-out` a larger one, `pan` one of the same width elsewhere; `count` needs a figure whose `value` changes or that has `"counting": true`.
+- *The v3 still checks* (`assembleFreeStory` with the fault scope `stills`): segments, overlaps and cut-offs, design, camera shape, areas. The motion and silence checks are left out: the model writes no moves.
+
 ## User experience
 
 A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.
@@ -235,7 +264,7 @@ Filled in as the phases land.
 | Route / URL | `apps/story/src/app/create/` → `http://localhost:3001/create` (P2) |
 | Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
-| Key-frames mode | `packages/story-core/src/key-frames/`, `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
+| Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; planned: `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
 
 ## Dependencies
 

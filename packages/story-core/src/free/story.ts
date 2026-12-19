@@ -1,7 +1,7 @@
 import { DEFAULT_FONT_ID, isFontId, withFont, type FontId } from '../fonts';
 import { estimateMeasurer, type Measuring, type TextMeasurer } from '../measure';
 import { answerShapeFaults, assembleFreeProject, type FreeSceneAssembly } from './assemble';
-import { freeFaults, type FreeSegment } from './faults';
+import { freeFaults, type FaultScope, type FreeSegment } from './faults';
 import { compactPanels, expandFreeScene } from './helpers';
 
 /**
@@ -16,6 +16,8 @@ export interface FreeStoryOptions {
   measurer?: TextMeasurer;
   /** The font the layout is measured in; when given, the assembled project is drawn in it (`theme.font`). */
   font?: FontId;
+  /** Which checks run (`freeFaults`); omitted: `story`, every check. */
+  faults?: FaultScope;
 }
 
 type Json = Record<string, unknown>;
@@ -122,5 +124,5 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   const assembled = assembleFreeProject(piece, segments, id);
   if (!assembled.ok) return { project: null, faults: assembled.faults };
   const project = font === undefined ? assembled.project : withFont(assembled.project, font);
-  return { project, faults: freeFaults(project, segments, new Set(choreographed), compactPanels(compact), measuring.measurer) };
+  return { project, faults: freeFaults(project, segments, new Set(choreographed), compactPanels(compact), measuring.measurer, options.faults) };
 }
