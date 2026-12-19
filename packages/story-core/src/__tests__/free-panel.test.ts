@@ -187,7 +187,7 @@ describe('preset chips on the measurer (TM P6.7)', () => {
 
   it('stores the measured chip of a status panel in an assembled story', () => {
     const answer = {
-      elements: [{ id: 'st', content: { kind: 'panel', preset: 'status', width: 640, height: 260, title: 'Reporting', state: STATE } }],
+      elements: [{ id: 'st', content: { kind: 'panel', type: 'card', preset: 'status', width: 640, height: 260, title: 'Reporting', state: STATE } }],
       snapshots: [{ id: 'p1', title: 'p1', kind: 'key', camera, states: { st: { x: 640, y: 410, width: 640, height: 260, opacity: 1 } } }],
       scenes: [{ id: 'one', title: 'One', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
       transitions: [],

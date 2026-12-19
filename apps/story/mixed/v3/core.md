@@ -262,7 +262,7 @@ The script `s1` "Results: revenue and churn." `s2` "Customers: top accounts and 
 {
   "title": "Agenda",
   "templates": {
-    "topic": { "tone": "primary", "content": { "kind": "panel", "width": 1500, "height": 200, "paper": "dark", "children": [
+    "topic": { "tone": "primary", "content": { "kind": "panel", "type": "bar", "width": 1500, "height": 200, "paper": "dark", "children": [
       { "id": "icon", "content": { "kind": "icon", "icon": "{{icon}}", "shape": "rounded" }, "box": { "x": 30, "y": 30, "width": 140, "height": 140 } },
       { "id": "name", "content": { "kind": "text", "text": "{{name}}", "style": "title", "align": "left" }, "box": { "x": 200, "y": 45, "width": 470, "height": 110 } },
       { "id": "points", "content": { "kind": "text", "text": "{{points}}", "style": "title", "align": "left" }, "box": { "x": 720, "y": 55, "width": 750, "height": 90 } } ] } }

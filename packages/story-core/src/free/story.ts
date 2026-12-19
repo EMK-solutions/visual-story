@@ -18,6 +18,11 @@ export interface FreeStoryOptions {
   font?: FontId;
   /** Which checks run (`freeFaults`); omitted: `story`, every check. */
   faults?: FaultScope;
+  /**
+   * Whether every panel must name its `type` (TM P8.7); omitted: true (spec v3). The storyboard studio's answers
+   * (`key-frames/assemble.ts`) pass false: a missing type is then `generic`, as in mixed mode.
+   */
+  requirePanelTypes?: boolean;
 }
 
 type Json = Record<string, unknown>;
@@ -111,7 +116,7 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
     transitions: answer.transitions,
     beats: read.beats,
     ...(isRecord(answer.templates) ? { templates: answer.templates } : {}),
-  }, { measuring });
+  }, { measuring, requirePanelTypes: options.requirePanelTypes ?? true });
   if (faults.length > 0) return { project: null, faults };
   const piece = {
     elements: scene.elements,

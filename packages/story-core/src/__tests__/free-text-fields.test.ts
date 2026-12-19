@@ -20,6 +20,7 @@ const chapter = {
   tone: 'primary',
   content: {
     kind: 'panel',
+    type: 'card',
     width: 480,
     height: 360,
     children: [
@@ -207,7 +208,7 @@ describe('edited answers assemble', () => {
   const base = {
     templates: {
       chapter,
-      note: { content: { kind: 'panel', width: 300, height: 200, children: [{ id: 'words', content: { kind: 'text', text: 'Fixed words' }, box: { x: 10, y: 10, width: 280, height: 100 } }] } },
+      note: { content: { kind: 'panel', type: 'generic', width: 300, height: 200, children: [{ id: 'words', content: { kind: 'text', text: 'Fixed words' }, box: { x: 10, y: 10, width: 280, height: 100 } }] } },
     },
     elements: [
       { id: 'title', content: { kind: 'text', text: 'Plan', style: 'title' } },

@@ -631,7 +631,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `feat(story): panels that grow to hold their body text (TM P8.6)`
 - Parallel: no
 
-### [ ] P8.7 The type is required in spec v3
+### [x] P8.7 The type is required in spec v3
 
 - Files:
   - `packages/story-core/src/free/story.ts` (change): `assembleFreeStory` passes `requirePanelTypes: true`.
@@ -986,6 +986,9 @@ Recorded by the implementer:
 - **P8.6**, an existing test edited: `apps/story/src/components/lab/drift/__tests__/long-texts.test.ts` asserted the body-cut fault of the fixture's `note-long`. That panel is a `note` (P8.2) in a spread row, so it now grows to hold its body and the fault is gone, as D5 says. The assertion now checks that `note-long--words` has no fault and that `note-long` is taller than `note-short`. The fixture no longer shows a cut body in a panel; giving `note-long` the type `tile` would bring it back (for the lead). Context's "no stored panel grows" held for the 22 projects, not for this fixture.
 - **P8.6**, the test "alone in `center` of `main`": in the whole of `main` (s0 = 1.76) the fixture's long words fit the body's box, so nothing grows. The test places the note in `center` with `size: 0.6` (a cell 1056 × 552), where it must grow. A test of the free picture's `arrange` path is added.
 - **P8.6**: the steps of a `reveal` keep the height their whole picture decided (`decidedPlans`), in areas and in a free picture.
+- **P8.7** (lead decision): `assembleFreeStory` takes `requirePanelTypes` (default true); `assembleKeyFrames` passes false, so the storyboard studio reads a missing type as `generic`, its guide, prompts, `KEY_FRAMES_FIXTURES` and tests unchanged. A test assembles the parcel fixture with an untyped panel.
+- **P8.7**, two `apps/story` edits the step did not name, so that `pnpm check` passes: the guide's worked *Agenda* answer (`mixed/v3/core.md`) gets `"type": "bar"` on its `topic` template, the value P8.11 gives it (`v3-guide.test.ts` compiles that answer with `assembleFreeStory`); `v3-story.test.ts`'s icon test gets `type: 'card'` on its panel. The rest of the guide stays for P8.11. Until P8.11, model runs on the v3 guide (`v3-agent`, `v3-run`, the studio's v3 mode) get the missing-type fault for every panel the model writes without a type.
+- **P8.7**, the callers of `assembleFreeStory` and `expandFreeScene` in `apps/story`: types required in `lib/server/v3-story.ts` (`checkV3Answer`: the v3-agent route, `storyboard-run.ts` in v3 mode, `v3-run`, `scripts/v3-drafts.ts`), `lib/server/frame-areas.ts` (the hand answers: `api/frame-areas`, `scripts/frame-areas.ts`), `lib/measure/measured-layout.ts` (*Measured here* in the player and the gallery's *Play*, fed only hand answers and the drafts), `components/lab/drift/long-texts.ts`; not required in `lib/server/key-frames-story.ts` (`assembleKeyFrames`: the key-frames APIs and the studio's key-frames mode) and `lib/server/mixed-story.ts` (`assembleFreeScene`). No file in `apps/story` calls `expandFreeScene`.
 
 ## Review
 
