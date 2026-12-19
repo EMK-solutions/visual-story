@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StoryViewer } from '../StoryViewer';
@@ -98,5 +98,70 @@ describe('the viewer draws local text edits (TM P7.3)', () => {
     mount();
     await screen.findByTestId('layout-edits');
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('editing in the inspector (TM P7.4)', () => {
+  const nameField = () => document.querySelector<HTMLTextAreaElement>(`[data-field="${NAME_FIELD}"]`) as HTMLTextAreaElement;
+  const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as { edits: Record<string, { from: string; to: string }> } | null;
+
+  /** Mounts, waits for the measured layout, picks the second key frame, and fakes `setTimeout` only from then on. */
+  async function ready(props: { editKey?: string } = { editKey: EDIT_KEY }) {
+    const view = mount(props);
+    await screen.findByText(/^Measured here in Inter:/);
+    pickSecond();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    return view;
+  }
+  const type = (text: string) => {
+    fireEvent.change(nameField(), { target: { value: text } });
+    act(() => vi.advanceTimersByTime(200));
+  };
+
+  afterEach(() => vi.useRealTimers());
+
+  it('lays the story out with an edit typed in the inspector, and keeps it in the browser', async () => {
+    await ready();
+    expect(screen.getByTestId('text-edits')).toBeTruthy();
+    expect(nameField().value).toBe('Audience');
+    type(LONG);
+    expect(words('audience--name')).toBe(LONG);
+    expect(stored()?.edits[NAME_FIELD]).toEqual({ from: 'Audience', to: LONG });
+    expect(screen.getByTestId('layout-edits').textContent).toMatch(/^1 local text edit: /);
+    expect(screen.getByTestId('edit-timing').textContent).toMatch(/^Last edit: laid out in /);
+  });
+
+  it('sets a field back to the stored words', async () => {
+    await ready();
+    type(LONG);
+    fireEvent.click(screen.getByRole('button', { name: 'Stored words' }));
+    expect(words('audience--name')).toBe('Audience');
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('reads the saved edit in a viewer mounted later', async () => {
+    const first = await ready();
+    type(LONG);
+    first.unmount();
+    vi.useRealTimers();
+    mount();
+    await screen.findByText(/^1 local text edit: /);
+    pickSecond();
+    expect(words('audience--name')).toBe(LONG);
+  });
+
+  it('has no Texts part without an edit key', async () => {
+    mount({});
+    await screen.findByText(/^Measured here in Inter:/);
+    expect(screen.queryByTestId('text-edits')).toBeNull();
+  });
+
+  it('checks the text fit by itself after an edit', async () => {
+    await ready();
+    expect(screen.queryByText(/^Measured here: \d+ texts?/)).toBeNull();
+    type(LONG);
+    vi.useRealTimers();
+    // jsdom has no layout: no text is drawn with a size.
+    expect(await screen.findByText(/^Measured here: 0 texts/)).toBeTruthy();
   });
 });

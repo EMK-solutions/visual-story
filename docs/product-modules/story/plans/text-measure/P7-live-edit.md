@@ -437,7 +437,7 @@ Components (`apps/story/src/components/lab/drift/`):
 - Commit: `feat(story): the player draws local text edits in the layout made here (TM P7.3)`
 - Parallel: no
 
-### [ ] P7.4 The *Texts* part of the inspector
+### [x] P7.4 The *Texts* part of the inspector
 
 - Files:
   - `apps/story/src/components/TextEditPart.tsx` (create, under 180 lines): D6 (uses `useEditDrafts`, `frameFields`, `fieldGroups`, `faultsOf`).
@@ -512,7 +512,13 @@ Components (`apps/story/src/components/lab/drift/`):
 
 ## Preview notes
 
-<!-- P7.3, P7.4, P7.5 -->
+**P7.3 and P7.4** (dev server of this worktree, `pnpm exec next dev --port 3011`, 2026-12-19, built-in browser; the browser fonts load, the dev server compiles on demand):
+
+- Launch review (Frame areas story, v3 by hand), `audience`'s name saved as "Audience and partners in every region" before a reload: frame 2 shows the label shrunk and cut with "…", the switch shows `1 local text edit: only in Measured here; the story's files are unchanged` and 7 checks; *Stored* shows `Audience`; with the item removed and a reload it is as before.
+- Typing in the inspector (real keystrokes): the picture reflows after the debounce; the badge, the status line and the group's faults update; *Stored words* removes the edit and the item; Enter applies at once; a reload keeps the edit (the part shows it as `edited`); *Discard all edits* → `Discard 1 edit?` → *Yes* clears the story and the item. Timing lines: 18.7 ms laid out, 941 ms on screen (first edit); 5.9 ms and 465 ms.
+- *Monthly planning board*, frame 8 (12 key frames): the part lists 11 fields in 10 groups (`title`, `title in picture p8`, three lane labels, six panel labels). Three edits (title in picture p8, `title`, a panel label made long): 33.4 ms, then 53.5 ms (11 checks; the portal label is cut with "…" in 11 pictures, listed under `portal`), on screen after 916, 524 ms. In Lora, a Cyrillic title: 28.4 ms laid out, 797 ms on screen; the status never fell back to the stored layout.
+- Gallery, *Goal stays visible*, draft *v3, GPT-6.2 Sol*, *Play*: the inline figure `tree-target` of panel `goal` is listed on every frame (the part has the fields `…#goal/content/children/#tree-target/content/label` and `…/value` under the `goal` group): the carry-over of P7.2 needs no fix, the panel id is always among the shown ids; a test pins it. An edit of its label is drawn, with the key `gallery/GAL-UC-08/v3-sol`; the same pattern's *v3, by hand* in *Play* shows no badge.
+- No console errors in a fresh tab. The default story logged a hydration mismatch of the font picker's `useId` ids once in the first tab (its `editKey` is undefined there); it did not appear in a fresh tab.
 
 ## Risks and edge cases
 

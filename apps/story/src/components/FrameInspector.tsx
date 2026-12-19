@@ -7,6 +7,7 @@ import { frameMotion, type FrameMotion } from '@/lib/frame-motion';
 import { shownElements, type FrameOrigin } from '@/lib/frame-origins';
 import { FontPicker, type FontChoice } from './FontPicker';
 import { JsonTree } from './JsonTree';
+import { TextEditPart, type TextEditView } from './TextEditPart';
 import { TextFitPart, type TextFitView } from './TextFitPart';
 
 /** How the current key frame was made: layouts or free, which elements are the engine's and which the model's own, and its source as JSON. */
@@ -16,6 +17,7 @@ export function FrameInspector({
   origin,
   font,
   fit,
+  texts,
 }: {
   project: Project;
   snapshotId: string | null;
@@ -24,6 +26,8 @@ export function FrameInspector({
   font?: FontChoice;
   /** When given, the text fit of this frame: each drawn text against its box. */
   fit?: TextFitView;
+  /** When given, the texts of this frame can be edited here; edits stay in this browser. */
+  texts?: TextEditView;
 }) {
   if (snapshotId === null) return null;
   const snapshot = project.story.snapshots.find((each) => each.id === snapshotId);
@@ -40,6 +44,7 @@ export function FrameInspector({
       </summary>
       <div className="mt-2 flex flex-col gap-2">
         {font ? <FontPicker {...font} /> : null}
+        {texts ? <TextEditPart {...texts} shownIds={elements.map((element) => element.id)} snapshotId={snapshotId} /> : null}
         <p className="text-slate-700">{originText(known)}</p>
         <LayoutPart layout={frameLayout(known)} />
         <AreasPart rows={frameAreaRows(snapshot, snapshot.camera ?? { width: project.frame.designWidth, height: project.frame.designHeight })} outside={outsideAreas(snapshot, elements)} />

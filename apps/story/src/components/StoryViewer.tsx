@@ -37,6 +37,7 @@ import { useLayoutChoice, type LayoutChoice } from './use-layout-choice';
 import { useMapOutlines } from './use-map-outlines';
 import { useSoundChoice } from './use-sound-choice';
 import { useStoryClock } from './use-story-clock';
+import { useEditTiming } from './use-edit-timing';
 import { useTextEdits } from './use-text-edits';
 import { useTextFit } from './use-text-fit';
 import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
@@ -135,7 +136,17 @@ export function StoryViewer({
   const stageRoot = useRef<HTMLDivElement>(null);
   /** Paused on a finished picture: texts are drawn whole, and the text fit may be checked once the stage draws (no map loading). */
   const isAtStill = !playing && isStill(outline, timeSeconds);
-  const textFit = useTextFit(stageRoot, { layout: layout.shown, snapshotId: currentSnapshotId, font: shownFont });
+  const textFit = useTextFit(stageRoot, { layout: layout.shown, snapshotId: currentSnapshotId, font: shownFont, edition: edits.revision });
+  const timing = useEditTiming(edits.revision, edits.appliedAt, layout.measured, layout.isRefreshing);
+  const checkedRevision = useRef(0);
+  const canCheck = isAtStill && !isWaiting;
+  // The drift check runs by itself once per change the author made, on a paused still in the layout made here.
+  useEffect(() => {
+    if (!frames || edits.appliedAt === null || edits.revision === checkedRevision.current) return;
+    if (layout.shown !== 'measured' || layout.isRefreshing || !canCheck || textFit.isChecking) return;
+    checkedRevision.current = edits.revision;
+    textFit.check();
+  }, [frames, edits.appliedAt, edits.revision, layout.shown, layout.isRefreshing, canCheck, textFit]);
   const pickKey = useCallback((index: number) => pauseAt(jumpTime(keyStops[index], playAll)), [keyStops, playAll, pauseAt]);
 
   const stepForward = useCallback(() => {
@@ -283,7 +294,17 @@ export function StoryViewer({
             snapshotId={currentSnapshotId}
             origin={frames.origins.get(currentSnapshotId ?? '')}
             font={fontChoice}
-            fit={{ ...textFit, layout: layout.shown, hasMeasured: layout.hasSource && layout.measured.status !== 'failed', canCheck: isAtStill && !isWaiting }}
+            fit={{ ...textFit, layout: layout.shown, hasMeasured: layout.hasSource && layout.measured.status !== 'failed', canCheck }}
+            texts={
+              edits.isEnabled && layout.hasSource
+                ? {
+                    edits,
+                    faults: layout.measured.status === 'ready' || layout.measured.status === 'failed' ? layout.measured.faults : [],
+                    isMeasuredShown: layout.shown === 'measured',
+                    timing,
+                  }
+                : undefined
+            }
           />
         </>
       ) : null}
