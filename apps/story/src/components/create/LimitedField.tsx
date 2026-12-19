@@ -1,10 +1,12 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type ClipboardEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { counterText, cutNote, fitPaste, showsCounter } from './paste-fit';
 
 export interface LimitedFieldProps {
   kind: 'input' | 'textarea';
+  /** The field's accessible name, so the counter and the note inside its label stay out of it. */
+  label: string;
   value: string;
   limit: number;
   onChange: (value: string) => void;
@@ -16,8 +18,9 @@ export interface LimitedFieldProps {
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
-export function LimitedField({ kind, value, limit, onChange, placeholder, rows, className, 'data-field': dataField }: LimitedFieldProps) {
+export function LimitedField({ kind, label, value, limit, onChange, placeholder, rows, className, 'data-field': dataField }: LimitedFieldProps) {
   const [note, setNote] = useState<string | null>(null);
+  const counterId = useId();
   const ref = useRef<Field | null>(null);
   const caret = useRef<number | null>(null);
 
@@ -45,6 +48,8 @@ export function LimitedField({ kind, value, limit, onChange, placeholder, rows, 
       ref.current = element;
     },
     className,
+    'aria-label': label,
+    'aria-describedby': showsCounter(value.length, limit) ? counterId : undefined,
     maxLength: limit,
     placeholder,
     value,
@@ -62,7 +67,7 @@ export function LimitedField({ kind, value, limit, onChange, placeholder, rows, 
       ) : (
         <textarea rows={rows} {...shared} onChange={(event) => onType(event.target.value)} />
       )}
-      {showsCounter(value.length, limit) ? <span className="self-end font-normal text-slate-500">{counterText(value.length, limit)}</span> : null}
+      {showsCounter(value.length, limit) ? <span id={counterId} className="self-end font-normal text-slate-500">{counterText(value.length, limit)}</span> : null}
       {note ? (
         <p role="status" aria-live="polite" className="font-normal text-amber-700">
           {note}

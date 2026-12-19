@@ -216,7 +216,7 @@ Built in P4 (the view side; notes, approval, update, *Compare* and *Restore* com
 
 ## User stories
 
-### US-SB-001: Set the goal and the look of my story — `InProgress`
+### US-SB-001: Set the goal and the look of my story — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -245,7 +245,7 @@ Built in P4 (the view side; notes, approval, update, *Compare* and *Restore* com
 | AC-SB-003-5 | The storyboard costs at most a third of an animated draft of the same script | auto (test round) |
 | AC-SB-003-6 | The hints read as a plan for the motion I would want | eye |
 
-### US-SB-004: See the storyboard move before it is animated — `InProgress`
+### US-SB-004: See the storyboard move before it is animated — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -261,7 +261,7 @@ Built in P4 (the view side; notes, approval, update, *Compare* and *Restore* com
 | AC-SB-005-3 | Notes the model did not apply are named | auto |
 | AC-SB-005-4 | Every create and update is a version that can be compared and restored | auto |
 
-### US-SB-006: Still get an animated draft in one go — `InProgress`
+### US-SB-006: Still get an animated draft in one go — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -276,9 +276,9 @@ Built in P4 (the view side; notes, approval, update, *Compare* and *Restore* com
 | FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `Done` |
 | FR-SB-003 | Scene cards with import and export of the script format | Must | `Done` |
 | FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `Done` |
-| FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `ToDo` |
+| FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `Done` |
 | FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `ToDo` |
-| FR-SB-007 | The animated draft in spec v3 from the studio | Should | `InProgress` (route built; the button comes in P4) |
+| FR-SB-007 | The animated draft in spec v3 from the studio | Should | `Done` |
 
 ## Code
 
@@ -293,6 +293,7 @@ Filled in as the phases land.
 | Examples | `apps/story/src/lib/storyboard-examples.ts`, `lib/server/storyboard-examples.ts`, `app/api/storyboard-examples/` (P2) |
 | Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; the guide `apps/story/mixed/v3/key-frames.md` (an overlay of `mixed/v3/core.md`), `apps/story/src/lib/server/guide-overlay.ts`, `key-frames-guide.ts`, `key-frames-story.ts` (the answer check), `agent-rounds.ts` (up to three answers in one chat), `storyboard-run.ts`, `apps/story/src/app/api/storyboard-agent/` (modes `key-frames` and `animated`) (P3) |
 | Runner | `pnpm --filter @visual-flow/story mixed-run <fa id> --format v3 --mode key-frames` (also `--prompt <dir>`, `--answers <dir> --model <id>`, `--set`): a storyboard of a frame-area story through `/api/storyboard-agent`; run file `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json` with the sheet (`apps/story/scripts/v3-run.ts`, `lib/server/v3-run.ts`) (P3) |
+| Create and review (P4) | `apps/story/src/components/create/` (`CreateStep`, `CreateProgress`, `ReviewStep`, `StoryboardBoard`, `KeyVisualsStrip`, `SceneRows`, `FrameRow`, `FrameGrid`, `RoughPlay`, `AnimatedDraftView`; `create-outcome.ts`, `storyboard-view.ts`, `key-visual-still.ts`, `use-create-run.ts`, `use-estimates.ts`, `use-storyboard-version.ts`; `LimitedField`, `paste-fit.ts` for long pastes in step 2), `lib/storyboard-estimate.ts`, `lib/server/storyboard-estimate.ts`, `app/api/storyboards/[id]/estimate/` |
 
 ## Dependencies
 

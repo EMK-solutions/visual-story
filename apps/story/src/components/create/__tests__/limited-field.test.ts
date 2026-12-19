@@ -10,6 +10,7 @@ function Harness({ kind }: { kind: 'input' | 'textarea' }) {
   const [value, setValue] = useState('');
   return createElement(LimitedField, {
     kind,
+    label: 'Speech',
     value,
     limit: 20,
     onChange: (next: string) => {
@@ -56,5 +57,14 @@ describe.each(['input', 'textarea'] as const)('LimitedField (%s)', (kind) => {
     await user.type(field(), 'a');
     expect(screen.getByText('18 / 20')).toBeTruthy();
     expect(field().maxLength).toBe(20);
+  });
+
+  it('keeps the name of the field free of the counter and the note, and describes it by the counter', async () => {
+    const user = userEvent.setup();
+    render(createElement(Harness, { kind }));
+    await user.click(field());
+    await user.paste('a'.repeat(25));
+    expect(screen.getByRole('textbox', { name: 'Speech' })).toBe(field());
+    expect(field().getAttribute('aria-describedby')).toBe(screen.getByText('20 / 20').id);
   });
 });

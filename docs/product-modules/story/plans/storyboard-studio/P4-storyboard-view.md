@@ -463,7 +463,7 @@ export interface LimitedFieldProps {
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass; the P2 tests of step 2 pass unchanged. By hand (in the P4.6 walk-through): paste a text longer than 20 000 characters into a speech: the note and the counter show; type one character: the note goes.
 - Parallel: no (P4.6 walks through it)
 
-### [ ] P4.6 Preview in the browser pane, then the docs and statuses
+### [x] P4.6 Preview in the browser pane, then the docs and statuses
 
 - Files: only fixes found in the preview (each named in the commit body), and the docs below.
 - Preview (before the commit; no paid model call): start the launch configuration `story` (port 3001; `story-3011` when 3001 is taken) from this worktree and open `/create` in the browser pane.
@@ -521,3 +521,11 @@ Approved by the product owner, 2026-12-19: "P4 approved as planned; PL1: count a
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Preview (lead), 2026-12-19, P4.6
+
+- Step 2: the two-scene script pasted read into two scenes; a 21,580-character paste into a third scene's speech held 20,000, counter `20,000 / 20,000`, note "...1,580 characters were left out."; Backspace cleared the note. **Fixed:** the field's accessible name included the counter and the note (they sat inside its `<label>`): `LimitedField` now takes `label` as `aria-label` and points `aria-describedby` at the counter; `SceneCard` passes it; test in `limited-field.test.ts`.
+- The browser pane answers `confirm()` with Cancel, so *Delete scene* could not be walked by hand; the third scene was removed through the API. Step 3 with the 20,000-character scene refused to run ("too long for one run: at most 80 speech segments...") and disabled both buttons.
+- Step 3 with two scenes: both cards; *Create storyboard* "Time and cost not measured yet: the first run shows them."; *Create animated draft* "under $0.01 ... From measured runs of GPT-6.2 Sol, for 4 segments; prices of GPT-6 Luna." No create button was pressed (the Ollama press was skipped to avoid any risk of a paid call).
+- Seeded v1 (key-frames, from the parcel fixture through `run: "answers"`) and v2 (animated stand-in via the versions route). Step 4: v2 plays in the player; v1 shows the key-visuals strip with close-ups, the sheet rows (picture, words with segment numbers, hint with move words and keeps), *Grid*, and *Rough play* with captions and the storyline strip. The current version stayed v2. Viewing versions sent only GETs. No console errors from the studio page (only HMR websocket noise and an existing hydration mismatch in the Player page's FontPicker at `/`, not the studio).
+- Nits left for later: the version select's accessible name is its selected option, not "Version"; each sheet row prints the segment number twice ("s1" line and "s1" before the words); `keeps` mixes a raw element id ("title") with key-visual names; the stepper's step-4 summary names the current version even while another is viewed.

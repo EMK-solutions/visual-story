@@ -49,16 +49,16 @@ export function SceneCard({ scene, position, count, canAdd, onChange, onMove, on
       </div>
       <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
         Title
-        <LimitedField kind="input" data-field="title" className={FIELD} limit={SCENE_LIMITS.title} placeholder={`Scene ${n}`} value={scene.title} onChange={(title) => onChange({ title })} />
+        <LimitedField kind="input" label="Title" data-field="title" className={FIELD} limit={SCENE_LIMITS.title} placeholder={`Scene ${n}`} value={scene.title} onChange={(title) => onChange({ title })} />
       </label>
       <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
         What it shows
-        <LimitedField kind="textarea" className={FIELD} rows={2} limit={SCENE_LIMITS.shows} value={scene.shows} onChange={(shows) => onChange({ shows })} />
+        <LimitedField kind="textarea" label="What it shows" className={FIELD} rows={2} limit={SCENE_LIMITS.shows} value={scene.shows} onChange={(shows) => onChange({ shows })} />
         <span className="font-normal text-slate-500">Never spoken.</span>
       </label>
       <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
         Speech
-        <LimitedField kind="textarea" className={FIELD} rows={6} limit={SCENE_LIMITS.speech} value={scene.speech} onChange={(speech) => onChange({ speech })} />
+        <LimitedField kind="textarea" label="Speech" className={FIELD} rows={6} limit={SCENE_LIMITS.speech} value={scene.speech} onChange={(speech) => onChange({ speech })} />
       </label>
       <p className="text-xs text-slate-500">{`${plural(stats.words, 'word')} · ${formatDuration(stats.seconds)} · ${stats.segments.length} ${stats.segments.length === 1 ? 'segment' : 'segments'}`}</p>
       <details className="text-xs text-slate-600">
