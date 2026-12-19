@@ -1,0 +1,46 @@
+# ADR-010: Key frames first
+
+**Date:** 2026-12-19
+**Status:** Proposed
+**Deciders:** Product Owner
+
+Module doc: [Storyboard studio](../product-modules/story/storyboard-studio.md). Plan: [storyboard studio](../product-modules/story/plans/storyboard-studio/master-plan.md).
+
+## Context
+
+A story is drafted in one model call: the answer holds every element, every picture (key and interim), every move and the scenes (spec v3, [ADR-008](./adr-008-frame-areas.md); spec v2 in the Script lab). One pass is quick when the draft is close. When the direction is wrong, every note sends the whole story back, and each round costs as much as the first.
+
+The business-set plan (`plans/mixed-mode/business-set-plan.md` §3) advised a pass the author approves before motion is made. Two more needs point the same way:
+
+- **Consistency.** A thing that recurs ("the warehouse") is often drawn anew in each picture. Nothing in an answer says that two elements are the same thing.
+- **Steering.** An author can judge a still in seconds and a motion only by playing it. Notes on stills are cheaper to give and to apply.
+
+## Options considered
+
+| Option | For | Against |
+|---|---|---|
+| **A. One pass only** (today), revise the whole story by notes | One call; works when the draft is close | Every round costs a full draft; a wrong direction is found late; nothing locks good frames |
+| **B. Key frames first**: an answer with the key pictures, the elements that recur and a hint for each move; motion later, with the key frames as fixed input | Cheap first round; frames can be approved and locked; the hints are a plan the author reads; code can play the frames roughly | Two or more calls for a finished story; a second format to check |
+| **C. Directions first**: two or three looks, one hero frame each, then B | Steers the look before any frame | Adds a round before the storyboard; worth it only when the look is the open question |
+| **D. Rough motion only**: code animates the key frames and nothing else | No second model call | Code-made motion is plain; the moves that carry meaning (a tile opens into its parts) need the model |
+
+## Decision
+
+Option B, with D as its preview. C stays in the roadmap.
+
+1. **The storyboard answer** is a spec v3 answer restricted to key pictures, plus two fields:
+   - `keyVisuals`: `[{ id, name, role, elementId }]`. A key visual is an ordinary element of the story, named and given a role. It must appear in at least two key frames.
+   - a **hint** on every key picture after the first: `{ move, text, keeps }`. `move` is one word of a small vocabulary (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`); `text` one sentence; `keeps` the ids that stay, which must be in both pictures.
+   No `transitions`, no interim pictures. Beats, speech segments and scenes are as in spec v3: every segment once, in order.
+2. **Checks by code** refuse an answer with a scene without key frames, a segment missing or out of order, a frame without a hint, a key visual in fewer than two frames, or a `keeps` id missing from either frame; the still checks of spec v3 apply to every key frame. The model gets the faults and tries again, at most three answers, as in `v3-agent`.
+3. **Rough motion by code.** Assembly makes a playable project: one transition per hint, from its `move` word (what stays moves, what is new fades in, what leaves fades out, a `zoom` or `pan` moves the camera, `count` counts). Area pictures keep the moves the engine already derives from roles.
+4. **Fixed input.** An update sends the storyboard with the approved frames and the key visuals no note names as fixed. Code compares the answer with them (same ids, same boxes in those frames) and refuses one that changes them. The later animation pass gets the same fixed input and may only add interim pictures, transitions and timing.
+5. **One-pass stays.** *Create animated draft* is option A in spec v3, with the same settings.
+
+## Consequences
+
+- story-core gains `key-frames/` (answer type and schema, checks, assembly) and a fixed-input check; `apps/story` gains a key-frames guide made from the v3 guide and a route with the two modes and an update mode.
+- spec v3 gets a revise path for the first time; spec v2's `revise-spec.ts` is the model for its request and for `notApplied`.
+- A storyboard is a document of its own (settings, scenes, versions, notes) kept as files, not a project: projects are made from its versions.
+- The animation pass (next plan) is constrained by data, not by prose: its faults are checked against the fixed key frames.
+- Cost and time of both modes are measured in a test round before the studio becomes the default way to start.
