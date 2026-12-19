@@ -602,7 +602,7 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 - Commit: `feat(story): a long-text fixture on the drift check page (TM P6.8)`
 - Parallel: no
 
-### [ ] P6.9 Run it in the browser, record it, close the docs
+### [x] P6.9 Run it in the browser, record it, close the docs
 
 - Files:
   - this phase file (change): *Results* and *Preview notes* filled in.
@@ -624,13 +624,95 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 
 ## Results
 
-<!-- P6.9: tables from /lab/drift (Inter, Lora), the fixture's report, the player and gallery checks -->
-
 ### `/lab/drift`, Inter
+
+Recorded 2026-12-19 (P6.9), Chromium of the Browser pane, `next dev --port 3011` of this worktree at P6.8 (368df8a), *Run* (the twelve stories). No console errors on the page.
+
+| Story | Stills | Texts | Boxes changed | Assembly ms | Checks | Stored: overflow | Stored: max px | Measured: overflow | Measured: max px | Stored: mean slack | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Agenda | 1 | 7 | 0 of 7 | 15.6 | 0 | 0 | 0.0 | 0 | 0.0 | 532.8 | 532.8 |
+| Quarterly results | 4 | 17 | 0 of 11 | 7.9 | 0 | 0 | 0.0 | 0 | 0.0 | 513.2 | 497.5 |
+| Now, next, later | 3 | 23 | 0 of 23 | 12.6 | 0 | 0 | 0.0 | 0 | 0.0 | 387.0 | 387.0 |
+| Four-corner assessment | 1 | 9 | 0 of 9 | 5.3 | 0 | 0 | 0.0 | 0 | 0.0 | 477.8 | 477.8 |
+| Old way and new way | 2 | 15 | 0 of 15 | 5.5 | 0 | 0 | 0.0 | 0 | 0.0 | 443.9 | 443.9 |
+| Monthly planning board | 12 | 133 | 0 of 144 | 33.5 | 0 | 0 | 0.0 | 0 | 0.0 | 283.2 | 283.2 |
+| Food bank history | 2 | 12 | 0 of 12 | 7.6 | 0 | 0 | 0.0 | 0 | 0.0 | 439.4 | 439.4 |
+| Org chart | 2 | 14 | 0 of 14 | 7.2 | 0 | 0 | 0.0 | 0 | 0.0 | 325.5 | 325.5 |
+| Zoom into Genetics | 3 | 16 | 2 of 16 | 16.5 | 0 | 0 | 0.0 | 0 | 0.0 | 382.0 | 381.6 |
+| Launch review | 4 | 19 | 9 of 19 | 6.3 | 0 | 0 | 0.0 | 0 | 0.0 | 393.5 | 394.8 |
+| Goal stays visible | 5 | 15 | 4 of 15 | 7.4 | 0 | 0 | 0.0 | 0 | 0.0 | 391.4 | 386.5 |
+| A place with a route | 11 | 52 | 0 of 58 | 21.3 | 0 | 0 | 0.0 | 0 | 0.0 | 715.3 | 715.3 |
+| All | 50 | 332 | 15 of 343 | 33.5 | 0 | 0 | 0.0 | 0 | 0.0 | 411.0 | 410.1 |
+
+| Kind | Stored: texts | Stored: overflow | Stored: max px | Stored: mean slack | Measured: texts | Measured: overflow | Measured: max px | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|
+| title | 302 | 0 | 0.0 | 375.5 | 302 | 0 | 0.0 | 375.3 |
+| lane | 14 | 0 | 0.0 | 1346.5 | 14 | 0 | 0.0 | 1346.5 |
+| stat-number | 8 | 0 | 0.0 | 189.1 | 8 | 0 | 0.0 | 170.3 |
+| stat-label | 8 | 0 | 0.0 | 339.0 | 8 | 0 | 0.0 | 324.6 |
+
+Overflowing texts: none.
 
 ### `/lab/drift`, Lora
 
+Same run, Lora. The rows that differ from Inter in boxes or checks: none but *Zoom into Genetics* (4 of 16 changed, Inter 2); every story 0 checks, 0 overflow in both layouts.
+
+| Story | Stills | Texts | Boxes changed | Assembly ms | Checks | Stored: overflow | Stored: max px | Measured: overflow | Measured: max px | Stored: mean slack | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Agenda | 1 | 7 | 0 of 7 | 4.3 | 0 | 0 | 0.0 | 0 | 0.0 | 541.8 | 541.8 |
+| Quarterly results | 4 | 17 | 0 of 11 | 4.1 | 0 | 0 | 0.0 | 0 | 0.0 | 537.3 | 517.2 |
+| Now, next, later | 3 | 23 | 0 of 23 | 6.7 | 0 | 0 | 0.0 | 0 | 0.0 | 393.2 | 393.2 |
+| Four-corner assessment | 1 | 9 | 0 of 9 | 4.0 | 0 | 0 | 0.0 | 0 | 0.0 | 487.0 | 487.0 |
+| Old way and new way | 2 | 15 | 0 of 15 | 4.7 | 0 | 0 | 0.0 | 0 | 0.0 | 452.7 | 452.7 |
+| Monthly planning board | 12 | 133 | 0 of 144 | 36.6 | 0 | 0 | 0.0 | 0 | 0.0 | 288.5 | 288.5 |
+| Food bank history | 2 | 12 | 0 of 12 | 4.5 | 0 | 0 | 0.0 | 0 | 0.0 | 445.3 | 445.3 |
+| Org chart | 2 | 14 | 0 of 14 | 5.3 | 0 | 0 | 0.0 | 0 | 0.0 | 329.2 | 329.2 |
+| Zoom into Genetics | 3 | 16 | 4 of 16 | 8.5 | 0 | 0 | 0.0 | 0 | 0.0 | 385.4 | 383.6 |
+| Launch review | 4 | 19 | 9 of 19 | 4.7 | 0 | 0 | 0.0 | 0 | 0.0 | 407.7 | 401.6 |
+| Goal stays visible | 5 | 15 | 4 of 15 | 5.4 | 0 | 0 | 0.0 | 0 | 0.0 | 407.9 | 397.3 |
+| A place with a route | 11 | 52 | 0 of 58 | 18.7 | 0 | 0 | 0.0 | 0 | 0.0 | 719.2 | 719.2 |
+| All | 50 | 332 | 17 of 343 | 36.6 | 0 | 0 | 0.0 | 0 | 0.0 | 418.4 | 416.4 |
+
+| Kind | Stored: texts | Stored: overflow | Stored: max px | Stored: mean slack | Measured: texts | Measured: overflow | Measured: max px | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|
+| title | 302 | 0 | 0.0 | 382.6 | 302 | 0 | 0.0 | 381.6 |
+| lane | 14 | 0 | 0.0 | 1346.7 | 14 | 0 | 0.0 | 1346.7 |
+| stat-number | 8 | 0 | 0.0 | 211.3 | 8 | 0 | 0.0 | 187.4 |
+| stat-label | 8 | 0 | 0.0 | 350.8 | 8 | 0 | 0.0 | 331.9 |
+
+Overflowing texts: none.
+
 ### The long-text fixture
+
+`/lab/drift`, *Run the long-text fixture*, Inter and Lora (same session). Report rows:
+
+| Font | Stills | Texts | Boxes changed | Assembly ms | Checks | Stored: overflow | Stored: max px | Measured: overflow | Measured: max px | Stored: mean slack | Measured: mean slack |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Inter | 4 | 11 | 8 of 11 | 20.1 (3.5 on a second run) | 7 | 3 | 277.0 | 3 | 277.0 | 167.3 | 91.8 |
+| Lora | 4 | 11 | 8 of 11 | 15.3 | 7 | 3 | 255.0 | 3 | 255.0 | 183.5 | 87.7 |
+
+The overflowing texts, in both layouts and both fonts, are exactly the three cut texts: `east--name` (still 1.1, → +277.0 Inter / +255.0 Lora), `title-cut` (1.2, → +226.0 / +202.0) and `note-long--words` (1.2, ↓ +122.0: the clamped body scrolls 203 px in an 81 px span). *Faults of the measured layout* (Inter; Lora the same with widths 764 and 1962):
+
+- `Picture "Shrunk": text cut off with "…": "east--name" (785) …`
+- `Picture "Cut": text cut off with "…": "title-cut" (1988) …`
+- `Picture "Cut": body text longer than its box, 2 of its 5 lines fit: "note-long--words". …`
+- not overflow: `Picture "Shrunk"` and `Picture "Cut"`: "the bottom 33% of the frame is empty"; `Picture "Body"`: "the bottom 38% …"; `Motion: 2 moves pass through an empty view` (the fixture's sparse pictures, see *Plan items*).
+
+Boxes as drawn (inline styles of the articles in the drift stills, design px; panel labels as fractions of their panel), against D10:
+
+| Text | Stored (estimate) | Measured, Inter | Measured, Lora | D10 expected | Behaves as answer A |
+|---|---|---|---|---|---|
+| `title-fits` (header) | 1760 × 81.24 | 1760 × 91.45 | 1760 × 92.76 | shrinks, 80 to 110, whole | yes: shrunk, whole, no fault |
+| `title-cut` (header) | 1760 × 80.00 | 1760 × 80.00 | 1760 × 80.00 | floor 80, cut, cut fault | yes |
+| `north--name` | 0.45 (104.0 px) | 0.45 | 0.45 | 1 | yes |
+| `south--name` | 0.405 (0.90) | 0.4275 (0.95) | 0.4275 (0.95) | 0.90 estimate, 0.95 per character | yes, no fault |
+| `east--name` | 0.315 (0.70) | 0.315 | 0.315 | floor 0.70, cut, cut fault | yes |
+| `note-short--words` | 787.5 × 102.72, 1 line | 1 line | 1 line | no fault | yes |
+| `note-long--words` | clamp 2 (drawn: 5 lines in the span; the estimate counts 6) | clamp 2, 5 lines (fault "2 of its 5") | clamp 2, 5 lines (fault "2 of its 5") | cut after 2, body fault; 6 lines | yes; the real fonts need 5 lines, not 6 |
+| `summary` (alone in `main`) | 1760 × 121.50, 3 lines | 1760 × 121.50, 3 lines | 1760 × 121.50, 3 lines | 1760 × 121.5 both layouts, no fault | yes (check 6: Lora also 3 lines) |
+| `quote-words` (two lines) | 0.45 (0.75) | 0.45 (0.75) | 0.48 (0.80) | 0.75, no fault | yes; Lora needs less shrinking than the estimate |
+
+Screenshot (Inter, the page after the run, described): the *Text drift* page with the font select on Inter, the buttons *Run* and *Run the long-text fixture*, the status *Done*, and the report: one *Long texts (fixture)* row and *All*, the table by kind (8 titles, 3 bodies), six overflow rows (three texts × stored, measured), then the section *Faults of the measured layout* with the seven faults above. The stills are drawn while the run lasts and removed when it ends, so the boxes above were read from the page during the run.
 
 ### Lone bodies on the server (P6.2b)
 
@@ -654,7 +736,21 @@ Measured by the tests of P6.2b (estimate unless said; before = P6.2's commit `4c
 
 ### Against P5
 
+- **Twelve stories**: the same as P5.7 and P5.fix-tabular. Texts 332, boxes 343; changed 15 (Inter) and 17 (Lora), the same compact panel names; 0 checks; **0 overflow** in both layouts and fonts. P6 changed no box of the twelve: no header title of theirs is below the floor, no panel label needs a shrink, and none holds a body (Context, D11).
+- **Mean slack**: *All* Inter 411.0 / 410.1 (P5.7: 411.0 / 410.8), Lora 418.4 / 416.4 (P5.7: 418.4 / 415.7). The measured stat numbers moved, not by P6: Inter 188.1 → 170.3, Lora 174.6 → 187.4, the effect of P5.fix-tabular (tabular widths read from the page), which recorded Lora's 187.4 and did not re-run Inter. Titles and lanes are unchanged within 0.7 px.
+- **Assembly**: slowest 33.5 ms Inter, 36.6 ms Lora (*Monthly planning board*; P5.7: 30.4 and 31.2), the rest 4.0 to 21.3 ms; the fixture 15.3 to 20.1 ms. **No layout pass over 50 ms.** The gallery's planning-board draft lays out in 20.6 ms, the player's *Launch review* in 4.2 to 5.3 ms and *Quarterly results* in 4.1 to 5.9 ms.
+- **The player** (check 4), *Frame areas*, every key frame, *Stored* and *Measured here*, Inter and Lora (read from the page: every `[data-text-kind]` span of the main stage, its scroll width and height against its client size):
+  - *Launch review* (4 key frames, 9 of 19 boxes differ in both fonts): no text cut; the three note titles (`audience-note--words`, `message-note--words`, `ask-note--words`) clamped at 2 lines and whole, scroll height 177 = client height 177 in every case. Screenshot (Lora, *Measured here*, key frame 2, described): the *Launch review* header top left in Lora, three small chips on the left (*Audience* lit, *Message* and *Ask* dim), a large blue card with a people icon and "Team leads who present the same update every week" on two balanced lines, nothing cut.
+  - *Quarterly results* (4 key frames, 0 of 11 boxes differ): no text cut in width; the stat numbers and labels have glyphs taller than their line boxes (scroll height 3 to 35 px above client height, `overflow: visible`), the case P5.4 ruled is not an overflow; the drift check agrees (0).
+- **The gallery's planning-board draft** (check 5, *Monthly review and planning board*, *v3, GPT-6.2 Sol*, *Play*, Inter, 13 key frames): its four bodies keep the model's `free` boxes in both layouts: `october-total` 536.8 × 100.1 (key frame 2), `done-total` 536.8 × 100.1 (3, 4), `november-total` 536.8 × 100.1 (9), `drop-reason` 1267.2 × 112.0 (12); each one line (scroll height 41 in a clamp of 2), nothing cut; *Measured here in Inter: 0 of 19 text boxes differ*; the page shows "faults 0" and no "too small", "cut off" or "body text longer" anywhere.
+
 ## Plan items for the lead (P6.9)
+
+- **Overflow**: none in the twelve stories (Inter and Lora, both layouts) or in the player and gallery checks. In the fixture, the only overflows are the three texts it cuts on purpose (`title-cut`, `east--name`, `note-long--words`), each named by a fault.
+- **Layout pass over 50 ms**: none (slowest 36.6 ms, *Monthly planning board* in Lora, on the drift page).
+- **The fixture against answer A**: everything behaves as A says. Two numbers differ from D10, both within the policy: `note-long--words` needs 5 lines in Inter and Lora (D10 said 6, from the estimate and the per-character measurer; the fault reads "2 of its 5 lines fit"), and `quote-words` shrinks to 0.80 in Lora (0.75 in Inter and the estimate) because Lora's words are narrower. No change needed.
+- **The fixture's other faults** (minor): its measured layout also gets three "bottom 33% / 38% of the frame is empty" faults and "Motion: 2 moves pass through an empty view", from the fixture's sparse pictures, not from overflow. They make the *Faults* section longer than the three overflow faults; if the lead wants the section to show only the policy, the fixture's pictures could fill `main` (a later change of the fixture, not done here).
+- **Dev server warning, not P6**: `next dev` warns on every compile that `apps/story/src/instrumentation.ts` uses `process.cwd()`, "not supported in the Edge Runtime" (it returns early outside `nodejs`); it predates P6.
 
 ## Preview notes
 
@@ -666,6 +762,8 @@ Measured by the tests of P6.2b (estimate unless said; before = P6.2's commit `4c
 - Player, *Launch review, v3 by hand*, frame 2: the note title "Team leads who present the same update every week" whole on two lines, `-webkit-line-clamp: 2`, `scrollHeight` 177 = `clientHeight` 177. With longer words put into that span by hand in the page (DevTools only, no source change), it shows two lines ending "and every…".
 - Gallery, *Steps in order* (`d-gpt-6.2-sol`, 20 bodies): every body clamped to the lines its box holds (1), none cut; a body given longer words by hand in the page shows "Each region sent its…".
 - No console errors.
+
+**P6.8 and P6.9** (dev server of this worktree on port 3011, 2026-12-19): `/lab/drift`, the twelve stories and the fixture in Inter and Lora; the player's *Launch review* and *Quarterly results*; the gallery's planning-board draft. See *Results*. The fixture's stills are drawn only while it runs; its boxes were read from the page during the run. Server stopped and the tab closed after the run.
 
 ## Risks and edge cases
 
