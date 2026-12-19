@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { AnimatedDraftView } from './AnimatedDraftView';
+import { boardReview } from './board-review';
 import { CreateProgress } from './CreateProgress';
 import type { CreateOutcome } from './create-outcome';
 import { BoardControls } from './BoardControls';
+import type { ReviewActions } from './review-actions';
 import { StoryboardBoard } from './StoryboardBoard';
 import { VersionBar } from './VersionBar';
 import type { BoardLayout } from './ViewToggle';
@@ -21,19 +23,38 @@ export interface ReviewStepProps {
   /** What the last create run did, shown above the version until hidden. */
   outcome: CreateOutcome | null;
   onHideOutcome: () => void;
+  /** Notes, approvals and the run; absent: step 4 is view only. */
+  actions?: ReviewActions;
 }
 
 type Ready = Extract<VersionView, { status: 'ready' }>;
 
-function Version({ view, layout, isPlaying }: { view: Ready; layout: BoardLayout; isPlaying: boolean }) {
+const ANIMATED_LINE = 'Notes and updates are for storyboards. Make a new animated draft in step 3.';
+
+interface VersionProps {
+  view: Ready;
+  layout: BoardLayout;
+  isPlaying: boolean;
+  actions?: ReviewActions;
+}
+
+function Version({ view, layout, isPlaying, actions }: VersionProps) {
   const { version, project, answer } = view;
   if (project === null) return <p className="text-sm text-slate-600">This version has no pictures.</p>;
-  if (version.mode === 'animated') return <AnimatedDraftView project={project} versionId={version.id} />;
-  return <StoryboardBoard versionId={version.id} project={project} answer={answer} layout={layout} isPlaying={isPlaying} />;
+  if (version.mode === 'animated') {
+    return (
+      <div className="space-y-3">
+        <AnimatedDraftView project={project} versionId={version.id} />
+        {actions && <p className="text-sm text-slate-600">{ANIMATED_LINE}</p>}
+      </div>
+    );
+  }
+  const review = actions ? boardReview(actions, version.id) : undefined;
+  return <StoryboardBoard versionId={version.id} project={project} answer={answer} layout={layout} isPlaying={isPlaying} review={review} />;
 }
 
 /** Step 4: a kept version, shown by its mode. The version bar stays mounted while a version loads. */
-export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome }: ReviewStepProps) {
+export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions }: ReviewStepProps) {
   const view = useStoryboardVersion(storyboardId, versionId);
   const [layout, setLayout] = useState<BoardLayout>('sheet');
   const [isPlaying, setPlaying] = useState(false);
@@ -62,7 +83,7 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
           </button>
         </div>
       )}
-      {view.status === 'ready' && <Version view={view} layout={layout} isPlaying={isPlaying} />}
+      {view.status === 'ready' && <Version view={view} layout={layout} isPlaying={isPlaying} actions={actions} />}
     </div>
   );
 }

@@ -88,6 +88,22 @@ async function errorText(response: Response, fallback: string): Promise<string> 
   return typeof data.error === 'string' ? data.error : fallback;
 }
 
+/** POST /api/storyboards/<id>/restore with exactly `{ versionId }`: the server's document with that version current. Throws the route's sentence. */
+export async function restoreStoryboardVersion(id: string, versionId: string): Promise<StoryboardDoc> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/storyboards/${encodeURIComponent(id)}/restore`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ versionId }),
+      cache: 'no-store',
+    });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  return docOf(await json<unknown>(response), NOT_READ);
+}
+
 /** Never throws. */
 export async function saveStoryboard(id: string, edit: StoryboardEdit, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
   const body = JSON.stringify(edit);

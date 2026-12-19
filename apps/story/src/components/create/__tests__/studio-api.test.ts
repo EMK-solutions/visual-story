@@ -1,7 +1,7 @@
 import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
-import { createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, readStoryboard, readVersion, saveStoryboard } from '../studio-api';
+import { createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, readStoryboard, readVersion, restoreStoryboardVersion, saveStoryboard } from '../studio-api';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
 
 const edit: StoryboardEdit = { name: 'Q3 review', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], approvals: [] };
@@ -183,5 +183,32 @@ describe('readVersion', () => {
   it('throws the route text on 404', async () => {
     fakeApi({ [GET]: () => jsonResponse({ error: 'No such version.' }, 404) });
     await expect(readVersion(DOC_ID, 'v1')).rejects.toThrow('No such version.');
+  });
+});
+
+describe('restoreStoryboardVersion', () => {
+  const POST = `POST /api/storyboards/${DOC_ID}/restore`;
+
+  it('posts exactly the version id and parses the answered doc', async () => {
+    const api = fakeApi({ [POST]: () => jsonResponse({ doc: storedDoc() }) });
+    expect(await restoreStoryboardVersion(DOC_ID, 'v1')).toEqual(storedDoc());
+    expect(api.calls).toHaveLength(1);
+    expect(api.calls[0]?.init?.method).toBe('POST');
+    expect(api.calls[0]?.body).toEqual({ versionId: 'v1' });
+  });
+
+  it('throws the route sentence on 404', async () => {
+    fakeApi({ [POST]: () => jsonResponse({ error: 'No such version.' }, 404) });
+    await expect(restoreStoryboardVersion(DOC_ID, 'v1')).rejects.toThrow('No such version.');
+  });
+
+  it('says there is no connection', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+    await expect(restoreStoryboardVersion(DOC_ID, 'v1')).rejects.toThrow('No connection to the app.');
+  });
+
+  it('refuses an answer that is no doc', async () => {
+    fakeApi({ [POST]: () => jsonResponse({ doc: { id: 'x' } }) });
+    await expect(restoreStoryboardVersion(DOC_ID, 'v1')).rejects.toThrow('The storyboard could not be read.');
   });
 });

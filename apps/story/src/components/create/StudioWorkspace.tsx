@@ -2,16 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { STORYBOARD_NAME_LIMIT, type StoryboardDoc, type StoryboardScene, type StoryboardSettings } from '@/lib/storyboard-doc';
+import { withApproval, withNote } from '@/lib/storyboard-notes';
 import { BriefStep } from './BriefStep';
 import { CreateStep } from './CreateStep';
 import { ReviewStep } from './ReviewStep';
+import type { ReviewActions } from './review-actions';
 import { SaveStatus } from './SaveStatus';
 import { ScenesStep } from './ScenesStep';
 import { StepNav } from './StepNav';
 import { StudioStepper } from './StudioStepper';
+import { restoreStoryboardVersion } from './studio-api';
 import type { StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
-import { useCreateRun } from './use-create-run';
+import { useCreateRun, type CreateRun } from './use-create-run';
 import { useEstimates } from './use-estimates';
 
 export interface StudioWorkspaceProps {
@@ -20,6 +23,19 @@ export interface StudioWorkspaceProps {
   step: StudioStep;
   onStep: (step: StudioStep) => void;
   onClose: () => void;
+}
+
+/** Step 4's actions: notes and approvals go into the local edit (saved by the autosave), *Restore* through its route. */
+function reviewActions(doc: StoryboardDoc, change: StoryboardState['change'], run: CreateRun, restore: ReviewActions['restore']): ReviewActions {
+  return {
+    notes: doc.notes,
+    approvals: doc.approvals,
+    scenes: doc.scenes,
+    setNote: (versionId, place, text) => change((edit) => ({ ...edit, notes: withNote(edit.notes, versionId, place, text, new Date()) })),
+    setApproved: (versionId, frameId, approved) => change((edit) => ({ ...edit, approvals: withApproval(edit.approvals, versionId, frameId, approved, new Date()) })),
+    run,
+    restore,
+  };
 }
 
 const BUTTON = 'rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50';
@@ -63,6 +79,11 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
     await flush();
     onClose();
   };
+  const restore = async (versionId: string): Promise<void> => {
+    adopt(await restoreStoryboardVersion(doc.id, versionId));
+    setViewedVersionId(null);
+  };
+  const actions = reviewActions(doc, change, run, restore);
   const shownVersionId = viewedVersionId ?? doc.currentVersionId ?? doc.versions.at(-1)?.id ?? null;
   const outcome = run.state.kind === 'done' ? run.state.outcome : null;
 
@@ -95,6 +116,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
             onView={setViewedVersionId}
             outcome={outcome}
             onHideOutcome={run.clear}
+            actions={actions}
           />
         )}
         <StepNav step={step} canReview={!hasNoVersions} onStep={go} />

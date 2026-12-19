@@ -351,7 +351,7 @@ Key-visual lines: `<name> changed`, `<name> is new`, `<name> is gone` (name from
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass; the P1–P4 tests pass (with `approvals: []` added where a literal needs it). A storyboard folder written before P5 still opens on `/create` (by hand, any old `apps/story/storyboards/*` or the P4.6 seed).
 - Parallel: no (P5.3 may run beside it, see P5.3)
 
-### [ ] P5.2 Notes and approvals in step 4
+### [x] P5.2 Notes and approvals in step 4
 
 - Files:
   - `apps/story/src/components/create/review-actions.ts`, `board-review.ts` (create): Design § The studio.
