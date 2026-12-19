@@ -107,6 +107,28 @@ describe('the v3 guide', () => {
   });
 });
 
+describe('the v3 guide with the studio settings', () => {
+  it('reads style, theme and goal, with no slot left', async () => {
+    const text = await loadV3Guide({ ...DEFAULT_GUIDE_SETTINGS, style: 'data-story', theme: 'sunset', goal: { audience: 'Board', takeaway: 'Payments first', purpose: '' } });
+    expect(text).toContain('## Style: a data story');
+    expect(text).toContain('Sunset');
+    expect(text).toContain('Audience: Board');
+    expect(text).toContain('The one takeaway: Payments first');
+    for (const slot of ['{{STYLE}}', '{{PACE}}', '{{COLOURS}}', '{{STAGE}}', '{{AUTHOR}}']) expect(text).not.toContain(slot);
+  });
+
+  it('loads each style with its own heading', async () => {
+    const headings = { business: '## Style: a business presentation', explainer: '## Style: an explainer', editorial: '## Style: editorial', 'data-story': '## Style: a data story' } as const;
+    for (const style of GUIDE_PARTS.style) expect(await loadV3Guide({ ...DEFAULT_GUIDE_SETTINGS, style })).toContain(headings[style]);
+  });
+
+  it('keeps today\'s stage sentence once in the default guide and no "Dark stage"', async () => {
+    const text = await guide();
+    expect(text.split('The stage is dark navy').length - 1).toBe(1);
+    for (const style of GUIDE_PARTS.style) expect(await loadV3Guide({ ...DEFAULT_GUIDE_SETTINGS, style })).not.toContain('Dark stage');
+  });
+});
+
 describe('v3ScriptRequest', () => {
   it('lists the segments by their s names', () => {
     const request = v3ScriptRequest(['One.', 'Two words here.']);

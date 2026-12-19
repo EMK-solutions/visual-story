@@ -173,7 +173,7 @@ In a picture with areas, `reveal` is the word `"one by one"`, and `slots` and th
 
 ## Building blocks
 
-An element has an `id`, a `content`, an optional `tone` (`primary` blue, `accent` violet, `positive` green, `warning` amber, `negative` red, `neutral` grey, `ink`) and an optional `look`. The stage is dark navy; words are drawn light unless a text says `"tone": "dark"` (for words on light paper or a light drawing).
+{{STAGE}}
 
 | Block | Content | What it does | What it cannot do |
 |---|---|---|---|

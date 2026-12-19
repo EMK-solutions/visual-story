@@ -39,3 +39,42 @@ describe('v3Input', () => {
     expect(inputFiles('v3-sol')).toEqual({ input: 'v3-sol.input.json', prompt: 'v3-sol.prompt.json' });
   });
 });
+
+describe('v3Input with the studio settings', () => {
+  const base = {
+    segments: ['One.'],
+    scenes: [],
+    guideVersion: 'abc',
+    provider: 'openai',
+    model: { id: 'm', label: 'M' },
+    isAgent: false,
+    attempts: 1,
+    faults: 0,
+    costUsd: null,
+    seconds: 1,
+    at: '2026-12-19T10:00:00.000Z',
+  };
+
+  it('records an own style text on its parameter', () => {
+    const input = v3Input({ ...base, guide: { styleText: 'Our own words.' } });
+    expect(input.guide?.params[0]).toEqual({ name: 'style', preset: 'business', text: 'Our own words.' });
+    expect(input.guide?.params[1]).toEqual({ name: 'pace', preset: 'calm' });
+  });
+
+  it('adds a theme parameter after colours, and only when a theme was given', () => {
+    const themed = v3Input({ ...base, guide: { theme: 'ocean' } });
+    expect(themed.guide?.params.map((param) => param.name)).toEqual(['style', 'pace', 'colours', 'theme']);
+    expect(themed.guide?.params[3]).toEqual({ name: 'theme', preset: 'ocean' });
+    expect(v3Input({ ...base, guide: {} }).guide?.params.map((param) => param.name)).toEqual(['style', 'pace', 'colours']);
+  });
+
+  it('records the goal as one story note before the style note, and nothing for a blank goal', () => {
+    const notes = authorNotes({ goal: { audience: 'Board', takeaway: '', purpose: 'A decision' }, style: 'Calm.' });
+    expect(notes).toEqual([
+      { scope: 'story', text: 'Audience: Board\nWhat it is for: A decision' },
+      { scope: 'story', text: 'Calm.' },
+    ]);
+    expect(authorNotes({ goal: { audience: ' ', takeaway: '', purpose: '' } })).toEqual([]);
+    expect(generationInputSchema.safeParse(v3Input({ ...base, guide: { theme: 'sunset', goal: { audience: 'A', takeaway: '', purpose: '' } } })).success).toBe(true);
+  });
+});

@@ -14,7 +14,7 @@ export const V3_GUIDE_PATH = path.resolve(process.cwd(), 'mixed', 'v3', 'core.md
 /** The v3 guide with its slots filled from `mixed/l0/parts/` (H1). */
 export async function loadV3Guide(settings: GuideSettings): Promise<string> {
   const [core, parts] = await Promise.all([readFile(V3_GUIDE_PATH, 'utf8'), readGuideParts(settings)]);
-  return composeL0Guide(core, parts, settings.author);
+  return composeL0Guide(core, parts, settings.author, settings.goal);
 }
 
 /** The user message: `s1 (about 1.2 s) <words>` per segment, the author's style, the author's scenes (`sceneRequest` with `s` names). */

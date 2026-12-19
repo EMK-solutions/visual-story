@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { estimateSpeechSeconds, sceneRequest, type SceneNote } from '@visual-flow/story-core';
+import { goalLines, PACE_IDS, STYLE_IDS, type GuideRequest, type PacePresetId, type StoryGoal, type StylePresetId } from '@/lib/guide-presets';
 import { loadScriptSpecGuide } from './guide';
+import { coloursText, stageText } from './guide-theme';
 
 /**
  * The system prompt of mixed mode: the frame (`mixed/mixed-guide.md`) with the advice of one
@@ -48,14 +50,12 @@ export function composeMixedGuide(frame: string, choice: string, specGuide: stri
  * notes, when given, go in a section of their own before the checks.
  */
 export const GUIDE_PARTS = {
-  style: ['business'],
-  pace: ['calm', 'lively', 'by-content'],
+  style: STYLE_IDS,
+  pace: PACE_IDS,
   colours: ['default'],
 } as const;
 
-export interface GuideSettings {
-  style: (typeof GUIDE_PARTS.style)[number];
-  pace: (typeof GUIDE_PARTS.pace)[number];
+export interface GuideSettings extends GuideRequest {
   colours: (typeof GUIDE_PARTS.colours)[number];
   /** Notes of the author (a user or a team) that apply to every story they make. */
   author?: string;
@@ -65,26 +65,63 @@ export const DEFAULT_GUIDE_SETTINGS: GuideSettings = { style: 'business', pace: 
 
 const L0_DIR = path.join(MIXED_DIR, 'l0');
 
-/** The core with its slots filled. Pure, so tests can check that every slot is filled once. */
-export function composeL0Guide(core: string, parts: { style: string; pace: string; colours: string }, author?: string): string {
-  const notes = author?.trim() ? `## From the author\n\nThe author's own instructions for every story they make. Where they differ from the rest of this guide, they win; the checks still apply.\n\n${author.trim()}\n\n` : '';
-  return core
-    .replace('{{STYLE}}', parts.style.trim())
-    .replace('{{PACE}}', parts.pace.trim())
-    .replace('{{COLOURS}}', parts.colours.trim())
-    .replace('{{AUTHOR}}', notes);
+export interface GuideTexts {
+  style: string;
+  pace: string;
+  colours: string;
+  stage?: string;
 }
 
-/** The part files of `mixed/l0/parts/` that a run chose; the l0 and the v3 guides fill their slots with them. */
-export async function readGuideParts(settings: GuideSettings): Promise<{ style: string; pace: string; colours: string }> {
-  const part = (slot: keyof typeof GUIDE_PARTS, name: string) => readFile(path.join(L0_DIR, 'parts', slot, `${name}.md`), 'utf8');
-  const [style, pace, colours] = await Promise.all([part('style', settings.style), part('pace', settings.pace), part('colours', settings.colours)]);
-  return { style, pace, colours };
+const GOAL_INTRO = "The author's goal. Every picture serves it: show what this audience needs in order to take this away.";
+
+/** The goal section, then the author-notes section; '' when there is neither. */
+function authorSection(author: string | undefined, goal: StoryGoal | undefined): string {
+  const lines = goalLines(goal);
+  const goalSection = lines.length > 0 ? `## The goal of this story\n\n${GOAL_INTRO}\n\n${lines.map((line) => `- ${line}`).join('\n')}\n\n` : '';
+  const notes = author?.trim() ? `## From the author\n\nThe author's own instructions for every story they make. Where they differ from the rest of this guide, they win; the checks still apply.\n\n${author.trim()}\n\n` : '';
+  return goalSection + notes;
+}
+
+/**
+ * The core with its slots filled, in one pass: inserted text is never read again for slots, and `$` in it is kept as written.
+ * Pure, so tests can check that every slot is filled once.
+ */
+export function composeL0Guide(core: string, parts: GuideTexts, author?: string, goal?: StoryGoal): string {
+  const filled: Record<string, string> = {
+    STYLE: parts.style.trim(),
+    PACE: parts.pace.trim(),
+    COLOURS: parts.colours.trim(),
+    STAGE: (parts.stage ?? stageText()).trim(),
+    AUTHOR: authorSection(author, goal),
+  };
+  return core.replace(/\{\{(STYLE|PACE|COLOURS|STAGE|AUTHOR)\}\}/g, (_match, slot: string) => filled[slot] ?? '');
+}
+
+const partFile = (slot: keyof typeof GUIDE_PARTS, name: string): Promise<string> => readFile(path.join(L0_DIR, 'parts', slot, `${name}.md`), 'utf8');
+
+/** The text of one part file, as the author sees it under *Customise*. */
+export function readPartText(slot: 'style' | 'pace', id: StylePresetId | PacePresetId): Promise<string> {
+  return partFile(slot, id);
+}
+
+/** The author's own text when given (trimmed, not blank), else the part file; read only when it is used. */
+async function ownOrFile(own: string | undefined, slot: 'style' | 'pace', id: string): Promise<string> {
+  return own !== undefined && own.trim() !== '' ? own.trim() : partFile(slot, id);
+}
+
+/** The texts a run chose; the l0 and the v3 guides fill their slots with them. */
+export async function readGuideParts(settings: GuideSettings): Promise<Required<GuideTexts>> {
+  const [style, pace, colours] = await Promise.all([
+    ownOrFile(settings.styleText, 'style', settings.style),
+    ownOrFile(settings.paceText, 'pace', settings.pace),
+    partFile('colours', settings.colours),
+  ]);
+  return { style, pace, colours: coloursText(colours, settings.theme), stage: stageText(settings.theme) };
 }
 
 async function loadL0Guide(settings: GuideSettings): Promise<string> {
   const [core, parts] = await Promise.all([readFile(path.join(L0_DIR, 'core.md'), 'utf8'), readGuideParts(settings)]);
-  return composeL0Guide(core, parts, settings.author);
+  return composeL0Guide(core, parts, settings.author, settings.goal);
 }
 
 export async function loadMixedGuide(variant: MixedVariant, settings: GuideSettings = DEFAULT_GUIDE_SETTINGS): Promise<string> {

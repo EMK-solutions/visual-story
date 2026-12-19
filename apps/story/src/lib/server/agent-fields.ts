@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import type { SceneNote } from '@visual-flow/story-core';
+import { THEME_PRESET_IDS } from '@visual-flow/story-core';
+import { GOAL_FIELD_LIMIT, PART_TEXT_LIMIT } from '@/lib/guide-presets';
 import { GUIDE_PARTS } from './mixed-guide';
 
 /** Fields and texts the agent routes share (`/api/mixed-agent`, `/api/v3-agent`), so both read and answer alike. */
@@ -11,6 +13,18 @@ export const guideSettingsField = z
     pace: z.enum(GUIDE_PARTS.pace).optional(),
     colours: z.enum(GUIDE_PARTS.colours).optional(),
     author: z.string().trim().min(1).max(2000).optional(),
+    /** The author's own text of the style or pace part; replaces the part file's text. */
+    styleText: z.string().trim().min(1).max(PART_TEXT_LIMIT).optional(),
+    paceText: z.string().trim().min(1).max(PART_TEXT_LIMIT).optional(),
+    goal: z
+      .strictObject({
+        audience: z.string().trim().max(GOAL_FIELD_LIMIT),
+        takeaway: z.string().trim().max(GOAL_FIELD_LIMIT),
+        purpose: z.string().trim().max(GOAL_FIELD_LIMIT),
+      })
+      .optional(),
+    /** A theme preset of the studio; omitted, the model chooses the palette. */
+    theme: z.enum(THEME_PRESET_IDS).optional(),
   })
   .strict()
   .optional();

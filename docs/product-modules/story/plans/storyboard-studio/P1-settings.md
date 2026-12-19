@@ -366,7 +366,7 @@ Out of P1: any UI (P2), any model call or the route that makes versions (P3/P4),
 - Acceptance: `pnpm --filter @visual-flow/story-core test` and `typecheck` pass, the new test included; `pnpm --filter @visual-flow/story test -- theme-presets-ink` passes; nothing else in story-core changes behaviour (no other test changes).
 - Parallel: no
 
-### [ ] P1.2 Style and pace presets, the guide reads the settings
+### [x] P1.2 Style and pace presets, the guide reads the settings
 
 - Files:
   - `apps/story/src/lib/guide-presets.ts` (create): Design § P1.2 catalogue, with the preset table as data. `goalLines` trims each field and leaves blank ones out.

@@ -7,9 +7,12 @@ A story is made from two inputs: the **speech script** and the **instructions gu
 | Scope | Applies to | Today |
 |---|---|---|
 | `author` | every story of this author or team | `guide.author` of the route |
-| `story` | this story | the pattern's expected style (`pattern.json` `style`) |
+| `story` | this story | the pattern's expected style (`pattern.json` `style`); the goal of the Storyboard studio (audience, takeaway, purpose) as one note of its non-blank lines, before the style note |
 | `scene` | one scene: its title, its segments | the author's scenes (`words.scenes.md`) |
 | `snapshot` | one key snapshot ("make it look like a Kanban board") | not yet |
+
+The parameters `style` and `pace` record the author's own text (`text`) when one replaced the preset's part file. A `theme` parameter (`{ name: 'theme', preset: <id> }`, after `colours`) is recorded only when the author chose one of the theme presets (`THEME_PRESETS`); *Let the model choose* leaves it out.
+
 
 One use case may have several **variants**: the same script with other parameters, other notes or another model (a static, slide-like business look beside a more animated one with diagrams). Each gallery version is one variant, and its record says what it was made from.
 

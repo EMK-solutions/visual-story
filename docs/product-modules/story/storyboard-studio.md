@@ -212,7 +212,7 @@ Filled in as the phases land.
 | Kind | Path |
 |------|------|
 | Route / URL | `apps/story/src/app/create/` → `http://localhost:3001/create` (P2) |
-| Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/mixed/l0/parts/`, `apps/story/src/lib/server/mixed-guide.ts` (P1) |
+| Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `lib/server/storyboards.ts`, `app/api/storyboards/` (P1) |
 | Key-frames mode | `packages/story-core/src/key-frames/`, `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
 

@@ -65,6 +65,23 @@ describe('POST /api/v3-agent, mode prompt', () => {
   });
 });
 
+describe('POST /api/v3-agent, mode prompt with the studio settings', () => {
+  it('puts the own text, the theme and the goal in the system prompt', async () => {
+    const guide = { theme: 'daylight', styleText: '## Style: ours\n\nOur own words.', goal: { audience: 'Board', takeaway: 'Payments first', purpose: '' } };
+    const { status, data } = await json({ segments: SEGMENTS, mode: 'prompt', guide });
+    expect(status).toBe(200);
+    const system = String(data.system);
+    expect(system).toContain('Our own words.');
+    expect(system).toContain('a light stage');
+    expect(system).toContain('Audience: Board');
+    expect(system).not.toContain('## Style: a business presentation');
+  });
+
+  it('refuses the model-choice word as a theme', async () => {
+    expect((await json({ segments: SEGMENTS, mode: 'prompt', guide: { theme: 'model' } })).status).toBe(400);
+  });
+});
+
 describe('POST /api/v3-agent, mode model', () => {
   it('retries in the same chat with the note on the faults', async () => {
     mocks.chat.mockResolvedValueOnce(NO_SCENES).mockResolvedValueOnce(GOOD);
