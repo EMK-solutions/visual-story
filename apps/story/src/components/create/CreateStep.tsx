@@ -4,6 +4,7 @@ import type { StoryboardDoc, StoryboardMode } from '@/lib/storyboard-doc';
 import { estimateLines } from '@/lib/storyboard-estimate';
 import { CreateAction } from './CreateAction';
 import { CreateProgress } from './CreateProgress';
+import { sceneLabel } from './create-outcome';
 import type { CreateRun } from './use-create-run';
 import type { EstimatesState } from './use-estimates';
 
@@ -19,7 +20,6 @@ function linesOf(estimates: EstimatesState, mode: StoryboardMode): string[] {
   return estimates.answer.estimates === null ? [] : estimateLines(estimates.answer.estimates[mode]);
 }
 
-const sceneLabel = (title: string, index: number): string => `Scene ${index + 1} · ${title.trim() === '' ? `Scene ${index + 1}` : title}`;
 
 /** Step 3: the two create actions with what each will cost and take, and the run as it goes. */
 export function CreateStep({ doc, estimates, run }: CreateStepProps) {
@@ -55,7 +55,7 @@ export function CreateStep({ doc, estimates, run }: CreateStepProps) {
           onCreate={() => void run.start('animated')}
         />
       </div>
-      <CreateProgress state={state} sceneTitles={doc.scenes.map((scene, index) => sceneLabel(scene.title, index))} estimateSeconds={seconds} onHide={run.clear} />
+      <CreateProgress state={state} sceneTitles={doc.scenes.map((scene, index) => sceneLabel(index + 1, scene.title))} estimateSeconds={seconds} onHide={run.clear} />
     </div>
   );
 }

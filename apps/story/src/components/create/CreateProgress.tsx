@@ -1,6 +1,6 @@
 'use client';
 
-import { attemptLines, formatElapsed, type CreateOutcome } from './create-outcome';
+import { attemptLines, formatElapsed, sceneLabel, type CreateOutcome } from './create-outcome';
 import type { CreateRunState } from './use-create-run';
 import { useElapsed } from './use-elapsed';
 
@@ -54,7 +54,7 @@ function Result({ outcome }: { outcome: CreateOutcome }) {
         <ul className="space-y-0.5 text-slate-700">
           {outcome.scenes.map((scene) => (
             <li key={scene.number}>
-              ✓ Scene {scene.number} · {scene.title.trim() === '' ? `Scene ${scene.number}` : scene.title} · {plural(scene.frames, 'key frame', 'key frames')}
+              ✓ {sceneLabel(scene.number, scene.title)} · {plural(scene.frames, 'key frame', 'key frames')}
             </li>
           ))}
         </ul>

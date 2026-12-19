@@ -204,6 +204,8 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 - *Update storyboard* sends only what has notes. Approved frames, and key visuals no note names, are fixed: code refuses an answer that changes them.
 - Every *Create* and *Update* is a new version; *Compare* shows two versions side by side with the changed frames marked; *Restore* makes an earlier one current.
 
+Built in P4 (the view side; notes, approval, update, *Compare* and *Restore* come with P5): the sheet shows each key frame as picture | the words, with their segment numbers | the hint (its words, its sentence, and what it keeps by key-visual name; the first frame says "Start of the story"); *Grid* shows the same frames as thumbnails; the key-visuals strip above them shows a close-up of each key visual and the frames it is seen in. The version picker shows any version without changing the current one (view only; *Restore* comes with P5). The wireframe's header line keeps *Compare* for P5.
+
 ### Why this flow
 
 1. **The words lead.** Frames are tied to speech segments; the words are never rewritten by the model.

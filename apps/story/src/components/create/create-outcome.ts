@@ -51,6 +51,11 @@ export function createOutcome(response: CreateResponse): CreateOutcome {
   };
 }
 
+/** `Scene 2 · On the road`; `Scene 2` alone when the scene has no title. */
+export function sceneLabel(number: number, title: string): string {
+  return title.trim() === '' ? `Scene ${number}` : `Scene ${number} · ${title}`;
+}
+
 /** `0:00`, `1:15`, `10:00`. */
 export function formatElapsed(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds));

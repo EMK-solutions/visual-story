@@ -420,7 +420,7 @@ export interface LimitedFieldProps {
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass. By hand on `pnpm dev:story` **without pressing a create button on a paid model**: step 3 shows both cards with their estimates; a storyboard without words shows the problem and disabled buttons.
 - Parallel: no
 
-### [ ] P4.3 Step 4: the storyboard sheet, grid and key visuals
+### [x] P4.3 Step 4: the storyboard sheet, grid and key visuals
 
 - Files:
   - `apps/story/src/components/create/storyboard-view.ts`, `key-visual-still.ts`, `use-storyboard-version.ts` (create): Design § Step 4.

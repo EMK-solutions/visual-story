@@ -1,6 +1,6 @@
 import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
-import { attemptLines, createOutcome, formatElapsed } from '../create-outcome';
+import { attemptLines, createOutcome, formatElapsed, sceneLabel } from '../create-outcome';
 import type { CreateResponse } from '../studio-api';
 import { storedDoc } from './fake-api';
 
@@ -78,5 +78,13 @@ describe('formatElapsed', () => {
     expect(formatElapsed(0)).toBe('0:00');
     expect(formatElapsed(75)).toBe('1:15');
     expect(formatElapsed(600)).toBe('10:00');
+  });
+});
+
+describe('sceneLabel', () => {
+  it('names a scene by number and title, or by number alone when it has no title', () => {
+    expect(sceneLabel(2, 'On the road')).toBe('Scene 2 · On the road');
+    expect(sceneLabel(2, '')).toBe('Scene 2');
+    expect(sceneLabel(3, '   ')).toBe('Scene 3');
   });
 });
