@@ -30,7 +30,7 @@ Plan and decisions: [master plan](./plans/storyboard-studio/master-plan.md). Dec
 | **Storyboard** | The key frames of a story, each with the words it covers and a hint for the move into it, and the key visuals. No motion is made yet |
 | **Key frame** | A whole picture the viewer stops on. It covers one or more speech segments |
 | **Key visual** | An element that recurs across frames ("the warehouse", "a parcel", "the price tag"): made once, with a name and a role, and used by id in every frame it is in, so it looks the same everywhere and can move later |
-| **Transition hint** | How the story gets into a key frame from the one before: a move word (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`), one sentence, and the key visuals that stay |
+| **Transition hint** | How the story gets into a key frame from the one before: one or more move words (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`; up to three that together say the move: `cut` alone, at most one camera word, `fade` only with a camera word), one sentence, and the key visuals that stay |
 | **Rough play** | The storyboard played with moves code makes from the hints, at no model cost |
 | **Animated draft** | Every picture and every move from one model call: the mode of the Script lab's *Draft animation*, in spec v3 |
 | **Version** | What one *Create* or *Update* made. Earlier versions can be compared and restored |
@@ -137,7 +137,8 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 │ │ picture  │ —                                                               │
 │ └──────────┘                                                                 │
 │ ┌──────────┐ s3–s4 "Five are done: …"                     ✓ Approve  ✎ Note  │
-│ │ picture  │ move · Five tiles slide to Done, one after another.            │
+│ │ picture  │ move + count · Five tiles slide to Done; the count of done      │
+│ │          │ items goes up.                                                  │
 │ └──────────┘          keeps: board, portal tile                              │
 │ Note on the scene [                                                     ]   │
 │ Note on the story [                                                     ]   │
@@ -184,7 +185,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | ID | Criterion | Check |
 |---|---|---|
 | AC-SB-003-1 | Every scene has at least one key frame; every segment is in exactly one frame, in order | auto |
-| AC-SB-003-2 | Every key frame after the first has a hint: a move word, one sentence, the key visuals that stay, which are in both frames | auto |
+| AC-SB-003-2 | Every key frame after the first has a hint: one or more move words, one sentence, the key visuals that stay, which are in both frames | auto |
 | AC-SB-003-3 | Every key visual has a name and a role and is in at least two frames | auto |
 | AC-SB-003-4 | Nothing overlaps or is cut off in a key frame (AC-COMMON-1 and 2) | auto |
 | AC-SB-003-5 | The storyboard costs at most a third of an animated draft of the same script | auto (test round) |

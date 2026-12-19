@@ -335,6 +335,12 @@ export { ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS } from './free/field
 export type { FreeSegment } from './free/faults';
 export { DESIGN_LIMITS, designFaults } from './free/design-faults';
 
+// Key frames first (ADR-010): the storyboard answer (key-frames/)
+export { CAMERA_MOVES, FALLBACK_MOVES, HINT_MOVES, HINT_MOVE_FACTS, KEY_FRAME_LIMITS, KEY_VISUAL_ID, keyFrameHintSchema, keyVisualSchema, moveCombinationFaults, movePlay } from './key-frames/types';
+export type { HintMove, KeyFrameHint, KeyVisual } from './key-frames/types';
+export { hintTransitions, readKeyFramesAnswer } from './key-frames/read';
+export type { KeyFramesRead } from './key-frames/read';
+
 // Frame areas (spec v3): a picture's areas, their roles and templates, checks (areas/)
 export { AREA_LIMITS, AREA_NAME, AREA_ROLES, ARRANGEMENTS, DIAGRAMS, DIAGRAM_LINES } from './areas/types';
 export type { AreaContents, AreaGridSpec, AreaRole, AreaShow, AreasSpec, AreaTrack, ArrangedContents, ArrangementName, FreeContents, ResolvedArea, ShareBox, SnapshotArea } from './areas/types';
