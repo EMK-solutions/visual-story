@@ -93,7 +93,7 @@ The idea (advice only, not to build now): a first pass that the author approves 
 | BZ.2 | Words and patterns for the 15 in `gallery/business/`, sub-set list file | Done |
 | BZ.3 | Panel with children, `arrange` inside a parent, presets as expansions; guide changed; tests | Done |
 | BZ.4 | First round on 6 of the set, judged; second round on the rest | InProgress |
-| BZ.5 | Key frames first: a plan of its own, after BZ.4 | ToDo |
+| BZ.5 | Key frames first: a plan of its own, after BZ.4. Planned as the [storyboard studio](../storyboard-studio/master-plan.md) (ADR-010) | InProgress |
 
 ## What was built (BZ.2, BZ.3)
 
