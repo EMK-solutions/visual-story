@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest';
+import { KEY_FRAMES_FIXTURES, THEME_PRESETS } from '@visual-flow/story-core';
+import { generationInputSchema } from '@/lib/generation-input';
+import { storyboardPlan } from '@/lib/storyboard-scenes';
+import { newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene } from '@/lib/storyboard-doc';
+import { KEY_FRAMES_REQUEST_LEAD } from '../key-frames-guide';
+import { DEFAULT_GUIDE_SETTINGS } from '../mixed-guide';
+import { checkStoryboardAnswer, newVersionOf, runFromDoc, storyboardPrompt, type StoryboardRun } from '../storyboard-run';
+
+const { parcel } = KEY_FRAMES_FIXTURES;
+const NOW = new Date('2026-12-19T10:00:00.000Z');
+const texts = parcel.segments.map((segment) => segment.text);
+
+/** The parcel words as two scenes of a storyboard. */
+const PARCEL_SCENES: StoryboardScene[] = [
+  { id: 'scene-aaaa1111', title: 'In the warehouse', shows: 'Where an order starts.', speech: `${texts[0]} ${texts[1]}` },
+  { id: 'scene-bbbb2222', title: 'On the road', shows: 'The parcel travels.', speech: `${texts[2]} ${texts[3]}` },
+];
+
+const docWith = (scenes: StoryboardScene[], settings: Partial<StoryboardDoc['settings']> = {}): StoryboardDoc => {
+  const doc = newStoryboard('parcel-1a2b3c', 'Parcel', NOW);
+  return { ...doc, scenes, settings: { ...doc.settings, ...settings } };
+};
+
+const runOf = (doc: StoryboardDoc, mode: 'key-frames' | 'animated' = 'key-frames'): StoryboardRun => {
+  const made = runFromDoc(doc, mode);
+  if (!made.ok) throw new Error(made.error);
+  return made.run;
+};
+
+/** The good story of the v3-agent route's test. */
+const GOOD_V3 = JSON.stringify({
+  title: 'Seats',
+  elements: [{ id: 'note', content: { kind: 'text', text: 'Twenty seats', style: 'title', align: 'center' } }],
+  snapshots: [{ id: 'p1', title: 'Seats', kind: 'key', areas: { template: 'main' }, contents: { main: { arrange: 'row', ids: ['note'] } } }],
+  transitions: [],
+  scenes: [{ id: 'seats', title: 'Seats', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
+});
+
+const inlineRun = (patch: Partial<StoryboardRun> = {}): StoryboardRun => ({
+  mode: 'key-frames',
+  segments: texts,
+  scenes: parcel.scenes,
+  guide: DEFAULT_GUIDE_SETTINGS,
+  font: 'inter',
+  theme: null,
+  ...patch,
+});
+
+describe('runFromDoc', () => {
+  it('takes the segments and scenes of the plan, the guide, the font and the model of the document', () => {
+    const doc = docWith(PARCEL_SCENES, { style: { presetId: 'data-story' }, pace: { presetId: 'lively' }, themeId: 'daylight', font: 'lora', model: { provider: 'openai', model: 'gpt-6.2-sol' } });
+    const run = runOf(doc);
+    expect(run.mode).toBe('key-frames');
+    expect(run.segments).toEqual(texts);
+    expect(run.scenes.map(({ title, first, last }) => ({ title, first, last }))).toEqual([
+      { title: 'In the warehouse', first: 1, last: 2 },
+      { title: 'On the road', first: 3, last: 4 },
+    ]);
+    expect(run.guide).toMatchObject({ style: 'data-story', pace: 'lively', theme: 'daylight', colours: 'default' });
+    expect(run.theme).toBe('daylight');
+    expect(run.font).toBe('lora');
+    expect(run.model).toEqual({ provider: 'openai', model: 'gpt-6.2-sol' });
+  });
+
+  it('leaves the theme to the model when the document says so, and has no model without one', () => {
+    const run = runOf(docWith(PARCEL_SCENES, { themeId: 'model' }), 'animated');
+    expect(run.theme).toBeNull();
+    expect(run.guide.theme).toBeUndefined();
+    expect(run.model).toBeUndefined();
+    expect(run.mode).toBe('animated');
+  });
+
+  const errorOf = (doc: StoryboardDoc): string => {
+    const made = runFromDoc(doc, 'key-frames');
+    if (made.ok) throw new Error('made a run');
+    return made.error;
+  };
+  const TOO_LONG = 'The storyboard is too long for one run: at most 80 speech segments of up to 600 characters, and 12 scenes.';
+  const scene = (index: number, speech: string): StoryboardScene => ({ id: `scene-${String(index).padStart(4, '0')}`, title: `Scene ${index}`, shows: '', speech });
+
+  it('says what keeps a document from a run', () => {
+    expect(errorOf(docWith([]))).toBe('The storyboard has no words yet.');
+    const hashLine = [scene(1, 'Words.\n# x')];
+    expect(storyboardPlan(hashLine).problems.length).toBeGreaterThan(0);
+    expect(errorOf(docWith(hashLine))).toBe(storyboardPlan(hashLine).problems[0]);
+    const many = Array.from({ length: 81 }, (_, index) => `Sentence number ${index + 1}.`).join(' ');
+    expect(errorOf(docWith([scene(1, many)]))).toBe(TOO_LONG);
+    expect(errorOf(docWith(Array.from({ length: 13 }, (_, index) => scene(index + 1, `Words of scene ${index + 1}.`))))).toBe(TOO_LONG);
+    expect(errorOf(docWith([scene(1, `${'a'.repeat(600)}b.`)]))).toBe(TOO_LONG);
+    expect(errorOf(docWith(PARCEL_SCENES, { model: { provider: 'acme', model: 'x' } }))).toBe('The model of this storyboard is not known.');
+  });
+});
+
+describe('storyboardPrompt', () => {
+  it('reads the storyboard guide for key frames and the v3 guide for an animated draft', async () => {
+    const keyFrames = await storyboardPrompt(inlineRun());
+    expect(keyFrames.system.startsWith('# Drawing a storyboard')).toBe(true);
+    expect(keyFrames.user.startsWith(KEY_FRAMES_REQUEST_LEAD)).toBe(true);
+    const animated = await storyboardPrompt(inlineRun({ mode: 'animated' }));
+    expect(animated.system.startsWith('# Writing an animated story')).toBe(true);
+    expect(animated.user.startsWith('Write the story for this script.')).toBe(true);
+    expect(animated.version).not.toBe(keyFrames.version);
+  });
+});
+
+describe('checkStoryboardAnswer', () => {
+  it('draws the storyboard in the theme and gives its sheet', () => {
+    const { value, faults } = checkStoryboardAnswer(inlineRun({ theme: 'daylight' }), JSON.stringify(parcel.answer));
+    expect(faults).toEqual([]);
+    expect(value?.project.theme?.background).toBe('#f8fafc');
+    expect(value?.project.theme?.palette).toEqual(THEME_PRESETS.daylight.palette);
+    expect(value?.sheet?.rows).toHaveLength(4);
+  });
+
+  it('checks an animated draft as a v3 story, without a sheet', () => {
+    const { value, faults } = checkStoryboardAnswer(inlineRun({ mode: 'animated', segments: ['The room has twenty seats.'], scenes: [] }), GOOD_V3);
+    expect(faults).toEqual([]);
+    expect(value?.project).toBeDefined();
+    expect(value?.sheet).toBeNull();
+  });
+
+  it('builds nothing from an answer that is not JSON', () => {
+    expect(checkStoryboardAnswer(inlineRun(), 'no')).toEqual({ value: null, faults: ['The answer is not valid JSON.'] });
+  });
+});
+
+describe('newVersionOf', () => {
+  const attempts = [
+    { seconds: 3, answerChars: 10, faults: ['one', 'two'] },
+    { seconds: 4, answerChars: 20, faults: ['three'] },
+    { seconds: 5, answerChars: 2, faults: ['four', 'five', 'six'] },
+  ];
+  const prompt = { system: 'S', user: 'U', version: 'abc123' };
+
+  it.each([
+    ['key-frames', 'storyboard', 'key-frames', 'mixed/v3/key-frames.md', inlineRun({ mode: 'key-frames' }), JSON.stringify(parcel.answer)],
+    ['animated', 'animated', 'v3', 'mixed/v3/core.md', inlineRun({ mode: 'animated', segments: ['The room has twenty seats.'], scenes: [] }), GOOD_V3],
+  ] as const)('keeps a %s run as a version of mode %s', (_mode, versionMode, format, core, run, answer) => {
+    const checked = checkStoryboardAnswer(run, answer);
+    const project = checked.value?.project ?? null;
+    expect(project).not.toBeNull();
+    if (project === null) return;
+    const built = { value: { project, sheet: null }, round: 2, answer: '{"the":"answer"}' };
+    const version = newVersionOf({ run, prompt, built, attempts, provider: 'openai', model: 'gpt-6.2-sol', isAgent: false, costUsd: 0.2, seconds: 30, at: NOW.toISOString() });
+    expect(newVersionSchema.safeParse(version).success).toBe(true);
+    expect(generationInputSchema.safeParse(version.input).success).toBe(true);
+    expect(version.mode).toBe(versionMode);
+    expect(version.input.format).toBe(format);
+    expect(version.input.guide?.core).toBe(core);
+    expect(version.input.guide?.version).toBe('abc123');
+    expect(version.input.run).toMatchObject({ attempts: 3, faults: 1, costUsd: 0.2, seconds: 30, at: NOW.toISOString() });
+    expect(version.input.model).toEqual({ provider: 'openai', id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' });
+    expect(version.answer).toBe('{"the":"answer"}');
+    expect(version.project).not.toBeNull();
+    expect(version.project).toBe(project);
+    expect(version.prompt).toEqual({ guideVersion: 'abc123', system: 'S', user: 'U' });
+  });
+});

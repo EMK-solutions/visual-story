@@ -9,6 +9,9 @@ import { DEFAULT_GUIDE_SETTINGS, type GuideSettings } from './mixed-guide';
 /** The always-included core of the spec v3 guide, as a path from `apps/story`. */
 export const V3_CORE = 'mixed/v3/core.md';
 
+/** The core of the storyboard guide (an overlay of `V3_CORE`), as a path from `apps/story`. */
+export const KEY_FRAMES_CORE = 'mixed/v3/key-frames.md';
+
 /** The two files kept beside a gallery version: what it was made from, and the prompt the model read. */
 export const inputFiles = (versionId: string): { input: string; prompt: string } => ({ input: `${versionId}.input.json`, prompt: `${versionId}.prompt.json` });
 
@@ -39,18 +42,20 @@ export interface V3InputArgs {
   seconds: number;
   at: string;
   runFile?: string;
+  /** `key-frames`: a storyboard of the studio (its guide is `KEY_FRAMES_CORE`); omitted: `v3`. */
+  format?: 'v3' | 'key-frames';
 }
 
-/** The record of a spec v3 draft: the script, the v3 guide with its parameters and the author's notes, the model and the run. */
+/** The record of a spec v3 draft or a storyboard: the script, the guide with its parameters and the author's notes, the model and the run. */
 export function v3Input(args: V3InputArgs): GenerationInput {
   const settings: Omit<GuideSettings, 'style' | 'pace' | 'colours'> & { style: string; pace: string; colours: string } = { ...DEFAULT_GUIDE_SETTINGS, ...args.guide };
   return {
     schema: INPUT_SCHEMA,
     made: args.isAgent ? 'agent' : 'model',
-    format: 'v3',
+    format: args.format ?? 'v3',
     script: { segments: [...args.segments] },
     guide: {
-      core: V3_CORE,
+      core: args.format === 'key-frames' ? KEY_FRAMES_CORE : V3_CORE,
       version: args.guideVersion,
       params: [
         { name: 'style', preset: settings.style, ...(settings.styleText ? { text: settings.styleText } : {}) },

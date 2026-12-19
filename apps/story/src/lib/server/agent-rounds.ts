@@ -1,0 +1,73 @@
+import type { ChatFn, ChatMessage } from '@visual-flow/story-core';
+import { retryNote } from './agent-fields';
+
+/**
+ * The rounds of an agent route (SB P3.5): up to three answers in one chat, a retry note after each faulty one, as
+ * `/api/v3-agent` does. Shared by `/api/storyboard-agent`; `v3-agent` keeps its own loop for now.
+ */
+
+export const MAX_ROUNDS = 3;
+
+export interface RoundReport {
+  seconds: number;
+  answerChars: number;
+  faults: string[];
+}
+
+/** One answer checked: what it built (null when nothing) and its faults. */
+export interface Checked<T> {
+  value: T | null;
+  faults: string[];
+}
+
+/** The last round whose answer built a value: the value, the round (from 1) and its answer. */
+export interface Built<T> {
+  value: T;
+  round: number;
+  answer: string;
+}
+
+export interface Rounds<T> {
+  attempts: RoundReport[];
+  built: Built<T> | null;
+  /** The last answer. */
+  answer: string;
+  /** The last answer has no faults. */
+  ok: boolean;
+}
+
+const secondsSince = (started: number): number => Math.round((Date.now() - started) / 100) / 10;
+
+/** Adds one checked answer to the rounds so far; never changes them. */
+function withRound<T>(rounds: Rounds<T>, answer: string, checked: Checked<T>, seconds: number): Rounds<T> {
+  const attempts = [...rounds.attempts, { seconds, answerChars: answer.length, faults: checked.faults }];
+  const built = checked.value === null ? rounds.built : { value: checked.value, round: attempts.length, answer };
+  return { attempts, built, answer, ok: checked.faults.length === 0 };
+}
+
+const NO_ROUNDS = { attempts: [], built: null, answer: '', ok: false } as const;
+
+/** Up to three answers in one chat; after a faulty one, the answer and `retryNote(faults)` are added and the model asked again. `built`: the last round whose answer built a value. */
+export async function chatRounds<T>(chat: ChatFn, system: string, user: string, check: (answer: string) => Checked<T>): Promise<Rounds<T>> {
+  let messages: ChatMessage[] = [
+    { role: 'system', content: system },
+    { role: 'user', content: user },
+  ];
+  let rounds: Rounds<T> = { ...NO_ROUNDS, attempts: [] };
+  for (let round = 1; round <= MAX_ROUNDS; round += 1) {
+    const started = Date.now();
+    const answer = await chat([...messages]);
+    const checked = check(answer);
+    rounds = withRound(rounds, answer, checked, secondsSince(started));
+    if (rounds.ok) break;
+    messages = [...messages, { role: 'assistant', content: answer }, { role: 'user', content: retryNote(checked.faults) }];
+  }
+  return rounds;
+}
+
+/** Mode answers: each answer checked in order; `done` when the last has no faults or three were given; `next` = `retryNote` when not done. */
+export function answerRounds<T>(answers: readonly string[], check: (answer: string) => Checked<T>): Rounds<T> & { done: boolean; next?: string } {
+  const rounds = answers.reduce<Rounds<T>>((so, answer) => withRound(so, answer, check(answer), 0), { ...NO_ROUNDS, attempts: [] });
+  const done = rounds.ok || rounds.attempts.length >= MAX_ROUNDS;
+  return done ? { ...rounds, done } : { ...rounds, done, next: retryNote(rounds.attempts.at(-1)?.faults ?? []) };
+}

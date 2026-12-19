@@ -22,6 +22,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const result = await addVersion(id, toStore);
     if (result.kind === 'missing') return NextResponse.json({ error: 'No such storyboard.' }, { status: 404 });
     if (result.kind === 'unknown-version') return NextResponse.json({ error: 'The version it is based on does not exist.' }, { status: 400 });
+    if (result.kind === 'invalid-project') return NextResponse.json({ error: `The project is not a valid story: ${result.issue}` }, { status: 400 });
     if (result.kind === 'full') return NextResponse.json({ error: 'This storyboard has the most versions it can keep.' }, { status: 409 });
     return NextResponse.json(result.value, { status: 201 });
   } catch {

@@ -130,6 +130,13 @@ describe('/api/storyboards/[id]/versions', () => {
     expect((await postVersion(request(version), ctx({ id: ID }))).status).toBe(400);
   });
 
+  it('answers 400 with the sentence when the store refuses the project', async () => {
+    store.addVersion.mockResolvedValueOnce({ kind: 'invalid-project', issue: 'story: Required' });
+    const response = await postVersion(request(version), ctx({ id: ID }));
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toBe('The project is not a valid story: story: Required');
+  });
+
   it('answers 409 with a fixed sentence when the storyboard is full', async () => {
     store.addVersion.mockResolvedValueOnce({ kind: 'full' });
     const response = await postVersion(request(version), ctx({ id: ID }));

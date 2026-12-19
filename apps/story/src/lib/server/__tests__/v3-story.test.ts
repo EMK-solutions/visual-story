@@ -119,6 +119,12 @@ describe('checkV3Answer', () => {
     ]);
   });
 
+  it('measures and draws the story in the font given', () => {
+    const { project, faults } = checkV3Answer(JSON.stringify(answer()), ONE, 'x', { isKnownIcon, font: 'lora' });
+    expect(faults).toEqual([]);
+    expect(project?.theme?.font).toBe('lora');
+  });
+
   it('does not refuse a snapshot for its walkthrough field', () => {
     const elements = [{ id: 'topic', content: { kind: 'text', text: 'Topic', style: 'title' } }];
     const snapshot = { areas: { template: 'aside-main' }, contents: { main: { ids: ['note'] } }, walkthrough: { ids: ['topic'] } };

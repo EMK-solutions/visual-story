@@ -1,4 +1,4 @@
-import { assembleFreeStory, parseAnswer, type FreeSegment, type Project, type SceneNote } from '@visual-flow/story-core';
+import { assembleFreeStory, parseAnswer, type FontId, type FreeSegment, type Project, type SceneNote } from '@visual-flow/story-core';
 import { authorSceneFaults, sceneNumbers } from './mixed-story';
 
 /** One answer of a model as a spec v3 story (FA P6.2b): parsed, the author's scenes kept, assembled, its icons known. */
@@ -25,25 +25,30 @@ export function iconFaults(project: Project, isKnownIcon: (icon: string) => bool
   });
 }
 
+/** The faults of the answer's scenes against the author's (`authorSceneFaults`); `[]` without author's scenes. */
+export function answerSceneFaults(answer: unknown, scenes?: readonly SceneNote[]): string[] {
+  const written = isRecord(answer) && Array.isArray(answer.scenes) ? answer.scenes.filter(isRecord) : [];
+  return authorSceneFaults(
+    written.map((scene) => rangeOf(sceneNumbers(scene))),
+    scenes,
+  );
+}
+
 /**
  * One answer of a model as a v3 story: parsed (`parseAnswer`), the author's scenes kept (a fault there stops
- * before assembly), assembled (`assembleFreeStory`), its Lucide icons known (H8).
+ * before assembly), assembled (`assembleFreeStory`, measured in `font` when given), its Lucide icons known (H8).
  */
 export function checkV3Answer(
   text: string,
   segments: readonly FreeSegment[],
   id: string,
-  options: { scenes?: readonly SceneNote[]; isKnownIcon?: (icon: string) => boolean } = {},
+  options: { scenes?: readonly SceneNote[]; isKnownIcon?: (icon: string) => boolean; font?: FontId } = {},
 ): V3Check {
   const answer = parseAnswer(text);
   if (answer === null) return { project: null, faults: ['The answer is not valid JSON.'] };
-  const written = isRecord(answer) && Array.isArray(answer.scenes) ? answer.scenes.filter(isRecord) : [];
-  const sceneFaults = authorSceneFaults(
-    written.map((scene) => rangeOf(sceneNumbers(scene))),
-    options.scenes,
-  );
+  const sceneFaults = answerSceneFaults(answer, options.scenes);
   if (sceneFaults.length > 0) return { project: null, faults: sceneFaults };
-  const { project, faults } = assembleFreeStory(answer, segments, id);
+  const { project, faults } = assembleFreeStory(answer, segments, id, options.font === undefined ? {} : { font: options.font });
   if (project === null || options.isKnownIcon === undefined) return { project, faults };
   return { project, faults: [...faults, ...iconFaults(project, options.isKnownIcon)] };
 }

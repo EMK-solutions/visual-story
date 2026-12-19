@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generationInputSchema } from '@/lib/generation-input';
-import { authorNotes, handInput, inputFiles, v3Input } from '../generation-input';
+import { KEY_FRAMES_CORE, V3_CORE, authorNotes, handInput, inputFiles, v3Input } from '../generation-input';
 
 describe('v3Input', () => {
   it('records the script, the guide with its parameters and notes, the model and the run', () => {
@@ -66,6 +66,18 @@ describe('v3Input with the studio settings', () => {
     expect(themed.guide?.params.map((param) => param.name)).toEqual(['style', 'pace', 'colours', 'theme']);
     expect(themed.guide?.params[3]).toEqual({ name: 'theme', preset: 'ocean' });
     expect(v3Input({ ...base, guide: {} }).guide?.params.map((param) => param.name)).toEqual(['style', 'pace', 'colours']);
+  });
+
+  it('records a storyboard as the format key-frames with its own core, and a v3 draft as before', () => {
+    const storyboard = v3Input({ ...base, guide: {}, format: 'key-frames' });
+    expect(storyboard.format).toBe('key-frames');
+    expect(storyboard.guide?.core).toBe('mixed/v3/key-frames.md');
+    expect(KEY_FRAMES_CORE).toBe('mixed/v3/key-frames.md');
+    expect(generationInputSchema.safeParse(storyboard).success).toBe(true);
+    const draft = v3Input({ ...base, guide: {} });
+    expect(draft.format).toBe('v3');
+    expect(draft.guide?.core).toBe(V3_CORE);
+    expect(V3_CORE).toBe('mixed/v3/core.md');
   });
 
   it('records the goal as one story note before the style note, and nothing for a blank goal', () => {

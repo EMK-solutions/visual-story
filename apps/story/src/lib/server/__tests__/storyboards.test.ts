@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { beyondSlidesStory } from '@visual-flow/story-core';
+import { beyondSlidesStory, validateProject } from '@visual-flow/story-core';
 import type { NewVersion, StoryboardEdit } from '@/lib/storyboard-doc';
 
 type Store = typeof import('../storyboards');
@@ -135,6 +135,19 @@ describe('updateStoryboard', () => {
     expect(await store.updateStoryboard('nobody-123abc', edit(doc))).toEqual({ kind: 'missing' });
   });
 
+  it('takes only the four fields of the edit, even when a caller passes more', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion(), NOW);
+    const more = { ...edit(doc), versions: [], id: 'other-bbbbbb', createdAt: LATER.toISOString(), currentVersionId: null } as unknown as StoryboardEdit;
+    const result = await store.updateStoryboard(doc.id, more, LATER);
+    if (result.kind !== 'ok') throw new Error('not ok');
+    expect(result.value.id).toBe(doc.id);
+    expect(result.value.createdAt).toBe(doc.createdAt);
+    expect(result.value.versions.map((version) => version.id)).toEqual(['v1']);
+    expect(result.value.currentVersionId).toBe('v1');
+    expect(result.value.name).toBe('Renamed');
+  });
+
   it('built from a stale copy after addVersion, leaves the new version current', async () => {
     const stale = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
     await store.addVersion(stale.id, newVersion(), NOW);
@@ -197,6 +210,25 @@ describe('addVersion and readVersion', () => {
     expect(await store.addVersion(doc.id, newVersion(), LATER)).toEqual({ kind: 'full' });
     expect(existsSync(path.join(root(), doc.id, 'v201.answer.json'))).toBe(false);
     expect((await store.readStoryboard(doc.id))?.versions).toHaveLength(200);
+  });
+
+  it('refuses a project that is not a story before writing anything', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const before = await store.readStoryboard(doc.id);
+    const result = await store.addVersion(doc.id, newVersion({ project: { nope: true } }), LATER);
+    expect(result.kind).toBe('invalid-project');
+    if (result.kind !== 'invalid-project') throw new Error('not refused');
+    expect(result.issue).not.toBe('');
+    expect(readdirSync(path.join(root(), doc.id)).filter((file) => file.startsWith('v1.'))).toEqual([]);
+    expect(await store.readStoryboard(doc.id)).toEqual(before);
+  });
+
+  it('stores the project as validateProject returns it', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const checked = validateProject(project);
+    if (!checked.ok) throw new Error('the test project is no story');
+    await store.addVersion(doc.id, newVersion({ project: { ...project, extra: 'dropped' } }), NOW);
+    expect(JSON.parse(readFileSync(path.join(root(), doc.id, 'v1.project.json'), 'utf8'))).toEqual(JSON.parse(JSON.stringify(checked.project)));
   });
 
   it('treats a stored project that is not a story as damaged', async () => {

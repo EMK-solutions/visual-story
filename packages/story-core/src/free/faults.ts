@@ -13,6 +13,9 @@ export interface FreeSegment {
 }
 
 export const MAX_FAULTS = 30;
+
+/** `story`: every check. `stills`: without the motion faults (crossings, empty views) and the silences, for answers that write no moves (a storyboard of key frames, ADR-010). */
+export type FaultScope = 'story' | 'stills';
 const MAX_CUT_OFF_SHARE = 0.5;
 
 /** The segment ids the beats use, in story order (scenes in `sceneIds` order, a beat's own id first). */
@@ -97,10 +100,16 @@ function silenceFaults(project: Project): string[] {
   }
 }
 
+/** At most `MAX_FAULTS` lines: the first ones, the last line `... and <n> more faults.` when there are more. */
+export function capFaults(found: readonly string[]): string[] {
+  return found.length <= MAX_FAULTS ? [...found] : [...found.slice(0, MAX_FAULTS - 1), `... and ${found.length - MAX_FAULTS + 1} more faults.`];
+}
+
 /**
  * Plain-English faults of an assembled project, one line each, most important first, at most `MAX_FAULTS`.
  * `compact`: the panels each picture draws in the compact look (F7), for the design checks. `measurer`: what the design
- * and still checks measure texts with, in the project's font (the estimate by default).
+ * and still checks measure texts with, in the project's font (the estimate by default). `scope`: `stills` leaves out the
+ * motion and silence faults (`story` by default: every check).
  */
 export function freeFaults(
   project: Project,
@@ -108,7 +117,9 @@ export function freeFaults(
   choreographed: ReadonlySet<string> = new Set(),
   compact: CompactPanels = new Map(),
   measurer: TextMeasurer = estimateMeasurer,
+  scope: FaultScope = 'story',
 ): string[] {
-  const found = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project, compact, measurer), ...stillFaults(project, measurer), ...areaFaults(project), ...motionFaults(project, choreographed), ...silenceFaults(project)];
-  return found.length <= MAX_FAULTS ? found : [...found.slice(0, MAX_FAULTS - 1), `... and ${found.length - MAX_FAULTS + 1} more faults.`];
+  const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project, compact, measurer), ...stillFaults(project, measurer), ...areaFaults(project)];
+  const moves = scope === 'story' ? [...motionFaults(project, choreographed), ...silenceFaults(project)] : [];
+  return capFaults([...stills, ...moves]);
 }

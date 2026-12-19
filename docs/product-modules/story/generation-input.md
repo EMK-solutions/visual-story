@@ -20,9 +20,9 @@ One use case may have several **variants**: the same script with other parameter
 `apps/story/src/lib/generation-input.ts` (zod schema `generationInputSchema`, version `schema: 1`):
 
 - `made`: `model` (through its API), `agent` (a model that may read and write files), `hand`;
-- `format`: `v3`, `mixed`, `spec`, `free`;
+- `format`: `v3`, `key-frames` (a storyboard of the [studio](./storyboard-studio.md): key frames with hints, ADR-010), `mixed`, `spec`, `free`;
 - `script.segments`;
-- `guide`: `core` (a path from `apps/story`), `version` (hash of the whole system prompt), `params` (`name`, `preset`, optional own `text`), `notes` (`scope`, `target`, `segments`, `text`); left out for a hand version;
+- `guide`: `core` (a path from `apps/story`: `mixed/v3/core.md` for `v3`; `mixed/v3/key-frames.md` for `key-frames`, an overlay of `mixed/v3/core.md` whose sections replace the core's of the same title, `lib/server/guide-overlay.ts`), `version` (hash of the whole system prompt), `params` (`name`, `preset`, optional own `text`), `notes` (`scope`, `target`, `segments`, `text`); left out for a hand version;
 - `model`: `provider`, `id`, `label`;
 - `run`: `at`, `attempts`, `faults` left, `costUsd`, `seconds`, the run `file` under `test-runs/` (not in git);
 - `note`.

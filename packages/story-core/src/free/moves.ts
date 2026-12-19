@@ -204,7 +204,7 @@ export function withHelpers(helpers: Helpers, model: States, arrangedStates: Sta
 }
 
 /** One window per element, one after another inside [from, to]. */
-function stagger(list: readonly string[], from: number, to: number): Timing {
+export function stagger(list: readonly string[], from: number, to: number): Timing {
   if (list.length === 0) return {};
   const length = Math.min(to - from, Math.max(0.25, ((to - from) * 1.6) / list.length));
   const step = list.length > 1 ? (to - from - length) / (list.length - 1) : 0;
