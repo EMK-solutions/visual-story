@@ -445,7 +445,7 @@ Key implementation changes:
 - Acceptance: `pnpm --filter @visual-flow/story typecheck` and `test` pass.
 - Parallel: no (after P6.2: it imports its types)
 
-### [ ] P6.4 The runner and its dry run
+### [x] P6.4 The runner and its dry run
 - Files:
   - `apps/story/scripts/storyboard-round.ts` (create): Design § P6.4 (`--dry-run`, `--run`, `--summary`; the lock; the ledger after every call; the stops). Keep each function under 50 lines (split by mode and by step).
   - `apps/story/scripts/round-judge.ts` (create): `openBrowser`, `judgeVersion`.
