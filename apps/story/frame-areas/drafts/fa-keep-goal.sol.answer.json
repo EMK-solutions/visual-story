@@ -9,6 +9,7 @@
       "tone": "primary",
       "content": {
         "kind": "panel",
+        "type": "card",
         "width": 520,
         "height": 330,
         "paper": "dark",
@@ -85,6 +86,7 @@
       "tone": "positive",
       "content": {
         "kind": "panel",
+        "type": "tile",
         "width": 1400,
         "height": 420,
         "paper": "dark",

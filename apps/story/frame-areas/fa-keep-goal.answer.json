@@ -5,6 +5,7 @@
       "tone": "positive",
       "content": {
         "kind": "panel",
+        "type": "card",
         "width": 900,
         "height": 260,
         "paper": "dark",
@@ -45,6 +46,7 @@
       "tone": "{{tone}}",
       "content": {
         "kind": "panel",
+        "type": "card",
         "width": 480,
         "height": 320,
         "paper": "dark",

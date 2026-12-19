@@ -13,6 +13,7 @@
         "tone": "primary",
         "content": {
           "kind": "panel",
+          "type": "card",
           "width": 480,
           "height": 200,
           "paper": "dark",
@@ -25,6 +26,7 @@
         "tone": "neutral",
         "content": {
           "kind": "panel",
+          "type": "note",
           "width": 1000,
           "height": 300,
           "paper": "dark",
@@ -48,6 +50,7 @@
         "tone": "primary",
         "content": {
           "kind": "panel",
+          "type": "generic",
           "width": 1200,
           "height": 300,
           "paper": "dark",

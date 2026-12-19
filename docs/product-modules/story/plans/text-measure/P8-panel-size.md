@@ -495,7 +495,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `feat(story): panel types and sizing, read (TM P8.1)`
 - Parallel: no
 
-### [ ] P8.2 Types in the stored v3 answers
+### [x] P8.2 Types in the stored v3 answers
 
 - Files:
   - `apps/story/scripts/panel-types.ts` (create): writes `type` into every panel content (templates by name, elements by id) of the answers named in Context's table. It reads `frame-areas/*.answer.json`, `frame-areas/drafts/*.answer.json` and `frame-areas/fixtures/long-texts.json`, and the table is a constant in the script. It never overwrites a `type` already written. It fails, naming the panel, when an answer has a panel not in the table. It writes JSON with 2 spaces and a final newline, as the files are written now.
