@@ -202,7 +202,7 @@ Doc: [Storyboard studio](./storyboard-studio.md). Decision: [ADR-010](../../tech
 | P3 | Key-frames mode: answer, checks, rough motion, guide and route | engine tests, runner |
 | P4 | Storyboard view: sheet, grid, key visuals, rough play; the animated draft from the studio | `/create` |
 | P5 | Notes, approvals, update with fixed input, versions | `/create` |
-| P6 | Test round: storyboard against animated draft | report |
+| P6 | Test round: storyboard against animated draft | [report](./test-plans/storyboard-studio-round1.md) (round 1, 2026-12-19: cost and time criteria failed, a storyboard 1.14 times an animated draft and 182 s median; updates 4 of 4 kept) |
 
 ### Storyboard studio, later
 
@@ -218,6 +218,11 @@ Not planned yet. All `ToDo`.
 | **Direct edits** | Small changes on a frame without the model: a word, an icon, a colour, a key visual swapped | Overlaps the fine-tuning topics of [From script to draft](#left-for-the-fine-tuning-plan) |
 | **Brand kit** | Own colours, logo and fonts; an approved key-visual sheet reused in later stories | Themes become editable here |
 | **Voice in the studio** | Choose a voice, hear the script, use its times | Today in the Script lab |
+| **Make storyboards cheaper and faster** | A storyboard cost 1.14 times an animated draft and took 182 s (median) in [round 1](./test-plans/storyboard-studio-round1.md#findings-for-the-lead). Cut the key-frames guide to what a storyboard uses (no motion, timing, move presets or animated answer format), fewer retries (the hint's `keeps` rule caused 23 faults and 2 retries on its own: titles listed as kept at a scene change), a cheaper model for storyboards; measured in round 2 | Decides AC-SB-003-5 and ADR-010 |
+| **Finish round 1 or run round 2** | Complete the missing stories (`order-to-cash`, the `hiring-steps` draft, update and judges, the roadmap's draft) or a new round of six, with a cap of about USD 5 (round 1 stopped at USD 3 with 3 of 6 stories complete) | `storyboard-round --run <stamp>` continues a round |
+| **Update estimate** | The update bar shows time and cost from measured updates; round 1 measured 668 output tokens and 7.62 s per answer and segment (four updates, one per story) | Today the update has no estimate |
+| **A contrast check** | A still fault for text too dark on a dark panel (or too light on a light one); both `bad` judge verdicts of round 1 were near-black text on dark panels | Also check the tone key-frames assembly gives text on cards |
+| **Raise the animated estimate basis** | Refresh `ESTIMATE_BASIS.animated` (534 tokens, 7.15 s per answer and segment) from newer runs: round 1's drafts wrote 747 to 839 tokens, and two of three cost more than the estimate's "most" | |
 
 ## Frame areas
 

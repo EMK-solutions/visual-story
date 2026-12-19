@@ -1,0 +1,272 @@
+import type { KeyFramesSheet, KeyVisualUse } from '@visual-flow/story-core';
+import { z } from 'zod';
+import { NOTE_TEXT_LIMIT, VERSION_ID, type StoryboardApproval, type StoryboardNote } from '@/lib/storyboard-doc';
+import { EXAMPLE_ID } from '@/lib/storyboard-examples';
+import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
+
+/**
+ * The plan of a Storyboard studio test round (SB P6): its brief, the script of each story, the targets of the one
+ * update with notes, and the spending guard over the round's ledger. Pure: no file or network access (the runner
+ * `scripts/storyboard-round.ts` reads and writes). Plan: docs/product-modules/story/plans/storyboard-studio/P6-test-round.md.
+ */
+
+export const ROUND_STEPS = ['key-frames', 'animated', 'update', 'judge-key-frames', 'judge-animated'] as const;
+export type RoundStep = (typeof ROUND_STEPS)[number];
+
+/** The most one call of the step is expected to cost (USD), counted before the call. */
+export const STEP_RESERVE_USD: Readonly<Record<RoundStep, number>> = {
+  'key-frames': 0.3,
+  animated: 0.6,
+  update: 0.35,
+  'judge-key-frames': 0.12,
+  'judge-animated': 0.12,
+};
+
+export const LEDGER_OUTCOMES = ['kept', 'not-kept', 'error', 'skipped-budget', 'skipped-missing'] as const;
+export type LedgerOutcome = (typeof LEDGER_OUTCOMES)[number];
+
+const MAX_CAP_USD = 10;
+const MAX_STORIES = 12;
+const MAX_SCENES = 12;
+const MODEL_ID_LIMIT = 120;
+const SCENE_TITLE_LIMIT = 200;
+const SEGMENT_START_LIMITS = { min: 3, max: 200 } as const;
+const CENTS = 100;
+const SPENT_PRECISION = 1e6;
+
+const modelChoiceSchema = z.strictObject({
+  provider: z.enum(['openai', 'anthropic']),
+  model: z.string().min(1).max(MODEL_ID_LIMIT),
+});
+
+const sceneSplitSchema = z.strictObject({
+  title: z.string().trim().min(1).max(SCENE_TITLE_LIMIT),
+  from: z.number().int().min(1),
+});
+
+const roundStorySchema = z.strictObject({
+  id: z.string().regex(EXAMPLE_ID),
+  scenes: z.array(sceneSplitSchema).min(1).max(MAX_SCENES).nullable(),
+  frameNote: z.strictObject({
+    segmentStartsWith: z.string().min(SEGMENT_START_LIMITS.min).max(SEGMENT_START_LIMITS.max),
+    text: z.string().min(1).max(NOTE_TEXT_LIMIT),
+  }),
+  keyVisualNote: z.string().min(1).max(NOTE_TEXT_LIMIT),
+});
+
+export const roundBriefSchema = z
+  .strictObject({
+    about: z.string(),
+    cap: z.number().gt(0).max(MAX_CAP_USD),
+    model: modelChoiceSchema,
+    judge: modelChoiceSchema,
+    stories: z.array(roundStorySchema).min(1).max(MAX_STORIES),
+  })
+  .refine((brief) => new Set(brief.stories.map((story) => story.id)).size === brief.stories.length, {
+    message: 'Each story may be named only once.',
+    path: ['stories'],
+  });
+
+export type RoundBrief = z.output<typeof roundBriefSchema>;
+export type RoundStory = RoundBrief['stories'][number];
+export type SceneSplit = z.output<typeof sceneSplitSchema>;
+
+/** The paragraphs of `text`: CRLF read as LF, blocks apart by one or more blank lines, each trimmed, empty ones dropped. */
+function paragraphsOf(text: string): string[] {
+  return text
+    .replace(/\r\n/g, '\n')
+    .split(/\n[ \t]*\n\s*/)
+    .map((block) => block.trim())
+    .filter((block) => block !== '');
+}
+
+/** Throws when the scenes do not start at 1, do not rise, or start past the last paragraph. */
+function checkSplits(scenes: readonly SceneSplit[], paragraphs: number): void {
+  scenes.forEach((scene, index) => {
+    const before = scenes[index - 1];
+    if (before === undefined && scene.from !== 1) throw new Error('The first scene must start at paragraph 1.');
+    if (before !== undefined && scene.from <= before.from) throw new Error(`Scene "${scene.title}" must start after the scene before.`);
+    if (scene.from > paragraphs) throw new Error(`Scene "${scene.title}" starts at paragraph ${scene.from}, but the words have ${paragraphs}.`);
+  });
+}
+
+/**
+ * The script text of a story. `scenes` null: `text` as it is. Else the paragraphs of `text` (CRLF read as LF; blocks
+ * apart by one or more blank lines, each trimmed, empty ones dropped) as `# <title>\n<paragraphs joined by '\n\n'>`
+ * per scene, scenes joined by '\n\n', '\n' at the end; scene i takes the paragraphs from its `from` to the next
+ * scene's `from` - 1. Throws Error with: `The first scene must start at paragraph 1.`,
+ * `Scene "<title>" must start after the scene before.`, `Scene "<title>" starts at paragraph <n>, but the words have <m>.`
+ */
+export function roundScript(text: string, scenes: readonly SceneSplit[] | null): string {
+  if (scenes === null) return text;
+  if (scenes.length === 0) throw new Error('The first scene must start at paragraph 1.');
+  const paragraphs = paragraphsOf(text);
+  checkSplits(scenes, paragraphs.length);
+  const blocks = scenes.map((scene, index) => {
+    const end = scenes[index + 1]?.from ?? paragraphs.length + 1;
+    return `# ${scene.title}\n${paragraphs.slice(scene.from - 1, end - 1).join('\n\n')}`;
+  });
+  return `${blocks.join('\n\n')}\n`;
+}
+
+/** 1-based index of the one segment that starts with `start` (after trim); 0 when none or more than one does. */
+export function segmentIndex(segments: readonly string[], start: string): number {
+  const wanted = start.trim();
+  const found = segments.flatMap((segment, index) => (segment.trim().startsWith(wanted) ? [index + 1] : []));
+  return found.length === 1 ? (found[0] ?? 0) : 0;
+}
+
+export interface LedgerEntry {
+  story: string;
+  step: RoundStep;
+  at: string;
+  outcome: LedgerOutcome;
+  costUsd: number | null;
+  seconds: number;
+  file?: string;
+  detail?: string;
+}
+
+export interface UpdateTargets {
+  basedOn: string;
+  frameId: string;
+  approvedFrameId: string | null;
+  keyVisualId: string | null;
+  keyVisualCase: 'applicable' | 'blocked' | 'none';
+}
+
+export interface RoundStoryState {
+  storyboardId: string;
+  segments: string[];
+  scenes: number;
+  /** 1-based: the segment of the frame note. */
+  frameNoteSegment: number;
+  /** The estimate route's answer at the dry run (kept as given). */
+  estimate: unknown;
+  /** Version ids by step, once kept. */
+  versions: { 'key-frames'?: string; animated?: string; update?: string };
+  targets?: UpdateTargets;
+}
+
+export interface RoundState {
+  schema: 1;
+  stamp: string;
+  briefFile: string;
+  cap: number;
+  host: string;
+  createdAt: string;
+  stories: Record<string, RoundStoryState>;
+  ledger: LedgerEntry[];
+}
+
+const ledgerEntrySchema = z.strictObject({
+  story: z.string().min(1),
+  step: z.enum(ROUND_STEPS),
+  at: z.string().min(1),
+  outcome: z.enum(LEDGER_OUTCOMES),
+  costUsd: z.number().min(0).nullable(),
+  seconds: z.number().min(0),
+  file: z.string().min(1).optional(),
+  detail: z.string().optional(),
+});
+
+const updateTargetsSchema = z.strictObject({
+  basedOn: z.string().regex(VERSION_ID),
+  frameId: z.string().min(1),
+  approvedFrameId: z.string().min(1).nullable(),
+  keyVisualId: z.string().min(1).nullable(),
+  keyVisualCase: z.enum(['applicable', 'blocked', 'none']),
+});
+
+const versionId = z.string().regex(VERSION_ID);
+
+const roundStoryStateSchema = z.strictObject({
+  storyboardId: z.string().min(1),
+  segments: z.array(z.string()),
+  scenes: z.number().int().min(0),
+  frameNoteSegment: z.number().int().min(0),
+  estimate: z.unknown(),
+  versions: z.strictObject({ 'key-frames': versionId.optional(), animated: versionId.optional(), update: versionId.optional() }),
+  targets: updateTargetsSchema.optional(),
+});
+
+export const roundStateSchema: z.ZodType<RoundState> = z.strictObject({
+  schema: z.literal(1),
+  stamp: z.string().min(1),
+  briefFile: z.string().min(1),
+  cap: z.number().gt(0).max(MAX_CAP_USD),
+  host: z.string().min(1),
+  createdAt: z.string().min(1),
+  stories: z.record(z.string(), roundStoryStateSchema),
+  ledger: z.array(ledgerEntrySchema),
+});
+
+/** What one entry counts: a null cost of a call that ran (error, kept, not-kept) counts the step's reserve; an error never less than it. */
+function countedOf(entry: LedgerEntry): number {
+  if (entry.outcome === 'skipped-budget' || entry.outcome === 'skipped-missing') return 0;
+  const reserve = STEP_RESERVE_USD[entry.step];
+  if (entry.costUsd === null) return reserve;
+  return entry.outcome === 'error' ? Math.max(entry.costUsd, reserve) : entry.costUsd;
+}
+
+/** Dollars counted: `costUsd` of each entry; an `error` entry, or a `kept`/`not-kept` one without a cost, counts its step's reserve; skipped entries 0. */
+export function spentOf(ledger: readonly LedgerEntry[]): number {
+  const sum = ledger.reduce((total, entry) => total + countedOf(entry), 0);
+  return Math.round(sum * SPENT_PRECISION) / SPENT_PRECISION;
+}
+
+const cents = (dollars: number): number => Math.round(dollars * CENTS);
+
+/** `spentOf(ledger) + STEP_RESERVE_USD[step] <= cap` (to the cent: compare in whole cents, `Math.round(x * 100)`). */
+export function mayRun(ledger: readonly LedgerEntry[], step: RoundStep, cap: number): boolean {
+  return cents(spentOf(ledger)) + cents(STEP_RESERVE_USD[step]) <= cents(cap);
+}
+
+const DONE_OUTCOMES: ReadonlySet<LedgerOutcome> = new Set<LedgerOutcome>(['kept', 'not-kept', 'skipped-missing']);
+
+/** A `kept`, `not-kept` or `skipped-missing` entry exists for the story and step. */
+export function isDone(ledger: readonly LedgerEntry[], story: string, step: RoundStep): boolean {
+  return ledger.some((entry) => entry.story === story && entry.step === step && DONE_OUTCOMES.has(entry.outcome));
+}
+
+/** The key visual in the most frames; ties go to the first in sheet order. */
+function mostSeen(visuals: readonly KeyVisualUse[]): KeyVisualUse | undefined {
+  return visuals.reduce<KeyVisualUse | undefined>((best, visual) => (best === undefined || visual.frames.length > best.frames.length ? visual : best), undefined);
+}
+
+/** Design § The round, rules 1 to 3; `{ problem: 'No key frame covers segment s<n>.' }` when no row has `s<n>`. */
+export function chooseUpdateTargets(sheet: KeyFramesSheet, basedOn: string, frameNoteSegment: number): UpdateTargets | { problem: string } {
+  const segment = `s${frameNoteSegment}`;
+  const noted = sheet.rows.find((row) => row.segmentIds.includes(segment));
+  if (noted === undefined) return { problem: `No key frame covers segment ${segment}.` };
+  const approvedFrameId = sheet.rows.find((row) => row.snapshotId !== noted.snapshotId)?.snapshotId ?? null;
+  const base = { basedOn, frameId: noted.snapshotId, approvedFrameId };
+  if (sheet.keyVisuals.length === 0) return { ...base, keyVisualId: null, keyVisualCase: 'none' };
+  const open = sheet.keyVisuals.filter((visual) => approvedFrameId === null || !visual.frames.includes(approvedFrameId));
+  const applicable = mostSeen(open);
+  if (applicable !== undefined) return { ...base, keyVisualId: applicable.id, keyVisualCase: 'applicable' };
+  return { ...base, keyVisualId: mostSeen(sheet.keyVisuals)?.id ?? null, keyVisualCase: 'blocked' };
+}
+
+/** The notes and approvals with the round's note on the frame, on the key visual (when one) and the approval (when one), on `targets.basedOn`; through `withNote` / `withApproval`; never changes the input. */
+export function roundNotes(
+  doc: { notes: readonly StoryboardNote[]; approvals: readonly StoryboardApproval[] },
+  targets: UpdateTargets,
+  story: RoundStory,
+  now: Date,
+): { notes: StoryboardNote[]; approvals: StoryboardApproval[] } {
+  const { basedOn } = targets;
+  const framed = withNote(doc.notes, basedOn, { scope: 'frame', target: targets.frameId }, story.frameNote.text, now);
+  const notes = targets.keyVisualId === null ? framed : withNote(framed, basedOn, { scope: 'key-visual', target: targets.keyVisualId }, story.keyVisualNote, now);
+  const approvals =
+    targets.approvedFrameId === null ? (doc.approvals as StoryboardApproval[]) : withApproval(doc.approvals, basedOn, targets.approvedFrameId, true, now);
+  return { notes, approvals };
+}
+
+/** The doc note ids of the round's two notes: `noteId(basedOn, { scope: 'frame', target: frameId })` and, with a key visual, `{ scope: 'key-visual', target }`. */
+export function roundNoteIds(targets: UpdateTargets): { frame: string; keyVisual: string | null } {
+  return {
+    frame: noteId(targets.basedOn, { scope: 'frame', target: targets.frameId }),
+    keyVisual: targets.keyVisualId === null ? null : noteId(targets.basedOn, { scope: 'key-visual', target: targets.keyVisualId }),
+  };
+}

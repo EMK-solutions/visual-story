@@ -1,0 +1,78 @@
+{
+  "about": "SB P6 test round 1 (docs/product-modules/story/plans/storyboard-studio/P6-test-round.md): six business stories, storyboard, animated draft, one update with notes, judged; storyboard-round --dry-run, then --run <stamp>.",
+  "cap": 3,
+  "model": { "provider": "openai", "model": "gpt-6.2-sol" },
+  "judge": { "provider": "openai", "model": "gpt-6.2-sol" },
+  "stories": [
+    {
+      "id": "monthly-planning-board",
+      "scenes": null,
+      "frameNote": {
+        "segmentStartsWith": "The customer portal is only half done",
+        "text": "Show the portal tile split in two halves, the done half green and the open half amber, so \"half done\" is seen at a glance."
+      },
+      "keyVisualNote": "Make this stand out more in every frame it is in: a stronger colour and a little larger."
+    },
+    {
+      "id": "weekly-warehouse-status",
+      "scenes": [
+        { "title": "This week", "from": 1 },
+        { "title": "Twelve weeks", "from": 4 },
+        { "title": "Next week", "from": 6 }
+      ],
+      "frameNote": {
+        "segmentStartsWith": "On Tuesday the main conveyor stopped",
+        "text": "Mark Tuesday on a strip of the five weekdays and show the three-hour stop there, instead of a sentence."
+      },
+      "keyVisualNote": "Make this stand out more in every frame it is in: a stronger colour and a little larger."
+    },
+    {
+      "id": "project-status-erp",
+      "scenes": [
+        { "title": "The four workstreams", "from": 1 },
+        { "title": "Progress and go-live", "from": 6 }
+      ],
+      "frameNote": {
+        "segmentStartsWith": "The warehouse stream is at risk",
+        "text": "Give the warehouse stream an amber status colour and show the two late scanner interfaces as two small items under it."
+      },
+      "keyVisualNote": "Make this stand out more in every frame it is in: a stronger colour and a little larger."
+    },
+    {
+      "id": "roadmap-update",
+      "scenes": [
+        { "title": "Now, next, later", "from": 1 },
+        { "title": "What changed", "from": 5 }
+      ],
+      "frameNote": {
+        "segmentStartsWith": "The phone view moved up from Later to Next",
+        "text": "Show the phone view tile in the Next column with an arrow from Later, instead of a new list."
+      },
+      "keyVisualNote": "Make this stand out more in every frame it is in: a stronger colour and a little larger."
+    },
+    {
+      "id": "hiring-steps",
+      "scenes": [
+        { "title": "Five steps", "from": 1 },
+        { "title": "How long it takes", "from": 7 }
+      ],
+      "frameNote": {
+        "segmentStartsWith": "After that comes a half day with the team",
+        "text": "Show the half day as a small group of three people around one task, not as a text card."
+      },
+      "keyVisualNote": "Make this stand out more in every frame it is in: a stronger colour and a little larger."
+    },
+    {
+      "id": "order-to-cash",
+      "scenes": [
+        { "title": "From order to cash", "from": 1 },
+        { "title": "Where orders wait", "from": 7 }
+      ],
+      "frameNote": {
+        "segmentStartsWith": "The step that holds orders up the longest",
+        "text": "Mark the credit check in red with \"2 days\" beside it, and dim the other steps."
+      },
+      "keyVisualNote": "Make this stand out more in every frame it is in: a stronger colour and a little larger."
+    }
+  ]
+}

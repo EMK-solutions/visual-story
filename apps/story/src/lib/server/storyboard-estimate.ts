@@ -30,7 +30,11 @@ export interface MeasuredBasis {
  * Measured runs per mode. `animated`: the five GPT-6.2 Sol runs of the spec v3 drafts round, 2026-12-17
  * (`test-runs/v3/fa-{four-corners,keep-goal,org-chart,planning-board,quarterly-results}-by-content-gpt-6.2-sol-*`;
  * costs also in `test-plans/frame-areas-v3-drafts.md`). Per answer and segment the medians are 534 output tokens
- * (534, 550, 520, 822, 466) and 7.15 seconds (7.15, 7.34, 6.56, 9.78, 6.49). `key-frames` has no real run yet (P6).
+ * (534, 550, 520, 822, 466) and 7.15 seconds (7.15, 7.34, 6.56, 9.78, 6.49). `key-frames`: the five GPT-6.2 Sol
+ * storyboard runs of the SB P6 test round, 2026-12-19 (`test-runs/storyboard-round/2026-12-19T14-35-33.825Z/`,
+ * `<story>/key-frames.json`, medians in `summary.json`; the sixth story was skipped by the round's budget). Per answer
+ * and segment the medians are 809 output tokens (1043, 809, 669, 887, 754) and 9.23 seconds (11.74, 9.23, 7.64, 10.1,
+ * 8.66), for monthly-planning-board, weekly-warehouse-status, project-status-erp, roadmap-update, hiring-steps.
  */
 export const ESTIMATE_BASIS: Readonly<Record<StoryboardMode, MeasuredBasis | null>> = {
   animated: {
@@ -39,7 +43,12 @@ export const ESTIMATE_BASIS: Readonly<Record<StoryboardMode, MeasuredBasis | nul
     model: { provider: 'openai', model: 'gpt-6.2-sol' },
     source: 'Median per answer of five GPT-6.2 Sol spec v3 runs, 2026-12-17 (test-runs/v3/fa-*-gpt-6.2-sol-*)',
   },
-  'key-frames': null,
+  'key-frames': {
+    outputTokensPerSegment: 809,
+    secondsPerSegment: 9.23,
+    model: { provider: 'openai', model: 'gpt-6.2-sol' },
+    source: 'Median per answer of 5 GPT-6.2 Sol storyboard runs, SB P6 round, 2026-12-19 (test-runs/storyboard-round/2026-12-19T14-35-33.825Z/)',
+  },
 };
 
 export interface EstimateInput {
@@ -119,12 +128,12 @@ function fromMeasured(input: EstimateInput, basis: MeasuredBasis, base: Pick<Mod
   };
 }
 
-/** One mode's estimate by the three sources in order. Pure. */
-export function estimateMode(input: EstimateInput): ModeEstimate {
+/** One mode's estimate by the three sources in order. Pure. `bases`: the measured runs (a test may leave one out). */
+export function estimateMode(input: EstimateInput, bases: Readonly<Record<StoryboardMode, MeasuredBasis | null>> = ESTIMATE_BASIS): ModeEstimate {
   const base = { mode: input.mode, model: { provider: input.choice.provider, id: input.choice.model, label: labelOf(input.choice) } };
   const version = lastVersion(input);
   if (version !== null) return fromVersion(input, version, base);
-  const basis = ESTIMATE_BASIS[input.mode];
+  const basis = bases[input.mode];
   if (basis !== null) return fromMeasured(input, basis, base);
   return { ...base, basis: 'not-measured', costUsd: null, seconds: null, basisNote: null };
 }

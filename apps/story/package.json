@@ -14,7 +14,8 @@
     "run-briefs": "tsx scripts/run-briefs.ts",
     "free-run": "tsx scripts/free-run.ts",
     "judge-run": "tsx scripts/judge-run.ts",
-    "mixed-run": "tsx scripts/mixed-run.ts"
+    "mixed-run": "tsx scripts/mixed-run.ts",
+    "storyboard-round": "tsx scripts/storyboard-round.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

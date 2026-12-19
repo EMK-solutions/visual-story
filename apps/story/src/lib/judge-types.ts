@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { STORYBOARD_ID, VERSION_ID } from '@/lib/storyboard-doc';
 
 export const MAX_ISSUES = 12;
 
@@ -30,16 +31,19 @@ export type JudgeAnswer = z.infer<typeof judgeAnswerSchema>;
 /** One drawn still sent to the judge. */
 export const judgeImageSchema = z.object({ label: z.string().min(1).max(60), pngBase64: z.string().min(1) });
 
-/** POST `/api/judge`. */
-export const judgeRequestSchema = z
-  .object({
-    patternId: z.string().regex(/^GAL-[A-Z]+-\d{2}$/),
-    versionId: z.string().regex(/^[a-z][a-z0-9-]{0,31}$/),
-    provider: z.enum(['openai', 'anthropic']),
-    model: z.string().trim().max(120).optional(),
-    images: z.array(judgeImageSchema).min(1).max(40),
-  })
+const providerField = z.enum(['openai', 'anthropic']);
+const modelIdField = z.string().trim().max(120).optional();
+const imagesField = z.array(judgeImageSchema).min(1).max(40);
+/** A gallery version (as before). */
+const galleryJudgeSchema = z
+  .object({ patternId: z.string().regex(/^GAL-[A-Z]+-\d{2}$/), versionId: z.string().regex(/^[a-z][a-z0-9-]{0,31}$/), provider: providerField, model: modelIdField, images: imagesField })
   .strict();
+/** A version of a storyboard of the studio (SB P6). */
+const storyboardJudgeSchema = z
+  .object({ storyboardId: z.string().regex(STORYBOARD_ID), versionId: z.string().regex(VERSION_ID), provider: providerField, model: modelIdField, images: imagesField })
+  .strict();
+/** POST `/api/judge`: a gallery version or a storyboard version. A body with both ids fits neither. */
+export const judgeRequestSchema = z.union([galleryJudgeSchema, storyboardJudgeSchema]);
 export type JudgeRequest = z.infer<typeof judgeRequestSchema>;
 
 /** What `/api/judge` answers on success. */
