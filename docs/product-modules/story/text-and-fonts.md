@@ -218,6 +218,8 @@ An author can change a text and see the picture reflow in the browser at once (T
 - **Drift check and timing.** After each change the author makes, the inspector checks the frame's text fit by itself (on a paused still, in the layout made here); its results are kept per edit. A line under the part says what the last edit cost: `Last edit: laid out in <ms> ms, on screen after <ms> ms` (red above the 50 ms target of the layout pass; the *on screen* time adds React's drawing).
 - **New letters.** An edit that brings a character whose face is not loaded makes the measurer wait; `useLayoutChoice` keeps the last measured layout of the same project and font drawn meanwhile (`isRefreshing`; the status line ends ` · measuring new letters…`) instead of falling back to the stored layout. A change of font still shows the stored layout until the new font is measured.
 
+**Result** (TM P7.6, 2026-12-19, the dev server in the desktop app's built-in browser, Chrome 156): an edit's layout pass (assembly, checks and box comparison, with a warm measurer) stays under the **50 ms target** in the three reference stories, in Inter and in Lora. Medians: *Monthly planning board* 12.6 to 13.5 ms (largest 23.2 to 28.5), *A place with a route* 5.4 to 6.4 ms (largest 7.3 to 9.7), *Launch review* 2.3 to 3.5 ms (largest 5.9 to 7.7). The slowest edit by hand was 42.0 ms: a planning-board label made long enough to be cut in 11 pictures. Most of the time until the edit is on screen goes to React drawing the key-frame rail and the inspector, about 100 ms for the planning board in the dev build. See [P7 *Results*](./plans/text-measure/P7-live-edit.md#results).
+
 ## Font picker
 
 The player's inspector (*How this frame was made*, shown where a story has key frames: the player and the gallery's versions, not the Script lab) opens with a **Project font** picker. It redraws the stage and the rail in the chosen catalogue font, or in the project's own font (*As in the project*). The choice is for the session only: it is never saved, and another demo or a reload starts in its own font. Under the select, a preview line shows Latin, Cyrillic and digits at two weights in the shown font. When the project's `theme.font` is not a catalogue id, a note shows the same warning as `compile-script`, and the story is drawn in Inter. A story laid out here (*Layout in the browser*) is laid out again in the chosen font.
@@ -264,8 +266,8 @@ In the browser, a story with areas is laid out with the measured sizes of its te
 #### US-TF-003: Content decides heights, and overflow is handled — `Done`
 A body text gets the height it needs at its width; a text that does not fit shrinks, is cut or is reported, by the role of its area. Done with P6: body heights from content (with a real measurer; a lone body on the server too), the faults of a cut text, titles and labels shrink to a floor, the stage clamps cut texts, cards, groups, lists and preset chips measured; the long-text fixture on `/lab/drift` (results in [P6-overflow.md](plans/text-measure/P6-overflow.md) *Results*).
 
-#### US-TF-004: An edited text reflows at once — `InProgress`
-In the player's inspector, changing a text lays the picture out again in the browser, without a round trip; the edits stay in this browser.
+#### US-TF-004: An edited text reflows at once — `Done`
+In the player's inspector, changing a text lays the picture out again in the browser, without a round trip; the edits stay in this browser. Done with P7: edits in the player's inspector, drawn in the layout made here, kept in this browser; an edit's layout takes 12.6 to 13.5 ms (median) and at most 28.5 ms in the slowest reference story (*Monthly planning board*, 20 timed edits per run, Inter and Lora; [P7 *Results*](./plans/text-measure/P7-live-edit.md#results)).
 
 #### US-TF-005: A story reflows to another aspect ratio — `ToDo`
 A story with areas plays in 16:9, 9:16, 1:1 and 4:5.

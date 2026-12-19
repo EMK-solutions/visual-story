@@ -483,7 +483,7 @@ Components (`apps/story/src/components/lab/drift/`):
 - Commit: `feat(story): time the layout of a text edit on the drift page (TM P7.5)`
 - Parallel: yes (with P7.3 and P7.4: disjoint files; needs P7.1's exports)
 
-### [ ] P7.6 Run it in the browser, record it, close the docs
+### [x] P7.6 Run it in the browser, record it, close the docs
 
 - Run (dev server of this worktree on port 3011, config `story-3011`, the Browser pane visible), record in *Results*:
   1. `/lab/drift` → *Time text edits*, Inter: the whole report; then Lora. The browser (`navigator.userAgent`) and the date.
@@ -504,11 +504,108 @@ Components (`apps/story/src/components/lab/drift/`):
 
 ## Results
 
-<!-- P7.6: the /lab/drift edit timing reports (Inter, Lora, Inter after a reload), the hand timings in the player, the checks of steps 4 to 6 -->
+**P7.6** (2026-12-19; dev server of this worktree, `pnpm exec next dev --port 3011`, on `eadb2ac`; the built-in browser, `navigator.userAgent` `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.39161.1 Chrome/156.0.8078.129 Safari/537.36 MSIX`). **The Browser pane could not be shown**: this run had no window of its own (`show_pane` left the view alone, `tabs_context` reported the pane hidden) and Claude in Chrome was not connected. `document.visibilityState` was `visible`, but `requestAnimationFrame` fired once a second (callbacks 1002, 2006, 3010, 4014 ms after the start; on `/lab/drift` none in 3 s until a screenshot forced a frame). Timers ran normally. Times that wait for a frame are therefore not times on screen (see *The on-screen time* below); the assembly times and the main-thread work are not affected.
+
+### `/lab/drift` → *Time text edits*
+
+Inter, the first run after the server started (the page's first load):
+
+```
+Font: Inter
+
+| Story | Text fields | Edits | First layout ms | Median ms | Max ms | Over 50 ms |
+|---|---|---|---|---|---|---|
+| Monthly planning board | 22 | 20 | 58.4 | 13.5 | 28.5 | 0 |
+| A place with a route | 17 | 20 | 27.1 | 5.9 | 8.8 | 0 |
+| Launch review | 7 | 20 | 9.5 | 2.5 | 6.4 | 0 |
+```
+
+Lora, on the same page right after:
+
+```
+Font: Lora
+
+| Story | Text fields | Edits | First layout ms | Median ms | Max ms | Over 50 ms |
+|---|---|---|---|---|---|---|
+| Monthly planning board | 22 | 20 | 25.4 | 12.6 | 23.2 | 0 |
+| A place with a route | 17 | 20 | 15.8 | 5.4 | 7.3 | 0 |
+| Launch review | 7 | 20 | 5.9 | 2.3 | 5.9 | 0 |
+```
+
+Inter again after a reload:
+
+```
+Font: Inter
+
+| Story | Text fields | Edits | First layout ms | Median ms | Max ms | Over 50 ms |
+|---|---|---|---|---|---|---|
+| Monthly planning board | 22 | 20 | 44.5 | 12.8 | 27.5 | 0 |
+| A place with a route | 17 | 20 | 22.5 | 6.4 | 9.7 | 0 |
+| Launch review | 7 | 20 | 9.3 | 3.5 | 7.7 | 0 |
+```
+
+- **Target met:** median and largest per-edit assembly under 50 ms for the three stories in Inter and Lora; no edit over 50 ms. The slowest story, *Monthly planning board*, has a median of 12.6 to 13.5 ms and a largest of 23.2 to 28.5 ms, about half of D7's expected 23 ms per edit.
+- **The first layout** is the edit-free assembly with a new measurer (empty width cache). In Inter it took 58.4 ms on the dev server's first load of the page, 44.5 ms after a reload, and 25.4 ms (Lora) when the page's code was already warm. About 14 ms of the first run is the server's first compile and load. Another 19 ms or so is code that runs for the first time after a page load. The rest is the empty cache. Edits are not affected: they keep the measurer.
+
+### Hand edits in the player (Inter, the inspector's *Texts* part, values set through the textarea's `input` event as typing does)
+
+- **Monthly planning board, frame 8 (*November*), 10 edits:** `title` 20.8 ms, `title in picture p8` 16.6, the three lane labels 14.0, 13.8, 15.8, `portal`'s label made long ("Customer portal ½ for every partner team": cut with "…" in 11 pictures, 11 checks) 42.0, `dark-mode` 15.0, `partner-reports` 15.9, `checkout` 14.4, `dashboard` 20.2. **Median 15.9 ms, largest 42.0 ms**, none over 50 ms. Three more (`privacy`, `dashboard`, `checkout`): 25.9, 16.5, 17.2 ms. P7.4's single 53.5 ms was the same kind of edit (the `portal` label made long, which cuts it in 11 pictures and adds 11 faults) early after a page load. Repeated warm, the case costs 42.0 ms. It is the slowest edit seen, still under the target.
+- **Launch review, frame 2 (*Audience*):** `audience`'s name, 9 edits: 10.1, 9.1, 6.8, 3.8, 3.1, 5.5, 4.1, 2.4, 2.5 ms. "Audience and partners" shrinks the label (drawn at 43.3 px). The checks then name it in every picture where it is too small: `Picture "Audience": labels in panels too small to read: "audience--name" (46)…`, and `compact panels too small for their icons: "audience" (55)…`. "Audience and partners in every region of the world" (6.6 ms) is also cut: `Picture "Three parts": text cut off with "…": "audience--name" (938) (the width it needs at its height)…`, 7 checks. Each fault is listed under the `audience` group and under the switch.
+- **A place with a route, frame 5:** the lane title `hall` ("Ground floor" → "Ground floor and its old wing", and back): 10.0 and 9.2 ms.
+- **Gallery** (*A place with a route*, GAL-CIN-01): in *Play* of *v3, Opus 5.5 (agent)* the title "Warehouse Basel" → "Warehouse Basel, one order" (14.4 ms). It is drawn, the badge shows `1 local text edit`, and the edit is saved under `gallery/GAL-CIN-01/v3-opus`. *Play* of *v3, by hand* of the same pattern then shows `0 local edits` and no badge.
+
+### The on-screen time, and where it goes
+
+The inspector's *on screen after* read 300 to 905 ms in this run, as it did in P7.4 and P7.5 (465 to 1057 ms). It measures from the applied edit (after the debounce) to the first animation frame. In the hidden pane that frame comes once a second, so the figure is the wait for the next 1 Hz frame, not the work. The work was split by a temporary probe in the page (not committed). The probe set the field's value through the `input` event, tracked main-thread tasks with a `setTimeout(0)` chain and a `longtask` observer, and timed the stage's, the rail's and the *Text fit* table's DOM changes with `MutationObserver`. It read each component's `actualDuration` through React's DevTools hook (`onCommitFiberRoot`; React's dev build records it):
+
+| From the last keystroke | Launch review | Monthly planning board |
+|---|---|---|
+| Debounce (`EDIT_DEBOUNCE_MS`; not in *on screen after*) | 200 ms (timer at 200 to 205) | 200 ms (timer at 201 to 205) |
+| One task: assembly (in `useMeasuredProject`'s memo) + React render + commit | 37 to 50 ms | 111 to 157 ms |
+| of which assembly | 2.4 to 10.1 ms | 14 to 26 ms |
+| of which React render of `StoryViewer` (assembly included) | 31 to 36 ms | 99 to 133 ms |
+| · key-frame rail (one small stage per key frame) | 8 to 10 ms (4 frames) | 41 to 57 ms (12 frames, 3.5 to 6 ms each) |
+| · inspector (`FrameInspector`, *Texts* part 0.7 to 2.5 ms of it) | 14 to 16 ms | 19 to 23 ms |
+| · main stage | 2.6 ms | 4 to 6 ms |
+| · rest of the viewer (switch, strip, captions, hooks) | about 5 ms | about 15 to 20 ms |
+| DOM committed, after the applied edit | 37 to 49 ms | 103 to 150 ms |
+| Drift check by itself: `isChecking` commit, then `fonts.ready` and two frames (here the 50 ms timer fallback each), DOM read 12 to 25 ms, result commit 8 to 16 ms | done 160 to 180 ms after the edit | done 230 to 280 ms after the edit |
+| Paint | the next animation frame (in this pane up to 1 s; in a shown window at most one frame, about 16 ms) | same |
+| After the paint: `useEditTiming`'s `setScreen` re-renders the viewer | 19 to 20 ms (inspector 15 to 17) | 35 to 56 ms (inspector 29 to 47) |
+
+So, in a shown window, an edit should be on screen about 40 to 65 ms after it is applied in *Launch review* and about 110 to 165 ms in *Monthly planning board*. With the 200 ms debounce, that is about 240 to 265 ms and 310 to 365 ms after the last keystroke. This is an estimate from the work measured: the window could not be shown, so it is not a reading of *on screen after*. Most of the cost is React's dev-build drawing, not the assembly. For the planning board, the rail is about half of the render and the assembly about a fifth. The inspector re-renders 3 to 4 times per edit: the edit, the check starting, the check's result, and the screen time.
+
+### Reload, stale, discard (step 4)
+
+After a reload, the planning board's edits are back: `10 local text edits: only in Measured here; the story's files are unchanged`, the fields show the edited words, and the stage draws `title` "Team board · October 2026" and `title--text-2` "Team board · November 2026". *Stored* draws "Team board · October", "Team board · November" and "Customer portal ½". For the stale case, one saved edit's `from` was set to "Dark theme" in `localStorage` and the page reloaded. The stale list then shows `1 saved edit no longer matches the stored story`, with the line `label: the stored words were "Dark theme", now "Dark mode"; yours: "Dark mode everywhere"`. The edit is not applied (the field shows "Dark mode"). *Discard* removes it (10 edits left). *Discard all edits* asks (*Yes* / *No*); *Yes* clears the part (`0 local edits`), the badge and the `localStorage` item.
+
+### New letters (step 5)
+
+Lora, *Launch review*, frame 2, the title set to "Обзор запуска". The status line went from `Measured here in Lora: … 11.5 ms, 7 checks` to the same line ending ` · measuring new letters…`, 239 ms after the input. The layout with the earlier edit stayed drawn (the old title, the 7 checks of the long `audience` name), not the stored layout. At 288 ms the new layout was drawn: `… 6.2 ms, 7 checks`, with the Cyrillic title on the stage.
+
+### The hydration warning P7.4 saw
+
+On the default story (`editKey` undefined), the font picker's `useId` ids sometimes differ between the server and the client: `htmlFor`/`id` `_R_1kuinelb_` on the client against `_R_6jqinelb_` from the server, in `FontPicker` under `FrameInspector`.
+
+- This branch (port 3011): 1 load of 6. It was the first load of `/` in the first tab, which had opened `/lab/drift` first. There was none in 3 loads in a fresh tab and none on a reload of the first tab.
+- `origin/dev` (`4990b1f`, before P7; a scratch worktree on port 3012, removed afterwards): 1 load of 3. It was the second load in a tab, with the same ids and the same component path; `StoryViewer` there has no `editKey` prop.
+
+**It predates P7.** It is intermittent, and the mismatch sits above the font picker: the `_R_…` prefix differs, so the tree's shape differs. That is not P7's code.
+
+### Against D7
+
+D7 expected about 23 ms per edit of the planning board in the dev server. The measured median is 12.6 to 13.5 ms on `/lab/drift` and 15.9 ms by hand, and the largest 42.0 ms, the long label cut in 11 pictures. Main-thread assembly, a warm measurer and the 200 ms debounce hold the target. The fallback (checks in a second pass) is not needed.
 
 ## Plan items for the lead
 
-<!-- P7.6 -->
+1. **The on-screen time: React's drawing, not the assembly; not confirmed in a shown window.** The 465 to 1057 ms of P7.4 and P7.5, and the 300 to 905 ms here, are the hidden pane's 1 Hz animation frame, as *Results* shows. The work up to the commit is 37 to 50 ms (*Launch review*) and 111 to 157 ms (*Monthly planning board*) after the debounce. That gives an estimated 310 to 365 ms from the last keystroke for the planning board, close to the 300 ms mark. A run in a shown window is still owed: open the session in a window, or connect Claude in Chrome, and read *on screen after* for a few planning-board edits. Proposed fix if it stays near or over 300 ms:
+   - memoise the key-frame rail's stills (`React.memo` per frame, compared on that frame's boxes and the font), so an edit that leaves a frame unchanged does not redraw it (41 to 57 ms of the planning board's 99 to 133 ms render);
+   - memoise the inspector's parts other than *Texts*. `FrameInspector` re-renders 3 to 4 times per edit, at 15 to 47 ms each;
+   - keep the screen time's state in the timing line, not in `StoryViewer`, so recording it does not re-render the viewer after the paint (35 to 56 ms on the planning board).
+2. **No edit over 50 ms** in this run (20 timed edits per story and font, 13 + 10 + 2 by hand, plus 1 in the gallery). The slowest is a label made long enough to be cut in 11 pictures (42.0 ms warm; 53.5 ms once in P7.4 early after a load). No action, unless P7.4's cold case should count: then it is D7's designed fallback (checks in a second pass).
+3. **The hydration mismatch of the font picker's `useId` predates P7** (also on `origin/dev`, 1 load in 3). It is a separate fix outside this plan: find which client component above `FontPicker` renders a different tree on the server.
+4. **For triage (P6's rules):** in *Launch review*, the name "Audience and partners" shrinks the label to 43.3 px drawn. The checks then report it `too small to read` (46 as seen, 24 with a longer name) and the compact panel `too small for their icons` (55, then 28). P6's "never below readable" ruling suggests a label should stop shrinking at 56 as seen and be cut instead. Here the panel itself seems to get smaller with a longer name, so the floor may not be the cause. Not investigated in this step.
+5. **Measuring in the built-in browser:** a hidden pane runs animation frames once a second while `document.visibilityState` says `visible`. Any frame-based number taken there (*on screen after*, the drift check's waits) measures the pane, not the app.
 
 ## Preview notes
 
