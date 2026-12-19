@@ -433,7 +433,7 @@ Key-visual lines: `<name> changed`, `<name> is new`, `<name> is gone` (name from
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass. By hand: P5.7.
 - Parallel: no
 
-### [ ] P5.6 *Compare*
+### [x] P5.6 *Compare*
 
 - Files:
   - `apps/story/src/components/create/storyboard-compare.ts` (create): Design § Compare in words.
