@@ -14,6 +14,7 @@ describe('/api/storyboard-presets', () => {
     expect(body.paces.map((pace: { id: string }) => pace.id)).toEqual(['calm', 'by-content', 'lively']);
     expect(body.paces[1].title).toBe('Balanced');
     for (const pace of body.paces) expect(pace.text.startsWith('## Pace:')).toBe(true);
+    for (const part of [...body.styles, ...body.paces]) expect(part.text).not.toContain('\r');
   });
 
   it('answers 404 outside development', async () => {

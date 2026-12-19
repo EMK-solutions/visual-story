@@ -55,6 +55,8 @@ A storyboard is a document of its own (ADR-010), not a project: projects are mad
 | `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one. A project that is not a story is refused (400, also by the store itself); a storyboard that holds the most versions it can keep answers 409 |
 | `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
 | `GET /api/storyboard-presets` | Style and pace presets with the text of their guide part |
+| `GET /api/storyboard-examples` | The examples of *Start from an example* (id, title, whether they have scenes) |
+| `GET /api/storyboard-examples/<id>` | One example with its script text |
 | `POST /api/storyboard-agent` | *Create storyboard* (`mode: 'key-frames'`) and *Animated draft* (`mode: 'animated'`), runs `model`, `prompt`, `answers` as `/api/v3-agent`. Either a `storyboardId` (settings and scenes from the document; a finished run that built a project is kept as a version: `storyboard` or `animated`) or the settings and scenes inline (`segments`, `scenes`, `style`, `guide`, `font`; nothing is kept). Answers with the attempts, the project in the chosen theme and font, the storyboard sheet (key frames only) and `saved`. `GET` lists the modes and runs |
 
 ## The storyboard answer
@@ -104,6 +106,8 @@ Lines and connectors never take part in that one-after-another: a line that come
 
 A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.
 
+The page opens on the list of storyboards (newest first) with *New storyboard*. The URL keeps the storyboard and the step (`/create?id=…&step=2`), so a reload returns to the same place. The header shows the save state ("Saving…", "All changes saved", or "Not saved" with *Retry*). Steps 3 and 4 are shown but disabled until the create actions arrive.
+
 ### Step 1 · Brief and look
 
 ```
@@ -131,7 +135,7 @@ A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepp
 | Frame | 16:9, shown only | no | 16:9 |
 | Model | under *Advanced* | — | GPT-6.2 Sol |
 
-What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none.
+What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none. *Advanced* holds the pace instructions and the model; switching a style or pace preset that has the author's own text asks first, because the text is dropped.
 
 ### Step 2 · Scenes and script
 
@@ -149,10 +153,10 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, drag to reorder.
+- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, and move up or down (buttons, or Alt+↑ / Alt+↓ in a card). Typing stops at the limits: 40 scenes; title 200, what it shows 3000, speech 20 000 characters.
 - Each card shows its words, about how long it takes (150 words a minute) and its speech segments as the engine cuts them.
-- *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way.
-- *Start from an example* fills the step from a story of the business set.
+- *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way (*Open a file*). A pasted or opened script, or an example, that breaks a limit is refused with the reason: nothing is cut, except a title that is too long, which is shortened with a notice.
+- *Start from an example* fills the step from a story of the business set. Only *Monthly review and planning board* comes with scenes; the others open as one scene. An untitled storyboard takes the example's title as its name.
 - Above 360 words a note says that a generated voice takes at most that much.
 
 ### Step 3 · Create
@@ -206,7 +210,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 ## User stories
 
-### US-SB-001: Set the goal and the look of my story — `ToDo`
+### US-SB-001: Set the goal and the look of my story — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -215,7 +219,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-001-3 | The chosen theme and font are those of every frame and draft made from it | auto |
 | AC-SB-001-4 | A light theme gives dark words on the stage, a dark theme light ones | auto |
 
-### US-SB-002: Write my story as scenes — `ToDo`
+### US-SB-002: Write my story as scenes — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -262,9 +266,9 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `InProgress` (presets and texts built; the UI comes in P2) |
+| FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `Done` |
 | FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `Done` |
-| FR-SB-003 | Scene cards with import and export of the script format | Must | `ToDo` |
+| FR-SB-003 | Scene cards with import and export of the script format | Must | `Done` |
 | FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `Done` |
 | FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `ToDo` |
 | FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `ToDo` |
@@ -276,9 +280,11 @@ Filled in as the phases land.
 
 | Kind | Path |
 |------|------|
-| Route / URL | `apps/story/src/app/create/` → `http://localhost:3001/create` (P2) |
+| Route / URL | `apps/story/src/app/create/`, `apps/story/src/components/create/` → `http://localhost:3001/create` |
 | Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
+| Page parts | `apps/story/src/components/create/` (`StoryboardStudio`, `StudioEditor`, `BriefStep`, `ScenesStep`, `SceneCard`, `ScriptImport`, `CopyScript`, `ExamplePicker`; `autosave.ts`, `use-storyboard.ts`, `studio-api.ts`; tests in `__tests__/`) (P2) |
+| Examples | `apps/story/src/lib/storyboard-examples.ts`, `lib/server/storyboard-examples.ts`, `app/api/storyboard-examples/` (P2) |
 | Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; the guide `apps/story/mixed/v3/key-frames.md` (an overlay of `mixed/v3/core.md`), `apps/story/src/lib/server/guide-overlay.ts`, `key-frames-guide.ts`, `key-frames-story.ts` (the answer check), `agent-rounds.ts` (up to three answers in one chat), `storyboard-run.ts`, `apps/story/src/app/api/storyboard-agent/` (modes `key-frames` and `animated`) (P3) |
 | Runner | `pnpm --filter @visual-flow/story mixed-run <fa id> --format v3 --mode key-frames` (also `--prompt <dir>`, `--answers <dir> --model <id>`, `--set`): a storyboard of a frame-area story through `/api/storyboard-agent`; run file `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json` with the sheet (`apps/story/scripts/v3-run.ts`, `lib/server/v3-run.ts`) (P3) |
 

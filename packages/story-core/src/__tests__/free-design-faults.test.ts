@@ -119,3 +119,30 @@ describe('designFaults: footer text (D13)', () => {
     expect(designFaults(withAreas('main', 60))).toEqual([expect.stringContaining('Picture "P1": text too small to read: "note" (60). A text box must be at least 80 high')]);
   });
 });
+
+describe('a body is not judged by its box height (TM P6.2b)', () => {
+  const FOOTER = { x: 80, y: 900, width: 1760, height: 100 };
+  const MAIN = { x: 80, y: 80, width: 1760, height: 780 };
+  const weekly = (style: 'body' | 'title') => ({ id: 'weekly', content: { kind: 'text', text: 'Weekly numbers', style, align: 'left' } });
+  const states = (y: number) => ({ title: box(160, 100, 1600, 160), card: box(560, 300, 800, 500), weekly: box(160, y, 560, 40.5) });
+
+  it('lets a one-line body box of 40.5 stand', () => {
+    const faults = designFaults(story([text('title', 'Nine days'), card, weekly('body')], [{ states: states(860) }])).join(' ');
+    expect(faults).not.toContain('text too small to read');
+  });
+
+  it('still names a title in such a box', () => {
+    const faults = designFaults(story([text('title', 'Nine days'), card, weekly('title')], [{ states: states(860) }])).join(' ');
+    expect(faults).toContain('text too small to read: "weekly" (41)');
+  });
+
+  it('lets a one-line body box stand in a footer', () => {
+    const project = story([text('title', 'Nine days'), card, weekly('body')], [{ states: states(930) }]);
+    const leaves = [
+      { name: 'main', role: 'main' as const, level: 1 as const, box: MAIN, ids: ['title', 'card'] },
+      { name: 'footer', role: 'footer' as const, level: 1 as const, box: FOOTER, ids: ['weekly'] },
+    ];
+    const snapshots = project.story.snapshots.map((snapshot) => ({ ...snapshot, areas: leaves }));
+    expect(designFaults({ ...project, story: { ...project.story, snapshots } }).join(' ')).not.toContain('too small to read');
+  });
+});

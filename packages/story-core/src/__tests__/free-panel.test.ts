@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { assembleFreeScene } from '../free/assemble';
 import { expandFreeScene } from '../free/helpers';
 import { expandPanels } from '../free/panel';
+import { assembleFreeStory, type FreeStoryOptions } from '../free/story';
+import type { Measuring } from '../measure';
 import { resolveWorldStates } from '../nesting';
 import type { Element, ElementState } from '../types';
+import { perCharMeasurer } from './measurer-helpers';
 
 const camera = { x: 0, y: 0, width: 1920, height: 1080 };
 
@@ -147,5 +150,50 @@ describe('the item preset', () => {
     const small = item({ labelSide: 'bottom', iconSize: 0.1, iconShape: 'rounded' });
     expect(small.places.get('it--icon')?.height).toBeCloseTo(0.3);
     expect(small.elements.find((element) => element.id === 'it--icon')?.content).toMatchObject({ shape: 'rounded' });
+  });
+});
+
+describe('preset chips on the measurer (TM P6.7)', () => {
+  const m: Measuring = { measurer: perCharMeasurer(0.5), font: 'inter' };
+  /** 20 letters. */
+  const STATE = 'Waiting for approval';
+  const status = (state: string, measuring?: Measuring) =>
+    expandPanels([{ id: 'st', content: { kind: 'panel', preset: 'status', width: 640, height: 260, title: 'Reporting', state } }], measuring).places.get('st--state');
+  const plan = (measuring?: Measuring) =>
+    expandPanels([{ id: 'pl', content: { kind: 'panel', preset: 'plan', width: 520, height: 720, name: 'Team', price: '$12', badge: 'Most popular' } }], measuring).places.get('pl--badge');
+
+  it('gives a status chip 60 + 26 a letter under the estimate, and its measured words with a real measurer', () => {
+    expect((status(STATE)?.width ?? 0) * 640).toBeCloseTo(580, 9);
+    // 60 + ceil(20 × 0.5 × 26 + 0.4 × 50)
+    expect((status(STATE, m)?.width ?? 0) * 640).toBeCloseTo(340, 9);
+  });
+
+  it('caps a status chip at the panel less its padding, with either measurer', () => {
+    const long = 'Waiting for the approval of every regional team lead';
+    // pad = min(640, 260) × 0.1 = 26
+    expect((status(long)?.width ?? 0) * 640).toBeCloseTo(640 - 52, 9);
+    expect((status(long, m)?.width ?? 0) * 640).toBeCloseTo(640 - 52, 9);
+  });
+
+  it('gives a plan badge at most half the panel, at its right edge', () => {
+    const pad = 52;
+    const estimate = plan();
+    expect((estimate?.width ?? 0) * 520).toBeCloseTo(260, 9); // min(260, 60 + 12 × 22 = 324)
+    expect((estimate?.x ?? 0) * 520).toBeCloseTo(520 - pad - 260, 9);
+    const measured = plan(m);
+    expect((measured?.width ?? 0) * 520).toBeCloseTo(236, 9); // 60 + ceil(12 × 13 + 20)
+    expect((measured?.x ?? 0) * 520).toBeCloseTo(520 - pad - 236, 9);
+  });
+
+  it('stores the measured chip of a status panel in an assembled story', () => {
+    const answer = {
+      elements: [{ id: 'st', content: { kind: 'panel', preset: 'status', width: 640, height: 260, title: 'Reporting', state: STATE } }],
+      snapshots: [{ id: 'p1', title: 'p1', kind: 'key', camera, states: { st: { x: 640, y: 410, width: 640, height: 260, opacity: 1 } } }],
+      scenes: [{ id: 'one', title: 'One', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
+      transitions: [],
+    };
+    const chip = (options: FreeStoryOptions) => assembleFreeStory(answer, [{ id: 's1', text: 'Reporting waits.' }], 'story', options).project?.story.snapshots[0]?.states['st--state'];
+    expect(chip({ measurer: perCharMeasurer(0.5), font: 'inter' })?.width).toBeCloseTo(340 / 640, 9);
+    expect(chip({})?.width).toBeCloseTo(580 / 640, 9);
   });
 });

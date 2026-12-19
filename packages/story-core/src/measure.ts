@@ -56,7 +56,11 @@ export interface MeasureStyle {
 
 export interface WrappedText {
   lines: string[];
-  /** The widest line, as `lineWidth` measures it; 0 without lines. */
+  /**
+   * The widest line as the measurer breaks lines: for the estimate, its `lineWidth` of that line under the style's rule;
+   * for a real measurer, the line's words alone, unrounded, without `room`. Equal for both under a `{ slack }` rule (room 0).
+   * 0 without lines.
+   */
   width: number;
   /** `lines.length × size × lineHeight`. */
   height: number;
@@ -70,7 +74,10 @@ export interface TextMeasurer {
   readonly id: string;
   /** The width of the box one line needs: the words as drawn plus `style.room`. The estimate's formulas hold the same room; a real measurer adds it and rounds up to a whole pixel. */
   lineWidth(text: string, style: MeasureStyle): number;
-  /** The words broken into lines no wider than `maxWidth`, at most `maxLines` (omitted: no limit). A real measurer breaks on the words' own widths, without `room`; the estimate breaks on its `lineWidth`. */
+  /**
+   * The words broken into lines no wider than `maxWidth`, at most `maxLines` (omitted: no limit). A real measurer breaks on the words' own widths, without `room`; the estimate breaks on its `lineWidth`.
+   * Callers that compare measurers read `lines`, `height` and `overflows` and pass a `{ slack: 1 }` style; never a `{ fixed }` style (the estimate would break every line at `fixed`).
+   */
   wrap(text: string, style: MeasureStyle, maxWidth: number, maxLines?: number): WrappedText;
 }
 
@@ -165,7 +172,10 @@ function greedyLines(tokens: readonly string[], maxWidth: number, widthOf: (line
   return [...lines, line.trimEnd()];
 }
 
-/** Greedy line breaking shared by every measurer (`widthOf`: the measurer's own `lineWidth`). */
+/**
+ * Greedy line breaking shared by every measurer. `widthOf` is what the lines are broken on: the estimate's `lineWidth`, or a real
+ * measurer's words without room; `width` is the widest line by `widthOf`.
+ */
 export function wrapText(text: string, style: MeasureStyle, maxWidth: number, widthOf: (line: string) => number, maxLines?: number): WrappedText {
   const collapsed = text.replace(/\s+/g, ' ').trim();
   if (collapsed === '') return { lines: [], width: 0, height: 0, overflows: false };

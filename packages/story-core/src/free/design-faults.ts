@@ -1,8 +1,9 @@
 import { ROLE_FACTS } from '../areas/roles';
 import { kindSpec } from '../kinds';
 import { resolveWorldStates } from '../nesting';
-import { estimateMeasurer, measureStyle, measuringFor, type Measuring, type TextMeasurer } from '../measure';
-import { textKindOf, type LookWeight, type TextKind } from '../text-styles';
+import { estimateMeasurer, measuringFor, type Measuring, type TextMeasurer } from '../measure';
+import { cutTolerance, oneLineNeed } from '../text-lines';
+import { textKindOf } from '../text-styles';
 import type { Element, ElementState, Project, Snapshot } from '../types';
 
 /**
@@ -70,25 +71,6 @@ const isBackdrop = ({ element, box }: Seen, frameArea: number): boolean => {
 /** An id without its numbers, so `parcel-12` and `parcel-45` are one kind. */
 const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 
-/**
- * How much wider than its box as seen a one-line text may measure before the check calls it cut. A real measurer rounds
- * its line up to a whole pixel, at the height seen through the camera, while the layout rounded at the box's own height
- * and the camera then scaled the box: the two can differ by up to a pixel for a box sized exactly to the words. The estimate
- * does not round and grows in step with the box, so it gets no tolerance and reports exactly what it reported before.
- */
-const CUT_TOLERANCE = 1;
-const cutTolerance = (measurer: TextMeasurer): number => (measurer === estimateMeasurer ? 0 : CUT_TOLERANCE);
-
-/** A caption is drawn in regular letters, narrower than the bold of the per-letter estimate: the caption's slack. */
-const CAPTION_LETTERS = 0.94;
-
-/**
- * The width a one-line text needs at the player's font size for its box height, by the measurer in the project's font.
- * The estimate measures letter by letter at the box's font (`font: 'box'`), as before the measurer.
- */
-const neededWidth = (text: string, height: number, kind: TextKind, look: LookWeight | undefined, measuring: Measuring): number =>
-  measuring.measurer.lineWidth(text, measureStyle(kind, measuring.font, { box: height, look }, { slack: kind === 'caption' ? CAPTION_LETTERS : 1, font: 'box' }));
-
 /** A text placed in a panel (its parent is a group), so the panel's own label limit applies. */
 const isPanelText = (element: Element, groupIds: ReadonlySet<string>): boolean => element.parentId !== undefined && groupIds.has(element.parentId);
 
@@ -101,6 +83,12 @@ export type CompactPanels = ReadonlyMap<string, ReadonlySet<string>>;
 
 const NONE: ReadonlySet<string> = new Set();
 
+/** Float error a seen height may carry (a floor box seen through a camera 1280 wide comes out 79.99999999999999), TM P6.fix. */
+const SEEN_EPSILON = 1e-6;
+
+/** Whether a seen `height` is below `limit`, float error allowed. */
+const isBelow = (height: number, limit: number): boolean => height < limit - SEEN_EPSILON;
+
 function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText: ReadonlySet<string> = NONE, compact: ReadonlySet<string> = NONE): string[] {
   const kinds = new Map<string, number>();
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
@@ -110,11 +98,12 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
   for (const { element, box } of seen) {
     if (isUnit(element)) continue;
     const kind = element.content.kind;
-    if (kind === 'text' && element.parentId === undefined) {
+    // A body's letters are 30 px at its resting box, whatever the box's height (TM P6.2b).
+    if (element.content.kind === 'text' && element.parentId === undefined && element.content.style !== 'body') {
       const isSmall = smallText.has(element.id);
-      if (box.height < (isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
+      if (isBelow(box.height, isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
     }
-    if (kind === 'text' && isPanelText(element, groupIds) && box.height < DESIGN_LIMITS.panelTextHeight) small.panel.push([element.id, box.height]);
+    if (kind === 'text' && isPanelText(element, groupIds) && isBelow(box.height, DESIGN_LIMITS.panelTextHeight)) small.panel.push([element.id, box.height]);
     const isCompactIcon = element.parentId !== undefined && compact.has(element.parentId);
     if (kind === 'icon' && isCompactIcon) {
       const size = Math.min(box.width, box.height);
@@ -127,7 +116,8 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
       else if (!isMark) small.cardIcon.push([element.parentId, size]);
     }
     if (element.content.kind === 'text' && element.content.lines !== 2 && element.content.style !== 'body') {
-      const needed = neededWidth(element.content.text, box.height, textKindOf(element.content), element.look?.weight, measuring);
+      // The width it needs at its box height (`oneLineNeed`); a real measurer may exceed the box by `cutTolerance` (P4.fix).
+      const needed = oneLineNeed(measuring, element.content.text, box.height, textKindOf(element.content), element.look?.weight);
       if (needed > box.width + cutTolerance(measuring.measurer)) small.cut.push([element.id, needed]);
     }
     if (kind === 'stat' && box.height < DESIGN_LIMITS.statHeight) small.stat.push([element.id, box.height]);

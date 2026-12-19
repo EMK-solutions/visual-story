@@ -10,8 +10,10 @@ import { splitLines } from './letters';
 import { legendSize, mapLayout, mapSize, regionBox, regionLayout } from './map-layout';
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
+import { cardBodyHeight, iconTitleBodyLayout, partWords, widened } from './card-widths';
 import { TWO_LINE_BOX, textKindOf, type LookWeight } from '../text-styles';
 import { ESTIMATE_MEASURING, STATEMENT_PADDING, letterWidth, measuredSize, measuredWidth, textWidth, type Measuring } from '../measure';
+import { BODY_WIDTH, bodyHeight, hasContentHeights } from '../text-lines';
 
 export { displayName, elementTitle, iconShapeOf, partId, textAlignOf } from './element-parts';
 export { splitLines } from './letters';
@@ -84,7 +86,7 @@ export function naturalSize(element: Element, elements: readonly Element[], meas
 type TextContent = Extract<Element['content'], { kind: 'text' }>;
 
 /**
- * A text's natural size. A `body` keeps its fixed size (until P6); a `title` or a `caption` is at least as wide as its
+ * A text's natural size. A `body`: 560 wide; its wrapped height with a real measurer, 120 with the estimate. A `title` or a `caption` is at least as wide as its
  * measured words and never narrower than its fixed width (the estimate gives that width: rule `{ fixed }`). A style the
  * engine does not know (from untyped input) is sized as a statement; validation reports it.
  */
@@ -94,7 +96,7 @@ function textNaturalSize(content: TextContent, look: LookWeight | undefined, mea
   if (kind === 'statement') return measuredStatement(content.text, lines, look, measuring);
   const base = TEXT_STYLE_SIZES[kind];
   const height = base.height * boxLines(content);
-  if (kind === 'body') return { width: base.width, height };
+  if (kind === 'body') return hasContentHeights(measuring) ? { width: BODY_WIDTH, height: bodyHeight(measuring, content.text, BODY_WIDTH) } : { width: base.width, height };
   const words = measuredSize(measuring, content.text, kind, base.height, lines, look, { fixed: base.width });
   return { width: Math.max(base.width, words.width), height };
 }
@@ -155,7 +157,10 @@ function groupLayout(children: readonly Element[], group: GroupContent, elements
   const cellHeight = Math.max(0, ...sizes.map((size) => size.height));
   const bodyWidth = columns * cellWidth + Math.max(0, columns - 1) * GROUP_GAP;
   const bodyHeight = rows * cellHeight + Math.max(0, rows - 1) * GROUP_GAP;
-  const innerWidth = Math.max(bodyWidth, (group.width ?? GROUP_MIN_WIDTH) - GROUP_PADDING * 2);
+  // The title band is as wide as the measured title beside its icon (TM P6.6; 0 under the estimate).
+  const titleWords = partWords(title, TITLE_BAND, measuring);
+  const beside = icon ? GROUP_ICON + GROUP_ICON_GAP : 0;
+  const innerWidth = Math.max(bodyWidth, (group.width ?? GROUP_MIN_WIDTH) - GROUP_PADDING * 2, titleWords > 0 ? titleWords + beside : 0);
   const titleHeight = TITLE_BAND * boxLines(title?.content);
   const band = title ? titleHeight + (body.length > 0 ? GROUP_GAP : 0) : 0;
   const natural = GROUP_PADDING * 2 + band + bodyHeight;
@@ -223,7 +228,7 @@ function listLayout(children: readonly Element[], titleId: string | undefined, e
   const title = children.find((child) => child.id === titleId);
   const rows = children.filter((child) => child !== title);
   const sizes = rows.map((row) => naturalSize(row, elements, measuring));
-  const innerWidth = Math.max(LIST_MIN_WIDTH - GROUP_PADDING * 2, ...sizes.map((size) => size.width));
+  const innerWidth = Math.max(LIST_MIN_WIDTH - GROUP_PADDING * 2, ...sizes.map((size) => size.width), partWords(title, TITLE_BAND, measuring));
   const boxes: Record<string, Box> = {};
   let y = GROUP_PADDING;
   if (title) {
@@ -279,6 +284,8 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
   const captionBox = captionId ? CAPTION_HEIGHT * boxLines(children.find((child) => child.id === captionId)?.content) : 0;
   /** What the caption takes here, and the box its type follows: that one is for two lines also where it has one. */
   const captionHeight = content?.isCaptionOneLine ? Math.min(CAPTION_HEIGHT, captionBox) : captionBox;
+  /** The measured words of the title and the caption (TM P6.6): 0 under the estimate, so the widths below stay today's. */
+  const words = Math.max(partWords(children.find((child) => child.id === titleId), LABEL_HEIGHT, measuring), partWords(children.find((child) => child.id === captionId), CAPTION_HEIGHT, measuring));
   const putCaption = (x: number, across: number, y: number): void => put(captionId, { x, width: across, y: y - (captionBox - captionHeight) / 2, height: captionBox });
   /** Title and caption of a one-row card, between two edges, and its flag: at the right end, or under them. */
   const putText = (height: number, x: number, across: number): void => {
@@ -291,8 +298,8 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
   };
   switch (chosen) {
     case 'icon-left': {
-      const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom + numberRoom, width ?? 0);
       const titleX = (iconId ? 144 : 32) + numberRoom;
+      const whole = widened(Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom + numberRoom, width ?? 0), words, titleX + CARD_END + flagRoom);
       const height = content?.height ?? rowHeight(true, titleHeight, captionHeight) + underRoom;
       putNumber({ x: NUMBER_CORNER, y: (height - NUMBER_SIZE) / 2, width: NUMBER_SIZE, height: NUMBER_SIZE });
       put(iconId, { x: 20 + numberRoom, y: (height - 100) / 2, width: 100, height: 100 });
@@ -300,7 +307,7 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       return { size: { width: whole, height }, boxes };
     }
     case 'icon-top': {
-      const whole = content?.width ?? ICON_TOP_WIDTH;
+      const whole = widened(content?.width ?? ICON_TOP_WIDTH, words, 48);
       put(iconId, { x: (whole - 120) / 2, y: 28, width: 120, height: 120 });
       putNumber({ x: (whole - 120) / 2 - NUMBER_BEFORE_ICON, y: NUMBER_OVER_ICON, width: NUMBER_SIZE, height: NUMBER_SIZE });
       const added = titleHeight - LABEL_HEIGHT;
@@ -311,29 +318,28 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       // Both are drawn from the top of their box, the caption where the label has two lines (`icon-top-text.ts`).
       put(titleId, { x: 24, y: 176, width: whole - 48, height: titleHeight });
       put(captionId, { x: 24, y: below.y + (added > 0 ? LABEL_LINE : 0), width: whole - 48, height: captionBox });
-      put(bodyId, { x: 24, y: 248 + added, width: whole - 48, height: 120 });
-      const own = (bodyId ? 392 + added : below.height + (spare > 0 ? added - spare : below.added)) + (isChip ? TOP_CHIP_ROOM : 0);
+      const bodyHigh = cardBodyHeight(children.find((child) => child.id === bodyId), whole - 48, 120, measuring);
+      put(bodyId, { x: 24, y: 248 + added, width: whole - 48, height: bodyHigh });
+      const own = (bodyId ? 392 + added + bodyHigh - 120 : below.height + (spare > 0 ? added - spare : below.added)) + (isChip ? TOP_CHIP_ROOM : 0);
       const height = Math.max(own, content?.height ?? 0);
       // A chip stands in the middle under the words; a tag in the old way overhangs the top right corner.
       const chip = { width: flag.width * TOP_CHIP, height: flag.height * TOP_CHIP };
       put(flagId, isChip ? { x: (whole - chip.width) / 2, y: height - ICON_TOP_MARGIN - chip.height, ...chip } : { x: whole + 16 - flag.width, y: 20, ...FLAG_SIZE });
       return { size: { width: whole, height }, boxes };
     }
-    case 'icon-title-body':
-      put(iconId, { x: 40, y: 40, width: 110, height: 110 });
-      put(titleId, { x: iconId ? 180 : 40, y: 58, width: iconId ? 740 : 880, height: 76 });
-      put(bodyId, { x: 40, y: 190, width: 880, height: 230 });
-      put(flagId, { x: 960 - 40 - FLAG_SIZE.width, y: 40, ...FLAG_SIZE });
-      return { size: { width: 960, height: 460 }, boxes };
+    case 'icon-title-body': {
+      const partOf = (id: string | undefined): Element | undefined => children.find((child) => child.id === id);
+      return iconTitleBodyLayout({ icon: iconId, title: partOf(titleId), body: partOf(bodyId), flag: flagId }, FLAG_SIZE, measuring);
+    }
     case 'title-only': {
-      const whole = Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom + numberRoom, width ?? 0);
+      const whole = widened(Math.max((content?.width ?? ONE_ROW_WIDTH) + flagRoom + numberRoom, width ?? 0), words, 32 + numberRoom + CARD_END + flagRoom);
       const height = content?.height ?? rowHeight(false, titleHeight, captionHeight) + underRoom;
       putNumber({ x: NUMBER_CORNER, y: (height - NUMBER_SIZE) / 2, width: NUMBER_SIZE, height: NUMBER_SIZE });
       putText(height, 32 + numberRoom, whole - 32 - CARD_END - flagRoom - numberRoom);
       return { size: { width: whole, height }, boxes };
     }
     case 'stop':
-      return stopLayout(card, children, width);
+      return stopLayout(card, children, width, measuring);
     case 'text':
       return textCardLayout(card, children, measuring);
   }

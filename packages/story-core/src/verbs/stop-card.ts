@@ -1,6 +1,8 @@
 import type { Element, ElementState } from '../types';
 import type { CompositeLayout } from './children';
 import { lineEms, splitLines } from './letters';
+import { ESTIMATE_MEASURING, type Measuring } from '../measure';
+import { partWords, widened } from './card-widths';
 
 /**
  * A stop of a timeline (card variant `stop`): its caption above, its dot in the exact
@@ -54,9 +56,12 @@ export function nearLine(elements: readonly Element[], text: Element, { y, heigh
   return side && (side === 'top' ? y + distance : y + height - distance);
 }
 
-export function stopLayout(card: Element, children: readonly Element[], assigned?: number): CompositeLayout {
+/** A stop at its natural size: as wide as its content says, its assigned width, or (TM P6.6) its measured caption or label. */
+export function stopLayout(card: Element, children: readonly Element[], assigned?: number, measuring: Measuring = ESTIMATE_MEASURING): CompositeLayout {
   const content = card.content.kind === 'card' ? card.content : undefined;
-  const width = Math.max(content?.width ?? STOP_SIZE.width, assigned ?? 0);
+  const partOf = (id: string | undefined): Element | undefined => children.find((child) => child.id === id);
+  const words = Math.max(partWords(partOf(content?.captionId), TEXT_HEIGHT.one, measuring), partWords(partOf(content?.titleId), TEXT_HEIGHT.one, measuring));
+  const width = widened(Math.max(content?.width ?? STOP_SIZE.width, assigned ?? 0), words, SIDE * 2);
   const middle = STOP_SIZE.height / 2;
   const boxes: CompositeLayout['boxes'] = {};
   const putText = (id: string | undefined, side: 'above' | 'below'): void => {

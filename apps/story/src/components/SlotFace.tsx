@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TEXT_STYLES, textWeight, type IconShape, type SlotContent, type TextAlign } from '@visual-flow/story-core';
+import { TEXT_STYLES, bodyLines, textWeight, type IconShape, type SlotContent, type TextAlign } from '@visual-flow/story-core';
 import { ChipFace } from './ChipFace';
 import { IconGlyph } from './IconGlyph';
 import { StatFace } from './StatFace';
@@ -38,6 +38,27 @@ function OnPlate({ plate, children }: { plate: Plate; children: ReactNode }) {
 
 /** The second line of a card is this much of its title's ink. */
 const CAPTION_INK = 80;
+
+/** Lines a two-line text shows before it is cut with "…". */
+const TWO_LINES = 2;
+
+/**
+ * Cuts the words after `lines` lines with "…" (TM P6.5). A box lower than one line still shows its
+ * first line; the article clips it and the checks name the text.
+ */
+const clampTo = (lines: number) =>
+  ({ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: Math.max(1, lines), overflow: 'hidden' }) as const;
+
+/**
+ * A two-line text cut after its second line. Its lines are as tall as its box (line height 1.15), so the
+ * descenders of the second line reach below it: the clip gets room for them (padding), which a negative
+ * margin of the same size takes back, so the lines stay where they were before the clamp.
+ */
+const TWO_LINE_CLAMP = {
+  ...clampTo(TWO_LINES),
+  padding: `${TEXT_STYLES.title.descenders}em 0`,
+  margin: `-${TEXT_STYLES.title.descenders}em 0`,
+} as const;
 
 export function SlotFace({
   content,
@@ -150,7 +171,9 @@ export function SlotFace({
           color: isCaption ? `color-mix(in srgb, ${ink} ${CAPTION_INK}%, transparent)` : ink,
           textAlign: align,
           lineHeight: TEXT_STYLES[kind].lineHeight,
-          ...(content.lines === 2 ? { textWrap: 'balance' as const } : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${TEXT_STYLES[kind].descenders}em 0` }),
+          ...(content.lines === 2
+            ? { textWrap: 'balance' as const, ...(haloColor ? {} : TWO_LINE_CLAMP) }
+            : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${TEXT_STYLES[kind].descenders}em 0` }),
           // Not clipped: the halo is larger than the words.
           ...(haloColor ? { textShadow: haloStrength > 0 ? halo(haloColor, haloAround, haloStrength) : undefined, overflow: 'visible' } : {}),
         }}
@@ -162,14 +185,26 @@ export function SlotFace({
   }
   if (content.kind === 'text' && content.style === 'body') {
     return (
-      <span data-text-kind="body" style={{ width: '100%', fontSize: TEXT_STYLES.body.size, fontWeight: TEXT_STYLES.body.weight, lineHeight: TEXT_STYLES.body.lineHeight, color: muted, textAlign: align }}>
+      <span
+        data-text-kind="body"
+        style={{
+          width: '100%',
+          fontSize: TEXT_STYLES.body.size,
+          fontWeight: TEXT_STYLES.body.weight,
+          lineHeight: TEXT_STYLES.body.lineHeight,
+          color: muted,
+          textAlign: align,
+          // The lines its box holds, as the body-cut check counts them.
+          ...(height !== undefined ? clampTo(bodyLines(height)) : {}),
+        }}
+      >
         <TypedText text={content.text} letters={letters} />
       </span>
     );
   }
   if (content.kind === 'text') {
     return (
-      <span data-text-kind="statement" style={{ fontSize: 'inherit', fontWeight: textWeight('statement', weight), color: ink, textAlign: 'center', lineHeight: TEXT_STYLES.statement.lineHeight, ...(content.lines === 2 ? { textWrap: 'balance' as const } : {}) }}>
+      <span data-text-kind="statement" style={{ fontSize: 'inherit', fontWeight: textWeight('statement', weight), color: ink, textAlign: 'center', lineHeight: TEXT_STYLES.statement.lineHeight, ...(content.lines === 2 ? { textWrap: 'balance' as const, ...TWO_LINE_CLAMP } : {}) }}>
         <TypedText text={content.text} letters={letters} />
       </span>
     );

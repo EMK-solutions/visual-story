@@ -1,0 +1,73 @@
+'use client';
+
+import { useMemo, type KeyboardEvent } from 'react';
+import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
+import { sceneStats } from '@/lib/storyboard-scenes';
+import { formatDuration, plural } from './scene-list';
+
+export interface SceneCardProps {
+  scene: StoryboardScene;
+  position: number;
+  count: number;
+  canAdd: boolean;
+  onChange: (patch: Partial<Omit<StoryboardScene, 'id'>>) => void;
+  onMove: (delta: -1 | 1) => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}
+
+const BUTTON = 'rounded-md border border-slate-300 px-2 py-1 text-xs disabled:opacity-40';
+const FIELD = 'w-full rounded-md border border-slate-300 px-2 py-1 text-sm';
+
+export function SceneCard({ scene, position, count, canAdd, onChange, onMove, onDuplicate, onDelete }: SceneCardProps) {
+  const stats = useMemo(() => sceneStats(scene), [scene]);
+  const n = position + 1;
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    event.preventDefault();
+    onMove(event.key === 'ArrowUp' ? -1 : 1);
+  };
+  return (
+    <section aria-label={`Scene ${n}`} data-scene-id={scene.id} onKeyDown={onKeyDown} className="flex flex-col gap-2 rounded-md border border-slate-200 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-slate-900">{`Scene ${n}`}</h3>
+        <div className="flex gap-1">
+          <button type="button" className={BUTTON} aria-label={`Move scene ${n} up`} disabled={position === 0} onClick={() => onMove(-1)}>
+            Up
+          </button>
+          <button type="button" className={BUTTON} aria-label={`Move scene ${n} down`} disabled={position === count - 1} onClick={() => onMove(1)}>
+            Down
+          </button>
+          <button type="button" className={BUTTON} aria-label={`Duplicate scene ${n}`} disabled={!canAdd} onClick={onDuplicate}>
+            Duplicate
+          </button>
+          <button type="button" className={BUTTON} aria-label={`Delete scene ${n}`} onClick={onDelete}>
+            Delete
+          </button>
+        </div>
+      </div>
+      <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
+        Title
+        <input type="text" data-field="title" className={FIELD} maxLength={SCENE_LIMITS.title} placeholder={`Scene ${n}`} value={scene.title} onChange={(event) => onChange({ title: event.target.value })} />
+      </label>
+      <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
+        What it shows
+        <textarea className={FIELD} rows={2} maxLength={SCENE_LIMITS.shows} value={scene.shows} onChange={(event) => onChange({ shows: event.target.value })} />
+        <span className="font-normal text-slate-500">Never spoken.</span>
+      </label>
+      <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
+        Speech
+        <textarea className={FIELD} rows={6} maxLength={SCENE_LIMITS.speech} value={scene.speech} onChange={(event) => onChange({ speech: event.target.value })} />
+      </label>
+      <p className="text-xs text-slate-500">{`${plural(stats.words, 'word')} · ${formatDuration(stats.seconds)} · ${stats.segments.length} ${stats.segments.length === 1 ? 'segment' : 'segments'}`}</p>
+      <details className="text-xs text-slate-600">
+        <summary className="cursor-pointer">Show the segments</summary>
+        <ol className="list-decimal pl-5">
+          {stats.segments.map((segment, index) => (
+            <li key={`${index}-${segment}`}>{segment}</li>
+          ))}
+        </ol>
+      </details>
+    </section>
+  );
+}

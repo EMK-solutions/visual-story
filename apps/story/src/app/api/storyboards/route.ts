@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { devOnly } from '@/lib/server/dev-only';
 import { createStoryboard, listStoryboards } from '@/lib/server/storyboards';
+import { DEFAULT_STORYBOARD_NAME, STORYBOARD_NAME_LIMIT } from '@/lib/storyboard-doc';
 
-const DEFAULT_NAME = 'Untitled storyboard';
-const createBody = z.strictObject({ name: z.string().trim().min(1).max(120).optional() });
+const createBody = z.strictObject({ name: z.string().trim().min(1).max(STORYBOARD_NAME_LIMIT).optional() });
 
 /** A body that is empty counts as `{}`; one that is not JSON is `null`, which the schema refuses. */
 function parseBody(text: string): unknown {
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
   const parsed = createBody.safeParse(parseBody(await request.text().catch(() => '')));
   if (!parsed.success) return NextResponse.json({ error: 'The name must be 1 to 120 characters.' }, { status: 400 });
   try {
-    return NextResponse.json({ doc: await createStoryboard(parsed.data.name ?? DEFAULT_NAME) }, { status: 201 });
+    return NextResponse.json({ doc: await createStoryboard(parsed.data.name ?? DEFAULT_STORYBOARD_NAME) }, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'The storyboard could not be saved.' }, { status: 500 });
   }

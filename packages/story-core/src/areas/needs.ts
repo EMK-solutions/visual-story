@@ -4,6 +4,8 @@ import type { Size } from '../verbs/arrange';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, measuredSize, measuredWidth, type Measuring } from '../measure';
 import { textKindOf } from '../text-styles';
+import { BODY_WIDTH, bodyHeight, bodyWidth, hasContentHeights } from '../text-lines';
+import { minTextHeight } from './overflow';
 import { CONTENTS_GAP, STACK_OFFSET } from './contents';
 import type { AreaNeed } from './resolve';
 import { ROLE_FACTS, textHeightOf } from './roles';
@@ -95,8 +97,11 @@ function columnNeed({ sizes, gap, axis, across }: Measure): number {
   return sum(sizes.map((size) => size.height * fitShare(across, size.width))) + gap * (sizes.length - 1);
 }
 
+/** The number of cells in a row of a grid of `count`: `columns`, else about the square root. */
+const perRowOf = (count: number, columns: number | undefined): number => Math.max(1, Math.min(count, columns ?? Math.ceil(Math.sqrt(count))));
+
 function gridNeed({ sizes, gap, axis, across }: Measure, columns: number | undefined): number {
-  const perRow = Math.max(1, Math.min(sizes.length, columns ?? Math.ceil(Math.sqrt(sizes.length))));
+  const perRow = perRowOf(sizes.length, columns);
   const rows = Math.ceil(sizes.length / perRow);
   const width = largest(sizes.map((size) => size.width));
   const gapsAcross = gap * (perRow - 1);
@@ -119,6 +124,80 @@ function arrangedNeed(entry: ArrangedContents, arrangement: Arrangement, measure
   return measure.axis === 'width' ? size.width : size.height * fitShare(measure.across, size.width);
 }
 
+/** The words of a `body` text, or `null` for any other element. */
+function bodyText(element: Element): string | null {
+  const { content } = element;
+  return content.kind === 'text' && content.style === 'body' ? content.text : null;
+}
+
+/** The width of each cell of an arranged entry across `across` (world units). Without `across`: `BODY_WIDTH` (TM P6.2, D4). */
+function cellWidthAcross(arrangement: Arrangement, entry: ArrangedContents, count: number, gap: number, across: number | undefined, unit: number): number {
+  if (across === undefined) return BODY_WIDTH;
+  if (arrangement === 'row') return (across - gap * (count - 1)) / count;
+  if (arrangement === 'grid') {
+    const perRow = perRowOf(count, entry.columns);
+    return (across - gap * (perRow - 1)) / perRow;
+  }
+  if (arrangement === 'stack') return across - (entry.offset ?? STACK_OFFSET) * unit * (count - 1);
+  return across;
+}
+
+interface BodyEntry {
+  entry: ArrangedContents;
+  arrangement: Arrangement;
+  /** Each element of the entry with its need as today, world units. */
+  items: readonly { element: Element; size: Size }[];
+  gap: number;
+  across: number | undefined;
+  unit: number;
+  measuring: Measuring;
+}
+
+/**
+ * The height an entry holding a body needs (TM P6.2, D4): each element at the width of its cell, a body its wrapped lines
+ * (world units: its type is fixed), any other element its need scaled to fit the cell.
+ */
+function bodyEntryHeight({ entry, arrangement, items, gap, across, unit, measuring }: BodyEntry): number {
+  // A `center` entry with `size` is placed in that share of its leaf (`areas/contents.ts`): its body wraps at that width,
+  // and the leaf needs its height over that share, the box `loneTextBox` gets (TM P6.fix, B3).
+  const size = arrangement === 'center' ? (entry.size ?? 1) : 1;
+  const cell = cellWidthAcross(arrangement, entry, items.length, gap, across, unit) * size;
+  const heights = items.map(({ element, size }) => {
+    const text = bodyText(element);
+    return text === null ? size.height * fitShare(cell, size.width) : bodyHeight(measuring, text, cell);
+  });
+  const tallest = largest(heights);
+  if (arrangement === 'row') return tallest;
+  if (arrangement === 'column') return sum(heights) + gap * (heights.length - 1);
+  if (arrangement === 'grid') {
+    const rows = Math.ceil(heights.length / perRowOf(heights.length, entry.columns));
+    return rows * tallest + gap * (rows - 1);
+  }
+  if (arrangement === 'stack') return tallest + (entry.offset ?? STACK_OFFSET) * unit * (heights.length - 1);
+  return (heights[0] ?? 0) / size;
+}
+
+/** An entry `loneTextBox` places with a body: measured as `center`, one id, no `fit`, a `body` (TM P6.2b). */
+function isLoneBody(entry: ArrangedContents, elements: readonly Element[], axis: 'width' | 'height'): boolean {
+  const [element] = elements;
+  return measuredAs(entry, axis) === 'center' && entry.ids.length === 1 && entry.fit === undefined && element !== undefined && bodyText(element) !== null;
+}
+
+/** An entry `loneTextBox` places with a text that is not a body: measured as `center`, one id, no `fit` (TM P6.4). */
+function isLoneLabel(entry: ArrangedContents, elements: readonly Element[], axis: 'width' | 'height'): boolean {
+  const [element] = elements;
+  return measuredAs(entry, axis) === 'center' && entry.ids.length === 1 && entry.fit === undefined && element?.content.kind === 'text' && bodyText(element) === null;
+}
+
+/**
+ * Whether an entry is measured with its bodies' content heights: with a real measurer when it holds a body (TM P6.2); a
+ * lone body with every measurer, as `loneTextBox` places it (TM P6.2b, product owner 2026-12-19).
+ */
+function measuresBodies(entry: ArrangedContents, elements: readonly Element[], axis: 'width' | 'height', measuring: Measuring): boolean {
+  if (isLoneBody(entry, elements, axis)) return true;
+  return hasContentHeights(measuring) && elements.some((element) => bodyText(element) !== null);
+}
+
 /** What each leaf's contents need, for `auto` tracks. */
 export function contentNeeds(input: NeedsInput): AreaNeed {
   const byId = new Map(input.elements.map((element) => [element.id, element]));
@@ -129,17 +208,24 @@ export function contentNeeds(input: NeedsInput): AreaNeed {
     const arrangement = measuredAs(entry, axis);
     if (arrangement === null) return undefined;
     const role = input.roles.get(leaf) ?? 'section';
-    const sizes = entry.ids.flatMap((id) => {
-      const element = byId.get(id);
-      if (element === undefined) return [];
-      const size = elementNeed(element, { role, level: input.levels?.get(leaf) ?? 1 }, input.elements, input.sizes, input.compact?.has(id) ?? false, measuring);
-      return [{ width: size.width * input.unit, height: size.height * input.unit }];
+    const elements = entry.ids.flatMap((id) => byId.get(id) ?? []);
+    if (elements.length === 0) return undefined;
+    const withBodies = measuresBodies(entry, elements, axis, measuring);
+    const items = elements.map((element) => {
+      const text = bodyText(element);
+      if (withBodies && axis === 'width' && text !== null) return { element, size: { width: bodyWidth(measuring, text), height: 0 } };
+      const size = elementNeed(element, { role, level: input.levels?.get(leaf) ?? 1 }, input.elements, input.sizes, input.compact?.has(element.id) ?? false, measuring);
+      return { element, size: { width: size.width * input.unit, height: size.height * input.unit } };
     });
-    if (sizes.length === 0) return undefined;
     const gap = (entry.gap ?? CONTENTS_GAP) * input.unit;
     // P4.3: a row or column with `inset` needs that space on both sides, along and across.
     const edges = (arrangement === 'row' || arrangement === 'column' ? (entry.inset ?? 0) : 0) * input.unit * 2;
-    const room = across === undefined ? {} : { across: Math.max(0, across - edges) };
-    return arrangedNeed(entry, arrangement, { sizes, gap, axis, ...room }, input.unit) + edges;
+    const room = across === undefined ? undefined : Math.max(0, across - edges);
+    if (withBodies && axis === 'height') return bodyEntryHeight({ entry, arrangement, items, gap, across: room, unit: input.unit, measuring }) + edges;
+    const sizes = items.map(({ size }) => size);
+    const need = arrangedNeed(entry, arrangement, { sizes, gap, axis, ...(room === undefined ? {} : { across: room }) }, input.unit) + edges;
+    // TM P6.4: a text alone in its leaf never needs less than its role's floor, as `loneTextBox` keeps it (at most its full line).
+    if (axis !== 'height' || !isLoneLabel(entry, elements, axis)) return need;
+    return Math.max(need, Math.min(items[0]?.size.height ?? 0, minTextHeight(role) * input.unit));
   };
 }

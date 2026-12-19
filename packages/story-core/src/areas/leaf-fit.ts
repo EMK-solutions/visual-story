@@ -2,6 +2,8 @@ import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { ESTIMATE_MEASURING, measuredSize, type Measuring } from '../measure';
 import { textKindOf } from '../text-styles';
+import { bodyHeight } from '../text-lines';
+import { minTextHeight } from './overflow';
 import { TITLE_CARD_LINE, textHeightOf } from './roles';
 import type { KnownSizes } from '../free/arrange';
 import type { AreaRole, ArrangedContents, ResolvedArea } from './types';
@@ -23,17 +25,30 @@ const MEASURE = 1000;
  * at most the role's text height at the leaf's level (`textHeightOf`) and low enough that the words fit across. Centred
  * from top to bottom; the text's own `align` places the words in the box. A title card (`isTitleCard`: a `main` leaf
  * that is the whole view) has a line of `TITLE_CARD_LINE` instead. The words are measured with `measuring` (omitted: the estimate).
+ * Never below `minTextHeight(role)` as seen (80, 56 in a footer; × `unit`), except a body, unless the leaf is lower: past
+ * that floor a long text keeps it and is cut with "…", and the cut check names it (TM P6.4).
+ * A body takes the height its wrapped lines need at the leaf's width, at most the leaf's, with every measurer (TM P6.2b, product owner 2026-12-19).
  */
 export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: number, level: 1 | 2 | 3 = 1, isTitleCard = false, measuring: Measuring = ESTIMATE_MEASURING): Box | null {
   const { content } = element;
   if (content.kind !== 'text') return null;
+  if (content.style === 'body') return centredBody(area, bodyHeight(measuring, content.text, area.width));
   const lines = content.lines === 2 ? 2 : 1;
   const measured = measuredSize(measuring, content.text, textKindOf(content), MEASURE, lines, element.look?.weight);
   const boxPerLine = measured.height / MEASURE;
   const widthPerLine = measured.width / MEASURE;
-  const line = Math.min((isTitleCard ? TITLE_CARD_LINE : textHeightOf(role, level)) * unit, area.height / boxPerLine, widthPerLine > 0 ? area.width / widthPerLine : Infinity);
+  const roleLine = (isTitleCard ? TITLE_CARD_LINE : textHeightOf(role, level)) * unit;
+  const widthLine = widthPerLine > 0 ? area.width / widthPerLine : Infinity;
+  const floorLine = Math.min(roleLine, (minTextHeight(role) * unit) / boxPerLine);
+  const line = Math.min(roleLine, area.height / boxPerLine, Math.max(widthLine, floorLine));
   const height = line * boxPerLine;
   return { x: area.x, y: area.y + (area.height - height) / 2, width: area.width, height };
+}
+
+/** A body across `area`, `height` high but at most the area's, centred from top to bottom. */
+function centredBody(area: Box, height: number): Box {
+  const placed = Math.min(area.height, height);
+  return { x: area.x, y: area.y + (area.height - placed) / 2, width: area.width, height: placed };
 }
 
 const SHARE: Readonly<Record<Exclude<LineAlign, 'spread'>, number>> = { start: 0, center: 0.5, end: 1 };

@@ -34,7 +34,7 @@ Why this split: what changes *meaning or tone* (goal, style, pace) is text the m
 
 ### Step 2 · Scenes and script
 
-- A list of **scene cards**: title, *What it shows* (optional, never spoken: today's `>` lines), and the *Speech* for that scene. Add, delete, duplicate, drag to reorder.
+- A list of **scene cards**: title, *What it shows* (optional, never spoken: today's `>` lines), and the *Speech* for that scene. Add, delete, duplicate, Move up / Move down.
 - Each card shows words, estimated seconds (150 words/min) and its speech segments as the engine will cut them (`splitSegments`), so the author sees what one picture can cover.
 - *Paste a whole script* imports the existing `# title` / `> note` / speech format (`scenePlan`) into cards; *Copy as text* exports it back. Existing `*.narration.md` scripts open the same way.
 - Totals bar: scenes, words, about how long; a soft warning above the voice limit (360 words).
@@ -52,7 +52,7 @@ Progress shows per scene as answers are checked and assembled (the existing `Dra
 **What the storyboard holds** (the model's answer, checked by code):
 - **Key visuals**: the elements that recur across frames — an id, a name, a role in the story ("the warehouse", "a parcel", "the price tag"), its look (icon, own drawing, card, stat, panel), and the frames it appears in. Shown as a strip above the storyboard. Built once, referenced by id in every frame, so they look the same everywhere and the later animation pass can move them.
 - **Key frames**: per scene 1 to N pictures in spec v3 (areas or free), each with the speech segments it covers.
-- **Transition hint** into each frame after the first: a move from a small vocabulary (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`) plus one plain sentence ("the parcel travels from the warehouse to the house; the figure counts up"), and which key visuals stay.
+- **Transition hint** into each frame after the first: one to three move words from a small vocabulary (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`) plus one plain sentence ("the parcel travels from the warehouse to the house; the figure counts up"), and which key visuals stay.
 
 **Recommended addition: rough play.** Because frames share element ids, code can play the storyboard with default moves (what stays moves, what is new fades in, what leaves fades out; camera eases) at no model cost. The author sees the storyboard as a sheet *and* can press play for a rough motion preview. This is the "rough animation first" alternative from BZ §3 for free, and it shows where real animation work is needed.
 
@@ -109,7 +109,7 @@ Steps:
 
 ### P1 — Settings, presets and the storyboard document
 
-- Status: in review
+- Status: done (#79)
 - Phase file: `P1-settings.md`
 - Delivery: branch `feat/storyboard-studio-p1`, PR "feat(story): storyboard settings and presets (SB P1)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -123,32 +123,34 @@ Steps:
 
 ### P2 — Create page: brief, look, scenes
 
-- Status: todo
+- Status: in review
 - Phase file: `P2-create-page.md`
 - Delivery: branch `feat/storyboard-studio-p2`, PR "feat(story): create page, brief and scenes (SB P2)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P2.1 Route `apps/story/src/app/create/`, *Storyboard studio* first in the *Make* area of `site-areas.ts`, stepper shell, open/new storyboard, autosave hook
-- P2.2 Step 1 view: goal fields, style cards with *Customise*/*Reset*, pace segmented control with *Advanced* text, theme swatches, font picker (reuse `FontPicker`), model in *Advanced*
-- P2.3 Step 2 view: scene cards (add, delete, duplicate, reorder), per-scene words/seconds/segments, totals, paste and copy as text, *Start from an example*
-- P2.4 Preview in the browser pane (screenshots of both steps) before the commit; component tests
+- P2.1 The page `/create`, *Storyboard studio* first in *Make*, the storyboard list, the stepper, autosave (800 ms, never `currentVersionId`), save status
+- P2.2 Step 1: goal fields, style cards with *Customise*/*Reset*, pace with *Advanced* text, theme swatches, font picker, model in *Advanced*
+- P2.3 Step 2: scene cards (add, duplicate, delete, *Move up*/*Move down* and Alt+arrows), words, seconds and segments per scene, totals
+- P2.4 Paste a whole script, *Copy as text*, *Start from an example* (read-only route `GET /api/storyboard-examples`)
+- P2.5 Preview in the browser pane with screenshots, fixes, docs and statuses
 
 ### P3 — Key-frames mode in the engine and the route
 
-- Status: todo
+- Status: in progress
 - Phase file: `P3-key-frames-mode.md`
 - Delivery: branch `feat/storyboard-studio-p3`, PR "feat(story): key frames first, engine and route (SB P3)". Independent of P2 (no shared files): may run in parallel, own worktree `../VisualStory-sb-key-frames`
 - Detail: needed · Review: opus · Implementer: opus
-- Blocking questions:
-  1. Shape of the transition hint. Options: A a move word from a small vocabulary + one sentence + `keeps` ids; B free sentence only. Recommended: A, because code can play the rough motion from the word and the later animation pass gets a checkable intent.
+- Blocking questions: none. Answered 2026-12-19: option A, a hint of move words from a small vocabulary + one sentence + `keeps` ids, with **several move words allowed** in one hint
 
 Steps:
-- P3.1 Answer format in story-core (`key-frames/`): spec v3 answer without `transitions` and interim pictures, plus `keyVisuals` [{id, name, role, elementId}] and `hints` per key picture; zod schema, `readKeyFramesAnswer`; tests
-- P3.2 Checks (`keyFrameFaults`): every scene has a key frame, segments in order and each once, a hint into every frame after the first, a key visual appears in at least two frames, `keeps` ids exist in both frames; plus the existing v3 still checks; tests
-- P3.3 Assembly with rough motion (`assembleKeyFrames`): a project whose transitions are made by code from the hints (`move`/`fade`/`zoom-*`/`pan`/`count`; default timing per segment), so the player can play it; tests on two fixtures
-- P3.4 The key-frames guide (`apps/story/mixed/v3/key-frames.md`, built from `core.md` with the motion sections replaced by the hint rules) and route `app/api/storyboard-agent/` (mode `key-frames` | `animated`, settings from the doc, retry on faults as `v3-agent`), runner `scripts/v3-run.ts --mode key-frames`; route tests with a mocked model
+- P3.1 Answer format in story-core (`key-frames/`): spec v3 answer with key pictures only, `keyVisuals`, a hint `{ moves (1 to 3 words), text, keeps }` per key picture after the first, combination rules; reader and transitions from the move words; ADR-010 and product doc updated
+- P3.2 Checks (`keyFrameFaults`: key visuals in two frames, `keeps` in both, camera and count words fit), a `stills` fault scope, `assembleKeyFrames`, `keyFramesSheet`, two fixtures
+- P3.3 Rough timing from the move words (`roughTiming`); play tests. Parallel with P3.4
+- P3.4 The key-frames guide as an overlay of `core.md`, `checkKeyFramesAnswer`, generation record format `key-frames`
+- P3.5 Store fixes from the P1 review, `POST /api/storyboard-agent` (modes `key-frames` | `animated`; storyboard id or inline settings); route tests
+- P3.6 Runner `mixed-run --format v3 --mode key-frames`, docs, statuses, Feature map
 
 ### P4 — Storyboard view and create actions
 
@@ -202,6 +204,8 @@ Product owner, 2026-12-19:
 - The two actions are *Create storyboard* (static key frames with transition hints) and *Create animated draft* (today's one-pass mode).
 - The elements that recur across frames are *key visuals* (not "cast": spec v2 code already uses that word in `spec-cast.ts`).
 - Storyboards are files under `apps/story/storyboards/<id>/`, written through an API route, not committed.
+- A transition hint lists one or more move words (not a single word), one sentence, and the key visuals that stay.
+- Scenes are reordered with *Move up* / *Move down* (and Alt+arrows) in P2; drag can come later.
 - Every phase's pull request merges automatically after green CI.
 - A late autosave must never change which version is current: the autosave PUT has no `currentVersionId`; only a new version or *Restore* (its own route, `POST /api/storyboards/[id]/restore`, UI in P5) changes it.
 
@@ -213,6 +217,10 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P1 phase file written; deviations approved by the product owner (presets route, `{{STAGE}}` slot, guide text and hash change, `sceneBlocks`); P1 in progress
 - 2026-12-19 · P1 steps committed (8c5be78, 75296b6, 51fd827, 093940b); `pnpm check` green (one earlier run failed in @visual-flow/story tests, not reproduced); P1 in review
 - 2026-12-19 · P1 review round 1: 2 blocking (version cap, folder id) and flake sources fixed in 04c3609; plan finding (late autosave resets the current version) decided by the product owner, fixed in 382adec; re-review: no blocking, nits recorded in the phase file. `pnpm check` green; one run timed out in the existing `gallery-entries.test.ts` (5 s under load, not touched by P1)
+- 2026-12-19 · P1 done: PR #79 squash-merged (58e2651) after green CI
+- 2026-12-19 · P2 and P3 started in parallel (P2 in the plan worktree, P3 in `../VisualStory-sb-key-frames`); planners writing the phase files
+- 2026-12-19 · P2 phase file approved with its deviations (five steps, examples route, *Move up*/*Move down* instead of drag, user-event); P2 in progress. P3 approved with its deviations (six steps, extra checks, P1 store nits fixed in P3.5, route with storyboard id or inline settings); hint takes several move words; P3 phase file being revised
+- 2026-12-19 · P2 in review: steps 08950c3, 39684d0, 37fed5d, 88dce94, 4ac8ba9, 5b4dcc6; review round 1: 2 blocking (CRLF preset text, autosave test timeout) fixed in 07a8bf6; round 2: no blocking, one-line nits fixed in 1276f78; plan finding PL1 (scene field cuts a paste) to the product owner
 
 ## Verification
 

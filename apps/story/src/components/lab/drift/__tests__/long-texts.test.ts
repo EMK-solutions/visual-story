@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { assembleFreeStory, estimateMeasurer, wrapText } from '@visual-flow/story-core';
+import type { MeasureStyle, Project, TextMeasurer } from '@visual-flow/story-core';
+import { LONG_TEXTS_ID, LONG_TEXTS_LABEL, driftLabel, longTextsSource, longTextsStored } from '../long-texts';
+
+/** A measurer as `perCharMeasurer` in story-core's `measurer-helpers.ts`: `em` × size a character, words + room, a real measurer. */
+function perChar(em: number): TextMeasurer {
+  const words = (text: string, style: MeasureStyle): number => Array.from(text.replace(/\s+/g, ' ').trim()).length * em * style.size;
+  return {
+    id: `per-char-${em}`,
+    lineWidth: (text, style) => Math.ceil(words(text, style) + style.room),
+    wrap: (text, style, maxWidth, maxLines) => wrapText(text, style, maxWidth, (line) => words(line, style), maxLines),
+  };
+}
+
+function assembled(measurer: TextMeasurer): { project: Project; faults: string[] } {
+  const source = longTextsSource();
+  const result = assembleFreeStory(source.answer, source.segments, source.id, { measurer, font: 'inter' });
+  if (result.project === null) throw new Error(result.faults.join(' '));
+  return { project: result.project, faults: result.faults };
+}
+
+function stateOf(project: Project, snapshotId: string, elementId: string): { x: number; y: number; width: number; height: number } {
+  const snapshot = project.story.snapshots.find((one) => one.id === snapshotId);
+  const state = snapshot?.states[elementId];
+  if (state === undefined) throw new Error(`No state of ${elementId} in ${snapshotId}`);
+  return state;
+}
+
+describe('the long-text fixture (TM P6.8)', () => {
+  it('assembles with the estimate, has four segments and its own label', () => {
+    expect(longTextsStored().story.snapshots.length).toBeGreaterThanOrEqual(4);
+    expect(longTextsSource().segments).toHaveLength(4);
+    expect(longTextsSource().id).toBe(LONG_TEXTS_ID);
+    expect(driftLabel(LONG_TEXTS_ID)).toBe(LONG_TEXTS_LABEL);
+    expect(driftLabel('fa-agenda')).toBe('Agenda');
+  });
+
+  const layouts: Array<[string, TextMeasurer, number]> = [
+    ['the estimate', estimateMeasurer, 0.405],
+    ['a per-character measurer', perChar(0.507), 0.4275],
+  ];
+
+  describe.each(layouts)('with %s', (_name, measurer, southHeight) => {
+    const { project, faults } = assembled(measurer);
+    const naming = (id: string): string[] => faults.filter((fault) => fault.includes(`"${id}"`));
+
+    it('cuts and faults the title past its floor, the label past 70% and the long body', () => {
+      expect(naming('title-cut').some((fault) => fault.includes('text cut off with "…"'))).toBe(true);
+      expect(naming('east--name').some((fault) => fault.includes('text cut off with "…"'))).toBe(true);
+      expect(faults.some((fault) => /body text longer than its box, \d+ of its \d+ lines fit: "note-long--words"/.test(fault))).toBe(true);
+    });
+
+    it('faults nothing that shrank and fits', () => {
+      for (const id of ['title-fits', 'north--name', 'south--name', 'note-short--words', 'quote-words', 'summary']) expect(naming(id)).toEqual([]);
+    });
+
+    it('shrinks the header title to fit, never below the floor of 80', () => {
+      const fits = stateOf(project, 'p1', 'title-fits').height;
+      expect(fits).toBeGreaterThanOrEqual(80);
+      expect(fits).toBeLessThanOrEqual(110);
+      expect(stateOf(project, 'p2', 'title-cut').height).toBeCloseTo(80, 6);
+    });
+
+    it('shrinks panel labels in steps of 5% down to 70%', () => {
+      expect(stateOf(project, 'p1', 'north--name').height).toBeCloseTo(0.45, 9);
+      expect(stateOf(project, 'p1', 'south--name').height).toBeCloseTo(southHeight, 9);
+      expect(stateOf(project, 'p1', 'east--name').height).toBeCloseTo(0.315, 9);
+      expect(stateOf(project, 'p4', 'quote-words').height).toBeCloseTo(0.45, 9);
+    });
+
+    it('gives the lone body its three wrapped lines', () => {
+      const summary = stateOf(project, 'p3', 'summary');
+      expect(summary.width).toBeCloseTo(1760, 6);
+      expect(summary.height).toBeCloseTo(121.5, 6);
+    });
+  });
+});

@@ -129,8 +129,9 @@ describe('styled texts: natural size', () => {
     expect(naturalSize(styled('t', LONG, 'caption'), [], m)).toEqual({ width: Math.ceil(60 * 0.5 * textFont(50) + 0.4 * 50), height: 50 });
   });
 
-  it('keeps a body fixed until P6', () => {
-    expect(naturalSize(styled('t', LONG, 'body'), [], m)).toEqual({ width: 560, height: 120 });
+  it('gives a body its wrapped height with a real measurer, 120 with the estimate', () => {
+    expect(naturalSize(styled('t', LONG, 'body'), [], m)).toEqual({ width: 560, height: 81 });
+    expect(naturalSize(styled('t', LONG, 'body'), [])).toEqual({ width: 560, height: 120 });
   });
 });
 
