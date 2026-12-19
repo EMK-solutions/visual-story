@@ -589,3 +589,5 @@ Out of P3: the UI (P4), the update with fixed input and `revise` mode (P5), movi
 - **Nit fixed:** the `answers` run of `/api/storyboard-agent` checks inside a `try` like the model run (500 *The storyboard could not be made.*), with its route test.
 - Docs: the Design signature of `roughTiming` names `lines`; the Design and *Rough play* in `storyboard-studio.md` state the line rule.
 - Fix commit: this commit (`fix(story): engine-timed lines wait for their ends under build (SB P3.fix2)`).
+
+Round 3 (opus, fix range d9124b9..68a5a19): no blocking findings; the reviewer's probes (flow with four nodes, header plus nodes, replace+build, zoom-in+build, nested lines) show no line seen while an end is unseen. Nit fixed by the lead: the play test also asserts every line is drawn at the end of the move. Nit left: the `builtLineWindow` end fallback (start reaching the engine's end) is unreachable with today's engine windows and untested.

@@ -188,5 +188,6 @@ describe('a line never shows while one of its ends is unseen (review rounds 1 an
         if (line.ends.some((end) => opacity(project, time, end) === 0)) expect(opacity(project, time, line.id)).toBe(0);
       }
     }
+    for (const line of lines) expect(opacity(project, at(move, 1), line.id)).toBeGreaterThan(0.99);
   });
 });
