@@ -83,6 +83,12 @@ export type CompactPanels = ReadonlyMap<string, ReadonlySet<string>>;
 
 const NONE: ReadonlySet<string> = new Set();
 
+/** Float error a seen height may carry (a floor box seen through a camera 1280 wide comes out 79.99999999999999), TM P6.fix. */
+const SEEN_EPSILON = 1e-6;
+
+/** Whether a seen `height` is below `limit`, float error allowed. */
+const isBelow = (height: number, limit: number): boolean => height < limit - SEEN_EPSILON;
+
 function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText: ReadonlySet<string> = NONE, compact: ReadonlySet<string> = NONE): string[] {
   const kinds = new Map<string, number>();
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
@@ -95,9 +101,9 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
     // A body's letters are 30 px at its resting box, whatever the box's height (TM P6.2b).
     if (element.content.kind === 'text' && element.parentId === undefined && element.content.style !== 'body') {
       const isSmall = smallText.has(element.id);
-      if (box.height < (isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
+      if (isBelow(box.height, isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
     }
-    if (kind === 'text' && isPanelText(element, groupIds) && box.height < DESIGN_LIMITS.panelTextHeight) small.panel.push([element.id, box.height]);
+    if (kind === 'text' && isPanelText(element, groupIds) && isBelow(box.height, DESIGN_LIMITS.panelTextHeight)) small.panel.push([element.id, box.height]);
     const isCompactIcon = element.parentId !== undefined && compact.has(element.parentId);
     if (kind === 'icon' && isCompactIcon) {
       const size = Math.min(box.width, box.height);

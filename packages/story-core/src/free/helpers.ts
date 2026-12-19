@@ -73,20 +73,28 @@ function expandedElements(scene: Json, measuring: Measuring): Expanded {
 /**
  * Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay.
  * The children of a compact panel (F7) take their compact places; the ones it hides wait unseen at their own. A label
- * whose words do not fit its place shrinks, down to 70% of it (`shrunkLabels`, TM P6.4).
+ * whose words do not fit its place shrinks, down to 70% of it but never below 56 as seen at `seenScale` (`shrunkLabels`,
+ * TM P6.4, P6.fix).
  */
-function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[], compact: ReadonlySet<string> = new Set(), measuring: Measuring = ESTIMATE_MEASURING): Record<string, ElementState> {
+function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[], options: { compact?: ReadonlySet<string>; measuring: Measuring; seenScale: number }): Record<string, ElementState> {
+  const { compact = new Set<string>(), measuring, seenScale } = options;
   const next = { ...states };
   const ids = new Set<string>();
-  const look = compact.size === 0 ? null : compactChildren(compact, elements, measuring);
+  const compactLook = compact.size === 0 ? null : compactChildren(compact, elements, measuring);
   for (const element of elements) {
-    const place = look?.places.get(element.id) ?? places.get(element.id);
+    const place = compactLook?.places.get(element.id) ?? places.get(element.id);
     if (!place || element.parentId === undefined || !next[element.parentId]) continue;
-    const isHidden = look?.hidden.has(element.id) ?? false;
+    const isHidden = compactLook?.hidden.has(element.id) ?? false;
     next[element.id] = { ...next[element.id], ...place, opacity: isHidden ? 0 : (next[element.id]?.opacity ?? 1) };
     ids.add(element.id);
   }
-  return ids.size === 0 ? next : shrunkLabels(next, elements, ids, measuring);
+  return ids.size === 0 ? next : shrunkLabels(next, elements, ids, measuring, seenScale);
+}
+
+/** The scale a snapshot's camera shows the world at (the frame's width / the camera's); 1 without a camera. */
+function seenScaleOf(snapshot: Json): number {
+  const { camera } = snapshot;
+  return isRecord(camera) && typeof camera.width === 'number' && camera.width > 0 ? DEMO_FRAME.designWidth / camera.width : 1;
 }
 
 /** Where a snapshot stands among the pictures with areas: the one before it (D9) and what the engine drew so far (D12). */
@@ -134,9 +142,10 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const rest = area !== null && area.faults.length === 0 ? { ...own, areas: area.stored } : own;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = arrange.specs;
+  const seenScale = seenScaleOf(snapshot);
   const base = (shown?: ReadonlySet<string>): Record<string, ElementState> => (area ? { ...states, ...withExplicitBoxes(states, area.boxes(shown)) } : states);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring)), places, elements, area?.compact, measuring), undefined, undefined, undefined, measuring),
+    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring)), places, elements, { ...(area ? { compact: area.compact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
     ...area?.drawn.states,
   });
   const whole = picture();

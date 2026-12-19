@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loneTextBox } from '../areas/leaf-fit';
 import { contentNeeds } from '../areas/needs';
-import { SHRINK_FLOOR, SHRINK_STEP, labelShare, minTextHeight, shrunkLabels } from '../areas/overflow';
+import { SHRINK_FLOOR, SHRINK_STEP, labelShare, leastShare, minTextHeight, shrunkLabels } from '../areas/overflow';
 import { DESIGN_LIMITS } from '../free/design-faults';
 import { assembleFreeStory } from '../free/story';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
@@ -158,5 +158,88 @@ describe('the policy, assembled with the estimate (TM P6.4)', () => {
   it('shrinks a label in an interim picture alike', () => {
     const result = story('Plan', SOUTH, true);
     expect(heightOf(result, 'p2', 'team--name')).toBeCloseTo(0.9 * 0.45, 12);
+  });
+});
+
+/** Three team panels placed by `states`, their label box (90 units) seen at `seen` px, through `camera` if given. */
+function teams(words: readonly string[], seen: number, camera?: { x: number; y: number; width: number; height: number }) {
+  const scale = camera === undefined ? 1 : 1920 / camera.width;
+  const world = seen / 90 / scale;
+  const states = Object.fromEntries(words.map((_, index) => [`t${index}`, { x: 200 + index * 520 / scale, y: 400, width: 480 * world, height: 200 * world, opacity: 1 }]));
+  const answer = {
+    title: 'Panels',
+    templates: { team: TEAM },
+    elements: [title('head', 'Teams'), ...words.map((name, index) => ({ id: `t${index}`, use: 'team', with: { name } }))],
+    snapshots: [{ id: 'p1', title: 'One', kind: 'key', states: { head: { x: 80, y: 80, width: 1760 / scale, height: 110 / scale, opacity: 1 }, ...states }, ...(camera ? { camera } : {}) }],
+    scenes: [{ id: 'main', title: 'S', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
+    transitions: [],
+  };
+  const result = assembleFreeStory(answer, [{ id: 's1', text: 'Teams.' }], 'panels', {});
+  const share = (index: number): number => (heightOf(result, 'p1', `t${index}--name`) ?? NaN) / 0.45;
+  return { result, share };
+}
+
+describe('a panel label never shrinks below readable (TM P6.fix, product owner)', () => {
+  const WORDS = ['Regional team leads', 'Regional team leads today', 'Regional team leads in the north'];
+
+  it('keeps at least 70% of its box, and at least 56 as seen', () => {
+    expect(leastShare(90, 1)).toBe(SHRINK_FLOOR);
+    expect(leastShare(90, 64 / 90)).toBeCloseTo(56 / 64, 12);
+    expect(leastShare(90, 56 / 90)).toBe(1);
+    expect(leastShare(90, 50 / 90)).toBe(1);
+    expect(labelShare(title('n', 'Regional team leads today'), { width: 440, height: 90 }, ESTIMATE_MEASURING, 64 / 90)).toBeCloseTo(56 / 64, 12);
+  });
+
+  it.each([
+    ['placed by states', undefined],
+    ['seen through a camera', { x: 0, y: 0, width: 2700, height: 1518.75 }],
+  ])('stops a label seen at 64 at 56, cut with only the cut fault, when %s', (_name, camera) => {
+    const { result, share } = teams(WORDS, 64, camera);
+    expect(share(0)).toBeCloseTo(0.9, 12);
+    // Before P6.fix: 0.7 (45 seen), with "too small to read" beside the cut fault.
+    expect(share(1)).toBeCloseTo(0.875, 12);
+    expect(share(2)).toBeCloseTo(0.875, 12);
+    const named = (id: string) => result.faults.filter((fault) => fault.includes(`"${id}"`));
+    expect(named('t0--name')).toEqual([]);
+    expect(named('t1--name')).toHaveLength(1);
+    expect(named('t1--name')[0]).toContain('text cut off with "…"');
+    expect(named('t2--name')).toHaveLength(1);
+    expect(result.faults.join('\n')).not.toContain('too small');
+  });
+
+  it('does not shrink a label already seen below 56, and keeps its "too small" fault', () => {
+    const { result, share } = teams(['Regional team leads'], 50);
+    expect(share(0)).toBeCloseTo(1, 12);
+    expect(result.faults.join('\n')).toMatch(/labels in panels too small to read: "t0--name" \(50\)/);
+  });
+});
+
+/** A title too long for any header or footer, at its floor through a camera (TM P6.fix, B2). */
+describe('a text at its floor seen through a camera (TM P6.fix)', () => {
+  const BIG = `${CUT}, region by region and month by month, with every number we have`;
+  const floorStory = (width: number, area: 'header' | 'footer') => {
+    const camera = { x: 0, y: 0, width, height: (width * 1080) / 1920 };
+    const answer = {
+      title: 'Floor',
+      elements: [title('big', BIG), { id: 'icon', content: { kind: 'icon', icon: 'lucide:star', shape: 'circle' } }],
+      snapshots: [{ id: 'p1', title: 'One', kind: 'key', states: {}, camera, areas: { template: area === 'header' ? 'header-main' : 'header-main-footer' }, contents: { [area]: { ids: ['big'] }, main: { ids: ['icon'] } } }],
+      scenes: [{ id: 'main', title: 'Floor', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
+      transitions: [],
+    };
+    return assembleFreeStory(answer, [{ id: 's1', text: 'A long title.' }], 'floor', {});
+  };
+
+  it.each([
+    [1280, 'header'],
+    [1760, 'header'],
+    [1280, 'footer'],
+    [1760, 'footer'],
+  ] as const)('is cut, not called too small, through a camera %i wide in a %s', (width, area) => {
+    const result = floorStory(width, area);
+    const seen = (result.project?.story.snapshots[0]?.states.big?.height ?? NaN) * (1920 / width);
+    expect(seen).toBeCloseTo(area === 'header' ? 80 : 56, 9);
+    const named = result.faults.filter((fault) => fault.includes('"big"'));
+    expect(named).toHaveLength(1);
+    expect(named[0]).toContain('text cut off with "…"');
   });
 });

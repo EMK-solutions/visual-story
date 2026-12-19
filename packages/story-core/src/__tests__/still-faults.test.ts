@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import decomposeDemo from '../../../../apps/story/scripts/uc-struct-006.script.json';
+import { compileScript, parseScript } from '../verbs/script';
 import { bodyCutFaults, cameraShapeFaults, stillFaults, textOverlapFaults, twoLineFaults } from '../free/still-faults';
 import { perCharMeasurer } from './measurer-helpers';
 import { DEMO_FRAME, SCHEMA_VERSION, type Camera, type Element, type ElementState, type Project, type Snapshot } from '../types';
@@ -135,5 +137,19 @@ describe('overflow faults (TM P6.3)', () => {
 
   it('faults a cut body with the estimate too', () => {
     expect(bodyCutFaults(stills([body('b', LONG)], [{ id: 'p1', title: 'One', states: { b: box(0, 0, 560, 50) } }]))).toEqual([bodyFault('One', 1, 2, 'b')]);
+  });
+});
+
+describe('a body box counts the lines whose letters it holds (TM P6.fix, B1)', () => {
+  const demo = compileScript(parseScript(decomposeDemo));
+
+  it('holds three lines in the decompose demo\'s 272 × 120 card bodies: only the four-line one is cut, after its third line', () => {
+    const bodies = demo.story.elements.filter((element) => element.content.kind === 'text' && element.content.style === 'body').map((element) => element.id);
+    expect(bodies).toEqual(['residency-body', 'translations-body', 'payments-body']);
+    // Before P6.fix every body got "2 of its 3 lines fit" (or "2 of its 4"). "Customer data must stay in EU regions from day
+    // one." needs 4 lines at 272 in Inter too ("Customer data" / "must stay in EU" / "regions from day" / "one."), so it stays cut.
+    const fault = 'Picture "Data residency": body text longer than its box, 3 of its 4 lines fit: "residency-body". Give its box more height or width (a body keeps its type size), or say it in fewer words.';
+    expect(bodyCutFaults(demo)).toEqual([fault]);
+    expect(bodyCutFaults(demo, perCharMeasurer(0.507))).toEqual([fault]);
   });
 });

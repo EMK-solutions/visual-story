@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ESTIMATE_MEASURING, estimateMeasurer, type Measuring } from '../measure';
+import { ESTIMATE_MEASURING, estimateMeasurer, measureStyle, type Measuring } from '../measure';
+import { TWO_LINE_BOX } from '../text-styles';
 import {
   BODY_LINE,
   BODY_WIDTH,
@@ -31,12 +32,16 @@ describe('body lines (TM P6.1)', () => {
     expect(BODY_WIDTH).toBe(560);
   });
 
-  it('counts the whole lines a box holds, with half a pixel of rounding', () => {
+  it('counts the whole lines a box holds: a line is held when its letters fit (2.25 below its line box, TM P6.fix)', () => {
     expect(bodyLines(40.5)).toBe(1);
     expect(bodyLines(40)).toBe(1);
-    expect(bodyLines(80)).toBe(1);
-    expect(bodyLines(80.9)).toBe(2);
+    expect(bodyLines(38.25)).toBe(1);
+    expect(bodyLines(38)).toBe(0);
+    expect(bodyLines(78)).toBe(1);
+    expect(bodyLines(80)).toBe(2); // before P6.fix: 1
     expect(bodyLines(81)).toBe(2);
+    expect(bodyLines(119.4)).toBe(3);
+    expect(bodyLines(120)).toBe(3); // before P6.fix: 2 (the decompose demo's card bodies, 272 × 120)
     expect(bodyLines(121.5)).toBe(3);
     expect(bodyLines(0)).toBe(0);
     expect(bodyLines(20)).toBe(0);
@@ -88,6 +93,15 @@ describe('the cut measure of a label (TM P6.3)', () => {
     expect(oneLineNeed(ESTIMATE_MEASURING, 'Weekend cleanup', 88, 'title')).toBeCloseTo(394.9088, 6);
     expect(labelRule('caption')).toEqual({ slack: 0.94, font: 'box' });
     expect(labelRule('title')).toEqual({ slack: 1, font: 'box' });
+  });
+
+  it('lets two lines of a real measurer exceed their width by less than the cut tolerance (TM P6.fix, N3)', () => {
+    const measurer = perCharMeasurer(0.5);
+    const style = measureStyle('title', 'inter', { box: 135 / TWO_LINE_BOX }, labelRule('title'));
+    const line = measurer.wrap('aaaa', style, 10000).width;
+    // Each line ("aaaa", "bbbb") is half a pixel wider than the box: within the 1 px of `cutTolerance`.
+    expect(twoLineFits({ measurer, font: 'inter' }, 'aaaa bbbb', 135, 'title', undefined, line - 0.5)).toBe(true);
+    expect(twoLineFits({ measurer, font: 'inter' }, 'aaaa bbbb', 135, 'title', undefined, line - 1.5)).toBe(false);
   });
 
   it('allows a real measurer one pixel and the estimate none', () => {

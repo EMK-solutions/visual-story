@@ -27,15 +27,21 @@ export const BODY_LINE: number = TEXT_STYLES.body.size * TEXT_STYLES.body.lineHe
 /** Natural width of a body (`TEXT_STYLE_SIZES.body.width` in `verbs/children.ts`; a test keeps them equal). */
 export const BODY_WIDTH = 560;
 
-/** Rounding allowed when a box's height is counted in whole lines. */
-const LINE_ROUNDING = 0.5;
+/** The height of a line's letters, ascenders to descenders, as a share of the font size (Inter 1.21; most sans about 1.2). */
+const LETTER_EXTENT = 1.2;
+
+/**
+ * How much lower than its lines a box may be and still hold the last one: the space under that line's letters, half of
+ * the line height less the letters (40.5 − 36) / 2 = 2.25. A box 120 high holds 3 lines: their letters end at about 119.4.
+ */
+const LINE_ROUNDING = (BODY_LINE - TEXT_STYLES.body.size * LETTER_EXTENT) / 2;
 
 /** The style a body is wrapped with: rule `{ slack: 1 }`, so no room (D1). */
 export function bodyStyle(font: FontId): MeasureStyle {
   return measureStyle('body', font, {}, { slack: 1 });
 }
 
-/** How many whole lines of a body a box `height` high holds: 0 when it is lower than one line; half a pixel of rounding allowed. */
+/** How many whole lines of a body a box `height` high holds: a line is held when its letters fit (`LINE_ROUNDING`); 0 when the box is lower than one line's letters. */
 export function bodyLines(height: number): number {
   return Math.max(0, Math.floor((height + LINE_ROUNDING) / BODY_LINE));
 }

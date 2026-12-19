@@ -7,7 +7,7 @@ import type { FreeSegment, Project } from '@visual-flow/story-core';
 import type { LayoutSource } from '@/lib/measure/measured-layout';
 import { FRAME_AREA_STORIES } from '../../frame-area-demos';
 import type { FrameAreaId } from '../../frame-area-demos';
-import fixture from '../../../../frame-areas/fixtures/long-texts.json';
+import { LONG_TEXTS_FIXTURE } from '../../long-texts-fixture';
 
 export const LONG_TEXTS_ID = 'tm-long-texts';
 export const LONG_TEXTS_LABEL = 'Long texts (fixture)';
@@ -30,7 +30,7 @@ function isFixture(value: unknown): value is { id: string; segments: FreeSegment
 
 /** The fixture's answer, segments and id, as the browser lays it out again. */
 export function longTextsSource(): LayoutSource {
-  const value: unknown = fixture;
+  const value: unknown = LONG_TEXTS_FIXTURE;
   if (!isFixture(value)) throw new Error('long-texts.json is malformed');
   return { answer: value.answer, segments: value.segments.map(({ id, text }) => ({ id, text })), id: value.id };
 }

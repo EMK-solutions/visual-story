@@ -125,3 +125,35 @@ describe('an auto footer holding a body, assembled (TM P6.2)', () => {
     expect(box?.height).toBeGreaterThan(BODY_LINE);
   });
 });
+
+/** A lone body in a footer with `size` (TM P6.fix, B3): its need is the box `loneTextBox` gets, over the share. */
+describe('a lone body with size in an auto row (TM P6.fix)', () => {
+  const WAYS: ReadonlyArray<[string, Measuring | undefined]> = [
+    ['the estimate', undefined],
+    ['a per-character measurer', m],
+  ];
+  const sized = (size: number, measuring?: Measuring) => need({ footer: { arrange: 'center', ids: ['b'], size } }, [body('b', SUMMARY)], measuring);
+  const answer = (size: number) => ({
+    title: 'Size',
+    elements: [title, icon, body('b', SUMMARY)],
+    snapshots: [{ id: 'p1', title: 'One', kind: 'key', states: {}, areas: { template: 'header-main-footer' }, contents: { header: { ids: ['title'] }, main: { ids: ['star'] }, footer: { arrange: 'center', ids: ['b'], size } } }],
+    scenes: [{ id: 'main', title: 'S', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
+    transitions: [],
+  });
+
+  it.each(WAYS)('wraps at the share of the leaf and needs its height over the share, with %s', (_name, measuring) => {
+    // Before P6.fix: the need ignored `size` (the body's height at 1760), so the body was cut in its smaller box.
+    expect(sized(0.8, measuring)('footer', 'height', 1760)).toBe(121.5 / 0.8); // 3 lines at 1408
+    expect(sized(0.5, measuring)('footer', 'height', 1760)).toBe(202.5 / 0.5); // 5 lines at 880
+  });
+
+  it.each(WAYS)('places the body whole, with no fault naming it, with %s', (_name, measuring) => {
+    for (const size of [0.8, 0.5]) {
+      const result = assembleFreeStory(answer(size), [{ id: 's1', text: 'A long body in a footer.' }], 'size', measuring ?? {});
+      const box = result.project?.story.snapshots[0]?.states.b;
+      expect(box?.width).toBe(1760 * size);
+      expect(box?.height).toBe(size === 0.8 ? 121.5 : 202.5);
+      expect(result.faults.filter((fault) => fault.includes('"b"'))).toEqual([]);
+    }
+  });
+});

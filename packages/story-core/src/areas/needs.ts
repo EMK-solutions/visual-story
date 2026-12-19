@@ -158,7 +158,10 @@ interface BodyEntry {
  * (world units: its type is fixed), any other element its need scaled to fit the cell.
  */
 function bodyEntryHeight({ entry, arrangement, items, gap, across, unit, measuring }: BodyEntry): number {
-  const cell = cellWidthAcross(arrangement, entry, items.length, gap, across, unit);
+  // A `center` entry with `size` is placed in that share of its leaf (`areas/contents.ts`): its body wraps at that width,
+  // and the leaf needs its height over that share, the box `loneTextBox` gets (TM P6.fix, B3).
+  const size = arrangement === 'center' ? (entry.size ?? 1) : 1;
+  const cell = cellWidthAcross(arrangement, entry, items.length, gap, across, unit) * size;
   const heights = items.map(({ element, size }) => {
     const text = bodyText(element);
     return text === null ? size.height * fitShare(cell, size.width) : bodyHeight(measuring, text, cell);
@@ -171,7 +174,7 @@ function bodyEntryHeight({ entry, arrangement, items, gap, across, unit, measuri
     return rows * tallest + gap * (rows - 1);
   }
   if (arrangement === 'stack') return tallest + (entry.offset ?? STACK_OFFSET) * unit * (heights.length - 1);
-  return heights[0] ?? 0;
+  return (heights[0] ?? 0) / size;
 }
 
 /** An entry `loneTextBox` places with a body: measured as `center`, one id, no `fit`, a `body` (TM P6.2b). */
