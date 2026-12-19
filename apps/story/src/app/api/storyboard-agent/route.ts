@@ -100,8 +100,8 @@ async function runOf(data: Body): Promise<StoryboardRun | NextResponse> {
 /** Keeps the built round as a version of the storyboard; the saved version, or the error response. */
 async function save(storyboardId: string, run: StoryboardRun, prompt: StoryboardPrompt, rounds: Rounds<StoryboardResult>, call: CallReport) {
   if (rounds.built === null) return null;
-  const version = newVersionOf({ run, prompt, built: rounds.built, attempts: rounds.attempts, ...call, at: new Date().toISOString() });
   try {
+    const version = newVersionOf({ run, prompt, built: rounds.built, attempts: rounds.attempts, ...call, at: new Date().toISOString() });
     const result = await addVersion(storyboardId, version);
     if (result.kind === 'ok') return result.value;
     if (result.kind === 'missing') return fail('No such storyboard.', 404);

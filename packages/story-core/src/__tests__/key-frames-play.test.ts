@@ -108,3 +108,36 @@ describe('the camera eases between the frames (shops)', () => {
     expect(opacity(project, at(move, 1), 'old-label')).toBeCloseTo(1, 6);
   });
 });
+
+describe('lines draw after their ends (review round 1, blocking 1)', () => {
+  const panel = (id: string, label: string): Record<string, unknown> => ({ id, content: { kind: 'icon', icon: 'lucide:box', shape: 'circle', label } });
+  const answer: Record<string, unknown> = {
+    title: 'Three steps',
+    keyVisuals: [{ id: 'a', name: 'Step A', role: 'Where it starts.', elementId: 'a' }],
+    elements: [{ id: 'title', content: { kind: 'text', text: 'Three steps', style: 'title', align: 'center' } }, panel('a', 'A'), panel('b', 'B'), panel('c', 'C')],
+    snapshots: [
+      { id: 'p1', title: 'A', areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['a'] } } },
+      { id: 'p2', title: 'A to C', areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { diagram: 'flow', ids: ['a', 'b', 'c'] } }, hint: { moves: ['build'], text: 'B and C arrive one after another.', keeps: ['title', 'a'] } },
+    ],
+    scenes: [{ id: 'one', title: 'One', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }, { id: 'b2', snapshotId: 'p2', speechSegmentId: 's2' }] }],
+  };
+  const segments = [{ id: 's1', text: 'It starts with A.' }, { id: 's2', text: 'Then B, then C.' }];
+
+  it('build into a flow diagram: no line joins the stagger, and a line is unseen while either of its ends is', () => {
+    const { project } = assembleKeyFrames(answer, segments, 'lines');
+    if (project === null) throw new Error('did not assemble');
+    const timing = project.story.transitions.find((each) => each.toSnapshotId === 'p2')?.timing ?? {};
+    const lines = project.story.elements.flatMap((each) => (each.content.kind === 'connector' ? [{ id: each.id, ends: [each.content.fromId, each.content.toId] }] : []));
+    expect(lines.map((line) => line.id)).toEqual(['a--b', 'b--c']);
+    const move = moveInto(project, 'p2');
+    for (const line of lines) {
+      const own = timing[line.id];
+      if (!own) throw new Error(`no window for ${line.id}`);
+      for (const end of line.ends) {
+        const window = timing[end];
+        if (window) expect(own.start).toBeGreaterThanOrEqual(window.start);
+        for (const share of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) if (opacity(project, at(move, share), end) === 0) expect(opacity(project, at(move, share), line.id)).toBe(0);
+      }
+    }
+  });
+});

@@ -8,7 +8,22 @@ import { GET, POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), guideFails: false }));
 const store = vi.hoisted(() => ({ readStoryboard: vi.fn(), addVersion: vi.fn() }));
+const throws = vi.hoisted(() => ({ check: false, version: false }));
 vi.mock('@/lib/server/storyboards', () => store);
+vi.mock('@/lib/server/storyboard-run', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/server/storyboard-run')>();
+  return {
+    ...actual,
+    checkStoryboardAnswer: (...args: Parameters<typeof actual.checkStoryboardAnswer>) => {
+      if (throws.check) throw new Error('EPERM: C:/secret/check');
+      return actual.checkStoryboardAnswer(...args);
+    },
+    newVersionOf: (...args: Parameters<typeof actual.newVersionOf>) => {
+      if (throws.version) throw new Error('EPERM: C:/secret/version');
+      return actual.newVersionOf(...args);
+    },
+  };
+});
 vi.mock('@/lib/server/key-frames-guide', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/server/key-frames-guide')>();
   return {
@@ -61,6 +76,8 @@ const savedOk = () => store.addVersion.mockResolvedValue({ kind: 'ok', value: { 
 beforeEach(() => {
   vi.stubEnv('NODE_ENV', 'development');
   mocks.guideFails = false;
+  throws.check = false;
+  throws.version = false;
   mocks.chat.mockReset();
   mocks.createChat.mockReset().mockReturnValue({ chat: mocks.chat, usage });
   Object.values(store).forEach((fn) => fn.mockReset());
@@ -144,6 +161,14 @@ describe('POST /api/storyboard-agent, with a storyboard', () => {
     expect(await json({ mode: 'key-frames', storyboardId: ID })).toEqual({ status: 500, data: { error: 'The storyboard version could not be saved.' } });
   });
 
+  it('answers 500 with a fixed sentence when the version cannot be made', async () => {
+    savedOk();
+    throws.version = true;
+    mocks.chat.mockResolvedValueOnce(PARCEL);
+    expect(await json({ mode: 'key-frames', storyboardId: ID })).toEqual({ status: 500, data: { error: 'The storyboard version could not be saved.' } });
+    expect(store.addVersion).not.toHaveBeenCalled();
+  });
+
   it('saves nothing for a prompt, a run that built nothing, or answers not done', async () => {
     savedOk();
     expect((await json({ mode: 'key-frames', storyboardId: ID, run: 'prompt' })).status).toBe(200);
@@ -188,6 +213,12 @@ describe('POST /api/storyboard-agent, errors', () => {
     store.readStoryboard.mockResolvedValueOnce(docWith([]));
     expect(await json({ mode: 'key-frames', storyboardId: ID })).toEqual({ status: 400, data: { error: 'The storyboard has no words yet.' } });
     expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+
+  it('answers 500 with a fixed sentence when the check of an answer throws', async () => {
+    throws.check = true;
+    mocks.chat.mockResolvedValueOnce(PARCEL);
+    expect(await json(INLINE)).toEqual({ status: 500, data: { error: 'The storyboard could not be made.' } });
   });
 
   it('answers 500 without details when the guide fails to load', async () => {

@@ -161,14 +161,14 @@ function movesFaults(frameId: string, hint: Json): string[] {
 
 /** One frame's hint: the hint when it reads, else its faults. */
 function readHint(frameId: string, previousId: string, hint: unknown): KeyFrameHint | string[] {
-  if (hint === undefined) return [`Key frame "${frameId}" has no "hint": say how the story gets into it from "${previousId}": { "moves", "text", "keeps" }.`];
+  if (hint === undefined || hint === null) return [`Key frame "${frameId}" has no "hint": say how the story gets into it from "${previousId}": { "moves", "text", "keeps" }.`];
   const faults = isRecord(hint) ? movesFaults(frameId, hint) : [];
   // The words are judged above; the schema reads the other fields, with words that read in their place.
   const rest = isRecord(hint) ? { ...Object.fromEntries(Object.entries(hint).filter(([key]) => key !== 'move')), moves: FALLBACK_MOVES } : hint;
   const parsed = keyFrameHintSchema.safeParse(rest);
   if (!parsed.success) faults.push(...parsed.error.issues.map((issue) => `Key frame "${frameId}": ${hintIssueText(issue)}`));
   if (faults.length > 0 || !parsed.success || !isRecord(hint)) return faults;
-  return { ...parsed.data, moves: hint.moves as HintMove[] };
+  return { ...parsed.data, moves: [...(hint.moves as HintMove[])] };
 }
 
 function readHints(snapshots: readonly Json[]): { hints: Record<string, KeyFrameHint>; faults: string[] } {

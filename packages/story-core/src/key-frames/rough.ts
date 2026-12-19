@@ -12,6 +12,8 @@ import { FALLBACK_MOVES, type HintMove } from './types';
 
 type Window = { start: number; end: number };
 type States = Readonly<Record<string, ElementState>>;
+/** A line the engine draws between two elements (a connector or a diagram line), by its id. */
+type Lines = ReadonlyMap<string, { fromId: string; toId: string }>;
 
 /** The windows of one rule: what leaves, what changes its box, what enters (fractions of the move). */
 export interface RoughRow {
@@ -37,6 +39,9 @@ const SEEN_OPACITY = 0.01;
 const LEAST_CHANGE = 1;
 /** Where the stagger of the entering elements ends. */
 const STAGGER_END = 1;
+/** The least share of the move a line that enters after its ends still has to draw in. */
+const LEAST_LINE_SHARE = 0.1;
+const NO_LINES: Lines = new Map();
 
 const isSeen = (state: ElementState | undefined): boolean => state !== undefined && state.opacity > SEEN_OPACITY;
 const boxChanged = (before: ElementState, after: ElementState): boolean => (['x', 'y', 'width', 'height'] as const).some((key) => Math.abs(after[key] - before[key]) >= LEAST_CHANGE);
@@ -81,43 +86,60 @@ function topOf(id: string, parentOf: (id: string) => string | undefined): string
 
 /** Top-level entering elements in reading order: top, then left, of the box after. */
 function readingOrder(ids: readonly string[], after: States): string[] {
-  return [...ids].sort((a, b) => (after[a]?.y ?? 0) - (after[b]?.y ?? 0) || (after[a]?.x ?? 0) - (after[b]?.x ?? 0) || a.localeCompare(b));
+  return [...ids].sort((a, b) => (after[a]?.y ?? 0) - (after[b]?.y ?? 0) || (after[a]?.x ?? 0) - (after[b]?.x ?? 0) || (a < b ? -1 : a > b ? 1 : 0));
 }
 
 interface RoughParts {
   windows: Record<string, Window>;
-  /** The entering top-level elements and their children (their rough windows win when `build` is among the words). */
+  /** The entering top-level elements and their children, lines left out (their rough windows win when `build` is among the words). */
   entering: Set<string>;
 }
 
-/** The windows of the top-level elements, by their role and the words present. */
-function topWindows(moves: readonly HintMove[], roles: ReadonlyMap<string, Role>, after: States): Record<string, Window> {
+/**
+ * The window of a line that enters (its state follows its two ends): from the latest end of its ends' windows to 1,
+ * so it draws once both ends are there; it starts at most `1 - LEAST_LINE_SHARE`. Without windows on its ends: `fallback`.
+ */
+function lineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, fallback: Window): Window {
+  const ends = [windows[line.fromId], windows[line.toId]].filter((each): each is Window => each !== undefined);
+  if (ends.length === 0) return { ...fallback };
+  return { start: Math.min(Math.max(...ends.map((each) => each.end)), 1 - LEAST_LINE_SHARE), end: 1 };
+}
+
+/** The windows of the top-level elements, by their role and the words present. Lines that enter never join the `build` stagger: they follow their ends. */
+function topWindows(moves: readonly HintMove[], roles: ReadonlyMap<string, Role>, after: States, lines: Lines): Record<string, Window> {
   const row = rowOf(moves);
   const windows: Record<string, Window> = {};
   const entering: string[] = [];
+  const enteringLines: string[] = [];
   for (const [id, role] of roles) {
-    if (role === 'entering') entering.push(id);
+    if (role === 'entering') (lines.has(id) ? enteringLines : entering).push(id);
     else windows[id] = { ...(role === 'leaving' ? row.leaving : movingWindow(row, moves)) };
   }
-  if (moves.includes('build')) return { ...windows, ...stagger(readingOrder(entering, after), row.entering.start, STAGGER_END) };
-  return { ...windows, ...Object.fromEntries(entering.map((id) => [id, { ...row.entering }])) };
+  const placed = moves.includes('build')
+    ? { ...windows, ...stagger(readingOrder(entering, after), row.entering.start, STAGGER_END) }
+    : { ...windows, ...Object.fromEntries(entering.map((id) => [id, { ...row.entering }])) };
+  for (const id of enteringLines) {
+    const line = lines.get(id);
+    if (line) placed[id] = lineWindow(line, placed, row.entering);
+  }
+  return placed;
 }
 
-function roughParts(moves: readonly HintMove[], before: States, after: States, parentOf: (id: string) => string | undefined): RoughParts {
+function roughParts(moves: readonly HintMove[], before: States, after: States, parentOf: (id: string) => string | undefined, lines: Lines): RoughParts {
   const ids = [...new Set([...Object.keys(before), ...Object.keys(after)])];
   const roles = new Map<string, Role>();
   for (const id of ids) {
     const role = parentOf(id) === undefined ? roleOf(before[id], after[id]) : null;
     if (role !== null) roles.set(id, role);
   }
-  const top = topWindows(moves, roles, after);
+  const top = topWindows(moves, roles, after, lines);
   const windows: Record<string, Window> = {};
   const entering = new Set<string>();
   for (const id of ids) {
     const ancestor = topOf(id, parentOf);
     const window = top[ancestor] ?? (ancestor === id ? undefined : childWindow(moves, before[id], after[id]));
     if (window !== undefined) windows[id] = { start: window.start, end: window.end };
-    if (roles.get(ancestor) === 'entering') entering.add(id);
+    if (roles.get(ancestor) === 'entering' && !lines.has(ancestor)) entering.add(id);
   }
   return { windows, entering };
 }
@@ -133,23 +155,33 @@ function childWindow(moves: readonly HintMove[], before: ElementState | undefine
 /**
  * The windows code gives a move by the words of its hint, for the elements without a parent; each child takes its top
  * ancestor's window when that one has one (else the window of its own role). Camera words and `count` add no window.
+ * A line (`lines`: connectors and diagram lines) that enters never joins the `build` stagger; it draws once both its ends are there.
  */
-export function roughTiming(moves: readonly HintMove[], before: States, after: States, parentOf: (id: string) => string | undefined): Record<string, Window> {
-  return roughParts(moves, before, after, parentOf).windows;
+export function roughTiming(moves: readonly HintMove[], before: States, after: States, parentOf: (id: string) => string | undefined, lines: Lines = NO_LINES): Record<string, Window> {
+  return roughParts(moves, before, after, parentOf, lines).windows;
 }
 
 const isCodeMade = (transition: Transition): boolean => transition.id.startsWith('kf-');
 
-/** One code-made transition timed by its frame's hint words; the engine's windows win, except for what enters in a `build`. */
-function timedMove(transition: Transition, snapshots: ReadonlyMap<string, Snapshot>, moves: readonly HintMove[], parentOf: (id: string) => string | undefined): Transition {
+/**
+ * One code-made transition timed by its frame's hint words; the engine's windows win, except for what enters in a
+ * `build` (lines left out: they keep the engine's window). A line that enters without an engine window draws once the
+ * final windows of both its ends are done.
+ */
+function timedMove(transition: Transition, snapshots: ReadonlyMap<string, Snapshot>, moves: readonly HintMove[], parentOf: (id: string) => string | undefined, lines: Lines): Transition {
   const before = snapshots.get(transition.fromSnapshotId);
   const after = snapshots.get(transition.toSnapshotId);
   if (!before || !after) return transition;
-  const { windows, entering } = roughParts(moves, before.states, after.states, parentOf);
+  const { windows, entering } = roughParts(moves, before.states, after.states, parentOf, lines);
   const engine: Record<string, TimingWindow> = transition.timing ?? {};
   const isBuild = moves.includes('build');
   const timing: Record<string, TimingWindow> = { ...windows, ...engine };
   if (isBuild) for (const id of entering) if (windows[id]) timing[id] = windows[id];
+  for (const [id, line] of lines) {
+    const own = windows[id];
+    if (own === undefined || engine[id] !== undefined || isSeen(before.states[id]) || !isSeen(after.states[id])) continue;
+    timing[id] = lineWindow(line, timing, own);
+  }
   if (Object.keys(timing).length === 0) return transition;
   return { ...transition, timing };
 }
@@ -159,10 +191,11 @@ export function withRoughTiming(project: Project, read: Pick<KeyFramesRead, 'hin
   const snapshots = new Map(project.story.snapshots.map((snapshot) => [snapshot.id, snapshot]));
   const parents = new Map(project.story.elements.map((element) => [element.id, element.parentId]));
   const parentOf = (id: string): string | undefined => parents.get(id);
+  const lines: Lines = new Map(project.story.elements.flatMap((element) => (element.content.kind === 'connector' ? [[element.id, { fromId: element.content.fromId, toId: element.content.toId }] as const] : [])));
   const transitions = project.story.transitions.map((transition) => {
     if (!isCodeMade(transition)) return transition;
     const moves = read.hints[transition.toSnapshotId]?.moves ?? FALLBACK_MOVES;
-    return timedMove(transition, snapshots, moves, parentOf);
+    return timedMove(transition, snapshots, moves, parentOf, lines);
   });
   return { ...project, story: { ...project.story, transitions } };
 }

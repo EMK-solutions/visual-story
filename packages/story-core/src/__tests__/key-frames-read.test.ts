@@ -166,6 +166,19 @@ describe('readKeyFramesAnswer: the hints', () => {
     expect(movePlay(FALLBACK_MOVES)).toEqual(FALLBACK_PLAY);
   });
 
+  it('counts a hint of null as missing', () => {
+    const read = readKeyFramesAnswer(withHint(null));
+    expect(read.faults).toEqual(['Key frame "p2" has no "hint": say how the story gets into it from "p1": { "moves", "text", "keeps" }.']);
+    expect(read.hints).not.toHaveProperty('p2');
+  });
+
+  it('copies the words of a hint', () => {
+    const moves = ['move', 'count'];
+    const read = readKeyFramesAnswer(withHint({ moves, text: 'The share counts.' }));
+    expect(read.hints.p2?.moves).toEqual(moves);
+    expect(read.hints.p2?.moves).not.toBe(moves);
+  });
+
   it('reads several words and plays the longest', () => {
     const read = readKeyFramesAnswer(withHint({ moves: ['move', 'count'], text: 'The share counts.' }));
     expect(read.faults).toEqual([]);

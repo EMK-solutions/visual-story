@@ -254,7 +254,7 @@ What the other words add:
 - **`count`** adds no window: a figure whose `value` changes between the frames counts over its own window (over the whole move when its box stays, over 0.2 to 1 when it also moves), and one with `counting: true` counts during the hold, while its segment is spoken (the engine does both).
 - **`morph`** plays as `move`: a box that changes its size or shape is "moving".
 
-Merge with what the engine already timed in the transition (D11 between area pictures, lines, the title morph, slots, walkthroughs): the engine's window wins (`final[id] = engine[id] ?? rough[id]`), except when `build` is among the words, where the rough windows of the entering elements and their children win. So: what stays moves to its next place, what is new fades in, what leaves fades out (AC-SB-004-2), and a camera word moves the camera because the checks made the cameras differ.
+Merge with what the engine already timed in the transition (D11 between area pictures, lines, the title morph, slots, walkthroughs): the engine's window wins (`final[id] = engine[id] ?? rough[id]`), except when `build` is among the words, where the rough windows of the entering elements and their children win. Lines and connectors keep the engine's window; they never join the build stagger. A line that enters without an engine window draws from the latest end of its two ends' windows to 1 (starting at 0.9 at the latest). So: what stays moves to its next place, what is new fades in, what leaves fades out (AC-SB-004-2), and a camera word moves the camera because the checks made the cameras differ.
 
 `free/moves.ts` adds `export` to its existing `stagger(list, from, to)`; name and behaviour unchanged.
 
@@ -553,7 +553,7 @@ Out of P3: the UI (P4), the update with fixed input and `revise` mode (P5), movi
 - **A key visual's look is not compared across frames** in P3 (only its id and presence). Same id means the same element, so its content cannot change; its box, tone and look per state may. P5's fixed input compares boxes of approved frames.
 - **Fault scope**: only key-frames mode uses `stills`; every v3 and mixed run keeps all faults (default `story`, tested).
 - **Overlay drift**: a core section renamed later makes `overlayGuide` throw for the key-frames guide (tested), so the drift is found at once rather than silently. Sections copied into the overlay (*Presets of a picture*, *Pictures without areas*) can fall behind the core's wording; the guide test compares the shared sections only.
-- **CRLF**: `core.md` has CRLF in a Windows working tree; the overlay output is LF everywhere, so the key-frames `guideVersion` is the same on every machine. The v3 guide itself is not changed.
+- **CRLF**: `core.md` has CRLF in a Windows working tree; the overlay output is LF, so the key-frames `guideVersion` is the same on checkouts with LF line ends. The v3 guide itself is not changed, and `apps/story/mixed/**/*.md` gets no `eol=lf`: on Windows it would turn the guides' working copies to LF and so change the guide versions recorded before (the guides are hashed as read).
 - **The route spends money before it saves.** A storyboard deleted during the call gives 404 after the model answered; the run is lost. The studio has no delete in v1, so this is accepted.
 - **Document vs request**: with a `storyboardId` the route never takes settings from the body; P4 must flush its autosave before *Create*.
 - **One-pass draft from the studio** (`animated`) is today's v3 run with the theme and font applied after assembly; its faults are unchanged (scope `story`).
@@ -576,3 +576,9 @@ Out of P3: the UI (P4), the update with fixed input and `revise` mode (P5), movi
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (opus)
+
+- **Blocking 1 — lines before their ends under `build`: fixed.** Connectors and diagram lines (`content.kind === 'connector'`) no longer join the entering stagger or the build override, so the engine's line window wins; a line that enters without one draws from the latest end of its ends' windows to 1 (at most from 0.9). Tests: `key-frames-rough.test.ts` (lines follow their ends), `key-frames-play.test.ts` (build into a flow diagram: no line starts before its ends, and a line is unseen while either end is). Asked for, and not possible as written: "every line starts no earlier than both its ends' windows end". In the repro the engine gives the lines 0.6 to 1 while `b` enters 0.3 to 0.86 and `c` 0.44 to 1 (the last of a stagger always ends at 1), so the test asserts that a line starts no earlier than its ends start and is unseen while an end is.
+- **Nits 2 to 6: fixed.** `read.ts` copies `moves` and counts `hint: null` as missing (tested); `readingOrder` compares ids by code units; the animated `newVersionOf` row of `storyboard-run.test.ts` uses a valid v3 answer and asserts a project; the route builds the version inside its `try` (a throw: 500 *The storyboard version could not be saved.*), with route tests for that and for a check that throws (500 *The storyboard could not be made.*). The eol choice: no `eol=lf` for `apps/story/mixed/**/*.md` (the index is already LF, but the guides are hashed as read, so LF working copies on Windows would change recorded guide versions); the Risks note on CRLF is softened instead.
+- Fix commit: this commit (`fix(story): lines draw after their ends in rough play (SB P3.fix)`).

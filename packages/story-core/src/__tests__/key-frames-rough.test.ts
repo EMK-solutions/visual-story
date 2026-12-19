@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { stagger } from '../free/moves';
 import { ROUGH_WINDOWS, roughTiming, withRoughTiming } from '../key-frames/rough';
 import type { HintMove, KeyFrameHint } from '../key-frames/types';
 import { DEMO_FRAME, SCHEMA_VERSION, type ElementState, type Project, type Transition } from '../types';
@@ -171,5 +172,26 @@ describe('withRoughTiming', () => {
     const first = withRoughTiming(input, read);
     expect(input).toEqual(copy);
     expect(withRoughTiming(input, read)).toEqual(first);
+  });
+});
+
+describe('roughTiming: lines follow their ends (review round 1, blocking 1)', () => {
+  const before: States = { a: box(100, 400), b: box(500, 400, 0), c: box(900, 400, 0), 'a--b': box(0, 0, 0, 0), 'b--c': box(0, 0, 0, 0) };
+  const after: States = { a: box(100, 400), b: box(500, 400), c: box(900, 400), 'a--b': box(0, 0, 1, 0), 'b--c': box(0, 0, 1, 0) };
+  const lines = new Map([
+    ['a--b', { fromId: 'a', toId: 'b' }],
+    ['b--c', { fromId: 'b', toId: 'c' }],
+  ]);
+
+  it('build: a line never joins the stagger; it starts when its last end is done, at most 0.9', () => {
+    const windows = roughTiming(['build'], before, after, noParent, lines);
+    expect({ b: windows.b, c: windows.c }).toEqual(stagger(['b', 'c'], 0.3, 1));
+    expect(windows['a--b']).toEqual({ start: windows.b?.end, end: 1 });
+    expect(windows['b--c']).toEqual({ start: 0.9, end: 1 });
+  });
+
+  it('without lines named, a connector box is staggered as any element (the old reading)', () => {
+    const windows = roughTiming(['build'], before, after, noParent);
+    expect(windows['a--b']?.start).toBe(0.3);
   });
 });

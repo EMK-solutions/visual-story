@@ -134,12 +134,13 @@ describe('newVersionOf', () => {
   const prompt = { system: 'S', user: 'U', version: 'abc123' };
 
   it.each([
-    ['key-frames', 'storyboard', 'key-frames', 'mixed/v3/key-frames.md'],
-    ['animated', 'animated', 'v3', 'mixed/v3/core.md'],
-  ] as const)('keeps a %s run as a version of mode %s', (mode, versionMode, format, core) => {
-    const run = inlineRun({ mode });
-    const checked = checkStoryboardAnswer(run, JSON.stringify(parcel.answer));
-    const project = checked.value?.project ?? (null as never);
+    ['key-frames', 'storyboard', 'key-frames', 'mixed/v3/key-frames.md', inlineRun({ mode: 'key-frames' }), JSON.stringify(parcel.answer)],
+    ['animated', 'animated', 'v3', 'mixed/v3/core.md', inlineRun({ mode: 'animated', segments: ['The room has twenty seats.'], scenes: [] }), GOOD_V3],
+  ] as const)('keeps a %s run as a version of mode %s', (_mode, versionMode, format, core, run, answer) => {
+    const checked = checkStoryboardAnswer(run, answer);
+    const project = checked.value?.project ?? null;
+    expect(project).not.toBeNull();
+    if (project === null) return;
     const built = { value: { project, sheet: null }, round: 2, answer: '{"the":"answer"}' };
     const version = newVersionOf({ run, prompt, built, attempts, provider: 'openai', model: 'gpt-6.2-sol', isAgent: false, costUsd: 0.2, seconds: 30, at: NOW.toISOString() });
     expect(newVersionSchema.safeParse(version).success).toBe(true);
@@ -151,6 +152,7 @@ describe('newVersionOf', () => {
     expect(version.input.run).toMatchObject({ attempts: 3, faults: 1, costUsd: 0.2, seconds: 30, at: NOW.toISOString() });
     expect(version.input.model).toEqual({ provider: 'openai', id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' });
     expect(version.answer).toBe('{"the":"answer"}');
+    expect(version.project).not.toBeNull();
     expect(version.project).toBe(project);
     expect(version.prompt).toEqual({ guideVersion: 'abc123', system: 'S', user: 'U' });
   });
