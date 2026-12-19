@@ -141,7 +141,12 @@ async function respond(data: Body, run: StoryboardRun, prompt: StoryboardPrompt,
 
 /** Run `answers`: no model call; each answer in order, and the note for the next round when not done. */
 function checkAnswers(data: Body, run: StoryboardRun, prompt: StoryboardPrompt, answers: readonly string[], source: string) {
-  const rounds = answerRounds(answers, (answer) => checkStoryboardAnswer(run, answer));
+  let rounds: Rounds<StoryboardResult> & { done: boolean; next?: string };
+  try {
+    rounds = answerRounds(answers, (answer) => checkStoryboardAnswer(run, answer));
+  } catch {
+    return fail('The storyboard could not be made.', 500);
+  }
   return respond(data, run, prompt, rounds, { provider: 'agent', model: source, usage: null, costUsd: null, seconds: 0, isAgent: true });
 }
 

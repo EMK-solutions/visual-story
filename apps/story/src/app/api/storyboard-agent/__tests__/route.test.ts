@@ -221,6 +221,12 @@ describe('POST /api/storyboard-agent, errors', () => {
     expect(await json(INLINE)).toEqual({ status: 500, data: { error: 'The storyboard could not be made.' } });
   });
 
+  it('answers 500 with a fixed sentence when the check of an agent answer throws', async () => {
+    throws.check = true;
+    expect(await json({ ...INLINE, run: 'answers', answers: [PARCEL], source: 'claude-opus-5-5' })).toEqual({ status: 500, data: { error: 'The storyboard could not be made.' } });
+    expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+
   it('answers 500 without details when the guide fails to load', async () => {
     mocks.guideFails = true;
     expect(await json(INLINE)).toEqual({ status: 500, data: { error: 'The guide could not be loaded.' } });

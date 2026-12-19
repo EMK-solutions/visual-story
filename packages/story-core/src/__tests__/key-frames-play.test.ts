@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES } from '../fixtures/key-frames';
 import { assembleKeyFrames } from '../key-frames/assemble';
 import { readKeyFramesAnswer } from '../key-frames/read';
-import { movePlay } from '../key-frames/types';
+import { withRoughTiming } from '../key-frames/rough';
+import { movePlay, type KeyFrameHint } from '../key-frames/types';
 import { resolveTimeline, stateAt } from '../timeline';
-import type { ElementFrameState, Project, TransitionSegment } from '../types';
+import { DEMO_FRAME, SCHEMA_VERSION, type ElementFrameState, type Project, type TransitionSegment } from '../types';
 
 /**
  * AC-SB-004-1, -2: a storyboard plays with rough moves made by code, with no model and no I/O. Both fixtures go
@@ -109,34 +110,82 @@ describe('the camera eases between the frames (shops)', () => {
   });
 });
 
-describe('lines draw after their ends (review round 1, blocking 1)', () => {
-  const panel = (id: string, label: string): Record<string, unknown> => ({ id, content: { kind: 'icon', icon: 'lucide:box', shape: 'circle', label } });
-  const answer: Record<string, unknown> = {
-    title: 'Three steps',
+describe('a line never shows while one of its ends is unseen (review rounds 1 and 2)', () => {
+  type Json = Record<string, unknown>;
+  const panel = (id: string, label: string): Json => ({ id, content: { kind: 'icon', icon: 'lucide:box', shape: 'circle', label } });
+  const text = (id: string, words: string): Json => ({ id, content: { kind: 'text', text: words, style: 'title', align: 'center' } });
+  const segments = [
+    { id: 's1', text: 'It starts with A.' },
+    { id: 's2', text: 'Then the others, one after another.' },
+  ];
+  const scenes = [{ id: 'one', title: 'One', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }, { id: 'b2', snapshotId: 'p2', speechSegmentId: 's2' }] }];
+
+  /** p1: the title and `a`; p2: a flow diagram of `ids` under the header `header`, reached by `moves`. */
+  const flowInto = (ids: string[], moves: string[], header = 'title'): Json => ({
+    title: 'Steps',
     keyVisuals: [{ id: 'a', name: 'Step A', role: 'Where it starts.', elementId: 'a' }],
-    elements: [{ id: 'title', content: { kind: 'text', text: 'Three steps', style: 'title', align: 'center' } }, panel('a', 'A'), panel('b', 'B'), panel('c', 'C')],
+    elements: [text('title', 'Steps'), text('next', 'Then the others'), ...['a', 'b', 'c', 'd'].map((id) => panel(id, id.toUpperCase()))],
     snapshots: [
       { id: 'p1', title: 'A', areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['a'] } } },
-      { id: 'p2', title: 'A to C', areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { diagram: 'flow', ids: ['a', 'b', 'c'] } }, hint: { moves: ['build'], text: 'B and C arrive one after another.', keeps: ['title', 'a'] } },
+      { id: 'p2', title: 'All', areas: { template: 'header-main' }, contents: { header: { ids: [header] }, main: { diagram: 'flow', ids } }, hint: { moves, text: 'They arrive one after another.', keeps: ['a'] } },
     ],
-    scenes: [{ id: 'one', title: 'One', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }, { id: 'b2', snapshotId: 'p2', speechSegmentId: 's2' }] }],
-  };
-  const segments = [{ id: 's1', text: 'It starts with A.' }, { id: 's2', text: 'Then B, then C.' }];
+    scenes,
+  });
 
-  it('build into a flow diagram: no line joins the stagger, and a line is unseen while either of its ends is', () => {
+  const assembled = (answer: Json): Project => {
     const { project } = assembleKeyFrames(answer, segments, 'lines');
     if (project === null) throw new Error('did not assemble');
-    const timing = project.story.transitions.find((each) => each.toSnapshotId === 'p2')?.timing ?? {};
-    const lines = project.story.elements.flatMap((each) => (each.content.kind === 'connector' ? [{ id: each.id, ends: [each.content.fromId, each.content.toId] }] : []));
-    expect(lines.map((line) => line.id)).toEqual(['a--b', 'b--c']);
+    return project;
+  };
+
+  /** p1: `a`; p2: three groups, each with a child, joined by lines between the children; the engine timed the lines 0.6 to 1. */
+  const nested = (): Project => {
+    const box = (x: number, y: number, opacity = 1) => ({ x, y, width: 200, height: 200, opacity });
+    const line = (opacity: number) => ({ x: 0, y: 0, width: 0, height: 0, opacity });
+    const groups = (opacity: number) => ({ g1: box(100, 400, opacity), x: box(120, 420, opacity), g2: box(600, 400, opacity), y: box(620, 420, opacity), g3: box(1100, 400, opacity), z: box(1120, 420, opacity) });
+    const project: Project = {
+      schemaVersion: SCHEMA_VERSION,
+      frame: DEMO_FRAME,
+      speech: { segments: [{ id: 's1', text: 'One.', durationSeconds: 2 }, { id: 's2', text: 'Two.', durationSeconds: 2 }] },
+      story: {
+        id: 'nested',
+        elements: [
+          { id: 'a', content: { kind: 'icon', icon: 'star' } },
+          ...['1', '2', '3'].map((n) => ({ id: `g${n}`, content: { kind: 'group' as const } })),
+          { id: 'x', parentId: 'g1', content: { kind: 'icon', icon: 'star' } },
+          { id: 'y', parentId: 'g2', content: { kind: 'icon', icon: 'star' } },
+          { id: 'z', parentId: 'g3', content: { kind: 'icon', icon: 'star' } },
+          { id: 'xy', content: { kind: 'connector', fromId: 'x', toId: 'y' } },
+          { id: 'yz', content: { kind: 'connector', fromId: 'y', toId: 'z' } },
+        ],
+        snapshots: [
+          { id: 'p1', title: 'One', states: { a: box(100, 100), ...groups(0), xy: line(0), yz: line(0) } },
+          { id: 'p2', title: 'Two', states: { a: box(100, 100), ...groups(1), xy: line(1), yz: line(1) } },
+        ],
+        sceneIds: ['main'],
+        scenes: { main: { id: 'main', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }, { id: 'b2', snapshotId: 'p2', speechSegmentId: 's2' }] } },
+        transitions: [{ id: 'kf-p2', fromSnapshotId: 'p1', toSnapshotId: 'p2', durationSeconds: 1.6, path: 'straight', timing: { xy: { start: 0.6, end: 1 }, yz: { start: 0.6, end: 1 } } }],
+      },
+    };
+    const hints: Record<string, KeyFrameHint> = { p2: { moves: ['build'], text: 'They arrive.', keeps: [] } };
+    return withRoughTiming(project, { hints });
+  };
+
+  it.each<[string, () => Project]>([
+    ['build, flow a → a, b, c, d', () => assembled(flowInto(['a', 'b', 'c', 'd'], ['build']))],
+    ['build, a new header text and two nodes', () => assembled(flowInto(['a', 'b', 'c'], ['build'], 'next'))],
+    ['replace + build, flow a → a, b, c, d', () => assembled(flowInto(['a', 'b', 'c', 'd'], ['replace', 'build']))],
+    ['zoom-in + build, flow a → a, b, c, d', () => assembled(flowInto(['a', 'b', 'c', 'd'], ['zoom-in', 'build']))],
+    ['build, lines between nested children with an engine window', nested],
+  ])('%s: sampled over the whole move, no line is seen while an end is unseen', (_name, make) => {
+    const project = make();
     const move = moveInto(project, 'p2');
-    for (const line of lines) {
-      const own = timing[line.id];
-      if (!own) throw new Error(`no window for ${line.id}`);
-      for (const end of line.ends) {
-        const window = timing[end];
-        if (window) expect(own.start).toBeGreaterThanOrEqual(window.start);
-        for (const share of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) if (opacity(project, at(move, share), end) === 0) expect(opacity(project, at(move, share), line.id)).toBe(0);
+    const lines = project.story.elements.flatMap((each) => (each.content.kind === 'connector' ? [{ id: each.id, ends: [each.content.fromId, each.content.toId] }] : []));
+    expect(lines.length).toBeGreaterThan(1);
+    for (let step = 0; step <= 200; step += 1) {
+      const time = at(move, step / 200);
+      for (const line of lines) {
+        if (line.ends.some((end) => opacity(project, time, end) === 0)) expect(opacity(project, time, line.id)).toBe(0);
       }
     }
   });

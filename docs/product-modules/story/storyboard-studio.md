@@ -98,6 +98,8 @@ The three combination rules: `cut` stands alone; at most one camera word (`zoom-
 
 Camera words and `count` add no window: the camera eases over the whole move, and a figure counts over its own window (or during the hold with `"counting": true`). A child of a panel takes the panel's window. A move lasts as long as its longest word (`cut` 0.3 s, `fade` 1 s, `move` and `replace` 1.2 s, `morph` 1.4 s, the others 1.6 s). Between pictures with areas the engine's own moves (areas, lines, the title morph, slots, walkthroughs) are kept; only with `build` do the new things arrive one after another as the table says.
 
+Lines and connectors never take part in that one-after-another: a line that comes in is timed from its two ends, so it never shows while either end is still unseen. Without a window from the engine it draws once both ends are there (from the later end of their windows, at 0.9 at the latest, and never before either end starts); with `build`, a line the engine timed keeps its end and starts no earlier than either end starts.
+
 ## User experience
 
 A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.

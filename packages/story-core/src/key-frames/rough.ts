@@ -95,14 +95,29 @@ interface RoughParts {
   entering: Set<string>;
 }
 
+/** The windows of a line's two ends that have one. */
+function endWindows(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>): Window[] {
+  return [windows[line.fromId], windows[line.toId]].filter((each): each is Window => each !== undefined);
+}
+
 /**
  * The window of a line that enters (its state follows its two ends): from the latest end of its ends' windows to 1,
- * so it draws once both ends are there; it starts at most `1 - LEAST_LINE_SHARE`. Without windows on its ends: `fallback`.
+ * so it draws once both ends are there; it starts at most `1 - LEAST_LINE_SHARE`, and never before either end starts.
+ * Without windows on its ends: `fallback`.
  */
 function lineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, fallback: Window): Window {
-  const ends = [windows[line.fromId], windows[line.toId]].filter((each): each is Window => each !== undefined);
+  const ends = endWindows(line, windows);
   if (ends.length === 0) return { ...fallback };
-  return { start: Math.min(Math.max(...ends.map((each) => each.end)), 1 - LEAST_LINE_SHARE), end: 1 };
+  const latestEnd = Math.max(...ends.map((each) => each.end));
+  const latestStart = Math.max(...ends.map((each) => each.start));
+  return { start: Math.max(Math.min(latestEnd, 1 - LEAST_LINE_SHARE), latestStart), end: 1 };
+}
+
+/** Under `build`: a line with an engine window keeps its end and starts no earlier than either end's final window starts. */
+function builtLineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, engine: Window): Window {
+  const ends = endWindows(line, windows);
+  const start = Math.max(engine.start, ...ends.map((each) => each.start));
+  return { start, end: start < engine.end ? engine.end : 1 };
 }
 
 /** The windows of the top-level elements, by their role and the words present. Lines that enter never join the `build` stagger: they follow their ends. */
@@ -165,8 +180,9 @@ const isCodeMade = (transition: Transition): boolean => transition.id.startsWith
 
 /**
  * One code-made transition timed by its frame's hint words; the engine's windows win, except for what enters in a
- * `build` (lines left out: they keep the engine's window). A line that enters without an engine window draws once the
- * final windows of both its ends are done.
+ * `build` (lines left out). A line that enters is timed last, from the final windows of its two ends: without an engine
+ * window it draws once both ends are done (`lineWindow`); under `build`, one with an engine window keeps its end and
+ * starts no earlier than either end starts (`builtLineWindow`), so it never shows while an end is unseen.
  */
 function timedMove(transition: Transition, snapshots: ReadonlyMap<string, Snapshot>, moves: readonly HintMove[], parentOf: (id: string) => string | undefined, lines: Lines): Transition {
   const before = snapshots.get(transition.fromSnapshotId);
@@ -179,8 +195,10 @@ function timedMove(transition: Transition, snapshots: ReadonlyMap<string, Snapsh
   if (isBuild) for (const id of entering) if (windows[id]) timing[id] = windows[id];
   for (const [id, line] of lines) {
     const own = windows[id];
-    if (own === undefined || engine[id] !== undefined || isSeen(before.states[id]) || !isSeen(after.states[id])) continue;
-    timing[id] = lineWindow(line, timing, own);
+    if (own === undefined || isSeen(before.states[id]) || !isSeen(after.states[id])) continue;
+    const engineWindow = engine[id];
+    if (engineWindow === undefined) timing[id] = lineWindow(line, timing, own);
+    else if (isBuild) timing[id] = builtLineWindow(line, timing, engineWindow);
   }
   if (Object.keys(timing).length === 0) return transition;
   return { ...transition, timing };
