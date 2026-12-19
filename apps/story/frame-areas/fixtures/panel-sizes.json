@@ -1,0 +1,915 @@
+{
+  "id": "tm-panel-sizes",
+  "segments": [
+    {
+      "id": "s1",
+      "text": "Generic panels take their cells in a row that spreads them."
+    },
+    {
+      "id": "s2",
+      "text": "Packed at the start, they keep their own shape."
+    },
+    {
+      "id": "s3",
+      "text": "Cards fill the row's height."
+    },
+    {
+      "id": "s4",
+      "text": "In a column, cards take the column's width."
+    },
+    {
+      "id": "s5",
+      "text": "Tiles keep their shape side by side."
+    },
+    {
+      "id": "s6",
+      "text": "Bars take the whole width of a list."
+    },
+    {
+      "id": "s7",
+      "text": "A badge grows for its name, up to its cell."
+    },
+    {
+      "id": "s8",
+      "text": "Panels that match take one size."
+    },
+    {
+      "id": "s9",
+      "text": "A note grows to hold its body."
+    },
+    {
+      "id": "s10",
+      "text": "A panel drawn as a tile keeps its shape."
+    },
+    {
+      "id": "s11",
+      "text": "Three chapters in a row."
+    },
+    {
+      "id": "s12",
+      "text": "Drawn small, a long name is cut, never the panel."
+    }
+  ],
+  "answer": {
+    "title": "Panel sizes",
+    "templates": {
+      "generic-item": {
+        "tone": "primary",
+        "content": {
+          "kind": "panel",
+          "type": "generic",
+          "width": 400,
+          "height": 480,
+          "paper": "dark",
+          "children": [
+            {
+              "id": "icon",
+              "content": {
+                "kind": "icon",
+                "icon": "{{icon}}",
+                "shape": "rounded"
+              },
+              "box": {
+                "x": 100,
+                "y": 30,
+                "width": 200,
+                "height": 200
+              }
+            },
+            {
+              "id": "name",
+              "content": {
+                "kind": "text",
+                "text": "{{name}}",
+                "style": "title",
+                "align": "center"
+              },
+              "box": {
+                "x": 20,
+                "y": 250,
+                "width": 360,
+                "height": 120
+              }
+            }
+          ]
+        }
+      },
+      "card-item": {
+        "tone": "primary",
+        "content": {
+          "kind": "panel",
+          "type": "card",
+          "width": 400,
+          "height": 480,
+          "paper": "dark",
+          "children": [
+            {
+              "id": "icon",
+              "content": {
+                "kind": "icon",
+                "icon": "{{icon}}",
+                "shape": "rounded"
+              },
+              "box": {
+                "x": 100,
+                "y": 30,
+                "width": 200,
+                "height": 200
+              }
+            },
+            {
+              "id": "name",
+              "content": {
+                "kind": "text",
+                "text": "{{name}}",
+                "style": "title",
+                "align": "center"
+              },
+              "box": {
+                "x": 20,
+                "y": 250,
+                "width": 360,
+                "height": 120
+              }
+            }
+          ]
+        }
+      },
+      "kpi": {
+        "tone": "primary",
+        "content": {
+          "kind": "panel",
+          "type": "tile",
+          "width": 480,
+          "height": 270,
+          "paper": "dark",
+          "children": [
+            {
+              "id": "figure",
+              "content": {
+                "kind": "figure",
+                "value": "{{value}}",
+                "suffix": "{{suffix}}",
+                "label": "{{label}}"
+              },
+              "box": {
+                "x": 40,
+                "y": 30,
+                "width": 400,
+                "height": 210
+              }
+            }
+          ]
+        }
+      },
+      "line": {
+        "tone": "primary",
+        "content": {
+          "kind": "panel",
+          "type": "bar",
+          "width": 1500,
+          "height": 160,
+          "paper": "dark",
+          "children": [
+            {
+              "id": "icon",
+              "content": {
+                "kind": "icon",
+                "icon": "{{icon}}",
+                "shape": "rounded"
+              },
+              "box": {
+                "x": 30,
+                "y": 30,
+                "width": 100,
+                "height": 100
+              }
+            },
+            {
+              "id": "name",
+              "content": {
+                "kind": "text",
+                "text": "{{name}}",
+                "style": "title",
+                "align": "left"
+              },
+              "box": {
+                "x": 160,
+                "y": 35,
+                "width": 700,
+                "height": 90
+              }
+            }
+          ]
+        }
+      },
+      "tag": {
+        "tone": "primary",
+        "content": {
+          "kind": "panel",
+          "type": "badge",
+          "width": 480,
+          "height": 200,
+          "paper": "dark",
+          "children": [
+            {
+              "id": "name",
+              "content": {
+                "kind": "text",
+                "text": "{{name}}",
+                "style": "title",
+                "align": "center"
+              },
+              "box": {
+                "x": 20,
+                "y": 55,
+                "width": 440,
+                "height": 90
+              }
+            }
+          ]
+        }
+      },
+      "match-tag": {
+        "tone": "primary",
+        "content": {
+          "kind": "panel",
+          "type": "badge",
+          "width": 480,
+          "height": 200,
+          "paper": "dark",
+          "children": [
+            {
+              "id": "name",
+              "content": {
+                "kind": "text",
+                "text": "{{name}}",
+                "style": "title",
+                "align": "center"
+              },
+              "box": {
+                "x": 20,
+                "y": 55,
+                "width": 440,
+                "height": 90
+              }
+            }
+          ],
+          "sizing": {
+            "match": "teams"
+          }
+        }
+      },
+      "chapter": {
+        "tone": "primary",
+        "content": {
+          "kind": "panel",
+          "type": "card",
+          "width": 480,
+          "height": 360,
+          "paper": "dark",
+          "children": [
+            {
+              "id": "icon",
+              "content": {
+                "kind": "icon",
+                "icon": "{{icon}}",
+                "shape": "rounded"
+              },
+              "box": {
+                "x": 160,
+                "y": 40,
+                "width": 160,
+                "height": 160
+              }
+            },
+            {
+              "id": "name",
+              "content": {
+                "kind": "text",
+                "text": "{{name}}",
+                "style": "title",
+                "align": "center"
+              },
+              "box": {
+                "x": 20,
+                "y": 230,
+                "width": 440,
+                "height": 90
+              }
+            }
+          ]
+        }
+      }
+    },
+    "elements": [
+      {
+        "id": "title",
+        "content": {
+          "kind": "text",
+          "text": "Panel sizes",
+          "style": "title",
+          "align": "left"
+        }
+      },
+      {
+        "id": "generic-1",
+        "use": "generic-item",
+        "with": {
+          "name": "North",
+          "icon": "lucide:compass"
+        }
+      },
+      {
+        "id": "generic-2",
+        "use": "generic-item",
+        "with": {
+          "name": "South",
+          "icon": "lucide:sun"
+        }
+      },
+      {
+        "id": "generic-3",
+        "use": "generic-item",
+        "with": {
+          "name": "East",
+          "icon": "lucide:sunrise"
+        }
+      },
+      {
+        "id": "card-1",
+        "use": "card-item",
+        "with": {
+          "name": "North",
+          "icon": "lucide:compass"
+        }
+      },
+      {
+        "id": "card-2",
+        "use": "card-item",
+        "with": {
+          "name": "South",
+          "icon": "lucide:sun"
+        }
+      },
+      {
+        "id": "card-3",
+        "use": "card-item",
+        "with": {
+          "name": "East",
+          "icon": "lucide:sunrise"
+        }
+      },
+      {
+        "id": "tile-1",
+        "use": "kpi",
+        "with": {
+          "value": 4.2,
+          "suffix": " M",
+          "label": "revenue"
+        }
+      },
+      {
+        "id": "tile-2",
+        "use": "kpi",
+        "with": {
+          "value": 12,
+          "suffix": " %",
+          "label": "growth"
+        }
+      },
+      {
+        "id": "bar-1",
+        "use": "line",
+        "with": {
+          "name": "Results",
+          "icon": "lucide:chart-column"
+        }
+      },
+      {
+        "id": "bar-2",
+        "use": "line",
+        "with": {
+          "name": "Customers",
+          "icon": "lucide:users"
+        }
+      },
+      {
+        "id": "bar-3",
+        "use": "line",
+        "with": {
+          "name": "Plan",
+          "icon": "lucide:user-plus"
+        }
+      },
+      {
+        "id": "badge-1",
+        "use": "tag",
+        "with": {
+          "name": "Audience"
+        }
+      },
+      {
+        "id": "badge-2",
+        "use": "tag",
+        "with": {
+          "name": "Regional team leads"
+        }
+      },
+      {
+        "id": "badge-3",
+        "use": "tag",
+        "with": {
+          "name": "Team leads in every region we serve today, and the partners who work with each of them across the world"
+        }
+      },
+      {
+        "id": "match-1",
+        "use": "match-tag",
+        "with": {
+          "name": "North"
+        }
+      },
+      {
+        "id": "match-2",
+        "use": "match-tag",
+        "with": {
+          "name": "Regional team leads"
+        }
+      },
+      {
+        "id": "note",
+        "tone": "neutral",
+        "content": {
+          "kind": "panel",
+          "type": "note",
+          "width": 1000,
+          "height": 400,
+          "paper": "light",
+          "children": [
+            {
+              "id": "note-words",
+              "content": {
+                "kind": "text",
+                "text": "Each region sent its numbers on time. Two of them grew faster than planned, one held steady, and one fell behind because a large customer moved its orders to the spring. The plan for the next quarter keeps the targets and adds one more person in the north.",
+                "style": "body",
+                "align": "left"
+              },
+              "box": {
+                "x": 40,
+                "y": 40,
+                "width": 920,
+                "height": 120
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "chapter-1",
+        "use": "chapter",
+        "with": {
+          "name": "Audience",
+          "icon": "lucide:users"
+        }
+      },
+      {
+        "id": "chapter-2",
+        "use": "chapter",
+        "with": {
+          "name": "Audience and partners",
+          "icon": "lucide:handshake"
+        }
+      },
+      {
+        "id": "chapter-3",
+        "use": "chapter",
+        "with": {
+          "name": "Audience and partners in every region of the world",
+          "icon": "lucide:globe"
+        }
+      },
+      {
+        "id": "chapter-words",
+        "content": {
+          "kind": "text",
+          "text": "Who it is for",
+          "style": "title",
+          "align": "left"
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "p1",
+        "title": "Generic",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "header": {
+            "ids": [
+              "title"
+            ]
+          },
+          "main": {
+            "arrange": "row",
+            "ids": [
+              "generic-1",
+              "generic-2",
+              "generic-3"
+            ],
+            "gap": 48
+          }
+        }
+      },
+      {
+        "id": "p2",
+        "title": "Generic, packed",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "row",
+            "ids": [
+              "generic-1",
+              "generic-2",
+              "generic-3"
+            ],
+            "gap": 48,
+            "align": "start"
+          }
+        }
+      },
+      {
+        "id": "p3",
+        "title": "Cards",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "row",
+            "ids": [
+              "card-1",
+              "card-2",
+              "card-3"
+            ],
+            "gap": 48
+          }
+        }
+      },
+      {
+        "id": "p4",
+        "title": "Cards in a column",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "column",
+            "ids": [
+              "card-1",
+              "card-2",
+              "card-3"
+            ],
+            "gap": 24
+          }
+        }
+      },
+      {
+        "id": "p5",
+        "title": "Tiles",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "row",
+            "ids": [
+              "tile-1",
+              "tile-2"
+            ],
+            "gap": 48
+          }
+        }
+      },
+      {
+        "id": "p6",
+        "title": "Bars",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "column",
+            "ids": [
+              "bar-1",
+              "bar-2",
+              "bar-3"
+            ],
+            "gap": 40,
+            "align": "start"
+          }
+        }
+      },
+      {
+        "id": "p7",
+        "title": "Badges",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "column",
+            "ids": [
+              "badge-1",
+              "badge-2",
+              "badge-3"
+            ],
+            "gap": 40
+          }
+        }
+      },
+      {
+        "id": "p8",
+        "title": "Match",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "column",
+            "ids": [
+              "match-1",
+              "match-2"
+            ],
+            "gap": 40
+          }
+        }
+      },
+      {
+        "id": "p9",
+        "title": "Note",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "center",
+            "ids": [
+              "note"
+            ],
+            "size": 0.7
+          }
+        }
+      },
+      {
+        "id": "p10",
+        "title": "Types",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "row",
+            "ids": [
+              "generic-1",
+              "generic-2",
+              "generic-3"
+            ],
+            "gap": 48
+          }
+        },
+        "types": {
+          "generic-1": "tile"
+        }
+      },
+      {
+        "id": "p11",
+        "title": "Drawn small, before",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "header-main"
+        },
+        "contents": {
+          "main": {
+            "arrange": "row",
+            "ids": [
+              "chapter-1",
+              "chapter-2",
+              "chapter-3"
+            ],
+            "gap": 48
+          }
+        }
+      },
+      {
+        "id": "p12",
+        "title": "Drawn small",
+        "kind": "key",
+        "states": {},
+        "areas": {
+          "template": "nav-main"
+        },
+        "contents": {
+          "nav": {
+            "arrange": "column",
+            "ids": [
+              "chapter-1",
+              "chapter-2",
+              "chapter-3"
+            ]
+          },
+          "main": {
+            "ids": [
+              "chapter-words"
+            ]
+          }
+        }
+      }
+    ],
+    "scenes": [
+      {
+        "id": "main",
+        "title": "Panel sizes",
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1"
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2"
+          },
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3"
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4"
+          },
+          {
+            "id": "b5",
+            "snapshotId": "p5",
+            "speechSegmentId": "s5"
+          },
+          {
+            "id": "b6",
+            "snapshotId": "p6",
+            "speechSegmentId": "s6"
+          },
+          {
+            "id": "b7",
+            "snapshotId": "p7",
+            "speechSegmentId": "s7"
+          },
+          {
+            "id": "b8",
+            "snapshotId": "p8",
+            "speechSegmentId": "s8"
+          },
+          {
+            "id": "b9",
+            "snapshotId": "p9",
+            "speechSegmentId": "s9"
+          },
+          {
+            "id": "b10",
+            "snapshotId": "p10",
+            "speechSegmentId": "s10"
+          },
+          {
+            "id": "b11",
+            "snapshotId": "p11",
+            "speechSegmentId": "s11"
+          },
+          {
+            "id": "b12",
+            "snapshotId": "p12",
+            "speechSegmentId": "s12"
+          }
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "id": "t1",
+        "fromSnapshotId": "p1",
+        "toSnapshotId": "p2",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "t2",
+        "fromSnapshotId": "p2",
+        "toSnapshotId": "p3",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "t3",
+        "fromSnapshotId": "p3",
+        "toSnapshotId": "p4",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "stagger": true
+      },
+      {
+        "id": "t4",
+        "fromSnapshotId": "p4",
+        "toSnapshotId": "p5",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "t5",
+        "fromSnapshotId": "p5",
+        "toSnapshotId": "p6",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "t6",
+        "fromSnapshotId": "p6",
+        "toSnapshotId": "p7",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "t7",
+        "fromSnapshotId": "p7",
+        "toSnapshotId": "p8",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "t8",
+        "fromSnapshotId": "p8",
+        "toSnapshotId": "p9",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "t9",
+        "fromSnapshotId": "p9",
+        "toSnapshotId": "p10",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "t10",
+        "fromSnapshotId": "p10",
+        "toSnapshotId": "p11",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight"
+      },
+      {
+        "id": "t11",
+        "fromSnapshotId": "p11",
+        "toSnapshotId": "p12",
+        "durationSeconds": 1,
+        "ease": "settle",
+        "path": "straight",
+        "stagger": true
+      }
+    ]
+  }
+}

@@ -48,6 +48,7 @@ Option C.
 - Derived motion per area and the role defaults; the compact look for `aside` and `nav`.
 - `Element.anchor: "view"` in the timeline: an anchored element keeps its place on the frame while the camera moves. The `glide` ease already moves an element with the camera; this makes it a property of the element.
 - Checks per area: elements inside their area, no empty leaf, one element leads in `main`, sizes by role.
+- TM P8: every panel has a type, which with its area decides its size (the CSS grid and flex model); the compact look takes at most its cell (text-and-fonts.md *Panel types and size*).
 
 **Authoring:**
 

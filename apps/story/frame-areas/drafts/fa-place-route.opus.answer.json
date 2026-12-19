@@ -549,6 +549,7 @@
       "tone": "primary",
       "content": {
         "kind": "panel",
+        "type": "generic",
         "width": 400,
         "height": 700,
         "paper": "dark",

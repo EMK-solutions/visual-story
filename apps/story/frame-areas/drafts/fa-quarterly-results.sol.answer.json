@@ -5,6 +5,7 @@
       "tone": "positive",
       "content": {
         "kind": "panel",
+        "type": "tile",
         "width": 480,
         "height": 270,
         "paper": "dark",

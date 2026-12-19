@@ -88,7 +88,7 @@ Shorthand for common grids. The model may write the grid itself instead; the two
 
 ## Arrangements
 
-Placement in one leaf area, without lines. Each keeps the elements' proportions unless `fit: "fill"`.
+Placement in one leaf area, without lines. Each keeps the elements' proportions unless `fit: "fill"`; a panel sizes by its type (TM P8).
 
 | Name | Places | Options | Was |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Faded is opacity 0.55 at most (`FADED_OPACITY`), above the 0.5 at which a check 
 
 ## Looks, words and sizes
 
-- **Compact look.** A panel (an element with a size of its own) that moves into an `aside` or `nav` from an area of another role, or that is pinned, is drawn as its first icon and its first text in a row, 110 high and as wide as its words need; its other parts are hidden. It stays compact while it stays in that role's area, and never grows in a wide cell. A panel first placed in an aside keeps its own look. The design checks know it: going compact and back is no change of shape, and its icon may be 64 high as seen instead of 96.
+- **Compact look.** A panel (an element with a size of its own) that moves into an `aside` or `nav` from an area of another role, or that is pinned, is drawn as its first icon and its first text in a row, 110 high and as wide as its words need, at most its cell (a long first text is drawn smaller, then cut, TM P8.9); its other parts are hidden. It stays compact while it stays in that role's area, and never grows in a wide cell. A panel first placed in an aside keeps its own look. The design checks know it: going compact and back is no change of shape, and its icon may be 64 high as seen instead of 96.
 - **Title morph: `texts: { "<id>": "<words>" }`** on a picture changes the words of a text in a `header`. The engine makes a version of the element (`<id>--text-2`, `--text-3`, …; the same words reuse their version), places it where the text was and crossfades the two in place (old 0 to 50%, new 30% to 80% of the move).
 - **Anchor.** The engine sets `anchor: "view"` on an element that, in every camera move it is seen in, is in a `header`, `nav` or `footer`, pinned to a corner, the backdrop of such an area or a divider, or is in an area (also an `aside`) the move's second picture keeps from the first. It then stands still on screen while the camera moves, and the player draws it above the world. An answer's own `anchor` wins; only top-level elements take it.
 - **Text heights.** A text alone in a leaf is one line, at most 110 high (64 in a footer, 88 in a `header` at level 2 or 3, so a section label stays smaller than the title above it). A **title card**, a text alone in a `main` that is the whole view, may be 200.
@@ -167,3 +167,7 @@ Each name of today was checked for whether a model or a person reads it right. A
 | `sequence` | **`flow`** in v3 | `steps` would read better, but it is already the field of `reveal` |
 | `ring`, `sides` | **`hub`, `in-out`** in v3 | They name the meaning, not the drawing |
 | `walkthrough`, `pin`, `dim`, `anchor`, `stack` | Kept | Plain, and nothing else uses them |
+| `type` of a panel: `card`, `tile`, `bar`, `note`, `badge`, `generic` (TM P8) | **New**, required in spec v3 | One table row per kind of panel, so the model picks what a panel is instead of tuning numbers. No answer, template or element field used `type` before; the guide's "type size" became "letter size" |
+| `sizing` with `width`, `height` (`"shape"`, `"fill"`, `"hug"`, a share 0.1 to 1) and `match` (TM P8) | **New** | Not `fill` or `size`, which already mean `fit: "fill"`, `look.fill`, `center`'s `size` and a diagram's `size`. `hug` and `match` are the words of design tools (hug contents) |
+| `types` (snapshot field, TM P8.8) | **New** | The plural of `type`, keyed by panel id, as `texts` is keyed by text id |
+| "compact panels" in the faults | **"panels drawn small"** (TM P8.10) | The guide does not teach the word "compact" |

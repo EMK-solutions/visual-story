@@ -62,7 +62,7 @@ describe('designFaults', () => {
     const tile = box(560, 300, 800, 600);
     const states = { title: box(160, 100, 1600, 160), tile, low: { ...box(0.05, 0.1, 0.4, 50 / 600), opacity: 1 }, high: { ...box(0.55, 0.1, 0.4, 60 / 600), opacity: 1 } };
     const faults = designFaults(story([text('title', 'Nine days'), panel, label('low'), label('high')], [{ states }]));
-    expect(faults).toEqual(['Picture "P1": labels in panels too small to read: "low" (50). A text in a panel must be at least 56 high as seen: make the panel or the area that arranges it larger.']);
+    expect(faults).toEqual(['Picture "P1": labels in panels too small to read: "low" (50). A text in a panel must be at least 56 high as seen. A panel\'s "width" and "height" are its units, not its size on screen: give it a larger cell (a larger area, fewer panels beside it, a closer camera), or give the text a taller box in the panel\'s units.']);
   });
 
   it('names a large empty band and a picture that is mostly empty', () => {

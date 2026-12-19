@@ -15,7 +15,7 @@ const segments = [{ id: 's1', text: 'This is the plan.' }];
 const heading = (id: string, words: string): Json => ({ id, content: { kind: 'text', text: words, style: 'heading' } });
 const panel = (paper: 'dark' | 'light'): Json => ({
   id: 'panel',
-  content: { kind: 'panel', paper, width: 800, height: 300, children: [{ ...heading('inside', 'Our plan'), box: { x: 40, y: 40, width: 720, height: 120 } }] },
+  content: { kind: 'panel', type: 'generic', paper, width: 800, height: 300, children: [{ ...heading('inside', 'Our plan'), box: { x: 40, y: 40, width: 720, height: 120 } }] },
 });
 
 /** One picture `header-main`: the title in `header`, the rest in `main`. */

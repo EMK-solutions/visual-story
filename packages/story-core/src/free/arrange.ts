@@ -3,11 +3,13 @@ import type { Box } from '../verbs/arrange';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { bodyBox, bodyHeight, hasContentHeights } from '../text-lines';
+import { fitContentScale, fitted, plannedBoxWithBodies, type AutoTrack, type PanelPlans } from './panel-size';
 
 /**
  * `arrange` in a free scene: code places elements the model made, in a row, a column, a grid
  * or the middle of an area the model names. Each element keeps its own proportions inside its
- * cell (`contain`), or fills the cell (`fill`). Pure geometry: no look, line or motion.
+ * cell (`contain`), or fills the cell (`fill`); a panel takes the box its plan gives it in its cell (its type and
+ * `sizing`, TM P8.4), whatever the `fit`. Pure geometry: no look, line or motion.
  */
 
 export const ARRANGE_LAYOUTS = ['row', 'column', 'grid', 'center'] as const;
@@ -25,6 +27,11 @@ export interface ArrangeSpec {
   align?: 'start' | 'center' | 'end';
   /** `contain` keeps the element's proportions; `fill` takes the whole cell. Omitted: `contain`, `fill` for a shape. */
   fit?: 'contain' | 'fill';
+  /**
+   * The area's `auto` track (areas only, TM P8.fix, X1): a panel that grows on one of its axes takes its scale from its words,
+   * and the entry's panels share one scale, the smallest each would take alone (P8.fix2).
+   */
+  auto?: AutoTrack;
 }
 
 type Json = Record<string, unknown>;
@@ -83,14 +90,6 @@ function proportions(element: Element, elements: readonly Element[], sizes: Know
   return naturalSize(element, elements, measuring);
 }
 
-function fitted(cell: Box, size: { width: number; height: number }, align: ArrangeSpec['align']): Box {
-  const scale = Math.min(cell.width / size.width, cell.height / size.height);
-  const width = size.width * scale;
-  const height = size.height * scale;
-  const share = align === 'start' ? 0 : align === 'end' ? 1 : 0.5;
-  return { x: cell.x + (cell.width - width) * share, y: cell.y + (cell.height - height) * share, width, height };
-}
-
 /** An element that does not fill its cell: a body takes the cell's width and its wrapped height with a real measurer (TM P6.1); the rest keep their proportions. */
 function placedIn(cell: Box, element: Element, elements: readonly Element[], sizes: KnownSizes, measuring: Measuring, align: ArrangeSpec['align']): Box {
   const { content } = element;
@@ -98,12 +97,78 @@ function placedIn(cell: Box, element: Element, elements: readonly Element[], siz
   return fitted(cell, proportions(element, elements, sizes, measuring), align);
 }
 
+/** The cell an arranged element was given, and how (TM P8.4): `spread` for a row, column or grid that spreads its cells; `isShape` when its box keeps its proportions. */
+export interface ArrangedCell {
+  cell: Box;
+  layout: ArrangeLayout;
+  spread: boolean;
+  align?: 'start' | 'center' | 'end';
+  isShape: boolean;
+  /** The height, in its units, a panel's bodies asked for when this cell decided it (D5, TM P8.6). */
+  huggedHeight?: number;
+}
+
 /**
- * The states of a snapshot with its arranged elements placed. Fields the model wrote beyond the
- * box (opacity, value, draw…) stay. `shown`: only these take a cell, so the others make room
- * (the steps of a build-up that re-arranges); the rest keep the place they would have. `measuring`: the measurer and
- * font a text's natural size is measured with (omitted: the estimate).
+ * The scale the fit-content panels of an entry in an `auto` track share (TM P8.fix2, P8.fix3): the smallest any of them would
+ * take alone in its cell, at most the track's unit. The panel whose words set the track is held by it, so the others keep its
+ * letter size. Panels that do not grow there take no part: they are as large as their cell allows. Undefined outside an
+ * `auto` track and for fewer than two such panels.
  */
+function entryScale(spec: ArrangeSpec, ids: readonly string[], boxes: readonly Box[], plans: PanelPlans): number | undefined {
+  const { auto } = spec;
+  if (auto === undefined || (!auto.width && !auto.height)) return undefined;
+  const scales = ids.flatMap((id, index) => {
+    const [plan, cell] = [plans.get(id), boxes[index]];
+    const scale = plan === undefined || cell === undefined ? undefined : fitContentScale(cell, plan, auto);
+    return scale === undefined ? [] : [scale];
+  });
+  return scales.length < 2 ? undefined : Math.min(...scales);
+}
+
+/** A row, column or grid without an alignment spreads its cells (D3); `center` and packed lines do not. */
+const isSpread = (spec: ArrangeSpec): boolean => spec.layout !== 'center' && spec.align === undefined;
+
+/**
+ * The states of a snapshot with its arranged elements placed, and the cell each was given. Fields the model wrote beyond the
+ * box (opacity, value, draw…) stay. `shown`: only these take a cell, so the others make room (the steps of a build-up that
+ * re-arranges); the rest keep the place they would have. `measuring`: the measurer and font a text's natural size is measured
+ * with (omitted: the estimate). `plans`: the panels' plans; a panel with one takes `plannedBox` and ignores `fit`; one whose
+ * height is not yet decided measures its bodies in its cell, and the cell keeps the height they asked for (`huggedHeight`).
+ */
+export function arrangedWithCells(
+  states: Readonly<Record<string, ElementState>>,
+  specs: readonly ArrangeSpec[],
+  elements: readonly Element[],
+  shown?: ReadonlySet<string>,
+  sizes: KnownSizes = new Map(),
+  measuring: Measuring = ESTIMATE_MEASURING,
+  plans: PanelPlans = new Map(),
+): { states: Record<string, ElementState>; cells: Record<string, ArrangedCell> } {
+  const next: Record<string, ElementState> = { ...states };
+  const placedCells: Record<string, ArrangedCell> = {};
+  const byId = new Map(elements.map((element) => [element.id, element]));
+  for (const spec of specs) {
+    const placedIds = shown ? spec.ids.filter((id) => shown.has(id)) : spec.ids;
+    const boxes = cells(spec, placedIds.length);
+    const spread = isSpread(spec);
+    const most = entryScale(spec, placedIds, boxes, plans);
+    placedIds.forEach((id, index) => {
+      const element = byId.get(id);
+      const cell = boxes[index];
+      if (!element || !cell) return;
+      const plan = plans.get(id);
+      const planned = plan ? plannedBoxWithBodies(cell, plan, spec.layout, spread, spec.align, measuring, spec.auto, most) : null;
+      const fill = spec.fit === 'fill' || (spec.fit === undefined && element.content.kind === 'shape');
+      const box = planned?.box ?? (fill ? cell : placedIn(cell, element, elements, sizes, measuring, spec.align));
+      next[id] = { ...states[id], ...box, opacity: states[id]?.opacity ?? 1 };
+      const hugged = planned?.huggedHeight === undefined ? {} : { huggedHeight: planned.huggedHeight };
+      placedCells[id] = { cell, layout: spec.layout, spread, ...(spec.align === undefined ? {} : { align: spec.align }), isShape: planned?.isShape ?? true, ...hugged };
+    });
+  }
+  return { states: next, cells: placedCells };
+}
+
+/** The states of a snapshot with its arranged elements placed: `arrangedWithCells(...).states`. */
 export function arranged(
   states: Readonly<Record<string, ElementState>>,
   specs: readonly ArrangeSpec[],
@@ -111,19 +176,7 @@ export function arranged(
   shown?: ReadonlySet<string>,
   sizes: KnownSizes = new Map(),
   measuring: Measuring = ESTIMATE_MEASURING,
+  plans: PanelPlans = new Map(),
 ): Record<string, ElementState> {
-  const next: Record<string, ElementState> = { ...states };
-  const byId = new Map(elements.map((element) => [element.id, element]));
-  for (const spec of specs) {
-    const placedIds = shown ? spec.ids.filter((id) => shown.has(id)) : spec.ids;
-    const boxes = cells(spec, placedIds.length);
-    placedIds.forEach((id, index) => {
-      const element = byId.get(id);
-      if (!element) return;
-      const fill = spec.fit === 'fill' || (spec.fit === undefined && element.content.kind === 'shape');
-      const box = fill ? boxes[index] : placedIn(boxes[index], element, elements, sizes, measuring, spec.align);
-      next[id] = { ...states[id], ...box, opacity: states[id]?.opacity ?? 1 };
-    });
-  }
-  return next;
+  return arrangedWithCells(states, specs, elements, shown, sizes, measuring, plans).states;
 }

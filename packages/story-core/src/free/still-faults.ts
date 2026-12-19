@@ -3,7 +3,8 @@ import { resolveWorldStates } from '../nesting';
 import { bodyLines, twoLineFits, wrappedBodyLines } from '../text-lines';
 import { TEXT_STYLES, textKindOf } from '../text-styles';
 import type { Element, ElementState, Project, Snapshot } from '../types';
-import { seenElements } from './design-faults';
+import { seenElements, type PanelRooms } from './design-faults';
+import { growingTypes } from './panel-types';
 
 /**
  * Checks of every still of a free answer, key and interim: a camera keeps the frame's shape, no text stands on
@@ -126,6 +127,26 @@ interface WorldStill {
   world: Record<string, ElementState>;
 }
 
+const NO_PANELS: ReadonlySet<string> = new Set();
+
+/**
+ * The advice for a body cut on a panel (TM P8.10, D9; P8.fix B2): on a panel shorter than its cell that does not grow on
+ * height, the types that grow for it; on one that cannot grow taller there, a larger cell (a body keeps its letter size, so
+ * more room holds more of it); on a panel placed by its own box (`free`, `slots`, a diagram, `states`, a parent panel), a
+ * larger box (P8.fix2).
+ */
+const BODY_IN_PANEL = ` In a panel, the types ${growingTypes('height')} grow to fit it, up to their cell; or give the panel "sizing": { "height": "hug" }.`;
+const BODY_IN_FULL_PANEL = ' Its panel cannot grow taller in its place: give it a larger cell (a larger area, fewer panels beside it), or say it in fewer words.';
+const BODY_IN_OWN_BOX = ' Its panel is placed by its own box: give it a larger box, or say it in fewer words.';
+
+/** The panel advice of a body on `parentId` resting in `snapshotId`: none off a panel. */
+function bodyAdvice(parentId: string | undefined, snapshotId: string, panels: ReadonlySet<string>, room: PanelRooms): string {
+  if (parentId === undefined || !panels.has(parentId)) return '';
+  const here = room.get(snapshotId);
+  if (here?.height.has(parentId) === true) return BODY_IN_PANEL;
+  return here?.cell.has(parentId) === true ? BODY_IN_FULL_PANEL : BODY_IN_OWN_BOX;
+}
+
 /** The first still (in story order) that shows an element, with its world box there: where the stage rests it. */
 function restingBox(stills: readonly WorldStill[], id: string): { snapshot: Snapshot; state: ElementState } | undefined {
   for (const { snapshot, world } of stills) {
@@ -139,24 +160,28 @@ function restingBox(stills: readonly WorldStill[], id: string): { snapshot: Snap
  * Bodies whose wrapped lines are more than their resting box holds. The stage draws a body at its resting box and scales
  * it, so its lines are the same in every still: one fault per body, named by the still it rests in.
  */
-export function bodyCutFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
+export function bodyCutFaults(project: Project, measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NO_PANELS, room: PanelRooms = new Map()): string[] {
   const { elements, snapshots } = project.story;
   const bodies = elements.filter(({ content }) => content.kind === 'text' && content.style === 'body');
   if (bodies.length === 0) return [];
   const measuring = measuringFor(project.theme, measurer);
   const stills = snapshots.map((snapshot) => ({ snapshot, world: resolveWorldStates(elements, snapshot.states) }));
-  return bodies.flatMap(({ id, content }) => {
+  return bodies.flatMap(({ id, content, parentId }) => {
     if (content.kind !== 'text') return [];
     const rest = restingBox(stills, id);
     if (rest === undefined) return [];
     const lines = wrappedBodyLines(measuring, content.text, rest.state.width);
     const fits = bodyLines(rest.state.height);
     if (lines <= fits) return [];
-    return [`${nameOf(rest.snapshot)}: body text longer than its box, ${fits} of its ${lines} lines fit: "${id}". Give its box more height or width (a body keeps its type size), or say it in fewer words.`];
+    return [`${nameOf(rest.snapshot)}: body text longer than its box, ${fits} of its ${lines} lines fit: "${id}". Give its box more height or width (a body keeps its letter size), or say it in fewer words.${bodyAdvice(parentId, rest.snapshot.id, panels, room)}`];
   });
 }
 
-/** The faults of every still: camera shape, texts that overlap (lane titles measured by `measurer`), two-line texts cut, bodies cut. */
-export function stillFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
-  return [...cameraShapeFaults(project), ...textOverlapFaults(project, measurer), ...twoLineFaults(project, measurer), ...bodyCutFaults(project, measurer)];
+/**
+ * The faults of every still: camera shape, texts that overlap (lane titles measured by `measurer`), two-line texts cut,
+ * bodies cut. `panels`: the panels of the answer, whose cut bodies get the advice of panels (TM P8.10); `room`: the panels of
+ * each picture that could still grow taller in their cell, the only ones offered `hug` (TM P8.fix, B2).
+ */
+export function stillFaults(project: Project, measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NO_PANELS, room: PanelRooms = new Map()): string[] {
+  return [...cameraShapeFaults(project), ...textOverlapFaults(project, measurer), ...twoLineFaults(project, measurer), ...bodyCutFaults(project, measurer, panels, room)];
 }

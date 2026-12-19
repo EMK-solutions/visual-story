@@ -1,3 +1,4 @@
+import { PANEL_TYPES, PANEL_TYPE_NAMES } from '@visual-flow/story-core';
 import type { FrameOrigin } from './frame-origins';
 
 /**
@@ -37,7 +38,7 @@ export function frameLayout(origin: FrameOrigin | undefined): FrameLayout | null
   const arranged = new Set(arranges.flatMap((group) => idsOf(group.ids)));
   const main = arranges.map(arrangeLine);
   const own = ownBoxes(snapshot, arranged);
-  main.push(...own.lines);
+  main.push(...own.lines, ...typesLine(snapshot));
   const freely = arranges.length > 0 ? (own.count > 0 ? 'arrange and own boxes' : 'arrange') : 'own boxes';
   // Spec v3: the areas place what they hold; own boxes are the elements outside them.
   const inAreas = `frame areas (${origin.areas ?? ''})` as const;
@@ -45,6 +46,12 @@ export function frameLayout(origin: FrameOrigin | undefined): FrameLayout | null
   const cellOf = new Map(arranges.flatMap((group) => idsOf(group.ids).map((id) => [id, String(group.layout ?? 'row')] as const)));
   const panels = elements.flatMap((element) => panelLines(element, cellOf.has(String(element.id)) ? `in a cell of the ${cellOf.get(String(element.id))}` : 'placed by its own box', 0));
   return { placedBy, main, panels };
+}
+
+/** The panels a picture draws as another type from it on (`types`, TM P8.8): `types: audience bar, team tile`. */
+function typesLine(snapshot: Json): string[] {
+  const types = isRecord(snapshot.types) ? Object.entries(snapshot.types) : [];
+  return types.length === 0 ? [] : [`types: ${types.map(([id, type]) => `${id} ${String(type)}`).join(', ')}`];
 }
 
 function arrangeLine(group: Json): string {
@@ -73,6 +80,16 @@ function ownBoxes(snapshot: Json, arranged: ReadonlySet<string>): { lines: strin
   return { lines, count };
 }
 
+/** A panel's written `sizing` (TM P8.10): `sizing width hug, height fill, match teams`; a share is written `width 0.6`. */
+function sizingPart(sizing: unknown): string | null {
+  if (!isRecord(sizing)) return null;
+  const parts = (['width', 'height', 'match'] as const).flatMap((key) => (sizing[key] === undefined ? [] : [`${key} ${String(sizing[key])}`]));
+  return parts.length === 0 ? null : `sizing ${parts.join(', ')}`;
+}
+
+/** The paper a panel of this type has when it writes none (TM P8.fix, N11): its type's, else that of a `generic` panel. */
+const defaultPaper = (type: unknown): string => PANEL_TYPES[PANEL_TYPE_NAMES.find((name) => name === type) ?? 'generic'].paper;
+
 /** One line for a panel and one for each panel inside it. */
 function panelLines(element: Json, where: string, depth: number): string[] {
   const content = isRecord(element.content) ? element.content : {};
@@ -82,8 +99,10 @@ function panelLines(element: Json, where: string, depth: number): string[] {
   const innerIds = new Set(inner.flatMap((group) => idsOf(group.ids)));
   const byBox = children.filter((child) => !innerIds.has(String(child.id))).length;
   const parts = [
-    `${String(content.paper ?? 'light')} paper ${Math.round(num(content.width, 0))} × ${Math.round(num(content.height, 0))}`,
+    `${String(content.paper ?? defaultPaper(content.type))} paper ${Math.round(num(content.width, 0))} × ${Math.round(num(content.height, 0))}`,
+    typeof content.type === 'string' ? `type ${content.type}` : null,
     typeof content.preset === 'string' ? `preset ${content.preset}` : null,
+    sizingPart(content.sizing),
     inner.length > 0 ? inner.map((group) => `arrange ${String(group.layout ?? 'row')} of ${idsOf(group.ids).length}`).join(', ') : null,
     byBox > 0 ? `${byBox} by own boxes` : null,
   ].filter((part): part is string => part !== null);

@@ -83,13 +83,13 @@ describe('overflow faults (TM P6.3)', () => {
   const twoLine = (id: string, words: string): Element => ({ id, content: { kind: 'text', text: words, style: 'title', lines: 2 } });
   const hidden = (x: number, y: number, width: number, height: number): ElementState => ({ ...box(x, y, width, height), opacity: 0 });
   const bodyFault = (picture: string, fits: number, lines: number, id: string): string =>
-    `Picture "${picture}": body text longer than its box, ${fits} of its ${lines} lines fit: "${id}". Give its box more height or width (a body keeps its type size), or say it in fewer words.`;
+    `Picture "${picture}": body text longer than its box, ${fits} of its ${lines} lines fit: "${id}". Give its box more height or width (a body keeps its letter size), or say it in fewer words.`;
 
   it('faults a body whose lines are more than its box holds', () => {
     expect(bodyCutFaults(stills([body('b', LONG)], [{ id: 'p1', title: 'One', states: { b: box(0, 0, 560, 81) } }]), m)).toEqual([]);
     expect(bodyCutFaults(stills([body('b', LONG)], [{ id: 'p1', title: 'One', states: { b: box(0, 0, 560, 50) } }]), m)).toEqual([bodyFault('One', 1, 2, 'b')]);
     expect(bodyCutFaults(stills([body('b', 'Weekly numbers')], [{ id: 'p1', title: 'One', states: { b: box(0, 0, 560, 30) } }]), m)).toEqual([
-      'Picture "One": body text longer than its box, 0 of its 1 lines fit: "b". Give its box more height or width (a body keeps its type size), or say it in fewer words.',
+      'Picture "One": body text longer than its box, 0 of its 1 lines fit: "b". Give its box more height or width (a body keeps its letter size), or say it in fewer words.',
     ]);
   });
 
@@ -148,7 +148,7 @@ describe('a body box counts the lines whose letters it holds (TM P6.fix, B1)', (
     expect(bodies).toEqual(['residency-body', 'translations-body', 'payments-body']);
     // Before P6.fix every body got "2 of its 3 lines fit" (or "2 of its 4"). "Customer data must stay in EU regions from day
     // one." needs 4 lines at 272 in Inter too ("Customer data" / "must stay in EU" / "regions from day" / "one."), so it stays cut.
-    const fault = 'Picture "Data residency": body text longer than its box, 3 of its 4 lines fit: "residency-body". Give its box more height or width (a body keeps its type size), or say it in fewer words.';
+    const fault = 'Picture "Data residency": body text longer than its box, 3 of its 4 lines fit: "residency-body". Give its box more height or width (a body keeps its letter size), or say it in fewer words.';
     expect(bodyCutFaults(demo)).toEqual([fault]);
     expect(bodyCutFaults(demo, perCharMeasurer(0.507))).toEqual([fault]);
   });

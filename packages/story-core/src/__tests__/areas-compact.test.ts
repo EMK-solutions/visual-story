@@ -171,6 +171,6 @@ describe('the compact look in a picture (F7)', () => {
     // Seen from twice as far, the compact icon is 39 across: below its own limit.
     const far = { x: 0, y: 0, width: 3840, height: 2160 };
     const zoomed = { ...project, story: { ...project.story, snapshots: project.story.snapshots.map((snapshot) => (snapshot.id === 'p2' ? { ...snapshot, camera: far } : snapshot)) } };
-    expect(designFaults(zoomed, compactPanels(compact)).join('\n')).toContain('compact panels too small for their icons: "cells" (39)');
+    expect(designFaults(zoomed, compactPanels(compact)).join('\n')).toContain('panels drawn small too small for their icons: "cells" (39)');
   });
 });
