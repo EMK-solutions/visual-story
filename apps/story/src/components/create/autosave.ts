@@ -14,9 +14,9 @@ export type SaveState =
   | { kind: 'refused'; message: string }
   | { kind: 'gone' };
 
-/** The four fields PUT may change, picked by name: never `currentVersionId`, `versions`, `id` or times. */
+/** The five fields PUT may change, picked by name: never `currentVersionId`, `versions`, `id` or times. */
 export function editOf(doc: StoryboardEdit): StoryboardEdit {
-  return { name: doc.name, settings: doc.settings, scenes: doc.scenes, notes: doc.notes };
+  return { name: doc.name, settings: doc.settings, scenes: doc.scenes, notes: doc.notes, approvals: doc.approvals };
 }
 
 /** A plain sentence for the first issue of a refused edit. */

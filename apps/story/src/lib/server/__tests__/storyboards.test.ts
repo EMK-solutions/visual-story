@@ -81,7 +81,7 @@ describe('a folder that holds another storyboard', () => {
     cpSync(path.join(root(), doc.id), path.join(root(), copy), { recursive: true });
     const before = readFileSync(path.join(root(), doc.id, 'storyboard.json'), 'utf8');
     await expect(store.readStoryboard(copy)).rejects.toThrow();
-    const edit: StoryboardEdit = { name: 'X', settings: doc.settings, scenes: [], notes: [] };
+    const edit: StoryboardEdit = { name: 'X', settings: doc.settings, scenes: [], notes: [], approvals: [] };
     await expect(store.updateStoryboard(copy, edit, LATER)).rejects.toThrow();
     await expect(store.addVersion(copy, newVersion(), LATER)).rejects.toThrow();
     expect(readFileSync(path.join(root(), doc.id, 'storyboard.json'), 'utf8')).toBe(before);
@@ -112,6 +112,7 @@ describe('updateStoryboard', () => {
     settings: doc.settings,
     scenes: [{ id: 'scene-aaaa1111', title: 'One', shows: '', speech: 'Words.' }],
     notes: [],
+    approvals: [],
     ...patch,
   });
 
@@ -135,12 +136,15 @@ describe('updateStoryboard', () => {
     expect(await store.updateStoryboard('nobody-123abc', edit(doc))).toEqual({ kind: 'missing' });
   });
 
-  it('takes only the four fields of the edit, even when a caller passes more', async () => {
+  it('takes only the five fields of the edit, even when a caller passes more', async () => {
     const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
     await store.addVersion(doc.id, newVersion(), NOW);
-    const more = { ...edit(doc), versions: [], id: 'other-bbbbbb', createdAt: LATER.toISOString(), currentVersionId: null } as unknown as StoryboardEdit;
+    const approvals = [{ versionId: 'v1', frameId: 'p1', at: NOW.toISOString() }];
+    const more = { ...edit(doc, { approvals }), versions: [], id: 'other-bbbbbb', createdAt: LATER.toISOString(), currentVersionId: null } as unknown as StoryboardEdit;
     const result = await store.updateStoryboard(doc.id, more, LATER);
     if (result.kind !== 'ok') throw new Error('not ok');
+    expect(result.value.approvals).toEqual(approvals);
+    expect((await store.readStoryboard(doc.id))?.approvals).toEqual(approvals);
     expect(result.value.id).toBe(doc.id);
     expect(result.value.createdAt).toBe(doc.createdAt);
     expect(result.value.versions.map((version) => version.id)).toEqual(['v1']);
@@ -267,7 +271,7 @@ describe('addVersion and readVersion', () => {
   it('keeps both changes when an update and a new version start together', async () => {
     const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
     const [updated, added] = await Promise.all([
-      store.updateStoryboard(doc.id, { name: 'Together', settings: doc.settings, scenes: [], notes: [] }, LATER),
+      store.updateStoryboard(doc.id, { name: 'Together', settings: doc.settings, scenes: [], notes: [], approvals: [] }, LATER),
       store.addVersion(doc.id, newVersion(), NOW),
     ]);
     expect(updated.kind).toBe('ok');
@@ -281,6 +285,36 @@ describe('addVersion and readVersion', () => {
     const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
     await store.addVersion(doc.id, newVersion({ prompt }), NOW);
     expect(readdirSync(path.join(root(), doc.id)).filter((file) => file.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('carries the base approvals on fixed frames to an update, keeps the base ones, and reads the update record back', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion(), NOW);
+    const approvals = [
+      { versionId: 'v1', frameId: 'p1', at: NOW.toISOString() },
+      { versionId: 'v1', frameId: 'p3', at: NOW.toISOString() },
+    ];
+    await store.updateStoryboard(doc.id, { name: 'Plain', settings: doc.settings, scenes: [], notes: [], approvals }, NOW);
+    const update = {
+      notes: [{ id: 'n-v1-frame-abc', scope: 'frame' as const, target: 'p3', versionId: 'v1', text: 'Truck.', at: NOW.toISOString() }],
+      fixed: { frames: ['p1', 'p2'], approved: ['p1'], keyVisuals: ['warehouse'] },
+      notApplied: [{ noteId: 'n-v1-frame-abc', partly: true, reason: 'Half of it.' }],
+    };
+    const added = await store.addVersion(doc.id, newVersion({ mode: 'update', basedOn: 'v1', update }), LATER);
+    if (added.kind !== 'ok') throw new Error('not ok');
+    expect(added.value.doc.approvals).toEqual([...approvals, { versionId: 'v2', frameId: 'p1', at: LATER.toISOString() }]);
+    expect((await store.readStoryboard(doc.id))?.approvals).toEqual(added.value.doc.approvals);
+    expect((await store.readVersion(doc.id, 'v2'))?.version.update).toEqual(update);
+  });
+
+  it('carries no approvals to a version that is no update', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion(), NOW);
+    const approvals = [{ versionId: 'v1', frameId: 'p1', at: NOW.toISOString() }];
+    await store.updateStoryboard(doc.id, { name: 'Plain', settings: doc.settings, scenes: [], notes: [], approvals }, NOW);
+    const added = await store.addVersion(doc.id, newVersion(), LATER);
+    if (added.kind !== 'ok') throw new Error('not ok');
+    expect(added.value.doc.approvals).toEqual(approvals);
   });
 
   it('reads a version with its answer, project and prompt, and null for an unknown one', async () => {

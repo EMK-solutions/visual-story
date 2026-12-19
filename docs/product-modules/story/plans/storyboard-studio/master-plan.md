@@ -154,7 +154,7 @@ Steps:
 
 ### P4 — Storyboard view and create actions
 
-- Status: in review
+- Status: done (#83)
 - Phase file: `P4-storyboard-view.md`
 - Delivery: branch `feat/storyboard-studio-p4`, PR "feat(story): storyboard view (SB P4)"; after P2 and P3
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -170,17 +170,20 @@ Steps:
 
 ### P5 — Feedback, update and versions
 
-- Status: todo
+- Status: in progress
 - Phase file: `P5-feedback-update.md`
 - Delivery: branch `feat/storyboard-studio-p5`, PR "feat(story): storyboard notes and update (SB P5)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
 Steps:
-- P5.1 Notes and approvals per frame, scene, key visual and story, stored in the doc (reuse `FrameComment`, `review.ts` shapes)
-- P5.2 Update in the engine: request with fixed input (approved frames, untouched key visuals), built like `revisionRequest` / `revision-request.ts` for spec v2 and `mixed-agent`'s `revise: {answer, notes}`; `fixedFrameFaults` (same ids, same boxes, as `spec-compare.ts` does for v2) and a `notApplied` list; `revise` mode of the route; tests
-- P5.3 *Update storyboard* in the UI, a new version per create/update, version list with *Compare* and *Restore*
-- P5.4 Preview in the browser pane; component tests
+- P5.1 Notes and approvals in the document: `approvals`, notes per version, the `update` record on a version, `lib/storyboard-notes.ts`; `addVersion` carries approvals of fixed frames to an update
+- P5.2 Notes and approvals in step 4: *Approve* or a note per frame, notes per scene, key visual and story; grid marks
+- P5.3 Engine (`key-frames/compare.ts`, `update.ts`): what is fixed (approved or not named by a note), `fixedFrameFaults` (same ids, elements, boxes within 0.5 px, camera), the update request, `notApplied` faults; fixture
+- P5.4 The route's `update` mode: one chat with the base answer, faults back up to three answers, an update that still breaks fixed frames is not kept; same words as the base required
+- P5.5 *Update storyboard*, the notes of an update (applied, not applied, partly), *Restore* in the version bar (no confirm)
+- P5.6 *Compare*: the shown version beside another, frames marked Changed, Same, New or Gone
+- P5.7 Preview in the browser pane without a paid call; docs, statuses, Feature map
 
 ### P6 — Test round and status
 
@@ -192,7 +195,7 @@ Steps:
   1. Budget and set. Recommended: six business stories × (key frames, one update with notes, animated draft) on GPT-6.2 Sol, judged with `judge-run`; about USD 3.
 
 Steps:
-- P6.1 Run the set through the studio's route (runner), cost and time per mode; fill `ESTIMATE_BASIS['key-frames']` from the measured runs
+- P6.1 Run the set through the studio's route (runner), cost and time per mode; fill `ESTIMATE_BASIS['key-frames']` from the measured runs; run one update with notes outside the UI (route `mode: 'update'`) and log its cost and time
 - P6.2 Report in `test-plans/storyboard-studio-round1.md`: key frames vs one-pass (cost, time, judge scores, key-visual consistency), update applied or not
 - P6.3 Doc status, roadmap, Feature map
 
@@ -229,6 +232,9 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P4 started on `feat/storyboard-studio-p4` in the plan worktree; planner writing the phase file
 - 2026-12-19 · P4 phase file approved with its deviations (estimate route, honest progress, animated draft through `/api/storyboard-agent`, still rendering instead of the lab components, view-only version picker, small changes to P1–P3 code); PL1 decided: count and note, step P4.5; P6.1 fills the key-frames estimate
 - 2026-12-19 · P4 in review: steps bbfb6d6, cf778ea, cb87b0e, ac29f06, f664ba7, ace058e (browser walk-through by the lead, label fix); review round 1: 1 blocking (cut paste not normalised) and 10 nits fixed in 09a63f4; round 2: no blocking, leftovers fixed in b577413
+- 2026-12-19 · P4 done: PR #83 squash-merged (dfe1798) after green CI
+- 2026-12-19 · P5 started on `feat/storyboard-studio-p5` in the plan worktree; planner writing the phase file
+- 2026-12-19 · P5 phase file approved with its deviations (seven steps; notes and approvals per version; route mode `update`; strict fixed input: only frames named by a note may change, decided by the product owner; an update that still breaks fixed frames after three answers is not kept; same words as the base; no update of animated drafts; no estimate for updates until P6; Restore without confirm)
 
 ## Verification
 

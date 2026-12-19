@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
-import { createAutosave, AUTOSAVE_DELAY_MS, type SaveState } from '../autosave';
+import { createAutosave, editOf, AUTOSAVE_DELAY_MS, type SaveState } from '../autosave';
 import type { SaveResult } from '../studio-api';
 import { storedDoc } from './fake-api';
 
 const edit = (name: string, extra: Record<string, unknown> = {}): StoryboardEdit =>
-  ({ name, settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], ...extra }) as StoryboardEdit;
+  ({ name, settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], approvals: [], ...extra }) as StoryboardEdit;
 
 function setup(results: SaveResult[] = []) {
   const states: SaveState[] = [];
@@ -18,6 +18,15 @@ function setup(results: SaveResult[] = []) {
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
+
+describe('editOf', () => {
+  it('picks exactly the five fields PUT may change', () => {
+    const doc = storedDoc({ approvals: [{ versionId: 'v1', frameId: 'p1', at: '2026-12-01T12:00:00.000Z' }] });
+    const picked = editOf(doc);
+    expect(Object.keys(picked).sort()).toEqual(['approvals', 'name', 'notes', 'scenes', 'settings']);
+    expect(picked.approvals).toBe(doc.approvals);
+  });
+});
 
 describe('autosave', () => {
   it('saves one push after the delay: waiting, saving, saved', async () => {
@@ -63,11 +72,11 @@ describe('autosave', () => {
     expect(states.at(-1)).toEqual({ kind: 'saved' });
   });
 
-  it('sends exactly the four fields of an edit', async () => {
+  it('sends exactly the five fields of an edit', async () => {
     const { autosave, save } = setup();
     autosave.push(edit('A', { currentVersionId: 'v1', versions: [], id: 'x' }));
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
-    expect(Object.keys(save.mock.calls[0]?.[0] ?? {}).sort()).toEqual(['name', 'notes', 'scenes', 'settings']);
+    expect(Object.keys(save.mock.calls[0]?.[0] ?? {}).sort()).toEqual(['approvals', 'name', 'notes', 'scenes', 'settings']);
   });
 
   it('refuses a blank name without sending', async () => {

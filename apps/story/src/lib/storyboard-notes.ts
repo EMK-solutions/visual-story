@@ -1,0 +1,111 @@
+import type { StoryboardApproval, StoryboardNote, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
+import { storyboardPlan } from '@/lib/storyboard-scenes';
+
+/**
+ * Notes and approvals of a storyboard. Each belongs to the version it was written on, and its target is an id of
+ * that version: a frame is a snapshot id, a scene the project's scene id, a key visual its `keyVisuals` id. One note
+ * per place and version. Pure and client-safe; never changes its input.
+ */
+
+/** Where a note is: the whole story, or one scene, key frame or key visual of a version. */
+export type NotePlace = { scope: 'story' } | { scope: 'scene' | 'frame' | 'key-visual'; target: string };
+
+const FNV_OFFSET = 0x811c9dc5;
+const FNV_PRIME = 0x01000193;
+const HASH_RADIX = 36;
+
+/** FNV-1a, 32 bits, of the UTF-16 code units of `text`. */
+function fnv1a(text: string): number {
+  let hash = FNV_OFFSET;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, FNV_PRIME) >>> 0;
+  }
+  return hash >>> 0;
+}
+
+const targetOf = (place: NotePlace): string | undefined => (place.scope === 'story' ? undefined : place.target);
+
+/** `n-<versionId>-<scope>-<FNV-1a 32 of target, base 36>`; 'story' has no target part. Matches the note id rule. */
+export function noteId(versionId: string, place: NotePlace): string {
+  const target = targetOf(place);
+  const head = `n-${versionId}-${place.scope}`;
+  return target === undefined ? head : `${head}-${fnv1a(target).toString(HASH_RADIX)}`;
+}
+
+const isAt = (note: StoryboardNote, versionId: string, place: NotePlace): boolean =>
+  note.versionId === versionId && note.scope === place.scope && note.target === targetOf(place);
+
+/** The notes of one version, in stored order. */
+export function notesOf(notes: readonly StoryboardNote[], versionId: string): StoryboardNote[] {
+  return notes.filter((note) => note.versionId === versionId);
+}
+
+export function noteAt(notes: readonly StoryboardNote[], versionId: string, place: NotePlace): StoryboardNote | undefined {
+  return notes.find((note) => isAt(note, versionId, place));
+}
+
+/**
+ * Sets one place's note on one version: replaces text and `at` (id kept), adds it at the end, or removes it when the
+ * text is blank after trim. Text stored as typed. Never changes the input.
+ */
+export function withNote(notes: readonly StoryboardNote[], versionId: string, place: NotePlace, text: string, now: Date): StoryboardNote[] {
+  const index = notes.findIndex((note) => isAt(note, versionId, place));
+  if (text.trim() === '') return index === -1 ? [...notes] : notes.filter((_, at) => at !== index);
+  const at = now.toISOString();
+  if (index !== -1) return notes.map((note, position) => (position === index ? { ...note, text, at } : note));
+  const target = targetOf(place);
+  const note: StoryboardNote = { id: noteId(versionId, place), scope: place.scope, ...(target !== undefined ? { target } : {}), versionId, text, at };
+  return [...notes, note];
+}
+
+/** The approvals of one version, in stored order. */
+export function approvalsOf(approvals: readonly StoryboardApproval[], versionId: string): StoryboardApproval[] {
+  return approvals.filter((approval) => approval.versionId === versionId);
+}
+
+export function isApproved(approvals: readonly StoryboardApproval[], versionId: string, frameId: string): boolean {
+  return approvals.some((approval) => approval.versionId === versionId && approval.frameId === frameId);
+}
+
+/** Adds (once) or removes one approval; the same array when nothing changes. */
+export function withApproval(
+  approvals: readonly StoryboardApproval[],
+  versionId: string,
+  frameId: string,
+  approved: boolean,
+  now: Date,
+): StoryboardApproval[] {
+  const has = isApproved(approvals, versionId, frameId);
+  if (has === approved) return approvals as StoryboardApproval[];
+  if (approved) return [...approvals, { versionId, frameId, at: now.toISOString() }];
+  return approvals.filter((approval) => approval.versionId !== versionId || approval.frameId !== frameId);
+}
+
+/** The approvals of `basedOn` on `fixedFrames`, copied for `versionId` with `at` = now (for `addVersion`). */
+export function carriedApprovals(
+  approvals: readonly StoryboardApproval[],
+  basedOn: string,
+  versionId: string,
+  fixedFrames: readonly string[],
+  now: Date,
+): StoryboardApproval[] {
+  const fixed = new Set(fixedFrames);
+  const at = now.toISOString();
+  return approvalsOf(approvals, basedOn)
+    .filter((approval) => fixed.has(approval.frameId))
+    .map((approval) => ({ versionId, frameId: approval.frameId, at }));
+}
+
+/** The local list plus the server's approvals of `versionId` that it lacks; the same array when none (for `onKept`). */
+export function withApprovalsOf(local: readonly StoryboardApproval[], server: readonly StoryboardApproval[], versionId: string): StoryboardApproval[] {
+  const missing = approvalsOf(server, versionId).filter((approval) => !isApproved(local, versionId, approval.frameId));
+  return missing.length === 0 ? (local as StoryboardApproval[]) : [...local, ...missing];
+}
+
+/** The doc's speech segments (`storyboardPlan(scenes).segments`) differ from `version.input.script.segments`. */
+export function wordsChanged(scenes: readonly StoryboardScene[], version: StoryboardVersion): boolean {
+  const now = storyboardPlan(scenes).segments;
+  const then = version.input.script.segments;
+  return now.length !== then.length || now.some((segment, index) => segment !== then[index]);
+}

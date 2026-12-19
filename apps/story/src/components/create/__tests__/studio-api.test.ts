@@ -4,7 +4,7 @@ import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboa
 import { createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, readStoryboard, readVersion, saveStoryboard } from '../studio-api';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
 
-const edit: StoryboardEdit = { name: 'Q3 review', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [] };
+const edit: StoryboardEdit = { name: 'Q3 review', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], approvals: [] };
 const PUT = `PUT /api/storyboards/${DOC_ID}`;
 
 afterEach(() => vi.unstubAllGlobals());

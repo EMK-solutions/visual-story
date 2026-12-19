@@ -26,7 +26,7 @@ describe('useStoryboard', () => {
     expect(result.current.doc?.name).toBe('Q3 review');
   });
 
-  it('shows a change at once and PUTs the four fields only, never the current version', async () => {
+  it('shows a change at once and PUTs the five fields only, never the current version', async () => {
     const api = fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }), [PUT]: () => jsonResponse({ doc: storedDoc({ name: 'Renamed' }) }) });
     const { result } = renderHook(() => useStoryboard(DOC_ID));
     await settle();
@@ -35,7 +35,7 @@ describe('useStoryboard', () => {
     expect(result.current.save).toEqual({ kind: 'waiting' });
     await wait(AUTOSAVE_DELAY_MS);
     const put = api.calls.find((call) => call.method === 'PUT');
-    expect(Object.keys(put?.body as object).sort()).toEqual(['name', 'notes', 'scenes', 'settings']);
+    expect(Object.keys(put?.body as object).sort()).toEqual(['approvals', 'name', 'notes', 'scenes', 'settings']);
     expect(result.current.save).toEqual({ kind: 'saved' });
   });
 

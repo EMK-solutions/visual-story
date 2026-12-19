@@ -42,15 +42,15 @@ A storyboard is a document of its own (ADR-010), not a project: projects are mad
 
 - **Settings**: the goal (audience, one takeaway, what it is for), the style and pace presets with the author's own text when they customised one, the theme (a preset, or *Let the model choose*), the font and the model picked under *Advanced*.
 - **Scenes** with stable ids: a title, what the scene shows (never spoken) and its speech. The scenes read from and write to today's script format (`# title`, `> what it shows`, the speech), by the same rules as the script plan, so a pasted script keeps scene ids by position and a plain narration opens as one scene.
-- **Versions**: one record per *Create* or *Update* (mode, the version it was based on, what it was made from, the files of its answer, project and prompt, cost, seconds), and the current version.
-- **Notes** of the author, each for the story, a scene, a frame or a key visual.
+- **Versions**: one record per *Create* or *Update* (mode, the version it was based on, what it was made from, the files of its answer, project and prompt, cost, seconds; an update also records the notes it was sent, what stayed fixed and the notes not applied), and the current version.
+- **Notes** of the author and **approvals** of key frames. Both belong to a version: a note is on the story, a scene, a key frame or a key visual **of that version** (one note per place and version), an approval is on a key frame of it. Step 4 shows the notes and approvals of the version shown, so nothing moves when versions change: a new version from *Create* starts with none; a new version from *Update* starts with no notes and with the approvals of its base version on the frames that stayed fixed (the server adds them when it keeps the version); *Restore* only changes which version is current. Documents written before approvals existed read with none.
 
 **Files and API** (development only, git-ignored, until Supabase in M5): one folder `apps/story/storyboards/<id>/` with `storyboard.json` and, per version, `<v>.answer.json`, `<v>.project.json`, `<v>.prompt.json`. Changes of one storyboard run one after the other; each file is written to a temp file and renamed.
 
 | Route | What it does |
 |---|---|
 | `GET`, `POST /api/storyboards` | List (newest first); create `{ name? }` |
-| `GET`, `PUT /api/storyboards/<id>` | Read the document; replace name, settings, scenes and notes (never the current version: a body with it is refused) |
+| `GET`, `PUT /api/storyboards/<id>` | Read the document; replace name, settings, scenes, notes and approvals (never the current version: a body with it is refused) |
 | `POST /api/storyboards/<id>/restore` | `{ versionId }`: make an earlier version the current one (*Restore*) |
 | `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one. A project that is not a story is refused (400, also by the store itself); a storyboard that holds the most versions it can keep answers 409 |
 | `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
