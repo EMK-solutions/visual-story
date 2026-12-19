@@ -465,7 +465,7 @@ Out of P3: the UI (P4), the update with fixed input and `revise` mode (P5), movi
 - Acceptance: `pnpm --filter @visual-flow/story-core test` and `typecheck` pass; `pnpm --filter @visual-flow/story test` passes unchanged (the default scope keeps every v3 and mixed fault as before).
 - Parallel: no
 
-### [ ] P3.3 Rough motion (story-core)
+### [x] P3.3 Rough motion (story-core)
 
 - Files:
   - `packages/story-core/src/free/moves.ts` (change): `export` on the existing `stagger(list, from, to)`; nothing else.

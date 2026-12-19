@@ -3,12 +3,14 @@ import { assembleFreeStory, type FreeStoryOptions } from '../free/story';
 import type { Project } from '../types';
 import { keyFrameFaults } from './checks';
 import { readKeyFramesAnswer } from './read';
+import { withRoughTiming } from './rough';
 import { keyFramesSheet, type KeyFramesSheet } from './sheet';
 
 /**
  * A storyboard answer (ADR-010) as a checked project: read (`readKeyFramesAnswer`), assembled as a
- * spec v3 answer with the still checks only (the model writes no moves), then checked frame by frame
- * (`keyFrameFaults`) and drawn as a sheet. Pure and deterministic.
+ * spec v3 answer with the still checks only (the model writes no moves), its moves timed by the hint
+ * words (`withRoughTiming`), then checked frame by frame (`keyFrameFaults`) and drawn as a sheet. Pure
+ * and deterministic.
  */
 
 export interface KeyFramesAssembly {
@@ -26,7 +28,7 @@ export function assembleKeyFrames(answer: unknown, segments: readonly FreeSegmen
   if (read.v3 === null || !read.canAssemble) return { project: null, sheet: null, faults: read.faults };
   const assembled = assembleFreeStory(read.v3, segments, id, { ...options, faults: 'stills' });
   if (assembled.project === null) return { project: null, sheet: null, faults: capFaults([...read.faults, ...assembled.faults]) };
-  const project = assembled.project;
+  const project = withRoughTiming(assembled.project, read);
   const faults = capFaults([...read.faults, ...assembled.faults, ...keyFrameFaults(project, read)]);
   return { project, sheet: keyFramesSheet(project, read), faults };
 }
