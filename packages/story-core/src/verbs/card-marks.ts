@@ -7,7 +7,7 @@ export const CHIP_HEIGHT = 52;
 /** The chip's room from the edge of the card, and from the label. */
 export const CHIP_MARGIN = 20;
 /** Type size, icon and gap of a chip; its padding on each side. */
-const CHIP_FONT_SIZE = CHIP_HEIGHT / 2;
+export const CHIP_FONT_SIZE = CHIP_HEIGHT / 2;
 const CHIP_ICON = 28;
 const CHIP_GAP = 10;
 const CHIP_PADDING = 20;

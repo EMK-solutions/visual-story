@@ -128,7 +128,7 @@ Steps:
 - P4.5 Run it (Inter, Lora), time the layout, compare with P1's cut-off list, record the numbers; headers that overflow go to P6, layouts slower than 50 ms to P7
 
 ### P5 — Composites on the measurer
-- Status: in review · Phase file: `P5-composites.md`
+- Status: done (#74) · Phase file: `P5-composites.md`
 - Delivery: branch `feat/text-measure-p5`, PR "feat(story): composites on the measurer (TM P5)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
@@ -145,7 +145,7 @@ Steps:
 - P5.7 Browser run of `/lab/measure` and `/lab/drift`, recorded against P4; US-TF-002 done
 
 ### P6 — Heights from content, and overflow
-- Status: todo · Phase file: `P6-overflow.md`
+- Status: in review · Phase file: `P6-overflow.md`
 - Delivery: branch `feat/text-measure-p6`, PR "feat(story): content heights and text overflow (TM P6)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
@@ -156,12 +156,20 @@ Steps:
 
      Recommended: A (titles stay whole; the model still learns about cut-off text)
 
+     **Answer (product owner, 2026-12-18): A.**
+
 Steps:
-- P6.0 (from the P3 review) Contract wording in story-core `measure.ts`: `WrappedText.width` and `wrapText` say "as `lineWidth` measures it"; for a real measurer it is the widest line's words alone, unrounded. Settle the wording, or the behaviour, before heights depend on it
-- P6.1 Height for a width: `body` and two-line texts take their height from `wrap`, so `auto` rows and panels fit their content
-- P6.2 A text-overflow fault in `free/still-faults.ts`, from the measurer
-- P6.3 The policy by role (shrink, cut, fault) in `areas/`, with tests
-- P6.4 (from P5) The sizes still on the estimate: the fixed card variants (`icon-left`, `icon-top`, `title-only`, `icon-title-body`, `stop`), group cells (`groupWidthFor`, `groupCell`), `stopNeed`, chips, map labels and legends (`entrySize`) fit their texts with the measurer; the titles of groups and lists widen their box to their measured words (today the title band is as wide as the body or rows, so a long title is cut with "…", P5 review)
+- P6.0 The `wrap` contract, wording only
+- P6.1 Body heights from content with a real measurer (`text-lines.ts`: lone text in a leaf, cells, natural size)
+- P6.2 `auto` tracks hold a body's wrapped height with a real measurer
+- P6.2b A lone body gets its wrapped height on the server too (approved exception to "the estimate is unchanged"); top-level bodies leave the "too small" check; no stored file changes
+- P6.3 Two-line and body-cut faults; the cut measure moves to `text-lines.ts`
+- P6.4 Shrink, floor and cut by role (answer A), and the v3 guide sentences
+- P6.5 The stage clamps cut texts with "…"
+- P6.6 Cards (all five variants, `stop` included), groups and lists widen to their measured words
+- P6.7 Preset chips of v3 panels on the measurer
+- P6.8 A long-text fixture on `/lab/drift`
+- P6.9 Browser run, results and docs
 
 ### P7 — Live text edits in the lab
 - Status: todo · Phase file: `P7-live-edit.md`
@@ -191,7 +199,7 @@ Steps:
   - real metrics in the model's checks, the batch runs and video export;
   - the browser check from P4.3 calibrates it.
 - **Font pairs** (heading and body), and **uploaded fonts** (R2, licence check).
-- **The older verbs** (`place`, spec v2 outside areas, mixed mode `assembleFreeScene`) move onto the measurer.
+- **The older verbs** (`place`, spec v2 outside areas, mixed mode `assembleFreeScene`) move onto the measurer, with the sizes only they use: group cells (`groupWidthFor`, `groupCell`), `stopNeed`, `chipWidth`, map labels and legends (`entrySize`) (moved from P6 by the product owner, 2026-12-19).
 
 ## Verification
 
@@ -225,3 +233,8 @@ none
 - 2026-12-18 P5 in progress: phase file by the planner
 - 2026-12-18 P5 phase file written; deviations approved (seven steps, stats as text kinds, tabular digits, styled widths ≥ 560, fixed cards and chips moved to P6.4)
 - 2026-12-18 P5 in review: P5.1–P5.7 committed, plus two lead-ordered fixes (drift counts only cut or out-of-box overflow, 8c8a2dd; tabular widths read from the page, 75f9310); review 0 blocking, 8 nits (P5.fix), 1 plan item moved to P6.4 (group and list titles). P4's note-title overflow was a false reading of the old drift rule; P6 has no overflow input from the reference stories
+- 2026-12-18 P5 done: PR #74 merged after green CI
+- 2026-12-18 P6 blocked on its overflow-policy question
+- 2026-12-18 P6 overflow policy answered: A (titles and labels shrink to a minimum, body cut with a fault, everything else a fault); P6 in progress, phase file by the planner
+- 2026-12-19 P6 phase file written and approved: eleven steps; older-verb sizes (group cells, stop sizes, chips, map labels, legends) moved to the roadmap; the server wraps lone bodies too (no stored file changes); top-level bodies leave the "too small" check
+- 2026-12-19 P6 in review: P6.0–P6.9 committed; review 3 blocking (body line rounding, floor rounding, `size` of a lone body), 1 plan item (panel labels never below readable, product owner), 5 nits, fixed in c68bcc7; re-review 0 blocking, 1 plan item ("key frames decide" a label's size, product owner), 3 nits, fixed in 0c40002

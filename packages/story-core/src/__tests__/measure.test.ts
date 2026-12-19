@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ESTIMATE_MEASURING, STATEMENT_PADDING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText, type MeasureStyle, type TextMeasurer } from '../measure';
+import { perCharMeasurer } from './measurer-helpers';
 import { textFont, type TextKind } from '../text-styles';
 import * as children from '../verbs/children';
 import { textSize } from '../verbs/children';
@@ -267,5 +268,33 @@ describe('wrapText', () => {
     expect(wrapped.lines.length).toBeGreaterThan(1);
     widths.forEach((width) => expect(width).toBeLessThanOrEqual(600));
     expect(wrapped.width).toBe(Math.max(...widths));
+  });
+});
+
+describe('the wrap contract (TM P6.0)', () => {
+  const TEXT = 'ab cd';
+  const perChar = perCharMeasurer(0.5);
+
+  it('gives the estimate its own lineWidth as the widest line', () => {
+    const style = measureStyle('title', 'inter', { box: 100 }, { slack: 1 });
+    expect(estimateMeasurer.wrap(TEXT, style, 1000).width).toBe(estimateMeasurer.lineWidth(TEXT, style));
+  });
+
+  it('gives a real measurer the words alone as the widest line, without room', () => {
+    const style = measureStyle('title', 'inter', { box: 100 }, { fixed: 560 });
+    expect(style.size).toBe(52);
+    expect(style.room).toBe(40);
+    expect(perChar.lineWidth(TEXT, style)).toBe(170);
+    expect(perChar.wrap(TEXT, style, 1000).width).toBe(130);
+  });
+
+  it('gives both measurers the same lines and height under { slack: 1 }', () => {
+    const style = measureStyle('title', 'inter', { box: 100 }, { slack: 1 });
+    const estimate = estimateMeasurer.wrap(TEXT, style, 1000);
+    const real = perChar.wrap(TEXT, style, 1000);
+    expect(estimate.lines).toEqual(['ab cd']);
+    expect(real.lines).toEqual(estimate.lines);
+    expect(real.height).toBe(estimate.height);
+    expect(real.height).toBeCloseTo(1 * 52 * 1.15, 9);
   });
 });

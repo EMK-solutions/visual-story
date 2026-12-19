@@ -49,9 +49,10 @@ describe('contentNeeds: texts by role', () => {
     expect(needs('header', 'height')).toBe(size.height);
   });
 
-  it('shrinks one text that is wider than the leaf', () => {
+  it('shrinks one text that is wider than the leaf, down to its role\'s floor (TM P6.4)', () => {
     const width = textWidth(TITLE, 110);
-    expect(needsOf({ header: { ids: ['title'] } })('header', 'height', width / 2)).toBeCloseTo(55, 6);
+    // Before TM P6.4: 55 (half the line, below the floor). The lead approved the floor of answer A.
+    expect(needsOf({ header: { ids: ['title'] } })('header', 'height', width / 2)).toBe(80);
   });
 });
 
