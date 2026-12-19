@@ -145,7 +145,7 @@ Steps:
 - P5.7 Browser run of `/lab/measure` and `/lab/drift`, recorded against P4; US-TF-002 done
 
 ### P6 — Heights from content, and overflow
-- Status: in progress · Phase file: `P6-overflow.md`
+- Status: in review · Phase file: `P6-overflow.md`
 - Delivery: branch `feat/text-measure-p6`, PR "feat(story): content heights and text overflow (TM P6)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
@@ -237,3 +237,4 @@ none
 - 2026-12-18 P6 blocked on its overflow-policy question
 - 2026-12-18 P6 overflow policy answered: A (titles and labels shrink to a minimum, body cut with a fault, everything else a fault); P6 in progress, phase file by the planner
 - 2026-12-19 P6 phase file written and approved: eleven steps; older-verb sizes (group cells, stop sizes, chips, map labels, legends) moved to the roadmap; the server wraps lone bodies too (no stored file changes); top-level bodies leave the "too small" check
+- 2026-12-19 P6 in review: P6.0–P6.9 committed; review 3 blocking (body line rounding, floor rounding, `size` of a lone body), 1 plan item (panel labels never below readable, product owner), 5 nits, fixed in c68bcc7; re-review 0 blocking, 1 plan item ("key frames decide" a label's size, product owner), 3 nits, fixed in 0c40002
