@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
 import { GET as getList, POST as postCreate } from '../route';
 import { GET as getOne, PUT as putOne } from '../[id]/route';
+import { POST as postRestore } from '../[id]/restore/route';
 import { POST as postVersion } from '../[id]/versions/route';
 import { GET as getVersion } from '../[id]/versions/[versionId]/route';
 
@@ -13,13 +14,14 @@ const store = vi.hoisted(() => ({
   readStoryboard: vi.fn(),
   updateStoryboard: vi.fn(),
   addVersion: vi.fn(),
+  restoreVersion: vi.fn(),
   readVersion: vi.fn(),
 }));
 vi.mock('@/lib/server/storyboards', () => store);
 
 const ID = 'q3-review-1a2b3c';
 const input = { schema: 1, made: 'model', format: 'v3', script: { segments: ['One.'] } };
-const edit = { name: 'N', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], currentVersionId: null };
+const edit = { name: 'N', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [] };
 const version = { mode: 'storyboard', input, answer: '{}', project: null, costUsd: null, seconds: 1 };
 
 const request = (body?: unknown) => new NextRequest('http://localhost/api/storyboards', { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
@@ -66,16 +68,41 @@ describe('/api/storyboards/[id]', () => {
     expect(await response.json()).toEqual({ doc: { id: ID } });
   });
 
-  it('PUT: 400 for a body with versions, 400 and 404 from the store, 200', async () => {
+  it('PUT: 400 for a body with versions or a current version, 404 from the store, 200', async () => {
     expect((await putOne(request({ ...edit, versions: [] }), ctx({ id: ID }))).status).toBe(400);
-    store.updateStoryboard.mockResolvedValueOnce({ kind: 'unknown-version' });
-    expect((await putOne(request(edit), ctx({ id: ID }))).status).toBe(400);
+    expect((await putOne(request({ ...edit, currentVersionId: 'v1' }), ctx({ id: ID }))).status).toBe(400);
+    expect((await putOne(request({ ...edit, currentVersionId: null }), ctx({ id: ID }))).status).toBe(400);
+    expect(store.updateStoryboard).not.toHaveBeenCalled();
     store.updateStoryboard.mockResolvedValueOnce({ kind: 'missing' });
     expect((await putOne(request(edit), ctx({ id: ID }))).status).toBe(404);
     store.updateStoryboard.mockResolvedValueOnce({ kind: 'ok', value: { id: ID } });
     const response = await putOne(request(edit), ctx({ id: ID }));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ doc: { id: ID } });
+  });
+});
+
+describe('/api/storyboards/[id]/restore', () => {
+  it('400 for a bad id, a bad body or an extra field, without calling the store', async () => {
+    expect((await postRestore(request({ versionId: 'v1' }), ctx({ id: '..%2Fx' }))).status).toBe(400);
+    expect((await postRestore(request({ versionId: 'x' }), ctx({ id: ID }))).status).toBe(400);
+    expect((await postRestore(request({ versionId: 'v1', name: 'N' }), ctx({ id: ID }))).status).toBe(400);
+    expect((await postRestore(request(), ctx({ id: ID }))).status).toBe(400);
+    expect(store.restoreVersion).not.toHaveBeenCalled();
+  });
+
+  it('404 with a fixed sentence for no storyboard and no version, 200 with the document', async () => {
+    store.restoreVersion.mockResolvedValueOnce({ kind: 'missing' });
+    expect((await postRestore(request({ versionId: 'v1' }), ctx({ id: ID }))).status).toBe(404);
+    store.restoreVersion.mockResolvedValueOnce({ kind: 'unknown-version' });
+    const none = await postRestore(request({ versionId: 'v9' }), ctx({ id: ID }));
+    expect(none.status).toBe(404);
+    expect((await none.json()).error).toBe('No such version.');
+    store.restoreVersion.mockResolvedValueOnce({ kind: 'ok', value: { id: ID } });
+    const response = await postRestore(request({ versionId: 'v1' }), ctx({ id: ID }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ doc: { id: ID } });
+    expect(store.restoreVersion).toHaveBeenLastCalledWith(ID, 'v1');
   });
 });
 
@@ -130,9 +157,10 @@ describe('every route', () => {
       getOne(request(), ctx({ id: ID })),
       putOne(request(edit), ctx({ id: ID })),
       postVersion(request(version), ctx({ id: ID })),
+      postRestore(request({ versionId: 'v1' }), ctx({ id: ID })),
       getVersion(request(), ctx({ id: ID, versionId: 'v1' })),
     ]);
-    expect(answers.map((answer) => answer.status)).toEqual([404, 404, 404, 404, 404, 404]);
+    expect(answers.map((answer) => answer.status)).toEqual([404, 404, 404, 404, 404, 404, 404]);
   });
 
   it('answers 500 with a fixed sentence, never the error text', async () => {
@@ -142,6 +170,7 @@ describe('every route', () => {
     store.readStoryboard.mockRejectedValue(boom);
     store.updateStoryboard.mockRejectedValue(boom);
     store.addVersion.mockRejectedValue(boom);
+    store.restoreVersion.mockRejectedValue(boom);
     store.readVersion.mockRejectedValue(boom);
     const answers = await Promise.all([
       getList(),
@@ -149,6 +178,7 @@ describe('every route', () => {
       getOne(request(), ctx({ id: ID })),
       putOne(request(edit), ctx({ id: ID })),
       postVersion(request(version), ctx({ id: ID })),
+      postRestore(request({ versionId: 'v1' }), ctx({ id: ID })),
       getVersion(request(), ctx({ id: ID, versionId: 'v1' })),
     ]);
     const sentences = [
@@ -157,6 +187,7 @@ describe('every route', () => {
       'The storyboard could not be read.',
       'The storyboard could not be saved.',
       'The version could not be saved.',
+      'The version could not be restored.',
       'The version could not be read.',
     ];
     for (const [index, answer] of answers.entries()) {

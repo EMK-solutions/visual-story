@@ -50,7 +50,8 @@ A storyboard is a document of its own (ADR-010), not a project: projects are mad
 | Route | What it does |
 |---|---|
 | `GET`, `POST /api/storyboards` | List (newest first); create `{ name? }` |
-| `GET`, `PUT /api/storyboards/<id>` | Read the document; replace name, settings, scenes, notes and the current version |
+| `GET`, `PUT /api/storyboards/<id>` | Read the document; replace name, settings, scenes and notes (never the current version: a body with it is refused) |
+| `POST /api/storyboards/<id>/restore` | `{ versionId }`: make an earlier version the current one (*Restore*) |
 | `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one |
 | `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
 | `GET /api/storyboard-presets` | Style and pace presets with the text of their guide part |

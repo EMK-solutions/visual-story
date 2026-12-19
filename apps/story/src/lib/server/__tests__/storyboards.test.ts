@@ -81,7 +81,7 @@ describe('a folder that holds another storyboard', () => {
     cpSync(path.join(root(), doc.id), path.join(root(), copy), { recursive: true });
     const before = readFileSync(path.join(root(), doc.id, 'storyboard.json'), 'utf8');
     await expect(store.readStoryboard(copy)).rejects.toThrow();
-    const edit: StoryboardEdit = { name: 'X', settings: doc.settings, scenes: [], notes: [], currentVersionId: null };
+    const edit: StoryboardEdit = { name: 'X', settings: doc.settings, scenes: [], notes: [] };
     await expect(store.updateStoryboard(copy, edit, LATER)).rejects.toThrow();
     await expect(store.addVersion(copy, newVersion(), LATER)).rejects.toThrow();
     expect(readFileSync(path.join(root(), doc.id, 'storyboard.json'), 'utf8')).toBe(before);
@@ -112,7 +112,6 @@ describe('updateStoryboard', () => {
     settings: doc.settings,
     scenes: [{ id: 'scene-aaaa1111', title: 'One', shows: '', speech: 'Words.' }],
     notes: [],
-    currentVersionId: null,
     ...patch,
   });
 
@@ -131,10 +130,59 @@ describe('updateStoryboard', () => {
     expect(await store.readStoryboard(doc.id)).toEqual(result.value);
   });
 
-  it('says missing for an unknown id and unknown-version for a wrong current version', async () => {
+  it('says missing for an unknown id', async () => {
     const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
     expect(await store.updateStoryboard('nobody-123abc', edit(doc))).toEqual({ kind: 'missing' });
-    expect(await store.updateStoryboard(doc.id, edit(doc, { currentVersionId: 'v9' }))).toEqual({ kind: 'unknown-version' });
+  });
+
+  it('built from a stale copy after addVersion, leaves the new version current', async () => {
+    const stale = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(stale.id, newVersion(), NOW);
+    await store.addVersion(stale.id, newVersion({ mode: 'update', basedOn: 'v1' }), NOW);
+    const result = await store.updateStoryboard(stale.id, edit(stale), LATER);
+    if (result.kind !== 'ok') throw new Error('not ok');
+    expect(result.value.currentVersionId).toBe('v2');
+    expect(result.value.versions).toHaveLength(2);
+  });
+});
+
+describe('restoreVersion', () => {
+  it('makes an earlier version current and keeps the rest', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion(), NOW);
+    await store.addVersion(doc.id, newVersion({ mode: 'update', basedOn: 'v1' }), NOW);
+    const result = await store.restoreVersion(doc.id, 'v1', LATER);
+    if (result.kind !== 'ok') throw new Error('not ok');
+    expect(result.value.currentVersionId).toBe('v1');
+    expect(result.value.updatedAt).toBe(LATER.toISOString());
+    expect(result.value.versions).toHaveLength(2);
+    expect((await store.readStoryboard(doc.id))?.currentVersionId).toBe('v1');
+  });
+
+  it('says unknown-version for a version it does not hold and missing for no storyboard', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    expect(await store.restoreVersion(doc.id, 'v9')).toEqual({ kind: 'unknown-version' });
+    expect(await store.restoreVersion('nobody-123abc', 'v1')).toEqual({ kind: 'missing' });
+    expect(await store.restoreVersion('../x', 'v1')).toEqual({ kind: 'missing' });
+  });
+
+  it('throws for a damaged document and writes nothing', async () => {
+    const doc = await store.createStoryboard('Broken', NOW, randoms('abcabc'));
+    const file = path.join(root(), doc.id, 'storyboard.json');
+    writeFileSync(file, '{ not json', 'utf8');
+    await expect(store.restoreVersion(doc.id, 'v1')).rejects.toThrow();
+    expect(readFileSync(file, 'utf8')).toBe('{ not json');
+  });
+
+  it('runs after an addVersion that started first: the restore wins, the new version stays', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion(), NOW);
+    const [added, restored] = await Promise.all([store.addVersion(doc.id, newVersion({ mode: 'update', basedOn: 'v1' }), NOW), store.restoreVersion(doc.id, 'v1', LATER)]);
+    expect(added.kind).toBe('ok');
+    expect(restored.kind).toBe('ok');
+    const after = await store.readStoryboard(doc.id);
+    expect(after?.versions.map((version) => version.id)).toEqual(['v1', 'v2']);
+    expect(after?.currentVersionId).toBe('v1');
   });
 });
 
@@ -187,7 +235,7 @@ describe('addVersion and readVersion', () => {
   it('keeps both changes when an update and a new version start together', async () => {
     const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
     const [updated, added] = await Promise.all([
-      store.updateStoryboard(doc.id, { name: 'Together', settings: doc.settings, scenes: [], notes: [], currentVersionId: null }, LATER),
+      store.updateStoryboard(doc.id, { name: 'Together', settings: doc.settings, scenes: [], notes: [] }, LATER),
       store.addVersion(doc.id, newVersion(), NOW),
     ]);
     expect(updated.kind).toBe('ok');

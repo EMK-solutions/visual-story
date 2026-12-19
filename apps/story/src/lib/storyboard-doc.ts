@@ -105,8 +105,11 @@ export interface StoryboardDoc {
   notes: StoryboardNote[];
 }
 
-/** What PUT may change: the rest (id, createdAt, versions) is the server's. */
-export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes' | 'currentVersionId'>;
+/**
+ * What PUT may change: the rest (id, createdAt, versions, currentVersionId) is the server's. The current version
+ * is not here on purpose: a late autosave must never undo it. Adding a version and *Restore* set it.
+ */
+export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes'>;
 
 /** The POST body of a new version; the server gives id, createdAt and file names. */
 export interface NewVersion {
@@ -224,8 +227,13 @@ export const storyboardEditSchema: z.ZodType<StoryboardEdit> = z.strictObject({
   settings: settingsSchema,
   scenes: scenesSchema,
   notes: notesSchema,
-  currentVersionId: currentVersionSchema,
 });
+
+/** The POST body of *Restore*: which version becomes the current one. */
+export interface RestoreRequest {
+  versionId: string;
+}
+export const restoreRequestSchema: z.ZodType<RestoreRequest> = z.strictObject({ versionId: z.string().regex(VERSION_ID) });
 
 export const newVersionSchema: z.ZodType<NewVersion> = z
   .strictObject({

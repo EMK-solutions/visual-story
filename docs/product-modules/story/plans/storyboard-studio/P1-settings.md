@@ -258,8 +258,8 @@ export interface StoryboardDoc {
   currentVersionId: string | null;
   notes: StoryboardNote[];       // at most 500
 }
-/** What PUT may change: the rest (id, createdAt, versions) is the server's. */
-export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes' | 'currentVersionId'>;
+/** What PUT may change: the rest (id, createdAt, versions, currentVersionId) is the server's. Changed by the product owner's decision of 2026-12-19 (P1.fix2): `currentVersionId` was in the edit; a late autosave must never undo which version is current. */
+export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes'>;
 /** The POST body of a new version; the server gives id, createdAt and file names. */
 export interface NewVersion { mode: VersionMode; basedOn?: string; input: GenerationInput; answer: string; project: unknown | null; prompt?: PromptRecord; costUsd: number | null; seconds: number }
 export interface StoryboardSummary { id: string; name: string; updatedAt: string; scenes: number; versions: number }
@@ -331,7 +331,8 @@ export async function readVersion(id: string, versionId: string): Promise<{ vers
 - The root is `path.join(process.cwd(), 'storyboards')`, computed on each call. Every id is checked against `STORYBOARD_ID` (and version ids against `VERSION_ID`) before any path is joined; file names are made from the version id, never taken from a request.
 - New id: slug of the name (lower case, every run of characters outside `[a-z0-9]` → `-`, dashes trimmed at both ends, cut to 40 and trimmed again; empty → `storyboard`) + `-` + the first 6 hex digits of `random()` (default `randomUUID` without dashes). The folder is made with `mkdir` without `recursive` (after the root with `recursive`); `EEXIST` → a new suffix, at most 3 tries, then throw.
 - Writes of one storyboard run one after the other in a queue kept on `globalThis` (`Symbol.for('visualstory.storyboard-queues')`, as `inVoiceQueue` in `scripts-store.ts`), so a PUT and a new version never lose each other's change. Each JSON file is written to `<file>.<uuid>.tmp`, then renamed over the old one (retry on `EPERM`/`EBUSY` after 30, 100, 250 ms, as `renameFile` in `scripts-store.ts`; a local copy, `scripts-store.ts` is not touched); the temp file is removed in `finally`.
-- `updateStoryboard`: replaces `name`, `settings`, `scenes`, `notes`, `currentVersionId`; keeps `id`, `createdAt`, `versions`; sets `updatedAt`. A `currentVersionId` that is no version → `unknown-version`.
+- `updateStoryboard`: replaces `name`, `settings`, `scenes`, `notes`; keeps `id`, `createdAt`, `versions`, `currentVersionId`; sets `updatedAt`. (Changed by the decision of 2026-12-19, P1.fix2: `currentVersionId` is no longer part of the edit, so a late autosave cannot undo it.)
+- `restoreVersion(id, versionId, now?)` (added by P1.fix2): in the same queue, sets `currentVersionId` to a version the document holds, sets `updatedAt`; no such version → `unknown-version`. Only this and `addVersion` change the current version.
 - `addVersion`: next id = `v<highest number + 1>`; writes the answer text verbatim, the project (`JSON.stringify(…, null, 2)`) when not null, the prompt when given, then the doc with the version appended, `currentVersionId` = the new id, `updatedAt` = now. `basedOn` that is no version → `unknown-version`.
 
 Routes (all `devOnly()` first, as the lab's; errors `{ error }`; a failing store gives 500 with a fixed sentence, never the error's text):
@@ -341,7 +342,8 @@ Routes (all `devOnly()` first, as the lab's; errors `{ error }`; a failing store
 | `app/api/storyboards/route.ts` | GET | → `{ storyboards: StoryboardSummary[] }` | 500 "The storyboards could not be read." |
 | | POST | `{ name?: string }` (trimmed, 1..120, default "Untitled storyboard") → 201 `{ doc }` | 400 bad body; 500 "The storyboard could not be saved." |
 | `app/api/storyboards/[id]/route.ts` | GET | → `{ doc }` | 400 bad id; 404; 500 "The storyboard could not be read." |
-| | PUT | `StoryboardEdit` (`storyboardEditSchema`) → `{ doc }` | 400 bad id or body, or unknown current version; 404; 500 |
+| | PUT | `StoryboardEdit` (`storyboardEditSchema`, strict: a body with `currentVersionId` is refused) → `{ doc }` | 400 bad id or body; 404; 500 |
+| `/api/storyboards/[id]/restore` (P1.fix2) | POST | `{ versionId }` (`restoreRequestSchema`) → `{ doc }` | 400 bad id or body; 404 no storyboard or version (`No such version.`); 500 |
 | `app/api/storyboards/[id]/versions/route.ts` | POST | `NewVersion` (`newVersionSchema`); `project` not null must pass `validateProject` → 201 `{ doc, version }` | 400 bad id or body, "The project is not a valid story: <first issue>", unknown `basedOn`; 404; 500 |
 | `app/api/storyboards/[id]/versions/[versionId]/route.ts` | GET | → `{ version, answer, project, prompt }` | 400 bad ids; 404 storyboard or version; 500 |
 | `app/api/storyboard-presets/route.ts` | GET | → `{ styles: (GuidePreset & { text })[], paces: (GuidePreset & { text })[] }` in the catalogue's order, `text` from `readPartText` | 500 "The presets could not be read." |
@@ -479,7 +481,7 @@ Fixed (step P1.fix):
 - `NOTE_SCOPES` in `storyboard-doc.ts` is now `STORYBOARD_NOTE_SCOPES`.
 - Doubled blank line in `generation-input.md` removed.
 
-Plan finding, open: `currentVersionId` in the autosave PUT — waits for the product owner.
+Plan finding, resolved by P1.fix2 (product owner's decision, 2026-12-19): `currentVersionId` is out of `StoryboardEdit` and the autosave PUT (a body with it is refused, 400); *Restore* has its own call `POST /api/storyboards/[id]/restore` with `{ versionId }`, in the same write queue (`restoreVersion`).
 
 Nits, not fixed:
 

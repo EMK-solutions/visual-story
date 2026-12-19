@@ -109,7 +109,7 @@ Steps:
 
 ### P1 — Settings, presets and the storyboard document
 
-- Status: in progress
+- Status: in review
 - Phase file: `P1-settings.md`
 - Delivery: branch `feat/storyboard-studio-p1`, PR "feat(story): storyboard settings and presets (SB P1)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -210,6 +210,7 @@ Product owner, 2026-12-19:
 - 2026-12-19 · plan approved; worktree `../VisualStory-storyboard-studio`, branch `feat/storyboard-studio` from `origin/dev`
 - 2026-12-19 · P0 done: commits be03fa3, 6836188, 5b93aeb; PR #77 squash-merged (cab72bb) after green CI; review verify-only
 - 2026-12-19 · P1 phase file written; deviations approved by the product owner (presets route, `{{STAGE}}` slot, guide text and hash change, `sceneBlocks`); P1 in progress
+- 2026-12-19 · P1 steps committed (8c5be78, 75296b6, 51fd827, 093940b); `pnpm check` green (one earlier run failed in @visual-flow/story tests, not reproduced); P1 in review
 
 ## Verification
 

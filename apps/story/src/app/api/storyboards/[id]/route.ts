@@ -22,7 +22,7 @@ export async function GET(_request: NextRequest, { params }: Context) {
   }
 }
 
-/** PUT `StoryboardEdit`: replaces name, settings, scenes, notes and the current version. */
+/** PUT `StoryboardEdit`: replaces name, settings, scenes and notes. The current version is not here (a body with it is refused): see `/restore`. */
 export async function PUT(request: NextRequest, { params }: Context) {
   const blocked = devOnly();
   if (blocked) return blocked;
@@ -33,7 +33,6 @@ export async function PUT(request: NextRequest, { params }: Context) {
   try {
     const result = await updateStoryboard(id, parsed.data);
     if (result.kind === 'missing') return notFound();
-    if (result.kind === 'unknown-version') return NextResponse.json({ error: 'The current version is not one of the versions.' }, { status: 400 });
     return NextResponse.json({ doc: result.value });
   } catch {
     return NextResponse.json({ error: 'The storyboard could not be saved.' }, { status: 500 });

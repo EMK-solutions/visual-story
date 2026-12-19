@@ -98,9 +98,10 @@ describe('storyboardDocSchema', () => {
 
 describe('storyboardEditSchema and newVersionSchema', () => {
   it('take what PUT may change and nothing else', () => {
-    const { name, settings, scenes, notes, currentVersionId } = base();
-    const edit = { name, settings, scenes, notes, currentVersionId };
+    const { name, settings, scenes, notes } = base();
+    const edit = { name, settings, scenes, notes };
     expect(storyboardEditSchema.safeParse(edit).success).toBe(true);
+    expect(storyboardEditSchema.safeParse({ ...edit, currentVersionId: null }).success).toBe(false);
     expect(storyboardEditSchema.safeParse({ ...edit, versions: [] }).success).toBe(false);
     expect(storyboardEditSchema.safeParse({ ...edit, id: 'q3-review-1a2b3c' }).success).toBe(false);
   });

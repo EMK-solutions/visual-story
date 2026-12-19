@@ -28,6 +28,7 @@ const MAX_SLUG_LENGTH = 40;
 const RENAME_WAITS_MS = [30, 100, 250];
 
 export type StoryboardWrite<T> = { kind: 'ok'; value: T } | { kind: 'missing' } | { kind: 'unknown-version' };
+type UpdateResult = Exclude<StoryboardWrite<StoryboardDoc>, { kind: 'unknown-version' }>;
 /** A new version is refused when the storyboard already holds `MAX_VERSIONS`. */
 export type AddVersionResult = StoryboardWrite<{ doc: StoryboardDoc; version: StoryboardVersion }> | { kind: 'full' };
 
@@ -170,13 +171,26 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
   throw new Error('No free storyboard id');
 }
 
-export function updateStoryboard(id: string, edit: StoryboardEdit, now: Date = new Date()): Promise<StoryboardWrite<StoryboardDoc>> {
+/** Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. */
+export function updateStoryboard(id: string, edit: StoryboardEdit, now: Date = new Date()): Promise<UpdateResult> {
+  if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
+  return inQueue(id, async (): Promise<UpdateResult> => {
+    const doc = await readDoc(id);
+    if (!doc) return { kind: 'missing' };
+    const next: StoryboardDoc = { ...doc, ...edit, updatedAt: now.toISOString() };
+    await writeDoc(id, next);
+    return { kind: 'ok', value: next };
+  });
+}
+
+/** *Restore*: makes an earlier version the current one. Unknown version: `unknown-version`. */
+export function restoreVersion(id: string, versionId: string, now: Date = new Date()): Promise<StoryboardWrite<StoryboardDoc>> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   return inQueue(id, async (): Promise<StoryboardWrite<StoryboardDoc>> => {
     const doc = await readDoc(id);
     if (!doc) return { kind: 'missing' };
-    if (edit.currentVersionId !== null && !doc.versions.some((version) => version.id === edit.currentVersionId)) return { kind: 'unknown-version' };
-    const next: StoryboardDoc = { ...doc, ...edit, updatedAt: now.toISOString() };
+    if (!doc.versions.some((version) => version.id === versionId)) return { kind: 'unknown-version' };
+    const next: StoryboardDoc = { ...doc, currentVersionId: versionId, updatedAt: now.toISOString() };
     await writeDoc(id, next);
     return { kind: 'ok', value: next };
   });
