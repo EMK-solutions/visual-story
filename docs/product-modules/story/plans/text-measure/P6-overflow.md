@@ -531,7 +531,7 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 - Commit: `feat(story): titles and labels shrink to a floor, then are cut and faulted (TM P6.4)`
 - Parallel: no
 
-### [ ] P6.5 The stage clamps cut texts
+### [x] P6.5 The stage clamps cut texts
 
 - Files:
   - `apps/story/src/components/SlotFace.tsx` (change): D7 (body clamp from `bodyLines(height)`, two-line title/caption and statement clamp at 2, none with a halo).
@@ -659,6 +659,13 @@ Measured by the tests of P6.2b (estimate unless said; before = P6.2's commit `4c
 ## Preview notes
 
 <!-- what was checked in the browser, per step that changes drawing (P6.5, P6.8, P6.9) -->
+
+**P6.5** (dev server of this worktree on port 3011):
+
+- `/lab/drift`, the twelve stories, Inter and Lora: 0 overflowing texts in both layouts; boxes changed 15 of 343 (Inter) and 17 of 343 (Lora), and *Launch review*'s mean slack 393.5 / 394.8 (Inter) and 407.7 / 401.6 (Lora), as P5 recorded. A first try with the clamp exactly as D7 wrote it (`overflow: hidden` on the two-line span, no room) made *Launch review*'s three two-line note titles overflow again by 2.0 px (Inter): the span clipped the descenders of their second line, which P5 had found reach 2 px (Inter) or 5 px (Lora) below the two line boxes. So a two-line clamp gets room for them (`padding: 0.12em 0`, the title's descenders) and takes it back with `margin: -0.12em 0`, so its lines stay where they were (implementation deviation from D7; `slot-face-text.test.ts`'s case "balances a title of two lines, without padding" changes with it).
+- Player, *Launch review, v3 by hand*, frame 2: the note title "Team leads who present the same update every week" whole on two lines, `-webkit-line-clamp: 2`, `scrollHeight` 177 = `clientHeight` 177. With longer words put into that span by hand in the page (DevTools only, no source change), it shows two lines ending "and every…".
+- Gallery, *Steps in order* (`d-gpt-6.2-sol`, 20 bodies): every body clamped to the lines its box holds (1), none cut; a body given longer words by hand in the page shows "Each region sent its…".
+- No console errors.
 
 ## Risks and edge cases
 
