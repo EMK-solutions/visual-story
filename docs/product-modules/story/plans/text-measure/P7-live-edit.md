@@ -377,7 +377,7 @@ Components (`apps/story/src/components/lab/drift/`):
 - Commit: `feat(story): the text fields of an answer, and edits written into it (TM P7.1)`
 - Parallel: no
 
-### [ ] P7.2 Local edits: storage and hooks
+### [x] P7.2 Local edits: storage and hooks
 
 - Files:
   - `apps/story/src/lib/text-edits/edit-store.ts` (create, under 150 lines): D3 (types, constants, notices, `editsStorageKey`, `browserStorage`, `readEdits`, `writeEdits`, `splitEdits`, `parsedEdit`; the Zod schema).
