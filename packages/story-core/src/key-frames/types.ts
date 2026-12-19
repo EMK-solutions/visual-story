@@ -12,7 +12,8 @@ export const HINT_MOVES = ['cut', 'fade', 'move', 'build', 'zoom-in', 'zoom-out'
 export type HintMove = (typeof HINT_MOVES)[number];
 /** Lower case letters and digits, words joined by `-`, at most 40. */
 export const KEY_VISUAL_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
-export const KEY_FRAME_LIMITS = { keyVisuals: 12, name: 60, role: 160, hintText: 240, keeps: 30, moves: 3 } as const;
+/** `id`: the longest id of a key frame, an element or a scene (the studio keeps approvals and notes by these ids). */
+export const KEY_FRAME_LIMITS = { keyVisuals: 12, name: 60, role: 160, hintText: 240, keeps: 30, moves: 3, id: 120 } as const;
 /** The camera words: at most one in a hint. */
 export const CAMERA_MOVES: readonly HintMove[] = ['zoom-in', 'zoom-out', 'pan'];
 
@@ -22,7 +23,7 @@ export const keyFrameHintSchema = z.strictObject({
   /** 1 to 3 words that together say how the story gets into the frame, each once (product owner, 2026-12-19: not limited to one word). */
   moves: z.array(z.enum(HINT_MOVES)).min(1).max(KEY_FRAME_LIMITS.moves).refine(unique, 'lists a word twice'),
   text: z.string().trim().min(1).max(KEY_FRAME_LIMITS.hintText),
-  keeps: z.array(z.string().min(1).max(120)).max(KEY_FRAME_LIMITS.keeps).refine(unique, 'lists an id twice').default([]),
+  keeps: z.array(z.string().min(1).max(KEY_FRAME_LIMITS.id)).max(KEY_FRAME_LIMITS.keeps).refine(unique, 'lists an id twice').default([]),
 });
 /** `{ moves, text, keeps }`, `keeps` `[]` when left out. */
 export type KeyFrameHint = z.output<typeof keyFrameHintSchema>;
@@ -46,7 +47,7 @@ export const keyVisualSchema = z.strictObject({
   id: z.string().regex(KEY_VISUAL_ID),
   name: z.string().trim().min(1).max(KEY_FRAME_LIMITS.name),
   role: z.string().trim().min(1).max(KEY_FRAME_LIMITS.role),
-  elementId: z.string().min(1).max(120),
+  elementId: z.string().min(1).max(KEY_FRAME_LIMITS.id),
 });
 /** An element that recurs across the key frames: its id in `keyVisuals`, a short name, what it stands for, the element. */
 export type KeyVisual = z.output<typeof keyVisualSchema>;

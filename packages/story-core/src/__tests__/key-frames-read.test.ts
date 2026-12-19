@@ -121,6 +121,29 @@ describe('readKeyFramesAnswer: the snapshots', () => {
   });
 });
 
+describe('readKeyFramesAnswer: the length of ids', () => {
+  const long = (length: number): string => 'a'.repeat(length);
+
+  it('stops on a key frame, an element or a scene id of more than 120 characters', () => {
+    const answer = goodAnswer();
+    snapshotsOf(answer)[0].id = long(121);
+    (answer.elements as Json[])[2].id = long(130);
+    (answer.scenes as Json[])[0].id = long(200);
+    const read = readKeyFramesAnswer(answer);
+    expect(read.faults).toContain(`Key frame "${long(40)}…" has an id of 121 characters: an id has at most 120.`);
+    expect(read.faults).toContain(`Element "${long(40)}…" has an id of 130 characters: an id has at most 120.`);
+    expect(read.faults).toContain(`Scene "${long(40)}…" has an id of 200 characters: an id has at most 120.`);
+    expect(read.canAssemble).toBe(false);
+  });
+
+  it('takes ids of 120 characters', () => {
+    const answer = goodAnswer();
+    (answer.elements as Json[])[2].id = long(120);
+    expect(faultsOf(answer).filter((fault) => fault.includes('an id has at most'))).toEqual([]);
+    expect(readKeyFramesAnswer(answer).canAssemble).toBe(true);
+  });
+});
+
 describe('readKeyFramesAnswer: the beats', () => {
   const beatsOf = (answer: Json, scene: number): Json[] => ((answer.scenes as Json[])[scene].beats as Json[]);
 

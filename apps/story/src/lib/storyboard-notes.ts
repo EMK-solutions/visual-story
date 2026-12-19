@@ -48,11 +48,11 @@ export function noteAt(notes: readonly StoryboardNote[], versionId: string, plac
 
 /**
  * Sets one place's note on one version: replaces text and `at` (id kept), adds it at the end, or removes it when the
- * text is blank after trim. Text stored as typed. Never changes the input.
+ * text is blank after trim. Text stored as typed. Never changes the input; the same array when blank text meets no note.
  */
 export function withNote(notes: readonly StoryboardNote[], versionId: string, place: NotePlace, text: string, now: Date): StoryboardNote[] {
   const index = notes.findIndex((note) => isAt(note, versionId, place));
-  if (text.trim() === '') return index === -1 ? [...notes] : notes.filter((_, at) => at !== index);
+  if (text.trim() === '') return index === -1 ? (notes as StoryboardNote[]) : notes.filter((_, at) => at !== index);
   const at = now.toISOString();
   if (index !== -1) return notes.map((note, position) => (position === index ? { ...note, text, at } : note));
   const target = targetOf(place);

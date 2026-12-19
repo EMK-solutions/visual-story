@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '@visual-flow/story-core';
-import { newStoryboard, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { newStoryboard, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { runFromDoc, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
-import { checkUpdateAnswer, newUpdateVersionOf, planUpdate, updateMessages, updatePromptRecord, updateText, type UpdatePlan } from '../storyboard-update';
+import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, updateMessages, updatePromptRecord, updateText, type UpdatePlan } from '../storyboard-update';
 
 type Json = Record<string, unknown>;
 
@@ -142,10 +142,46 @@ describe('checkUpdateAnswer', () => {
     expect(faults.some((fault) => fault.startsWith('Key frame "p2" (1.2) is fixed (approved) but changed: "parcel" looks different'))).toBe(true);
   });
 
-  it('keeps an answer that is the base again, with the "Nothing changed" fault', () => {
+  it('builds nothing from an answer that is the base again, with the "Nothing changed" fault', () => {
     const { value, faults } = checkUpdateAnswer(planOf(), PARCEL);
-    expect(value).not.toBeNull();
+    expect(value).toBeNull();
     expect(faults).toEqual(['Nothing changed. Carry out each note, or list it in "notApplied" with the reason.']);
+  });
+
+  it('builds nothing from the base again with every note listed, and says why', () => {
+    const listed = [
+      { note: 'N1', partly: false, reason: 'A truck does not fit.' },
+      { note: 'N2', partly: false, reason: 'Approved.' },
+    ];
+    const { value, faults } = checkUpdateAnswer(planOf(), JSON.stringify({ ...parcel.answer, notApplied: listed }));
+    expect(value).toBeNull();
+    expect(faults).toEqual([NOTHING_TO_KEEP]);
+  });
+
+  it('keeps a note the model ignored without listing it as not applied, with the reason code gives', () => {
+    const doc = parcelDoc();
+    const notes = withNote(doc.notes.filter((one) => one.target !== 'parcel'), 'v1', { scope: 'frame', target: 'p4' }, 'Show the figure larger.', NOW);
+    const { value, faults } = checkUpdateAnswer(planOf({ ...doc, notes }), JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.answer, notApplied: [] }));
+    expect(faults).toEqual([
+      'Note N2 on key frame "p4" (2.2) is not carried out: the frame came back the same. Carry it out, or list N2 in "notApplied" with the reason.',
+    ]);
+    expect(value?.notApplied).toEqual([{ note: 'N2', partly: false, reason: NO_REASON }]);
+  });
+
+  it('counts the palette of a tone seen in a fixed frame only when the theme is the model\'s', () => {
+    const palette = { primary: '#2563eb', accent: '#f59e0b' };
+    const base = { version: versionOf(), answer: JSON.stringify({ ...parcel.answer, palette }) };
+    const answer = JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.answer, palette: { ...palette, accent: '#22c55e' } });
+    const planWith = (doc: StoryboardDoc): UpdatePlan => {
+      const planned = planUpdate(doc, runOf(doc), 'v1', base);
+      if (!planned.ok) throw new Error(planned.error);
+      return planned.plan;
+    };
+    const byModel = parcelDoc();
+    const model = checkUpdateAnswer(planWith({ ...byModel, settings: { ...byModel.settings, themeId: THEME_CHOICE_MODEL } }), answer);
+    expect(model.value).toBeNull();
+    expect(model.faults.some((fault) => fault.startsWith('Key frame "p2" (1.2) is fixed (approved) but changed: "parcel" looks different'))).toBe(true);
+    expect(checkUpdateAnswer(planWith(parcelDoc()), answer).value).not.toBeNull();
   });
 
   it('builds nothing from an answer that is not JSON', () => {

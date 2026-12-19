@@ -178,4 +178,20 @@ describe('notes and approvals at step 4', () => {
     expect(body.notes).toEqual([expect.objectContaining({ scope: 'frame', target: 'p2', versionId: 'v1', text: 'Bigger' })]);
     expect('currentVersionId' in body).toBe(false);
   }, 15_000);
+
+  it('sends nothing for blank text in an empty note box', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    const api = fakeApi({
+      [GET]: () => jsonResponse({ doc: parcelDoc() }),
+      [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+      [`${GET}/versions/v1`]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+      [PUT]: (init) => jsonResponse({ doc: { ...parcelDoc(), ...(JSON.parse(String(init?.body)) as object) } }),
+    });
+    const user = userEvent.setup();
+    show(DOC_ID, 4);
+    await user.type(await screen.findByRole('textbox', { name: 'Note on the story' }), '   ');
+    await new Promise((resolve) => setTimeout(resolve, 1_200));
+    expect(api.calls.filter((call) => call.method === 'PUT')).toHaveLength(0);
+    expect(screen.queryByText('Saving…')).toBeNull();
+  }, 15_000);
 });

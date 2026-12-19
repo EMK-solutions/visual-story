@@ -36,8 +36,9 @@ function Comparison({ left, right }: { left: CompareSide; right: CompareSide }) 
       <p className="text-sm text-slate-700">{comparison.summary}</p>
       {comparison.keyVisualLines.length > 0 && (
         <ul aria-label="Compared key visuals" className="space-y-0.5 text-sm text-slate-700">
-          {comparison.keyVisualLines.map((line) => (
-            <li key={line}>{line}</li>
+          {comparison.keyVisualLines.map((line, index) => (
+            // Two lines can read alike (two elements with the same name).
+            <li key={index}>{line}</li>
           ))}
         </ul>
       )}

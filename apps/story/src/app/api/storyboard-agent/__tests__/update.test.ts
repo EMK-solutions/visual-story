@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, type ChatMessage } from '@visual-flow/story-core';
 import { retryNote } from '@/lib/server/agent-fields';
-import { newStoryboard, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { GET, POST } from '../route';
 
@@ -71,7 +71,12 @@ const json = async (body: unknown) => {
   return { status: response.status, data: (await response.json()) as Json };
 };
 const answers = (...given: string[]) => ({ ...UPDATE_BODY, run: 'answers', answers: given, source: 'claude-opus-5-5' });
-const savedOk = () => store.addVersion.mockResolvedValue({ kind: 'ok', value: { doc: { id: ID }, version: { id: 'v2' } } });
+/** The store keeps the version; the record is checked against the version schema first, as the store does. */
+const savedOk = () =>
+  store.addVersion.mockImplementation(async (_id: string, version: unknown) => {
+    newVersionSchema.parse(version);
+    return { kind: 'ok', value: { doc: { id: ID }, version: { id: 'v2' } } };
+  });
 
 beforeEach(() => {
   vi.stubEnv('NODE_ENV', 'development');
@@ -117,6 +122,29 @@ describe('POST /api/storyboard-agent, mode update', () => {
     const attempts = data.attempts as Array<{ faults: string[] }>;
     expect(attempts).toHaveLength(3);
     expect(attempts.at(-1)?.faults.some((fault) => fault.startsWith('Key frame "p2" (1.2) is fixed (approved) but changed'))).toBe(true);
+    expect(store.addVersion).not.toHaveBeenCalled();
+  });
+
+  it('keeps a note that three answers ignored without listing it as not applied, with the reason code gives', async () => {
+    savedOk();
+    const notes = withNote([], 'v1', N1, 'Show a truck instead of the house.', NOW);
+    store.readStoryboard.mockResolvedValue(parcelDoc({ notes: withNote(notes, 'v1', { scope: 'frame', target: 'p4' }, 'Show the figure larger.', NOW) }));
+    const ignoring = JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.answer, notApplied: [] });
+    const { status, data } = await json(answers(ignoring, ignoring, ignoring));
+    expect(status).toBe(200);
+    expect((data.attempts as unknown[]).length).toBe(3);
+    const n2 = { noteId: noteId('v1', { scope: 'frame', target: 'p4' }), partly: false, reason: 'Not carried out, and the model gave no reason.' };
+    expect(data.notApplied).toEqual([n2]);
+    const [, version] = store.addVersion.mock.calls[0] as [string, Json & { update: Json }];
+    expect(version.update.notApplied).toEqual([n2]);
+  });
+
+  it('keeps nothing from an answer that changed nothing', async () => {
+    savedOk();
+    const { status, data } = await json(answers(PARCEL, GREEN, GREEN));
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ ok: false, saved: null, projectAttempt: null });
+    expect((data.attempts as Array<{ faults: string[] }>)[0]?.faults).toEqual(['Nothing changed. Carry out each note, or list it in "notApplied" with the reason.']);
     expect(store.addVersion).not.toHaveBeenCalled();
   });
 

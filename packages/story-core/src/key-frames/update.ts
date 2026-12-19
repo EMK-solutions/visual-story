@@ -117,17 +117,20 @@ function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<st
   return `key visual "${target}" (${visual.name}, element "${visual.elementId}", ${seen})`;
 }
 
+/** Your own icons and the palette are drawn once for the whole storyboard. */
+const SHARED_LINE = '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.';
+
 function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): string[] {
   const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
   const frameLine =
     frames.length === 0
       ? '- Key frames: none.'
-      : `- Key frames: ${frames.join(', ')}. Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.`;
+      : `- Key frames: ${frames.join(', ')}. Same id, the same elements in the same places and sizes and in the same order in "elements", the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.`;
   const visualLine =
     fixed.keyVisuals.length === 0
       ? '- Key visuals: none.'
       : `- Key visuals: ${fixed.keyVisuals.join(', ')}. Same id, name, role and element, and the element looks the same.`;
-  return [frameLine, visualLine];
+  return [frameLine, visualLine, SHARED_LINE];
 }
 
 const HOW_TO = [
@@ -223,15 +226,27 @@ function untouchedNote(base: KeyFramesSide, note: UpdateNote, isSame: (frameId: 
   return null;
 }
 
-/** Notes neither carried out nor listed, and "nothing changed" (Decision 6). */
-export function updateNoteFaults(base: KeyFramesSide, comparison: KeyFramesComparison, request: UpdateRequest, notApplied: readonly NotAppliedNote[]): string[] {
-  const changed = comparison.frames.some((frame) => frame.change !== 'same') || comparison.keyVisuals.some((visual) => visual.change !== 'same');
-  if (!changed && notApplied.length === 0) return ['Nothing changed. Carry out each note, or list it in "notApplied" with the reason.'];
+/** Some frame changed, is new or gone, or some key visual is not the same. */
+export function keyFramesChanged(comparison: KeyFramesComparison): boolean {
+  return comparison.frames.some((frame) => frame.change !== 'same') || comparison.keyVisuals.some((visual) => visual.change !== 'same');
+}
+
+const NOTHING_CHANGED = 'Nothing changed. Carry out each note, or list it in "notApplied" with the reason.';
+
+/** Notes neither carried out nor listed: their faults and their handles (in note order); only "nothing changed" when nothing changed and nothing is listed (Decision 6). */
+export function ignoredNotes(base: KeyFramesSide, comparison: KeyFramesComparison, request: UpdateRequest, notApplied: readonly NotAppliedNote[]): { faults: string[]; handles: string[] } {
+  if (!keyFramesChanged(comparison) && notApplied.length === 0) return { faults: [NOTHING_CHANGED], handles: [] };
   const listed = new Set(notApplied.map((entry) => entry.note));
   const isSame = (frameId: string): boolean => comparison.frames.find((frame) => frame.frameId === frameId)?.change === 'same';
   const visualSame = (id: string): boolean => comparison.keyVisuals.find((visual) => visual.id === id)?.change === 'same';
-  return request.notes
+  const ignored = request.notes
     .filter((note) => !listed.has(note.handle))
-    .map((note) => untouchedNote(base, note, isSame, visualSame))
-    .filter((fault): fault is string => fault !== null);
+    .map((note) => ({ handle: note.handle, fault: untouchedNote(base, note, isSame, visualSame) }))
+    .filter((entry): entry is { handle: string; fault: string } => entry.fault !== null);
+  return { faults: ignored.map((entry) => entry.fault), handles: ignored.map((entry) => entry.handle) };
+}
+
+/** Notes neither carried out nor listed, and "nothing changed" (Decision 6): the faults of `ignoredNotes`. */
+export function updateNoteFaults(base: KeyFramesSide, comparison: KeyFramesComparison, request: UpdateRequest, notApplied: readonly NotAppliedNote[]): string[] {
+  return ignoredNotes(base, comparison, request, notApplied).faults;
 }

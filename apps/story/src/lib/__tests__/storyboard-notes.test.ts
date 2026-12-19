@@ -89,6 +89,12 @@ describe('withNote, noteAt and notesOf', () => {
     expect(noteAt(removed, 'v1', P2)).toBeUndefined();
   });
 
+  it('gives the same array for blank text where there is no note', () => {
+    const notes = withNote([], 'v1', P2, 'One', NOW);
+    expect(withNote(notes, 'v1', { scope: 'story' }, '  ', LATER)).toBe(notes);
+    expect(withNote(notes, 'v2', P2, '', LATER)).toBe(notes);
+  });
+
   it('never changes its input', () => {
     const notes = withNote([], 'v1', P2, 'One', NOW);
     const copy = structuredClone(notes);

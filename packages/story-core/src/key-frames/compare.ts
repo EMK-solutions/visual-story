@@ -1,4 +1,4 @@
-import type { Camera, Element, ElementState, Project, Snapshot } from '../types';
+import { TONE_ROLES, type Camera, type Element, type ElementState, type Project, type Snapshot, type ToneRole } from '../types';
 import { SEEN_OPACITY, type KeyFramesSheet } from './sheet';
 
 /**
@@ -31,9 +31,11 @@ export type FrameDifference =
   | { kind: 'shown'; elementId: string }
   /** Seen before, not now. */
   | { kind: 'hidden'; elementId: string }
+  /** The elements seen in it lie on one another in another order (their order in `story.elements` breaks ties of depth). */
+  | { kind: 'order' }
   /** Place, size or another state field. */
   | { kind: 'state'; elementId: string }
-  /** Its record: content, tone, look, … */
+  /** Its record: content, tone, look, …, the drawing of a `custom:` icon it uses, and with `palette` the colours of its tones. */
   | { kind: 'element'; elementId: string };
 
 export interface FrameChange {
@@ -73,11 +75,46 @@ function stableJson(value: unknown): string {
   return JSON.stringify(value) ?? 'undefined';
 }
 
-/** An element's record as compared: everything but its id and `focusSnapshotId`. */
-function recordText(element: Element | undefined): string | null {
+/**
+ * What else counts as part of an element's look. The drawing of a `custom:` icon it uses (`project.assets.icons`) always
+ * does: one drawing is shared by every key frame.
+ */
+export interface CompareOptions {
+  /** The palette is the model's (theme "Let the model choose"): the colours (`project.theme.palette`) of the tones an element uses count as part of it. Omitted: false. */
+  palette?: boolean;
+}
+
+const CUSTOM_ICON = /^custom:(.+)$/;
+const isToneRole = (value: unknown): value is ToneRole => typeof value === 'string' && (TONE_ROLES as readonly string[]).includes(value);
+
+/** Every `[key, value]` of a value, at any depth, in written order. */
+function entriesDeep(value: unknown, found: Array<[string, unknown]> = []): Array<[string, unknown]> {
+  if (Array.isArray(value)) value.forEach((inner) => entriesDeep(inner, found));
+  else if (typeof value === 'object' && value !== null) {
+    for (const [key, inner] of Object.entries(value)) {
+      found.push([key, inner]);
+      entriesDeep(inner, found);
+    }
+  }
+  return found;
+}
+
+/** The `custom:` icons a record names and the tone roles it uses, sorted, each once. */
+function usesOf(record: unknown): { icons: string[]; tones: ToneRole[] } {
+  const entries = entriesDeep(record);
+  const icons = entries.map(([, value]) => (typeof value === 'string' ? CUSTOM_ICON.exec(value)?.[1] : undefined)).filter((name): name is string => name !== undefined);
+  const tones = entries.filter(([key, value]) => key === 'tone' && isToneRole(value)).map(([, value]) => value as ToneRole);
+  return { icons: [...new Set(icons)].sort(), tones: [...new Set(tones)].sort() };
+}
+
+/** An element's record as compared: everything but its id and `focusSnapshotId`, with the drawings of its own icons and, with `palette`, its tones' colours. */
+function recordText(project: Project, element: Element | undefined, options: CompareOptions): string | null {
   if (element === undefined) return null;
   const { id: _id, focusSnapshotId: _focus, ...record } = element;
-  return stableJson(record);
+  const uses = usesOf(record);
+  const icons = Object.fromEntries(uses.icons.map((name) => [name, project.assets?.icons?.[name] ?? null]));
+  const palette = options.palette === true ? Object.fromEntries(uses.tones.map((tone) => [tone, project.theme?.palette[tone] ?? null])) : {};
+  return stableJson({ record, icons, palette });
 }
 
 const elementOf = (project: Project, id: string): Element | undefined => project.story.elements.find((element) => element.id === id);
@@ -85,7 +122,8 @@ const snapshotOf = (project: Project, id: string): Snapshot | undefined => proje
 const isSeen = (state: ElementState | undefined): state is ElementState => state !== undefined && state.opacity > SEEN_OPACITY;
 
 /** The same record on both sides (both missing counts as the same). */
-const sameRecord = (before: Project, after: Project, id: string): boolean => recordText(elementOf(before, id)) === recordText(elementOf(after, id));
+const sameRecord = (before: Project, after: Project, id: string, options: CompareOptions): boolean =>
+  recordText(before, elementOf(before, id), options) === recordText(after, elementOf(after, id), options);
 
 /** `1.2` per snapshot id: scene number in row order of first appearance, frame number in its scene, both from 1. */
 export function frameLabels(sheet: Pick<KeyFramesSheet, 'rows'>): Map<string, string> {
@@ -134,7 +172,8 @@ function sameCamera(a: Camera, b: Camera): boolean {
 const sameList = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((id, index) => id === b[index]);
 
 /** The differences of one element in one frame, in the order shown, hidden, state, element. */
-function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, beforeStill: Snapshot, afterStill: Snapshot, elementId: string): FrameDifference[] {
+function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills: { was: Snapshot; is: Snapshot }, elementId: string, options: CompareOptions): FrameDifference[] {
+  const { was: beforeStill, is: afterStill } = stills;
   const was = beforeStill.states[elementId];
   const is = afterStill.states[elementId];
   if (!isSeen(was) && !isSeen(is)) return [];
@@ -143,12 +182,19 @@ function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, beforeS
   const differences: FrameDifference[] = [];
   const isChild = elementOf(before.project, elementId)?.parentId !== undefined;
   if (!sameState(was, is, isChild)) differences.push({ kind: 'state', elementId });
-  if (!sameRecord(before.project, after.project, elementId)) differences.push({ kind: 'element', elementId });
+  if (!sameRecord(before.project, after.project, elementId, options)) differences.push({ kind: 'element', elementId });
   return differences;
 }
 
-/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. Order: segments, camera, then per element id (sorted) shown, hidden, state, element. */
-export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string): FrameDifference[] {
+/** The elements seen in both stills, in the order of `story.elements` of one side. */
+const seenInOrder = (project: Project, stills: { was: Snapshot; is: Snapshot }): string[] =>
+  project.story.elements.map((element) => element.id).filter((id) => isSeen(stills.was.states[id]) && isSeen(stills.is.states[id]));
+
+/** The elements seen on both sides lie on one another in the same order: their order in `story.elements` breaks ties of depth on the stage. */
+const sameOrder = (before: Project, after: Project, stills: { was: Snapshot; is: Snapshot }): boolean => sameList(seenInOrder(before, stills), seenInOrder(after, stills));
+
+/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. Order: segments, camera, order, then per element id (sorted) shown, hidden, state, element. */
+export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string, options: CompareOptions = {}): FrameDifference[] {
   const beforeRow = before.sheet.rows.find((row) => row.snapshotId === frameId);
   const afterRow = after.sheet.rows.find((row) => row.snapshotId === frameId);
   const beforeStill = snapshotOf(before.project, frameId);
@@ -159,28 +205,30 @@ export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, fr
   if (!sameList(beforeSegments, afterRow.segmentIds)) differences.push({ kind: 'segments', before: [...beforeSegments], after: [...afterRow.segmentIds] });
   if (beforeStill === undefined) return [...differences, { kind: 'camera' }];
   if (!sameCamera(cameraOf(before.project, beforeStill), cameraOf(after.project, afterStill))) differences.push({ kind: 'camera' });
+  const stills = { was: beforeStill, is: afterStill };
+  if (!sameOrder(before.project, after.project, stills)) differences.push({ kind: 'order' });
   const ids = [...new Set([...Object.keys(beforeStill.states), ...Object.keys(afterStill.states)])].sort();
-  for (const id of ids) differences.push(...elementDifferences(before, after, beforeStill, afterStill, id));
+  for (const id of ids) differences.push(...elementDifferences(before, after, stills, id, options));
   return differences;
 }
 
 /** A key visual is the same when `after` has it with the same name, role and element, and that element's record is equal. */
-function keyVisualChange(before: KeyFramesSide, after: KeyFramesSide, id: string): ChangeKind {
+function keyVisualChange(before: KeyFramesSide, after: KeyFramesSide, id: string, options: CompareOptions): ChangeKind {
   const was = before.sheet.keyVisuals.find((visual) => visual.id === id);
   const is = after.sheet.keyVisuals.find((visual) => visual.id === id);
   if (was === undefined) return is === undefined ? 'gone' : 'new';
   if (is === undefined) return 'gone';
   const sameEntry = was.name === is.name && was.role === is.role && was.elementId === is.elementId;
-  return sameEntry && sameRecord(before.project, after.project, was.elementId) ? 'same' : 'changed';
+  return sameEntry && sameRecord(before.project, after.project, was.elementId, options) ? 'same' : 'changed';
 }
 
 /** Frames: `after`'s rows in order (same, changed or new), then `before`'s rows that are gone, in their order. Key visuals: `after`'s in order (same, changed, new), then gone ones. */
-export function compareKeyFrames(before: KeyFramesSide, after: KeyFramesSide): KeyFramesComparison {
+export function compareKeyFrames(before: KeyFramesSide, after: KeyFramesSide, options: CompareOptions = {}): KeyFramesComparison {
   const beforeFrames = new Set(before.sheet.rows.map((row) => row.snapshotId));
   const afterFrames = new Set(after.sheet.rows.map((row) => row.snapshotId));
   const kept: FrameChange[] = after.sheet.rows.map(({ snapshotId }) => {
     if (!beforeFrames.has(snapshotId)) return { frameId: snapshotId, change: 'new', differences: [] };
-    const differences = frameDifferences(before, after, snapshotId);
+    const differences = frameDifferences(before, after, snapshotId, options);
     return { frameId: snapshotId, change: differences.length === 0 ? 'same' : 'changed', differences };
   });
   const gone: FrameChange[] = before.sheet.rows
@@ -189,7 +237,7 @@ export function compareKeyFrames(before: KeyFramesSide, after: KeyFramesSide): K
   const beforeVisuals = new Set(before.sheet.keyVisuals.map((visual) => visual.id));
   const afterVisuals = new Set(after.sheet.keyVisuals.map((visual) => visual.id));
   const keyVisuals: KeyVisualChange[] = [
-    ...after.sheet.keyVisuals.map((visual) => ({ id: visual.id, change: beforeVisuals.has(visual.id) ? keyVisualChange(before, after, visual.id) : ('new' as const) })),
+    ...after.sheet.keyVisuals.map((visual) => ({ id: visual.id, change: beforeVisuals.has(visual.id) ? keyVisualChange(before, after, visual.id, options) : ('new' as const) })),
     ...before.sheet.keyVisuals.filter((visual) => !afterVisuals.has(visual.id)).map((visual) => ({ id: visual.id, change: 'gone' as const })),
   ];
   return { frames: [...kept, ...gone], keyVisuals };
@@ -204,6 +252,8 @@ function differencePart(difference: FrameDifference): string {
       return `it covers ${difference.after.join(', ')} instead of ${difference.before.join(', ')}`;
     case 'camera':
       return 'its camera moved';
+    case 'order':
+      return 'its elements lie on one another in another order (keep their order in "elements")';
     case 'shown':
       return `"${difference.elementId}" is new in it`;
     case 'hidden':
@@ -211,12 +261,19 @@ function differencePart(difference: FrameDifference): string {
     case 'state':
       return `"${difference.elementId}" has another place or size`;
     case 'element':
-      return `"${difference.elementId}" looks different (an element looks the same in every key frame: change its look only when it is in no fixed key frame)`;
+      return `"${difference.elementId}" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame)`;
   }
 }
 
-function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, fixed: FixedInput, frameId: string, labels: ReadonlyMap<string, string>): string | null {
-  const differences = frameDifferences(before, after, frameId);
+interface FaultContext {
+  fixed: FixedInput;
+  labels: ReadonlyMap<string, string>;
+  options: CompareOptions;
+}
+
+function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, frameId: string, context: FaultContext): string | null {
+  const { fixed, labels } = context;
+  const differences = frameDifferences(before, after, frameId, context.options);
   if (differences.length === 0) return null;
   const why = fixed.approved.includes(frameId) ? 'approved' : 'no note is about it';
   const head = `Key frame "${frameId}" (${labels.get(frameId) ?? '?'}) is fixed (${why})`;
@@ -224,7 +281,7 @@ function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, fixed: Fix
   return `${head} but changed: ${differences.map(differencePart).join('; ')}. Return it exactly as it was.`;
 }
 
-function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: string): string | null {
+function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: string, options: CompareOptions): string | null {
   const was = before.sheet.keyVisuals.find((visual) => visual.id === id);
   const is = after.sheet.keyVisuals.find((visual) => visual.id === id);
   if (was === undefined) return null;
@@ -232,14 +289,14 @@ function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: st
   if (was.name !== is.name || was.role !== is.role || was.elementId !== is.elementId) {
     return `Key visual "${id}" is fixed (no note names it) but changed: its name, role or element changed. Return it as it was.`;
   }
-  if (sameRecord(before.project, after.project, was.elementId)) return null;
+  if (sameRecord(before.project, after.project, was.elementId, options)) return null;
   return `Key visual "${id}" is fixed (no note names it) but changed: its element "${was.elementId}" looks different. Return it as it was.`;
 }
 
-/** The faults of an answer that changed fixed input, in words for the model; [] when it kept it. */
-export function fixedFrameFaults(before: KeyFramesSide, after: KeyFramesSide, fixed: FixedInput): string[] {
-  const labels = frameLabels(before.sheet);
-  const frames = fixed.frames.map((id) => fixedFrameFault(before, after, fixed, id, labels));
-  const visuals = fixed.keyVisuals.map((id) => fixedKeyVisualFault(before, after, id));
+/** The faults of an answer that changed fixed input, in words for the model; [] when it kept it. `options.palette`: the run's theme is the model's. */
+export function fixedFrameFaults(before: KeyFramesSide, after: KeyFramesSide, fixed: FixedInput, options: CompareOptions = {}): string[] {
+  const context: FaultContext = { fixed, labels: frameLabels(before.sheet), options };
+  const frames = fixed.frames.map((id) => fixedFrameFault(before, after, id, context));
+  const visuals = fixed.keyVisuals.map((id) => fixedKeyVisualFault(before, after, id, options));
   return [...frames, ...visuals].filter((fault): fault is string => fault !== null);
 }

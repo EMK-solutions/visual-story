@@ -25,14 +25,20 @@ export interface StudioWorkspaceProps {
   onClose: () => void;
 }
 
-/** Step 4's actions: notes and approvals go into the local edit (saved by the autosave), *Restore* through its route. */
+/** Step 4's actions: notes and approvals go into the local edit (saved by the autosave), *Restore* through its route. Nothing that changes nothing is sent. */
 function reviewActions(doc: StoryboardDoc, change: StoryboardState['change'], run: CreateRun, restore: ReviewActions['restore']): ReviewActions {
   return {
     notes: doc.notes,
     approvals: doc.approvals,
     scenes: doc.scenes,
-    setNote: (versionId, place, text) => change((edit) => ({ ...edit, notes: withNote(edit.notes, versionId, place, text, new Date()) })),
-    setApproved: (versionId, frameId, approved) => change((edit) => ({ ...edit, approvals: withApproval(edit.approvals, versionId, frameId, approved, new Date()) })),
+    setNote: (versionId, place, text) => {
+      if (withNote(doc.notes, versionId, place, text, new Date()) === doc.notes) return;
+      change((edit) => ({ ...edit, notes: withNote(edit.notes, versionId, place, text, new Date()) }));
+    },
+    setApproved: (versionId, frameId, approved) => {
+      if (withApproval(doc.approvals, versionId, frameId, approved, new Date()) === doc.approvals) return;
+      change((edit) => ({ ...edit, approvals: withApproval(edit.approvals, versionId, frameId, approved, new Date()) }));
+    },
     run,
     restore,
   };
@@ -88,7 +94,8 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
   };
   const restore = async (versionId: string): Promise<void> => {
     adopt(await restoreStoryboardVersion(doc.id, versionId));
-    setViewedVersionId(null);
+    // The restored version is now the current one; a view of another version stays.
+    setViewedVersionId((viewed) => (viewed === versionId ? null : viewed));
   };
   const actions = reviewActions(doc, change, run, restore);
   const shownVersionId = viewedVersionId ?? doc.currentVersionId ?? doc.versions.at(-1)?.id ?? null;

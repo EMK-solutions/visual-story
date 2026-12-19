@@ -1,0 +1,39 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { createElement } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { Project } from '@visual-flow/story-core';
+import { UpdateNotesPanel } from '../UpdateNotesPanel';
+import { sheetOfVersion, storyboardView } from '../storyboard-view';
+import { PARCEL_NOTES, UPDATE_ANSWER, UPDATE_PROJECT, UPDATE_REASON, updateVersion } from './parcel-versions';
+
+/** The reason the route keeps for a note the model ignored without listing it (`NO_REASON` of `storyboard-update.ts`). */
+const NO_REASON = 'Not carried out, and the model gave no reason.';
+const PROJECT = UPDATE_PROJECT as Project;
+const VIEW = storyboardView(PROJECT, sheetOfVersion(PROJECT, UPDATE_ANSWER));
+
+afterEach(cleanup);
+
+describe('UpdateNotesPanel', () => {
+  it('shows a note the model ignored without a reason as not applied, with the reason code gave', () => {
+    const [frameNote, visualNote] = PARCEL_NOTES;
+    const version = updateVersion({
+      update: {
+        notes: PARCEL_NOTES,
+        fixed: { frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] },
+        notApplied: [
+          { noteId: frameNote?.id ?? '', partly: false, reason: NO_REASON },
+          { noteId: visualNote?.id ?? '', partly: false, reason: UPDATE_REASON },
+        ],
+      },
+    });
+    render(createElement(UpdateNotesPanel, { version, view: VIEW }));
+    const panel = screen.getByRole('region', { name: 'Notes of this update' });
+    expect(within(panel).getByText('2 notes sent · 2 not applied')).toBeTruthy();
+    const items = within(panel).getAllByRole('listitem').map((item) => item.textContent);
+    expect(items).toEqual([
+      `Frame 2.1 To the door: “Show a truck instead of the house.”Not applied: ${NO_REASON}`,
+      `Key visual The parcel: “Make the parcel green.”Not applied: ${UPDATE_REASON}`,
+    ]);
+  });
+});

@@ -108,6 +108,7 @@ describe('differenceText', () => {
     [{ kind: 'hidden', elementId: 'house' }, '"house" is gone'],
     [{ kind: 'element', elementId: 'parcel' }, 'The parcel looks different'],
     [{ kind: 'camera' }, 'The view changed'],
+    [{ kind: 'order' }, 'Another thing lies on top'],
     [{ kind: 'segments', before: ['s3'], after: ['s3', 's4'] }, 'Covers other words'],
     [{ kind: 'missing' }, 'Gone'],
   ])('%o → %s', (difference, text) => {

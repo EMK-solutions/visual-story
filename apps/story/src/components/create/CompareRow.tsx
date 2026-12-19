@@ -39,8 +39,9 @@ export function CompareRow({ row, left, right }: CompareRowProps) {
         </p>
         {row.lines.length > 0 && (
           <ul className="space-y-0.5 text-xs text-slate-600">
-            {row.lines.map((line) => (
-              <li key={line}>{line}</li>
+            {row.lines.map((line, index) => (
+              // Two lines can read alike (two elements with the same name).
+              <li key={index}>{line}</li>
             ))}
           </ul>
         )}

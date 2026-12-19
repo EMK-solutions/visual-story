@@ -184,7 +184,7 @@ describe('fixedFrameFaults', () => {
     const after = sideOf({ ...parcel.answer, elements }, parcel.segments);
     const rows = after.sheet.rows.map((row) => (row.snapshotId === 'p2' ? { ...row, segmentIds: ['s2', 's3'] } : row));
     const changed = { ...after, sheet: { ...after.sheet, rows } };
-    const looks = '"parcel" looks different (an element looks the same in every key frame: change its look only when it is in no fixed key frame)';
+    const looks = '"parcel" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame)';
     expect(fixedFrameFaults(PARCEL, changed, fixed(['p2'], ['p2']))).toEqual([
       `Key frame "p2" (1.2) is fixed (approved) but changed: it covers s2, s3 instead of s2; ${looks}. Return it exactly as it was.`,
     ]);
@@ -213,6 +213,62 @@ describe('fixedFrameFaults', () => {
     const elements = (parcel.answer.elements as Json[]).map((element) => (element.id === 'warehouse' ? { ...element, tone: 'accent' } : element));
     expect(fixedFrameFaults(PARCEL, sideOf({ ...parcel.answer, elements }, parcel.segments), fixed([], [], ['warehouse']))).toEqual([
       'Key visual "warehouse" is fixed (no note names it) but changed: its element "warehouse" looks different. Return it as it was.',
+    ]);
+  });
+});
+
+describe('the model\'s own icons, its palette and the order of elements', () => {
+  const BOX = { viewBox: '0 0 24 24', paths: ['M3 7 L12 3 L21 7 L12 11 Z'] };
+  const HOME = { viewBox: '0 0 24 24', paths: ['M3 11 L12 3 L21 11 V21 H3 Z'] };
+  const PALETTE = { primary: '#2563eb', accent: '#f59e0b', positive: '#16a34a' };
+  /** The parcel drawn with the model's own icons (the parcel `custom:box`, the house `custom:home`, seen in p3 only) and palette. */
+  const drawn = (icons: Json = { box: BOX, home: HOME }, palette: Json = PALETTE): Json => ({
+    ...parcel.answer,
+    icons,
+    palette,
+    elements: (parcel.answer.elements as Json[]).map((element) => {
+      if (element.id === 'parcel') return { ...element, content: { kind: 'icon', icon: 'custom:box', shape: 'circle' } };
+      if (element.id === 'house') return { ...element, content: { kind: 'icon', icon: 'custom:home', shape: 'circle' } };
+      return element;
+    }),
+  });
+  const BASE = sideOf(drawn(), parcel.segments);
+  const APPROVED = { frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] };
+  const looks = (id: string, label: string, element: string): string =>
+    `Key frame "${id}" (${label}) is fixed (approved) but changed: "${element}" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame). Return it exactly as it was.`;
+
+  it('faults a redrawn icon of an element seen in an approved frame', () => {
+    const after = sideOf(drawn({ box: { ...BOX, paths: ['M2 2 H22 V22 H2 Z'] }, home: HOME }), parcel.segments);
+    expect(fixedFrameFaults(BASE, after, APPROVED)).toEqual([looks('p2', '1.2', 'parcel')]);
+    expect(frameDifferences(BASE, after, 'p3')).toEqual([{ kind: 'element', elementId: 'parcel' }]);
+  });
+
+  it('lets an icon change that only a noted frame shows', () => {
+    const after = sideOf(drawn({ box: BOX, home: { ...HOME, strokeWidth: 3 } }), parcel.segments);
+    expect(fixedFrameFaults(BASE, after, APPROVED)).toEqual([]);
+    expect(frameDifferences(BASE, after, 'p3')).toEqual([{ kind: 'element', elementId: 'house' }]);
+  });
+
+  it('faults a new colour of a tone seen in a fixed frame when the theme is the model\'s, and not with a preset', () => {
+    const after = sideOf(drawn({ box: BOX, home: HOME }, { ...PALETTE, accent: '#22c55e' }), parcel.segments);
+    expect(fixedFrameFaults(BASE, after, APPROVED, { palette: true })).toEqual([looks('p2', '1.2', 'parcel')]);
+    expect(fixedFrameFaults(BASE, after, APPROVED)).toEqual([]);
+  });
+
+  it('lets a tone change that no fixed frame shows', () => {
+    const after = sideOf(drawn({ box: BOX, home: HOME }, { ...PALETTE, positive: '#0d9488' }), parcel.segments);
+    expect(fixedFrameFaults(BASE, after, APPROVED, { palette: true })).toEqual([]);
+    expect(compareKeyFrames(BASE, after, { palette: true }).frames.map((frame) => frame.change)).toEqual(['same', 'same', 'same', 'changed']);
+  });
+
+  it('names elements of a frame that lie on one another in another order', () => {
+    const elements = parcel.answer.elements as Json[];
+    const swapped = [elements[0], elements[2], elements[1], ...elements.slice(3)];
+    const after = sideOf({ ...parcel.answer, elements: swapped }, parcel.segments);
+    expect(frameDifferences(PARCEL, after, 'p2')).toEqual([{ kind: 'order' }]);
+    expect(frameDifferences(PARCEL, after, 'p1')).toEqual([]);
+    expect(fixedFrameFaults(PARCEL, after, { frames: ['p2'], approved: [], keyVisuals: [] })).toEqual([
+      'Key frame "p2" (1.2) is fixed (no note is about it) but changed: its elements lie on one another in another order (keep their order in "elements"). Return it exactly as it was.',
     ]);
   });
 });

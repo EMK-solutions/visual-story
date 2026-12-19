@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import type { BoardReview } from './board-review';
 import { FrameReview } from './FrameReview';
@@ -29,11 +30,12 @@ export interface FrameRowProps {
 
 /** One key frame of the sheet: the still, the words spoken into it, and the hint into it. */
 export function FrameRow({ project, frame, review }: FrameRowProps) {
+  const titleId = useId();
   return (
     <li data-snapshot-id={frame.snapshotId} className="grid grid-cols-[2fr_2fr_1fr] gap-4 py-3 text-sm text-slate-800">
       <FrameStill project={project} seconds={frame.seconds} label={`Frame ${frame.label} ${frame.title}`} />
       <div className="space-y-1">
-        <p className="font-medium text-slate-900">
+        <p id={titleId} className="font-medium text-slate-900">
           {frame.label} {frame.title}
         </p>
         <p className="text-xs text-slate-500">{segmentRange(frame.segments)}</p>
@@ -47,7 +49,7 @@ export function FrameRow({ project, frame, review }: FrameRowProps) {
       </div>
       <div className="space-y-3">
         <HintColumn frame={frame} />
-        {review && <FrameReview frameId={frame.snapshotId} label={frame.label} review={review} />}
+        {review && <FrameReview frameId={frame.snapshotId} label={frame.label} titleId={titleId} review={review} />}
       </div>
     </li>
   );

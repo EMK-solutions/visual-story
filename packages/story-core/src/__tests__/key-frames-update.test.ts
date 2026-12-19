@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '../fixtures/key-frames';
 import { assembleKeyFrames } from '../key-frames/assemble';
 import { compareKeyFrames, type KeyFramesSide } from '../key-frames/compare';
-import { fixedInputOf, keyFramesUpdateRequest, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
+import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
 
 type Json = Record<string, unknown>;
 
@@ -92,8 +92,9 @@ describe('keyFramesUpdateRequest', () => {
         '- N2 · key visual "parcel" (The parcel, element "parcel", in key frames 1.2, 2.1, 2.2): Make the parcel green.',
         '',
         'Fixed: return these exactly as in your answer above.',
-        '- Key frames: p1 (1.1, approved), p2 (1.2, approved). Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.',
+        '- Key frames: p1 (1.1, approved), p2 (1.2, approved). Same id, the same elements in the same places and sizes and in the same order in "elements", the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.',
         '- Key visuals: warehouse. Same id, name, role and element, and the element looks the same.',
+        '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.',
         '',
         ...HOW_TO_AND_ANSWER,
       ].join('\n'),
@@ -104,7 +105,7 @@ describe('keyFramesUpdateRequest', () => {
     const request = requestOf([note('N1', 'story', undefined, '  Calmer,\n  please. '), note('N2', 'scene', 'delivery', 'Faster.'), note('N3', 'key-visual', 'warehouse'), note('N4', 'key-visual', 'parcel')]);
     const text = keyFramesUpdateRequest(BASE, request, fixedInputOf(SHEET, request));
     expect(text).toContain('- N1 · the whole story: Calmer, please.\n- N2 · scene 2 "On the road" (key frames 2.1, 2.2): Faster.\n');
-    expect(text).toContain('Fixed: return these exactly as in your answer above.\n- Key frames: none.\n- Key visuals: none.\n');
+    expect(text).toContain('Fixed: return these exactly as in your answer above.\n- Key frames: none.\n- Key visuals: none.\n- Your own icons');
   });
 
   it('marks only approved frames as approved', () => {
@@ -179,5 +180,27 @@ describe('updateNoteFaults', () => {
     const elements = (parcel.answer.elements as Json[]).map((element) => (element.id === 'warehouse' ? { ...element, tone: 'accent' } : element));
     const recoloured = sideOf({ ...parcel.answer, elements });
     expect(updateNoteFaults(BASE, compareKeyFrames(BASE, recoloured), requestOf([note('N1', 'key-visual', 'warehouse')]), [])).toEqual([]);
+  });
+});
+
+describe('ignoredNotes and keyFramesChanged', () => {
+  const update = splitUpdateAnswer(FIXTURE_ANSWER, FIXTURE_REQUEST);
+  const UPDATED = sideOf(update.answer);
+
+  it('gives the handles of the notes it faults, in note order', () => {
+    const request = requestOf([note('N1', 'frame', 'p3'), note('N2', 'scene', 'warehouse'), note('N3', 'key-visual', 'warehouse')]);
+    const ignored = ignoredNotes(BASE, compareKeyFrames(BASE, UPDATED), request, []);
+    expect(ignored.handles).toEqual(['N2', 'N3']);
+    expect(ignored.faults).toEqual(updateNoteFaults(BASE, compareKeyFrames(BASE, UPDATED), request, []));
+  });
+
+  it('names no handle for "nothing changed", and none for a listed note', () => {
+    expect(ignoredNotes(BASE, compareKeyFrames(BASE, sideOf(parcel.answer)), FIXTURE_REQUEST, []).handles).toEqual([]);
+    expect(ignoredNotes(BASE, compareKeyFrames(BASE, UPDATED), FIXTURE_REQUEST, update.notApplied)).toEqual({ faults: [], handles: [] });
+  });
+
+  it('tells a changed answer from the base again', () => {
+    expect(keyFramesChanged(compareKeyFrames(BASE, UPDATED))).toBe(true);
+    expect(keyFramesChanged(compareKeyFrames(BASE, sideOf(parcel.answer)))).toBe(false);
   });
 });

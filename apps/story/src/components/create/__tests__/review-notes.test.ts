@@ -107,6 +107,34 @@ describe('notes and approvals of a frame', () => {
   });
 });
 
+describe('a note written over, and the names of the buttons', () => {
+  const frameNote = withNote([], 'v1', { scope: 'frame', target: 'p2' }, 'Bigger', NOW);
+  const visualNote = withNote([], 'v1', { scope: 'key-visual', target: 'parcel' }, 'Green', NOW);
+
+  it('keeps an existing frame note open when its text is cleared, so the new text is the note', async () => {
+    const user = await showSheet({ initialNotes: frameNote });
+    const box = screen.getByRole('textbox', { name: 'Note on frame 1.2' });
+    await user.clear(box);
+    expect(held.notes).toEqual([]);
+    await user.type(screen.getByRole('textbox', { name: 'Note on frame 1.2' }), 'Smaller');
+    expect(held.notes).toEqual([expect.objectContaining({ scope: 'frame', target: 'p2', text: 'Smaller' })]);
+  });
+
+  it('keeps an existing key-visual note open when its text is cleared, so the new text is the note', async () => {
+    const user = await showSheet({ initialNotes: visualNote });
+    await user.clear(screen.getByRole('textbox', { name: 'Note on key visual The parcel' }));
+    await user.type(screen.getByRole('textbox', { name: 'Note on key visual The parcel' }), 'Blue');
+    expect(held.notes).toEqual([expect.objectContaining({ scope: 'key-visual', target: 'parcel', text: 'Blue' })]);
+  });
+
+  it('describes each Approve and Note button by its frame or key visual', async () => {
+    await showSheet();
+    expect(screen.getByRole('button', { name: 'Approve', description: '1.2 A parcel leaves the shelf' })).toBe(approveOf('p2'));
+    expect(screen.getByRole('button', { name: 'Note', description: '2.1 To the door' })).toBe(within(row('p3')).getByRole('button', { name: 'Note' }));
+    expect(screen.getByRole('button', { name: 'Note', description: 'The parcel' })).toBe(within(parcelCard()).getByRole('button', { name: 'Note' }));
+  });
+});
+
 describe('notes on a scene, a key visual and the story', () => {
   it('writes a scene note on the project scene id', async () => {
     const user = await showSheet();

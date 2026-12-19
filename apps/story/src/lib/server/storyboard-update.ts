@@ -3,10 +3,11 @@ import {
   compareKeyFrames,
   fixedFrameFaults,
   fixedInputOf,
+  ignoredNotes,
+  keyFramesChanged,
   keyFramesUpdateRequest,
   parseAnswer,
   splitUpdateAnswer,
-  updateNoteFaults,
   updateRequestFaults,
   withThemePreset,
   type ChatMessage,
@@ -109,9 +110,23 @@ export function updatePromptRecord(plan: UpdatePlan, prompt: StoryboardPrompt): 
   return { guideVersion: prompt.version, system: prompt.system, user };
 }
 
+/** The reason kept for a note the model neither carried out nor listed in `notApplied`. */
+export const NO_REASON = 'Not carried out, and the model gave no reason.';
+/** Why an answer that changed nothing is not kept, when it listed notes in `notApplied` (with none listed, `ignoredNotes` says it). */
+export const NOTHING_TO_KEEP = 'Nothing changed, so there is no update to keep. Carry out the notes that can be carried out.';
+
+/** The model's entries and, for each note it ignored without listing it, one made by code; in note order. */
+function notAppliedWith(plan: UpdatePlan, listed: readonly NotAppliedNote[], ignored: readonly string[]): NotAppliedNote[] {
+  const made: NotAppliedNote[] = ignored.map((note) => ({ note, partly: false, reason: NO_REASON }));
+  const order = (entry: NotAppliedNote): number => plan.request.notes.findIndex((note) => note.handle === entry.note);
+  return [...listed, ...made].sort((a, b) => order(a) - order(b));
+}
+
 /**
  * One updated answer checked: `parseAnswer` → `splitUpdateAnswer` → the author's scenes (stops) and assembly
- * (`checkKeyFramesValue`) → `fixedFrameFaults` (any: nothing built) → `updateNoteFaults`. The value drawn in the theme.
+ * (`checkKeyFramesValue`) → `fixedFrameFaults` (any: nothing built; the palette counts when the theme is the model's)
+ * → `ignoredNotes`. Nothing is built either when nothing changed. A note ignored without a reason is kept as not applied
+ * with `NO_REASON`. The value drawn in the theme.
  */
 export function checkUpdateAnswer(plan: UpdatePlan, answer: string): Checked<UpdateResult> {
   const parsed = parseAnswer(answer);
@@ -121,11 +136,16 @@ export function checkUpdateAnswer(plan: UpdatePlan, answer: string): Checked<Upd
   const checked = checkKeyFramesValue(split.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font });
   if (checked.project === null || checked.sheet === null) return { value: null, faults: [...split.faults, ...checked.faults] };
   const after: KeyFramesSide = { project: checked.project, sheet: checked.sheet };
-  const fixedFaults = fixedFrameFaults(plan.base, after, plan.fixed);
-  const noteFaults = updateNoteFaults(plan.base, compareKeyFrames(plan.base, after), plan.request, split.notApplied);
-  const faults = [...split.faults, ...checked.faults, ...fixedFaults, ...noteFaults];
-  if (fixedFaults.length > 0) return { value: null, faults };
-  const value: UpdateResult = { project: withThemePreset(checked.project, run.theme), sheet: checked.sheet, notApplied: split.notApplied };
+  const options = { palette: run.theme === null };
+  const fixedFaults = fixedFrameFaults(plan.base, after, plan.fixed, options);
+  const comparison = compareKeyFrames(plan.base, after, options);
+  const ignored = ignoredNotes(plan.base, comparison, plan.request, split.notApplied);
+  const isChanged = keyFramesChanged(comparison);
+  const nothingToKeep = !isChanged && split.notApplied.length > 0 ? [NOTHING_TO_KEEP] : [];
+  const faults = [...split.faults, ...checked.faults, ...fixedFaults, ...ignored.faults, ...nothingToKeep];
+  if (fixedFaults.length > 0 || !isChanged) return { value: null, faults };
+  const notApplied = notAppliedWith(plan, split.notApplied, ignored.handles);
+  const value: UpdateResult = { project: withThemePreset(checked.project, run.theme), sheet: checked.sheet, notApplied };
   return { value, faults };
 }
 
