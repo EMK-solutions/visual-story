@@ -300,6 +300,8 @@ export type { LookWeight, StatTextKind, TextKind, TextStyleRow } from './text-st
 export { ESTIMATE_MEASURING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText } from './measure';
 export type { EstimateRule, MeasureStyle, Measuring, TextMeasurer, WrappedText } from './measure';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, stageBackground, stageLook } from './theme';
+export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, contrastRatio, isThemePresetId, themeOfPreset, withThemePreset } from './theme-presets';
+export type { ColourTone, ThemePreset, ThemePresetId } from './theme-presets';
 export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';
 export { storyLines } from './voice/lines';

@@ -47,6 +47,8 @@ An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`,
 
 `Project.theme.font` is an id of the font catalogue (`fonts.ts`; see [text-and-fonts.md](./text-and-fonts.md)). Without it, or with an id the catalogue doesn't know, the story is drawn in Inter. An unknown id is not a validation error: `fontIssues` gives a warning, which `compile-script` prints as `WARNING (font):`.
 
+The Storyboard studio offers six **theme presets** (`theme-presets.ts`): Midnight (today's dark navy stage and default palette), Daylight and Sunset (light stages) and Slate, Ocean and Forest (dark). `withThemePreset(project, id)` sets all eight palette roles and the background, replaces any palette the project had, and keeps the font; `null` (*Let the model choose*) leaves the project, so the answer's palette is used. Tests hold, for every preset: `ink` on `surface` at least 7:1, each colour tone against the background at least 2:1, `primary` against white at least 3:1, five distinct tone colours, and words on the stage (`stageInk`) at least 7:1 against the background.
+
 ## Validation
 
 `validateProject(value)` is the contract for an agent-written project. A Zod schema (`projectSchema`) checks shapes and types, and reference checks then report:
@@ -66,7 +68,7 @@ An element's `tone` is a role: `primary`, `accent`, `neutral`, `surface`, `ink`,
 
 | Kind | Path |
 |------|------|
-| Types | `packages/story-core/src/types.ts` (`ShapeKind`, `ToneRole`, `Theme`, `CustomIcon`), `theme.ts` (default palette and background, `stageLook`), `fonts.ts` (font catalogue, `fontOf`) |
+| Types | `packages/story-core/src/types.ts` (`ShapeKind`, `ToneRole`, `Theme`, `CustomIcon`), `theme.ts` (default palette and background, `stageLook`), `theme-presets.ts` (the six theme presets), `fonts.ts` (font catalogue, `fontOf`) |
 | Validation | `packages/story-core/src/validate.ts`, `validate-maps.ts`, `load.ts` |
 | Renderer | `apps/story/src/components/IconGlyph.tsx`, `theme.ts`, `Stage.tsx`, `SlotFace.tsx`, `app/project-fonts.ts` |
 | Tests | `packages/story-core/src/__tests__/validate.test.ts` |

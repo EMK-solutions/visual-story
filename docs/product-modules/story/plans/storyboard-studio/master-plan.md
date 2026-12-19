@@ -96,7 +96,7 @@ From tools in this space (Gamma, Tome, Pitch, Canva Magic Design, Synthesia, Des
 
 ### P0 — Product doc, ADR, roadmap
 
-- Status: todo
+- Status: done (#77)
 - Phase file: none (docs only)
 - Delivery: branch `feat/storyboard-studio`, plan worktree, PR "docs(story): storyboard studio concept (SB P0)", one commit per step
 - Detail: ready · Review: verify-only · Implementer: lead
@@ -109,7 +109,7 @@ Steps:
 
 ### P1 — Settings, presets and the storyboard document
 
-- Status: todo
+- Status: in progress
 - Phase file: `P1-settings.md`
 - Delivery: branch `feat/storyboard-studio-p1`, PR "feat(story): storyboard settings and presets (SB P1)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -119,7 +119,7 @@ Steps:
 - P1.1 Theme presets in story-core (`theme-presets.ts`: six `Theme`s with palette and background, contrast checked against `stageLook`), exported; tests
 - P1.2 Style and pace presets: extend the existing guide parts (`apps/story/mixed/l0/parts/`, `GUIDE_PARTS` and `composeL0Guide` in `lib/server/mixed-guide.ts`) with a title and one-line description per part and the three new styles (*Explainer*, *Editorial*, *Data story*); `GuideSettings` gains the author's edited text of a part, which replaces the part's file text in `{{STYLE}}` / `{{PACE}}`; the goal goes into `{{AUTHOR}}`; `{{COLOURS}}` is written from the chosen theme (stage dark or light via `stageLook`, the tone names and what they mean), and the fixed "the stage is dark navy" line of `mixed/v3/core.md` follows it; `guideSettingsField` (`lib/server/agent-fields.ts`) accepts the new fields; tests
 - P1.3 `StoryboardDoc` type and zod schema (`apps/story/src/lib/storyboard-doc.ts`): settings (goal, style {presetId, text}, pace {presetId, text}, themeId, font, model), scenes [{id, title, shows, speech}], versions (each with its `generation-input` record), notes; conversion to and from the `# / >` script text (reusing `scenePlan`, `splitSegments`); tests
-- P1.4 Storage: `apps/story/storyboards/` (git-ignored), `lib/server/storyboards.ts` + `app/api/storyboards/` (list, read, write, new version), Zod at the boundary; route tests
+- P1.4 Storage: `apps/story/storyboards/` (git-ignored), `lib/server/storyboards.ts` + `app/api/storyboards/` (list, read, write, new version), and `GET /api/storyboard-presets` (style and pace texts for *Customise*), Zod at the boundary; route tests
 
 ### P2 — Create page: brief, look, scenes
 
@@ -208,6 +208,8 @@ Product owner, 2026-12-19:
 
 <!-- one line per phase event: date, phase, status, commits, PR, review result -->
 - 2026-12-19 · plan approved; worktree `../VisualStory-storyboard-studio`, branch `feat/storyboard-studio` from `origin/dev`
+- 2026-12-19 · P0 done: commits be03fa3, 6836188, 5b93aeb; PR #77 squash-merged (cab72bb) after green CI; review verify-only
+- 2026-12-19 · P1 phase file written; deviations approved by the product owner (presets route, `{{STAGE}}` slot, guide text and hash change, `sceneBlocks`); P1 in progress
 
 ## Verification
 
