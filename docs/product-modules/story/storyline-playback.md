@@ -80,7 +80,7 @@ One limit: when a line was not heard in the recording and its picture is interim
 
 ## Layout switch
 
-A story with frame areas whose spec v3 answer is known (the Frame areas stories, section *Static-slide presets*, the gallery's v3 versions in *Play*) is laid out again in the browser with the real text measurer, and a switch under the stage, *Layout: Stored | Measured here*, picks which layout is drawn (measured by default once the font has loaded); switching keeps the key frame. See [Text and fonts, *Layout in the browser*](./text-and-fonts.md#layout-in-the-browser).
+A story with frame areas whose spec v3 answer is known (the Frame areas stories, section *Static-slide presets*, the gallery's v3 versions in *Play*) is laid out again in the browser with the real text measurer, and a switch under the stage, *Layout: Stored | Measured here*, picks which layout is drawn (measured by default once the font has loaded); switching keeps the key frame. See [Text and fonts, *Layout in the browser*](./text-and-fonts.md#layout-in-the-browser). With local text edits the switch says how many there are; they are drawn only in *Measured here* ([Live text edits](./text-and-fonts.md#live-text-edits)).
 
 ## Playing with a voice
 

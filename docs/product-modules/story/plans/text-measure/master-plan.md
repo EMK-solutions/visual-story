@@ -145,7 +145,7 @@ Steps:
 - P5.7 Browser run of `/lab/measure` and `/lab/drift`, recorded against P4; US-TF-002 done
 
 ### P6 — Heights from content, and overflow
-- Status: in review · Phase file: `P6-overflow.md`
+- Status: done (#78) · Phase file: `P6-overflow.md`
 - Delivery: branch `feat/text-measure-p6`, PR "feat(story): content heights and text overflow (TM P6)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
@@ -171,26 +171,44 @@ Steps:
 - P6.8 A long-text fixture on `/lab/drift`
 - P6.9 Browser run, results and docs
 
-### P7 — Live text edits in the lab
-- Status: todo · Phase file: `P7-live-edit.md`
+### P7 — Live text edits
+- Status: in review · Phase file: `P7-live-edit.md`
 - Delivery: branch `feat/text-measure-p7`, PR "feat(story): live text edits in the lab (TM P7)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P7.1 Edit an element's text in `FrameInspector` (or on the stage). The answer is assembled again in the browser, with a short debounce, and the picture reflows. Edits stay in localStorage, a prototype for M5
-- P7.2 Time a full assembly per edit in the preview (target: under 50 ms for a reference story); preview step before the commit
+- P7.1 story-core `free/text-fields.ts`: the editable text fields of a v3 answer and `withTextEdits`
+- P7.2 Local edits in this browser (localStorage, limits, stale edits) and the edit hooks (200 ms debounce)
+- P7.3 The viewer draws the edits in *Measured here*, with a badge on the layout switch
+- P7.4 The *Texts* part in the player's inspector: edit, "Stored words", "Discard all", faults per element, timing line, drift check after an edit
+- P7.5 A *Time text edits* run on `/lab/drift` (three stories, 20 edits each)
+- P7.6 Browser run in Inter and Lora, results and docs
 
-### P8 — Reflow to other aspect ratios
-- Status: todo · Phase file: `P8-reflow.md`
-- Delivery: branch `feat/text-measure-p8`, PR "feat(story): reflow to other aspect ratios (TM P8)"
+### P8 — Panel size rules
+- Status: todo · Phase file: `P8-panel-size.md`
+- Delivery: branch `feat/text-measure-p8`, PR "feat(story): panel size rules (TM P8)"
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none (rule decided by the product owner, 2026-12-19: the panel's own properties decide whether it can grow; the default is a size the layout gives, not one from its content)
+
+Why: the P7 review found a compact panel sized from its name, which the area then scales down until the name is below readable (*Launch review*, "Audience and partners": 46 px seen). One rule cannot fit all panels; some must keep equal sizes.
+
+Steps (detail in the phase file):
+- P8.1 Size modes per axis on a panel: `fill` (default: the cell or parent the layout gives), `fixed` (a share of its area, never pixels, so P9 can reflow it), `hug` (from its content, up to a maximum, then like fill); `match` so hugging siblings take the largest size. Defaults by role
+- P8.2 Text in a fill or fixed panel: shrink to the readable floor, then cut with "…" and a fault (P6's rule); the compact look follows its panel instead of sizing it. Key frames decide a hugging panel's size; moves animate a change
+- P8.3 The v3 guide (`apps/story/mixed/v3/core.md`): the panel section rewritten so the size rules are clear first and short second; stored answers unchanged under the defaults
+- P8.4 Browser run on the reference stories and the long-texts fixture, results and docs
+
+### P9 — Reflow to other aspect ratios
+- Status: todo · Phase file: `P9-reflow.md`
+- Delivery: branch `feat/text-measure-p9`, PR "feat(story): reflow to other aspect ratios (TM P9)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
   1. Which ratios. Options: A 16:9, 9:16, 1:1, 4:5; B 16:9 and 9:16 only. Recommended: A
 
 Steps:
-- P8.1 Assembly for a given frame (`Project.frame`): areas are laid out again in the new view, cameras are scaled to it, free pictures are scaled and get a fault when they no longer fit
-- P8.2 Player switch for the ratio, and a contact sheet of the reference stories in each ratio
+- P9.1 Assembly for a given frame (`Project.frame`): areas are laid out again in the new view, cameras are scaled to it, free pictures are scaled and get a fault when they no longer fit
+- P9.2 Player switch for the ratio, and a contact sheet of the reference stories in each ratio
 
 ## Roadmap (not in this plan)
 
@@ -204,7 +222,7 @@ Steps:
 ## Verification
 
 - `pnpm check` on every phase; `replay.test.ts` and `areas-*.test.ts` show no change until P6 changes behaviour on purpose.
-- Browser preview (`pnpm dev:story`, `/` *Frame areas* section): fonts load, the measured layout matches the drawn one (P3.3, P4.3), editing a text reflows live (P7), the switch between ratios works (P8). Screenshots go into each phase file.
+- Browser preview (`pnpm dev:story`, `/` *Frame areas* section): fonts load, the measured layout matches the drawn one (P3.3, P4.3), editing a text reflows live (P7), the switch between ratios works (P9). Screenshots go into each phase file.
 
 ## Open questions
 
@@ -238,3 +256,8 @@ none
 - 2026-12-18 P6 overflow policy answered: A (titles and labels shrink to a minimum, body cut with a fault, everything else a fault); P6 in progress, phase file by the planner
 - 2026-12-19 P6 phase file written and approved: eleven steps; older-verb sizes (group cells, stop sizes, chips, map labels, legends) moved to the roadmap; the server wraps lone bodies too (no stored file changes); top-level bodies leave the "too small" check
 - 2026-12-19 P6 in review: P6.0–P6.9 committed; review 3 blocking (body line rounding, floor rounding, `size` of a lone body), 1 plan item (panel labels never below readable, product owner), 5 nits, fixed in c68bcc7; re-review 0 blocking, 1 plan item ("key frames decide" a label's size, product owner), 3 nits, fixed in 0c40002
+- 2026-12-19 P6 done: PR #78 merged after green CI
+- 2026-12-19 P7 in progress: phase file by the planner
+- 2026-12-19 P7 phase file written and approved: editing in the player's inspector (the Script lab has no v3 answer), six steps
+- 2026-12-19 P8 *Panel size rules* added by the product owner after the P7 review (compact name below readable); reflow renumbered to P9
+- 2026-12-19 P7 review: 0 blocking; redraw cost fixed now (product owner), 11 nits fixed (de7be06); compact name below readable moved to P8
