@@ -107,7 +107,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, drag to reorder.
+- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, and move up or down (buttons, or Alt+↑ / Alt+↓ in a card). Typing stops at the limits: 40 scenes; title 200, what it shows 3000, speech 20 000 characters.
 - Each card shows its words, about how long it takes (150 words a minute) and its speech segments as the engine cuts them.
 - *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way.
 - *Start from an example* fills the step from a story of the business set.

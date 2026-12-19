@@ -401,7 +401,7 @@ Routes (`devOnly()` first; errors `{ error }` with fixed sentences, never an err
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass; `font-picker.test.ts` and `frame-inspector`-related tests unchanged in outcome. By hand on `pnpm dev:story`: step 1 shows every control of the wireframe; Customise shows the real part text; a custom text survives a reload; switching steps keeps everything.
 - Parallel: no
 
-### [ ] P2.3 Step 2: scene cards, stats and totals
+### [x] P2.3 Step 2: scene cards, stats and totals
 
 - Files:
   - `apps/story/src/components/create/scene-list.ts` (create): all functions of Design § Step 2 except `fitScenes` (P2.4).
