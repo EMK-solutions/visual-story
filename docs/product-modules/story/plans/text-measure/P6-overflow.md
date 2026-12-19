@@ -544,7 +544,7 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 - Commit: `feat(story): the stage cuts a long body or a third line with "…" (TM P6.5)`
 - Parallel: yes (with P6.4: disjoint files; needs P6.1's `bodyLines` export)
 
-### [ ] P6.6 Cards, groups and lists widen to their measured words
+### [x] P6.6 Cards, groups and lists widen to their measured words
 
 - Files:
   - `packages/story-core/src/verbs/card-widths.ts` (create, under 60 lines): `partWords`, `widened` (D8).
