@@ -33,6 +33,7 @@ describe('createOutcome', () => {
     expect(outcome.unapplied).toEqual(unapplied);
     expect(outcome.problem).toBe('No version was made: the model changed nothing and said why for each note.');
     expect(createOutcome(response({ mode: 'update', notApplied: unapplied })).unapplied).toEqual([]);
+    expect(attemptLines(outcome)).toEqual(['Answer 1: changed nothing and said why for each note (10 s)']);
   });
 
   it('reads the answers, the scenes with their key frames and the kept version', () => {

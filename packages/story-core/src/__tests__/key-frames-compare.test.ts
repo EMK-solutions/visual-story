@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '../fixtures/key-frames';
 import { assembleKeyFrames } from '../key-frames/assemble';
-import { compareKeyFrames, fixedFrameFaults, frameDifferences, frameLabels, type KeyFramesSide } from '../key-frames/compare';
+import { compareKeyFrames, fixedFrameFaults, frameDifferences, frameLabels, writtenAlike, type KeyFramesSide } from '../key-frames/compare';
+import { withElementTones } from '../key-frames/tones';
 import { splitUpdateAnswer } from '../key-frames/update';
 import { DEMO_FRAME, SCHEMA_VERSION, type Element, type ElementState, type Project } from '../types';
 import type { FreeSegment } from '../free/faults';
@@ -218,7 +219,7 @@ describe('fixedFrameFaults', () => {
   });
 });
 
-describe('the model\'s own icons, its palette and the order of elements', () => {
+describe('the model\'s own icons and its palette', () => {
   const BOX = { viewBox: '0 0 24 24', paths: ['M3 7 L12 3 L21 7 L12 11 Z'] };
   const HOME = { viewBox: '0 0 24 24', paths: ['M3 11 L12 3 L21 11 V21 H3 Z'] };
   const PALETTE = { primary: '#2563eb', accent: '#f59e0b', positive: '#16a34a' };
@@ -267,10 +268,20 @@ describe('the model\'s own icons, its palette and the order of elements', () => 
     const recoloured = (side: KeyFramesSide): KeyFramesSide => ({ ...side, project: { ...side.project, theme: { palette: { ...PALETTE, neutral: '#334155' } } } });
     const p1 = { frames: ['p1'], approved: ['p1'], keyVisuals: [] };
     expect(fixedFrameFaults(asMap(BASE), recoloured(asMap(BASE)), p1, { palette: true })).toEqual([looks('p1', '1.1', 'title')]);
-    expect(fixedFrameFaults(asMap(BASE, 'ink'), recoloured(asMap(BASE, 'ink')), p1, { palette: true })).toEqual([]);
+    // A map's land is neutral whatever tone it names; a map without a scale uses no primary.
+    expect(fixedFrameFaults(asMap(BASE, 'ink'), recoloured(asMap(BASE, 'ink')), p1, { palette: true })).toEqual([looks('p1', '1.1', 'title')]);
+    const primaryOnly = (side: KeyFramesSide): KeyFramesSide => ({ ...side, project: { ...side.project, theme: { palette: { ...PALETTE, primary: '#1e40af' } } } });
+    expect(fixedFrameFaults(asMap(BASE), primaryOnly(asMap(BASE)), p1, { palette: true }).join(' ')).not.toContain('"title" looks different');
     const scaled = (side: KeyFramesSide): KeyFramesSide => withElement(side, 'title', { tone: 'ink', content: { kind: 'map', map: 'world', scale: { min: 0, max: 10, breaks: [5] } } });
     const primary = (side: KeyFramesSide): KeyFramesSide => ({ ...side, project: { ...side.project, theme: { palette: { ...PALETTE, primary: '#1e40af' } } } });
     expect(fixedFrameFaults(scaled(BASE), primary(scaled(BASE)), { frames: ['p1'], approved: ['p1'], keyVisuals: [] }, { palette: true })[0]).toContain('"title" looks different');
+  });
+
+  it('counts the scale tone of a legend\'s map', () => {
+    const withLegend = (side: KeyFramesSide): KeyFramesSide =>
+      withElement(withElement(side, 'house', { tone: 'ink', content: { kind: 'map', map: 'world', scale: { min: 0, max: 10, breaks: [5], tone: 'positive' } } }), 'title', { content: { kind: 'legend', mapId: 'house' } });
+    const positive = (side: KeyFramesSide): KeyFramesSide => ({ ...side, project: { ...side.project, theme: { palette: { ...PALETTE, positive: '#065f46' } } } });
+    expect(fixedFrameFaults(withLegend(BASE), positive(withLegend(BASE)), { frames: ['p1'], approved: ['p1'], keyVisuals: [] }, { palette: true })).toEqual([looks('p1', '1.1', 'title')]);
   });
 });
 
@@ -353,4 +364,88 @@ describe('the hint and the title of a frame', () => {
     expect(fixedFrameFaults(PARCEL, changed, { frames: ['p3'], approved: ['p3'], keyVisuals: [] })).toEqual([]);
   });
 
+});
+
+describe('a tone for every coloured element (key-frames assembly)', () => {
+  /** The parcel with the warehouse naming no tone, as a panel's icon often does. */
+  const toneless = (answer: Json): Json => ({ ...answer, elements: (answer.elements as Json[]).map((element) => (element.id === 'warehouse' ? { id: element.id, content: element.content } : element)) });
+
+  it('gives a toneless element primary, so a backdrop added first in a noted frame cannot recolour it in a fixed one', () => {
+    const base = toneless(parcel.answer);
+    const after = withSnapshot(base, 'p3', (snapshot) => ({ ...snapshot, areas: { template: 'header-main', show: { main: {} } } }));
+    const before = sideOf(base, parcel.segments);
+    const now = sideOf(after, parcel.segments);
+    const indexOf = (side: KeyFramesSide): number => side.project.story.elements.findIndex((element) => element.id === 'warehouse');
+    expect(indexOf(now)).not.toBe(indexOf(before));
+    expect(before.project.story.elements[indexOf(before)]?.tone).toBe('primary');
+    expect(now.project.story.elements[indexOf(now)]?.tone).toBe('primary');
+    expect(frameDifferences(before, now, 'p1')).toEqual([]);
+    expect(frameDifferences(before, now, 'p2')).toEqual([]);
+  });
+
+  it('gives a nested element its parent\'s tone, and leaves words and toned elements as they are', () => {
+    const project: Project = {
+      schemaVersion: SCHEMA_VERSION,
+      frame: DEMO_FRAME,
+      speech: { segments: [] },
+      story: {
+        id: 's',
+        elements: [
+          { id: 'card', tone: 'accent', content: { kind: 'card', variant: 'icon-left' } },
+          { id: 'glyph', parentId: 'card', content: { kind: 'icon', icon: 'lucide:box' } },
+          { id: 'words', content: { kind: 'text', text: 'Hello' } },
+          { id: 'loose', content: { kind: 'shape', shape: 'circle' } },
+        ] as Element[],
+        snapshots: [],
+        sceneIds: [],
+        scenes: {},
+        transitions: [],
+      },
+    } as unknown as Project;
+    const toned = withElementTones(project).story.elements;
+    expect(toned.map((element) => [element.id, element.tone])).toEqual([
+      ['card', 'accent'],
+      ['glyph', 'accent'],
+      ['words', undefined],
+      ['loose', 'primary'],
+    ]);
+    const allToned = withElementTones(project);
+    expect(withElementTones(allToned)).toBe(allToned);
+  });
+
+  it('still assembles the fixtures without faults', () => {
+    for (const fixture of [parcel, shops]) expect(assembleKeyFrames(fixture.answer, fixture.segments, 'tones').faults).toEqual([]);
+  });
+});
+
+describe('a fixed frame the engine changed because of another frame', () => {
+  const stat = (id: string, value: number): Json => ({ id, tone: 'primary', content: { kind: 'stat', value, label: id, sizedBy: 'box' } });
+  const answerWith = (c: Json): Json => ({
+    ...parcel.answer,
+    elements: [...(parcel.answer.elements as Json[]), stat('a', 5), stat('b', 7), c],
+    snapshots: (parcel.answer.snapshots as Json[]).map((snapshot) =>
+      snapshot.id === 'p1'
+        ? { ...snapshot, contents: { header: { ids: ['title'] }, main: { arrange: 'row', ids: ['a', 'b'] } } }
+        : snapshot.id === 'p3'
+          ? { ...snapshot, contents: { main: { arrange: 'row', ids: ['b', 'c'] } } }
+          : snapshot,
+    ),
+  });
+
+  it('says that the engine changed a number the model wrote as before, and how to keep it', () => {
+    const baseAnswer = answerWith(stat('c', 9));
+    const afterAnswer = answerWith(stat('c', 123456));
+    const faults = fixedFrameFaults(sideOf(baseAnswer, parcel.segments), sideOf(afterAnswer, parcel.segments), { frames: ['p1'], approved: ['p1'], keyVisuals: [] }, { isWrittenAlike: writtenAlike(baseAnswer, afterAnswer) });
+    expect(faults).toHaveLength(1);
+    expect(faults[0]).toContain(
+      '"a" looks different though it is written as before: the engine changed it because of another key frame (numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: set "width" or "decimals" on it to keep this frame)',
+    );
+  });
+
+  it('tells elements written alike from elements written otherwise', () => {
+    const isAlike = writtenAlike(answerWith(stat('c', 9)), answerWith(stat('c', 10)));
+    expect(isAlike('a')).toBe(true);
+    expect(isAlike('c')).toBe(false);
+    expect(isAlike('nowhere')).toBe(false);
+  });
 });

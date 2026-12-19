@@ -120,6 +120,10 @@ function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<st
 /** Your own icons and the palette are drawn once for the whole storyboard. */
 const SHARED_LINE = '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.';
 
+/** Stat widths and decimals are shared across the story (`areas/stat-widths.ts`, `withStatDecimals`). */
+const NUMBERS_LINE =
+  '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: to keep a fixed key frame as it was when a number elsewhere changes, set "width" or "decimals" on its numbers.';
+
 function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): string[] {
   const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
   const frameLine =
@@ -130,7 +134,7 @@ function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): str
     fixed.keyVisuals.length === 0
       ? '- Key visuals: none.'
       : `- Key visuals: ${fixed.keyVisuals.join(', ')}. Same id, name, role and element, and the element looks the same.`;
-  return [frameLine, visualLine, SHARED_LINE];
+  return [frameLine, visualLine, SHARED_LINE, NUMBERS_LINE];
 }
 
 const HOW_TO = [

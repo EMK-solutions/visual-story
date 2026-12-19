@@ -74,12 +74,13 @@ export function formatElapsed(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-/** The lines of the attempts list: `Answer 1: 4 faults, asked again (12 s)`, `Answer 2: passes the checks (10 s)`. */
+/** The lines of the attempts list: `Answer 1: 4 faults, asked again (12 s)`, `Answer 2: passes the checks (10 s)`; a stopped update's last answer `changed nothing and said why for each note`. */
 export function attemptLines(outcome: CreateOutcome): string[] {
   return outcome.attempts.map((attempt, index) => {
     const time = `(${Math.round(attempt.seconds)} s)`;
-    if (attempt.faults === 0) return `Answer ${attempt.number}: passes the checks ${time}`;
     const isLast = index === outcome.attempts.length - 1;
+    if (attempt.faults === 0 && isLast && outcome.unapplied.length > 0) return `Answer ${attempt.number}: changed nothing and said why for each note ${time}`;
+    if (attempt.faults === 0) return `Answer ${attempt.number}: passes the checks ${time}`;
     return `Answer ${attempt.number}: ${plural(attempt.faults, 'fault', 'faults')}${isLast ? '' : ', asked again'} ${time}`;
   });
 }

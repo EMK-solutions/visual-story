@@ -156,6 +156,20 @@ describe('POST /api/storyboard-agent, mode update', () => {
     expect(store.addVersion).not.toHaveBeenCalled();
   });
 
+  it('keeps nothing when the last answer stops, even after an earlier answer built', async () => {
+    savedOk();
+    const built = JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.answer, notApplied: [{ note: 'N9', partly: false, reason: 'x' }] });
+    const stop = JSON.stringify({ ...parcel.answer, notApplied: [{ note: 'N1', partly: false, reason: 'R1' }, { note: 'N2', partly: false, reason: 'R2' }] });
+    const { status, data } = await json(answers(built, stop));
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ ok: true, done: true, saved: null, projectAttempt: null, project: null });
+    expect(data.notApplied).toEqual([
+      { noteId: noteId('v1', N1), partly: false, reason: 'R1' },
+      { noteId: noteId('v1', N2), partly: false, reason: 'R2' },
+    ]);
+    expect(store.addVersion).not.toHaveBeenCalled();
+  });
+
   it('asks the model once only when its answer changed nothing and says why for every note', async () => {
     const listed = [
       { note: 'N1', partly: false, reason: 'A truck does not fit the road.' },

@@ -10,9 +10,11 @@ import {
   splitUpdateAnswer,
   updateRequestFaults,
   withThemePreset,
+  writtenAlike,
   type ChatMessage,
   type FixedInput,
   type FreeSegment,
+  type KeyFramesComparison,
   type KeyFramesSheet,
   type KeyFramesSide,
   type NotAppliedNote,
@@ -136,6 +138,19 @@ type Reading =
       isChanged: boolean;
     };
 
+/**
+ * The comparison without the changes a fixed frame may have (its hint and its title): they are allowed, but they do not
+ * carry out a note, so an answer whose only changes are those counts as one that changed nothing.
+ */
+function withoutFreeChanges(comparison: KeyFramesComparison, fixedFrames: readonly string[]): KeyFramesComparison {
+  const frames = comparison.frames.map((frame) => {
+    if (!fixedFrames.includes(frame.frameId) || frame.change !== 'changed') return frame;
+    const differences = frame.differences.filter((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
+    return { ...frame, change: differences.length === 0 ? ('same' as const) : frame.change, differences };
+  });
+  return { ...comparison, frames };
+}
+
 function readUpdate(plan: UpdatePlan, answer: string): Reading {
   const parsed = parseAnswer(answer);
   if (parsed === null) return { kind: 'unread', faults: ['The answer is not valid JSON.'] };
@@ -145,12 +160,13 @@ function readUpdate(plan: UpdatePlan, answer: string): Reading {
   if (checked.project === null || checked.sheet === null) return { kind: 'unread', faults: [...split.faults, ...checked.faults] };
   const after: KeyFramesSide = { project: checked.project, sheet: checked.sheet };
   const options = { palette: run.theme === null };
-  const comparison = compareKeyFrames(plan.base, after, options);
+  const comparison = withoutFreeChanges(compareKeyFrames(plan.base, after, options), plan.fixed.frames);
+  const isWrittenAlike = writtenAlike(parseAnswer(plan.base.answerText), split.answer);
   return {
     kind: 'read',
     split,
     checked: { project: checked.project, sheet: checked.sheet, faults: checked.faults },
-    fixedFaults: fixedFrameFaults(plan.base, after, plan.fixed, options),
+    fixedFaults: fixedFrameFaults(plan.base, after, plan.fixed, { ...options, isWrittenAlike }),
     ignored: ignoredNotes(plan.base, comparison, plan.request, split.notApplied),
     isChanged: keyFramesChanged(comparison),
   };

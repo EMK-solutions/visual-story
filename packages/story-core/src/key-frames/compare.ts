@@ -85,6 +85,19 @@ function stableJson(value: unknown): string {
 export interface CompareOptions {
   /** The palette is the model's (theme "Let the model choose"): the colours (`project.theme.palette`) of the tones an element uses count as part of it. Omitted: false. */
   palette?: boolean;
+  /** For the faults' words only: whether the model wrote an element as in the base answer (`writtenAlike`); a change of it then came from the engine. */
+  isWrittenAlike?: (elementId: string) => boolean;
+}
+
+/** Whether an element is written the same in two answers (the values `parseAnswer` gives), by its id; false when either lacks it. */
+export function writtenAlike(before: unknown, after: unknown): (elementId: string) => boolean {
+  const written = (answer: unknown): Map<string, string> => {
+    const elements = isJson(answer) && Array.isArray(answer.elements) ? answer.elements.filter(isJson) : [];
+    return new Map(elements.filter((element) => typeof element.id === 'string').map((element) => [element.id as string, stableJson(element)]));
+  };
+  const was = written(before);
+  const is = written(after);
+  return (elementId) => was.has(elementId) && was.get(elementId) === is.get(elementId);
 }
 
 const CUSTOM_ICON = /^custom:(.+)$/;
@@ -106,24 +119,38 @@ type Json = Record<string, unknown>;
 const isJson = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** The tones a renderer uses for a kind when its element names none (`apps/story` components). */
-const DEFAULT_TONES: Readonly<Record<string, readonly ToneRole[]>> = { list: ['primary'], marker: ['accent'], map: ['neutral', 'primary'], 'map-region': ['primary'] };
+const DEFAULT_TONES: Readonly<Record<string, readonly ToneRole[]>> = { list: ['primary'], marker: ['accent'], 'map-region': ['primary'] };
+/** Tones a kind always uses, whatever it names: a map's land and regions without data are `neutral`. */
+const ALWAYS_TONES: Readonly<Record<string, readonly ToneRole[]>> = { map: ['neutral'] };
 /** A colour scale (`ColorScale`): its steps are made from its tone, `primary` when it names none. */
 const isScaleWithoutTone = (value: unknown): boolean => isJson(value) && Array.isArray(value.breaks) && typeof value.min === 'number' && value.tone === undefined;
 
-/** The `custom:` icons a record names and the tone roles it uses (named, or its kind's default when it names none), sorted, each once. */
-function usesOf(record: Json): { icons: string[]; tones: ToneRole[] } {
+/** A legend shows its map's scale: the scale's tone (`primary` when it names none). */
+function legendTones(project: Project, content: Json): ToneRole[] {
+  const map = typeof content.mapId === 'string' ? elementOf(project, content.mapId) : undefined;
+  const scale = map?.content.kind === 'map' ? map.content.scale : undefined;
+  return scale === undefined ? [] : [scale.tone ?? 'primary'];
+}
+
+/** The `custom:` icons a record names and the tone roles it uses (named, its kind's default when it names none, a legend's map scale), sorted, each once. */
+function usesOf(project: Project, record: Json): { icons: string[]; tones: ToneRole[] } {
   const entries = entriesDeep(record);
   const icons = entries.map(([, value]) => (typeof value === 'string' ? CUSTOM_ICON.exec(value)?.[1] : undefined)).filter((name): name is string => name !== undefined);
   const named = entries.filter(([key, value]) => key === 'tone' && isToneRole(value)).map(([, value]) => value as ToneRole);
-  const kind = isJson(record.content) && typeof record.content.kind === 'string' ? record.content.kind : '';
+  const content = isJson(record.content) ? record.content : {};
+  const kind = typeof content.kind === 'string' ? content.kind : '';
   const defaults = record.tone === undefined ? (DEFAULT_TONES[kind] ?? []) : [];
   const scales: ToneRole[] = entries.some(([, value]) => isScaleWithoutTone(value)) ? ['primary'] : [];
-  return { icons: [...new Set(icons)].sort(), tones: [...new Set([...named, ...defaults, ...scales])].sort() };
+  const legend = kind === 'legend' ? legendTones(project, content) : [];
+  return { icons: [...new Set(icons)].sort(), tones: [...new Set([...named, ...defaults, ...(ALWAYS_TONES[kind] ?? []), ...scales, ...legend])].sort() };
 }
 
 /**
  * An element's own record: everything but its id, `focusSnapshotId` and `anchor`. `anchor: 'view'` is derived from the
- * camera moves of the whole storyboard (`areas/anchor-fields.ts`) and only acts during a move, never in a still.
+ * camera moves of the whole storyboard (`areas/anchor-fields.ts`), so a camera move in a noted frame can set it on an
+ * element of a fixed one. In a still it lifts the element above the world (`apps/story` `view-layer.ts`), so it can change
+ * which of two overlapping elements is on top; it stays out of the comparison all the same, or a change in another frame
+ * would fault a fixed one (a known leak, in the phase file's Risks).
  */
 function ownRecord(element: Element): Json {
   const { id: _id, focusSnapshotId: _focus, anchor: _anchor, ...record } = element;
@@ -134,7 +161,7 @@ function ownRecord(element: Element): Json {
 function recordText(project: Project, element: Element | undefined, options: CompareOptions): string | null {
   if (element === undefined) return null;
   const record = ownRecord(element);
-  const uses = usesOf(record);
+  const uses = usesOf(project, record);
   const icons = Object.fromEntries(uses.icons.map((name) => [name, project.assets?.icons?.[name] ?? null]));
   const palette = options.palette === true ? Object.fromEntries(uses.tones.map((tone) => [tone, project.theme?.palette[tone] ?? null])) : {};
   return stableJson({ record, icons, palette });
@@ -298,7 +325,17 @@ export function compareKeyFrames(before: KeyFramesSide, after: KeyFramesSide, op
 }
 
 /** One difference of a fixed frame in words for the model. */
-function differencePart(difference: FrameDifference): string {
+/** Why an element the model wrote as before looks different: the engine changed it because of another key frame. */
+function engineChange(after: KeyFramesSide, elementId: string): string {
+  const isStat = elementOf(after.project, elementId)?.content.kind === 'stat';
+  const why = isStat
+    ? 'numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: set "width" or "decimals" on it to keep this frame'
+    : 'keep the other key frames that show it as they were';
+  return `"${elementId}" looks different though it is written as before: the engine changed it because of another key frame (${why})`;
+}
+
+function differencePart(difference: FrameDifference, after: KeyFramesSide, options: CompareOptions): string {
+  if (difference.kind === 'element' && options.isWrittenAlike?.(difference.elementId) === true) return engineChange(after, difference.elementId);
   switch (difference.kind) {
     case 'missing':
       return 'it is missing';
@@ -335,7 +372,7 @@ function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, frameId: s
   const why = fixed.approved.includes(frameId) ? 'approved' : 'no note is about it';
   const head = `Key frame "${frameId}" (${labels.get(frameId) ?? '?'}) is fixed (${why})`;
   if (differences.some((difference) => difference.kind === 'missing')) return `${head} but is missing. Return it exactly as it was.`;
-  return `${head} but changed: ${differences.map(differencePart).join('; ')}. Return it exactly as it was.`;
+  return `${head} but changed: ${differences.map((difference) => differencePart(difference, after, context.options)).join('; ')}. Return it exactly as it was.`;
 }
 
 function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: string, options: CompareOptions): string | null {

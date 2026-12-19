@@ -163,6 +163,23 @@ describe('checkUpdateAnswer', () => {
     expect(stoppedNotApplied(plan, UPDATE)).toBeNull();
   });
 
+  it('counts an answer whose only change is the hint into a fixed frame as one that changed nothing', () => {
+    const hinted = (notApplied: Json[]): string =>
+      JSON.stringify({
+        ...parcel.answer,
+        snapshots: (parcel.answer.snapshots as Json[]).map((snapshot) => (snapshot.id === 'p2' ? { ...snapshot, hint: { moves: ['cut'], text: 'A cut to the shelf.', keeps: [] } } : snapshot)),
+        notApplied,
+      });
+    const plan = planOf();
+    const listed = hinted([
+      { note: 'N1', partly: false, reason: 'R1' },
+      { note: 'N2', partly: false, reason: 'R2' },
+    ]);
+    expect(checkUpdateAnswer(plan, listed)).toEqual({ value: null, faults: [] });
+    expect(stoppedNotApplied(plan, listed)).toHaveLength(2);
+    expect(checkUpdateAnswer(plan, hinted([]))).toEqual({ value: null, faults: ['Nothing changed. Carry out each note, or list it in "notApplied" with the reason.'] });
+  });
+
   it('builds nothing from the base again with some note neither carried out nor listed, and says why', () => {
     const answer = JSON.stringify({ ...parcel.answer, notApplied: [{ note: 'N2', partly: false, reason: 'Approved.' }] });
     const { value, faults } = checkUpdateAnswer(planOf(), answer);

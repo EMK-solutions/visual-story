@@ -81,6 +81,8 @@ interface RunSpec<T extends StoryboardResult> {
   check: (answer: string) => Checked<T>;
   /** Null: nothing is kept (no storyboard). */
   keep: Keeper<T> | null;
+  /** The last answer ends the run with nothing kept, even when an earlier round built (an update that changed nothing and said why for every note). */
+  isStop?: (answer: string) => boolean;
   /** More fields of the response; `answer`: the last answer. */
   extra: (built: Built<T> | null, answer: string) => Record<string, unknown>;
 }
@@ -152,7 +154,7 @@ async function save<T>(keep: Keeper<T>, built: Built<T>, attempts: readonly Roun
 
 /** The response of a finished or paused run, the version saved when the run may be kept. */
 async function respond<T extends StoryboardResult>(spec: RunSpec<T>, rounds: Finished<T>, call: CallReport) {
-  const { built } = rounds;
+  const built = spec.isStop?.(rounds.answer) === true ? null : rounds.built;
   const saved = spec.keep !== null && rounds.done && built !== null ? await save(spec.keep, built, rounds.attempts, call) : null;
   if (saved instanceof NextResponse) return saved;
   return NextResponse.json({
@@ -267,6 +269,7 @@ async function runUpdate(data: Body, storyboardId: string, basedOn: string) {
     schema: 'key-frames',
     check: (answer) => checkUpdateAnswer(plan, answer),
     keep: { storyboardId, version: (built, attempts, call, at) => newUpdateVersionOf({ plan, prompt, built, attempts, ...call, at }) },
+    isStop: (answer) => stoppedNotApplied(plan, answer) !== null,
     // Nothing built: the notes with their reasons when the last answer changed nothing and said why for every note.
     extra: (built, answer) => ({ basedOn, fixed: plan.fixed, notApplied: built === null ? (stoppedNotApplied(plan, answer) ?? []) : notAppliedOf(plan, built.value.notApplied) }),
   };
