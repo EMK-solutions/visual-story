@@ -54,10 +54,10 @@ interface Expanded {
   faults: string[];
 }
 
-function expandedElements(scene: Json): Expanded {
+function expandedElements(scene: Json, measuring: Measuring): Expanded {
   const templated = expandTemplates(list(scene.elements), scene.templates);
   if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), faults: templated.faults };
-  const panels = expandPanels(templated.elements);
+  const panels = expandPanels(templated.elements, measuring);
   if (panels.faults.length > 0) return { elements: [], places: panels.places, sizes: panels.sizes, faults: panels.faults };
   // What the move helpers draw themselves: placeholders behind everything, lines on top.
   const drawn = helperElements(list(scene.snapshots), new Set(panels.elements.map((element) => String(element.id))));
@@ -184,7 +184,7 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring } 
   const measuring = options.measuring ?? ESTIMATE_MEASURING;
   // Fields the engine does not read are faults: a field of spec v3 written in the wrong place, or misspelled.
   const fields = unknownFieldFaults(scene);
-  const read = expandedElements(scene);
+  const read = expandedElements(scene, measuring);
   if (fields.length > 0 || read.faults.length > 0) return { scene, faults: [...fields, ...read.faults] };
   const versioned = withVersions(read, scene);
   const { versions } = versioned;

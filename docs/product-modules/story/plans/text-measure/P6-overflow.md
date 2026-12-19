@@ -565,7 +565,7 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 - Commit: `feat(story): cards, groups and lists widen to their measured words (TM P6.6)`
 - Parallel: yes (with P6.7: disjoint files)
 
-### [ ] P6.7 Chips of panel presets on the measurer
+### [x] P6.7 Chips of panel presets on the measurer
 
 - Files:
   - `packages/story-core/src/verbs/card-marks.ts` (change): export `CHIP_FONT_SIZE`.

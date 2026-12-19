@@ -1,4 +1,7 @@
+import { ESTIMATE_MEASURING, measureStyle, type Measuring } from '../measure';
+import { textFont } from '../text-styles';
 import type { Box } from '../verbs/arrange';
+import { CHIP_FONT_SIZE } from '../verbs/card-marks';
 import { cells, readArrange } from './arrange';
 
 /**
@@ -48,14 +51,24 @@ interface Child {
   box: Box | undefined;
 }
 
-/** Every panel of a scene's elements expanded; other elements pass as they are. */
-export function expandPanels(written: readonly Json[]): Panels {
+/** Room of a preset chip beside its words, panel units (the estimate's `60` in `60 + n × 26`). */
+const CHIP_SIDE = 60;
+/** The box of one line of a title drawn at the chip's 26 px (`textFont(50) = 26`): a preset chip has no `sizedBy`, so `ChipFace` draws it at a fixed size. */
+const CHIP_LINE_BOX = CHIP_FONT_SIZE / textFont(1);
+
+/** A preset chip's width (TM P6.7): `CHIP_SIDE` + its words at 26 px; under the estimate `60 + text.length × perLetter` exactly (rule `{ fixed }`). */
+function presetChipWidth(text: string, perLetter: number, measuring: Measuring): number {
+  return CHIP_SIDE + measuring.measurer.lineWidth(text, measureStyle('title', measuring.font, { box: CHIP_LINE_BOX }, { fixed: text.length * perLetter }));
+}
+
+/** Every panel of a scene's elements expanded; other elements pass as they are. `measuring`: what the chips of presets are measured with (omitted: the estimate). */
+export function expandPanels(written: readonly Json[], measuring: Measuring = ESTIMATE_MEASURING): Panels {
   const out: Panels = { elements: [], places: new Map(), sizes: new Map(), faults: [] };
-  for (const element of written) addElement(element, undefined, out);
+  for (const element of written) addElement(element, undefined, out, measuring);
   return out;
 }
 
-function addElement(element: Json, parent: { id: string; paper: PanelPaper } | undefined, out: Panels): void {
+function addElement(element: Json, parent: { id: string; paper: PanelPaper } | undefined, out: Panels, measuring: Measuring): void {
   const content = isRecord(element.content) ? element.content : {};
   const sized = sizedChip(asFigure(element, content), content);
   const fitted = parent ? onPaper(sized, isRecord(sized.content) ? sized.content : content, parent.paper) : sized;
@@ -73,7 +86,7 @@ function addElement(element: Json, parent: { id: string; paper: PanelPaper } | u
   const look = paper === 'none' ? { ...(isRecord(element.look) ? element.look : {}), surface: 'none' } : element.look;
   out.elements.push({ ...own, ...(parent ? { parentId: parent.id } : {}), content: paper === 'light' ? { kind: 'plate' } : { kind: 'group' }, ...(look ? { look } : {}) });
   const children: Child[] = [
-    ...(preset ? presetChildren(id, preset, content, size, element.tone) : []),
+    ...(preset ? presetChildren(id, preset, content, size, element.tone, measuring) : []),
     ...list(content.children).map((child) => ({ element: child, box: areaOf(child.box) })),
   ];
   const arranged = innerArrange(id, content.arrange, children, out);
@@ -86,7 +99,7 @@ function addElement(element: Json, parent: { id: string; paper: PanelPaper } | u
     }
     out.places.set(childId, { x: box.x / size.width, y: box.y / size.height, width: box.width / size.width, height: box.height / size.height });
     const { box: _box, ...plain } = child.element;
-    addElement(plain, { id, paper }, out);
+    addElement(plain, { id, paper }, out, measuring);
   }
 }
 
@@ -131,7 +144,7 @@ function innerArrange(id: string, value: unknown, children: readonly Child[], ou
 const textChild = (id: string, words: string, style: 'title' | 'caption', box: Box, align: 'left' | 'center' = 'left'): Child => ({ element: { id, content: { kind: 'text', text: words, style, align } }, box });
 
 /** The ready-made children of a preset, laid out in the panel's units. */
-function presetChildren(id: string, preset: Preset, content: Json, size: { width: number; height: number }, tone: unknown): Child[] {
+function presetChildren(id: string, preset: Preset, content: Json, size: { width: number; height: number }, tone: unknown, measuring: Measuring): Child[] {
   const { width: w, height: h } = size;
   const pad = Math.min(w, h) * 0.1;
   const title = text(content.title) ?? text(content.name) ?? '';
@@ -150,12 +163,12 @@ function presetChildren(id: string, preset: Preset, content: Json, size: { width
       ...(role ? [textChild(`${id}--role`, role, 'caption', { x: pad, y: pad * 1.5 + side + h * 0.2, width: w - pad * 2, height: h * 0.17 }, 'center')] : []),
     ];
   }
-  if (preset === 'plan') return planChildren(id, content, w, h, pad, title);
+  if (preset === 'plan') return planChildren(id, content, { w, h, pad }, title, measuring);
   const state = text(content.state) ?? '';
   const note = text(content.note);
   const stateTone = ['positive', 'warning', 'negative', 'neutral', 'primary'].includes(String(content.stateTone)) ? content.stateTone : 'neutral';
   return [
-    { element: { id: `${id}--state`, tone: stateTone, content: { kind: 'chip', text: state } }, box: { x: pad, y: pad, width: Math.min(w - pad * 2, 60 + state.length * 26), height: h * 0.27 } },
+    { element: { id: `${id}--state`, tone: stateTone, content: { kind: 'chip', text: state } }, box: { x: pad, y: pad, width: Math.min(w - pad * 2, presetChipWidth(state, 26, measuring)), height: h * 0.27 } },
     textChild(`${id}--title`, title, 'title', { x: pad, y: pad + h * 0.3, width: w - pad * 2, height: h * 0.32 }),
     ...(note ? [textChild(`${id}--note`, note, 'caption', { x: pad, y: pad + h * 0.62, width: w - pad * 2, height: h * 0.27 })] : []),
   ];
@@ -201,12 +214,13 @@ function labelChildren(id: string, title: string, caption: string | undefined, a
   ];
 }
 
-function planChildren(id: string, content: Json, w: number, h: number, pad: number, name: string): Child[] {
+function planChildren(id: string, content: Json, { w, h, pad }: { w: number; h: number; pad: number }, name: string, measuring: Measuring): Child[] {
   const features = (Array.isArray(content.features) ? content.features : []).map(text).filter((item): item is string => item !== undefined).slice(0, 5);
   const badge = text(content.badge);
   const per = text(content.per);
   const row = h * 0.105;
   const top = pad + row * 3.4;
+  const badgeWidth = badge ? Math.min(w * 0.5, presetChipWidth(badge, 22, measuring)) : 0;
   return [
     textChild(`${id}--name`, name, 'title', { x: pad, y: pad, width: w - pad * 2, height: row }),
     textChild(`${id}--price`, text(content.price) ?? '', 'title', { x: pad, y: pad + row * 1.1, width: w - pad * 2, height: row * 1.5 }),
@@ -215,7 +229,7 @@ function planChildren(id: string, content: Json, w: number, h: number, pad: numb
       { element: { id: `${id}--check-${index + 1}`, tone: 'positive', content: { kind: 'icon', icon: 'lucide:check', shape: 'plain' } }, box: { x: pad, y: top + index * row, width: row * 0.8, height: row * 0.8 } },
       textChild(`${id}--feature-${index + 1}`, feature, 'caption', { x: pad + row, y: top + index * row, width: w - pad * 2 - row, height: row * 0.8 }),
     ]),
-    ...(badge ? [{ element: { id: `${id}--badge`, tone: 'accent', content: { kind: 'chip', text: badge } }, box: { x: w - pad - Math.min(w * 0.5, 60 + badge.length * 22), y: pad, width: Math.min(w * 0.5, 60 + badge.length * 22), height: row * 0.75 } }] : []),
+    ...(badge ? [{ element: { id: `${id}--badge`, tone: 'accent', content: { kind: 'chip', text: badge } }, box: { x: w - pad - badgeWidth, y: pad, width: badgeWidth, height: row * 0.75 } }] : []),
   ];
 }
 
