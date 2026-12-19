@@ -28,24 +28,53 @@ const TEXT_ROOM = 1.08;
 
 const childrenOf = (panel: Element, elements: readonly Element[]): Element[] => elements.filter((element) => element.parentId === panel.id);
 
+/** A panel's children in the compact look: its first icon and its first text, shown; the rest, hidden. Null when it has no text child, or its first text is written in two lines. */
+function compactParts(panel: Element, elements: readonly Element[]): { icon?: Element; text: Element & { content: { kind: 'text' } }; hidden: string[] } | null {
+  const children = childrenOf(panel, elements);
+  const icon = children.find((child) => child.content.kind === 'icon');
+  const text = children.find((child) => child.content.kind === 'text');
+  if (text === undefined || text.content.kind !== 'text' || text.content.lines === 2) return null;
+  const hidden = children.filter((child) => child !== icon && child !== text).map((child) => child.id);
+  return { ...(icon === undefined ? {} : { icon }), text: text as Element & { content: { kind: 'text' } }, hidden };
+}
+
+/** The places of the icon and the text of a compact row `size` large whose height is `k` × 110, as shares of it; the text `textWidth` wide in design pixels × `k`. */
+function rowPlaces(parts: { icon?: Element; text: Element }, size: Size, k: number, textWidth: number): Map<string, Box> {
+  const share = (box: Box): Box => ({ x: (box.x * k) / size.width, y: (box.y * k) / size.height, width: (box.width * k) / size.width, height: (box.height * k) / size.height });
+  const textX = parts.icon === undefined ? PAD : TEXT.afterIcon;
+  const places = new Map<string, Box>([[parts.text.id, share({ x: textX, y: TEXT.y, width: textWidth, height: TEXT.height })]]);
+  if (parts.icon !== undefined) places.set(parts.icon.id, share({ x: ICON.x, y: ICON.y, width: ICON.side, height: ICON.side }));
+  return places;
+}
+
 /**
  * The size of a panel in its compact look, design pixels, and its children's boxes as shares of it; null when it has no
  * text child, or when its first text is written in two lines (one row cannot hold it: the panel keeps its own look).
  */
 export function compactSize(panel: Element, elements: readonly Element[], measuring: Measuring = ESTIMATE_MEASURING): { size: Size; places: Map<string, Box>; hidden: string[] } | null {
-  const children = childrenOf(panel, elements);
-  const icon = children.find((child) => child.content.kind === 'icon');
-  const text = children.find((child) => child.content.kind === 'text');
-  if (text === undefined || text.content.kind !== 'text' || text.content.lines === 2) return null;
-  const textX = icon === undefined ? PAD : TEXT.afterIcon;
+  const parts = compactParts(panel, elements);
+  if (parts === null) return null;
+  const { text } = parts;
+  const textX = parts.icon === undefined ? PAD : TEXT.afterIcon;
   const style = measureStyle(textKindOf(text.content), measuring.font, { box: TEXT.height, look: text.look?.weight }, { slack: 1, font: 'box' });
   const textWidth = measuring.measurer.lineWidth(text.content.text, style) * TEXT_ROOM;
   const size = { width: textX + textWidth + PAD, height: COMPACT_HEIGHT };
-  const share = (box: Box): Box => ({ x: box.x / size.width, y: box.y / size.height, width: box.width / size.width, height: box.height / size.height });
-  const places = new Map<string, Box>([[text.id, share({ x: textX, y: TEXT.y, width: textWidth, height: TEXT.height })]]);
-  if (icon !== undefined) places.set(icon.id, share({ x: ICON.x, y: ICON.y, width: ICON.side, height: ICON.side }));
-  const hidden = children.filter((child) => child !== icon && child !== text).map((child) => child.id);
-  return { size, places, hidden };
+  return { size, places: rowPlaces(parts, size, 1, textWidth), hidden: parts.hidden };
+}
+
+/**
+ * The places of a compact panel's children in a box its cell made smaller than its compact size (TM P8.9, D8), as shares
+ * of it: the row is the box's height (`k` = height / 110); the icon 78 × k square at 16 × k; the first text from 110 × k
+ * (16 × k without an icon) to the right edge less 16 × k, 22 × k from the top and 66 × k high. A long text is then drawn
+ * smaller, and cut. Null as `compactSize`.
+ */
+export function compactPlacesIn(panel: Element, elements: readonly Element[], box: Size): { places: Map<string, Box>; hidden: string[] } | null {
+  const parts = compactParts(panel, elements);
+  if (parts === null || box.width <= 0 || box.height <= 0) return null;
+  const k = box.height / COMPACT_HEIGHT;
+  const textX = parts.icon === undefined ? PAD : TEXT.afterIcon;
+  const textWidth = Math.max(0, box.width / k - textX - PAD);
+  return { places: rowPlaces(parts, box, k, textWidth), hidden: parts.hidden };
 }
 
 /** The last role each id was placed in along the chain, and whether it was compact there. */
@@ -76,12 +105,16 @@ export function compactIds(
   return compact;
 }
 
-/** The places of the children of compact panels, and the children they hide. */
-export function compactChildren(compact: ReadonlySet<string>, elements: readonly Element[], measuring: Measuring = ESTIMATE_MEASURING): { places: Map<string, Box>; hidden: Set<string> } {
+/**
+ * The places of the children of compact panels, and the children they hide. `capped`: the boxes of the compact panels
+ * their cell made smaller than their compact size (D8); their children take `compactPlacesIn` those boxes.
+ */
+export function compactChildren(compact: ReadonlySet<string>, elements: readonly Element[], measuring: Measuring = ESTIMATE_MEASURING, capped: ReadonlyMap<string, Size> = new Map()): { places: Map<string, Box>; hidden: Set<string> } {
   const places = new Map<string, Box>();
   const hidden = new Set<string>();
   for (const panel of elements.filter((element) => compact.has(element.id))) {
-    const look = compactSize(panel, elements, measuring);
+    const box = capped.get(panel.id);
+    const look = box === undefined ? compactSize(panel, elements, measuring) : compactPlacesIn(panel, elements, box);
     if (look === null) continue;
     for (const [id, box] of look.places) places.set(id, box);
     for (const id of look.hidden) hidden.add(id);

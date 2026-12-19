@@ -1,8 +1,9 @@
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { arrangedWithCells, type ArrangeLayout, type ArrangedCell, type KnownSizes } from '../free/arrange';
-import type { PanelPlans } from '../free/panel-size';
+import { alignShare, type PanelPlans } from '../free/panel-size';
 import type { Measuring } from '../measure';
+import { COMPACT_HEIGHT } from './compact';
 import { insetBox, loneTextBox, packedBoxes, sharedPackedSizes, type LineAlign, type PackedEntry } from './leaf-fit';
 import { diagramBoxes, diagramIds, type DiagramLine } from './diagram';
 import { matchedBoxes } from './panel-match';
@@ -29,6 +30,8 @@ export interface Placement {
   cells: Record<string, ArrangedCell>;
   /** The heights, in their units, the bodies of panels asked for in this placement (D5, TM P8.6): the first picture that places a panel decides. */
   hugHeights: Record<string, number>;
+  /** The compact panels whose cell is smaller than their compact size: they take at most the cell (D8, TM P8.9). */
+  capped: string[];
   faults: string[];
 }
 
@@ -84,15 +87,32 @@ const boxesOf = (states: Readonly<Record<string, Box>>, ids: readonly string[]):
     return state === undefined ? [] : [[id, { x: state.x, y: state.y, width: state.width, height: state.height }]];
   }));
 
-/** The compact panels of `boxes` shrunk about their centre to at most their own size (F7: 110 high), so a wide cell does not grow them. */
-function cappedBoxes(boxes: Record<string, Box>, input: PlaceInput): Record<string, Box> {
-  const { compact } = input;
-  if (compact === undefined || compact.size === 0) return boxes;
-  return Object.fromEntries(Object.entries(boxes).map(([id, box]) => {
+/**
+ * The compact panels of `boxes` in their cells (F7, D8). In a cell that holds their compact size, they are shrunk about their
+ * centre to it (110 high), so a wide cell does not grow them. In a smaller cell, they take at most the cell: as wide as
+ * their size or the cell, 110 high or the cell, placed by the cell's alignment, and named in `capped`.
+ */
+function compactBoxes(boxes: Record<string, Box>, cells: Readonly<Record<string, ArrangedCell>>, input: PlaceInput): { boxes: Record<string, Box>; capped: string[] } {
+  const { compact, unit } = input;
+  if (compact === undefined || compact.size === 0) return { boxes, capped: [] };
+  const capped: string[] = [];
+  const next = Object.fromEntries(Object.entries(boxes).map(([id, box]) => {
     const size = compact.has(id) ? input.sizes.get(id) : undefined;
-    const share = size === undefined || box.width <= 0 ? 1 : Math.min(1, (size.width * input.unit) / box.width);
-    return [id, share < 1 ? shrunk(box, share) : box];
+    const placed = cells[id];
+    if (size === undefined) return [id, box];
+    const own = { width: size.width * unit, height: COMPACT_HEIGHT * unit };
+    if (placed === undefined || (placed.cell.width >= own.width && placed.cell.height >= own.height)) {
+      const share = box.width <= 0 ? 1 : Math.min(1, own.width / box.width);
+      return [id, share < 1 ? shrunk(box, share) : box];
+    }
+    capped.push(id);
+    const { cell, align } = placed;
+    const width = Math.min(cell.width, own.width);
+    const height = Math.min(cell.height, own.height);
+    const share = alignShare(align);
+    return [id, { x: cell.x + (cell.width - width) * share, y: cell.y + (cell.height - height) * share, width, height }];
   }));
+  return { boxes: next, capped };
 }
 
 interface LeafInput {
@@ -124,7 +144,7 @@ function cellPlans(input: PlaceInput): PanelPlans {
 }
 
 /** center, row, column, grid and an entry without `arrange`: the cells of `free/arrange.ts` in the leaf's box, and the entry when it is packed. */
-function arrangedBoxes(one: LeafInput): { boxes: Record<string, Box>; cells?: Record<string, ArrangedCell>; packed?: PackedEntry } {
+function arrangedBoxes(one: LeafInput): { boxes: Record<string, Box>; cells?: Record<string, ArrangedCell>; packed?: PackedEntry; capped?: string[] } {
   const { leaf, entry, input } = one;
   const layout: ArrangeLayout = entry.arrange === undefined ? implicitLayout(entry.ids.length, leaf.box) : (entry.arrange as ArrangeLayout);
   const isLine = layout === 'row' || layout === 'column';
@@ -143,9 +163,9 @@ function arrangedBoxes(one: LeafInput): { boxes: Record<string, Box>; cells?: Re
     ...(entry.fit === undefined ? {} : { fit: entry.fit }),
   };
   const placed = arrangedWithCells({}, [spec], input.elements, input.shown, input.sizes, input.measuring, cellPlans(input));
-  const boxes = cappedBoxes(boxesOf(placed.states, entry.ids), input);
-  if (!isLine || align === undefined) return { boxes, cells: placed.cells };
-  return { boxes: packedBoxes(boxes, entry.ids, area, layout, align, gap), cells: placed.cells, packed: { leaf, entry, layout, area, gap } };
+  const { boxes, capped } = compactBoxes(boxesOf(placed.states, entry.ids), placed.cells, input);
+  if (!isLine || align === undefined) return { boxes, cells: placed.cells, capped };
+  return { boxes: packedBoxes(boxes, entry.ids, area, layout, align, gap), cells: placed.cells, packed: { leaf, entry, layout, area, gap }, capped };
 }
 
 /** A stack: each element centred in one cell, the cell moved down and to the right by `offset` per element. */
@@ -204,7 +224,7 @@ function keyFaults(contents: Readonly<Record<string, AreaContents>>, leaves: rea
 }
 
 /** The boxes of one leaf's entry, or the fault that stops it. */
-function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): { boxes: Record<string, Box>; cells?: Record<string, ArrangedCell>; slots?: Record<string, unknown>; lines?: DiagramLine[]; packed?: PackedEntry; fault?: string } {
+function leafBoxes(leaf: ResolvedArea, entry: AreaContents, input: PlaceInput): { boxes: Record<string, Box>; cells?: Record<string, ArrangedCell>; slots?: Record<string, unknown>; lines?: DiagramLine[]; packed?: PackedEntry; capped?: string[]; fault?: string } {
   if (isFreeContents(entry)) return { boxes: freeBoxes(leaf, entry) };
   if (isDiagramContents(entry)) {
     const measuring = input.measuring ? { measuring: input.measuring } : {};
@@ -224,7 +244,7 @@ export const hugHeightsOf = (cells: Readonly<Record<string, ArrangedCell>>): Rec
 export function placeContents(input: PlaceInput): Placement {
   const { contents, where } = input;
   const byId = new Map(input.elements.map((element) => [element.id, element]));
-  const placement: Placement = { boxes: {}, slots: [], idsByLeaf: {}, lines: [], packed: [], cells: {}, hugHeights: {}, faults: keyFaults(contents, input.leaves, where) };
+  const placement: Placement = { boxes: {}, slots: [], idsByLeaf: {}, lines: [], packed: [], cells: {}, hugHeights: {}, capped: [], faults: keyFaults(contents, input.leaves, where) };
   const placedIn = new Map<string, string>();
   for (const leaf of input.leaves.filter((area) => area.isLeaf)) {
     const entry = contents[leaf.name];
@@ -246,6 +266,7 @@ export function placeContents(input: PlaceInput): Placement {
     if (placed.lines !== undefined) placement.lines.push(...placed.lines);
     if (placed.packed !== undefined) placement.packed.push(placed.packed);
     if (placed.cells !== undefined) Object.assign(placement.cells, placed.cells);
+    if (placed.capped !== undefined) placement.capped.push(...placed.capped);
   }
   Object.assign(placement.hugHeights, hugHeightsOf(placement.cells));
   // D6 (TM P8.5): panels that name one match take one size, before G10.

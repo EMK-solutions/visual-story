@@ -91,16 +91,22 @@ function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: 
 /**
  * Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay.
  * A panel whose box has another shape than its units keeps its children's sizes (`spreadChildren`, D4).
- * The children of a compact panel (F7) take their compact places; the ones it hides wait unseen at their own. A label
+ * The children of a compact panel (F7) take their compact places (in the box it has when its cell made it smaller, D8,
+ * TM P8.9); the ones it hides wait unseen at their own. A label
  * whose words do not fit its place shrinks, down to 70% of it but never below 56 as seen at `seenScale`, its key frame's
  * (`shrunkLabels`, TM P6.4, P6.fix, P6.fix2).
  */
-function placed(states: Record<string, ElementState>, panels: { places: ReadonlyMap<string, Box>; sizes: KnownSizes }, elements: readonly Element[], options: { compact?: ReadonlySet<string>; measuring: Measuring; seenScale: number }): Record<string, ElementState> {
-  const { compact = new Set<string>(), measuring, seenScale } = options;
+function placed(states: Record<string, ElementState>, panels: { places: ReadonlyMap<string, Box>; sizes: KnownSizes }, elements: readonly Element[], options: { compact?: ReadonlySet<string>; capped?: ReadonlySet<string>; measuring: Measuring; seenScale: number }): Record<string, ElementState> {
+  const { compact = new Set<string>(), capped = new Set<string>(), measuring, seenScale } = options;
   const { places } = panels;
   const next = { ...states };
   const ids = new Set<string>();
-  const compactLook = compact.size === 0 ? null : compactChildren(compact, elements, measuring);
+  // D8 (TM P8.9): a compact panel its cell made smaller lays its row out in the box it has.
+  const cappedBoxes = new Map([...capped].flatMap((id) => {
+    const state = states[id];
+    return state && typeof state.width === 'number' && typeof state.height === 'number' ? [[id, { width: state.width, height: state.height }] as const] : [];
+  }));
+  const compactLook = compact.size === 0 ? null : compactChildren(compact, elements, measuring, cappedBoxes);
   // D4 (TM P8.3): a panel whose box has another shape than its units never stretches its children.
   const spread = spreadChildren(states, places, panels.sizes, elements, compact);
   for (const element of elements) {
@@ -196,7 +202,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const hugHeights = { ...hugHeightsOf(wholeArranged.cells), ...area?.hugHeights };
   const stepPlans = decidedPlans(plans, hugHeights);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, (shown === undefined ? wholeArranged : arrangedAt(shown, stepPlans)).states), { places, sizes }, elements, { ...(area ? { compact: area.compact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
+    ...withChildren(elements, placed(withHelpers(helpers, states, (shown === undefined ? wholeArranged : arrangedAt(shown, stepPlans)).states), { places, sizes }, elements, { ...(area ? { compact: area.compact, capped: area.cappedCompact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
     ...area?.drawn.states,
   });
   const whole = picture();

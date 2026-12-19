@@ -664,7 +664,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `feat(story): a panel may change its type from one picture on (TM P8.8)`
 - Parallel: no
 
-### [ ] P8.9 The compact look stays in its cell
+### [x] P8.9 The compact look stays in its cell
 
 - Files:
   - `packages/story-core/src/areas/contents.ts` (change): `cappedBoxes` → `compactBoxes(boxes, cells, input)`; `Placement.capped` (D8).
@@ -992,6 +992,7 @@ Recorded by the implementer:
 - **P8.8**: `types` that is not an object gets a third fault, `Snapshot "<id>": "types" is an object such as { "audience": "bar" }.`; D7 names only the other two.
 - **P8.8**: `apps/story/src/lib/__tests__/frame-layout-panels.test.ts` is created here with the `types` line's cases; P8.10 adds its `type` and `sizing` cases to it.
 - **P8.8**: the per-picture plans live in `free/helpers.ts` (`picturePlans`, `keepDecided`, a `PanelChain` beside the `Chain`) and `free/panel-size.ts` (`typedPlans`); `readPictureTypes` is in `free/panel-types.ts`. `expandFreeScene` is 60 lines (56 before P8).
+- **P8.9**: the 50-letter name of the test is `Audience, partners and team leads in every region!`. The test of a cell lower than 110 × unit passes on base too (there the panel was scaled into the cell, which gives the same height and icon); it pins that D8 keeps it. The `Launch review` cases fail on base, at 77.3 high (39.3 for 50 letters).
 
 ## Review
 

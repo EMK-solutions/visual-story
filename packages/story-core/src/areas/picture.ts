@@ -58,6 +58,8 @@ export interface ResolvedPicture {
   stored: SnapshotArea[];
   /** The panels in their compact look (F7). */
   compact: ReadonlySet<string>;
+  /** The compact panels whose cell was smaller than their compact size: their children take `compactPlacesIn` their box (D8, TM P8.9). */
+  cappedCompact: ReadonlySet<string>;
   /** The heights, in their units, the bodies of panels asked for in this picture (D5, TM P8.6). */
   hugHeights: Readonly<Record<string, number>>;
   /** The history before, overlaid with this picture's placements. */
@@ -90,6 +92,7 @@ const faulty = (id: string, faults: string[]): ResolvedPicture => ({
   drawn: { elements: [], states: {}, backdrops: {}, lines: {} },
   stored: [],
   compact: new Set(),
+  cappedCompact: new Set(),
   hugHeights: {},
   history: new Map(),
   pins: {},
@@ -257,6 +260,7 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
     drawn,
     stored: layout.areas.map((area) => storedArea(area, placement.idsByLeaf)),
     compact,
+    cappedCompact: new Set(placement.capped),
     hugHeights: placement.hugHeights,
     history,
     pins: kept.pins,
