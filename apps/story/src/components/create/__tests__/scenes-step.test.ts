@@ -128,3 +128,21 @@ describe('step 2, scene cards', () => {
     expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('Speech').maxLength).toBe(20000);
   });
 });
+
+describe('step 2, long pastes', () => {
+  it('cuts a speech at the limit and says how much was left out', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One')]);
+    await user.click(within(card(1)).getByLabelText('Speech'));
+    await user.paste('a'.repeat(20010));
+    expect(latest[0]?.speech).toHaveLength(20000);
+    expect(within(card(1)).getByRole('status').textContent).toContain('10 characters were left out');
+    expect(within(card(1)).getByText('20,000 / 20,000')).toBeTruthy();
+  });
+
+  it('shows a counter only near the limit', () => {
+    show([scene('scene-a', 'One', 'short'), scene('scene-b', 'x'.repeat(190))]);
+    expect(within(card(1)).queryByText(/ \/ /)).toBeNull();
+    expect(within(card(2)).getByText('190 / 200')).toBeTruthy();
+  });
+});

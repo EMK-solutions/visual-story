@@ -448,7 +448,7 @@ export interface LimitedFieldProps {
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass. By hand: *Rough play* plays the seeded storyboard start to end with Play all, and steps frame by frame with the arrows.
 - Parallel: no
 
-### [ ] P4.5 Long pastes in scene fields
+### [x] P4.5 Long pastes in scene fields
 
 - Files:
   - `apps/story/src/components/create/paste-fit.ts` (create): `COUNTER_SHARE`, `PasteFit`, `fitPaste`, `showsCounter`, `counterText`, `cutNote` (Design § Long pastes in scene fields).
