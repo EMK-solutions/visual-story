@@ -34,7 +34,7 @@ export const STORED_PANEL_TYPES: Readonly<Record<string, PanelTypesOfFile>> = {
   'frame-areas/drafts/fa-org-chart.sol.answer.json': { templates: { 'team-member': 'card' }, elements: { dana: 'card' } },
   'frame-areas/drafts/fa-place-route.opus.answer.json': { elements: { order: 'generic' } },
   'frame-areas/drafts/fa-quarterly-results.sol.answer.json': { templates: { metric: 'tile' } },
-  'frame-areas/fixtures/long-texts.json': { templates: { team: 'card', note: 'note' }, elements: { quote: 'generic' } },
+  'frame-areas/fixtures/long-texts.json': { templates: { team: 'card', note: 'note' }, elements: { 'note-long': 'tile', quote: 'generic' } },
 };
 
 /** A panel content found in an answer: where it is written, and its type there if any. */

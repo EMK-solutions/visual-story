@@ -43,7 +43,20 @@
       { "id": "south", "use": "team", "with": { "name": "Regional team leads" } },
       { "id": "east", "use": "team", "with": { "name": "Team leads in every region we serve today" } },
       { "id": "note-short", "use": "note", "with": { "words": "Each region sent its numbers on time." } },
-      { "id": "note-long", "use": "note", "with": { "words": "Each region sent its numbers on time. Two of them grew faster than planned, one held steady, and one fell behind because a large customer moved its orders to the spring. The plan for the next quarter keeps the targets and adds one more person in the north." } },
+      {
+        "id": "note-long",
+        "tone": "neutral",
+        "content": {
+          "kind": "panel",
+          "type": "tile",
+          "width": 1000,
+          "height": 300,
+          "paper": "dark",
+          "children": [
+            { "id": "note-long--words", "content": { "kind": "text", "text": "Each region sent its numbers on time. Two of them grew faster than planned, one held steady, and one fell behind because a large customer moved its orders to the spring. The plan for the next quarter keeps the targets and adds one more person in the north.", "style": "body", "align": "left" }, "box": { "x": 40, "y": 40, "width": 920, "height": 120 } }
+          ]
+        }
+      },
       { "id": "summary", "content": { "kind": "text", "text": "Each region sent its numbers on time. Two of them grew faster than planned, one held steady, and one fell behind because a large customer moved its orders to the spring. The plan for the next quarter keeps the targets and adds one more person in the north.", "style": "body", "align": "left" } },
       {
         "id": "quote",

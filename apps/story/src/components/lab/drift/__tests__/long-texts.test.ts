@@ -58,11 +58,10 @@ describe('the long-text fixture (TM P6.8)', () => {
     const { project, faults } = assembled(measurer);
     const naming = (id: string): string[] => faults.filter((fault) => fault.includes(`"${id}"`));
 
-    it('cuts and faults the title past its floor and the label past 70%; a note grows to hold its long body (TM P8.6)', () => {
+    it('cuts and faults the title past its floor, the label past 70% and the long body of a tile', () => {
       expect(naming('title-cut').some((fault) => fault.includes('text cut off with "…"'))).toBe(true);
       expect(naming('east--name').some((fault) => fault.includes('text cut off with "…"'))).toBe(true);
-      expect(naming('note-long--words')).toEqual([]);
-      expect(stateOf(project, 'p2', 'note-long').height).toBeGreaterThan(stateOf(project, 'p2', 'note-short').height + 1);
+      expect(faults.some((fault) => /body text longer than its box, \d+ of its \d+ lines fit: "note-long--words"/.test(fault))).toBe(true);
     });
 
     it('faults nothing that shrank and fits', () => {

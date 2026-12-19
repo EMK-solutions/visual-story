@@ -157,7 +157,7 @@ TM P8 ([phase file](../plans/text-measure/P8-panel-size.md), D2 and D11) gives e
 | org-chart.sol | `dana` (element), `team-member` | card |
 | place-route.opus | `order` (element) | generic |
 | quarterly-results.sol | `metric` | tile |
-| long-text fixture | `team`; `note`; `quote` (element) | card; note; generic |
+| long-text fixture | `team`; `note`; `note-long`, `quote` (elements) | card; note; tile (since P8.12, so the fixture shows a cut body), generic |
 
 *Place and route* and *Quarterly results* (by hand) and the *Planning board* draft have no panels.
 

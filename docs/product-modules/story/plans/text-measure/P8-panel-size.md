@@ -845,7 +845,7 @@ A panel that is pinned (`pin`), or that moves into an aside from another area, i
 - Commit: `docs(story): the v3 guide's Panels section, built on panel types (TM P8.11)`
 - Parallel: yes (with P8.10)
 
-### [ ] P8.12 The panel-size fixture on `/lab/drift`
+### [x] P8.12 The panel-size fixture on `/lab/drift`
 
 - Files:
   - `apps/story/frame-areas/fixtures/panel-sizes.json` (create). It has the format `{ id: 'tm-panel-sizes', segments, answer }`, one segment per picture, `scenes`, `beats` and `transitions` as in `long-texts.json`. Pictures:
@@ -921,6 +921,8 @@ A panel that is pinned (`pin`), or that moves into an aside from another area, i
 ## Preview notes
 
 <!-- P8.12, P8.13 -->
+
+- **P8.12** (dev server of this worktree, `pnpm exec next dev --port 3011` in `apps/story`): `/lab/drift` → *Run the panel-size fixture* ends `Done`, Inter, 12 stills, 46 texts, 4 of 44 boxes changed between the stored and the measured layout, no console errors. The texts cut in both layouts are the ones meant to be: `badge-3--name` (p7), `chapter-3--name` (p11, p12) and `chapter-2--name` (p12).
 
 ## Plan items for the lead
 
@@ -1003,6 +1005,8 @@ Recorded by the implementer:
 - **P8.10**, an existing test edited that the step did not name: `areas-compact-cell.test.ts` (P8.9) pins "compact panels too small for their icons"; it now reads "panels drawn small". The tests named in the step that pin no changed message (`areas-overflow`, `measure-seam`, `measured-room`, `long-texts`, `v3-report`) are unchanged.
 - **P8.11**: the heading `#### Checks of panels` is `#### Panel checks`. The first contains `## Checks`, which `v3-guide.test.ts` and `key-frames-guide.test.ts` (the SB guide laid over `core.md`) find with `indexOf` as the guide's last section; the rename keeps both unchanged.
 - **P8.11**: the templates example (`task`) also gets `"type": "card"`, and the prose of the `chapter` example says it is a `card`, so every panel the guide shows has a type (lead decision 3). A test checks that every `"kind": "panel"` in the guide is followed by a type of the table.
+- **P8.12**, the fixture differs from the step's sketch where the step's numbers do not hold: (1) p7 badges in a spread `column` (lead decision 1), the third named `Team leads in every region we serve today, and the partners who work with each of them across the world`: with the step's name, or P8.5's, it shrinks and fits in the cells of `header-main` (230 high), so it is never cut; (2) the generic and card panels are 400 × 480 (icon 200, name box 120 high), so the packed row of p2 leaves no empty-band fault and the cards in a column (p4, gap 24) keep labels and icons above their least sizes; (3) p9's note is 1000 × 400 in `center` with `size: 0.7`: alone in the whole of `main` it needs no growth (P8.6), and at 1000 × 300 it leaves an empty-band fault; it grows from 1232 × 493 to 1232 × 521; (4) p8's badges use a template `match-tag` with `"sizing": { "match": "teams" }`; (5) `t3` and `t11` have `stagger: true`, so the row-to-column moves do not cross; (6) the fixture is written by hand as JSON (884 lines, indent 2). A test file of its own, `panel-sizes-button.test.ts`, checks the new button; `drift-check.test.ts` and `drift-check-run.test.ts` are unchanged.
+- **P8.12**, the long-text fixture (lead decision 2): `note-long` is an element of its own with `type: "tile"` (a template's content cannot be overridden per element), its child named `note-long--words` as before; `panel-type-table.ts` lists it, `migration.md` notes it, and `long-texts.test.ts` asserts the cut body again (its other P8 edits stay).
 
 ## Review
 

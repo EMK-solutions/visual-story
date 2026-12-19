@@ -7,7 +7,7 @@ import { FRAME_AREA_IDS } from '../../frame-area-demos';
 import { markdownDriftReport } from './drift-report';
 import type { StoryDrift } from './drift-report';
 import { DriftStory } from './DriftStory';
-import { LONG_TEXTS_ID, driftLabel } from './long-texts';
+import { LONG_TEXTS_ID, PANEL_SIZES_ID, driftLabel } from './long-texts';
 import type { DriftStoryId } from './long-texts';
 
 interface Run {
@@ -15,7 +15,7 @@ interface Run {
   stories: StoryDrift[];
 }
 
-/** The drift check page: every key still of the twelve v3 reference stories, or of the long-text fixture, in both layouts, and a Markdown report. */
+/** The drift check page: every key still of the twelve v3 reference stories, or of a fixture (long texts, panel sizes), in both layouts, and a Markdown report. */
 export function DriftCheck() {
   const [font, setFont] = useState<FontId>('inter');
   const [run, setRun] = useState<Run | null>(null);
@@ -63,6 +63,9 @@ export function DriftCheck() {
         </button>
         <button type="button" onClick={() => start([LONG_TEXTS_ID])} disabled={isBusy} className={buttonClass}>
           Run the long-text fixture
+        </button>
+        <button type="button" onClick={() => start([PANEL_SIZES_ID])} disabled={isBusy} className={buttonClass}>
+          Run the panel-size fixture
         </button>
       </p>
       <p data-testid="drift-status">{status}</p>
