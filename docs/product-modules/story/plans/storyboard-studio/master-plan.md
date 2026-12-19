@@ -154,7 +154,7 @@ Steps:
 
 ### P4 — Storyboard view and create actions
 
-- Status: in progress
+- Status: in review
 - Phase file: `P4-storyboard-view.md`
 - Delivery: branch `feat/storyboard-studio-p4`, PR "feat(story): storyboard view (SB P4)"; after P2 and P3
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -228,6 +228,7 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P3 done: PR #81 squash-merged (8efa55f) after green CI (one re-run: `script-lab-narration.test.ts` failed once in CI on a story-switch race, not touched by P3, passed 3× locally and on the re-run)
 - 2026-12-19 · P4 started on `feat/storyboard-studio-p4` in the plan worktree; planner writing the phase file
 - 2026-12-19 · P4 phase file approved with its deviations (estimate route, honest progress, animated draft through `/api/storyboard-agent`, still rendering instead of the lab components, view-only version picker, small changes to P1–P3 code); PL1 decided: count and note, step P4.5; P6.1 fills the key-frames estimate
+- 2026-12-19 · P4 in review: steps bbfb6d6, cf778ea, cb87b0e, ac29f06, f664ba7, ace058e (browser walk-through by the lead, label fix); review round 1: 1 blocking (cut paste not normalised) and 10 nits fixed in 09a63f4; round 2: no blocking, leftovers fixed in b577413
 
 ## Verification
 
