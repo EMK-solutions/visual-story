@@ -77,3 +77,6 @@ export function fitScenes(scenes: readonly StoryboardScene[]): FittedScenes {
   });
   return { scenes: fitted, notices, problems };
 }
+
+/** '1 word', '2 words'. */
+export const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;

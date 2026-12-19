@@ -30,7 +30,7 @@ export function StylePicker({ style, presets, onChange }: StylePickerProps) {
         {STYLE_PRESETS.map((preset) => {
           const isChosen = preset.id === style.presetId;
           return (
-            <label key={preset.id} className={`flex cursor-pointer flex-col gap-1 rounded-md border p-2 text-xs ${isChosen ? 'border-slate-900' : 'border-slate-200'}`}>
+            <label key={preset.id} className={`has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-500 flex cursor-pointer flex-col gap-1 rounded-md border p-2 text-xs ${isChosen ? 'border-slate-900' : 'border-slate-200'}`}>
               <input type="radio" name="style" value={preset.id} checked={isChosen} onChange={() => choose(preset.id)} className="sr-only" />
               <span className="text-sm font-medium text-slate-900">{preset.title}</span>
               <span className="text-slate-600">{preset.description}</span>

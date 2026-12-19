@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { DEFAULT_STORYBOARD_NAME, type StoryboardScene } from '@/lib/storyboard-doc';
+import { DEFAULT_STORYBOARD_NAME, STORYBOARD_NAME_LIMIT, type StoryboardScene } from '@/lib/storyboard-doc';
 import type { StoryboardExample } from '@/lib/storyboard-examples';
-import { importScenes } from './import-scenes';
+import { confirmReplace, importScenes } from './import-scenes';
 import type { ScenesUpdate } from './ScenesStep';
 import { listExamples, readExample } from './studio-api';
 
@@ -28,6 +28,7 @@ export function ExamplePicker({ scenes, update, name, rename, onNotices }: Examp
   const toggle = async () => {
     const next = !isOpen;
     setIsOpen(next);
+    if (next) setMessages([]);
     if (!next || examples !== null) return;
     try {
       const list = await listExamples();
@@ -40,14 +41,15 @@ export function ExamplePicker({ scenes, update, name, rename, onNotices }: Examp
 
   const use = async () => {
     if (chosen === '') return;
+    if (!confirmReplace(scenes)) return;
     setIsBusy(true);
     try {
       const example = await readExample(chosen);
-      const answer = importScenes(example.text, scenes);
+      const answer = importScenes(example.text, scenes, { isConfirmed: true });
       if (answer.kind === 'refused') return setMessages(answer.problems);
       if (answer.kind === 'cancelled') return;
       update(() => answer.scenes);
-      if (name === DEFAULT_STORYBOARD_NAME) rename(example.title);
+      if (name === DEFAULT_STORYBOARD_NAME) rename(example.title.slice(0, STORYBOARD_NAME_LIMIT));
       onNotices(answer.notices);
       setMessages([]);
       setIsOpen(false);

@@ -71,6 +71,16 @@ describe('the preset text editor', () => {
     expect(document.body.textContent).toContain('The presets could not be read.');
   });
 
+  it('is not custom after an edit and its undo, with the preset text as the browser reports it', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    show({ onChange });
+    await user.type(box(), 'x');
+    expect(onChange).toHaveBeenLastCalledWith(`${PRESET}x`);
+    await user.type(box(), '{Backspace}');
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+  });
+
   it('counts characters against the limit', () => {
     show();
     expect(document.body.textContent).toContain(`${PRESET.length} / 4000`);

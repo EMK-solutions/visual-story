@@ -482,3 +482,5 @@ Routes (`devOnly()` first; errors `{ error }` with fixed sentences, never an err
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
 
 - Preview (lead, 2026-12-19): walk-through held; fix: example button width
+
+- Round 1 (opus): blocking B1 CRLF preset text, B2 autosave test timeout — fixed; nits 1,4,5,6,7,8,9,10,13 fixed; nits 2 (pagehide during a save sends the newer edit without keepalive; beforeunload is the guard), 3 (leaving after a refused/failed save loses edits silently), 11 (totals recomputed per key press), 12 (ScenesStep/ExamplePicker/StoryboardList over 50 lines) left; plan PL1 (scene field maxLength cuts a paste silently) to the user. Fix commit: this commit.

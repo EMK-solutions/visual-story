@@ -3,7 +3,7 @@
 import { useMemo, type KeyboardEvent } from 'react';
 import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneStats } from '@/lib/storyboard-scenes';
-import { formatDuration } from './scene-list';
+import { formatDuration, plural } from './scene-list';
 
 export interface SceneCardProps {
   scene: StoryboardScene;
@@ -59,7 +59,7 @@ export function SceneCard({ scene, position, count, canAdd, onChange, onMove, on
         Speech
         <textarea className={FIELD} rows={6} maxLength={SCENE_LIMITS.speech} value={scene.speech} onChange={(event) => onChange({ speech: event.target.value })} />
       </label>
-      <p className="text-xs text-slate-500">{`${stats.words} words · ${formatDuration(stats.seconds)} · ${stats.segments.length} ${stats.segments.length === 1 ? 'segment' : 'segments'}`}</p>
+      <p className="text-xs text-slate-500">{`${plural(stats.words, 'word')} · ${formatDuration(stats.seconds)} · ${stats.segments.length} ${stats.segments.length === 1 ? 'segment' : 'segments'}`}</p>
       <details className="text-xs text-slate-600">
         <summary className="cursor-pointer">Show the segments</summary>
         <ol className="list-decimal pl-5">

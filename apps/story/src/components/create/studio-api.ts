@@ -37,7 +37,8 @@ const presetTextsSchema = z.object({ styles: z.array(presetSchema(STYLE_IDS)), p
 export async function fetchPresetTexts(): Promise<PresetTexts> {
   const answer = presetTextsSchema.safeParse(await json<unknown>(await fetch('/api/storyboard-presets', { cache: 'no-store' })));
   if (!answer.success) throw new Error('The presets could not be read.');
-  return answer.data;
+  const lf = (text: string): string => text.replace(/\r\n/g, '\n');
+  return { styles: answer.data.styles.map((preset) => ({ ...preset, text: lf(preset.text) })), paces: answer.data.paces.map((preset) => ({ ...preset, text: lf(preset.text) })) };
 }
 
 export async function listStoryboards(): Promise<StoryboardSummary[]> {
@@ -86,7 +87,7 @@ export async function saveStoryboard(id: string, edit: StoryboardEdit, options: 
       headers: { 'content-type': 'application/json' },
       body,
       cache: 'no-store',
-      ...(options.keepalive === true && body.length < KEEPALIVE_LIMIT ? { keepalive: true } : {}),
+      ...(options.keepalive === true && new TextEncoder().encode(body).length < KEEPALIVE_LIMIT ? { keepalive: true } : {}),
     });
   } catch {
     return { kind: 'failed', message: NO_CONNECTION };

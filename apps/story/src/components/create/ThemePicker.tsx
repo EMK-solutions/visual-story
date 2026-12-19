@@ -10,7 +10,7 @@ export interface ThemePickerProps {
 }
 
 export function ThemePicker({ value, onChange }: ThemePickerProps) {
-  const card = (isChosen: boolean, extra = '') => `flex cursor-pointer flex-col gap-1 rounded-md border p-2 text-xs ${isChosen ? 'border-slate-900' : 'border-slate-200'} ${extra}`;
+  const card = (isChosen: boolean, extra = '') => `has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-500 flex cursor-pointer flex-col gap-1 rounded-md border p-2 text-xs ${isChosen ? 'border-slate-900' : 'border-slate-200'} ${extra}`;
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-sm font-semibold text-slate-900">Colours</legend>

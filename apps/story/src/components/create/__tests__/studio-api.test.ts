@@ -1,12 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
-import { createStoryboard, readStoryboard, saveStoryboard } from '../studio-api';
+import { createStoryboard, fetchPresetTexts, readStoryboard, saveStoryboard } from '../studio-api';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
 
 const edit: StoryboardEdit = { name: 'Q3 review', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [] };
 const PUT = `PUT /api/storyboards/${DOC_ID}`;
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('fetchPresetTexts', () => {
+  it('turns CRLF line ends of the preset texts into LF', async () => {
+    const preset = (id: string) => ({ id, title: 'T', description: 'D', text: 'One\r\nTwo' });
+    fakeApi({ 'GET /api/storyboard-presets': () => jsonResponse({ styles: [preset('business')], paces: [preset('by-content')] }) });
+    const texts = await fetchPresetTexts();
+    expect(texts.styles[0]?.text).toBe('One\nTwo');
+    expect(texts.paces[0]?.text).toBe('One\nTwo');
+  });
+});
 
 describe('saveStoryboard', () => {
   it('returns the parsed doc on 200 and sends PUT with the edit as JSON', async () => {

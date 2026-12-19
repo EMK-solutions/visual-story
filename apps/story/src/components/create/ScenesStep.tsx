@@ -77,7 +77,9 @@ export function ScenesStep({ scenes, update, name, rename }: ScenesStepProps) {
     if (to < 0 || to >= scenes.length) return;
     focusAfterRender({ kind: 'element', element: document.activeElement, fallbackId: scenes[index].id });
     update((current) => moveScene(current, index, delta));
-    setAnnouncement(`Scene ${index + 1} moved to position ${to + 1}.`);
+    const text = `Scene ${index + 1} moved to position ${to + 1}.`;
+    // A repeated identical message is read again only when its text changes.
+    setAnnouncement((previous) => (previous === text ? `${text}\u00a0` : text));
   };
 
   return (

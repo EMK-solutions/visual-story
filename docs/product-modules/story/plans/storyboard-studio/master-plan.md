@@ -34,7 +34,7 @@ Why this split: what changes *meaning or tone* (goal, style, pace) is text the m
 
 ### Step 2 · Scenes and script
 
-- A list of **scene cards**: title, *What it shows* (optional, never spoken: today's `>` lines), and the *Speech* for that scene. Add, delete, duplicate, drag to reorder.
+- A list of **scene cards**: title, *What it shows* (optional, never spoken: today's `>` lines), and the *Speech* for that scene. Add, delete, duplicate, Move up / Move down.
 - Each card shows words, estimated seconds (150 words/min) and its speech segments as the engine will cut them (`splitSegments`), so the author sees what one picture can cover.
 - *Paste a whole script* imports the existing `# title` / `> note` / speech format (`scenePlan`) into cards; *Copy as text* exports it back. Existing `*.narration.md` scripts open the same way.
 - Totals bar: scenes, words, about how long; a soft warning above the voice limit (360 words).

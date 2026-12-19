@@ -24,7 +24,7 @@ export function PacePicker({ pace, onChange }: PacePickerProps) {
       <div className="flex items-center gap-2">
         <div className="flex overflow-hidden rounded-md border border-slate-300 text-xs">
           {PACE_PRESETS.map((preset) => (
-            <label key={preset.id} className={`cursor-pointer px-3 py-1 ${preset.id === pace.presetId ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}`}>
+            <label key={preset.id} className={`has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-500 cursor-pointer px-3 py-1 ${preset.id === pace.presetId ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}`}>
               <input type="radio" name="pace" value={preset.id} checked={preset.id === pace.presetId} onChange={() => choose(preset.id)} className="sr-only" />
               {preset.title}
             </label>

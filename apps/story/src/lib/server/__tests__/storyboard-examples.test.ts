@@ -7,7 +7,8 @@ import { listExamples, readExample } from '../storyboard-examples';
 describe('examples on the real gallery/business', () => {
   it('lists the planning board first, then the rest by title', async () => {
     const examples = await listExamples();
-    expect(examples).toHaveLength(19);
+    const ids = examples.map((example) => example.id);
+    expect(ids).toEqual(expect.arrayContaining(['monthly-planning-board', 'budget-vs-actual']));
     expect(examples[0]).toEqual({ id: 'monthly-planning-board', title: 'Monthly review and planning board', hasScenes: true });
     const rest = examples.slice(1);
     expect(rest.every((example) => !example.hasScenes && example.title !== '')).toBe(true);

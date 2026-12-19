@@ -19,6 +19,7 @@ export function StoryboardList({ onOpen, onCreated }: StoryboardListProps) {
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+  const [isCreateError, setIsCreateError] = useState(false);
 
   const load = useCallback(() => {
     setItems(null);
@@ -31,9 +32,11 @@ export function StoryboardList({ onOpen, onCreated }: StoryboardListProps) {
     event.preventDefault();
     setIsCreating(true);
     setError(null);
+    setIsCreateError(false);
     try {
       onCreated(await createStoryboard(name));
     } catch (failure) {
+      setIsCreateError(true);
       setError(failure instanceof Error ? failure.message : 'The storyboard could not be created.');
     } finally {
       setIsCreating(false);
@@ -64,7 +67,7 @@ export function StoryboardList({ onOpen, onCreated }: StoryboardListProps) {
       {error !== null && (
         <p className="flex items-center gap-2 text-sm text-amber-700">
           {error}
-          <button type="button" className={BUTTON} onClick={load}>
+          <button type="button" className={BUTTON} onClick={isCreateError ? (event) => void create(event) : load}>
             Try again
           </button>
         </p>

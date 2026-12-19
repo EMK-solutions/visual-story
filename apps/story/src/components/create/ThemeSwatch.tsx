@@ -7,7 +7,7 @@ export function ThemeSwatch({ preset }: { preset: ThemePreset }) {
   const look = stageLook({ theme: themeOfPreset(preset.id) });
   return (
     <div className="flex flex-col gap-1">
-      <div data-testid="swatch-stage" style={{ backgroundColor: preset.background }} className="flex aspect-video items-center justify-between gap-1 rounded-md p-2">
+      <div aria-hidden="true" data-testid="swatch-stage" style={{ backgroundColor: preset.background }} className="flex aspect-video items-center justify-between gap-1 rounded-md p-2">
         <div className="flex gap-1">
           {COLOUR_TONES.map((tone) => (
             <span key={tone} data-tone={tone} style={{ backgroundColor: preset.palette[tone] }} className="size-3 rounded-full" />
