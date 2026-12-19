@@ -27,12 +27,14 @@ export const BODY_LINE: number = TEXT_STYLES.body.size * TEXT_STYLES.body.lineHe
 /** Natural width of a body (`TEXT_STYLE_SIZES.body.width` in `verbs/children.ts`; a test keeps them equal). */
 export const BODY_WIDTH = 560;
 
-/** The height of a line's letters, ascenders to descenders, as a share of the font size (Inter 1.21; most sans about 1.2). */
+/** The height of a line's letters, ascenders to descenders, as a share of the font size: Inter's (1.21 em, taken as 1.2). */
 const LETTER_EXTENT = 1.2;
 
 /**
- * How much lower than its lines a box may be and still hold the last one: the space under that line's letters, half of
- * the line height less the letters (40.5 − 36) / 2 = 2.25. A box 120 high holds 3 lines: their letters end at about 119.4.
+ * How much lower than its lines a box may be and still hold the last one: the space under that line's letters in Inter,
+ * half of the line height less Inter's letter height (40.5 − 30 × 1.2) / 2 = 2.25. A box 120 high holds 3 lines: their
+ * letters end at about 119.4. Other fonts have deeper descenders: in Lora, Manrope, Open Sans and Noto Sans a held last
+ * line can lose up to about 1.1 px of its descender tips with no fault (TM P6 phase file, *Risks*).
  */
 const LINE_ROUNDING = (BODY_LINE - TEXT_STYLES.body.size * LETTER_EXTENT) / 2;
 

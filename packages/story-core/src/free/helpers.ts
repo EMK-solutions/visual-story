@@ -73,8 +73,8 @@ function expandedElements(scene: Json, measuring: Measuring): Expanded {
 /**
  * Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay.
  * The children of a compact panel (F7) take their compact places; the ones it hides wait unseen at their own. A label
- * whose words do not fit its place shrinks, down to 70% of it but never below 56 as seen at `seenScale` (`shrunkLabels`,
- * TM P6.4, P6.fix).
+ * whose words do not fit its place shrinks, down to 70% of it but never below 56 as seen at `seenScale`, its key frame's
+ * (`shrunkLabels`, TM P6.4, P6.fix, P6.fix2).
  */
 function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[], options: { compact?: ReadonlySet<string>; measuring: Measuring; seenScale: number }): Record<string, ElementState> {
   const { compact = new Set<string>(), measuring, seenScale } = options;
@@ -97,12 +97,33 @@ function seenScaleOf(snapshot: Json): number {
   return isRecord(camera) && typeof camera.width === 'number' && camera.width > 0 ? DEMO_FRAME.designWidth / camera.width : 1;
 }
 
+const isKeySnapshot = (snapshot: Json): boolean => snapshot.kind === undefined || snapshot.kind === 'key';
+
+/**
+ * The seen scale each written snapshot's panel labels take their readable floor from (product owner, "key frames decide",
+ * TM P6.fix2): a key snapshot's own camera; an interim snapshot's the key snapshot before it in the written order (the
+ * key it moves on from), else the first key after it, else its own when the scene has no key. So a label keeps its key
+ * frame's size in the in-between pictures, and between two keys the timeline moves its box from one size to the other.
+ * The steps of a `reveal` are pictures of their written snapshot and share its camera, so they share its floor too.
+ */
+function floorScales(snapshots: readonly Json[]): number[] {
+  const own = snapshots.map(seenScaleOf);
+  const keys = snapshots.flatMap((snapshot, index) => (isKeySnapshot(snapshot) ? [index] : []));
+  return snapshots.map((snapshot, index) => {
+    if (isKeySnapshot(snapshot)) return own[index];
+    const key = keys.filter((at) => at < index).pop() ?? keys.find((at) => at > index);
+    return key === undefined ? own[index] : own[key];
+  });
+}
+
 /** Where a snapshot stands among the pictures with areas: the one before it (D9) and what the engine drew so far (D12). */
 interface Chain {
   before: ResolvedPicture | undefined;
   drawn: ReadonlyMap<string, Element>;
   /** The version of each text this snapshot's `texts` names (F10). */
   texts: Readonly<Record<string, string>> | undefined;
+  /** The seen scale of the key snapshot whose readable floor its panel labels keep (`floorScales`). */
+  seenScale: number;
 }
 
 /**
@@ -142,7 +163,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const rest = area !== null && area.faults.length === 0 ? { ...own, areas: area.stored } : own;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = arrange.specs;
-  const seenScale = seenScaleOf(snapshot);
+  const { seenScale } = chain;
   const base = (shown?: ReadonlySet<string>): Record<string, ElementState> => (area ? { ...states, ...withExplicitBoxes(states, area.boxes(shown)) } : states);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
     ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring)), places, elements, { ...(area ? { compact: area.compact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
@@ -209,8 +230,10 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring } 
   const beforeOf = new Map<ResolvedPicture, ResolvedPicture | undefined>();
   // D9: the chain of pictures with areas follows the written order; a picture without areas breaks it.
   let before: ResolvedPicture | undefined;
-  for (const snapshot of list(scene.snapshots)) {
-    const one = expandSnapshot(snapshot, expanded, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)) }, measuring);
+  const written = list(scene.snapshots);
+  const scales = floorScales(written);
+  for (const [index, snapshot] of written.entries()) {
+    const one = expandSnapshot(snapshot, expanded, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index] }, measuring);
     faults.push(...one.faults);
     snapshots.push(...one.pictures);
     done.set(String(snapshot.id), one);

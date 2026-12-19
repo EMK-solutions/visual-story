@@ -5,6 +5,7 @@ import { SHRINK_FLOOR, SHRINK_STEP, labelShare, leastShare, minTextHeight, shrun
 import { DESIGN_LIMITS } from '../free/design-faults';
 import { assembleFreeStory } from '../free/story';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
+import { holdStart, stateAt } from '../timeline';
 import type { Element, ElementState } from '../types';
 import { perCharMeasurer } from './measurer-helpers';
 
@@ -214,6 +215,52 @@ describe('a panel label never shrinks below readable (TM P6.fix, product owner)'
   });
 });
 
+const WIDE = { x: -390, y: -219.375, width: 2700, height: 1518.75 };
+type Camera = typeof WIDE;
+
+/** A heading and one team panel that keeps its shape in every snapshot; each snapshot is `[id, kind, camera?]`. */
+function zoomStory(name: string, pictures: ReadonlyArray<readonly [string, 'key' | 'interim', Camera?]>) {
+  const states = { head: { x: 80, y: 80, width: 1760, height: 110, opacity: 1 }, t: { x: 700, y: 400, width: 480, height: 200, opacity: 1 } };
+  const answer = {
+    title: 'Zoom',
+    templates: { team: TEAM },
+    elements: [title('head', 'Teams'), { id: 't', use: 'team', with: { name } }],
+    snapshots: pictures.map(([id, kind, camera]) => ({ id, title: id, kind, states, ...(camera ? { camera } : {}) })),
+    scenes: [{ id: 'main', title: 'S', beats: pictures.map(([id], index) => ({ id: `b${index}`, snapshotId: id, speechSegmentId: 's1' })) }],
+    transitions: pictures.slice(1).map(([id], index) => ({ id: `x${index}`, fromSnapshotId: pictures[index][0], toSnapshotId: id, durationSeconds: 1, ease: 'settle', path: 'straight' })),
+  };
+  const result = assembleFreeStory(answer, [{ id: 's1', text: 'Teams.' }], 'zoom', {});
+  const share = (snapshot: string): number => (heightOf(result, snapshot, 't--name') ?? NaN) / 0.45;
+  return { result, share };
+}
+
+describe('key frames decide a panel label\'s size (TM P6.fix2, product owner)', () => {
+  const NAME = 'Regional team leads today';
+
+  it('gives an interim snapshot its key\'s share: it fits, with no cut', () => {
+    // Before P6.fix2 the interim zoom-out computed its own floor from its camera: 56 / 64 = 0.875, and cut the label.
+    const { result, share } = zoomStory(NAME, [['p1', 'key'], ['p2', 'interim', WIDE], ['p3', 'key']]);
+    expect(share('p1')).toBeCloseTo(SHRINK_FLOOR, 12);
+    expect(share('p2')).toBeCloseTo(SHRINK_FLOOR, 12);
+    expect(share('p3')).toBeCloseTo(SHRINK_FLOOR, 12);
+    expect(result.faults.join('\n')).not.toContain('"t--name"');
+  });
+
+  it('keeps its own share in each key, and the timeline moves the label from one height to the other', () => {
+    const { result, share } = zoomStory(NAME, [['p1', 'key'], ['p2', 'key', WIDE]]);
+    expect(share('p1')).toBeCloseTo(SHRINK_FLOOR, 12);
+    expect(share('p2')).toBeCloseTo(56 / 64, 12);
+    const project = result.project;
+    if (!project) throw new Error('no project');
+    const arrival = holdStart(project, 'p2') ?? NaN;
+    const height = (time: number): number => stateAt(project, time).elements.find((each) => each.elementId === 't--name')?.height ?? NaN;
+    const [from, mid, to] = [height(0), height(arrival - 0.5), height(arrival)];
+    expect(to / from).toBeCloseTo(56 / 64 / SHRINK_FLOOR, 9);
+    expect(mid).toBeGreaterThan(from);
+    expect(mid).toBeLessThan(to);
+  });
+});
+
 /** A title too long for any header or footer, at its floor through a camera (TM P6.fix, B2). */
 describe('a text at its floor seen through a camera (TM P6.fix)', () => {
   const BIG = `${CUT}, region by region and month by month, with every number we have`;
@@ -230,7 +277,8 @@ describe('a text at its floor seen through a camera (TM P6.fix)', () => {
   };
 
   it.each([
-    [1280, 'header'],
+    // Footer 640: seen 55.99999999999999, which the "too small" check must not count as below 56.
+    [640, 'footer'],
     [1760, 'header'],
     [1280, 'footer'],
     [1760, 'footer'],

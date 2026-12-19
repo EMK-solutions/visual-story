@@ -10,7 +10,8 @@ import type { AreaRole } from './types';
  * What a title, caption or statement does when its words do not fit its box (TM P6.4, the product owner's answer A): its
  * type follows its box height, so it shrinks by a lower box about its middle, written into the snapshot states. A text
  * alone in a leaf shrinks down to its role's least readable height (`minTextHeight`, used by `loneTextBox`); a label in a
- * panel in steps of 5% down to 70% of its box, never below 56 as seen (`shrunkLabels`). Past that it is cut with "…" and
+ * panel in steps of 5% down to 70% of its box, never below 56 as seen in its key frame (`shrunkLabels`; an interim snapshot
+ * takes its key's seen scale, `free/helpers.ts` `floorScales`, TM P6.fix2). Past that it is cut with "…" and
  * the checks say so. A body is never shrunk. Product doc: `docs/product-modules/story/text-and-fonts.md` (Overflow).
  */
 
@@ -44,7 +45,7 @@ export function leastShare(height: number, seenScale: number): number {
 /**
  * The share of its height a label keeps so its words fit `box` (world units): 1 when they fit (or it is no label), else
  * the first of 0.95, 0.90, … at which they fit (`labelFits`, the cut check's own measure), down to `leastShare` (70%, or
- * 56 as seen through `seenScale`, the camera's scale; omitted: 1), else that least share: then it is cut, and faulted.
+ * 56 as seen through `seenScale`, the key frame camera's scale; omitted: 1), else that least share: then it is cut, and faulted.
  * A label: a text that is not a body.
  */
 export function labelShare(element: Element, box: { width: number; height: number }, measuring: Measuring, seenScale = 1): number {
@@ -59,7 +60,7 @@ const isLabel = (element: Element): boolean => element.content.kind === 'text' &
 /**
  * The panel children `ids` of `states` (fractions of their panel) whose words do not fit at their world box, lowered about
  * their middle by `labelShare`; the width is kept. A share of the world box applies to the fraction alike. `seenScale`:
- * the scale the snapshot's camera shows them at (1920 / its width; omitted: 1), for the readable floor.
+ * the scale the camera of their key snapshot shows them at (1920 / its width; omitted: 1), for the readable floor.
  */
 export function shrunkLabels(states: Record<string, ElementState>, elements: readonly Element[], ids: ReadonlySet<string>, measuring: Measuring, seenScale = 1): Record<string, ElementState> {
   const world = resolveWorldStates(elements, states);
