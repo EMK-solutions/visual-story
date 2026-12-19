@@ -1,7 +1,22 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AREA_TEMPLATE_NAMES, ARRANGEMENTS, DIAGRAMS, ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS, assembleFreeStory, freeSegments } from '@visual-flow/story-core';
+import {
+  AREA_TEMPLATE_NAMES,
+  ARRANGEMENTS,
+  COMPACT_HEIGHT,
+  DESIGN_LIMITS,
+  DIAGRAMS,
+  ELEMENT_FIELDS,
+  PANEL_TYPE_NAMES,
+  SHRINK_FLOOR,
+  SIZING_SHARE,
+  SNAPSHOT_FIELDS,
+  TRANSITION_FIELDS,
+  assembleFreeStory,
+  freeSegments,
+  readPanelSizing,
+} from '@visual-flow/story-core';
 import { DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS } from '../mixed-guide';
 import { V3_GUIDE_PATH, V3_REQUEST_LEAD, loadV3Guide, v3ScriptRequest } from '../v3-guide';
 
@@ -104,6 +119,76 @@ describe('the v3 guide', () => {
     expect(templates.length).toBeGreaterThan(5);
     expect(diagrams).toEqual([...DIAGRAMS]);
     for (const name of templates) expect(AREA_TEMPLATE_NAMES).toContain(name);
+  });
+});
+
+/** The text of the guide's `### Panels` section, up to the next `### ` heading. */
+const panelsSection = (text: string): string => {
+  const start = text.indexOf('### Panels');
+  const end = text.indexOf('\n### ', start + 1);
+  return text.slice(start, end < 0 ? undefined : end);
+};
+
+/** An answer of one picture that places `panel` alone in `center` of `main`. */
+const alone = (panel: Json): Json => ({
+  title: 'One panel',
+  elements: [panel],
+  snapshots: [{ id: 'p1', title: 'One', kind: 'key', states: {}, areas: { template: 'main' }, contents: { main: { arrange: 'center', ids: [String(panel.id)] } } }],
+  transitions: [],
+  scenes: [{ id: 'one', title: 'One', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
+});
+
+const isPanel = (fence: unknown): fence is Json => isRecord(fence) && isRecord(fence.content) && fence.content.kind === 'panel';
+
+describe('the Panels section (TM P8.11)', () => {
+  it('lists the engine\'s panel types, in order', async () => {
+    expect(tableNames(panelsSection(await guide()), 'Type')).toEqual([...PANEL_TYPE_NAMES]);
+  });
+
+  it('states the engine\'s numbers', async () => {
+    const text = await guide();
+    const section = panelsSection(text);
+    for (const part of [
+      `${Math.round(SHRINK_FLOOR * 100)}%`,
+      `never below ${DESIGN_LIMITS.panelTextHeight} high`,
+      `at least ${DESIGN_LIMITS.iconSize} across (${DESIGN_LIMITS.compactIcon} on a panel drawn small)`,
+      `one row ${COMPACT_HEIGHT} high`,
+      `from ${SIZING_SHARE.least} to 1`,
+    ]) expect(section).toContain(part);
+    expect(text).toContain(`least readable size is ${DESIGN_LIMITS.textHeight} high as seen (${DESIGN_LIMITS.smallTextHeight} in a footer)`);
+    expect(text).toContain(`a figure ${DESIGN_LIMITS.statHeight}`);
+  });
+
+  it('compiles every panel example alone in center of main, types required, with no panel fault', async () => {
+    const panels = jsonFences(await guide()).map((fence) => JSON.parse(fence) as unknown).filter(isPanel);
+    expect(panels.length).toBeGreaterThanOrEqual(2);
+    expect(panels.some((panel) => isRecord(panel.content) && 'sizing' in panel.content)).toBe(true);
+    for (const panel of panels) {
+      const { project, faults } = assembleFreeStory(alone(panel), [{ id: 's1', text: 'One panel.' }], 'v3-guide-panel');
+      expect(project, `panel "${String(panel.id)}"`).not.toBeNull();
+      expect(faults.filter((fault) => fault.startsWith('Panel "'))).toEqual([]);
+      const sizing = isRecord(panel.content) ? panel.content.sizing : undefined;
+      expect(readPanelSizing(sizing, String(panel.id)).faults).toEqual([]);
+    }
+  });
+
+  it('gives every panel of the guide\'s examples a type', async () => {
+    const kinds = [...(await guide()).matchAll(/"kind": "panel"(, "type": "(\w+)")?/g)];
+    expect(kinds.length).toBeGreaterThanOrEqual(4);
+    for (const [, , type] of kinds) expect(PANEL_TYPE_NAMES).toContain(type);
+  });
+
+  it('writes every sizing it quotes so that it reads, and `types` as JSON', async () => {
+    const section = panelsSection(await guide());
+    const quoted = [...section.matchAll(/`"sizing": (\{[^`]*\})`/g), ...section.matchAll(/`("(?:width|height)": "\w+")`/g)].map((match) => match[1] ?? '');
+    expect(quoted.length).toBeGreaterThan(0);
+    for (const each of quoted) {
+      const value = JSON.parse(each.startsWith('{') ? each : `{ ${each} }`) as unknown;
+      expect(readPanelSizing(value, 'quoted').faults, each).toEqual([]);
+    }
+    const types = /`"types": (\{[^`]*\})`/.exec(section)?.[1] ?? '';
+    expect(JSON.parse(types)).toEqual({ audience: 'bar' });
+    expect(SNAPSHOT_FIELDS).toContain('types');
   });
 });
 

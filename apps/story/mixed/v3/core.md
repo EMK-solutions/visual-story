@@ -87,11 +87,11 @@ Reading order is header, main, sections (in the order of the grid), aside, foote
 
 ## What a leaf holds
 
-`contents` gives each leaf area one entry. Its elements are placed in the leaf; each keeps its own proportions unless `"fit": "fill"`.
+`contents` gives each leaf area one entry. Its elements are placed in the leaf; each keeps its own proportions, unless `"fit": "fill"` (shapes and pictures). A panel's size comes from its type ([Panels](#panels)).
 
 | Entry | Places | Options |
 |---|---|---|
-| `{ "arrange": "center", "ids": ["a"] }` | one element, as large as the leaf allows | `size`: share of the leaf, 0.1 to 1 |
+| `{ "arrange": "center", "ids": ["a"] }` | one element, as large as the leaf allows | `size`: share of the leaf, 0.1 to 1 (for a panel: its cell) |
 | `{ "arrange": "row", "ids": [ … ] }` | side by side | `gap`; `align`: `spread` (the default: equal cells over the whole leaf), `start`, `center`, `end` (packed at that end, `gap` apart); `inset`: space kept free inside the leaf on every side (0 to 200) |
 | `{ "arrange": "column", "ids": [ … ] }` | one under another | as `row`; `"align": "start"` makes a list that starts at the top |
 | `{ "arrange": "grid", "ids": [ … ], "columns": 2 }` | rows and columns | `columns` (else as square as the count allows), `gap`, `align` |
@@ -100,8 +100,8 @@ Reading order is header, main, sections (in the order of the grid), aside, foote
 | `{ "ids": [ … ] }` | one: `center`; more: a row in a wide leaf, a column in a tall one | `gap`, `align`, `fit` |
 | `{ "free": { "<id>": { "x": 0.1, "y": 0, "width": 0.5, "height": 1 } } }` | boxes you write, as shares 0 to 1 of the leaf (`x + width` and `y + height` at most 1) | |
 
-- **A text alone in a leaf** gets the leaf's width and one line, as high as the leaf allows up to its role's height (110; 64 in a footer; 88 in a header inside a split area) and low enough that its words fit across. A **title card**, a text alone in a `main` that is the whole view, may be 200 high.
-- Items made from one template and packed at one end of a row or column share one size; numbers placed by one entry share one type size.
+- **A text alone in a leaf** gets the leaf's width and one line, as high as the leaf allows up to its role's height (110; 64 in a footer; 88 in a header inside a split area) and low enough that its words fit across. A **title card**, a text alone in a `main` that is the whole view, may be 200 high. Its least readable size is 80 high as seen (56 in a footer); a longer text is drawn smaller down to it, then cut with "…".
+- Panels of the same `width` and `height` packed at one end of a row or column (`align` `start` or `end`) and keeping their shape share one size. Numbers placed by one entry share one letter size.
 - **A box you write in `states`** (all of `x`, `y`, `width`, `height`) wins over the one `contents` computes; other fields there (`opacity`, `value`, `counting`) apply on top of a computed box.
 
 **Diagrams.** An entry may be a diagram: its items placed in a known shape, joined by lines the engine draws.
@@ -144,10 +144,10 @@ Fields beside `areas` and `contents`. Each writes steps or states you could writ
 
 - **`"reveal": "one by one"`**: the picture comes in while it is spoken. Each element it places in a `main` or section leaf that the picture before did not place is a step, leaves in reading order and `ids` order within a leaf; what a header, aside or footer brings is there at once. One step per segment of its beat: a beat that speaks `s2` with `"moreSegmentIds": ["s3", "s4"]` reveals three elements. Exactly one beat shows the picture.
 - **`"dim": { "ids": ["a", "b"] }`** fades those elements back; **`"dim": { "keep": ["c"] }`** fades every element of the `main` and section leaves but those (it needs areas). Faded is opacity 0.55. It holds for this picture only.
-- **`"pin": { "ids": ["logo"], "to": "footer" }`**: the elements go to a `footer` or `aside` leaf, or to a corner (`top-left`, `top-right`, `bottom-left`, `bottom-right`; 32 from the edges of the view, 110 high), and stay there in the next pictures until one places them. Without `to`: the first footer, else the first aside, else `bottom-right`. A corner pin must not cover a placed element: a margin of 160 or an empty cell leaves it room. Pin a panel, not one of its parts; don't also place a pinned element. **A pinned panel is drawn small: its first icon and its first words in a row.**
+- **`"pin": { "ids": ["logo"], "to": "footer" }`**: the elements go to a `footer` or `aside` leaf, or to a corner (`top-left`, `top-right`, `bottom-left`, `bottom-right`; 32 from the edges of the view, 110 high), and stay there in the next pictures until one places them. Without `to`: the first footer, else the first aside, else `bottom-right`. A corner pin must not cover a placed element: a margin of 160 or an empty cell leaves it room. Pin a panel, not one of its parts; don't also place a pinned element. **A pinned panel is drawn small** ([A panel drawn small](#a-panel-drawn-small)).
 - **`"texts": { "title": "New words" }`**: a text in a header changes its words in place; the old words cross-fade into the new.
 
-**A panel that moves into an aside from another area is drawn small too** (its first icon and first words in a row). To keep a panel whole in an aside, place it there from its first picture.
+**A panel that moves into an aside from another area is drawn small too** ([A panel drawn small](#a-panel-drawn-small)). To keep a panel whole in an aside, place it there from its first picture.
 
 ## What stands still
 
@@ -157,7 +157,7 @@ While the camera moves, what is in a `header` or `footer`, pinned to a corner, a
 
 A picture with neither `areas` nor `contents` is free: boxes in world units in `states`, any camera. Elements it does not list are not seen; `"opacity": 0` at an element's future place lets it appear there. Its helpers:
 
-- **`arrange`**: groups of elements in equal cells of a world rectangle: `"arrange": [ { "ids": ["plan", "team", "launch"], "layout": "row", "area": { "x": 160, "y": 340, "width": 1600, "height": 400 }, "gap": 40, "align": "center", "fit": "contain" } ]`. `layout`: `row`, `column`, `grid` (with `columns`) or `center`. Their boxes are then left out of `states`.
+- **`arrange`**: groups of elements in equal cells of a world rectangle: `"arrange": [ { "ids": ["plan", "team", "launch"], "layout": "row", "area": { "x": 160, "y": 340, "width": 1600, "height": 400 }, "gap": 40, "align": "center" } ]`. `layout`: `row`, `column`, `grid` (with `columns`) or `center`. Their boxes are then left out of `states`.
 - **`reveal`**: `{ "steps": ["plan", "team", ["launch", "launch-line"]], "enter": "rise", "reflow": false }`. One step per segment of the beat; a step names one element or a list; elements in no step are there from the start. `enter`: `fade`, `rise` (default), `left`, `right`, `grow`. `reflow: true`: what has arrived shares the area until the rest come.
 - **`slots`**: as below, with `area` (a world rectangle) or `"in": "<id>"` and a `padding`.
 
@@ -177,9 +177,9 @@ In a picture with areas, `reveal` is the word `"one by one"`, and `slots` and th
 
 | Block | Content | What it does | What it cannot do |
 |---|---|---|---|
-| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2 }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size; alone in an area it gets the height its lines need. A title or caption too long for its box is drawn smaller, down to 70% of its box in a panel (never below the least readable size) and to the least readable size alone in an area; past that it is cut with "…" and the checks say so. A `body` in a box you give (a panel's part, a `free` box) that is too small for its lines shows the lines that fit, then "…", and the checks say so | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
+| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2 }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size; alone in an area it gets the height its lines need. Words too long for their box: [Words that do not fit](#words-that-do-not-fit) | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
 | Figure | `{ "kind": "figure", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "decimals": 1 }` | A large number with its label, on white paper (or none with `"look": { "surface": "none" }`). Its `value` may change per snapshot and it counts between them | No chart, no second number, no font of its own |
-| **Panel** | `{ "kind": "panel", "width": 520, "height": 720, "paper": "light" \| "dark" \| "none", "children": [ … ], "arrange": [ … ], "preset": "…" }` | **A piece of paper you fill with any blocks**, a panel included. It moves, grows and fades as one; its children come with it | Nothing of its own but the paper |
+| **Panel** | `{ "kind": "panel", "type": "card", "width": 480, "height": 360, "paper": "dark", "children": [ … ] }` | **A piece of paper you fill with any blocks**, a panel included. It moves, grows and fades as one. **It needs a `type`** ([Panels](#panels)); its size on screen comes from its type and its area, not from `width` and `height` | Nothing of its own but the paper |
 | Icon | `{ "kind": "icon", "icon": "lucide:<name>", "shape": "circle" \| "rounded" \| "square" \| "outline" \| "plain" }` | Any [Lucide](https://lucide.dev/icons) icon whose name you know, in its tone, or `custom:<id>` for your own | One colour, a simple symbol. If no icon fits well, draw your own |
 | Shape | `{ "kind": "shape", "shape": "rect" \| "rounded" \| "circle" \| "pill" \| "line", "label": "…" }` | A filled shape in its tone, with an optional label | Nothing more: for anything with detail, draw |
 | Line | `{ "kind": "connector", "fromId": "a", "toId": "b", "arrow": "end" \| "none", "route": "straight" \| "elbow", "flow": "forward" }` | A line between two elements that follows them when they move | No curves, no other heads, no label. For any other line, draw it |
@@ -206,34 +206,97 @@ A drawing is a tree of SVG nodes as JSON, drawn in its own units `0 0 width heig
 
 ### Panels
 
-A panel is drawn in its own units, `0 0 width height`, and scaled into its box (in a leaf, it keeps that shape).
+A panel is a piece of paper that holds other blocks, its **children**, and moves, grows and fades with them. Panels hold panels. To put something on a panel, make it a child; don't lay it over the panel.
+
+**Every panel has a `type`. Pick it from this table:**
+
+| Type | Use it for | Its size in its area | Its paper |
+|---|---|---|---|
+| `card` | an item among others: an icon with its name, a person, a step, a topic | In a row: its share of the row's width, as tall as the row. In a column: as wide as the column, its own height. In a grid: its cell. Alone or in a list packed at one end: its own shape. Taller when a `body` on it needs it. | dark |
+| `tile` | a number or one key fact | Always its own shape, as large as its place allows: tiles side by side stay the shape you drew. | dark |
+| `bar` | a strip across its area: an agenda line, a row of a list read left to right | The whole width of its place, its own height; taller when a `body` on it needs it. | dark |
+| `note` | a block of running text, a `body` | As wide as its cell in a row, column or grid; its own height, taller when its `body` needs it, up to its place. | light |
+| `badge` | a short tag: a year, a status, one or two words | Its own shape, wider when its words need it, up to its place. | dark |
+| `generic` | anything else | In a row, column or grid that spreads its cells: its cell. Packed at one end, in `center` or alone: its own shape. | light |
 
 ```json
-{ "id": "team", "tone": "primary", "content": { "kind": "panel", "width": 520, "height": 720, "paper": "light",
+{ "id": "audience", "tone": "primary", "content": { "kind": "panel", "type": "card", "width": 480, "height": 360, "paper": "dark",
   "children": [
-    { "id": "team-name", "content": { "kind": "text", "text": "Team", "style": "title" }, "box": { "x": 50, "y": 40, "width": 420, "height": 90 } },
-    { "id": "team-price", "content": { "kind": "figure", "value": 12, "prefix": "$", "label": "per user a month" }, "box": { "x": 50, "y": 150, "width": 420, "height": 220 } },
-    { "id": "team-icon", "content": { "kind": "icon", "icon": "lucide:users", "shape": "circle" }, "box": { "x": 160, "y": 420, "width": 200, "height": 200 } } ] } }
+    { "id": "audience-icon", "content": { "kind": "icon", "icon": "lucide:users", "shape": "circle" }, "box": { "x": 150, "y": 40, "width": 180, "height": 180 } },
+    { "id": "audience-name", "content": { "kind": "text", "text": "Audience", "style": "title", "align": "center" }, "box": { "x": 20, "y": 240, "width": 440, "height": 100 } } ] } }
 ```
 
-- **`children`**: any elements, each with a `box` in the panel's units. Their ids are ids of the story: a snapshot may set a child's `opacity`, `value` or `draw`, and a line may join two children. Leave their boxes out of `states`.
-- **`arrange`** inside a panel places its children in equal cells of an area in its units, as the free picture's `arrange` does.
-- **`paper`**: `light` (the default: white paper; its words are drawn dark), `dark` (a tinted pane in the panel's tone with a fine edge, words light) or `none` (only its children show).
-- **Presets** fill a panel with ready-made children; use one only if it is the thing the words mean. Each has a default size:
-  - `item` (640 × 200): `"icon"`, `"title"`, `"caption"`: an icon with its label; `"labelSide"`: `right` (default), `left`, `top`, `bottom`; `"iconSize"`: 0.3 to 0.9; `"iconShape"`. One icon and at most two lines: for more, build your own panel;
-  - `figure` (440 × 280): `"value"`, `"label"`, `"prefix"`, `"suffix"`, `"decimals"`: a KPI tile;
-  - `person` (360 × 420): `"name"`, `"role"`, `"icon"`;
-  - `plan` (520 × 720): `"name"`, `"price"`, `"per"`, `"features"` (up to 5), `"badge"`: a price plan;
-  - `status` (640 × 260): `"title"`, `"state"`, `"stateTone"` (`positive`, `warning`, `negative`, `neutral`), `"note"`.
-  Their children are named `<panel id>--<part>` (`team--figure`, `team--feature-2`).
-- **Panels hold panels**, and a panel is a container: things placed wholly on a much larger dark panel count as lying on it, not as overlapping it.
+| Field | Needed | Default | What it is |
+|---|---|---|---|
+| `type` | **yes** | none | The table above. |
+| `width`, `height` | no | the preset's, else 600 × 400 | The panel's **units**: the space its children's boxes are written in, and its shape. **Not its size on screen.** |
+| `children` | yes, unless it has a `preset` | none | Blocks, each with a `box` in the panel's units. Their ids are ids of the story: a snapshot may set a child's `opacity`, `value` or `draw`, and a line may join two children. Leave their boxes out of `states`. |
+| `arrange` | no | none | Places children in equal cells of an area in the panel's units. It is a list, as in a free picture: `[ { "ids": ["a", "b"], "layout": "row", "area": { "x": 40, "y": 40, "width": 520, "height": 200 } } ]`, not the word of `contents`. |
+| `paper` | no | the type's | `light`: white paper, words drawn dark. `dark`: a tinted pane in the panel's tone with a fine edge, words light. `none`: only its children show. |
+| `preset` | no | none | Ready-made children (below). Any type takes a preset. |
+| `sizing` | no | the type's | Overrides the type's size (next). |
+
+#### How large a panel is on screen
+
+`contents` gives the panel a **cell**: the leaf for `center` (or its `size` share of it), one equal cell of a `row`, `column`, `grid` or `stack`. The type says how much of the cell the panel takes. **To show a panel larger, give it a larger cell**: a larger area, fewer panels beside it, a closer camera. Larger `width` and `height` do not make it larger on screen; they make its children smaller in it. A panel placed by its own box (`free`, `slots`, a diagram, `states`, a box in a parent panel) takes that box, whatever its type.
+
+`sizing` overrides the type, per axis:
+
+| `sizing` on an axis | The panel's length on that axis |
+|---|---|
+| `"shape"` | As large as the cell allows in the shape of its units. |
+| `"fill"` | The cell's whole length. |
+| a number from 0.1 to 1 | That share of the cell's length. |
+| `"hug"` | Its own shape, longer when its words need it (a label on the width, a `body` on the height), up to the cell. |
+
+`"match": "<name>"`: panels with the same name in one picture take the same width and height, the largest among them but no larger than the smallest cell.
+
+```json
+{ "id": "kpi-revenue", "content": { "kind": "panel", "type": "tile", "width": 480, "height": 270, "paper": "dark", "sizing": { "width": "fill", "match": "kpis" },
+  "children": [ { "id": "kpi-revenue-figure", "content": { "kind": "figure", "value": 4.2, "suffix": " M", "label": "revenue" }, "box": { "x": 40, "y": 30, "width": 400, "height": 210 } } ] } }
+```
+
+To draw a panel as another type from one picture on, name it in that picture's `types`: `"types": { "audience": "bar" }`. Its paper stays.
+
+#### What the children do
+
+When a panel is wider or taller than its units, its children keep their size. If none of them can use the new room on that axis, they keep their places and stay centred. Otherwise each stays near the side it is on: a child in the left third keeps its distance from the left edge, one in the right third from the right edge, one in the middle from the middle (the same top to bottom). Texts take the new room on their width, a `body` on both; panels and shapes inside it grow; icons, figures and drawings keep their size. An icon stays square.
+
+#### Words that do not fit
+
+Sizes are as seen through the camera.
+
+- A title or label in a panel too long for its box is drawn smaller, down to 70% of its box and never below 56 high; past that it is cut with "…" and the checks say so. A `badge` (or `"width": "hug"`) grows first.
+- A `body` in a panel shows the lines that fit its box, then "…", and the checks say so. A `note`, `card` or `bar` (or `"height": "hug"`) grows first; its lines are those of the first picture that shows it.
+
+#### A panel drawn small
+
+A panel that is pinned (`pin`), or that moves into an aside from another area, is drawn small, whatever its type: one row 110 high with its first icon and its **whole first text**; its other children wait unseen. With a preset, the preset's icon and title come first. The row takes at most the room its area gives: a long first text is drawn smaller, then cut with "…". **Keep the first text to 1–3 words.** A panel whose first text is written with `"lines": 2`, or that has no text, keeps its full look.
+
+#### Presets
+
+Presets fill a panel with ready-made children; use one only if it is the thing the words mean. Each has a default size:
+
+- `item` (640 × 200): `"icon"`, `"title"`, `"caption"`: an icon with its label; `"labelSide"`: `right` (default), `left`, `top`, `bottom`; `"iconSize"`: 0.3 to 0.9; `"iconShape"`. One icon and at most two lines: for more, build your own panel;
+- `figure` (440 × 280): `"value"`, `"label"`, `"prefix"`, `"suffix"`, `"decimals"`: a KPI tile;
+- `person` (360 × 420): `"name"`, `"role"`, `"icon"`;
+- `plan` (520 × 720): `"name"`, `"price"`, `"per"`, `"features"` (up to 5), `"badge"`: a price plan;
+- `status` (640 × 260): `"title"`, `"state"`, `"stateTone"` (`positive`, `warning`, `negative`, `neutral`), `"note"`.
+
+Their children are named `<panel id>--<part>` (`team--figure`, `team--feature-2`).
+
+#### Panel checks
+
+- A label in a panel is at least 56 high; an icon on a panel at least 96 across (64 on a panel drawn small).
+- Words cut with "…" and a `body` longer than its box are faults.
+- Things placed wholly on a much larger dark panel lie on it; they do not overlap it.
 
 ### Templates: one design, many copies
 
 When several elements share one design and differ only in words, icon, colour or number, write the design once in `"templates"` with slots `{{name}}`, and make each element from it:
 
 ```json
-{ "templates": { "task": { "tone": "{{tone}}", "content": { "kind": "panel", "width": 480, "height": 140, "children": [
+{ "templates": { "task": { "tone": "{{tone}}", "content": { "kind": "panel", "type": "card", "width": 480, "height": 140, "children": [
     { "id": "icon", "content": { "kind": "icon", "icon": "{{icon}}" }, "box": { "x": 24, "y": 30, "width": 80, "height": 80 } },
     { "id": "name", "content": { "kind": "text", "text": "{{title}}", "style": "title" }, "box": { "x": 130, "y": 30, "width": 320, "height": 80 } } ] } } },
   "elements": [ { "id": "login", "use": "task", "with": { "title": "Login", "icon": "lucide:log-in", "tone": "positive" } } ] }
@@ -248,7 +311,7 @@ When several elements share one design and differ only in words, icon, colour or
 `"look": { "surface": "raised" | "flat" | "glow" | "outline" | "none", "weight": "regular" | "bold", "lineWidth": 4 to 30, "corners": 0 to 120, "shadow": "none" | "soft" | "strong", "border": { "width": 0 to 16, "tone": "…" }, "fill": { "tone": "…", "strength": 0 to 1 } }`.
 
 - `surface` is the paper of a figure or a light panel (`glow`: a halo for the one thing that matters; `none`: no paper). `weight` is for a text, `lineWidth` for a line or path.
-- `corners`, `shadow`, `border` and `fill` change the paper of a panel or a figure, and a shape. With a strong `fill`, use `"paper": "dark"` or light words. There is one typeface.
+- `corners`, `shadow`, `border` and `fill` change the paper of a panel or a figure, and a shape. With a strong `fill`, use `"paper": "dark"` or light words. There is one font.
 
 ### Your own icons
 
@@ -284,7 +347,7 @@ The script `s1` "Results: revenue and churn." `s2` "Customers: top accounts and 
 }
 ```
 
-Another story opens on three parts, each a panel from one template (a `chapter`: an icon over a name, 480 × 360), in a row under the title:
+Another story opens on three parts, each a panel from one template (a `chapter`: a `card` with an icon over a name, 480 × 360), in a row under the title:
 
 ```json
 { "id": "p1", "title": "Three parts", "kind": "key", "states": {},
@@ -373,7 +436,7 @@ A free picture, the camera close on a drawing:
 - **One thing leads each picture,** clearly larger than the rest; in `main`, one element leads.
 
 **Size and space**
-- **Large enough to read on a laptop:** as seen through the camera, a heading's box at least 140 high, a label's at least 90, an icon at least 120 across, a figure at least 220 high.
+- **Large enough to read on a laptop:** as seen through the camera, aim for a heading's box 140 high, a label's 90, an icon 120 across, a figure 220 high. These are aims; the checks' least sizes are lower: a text 80, a label in a panel 56, an icon 96, a figure 180.
 - **The frame is used.** No empty band, no lone small thing in a big frame, unless the emptiness is the point.
 - **Align.** Things in a row share their centre line; a title's left edge lines up with what is below it.
 
@@ -388,7 +451,7 @@ A free picture, the camera close on a drawing:
 
 {{AUTHOR}}## Checks
 
-Your answer is checked; if it fails, you get the faults back and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off (a text cut with "…", a two-line text that needs a third line, a `body` longer than its box); moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; a panel keeps its shape between neighbouring pictures; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. And for areas:
+Your answer is checked; if it fails, you get the faults back and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off (a text cut with "…", a two-line text that needs a third line, a `body` longer than its box); moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. And for areas:
 
 - a leaf of a key picture with nothing seen in it;
 - an element more than 2% outside its leaf;

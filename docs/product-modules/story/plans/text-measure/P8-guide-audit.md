@@ -85,3 +85,5 @@ Delete or point elsewhere so each rule is stated once: lines 90, 94, 104, 147, 1
 3. Is a `fixed` share a share of the leaf or of the cell?
 4. Field names. The proposed `sizing` avoids the overloaded `fill` and `size`.
 5. How `hug` and `match` meet the shape check (`shapeChange` 1.3) between key pictures.
+
+Settled by P8.11: the Panels section is built around panel types; open points answered in P8-panel-size.md D1.

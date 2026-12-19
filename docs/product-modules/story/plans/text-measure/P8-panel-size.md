@@ -719,7 +719,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `feat(story): checks that say how to make a panel larger; types in the inspector (TM P8.10)`
 - Parallel: yes (with P8.11: disjoint files)
 
-### [ ] P8.11 The guide: panel types first
+### [x] P8.11 The guide: panel types first
 
 - Files: `apps/story/mixed/v3/core.md` (change).
   - The section `### Panels` (lines 207 to 229 on base) is replaced by the text below, word for word. The `<…>` lines stand for today's text, moved as it is.
@@ -999,6 +999,10 @@ Recorded by the implementer:
 - **P8.8**: `apps/story/src/lib/__tests__/frame-layout-panels.test.ts` is created here with the `types` line's cases; P8.10 adds its `type` and `sizing` cases to it.
 - **P8.8**: the per-picture plans live in `free/helpers.ts` (`picturePlans`, `keepDecided`, a `PanelChain` beside the `Chain`) and `free/panel-size.ts` (`typedPlans`); `readPictureTypes` is in `free/panel-types.ts`. `expandFreeScene` is 60 lines (56 before P8).
 - **P8.9**: the 50-letter name of the test is `Audience, partners and team leads in every region!`. The test of a cell lower than 110 × unit passes on base too (there the panel was scaled into the cell, which gives the same height and icon); it pins that D8 keeps it. The `Launch review` cases fail on base, at 77.3 high (39.3 for 50 letters).
+- **P8.10**: a cut text's advice is chosen by its parent: the panel sentence when one of the cut texts lies on a panel of the answer (`ExpandedScene.panels`, passed to `designFaults`), the one-row sentence when one lies on a panel drawn small in that picture. A line lists every cut text of a picture, so it may carry both. `bodyCutFaults` and `stillFaults` take the same `panels` (default none) for the body sentence.
+- **P8.10**, an existing test edited that the step did not name: `areas-compact-cell.test.ts` (P8.9) pins "compact panels too small for their icons"; it now reads "panels drawn small". The tests named in the step that pin no changed message (`areas-overflow`, `measure-seam`, `measured-room`, `long-texts`, `v3-report`) are unchanged.
+- **P8.11**: the heading `#### Checks of panels` is `#### Panel checks`. The first contains `## Checks`, which `v3-guide.test.ts` and `key-frames-guide.test.ts` (the SB guide laid over `core.md`) find with `indexOf` as the guide's last section; the rename keeps both unchanged.
+- **P8.11**: the templates example (`task`) also gets `"type": "card"`, and the prose of the `chapter` example says it is a `card`, so every panel the guide shows has a type (lead decision 3). A test checks that every `"kind": "panel"` in the guide is followed by a type of the table.
 
 ## Review
 
