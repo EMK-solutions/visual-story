@@ -5,6 +5,7 @@ import type { PanelPlans } from '../free/panel-size';
 import type { Measuring } from '../measure';
 import { insetBox, loneTextBox, packedBoxes, sharedPackedSizes, type LineAlign, type PackedEntry } from './leaf-fit';
 import { diagramBoxes, diagramIds, type DiagramLine } from './diagram';
+import { matchedBoxes } from './panel-match';
 import { isDiagramContents, isFreeContents, type AreaContents, type ArrangedContents, type FreeContents, type ResolvedArea } from './types';
 
 /**
@@ -240,8 +241,11 @@ export function placeContents(input: PlaceInput): Placement {
     if (placed.packed !== undefined) placement.packed.push(placed.packed);
     if (placed.cells !== undefined) Object.assign(placement.cells, placed.cells);
   }
-  if (placement.packed.length === 0) return placement;
-  // G10: only panels that keep their shape share a size; a panel its plan stretches keeps its own box.
-  const shaped = new Map([...input.sizes].filter(([id]) => placement.cells[id]?.isShape !== false));
-  return { ...placement, boxes: sharedPackedSizes(placement.boxes, placement.packed, shaped) };
+  // D6 (TM P8.5): panels that name one match take one size, before G10.
+  const matched = matchedBoxes(placement.boxes, placement.cells, cellPlans(input), placement.packed);
+  if (placement.packed.length === 0) return matched === placement.boxes ? placement : { ...placement, boxes: { ...matched } };
+  // G10: only panels that keep their shape share a size; a panel its plan stretches, or a match resizes, keeps its own box.
+  const isResized = (id: string): boolean => matched[id]?.width !== placement.boxes[id]?.width || matched[id]?.height !== placement.boxes[id]?.height;
+  const shaped = new Map([...input.sizes].filter(([id]) => placement.cells[id]?.isShape !== false && !isResized(id)));
+  return { ...placement, boxes: sharedPackedSizes(matched, placement.packed, shaped) };
 }

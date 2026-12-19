@@ -1,5 +1,8 @@
 import type { Element, ElementState } from '../types';
 import type { Box, Size } from '../verbs/arrange';
+import type { Measuring } from '../measure';
+import { oneLineNeed } from '../text-lines';
+import { textKindOf } from '../text-styles';
 import type { ArrangeLayout } from './arrange';
 import { PANEL_TYPES, type AxisRule, type PanelType } from './panel-types';
 
@@ -90,18 +93,65 @@ export function panelPlan(type: PanelType, sizing: PanelSizing | undefined, unit
   };
 }
 
-/** The plans of a scene's panels from their types and `sizing` (D3); `hugged` is their units until their words are measured (P8.5, P8.6). */
-export function resolvedPlans(types: ReadonlyMap<string, PanelType>, sizings: ReadonlyMap<string, PanelSizing>, sizes: ReadonlyMap<string, Size>): PanelPlans {
+/** What a plan measures a panel's words with (D5): the scene's elements, the children's places (fractions of their panel), the measurer. */
+export interface PanelWords {
+  elements: readonly Element[];
+  places: ReadonlyMap<string, Box>;
+  measuring: Measuring;
+}
+
+/** A child's place (fractions of its panel) in the panel's units. */
+const inUnits = (place: Box, units: Size): Box => ({ x: place.x * units.width, y: place.y * units.height, width: place.width * units.width, height: place.height * units.height });
+
+/**
+ * The width a panel's one-line labels ask for, in its units (D5): each direct text child that is neither a `body` nor
+ * written in two lines needs `oneLineNeed` at its box's height (its letters follow its box, so the need is in units); a
+ * label whose span gains `g` > 0 of the extra width asks for `units.width + (need − width) / g`. At least `units.width`.
+ */
+export function huggedWidth(id: string, units: Size, words: PanelWords): number {
+  let width = units.width;
+  for (const child of words.elements) {
+    const { content } = child;
+    const place = words.places.get(child.id);
+    if (child.parentId !== id || place === undefined || content.kind !== 'text' || content.style === 'body' || content.lines === 2) continue;
+    const box = inUnits(place, units);
+    const gain = spanGain(box.x, box.x + box.width, units.width);
+    if (gain <= 0) continue;
+    const need = oneLineNeed(words.measuring, content.text, box.height, textKindOf(content), child.look?.weight);
+    width = Math.max(width, units.width + (need - box.width) / gain);
+  }
+  return width;
+}
+
+/** A plan with the units its words ask for: the width of its labels when it grows on width (D5). */
+export function withWords(plan: PanelPlan, id: string, words: PanelWords | undefined): PanelPlan {
+  if (words === undefined || !plan.width.grows) return plan;
+  const width = huggedWidth(id, plan.units, words);
+  return width > plan.units.width ? { ...plan, hugged: { width, height: plan.hugged.height } } : plan;
+}
+
+/**
+ * The plans of a scene's panels from their types and `sizing` (D3). `words`: what their labels are measured with, for the
+ * panels that grow on width (D5); omitted, `hugged` is their units.
+ */
+export function resolvedPlans(types: ReadonlyMap<string, PanelType>, sizings: ReadonlyMap<string, PanelSizing>, sizes: ReadonlyMap<string, Size>, words?: PanelWords): PanelPlans {
   const plans = new Map<string, PanelPlan>();
   for (const [id, type] of types) {
     const units = sizes.get(id);
-    if (units !== undefined) plans.set(id, panelPlan(type, sizings.get(id), units, units));
+    if (units !== undefined) plans.set(id, withWords(panelPlan(type, sizings.get(id), units, units), id, words));
   }
   return plans;
 }
 
+/** The sizes with each growing panel at the units its words ask for (D5), so an `auto` track gives it room; `sizes` itself when none grows. */
+export function huggedSizes(sizes: ReadonlyMap<string, Size>, plans: PanelPlans): ReadonlyMap<string, Size> {
+  const grown = [...plans].filter(([id, plan]) => sizes.has(id) && (plan.hugged.width !== plan.units.width || plan.hugged.height !== plan.units.height));
+  if (grown.length === 0) return sizes;
+  return new Map([...sizes, ...grown.map(([id, plan]) => [id, plan.hugged] as const)]);
+}
+
 type CellAlign = 'start' | 'center' | 'end';
-const alignShare = (align: CellAlign | undefined): number => (align === 'start' ? 0 : align === 'end' ? 1 : 0.5);
+export const alignShare = (align: CellAlign | undefined): number => (align === 'start' ? 0 : align === 'end' ? 1 : 0.5);
 
 /** A box of `size`'s proportions, as large as `cell` allows, placed in it by `align` (`free/arrange.ts`'s `contain`). */
 export function fitted(cell: Box, size: Size, align: CellAlign | undefined): Box {

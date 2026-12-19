@@ -583,7 +583,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `feat(story): panels size by their type in their cell (TM P8.4)`
 - Parallel: no
 
-### [ ] P8.5 Growing on width, and `match`
+### [x] P8.5 Growing on width, and `match`
 
 - Files:
   - `packages/story-core/src/free/panel-size.ts` (change): `resolvedPlans` computes `hugged.width` for plans that grow on width (D5); `huggedSizes(sizes, plans)`.
@@ -969,6 +969,20 @@ A panel that is pinned (`pin`), or that moves into an aside from another area, i
     - master P8.4 → P8.12 (a fixture of its own), P8.13.
 13. **Look by type is the default paper only.** A badge drawn as a pill (`corners`) is possible as a later row value. It would change the look of the food-bank draft's year tags, so it is not done here.
 14. **Fault wording**: "compact panels" → "panels drawn small" (the guide does not teach "compact"); "type size" → "letter size" (the word `type` now names panel types). Every other message keeps its first sentence and gains advice.
+
+### In the steps
+
+Approved by the lead:
+
+- **P8.2**: 20 answer files get types, not 21 (the count in the step was one too many).
+- **P8.2**: the script inserts `"type"` as one line next to `"kind": "panel"`; it does not re-print the files.
+- **P8.4**: `apps/story/src/components/lab/drift/__tests__/long-texts.test.ts` was edited (named in the P8.4 commit).
+
+Recorded by the implementer:
+
+- **P8.5**, the test "three badges in a spread `row` of `main` 1760 wide": in a spread row of three, a 480 × 200 badge's shape already spans its cell (560 × 233 of 560 × 920), so it cannot grow. The test uses a spread `column` of `main` (cells 1760 × 280), where the first badge keeps its shape (672 wide), the second grows to hold its name, and the third, with a longer name (`Team leads in every region we serve today, and the partners who work with each of them`), stops at its cell's width with the cut fault. **P8.12 p7** has the same row of three and the same problem; it is for the lead to decide there.
+- **P8.5**, the test "an `auto` row holding a growing badge is higher than without": a wider panel never needs more height in a row (its need across scales it down), so the test checks the axis that grows: an `auto` **column** (`columns: ["auto", "1fr"]`) holding a growing badge is wider than with a `tile`.
+- **P8.5**: a panel resized by a match is left out of G10 (`sharedPackedSizes`), as a panel its plan stretches is (D3).
 
 ## Review
 

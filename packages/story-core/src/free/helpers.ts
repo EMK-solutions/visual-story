@@ -63,16 +63,19 @@ function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: 
   const templated = expandTemplates(list(scene.elements), scene.templates);
   if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), faults: templated.faults };
   const panels = expandPanels(templated.elements, measuring, requirePanelTypes);
-  const plans = resolvedPlans(panels.types, panels.sizings, panels.sizes);
-  if (panels.faults.length > 0) return { elements: [], places: panels.places, sizes: panels.sizes, plans, faults: panels.faults };
+  const failed = (faults: string[]): Expanded => ({ elements: [], places: panels.places, sizes: panels.sizes, plans: resolvedPlans(panels.types, panels.sizings, panels.sizes), faults });
+  if (panels.faults.length > 0) return failed(panels.faults);
   // What the move helpers draw themselves: placeholders behind everything, lines on top.
   const drawn = helperElements(list(scene.snapshots), new Set(panels.elements.map((element) => String(element.id))));
   const placeholders = drawn.filter((element) => isRecord(element.content) && element.content.kind === 'shape');
   const lines = drawn.filter((element) => !placeholders.includes(element));
   try {
-    return { elements: expandCards([...placeholders, ...panels.elements, ...lines] as unknown as ScriptElement[]), places: panels.places, sizes: panels.sizes, plans, faults: [] };
+    const elements = expandCards([...placeholders, ...panels.elements, ...lines] as unknown as ScriptElement[]);
+    // D5 (TM P8.5): a panel that grows for its words knows, from them, the units it asks for.
+    const plans = resolvedPlans(panels.types, panels.sizings, panels.sizes, { elements, places: panels.places, measuring });
+    return { elements, places: panels.places, sizes: panels.sizes, plans, faults: [] };
   } catch (error) {
-    return { elements: [], places: panels.places, sizes: panels.sizes, plans, faults: [`A card could not be read: ${error instanceof Error ? error.message : String(error)}`] };
+    return failed([`A card could not be read: ${error instanceof Error ? error.message : String(error)}`]);
   }
 }
 

@@ -1,7 +1,7 @@
 import type { Element, ElementState, Frame } from '../types';
 import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
-import type { PanelPlans } from '../free/panel-size';
+import { huggedSizes, type PanelPlans } from '../free/panel-size';
 import { readRenamedField } from '../free/aliases';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
@@ -205,7 +205,9 @@ function measuredPicture(snapshot: Json, tree: AreaTree, kept: InEffect, context
   const pinned = new Set([...kept.leafPins, ...Object.keys(kept.pins)]);
   const { sizes, compact } = compactSizes({ leafOf: leavesOf(kept.contents), roles: tree.roles, pinned, ...(context.before ? { before: context.before } : {}) }, context, measuring);
   const levels = new Map([...tree.byName].map(([name, node]) => [name, node.level]));
-  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), levels, elements, sizes, unit, compact, measuring }), where);
+  // D5 (TM P8.5): an `auto` track gives a panel that grows for its words the room they ask for; a compact panel sizes itself.
+  const needSizes = huggedSizes(sizes, new Map([...(context.plans ?? [])].filter(([id]) => !compact.has(id))));
+  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), levels, elements, sizes: needSizes, unit, compact, measuring }), where);
   const measured = measure(kept.contents);
   const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
   const layout = contents === kept.contents ? measured : measure(contents);
