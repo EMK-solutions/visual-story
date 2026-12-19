@@ -480,7 +480,7 @@ Out of P3: the UI (P4), the update with fixed input and `revise` mode (P5), movi
 - Acceptance: `pnpm --filter @visual-flow/story-core test` and `typecheck` pass; the P3.2 tests still pass (rough timing adds windows only, the faults do not change).
 - Parallel: yes (with P3.4; both start after P3.2, disjoint files)
 
-### [ ] P3.4 The key-frames guide, the answer check and the record
+### [x] P3.4 The key-frames guide, the answer check and the record
 
 - Files:
   - `apps/story/src/lib/server/guide-overlay.ts` (create): `overlayGuide` (Design § P3.4).

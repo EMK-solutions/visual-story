@@ -1,0 +1,26 @@
+import { assembleKeyFrames, parseAnswer, type FontId, type FreeSegment, type KeyFramesSheet, type Project, type SceneNote } from '@visual-flow/story-core';
+import { answerSceneFaults, iconFaults } from './v3-story';
+
+/** One answer of a model as a storyboard (SB P3.4, ADR-010): parsed, the author's scenes kept, assembled as key frames, its icons known. */
+
+export interface KeyFramesCheck {
+  project: Project | null;
+  sheet: KeyFramesSheet | null;
+  faults: string[];
+}
+
+/** Parsed (`parseAnswer`), the author's scenes kept (a fault there stops before assembly), `assembleKeyFrames`, then `iconFaults`. */
+export function checkKeyFramesAnswer(
+  text: string,
+  segments: readonly FreeSegment[],
+  id: string,
+  options: { scenes?: readonly SceneNote[]; isKnownIcon?: (icon: string) => boolean; font?: FontId } = {},
+): KeyFramesCheck {
+  const answer = parseAnswer(text);
+  if (answer === null) return { project: null, sheet: null, faults: ['The answer is not valid JSON.'] };
+  const sceneFaults = answerSceneFaults(answer, options.scenes);
+  if (sceneFaults.length > 0) return { project: null, sheet: null, faults: sceneFaults };
+  const { project, sheet, faults } = assembleKeyFrames(answer, segments, id, options.font === undefined ? {} : { font: options.font });
+  if (project === null || options.isKnownIcon === undefined) return { project, sheet, faults };
+  return { project, sheet, faults: [...faults, ...iconFaults(project, options.isKnownIcon)] };
+}
