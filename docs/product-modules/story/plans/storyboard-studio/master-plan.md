@@ -170,7 +170,7 @@ Steps:
 
 ### P5 — Feedback, update and versions
 
-- Status: in progress
+- Status: in review
 - Phase file: `P5-feedback-update.md`
 - Delivery: branch `feat/storyboard-studio-p5`, PR "feat(story): storyboard notes and update (SB P5)"
 - Detail: needed · Review: opus · Implementer: opus
@@ -235,6 +235,7 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P4 done: PR #83 squash-merged (dfe1798) after green CI
 - 2026-12-19 · P5 started on `feat/storyboard-studio-p5` in the plan worktree; planner writing the phase file
 - 2026-12-19 · P5 phase file approved with its deviations (seven steps; notes and approvals per version; route mode `update`; strict fixed input: only frames named by a note may change, decided by the product owner; an update that still breaks fixed frames after three answers is not kept; same words as the base; no update of animated drafts; no estimate for updates until P6; Restore without confirm)
+- 2026-12-19 · P5 in review: steps ac3a42b, f145381, d63ae2d, 3fee2ee, e4124de, 9c72243, c7d77e2 (walk-through by the lead found a dev bug since P3: blank scene notes stopped versions from saving; fixed); opus review: round 1 no blocking, two plan findings decided by the product owner (own icons and palette in the fixed check; ignored notes shown not applied) + nits, fixed 0424888; round 2 three blocking (order check, hint-only updates, engine-numbered ids) + plan (no-op update stops and shows reasons) + card warning only with a note, fixed 06718ca; round 3 no blocking, plan (toneless elements coloured by position: tone at key-frames assembly, by the product owner's standing instruction to take recommendations) + nits, fixed eeedf3e; round 4 three small gaps (plates, drawing tones, numbers advice), fixed 34eb9e9
 
 ## Verification
 
