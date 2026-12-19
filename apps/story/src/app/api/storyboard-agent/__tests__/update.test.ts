@@ -139,6 +139,35 @@ describe('POST /api/storyboard-agent, mode update', () => {
     expect(version.update.notApplied).toEqual([n2]);
   });
 
+  it('stops at once at an answer that changed nothing and says why for every note, and gives the reasons', async () => {
+    savedOk();
+    const listed = [
+      { note: 'N1', partly: false, reason: 'A truck does not fit the road.' },
+      { note: 'N2', partly: false, reason: NOT_APPLIED_REASON },
+    ];
+    const { status, data } = await json(answers(JSON.stringify({ ...parcel.answer, notApplied: listed })));
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ ok: true, done: true, saved: null, projectAttempt: null });
+    expect(data.attempts).toHaveLength(1);
+    expect(data.notApplied).toEqual([
+      { noteId: noteId('v1', N1), partly: false, reason: 'A truck does not fit the road.' },
+      { noteId: noteId('v1', N2), partly: false, reason: NOT_APPLIED_REASON },
+    ]);
+    expect(store.addVersion).not.toHaveBeenCalled();
+  });
+
+  it('asks the model once only when its answer changed nothing and says why for every note', async () => {
+    const listed = [
+      { note: 'N1', partly: false, reason: 'A truck does not fit the road.' },
+      { note: 'N2', partly: false, reason: NOT_APPLIED_REASON },
+    ];
+    mocks.chat.mockResolvedValue(JSON.stringify({ ...parcel.answer, notApplied: listed }));
+    const { data } = await json(UPDATE_BODY);
+    expect(mocks.chat).toHaveBeenCalledTimes(1);
+    expect(data).toMatchObject({ ok: true, saved: null });
+    expect((data.notApplied as unknown[]).length).toBe(2);
+  });
+
   it('keeps nothing from an answer that changed nothing', async () => {
     savedOk();
     const { status, data } = await json(answers(PARCEL, GREEN, GREEN));

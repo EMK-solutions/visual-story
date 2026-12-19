@@ -41,7 +41,7 @@ describe('compareVersions', () => {
     const changed = comparison.rows[2];
     expect(changed?.frameId).toBe('p3');
     expect(changed?.title).toBe('To the door');
-    expect(changed?.lines).toEqual(['"house" is gone', '"truck" is new here']);
+    expect(changed?.lines).toEqual(['The move into it changed', '"house" is gone', '"truck" is new here']);
     expect(changed?.left?.label).toBe('2.1');
     expect(changed?.right?.label).toBe('2.1');
     expect(comparison.summary).toBe('1 of 4 key frames changed');
@@ -108,7 +108,8 @@ describe('differenceText', () => {
     [{ kind: 'hidden', elementId: 'house' }, '"house" is gone'],
     [{ kind: 'element', elementId: 'parcel' }, 'The parcel looks different'],
     [{ kind: 'camera' }, 'The view changed'],
-    [{ kind: 'order' }, 'Another thing lies on top'],
+    [{ kind: 'hint' }, 'The move into it changed'],
+    [{ kind: 'title' }, 'Its title changed'],
     [{ kind: 'segments', before: ['s3'], after: ['s3', 's4'] }, 'Covers other words'],
     [{ kind: 'missing' }, 'Gone'],
   ])('%o → %s', (difference, text) => {

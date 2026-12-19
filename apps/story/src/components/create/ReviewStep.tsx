@@ -60,7 +60,7 @@ function Version({ view, layout, isPlaying, actions }: VersionProps) {
 function RunProgress({ outcome, onHideOutcome, actions }: Pick<ReviewStepProps, 'outcome' | 'onHideOutcome' | 'actions'>) {
   if (actions) {
     const sceneTitles = actions.scenes.map((scene, index) => sceneLabel(index + 1, scene.title));
-    return <CreateProgress state={actions.run.state} sceneTitles={sceneTitles} estimateSeconds={null} onHide={actions.run.clear} />;
+    return <CreateProgress state={actions.run.state} sceneTitles={sceneTitles} estimateSeconds={null} onHide={actions.run.clear} notes={actions.notes} />;
   }
   if (outcome === null) return null;
   return <CreateProgress state={{ kind: 'done', mode: outcome.mode, outcome }} sceneTitles={[]} estimateSeconds={null} onHide={onHideOutcome} />;

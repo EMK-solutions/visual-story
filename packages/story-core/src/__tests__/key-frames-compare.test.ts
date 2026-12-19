@@ -162,6 +162,7 @@ describe('compareKeyFrames: segments, gone and new frames', () => {
       ['p4', 'same'],
     ]);
     expect(comparison.frames[2]?.differences).toEqual([
+      { kind: 'hint' },
       { kind: 'hidden', elementId: 'house' },
       { kind: 'shown', elementId: 'truck' },
     ]);
@@ -261,14 +262,95 @@ describe('the model\'s own icons, its palette and the order of elements', () => 
     expect(compareKeyFrames(BASE, after, { palette: true }).frames.map((frame) => frame.change)).toEqual(['same', 'same', 'same', 'changed']);
   });
 
-  it('names elements of a frame that lie on one another in another order', () => {
-    const elements = parcel.answer.elements as Json[];
-    const swapped = [elements[0], elements[2], elements[1], ...elements.slice(3)];
-    const after = sideOf({ ...parcel.answer, elements: swapped }, parcel.segments);
-    expect(frameDifferences(PARCEL, after, 'p2')).toEqual([{ kind: 'order' }]);
-    expect(frameDifferences(PARCEL, after, 'p1')).toEqual([]);
-    expect(fixedFrameFaults(PARCEL, after, { frames: ['p2'], approved: [], keyVisuals: [] })).toEqual([
-      'Key frame "p2" (1.2) is fixed (no note is about it) but changed: its elements lie on one another in another order (keep their order in "elements"). Return it exactly as it was.',
-    ]);
+  it('counts the default tones of a kind that names none, with the theme by model', () => {
+    const asMap = (side: KeyFramesSide, tone?: string): KeyFramesSide => withElement(side, 'title', { content: { kind: 'map', map: 'world' }, ...(tone ? { tone } : {}) });
+    const recoloured = (side: KeyFramesSide): KeyFramesSide => ({ ...side, project: { ...side.project, theme: { palette: { ...PALETTE, neutral: '#334155' } } } });
+    const p1 = { frames: ['p1'], approved: ['p1'], keyVisuals: [] };
+    expect(fixedFrameFaults(asMap(BASE), recoloured(asMap(BASE)), p1, { palette: true })).toEqual([looks('p1', '1.1', 'title')]);
+    expect(fixedFrameFaults(asMap(BASE, 'ink'), recoloured(asMap(BASE, 'ink')), p1, { palette: true })).toEqual([]);
+    const scaled = (side: KeyFramesSide): KeyFramesSide => withElement(side, 'title', { tone: 'ink', content: { kind: 'map', map: 'world', scale: { min: 0, max: 10, breaks: [5] } } });
+    const primary = (side: KeyFramesSide): KeyFramesSide => ({ ...side, project: { ...side.project, theme: { palette: { ...PALETTE, primary: '#1e40af' } } } });
+    expect(fixedFrameFaults(scaled(BASE), primary(scaled(BASE)), { frames: ['p1'], approved: ['p1'], keyVisuals: [] }, { palette: true })[0]).toContain('"title" looks different');
   });
+});
+
+/** A side with one element's record changed in its project (not validated: the comparison reads records only). */
+function withElement(side: KeyFramesSide, id: string, change: Json): KeyFramesSide {
+  const elements = side.project.story.elements.map((element) => (element.id === id ? ({ ...element, ...change } as Element) : element));
+  return { ...side, project: { ...side.project, story: { ...side.project.story, elements } } };
+}
+
+describe('what never faults a fixed frame', () => {
+  const NOTHING_ELSE = { frames: ['p1', 'p2', 'p4'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] };
+  const withP3 = (answer: Json, change: (snapshot: Json) => Json): Json => withSnapshot(answer, 'p3', change);
+
+  it('a new element at the end of "elements", shown in a noted frame', () => {
+    const elements = [...(parcel.answer.elements as Json[]), { id: 'truck', tone: 'primary', content: { kind: 'icon', icon: 'lucide:truck', shape: 'circle' } }];
+    const after = sideOf(withP3({ ...parcel.answer, elements }, (snapshot) => ({ ...snapshot, contents: { main: { arrange: 'row', ids: ['parcel', 'house', 'truck'] } } })), parcel.segments);
+    expect(fixedFrameFaults(PARCEL, after, NOTHING_ELSE)).toEqual([]);
+  });
+
+  it('an element removed from "elements" with the noted frame that showed it', () => {
+    const elements = (parcel.answer.elements as Json[]).filter((element) => element.id !== 'house');
+    const after = sideOf(withP3({ ...parcel.answer, elements }, (snapshot) => ({ ...snapshot, contents: { main: { arrange: 'row', ids: ['parcel'] } } })), parcel.segments);
+    expect(fixedFrameFaults(PARCEL, after, NOTHING_ELSE)).toEqual([]);
+  });
+
+  it('engine-drawn elements put in another order by a change in a noted frame (dividers, backdrops)', () => {
+    const SPLIT = { template: ['header header', 'left right'], divider: true };
+    const p4 = (snapshot: Json): Json => ({ ...snapshot, areas: { ...SPLIT, show: { left: {} } }, contents: { left: { ids: ['parcel'] }, right: { ids: ['on-time'] } } });
+    const base = withSnapshot(withP3(parcel.answer, (snapshot) => ({ ...snapshot, areas: SPLIT, contents: { left: { ids: ['parcel'] }, right: { ids: ['house'] } } })), 'p4', p4);
+    const after = withSnapshot(withP3(parcel.answer, (snapshot) => ({ ...snapshot, contents: { main: { arrange: 'row', ids: ['parcel', 'house'] } } })), 'p4', p4);
+    expect(fixedFrameFaults(sideOf(base, parcel.segments), sideOf(after, parcel.segments), { frames: ['p1', 'p2', 'p4'], approved: ['p4'], keyVisuals: ['warehouse'] })).toEqual([]);
+  });
+
+  it('a backdrop renumbered because a noted frame dropped an earlier look, while a new look of it still faults', () => {
+    const show = (fill: string): Json => ({ template: 'header-main', show: { main: { fill } } });
+    const answerWith = (p3Areas: Json, p4Fill = 'positive'): Json =>
+      withSnapshot(withSnapshot(withP3(parcel.answer, (snapshot) => ({ ...snapshot, areas: p3Areas })), 'p2', (snapshot) => ({ ...snapshot, areas: show('primary') })), 'p4', (snapshot) => ({ ...snapshot, areas: show(p4Fill) }));
+    const base = sideOf(answerWith(show('accent')), parcel.segments);
+    const p4 = { frames: ['p4'], approved: ['p4'], keyVisuals: [] };
+    expect(base.project.story.elements.map((element) => element.id)).toContain('main--area-3');
+    expect(fixedFrameFaults(base, sideOf(answerWith({ template: 'header-main' }), parcel.segments), p4)).toEqual([]);
+    const recoloured = fixedFrameFaults(base, sideOf(answerWith({ template: 'header-main' }, 'warning'), parcel.segments), p4);
+    expect(recoloured).toHaveLength(1);
+    expect(recoloured[0]).toContain('is no longer in it');
+  });
+
+  it('a text wording renumbered because a noted frame dropped an earlier one', () => {
+    const titled = (texts?: Json) => (snapshot: Json): Json => ({ ...snapshot, contents: { header: { ids: ['title'] }, ...(snapshot.contents as Json) }, ...(texts ? { texts } : {}) });
+    const answerWith = (p3Texts?: Json): Json =>
+      withSnapshot(withSnapshot(withP3(parcel.answer, titled(p3Texts)), 'p2', titled()), 'p4', titled({ title: 'The next day' }));
+    const base = sideOf(answerWith({ title: 'At the door' }), parcel.segments);
+    expect(base.project.story.elements.map((element) => element.id)).toContain('title--text-3');
+    expect(fixedFrameFaults(base, sideOf(answerWith(), parcel.segments), { frames: ['p4'], approved: ['p4'], keyVisuals: [] })).toEqual([]);
+  });
+
+  it('a view anchor the camera moves of other frames set', () => {
+    const after = withElement(PARCEL, 'warehouse', { anchor: 'view' });
+    expect(frameDifferences(PARCEL, after, 'p1')).toEqual([]);
+  });
+});
+
+describe('the hint and the title of a frame', () => {
+  const withHint = (hint: Json): Json => withSnapshot(parcel.answer, 'p3', (snapshot) => ({ ...snapshot, hint }));
+
+  it('names a hint that changed and a title that changed, and the frame is changed', () => {
+    const cut = sideOf(withHint({ moves: ['cut'], text: 'We cut straight to the door.', keeps: [] }), parcel.segments);
+    expect(frameDifferences(PARCEL, cut, 'p3')).toEqual([{ kind: 'hint' }]);
+    expect(changesOf(PARCEL, cut)).toEqual([
+      ['p1', 'same'],
+      ['p2', 'same'],
+      ['p3', 'changed'],
+      ['p4', 'same'],
+    ]);
+    const renamed = sideOf(withSnapshot(parcel.answer, 'p3', (snapshot) => ({ ...snapshot, title: 'At the door' })), parcel.segments);
+    expect(frameDifferences(PARCEL, renamed, 'p3')).toEqual([{ kind: 'title' }]);
+  });
+
+  it('never faults a fixed frame for its hint or title', () => {
+    const changed = sideOf(withSnapshot(withHint({ moves: ['cut'], text: 'We cut straight to the door.', keeps: [] }), 'p3', (snapshot) => ({ ...snapshot, title: 'At the door' })), parcel.segments);
+    expect(fixedFrameFaults(PARCEL, changed, { frames: ['p3'], approved: ['p3'], keyVisuals: [] })).toEqual([]);
+  });
+
 });

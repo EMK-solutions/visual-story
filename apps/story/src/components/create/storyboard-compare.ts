@@ -44,8 +44,10 @@ export function differenceText(difference: FrameDifference, names: ReadonlyMap<s
       return 'Covers other words';
     case 'camera':
       return 'The view changed';
-    case 'order':
-      return 'Another thing lies on top';
+    case 'hint':
+      return 'The move into it changed';
+    case 'title':
+      return 'Its title changed';
     case 'shown':
       return `${nameOf(difference.elementId)} is new here`;
     case 'hidden':

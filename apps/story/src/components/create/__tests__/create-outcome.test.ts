@@ -27,6 +27,14 @@ function response(over: Partial<CreateResponse> = {}): CreateResponse {
 }
 
 describe('createOutcome', () => {
+  it('gives the notes and reasons of an update that changed nothing and said why for every note', () => {
+    const unapplied = [{ noteId: 'n-v1-frame-x', partly: false, reason: 'A truck does not fit.' }];
+    const outcome = createOutcome(response({ mode: 'update', saved: null, project: null, projectAttempt: null, attempts: [attempt([])], notApplied: unapplied }));
+    expect(outcome.unapplied).toEqual(unapplied);
+    expect(outcome.problem).toBe('No version was made: the model changed nothing and said why for each note.');
+    expect(createOutcome(response({ mode: 'update', notApplied: unapplied })).unapplied).toEqual([]);
+  });
+
   it('reads the answers, the scenes with their key frames and the kept version', () => {
     const outcome = createOutcome(response());
     expect(outcome.attempts).toEqual([

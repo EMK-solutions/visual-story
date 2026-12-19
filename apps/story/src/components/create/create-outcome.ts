@@ -1,5 +1,5 @@
 import { keySnapshotGroups, storylineOutline, validateProject } from '@visual-flow/story-core';
-import type { AgentMode } from '@/lib/storyboard-doc';
+import type { AgentMode, VersionNotApplied } from '@/lib/storyboard-doc';
 import type { CreateResponse } from './studio-api';
 
 /** What a create run did, in the words the studio shows. Pure. */
@@ -20,7 +20,14 @@ export interface CreateOutcome {
   problem: string | null;
   /** An update: how many of its notes were not carried out (0 for a create). */
   notApplied: number;
+  /** An update that stopped with nothing kept because the model changed nothing and said why for every note: the notes with their reasons; [] otherwise. */
+  unapplied: VersionNotApplied[];
 }
+
+/** Product owner, 2026-12-19: an update answer that changed nothing and says why for every note ends the run with no version. */
+const isStoppedUpdate = (response: CreateResponse): boolean => response.mode === 'update' && response.saved === null && response.ok && response.notApplied.length > 0;
+/** The problem of a stopped update. */
+export const NOTHING_UPDATED = 'No version was made: the model changed nothing and said why for each note.';
 
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
@@ -33,6 +40,7 @@ function scenesOf(project: unknown): CreateOutcome['scenes'] {
 
 function problemOf(response: CreateResponse): string | null {
   if (response.saved !== null) return null;
+  if (isStoppedUpdate(response)) return NOTHING_UPDATED;
   if (response.projectAttempt !== null) return 'The storyboard was made but not kept.';
   const last = response.attempts.at(-1);
   const lines = [`No answer passed the checks in ${plural(response.attempts.length, 'answer', 'answers')}:`, ...(last?.faults.slice(0, SHOWN_FAULTS) ?? [])];
@@ -51,6 +59,7 @@ export function createOutcome(response: CreateResponse): CreateOutcome {
     faultsLeft: { shown: kept?.faults.slice(0, SHOWN_FAULTS) ?? [], count: kept?.faults.length ?? 0 },
     problem: problemOf(response),
     notApplied: response.notApplied.length,
+    unapplied: isStoppedUpdate(response) ? response.notApplied : [],
   };
 }
 

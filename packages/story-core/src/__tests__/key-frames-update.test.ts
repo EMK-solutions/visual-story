@@ -92,7 +92,7 @@ describe('keyFramesUpdateRequest', () => {
         '- N2 · key visual "parcel" (The parcel, element "parcel", in key frames 1.2, 2.1, 2.2): Make the parcel green.',
         '',
         'Fixed: return these exactly as in your answer above.',
-        '- Key frames: p1 (1.1, approved), p2 (1.2, approved). Same id, the same elements in the same places and sizes and in the same order in "elements", the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.',
+        '- Key frames: p1 (1.1, approved), p2 (1.2, approved). Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.',
         '- Key visuals: warehouse. Same id, name, role and element, and the element looks the same.',
         '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.',
         '',
@@ -197,6 +197,13 @@ describe('ignoredNotes and keyFramesChanged', () => {
   it('names no handle for "nothing changed", and none for a listed note', () => {
     expect(ignoredNotes(BASE, compareKeyFrames(BASE, sideOf(parcel.answer)), FIXTURE_REQUEST, []).handles).toEqual([]);
     expect(ignoredNotes(BASE, compareKeyFrames(BASE, UPDATED), FIXTURE_REQUEST, update.notApplied)).toEqual({ faults: [], handles: [] });
+  });
+
+  it('counts a hint that changed as a change that carries out a frame note', () => {
+    const snapshots = (parcel.answer.snapshots as Json[]).map((snapshot) => (snapshot.id === 'p3' ? { ...snapshot, hint: { moves: ['cut'], text: 'We cut straight to the door.', keeps: [] } } : snapshot));
+    const comparison = compareKeyFrames(BASE, sideOf({ ...parcel.answer, snapshots }));
+    expect(keyFramesChanged(comparison)).toBe(true);
+    expect(ignoredNotes(BASE, comparison, requestOf([note('N1', 'frame', 'p3', 'Cut straight to the door.')]), [])).toEqual({ faults: [], handles: [] });
   });
 
   it('tells a changed answer from the base again', () => {

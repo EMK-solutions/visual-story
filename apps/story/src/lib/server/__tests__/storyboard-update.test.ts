@@ -3,7 +3,7 @@ import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '@visual-flow/sto
 import { newStoryboard, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { runFromDoc, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
-import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, updateMessages, updatePromptRecord, updateText, type UpdatePlan } from '../storyboard-update';
+import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, stoppedNotApplied, updateMessages, updatePromptRecord, updateText, type UpdatePlan } from '../storyboard-update';
 
 type Json = Record<string, unknown>;
 
@@ -148,14 +148,30 @@ describe('checkUpdateAnswer', () => {
     expect(faults).toEqual(['Nothing changed. Carry out each note, or list it in "notApplied" with the reason.']);
   });
 
-  it('builds nothing from the base again with every note listed, and says why', () => {
+  it('stops at the base again with every note listed: nothing built, no fault, the reasons given', () => {
     const listed = [
       { note: 'N1', partly: false, reason: 'A truck does not fit.' },
       { note: 'N2', partly: false, reason: 'Approved.' },
     ];
-    const { value, faults } = checkUpdateAnswer(planOf(), JSON.stringify({ ...parcel.answer, notApplied: listed }));
+    const plan = planOf();
+    const answer = JSON.stringify({ ...parcel.answer, notApplied: listed });
+    expect(checkUpdateAnswer(plan, answer)).toEqual({ value: null, faults: [] });
+    expect(stoppedNotApplied(plan, answer)).toEqual([
+      { noteId: noteId('v1', N1), partly: false, reason: 'A truck does not fit.' },
+      { noteId: noteId('v1', N2), partly: false, reason: 'Approved.' },
+    ]);
+    expect(stoppedNotApplied(plan, UPDATE)).toBeNull();
+  });
+
+  it('builds nothing from the base again with some note neither carried out nor listed, and says why', () => {
+    const answer = JSON.stringify({ ...parcel.answer, notApplied: [{ note: 'N2', partly: false, reason: 'Approved.' }] });
+    const { value, faults } = checkUpdateAnswer(planOf(), answer);
     expect(value).toBeNull();
-    expect(faults).toEqual([NOTHING_TO_KEEP]);
+    expect(faults).toEqual([
+      'Note N1 on key frame "p3" (2.1) is not carried out: the frame came back the same. Carry it out, or list N1 in "notApplied" with the reason.',
+      NOTHING_TO_KEEP,
+    ]);
+    expect(stoppedNotApplied(planOf(), answer)).toBeNull();
   });
 
   it('keeps a note the model ignored without listing it as not applied, with the reason code gives', () => {

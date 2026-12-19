@@ -13,8 +13,10 @@ import {
   type ChatMessage,
   type FixedInput,
   type FreeSegment,
+  type KeyFramesSheet,
   type KeyFramesSide,
   type NotAppliedNote,
+  type Project,
   type UpdateRequest,
 } from '@visual-flow/story-core';
 import type { PromptRecord } from '@/lib/generation-input';
@@ -112,7 +114,7 @@ export function updatePromptRecord(plan: UpdatePlan, prompt: StoryboardPrompt): 
 
 /** The reason kept for a note the model neither carried out nor listed in `notApplied`. */
 export const NO_REASON = 'Not carried out, and the model gave no reason.';
-/** Why an answer that changed nothing is not kept, when it listed notes in `notApplied` (with none listed, `ignoredNotes` says it). */
+/** Why an answer that changed nothing is not kept, when some note is neither carried out nor listed in `notApplied` (with none listed, `ignoredNotes` says it). */
 export const NOTHING_TO_KEEP = 'Nothing changed, so there is no update to keep. Carry out the notes that can be carried out.';
 
 /** The model's entries and, for each note it ignored without listing it, one made by code; in note order. */
@@ -122,30 +124,68 @@ function notAppliedWith(plan: UpdatePlan, listed: readonly NotAppliedNote[], ign
   return [...listed, ...made].sort((a, b) => order(a) - order(b));
 }
 
-/**
- * One updated answer checked: `parseAnswer` → `splitUpdateAnswer` → the author's scenes (stops) and assembly
- * (`checkKeyFramesValue`) → `fixedFrameFaults` (any: nothing built; the palette counts when the theme is the model's)
- * → `ignoredNotes`. Nothing is built either when nothing changed. A note ignored without a reason is kept as not applied
- * with `NO_REASON`. The value drawn in the theme.
- */
-export function checkUpdateAnswer(plan: UpdatePlan, answer: string): Checked<UpdateResult> {
+/** An updated answer read, assembled and compared with the base; or the faults that kept it from being assembled. */
+type Reading =
+  | { kind: 'unread'; faults: string[] }
+  | {
+      kind: 'read';
+      split: ReturnType<typeof splitUpdateAnswer>;
+      checked: { project: Project; sheet: KeyFramesSheet; faults: string[] };
+      fixedFaults: string[];
+      ignored: { faults: string[]; handles: string[] };
+      isChanged: boolean;
+    };
+
+function readUpdate(plan: UpdatePlan, answer: string): Reading {
   const parsed = parseAnswer(answer);
-  if (parsed === null) return { value: null, faults: ['The answer is not valid JSON.'] };
+  if (parsed === null) return { kind: 'unread', faults: ['The answer is not valid JSON.'] };
   const split = splitUpdateAnswer(parsed, plan.request);
   const { run } = plan;
   const checked = checkKeyFramesValue(split.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font });
-  if (checked.project === null || checked.sheet === null) return { value: null, faults: [...split.faults, ...checked.faults] };
+  if (checked.project === null || checked.sheet === null) return { kind: 'unread', faults: [...split.faults, ...checked.faults] };
   const after: KeyFramesSide = { project: checked.project, sheet: checked.sheet };
   const options = { palette: run.theme === null };
-  const fixedFaults = fixedFrameFaults(plan.base, after, plan.fixed, options);
   const comparison = compareKeyFrames(plan.base, after, options);
-  const ignored = ignoredNotes(plan.base, comparison, plan.request, split.notApplied);
-  const isChanged = keyFramesChanged(comparison);
+  return {
+    kind: 'read',
+    split,
+    checked: { project: checked.project, sheet: checked.sheet, faults: checked.faults },
+    fixedFaults: fixedFrameFaults(plan.base, after, plan.fixed, options),
+    ignored: ignoredNotes(plan.base, comparison, plan.request, split.notApplied),
+    isChanged: keyFramesChanged(comparison),
+  };
+}
+
+/** Product owner, 2026-12-19: an answer that changed nothing and lists every note in a `notApplied` that reads is right; the run stops there and keeps nothing. */
+type Read = Extract<Reading, { kind: 'read' }>;
+const isStop = (plan: UpdatePlan, reading: Read): boolean =>
+  !reading.isChanged &&
+  reading.split.faults.length === 0 &&
+  plan.request.notes.every((note) => reading.split.notApplied.some((entry) => entry.note === note.handle));
+
+/** The notes, by doc id, with the model's reasons, when an answer changed nothing and said why for every note; null otherwise. */
+export function stoppedNotApplied(plan: UpdatePlan, answer: string): VersionNotApplied[] | null {
+  const reading = readUpdate(plan, answer);
+  return reading.kind === 'read' && isStop(plan, reading) ? notAppliedOf(plan, reading.split.notApplied) : null;
+}
+
+/**
+ * One updated answer checked: `parseAnswer` → `splitUpdateAnswer` → the author's scenes (stops) and assembly
+ * (`checkKeyFramesValue`) → `fixedFrameFaults` (any: nothing built; the palette counts when the theme is the model's)
+ * → `ignoredNotes`. Nothing is built either when nothing changed; when it also lists every note, there are no faults,
+ * so the run stops (`stoppedNotApplied` gives the reasons). A note ignored without a reason is kept as not applied with
+ * `NO_REASON`. The value drawn in the theme.
+ */
+export function checkUpdateAnswer(plan: UpdatePlan, answer: string): Checked<UpdateResult> {
+  const reading = readUpdate(plan, answer);
+  if (reading.kind === 'unread') return { value: null, faults: reading.faults };
+  if (isStop(plan, reading)) return { value: null, faults: [] };
+  const { split, checked, fixedFaults, ignored, isChanged } = reading;
   const nothingToKeep = !isChanged && split.notApplied.length > 0 ? [NOTHING_TO_KEEP] : [];
   const faults = [...split.faults, ...checked.faults, ...fixedFaults, ...ignored.faults, ...nothingToKeep];
   if (fixedFaults.length > 0 || !isChanged) return { value: null, faults };
   const notApplied = notAppliedWith(plan, split.notApplied, ignored.handles);
-  const value: UpdateResult = { project: withThemePreset(checked.project, run.theme), sheet: checked.sheet, notApplied };
+  const value: UpdateResult = { project: withThemePreset(checked.project, plan.run.theme), sheet: checked.sheet, notApplied };
   return { value, faults };
 }
 

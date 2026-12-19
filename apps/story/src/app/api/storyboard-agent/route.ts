@@ -21,7 +21,7 @@ import {
   type StoryboardResult,
   type StoryboardRun,
 } from '@/lib/server/storyboard-run';
-import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, updateMessages, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
+import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, stoppedNotApplied, updateMessages, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
 import { AGENT_MODES, STORYBOARD_ID, VERSION_ID, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
 
 /**
@@ -81,8 +81,8 @@ interface RunSpec<T extends StoryboardResult> {
   check: (answer: string) => Checked<T>;
   /** Null: nothing is kept (no storyboard). */
   keep: Keeper<T> | null;
-  /** More fields of the response. */
-  extra: (built: Built<T> | null) => Record<string, unknown>;
+  /** More fields of the response; `answer`: the last answer. */
+  extra: (built: Built<T> | null, answer: string) => Record<string, unknown>;
 }
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
@@ -172,7 +172,7 @@ async function respond<T extends StoryboardResult>(spec: RunSpec<T>, rounds: Fin
     costUsd: call.costUsd,
     seconds: call.seconds,
     ...(rounds.next !== undefined ? { next: rounds.next } : {}),
-    ...spec.extra(built),
+    ...spec.extra(built, rounds.answer),
     saved,
   });
 }
@@ -267,7 +267,8 @@ async function runUpdate(data: Body, storyboardId: string, basedOn: string) {
     schema: 'key-frames',
     check: (answer) => checkUpdateAnswer(plan, answer),
     keep: { storyboardId, version: (built, attempts, call, at) => newUpdateVersionOf({ plan, prompt, built, attempts, ...call, at }) },
-    extra: (built) => ({ basedOn, fixed: plan.fixed, notApplied: built === null ? [] : notAppliedOf(plan, built.value.notApplied) }),
+    // Nothing built: the notes with their reasons when the last answer changed nothing and said why for every note.
+    extra: (built, answer) => ({ basedOn, fixed: plan.fixed, notApplied: built === null ? (stoppedNotApplied(plan, answer) ?? []) : notAppliedOf(plan, built.value.notApplied) }),
   };
   return runRounds(data, spec);
 }

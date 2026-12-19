@@ -153,6 +153,18 @@ describe('notes on a scene, a key visual and the story', () => {
     expect(within(parcelCard()).getByText('It is in the approved frame(s) 1.2, so an update cannot change its look. Unapprove them to let it change.')).toBeTruthy();
   });
 
+  it('warns on a key-visual card in an approved frame only when the card has a note or its box is open', async () => {
+    const user = await showSheet();
+    await user.click(approveOf('p2'));
+    expect(parcelCard().textContent).not.toContain('approved frame');
+    await user.click(within(parcelCard()).getByRole('button', { name: 'Note' }));
+    expect(parcelCard().textContent).toContain('It is in the approved frame(s) 1.2');
+    await user.click(within(parcelCard()).getByRole('button', { name: 'Note' }));
+    expect(parcelCard().textContent).not.toContain('approved frame');
+    const warehouse = within(screen.getByRole('region', { name: 'Key visuals' })).getByText('The warehouse').closest('li') as HTMLElement;
+    expect(warehouse.textContent).not.toContain('approved frame');
+  });
+
   it('writes a story note without a target', async () => {
     const user = await showSheet();
     await user.type(screen.getByRole('textbox', { name: 'Note on the story' }), 'Calmer');

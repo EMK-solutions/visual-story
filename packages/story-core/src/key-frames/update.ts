@@ -125,7 +125,7 @@ function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): str
   const frameLine =
     frames.length === 0
       ? '- Key frames: none.'
-      : `- Key frames: ${frames.join(', ')}. Same id, the same elements in the same places and sizes and in the same order in "elements", the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.`;
+      : `- Key frames: ${frames.join(', ')}. Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.`;
   const visualLine =
     fixed.keyVisuals.length === 0
       ? '- Key visuals: none.'

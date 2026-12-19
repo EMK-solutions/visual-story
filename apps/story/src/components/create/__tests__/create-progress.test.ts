@@ -20,6 +20,7 @@ const outcome: CreateOutcome = {
   faultsLeft: { shown: [], count: 0 },
   problem: null,
   notApplied: 0,
+  unapplied: [],
 };
 
 describe('CreateProgress', () => {

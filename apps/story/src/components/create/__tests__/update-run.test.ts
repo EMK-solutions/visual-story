@@ -156,6 +156,31 @@ describe('Update storyboard', () => {
     expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on frame 2.1' }).value).toBe('Show a truck instead of the house.');
   });
 
+  it('shows each note with the reason of the model when an answer changed nothing and said why for every note', async () => {
+    const [frameNote, visualNote] = PARCEL_NOTES;
+    const stopped = {
+      ...agentAnswer(null),
+      ok: true,
+      done: true,
+      attempts: [attempt([])],
+      notApplied: [
+        { noteId: frameNote?.id, partly: false, reason: 'A truck does not fit the road.' },
+        { noteId: visualNote?.id, partly: false, reason: UPDATE_REASON },
+      ],
+    };
+    app(withNotes(), { [AGENT]: () => jsonResponse(stopped) });
+    const user = await showSheet();
+    await user.click(updateButton());
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe('No version was made: the model changed nothing and said why for each note.');
+    const list = screen.getByRole('list', { name: 'Notes not applied' });
+    expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '“Show a truck instead of the house.”: Not applied: A truck does not fit the road.',
+      `“Make the parcel green.”: Not applied: ${UPDATE_REASON}`,
+    ]);
+    expect(screen.getByText('Version 1 of 1')).toBeTruthy();
+  });
+
   it('asks nothing when the notes could not be saved', async () => {
     const api = app(withNotes(), { [PUT]: () => jsonResponse({ error: 'The storyboard could not be saved.' }, 500) });
     const user = await showSheet();
