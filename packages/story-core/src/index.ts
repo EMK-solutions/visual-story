@@ -333,6 +333,8 @@ export type { FieldRead, RenamedField } from './free/aliases';
 export type { ExpandedScene } from './free/helpers';
 export { freeFaults } from './free/faults';
 export { ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS } from './free/fields';
+export { answerTextFields, withTextEdits } from './free/text-fields';
+export type { AnswerTextField, TextEdits, TextFieldScope } from './free/text-fields';
 export type { FreeSegment } from './free/faults';
 export { DESIGN_LIMITS, designFaults } from './free/design-faults';
 

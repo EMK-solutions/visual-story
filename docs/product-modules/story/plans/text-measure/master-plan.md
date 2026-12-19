@@ -145,7 +145,7 @@ Steps:
 - P5.7 Browser run of `/lab/measure` and `/lab/drift`, recorded against P4; US-TF-002 done
 
 ### P6 — Heights from content, and overflow
-- Status: in review · Phase file: `P6-overflow.md`
+- Status: done (#78) · Phase file: `P6-overflow.md`
 - Delivery: branch `feat/text-measure-p6`, PR "feat(story): content heights and text overflow (TM P6)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
@@ -171,15 +171,19 @@ Steps:
 - P6.8 A long-text fixture on `/lab/drift`
 - P6.9 Browser run, results and docs
 
-### P7 — Live text edits in the lab
-- Status: todo · Phase file: `P7-live-edit.md`
+### P7 — Live text edits
+- Status: in progress · Phase file: `P7-live-edit.md`
 - Delivery: branch `feat/text-measure-p7`, PR "feat(story): live text edits in the lab (TM P7)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P7.1 Edit an element's text in `FrameInspector` (or on the stage). The answer is assembled again in the browser, with a short debounce, and the picture reflows. Edits stay in localStorage, a prototype for M5
-- P7.2 Time a full assembly per edit in the preview (target: under 50 ms for a reference story); preview step before the commit
+- P7.1 story-core `free/text-fields.ts`: the editable text fields of a v3 answer and `withTextEdits`
+- P7.2 Local edits in this browser (localStorage, limits, stale edits) and the edit hooks (200 ms debounce)
+- P7.3 The viewer draws the edits in *Measured here*, with a badge on the layout switch
+- P7.4 The *Texts* part in the player's inspector: edit, "Stored words", "Discard all", faults per element, timing line, drift check after an edit
+- P7.5 A *Time text edits* run on `/lab/drift` (three stories, 20 edits each)
+- P7.6 Browser run in Inter and Lora, results and docs
 
 ### P8 — Reflow to other aspect ratios
 - Status: todo · Phase file: `P8-reflow.md`
@@ -238,3 +242,6 @@ none
 - 2026-12-18 P6 overflow policy answered: A (titles and labels shrink to a minimum, body cut with a fault, everything else a fault); P6 in progress, phase file by the planner
 - 2026-12-19 P6 phase file written and approved: eleven steps; older-verb sizes (group cells, stop sizes, chips, map labels, legends) moved to the roadmap; the server wraps lone bodies too (no stored file changes); top-level bodies leave the "too small" check
 - 2026-12-19 P6 in review: P6.0–P6.9 committed; review 3 blocking (body line rounding, floor rounding, `size` of a lone body), 1 plan item (panel labels never below readable, product owner), 5 nits, fixed in c68bcc7; re-review 0 blocking, 1 plan item ("key frames decide" a label's size, product owner), 3 nits, fixed in 0c40002
+- 2026-12-19 P6 done: PR #78 merged after green CI
+- 2026-12-19 P7 in progress: phase file by the planner
+- 2026-12-19 P7 phase file written and approved: editing in the player's inspector (the Script lab has no v3 answer), six steps
