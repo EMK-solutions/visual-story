@@ -1,5 +1,6 @@
 import type { Element, ElementState } from '../types';
 import type { Box, Size } from '../verbs/arrange';
+import type { ArrangeLayout } from './arrange';
 import { PANEL_TYPES, type AxisRule, type PanelType } from './panel-types';
 
 /**
@@ -87,6 +88,62 @@ export function panelPlan(type: PanelType, sizing: PanelSizing | undefined, unit
     units,
     hugged,
   };
+}
+
+/** The plans of a scene's panels from their types and `sizing` (D3); `hugged` is their units until their words are measured (P8.5, P8.6). */
+export function resolvedPlans(types: ReadonlyMap<string, PanelType>, sizings: ReadonlyMap<string, PanelSizing>, sizes: ReadonlyMap<string, Size>): PanelPlans {
+  const plans = new Map<string, PanelPlan>();
+  for (const [id, type] of types) {
+    const units = sizes.get(id);
+    if (units !== undefined) plans.set(id, panelPlan(type, sizings.get(id), units, units));
+  }
+  return plans;
+}
+
+type CellAlign = 'start' | 'center' | 'end';
+const alignShare = (align: CellAlign | undefined): number => (align === 'start' ? 0 : align === 'end' ? 1 : 0.5);
+
+/** A box of `size`'s proportions, as large as `cell` allows, placed in it by `align` (`free/arrange.ts`'s `contain`). */
+export function fitted(cell: Box, size: Size, align: CellAlign | undefined): Box {
+  const scale = Math.min(cell.width / size.width, cell.height / size.height);
+  const width = size.width * scale;
+  const height = size.height * scale;
+  const share = alignShare(align);
+  return { x: cell.x + (cell.width - width) * share, y: cell.y + (cell.height - height) * share, width, height };
+}
+
+/** Does a rule take the cell's length on this axis: always for `fill`; in a spread line, grid for `line`; across a spread line or in a grid for `across`. */
+function takesCell(rule: AxisRule, axis: 'width' | 'height', layout: ArrangeLayout, spread: boolean): boolean {
+  if (rule === 'fill') return true;
+  if (!spread || rule === 'shape') return false;
+  if (rule === 'line') return true;
+  return layout === 'grid' || (layout === 'row' && axis === 'height') || (layout === 'column' && axis === 'width');
+}
+
+/** One axis of a planned box: its length, or `shape` when it is the length of the units at their scale in the cell. */
+function plannedLength(plan: PanelPlan, axis: 'width' | 'height', cell: Box, scale: number, layout: ArrangeLayout, spread: boolean): number | 'shape' {
+  const { rule, grows } = plan[axis];
+  const shapeLength = plan.units[axis] * scale;
+  const length = typeof rule === 'object' ? rule.share * cell[axis] : takesCell(rule, axis, layout, spread) ? cell[axis] : shapeLength;
+  // Its words grow it only past its rule's length, up to the cell (D5); a length the rule gives stays bit for bit.
+  const wanted = plan.hugged[axis] * scale;
+  const grown = grows && wanted > length ? Math.min(cell[axis], wanted) : length;
+  return typeof rule !== 'object' && !takesCell(rule, axis, layout, spread) && grown === shapeLength ? 'shape' : grown;
+}
+
+/**
+ * The panel's box in `cell` (D3). `spread`: the cell is one of a spread row, column or grid; `layout`: which. When both axes
+ * keep the shape of the units, the box is `fitted`'s, bit for bit, and `isShape` is true.
+ */
+export function plannedBox(cell: Box, plan: PanelPlan, layout: ArrangeLayout, spread: boolean, align?: CellAlign): { box: Box; isShape: boolean } {
+  const scale = Math.min(cell.width / plan.units.width, cell.height / plan.units.height);
+  const width = plannedLength(plan, 'width', cell, scale, layout, spread);
+  const height = plannedLength(plan, 'height', cell, scale, layout, spread);
+  if (width === 'shape' && height === 'shape') return { box: fitted(cell, plan.units, align), isShape: true };
+  const w = width === 'shape' ? plan.units.width * scale : width;
+  const h = height === 'shape' ? plan.units.height * scale : height;
+  const share = alignShare(align);
+  return { box: { x: cell.x + (cell.width - w) * share, y: cell.y + (cell.height - h) * share, width: w, height: h }, isShape: false };
 }
 
 /** An axis counts as stretched when the paper is longer than the units at their scale by more than this share of it. */

@@ -548,7 +548,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `feat(story): a panel never stretches its children; panels leave the shape check (TM P8.3)`
 - Parallel: no
 
-### [ ] P8.4 The box in the cell, by type and `sizing`
+### [x] P8.4 The box in the cell, by type and `sizing`
 
 - Files:
   - `packages/story-core/src/free/panel-size.ts` (change): `plannedBox` (D3); `resolvedPlans(types, sizings, sizes): PanelPlans` with `hugged = units`.

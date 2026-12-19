@@ -1,6 +1,7 @@
 import type { Element, ElementState, Frame } from '../types';
 import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
+import type { PanelPlans } from '../free/panel-size';
 import { readRenamedField } from '../free/aliases';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
@@ -36,6 +37,8 @@ export interface PictureContext {
   texts?: Readonly<Record<string, string>>;
   /** The measurer and font the texts of the picture are measured with (needs, cells, compact panels, pins); omitted: the estimate. */
   measuring?: Measuring;
+  /** The panels' plans: their type and `sizing` (TM P8.4). */
+  plans?: PanelPlans;
 }
 
 export interface ResolvedPicture {
@@ -206,7 +209,7 @@ function measuredPicture(snapshot: Json, tree: AreaTree, kept: InEffect, context
   const measured = measure(kept.contents);
   const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
   const layout = contents === kept.contents ? measured : measure(contents);
-  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, compact, measuring, ...(shown ? { shown } : {}) });
+  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, compact, measuring, ...(context.plans ? { plans: context.plans } : {}), ...(shown ? { shown } : {}) });
   const placement = place();
   const corner = cornerBoxes(kept.pins, view, unit, (each) => pinSize(each, sizes, elements, measuring));
   const drawn = withLines(drawnParts(tree, layout, kept.show, unit, context.drawn), placement.lines);

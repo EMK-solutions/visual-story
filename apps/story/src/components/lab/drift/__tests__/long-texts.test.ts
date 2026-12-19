@@ -27,6 +27,19 @@ function stateOf(project: Project, snapshotId: string, elementId: string): { x: 
   return state;
 }
 
+/** The team panels' units (`team` template, 480 × 200). */
+const TEAM_UNITS = { width: 480, height: 200 };
+
+/**
+ * A team label's height as a share of its panel's units: a card fills its row (TM P8.4) and keeps its label's size (D4),
+ * so the share of its paper would follow the paper's height.
+ */
+function unitsShare(project: Project, snapshotId: string, panelId: string): number {
+  const panel = stateOf(project, snapshotId, panelId);
+  const scale = Math.min(panel.width / TEAM_UNITS.width, panel.height / TEAM_UNITS.height);
+  return (stateOf(project, snapshotId, `${panelId}--name`).height * panel.height) / (scale * TEAM_UNITS.height);
+}
+
 describe('the long-text fixture (TM P6.8)', () => {
   it('assembles with the estimate, has four segments and its own label', () => {
     expect(longTextsStored().story.snapshots.length).toBeGreaterThanOrEqual(4);
@@ -63,9 +76,9 @@ describe('the long-text fixture (TM P6.8)', () => {
     });
 
     it('shrinks panel labels in steps of 5% down to 70%', () => {
-      expect(stateOf(project, 'p1', 'north--name').height).toBeCloseTo(0.45, 9);
-      expect(stateOf(project, 'p1', 'south--name').height).toBeCloseTo(southHeight, 9);
-      expect(stateOf(project, 'p1', 'east--name').height).toBeCloseTo(0.315, 9);
+      expect(unitsShare(project, 'p1', 'north')).toBeCloseTo(0.45, 9);
+      expect(unitsShare(project, 'p1', 'south')).toBeCloseTo(southHeight, 9);
+      expect(unitsShare(project, 'p1', 'east')).toBeCloseTo(0.315, 9);
       expect(stateOf(project, 'p4', 'quote-words').height).toBeCloseTo(0.45, 9);
     });
 

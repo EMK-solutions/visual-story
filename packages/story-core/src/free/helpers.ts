@@ -12,7 +12,7 @@ import { withChildren } from '../verbs/children';
 import { arranged, readArrange, type KnownSizes } from './arrange';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { expandPanels } from './panel';
-import { spreadChildren } from './panel-size';
+import { resolvedPlans, spreadChildren, type PanelPlans } from './panel-size';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
 import { helperElements, readHelpers, withHelpers } from './moves';
@@ -54,22 +54,25 @@ interface Expanded {
   /** Panel children: their boxes as fractions of their panel. */
   places: ReadonlyMap<string, Box>;
   sizes: KnownSizes;
+  /** Each panel's plan: its type and `sizing` (TM P8.4). */
+  plans: PanelPlans;
   faults: string[];
 }
 
 function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: boolean): Expanded {
   const templated = expandTemplates(list(scene.elements), scene.templates);
-  if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), faults: templated.faults };
+  if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), faults: templated.faults };
   const panels = expandPanels(templated.elements, measuring, requirePanelTypes);
-  if (panels.faults.length > 0) return { elements: [], places: panels.places, sizes: panels.sizes, faults: panels.faults };
+  const plans = resolvedPlans(panels.types, panels.sizings, panels.sizes);
+  if (panels.faults.length > 0) return { elements: [], places: panels.places, sizes: panels.sizes, plans, faults: panels.faults };
   // What the move helpers draw themselves: placeholders behind everything, lines on top.
   const drawn = helperElements(list(scene.snapshots), new Set(panels.elements.map((element) => String(element.id))));
   const placeholders = drawn.filter((element) => isRecord(element.content) && element.content.kind === 'shape');
   const lines = drawn.filter((element) => !placeholders.includes(element));
   try {
-    return { elements: expandCards([...placeholders, ...panels.elements, ...lines] as unknown as ScriptElement[]), places: panels.places, sizes: panels.sizes, faults: [] };
+    return { elements: expandCards([...placeholders, ...panels.elements, ...lines] as unknown as ScriptElement[]), places: panels.places, sizes: panels.sizes, plans, faults: [] };
   } catch (error) {
-    return { elements: [], places: panels.places, sizes: panels.sizes, faults: [`A card could not be read: ${error instanceof Error ? error.message : String(error)}`] };
+    return { elements: [], places: panels.places, sizes: panels.sizes, plans, faults: [`A card could not be read: ${error instanceof Error ? error.message : String(error)}`] };
   }
 }
 
@@ -139,7 +142,7 @@ interface Chain {
  */
 function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: string, measuring: Measuring): { source: Json; picture: ResolvedPicture | null; faults: string[] } {
   const { before, drawn, texts } = chain;
-  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, frame: DEMO_FRAME, drawn, measuring, ...(before ? { before } : {}), ...(texts ? { texts } : {}) });
+  const picture = resolvePicture(snapshot, { elements: expanded.elements, sizes: expanded.sizes, plans: expanded.plans, frame: DEMO_FRAME, drawn, measuring, ...(before ? { before } : {}), ...(texts ? { texts } : {}) });
   const hasContents = snapshot.contents !== undefined && snapshot.contents !== null;
   const missing = picture === null && hasContents ? [`${where}: "contents" needs "areas": name the areas of the picture first.`] : [];
   if (picture === null && snapshot.walkthrough !== undefined) missing.push(`${where}: walkthrough needs areas: an aside or a nav for the items.`);
@@ -155,7 +158,7 @@ function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: stri
 }
 
 function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain, measuring: Measuring): ExpandedSnapshot {
-  const { elements, places, sizes } = expanded;
+  const { elements, places, sizes, plans } = expanded;
   const where = `Snapshot "${String(snapshot.id)}"`;
   const areas = withAreas(snapshot, expanded, chain, where, measuring);
   const { source, picture: area } = areas;
@@ -173,7 +176,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const { seenScale } = chain;
   const base = (shown?: ReadonlySet<string>): Record<string, ElementState> => (area ? { ...states, ...withExplicitBoxes(states, area.boxes(shown)) } : states);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring)), { places, sizes }, elements, { ...(area ? { compact: area.compact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
+    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring, plans)), { places, sizes }, elements, { ...(area ? { compact: area.compact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
     ...area?.drawn.states,
   });
   const whole = picture();
