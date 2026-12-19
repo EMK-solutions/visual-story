@@ -3,8 +3,7 @@ import type { Box } from '../verbs/arrange';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { bodyBox, bodyHeight, hasContentHeights } from '../text-lines';
-import { fitted, plannedBoxWithBodies, type PanelPlans } from './panel-size';
-import type { AutoAxes } from '../areas/types';
+import { fitted, ownScale, plannedBoxWithBodies, type AutoTrack, type PanelPlans } from './panel-size';
 
 /**
  * `arrange` in a free scene: code places elements the model made, in a row, a column, a grid
@@ -28,8 +27,11 @@ export interface ArrangeSpec {
   align?: 'start' | 'center' | 'end';
   /** `contain` keeps the element's proportions; `fill` takes the whole cell. Omitted: `contain`, `fill` for a shape. */
   fit?: 'contain' | 'fill';
-  /** The axes on which the area's track is `auto` (areas only, TM P8.fix, X1): a panel that grows on one takes its scale from its words. */
-  auto?: AutoAxes;
+  /**
+   * The area's `auto` track (areas only, TM P8.fix, X1): a panel that grows on one of its axes takes its scale from its words,
+   * and the entry's panels share one scale, the smallest each would take alone (P8.fix2).
+   */
+  auto?: AutoTrack;
 }
 
 type Json = Record<string, unknown>;
@@ -106,6 +108,21 @@ export interface ArrangedCell {
   huggedHeight?: number;
 }
 
+/**
+ * The scale the panels of an entry in an `auto` track share (TM P8.fix2): the smallest any of them would take alone in its
+ * cell. The panel whose words set the track is held by it, so the others keep its letter size rather than each growing to
+ * its own cell. Undefined outside an `auto` track and for fewer than two panels.
+ */
+function entryScale(spec: ArrangeSpec, ids: readonly string[], boxes: readonly Box[], plans: PanelPlans): number | undefined {
+  const { auto } = spec;
+  if (auto === undefined || (!auto.width && !auto.height)) return undefined;
+  const scales = ids.flatMap((id, index) => {
+    const [plan, cell] = [plans.get(id), boxes[index]];
+    return plan === undefined || cell === undefined ? [] : [ownScale(cell, plan, auto)];
+  });
+  return scales.length < 2 ? undefined : Math.min(...scales);
+}
+
 /** A row, column or grid without an alignment spreads its cells (D3); `center` and packed lines do not. */
 const isSpread = (spec: ArrangeSpec): boolean => spec.layout !== 'center' && spec.align === undefined;
 
@@ -132,12 +149,13 @@ export function arrangedWithCells(
     const placedIds = shown ? spec.ids.filter((id) => shown.has(id)) : spec.ids;
     const boxes = cells(spec, placedIds.length);
     const spread = isSpread(spec);
+    const most = entryScale(spec, placedIds, boxes, plans);
     placedIds.forEach((id, index) => {
       const element = byId.get(id);
       const cell = boxes[index];
       if (!element || !cell) return;
       const plan = plans.get(id);
-      const planned = plan ? plannedBoxWithBodies(cell, plan, spec.layout, spread, spec.align, measuring, spec.auto) : null;
+      const planned = plan ? plannedBoxWithBodies(cell, plan, spec.layout, spread, spec.align, measuring, spec.auto, most) : null;
       const fill = spec.fit === 'fill' || (spec.fit === undefined && element.content.kind === 'shape');
       const box = planned?.box ?? (fill ? cell : placedIn(cell, element, elements, sizes, measuring, spec.align));
       next[id] = { ...states[id], ...box, opacity: states[id]?.opacity ?? 1 };

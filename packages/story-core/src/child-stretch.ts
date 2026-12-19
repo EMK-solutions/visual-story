@@ -19,9 +19,3 @@ export function stretchAxes(element: Element): { width: boolean; height: boolean
   const grows = GROWING_KINDS.has(content.kind) && !(content.kind === 'shape' && content.shape === 'circle');
   return { width: grows, height: grows };
 }
-
-/** A child that keeps its length on both axes: its size never follows its panel's shape (D4). */
-export function keepsLength(element: Element): boolean {
-  const axes = stretchAxes(element);
-  return !axes.width && !axes.height;
-}

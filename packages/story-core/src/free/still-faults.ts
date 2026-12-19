@@ -131,15 +131,20 @@ const NO_PANELS: ReadonlySet<string> = new Set();
 
 /**
  * The advice for a body cut on a panel (TM P8.10, D9; P8.fix B2): on a panel shorter than its cell that does not grow on
- * height, the types that grow for it; on one that cannot grow taller there, a larger cell.
+ * height, the types that grow for it; on one that cannot grow taller there, a larger cell (a body keeps its letter size, so
+ * more room holds more of it); on a panel placed by its own box (`free`, `slots`, a diagram, `states`, a parent panel), a
+ * larger box (P8.fix2).
  */
 const BODY_IN_PANEL = ` In a panel, the types ${growingTypes('height')} grow to fit it, up to their cell; or give the panel "sizing": { "height": "hug" }.`;
 const BODY_IN_FULL_PANEL = ' Its panel cannot grow taller in its place: give it a larger cell (a larger area, fewer panels beside it), or say it in fewer words.';
+const BODY_IN_OWN_BOX = ' Its panel is placed by its own box: give it a larger box, or say it in fewer words.';
 
 /** The panel advice of a body on `parentId` resting in `snapshotId`: none off a panel. */
 function bodyAdvice(parentId: string | undefined, snapshotId: string, panels: ReadonlySet<string>, room: PanelRooms): string {
   if (parentId === undefined || !panels.has(parentId)) return '';
-  return room.get(snapshotId)?.height.has(parentId) === true ? BODY_IN_PANEL : BODY_IN_FULL_PANEL;
+  const here = room.get(snapshotId);
+  if (here?.height.has(parentId) === true) return BODY_IN_PANEL;
+  return here?.cell.has(parentId) === true ? BODY_IN_FULL_PANEL : BODY_IN_OWN_BOX;
 }
 
 /** The first still (in story order) that shows an element, with its world box there: where the stage rests it. */

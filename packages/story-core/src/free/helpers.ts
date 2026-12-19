@@ -12,7 +12,7 @@ import { withChildren } from '../verbs/children';
 import { arrangedWithCells, readArrange, type KnownSizes } from './arrange';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { expandPanels } from './panel';
-import { decidedPlans, panelPlan, resolvedPlans, roomToGrow, spreadChildren, typedPlans, withWords, type PanelPlan, type PanelPlans, type PanelRoom } from './panel-size';
+import { decidedPlans, joinedRoom, panelPlan, resolvedPlans, roomToGrow, spreadChildren, storedRoom, typedPlans, withWords, type PanelPlan, type PanelPlans, type PanelRoom, type StoredRoom } from './panel-size';
 import { readPictureTypes, type PanelType } from './panel-types';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
@@ -45,7 +45,7 @@ export interface ExpandedScene {
   /** The ids of the scene's panels (TM P8.3): the shape check skips them, their children keep their size (D4). */
   panels?: string[];
   /** The panels of each picture (by snapshot id) that could still grow on each axis in their cell (TM P8.fix, B2): the faults offer `hug` only for them. */
-  room?: Record<string, { width: string[]; height: string[] }>;
+  room?: Record<string, StoredRoom>;
 }
 
 /** The compact panels of an expanded scene as the design checks read them. */
@@ -180,9 +180,6 @@ function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: stri
 /** A written snapshot expanded, and the heights its panels' bodies asked for where it placed them first (D5, TM P8.6). */
 type SnapshotExpansion = ExpandedSnapshot & { hugHeights: Readonly<Record<string, number>>; room: PanelRoom };
 
-/** The panels with room in a picture: those of its areas and those of its own `arrange` (B2). */
-const joinedRoom = (a: PanelRoom | undefined, b: PanelRoom): PanelRoom => (a === undefined ? b : { width: new Set([...a.width, ...b.width]), height: new Set([...a.height, ...b.height]) });
-
 function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain, measuring: Measuring): SnapshotExpansion {
   const { elements, places, sizes, plans } = expanded;
   const where = `Snapshot "${String(snapshot.id)}"`;
@@ -279,40 +276,56 @@ interface SnapshotRun {
   faults: string[];
   /** The heights the key pictures decided, and, for a panel no key picture places, the first interim picture's. */
   decided: Map<string, number>;
-  /** Whether an interim picture placed a panel before the key picture that decides its height (X2): the run is done again. */
+  /**
+   * Whether an interim picture measured a panel's bodies before the key picture that decides its height, and that key picture
+   * made it taller than its units and than the interim one did (X2): the run is done again (P8.fix2).
+   */
   isEarly: boolean;
   /** The panels with room to grow in each picture, step pictures included (B2). */
-  room: Record<string, { width: string[]; height: string[] }>;
+  room: Record<string, StoredRoom>;
 }
+
+/** The heights an interim picture places its panels with: those decided so far, and the seeded ones of panels still to be decided. */
+const withSeed = (decided: ReadonlyMap<string, number>, seed: ReadonlyMap<string, number>): ReadonlyMap<string, number> =>
+  seed.size === 0 ? decided : new Map([...[...seed].filter(([id]) => !decided.has(id)), ...decided]);
+
+/** Whether a key picture made a panel an interim picture measured first taller than its units and than the interim picture did (X2). */
+const isEarlyGrowth = (decided: ReadonlyMap<string, number>, interim: ReadonlyMap<string, number>, sizes: KnownSizes): boolean =>
+  [...interim].some(([id, height]) => {
+    const key = decided.get(id);
+    return key !== undefined && key !== height && key > (sizes.get(id)?.height ?? Infinity);
+  });
 
 /**
  * The written snapshots expanded in order (D9: the chain of pictures with areas follows the written order; a picture without
- * areas breaks it). `seed`: heights decided before the run. A key picture decides the height of the bodies of the panels it
- * places first (X2: "key frames decide"); an interim picture before it measures its own, and the run says so (`isEarly`).
+ * areas breaks it). A key picture decides the height of the bodies of the panels it places first (X2: "key frames decide");
+ * an interim picture before it measures its own, and the run says so (`isEarly`). `seed`: the heights a first run's key
+ * pictures decided, given only to the interim pictures before the key picture that decides each (P8.fix2): a key picture
+ * before it keeps its own size rules, and the deciding picture decides again.
  */
 function expandSnapshots(written: readonly Json[], expanded: Expanded, versions: TextVersions, measuring: Measuring, seed: ReadonlyMap<string, number>): SnapshotRun {
-  const run: SnapshotRun = { snapshots: [], done: new Map(), drawn: new Map(), beforeOf: new Map(), faults: [], decided: new Map(seed), isEarly: false, room: {} };
+  const run: SnapshotRun = { snapshots: [], done: new Map(), drawn: new Map(), beforeOf: new Map(), faults: [], decided: new Map(), isEarly: false, room: {} };
   const known = new Set(expanded.elements.map((element) => element.id));
   const interim = new Map<string, number>();
   const scales = floorScales(written);
   let chain: PanelChain = { decided: run.decided, drawnAs: new Map(), panelIds: new Set(expanded.sizes.keys()) };
   let before: ResolvedPicture | undefined;
   for (const [index, snapshot] of written.entries()) {
-    const plans = picturePlans(snapshot, expanded, chain);
+    const plans = picturePlans(snapshot, expanded, isKeySnapshot(snapshot) ? chain : { ...chain, decided: withSeed(run.decided, seed) });
     chain = { ...chain, drawnAs: plans.drawnAs };
     const one = expandSnapshot(snapshot, { ...expanded, plans: plans.plans }, known, { before, drawn: run.drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index] }, measuring);
     const heights = newHeights(run.decided, one.hugHeights);
     for (const [id, height] of heights) if (isKeySnapshot(snapshot)) run.decided.set(id, height);
     else if (!interim.has(id)) interim.set(id, height);
-    run.isEarly ||= !isKeySnapshot(snapshot) && heights.length > 0;
     run.faults.push(...plans.faults, ...one.faults);
     run.snapshots.push(...one.pictures);
     run.done.set(String(snapshot.id), one);
-    for (const picture of one.pictures) run.room[String(picture.id)] = { width: [...one.room.width], height: [...one.room.height] };
+    for (const picture of one.pictures) run.room[String(picture.id)] = storedRoom(one.room);
     if (one.picture) run.beforeOf.set(one.picture, before);
     before = one.picture ?? undefined;
     for (const element of one.picture?.drawn.elements ?? []) if (!run.drawn.has(element.id)) run.drawn.set(element.id, element);
   }
+  run.isEarly = isEarlyGrowth(run.decided, interim, expanded.sizes);
   for (const [id, height] of interim) if (!run.decided.has(id)) run.decided.set(id, height);
   return run;
 }

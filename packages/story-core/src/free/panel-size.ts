@@ -227,23 +227,52 @@ function takesCell(rule: AxisRule, axis: 'width' | 'height', layout: ArrangeLayo
   return layout === 'grid' || (layout === 'row' && axis === 'height') || (layout === 'column' && axis === 'width');
 }
 
+/** An `auto` track as a cell's arrangement reads it (TM P8.fix, X1): its axes, and the unit its contents' needs were measured at. */
+export interface AutoTrack extends AutoAxes {
+  unit: number;
+}
+
+/** A length this much over the cell (a share of it) still fits: float error. */
+const FIT_TOLERANCE = 1e-9;
+const otherAxis = (axis: 'width' | 'height'): 'width' | 'height' => (axis === 'width' ? 'height' : 'width');
+
 /**
- * The size a panel's box takes its scale from (TM P8.fix, X1): its units, or, when it grows on an axis whose track is `auto`,
- * the units its words ask for. The `auto` track's room then makes it longer on that axis, its letters at their size, rather
- * than scaling the whole panel up.
+ * The size a panel's box takes its scale from (TM P8.fix X1, P8.fix2): its units, or, when it grows on an axis whose track
+ * is `auto` (fit-content), the units its words ask for. The `auto` track's room then makes it longer on that axis, its
+ * letters at their size, rather than scaling the whole panel up. That holds only when the cell holds the grown length on
+ * that axis at the scale its other axis gives (at most the unit the track's needs were measured at), as `contentNeeds`
+ * sized the track. A track capped below that need (`AUTO_MOST`) would scale the grown panel down, its body wrapping
+ * narrower and cut: the plain rule then, its growth capped at the cell.
  */
-function scaleBase(plan: PanelPlan, auto: AutoAxes | undefined): Size {
-  const isFitContent = auto !== undefined && ((plan.width.grows && auto.width) || (plan.height.grows && auto.height));
-  return isFitContent ? { width: Math.max(plan.units.width, plan.hugged.width), height: Math.max(plan.units.height, plan.hugged.height) } : plan.units;
+function scaleBase(plan: PanelPlan, auto: AutoTrack | undefined, cell: Box): Size {
+  const axes = auto === undefined ? [] : AXES.filter((axis) => plan[axis].grows && auto[axis]);
+  if (auto === undefined || axes.length === 0) return plan.units;
+  const hugged = { width: Math.max(plan.units.width, plan.hugged.width), height: Math.max(plan.units.height, plan.hugged.height) };
+  const holds = axes.every((axis) => {
+    const scale = Math.min(auto.unit, cell[otherAxis(axis)] / hugged[otherAxis(axis)]);
+    return hugged[axis] * scale <= cell[axis] * (1 + FIT_TOLERANCE);
+  });
+  return holds ? hugged : plan.units;
 }
 
 /** The scale of `size` in `cell`, as large as the cell allows. */
 const scaleIn = (cell: Box, size: Size): number => Math.min(cell.width / size.width, cell.height / size.height);
 
+/** The scale of a panel's base in `cell`, at most `most` (the scale of its entry in an `auto` track, X1). */
+const scaleOf = (cell: Box, base: Size, most: number | undefined): number => Math.min(scaleIn(cell, base), most ?? Infinity);
+
+/**
+ * The scale a panel would take in `cell` by itself (its base, `scaleBase`, as large as the cell allows): an entry in an
+ * `auto` track gives all its panels the smallest of these (`plannedBox`'s `most`), the scale the track was sized at, so
+ * their letters keep one size (TM P8.fix2).
+ */
+export function ownScale(cell: Box, plan: PanelPlan, auto: AutoTrack | undefined): number {
+  return scaleIn(cell, scaleBase(plan, auto, cell));
+}
+
 /** One axis of a planned box: its length, or `shape` when it is the length of its base (`scaleBase`) at their scale in the cell. */
-function plannedLength(plan: PanelPlan, axis: 'width' | 'height', cell: Box, base: Size, layout: ArrangeLayout, spread: boolean): number | 'shape' {
+function plannedLength(plan: PanelPlan, axis: 'width' | 'height', cell: Box, base: Size, layout: ArrangeLayout, spread: boolean, scale: number): number | 'shape' {
   const { rule, grows } = plan[axis];
-  const scale = scaleIn(cell, base);
   const shapeLength = base[axis] * scale;
   const length = typeof rule === 'object' ? rule.share * cell[axis] : takesCell(rule, axis, layout, spread) ? cell[axis] : shapeLength;
   // Its words grow it only past its rule's length, up to the cell (D5); a length the rule gives stays bit for bit.
@@ -273,41 +302,71 @@ export function decidedPlans(plans: PanelPlans, heights: Readonly<Record<string,
 
 /**
  * The box of a panel in `cell` and, for a panel whose bodies are still to be measured, the height they ask for in its units
- * (D5): its width is planned first, its bodies wrap at it, then its height is planned with them. `auto`: the axes on which
- * the cell's track is `auto` (X1).
+ * (D5): its width is planned first, its bodies wrap at it, then its height is planned with them. `auto` and `most`: as
+ * `plannedBox`.
  */
-export function plannedBoxWithBodies(cell: Box, plan: PanelPlan, layout: ArrangeLayout, spread: boolean, align: CellAlign | undefined, measuring: Measuring, auto?: AutoAxes): { box: Box; isShape: boolean; huggedHeight?: number } {
-  const first = plannedBox(cell, plan, layout, spread, align, auto);
+export function plannedBoxWithBodies(cell: Box, plan: PanelPlan, layout: ArrangeLayout, spread: boolean, align: CellAlign | undefined, measuring: Measuring, auto?: AutoTrack, most?: number): { box: Box; isShape: boolean; huggedHeight?: number } {
+  const first = plannedBox(cell, plan, layout, spread, align, auto, most);
   if (plan.bodies === undefined || plan.bodies.length === 0) return first;
-  const s0 = scaleIn(cell, scaleBase(plan, auto));
+  const s0 = scaleOf(cell, scaleBase(plan, auto, cell), most);
   const height = huggedHeight(plan, plan.bodies, first.box.width, s0, measuring);
-  const planned = height > plan.hugged.height ? plannedBox(cell, withDecidedHeight(plan, height), layout, spread, align, auto) : first;
+  const planned = height > plan.hugged.height ? plannedBox(cell, withDecidedHeight(plan, height), layout, spread, align, auto, most) : first;
   return { ...planned, huggedHeight: height };
 }
 
 /**
- * The panel's box in `cell` (D3). `spread`: the cell is one of a spread row, column or grid; `layout`: which. `auto`: the axes
- * on which the cell's track is `auto`; a panel that grows on one of them takes its scale from the size its words ask for
- * (X1). When both axes keep the shape of the units, the box is `fitted`'s, bit for bit, and `isShape` is true.
+ * The panel's box in `cell` (D3). `spread`: the cell is one of a spread row, column or grid; `layout`: which. `auto`: the
+ * cell's `auto` track; a panel that grows on one of its axes takes its scale from the size its words ask for, where the cell
+ * holds it (X1, `scaleBase`). `most`: the largest scale its units may take, the scale of its entry in an `auto` track
+ * (`ownScale`). When both axes keep the shape of the units at the scale the cell allows, the box is `fitted`'s, bit for
+ * bit, and `isShape` is true.
  */
-export function plannedBox(cell: Box, plan: PanelPlan, layout: ArrangeLayout, spread: boolean, align?: CellAlign, auto?: AutoAxes): { box: Box; isShape: boolean } {
-  const base = scaleBase(plan, auto);
-  const width = plannedLength(plan, 'width', cell, base, layout, spread);
-  const height = plannedLength(plan, 'height', cell, base, layout, spread);
+export function plannedBox(cell: Box, plan: PanelPlan, layout: ArrangeLayout, spread: boolean, align?: CellAlign, auto?: AutoTrack, most?: number): { box: Box; isShape: boolean } {
+  const base = scaleBase(plan, auto, cell);
+  const scale = scaleOf(cell, base, most);
+  const width = plannedLength(plan, 'width', cell, base, layout, spread, scale);
+  const height = plannedLength(plan, 'height', cell, base, layout, spread, scale);
   const isUnits = base.width === plan.units.width && base.height === plan.units.height;
-  if (width === 'shape' && height === 'shape') return { box: fitted(cell, base, align), isShape: isUnits };
-  const scale = scaleIn(cell, base);
+  const isWhole = scale === scaleIn(cell, base);
+  if (width === 'shape' && height === 'shape' && isWhole) return { box: fitted(cell, base, align), isShape: isUnits };
   const w = width === 'shape' ? base.width * scale : width;
   const h = height === 'shape' ? base.height * scale : height;
   const share = alignShare(align);
   return { box: { x: cell.x + (cell.width - w) * share, y: cell.y + (cell.height - h) * share, width: w, height: h }, isShape: false };
 }
 
-/** The panels of one picture that could still grow on each axis in the cell it gives them (TM P8.fix, B2). */
+/**
+ * What the advice of one picture's faults knows of its panels (TM P8.fix B2, P8.fix2): those that could still grow on each
+ * axis in the cell it gives them; those it places in a cell at all (the rest it places by their own box: `free`, `slots`,
+ * a diagram, `states`, a parent panel); and those whose box is wider for its height than their units, so their width
+ * follows their cell while their letters follow their height.
+ */
 export interface PanelRoom {
   width: ReadonlySet<string>;
   height: ReadonlySet<string>;
+  cell: ReadonlySet<string>;
+  wide: ReadonlySet<string>;
 }
+
+/** A picture whose panels have no room: none in a cell. */
+export const NO_ROOM: PanelRoom = { width: new Set(), height: new Set(), cell: new Set(), wide: new Set() };
+
+/** A panel room as `ExpandedScene.room` stores it. */
+export interface StoredRoom {
+  width: string[];
+  height: string[];
+  cell: string[];
+  wide: string[];
+}
+
+export const storedRoom = (room: PanelRoom): StoredRoom => ({ width: [...room.width], height: [...room.height], cell: [...room.cell], wide: [...room.wide] });
+
+/** The panels with room in a picture from two placers: its areas and its own `arrange`. */
+export const joinedRoom = (a: PanelRoom | undefined, b: PanelRoom): PanelRoom => {
+  if (a === undefined) return b;
+  const join = (key: keyof PanelRoom): Set<string> => new Set([...a[key], ...b[key]]);
+  return { width: join('width'), height: join('height'), cell: join('cell'), wide: join('wide') };
+};
 
 /** A box this much shorter than its cell (a share of the cell) still has room. */
 const ROOM_TOLERANCE = 1e-6;
@@ -321,8 +380,12 @@ export function roomToGrow(cells: Readonly<Record<string, ArrangedCell>>, boxes:
     const [cell, box, plan] = [cells[id]?.cell, boxes[id], plans.get(id)];
     return cell !== undefined && box !== undefined && plan !== undefined && !plan[axis].grows && box[axis] < cell[axis] * (1 - ROOM_TOLERANCE);
   };
-  const ids = Object.keys(cells);
-  return { width: new Set(ids.filter(hasRoom('width'))), height: new Set(ids.filter(hasRoom('height'))) };
+  const ids = Object.keys(cells).filter((id) => plans.has(id) && boxes[id] !== undefined);
+  const isWide = (id: string): boolean => {
+    const [box, plan] = [boxes[id], plans.get(id)];
+    return box !== undefined && plan !== undefined && box.height > 0 && box.width / box.height > (plan.units.width / plan.units.height) * (1 + ROOM_TOLERANCE);
+  };
+  return { width: new Set(ids.filter(hasRoom('width'))), height: new Set(ids.filter(hasRoom('height'))), cell: new Set(ids), wide: new Set(ids.filter(isWide)) };
 }
 
 /** An axis counts as stretched when the paper is longer than the units at their scale by more than this share of it. */

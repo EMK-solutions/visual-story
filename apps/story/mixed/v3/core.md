@@ -215,7 +215,7 @@ A panel is a piece of paper that holds other blocks, its **children**, and moves
 | `card` | an item among others: an icon with its name, a person, a step, a topic | In a row that spreads its cells: its cell. In such a column: as wide as its cell, its own height. In a grid: its cell. In `center`, alone, or in a list packed together (`align` `start`, `center` or `end`): its own shape. Taller when a `body` on it needs it, up to its cell. | dark |
 | `tile` | a number or one key fact | Always its own shape, as large as its cell allows: tiles side by side stay the shape you drew. | dark |
 | `bar` | a strip across its area: an agenda line, a row of a list read left to right | The whole width of its cell, its own height; taller when a `body` on it needs it, up to its cell. | dark |
-| `note` | a block of running text, a `body` | As wide as its cell in a row, column or grid that spreads its cells; its own height, taller when its `body` needs it, up to its cell. | light |
+| `note` | a block of running text, a `body` | In a row, column or grid that spreads its cells: as wide as its cell, its own height. In `center`, alone, or in a list packed together: its own shape. Taller when its `body` needs it, up to its cell. | light |
 | `badge` | a short tag: a year, a status, one or two words | Its own shape, wider when its words need it, up to its cell. | dark |
 | `generic` | anything else | In a row, column or grid that spreads its cells: its cell. In `center`, alone, or in a list packed together: its own shape. | light |
 
@@ -247,11 +247,11 @@ A panel is a piece of paper that holds other blocks, its **children**, and moves
 | `"shape"` | As large as the cell allows in the shape of its units. |
 | `"fill"` | The cell's whole length. |
 | a number from 0.1 to 1 | That share of the cell's length. |
-| `"hug"` | Its own shape, longer when its words need it (a label on the width, a `body` on the height), up to the cell. In an `auto` column (or row), the column grows with it, and it grows longer, not larger. |
+| `"hug"` | Its own shape, longer when its words need it (a label on the width, a `body` on the height), up to the cell. In an `auto` column (or row), the column grows with it, up to half its area, and the panel grows longer, not larger; panels placed together there share one size of letters. When the column cannot grow as far as the words ask, the panel keeps the shape of its units in its cell and grows only up to the cell. |
 
 `"match": "<name>"`: panels with the same name that one picture's `contents` places take the same width and height, the largest among them but no larger than the smallest cell. It does not reach panels placed in any other way (`free`, `slots`, a diagram, `states`, a free picture's `arrange`).
 
-**Filling a column.** A list packed at the top (`"align": "start"`) keeps each panel its own height, so a few flat panels leave the bottom of the column empty. When the panels should share the whole column, leave `align` out: the column spreads equal cells over its height. A `generic` panel then takes its cell; a `card`, `bar` or `note` keeps its own height in it, so give it `"sizing": { "height": "fill" }` to take the cell's height too. Keep `"align": "start"` for a list that may grow from picture to picture, where the panels should not change size.
+**Filling a column.** A list packed at the top (`"align": "start"`) keeps each panel its own height, so a few flat panels leave the bottom of the column empty. When the panels should share the whole column, leave `align` out: the column spreads equal cells over its height. A `generic` panel then takes its cell; a `card`, `bar` or `note` keeps its own height in it, so give it `"sizing": { "height": "fill" }` to take the cell's height too. Packing changes only where the panels sit, not how large they are: either way a column cuts its height into one cell per panel, so a list that grows from picture to picture makes its panels smaller as each one joins.
 
 ```json
 { "id": "step-1", "tone": "primary", "content": { "kind": "panel", "type": "bar", "width": 1500, "height": 160, "paper": "dark", "sizing": { "height": "fill" },
@@ -269,14 +269,14 @@ To draw a panel as another type from one picture on, name it in that picture's `
 
 #### What the children do
 
-When a panel is wider or taller than its units, its children keep their size. If none of them can use the new room on that axis, they keep their places and stay centred. Otherwise each stays near the side it is on: a child in the left third keeps its distance from the left edge, one in the right third from the right edge, one in the middle from the middle (the same top to bottom). Texts take the new room on their width, a `body` on both; panels and shapes inside it grow; icons, figures and drawings keep their size. An icon stays square.
+When a panel is wider or taller than its units, its children keep their size. If none of them can use the new room on that axis, they keep their places and stay centred. Otherwise each stays near the side it is on: a child in the left third keeps its distance from the left edge, one in the right third from the right edge, one in the middle from the middle (the same top to bottom). Texts take the new room on their width, a `body` on both; panels and shapes inside it grow, but a circle keeps its length; icons, figures and drawings keep their size. An icon stays square.
 
 #### Words that do not fit
 
 Sizes are as seen through the camera.
 
-- A title or label in a panel too long for its box is drawn smaller, down to 70% of its box and never below 56 high; past that it is cut with "…" and the checks say so. A `badge` (or a panel with `"sizing": { "width": "hug" }`) grows first, up to its cell.
-- A `body` in a panel shows the lines that fit its box, then "…", and the checks say so. A `card`, `bar` or `note` (or a panel with `"sizing": { "height": "hug" }`) grows first, up to its cell. The first key picture that places the panel decides its height; it keeps that height in every picture, whatever its type there.
+- A title or label in a panel too long for its box is drawn smaller, down to 70% of its box and never below 56 high; past that it is cut with "…" and the checks say so. A `badge` (or a panel with `"sizing": { "width": "hug" }`) grows first, up to its cell (in an `auto` column, as `"hug"` says above).
+- A `body` in a panel shows the lines that fit its box, then "…", and the checks say so. A `card`, `bar` or `note` (or a panel with `"sizing": { "height": "hug" }`) grows first, up to its cell (in an `auto` row, as `"hug"` says above). The first key picture that places the panel decides its height in its units; it keeps that height in its units in every picture, whatever its type there, still no larger than its cell.
 
 #### A panel drawn small
 

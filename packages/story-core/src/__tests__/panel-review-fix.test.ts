@@ -71,21 +71,35 @@ describe('B3: a panel width or height that is not a number', () => {
     const picture = { id: 'p1', title: 'One', kind: 'key', states: {}, areas: { template: 'main' }, contents: { main: { arrange: 'center', ids: ['a'] } } };
     const width = assembled([panel({ width: 'hug', height: 200 })], [picture]);
     expect(width.project).toBeNull();
-    expect(width.faults).toEqual(['Panel "a": "width" is its units, a number; to let it grow write "sizing": { "width": "hug" }.']);
-    expect(assembled([panel({ width: 480, height: -1 })], [picture]).faults).toEqual(['Panel "a": "height" is its units, a number; to let it grow write "sizing": { "height": "hug" }.']);
+    expect(width.faults).toEqual(['Panel "a": "width" is its units, a positive number; to let it grow write "sizing": { "width": "hug" }.']);
+    expect(assembled([panel({ width: 480, height: -1 })], [picture]).faults).toEqual(['Panel "a": "height" is its units, a positive number; to let it grow write "sizing": { "height": "hug" }.']);
     expect(assembled([panel({ width: 480, height: 200 })], [picture]).project).not.toBeNull();
   });
 });
 
 describe.each(MEASURERS)('B4 and X1: a panel that grows in an `auto` track, %s', (_name, measuring) => {
-  it('gives two equal pictures with a note in an `auto` row the same boxes', () => {
+  it('gives two equal pictures with a note in an `auto` row the same boxes; a row capped below the need takes the plain rule (P8.fix2)', () => {
     const picture = (id: string): Json => ({ id, title: id, kind: 'key', states: {}, areas: { template: ['top', 'bottom'], rows: ['auto', '1fr'] }, contents: { top: { arrange: 'center', ids: ['n'] }, bottom: { ids: ['f'] } } });
-    const { project } = assembled([note(), below], [picture('p1'), picture('p2')], measuring);
+    const { project, faults } = assembled([note(), below], [picture('p1'), picture('p2')], measuring);
     const [first, second] = [worldOf(project, 'p1'), worldOf(project, 'p2')];
     for (const id of ['n', 'n-words', 'f']) expect(second[id]).toEqual(first[id]);
-    // The note is longer on its growing axis, not the whole panel scaled up: it is no wider than its units' 1000.
-    expect(first.n?.width ?? Infinity).toBeLessThanOrEqual(1000 + 1e-9);
-    expect(first.n?.height ?? 0).toBeGreaterThan(300);
+    // The `auto` row is capped at half the frame (440), below what the grown note asks for: the note keeps the scale of its
+    // units in the row (1.47, wider than its 1000) and grows on height to the row, so its body wraps wider and fits.
+    const row = project?.story.snapshots.find((snapshot) => snapshot.id === 'p1')?.areas?.find((area) => area.name === 'top');
+    expect(row?.box.height).toBeCloseTo(440, 6);
+    expect(first.n?.height).toBeCloseTo(440, 6);
+    expect(first.n?.width ?? 0).toBeGreaterThan(1000);
+    expect(faults.filter((fault) => fault.includes('body text longer'))).toEqual([]);
+  });
+
+  it('makes a note in an `auto` row that holds its grown height longer on height only (X1)', () => {
+    const fewer = { ...note(), content: { ...(note().content as Json), children: [{ id: 'n-words', content: { kind: 'text', text: 'Each region sent its numbers on time. Two of them grew faster than planned, and one held steady through the quarter, as the plan said it would.', style: 'body', align: 'left' }, box: BODY_BOX }] } };
+    const picture = { id: 'p1', title: 'p1', kind: 'key', states: {}, areas: { template: ['top', 'bottom'], rows: ['auto', '1fr'] }, contents: { top: { arrange: 'center', ids: ['n'] }, bottom: { ids: ['f'] } } };
+    const { project, faults } = assembled([fewer, below], [picture], measuring);
+    const world = worldOf(project, 'p1');
+    expect(world.n?.width).toBeCloseTo(1000, 6);
+    expect(world.n?.height ?? 0).toBeGreaterThan(300);
+    expect(faults.filter((fault) => fault.includes('body text longer'))).toEqual([]);
   });
 
   it('makes a badge in an `auto` column longer for its name: its letters keep their size, the name fits, no cut fault', () => {

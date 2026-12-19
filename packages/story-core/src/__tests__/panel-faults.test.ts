@@ -32,10 +32,13 @@ const IN_PANEL = ` In a panel, its box is in the panel's units: widen it there, 
 const IN_COMPACT = ' A panel drawn small is one row in its area: shorten its first text to 1–3 words, or give the area more room.';
 const BODY_ADVICE = 'Give its box more height or width (a body keeps its letter size), or say it in fewer words.';
 const BODY_IN_PANEL = ' In a panel, the types "card", "bar" and "note" grow to fit it, up to their cell; or give the panel "sizing": { "height": "hug" }.';
-const IN_FULL_PANEL = ' Its panel cannot grow wider in its place: give it a larger cell (a larger area, fewer panels beside it), or say it in fewer words.';
+const IN_FULL_PANEL = " Its panel cannot grow wider in its place, and a larger cell scales its letters with it: in the panel's units, lower the text's box or widen it, or say it in fewer words.";
+const IN_WIDE_CELL = " Its panel cannot grow wider in its place, and a larger cell scales its letters with it: in the panel's units, lower the text's box or widen it, give the panel a wider cell of the same height (its width follows its cell), or say it in fewer words.";
+const IN_OWN_BOX = " Its panel is placed by its own box, and a larger box scales its letters with it: in the panel's units, lower the text's box or widen it, give the panel a box wider for its height, or say it in fewer words.";
+const BODY_IN_OWN_BOX = ' Its panel is placed by its own box: give it a larger box, or say it in fewer words.';
 const BODY_IN_FULL_PANEL = ' Its panel cannot grow taller in its place: give it a larger cell (a larger area, fewer panels beside it), or say it in fewer words.';
 const BODY_BOX = { x: 40, y: 40, width: 920, height: 120 };
-const notePanel = (type: string): Json => ({ id: 'n', tone: 'neutral', content: { kind: 'panel', type, width: 1000, height: 300, paper: 'dark', children: [{ id: 'n-words', content: { kind: 'text', text: LONG_TEXT, style: 'body', align: 'left' }, box: BODY_BOX }] } });
+const notePanel = (type: string, text = LONG_TEXT): Json => ({ id: 'n', tone: 'neutral', content: { kind: 'panel', type, width: 1000, height: 300, paper: 'dark', children: [{ id: 'n-words', content: { kind: 'text', text, style: 'body', align: 'left' }, box: BODY_BOX }] } });
 /** A picture without areas that places `t` by its own box. */
 const ownBox = (height: number): Json => key('p1', { states: { t: { x: 100, y: 100, width: 800, height, opacity: 1 } } });
 
@@ -52,7 +55,7 @@ describe('the faults of panels say how (D9)', () => {
     expect(lineOf(faults, 'Picture "p1": text cut off')).toBe(`Picture "p1": text cut off with "…": "a-name" (2505) (the width it needs at its height). ${CUT_ADVICE}${IN_PANEL}`);
   });
 
-  it('a label cut in a card that fills its cell in a spread row: a larger cell, no hug (P8.fix B2)', () => {
+  it('a label cut in a card that fills its cell in a spread row: in its units or fewer words, no hug and no larger cell (P8.fix B2, P8.fix2)', () => {
     const name = 'Team leads in every region we serve today and the partners';
     const cards = ['a', 'b', 'c'].map((id) => panel(id, 'card', [title(`${id}-name`, id === 'a' ? name : 'North', { x: 20, y: 150, width: 560, height: 100 })]));
     const faults = faultsOf(cards, [key('p1', { areas: { template: 'main' }, contents: { main: { arrange: 'row', ids: ['a', 'b', 'c'] } } })]);
@@ -61,13 +64,22 @@ describe('the faults of panels say how (D9)', () => {
     expect(line?.endsWith(`(the width it needs at its height). ${CUT_ADVICE}${IN_FULL_PANEL}`)).toBe(true);
   });
 
-  it('a label cut in a badge that grew to its cell: a larger cell, no hug (P8.fix B2)', () => {
+  it('a label cut in a badge that grew to its cell: its width follows its cell, so a wider cell of the same height (P8.fix2)', () => {
     const name = 'Team leads in every region we serve today, and the partners who work with each of them across the world';
     const faults = faultsOf([panel('a', 'badge', [title('a-name', name, { x: 20, y: 150, width: 560, height: 100 })])], [centre(['a'])]);
-    expect(lineOf(faults, 'Picture "p1": text cut off')?.endsWith(`${CUT_ADVICE}${IN_FULL_PANEL}`)).toBe(true);
+    expect(lineOf(faults, 'Picture "p1": text cut off')?.endsWith(`${CUT_ADVICE}${IN_WIDE_CELL}`)).toBe(true);
   });
 
-  it('the 50-letter name in Launch review: where the card fills its cell, a larger cell (P8.fix B2)', () => {
+  it('a label cut in a panel placed by its own box: a box wider for its height, never a cell (P8.fix2)', () => {
+    const name = 'Team leads in every region we serve today and the partners';
+    const own = key('p1', { states: { a: { x: 100, y: 100, width: 600, height: 400, opacity: 1 } } });
+    const faults = faultsOf([panel('a', 'tile', [title('a-name', name, { x: 200, y: 150, width: 200, height: 100 })])], [own]);
+    const line = lineOf(faults, 'Picture "p1": text cut off');
+    expect(line?.endsWith(`${CUT_ADVICE}${IN_OWN_BOX}`)).toBe(true);
+    expect(line?.includes('cell')).toBe(false);
+  });
+
+  it('the 50-letter name in Launch review: where the card fills its cell, in its units or fewer words (P8.fix B2, P8.fix2)', () => {
     const { faults } = assembleFreeStory(withTextEdits(answer, { 'elements/#audience/with/name': 'Audience, partners and team leads in every region!' }), freeSegments(words), 'fa-launch-review');
     const cut = faults.filter((fault) => fault.includes('text cut off') && fault.includes('"audience--name"'));
     expect(cut.length).toBeGreaterThan(0);
@@ -117,9 +129,14 @@ describe('the faults of panels say how (D9)', () => {
 
   it('a body cut in a note that grew to its cell: a larger cell, no hug (P8.fix B2)', () => {
     const below = { id: 'f', content: { kind: 'text', text: 'Below', style: 'title' } };
-    // An `auto` row takes at most half the frame: the note grows to it, and its body still needs a line more.
-    const faults = faultsOf([notePanel('note'), below], [key('p1', { areas: { template: ['top', 'bottom'], rows: ['auto', '1fr'] }, contents: { top: { arrange: 'center', ids: ['n'] }, bottom: { ids: ['f'] } } })]);
+    // An `auto` row takes at most half the frame: the note grows to it (the plain rule, P8.fix2), and twice the words still need two lines more.
+    const faults = faultsOf([notePanel('note', `${LONG_TEXT} ${LONG_TEXT}`), below], [key('p1', { areas: { template: ['top', 'bottom'], rows: ['auto', '1fr'] }, contents: { top: { arrange: 'center', ids: ['n'] }, bottom: { ids: ['f'] } } })]);
     expect(lineOf(faults, 'Picture "p1": body text')?.endsWith(`${BODY_ADVICE}${BODY_IN_FULL_PANEL}`)).toBe(true);
+  });
+
+  it('a body cut in a note placed by its own box: a larger box (P8.fix2)', () => {
+    const own = key('p1', { states: { n: { x: 100, y: 100, width: 1000, height: 300, opacity: 1 } } });
+    expect(lineOf(faultsOf([notePanel('note')], [own]), 'Picture "p1": body text')?.endsWith(`${BODY_ADVICE}${BODY_IN_OWN_BOX}`)).toBe(true);
   });
 
   it('a top-level body cut: no panel sentence', () => {

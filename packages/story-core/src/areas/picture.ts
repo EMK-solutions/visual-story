@@ -1,7 +1,7 @@
 import type { Element, ElementState, Frame } from '../types';
 import type { Box } from '../verbs/arrange';
 import type { KnownSizes } from '../free/arrange';
-import { decidedPlans, huggedSizes, roomToGrow, type PanelPlans, type PanelRoom } from '../free/panel-size';
+import { NO_ROOM, decidedPlans, huggedSizes, roomToGrow, type PanelPlans, type PanelRoom } from '../free/panel-size';
 import { readRenamedField } from '../free/aliases';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
@@ -96,7 +96,7 @@ const faulty = (id: string, faults: string[]): ResolvedPicture => ({
   compact: new Set(),
   cappedCompact: new Set(),
   hugHeights: {},
-  room: { width: new Set(), height: new Set() },
+  room: NO_ROOM,
   history: new Map(),
   pins: {},
   walkthrough: [],

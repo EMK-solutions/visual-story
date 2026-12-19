@@ -161,7 +161,7 @@ function arrangedBoxes(one: LeafInput): { boxes: Record<string, Box>; cells?: Re
     ...(entry.columns === undefined ? {} : { columns: entry.columns }),
     ...(align === undefined ? {} : { align }),
     ...(entry.fit === undefined ? {} : { fit: entry.fit }),
-    ...(leaf.auto === undefined ? {} : { auto: leaf.auto }),
+    ...(leaf.auto === undefined ? {} : { auto: { ...leaf.auto, unit: input.unit } }),
   };
   const placed = arrangedWithCells({}, [spec], input.elements, input.shown, input.sizes, input.measuring, cellPlans(input));
   const { boxes, capped } = compactBoxes(boxesOf(placed.states, entry.ids), placed.cells, input);
@@ -181,7 +181,7 @@ function stackBoxes({ leaf, entry, input }: LeafInput): { boxes: Record<string, 
   const placed = entry.ids.map((id, index) => {
     const cell = { x: leaf.box.x + index * offset, y: leaf.box.y + index * offset, width, height };
     const align = cellAlign(entry.align);
-    const spec = { ids: [id], layout: 'center' as const, area: cell, ...(align === undefined ? {} : { align }), ...(entry.fit === undefined ? {} : { fit: entry.fit }), ...(leaf.auto === undefined ? {} : { auto: leaf.auto }) };
+    const spec = { ids: [id], layout: 'center' as const, area: cell, ...(align === undefined ? {} : { align }), ...(entry.fit === undefined ? {} : { fit: entry.fit }), ...(leaf.auto === undefined ? {} : { auto: { ...leaf.auto, unit: input.unit } }) };
     const one = arrangedWithCells({}, [spec], input.elements, undefined, input.sizes, input.measuring, cellPlans(input));
     return { boxes: boxesOf(one.states, [id]), cells: one.cells };
   });
