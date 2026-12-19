@@ -220,10 +220,10 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P1 done: PR #79 squash-merged (58e2651) after green CI
 - 2026-12-19 · P2 and P3 started in parallel (P2 in the plan worktree, P3 in `../VisualStory-sb-key-frames`); planners writing the phase files
 - 2026-12-19 · P2 phase file approved with its deviations (five steps, examples route, *Move up*/*Move down* instead of drag, user-event); P2 in progress. P3 approved with its deviations (six steps, extra checks, P1 store nits fixed in P3.5, route with storyboard id or inline settings); hint takes several move words; P3 phase file being revised
+- 2026-12-19 · P2 in review: steps 08950c3, 39684d0, 37fed5d, 88dce94, 4ac8ba9, 5b4dcc6; review round 1: 2 blocking (CRLF preset text, autosave test timeout) fixed in 07a8bf6; round 2: no blocking, one-line nits fixed in 1276f78; plan finding PL1 (scene field cuts a paste) to the product owner
 
 ## Verification
 
 - `pnpm check` per phase; story-core tests for the answer, checks, assembly and fixed-input faults; route tests with a mocked model.
 - Browser pane on `pnpm dev:story` (http://localhost:3001/create): steps 1–4 walked with an example from the business set, screenshots in each UI phase.
 - P6 test round with real model calls and the judge.
-- 2026-12-19 · P2 · in review · steps 08950c3, 39684d0, 37fed5d, 88dce94, 4ac8ba9, 5b4dcc6; review round 1: 2 blocking fixed in 07a8bf6; round 2: no blocking, nits in the next commit
