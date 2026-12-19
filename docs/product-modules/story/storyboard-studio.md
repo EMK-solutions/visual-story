@@ -177,7 +177,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 - Before the press: about how long and how much. The autosave is sent before a run, and a run does not start while the last change is not saved.
 - During: the model answers the whole story at once, so the studio shows the time since the press and the scenes waiting. After the answer: the answers with their faults (`Answer 1: 4 faults, asked again`), the key frames of each scene and the kept version; errors are shown as the route says them. A kept run opens step 4 when the author is still on step 3; an author who went back to edit stays where they are, and step 4 shows the new version.
 
-**Estimates.** The numbers under each button come from three sources, in this order, and the studio says which: (1) this storyboard's own last run of the same mode with the model that would answer now, scaled by the number of speech segments; (2) measured runs: the real prompt's length of this storyboard, a measured answer length per segment, and the price list of the chosen model, with the time only for the model that was measured; (3) else "Time and cost not measured yet: the first run shows them." A line says what one answer takes and what up to three answers (the most the route asks) could take. Key frames are not measured until the first storyboard of a storyboard is made (or the P6 test round fills it); the animated draft is measured on five GPT-6.2 Sol runs (2026-12-17).
+**Estimates.** The numbers under each button come from three sources, in this order, and the studio says which: (1) this storyboard's own last run of the same mode with the model that would answer now, scaled by the number of speech segments; (2) measured runs: the real prompt's length of this storyboard, a measured answer length per segment, and the price list of the chosen model, with the time only for the model that was measured; (3) else "Time and cost not measured yet: the first run shows them." A line says what one answer takes and what up to three answers (the most the route asks) could take. Key frames are measured on five GPT-6.2 Sol storyboard runs of the P6 test round (2026-12-19): 809 output tokens and 9.23 s per answer and segment ([round 1](test-plans/storyboard-studio-round1.md#estimates)); the animated draft is measured on five GPT-6.2 Sol runs (2026-12-17), a basis the round found too low (two of three drafts cost more than its "most").
 
 ### Step 4 · Review and update
 
@@ -219,7 +219,7 @@ Notes and approvals (built in P5): under the hint of each key frame, *Approve* o
 ### Why this flow
 
 1. **The words lead.** Frames are tied to speech segments; the words are never rewritten by the model.
-2. **Cheap before expensive.** Look and words cost nothing; a storyboard costs about a fifth of an animated draft; animation comes only for approved scenes.
+2. **Cheap before expensive.** Look and words cost nothing; a storyboard was planned at about a fifth of an animated draft (measured in round 1: 1.14 times an animated draft, so the claim does not hold yet; see [round 1](test-plans/storyboard-studio-round1.md#storyboard-against-animated-draft) and the roadmap's follow-up); animation comes only for approved scenes.
 3. **Presets first, edits one click away.** Nobody has to write a style guide to start.
 4. **Change only what is named.** A frame, a scene or a key visual can be redone; approved work is locked.
 5. **Nothing is lost.** Autosave, versions, compare, restore.
@@ -252,8 +252,10 @@ Notes and approvals (built in P5): under the hint of each key frame, *Approve* o
 | AC-SB-003-2 | Every key frame after the first has a hint: one or more move words, one sentence, the key visuals that stay, which are in both frames | auto |
 | AC-SB-003-3 | Every key visual has a name and a role and is in at least two frames | auto |
 | AC-SB-003-4 | Nothing overlaps or is cut off in a key frame (AC-COMMON-1 and 2) | auto |
-| AC-SB-003-5 | The storyboard costs at most a third of an animated draft of the same script | auto (test round) |
-| AC-SB-003-6 | The hints read as a plan for the motion I would want | eye |
+| AC-SB-003-5 | The storyboard costs at most a third of an animated draft of the same script | auto (test round); **failed in round 1** (R2: 1.14 in total, 0 of 3 stories at or under a third) |
+| AC-SB-003-6 | The hints read as a plan for the motion I would want | eye; round 1 (R4): pass for 5 of 5 kept storyboards, confirmed by the lead |
+
+Stays `InProgress`: the [test round 1](test-plans/storyboard-studio-round1.md#criteria) (2026-12-19) failed the cost criterion (R2, AC-SB-003-5: a storyboard cost 1.14 times an animated draft) and the time criterion (R3: median *Create storyboard* run 182 s against about a minute); R1, R4 to R6 have no formal verdict, as only 3 of 6 stories completed within the budget.
 
 ### US-SB-004: See the storyboard move before it is animated — `Done`
 
@@ -305,6 +307,8 @@ Filled in as the phases land.
 | Runner | `pnpm --filter @visual-flow/story mixed-run <fa id> --format v3 --mode key-frames` (also `--prompt <dir>`, `--answers <dir> --model <id>`, `--set`): a storyboard of a frame-area story through `/api/storyboard-agent`; run file `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json` with the sheet (`apps/story/scripts/v3-run.ts`, `lib/server/v3-run.ts`) (P3) |
 | Create and review (P4) | `apps/story/src/components/create/` (`CreateStep`, `CreateProgress`, `ReviewStep`, `StoryboardBoard`, `KeyVisualsStrip`, `SceneRows`, `FrameRow`, `FrameGrid`, `RoughPlay`, `AnimatedDraftView`; `create-outcome.ts`, `storyboard-view.ts`, `key-visual-still.ts`, `use-create-run.ts`, `use-estimates.ts`, `use-storyboard-version.ts`; `LimitedField`, `paste-fit.ts` for long pastes in step 2), `lib/storyboard-estimate.ts`, `lib/server/storyboard-estimate.ts`, `app/api/storyboards/[id]/estimate/` |
 | Notes, update, versions (P5) | `apps/story/src/lib/storyboard-notes.ts`, `lib/server/storyboard-update.ts`, `packages/story-core/src/key-frames/compare.ts`, `update.ts`, `apps/story/src/components/create/` (`FrameReview`, `NoteBox`, `UpdateBar`, `UpdateNotesPanel`, `CompareView`, `CompareRow`; `board-review.ts`, `review-actions.ts`, `storyboard-compare.ts`) |
+| Judge of a storyboard version (P6) | `apps/story/src/lib/judge-types.ts`, `app/api/judge/`, `app/lab/gallery/still/`, `components/lab/gallery/JudgeStill.tsx` |
+| Test round (P6) | `apps/story/src/lib/server/storyboard-round.ts`, `storyboard-round-report.ts`, `apps/story/scripts/storyboard-round.ts`, `round-judge.ts`, `scripts/briefs/storyboard-round1.json`; the report [`test-plans/storyboard-studio-round1.md`](test-plans/storyboard-studio-round1.md) |
 
 ## Dependencies
 
