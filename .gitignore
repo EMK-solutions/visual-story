@@ -54,6 +54,9 @@ apps/story/hyperframes/.hyperframes/
 # Script lab test log (apps/story/test-runs/<set>/<run>.json)
 apps/story/test-runs/
 
+# Storyboard studio documents (apps/story/storyboards/<id>/), until Supabase (M5)
+apps/story/storyboards/
+
 # Story maps: downloaded source data (pnpm --filter @visual-flow/story-maps fetch:sources)
 packages/story-maps/sources/
 # The map build scripts are source code, not build output

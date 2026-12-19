@@ -421,7 +421,7 @@ Out of P1: any UI (P2), any model call or the route that makes versions (P3/P4),
 - Acceptance: `pnpm --filter @visual-flow/story-core test` and `pnpm --filter @visual-flow/story test` pass with the new tests; both typecheck; `storyboard-doc.ts` and `storyboard-scenes.ts` import nothing from `node:` or `@/lib/server/` (check by reading the imports).
 - Parallel: no
 
-### [ ] P1.4 Storage as files and the API
+### [x] P1.4 Storage as files and the API
 
 - Files:
   - `.gitignore` (change): `apps/story/storyboards/` with a comment line `# Storyboard studio documents (apps/story/storyboards/<id>/), until Supabase (M5)`, after the test-runs entry.
