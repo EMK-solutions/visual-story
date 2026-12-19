@@ -29,8 +29,8 @@ const RENAME_WAITS_MS = [30, 100, 250];
 
 export type StoryboardWrite<T> = { kind: 'ok'; value: T } | { kind: 'missing' } | { kind: 'unknown-version' };
 type UpdateResult = Exclude<StoryboardWrite<StoryboardDoc>, { kind: 'unknown-version' }>;
-/** A new version is refused when the storyboard already holds `MAX_VERSIONS`. */
-export type AddVersionResult = StoryboardWrite<{ doc: StoryboardDoc; version: StoryboardVersion }> | { kind: 'full' };
+/** A new version is refused when the storyboard already holds `MAX_VERSIONS`, and when its project is not a story (`issue`: the first problem). */
+export type AddVersionResult = StoryboardWrite<{ doc: StoryboardDoc; version: StoryboardVersion }> | { kind: 'full' } | { kind: 'invalid-project'; issue: string };
 
 const rootDir = (): string => path.join(process.cwd(), 'storyboards');
 const folderOf = (id: string): string => path.join(rootDir(), id);
@@ -171,13 +171,17 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
   throw new Error('No free storyboard id');
 }
 
-/** Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. */
+/**
+ * Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. The next
+ * document takes the edit's four fields only, so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
+ */
 export function updateStoryboard(id: string, edit: StoryboardEdit, now: Date = new Date()): Promise<UpdateResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   return inQueue(id, async (): Promise<UpdateResult> => {
     const doc = await readDoc(id);
     if (!doc) return { kind: 'missing' };
-    const next: StoryboardDoc = { ...doc, ...edit, updatedAt: now.toISOString() };
+    const { name, settings, scenes, notes } = edit;
+    const next: StoryboardDoc = { ...doc, name, settings, scenes, notes, updatedAt: now.toISOString() };
     await writeDoc(id, next);
     return { kind: 'ok', value: next };
   });
@@ -198,12 +202,22 @@ export function restoreVersion(id: string, versionId: string, now: Date = new Da
 
 const nextVersionId = (doc: StoryboardDoc): string => `v${Math.max(0, ...doc.versions.map((version) => Number(version.id.slice(1)))) + 1}`;
 
+/** The project as `validateProject` returns it, or the first problem; null stays null. */
+function checkedProject(project: unknown): { ok: true; project: Project | null } | { ok: false; issue: string } {
+  if (project === null) return { ok: true, project: null };
+  const checked = validateProject(project);
+  return checked.ok ? { ok: true, project: checked.project } : { ok: false, issue: checked.issues[0] ?? 'unknown fault' };
+}
+
+/** Keeps a version's files and makes it the current one. A project that is not a story is refused before any file is written. */
 export function addVersion(
   id: string,
   version: NewVersion,
   now: Date = new Date(),
 ): Promise<AddVersionResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
+  const checked = checkedProject(version.project);
+  if (!checked.ok) return Promise.resolve({ kind: 'invalid-project', issue: checked.issue });
   return inQueue(id, async (): Promise<AddVersionResult> => {
     const doc = await readDoc(id);
     if (!doc) return { kind: 'missing' };
@@ -218,7 +232,7 @@ export function addVersion(
       ...(version.basedOn !== undefined ? { basedOn: version.basedOn } : {}),
       input: version.input,
       answerFile: `${versionId}.answer.json`,
-      projectFile: version.project === null ? null : `${versionId}.project.json`,
+      projectFile: checked.project === null ? null : `${versionId}.project.json`,
       promptFile: version.prompt === undefined ? null : `${versionId}.prompt.json`,
       costUsd: version.costUsd,
       seconds: version.seconds,
@@ -226,7 +240,7 @@ export function addVersion(
     const next: StoryboardDoc = { ...doc, versions: [...doc.versions, record], currentVersionId: versionId, updatedAt: now.toISOString() };
     storyboardDocSchema.parse(next);
     await writeFileAtomic(path.join(folder, record.answerFile), version.answer);
-    if (record.projectFile !== null) await writeFileAtomic(path.join(folder, record.projectFile), jsonText(version.project));
+    if (record.projectFile !== null) await writeFileAtomic(path.join(folder, record.projectFile), jsonText(checked.project));
     if (record.promptFile !== null) await writeFileAtomic(path.join(folder, record.promptFile), jsonText(version.prompt));
     await writeDoc(id, next);
     return { kind: 'ok', value: { doc: next, version: record } };

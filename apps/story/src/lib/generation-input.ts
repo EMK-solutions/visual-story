@@ -35,8 +35,8 @@ export const generationInputSchema = z.object({
   schema: z.literal(INPUT_SCHEMA),
   /** A model through its API, a model working as an agent (it may read and write files), or a person. */
   made: z.enum(['model', 'agent', 'hand']),
-  /** The answer format: spec v3 (areas), mixed mode, a storyboard spec, a free scene. */
-  format: z.enum(['v3', 'mixed', 'spec', 'free']),
+  /** The answer format: spec v3 (areas), a storyboard of the studio (key frames, ADR-010), mixed mode, a storyboard spec, a free scene. */
+  format: z.enum(['v3', 'key-frames', 'mixed', 'spec', 'free']),
   script: z.object({ segments: z.array(z.string()) }),
   /** Left out for a version written by hand. */
   guide: z

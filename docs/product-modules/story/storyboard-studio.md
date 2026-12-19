@@ -30,7 +30,7 @@ Plan and decisions: [master plan](./plans/storyboard-studio/master-plan.md). Dec
 | **Storyboard** | The key frames of a story, each with the words it covers and a hint for the move into it, and the key visuals. No motion is made yet |
 | **Key frame** | A whole picture the viewer stops on. It covers one or more speech segments |
 | **Key visual** | An element that recurs across frames ("the warehouse", "a parcel", "the price tag"): made once, with a name and a role, and used by id in every frame it is in, so it looks the same everywhere and can move later |
-| **Transition hint** | How the story gets into a key frame from the one before: a move word (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`), one sentence, and the key visuals that stay |
+| **Transition hint** | How the story gets into a key frame from the one before: one or more move words (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`; up to three that together say the move: `cut` alone, at most one camera word, `fade` only with a camera word), one sentence, and the key visuals that stay |
 | **Rough play** | The storyboard played with moves code makes from the hints, at no model cost |
 | **Animated draft** | Every picture and every move from one model call: the mode of the Script lab's *Draft animation*, in spec v3 |
 | **Version** | What one *Create* or *Update* made. Earlier versions can be compared and restored |
@@ -52,13 +52,61 @@ A storyboard is a document of its own (ADR-010), not a project: projects are mad
 | `GET`, `POST /api/storyboards` | List (newest first); create `{ name? }` |
 | `GET`, `PUT /api/storyboards/<id>` | Read the document; replace name, settings, scenes and notes (never the current version: a body with it is refused) |
 | `POST /api/storyboards/<id>/restore` | `{ versionId }`: make an earlier version the current one (*Restore*) |
-| `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one |
+| `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one. A project that is not a story is refused (400, also by the store itself); a storyboard that holds the most versions it can keep answers 409 |
 | `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
 | `GET /api/storyboard-presets` | Style and pace presets with the text of their guide part |
+| `GET /api/storyboard-examples` | The examples of *Start from an example* (id, title, whether they have scenes) |
+| `GET /api/storyboard-examples/<id>` | One example with its script text |
+| `POST /api/storyboard-agent` | *Create storyboard* (`mode: 'key-frames'`) and *Animated draft* (`mode: 'animated'`), runs `model`, `prompt`, `answers` as `/api/v3-agent`. Either a `storyboardId` (settings and scenes from the document; a finished run that built a project is kept as a version: `storyboard` or `animated`) or the settings and scenes inline (`segments`, `scenes`, `style`, `guide`, `font`; nothing is kept). Answers with the attempts, the project in the chosen theme and font, the storyboard sheet (key frames only) and `saved`. `GET` lists the modes and runs |
+
+## The storyboard answer
+
+What the model answers in *Create storyboard* (ADR-010): a spec v3 answer restricted to key pictures, read by the same code, with these differences.
+
+- **`keyVisuals`**: a top-level list of 1 to 12 entries `{ "id", "name", "role", "elementId" }`: the elements that recur across the frames, each a whole element of `elements` (not a part of one), each named once.
+- **`hint`** on every key frame after the first (also the first frame of a new scene): `{ "moves": ["<word>", …], "text": "<one sentence>", "keeps": ["<id>", …] }`. `moves` holds one to three words of the table below, each once, that together say the move; `text` says what moves, where to and why; `keeps` lists the ids that stay from the frame before (left out: none).
+- **No `transitions`**: code makes one move into every frame from its hint words. No interim frames, and no `reveal` on a frame: a key frame is still, and "one after another" is the word `build`.
+- **Each key frame is shown by one beat**, and the snapshots are written in the order the beats show them. A frame covers more segments through `moreSegmentIds`.
+
+| Word | Use it when | Goes with |
+|---|---|---|
+| `cut` | the next frame stands at once; nothing carries over | nothing: alone |
+| `fade` | one picture dissolves into the next | a camera word only |
+| `move` | what stays goes to its new place; the rest leaves or comes | any but `cut`, `fade` |
+| `build` | the new things arrive one after another | any but `cut`, `fade` |
+| `zoom-in` | the camera goes closer, into a part | any but `cut` and the other camera words |
+| `zoom-out` | the camera goes back out to the whole | the same |
+| `pan` | the camera slides sideways at the same size | the same |
+| `count` | a number changes and counts | any but `cut`, `fade` |
+| `morph` | a thing that stays changes its shape or size | any but `cut`, `fade` |
+| `replace` | one thing gives way to another in its place | any but `cut`, `fade` |
+
+The three combination rules: `cut` stands alone; at most one camera word (`zoom-in`, `zoom-out`, `pan`); `fade` goes only with a camera word. A move lasts as long as its longest word (at most 1.6 s; `cut` 0.3 s).
+
+**Checks** (story-core, sent back to the model in the same chat):
+- *The reader* (`readKeyFramesAnswer`): the shape (one object, no transitions), the frames (key only, no `reveal`), the beats (each frame shown once, in written order); these stop the assembly. Then the key visuals and the hints (words, combinations, text, keeps): a hint with a fault is played as `move` until it is fixed.
+- *The frames* (`keyFrameFaults`, on the assembled project): every key visual is seen in at least two frames; every id of `keeps` is seen in both frames of its move; `zoom-in` needs a smaller camera than the frame before, `zoom-out` a larger one, `pan` one of the same width elsewhere; `count` needs a figure whose `value` changes or that has `"counting": true`.
+- *The v3 still checks* (`assembleFreeStory` with the fault scope `stills`): segments, overlaps and cut-offs, design, camera shape, areas. The motion and silence checks are left out: the model writes no moves.
+
+**Rough play** (`withRoughTiming`, story-core): code times every move into a frame by the words of its hint, so the storyboard plays before it is animated. What stays moves to its new place, what is new fades in, what leaves fades out; the camera eases between the two frames' cameras over the whole move. Each element gets one window (fractions of the move), by the first rule that applies to the words present:
+
+| Words present | Leaving | Moving | Entering |
+|---|---|---|---|
+| `cut` (always alone) | 0 to 0.5 | 0 to 1 | 0.5 to 1 |
+| `fade` (alone or with a camera word) | 0 to 0.6 | 0 to 1 | 0.4 to 1 |
+| `replace` | 0 to 0.5 | 0.2 to 1 | 0.5 to 1; with `build` too: one after another from 0.5 |
+| `build` (no `replace`) | 0 to 0.3 | 0 to 0.5; with `move` or `morph` too: 0.2 to 1 | one after another from 0.3, in reading order |
+| otherwise (`move`, `morph`, `count`, camera words) | 0 to 0.4 | 0.2 to 1 | 0.5 to 1 |
+
+Camera words and `count` add no window: the camera eases over the whole move, and a figure counts over its own window (or during the hold with `"counting": true`). A child of a panel takes the panel's window. A move lasts as long as its longest word (`cut` 0.3 s, `fade` 1 s, `move` and `replace` 1.2 s, `morph` 1.4 s, the others 1.6 s). Between pictures with areas the engine's own moves (areas, lines, the title morph, slots, walkthroughs) are kept; only with `build` do the new things arrive one after another as the table says.
+
+Lines and connectors never take part in that one-after-another: a line that comes in is timed from its two ends, so it never shows while either end is still unseen. Without a window from the engine it draws once both ends are there (from the later end of their windows, at 0.9 at the latest, and never before either end starts); with `build`, a line the engine timed keeps its end and starts no earlier than either end starts.
 
 ## User experience
 
 A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.
+
+The page opens on the list of storyboards (newest first) with *New storyboard*. The URL keeps the storyboard and the step (`/create?id=…&step=2`), so a reload returns to the same place. The header shows the save state ("Saving…", "All changes saved", or "Not saved" with *Retry*). Steps 3 and 4 are shown but disabled until the create actions arrive.
 
 ### Step 1 · Brief and look
 
@@ -87,7 +135,7 @@ A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepp
 | Frame | 16:9, shown only | no | 16:9 |
 | Model | under *Advanced* | — | GPT-6.2 Sol |
 
-What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none.
+What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none. *Advanced* holds the pace instructions and the model; switching a style or pace preset that has the author's own text asks first, because the text is dropped.
 
 ### Step 2 · Scenes and script
 
@@ -105,10 +153,10 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, drag to reorder.
+- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, and move up or down (buttons, or Alt+↑ / Alt+↓ in a card). Typing stops at the limits: 40 scenes; title 200, what it shows 3000, speech 20 000 characters.
 - Each card shows its words, about how long it takes (150 words a minute) and its speech segments as the engine cuts them.
-- *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way.
-- *Start from an example* fills the step from a story of the business set.
+- *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way (*Open a file*). A pasted or opened script, or an example, that breaks a limit is refused with the reason: nothing is cut, except a title that is too long, which is shortened with a notice.
+- *Start from an example* fills the step from a story of the business set. Only *Monthly review and planning board* comes with scenes; the others open as one scene. An untitled storyboard takes the example's title as its name.
 - Above 360 words a note says that a generated voice takes at most that much.
 
 ### Step 3 · Create
@@ -137,7 +185,8 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 │ │ picture  │ —                                                               │
 │ └──────────┘                                                                 │
 │ ┌──────────┐ s3–s4 "Five are done: …"                     ✓ Approve  ✎ Note  │
-│ │ picture  │ move · Five tiles slide to Done, one after another.            │
+│ │ picture  │ move + count · Five tiles slide to Done; the count of done      │
+│ │          │ items goes up.                                                  │
 │ └──────────┘          keeps: board, portal tile                              │
 │ Note on the scene [                                                     ]   │
 │ Note on the story [                                                     ]   │
@@ -161,7 +210,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 ## User stories
 
-### US-SB-001: Set the goal and the look of my story — `ToDo`
+### US-SB-001: Set the goal and the look of my story — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -170,7 +219,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-001-3 | The chosen theme and font are those of every frame and draft made from it | auto |
 | AC-SB-001-4 | A light theme gives dark words on the stage, a dark theme light ones | auto |
 
-### US-SB-002: Write my story as scenes — `ToDo`
+### US-SB-002: Write my story as scenes — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -179,18 +228,18 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-002-3 | Each scene shows its words, its length and its speech segments as the engine cuts them | auto |
 | AC-SB-002-4 | Leaving and coming back keeps everything, without a *Save* | auto |
 
-### US-SB-003: Get a storyboard of key frames — `ToDo`
+### US-SB-003: Get a storyboard of key frames — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|
 | AC-SB-003-1 | Every scene has at least one key frame; every segment is in exactly one frame, in order | auto |
-| AC-SB-003-2 | Every key frame after the first has a hint: a move word, one sentence, the key visuals that stay, which are in both frames | auto |
+| AC-SB-003-2 | Every key frame after the first has a hint: one or more move words, one sentence, the key visuals that stay, which are in both frames | auto |
 | AC-SB-003-3 | Every key visual has a name and a role and is in at least two frames | auto |
 | AC-SB-003-4 | Nothing overlaps or is cut off in a key frame (AC-COMMON-1 and 2) | auto |
 | AC-SB-003-5 | The storyboard costs at most a third of an animated draft of the same script | auto (test round) |
 | AC-SB-003-6 | The hints read as a plan for the motion I would want | eye |
 
-### US-SB-004: See the storyboard move before it is animated — `ToDo`
+### US-SB-004: See the storyboard move before it is animated — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -206,7 +255,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-005-3 | Notes the model did not apply are named | auto |
 | AC-SB-005-4 | Every create and update is a version that can be compared and restored | auto |
 
-### US-SB-006: Still get an animated draft in one go — `ToDo`
+### US-SB-006: Still get an animated draft in one go — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -217,13 +266,13 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `InProgress` (presets and texts built; the UI comes in P2) |
+| FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `Done` |
 | FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `Done` |
-| FR-SB-003 | Scene cards with import and export of the script format | Must | `ToDo` |
-| FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `ToDo` |
+| FR-SB-003 | Scene cards with import and export of the script format | Must | `Done` |
+| FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `Done` |
 | FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `ToDo` |
 | FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `ToDo` |
-| FR-SB-007 | The animated draft in spec v3 from the studio | Should | `ToDo` |
+| FR-SB-007 | The animated draft in spec v3 from the studio | Should | `InProgress` (route built; the button comes in P4) |
 
 ## Code
 
@@ -231,10 +280,13 @@ Filled in as the phases land.
 
 | Kind | Path |
 |------|------|
-| Route / URL | `apps/story/src/app/create/` → `http://localhost:3001/create` (P2) |
+| Route / URL | `apps/story/src/app/create/`, `apps/story/src/components/create/` → `http://localhost:3001/create` |
 | Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
-| Key-frames mode | `packages/story-core/src/key-frames/`, `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
+| Page parts | `apps/story/src/components/create/` (`StoryboardStudio`, `StudioEditor`, `BriefStep`, `ScenesStep`, `SceneCard`, `ScriptImport`, `CopyScript`, `ExamplePicker`; `autosave.ts`, `use-storyboard.ts`, `studio-api.ts`; tests in `__tests__/`) (P2) |
+| Examples | `apps/story/src/lib/storyboard-examples.ts`, `lib/server/storyboard-examples.ts`, `app/api/storyboard-examples/` (P2) |
+| Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; the guide `apps/story/mixed/v3/key-frames.md` (an overlay of `mixed/v3/core.md`), `apps/story/src/lib/server/guide-overlay.ts`, `key-frames-guide.ts`, `key-frames-story.ts` (the answer check), `agent-rounds.ts` (up to three answers in one chat), `storyboard-run.ts`, `apps/story/src/app/api/storyboard-agent/` (modes `key-frames` and `animated`) (P3) |
+| Runner | `pnpm --filter @visual-flow/story mixed-run <fa id> --format v3 --mode key-frames` (also `--prompt <dir>`, `--answers <dir> --model <id>`, `--set`): a storyboard of a frame-area story through `/api/storyboard-agent`; run file `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json` with the sheet (`apps/story/scripts/v3-run.ts`, `lib/server/v3-run.ts`) (P3) |
 
 ## Dependencies
 

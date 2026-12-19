@@ -90,6 +90,20 @@ export function v3Version(input: { taken: ReadonlySet<string>; model: string; is
   };
 }
 
+/** The modes of the runner besides the v3 story (SB P3.6): `key-frames`, a storyboard through `/api/storyboard-agent`. */
+export const V3_RUN_MODES = ['key-frames'] as const;
+export type V3RunMode = (typeof V3_RUN_MODES)[number];
+
+/** The run file's name: `<id>-<pace>-<model>[-agent][-<mode>]-<time>.json` (without a mode, the v3 run's name as before). */
+export function v3RunFileName(run: { id: string; pace: string; model: string; isAgent: boolean; mode?: V3RunMode; time: string }): string {
+  return `${run.id}-${run.pace}-${fileSlug(run.model)}${run.isAgent ? '-agent' : ''}${run.mode === undefined ? '' : `-${run.mode}`}-${run.time}.json`;
+}
+
+/** Was the stored prompt (`prompt.json`) written for this mode? Both absent is the v3 story. */
+export function samePromptMode(meta: { mode?: unknown }, mode: string | undefined): boolean {
+  return (meta.mode ?? undefined) === mode;
+}
+
 const ANSWER_FILE = /^answer-([1-9]\d*)\.txt$/;
 
 /** The answer files of the agent path in round order; a gap (answer-3 without answer-2) or a file of another name is an error. */

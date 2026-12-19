@@ -15,6 +15,7 @@ export const SITE_AREAS: Area[] = [
   {
     label: 'Make',
     pages: [
+      { href: '/create', label: 'Storyboard studio' },
       { href: '/lab', label: 'Script lab' },
       { href: '/lab/storyboard', label: 'Storyboard sheet' },
     ],

@@ -11,15 +11,36 @@
  * a round is left, it writes `retry-<n>.md`, the note to send the agent, and exits with 2. A finished run writes
  * `test-runs/v3/<id>-<pace>-<model>[-agent]-<time>.json`, the answer of the round that built the project to `frame-areas/drafts/<id>.<model>.answer.json`
  * and, with `--gallery`, a version of the story's gallery pattern (`--keep-faults`: also with faults left); both come from the round that built the project, and when no round did, neither is written.
+ *
+ * `--mode key-frames` (SB P3.6) asks `/api/storyboard-agent` for a storyboard instead, on the same three paths
+ * (`… --mode key-frames [--provider …] [--model …] [--pace …]`, `--prompt <dir>`, `--answers <dir> --model <id>`, also with `--set`).
+ * Its run file is `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json`, with `mode` and the storyboard's `sheet`;
+ * no draft answer and no gallery version are written. `prompt.json` records the mode, and `--answers` stops when it is
+ * not the run's. Another `--mode`, or `--gallery` or `--keep-faults` with `key-frames`, is an error before any request.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAnswer } from '@visual-flow/story-core';
 import { FRAME_AREA_IDS, type FrameAreaId } from '../src/components/frame-area-demos';
-import { agentAnswerFiles, agentPrompt, builtRound, draftAnswerName, sameWords, v3ModelName, v3Version, v3Words, type StoredWords, type V3Words } from '../src/lib/server/v3-run';
+import {
+  agentAnswerFiles,
+  agentPrompt,
+  builtRound,
+  draftAnswerName,
+  samePromptMode,
+  sameWords,
+  v3ModelName,
+  v3RunFileName,
+  V3_RUN_MODES,
+  v3Version,
+  v3Words,
+  type StoredWords,
+  type V3RunMode,
+  type V3Words,
+} from '../src/lib/server/v3-run';
 import { inputFiles, v3Input } from '../src/lib/server/generation-input';
-import { parseFlags, postJson, slugOf, writeNew } from './run-http';
+import { parseFlags, postJson, writeNew } from './run-http';
 
 const STORY_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RUNS_DIR = join(STORY_DIR, 'test-runs', 'v3');
@@ -55,6 +76,8 @@ interface V3Answer {
   next?: string;
   system?: string;
   user?: string;
+  /** Key-frames mode: the storyboard sheet of the round that built the project. */
+  sheet?: unknown;
 }
 
 interface RunContext {
@@ -63,6 +86,8 @@ interface RunContext {
   pace: string;
   host: URL;
   flags: Flags;
+  /** Absent: the v3 story. */
+  mode?: V3RunMode;
 }
 
 const isFrameAreaId = (id: string): id is FrameAreaId => (FRAME_AREA_IDS as readonly string[]).includes(id);
@@ -78,12 +103,38 @@ function baseRequest({ words, pace }: RunContext): Record<string, unknown> {
   return { segments: words.segments, guide: { pace }, ...(words.scenes.length > 0 ? { scenes: words.scenes } : {}), ...(words.style ? { style: words.style } : {}) };
 }
 
+type AgentRun = 'model' | 'prompt' | 'answers';
+
+/** The route and the body of one request: the v3 story through `/api/v3-agent`, a storyboard through `/api/storyboard-agent`. */
+function requestOf(context: RunContext, run: AgentRun, extra: Record<string, unknown> = {}): { route: string; body: Record<string, unknown> } {
+  if (context.mode === 'key-frames') return { route: '/api/storyboard-agent', body: { ...baseRequest(context), mode: context.mode, run, ...extra } };
+  return { route: '/api/v3-agent', body: { ...baseRequest(context), mode: run, ...extra } };
+}
+
+/** One request of the run, to the route of its mode. */
+const post = (context: RunContext, run: AgentRun, extra?: Record<string, unknown>) => {
+  const { route, body } = requestOf(context, run, extra);
+  return postJson<V3Answer>(context.host, route, body);
+};
+
+/** `--mode`: absent (the v3 story) or one of `V3_RUN_MODES`; key frames keep no gallery version. */
+function runMode(flags: Flags): V3RunMode | undefined {
+  const mode = flags.values.get('mode');
+  if (mode === undefined) return undefined;
+  const known = V3_RUN_MODES.find((each) => each === mode);
+  if (known === undefined) throw new Error(`Unknown mode "${mode}": the only one is ${V3_RUN_MODES.join(', ')}`);
+  if (flags.on.has('gallery') || flags.on.has('keep-faults')) throw new Error('--mode key-frames keeps no gallery version: not with --gallery or --keep-faults');
+  return known;
+}
+
 /** One v3 story: the mode the flags ask for. Returns the exit code. */
 export async function runV3(id: string, flags: Flags): Promise<number> {
   if (!isFrameAreaId(id)) throw new Error(`Unknown frame-area story "${id}": ${FRAME_AREA_IDS.join(', ')}`);
+  const mode = runMode(flags);
   const pace = flags.values.get('pace') ?? DEFAULT_PACE;
   if (!PACES.includes(pace)) throw new Error(`Unknown pace "${pace}": ${PACES.join(', ')}`);
-  const context: RunContext = { id, words: await v3Words(id, STORY_DIR), pace, host: new URL(flags.values.get('host') ?? 'http://localhost:3001'), flags };
+  const host = new URL(flags.values.get('host') ?? 'http://localhost:3001');
+  const context: RunContext = { id, words: await v3Words(id, STORY_DIR), pace, host, flags, ...(mode === undefined ? {} : { mode }) };
   const [promptDir, answersDir] = [flags.values.get('prompt'), flags.values.get('answers')];
   if (promptDir !== undefined && answersDir !== undefined) throw new Error('--prompt and --answers are two steps: give one');
   if (promptDir !== undefined) return writePrompt(context, resolve(promptDir));
@@ -93,7 +144,7 @@ export async function runV3(id: string, flags: Flags): Promise<number> {
 
 /** Mode `prompt`: the files the lead gives the agent. */
 async function writePrompt(context: RunContext, dir: string): Promise<number> {
-  const { status, data } = await postJson<V3Answer>(context.host, '/api/v3-agent', { ...baseRequest(context), mode: 'prompt' });
+  const { status, data } = await post(context, 'prompt');
   if (status !== 200 || data.system === undefined || data.user === undefined) {
     console.log(`The server answered ${status}: ${data.error ?? 'no prompt'}`);
     return 1;
@@ -101,7 +152,15 @@ async function writePrompt(context: RunContext, dir: string): Promise<number> {
   const folder = join(dir, context.id);
   await mkdir(folder, { recursive: true });
   const { words } = context;
-  const meta = { story: context.id, guideVersion: data.guideVersion, pace: context.pace, segments: words.segments, scenes: words.scenes, ...(words.style ? { style: words.style } : {}) };
+  const meta = {
+    story: context.id,
+    ...(context.mode === undefined ? {} : { mode: context.mode }),
+    guideVersion: data.guideVersion,
+    pace: context.pace,
+    segments: words.segments,
+    scenes: words.scenes,
+    ...(words.style ? { style: words.style } : {}),
+  };
   const files: Array<[string, string]> = [
     ['prompt.system.md', data.system],
     ['prompt.user.md', data.user],
@@ -113,7 +172,7 @@ async function writePrompt(context: RunContext, dir: string): Promise<number> {
     if (await writeNew(join(folder, name), text)) kept += 1;
     else console.log(`Not written: ${join(folder, name)} exists.`);
   }
-  console.log(`${context.id} v3 prompt (guide ${data.guideVersion ?? '?'}): ${kept} file(s) in ${folder}`);
+  console.log(`${context.id} ${context.mode ?? 'v3'} prompt (guide ${data.guideVersion ?? '?'}): ${kept} file(s) in ${folder}`);
   return kept === files.length ? 0 : 1;
 }
 
@@ -124,14 +183,18 @@ async function checkAgentAnswers(context: RunContext, dir: string): Promise<numb
   const folder = join(dir, context.id);
   const names = agentAnswerFiles(await readdir(folder));
   if (names.length === 0) throw new Error(`No answer-1.txt in ${folder}`);
-  const meta = JSON.parse(await readFile(join(folder, 'prompt.json'), 'utf8')) as { guideVersion?: string; pace?: string } & StoredWords;
+  const meta = JSON.parse(await readFile(join(folder, 'prompt.json'), 'utf8')) as { guideVersion?: string; pace?: string; mode?: unknown } & StoredWords;
+  if (!samePromptMode(meta, context.mode)) {
+    console.log(`Stopped: ${join(folder, 'prompt.json')} was written for mode ${String(meta.mode ?? 'v3')}, this run is ${context.mode ?? 'v3'}. Start this story again from --prompt.`);
+    return 1;
+  }
   if (!sameWords(meta, context.words)) {
     console.log(`Stopped: the words of ${context.id} are not the words in ${join(folder, 'prompt.json')}. The answers were written for the old words. Start this story again from --prompt.`);
     return 1;
   }
   const answers = await Promise.all(names.map((name) => readFile(join(folder, name), 'utf8')));
   const pace = meta.pace ?? context.pace;
-  const { status, data } = await postJson<V3Answer>(context.host, '/api/v3-agent', { ...baseRequest({ ...context, pace }), mode: 'answers', answers, source: `${model} (agent)` });
+  const { status, data } = await post({ ...context, pace }, 'answers', { answers, source: `${model} (agent)` });
   if (status !== 200) {
     console.log(`The server answered ${status}: ${data.error ?? 'no message'}`);
     return 1;
@@ -156,7 +219,7 @@ async function askModel(context: RunContext): Promise<number> {
   if (provider !== undefined && !PROVIDERS.includes(provider)) throw new Error(`Unknown provider "${provider}"`);
   const modelId = context.flags.values.get('model');
   const model = provider ? { provider, ...(modelId ? { model: modelId } : {}) } : undefined;
-  const { status, data } = await postJson<V3Answer>(context.host, '/api/v3-agent', { ...baseRequest(context), mode: 'model', ...(model ? { model } : {}) });
+  const { status, data } = await post(context, 'model', model ? { model } : {});
   if (status !== 200) {
     console.log(`The server answered ${status}: ${data.error ?? 'no message'}`);
     return 1;
@@ -164,18 +227,20 @@ async function askModel(context: RunContext): Promise<number> {
   return finish(context, data, false);
 }
 
-/** A finished run: the run file, the draft answer, and with `--gallery` a version of the pattern. */
+/** A finished run: the run file, the draft answer, and with `--gallery` a version of the pattern (key frames: the run file only). */
 async function finish(context: RunContext, data: V3Answer, isAgent: boolean): Promise<number> {
   const model = data.model ?? 'model';
   const time = new Date().toISOString().replace(/:/g, '-');
   await mkdir(RUNS_DIR, { recursive: true });
-  const runFile = join(RUNS_DIR, `${context.id}-${context.pace}-${slugOf(model)}${isAgent ? '-agent' : ''}-${time}.json`);
-  console.log(`${context.id} v3 ${model}${isAgent ? ' (agent)' : ''}: ${summary(data)}`);
+  const { mode } = context;
+  const runFile = join(RUNS_DIR, v3RunFileName({ id: context.id, pace: context.pace, model, isAgent, ...(mode === undefined ? {} : { mode }), time }));
+  console.log(`${context.id} ${mode ?? 'v3'} ${model}${isAgent ? ' (agent)' : ''}: ${summary(data)}`);
   const built = builtRound(data);
   const gallery = context.flags.on.has('gallery') ? await toGallery(context, data, built, isAgent, runFile) : undefined;
   const { words } = context;
   const run = {
     story: context.id,
+    ...(mode === undefined ? {} : { mode }),
     segments: words.segments,
     scenes: words.scenes,
     ...(words.style ? { style: words.style } : {}),
@@ -194,10 +259,11 @@ async function finish(context: RunContext, data: V3Answer, isAgent: boolean): Pr
     costUsd: data.costUsd ?? null,
     seconds: data.seconds ?? 0,
     ...(gallery ? { gallery } : {}),
+    ...(mode === undefined ? {} : { sheet: data.sheet ?? null }),
   };
   await writeFile(runFile, `${JSON.stringify(run, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
   console.log(`Run kept in ${runFile}`);
-  await keepDraft(context.id, model, built?.answer ?? null);
+  if (mode === undefined) await keepDraft(context.id, model, built?.answer ?? null);
   return 0;
 }
 
@@ -266,7 +332,7 @@ async function keepInput(
   });
   const kept: { input?: string; prompt?: string } = {};
   if (await writeNew(join(where.dir, names.input), `${JSON.stringify(input, null, 2)}\n`)) kept.input = names.input;
-  const { status, data: asked } = await postJson<V3Answer>(context.host, '/api/v3-agent', { ...baseRequest(context), mode: 'prompt' });
+  const { status, data: asked } = await post(context, 'prompt');
   if (status !== 200 || asked.system === undefined || asked.user === undefined || asked.guideVersion !== data.guideVersion) {
     console.log('No prompt kept: the server did not give the prompt of this run.');
     return kept;

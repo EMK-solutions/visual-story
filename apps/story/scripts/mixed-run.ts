@@ -28,6 +28,8 @@
  * (sets in `scripts/briefs/frame-areas.json`) asks `/api/v3-agent` for a story with the words of a frame-area story;
  * `--pace` defaults to by-content; `--gallery` and `--keep-faults` as above. `--prompt <dir>` writes the prompt
  * files for an agent; `--answers <dir> --model <id>` checks the agent's `answer-<n>.txt` files instead of calling a model.
+ * `mixed-run <fa id> --format v3 --mode key-frames …` (SB P3.6) asks `/api/storyboard-agent` for a storyboard (key frames
+ * and hints) on the same paths; the run file ends `-key-frames-<time>.json` and holds the sheet; not with `--gallery` or `--keep-faults`.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';

@@ -1,0 +1,67 @@
+import { segmentIdsOf } from '../speech';
+import type { Project } from '../types';
+import type { KeyFramesRead } from './read';
+import type { KeyFrameHint, KeyVisual } from './types';
+
+/**
+ * The storyboard sheet (ADR-010): one row per key frame in story order, with its scene, its speech
+ * segments and the hint into it, and the key visuals with the frames they are seen in. What the
+ * studio shows; rebuilt from a saved version's answer and project. Not named `KeyFrame`: that name
+ * belongs to the key-frame gallery of `apps/story`.
+ */
+
+export interface KeyFrameRow {
+  snapshotId: string;
+  sceneId: string;
+  title: string;
+  /** `segmentIdsOf(beat)`. */
+  segmentIds: string[];
+  /** Null for the first frame of the story, and for a frame whose hint did not read. */
+  hint: KeyFrameHint | null;
+}
+
+export interface KeyVisualUse extends KeyVisual {
+  /** The frames it is seen in, in story order. */
+  frames: string[];
+}
+
+export interface KeyFramesSheet {
+  keyVisuals: KeyVisualUse[];
+  rows: KeyFrameRow[];
+}
+
+/** An element is seen above this opacity (as `areas/move-timing.ts`). */
+const SEEN_OPACITY = 0.01;
+
+/** The rows of the sheet: scenes in `story.sceneIds` order, then each scene's beats. */
+function sheetRows(project: Project, hints: KeyFramesRead['hints']): KeyFrameRow[] {
+  const { sceneIds, scenes, snapshots } = project.story;
+  return sceneIds.flatMap((sceneId) =>
+    (scenes[sceneId]?.beats ?? []).map((beat, index) => {
+      const snapshot = snapshots.find((one) => one.id === beat.snapshotId);
+      const isFirst = sceneId === sceneIds[0] && index === 0;
+      return {
+        snapshotId: beat.snapshotId,
+        sceneId,
+        title: snapshot?.title ?? beat.snapshotId,
+        segmentIds: segmentIdsOf(beat),
+        hint: isFirst ? null : (hints[beat.snapshotId] ?? null),
+      };
+    }),
+  );
+}
+
+/** The sheet of an assembled storyboard. `read`: what `readKeyFramesAnswer` gave. Pure. */
+export function keyFramesSheet(project: Project, read: Pick<KeyFramesRead, 'hints' | 'keyVisuals'>): KeyFramesSheet {
+  const rows = sheetRows(project, read.hints);
+  const keyVisuals = read.keyVisuals.map((visual) => ({
+    ...visual,
+    frames: rows
+      .map((row) => row.snapshotId)
+      .filter((id) => {
+        const state = project.story.snapshots.find((one) => one.id === id)?.states[visual.elementId];
+        return state !== undefined && state.opacity > SEEN_OPACITY;
+      }),
+  }));
+  return { keyVisuals, rows };
+}

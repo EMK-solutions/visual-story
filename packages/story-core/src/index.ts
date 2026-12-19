@@ -335,8 +335,21 @@ export { freeFaults } from './free/faults';
 export { ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS } from './free/fields';
 export { answerTextFields, withTextEdits } from './free/text-fields';
 export type { AnswerTextField, TextEdits, TextFieldScope } from './free/text-fields';
-export type { FreeSegment } from './free/faults';
+export type { FaultScope, FreeSegment } from './free/faults';
 export { DESIGN_LIMITS, designFaults } from './free/design-faults';
+
+// Key frames first (ADR-010): the storyboard answer (key-frames/)
+export { CAMERA_MOVES, FALLBACK_MOVES, HINT_MOVES, HINT_MOVE_FACTS, KEY_FRAME_LIMITS, KEY_VISUAL_ID, keyFrameHintSchema, keyVisualSchema, moveCombinationFaults, movePlay } from './key-frames/types';
+export type { HintMove, KeyFrameHint, KeyVisual } from './key-frames/types';
+export { hintTransitions, readKeyFramesAnswer } from './key-frames/read';
+export type { KeyFramesRead } from './key-frames/read';
+export { keyFrameFaults } from './key-frames/checks';
+export { keyFramesSheet } from './key-frames/sheet';
+export type { KeyFrameRow, KeyFramesSheet, KeyVisualUse } from './key-frames/sheet';
+export { assembleKeyFrames } from './key-frames/assemble';
+export type { KeyFramesAssembly } from './key-frames/assemble';
+export { KEY_FRAMES_FIXTURES } from './fixtures/key-frames';
+export type { KeyFramesFixture } from './fixtures/key-frames';
 
 // Frame areas (spec v3): a picture's areas, their roles and templates, checks (areas/)
 export { AREA_LIMITS, AREA_NAME, AREA_ROLES, ARRANGEMENTS, DIAGRAMS, DIAGRAM_LINES } from './areas/types';
