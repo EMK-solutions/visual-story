@@ -29,13 +29,13 @@ export function CopyScript({ scenes }: { scenes: StoryboardScene[] }) {
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col items-start gap-2">
       <button type="button" disabled={scenes.length === 0} onClick={copy} className="rounded-md border border-slate-300 px-3 py-1 text-sm disabled:opacity-40">
         Copy as text
       </button>
       {state === 'copied' ? <p className="text-xs text-slate-600">Copied as text.</p> : null}
       {state === 'manual' ? (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 self-stretch">
           <p className="text-xs text-slate-600">Copy it from here.</p>
           <textarea ref={box} readOnly aria-label="Script as text" rows={8} value={text} className="w-full rounded-md border border-slate-300 px-2 py-1 font-mono text-xs" />
         </div>

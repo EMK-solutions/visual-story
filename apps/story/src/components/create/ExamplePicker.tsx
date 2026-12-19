@@ -64,7 +64,7 @@ export function ExamplePicker({ scenes, update, name, rename, onNotices }: Examp
         Start from an example
       </button>
       {isOpen ? (
-        <div className="flex flex-col gap-2 rounded-md border border-slate-200 p-3">
+        <div className="flex flex-col gap-2 self-stretch rounded-md border border-slate-200 p-3">
           {examples !== null ? (
             <div className="flex flex-wrap items-center gap-2">
               <select aria-label="Example" value={chosen} onChange={(event) => setChosen(event.target.value)} className="rounded-md border border-slate-300 px-2 py-1 text-sm">

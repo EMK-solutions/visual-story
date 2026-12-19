@@ -55,12 +55,12 @@ export function ScriptImport({ scenes, update, onNotices }: ScriptImportProps) {
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col items-start gap-2">
       <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen((value) => !value)} className={BUTTON}>
         Paste a whole script
       </button>
       {isOpen ? (
-        <div className="flex flex-col gap-2 rounded-md border border-slate-200 p-3">
+        <div className="flex flex-col gap-2 self-stretch rounded-md border border-slate-200 p-3">
           <textarea aria-label="Script text" rows={8} value={text} onChange={(event) => setText(event.target.value)} className="w-full rounded-md border border-slate-300 px-2 py-1 font-mono text-xs" />
           <div className="flex flex-wrap items-center gap-2">
             <label className="text-xs text-slate-600">
