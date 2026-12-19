@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core';
+import type { Project } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, assembleKeyFrames, withThemePreset } from '@visual-flow/story-core';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
@@ -110,12 +111,40 @@ describe('step 4 for a storyboard', () => {
   });
 });
 
+describe('rough play', () => {
+  it('plays the kept project in its theme, only from the version GET, and goes again when pressed again', async () => {
+    const themed = JSON.parse(JSON.stringify(withThemePreset(assembleKeyFrames(parcel.answer, parcel.segments, 'parcel').project as Project, 'daylight'))) as unknown;
+    const api = fakeApi({ [VERSION_URL('v1')]: () => jsonResponse({ version: v1Made, answer: ANSWER, project: themed }) });
+    show();
+    const user = userEvent.setup();
+    await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' }, { timeout: 5000 });
+    const toggle = screen.getByRole('button', { name: 'Rough play' });
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByRole('region', { name: 'Rough play' })).toBeNull();
+    await user.click(toggle);
+    const play = screen.getByRole('region', { name: 'Rough play' });
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(within(play).getByText('Moves made by code from the hints, at no model cost.')).toBeTruthy();
+    const stage = within(play).getByTestId('stage');
+    expect(stage.style.background.toLowerCase()).toMatch(/#f8fafc|rgb\(248, 250, 252\)/);
+    await user.click(within(play).getByRole('button', { name: 'Play' }));
+    await waitFor(() => expect(within(play).getByRole('button', { name: 'Pause' })).toBeTruthy());
+    expect(api.calls.every((call) => call.method === 'GET' && call.path.includes('/versions/'))).toBe(true);
+    await user.click(toggle);
+    expect(screen.queryByRole('region', { name: 'Rough play' })).toBeNull();
+  });
+});
+
 describe('step 4 for an animated draft', () => {
-  it('shows its bar and a line, and no key visuals', async () => {
+  it('opens the player at once, without key visuals or the view toggle', async () => {
     fakeApi({ [VERSION_URL('v2')]: () => jsonResponse({ version: v2, answer: ANSWER, project: PROJECT }) });
     show({ versionId: 'v2' });
-    expect(await screen.findByText('An animated draft.')).toBeTruthy();
+    const draft = await screen.findByRole('region', { name: 'Animated draft' });
+    expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
+    expect(within(draft).getByText('Every picture and every move from one model call.')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('Version 2 of 2')).toBeTruthy());
     expect(screen.queryByRole('region', { name: 'Key visuals' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'View' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Rough play' })).toBeNull();
   });
 });

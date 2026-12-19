@@ -1,6 +1,7 @@
 'use client';
 
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import { AnimatedDraftView } from './AnimatedDraftView';
 import { CreateProgress } from './CreateProgress';
 import type { CreateOutcome } from './create-outcome';
 import { StoryboardBoard } from './StoryboardBoard';
@@ -35,7 +36,7 @@ function Version({ view, bar }: { view: Ready; bar: Omit<ReviewStepProps, 'story
     return (
       <>
         <VersionBar {...bar} version={version} />
-        <p className="text-sm text-slate-700">An animated draft.</p>
+        <AnimatedDraftView project={project} versionId={version.id} />
       </>
     );
   }

@@ -199,7 +199,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 ```
 
 - A classic storyboard sheet: one row per key frame (picture, the words it covers, the hint into it), grouped by scene. A grid of thumbnails as the other view.
-- *Rough play* plays the storyboard with the moves code makes from the hints.
+- *Rough play* plays the kept project with the moves code made from the hints (no model call), in the player of the app. An animated draft opens in the same player as soon as its version is shown.
 - Per key frame: *Approve* (locks it) or a note. Per scene and for the whole story: a note. A note on a key visual changes it in every frame.
 - *Update storyboard* sends only what has notes. Approved frames, and key visuals no note names, are fixed: code refuses an answer that changes them.
 - Every *Create* and *Update* is a new version; *Compare* shows two versions side by side with the changed frames marked; *Restore* makes an earlier one current.

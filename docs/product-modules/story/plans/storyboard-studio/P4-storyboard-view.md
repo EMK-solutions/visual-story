@@ -434,7 +434,7 @@ export interface LimitedFieldProps {
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass. By hand: step 4 of a storyboard with a version (seeded as in P4.6) shows the strip, the rows and the grid.
 - Parallel: no
 
-### [ ] P4.4 Rough play and the animated draft in the player
+### [x] P4.4 Rough play and the animated draft in the player
 
 - Files:
   - `apps/story/src/components/create/RoughPlay.tsx`, `AnimatedDraftView.tsx` (create): Design § Rough play and the animated draft.

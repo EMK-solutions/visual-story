@@ -181,11 +181,19 @@ describe('step 3: the run', () => {
   });
 
   it('opens step 4 after the animated draft is kept, posting the animated mode', async () => {
-    const api = fakeApi(baseRoutes({ [POST]: () => jsonResponse(savedResponse('animated')) }));
+    const api = fakeApi(
+      baseRoutes({
+        [POST]: () => jsonResponse(savedResponse('animated')),
+        [`GET /api/storyboards/${DOC_ID}/versions/v1`]: () => jsonResponse({ version: { ...(keptDoc().versions[0] as object), mode: 'animated' }, answer: JSON.stringify(parcel.answer), project: project() }),
+      }),
+    );
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
     const user = userEvent.setup();
     show();
     await create(user, 'Create animated draft');
     await waitFor(() => expect(current()).toBe(4));
+    const draft = await screen.findByRole('region', { name: 'Animated draft' });
+    expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
     expect(posts(api)[0]?.body).toEqual({ mode: 'animated', storyboardId: DOC_ID });
   });
 
