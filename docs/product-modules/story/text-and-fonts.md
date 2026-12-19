@@ -11,7 +11,7 @@ The engine places every element itself and stores the result as boxes. A text's 
 - an `auto` row or a panel is as high as its content;
 - a text that does not fit is known, and shrinks, is cut to its lines or is reported to the model;
 - an author's edit reflows the picture at once;
-- a story can be laid out again for another aspect ratio.
+- other aspect ratios are not in this plan: a story per ratio comes later ([roadmap](./roadmap.md#text-measure-later)).
 
 ## Measurers
 
@@ -316,5 +316,5 @@ In the player's inspector, changing a text lays the picture out again in the bro
 #### US-TF-006: A panel's size follows its type — `Done`
 Every panel names its type; the type and its area decide its size; `sizing` overrides it; a long name is cut, never shrinks its panel below readable. Done with P8: six types, the grid and flex default, `sizing` with `hug` and `match`, a type per picture, children that keep their size, the compact look in its cell, checks that say how, the guide's *Panels* section built on the types; the panel-size fixture on `/lab/drift` (results in [P8-panel-size.md](plans/text-measure/P8-panel-size.md) *Results*).
 
-#### US-TF-005: A story reflows to another aspect ratio — `ToDo`
-A story with areas plays in 16:9, 9:16, 1:1 and 4:5.
+#### US-TF-005: A story reflows to another aspect ratio — `Parked`
+A story with areas plays in 16:9, 9:16, 1:1 and 4:5. Dropped from the plan (the product owner, 2026-12-19: only 16:9 is needed for now, and another ratio mostly needs its own animation, generated for that ratio, not a reflow of the 16:9 one); see the [roadmap](./roadmap.md#text-measure-later).

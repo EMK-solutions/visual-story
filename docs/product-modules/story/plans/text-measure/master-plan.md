@@ -1,7 +1,7 @@
 # Text measure and project fonts: master plan
 
 Plan folder: `docs/product-modules/story/plans/text-measure/` (this file is `master-plan.md`)
-Status: in progress
+Status: done (P0 to P8; P9 dropped)
 Auto-merge: yes (product owner, 2026-12-18): merge after green CI on a branch synced with `dev`; stop only for blocking questions
 
 ## Context
@@ -186,7 +186,7 @@ Steps:
 - P7.6 Browser run in Inter and Lora, results and docs
 
 ### P8 — Panel size rules
-- Status: in review · Phase file: `P8-panel-size.md`
+- Status: done (#85) · Phase file: `P8-panel-size.md`
 - Delivery: branch `feat/text-measure-p8`, PR "feat(story): panel size rules (TM P8)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none (rule decided by the product owner, 2026-12-19: the panel's own properties decide whether it can grow; the default is a size the layout gives, not one from its content)
@@ -211,11 +211,11 @@ Steps (detail in the phase file):
 - P8.13 Browser run, results and docs
 
 ### P9 — Reflow to other aspect ratios
-- Status: todo · Phase file: `P9-reflow.md`
+- Status: dropped (the product owner, 2026-12-19: only 16:9 is needed for now, and another ratio mostly needs its own animation, generated for that ratio, not a reflow of the 16:9 one). The planner's measurements stay in `P9-reflow.md` as input for that later work · Phase file: `P9-reflow.md`
 - Delivery: branch `feat/text-measure-p9`, PR "feat(story): reflow to other aspect ratios (TM P9)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions:
-  1. Which ratios. Options: A 16:9, 9:16, 1:1, 4:5; B 16:9 and 9:16 only. Recommended: A
+  1. Which ratios. Options: A 16:9, 9:16, 1:1, 4:5; B 16:9 and 9:16 only. Recommended: A. **Answer (product owner, 2026-12-19): A.**
 
 Steps:
 - P9.1 Assembly for a given frame (`Project.frame`): areas are laid out again in the new view, cameras are scaled to it, free pictures are scaled and get a fault when they no longer fit
@@ -227,13 +227,14 @@ Steps:
   - same interface, `fontkit` or HarfBuzz as WASM on the same `@fontsource` files;
   - real metrics in the model's checks, the batch runs and video export;
   - the browser check from P4.3 calibrates it.
+- **Other aspect ratios** (dropped from P9, the product owner, 2026-12-19: only 16:9 is needed for now, and another ratio mostly needs its own animation, generated for that ratio, not a reflow of the 16:9 one): a story per ratio drafted by the model, with the engine's checks per ratio; `P9-reflow.md` holds the measurements of a rule-based reflow.
 - **Font pairs** (heading and body), and **uploaded fonts** (R2, licence check).
 - **The older verbs** (`place`, spec v2 outside areas, mixed mode `assembleFreeScene`) move onto the measurer, with the sizes only they use: group cells (`groupWidthFor`, `groupCell`), `stopNeed`, `chipWidth`, map labels and legends (`entrySize`) (moved from P6 by the product owner, 2026-12-19).
 
 ## Verification
 
 - `pnpm check` on every phase; `replay.test.ts` and `areas-*.test.ts` show no change until P6 changes behaviour on purpose.
-- Browser preview (`pnpm dev:story`, `/` *Frame areas* section): fonts load, the measured layout matches the drawn one (P3.3, P4.3), editing a text reflows live (P7), the switch between ratios works (P9). Screenshots go into each phase file.
+- Browser preview (`pnpm dev:story`, `/` *Frame areas* section): fonts load, the measured layout matches the drawn one (P3.3, P4.3), editing a text reflows live (P7). Screenshots go into each phase file.
 
 ## Open questions
 
@@ -276,3 +277,7 @@ none
 - 2026-12-19 P8 in progress: phase file by the planner
 - 2026-12-19 P8 phase file revised and approved: grid and flex default, required panel types, 13 steps; 10 stored projects and 8 golden lines change by design
 - 2026-12-19 P8 review: round 1 5 blocking fixed (e0021cf); round 2 5 blocking fixed (79c262d); round 3 1 blocking (guide sentence) fixed with nits (080d484), approved by the product owner; X1 fit-content in auto tracks decided by the product owner
+- 2026-12-19 P8 done: PR #85 merged after green CI
+- 2026-12-19 P9 blocked on its question: which aspect ratios
+- 2026-12-19 P9 question answered: A (16:9, 9:16, 1:1, 4:5); phase file by the planner
+- 2026-12-19 P9 dropped by the product owner (the product owner, 2026-12-19: only 16:9 is needed for now, and another ratio mostly needs its own animation, generated for that ratio, not a reflow of the 16:9 one); plan done with P0 to P8; next: the product owner's manual tests and feedback
