@@ -393,7 +393,7 @@ export interface LimitedFieldProps {
 - Files:
   - `apps/story/src/components/create/studio-steps.ts` (change): Design § Steps 3 and 4 in the shell (`OpenStep` removed, `isStepOpen`, `VERSION_MODE_LABELS`, `parseStudioParams`, `studioUrl`, `stepMeta`).
   - `apps/story/src/components/create/StoryboardStudio.tsx`, `StudioStepper.tsx`, `apps/story/src/app/create/page.tsx` (change): `StudioStep` instead of `OpenStep`; the stepper uses `isStepOpen`.
-  - `apps/story/src/components/create/StudioEditor.tsx` (change): steps 3 and 4, `viewedVersionId`, `useCreateRun`, `useEstimates` (refresh = `run.kept`), `onKept`, the step-4 fallback effect; the nav buttons through `StepNav`.
+  - `apps/story/src/components/create/StudioEditor.tsx` (change): steps 3 and 4, `viewedVersionId`, `useCreateRun`, `useEstimates` (refresh = `run.kept` and every entry to step 3, `entries`), `onKept`, the step-4 fallback effect; the nav buttons through `StepNav`.
   - `apps/story/src/components/create/StepNav.tsx` (create): Design.
   - `apps/story/src/components/create/use-storyboard.ts` (change): `adopt`, `hasUnsaved`.
   - `apps/story/src/components/create/create-outcome.ts`, `use-estimates.ts`, `use-create-run.ts`, `CreateStep.tsx`, `CreateAction.tsx`, `CreateProgress.tsx` (create): Design § Step 3.
@@ -517,6 +517,7 @@ Approved by the product owner, 2026-12-19: "P4 approved as planned; PL1: count a
 6. **A view-only version picker in step 4**, so the animated draft and the storyboard of one storyboard can both be seen; *Compare* and *Restore* stay in P5.
 7. **Small changes to P1–P3 code**: `STORYBOARD_MODES`/`StoryboardMode` move to `lib/storyboard-doc.ts` (re-exported by `storyboard-run.ts`), `storyboardVersionSchema` is exported, `useStoryboard` gains `adopt` and `hasUnsaved`, `OpenStep` gives way to `StudioStep`, the nav buttons move to `StepNav`.
 8. **Plan finding PL1 from P2 is fixed here (P4.5), product owner's choice "count and note"**: step 2's scene fields (title, what it shows, speech) show an `n / limit` counter from 90 % of their limit, and a paste longer than the room left is cut at the limit by the studio with a note that says how many characters were left out, instead of the browser cutting it silently. It touches `SceneCard` (P2's step 2), outside the master plan's P4 lines.
+9. **`useEstimates` also refreshes on every entry to step 3** (`entries`), not only on `run.kept`. **Files not in the Steps**: `StudioWorkspace.tsx`, `ViewToggle.tsx`, `use-elapsed.ts`, `BoardControls.tsx` (the version bar stays mounted while a version loads, so `ReviewStep` owns the sheet/grid and rough-play state), `create-progress.test.ts`.
 
 ## Review
 
@@ -524,7 +525,11 @@ Approved by the product owner, 2026-12-19: "P4 approved as planned; PL1: count a
 
 ### Round 1 (opus)
 
-Round 1 (opus): blocking B1 (cut paste not normalised: CR in textarea state, line breaks lost in the title) fixed; nits 1–6, 8–11 fixed; nit 7 (several components per file, two functions over 50 lines) left. Fix commit: this commit.
+Round 1 (opus): blocking B1 (cut paste not normalised: CR in textarea state, line breaks lost in the title) fixed; nits 1–6, 8–11 fixed; nit 7 (several components per file, two functions over 50 lines) left. Fix commit: 09a63f4.
+
+### Round 2 (opus, ace058e..09a63f4)
+
+Round 2 (opus, ace058e..09a63f4): no blocking; leftovers (local cost after a run, phase-file record, empty live region gap) fixed in the next commit.
 
 ### Preview (lead), 2026-12-19, P4.6
 

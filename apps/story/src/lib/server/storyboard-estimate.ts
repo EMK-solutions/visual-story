@@ -80,7 +80,8 @@ function fromVersion(input: EstimateInput, version: StoryboardVersion, base: Pic
   const then = version.input.script.segments.length;
   const answers = Math.max(1, version.input.run?.attempts ?? 1);
   const scale = input.segments / then / answers;
-  const cost = version.costUsd === null ? null : version.costUsd * scale;
+  const isLocal = input.choice.provider === 'ollama';
+  const cost = isLocal ? 0 : version.costUsd === null ? null : version.costUsd * scale;
   const seconds = version.seconds * scale;
   const label = version.input.model?.label ?? input.choice.model;
   return {
@@ -108,7 +109,7 @@ function measuredCost(input: EstimateInput, basis: MeasuredBasis): { one: number
 function fromMeasured(input: EstimateInput, basis: MeasuredBasis, base: Pick<ModeEstimate, 'mode' | 'model'>): ModeEstimate {
   const cost = measuredCost(input, basis);
   const seconds = sameModel(basis.model, input.choice) ? basis.secondsPerSegment * input.segments : null;
-  const priced = cost === null ? '' : `; prices of ${labelOf(input.choice)}`;
+  const priced = cost === null || input.choice.provider === 'ollama' ? '' : `; prices of ${labelOf(input.choice)}`;
   return {
     ...base,
     basis: 'measured',

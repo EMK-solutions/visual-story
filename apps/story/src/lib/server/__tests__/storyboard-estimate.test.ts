@@ -66,6 +66,17 @@ describe('estimateMode, measured', () => {
     expect(estimateMode(input({ choice: { provider: 'ollama', model: 'qwen3.5:9b' } })).costUsd).toEqual({ one: 0, most: 0 });
   });
 
+  it('leaves "prices of" out of the note on a local model', () => {
+    expect(estimateMode(input({ choice: { provider: 'ollama', model: 'unlisted:7b' } })).basisNote).toBe('From measured runs of GPT-6.2 Sol, for 4 segments.');
+  });
+
+  it('keeps a cost of 0 from a kept version of a local model', () => {
+    const local = version('v1', { costUsd: null }, { model: { provider: 'ollama', id: 'qwen3.5:9b', label: 'Qwen 3.5 9B' } });
+    const estimate = estimateMode({ ...keyFrames([local], 4), choice: { provider: 'ollama', model: 'qwen3.5:9b' } });
+    expect(estimate.basis).toBe('last-version');
+    expect(estimate.costUsd).toEqual({ one: 0, most: 0 });
+  });
+
   it('costs nothing on any local model, listed or not', () => {
     expect(estimateMode(input({ choice: { provider: 'ollama', model: 'unlisted:7b' } })).costUsd).toEqual({ one: 0, most: 0 });
   });

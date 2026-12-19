@@ -68,7 +68,7 @@ export function LimitedField({ kind, label, value, limit, onChange, placeholder,
         <textarea rows={rows} {...shared} onChange={(event) => onType(event.target.value)} />
       )}
       {showsCounter(value.length, limit) ? <span id={counterId} className="self-end font-normal text-slate-500">{counterText(value.length, limit)}</span> : null}
-      <p role="status" aria-live="polite" className="font-normal text-amber-700">
+      <p role="status" aria-live="polite" className={`font-normal text-amber-700${note === null ? ' sr-only' : ''}`}>
         {note ?? ''}
       </p>
     </>
