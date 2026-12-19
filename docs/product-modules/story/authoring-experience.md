@@ -25,6 +25,8 @@ Slide tools ask for the visuals first, so the message is discovered while pushin
 | 6 | **Delivery mode and voice** | Chooses how the story is driven (modes below): presenter clicks, narrated by TTS, or the user's own voice or video | — | `Speech`, player mode |
 | 7 | **Review and present** | Full run in auto-play and step mode; share or embed. Video later | the whole story | player |
 
+The [Storyboard studio](./storyboard-studio.md) (planned, [ADR-010](../../technical-architecture/adr-010-key-frames-first.md)) is these steps as an author's page rather than the Script lab: steps 1 and 4 become *Brief and look* (goal, style, pace, colours, font), step 2 becomes *Scenes and script* (scene cards with the speech the author wrote), step 3 the storyboard of key frames with key visuals and a transition hint into each frame, steered by notes and approvals; step 5 is the next plan.
+
 ### Step 2: the outline
 
 An outline is the story's skeleton in plain text: **what each section says, and with which items**. It holds no layout and no motion. One **section** is one message, usually 3–8 beats. A **beat** is one sentence and one picture.
