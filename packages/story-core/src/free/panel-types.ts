@@ -1,0 +1,60 @@
+import type { PanelPaper } from './panel';
+
+/**
+ * Panel types (TM P8, D2): every panel of a spec v3 answer names what it is, and one row of one table sets how large it is
+ * in the cell its area gives it, which of its words may make it grow, and its default paper. `sizing` overrides the axes
+ * and `paper` the paper; presets and templates combine with any type. One code path reads every row.
+ */
+
+export const PANEL_TYPE_NAMES = ['card', 'tile', 'bar', 'note', 'badge', 'generic'] as const;
+export type PanelType = (typeof PANEL_TYPE_NAMES)[number];
+
+/**
+ * How one axis of a panel is chosen in its cell (D3):
+ * - `shape`: as the shape of its units allows;
+ * - `fill`: the cell;
+ * - `line`: the cell in a spread row, column or grid, else `shape`;
+ * - `across`: the cell across a spread line (a row's height, a column's width) or in a grid, else `shape`.
+ */
+export type AxisRule = 'shape' | 'fill' | 'line' | 'across';
+
+/** Which words make a panel longer than its rule (D5): one-line labels on the width, bodies on the height. */
+export interface PanelGrowth {
+  width?: 'labels';
+  height?: 'bodies';
+}
+
+export interface PanelTypeRow {
+  width: AxisRule;
+  height: AxisRule;
+  grows: PanelGrowth;
+  paper: PanelPaper;
+  /** One line for the guide and the faults: what the type is for. */
+  use: string;
+}
+
+/** The first set of types, refined from the stored answers (P8 Context): every panel of the 22 fits one of them. */
+export const PANEL_TYPES: Readonly<Record<PanelType, PanelTypeRow>> = {
+  card: { width: 'line', height: 'across', grows: { height: 'bodies' }, paper: 'dark', use: 'an item among others: an icon with its name, a person, a step' },
+  tile: { width: 'shape', height: 'shape', grows: {}, paper: 'dark', use: 'a number or one key fact, keeping its shape' },
+  bar: { width: 'fill', height: 'shape', grows: { height: 'bodies' }, paper: 'dark', use: 'a strip across its area: an agenda line, a list row' },
+  note: { width: 'line', height: 'shape', grows: { height: 'bodies' }, paper: 'light', use: 'a block of running text (a body)' },
+  badge: { width: 'shape', height: 'shape', grows: { width: 'labels' }, paper: 'dark', use: 'a short tag: a year, a status, one or two words' },
+  generic: { width: 'line', height: 'line', grows: {}, paper: 'light', use: 'anything else: as large as its cell in a spread row, column or grid, else its own shape' },
+};
+
+/** The type a panel is drawn as when it writes none and none is required (mixed mode). */
+export const DEFAULT_PANEL_TYPE: PanelType = 'generic';
+
+const isPanelType = (value: unknown): value is PanelType => PANEL_TYPE_NAMES.some((name) => name === value);
+const typeList = (last: string): string => `${PANEL_TYPE_NAMES.slice(0, -1).join(', ')} ${last} ${PANEL_TYPE_NAMES[PANEL_TYPE_NAMES.length - 1]}`;
+
+/** Reads `content.type`: `required` (spec v3) faults a missing type; otherwise a missing type is `generic`. An unknown type is always a fault. */
+export function readPanelType(value: unknown, panelId: string, required: boolean): { type: PanelType; faults: string[] } {
+  if (isPanelType(value)) return { type: value, faults: [] };
+  if (value === undefined) {
+    const faults = required ? [`Panel "${panelId}" needs a "type": ${typeList('or')}. Pick what it is (the guide's table of panel types).`] : [];
+    return { type: DEFAULT_PANEL_TYPE, faults };
+  }
+  return { type: DEFAULT_PANEL_TYPE, faults: [`Panel "${panelId}": "type" "${String(value)}" is not a panel type; the types are ${typeList('and')}.`] };
+}

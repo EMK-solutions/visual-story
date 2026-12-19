@@ -54,10 +54,10 @@ interface Expanded {
   faults: string[];
 }
 
-function expandedElements(scene: Json, measuring: Measuring): Expanded {
+function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: boolean): Expanded {
   const templated = expandTemplates(list(scene.elements), scene.templates);
   if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), faults: templated.faults };
-  const panels = expandPanels(templated.elements, measuring);
+  const panels = expandPanels(templated.elements, measuring, requirePanelTypes);
   if (panels.faults.length > 0) return { elements: [], places: panels.places, sizes: panels.sizes, faults: panels.faults };
   // What the move helpers draw themselves: placeholders behind everything, lines on top.
   const drawn = helperElements(list(scene.snapshots), new Set(panels.elements.map((element) => String(element.id))));
@@ -209,12 +209,15 @@ function withVersions(expanded: Expanded, scene: Json): { expanded: Expanded; ve
   return { expanded: { ...expanded, elements }, versions };
 }
 
-/** A free scene with its helpers turned into plain project parts. `measuring`: the measurer and font its texts are laid out with (omitted: the estimate). */
-export function expandFreeScene(scene: Json, options: { measuring?: Measuring } = {}): ExpandedScene {
+/**
+ * A free scene with its helpers turned into plain project parts. `measuring`: the measurer and font its texts are laid out
+ * with (omitted: the estimate). `requirePanelTypes` (spec v3, TM P8): a panel without a `type` is a fault; otherwise it is `generic`.
+ */
+export function expandFreeScene(scene: Json, options: { measuring?: Measuring; requirePanelTypes?: boolean } = {}): ExpandedScene {
   const measuring = options.measuring ?? ESTIMATE_MEASURING;
   // Fields the engine does not read are faults: a field of spec v3 written in the wrong place, or misspelled.
   const fields = unknownFieldFaults(scene);
-  const read = expandedElements(scene, measuring);
+  const read = expandedElements(scene, measuring, options.requirePanelTypes ?? false);
   if (fields.length > 0 || read.faults.length > 0) return { scene, faults: [...fields, ...read.faults] };
   const versioned = withVersions(read, scene);
   const { versions } = versioned;
