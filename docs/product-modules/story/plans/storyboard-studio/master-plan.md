@@ -187,7 +187,7 @@ Steps:
 
 ### P6 — Test round and status
 
-- Status: in progress
+- Status: in review
 - Phase file: `P6-test-round.md`
 - Delivery: branch `feat/storyboard-studio-p6`, PR "feat(story): storyboard studio test round (SB P6)"
 - Detail: needed · Review: verify-only · Implementer: sonnet
@@ -243,6 +243,7 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P5 done: PR #84 squash-merged (8a1f82d) after green CI
 - 2026-12-19 · P6 started on `feat/storyboard-studio-p6`; budget about USD 3 (the plan's recommendation, taken under the product owner's standing instruction); planner writing the phase file
 - 2026-12-19 · P6 phase file approved with its deviations under the standing instruction (seven steps; judge reads storyboard versions; business-set runner; update cost reported, not estimated in code; ADR-010 status follows the round; AC-SB-003-6 proposed by the implementer, confirmed by the lead); planner expects AC-SB-003-5 ("at most a third of the cost") to fail: prompts are about the same size, so a storyboard saves only output tokens
+- 2026-12-19 · P6 in review: steps b128c8b, d4cddc5, 41d27f5, ef599b2 (free dry run), eeb23aa (paid round: USD 2.89 of 3.00; the cap cut the set to 3 complete stories), ce82e42 (report), 67af70e (statuses); result: storyboard 1.14x an animated draft (R2 fail), median 182 s (R3 fail), updates 4/4, R4 confirmed by the lead; US-SB-003 stays InProgress, ADR-010 Proposed; five roadmap follow-ups; review verify-only by the lead (pnpm check passes)
 
 ## Verification
 
