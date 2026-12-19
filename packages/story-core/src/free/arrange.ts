@@ -2,6 +2,7 @@ import type { Element, ElementState } from '../types';
 import type { Box } from '../verbs/arrange';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
+import { bodyBox, bodyHeight, hasContentHeights } from '../text-lines';
 
 /**
  * `arrange` in a free scene: code places elements the model made, in a row, a column, a grid
@@ -90,6 +91,13 @@ function fitted(cell: Box, size: { width: number; height: number }, align: Arran
   return { x: cell.x + (cell.width - width) * share, y: cell.y + (cell.height - height) * share, width, height };
 }
 
+/** An element that does not fill its cell: a body takes the cell's width and its wrapped height with a real measurer (TM P6.1); the rest keep their proportions. */
+function placedIn(cell: Box, element: Element, elements: readonly Element[], sizes: KnownSizes, measuring: Measuring, align: ArrangeSpec['align']): Box {
+  const { content } = element;
+  if (content.kind === 'text' && content.style === 'body' && hasContentHeights(measuring)) return bodyBox(cell, bodyHeight(measuring, content.text, cell.width), align);
+  return fitted(cell, proportions(element, elements, sizes, measuring), align);
+}
+
 /**
  * The states of a snapshot with its arranged elements placed. Fields the model wrote beyond the
  * box (opacity, value, draw…) stay. `shown`: only these take a cell, so the others make room
@@ -113,7 +121,7 @@ export function arranged(
       const element = byId.get(id);
       if (!element) return;
       const fill = spec.fit === 'fill' || (spec.fit === undefined && element.content.kind === 'shape');
-      const box = fill ? boxes[index] : fitted(boxes[index], proportions(element, elements, sizes, measuring), spec.align);
+      const box = fill ? boxes[index] : placedIn(boxes[index], element, elements, sizes, measuring, spec.align);
       next[id] = { ...states[id], ...box, opacity: states[id]?.opacity ?? 1 };
     });
   }

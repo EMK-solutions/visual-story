@@ -12,6 +12,7 @@ import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
 import { TWO_LINE_BOX, textKindOf, type LookWeight } from '../text-styles';
 import { ESTIMATE_MEASURING, STATEMENT_PADDING, letterWidth, measuredSize, measuredWidth, textWidth, type Measuring } from '../measure';
+import { BODY_WIDTH, bodyHeight, hasContentHeights } from '../text-lines';
 
 export { displayName, elementTitle, iconShapeOf, partId, textAlignOf } from './element-parts';
 export { splitLines } from './letters';
@@ -84,7 +85,7 @@ export function naturalSize(element: Element, elements: readonly Element[], meas
 type TextContent = Extract<Element['content'], { kind: 'text' }>;
 
 /**
- * A text's natural size. A `body` keeps its fixed size (until P6); a `title` or a `caption` is at least as wide as its
+ * A text's natural size. A `body`: 560 wide; its wrapped height with a real measurer, 120 with the estimate. A `title` or a `caption` is at least as wide as its
  * measured words and never narrower than its fixed width (the estimate gives that width: rule `{ fixed }`). A style the
  * engine does not know (from untyped input) is sized as a statement; validation reports it.
  */
@@ -94,7 +95,7 @@ function textNaturalSize(content: TextContent, look: LookWeight | undefined, mea
   if (kind === 'statement') return measuredStatement(content.text, lines, look, measuring);
   const base = TEXT_STYLE_SIZES[kind];
   const height = base.height * boxLines(content);
-  if (kind === 'body') return { width: base.width, height };
+  if (kind === 'body') return hasContentHeights(measuring) ? { width: BODY_WIDTH, height: bodyHeight(measuring, content.text, BODY_WIDTH) } : { width: base.width, height };
   const words = measuredSize(measuring, content.text, kind, base.height, lines, look, { fixed: base.width });
   return { width: Math.max(base.width, words.width), height };
 }

@@ -299,6 +299,7 @@ export { DESCENDERS, LOOK_WEIGHTS, STATEMENT_FONT, TEXT_KINDS, TEXT_STYLES, TWO_
 export type { LookWeight, StatTextKind, TextKind, TextStyleRow } from './text-styles';
 export { ESTIMATE_MEASURING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText } from './measure';
 export type { EstimateRule, MeasureStyle, Measuring, TextMeasurer, WrappedText } from './measure';
+export { BODY_LINE, bodyHeight, bodyLines, hasContentHeights } from './text-lines';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, stageBackground, stageLook } from './theme';
 export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';

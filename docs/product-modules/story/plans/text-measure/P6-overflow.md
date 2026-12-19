@@ -401,7 +401,7 @@ Under the estimate, D3 (`arranged`, `textNaturalSize`), D4 (entries other than a
 - Commit: `docs(story): the wrap contract of the measurer (TM P6.0)`
 - Parallel: no
 
-### [ ] P6.1 Body heights from content where texts are placed
+### [x] P6.1 Body heights from content where texts are placed
 
 - Files:
   - `packages/story-core/src/text-lines.ts` (create, under 120 lines): `hasContentHeights`, `BODY_LINE`, `BODY_WIDTH`, `bodyStyle`, `bodyLines`, `wrappedBodyLines`, `bodyHeight`, `bodyWidth`, `bodyBox` (D2, D3). Module comment names `story/text-and-fonts.md`.
