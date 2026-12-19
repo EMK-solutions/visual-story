@@ -5,6 +5,7 @@
       "tone": "primary",
       "content": {
         "kind": "panel",
+        "type": "bar",
         "width": 1500,
         "height": 200,
         "paper": "dark",

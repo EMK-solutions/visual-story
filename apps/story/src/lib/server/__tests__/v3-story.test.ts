@@ -105,7 +105,7 @@ describe('checkV3Answer', () => {
   it('finds Lucide icons the player does not know, in an element and in a panel child', () => {
     const elements = [
       { id: 'bad', content: { kind: 'icon', icon: 'lucide:not-an-icon' } },
-      { id: 'card', content: { kind: 'panel', width: 400, height: 200, children: [{ id: 'card-icon', content: { kind: 'icon', icon: 'lucide:not-an-icon' }, box: { x: 20, y: 20, width: 160, height: 160 } }] } },
+      { id: 'card', content: { kind: 'panel', type: 'card', width: 400, height: 200, children: [{ id: 'card-icon', content: { kind: 'icon', icon: 'lucide:not-an-icon' }, box: { x: 20, y: 20, width: 160, height: 160 } }] } },
       { id: 'shelf', content: { kind: 'icon', icon: 'custom:shelf' } },
       { id: 'team', content: { kind: 'icon', icon: 'lucide:users' } },
     ];

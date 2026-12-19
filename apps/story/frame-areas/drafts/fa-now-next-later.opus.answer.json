@@ -5,6 +5,7 @@
       "tone": "{{tone}}",
       "content": {
         "kind": "panel",
+        "type": "card",
         "width": 520,
         "height": 170,
         "paper": "dark",

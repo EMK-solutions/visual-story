@@ -129,3 +129,36 @@ The twelve stories are in the player's parked section *Static-slide presets*, on
 3. **FA3, diagrams and move presets.** `timeline`, `tree`, `flow`, `walkthrough`, `pin`, `dim`. Each kept only if a reference story needs it.
 4. **FA4, guide and runs.** The spec v3 guide; model drafts of the twelve; then the business set. Gallery and judge compare them with the free versions. First round done (P6): ten drafts, five by each model, judged against `v3-hand`; see [the report](../test-plans/frame-areas-v3-drafts.md).
 5. **FA5, retire.** Spec v2 versions leave the player and the gallery; the mixed route closes for new work.
+
+## P8: panel types
+
+TM P8 ([phase file](../plans/text-measure/P8-panel-size.md), D2 and D11) gives every panel of a spec v3 answer a required `type`: `card`, `tile`, `bar`, `note`, `badge` or `generic`. The type and the panel's area decide its size on screen. The stored answers were typed by `apps/story/scripts/panel-types.ts`, from the table in `apps/story/src/lib/server/panel-type-table.ts`. The test `panel-types-stored.test.ts` checks the files against it.
+
+**The rule used.** An item with an icon and words is a `card`. A number is a `tile`. A strip read left to right (aspect 4 or more) is a `bar`. A `body` is a `note`. A short tag is a `badge`. The rest is `generic`.
+
+| Answer | Panel (template or element id) | Type |
+|---|---|---|
+| fa-agenda | `topic` | bar |
+| fa-food-bank-history | `stop` | card |
+| fa-four-corners | `point` | card |
+| fa-genetics | `topic`; `point` | card; bar |
+| fa-keep-goal | `goal`, `source` | card |
+| fa-launch-review | `chapter`, `note` | card |
+| fa-now-next-later | `plan` | card |
+| fa-old-new | `way` | bar |
+| fa-org-chart | `lead`, `person` | card |
+| fa-planning-board | `tile`, `part` | card |
+| food-bank-history.opus | `year`; `milestone` | badge; card |
+| four-corners.sol | `quadrant` | card |
+| genetics.opus | `unit`; `topic` | card; bar |
+| keep-goal.sol | `goal` (element); `funding-card` | tile; card |
+| now-next-later.opus | `event` | card |
+| old-new.opus | `step` | bar |
+| org-chart.sol | `dana` (element), `team-member` | card |
+| place-route.opus | `order` (element) | generic |
+| quarterly-results.sol | `metric` | tile |
+| long-text fixture | `team`; `note`; `note-long`, `quote` (elements) | card; note; tile (since P8.12, so the fixture shows a cut body), generic |
+
+*Place and route* and *Quarterly results* (by hand) and the *Planning board* draft have no panels.
+
+**The drafts' types were added by this migration, not by the model.** What the model wrote is kept in the gallery's `.input.json` and `.prompt.json` (unchanged) and in the git history. The drafts are migrated rather than kept untyped, because the browser's *Measured here* and `v3-story.test.ts` assemble them as spec v3, which requires a type from P8.7 on. Their gallery projects are written by `apps/story/scripts/v3-drafts.ts`, the hand projects by `scripts/frame-areas.ts`.

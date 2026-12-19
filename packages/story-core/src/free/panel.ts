@@ -3,6 +3,8 @@ import { textFont } from '../text-styles';
 import type { Box } from '../verbs/arrange';
 import { CHIP_FONT_SIZE } from '../verbs/card-marks';
 import { cells, readArrange } from './arrange';
+import { readPanelSizing, type PanelSizing } from './panel-size';
+import { PANEL_TYPES, readPanelType, type PanelType } from './panel-types';
 
 /**
  * Panels of a free scene: a piece of paper the model fills with any elements. A panel element
@@ -43,6 +45,10 @@ export interface Panels {
   places: Map<string, Box>;
   /** Each panel's units, for its proportions when it is arranged. */
   sizes: Map<string, { width: number; height: number }>;
+  /** Each panel's type (TM P8, D2): written, else `generic` where none is required. */
+  types: Map<string, PanelType>;
+  /** Each panel's `sizing`, where it writes one (D3). */
+  sizings: Map<string, PanelSizing>;
   faults: string[];
 }
 
@@ -61,14 +67,47 @@ function presetChipWidth(text: string, perLetter: number, measuring: Measuring):
   return CHIP_SIDE + measuring.measurer.lineWidth(text, measureStyle('title', measuring.font, { box: CHIP_LINE_BOX }, { fixed: text.length * perLetter }));
 }
 
-/** Every panel of a scene's elements expanded; other elements pass as they are. `measuring`: what the chips of presets are measured with (omitted: the estimate). */
-export function expandPanels(written: readonly Json[], measuring: Measuring = ESTIMATE_MEASURING): Panels {
-  const out: Panels = { elements: [], places: new Map(), sizes: new Map(), faults: [] };
-  for (const element of written) addElement(element, undefined, out, measuring);
+/**
+ * Every panel of a scene's elements expanded; other elements pass as they are. `measuring`: what the chips of presets are
+ * measured with (omitted: the estimate). `requireTypes` (spec v3): a panel without a `type` is a fault; otherwise it is `generic`.
+ */
+export function expandPanels(written: readonly Json[], measuring: Measuring = ESTIMATE_MEASURING, requireTypes = false): Panels {
+  const out: Panels = { elements: [], places: new Map(), sizes: new Map(), types: new Map(), sizings: new Map(), faults: [] };
+  const context: PanelContext = { out, measuring, requireTypes };
+  for (const element of written) addElement(element, undefined, context);
   return out;
 }
 
-function addElement(element: Json, parent: { id: string; paper: PanelPaper } | undefined, out: Panels, measuring: Measuring): void {
+interface PanelContext {
+  out: Panels;
+  measuring: Measuring;
+  requireTypes: boolean;
+}
+
+/** A panel's type and `sizing`, read into `out` (D2, D3). */
+function readTypeAndSizing(id: string, content: Json, { out, requireTypes }: PanelContext): PanelType {
+  const type = readPanelType(content.type, id, requireTypes);
+  const sizing = readPanelSizing(content.sizing, id);
+  out.faults.push(...type.faults, ...sizing.faults);
+  out.types.set(id, type.type);
+  if (sizing.sizing) out.sizings.set(id, sizing.sizing);
+  return type.type;
+}
+
+/**
+ * A `width` or `height` written that is not a positive number (TM P8.fix B3, P8.fix2): they are the panel's units; growing
+ * is `sizing`'s. Only in spec v3 (`requireTypes`), whose guide teaches `sizing`; mixed mode reads such a value as the
+ * preset's size, as it did before P8, so its answers do not newly fail.
+ */
+function unitFaults(id: string, content: Json, requireTypes: boolean): string[] {
+  if (!requireTypes) return [];
+  return (['width', 'height'] as const).flatMap((axis) =>
+    content[axis] !== undefined && positive(content[axis]) === undefined ? [`Panel "${id}": "${axis}" is its units, a positive number; to let it grow write "sizing": { "${axis}": "hug" }.`] : [],
+  );
+}
+
+function addElement(element: Json, parent: { id: string; paper: PanelPaper } | undefined, context: PanelContext): void {
+  const { out, measuring } = context;
   const content = isRecord(element.content) ? element.content : {};
   const sized = sizedChip(asFigure(element, content), content);
   const fitted = parent ? onPaper(sized, isRecord(sized.content) ? sized.content : content, parent.paper) : sized;
@@ -79,9 +118,11 @@ function addElement(element: Json, parent: { id: string; paper: PanelPaper } | u
   const id = String(element.id);
   const preset = PANEL_PRESETS.find((name) => name === content.preset) ?? (typeof content.preset === 'string' ? PRESET_ALIASES[content.preset] : undefined);
   if (content.preset !== undefined && !preset) out.faults.push(`Panel "${id}": unknown preset "${String(content.preset)}"; the presets are ${PANEL_PRESETS.join(', ')}.`);
-  const paper = PANEL_PAPERS.find((name) => name === content.paper) ?? 'light';
   const size = { width: positive(content.width) ?? PRESET_SIZE[preset ?? 'none'].width, height: positive(content.height) ?? PRESET_SIZE[preset ?? 'none'].height };
+  out.faults.push(...unitFaults(id, content, context.requireTypes));
   out.sizes.set(id, size);
+  const type = readTypeAndSizing(id, content, context);
+  const paper = PANEL_PAPERS.find((name) => name === content.paper) ?? PANEL_TYPES[type].paper;
   const { children: _children, arrange: _arrange, ...own } = element;
   const look = paper === 'none' ? { ...(isRecord(element.look) ? element.look : {}), surface: 'none' } : element.look;
   out.elements.push({ ...own, ...(parent ? { parentId: parent.id } : {}), content: paper === 'light' ? { kind: 'plate' } : { kind: 'group' }, ...(look ? { look } : {}) });
@@ -99,7 +140,7 @@ function addElement(element: Json, parent: { id: string; paper: PanelPaper } | u
     }
     out.places.set(childId, { x: box.x / size.width, y: box.y / size.height, width: box.width / size.width, height: box.height / size.height });
     const { box: _box, ...plain } = child.element;
-    addElement(plain, { id, paper }, out, measuring);
+    addElement(plain, { id, paper }, context);
   }
 }
 

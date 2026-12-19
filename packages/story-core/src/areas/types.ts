@@ -136,6 +136,14 @@ export interface ResolvedArea {
   parent?: string;
   box: { x: number; y: number; width: number; height: number };
   isLeaf: boolean;
+  /** A leaf whose own column (`width`) or row (`height`) is `auto`: its contents' needs set that length (TM P8.fix, X1). Omitted when neither is. */
+  auto?: AutoAxes;
+}
+
+/** The axes on which an area's length is set by what its contents need (an `auto` track). */
+export interface AutoAxes {
+  width: boolean;
+  height: boolean;
 }
 
 /** An area as the project stores it (`Snapshot.areas`). `ids` is present on a leaf (maybe empty) and absent on a split area. */

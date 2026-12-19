@@ -8,6 +8,7 @@
       "tone": "neutral",
       "content": {
         "kind": "panel",
+        "type": "card",
         "width": 520,
         "height": 290,
         "paper": "dark",
@@ -76,6 +77,7 @@
       "tone": "primary",
       "content": {
         "kind": "panel",
+        "type": "card",
         "width": 520,
         "height": 580,
         "paper": "dark",

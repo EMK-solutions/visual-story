@@ -119,7 +119,7 @@ describe('a text alone in a leaf keeps its floor (TM P6.4)', () => {
 
 const TEAM = {
   tone: 'primary',
-  content: { kind: 'panel', width: 480, height: 200, paper: 'dark', children: [{ id: 'name', content: { kind: 'text', text: '{{name}}', style: 'title', align: 'center' }, box: { x: 20, y: 55, width: 440, height: 90 } }] },
+  content: { kind: 'panel', type: 'card', width: 480, height: 200, paper: 'dark', children: [{ id: 'name', content: { kind: 'text', text: '{{name}}', style: 'title', align: 'center' }, box: { x: 20, y: 55, width: 440, height: 90 } }] },
 };
 const picture = (id: string, kind: 'key' | 'interim', team: string) => ({ id, title: id, kind, states: {}, areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: [team] } } });
 

@@ -1,6 +1,6 @@
 import type { AreaNode, AreaTree, GridNode } from './parse';
 import { trackSpans, tracksNeed, type TrackSpan } from './tracks';
-import type { ResolvedArea } from './types';
+import type { AutoAxes, ResolvedArea } from './types';
 
 /**
  * The area tree measured in the world: track sizes from the tracks and from what the contents need,
@@ -82,6 +82,13 @@ function gridSpans(node: GridNode, box: WorldBox, gap: number, context: Context)
   return { columns: columns.spans, rows: rows.spans, faults: [...columns.faults, ...rows.faults] };
 }
 
+/** The axes on which an area of one track is `auto` (TM P8.fix, X1); undefined when neither is. */
+function autoAxes(node: GridNode, area: AreaNode): AutoAxes | undefined {
+  const width = area.cell.columnSpan === 1 && node.columns[area.cell.column] === 'auto';
+  const height = area.cell.rowSpan === 1 && node.rows[area.cell.row] === 'auto';
+  return width || height ? { width, height } : undefined;
+}
+
 /** The areas of one grid and of the grids inside it, depth first. */
 function resolveGrid(node: GridNode, box: WorldBox, context: Context): AreaLayout {
   const gap = node.gap * context.unit;
@@ -103,7 +110,8 @@ function resolveGrid(node: GridNode, box: WorldBox, context: Context): AreaLayou
       width: runLength(spans.columns, area.cell.column, area.cell.columnSpan),
       height: runLength(spans.rows, area.cell.row, area.cell.rowSpan),
     };
-    const resolved: ResolvedArea = { name: area.name, role: area.role, level: area.level, ...(area.parent === undefined ? {} : { parent: area.parent }), box: areaBox, isLeaf: area.split === undefined };
+    const auto = area.split === undefined ? autoAxes(node, area) : undefined;
+    const resolved: ResolvedArea = { name: area.name, role: area.role, level: area.level, ...(area.parent === undefined ? {} : { parent: area.parent }), box: areaBox, isLeaf: area.split === undefined, ...(auto ? { auto } : {}) };
     const inner = area.split === undefined ? { areas: [], grids: [], faults: [] } : resolveGrid(area.split, areaBox, context);
     return { areas: [resolved, ...inner.areas], grids: inner.grids, faults: inner.faults };
   });

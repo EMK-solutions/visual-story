@@ -8,6 +8,7 @@
       "tone": "primary",
       "content": {
         "kind": "panel",
+        "type": "badge",
         "width": 300,
         "height": 120,
         "paper": "dark",
@@ -34,6 +35,7 @@
       "tone": "{{tone}}",
       "content": {
         "kind": "panel",
+        "type": "card",
         "width": 1000,
         "height": 560,
         "paper": "dark",

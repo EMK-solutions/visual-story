@@ -1,6 +1,8 @@
 import type { Element, ElementState, Frame } from '../types';
 import type { Box } from '../verbs/arrange';
-import type { KnownSizes } from '../free/arrange';
+import type { ArrangedCell, KnownSizes } from '../free/arrange';
+import { decidedPlans, huggedSizes, type PanelPlans } from '../free/panel-size';
+import { NO_ROOM, roomToGrow, type PanelRoom } from '../free/panel-room';
 import { readRenamedField } from '../free/aliases';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
@@ -11,9 +13,10 @@ import { drawnParts, withLines, type DrawnParts } from './drawn';
 import { contentNeeds } from './needs';
 import { areaTree, type AreaTree } from './parse';
 import { resolveAreas, type ResolvedGrid } from './resolve';
+import { diagramIds } from './diagram';
 import { cornerBoxes, cornerFaults, pinnedTwice, pinTarget, readPin, withLeafPins, type PinCorner, type PinSpec } from './pin';
 import { readAreasSpec, readContents } from './schema';
-import { type AreaContents, type AreaRole, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
+import { isDiagramContents, type AreaContents, type AreaRole, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
 import { withTextVersions } from './texts';
 import { readWalkthrough, withWalkthrough } from './walkthrough';
 
@@ -36,6 +39,8 @@ export interface PictureContext {
   texts?: Readonly<Record<string, string>>;
   /** The measurer and font the texts of the picture are measured with (needs, cells, compact panels, pins); omitted: the estimate. */
   measuring?: Measuring;
+  /** The panels' plans: their type and `sizing` (TM P8.4). */
+  plans?: PanelPlans;
 }
 
 export interface ResolvedPicture {
@@ -55,6 +60,12 @@ export interface ResolvedPicture {
   stored: SnapshotArea[];
   /** The panels in their compact look (F7). */
   compact: ReadonlySet<string>;
+  /** The compact panels whose cell was smaller than their compact size: their children take `compactPlacesIn` their box (D8, TM P8.9). */
+  cappedCompact: ReadonlySet<string>;
+  /** The heights, in their units, the bodies of panels asked for in this picture (D5, TM P8.6). */
+  hugHeights: Readonly<Record<string, number>>;
+  /** The panels that could still grow on each axis in their cell (TM P8.fix, B2): the faults offer `hug` only for them. */
+  room: PanelRoom;
   /** The history before, overlaid with this picture's placements. */
   history: CompactHistory;
   /** The corner pins in effect: this picture's and those of the pictures before that it does not place (F9). */
@@ -85,6 +96,9 @@ const faulty = (id: string, faults: string[]): ResolvedPicture => ({
   drawn: { elements: [], states: {}, backdrops: {}, lines: {} },
   stored: [],
   compact: new Set(),
+  cappedCompact: new Set(),
+  hugHeights: {},
+  room: NO_ROOM,
   history: new Map(),
   pins: {},
   walkthrough: [],
@@ -202,18 +216,44 @@ function measuredPicture(snapshot: Json, tree: AreaTree, kept: InEffect, context
   const pinned = new Set([...kept.leafPins, ...Object.keys(kept.pins)]);
   const { sizes, compact } = compactSizes({ leafOf: leavesOf(kept.contents), roles: tree.roles, pinned, ...(context.before ? { before: context.before } : {}) }, context, measuring);
   const levels = new Map([...tree.byName].map(([name, node]) => [name, node.level]));
-  const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), levels, elements, sizes, unit, compact, measuring }), where);
-  const measured = measure(kept.contents);
-  const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
-  const layout = contents === kept.contents ? measured : measure(contents);
-  const place = (shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, compact, measuring, ...(shown ? { shown } : {}) });
-  const placement = place();
+  const laidOut = (plans: PanelPlans | undefined) => {
+    // D5 (TM P8.5): an `auto` track gives a panel that grows for its words the room they ask for; a compact panel sizes itself.
+    const needSizes = huggedSizes(sizes, new Map([...(plans ?? [])].filter(([id]) => !compact.has(id))));
+    const measure = (contents: Readonly<Record<string, AreaContents>>) => resolveAreas(tree, view, unit, contentNeeds({ contents, roles: new Map(Object.entries(tree.roles)), levels, elements, sizes: needSizes, unit, compact, measuring }), where);
+    const measured = measure(kept.contents);
+    const contents = withoutMovedAway(kept.contents, kept.kept, measured.areas, snapshot.states) ?? kept.contents;
+    const layout = contents === kept.contents ? measured : measure(contents);
+    const placeWith = (planned: PanelPlans | undefined, shown?: ReadonlySet<string>) => placeContents({ leaves: layout.areas, contents, elements, sizes, unit, where, compact, measuring, ...(planned ? { plans: planned } : {}), ...(shown ? { shown } : {}) });
+    return { contents, layout, placeWith, placement: placeWith(plans) };
+  };
+  const first = laidOut(context.plans);
+  // D5: the whole picture decides a panel's height; the steps of its reveal keep it. B4 (TM P8.fix): the picture is laid out
+  // again with the heights it decided, so its `auto` tracks give them room as in every later picture, and two equal pictures are equal.
+  const { hugHeights } = first.placement;
+  const stepPlans = context.plans === undefined ? undefined : decidedPlans(context.plans, hugHeights);
+  const isTaller = Object.entries(hugHeights).some(([id, height]) => height > (context.plans?.get(id)?.units.height ?? height));
+  const { contents, layout, placeWith, placement: second } = isTaller ? laidOut(stepPlans) : first;
+  const placement = { ...second, hugHeights };
+  const place = (shown?: ReadonlySet<string>) => placeWith(stepPlans, shown);
   const corner = cornerBoxes(kept.pins, view, unit, (each) => pinSize(each, sizes, elements, measuring));
   const drawn = withLines(drawnParts(tree, layout, kept.show, unit, context.drawn), placement.lines);
   const names = new Set(elements.map((element) => element.id));
   const reserved = drawn.elements.filter((element) => names.has(element.id)).map((element) => `${where}: "${element.id}" is a name the engine uses for areas; rename the element.`);
   const faults = [...layout.faults, ...placement.faults, ...reserved, ...cornerFaults(corner, placement.boxes, where)];
-  return { contents, layout, place, placement, corner, drawn, compact, faults };
+  const room = pictureRoom(snapshot, contents, placement, new Map([...(stepPlans ?? [])].filter(([each]) => !compact.has(each))));
+  return { contents, layout, place, placement, corner, drawn, compact, room, faults };
+}
+
+/**
+ * The room of a picture's panels for the advice of its faults (B2, TM P8.fix3): a panel whose box `states` writes is placed
+ * by that box, not by its cell or its diagram, so its advice follows the box it ends with.
+ */
+function pictureRoom(snapshot: Json, contents: Readonly<Record<string, AreaContents>>, placement: { cells: Readonly<Record<string, ArrangedCell>>; boxes: Readonly<Record<string, Box>> }, plans: PanelPlans): PanelRoom {
+  const written = isRecord(snapshot.states) ? (snapshot.states as Readonly<Record<string, Partial<ElementState>>>) : {};
+  const isPlaced = (id: string): boolean => !hasWrittenBox(written[id]);
+  const cells = Object.fromEntries(Object.entries(placement.cells).filter(([id]) => isPlaced(id)));
+  const diagram = new Set(Object.values(contents).flatMap((entry) => (isDiagramContents(entry) ? diagramIds(entry) : [])).filter(isPlaced));
+  return roomToGrow(cells, placement.boxes, plans, diagram);
 }
 
 /** A snapshot's areas and contents measured; null when it has no `areas` (`null` counts as none). With faults, everything but `faults` is empty. */
@@ -228,7 +268,7 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
   if (built.tree === null || early.length > 0) return faulty(id, early);
   const kept = contentsInEffect(snapshot, built.tree, written.contents, context, where);
   if (kept.faults.length > 0) return faulty(id, kept.faults);
-  const { contents, layout, place, placement, corner, drawn, compact, faults } = measuredPicture(snapshot, built.tree, kept, context, where);
+  const { contents, layout, place, placement, corner, drawn, compact, room, faults } = measuredPicture(snapshot, built.tree, kept, context, where);
   if (faults.length > 0) return faulty(id, faults);
   const leafOf = new Map(Object.entries(placement.idsByLeaf).flatMap(([leaf, ids]) => ids.map((each) => [each, leaf] as const)));
   const roleOf = (leaf: string): AreaRole => layout.areas.find((area) => area.name === leaf)?.role ?? 'section';
@@ -246,6 +286,9 @@ export function resolvePicture(snapshot: Json, context: PictureContext): Resolve
     drawn,
     stored: layout.areas.map((area) => storedArea(area, placement.idsByLeaf)),
     compact,
+    cappedCompact: new Set(placement.capped),
+    hugHeights: placement.hugHeights,
+    room,
     history,
     pins: kept.pins,
     walkthrough: kept.walkthrough,
