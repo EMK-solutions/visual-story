@@ -388,7 +388,7 @@ export interface LimitedFieldProps {
 - Acceptance: `pnpm --filter @visual-flow/story typecheck` and `test` pass; the storyboard-agent route tests pass unchanged. By hand on `pnpm dev:story`: `GET /api/storyboards/<an existing id>/estimate` answers both modes, and a storyboard without words answers the problem.
 - Parallel: no
 
-### [ ] P4.2 Step 3: the create actions and their progress
+### [x] P4.2 Step 3: the create actions and their progress
 
 - Files:
   - `apps/story/src/components/create/studio-steps.ts` (change): Design § Steps 3 and 4 in the shell (`OpenStep` removed, `isStepOpen`, `VERSION_MODE_LABELS`, `parseStudioParams`, `studioUrl`, `stepMeta`).

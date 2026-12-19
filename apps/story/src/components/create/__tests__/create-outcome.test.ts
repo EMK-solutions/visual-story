@@ -1,0 +1,82 @@
+import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core';
+import { describe, expect, it } from 'vitest';
+import { attemptLines, createOutcome, formatElapsed } from '../create-outcome';
+import type { CreateResponse } from '../studio-api';
+import { storedDoc } from './fake-api';
+
+const { parcel } = KEY_FRAMES_FIXTURES;
+const project = (): unknown => JSON.parse(JSON.stringify(assembleKeyFrames(parcel.answer, parcel.segments, 'parcel').project));
+const attempt = (faults: string[], seconds = 10) => ({ seconds, answerChars: 100, faults });
+
+function response(over: Partial<CreateResponse> = {}): CreateResponse {
+  const doc = storedDoc();
+  return {
+    ok: true,
+    done: true,
+    mode: 'key-frames',
+    attempts: [attempt(['a', 'b'], 12), attempt([], 10)],
+    project: project(),
+    projectAttempt: 2,
+    model: 'gpt-6.2-sol',
+    costUsd: 0.04,
+    seconds: 22,
+    saved: { doc, version: doc.versions[0] as NonNullable<(typeof doc.versions)[0]> },
+    ...over,
+  };
+}
+
+describe('createOutcome', () => {
+  it('reads the answers, the scenes with their key frames and the kept version', () => {
+    const outcome = createOutcome(response());
+    expect(outcome.attempts).toEqual([
+      { number: 1, faults: 2, seconds: 12 },
+      { number: 2, faults: 0, seconds: 10 },
+    ]);
+    expect(outcome.scenes).toEqual([
+      { number: 1, title: 'In the warehouse', frames: 2 },
+      { number: 2, title: 'On the road', frames: 2 },
+    ]);
+    expect(outcome.versionId).toBe('v1');
+    expect(outcome.faultsLeft).toEqual({ shown: [], count: 0 });
+    expect(outcome.problem).toBeNull();
+    expect(attemptLines(outcome)).toEqual(['Answer 1: 2 faults, asked again (12 s)', 'Answer 2: passes the checks (10 s)']);
+  });
+
+  it('shows the first three of the faults left in a kept round', () => {
+    const faults = ['f1', 'f2', 'f3', 'f4', 'f5'];
+    const outcome = createOutcome(response({ attempts: [attempt(faults)], projectAttempt: 1 }));
+    expect(outcome.faultsLeft).toEqual({ shown: ['f1', 'f2', 'f3'], count: 5 });
+    expect(attemptLines(outcome)).toEqual(['Answer 1: 5 faults (10 s)']);
+  });
+
+  it('says why nothing was kept, from the last answer', () => {
+    const outcome = createOutcome(
+      response({ attempts: [attempt(['x']), attempt(['y']), attempt(['f1', 'f2', 'f3', 'f4'], 11)], project: null, projectAttempt: null, saved: null, ok: false, done: false }),
+    );
+    expect(outcome.problem).toBe('No answer passed the checks in 3 answers:\nf1\nf2\nf3');
+    expect(outcome.scenes).toEqual([]);
+    expect(attemptLines(outcome).at(-1)).toBe('Answer 3: 4 faults (11 s)');
+  });
+
+  it('counts one answer in the singular', () => {
+    const outcome = createOutcome(response({ attempts: [attempt(['f1'])], project: null, projectAttempt: null, saved: null }));
+    expect(outcome.problem).toBe('No answer passed the checks in 1 answer:\nf1');
+    expect(attemptLines(outcome)).toEqual(['Answer 1: 1 fault (10 s)']);
+  });
+
+  it('says a built project was not kept', () => {
+    expect(createOutcome(response({ saved: null })).problem).toBe('The storyboard was made but not kept.');
+  });
+
+  it('has no scenes for a project that does not validate', () => {
+    expect(createOutcome(response({ project: { nope: true } })).scenes).toEqual([]);
+  });
+});
+
+describe('formatElapsed', () => {
+  it('writes minutes and seconds', () => {
+    expect(formatElapsed(0)).toBe('0:00');
+    expect(formatElapsed(75)).toBe('1:15');
+    expect(formatElapsed(600)).toBe('10:00');
+  });
+});

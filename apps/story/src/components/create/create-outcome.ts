@@ -1,0 +1,68 @@
+import { keySnapshotGroups, storylineOutline, validateProject } from '@visual-flow/story-core';
+import type { StoryboardMode } from '@/lib/storyboard-doc';
+import type { CreateResponse } from './studio-api';
+
+/** What a create run did, in the words the studio shows. Pure. */
+
+const SHOWN_FAULTS = 3;
+
+export interface CreateOutcome {
+  mode: StoryboardMode;
+  attempts: { number: number; faults: number; seconds: number }[];
+  /** From the kept project; [] when there is none or it does not validate. */
+  scenes: { number: number; title: string; frames: number }[];
+  versionId: string | null;
+  seconds: number;
+  costUsd: number | null;
+  /** Faults of the kept round (`attempts[projectAttempt - 1]`): the first three and the count. */
+  faultsLeft: { shown: string[]; count: number };
+  /** Why nothing was kept; null when a version was kept. */
+  problem: string | null;
+}
+
+const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
+
+function scenesOf(project: unknown): CreateOutcome['scenes'] {
+  if (project === null || project === undefined) return [];
+  const checked = validateProject(project);
+  if (!checked.ok) return [];
+  return storylineOutline(checked.project).scenes.map((scene, index) => ({ number: index + 1, title: scene.title, frames: keySnapshotGroups(scene).length }));
+}
+
+function problemOf(response: CreateResponse): string | null {
+  if (response.saved !== null) return null;
+  if (response.projectAttempt !== null) return 'The storyboard was made but not kept.';
+  const last = response.attempts.at(-1);
+  const lines = [`No answer passed the checks in ${plural(response.attempts.length, 'answer', 'answers')}:`, ...(last?.faults.slice(0, SHOWN_FAULTS) ?? [])];
+  return lines.join('\n');
+}
+
+export function createOutcome(response: CreateResponse): CreateOutcome {
+  const kept = response.projectAttempt === null ? undefined : response.attempts[response.projectAttempt - 1];
+  return {
+    mode: response.mode,
+    attempts: response.attempts.map((attempt, index) => ({ number: index + 1, faults: attempt.faults.length, seconds: attempt.seconds })),
+    scenes: scenesOf(response.project),
+    versionId: response.saved?.version.id ?? null,
+    seconds: response.seconds,
+    costUsd: response.costUsd,
+    faultsLeft: { shown: kept?.faults.slice(0, SHOWN_FAULTS) ?? [], count: kept?.faults.length ?? 0 },
+    problem: problemOf(response),
+  };
+}
+
+/** `0:00`, `1:15`, `10:00`. */
+export function formatElapsed(seconds: number): string {
+  const whole = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+/** The lines of the attempts list: `Answer 1: 4 faults, asked again (12 s)`, `Answer 2: passes the checks (10 s)`. */
+export function attemptLines(outcome: CreateOutcome): string[] {
+  return outcome.attempts.map((attempt, index) => {
+    const time = `(${Math.round(attempt.seconds)} s)`;
+    if (attempt.faults === 0) return `Answer ${attempt.number}: passes the checks ${time}`;
+    const isLast = index === outcome.attempts.length - 1;
+    return `Answer ${attempt.number}: ${plural(attempt.faults, 'fault', 'faults')}${isLast ? '' : ', asked again'} ${time}`;
+  });
+}

@@ -107,7 +107,7 @@ Lines and connectors never take part in that one-after-another: a line that come
 
 A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.
 
-The page opens on the list of storyboards (newest first) with *New storyboard*. The URL keeps the storyboard and the step (`/create?id=…&step=2`), so a reload returns to the same place. The header shows the save state ("Saving…", "All changes saved", or "Not saved" with *Retry*). Steps 3 and 4 are shown but disabled until the create actions arrive.
+The page opens on the list of storyboards (newest first) with *New storyboard*. The URL keeps the storyboard and the step (`/create?id=…&step=2`), so a reload returns to the same place. The header shows the save state ("Saving…", "All changes saved", or "Not saved" with *Retry*). Step 4 opens once a version exists.
 
 ### Step 1 · Brief and look
 
@@ -174,7 +174,8 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 - **Create storyboard**: the model answers with the key visuals, the key frames of every scene and a transition hint into every frame after the first. Code checks the answer and asks again, at most three times, when it has faults.
 - **Create animated draft**: the one-pass mode, in spec v3 with the same settings; it opens in the player.
-- Before the press: about how long and how much. During: progress per scene.
+- Before the press: about how long and how much. The autosave is sent before a run, and a run does not start while the last change is not saved.
+- During: the model answers the whole story at once, so the studio shows the time since the press and the scenes waiting. After the answer: the answers with their faults (`Answer 1: 4 faults, asked again`), the key frames of each scene and the kept version; errors are shown as the route says them. A kept run opens step 4 when the author is still on step 3; an author who went back to edit stays where they are, and step 4 shows the new version.
 
 **Estimates.** The numbers under each button come from three sources, in this order, and the studio says which: (1) this storyboard's own last run of the same mode with the model that would answer now, scaled by the number of speech segments; (2) measured runs: the real prompt's length of this storyboard, a measured answer length per segment, and the price list of the chosen model, with the time only for the model that was measured; (3) else "Time and cost not measured yet: the first run shows them." A line says what one answer takes and what up to three answers (the most the route asks) could take. Key frames are not measured until the first storyboard of a storyboard is made (or the P6 test round fills it); the animated draft is measured on five GPT-6.2 Sol runs (2026-12-17).
 

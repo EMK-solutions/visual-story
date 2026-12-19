@@ -1,35 +1,42 @@
 import { THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
-import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc } from '@/lib/storyboard-doc';
+import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type VersionMode } from '@/lib/storyboard-doc';
 
 /** The steps of the Storyboard studio, the page's address and the grey line under each step. No React: tests read it. */
 
 export type StudioStep = 1 | 2 | 3 | 4;
-/** The steps the studio builds so far; 3 and 4 open with the create actions. */
-export type OpenStep = 1 | 2;
 export interface StudioStepInfo {
   step: StudioStep;
   title: string;
-  isOpen: boolean;
 }
 
 export const STUDIO_STEPS: readonly StudioStepInfo[] = [
-  { step: 1, title: 'Brief and look', isOpen: true },
-  { step: 2, title: 'Scenes and script', isOpen: true },
-  { step: 3, title: 'Create', isOpen: false },
-  { step: 4, title: 'Review', isOpen: false },
+  { step: 1, title: 'Brief and look' },
+  { step: 2, title: 'Scenes and script' },
+  { step: 3, title: 'Create' },
+  { step: 4, title: 'Review' },
 ];
+
+export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update' };
+
+/** Steps 1 to 3 are always open; step 4 once a version exists. */
+export function isStepOpen(step: StudioStep, doc: Pick<StoryboardDoc, 'versions'>): boolean {
+  return step !== 4 || doc.versions.length > 0;
+}
 
 const first = (value: string | string[] | undefined): string | undefined => (Array.isArray(value) ? value[0] : value);
 
-/** `?id=` that matches STORYBOARD_ID (first value of an array), else null; `?step=` '2' gives 2, anything else 1. */
-export function parseStudioParams(params: Record<string, string | string[] | undefined>): { id: string | null; step: OpenStep } {
+const STEP_PARAMS: Record<string, StudioStep> = { '2': 2, '3': 3, '4': 4 };
+
+/** `?id=` that matches STORYBOARD_ID (first value of an array), else null; `?step=` '2', '3' or '4' gives that step, anything else 1. */
+export function parseStudioParams(params: Record<string, string | string[] | undefined>): { id: string | null; step: StudioStep } {
   const id = first(params.id);
-  return { id: id !== undefined && STORYBOARD_ID.test(id) ? id : null, step: first(params.step) === '2' ? 2 : 1 };
+  const step = first(params.step);
+  return { id: id !== undefined && STORYBOARD_ID.test(id) ? id : null, step: (step !== undefined && Object.hasOwn(STEP_PARAMS, step) ? STEP_PARAMS[step] : undefined) ?? 1 };
 }
 
 /** '/create' without an id; '/create?id=<id>&step=<n>' with one. */
-export function studioUrl(id: string | null, step: OpenStep): string {
+export function studioUrl(id: string | null, step: StudioStep): string {
   return id === null ? '/create' : `/create?id=${encodeURIComponent(id)}&step=${step}`;
 }
 
@@ -48,9 +55,19 @@ function scenesMeta(scenes: StoryboardDoc['scenes']): string {
   return `${scenes.length} ${scenes.length === 1 ? 'scene' : 'scenes'} · ${words} ${words === 1 ? 'word' : 'words'}`;
 }
 
+function reviewMeta({ versions, currentVersionId }: Pick<StoryboardDoc, 'versions' | 'currentVersionId'>): string {
+  const total = versions.length;
+  if (total === 0) return 'No versions yet';
+  const index = versions.findIndex((version) => version.id === currentVersionId);
+  const current = versions[index];
+  if (current === undefined) return `${total} ${total === 1 ? 'version' : 'versions'}`;
+  return `Version ${index + 1} of ${total} · ${VERSION_MODE_LABELS[current.mode]}`;
+}
+
 /** The grey line under a step's title. */
-export function stepMeta(step: StudioStep, doc: Pick<StoryboardDoc, 'settings' | 'scenes'>): string {
+export function stepMeta(step: StudioStep, doc: Pick<StoryboardDoc, 'settings' | 'scenes' | 'versions' | 'currentVersionId'>): string {
   if (step === 1) return briefMeta(doc.settings);
   if (step === 2) return scenesMeta(doc.scenes);
-  return 'Comes next';
+  if (step === 3) return doc.scenes.some((scene) => scene.speech.trim() !== '') ? 'Storyboard or animated draft' : 'Add words first';
+  return reviewMeta(doc);
 }

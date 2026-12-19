@@ -114,4 +114,28 @@ describe('useStoryboard', () => {
     window.dispatchEvent(saved);
     expect(saved.defaultPrevented).toBe(false);
   });
+
+  it('adopts a server doc with a new version under a name typed before it', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }) });
+    const { result } = renderHook(() => useStoryboard(DOC_ID));
+    await settle();
+    act(() => result.current.change((edit) => ({ ...edit, name: 'Typed' })));
+    const base = storedDoc();
+    const v1 = base.versions[0] as NonNullable<(typeof base.versions)[0]>;
+    act(() => result.current.adopt(storedDoc({ versions: [v1, { ...v1, id: 'v2' }], currentVersionId: 'v2' })));
+    expect(result.current.doc?.versions.map((version) => version.id)).toEqual(['v1', 'v2']);
+    expect(result.current.doc?.currentVersionId).toBe('v2');
+    expect(result.current.doc?.name).toBe('Typed');
+  });
+
+  it('knows an edit is not saved until the save is done', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }), [PUT]: () => jsonResponse({ doc: storedDoc({ name: 'Renamed' }) }) });
+    const { result } = renderHook(() => useStoryboard(DOC_ID));
+    await settle();
+    expect(result.current.hasUnsaved()).toBe(false);
+    act(() => result.current.change((edit) => ({ ...edit, name: 'Renamed' })));
+    expect(result.current.hasUnsaved()).toBe(true);
+    await wait(AUTOSAVE_DELAY_MS);
+    expect(result.current.hasUnsaved()).toBe(false);
+  });
 });
