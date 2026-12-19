@@ -64,9 +64,11 @@ describe('the viewer draws local text edits (TM P7.3)', () => {
     expect(words('audience--name')).toBe(LONG);
   });
 
-  it('does not apply a stale edit', () => {
+  it('does not apply a stale edit', async () => {
     save('Readers', LONG);
     mount();
+    await screen.findByText(/^Measured here in Inter:/);
+    expect(screen.getByTestId('layout-status').textContent).toMatch(/^Measured here/);
     pickSecond();
     expect(words('audience--name')).toBe('Audience');
     expect(screen.queryByTestId('layout-edits')).toBeNull();
@@ -148,6 +150,14 @@ describe('editing in the inspector (TM P7.4)', () => {
     await screen.findByText(/^1 local text edit: /);
     pickSecond();
     expect(words('audience--name')).toBe(LONG);
+  });
+
+  it('keeps an edit typed just before switching story', async () => {
+    const view = await ready();
+    fireEvent.change(nameField(), { target: { value: LONG } });
+    view.rerender(createElement(StoryViewer, { key: 'another', project: PROJECT, frames: FRAMES, layoutAnswer: answer, editKey: 'frame-areas/another' }));
+    expect(stored()?.edits[NAME_FIELD]).toEqual({ from: 'Audience', to: LONG });
+    expect(screen.queryByTestId('layout-edits')).toBeNull();
   });
 
   it('has no Texts part without an edit key', async () => {

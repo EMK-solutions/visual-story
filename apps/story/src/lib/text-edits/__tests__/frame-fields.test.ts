@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AnswerTextField } from '@visual-flow/story-core';
-import { faultsOf, fieldGroups, frameFields, isOwnerShown } from '../frame-fields';
+import { answerSnapshotIds, faultsOf, fieldGroups, frameFields, isOwnerShown } from '../frame-fields';
 
 const element = (key: string, owner: string): AnswerTextField => ({ key, value: 'w', scope: 'element', elementIds: [owner], label: key });
 const picture = (key: string, snapshotId: string): AnswerTextField => ({ key, value: 'w', scope: 'picture', elementIds: ['title'], snapshotId, label: key });
@@ -32,6 +32,41 @@ describe('frameFields', () => {
     expect(frameFields([field], shown, 'p3')).toEqual([field]);
     expect(frameFields([field], shown, 'p3--step-1')).toEqual([field]);
     expect(frameFields([field], shown, 'p4')).toEqual([]);
+  });
+});
+
+describe('frameFields: a picture field in the pictures after it', () => {
+  const order = ['p1', 'p2', 'p3', 'p4', 'p5'];
+  const shown = ['title--text-2'];
+
+  it('is listed from its picture until the next texts of the same text', () => {
+    const p2 = picture('two', 'p2');
+    const p4 = picture('four', 'p4');
+    const fields = [p2, p4];
+    expect(frameFields(fields, shown, 'p1', false, order)).toEqual([]);
+    expect(frameFields(fields, shown, 'p2', false, order)).toEqual([p2]);
+    expect(frameFields(fields, shown, 'p3', false, order)).toEqual([p2]);
+    expect(frameFields(fields, shown, 'p3--step-1', false, order)).toEqual([p2]);
+    expect(frameFields(fields, shown, 'p4', false, order)).toEqual([p4]);
+    expect(frameFields(fields, shown, 'p5', false, order)).toEqual([p4]);
+  });
+
+  it('does not stop at the texts of another text', () => {
+    const p2 = picture('two', 'p2');
+    const other: AnswerTextField = { ...picture('other', 'p3'), elementIds: ['subtitle'] };
+    expect(frameFields([p2, other], shown, 'p4', false, order)).toEqual([p2]);
+  });
+
+  it('stays in its own picture without the order', () => {
+    expect(frameFields([picture('two', 'p2')], shown, 'p3')).toEqual([]);
+  });
+});
+
+describe('answerSnapshotIds', () => {
+  it('lists the pictures of an answer in written order', () => {
+    expect(answerSnapshotIds({ snapshots: [{ id: 'p1' }, { title: 'no id' }, { id: 'p2' }] })).toEqual(['p1', 'p2']);
+    expect(answerSnapshotIds(null)).toEqual([]);
+    expect(answerSnapshotIds({ snapshots: 'p1' })).toEqual([]);
   });
 });
 

@@ -596,6 +596,23 @@ On the default story (`editKey` undefined), the font picker's `useId` ids someti
 
 D7 expected about 23 ms per edit of the planning board in the dev server. The measured median is 12.6 to 13.5 ms on `/lab/drift` and 15.9 ms by hand, and the largest 42.0 ms, the long label cut in 11 pictures. Main-thread assembly, a warm measurer and the 200 ms debounce hold the target. The fallback (checks in a second pass) is not needed.
 
+### P7.fix: the cost of drawing an edit, in a shown window
+
+2026-12-19, dev server of this worktree (`pnpm exec next dev --port 3011`, on the P7.fix changes), the built-in browser **shown** beside the conversation (`tabs_context`: "The Browser pane is currently displayed"), same `navigator.userAgent` as P7.6. `requestAnimationFrame` checked first: 229 frames in 1 s, a median of 4.2 ms between frames (a 240 Hz display, faster than the 60 Hz asked for; frames are no longer the 1 Hz of the hidden pane). Each edit set through the textarea's `input` event, as typing does; times from the applied edit (the debounce of 200 ms, not counted), read with `MutationObserver` on the stage, the inspector and the rail, a `longtask` observer, and a frame then a task after the stage changed (*painted*). React's per-component `actualDuration` was not read this time (no DevTools hook in the page); the render time is what is left of the commit after the assembly.
+
+| From the applied edit | Before (68465f8, P7.6, hidden pane) | After, *Launch review* frame 2 (5 edits) | After, *Monthly planning board* frame 8 (5 edits) |
+|---|---|---|---|
+| Assembly (*laid out in*) | 2.4 to 10.1 ms / 14 to 26 ms | 3.6 to 9.6 ms | 16.4 to 32.0 ms |
+| New DOM of the stage and the inspector (assembly + React render + commit; one task, `longtask` 50 to 58 ms on the board) | 37 to 49 ms / 103 to 150 ms | 15.9 to 27.2 ms | 48.4 to 64.6 ms |
+| · of which React render and commit (DOM time − assembly) | 31 to 36 ms / 99 to 133 ms (rail 41 to 57 ms of it) | about 12 to 18 ms | about 32 to 43 ms |
+| On screen (*on screen after*; a frame then a task) | estimated 40 to 65 ms / 110 to 165 ms (not readable in the hidden pane) | 30 to 48 ms (probe: 31.7 to 56.3 ms) | 67 to 86 ms (probe: 70 to 93 ms) |
+| Rail stills (a deferred render, after the paint) | in the same task, before the paint | new DOM at 43.7 to 75.8 ms | new DOM at 134 to 162 ms |
+| Re-render after the paint for the screen time | 19 to 20 ms / 35 to 56 ms, whole viewer | only the timing line | only the timing line |
+
+Edits: *Launch review* `title`, `audience`'s name ("Audience and partners"), `message`, `ask`, `audience-note`'s words; *Monthly planning board* `title`, `title in picture p8`, the `Planned` lane label, `dark-mode`, `checkout`. No console errors. The edits were cleared from `localStorage` afterwards, the tab closed and the server stopped.
+
+So the planning board's edit is on screen about 70 to 90 ms after it is applied (about 270 to 290 ms after the last keystroke, with the debounce), against the 110 to 165 ms estimated before; the rail follows about 50 to 70 ms later, without holding the picture back.
+
 ## Plan items for the lead
 
 1. **The on-screen time: React's drawing, not the assembly; not confirmed in a shown window.** The 465 to 1057 ms of P7.4 and P7.5, and the 300 to 905 ms here, are the hidden pane's 1 Hz animation frame, as *Results* shows. The work up to the commit is 37 to 50 ms (*Launch review*) and 111 to 157 ms (*Monthly planning board*) after the debounce. That gives an estimated 310 to 365 ms from the last keystroke for the planning board, close to the 300 ms mark. A run in a shown window is still owed: open the session in a window, or connect Claude in Chrome, and read *on screen after* for a few planning-board edits. Proposed fix if it stays near or over 300 ms:
@@ -650,3 +667,23 @@ All approved by the product owner on 2026-12-19 (editing in the player's inspect
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1
+
+- **Blocking:** none.
+- **Plan item Q1, the cost of drawing an edit (product owner: fix now in P7): fixed.** The rail draws its stills from a deferred project (`useDeferredValue`), after the stage and the inspector, and its pick handler is kept in a ref, so the memoised stills do not redraw in the edit's own commit. `FrameInspector` keeps the font picker, the *Texts* part and the *Text fit* part, and draws the rest in a memoised `FrameDetails({ project, snapshotId, origin })`; the compiled boxes are built only while *As compiled* is open. `JsonTree` draws a node's children only while its `<details>` is open. The screen time lives in `EditTimingLine` inside the *Texts* part and is taken after the paint (a frame, then a task: N2). Render-count tests (`story-viewer-renders.test.ts`: `Stage` and `frameLayout` counted, commits marked by a `Profiler`) fail on 68465f8 (the rail drawn in the edit's commit; the details drawn 4 times per edit) and pass now. Measured in a shown window: *Results*, *P7.fix*. Not done: comparing each still by a per-frame fingerprint (what a still draws depends on every element and state the stage reads at its time; a safe fingerprint is not simple). One consequence: the *Text fit* part now comes right after the *Texts* part, above the frame's origin and layout (it was between the areas and the engine kinds), since `FrameDetails` holds the rest in one piece.
+- **Plan item Q2, compact panel labels below readable: waiting on the product owner.** Not touched.
+- **Nits (11):**
+  1. N1: not in the fix brief on its own (handed over with Q1 and the shown-window run); no separate change.
+  2. N2: the screen time is recorded after the paint, `requestAnimationFrame` then `setTimeout(…, 0)`; tested with a stubbed frame and fake timers.
+  3. N3: *laid out in* is shown only while *Measured here* is drawn and the measured layout changed since the change (not for a change that leaves the answer as it was, not while new letters load); the manual *Check text fit* is disabled while new letters load.
+  4. N4: `splitEdits` makes an edit stale when its `to` is refused by `parsedEdit` (tested with `""` in a picture's `texts` and `{{x}}` in a template's words).
+  5. N5: the drift page's edit timing run keeps its font in `run` (the report and the timed stories use it, not the picker's current value).
+  6. N6: `useTextEdits` uses a pure reducer `nextEdits` in `edit-store.ts` (tested); `EditTimingRun` has a `FontSelect`; `TextEditPart` has `DiscardAll`; each function is under 50 lines.
+  7. N7: a picture field is listed from its picture until the next `texts` of the same text, in the answer's written order (`answerSnapshotIds`); the planning board's frames p8 to p12 list `title in picture p8` (tested on the stored answer).
+  8. N8: number inputs apply on Enter too, through one handler that returns early while `isComposing`.
+  9. N9: `nodeUses` does not follow `use` when the node has its own `content` (tested).
+  10. N10: the stale-edit test waits for *Measured here*; the second `performance.now` spy in `edit-timing.test.ts` is restored; a new test types an edit and switches story at once: the edit is saved.
+  11. N11: the textarea's long-text limit and rows are named constants.
+- **Checks:** `pnpm check` passes; the golden test unchanged; no stored file changed; nothing sent over the network.
+- **Fix commit:** `fix(story): P7 review findings (TM P7.fix)`.

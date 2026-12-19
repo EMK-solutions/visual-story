@@ -79,6 +79,7 @@ describe('timeEdits', () => {
     vi.spyOn(performance, 'now').mockImplementation(() => (clock += 40));
     const quick = timeEdits(source, stored, fake, 'inter', 'Launch review');
     expect([quick.medianMs, quick.over]).toEqual([40, 0]);
+    vi.restoreAllMocks();
     expect(EDIT_TARGET_MS).toBe(50);
   });
 

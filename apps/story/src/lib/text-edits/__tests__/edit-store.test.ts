@@ -7,7 +7,9 @@ import {
   NUMBER_NOTICE,
   READ_NOTICE,
   TOO_LONG_NOTICE,
+  TOO_MANY_NOTICE,
   editsStorageKey,
+  nextEdits,
   parsedEdit,
   readEdits,
   splitEdits,
@@ -94,6 +96,53 @@ describe('splitEdits', () => {
       { key: 'a', edit: { from: 'Old', to: 'Plans' }, now: 'Plan', label: 'text' },
       { key: 'zz', edit: { from: 'x', to: 'y' }, now: null, label: 'zz' },
     ]);
+  });
+});
+
+describe('splitEdits: words the engine would refuse', () => {
+  it('makes an edit stale when its words are not accepted any more', () => {
+    const picture: AnswerTextField = { key: 'snapshots/#p8/texts/title', value: 'Team board · November', scope: 'picture', elementIds: ['title'], snapshotId: 'p8', label: 'title in picture p8' };
+    const template: AnswerTextField = { key: 'templates/note/content/children/#words/content/text', value: 'Fixed words', scope: 'template', elementIds: ['a'], template: 'note', label: 'template note › words › text' };
+    const { live, stale } = splitEdits([picture, template], {
+      [picture.key]: { from: 'Team board · November', to: '' },
+      [template.key]: { from: 'Fixed words', to: 'Hello {{x}}' },
+    });
+    expect(live).toEqual({});
+    expect(stale.map((entry) => [entry.key, entry.now])).toEqual([
+      [picture.key, 'Team board · November'],
+      [template.key, 'Fixed words'],
+    ]);
+  });
+});
+
+describe('nextEdits', () => {
+  const fields = [field('a', 'Plan', 'text'), field('b', 24, 'value')];
+
+  it('sets words, and sets them back when they are the stored ones', () => {
+    const set = nextEdits(fields, {}, { type: 'set', key: 'a', text: 'Plans' });
+    expect(set).toEqual({ kind: 'change', edits: { a: { from: 'Plan', to: 'Plans' } } });
+    const edits = set.kind === 'change' ? set.edits : {};
+    expect(nextEdits(fields, edits, { type: 'set', key: 'a', text: 'Plan' })).toEqual({ kind: 'change', edits: {} });
+    expect(nextEdits(fields, {}, { type: 'set', key: 'a', text: 'Plan' })).toEqual({ kind: 'notice', notice: null });
+  });
+
+  it('refuses with a notice, and ignores an unknown field', () => {
+    expect(nextEdits(fields, {}, { type: 'set', key: 'a', text: ' ' })).toEqual({ kind: 'notice', notice: EMPTY_NOTICE });
+    expect(nextEdits(fields, {}, { type: 'set', key: 'b', text: 'x' })).toEqual({ kind: 'notice', notice: NUMBER_NOTICE });
+    expect(nextEdits(fields, {}, { type: 'set', key: 'zz', text: 'x' })).toEqual({ kind: 'none' });
+  });
+
+  it('keeps at most 200 edits', () => {
+    const full = Object.fromEntries(Array.from({ length: 200 }, (_, index) => [`k${index}`, { from: 'x', to: 'y' }]));
+    expect(nextEdits(fields, full, { type: 'set', key: 'a', text: 'Plans' })).toEqual({ kind: 'notice', notice: TOO_MANY_NOTICE });
+  });
+
+  it('discards the live edits, or the stale ones', () => {
+    const edits = { a: { from: 'Plan', to: 'Plans' }, zz: { from: 'x', to: 'y' }, b: { from: 23, to: 30 } };
+    expect(nextEdits(fields, edits, { type: 'discardAll' })).toEqual({ kind: 'change', edits: { zz: { from: 'x', to: 'y' }, b: { from: 23, to: 30 } } });
+    expect(nextEdits(fields, edits, { type: 'discardStale', key: 'zz' })).toEqual({ kind: 'change', edits: { a: { from: 'Plan', to: 'Plans' }, b: { from: 23, to: 30 } } });
+    expect(nextEdits(fields, edits, { type: 'discardStale' })).toEqual({ kind: 'change', edits: { a: { from: 'Plan', to: 'Plans' } } });
+    expect(nextEdits(fields, edits, { type: 'reset', key: 'a' })).toEqual({ kind: 'change', edits: { zz: { from: 'x', to: 'y' }, b: { from: 23, to: 30 } } });
   });
 });
 

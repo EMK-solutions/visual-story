@@ -4,7 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { answerTextFields, parseProject } from '@visual-flow/story-core';
 import type { AnswerTextField, Project } from '@visual-flow/story-core';
 import { shownElements } from '@/lib/frame-origins';
-import { frameFields } from '../frame-fields';
+import { frameAreaStory } from '@/components/frame-area-demos';
+import { answerSnapshotIds, frameFields } from '../frame-fields';
 
 const FIGURE_KEY = 'elements/#goal/content/children/#tree-target/content/value';
 const LABEL_KEY = 'elements/#goal/content/children/#tree-target/content/label';
@@ -34,5 +35,19 @@ describe('a figure written inline in a panel (the Keep the goal draft)', () => {
       expect(ids).toContain('tree-target');
       expect(listed(snapshot.id)).toEqual(expect.arrayContaining([FIGURE_KEY, LABEL_KEY]));
     }
+  });
+});
+
+describe('a picture title in the pictures after it (the Monthly planning board)', () => {
+  const KEY = 'snapshots/#p8/texts/title';
+
+  it('is listed from picture p8 to the last picture', async () => {
+    const answer: unknown = JSON.parse(await readFile(path.join(process.cwd(), 'frame-areas', 'fa-planning-board.answer.json'), 'utf8'));
+    const board = frameAreaStory('fa-planning-board');
+    const all = answerTextFields(answer);
+    const order = answerSnapshotIds(answer);
+    const listedOn = (snapshotId: string) => frameFields(all, shownElements(board, snapshotId).map((element) => element.id), snapshotId, false, order).map((field) => field.key);
+    expect(listedOn('p7')).not.toContain(KEY);
+    for (const id of ['p8', 'p9', 'p10', 'p11', 'p12']) expect(listedOn(id)).toContain(KEY);
   });
 });

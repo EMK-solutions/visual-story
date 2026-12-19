@@ -44,7 +44,8 @@ const view = (edits: TextEditsState, extra: Partial<TextEditView & { shownIds: s
   edits,
   faults: [],
   isMeasuredShown: true,
-  timing: { assemblyMs: null, screenMs: null },
+  measured: { status: 'none' },
+  isRefreshing: false,
   shownIds: ['title', 'audience', 'audience--name', 'kpi'],
   snapshotId: 'p1',
   ...extra,
@@ -108,13 +109,7 @@ describe('TextEditPart: markup', () => {
     expect(field(OTHER)).not.toBeNull();
   });
 
-  it('shows the timing of the last edit, red over the target', () => {
-    const ok = html(view(state(), { timing: { assemblyMs: 12.34, screenMs: 40.6 } }));
-    expect(ok).toContain('Last edit: laid out in 12.3 ms, on screen after 41 ms');
-    expect(ok).not.toContain('text-red-700');
-    const slow = html(view(state(), { timing: { assemblyMs: 60, screenMs: null } }));
-    expect(slow).toContain('laid out in 60.0 ms, on screen after —');
-    expect(slow).toContain('text-red-700');
+  it('shows no timing before an edit', () => {
     expect(html(view(state()))).not.toContain('edit-timing');
   });
 });
@@ -145,6 +140,16 @@ describe('TextEditPart: typing', () => {
     fireEvent.change(field(NAME), { target: { value: 'Readers' } });
     fireEvent.blur(field(NAME));
     expect(edits.setText).toHaveBeenCalledWith(NAME, 'Readers');
+  });
+
+  it('applies a number at once on Enter, but not while a word is being composed', () => {
+    const edits = state();
+    render(createElement(TextEditPart, view(edits)));
+    fireEvent.change(field(FIGURE), { target: { value: '30' } });
+    fireEvent.keyDown(field(FIGURE), { key: 'Enter', isComposing: true });
+    expect(edits.setText).not.toHaveBeenCalled();
+    fireEvent.keyDown(field(FIGURE), { key: 'Enter' });
+    expect(edits.setText).toHaveBeenCalledWith(FIGURE, '30');
   });
 
   it('sets a field back to the stored words', () => {

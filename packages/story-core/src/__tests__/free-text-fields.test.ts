@@ -83,6 +83,12 @@ describe('answerTextFields', () => {
     expect(fieldOf(answer, 'templates/note/content/children/#words/content/text')?.elementIds).toEqual(['a', 'b', 'c']);
   });
 
+  it('does not count a node with its own content as a user of its template', () => {
+    const note = { content: { kind: 'panel', children: [{ id: 'words', content: { kind: 'text', text: 'Fixed words' } }] } };
+    const answer = { templates: { note }, elements: [{ id: 'a', use: 'note' }, { id: 'b', use: 'note', content: { kind: 'text', text: 'Own' } }] };
+    expect(fieldOf(answer, 'templates/note/content/children/#words/content/text')?.elementIds).toEqual(['a']);
+  });
+
   it('finds the words of a panel with inline children', () => {
     const answer = {
       templates: { chapter },

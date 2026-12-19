@@ -145,8 +145,9 @@ function reaches(name: string, target: string, templates: Json, depth: number): 
   return panelChildren(template.content).some((child) => nodeUses(child, target, templates, depth + 1));
 }
 
+/** Whether a node uses `target`; a node with its own content draws that content, so its `use` is not followed (as `nodeHits`). */
 function nodeUses(node: Json, target: string, templates: Json, depth: number): boolean {
-  if (typeof node.use === 'string' && reaches(node.use, target, templates, depth)) return true;
+  if (typeof node.use === 'string' && !isRecord(node.content) && reaches(node.use, target, templates, depth)) return true;
   return isRecord(node.content) && panelChildren(node.content).some((child) => nodeUses(child, target, templates, depth));
 }
 

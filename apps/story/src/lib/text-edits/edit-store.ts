@@ -85,7 +85,7 @@ export function writeEdits(storage: Storage | null, editKey: string, edits: Edit
   }
 }
 
-/** Live edits (`to` by key; the field exists and its value equals `from`) and stale ones, in field order then key order. */
+/** Live edits (`to` by key; the field exists, its value equals `from` and `to` is words it accepts) and stale ones, in field order then key order. */
 export function splitEdits(fields: readonly AnswerTextField[], edits: EditMap): { live: Record<string, string | number>; stale: StaleEdit[] } {
   const live: Record<string, string | number> = {};
   const stale: StaleEdit[] = [];
@@ -94,7 +94,7 @@ export function splitEdits(fields: readonly AnswerTextField[], edits: EditMap): 
     const edit = edits[field.key];
     if (edit === undefined || known.has(field.key)) continue;
     known.add(field.key);
-    if (edit.from === field.value && typeof edit.to === typeof field.value) live[field.key] = edit.to;
+    if (edit.from === field.value && typeof edit.to === typeof field.value && parsedEdit(field, String(edit.to)).ok) live[field.key] = edit.to;
     else stale.push({ key: field.key, edit, now: field.value, label: field.label });
   }
   for (const [key, edit] of Object.entries(edits)) if (!known.has(key)) stale.push({ key, edit, now: null, label: key });
@@ -110,4 +110,46 @@ export function parsedEdit(field: AnswerTextField, text: string): { ok: true; to
   if (text.includes('{{') || text.includes('}}')) return { ok: false, notice: BRACES_NOTICE };
   if (text.length > MAX_TEXT) return { ok: false, notice: TOO_LONG_NOTICE };
   return { ok: true, to: text };
+}
+
+/** What the author does to the edits of a story. */
+export type EditAction =
+  | { type: 'set'; key: string; text: string }
+  | { type: 'reset'; key: string }
+  | { type: 'discardAll' }
+  | { type: 'discardStale'; key?: string };
+
+/** The outcome of an action: new edits (saved, then laid out), only a notice (null: clear it), or nothing. */
+export type EditOutcome = { kind: 'change'; edits: EditMap } | { kind: 'notice'; notice: string | null } | { kind: 'none' };
+
+const without = (edits: EditMap, keys: readonly string[]): EditMap => Object.fromEntries(Object.entries(edits).filter(([key]) => !keys.includes(key)));
+
+function resetOutcome(edits: EditMap, key: string): EditOutcome {
+  return key in edits ? { kind: 'change', edits: without(edits, [key]) } : { kind: 'notice', notice: null };
+}
+
+function setOutcome(fields: readonly AnswerTextField[], edits: EditMap, key: string, text: string): EditOutcome {
+  const field = fields.find((candidate) => candidate.key === key);
+  if (field === undefined) return { kind: 'none' };
+  const parsed = parsedEdit(field, text);
+  if (!parsed.ok) return { kind: 'notice', notice: parsed.notice };
+  if (parsed.to === field.value) return resetOutcome(edits, key);
+  if (!(key in edits) && Object.keys(edits).length >= MAX_EDITS) return { kind: 'notice', notice: TOO_MANY_NOTICE };
+  return { kind: 'change', edits: { ...edits, [key]: { from: field.value, to: parsed.to } } };
+}
+
+/** The next edits of a story after `action` (pure; the hook saves and lays out a change). */
+export function nextEdits(fields: readonly AnswerTextField[], edits: EditMap, action: EditAction): EditOutcome {
+  switch (action.type) {
+    case 'set':
+      return setOutcome(fields, edits, action.key, action.text);
+    case 'reset':
+      return resetOutcome(edits, action.key);
+    case 'discardAll':
+      return { kind: 'change', edits: without(edits, Object.keys(splitEdits(fields, edits).live)) };
+    case 'discardStale': {
+      const stale = splitEdits(fields, edits).stale.map((entry) => entry.key);
+      return { kind: 'change', edits: without(edits, action.key === undefined ? stale : stale.filter((key) => key === action.key)) };
+    }
+  }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   captionAt,
   choiceForTrigger,
@@ -31,13 +31,13 @@ import { SoundSwitch } from './SoundSwitch';
 import { StageMeasuringProvider } from './stage-measuring';
 import { Stage } from './Stage';
 import { StorylineStrip } from './StorylineStrip';
+import { textEditView } from './TextEditPart';
 import { TimingSwitch, type TimingSource } from './TimingSwitch';
 import { ViewerControls } from './ViewerControls';
 import { useLayoutChoice, type LayoutChoice } from './use-layout-choice';
 import { useMapOutlines } from './use-map-outlines';
 import { useSoundChoice } from './use-sound-choice';
 import { useStoryClock } from './use-story-clock';
-import { useEditTiming } from './use-edit-timing';
 import { useTextEdits } from './use-text-edits';
 import { useTextFit } from './use-text-fit';
 import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
@@ -137,7 +137,6 @@ export function StoryViewer({
   /** Paused on a finished picture: texts are drawn whole, and the text fit may be checked once the stage draws (no map loading). */
   const isAtStill = !playing && isStill(outline, timeSeconds);
   const textFit = useTextFit(stageRoot, { layout: layout.shown, snapshotId: currentSnapshotId, font: shownFont, edition: edits.revision });
-  const timing = useEditTiming(edits.revision, edits.appliedAt, layout.measured, layout.isRefreshing);
   const checkedRevision = useRef(0);
   const canCheck = isAtStill && !isWaiting;
   // The drift check runs by itself once per change the author made, on a paused still in the layout made here.
@@ -147,7 +146,14 @@ export function StoryViewer({
     checkedRevision.current = edits.revision;
     textFit.check();
   }, [frames, edits.appliedAt, edits.revision, layout.shown, layout.isRefreshing, canCheck, textFit]);
-  const pickKey = useCallback((index: number) => pauseAt(jumpTime(keyStops[index], playAll)), [keyStops, playAll, pauseAt]);
+  // The rail's stills are drawn after the stage and the inspector (a deferred render), and a pick keeps one handler.
+  const railProject = useDeferredValue(played);
+  const railStops = useDeferredValue(keyStops);
+  const pickKey = useRef((index: number) => pauseAt(jumpTime(keyStops[index], playAll)));
+  useEffect(() => {
+    pickKey.current = (index: number) => pauseAt(jumpTime(keyStops[index], playAll));
+  });
+  const onPick = useCallback((index: number) => pickKey.current(index), []);
 
   const stepForward = useCallback(() => {
     const from = timeSeconds === openSeconds ? leaveSeconds : timeSeconds;
@@ -288,23 +294,14 @@ export function StoryViewer({
       </p>
       {frames ? (
         <>
-          <KeyFrameRail project={played} stops={keyStops} timeOf={stopTime} currentIndex={currentKey} onPick={pickKey} />
+          <KeyFrameRail project={railProject} stops={railStops} timeOf={stopTime} currentIndex={currentKey} onPick={onPick} />
           <FrameInspector
             project={played}
             snapshotId={currentSnapshotId}
             origin={frames.origins.get(currentSnapshotId ?? '')}
             font={fontChoice}
-            fit={{ ...textFit, layout: layout.shown, hasMeasured: layout.hasSource && layout.measured.status !== 'failed', canCheck }}
-            texts={
-              edits.isEnabled && layout.hasSource
-                ? {
-                    edits,
-                    faults: layout.measured.status === 'ready' || layout.measured.status === 'failed' ? layout.measured.faults : [],
-                    isMeasuredShown: layout.shown === 'measured',
-                    timing,
-                  }
-                : undefined
-            }
+            fit={{ ...textFit, layout: layout.shown, hasMeasured: layout.hasSource && layout.measured.status !== 'failed', canCheck: canCheck && !layout.isRefreshing }}
+            texts={textEditView(edits, layout)}
           />
         </>
       ) : null}
