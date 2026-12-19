@@ -123,7 +123,7 @@ Steps:
 
 ### P2 — Create page: brief, look, scenes
 
-- Status: in review
+- Status: done (#80)
 - Phase file: `P2-create-page.md`
 - Delivery: branch `feat/storyboard-studio-p2`, PR "feat(story): create page, brief and scenes (SB P2)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -138,7 +138,7 @@ Steps:
 
 ### P3 — Key-frames mode in the engine and the route
 
-- Status: in progress
+- Status: in review
 - Phase file: `P3-key-frames-mode.md`
 - Delivery: branch `feat/storyboard-studio-p3`, PR "feat(story): key frames first, engine and route (SB P3)". Independent of P2 (no shared files): may run in parallel, own worktree `../VisualStory-sb-key-frames`
 - Detail: needed · Review: opus · Implementer: opus
@@ -221,6 +221,8 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P2 and P3 started in parallel (P2 in the plan worktree, P3 in `../VisualStory-sb-key-frames`); planners writing the phase files
 - 2026-12-19 · P2 phase file approved with its deviations (five steps, examples route, *Move up*/*Move down* instead of drag, user-event); P2 in progress. P3 approved with its deviations (six steps, extra checks, P1 store nits fixed in P3.5, route with storyboard id or inline settings); hint takes several move words; P3 phase file being revised
 - 2026-12-19 · P2 in review: steps 08950c3, 39684d0, 37fed5d, 88dce94, 4ac8ba9, 5b4dcc6; review round 1: 2 blocking (CRLF preset text, autosave test timeout) fixed in 07a8bf6; round 2: no blocking, one-line nits fixed in 1276f78; plan finding PL1 (scene field cuts a paste) to the product owner
+- 2026-12-19 · P2 done: PR #80 squash-merged (83cd8bd) after green CI
+- 2026-12-19 · P3 in review: steps ef32fe3, 278c928, 29c5cc0, 236fc98, 6b6eeaa, 875ebdb; review round 1: 1 blocking (lines drawn before their ends under build) and 5 nits fixed in d9124b9; round 2: engine-timed diagram lines still early, fixed in 68a5a19; round 3: no blocking, test nit fixed in 58a11ca; origin/dev (P2, TM P6) merged in 0a56c97, conflicts in AGENTS.md files and the product doc resolved; `pnpm check` green
 
 ## Verification
 
