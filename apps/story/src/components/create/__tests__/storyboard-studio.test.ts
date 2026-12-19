@@ -1,17 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, configure, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { newStoryboard } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
 
 // The autosave waits 800 ms before it saves.
 configure({ asyncUtilTimeout: 5_000 });
 
 const summary = (id: string, name: string, scenes: number) => ({ id, name, updatedAt: '2026-12-01T10:00:00.000Z', scenes, versions: 1 });
-const show = (initialId: string | null = null, initialStep: 1 | 2 = 1) => render(createElement(StoryboardStudio, { initialId, initialStep }));
+const show = (initialId: string | null = null, initialStep: 1 | 2 | 3 | 4 = 1) => render(createElement(StoryboardStudio, { initialId, initialStep }));
 const GET = `GET /api/storyboards/${DOC_ID}`;
 const PUT = `PUT /api/storyboards/${DOC_ID}`;
 
@@ -62,19 +63,57 @@ describe('the Storyboard studio', () => {
     expect((await screen.findByRole<HTMLInputElement>('textbox', { name: 'Storyboard name' })).value).toBe('Q3 review');
   });
 
-  it('disables steps 3 and 4, marks step 1 and switches to step 2', async () => {
+  it('opens steps 1 to 3, disables step 4 without versions, marks step 1 and switches to step 2', async () => {
     const replace = vi.spyOn(window.history, 'replaceState');
-    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }) });
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc({ versions: [], currentVersionId: null }) }) });
     const user = userEvent.setup();
     show(DOC_ID);
     const steps = await screen.findByRole('navigation', { name: 'Steps' });
     const buttons = Array.from(steps.querySelectorAll('button'));
-    expect(buttons.map((button) => button.disabled)).toEqual([false, false, true, true]);
+    expect(buttons.map((button) => button.disabled)).toEqual([false, false, false, true]);
     expect(buttons[0]?.getAttribute('aria-current')).toBe('step');
     await user.click(buttons[1] as HTMLElement);
     expect(buttons[1]?.getAttribute('aria-current')).toBe('step');
     expect(buttons[0]?.hasAttribute('aria-current')).toBe(false);
     expect(replace).toHaveBeenLastCalledWith(null, '', `/create?id=${DOC_ID}&step=2`);
+  });
+
+  it('opens step 4 once a version exists', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }), 'GET /api/storyboards/q3-review-1a2b3c/estimate': () => jsonResponse({ problem: null, segments: 0, estimates: null }) });
+    show(DOC_ID);
+    const steps = await screen.findByRole('navigation', { name: 'Steps' });
+    const buttons = Array.from(steps.querySelectorAll('button'));
+    expect(buttons[3]?.disabled).toBe(false);
+    expect(buttons[3]?.textContent).toContain('Version 1 of 1 · Storyboard');
+  });
+
+  it('views another version at step 4 by a GET alone and keeps the current version', async () => {
+    const first = storedDoc().versions[0] as NonNullable<ReturnType<typeof storedDoc>['versions'][0]>;
+    const second = { ...first, id: 'v2', answerFile: 'v2.answer.json', createdAt: '2026-12-01T12:00:00.000Z' };
+    const doc = storedDoc({ versions: [first, second], currentVersionId: 'v2' });
+    const api = fakeApi({
+      [GET]: () => jsonResponse({ doc }),
+      [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+      [`${GET}/versions/v1`]: () => jsonResponse({ version: first, answer: null, project: null }),
+      [`${GET}/versions/v2`]: () => jsonResponse({ version: second, answer: null, project: null }),
+    });
+    const user = userEvent.setup();
+    show(DOC_ID, 4);
+    await screen.findByText('Version 2 of 2');
+    await user.selectOptions(screen.getByLabelText('Version'), 'v1');
+    await screen.findByText('Version 1 of 2');
+    expect(api.calls.some((call) => call.path.endsWith('/versions/v1'))).toBe(true);
+    expect(api.calls.filter((call) => call.method === 'PUT' || call.method === 'POST')).toHaveLength(0);
+    const steps = screen.getByRole('navigation', { name: 'Steps' });
+    expect(Array.from(steps.querySelectorAll('button'))[3]?.textContent).toContain('Version 2 of 2');
+  });
+
+  it('shows step 3 when step 4 is asked for and there is no version', async () => {
+    const replace = vi.spyOn(window.history, 'replaceState');
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc({ versions: [], currentVersionId: null }) }), 'GET /api/storyboards/q3-review-1a2b3c/estimate': () => jsonResponse({ problem: null, segments: 0, estimates: null }) });
+    show(DOC_ID, 4);
+    expect(await screen.findByRole('heading', { name: 'Create' })).toBeTruthy();
+    await waitFor(() => expect(replace).toHaveBeenLastCalledWith(null, '', `/create?id=${DOC_ID}&step=3`));
   });
 
   it('says no such storyboard and goes back to the list', async () => {
@@ -112,4 +151,47 @@ describe('the Storyboard studio', () => {
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('All changes saved'));
     expect(api.calls.filter((call) => call.method === 'PUT')).toHaveLength(2);
   });
+});
+
+describe('notes and approvals at step 4', () => {
+  it('saves an approval and a frame note in one PUT after the autosave wait, without the current version', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    const api = fakeApi({
+      [GET]: () => jsonResponse({ doc: parcelDoc() }),
+      [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+      [`${GET}/versions/v1`]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+      [PUT]: (init) => jsonResponse({ doc: { ...parcelDoc(), ...(JSON.parse(String(init?.body)) as object) } }),
+    });
+    const user = userEvent.setup();
+    show(DOC_ID, 4);
+    const first = (await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).querySelector<HTMLElement>('[data-snapshot-id="p1"]') as HTMLElement;
+    await user.click(within(first).getByRole('button', { name: 'Approve' }));
+    const second = document.querySelector<HTMLElement>('[data-snapshot-id="p2"]') as HTMLElement;
+    await user.click(within(second).getByRole('button', { name: 'Note' }));
+    await user.type(screen.getByRole('textbox', { name: 'Note on frame 1.2' }), 'Bigger');
+    await waitFor(() => expect(api.calls.some((call) => call.method === 'PUT')).toBe(true));
+    await waitFor(() => expect(screen.getByText('All changes saved')).toBeTruthy());
+    const puts = api.calls.filter((call) => call.method === 'PUT');
+    expect(puts).toHaveLength(1);
+    const body = puts[0]?.body as Record<string, unknown>;
+    expect(body.approvals).toEqual([{ versionId: 'v1', frameId: 'p1', at: expect.any(String) }]);
+    expect(body.notes).toEqual([expect.objectContaining({ scope: 'frame', target: 'p2', versionId: 'v1', text: 'Bigger' })]);
+    expect('currentVersionId' in body).toBe(false);
+  }, 15_000);
+
+  it('sends nothing for blank text in an empty note box', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    const api = fakeApi({
+      [GET]: () => jsonResponse({ doc: parcelDoc() }),
+      [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+      [`${GET}/versions/v1`]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+      [PUT]: (init) => jsonResponse({ doc: { ...parcelDoc(), ...(JSON.parse(String(init?.body)) as object) } }),
+    });
+    const user = userEvent.setup();
+    show(DOC_ID, 4);
+    await user.type(await screen.findByRole('textbox', { name: 'Note on the story' }), '   ');
+    await new Promise((resolve) => setTimeout(resolve, 1_200));
+    expect(api.calls.filter((call) => call.method === 'PUT')).toHaveLength(0);
+    expect(screen.queryByText('Saving…')).toBeNull();
+  }, 15_000);
 });

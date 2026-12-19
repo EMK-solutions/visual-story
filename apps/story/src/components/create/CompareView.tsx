@@ -1,0 +1,92 @@
+'use client';
+
+import { useMemo } from 'react';
+import type { Project } from '@visual-flow/story-core';
+import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import { CompareRow } from './CompareRow';
+import { compareCandidates, compareVersions, versionModeText, type CompareSide } from './storyboard-compare';
+import { useStoryboardVersion } from './use-storyboard-version';
+import { versionOptionText } from './VersionBar';
+
+export interface CompareViewProps {
+  storyboardId: string;
+  versions: readonly StoryboardVersion[];
+  currentVersionId: string | null;
+  /** The shown version ("after"), already loaded. */
+  shown: { version: StoryboardVersion; project: Project; answer: string | null };
+  /** The other version ("before"). */
+  compareWith: string;
+  onCompareWith: (versionId: string) => void;
+}
+
+/** The comparison itself, once both sides have pictures. */
+function Comparison({ left, right }: { left: CompareSide; right: CompareSide }) {
+  const { version: leftVersion, project: leftProject, answer: leftAnswer } = left;
+  const { version: rightVersion, project: rightProject, answer: rightAnswer } = right;
+  const comparison = useMemo(
+    () => compareVersions({ version: leftVersion, project: leftProject, answer: leftAnswer }, { version: rightVersion, project: rightProject, answer: rightAnswer }),
+    [leftVersion, leftProject, leftAnswer, rightVersion, rightProject, rightAnswer],
+  );
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-[2fr_2fr_1fr] gap-4 text-sm font-semibold text-slate-900">
+        <p>{`${left.version.id} · ${versionModeText(left.version)}`}</p>
+        <p>{`${right.version.id} · ${versionModeText(right.version)} (shown)`}</p>
+      </div>
+      <p className="text-sm text-slate-700">{comparison.summary}</p>
+      {comparison.keyVisualLines.length > 0 && (
+        <ul aria-label="Compared key visuals" className="space-y-0.5 text-sm text-slate-700">
+          {comparison.keyVisualLines.map((line, index) => (
+            // Two lines can read alike (two elements with the same name).
+            <li key={index}>{line}</li>
+          ))}
+        </ul>
+      )}
+      <ol aria-label="Compared key frames" className="divide-y divide-slate-200">
+        {comparison.rows.map((row) => (
+          <CompareRow key={row.frameId} row={row} left={{ id: left.version.id, project: left.project }} right={{ id: right.version.id, project: right.project }} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** The other version as it loads: loading, its failure with *Try again*, no pictures, or the comparison. */
+function OtherSide({ storyboardId, compareWith, shown }: Pick<CompareViewProps, 'storyboardId' | 'compareWith' | 'shown'>) {
+  const other = useStoryboardVersion(storyboardId, compareWith);
+  if (other.status === 'loading') return <p className="text-sm text-slate-600">Loading the version…</p>;
+  if (other.status === 'failed') {
+    return (
+      <div className="space-y-2">
+        <p role="alert" className="text-sm text-amber-800">
+          {other.message}
+        </p>
+        <button type="button" onClick={other.retry} className="rounded-md border border-slate-300 px-3 py-1 text-sm text-slate-800 hover:bg-slate-50">
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (other.project === null) return <p className="text-sm text-slate-600">This version has no pictures.</p>;
+  return <Comparison left={{ version: other.version, project: other.project, answer: other.answer }} right={shown} />;
+}
+
+/** *Compare*: the shown version beside another storyboard or update version, frame by frame. Read-only: it only reads versions. */
+export function CompareView({ storyboardId, versions, currentVersionId, shown, compareWith, onCompareWith }: CompareViewProps) {
+  const candidates = compareCandidates(versions, shown.version.id);
+  return (
+    <section aria-label="Compare" className="space-y-3">
+      <label className="flex items-center gap-2 text-sm text-slate-800">
+        <span>Compare with</span>
+        <select aria-label="Compare with" value={compareWith} onChange={(event) => onCompareWith(event.target.value)} className="rounded-md border border-slate-300 px-2 py-1 text-sm">
+          {candidates.map((one) => (
+            <option key={one.id} value={one.id}>
+              {versionOptionText(one, currentVersionId)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <OtherSide storyboardId={storyboardId} compareWith={compareWith} shown={shown} />
+    </section>
+  );
+}

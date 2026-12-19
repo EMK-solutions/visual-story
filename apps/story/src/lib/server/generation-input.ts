@@ -22,8 +22,16 @@ export function authorNotes(args: { author?: string; goal?: StoryGoal; style?: s
     ...(args.author?.trim() ? [{ scope: 'author' as const, text: args.author.trim() }] : []),
     ...(goalLines(args.goal).length > 0 ? [{ scope: 'story' as const, text: goalLines(args.goal).join('\n') }] : []),
     ...(args.style?.trim() ? [{ scope: 'story' as const, text: args.style.trim() }] : []),
-    ...(args.scenes ?? []).map((scene) => ({ scope: 'scene' as const, target: scene.title, segments: range(scene), text: scene.description })),
+    ...(args.scenes ?? []).flatMap((scene) => sceneNote(scene, range(scene))),
   ];
+}
+
+/** A described scene's note, its title as the target; none when the scene says nothing (both fields are optional for the author). */
+function sceneNote(scene: SceneNote, segments: number[]): GuideNote[] {
+  const text = scene.description.trim();
+  if (text === '') return [];
+  const target = scene.title.trim();
+  return [{ scope: 'scene', ...(target !== '' ? { target } : {}), segments, text }];
 }
 
 export interface V3InputArgs {

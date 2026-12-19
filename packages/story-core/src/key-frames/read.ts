@@ -74,6 +74,20 @@ function snapshotFaults(snapshots: readonly unknown[]): Faults {
   return { faults, stops: faults.length > 0 };
 }
 
+const IDS_OF = { snapshots: 'Key frame', elements: 'Element', scenes: 'Scene' } as const;
+
+/** Ids longer than `KEY_FRAME_LIMITS.id` of the key frames, elements and scenes (the studio keeps notes and approvals by them). */
+function idLengthFaults(answer: Json): Faults {
+  const faults = (Object.keys(IDS_OF) as Array<keyof typeof IDS_OF>).flatMap((list) =>
+    listOf(answer[list])
+      .filter(isRecord)
+      .map((item) => item.id)
+      .filter((id): id is string => typeof id === 'string' && id.length > KEY_FRAME_LIMITS.id)
+      .map((id) => `${IDS_OF[list]} "${id.slice(0, 40)}…" has an id of ${id.length} characters: an id has at most ${KEY_FRAME_LIMITS.id}.`),
+  );
+  return { faults, stops: faults.length > 0 };
+}
+
 interface ShownBeat {
   id: string;
   snapshotId: string;
@@ -214,6 +228,7 @@ export function readKeyFramesAnswer(answer: unknown): KeyFramesRead {
   const frames = snapshots.filter((snapshot): snapshot is Json => isRecord(snapshot) && typeof snapshot.id === 'string');
   const frameIds = frames.map((frame) => frame.id as string);
   const shape = shapeFaults(answer);
+  const ids = idLengthFaults(answer);
   const snapshotRead = snapshotFaults(snapshots);
   const beats = beatFaults(shownBeats(answer), frameIds);
   const visuals = readKeyVisuals(answer, frameIds.length);
@@ -223,7 +238,7 @@ export function readKeyFramesAnswer(answer: unknown): KeyFramesRead {
     frameIds,
     hints,
     keyVisuals: visuals.keyVisuals,
-    faults: [...shape.faults, ...snapshotRead.faults, ...beats.faults, ...visuals.faults, ...hintFaults],
-    canAssemble: !shape.stops && !snapshotRead.stops && !beats.stops,
+    faults: [...shape.faults, ...ids.faults, ...snapshotRead.faults, ...beats.faults, ...visuals.faults, ...hintFaults],
+    canAssemble: !shape.stops && !ids.stops && !snapshotRead.stops && !beats.stops,
   };
 }

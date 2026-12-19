@@ -26,6 +26,12 @@ export const SCENE_ID = /^scene-[a-z0-9]{1,32}$/;
 export const VERSION_ID = /^v[1-9][0-9]{0,3}$/;
 export const VERSION_MODES = ['storyboard', 'animated', 'update'] as const;
 export type VersionMode = (typeof VERSION_MODES)[number];
+/** The create actions of the studio: *Create storyboard* (`key-frames`) and *Create animated draft* (`animated`). */
+export const STORYBOARD_MODES = ['key-frames', 'animated'] as const;
+export type StoryboardMode = (typeof STORYBOARD_MODES)[number];
+/** Run modes of `/api/storyboard-agent`: the two create actions and *Update storyboard*. */
+export const AGENT_MODES = ['key-frames', 'animated', 'update'] as const;
+export type AgentMode = (typeof AGENT_MODES)[number];
 export const STORYBOARD_NOTE_SCOPES = ['story', 'scene', 'frame', 'key-visual'] as const;
 export type StoryboardNoteScope = (typeof STORYBOARD_NOTE_SCOPES)[number];
 export const THEME_CHOICE_MODEL = 'model';
@@ -36,7 +42,15 @@ export const SCENE_LIMITS = { scenes: 40, title: 200, shows: 3000, speech: 20000
 export const STORYBOARD_NAME_LIMIT = 120;
 export const DEFAULT_STORYBOARD_NAME = 'Untitled storyboard';
 export const MAX_VERSIONS = 200;
-const MAX_NOTES = 500;
+/** The longest note text. */
+export const NOTE_TEXT_LIMIT = 2000;
+/** Notes and approvals belong to a version, so they accumulate over versions. */
+const MAX_NOTES = 2000;
+const MAX_APPROVALS = 4000;
+/** Limits of an update record. */
+const MAX_UPDATE_ITEMS = 200;
+const FIXED_ID_LIMIT = 120;
+const NOT_APPLIED_REASON_LIMIT = 300;
 const MAX_ANSWER_CHARS = 4_000_000;
 
 export interface PresetChoice<Id extends string> {
@@ -80,6 +94,8 @@ export interface StoryboardVersion {
   promptFile: string | null;
   costUsd: number | null;
   seconds: number;
+  /** Only on a version of mode 'update': what it was sent and what came of it. */
+  update?: VersionUpdate;
 }
 
 export interface StoryboardNote {
@@ -94,6 +110,29 @@ export interface StoryboardNote {
   at: string;
 }
 
+/** An approved key frame of one version. */
+export interface StoryboardApproval {
+  versionId: string;
+  /** A key frame (snapshot id) of that version. */
+  frameId: string;
+  at: string;
+}
+
+export interface VersionNotApplied {
+  noteId: string;
+  partly: boolean;
+  reason: string;
+}
+
+/** What an update was sent and what came of it (only on a version of mode 'update'). */
+export interface VersionUpdate {
+  /** The notes sent, as they were on the base version, in the order of their handles N1, N2, …. */
+  notes: StoryboardNote[];
+  /** What was fixed: key frames (approved ones also in `approved`) and key visuals, by id. */
+  fixed: { frames: string[]; approved: string[]; keyVisuals: string[] };
+  notApplied: VersionNotApplied[];
+}
+
 export interface StoryboardDoc {
   schema: typeof STORYBOARD_SCHEMA;
   id: string;
@@ -106,13 +145,15 @@ export interface StoryboardDoc {
   /** The version shown in step 4 (*Restore* sets it); null before the first. */
   currentVersionId: string | null;
   notes: StoryboardNote[];
+  /** Approved key frames, each of one version. */
+  approvals: StoryboardApproval[];
 }
 
 /**
  * What PUT may change: the rest (id, createdAt, versions, currentVersionId) is the server's. The current version
  * is not here on purpose: a late autosave must never undo it. Adding a version and *Restore* set it.
  */
-export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes'>;
+export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes' | 'approvals'>;
 
 /** The POST body of a new version; the server gives id, createdAt and file names. */
 export interface NewVersion {
@@ -124,6 +165,8 @@ export interface NewVersion {
   prompt?: PromptRecord;
   costUsd: number | null;
   seconds: number;
+  /** Only for 'update'. */
+  update?: VersionUpdate;
 }
 
 export interface StoryboardSummary {
@@ -165,16 +208,43 @@ const sceneSchema = z.strictObject({
   speech: z.string().max(SCENE_LIMITS.speech),
 });
 
-const noteSchema = z.strictObject({
+export const storyboardNoteSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]{1,64}$/),
   scope: z.enum(STORYBOARD_NOTE_SCOPES),
   target: z.string().min(1).max(200).optional(),
   versionId: z.string().regex(VERSION_ID).optional(),
-  text: z.string().min(1).max(2000),
+  text: z.string().min(1).max(NOTE_TEXT_LIMIT),
   at: isoTime,
 });
 
-const versionSchema = z
+export const storyboardApprovalSchema = z.strictObject({
+  versionId: z.string().regex(VERSION_ID),
+  frameId: z.string().min(1).max(FIXED_ID_LIMIT),
+  at: isoTime,
+});
+
+const fixedIdsSchema = z.array(z.string().min(1).max(FIXED_ID_LIMIT)).max(MAX_UPDATE_ITEMS);
+
+const versionUpdateSchema = z
+  .strictObject({
+    notes: z.array(storyboardNoteSchema).max(MAX_UPDATE_ITEMS),
+    fixed: z.strictObject({ frames: fixedIdsSchema, approved: fixedIdsSchema, keyVisuals: fixedIdsSchema }),
+    notApplied: z
+      .array(z.strictObject({ noteId: z.string().min(1), partly: z.boolean(), reason: z.string().min(1).max(NOT_APPLIED_REASON_LIMIT) }))
+      .max(MAX_UPDATE_ITEMS),
+  })
+  .refine((update) => update.notApplied.every((entry) => update.notes.some((note) => note.id === entry.noteId)), {
+    message: 'A note not applied must be one of the notes sent',
+    path: ['notApplied'],
+  });
+
+/** Issues shared by both version schemas: `basedOn` and `update` only and (for `basedOn`) always on an update. */
+function checkUpdateFields(version: { mode: VersionMode; basedOn?: string; update?: VersionUpdate }, ctx: z.RefinementCtx): void {
+  if ((version.mode === 'update') !== (version.basedOn !== undefined)) ctx.addIssue({ code: 'custom', path: ['basedOn'], message: 'Only an update is based on a version, and it always is' });
+  if (version.update !== undefined && version.mode !== 'update') ctx.addIssue({ code: 'custom', path: ['update'], message: 'Only an update has an update record' });
+}
+
+export const storyboardVersionSchema = z
   .strictObject({
     id: z.string().regex(VERSION_ID),
     createdAt: isoTime,
@@ -186,18 +256,22 @@ const versionSchema = z
     promptFile: z.string().nullable(),
     costUsd: z.number().nullable(),
     seconds: z.number().min(0),
+    update: versionUpdateSchema.optional(),
   })
   .superRefine((version, ctx) => {
     if (version.answerFile !== `${version.id}.answer.json`) ctx.addIssue({ code: 'custom', path: ['answerFile'], message: 'The answer file must be named after the version' });
     if (version.projectFile !== null && version.projectFile !== `${version.id}.project.json`) ctx.addIssue({ code: 'custom', path: ['projectFile'], message: 'The project file must be named after the version' });
     if (version.promptFile !== null && version.promptFile !== `${version.id}.prompt.json`) ctx.addIssue({ code: 'custom', path: ['promptFile'], message: 'The prompt file must be named after the version' });
-    if ((version.mode === 'update') !== (version.basedOn !== undefined)) ctx.addIssue({ code: 'custom', path: ['basedOn'], message: 'Only an update is based on a version, and it always is' });
+    checkUpdateFields(version, ctx);
   });
 
 const uniqueIds = (items: readonly { id: string }[]): boolean => new Set(items.map((item) => item.id)).size === items.length;
 
 const scenesSchema = z.array(sceneSchema).max(SCENE_LIMITS.scenes).refine(uniqueIds, 'Scene ids must be unique');
-const notesSchema = z.array(noteSchema).max(MAX_NOTES);
+const notesSchema = z.array(storyboardNoteSchema).max(MAX_NOTES);
+const uniqueApprovals = (approvals: readonly StoryboardApproval[]): boolean =>
+  new Set(approvals.map((approval) => JSON.stringify([approval.versionId, approval.frameId]))).size === approvals.length;
+const approvalsSchema = z.array(storyboardApprovalSchema).max(MAX_APPROVALS).refine(uniqueApprovals, 'A frame of a version is approved once');
 const nameSchema = z.string().trim().min(1).max(STORYBOARD_NAME_LIMIT);
 const currentVersionSchema = z.string().regex(VERSION_ID).nullable();
 
@@ -210,9 +284,11 @@ export const storyboardDocSchema: z.ZodType<StoryboardDoc> = z
     updatedAt: isoTime,
     settings: settingsSchema,
     scenes: scenesSchema,
-    versions: z.array(versionSchema).max(MAX_VERSIONS).refine(uniqueIds, 'Version ids must be unique'),
+    versions: z.array(storyboardVersionSchema).max(MAX_VERSIONS).refine(uniqueIds, 'Version ids must be unique'),
     currentVersionId: currentVersionSchema,
     notes: notesSchema,
+    // Documents written before approvals existed have none.
+    approvals: approvalsSchema.default([]),
   })
   .superRefine((doc, ctx) => {
     doc.versions.forEach((version, index) => {
@@ -230,6 +306,7 @@ export const storyboardEditSchema: z.ZodType<StoryboardEdit> = z.strictObject({
   settings: settingsSchema,
   scenes: scenesSchema,
   notes: notesSchema,
+  approvals: approvalsSchema,
 });
 
 /** The POST body of *Restore*: which version becomes the current one. */
@@ -248,10 +325,9 @@ export const newVersionSchema: z.ZodType<NewVersion> = z
     prompt: promptRecordSchema.optional(),
     costUsd: z.number().nullable(),
     seconds: z.number().min(0),
+    update: versionUpdateSchema.optional(),
   })
-  .superRefine((version, ctx) => {
-    if ((version.mode === 'update') !== (version.basedOn !== undefined)) ctx.addIssue({ code: 'custom', path: ['basedOn'], message: 'Only an update is based on a version, and it always is' });
-  });
+  .superRefine(checkUpdateFields);
 
 export const DEFAULT_STORYBOARD_SETTINGS: StoryboardSettings = {
   goal: EMPTY_GOAL,
@@ -277,6 +353,7 @@ export function newStoryboard(id: string, name: string, now: Date): StoryboardDo
     versions: [],
     currentVersionId: null,
     notes: [],
+    approvals: [],
   };
 }
 

@@ -351,12 +351,18 @@ export type { HintMove, KeyFrameHint, KeyVisual } from './key-frames/types';
 export { hintTransitions, readKeyFramesAnswer } from './key-frames/read';
 export type { KeyFramesRead } from './key-frames/read';
 export { keyFrameFaults } from './key-frames/checks';
-export { keyFramesSheet } from './key-frames/sheet';
+export { keyFramesSheet, SEEN_OPACITY } from './key-frames/sheet';
 export type { KeyFrameRow, KeyFramesSheet, KeyVisualUse } from './key-frames/sheet';
 export { assembleKeyFrames } from './key-frames/assemble';
 export type { KeyFramesAssembly } from './key-frames/assemble';
-export { KEY_FRAMES_FIXTURES } from './fixtures/key-frames';
-export type { KeyFramesFixture } from './fixtures/key-frames';
+// `frameLabels` and `ChangeKind` are taken by frame-labels.ts and the variety report: the key-frame ones are exported under these names.
+export { BOX_TOLERANCE, compareKeyFrames, FRACTION_TOLERANCE, fixedFrameFaults, frameDifferences, frameLabels as keyFrameLabels, STATE_TOLERANCE, writtenAlike } from './key-frames/compare';
+export type { ChangeKind as KeyFrameChangeKind, CompareOptions as KeyFramesCompareOptions, FixedInput, FrameChange, FrameDifference, KeyFramesComparison, KeyFramesSide, KeyVisualChange } from './key-frames/compare';
+export { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, notAppliedEntrySchema, splitUpdateAnswer, UPDATE_NOTE_SCOPES, updateNoteFaults, updateRequestFaults } from './key-frames/update';
+export type { NotAppliedNote, UpdateNote, UpdateNoteScope, UpdateRequest } from './key-frames/update';
+export { withElementTones } from './key-frames/tones';
+export { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from './fixtures/key-frames';
+export type { KeyFramesFixture, KeyFramesUpdateFixture } from './fixtures/key-frames';
 
 // Frame areas (spec v3): a picture's areas, their roles and templates, checks (areas/)
 export { AREA_LIMITS, AREA_NAME, AREA_ROLES, ARRANGEMENTS, DIAGRAMS, DIAGRAM_LINES } from './areas/types';

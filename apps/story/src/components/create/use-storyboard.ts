@@ -15,6 +15,10 @@ export interface StoryboardState {
   /** After a failed load: load again; after a failed save: send again. */
   retry(): void;
   flush(): Promise<void>;
+  /** Takes a document the server answered (a kept version, a restore): its server fields, under the local edit, as `onSaved` does. Ignored when its `updatedAt` is earlier than the local document's. */
+  adopt(server: StoryboardDoc): void;
+  /** The autosave holds an edit that is not on the server (waiting, saving, failed, refused). */
+  hasUnsaved(): boolean;
 }
 
 /** The open storyboard and its autosave. The screen never waits for the server. */
@@ -30,6 +34,17 @@ export function useStoryboard(id: string): StoryboardState {
     docRef.current = next;
     setDoc(next);
   }, []);
+
+  const adopt = useCallback(
+    (server: StoryboardDoc) => {
+      const local = docRef.current;
+      if (!local || local.id !== server.id) return;
+      // A late answer (an autosave sent before a restore or a kept version) never undoes a newer document.
+      if (Date.parse(server.updatedAt) < Date.parse(local.updatedAt)) return;
+      commit({ ...server, ...editOf(local) });
+    },
+    [commit],
+  );
 
   useEffect(() => {
     let isCurrent = true;
@@ -54,10 +69,7 @@ export function useStoryboard(id: string): StoryboardState {
     const autosave = createAutosave({
       save: (edit, options) => saveStoryboard(id, edit, options),
       onState: setSave,
-      onSaved: (server) => {
-        const local = docRef.current;
-        if (local && local.id === server.id) commit({ ...server, ...editOf(local) });
-      },
+      onSaved: (server) => adopt(server),
     });
     autosaveRef.current = autosave;
     const onBeforeUnload = (event: BeforeUnloadEvent): void => {
@@ -77,7 +89,7 @@ export function useStoryboard(id: string): StoryboardState {
       autosave.dispose();
       autosaveRef.current = null;
     };
-  }, [id, commit]);
+  }, [id, adopt]);
 
   const change = useCallback(
     (update: (edit: StoryboardEdit) => StoryboardEdit) => {
@@ -97,5 +109,7 @@ export function useStoryboard(id: string): StoryboardState {
 
   const flush = useCallback(() => autosaveRef.current?.flush() ?? Promise.resolve(), []);
 
-  return { doc, loadError, save, change, retry, flush };
+  const hasUnsaved = useCallback(() => autosaveRef.current?.hasUnsaved() ?? false, []);
+
+  return { doc, loadError, save, change, retry, flush, adopt, hasUnsaved };
 }

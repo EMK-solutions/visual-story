@@ -22,7 +22,7 @@ export async function GET(_request: NextRequest, { params }: Context) {
   }
 }
 
-/** PUT `StoryboardEdit`: replaces name, settings, scenes and notes. The current version is not here (a body with it is refused): see `/restore`. */
+/** PUT `StoryboardEdit`: replaces name, settings, scenes, notes and approvals. The current version is not here (a body with it is refused): see `/restore`. */
 export async function PUT(request: NextRequest, { params }: Context) {
   const blocked = devOnly();
   if (blocked) return blocked;

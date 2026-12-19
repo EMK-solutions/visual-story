@@ -21,7 +21,7 @@ vi.mock('@/lib/server/storyboards', () => store);
 
 const ID = 'q3-review-1a2b3c';
 const input = { schema: 1, made: 'model', format: 'v3', script: { segments: ['One.'] } };
-const edit = { name: 'N', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [] };
+const edit = { name: 'N', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], approvals: [] };
 const version = { mode: 'storyboard', input, answer: '{}', project: null, costUsd: null, seconds: 1 };
 
 const request = (body?: unknown) => new NextRequest('http://localhost/api/storyboards', { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
@@ -79,6 +79,18 @@ describe('/api/storyboards/[id]', () => {
     const response = await putOne(request(edit), ctx({ id: ID }));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ doc: { id: ID } });
+  });
+
+  it('PUT: passes approvals to the store, and refuses an edit without them', async () => {
+    const approvals = [{ versionId: 'v1', frameId: 'p1', at: '2026-12-19T10:00:00.000Z' }];
+    store.updateStoryboard.mockResolvedValueOnce({ kind: 'ok', value: { id: ID } });
+    expect((await putOne(request({ ...edit, approvals }), ctx({ id: ID }))).status).toBe(200);
+    expect(store.updateStoryboard).toHaveBeenCalledWith(ID, expect.objectContaining({ approvals }));
+    const withoutApprovals = { name: edit.name, settings: edit.settings, scenes: edit.scenes, notes: edit.notes };
+    const refused = await putOne(request(withoutApprovals), ctx({ id: ID }));
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toEqual({ error: 'The storyboard is not valid.' });
+    expect(store.updateStoryboard).toHaveBeenCalledTimes(1);
   });
 });
 

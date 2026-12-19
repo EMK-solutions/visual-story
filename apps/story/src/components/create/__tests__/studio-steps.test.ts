@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
-import { STUDIO_STEPS, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
+import { DOC_ID, storedDoc } from './fake-api';
+import { STUDIO_STEPS, isStepOpen, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
 
-const ID = 'q3-review-1a2b3c';
+const ID = DOC_ID;
 const scene = (speech: string) => ({ id: 'scene-1', title: '', shows: '', speech });
-const doc = (settings = DEFAULT_STORYBOARD_SETTINGS, scenes: ReturnType<typeof scene>[] = []) => ({ settings, scenes });
+const doc = (settings = DEFAULT_STORYBOARD_SETTINGS, scenes: ReturnType<typeof scene>[] = []) => ({ settings, scenes, versions: [], currentVersionId: null });
 
 describe('parseStudioParams', () => {
   it('defaults to no storyboard and step 1', () => {
@@ -15,8 +16,13 @@ describe('parseStudioParams', () => {
     expect(parseStudioParams({ id: ID, step: '2' })).toEqual({ id: ID, step: 2 });
   });
 
+  it('reads steps 3 and 4', () => {
+    expect(parseStudioParams({ step: '3' }).step).toBe(3);
+    expect(parseStudioParams({ step: '4' }).step).toBe(4);
+  });
+
   it('opens step 1 for any other step', () => {
-    for (const step of ['3', '4', 'x', undefined]) expect(parseStudioParams({ step }).step).toBe(1);
+    for (const step of ['5', '0', 'x', 'constructor', undefined]) expect(parseStudioParams({ step }).step).toBe(1);
   });
 
   it('uses the first value of an array', () => {
@@ -35,6 +41,7 @@ describe('studioUrl', () => {
 
   it('keeps the id and step', () => {
     expect(studioUrl(ID, 2)).toBe(`/create?id=${ID}&step=2`);
+    expect(studioUrl(ID, 4).endsWith('&step=4')).toBe(true);
   });
 });
 
@@ -58,14 +65,33 @@ describe('stepMeta', () => {
     expect(stepMeta(2, doc(undefined, [scene('One two three'), scene('Four five six seven')]))).toBe('2 scenes · 7 words');
   });
 
-  it('says the later steps come next', () => {
-    expect(stepMeta(3, doc())).toBe('Comes next');
-    expect(stepMeta(4, doc())).toBe('Comes next');
+  it('asks for words before step 3 and names its two actions after', () => {
+    expect(stepMeta(3, doc())).toBe('Add words first');
+    expect(stepMeta(3, doc(undefined, [scene('  ')]))).toBe('Add words first');
+    expect(stepMeta(3, doc(undefined, [scene('Words')]))).toBe('Storyboard or animated draft');
+  });
+
+  it('names the current version in step 4', () => {
+    expect(stepMeta(4, doc())).toBe('No versions yet');
+    expect(stepMeta(4, storedDoc())).toBe('Version 1 of 1 · Storyboard');
+    const base = storedDoc();
+    const v1 = base.versions[0] as NonNullable<(typeof base.versions)[0]>;
+    const two = storedDoc({ versions: [v1, { ...v1, id: 'v2', mode: 'animated' }] });
+    expect(stepMeta(4, two)).toBe('Version 1 of 2 · Storyboard');
+    expect(stepMeta(4, { ...two, currentVersionId: null })).toBe('2 versions');
+  });
+});
+
+describe('isStepOpen', () => {
+  it('opens steps 1 to 3 always and step 4 with a version', () => {
+    expect([1, 2, 3].map((step) => isStepOpen(step as 1 | 2 | 3, doc()))).toEqual([true, true, true]);
+    expect(isStepOpen(4, doc())).toBe(false);
+    expect(isStepOpen(4, storedDoc())).toBe(true);
   });
 });
 
 describe('STUDIO_STEPS', () => {
-  it('opens steps 1 and 2 only', () => {
-    expect(STUDIO_STEPS.map((info) => info.isOpen)).toEqual([true, true, false, false]);
+  it('names the four steps', () => {
+    expect(STUDIO_STEPS.map((info) => info.title)).toEqual(['Brief and look', 'Scenes and script', 'Create', 'Review']);
   });
 });

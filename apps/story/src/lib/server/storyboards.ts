@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promise
 import path from 'node:path';
 import { validateProject, type Project } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
+import { carriedApprovals } from '@/lib/storyboard-notes';
 import {
   MAX_VERSIONS,
   STORYBOARD_ID,
@@ -173,15 +174,15 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
 
 /**
  * Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. The next
- * document takes the edit's four fields only, so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
+ * document takes the edit's five fields only, so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
  */
 export function updateStoryboard(id: string, edit: StoryboardEdit, now: Date = new Date()): Promise<UpdateResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   return inQueue(id, async (): Promise<UpdateResult> => {
     const doc = await readDoc(id);
     if (!doc) return { kind: 'missing' };
-    const { name, settings, scenes, notes } = edit;
-    const next: StoryboardDoc = { ...doc, name, settings, scenes, notes, updatedAt: now.toISOString() };
+    const { name, settings, scenes, notes, approvals } = edit;
+    const next: StoryboardDoc = { ...doc, name, settings, scenes, notes, approvals, updatedAt: now.toISOString() };
     await writeDoc(id, next);
     return { kind: 'ok', value: next };
   });
@@ -209,7 +210,16 @@ function checkedProject(project: unknown): { ok: true; project: Project | null }
   return checked.ok ? { ok: true, project: checked.project } : { ok: false, issue: checked.issues[0] ?? 'unknown fault' };
 }
 
-/** Keeps a version's files and makes it the current one. A project that is not a story is refused before any file is written. */
+/** The approvals of the base version on the frames an update kept fixed, for the new version; none for any other version. */
+function approvalsAfter(doc: StoryboardDoc, version: NewVersion, versionId: string, now: Date): StoryboardDoc['approvals'] {
+  if (version.mode !== 'update' || version.basedOn === undefined || version.update === undefined) return doc.approvals;
+  return [...doc.approvals, ...carriedApprovals(doc.approvals, version.basedOn, versionId, version.update.fixed.frames, now)];
+}
+
+/**
+ * Keeps a version's files and makes it the current one. A project that is not a story is refused before any file is
+ * written. An update keeps its `update` record and starts with the base version's approvals on the frames that stayed fixed.
+ */
 export function addVersion(
   id: string,
   version: NewVersion,
@@ -236,8 +246,10 @@ export function addVersion(
       promptFile: version.prompt === undefined ? null : `${versionId}.prompt.json`,
       costUsd: version.costUsd,
       seconds: version.seconds,
+      ...(version.update !== undefined ? { update: version.update } : {}),
     };
-    const next: StoryboardDoc = { ...doc, versions: [...doc.versions, record], currentVersionId: versionId, updatedAt: now.toISOString() };
+    const approvals = approvalsAfter(doc, version, versionId, now);
+    const next: StoryboardDoc = { ...doc, versions: [...doc.versions, record], currentVersionId: versionId, approvals, updatedAt: now.toISOString() };
     storyboardDocSchema.parse(next);
     await writeFileAtomic(path.join(folder, record.answerFile), version.answer);
     if (record.projectFile !== null) await writeFileAtomic(path.join(folder, record.projectFile), jsonText(checked.project));

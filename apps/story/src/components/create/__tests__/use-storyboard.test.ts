@@ -26,7 +26,7 @@ describe('useStoryboard', () => {
     expect(result.current.doc?.name).toBe('Q3 review');
   });
 
-  it('shows a change at once and PUTs the four fields only, never the current version', async () => {
+  it('shows a change at once and PUTs the five fields only, never the current version', async () => {
     const api = fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }), [PUT]: () => jsonResponse({ doc: storedDoc({ name: 'Renamed' }) }) });
     const { result } = renderHook(() => useStoryboard(DOC_ID));
     await settle();
@@ -35,7 +35,7 @@ describe('useStoryboard', () => {
     expect(result.current.save).toEqual({ kind: 'waiting' });
     await wait(AUTOSAVE_DELAY_MS);
     const put = api.calls.find((call) => call.method === 'PUT');
-    expect(Object.keys(put?.body as object).sort()).toEqual(['name', 'notes', 'scenes', 'settings']);
+    expect(Object.keys(put?.body as object).sort()).toEqual(['approvals', 'name', 'notes', 'scenes', 'settings']);
     expect(result.current.save).toEqual({ kind: 'saved' });
   });
 
@@ -113,5 +113,62 @@ describe('useStoryboard', () => {
     const saved = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(saved);
     expect(saved.defaultPrevented).toBe(false);
+  });
+
+  it('adopts a server doc with a new version under a name typed before it', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }) });
+    const { result } = renderHook(() => useStoryboard(DOC_ID));
+    await settle();
+    act(() => result.current.change((edit) => ({ ...edit, name: 'Typed' })));
+    const base = storedDoc();
+    const v1 = base.versions[0] as NonNullable<(typeof base.versions)[0]>;
+    act(() => result.current.adopt(storedDoc({ versions: [v1, { ...v1, id: 'v2' }], currentVersionId: 'v2' })));
+    expect(result.current.doc?.versions.map((version) => version.id)).toEqual(['v1', 'v2']);
+    expect(result.current.doc?.currentVersionId).toBe('v2');
+    expect(result.current.doc?.name).toBe('Typed');
+  });
+
+  it('ignores a server doc older than the local one and takes a newer one', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc({ updatedAt: '2026-12-02T10:00:00.000Z' }) }) });
+    const { result } = renderHook(() => useStoryboard(DOC_ID));
+    await settle();
+    const v1 = storedDoc().versions[0] as NonNullable<ReturnType<typeof storedDoc>['versions'][0]>;
+    const two = [v1, { ...v1, id: 'v2' }];
+    act(() => result.current.adopt(storedDoc({ versions: two, currentVersionId: 'v2', updatedAt: '2026-12-01T10:00:00.000Z' })));
+    expect(result.current.doc?.versions.map((version) => version.id)).toEqual(['v1']);
+    expect(result.current.doc?.currentVersionId).toBe('v1');
+    act(() => result.current.adopt(storedDoc({ versions: two, currentVersionId: 'v2', updatedAt: '2026-12-03T10:00:00.000Z' })));
+    expect(result.current.doc?.versions.map((version) => version.id)).toEqual(['v1', 'v2']);
+    expect(result.current.doc?.currentVersionId).toBe('v2');
+  });
+
+  it('keeps a restored current version when a PUT answer sent before the restore comes late', async () => {
+    const v1 = storedDoc().versions[0] as NonNullable<ReturnType<typeof storedDoc>['versions'][0]>;
+    const two = [v1, { ...v1, id: 'v2', answerFile: 'v2.answer.json', createdAt: '2026-12-01T12:00:00.000Z' }];
+    let release: (response: Response) => void = () => undefined;
+    fakeApi({
+      [GET]: () => jsonResponse({ doc: storedDoc({ versions: two, currentVersionId: 'v2' }) }),
+      [PUT]: () => new Promise<Response>((resolve) => (release = resolve)),
+    });
+    const { result } = renderHook(() => useStoryboard(DOC_ID));
+    await settle();
+    act(() => result.current.change((edit) => ({ ...edit, name: 'Renamed' })));
+    await wait(AUTOSAVE_DELAY_MS);
+    act(() => result.current.adopt(storedDoc({ versions: two, currentVersionId: 'v1', updatedAt: '2026-12-03T10:00:00.000Z' })));
+    release(jsonResponse({ doc: storedDoc({ name: 'Renamed', versions: two, currentVersionId: 'v2', updatedAt: '2026-12-02T10:00:00.000Z' }) }));
+    await settle();
+    expect(result.current.doc?.currentVersionId).toBe('v1');
+    expect(result.current.doc?.name).toBe('Renamed');
+  });
+
+  it('knows an edit is not saved until the save is done', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }), [PUT]: () => jsonResponse({ doc: storedDoc({ name: 'Renamed' }) }) });
+    const { result } = renderHook(() => useStoryboard(DOC_ID));
+    await settle();
+    expect(result.current.hasUnsaved()).toBe(false);
+    act(() => result.current.change((edit) => ({ ...edit, name: 'Renamed' })));
+    expect(result.current.hasUnsaved()).toBe(true);
+    await wait(AUTOSAVE_DELAY_MS);
+    expect(result.current.hasUnsaved()).toBe(false);
   });
 });

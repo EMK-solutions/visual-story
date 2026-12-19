@@ -9,15 +9,21 @@ export interface KeyFramesCheck {
   faults: string[];
 }
 
-/** Parsed (`parseAnswer`), the author's scenes kept (a fault there stops before assembly), `assembleKeyFrames`, then `iconFaults`. */
-export function checkKeyFramesAnswer(
-  text: string,
-  segments: readonly FreeSegment[],
-  id: string,
-  options: { scenes?: readonly SceneNote[]; isKnownIcon?: (icon: string) => boolean; font?: FontId } = {},
-): KeyFramesCheck {
+export interface KeyFramesCheckOptions {
+  scenes?: readonly SceneNote[];
+  isKnownIcon?: (icon: string) => boolean;
+  font?: FontId;
+}
+
+/** Parsed (`parseAnswer`), then `checkKeyFramesValue`. */
+export function checkKeyFramesAnswer(text: string, segments: readonly FreeSegment[], id: string, options: KeyFramesCheckOptions = {}): KeyFramesCheck {
   const answer = parseAnswer(text);
   if (answer === null) return { project: null, sheet: null, faults: ['The answer is not valid JSON.'] };
+  return checkKeyFramesValue(answer, segments, id, options);
+}
+
+/** An answer already parsed: the author's scenes kept (a fault there stops before assembly), `assembleKeyFrames`, then `iconFaults`. */
+export function checkKeyFramesValue(answer: unknown, segments: readonly FreeSegment[], id: string, options: KeyFramesCheckOptions = {}): KeyFramesCheck {
   const sceneFaults = answerSceneFaults(answer, options.scenes);
   if (sceneFaults.length > 0) return { project: null, sheet: null, faults: sceneFaults };
   const { project, sheet, faults } = assembleKeyFrames(answer, segments, id, options.font === undefined ? {} : { font: options.font });

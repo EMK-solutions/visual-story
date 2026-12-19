@@ -1,0 +1,126 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createElement, useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import { ReviewStep } from '../ReviewStep';
+import type { ReviewActions } from '../review-actions';
+import { DOC_ID, fakeApi, jsonResponse, type FakeCall } from './fake-api';
+import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, updateVersion } from './parcel-versions';
+
+const V2 = updateVersion();
+const V3: StoryboardVersion = { ...PARCEL_V1, id: 'v3', mode: 'animated', createdAt: '2026-12-03T11:00:00.000Z', answerFile: 'v3.answer.json', projectFile: 'v3.project.json' };
+const V4: StoryboardVersion = { ...PARCEL_V1, id: 'v4', createdAt: '2026-12-04T11:00:00.000Z', answerFile: 'v4.answer.json', projectFile: 'v4.project.json' };
+const VERSION_URL = (id: string) => `GET /api/storyboards/${DOC_ID}/versions/${id}`;
+const routes = {
+  [VERSION_URL('v1')]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+  [VERSION_URL('v2')]: () => jsonResponse({ version: V2, answer: UPDATE_ANSWER, project: UPDATE_PROJECT }),
+  [VERSION_URL('v4')]: () => jsonResponse({ version: V4, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+};
+
+const actions: ReviewActions = {
+  notes: PARCEL_NOTES,
+  approvals: PARCEL_APPROVALS,
+  scenes: PARCEL_SCENES,
+  setNote: vi.fn(),
+  setApproved: vi.fn(),
+  run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
+  restore: vi.fn(),
+};
+
+function Harness({ versions, initial }: { versions: StoryboardVersion[]; initial: string }) {
+  const [versionId, setVersionId] = useState(initial);
+  return createElement(ReviewStep, { storyboardId: DOC_ID, versions, currentVersionId: 'v2', versionId, onView: setVersionId, outcome: null, onHideOutcome: () => {}, actions });
+}
+
+let calls: FakeCall[] = [];
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  calls = fakeApi(routes).calls;
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+async function show(versions: StoryboardVersion[] = [PARCEL_V1, V2, V3], initial = 'v2') {
+  render(createElement(Harness, { versions, initial }));
+  await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' }, { timeout: 5000 });
+  return userEvent.setup();
+}
+const compareButton = () => screen.getByRole('button', { name: 'Compare' });
+const comparedRows = async () => within(await screen.findByRole('list', { name: 'Compared key frames' }, { timeout: 5000 })).getAllByRole('listitem').filter((item) => item.hasAttribute('data-change'));
+
+describe('Compare', () => {
+  it('shows the shown version beside the one it was made from, frame by frame', async () => {
+    const user = await show();
+    expect(compareButton().hasAttribute('disabled')).toBe(false);
+    await user.click(compareButton());
+    expect(compareButton().getAttribute('aria-pressed')).toBe('true');
+    const section = screen.getByRole('region', { name: 'Compare' });
+    expect((within(section).getByLabelText('Compare with') as HTMLSelectElement).value).toBe('v1');
+    const rows = await comparedRows();
+    expect(rows.map((row) => row.getAttribute('data-change'))).toEqual(['same', 'same', 'changed', 'same']);
+    expect(within(section).getByText('v1 · Storyboard')).toBeTruthy();
+    expect(within(section).getByText('v2 · Update of v1 (shown)')).toBeTruthy();
+    expect(within(section).getByText('1 of 4 key frames changed')).toBeTruthy();
+    const changed = rows[2] as HTMLElement;
+    expect(within(changed).getByRole('img', { name: 'Before: Frame 2.1 To the door' })).toBeTruthy();
+    expect(within(changed).getByRole('img', { name: 'After: Frame 2.1 To the door' })).toBeTruthy();
+    expect(within(changed).getByText('Changed')).toBeTruthy();
+    expect(within(changed).getByText('"truck" is new here')).toBeTruthy();
+    for (const row of rows) expect(within(row).getAllByRole('img')).toHaveLength(2);
+  });
+
+  it('hides the board, its controls, notes and Update while comparing, and brings them back', async () => {
+    const user = await show();
+    await user.click(compareButton());
+    await comparedRows();
+    for (const name of ['Sheet', 'Grid', 'Rough play', 'Update storyboard', 'Note']) expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Notes of this update' })).toBeNull();
+    await user.click(compareButton());
+    expect(await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Update storyboard' })).toBeTruthy();
+  });
+
+  it('reloads when another version is chosen', async () => {
+    const user = await show([PARCEL_V1, V2, V3, V4]);
+    await user.click(compareButton());
+    await comparedRows();
+    const select = screen.getByLabelText('Compare with') as HTMLSelectElement;
+    expect([...select.options].map((option) => option.value)).toEqual(['v4', 'v1']);
+    await user.selectOptions(select, 'v4');
+    expect(await screen.findByText('v4 · Storyboard')).toBeTruthy();
+    expect(calls.some((call) => call.path.endsWith('/versions/v4'))).toBe(true);
+    expect(await comparedRows()).toHaveLength(4);
+  });
+
+  it('is disabled when there is no other storyboard version', async () => {
+    await show([PARCEL_V1, V3], 'v1');
+    expect(compareButton().hasAttribute('disabled')).toBe(true);
+  });
+
+  it('turns off when another version is shown', async () => {
+    const user = await show();
+    await user.click(compareButton());
+    await comparedRows();
+    await user.selectOptions(screen.getByLabelText('Version'), 'v1');
+    expect(await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
+    expect(compareButton().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('only reads: every request is a GET', async () => {
+    const user = await show([PARCEL_V1, V2, V3, V4]);
+    await user.click(compareButton());
+    await comparedRows();
+    await user.selectOptions(screen.getByLabelText('Compare with'), 'v4');
+    await comparedRows();
+    await user.click(compareButton());
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.every((call) => call.method === 'GET')).toBe(true);
+  });
+});
