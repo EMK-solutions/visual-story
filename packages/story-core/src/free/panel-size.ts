@@ -1,4 +1,5 @@
-import type { Size } from '../verbs/arrange';
+import type { Element, ElementState } from '../types';
+import type { Box, Size } from '../verbs/arrange';
 import { PANEL_TYPES, type AxisRule, type PanelType } from './panel-types';
 
 /**
@@ -87,3 +88,114 @@ export function panelPlan(type: PanelType, sizing: PanelSizing | undefined, unit
     hugged,
   };
 }
+
+/** An axis counts as stretched when the paper is longer than the units at their scale by more than this share of it. */
+const STRETCH_TOLERANCE = 1e-9;
+/** Kinds that take room on both axes of a stretched panel: paper, shapes and lanes. */
+const GROWING_KINDS: ReadonlySet<string> = new Set(['plate', 'group', 'shape', 'lane']);
+
+/** Can this child take room on this axis of a stretched panel (D4)? A body on both, any other text on its width, paper, shapes and lanes on both. */
+export function stretchAxes(element: Element): { width: boolean; height: boolean } {
+  const { content } = element;
+  if (content.kind === 'text') return { width: true, height: content.style === 'body' };
+  const grows = GROWING_KINDS.has(content.kind);
+  return { width: grows, height: grows };
+}
+
+/** Where an edge `e` of an axis of length `length` lies: 0 in its first third (an edge at exactly a third included), 1 in its last, 0.5 between. */
+const thirdOf = (edge: number, length: number): number => (edge <= length / 3 ? 0 : edge >= (length * 2) / 3 ? 1 : 0.5);
+
+/** The share of the extra length an edge-to-edge span gets under `map`: a(end) − a(start), a = 0, 0.5 or 1 by third. */
+export function spanGain(start: number, end: number, length: number): number {
+  return thirdOf(end, length) - thirdOf(start, length);
+}
+
+interface AxisMap {
+  /** Units of the axis, the paper's length, the scale of the units in the paper. */
+  length: number;
+  paper: number;
+  scale: number;
+  /** Every coordinate maps to the middle: no child can take room on this axis. */
+  centred: boolean;
+}
+
+/** A coordinate of the units, mapped to the paper by the side it is near (D4). */
+function mapped(edge: number, axis: AxisMap): number {
+  const { length, paper, scale } = axis;
+  const third = axis.centred ? 0.5 : thirdOf(edge, length);
+  if (third === 0) return edge * scale;
+  if (third === 1) return paper - (length - edge) * scale;
+  return paper / 2 + (edge - length / 2) * scale;
+}
+
+/** One axis of a child's place: its start and length, as fractions of the paper. */
+function spreadSpan(start: number, size: number, grows: boolean, axis: AxisMap): { start: number; size: number } {
+  const from = start * axis.length;
+  const to = (start + size) * axis.length;
+  if (grows && !axis.centred) {
+    const first = mapped(from, axis);
+    return { start: first / axis.paper, size: (mapped(to, axis) - first) / axis.paper };
+  }
+  const length = (to - from) * axis.scale;
+  const centre = mapped((from + to) / 2, axis);
+  return { start: (centre - length / 2) / axis.paper, size: length / axis.paper };
+}
+
+/** Children's fractions of `units` → fractions of a paper of size `paper` (D4). An axis that is not stretched keeps its fractions as written. */
+export function spreadPlaces(children: ReadonlyArray<{ element: Element; place: Box }>, units: Size, paper: Size): Map<string, Box> {
+  const scale = Math.min(paper.width / units.width, paper.height / units.height);
+  const isStretched = (key: 'width' | 'height') => paper[key] - units[key] * scale > STRETCH_TOLERANCE * paper[key];
+  const axisOf = (key: 'width' | 'height'): AxisMap | null =>
+    isStretched(key) ? { length: units[key], paper: paper[key], scale, centred: !children.some(({ element }) => stretchAxes(element)[key]) } : null;
+  const across = axisOf('width');
+  const down = axisOf('height');
+  const out = new Map<string, Box>();
+  for (const { element, place } of children) {
+    const grows = stretchAxes(element);
+    const x = across ? spreadSpan(place.x, place.width, grows.width, across) : { start: place.x, size: place.width };
+    const y = down ? spreadSpan(place.y, place.height, grows.height, down) : { start: place.y, size: place.height };
+    out.set(element.id, { x: x.start, y: y.start, width: x.size, height: y.size });
+  }
+  return out;
+}
+
+/** A state with a box; a written state may be anything, `null` included. */
+const hasBox = (state: ElementState | null | undefined): state is ElementState & Box =>
+  typeof state === 'object' && state !== null && [state.x, state.y].every((value) => typeof value === 'number') && [state.width, state.height].every((value) => typeof value === 'number' && value > 0);
+
+/**
+ * The places of the children of every panel whose box has another shape than its units (D4), in element order (a panel
+ * before its children), a nested panel by its world shape. `places`: the children's fractions of their panel's units;
+ * `units`: each panel's; `skip`: panels with places of their own (the compact look). Panels of their units' shape are left out.
+ */
+export function spreadChildren(states: Readonly<Record<string, ElementState>>, places: ReadonlyMap<string, Box>, units: ReadonlyMap<string, Size>, elements: readonly Element[], skip: ReadonlySet<string>): Map<string, Box> {
+  const out = new Map<string, Box>();
+  const worlds = new Map<string, Size>();
+  const childrenOf = new Map<string, Element[]>();
+  for (const element of elements) if (element.parentId !== undefined && places.has(element.id)) childrenOf.set(element.parentId, [...(childrenOf.get(element.parentId) ?? []), element]);
+  for (const element of elements) {
+    const own = units.get(element.id);
+    const world = worldSize(element, states, worlds, out, places);
+    if (world === undefined) continue;
+    worlds.set(element.id, world);
+    const children = childrenOf.get(element.id);
+    if (own === undefined || children === undefined || skip.has(element.id)) continue;
+    const spread = spreadPlaces(children.map((child) => ({ element: child, place: places.get(child.id) as Box })), own, world);
+    const changed = children.some((child) => !sameBox(spread.get(child.id), places.get(child.id)));
+    if (changed) for (const [id, box] of spread) out.set(id, box);
+  }
+  return out;
+}
+
+/** The size of an element in the world: its own box at the top, its place in its parent's world size below. */
+function worldSize(element: Element, states: Readonly<Record<string, ElementState>>, worlds: ReadonlyMap<string, Size>, spread: ReadonlyMap<string, Box>, places: ReadonlyMap<string, Box>): Size | undefined {
+  if (element.parentId === undefined) {
+    const state = states[element.id];
+    return hasBox(state) ? { width: state.width, height: state.height } : undefined;
+  }
+  const parent = worlds.get(element.parentId);
+  const place = spread.get(element.id) ?? places.get(element.id);
+  return parent && place ? { width: place.width * parent.width, height: place.height * parent.height } : undefined;
+}
+
+const sameBox = (a: Box | undefined, b: Box | undefined): boolean => a !== undefined && b !== undefined && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;

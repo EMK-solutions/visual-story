@@ -109,7 +109,7 @@ export function capFaults(found: readonly string[]): string[] {
  * Plain-English faults of an assembled project, one line each, most important first, at most `MAX_FAULTS`.
  * `compact`: the panels each picture draws in the compact look (F7), for the design checks. `measurer`: what the design
  * and still checks measure texts with, in the project's font (the estimate by default). `scope`: `stills` leaves out the
- * motion and silence faults (`story` by default: every check).
+ * motion and silence faults (`story` by default: every check). `panels`: the panels of the answer, which the shape check skips (TM P8.3).
  */
 export function freeFaults(
   project: Project,
@@ -118,8 +118,9 @@ export function freeFaults(
   compact: CompactPanels = new Map(),
   measurer: TextMeasurer = estimateMeasurer,
   scope: FaultScope = 'story',
+  panels: ReadonlySet<string> = new Set(),
 ): string[] {
-  const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project, compact, measurer), ...stillFaults(project, measurer), ...areaFaults(project)];
+  const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project, compact, measurer, panels), ...stillFaults(project, measurer), ...areaFaults(project)];
   const moves = scope === 'story' ? [...motionFaults(project, choreographed), ...silenceFaults(project)] : [];
   return capFaults([...stills, ...moves]);
 }

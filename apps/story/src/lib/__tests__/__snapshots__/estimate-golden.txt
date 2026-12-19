@@ -416,7 +416,7 @@ gallery/use-cases/c05-quarterly-kpis/v3-sol-gpt-6.2-sol.project.json childLayout
 gallery/use-cases/c05-quarterly-kpis/v3-sol-gpt-6.2-sol.project.json compositeLayout 6dae235169df87f3
 gallery/use-cases/c05-quarterly-kpis/v3-sol-gpt-6.2-sol.project.json measureStat bdafaf58f3cdc283
 gallery/use-cases/c05-quarterly-kpis/v3-sol-gpt-6.2-sol.project.json naturalSize 403411ffefb8a68e
-gallery/use-cases/c05-quarterly-kpis/v3-sol-gpt-6.2-sol.project.json statFit b3a8a99554548479
+gallery/use-cases/c05-quarterly-kpis/v3-sol-gpt-6.2-sol.project.json statFit 230507a4c7fbbd6c
 gallery/use-cases/c05-quarterly-kpis/v3-sol-gpt-6.2-sol.project.json withChildren efbf13c0a2dab153
 gallery/use-cases/kl2-06-columns-now-next-later/free-first-gpt-6.2-sol.project.json childLayout d522072fee11d452
 gallery/use-cases/kl2-06-columns-now-next-later/free-first-gpt-6.2-sol.project.json compositeLayout 1469efc32a58e7cc

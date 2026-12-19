@@ -513,7 +513,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `chore(story): panel types in the stored v3 answers (TM P8.2)`
 - Parallel: no
 
-### [ ] P8.3 Children keep their shape; the shape check skips panels
+### [x] P8.3 Children keep their shape; the shape check skips panels
 
 - Files:
   - `packages/story-core/src/free/panel-size.ts` (change): `stretchAxes`, `spanGain`, `spreadPlaces` (D4, with the "no child can grow: centred" rule).

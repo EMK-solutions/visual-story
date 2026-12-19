@@ -12,6 +12,7 @@ import { withChildren } from '../verbs/children';
 import { arranged, readArrange, type KnownSizes } from './arrange';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { expandPanels } from './panel';
+import { spreadChildren } from './panel-size';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
 import { helperElements, readHelpers, withHelpers } from './moves';
@@ -39,6 +40,8 @@ export interface ExpandedScene {
   choreographed?: string[];
   /** The panels each picture (step pictures included, by snapshot id) draws in the compact look (F7). */
   compact?: Record<string, string[]>;
+  /** The ids of the scene's panels (TM P8.3): the shape check skips them, their children keep their size (D4). */
+  panels?: string[];
 }
 
 /** The compact panels of an expanded scene as the design checks read them. */
@@ -72,17 +75,21 @@ function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: 
 
 /**
  * Panel children in their places wherever their panel is: fields the model wrote for a child (opacity, value, draw) stay.
+ * A panel whose box has another shape than its units keeps its children's sizes (`spreadChildren`, D4).
  * The children of a compact panel (F7) take their compact places; the ones it hides wait unseen at their own. A label
  * whose words do not fit its place shrinks, down to 70% of it but never below 56 as seen at `seenScale`, its key frame's
  * (`shrunkLabels`, TM P6.4, P6.fix, P6.fix2).
  */
-function placed(states: Record<string, ElementState>, places: ReadonlyMap<string, Box>, elements: readonly Element[], options: { compact?: ReadonlySet<string>; measuring: Measuring; seenScale: number }): Record<string, ElementState> {
+function placed(states: Record<string, ElementState>, panels: { places: ReadonlyMap<string, Box>; sizes: KnownSizes }, elements: readonly Element[], options: { compact?: ReadonlySet<string>; measuring: Measuring; seenScale: number }): Record<string, ElementState> {
   const { compact = new Set<string>(), measuring, seenScale } = options;
+  const { places } = panels;
   const next = { ...states };
   const ids = new Set<string>();
   const compactLook = compact.size === 0 ? null : compactChildren(compact, elements, measuring);
+  // D4 (TM P8.3): a panel whose box has another shape than its units never stretches its children.
+  const spread = spreadChildren(states, places, panels.sizes, elements, compact);
   for (const element of elements) {
-    const place = compactLook?.places.get(element.id) ?? places.get(element.id);
+    const place = compactLook?.places.get(element.id) ?? spread.get(element.id) ?? places.get(element.id);
     if (!place || element.parentId === undefined || !next[element.parentId]) continue;
     const isHidden = compactLook?.hidden.has(element.id) ?? false;
     next[element.id] = { ...next[element.id], ...place, opacity: isHidden ? 0 : (next[element.id]?.opacity ?? 1) };
@@ -166,7 +173,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const { seenScale } = chain;
   const base = (shown?: ReadonlySet<string>): Record<string, ElementState> => (area ? { ...states, ...withExplicitBoxes(states, area.boxes(shown)) } : states);
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
-    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring)), places, elements, { ...(area ? { compact: area.compact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
+    ...withChildren(elements, placed(withHelpers(helpers, states, arranged(base(shown), specs, elements, shown, sizes, measuring)), { places, sizes }, elements, { ...(area ? { compact: area.compact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
     ...area?.drawn.states,
   });
   const whole = picture();
@@ -267,5 +274,5 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring; r
   const index: PictureIndex = { pictureOf: new Map([...done.values()].flatMap((one) => one.pictures.map((picture) => [String(picture.id), one.picture] as const))), beforeOf };
   const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], frame: DEMO_FRAME, anchoredIn: anchoredIn(index), keptAcross: keptAcross(index) });
   const compact = Object.fromEntries([...done.values()].flatMap((one) => (one.picture && one.picture.compact.size > 0 ? one.pictures.map((picture) => [String(picture.id), [...(one.picture?.compact ?? [])]]) : [])));
-  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}) };
+  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}), panels: [...expanded.sizes.keys()] };
 }

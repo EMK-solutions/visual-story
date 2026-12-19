@@ -161,7 +161,7 @@ function spaceFaults(name: string, seen: Seen[], width: number, height: number):
 const AREA_BACKDROP = /--area(-\d+)?$/;
 const isAreaBackdrop = (element: Element): boolean => element.content.kind === 'plate' && AREA_BACKDROP.test(element.id);
 
-/** `compact`: panels compact in either picture, whose change of shape is the compact look's (F7). */
+/** `compact`: panels compact in either picture, whose change of shape is the compact look's (F7), and every panel (D4). */
 function shapeFaults(name: string, before: Seen[], now: Seen[], compact: ReadonlySet<string>): string[] {
   const earlier = new Map(before.map((item) => [item.element.id, item.box]));
   return now.flatMap(({ element, box }) => {
@@ -176,9 +176,10 @@ function shapeFaults(name: string, before: Seen[], now: Seen[], compact: Readonl
 /**
  * The design faults of the key pictures, in story order of the snapshots. `compact`: the panels each picture draws
  * in the compact look (F7); their icons have a limit of their own, and going compact or back is no change of shape.
- * `measurer`: what measures the width a text needs, in the project's font (the estimate by default).
+ * `measurer`: what measures the width a text needs, in the project's font (the estimate by default). `panels`: the
+ * panels of the answer, never checked for their shape: their children keep their size whatever the panel's shape (TM P8.3, D4).
  */
-export function designFaults(project: Project, compact: CompactPanels = new Map(), measurer: TextMeasurer = estimateMeasurer): string[] {
+export function designFaults(project: Project, compact: CompactPanels = new Map(), measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NONE): string[] {
   const { frame } = project;
   const measuring = measuringFor(project.theme, measurer);
   const keys = project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
@@ -188,7 +189,7 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     const name = `Picture "${snapshot.title || snapshot.id}"`;
     const seen = seenElements(project, snapshot);
     const compactNow = compact.get(snapshot.id) ?? NONE;
-    const shapeExempt = new Set([...compactBefore, ...compactNow]);
+    const shapeExempt = new Set([...compactBefore, ...compactNow, ...panels]);
     const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), compactNow), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen, shapeExempt)];
     before = seen;
     compactBefore = compactNow;
