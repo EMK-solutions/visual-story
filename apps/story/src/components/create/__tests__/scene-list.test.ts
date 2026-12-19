@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { scenesFromScript } from '@/lib/storyboard-scenes';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
-import { addScene, canAddScene, duplicateScene, formatDuration, moveScene, removeScene, updateScene } from '../scene-list';
+import { addScene, canAddScene, duplicateScene, fitScenes, formatDuration, moveScene, removeScene, updateScene } from '../scene-list';
 
 const scene = (id: string, title = '', speech = ''): StoryboardScene => ({ id, title, shows: '', speech });
 const three = () => [scene('scene-a', 'One'), scene('scene-b', 'Two'), scene('scene-c', 'Three')];
@@ -59,5 +62,43 @@ describe('scene list changes', () => {
     expect(formatDuration(37.6)).toBe('~38 s');
     expect(formatDuration(86)).toBe('~1:26');
     expect(formatDuration(600)).toBe('~10:00');
+  });
+});
+
+describe('fitScenes', () => {
+  it('passes scenes within the limits unchanged', () => {
+    const input = three();
+    expect(fitScenes(input)).toEqual({ scenes: input, notices: [], problems: [] });
+  });
+
+  it('refuses 41 scenes', () => {
+    const many = Array.from({ length: 41 }, (_, index) => scene(`scene-${index}`, 'S'));
+    const { problems } = fitScenes(many);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('41');
+  });
+
+  it('refuses speech and what-it-shows over their limits, and keeps the words', () => {
+    const long = [{ ...scene('scene-a', 'Plan'), speech: 'x'.repeat(20001), shows: 'y'.repeat(3001) }];
+    const fitted = fitScenes(long);
+    expect(fitted.problems).toHaveLength(2);
+    expect(fitted.problems[0]).toContain('Scene 1');
+    expect(fitted.problems[0]).toContain('20000');
+    expect(fitted.problems[1]).toContain('3000');
+    expect(fitted.scenes).toEqual(long);
+  });
+
+  it('cuts a 250-character title to 200 with an ellipsis and says so', () => {
+    const fitted = fitScenes([scene('scene-a', 't'.repeat(250))]);
+    expect(fitted.scenes[0].title).toHaveLength(200);
+    expect(fitted.scenes[0].title.endsWith('…')).toBe(true);
+    expect(fitted.notices).toEqual(['The title of scene 1 was shortened to 200 characters.']);
+    expect(fitted.problems).toEqual([]);
+  });
+
+  it('accepts the business scenes file as it is', () => {
+    const text = readFileSync(path.join(process.cwd(), 'gallery', 'business', 'monthly-planning-board', 'words.scenes.md'), 'utf8');
+    const scenes = scenesFromScript(text);
+    expect(fitScenes(scenes)).toEqual({ scenes, notices: [], problems: [] });
   });
 });

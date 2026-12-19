@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { json } from '@/components/lab/lab-api';
 import { PACE_IDS, STYLE_IDS, type GuidePreset, type PacePresetId, type StylePresetId } from '@/lib/guide-presets';
+import { EXAMPLE_ID, type StoryboardExample, type StoryboardExampleText } from '@/lib/storyboard-examples';
 import { storyboardDocSchema, type StoryboardDoc, type StoryboardEdit, type StoryboardSummary } from '@/lib/storyboard-doc';
 
 /** Browser calls of the Storyboard studio to `/api/storyboards`. */
@@ -98,4 +99,20 @@ export async function saveStoryboard(id: string, edit: StoryboardEdit, options: 
   } catch {
     return { kind: 'failed', message: NOT_READ_BACK };
   }
+}
+
+const exampleSchema = z.object({ id: z.string().regex(EXAMPLE_ID), title: z.string(), hasScenes: z.boolean() });
+const examplesSchema = z.object({ examples: z.array(exampleSchema) });
+const exampleTextSchema = z.object({ example: exampleSchema.extend({ text: z.string() }) });
+
+export async function listExamples(): Promise<StoryboardExample[]> {
+  const answer = examplesSchema.safeParse(await json<unknown>(await fetch('/api/storyboard-examples', { cache: 'no-store' })));
+  if (!answer.success) throw new Error('The examples could not be read.');
+  return answer.data.examples;
+}
+
+export async function readExample(id: string): Promise<StoryboardExampleText> {
+  const answer = exampleTextSchema.safeParse(await json<unknown>(await fetch(`/api/storyboard-examples/${encodeURIComponent(id)}`, { cache: 'no-store' })));
+  if (!answer.success) throw new Error('The example could not be read.');
+  return answer.data.example;
 }

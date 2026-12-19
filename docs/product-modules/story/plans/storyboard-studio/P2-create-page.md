@@ -414,7 +414,7 @@ Routes (`devOnly()` first; errors `{ error }` with fixed sentences, never an err
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass. By hand: step 2 with three scenes, reorder by keys and buttons, reload keeps the order (the file's `scenes` in the new order).
 - Parallel: no
 
-### [ ] P2.4 Paste, copy as text, and examples
+### [x] P2.4 Paste, copy as text, and examples
 
 - Files:
   - `apps/story/src/components/create/scene-list.ts` (change): `fitScenes` (Design § Limits).

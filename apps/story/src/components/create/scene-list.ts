@@ -47,3 +47,33 @@ export function formatDuration(seconds: number): string {
   const minutes = Math.floor(rounded / SECONDS_PER_MINUTE);
   return `~${minutes}:${String(rounded % SECONDS_PER_MINUTE).padStart(2, '0')}`;
 }
+
+export interface FittedScenes {
+  scenes: StoryboardScene[];
+  /** Said after a successful import. */
+  notices: string[];
+  /** Any problem refuses the import: words are never cut. */
+  problems: string[];
+}
+
+const TITLE_CUT_MARK = '…';
+
+/** Checks imported scenes against the document's limits; only a too-long title is shortened. */
+export function fitScenes(scenes: readonly StoryboardScene[]): FittedScenes {
+  const notices: string[] = [];
+  const problems: string[] = [];
+  if (scenes.length > SCENE_LIMITS.scenes) problems.push(`The script has ${scenes.length} scenes; a storyboard holds at most ${SCENE_LIMITS.scenes}.`);
+  const fitted = scenes.map((scene, index) => {
+    const n = index + 1;
+    if (scene.speech.length > SCENE_LIMITS.speech) {
+      problems.push(`Scene ${n} ("${scene.title}") has ${scene.speech.length} characters of speech; at most ${SCENE_LIMITS.speech}.`);
+    }
+    if (scene.shows.length > SCENE_LIMITS.shows) {
+      problems.push(`Scene ${n} ("${scene.title}") has ${scene.shows.length} characters in what it shows; at most ${SCENE_LIMITS.shows}.`);
+    }
+    if (scene.title.length <= SCENE_LIMITS.title) return scene;
+    notices.push(`The title of scene ${n} was shortened to ${SCENE_LIMITS.title} characters.`);
+    return { ...scene, title: scene.title.slice(0, SCENE_LIMITS.title - 1) + TITLE_CUT_MARK };
+  });
+  return { scenes: fitted, notices, problems };
+}

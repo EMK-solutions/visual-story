@@ -3,8 +3,11 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
 import { newSceneId } from '@/lib/storyboard-scenes';
+import { CopyScript } from './CopyScript';
+import { ExamplePicker } from './ExamplePicker';
 import { SceneCard } from './SceneCard';
 import { SceneTotals } from './SceneTotals';
+import { ScriptImport } from './ScriptImport';
 import { addScene, canAddScene, duplicateScene, moveScene, removeScene, updateScene } from './scene-list';
 
 export type ScenesUpdate = (change: (scenes: StoryboardScene[]) => StoryboardScene[]) => void;
@@ -24,12 +27,13 @@ const nextId = (scenes: readonly StoryboardScene[]): string => newSceneId(new Se
 const labelOf = (scene: StoryboardScene, index: number): string => (scene.title.trim() === '' ? `Scene ${index + 1}` : scene.title);
 const hasWords = (scene: StoryboardScene): boolean => scene.shows.trim() !== '' || scene.speech.trim() !== '';
 
-export function ScenesStep({ scenes, update }: ScenesStepProps) {
+export function ScenesStep({ scenes, update, name, rename }: ScenesStepProps) {
   const root = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const target = useRef<FocusTarget | null>(null);
   const [focusTick, setFocusTick] = useState(0);
   const [announcement, setAnnouncement] = useState('');
+  const [notices, setNotices] = useState<string[]>([]);
   const canAdd = canAddScene(scenes);
 
   const focusAfterRender = (next: FocusTarget) => {
@@ -93,12 +97,22 @@ export function ScenesStep({ scenes, update }: ScenesStepProps) {
           onDelete={() => remove(index)}
         />
       ))}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-start gap-2">
         <button ref={addButton} type="button" disabled={!canAdd} onClick={add} className="rounded-md border border-slate-300 px-3 py-1 text-sm disabled:opacity-40">
           Add scene
         </button>
+        <ScriptImport scenes={scenes} update={update} onNotices={setNotices} />
+        <CopyScript scenes={scenes} />
+        <ExamplePicker scenes={scenes} update={update} name={name} rename={rename} onNotices={setNotices} />
         {canAdd ? null : <p className="text-xs text-slate-500">{`A storyboard holds at most ${SCENE_LIMITS.scenes} scenes.`}</p>}
       </div>
+      {notices.length > 0 ? (
+        <ul className="list-disc pl-5 text-xs text-slate-600">
+          {notices.map((notice) => (
+            <li key={notice}>{notice}</li>
+          ))}
+        </ul>
+      ) : null}
       <p aria-live="polite" className="text-xs text-slate-500">
         {announcement}
       </p>

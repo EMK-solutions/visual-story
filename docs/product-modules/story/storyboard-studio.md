@@ -55,6 +55,8 @@ A storyboard is a document of its own (ADR-010), not a project: projects are mad
 | `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one |
 | `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
 | `GET /api/storyboard-presets` | Style and pace presets with the text of their guide part |
+| `GET /api/storyboard-examples` | The examples of *Start from an example* (id, title, whether they have scenes) |
+| `GET /api/storyboard-examples/<id>` | One example with its script text |
 
 ## User experience
 
@@ -109,8 +111,8 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 - Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, and move up or down (buttons, or Alt+↑ / Alt+↓ in a card). Typing stops at the limits: 40 scenes; title 200, what it shows 3000, speech 20 000 characters.
 - Each card shows its words, about how long it takes (150 words a minute) and its speech segments as the engine cuts them.
-- *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way.
-- *Start from an example* fills the step from a story of the business set.
+- *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way (*Open a file*). A pasted or opened script, or an example, that breaks a limit is refused with the reason: nothing is cut, except a title that is too long, which is shortened with a notice.
+- *Start from an example* fills the step from a story of the business set. Only *Monthly review and planning board* comes with scenes; the others open as one scene. An untitled storyboard takes the example's title as its name.
 - Above 360 words a note says that a generated voice takes at most that much.
 
 ### Step 3 · Create
@@ -221,7 +223,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 |----|-------------|----------|--------|
 | FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `Done` |
 | FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `Done` |
-| FR-SB-003 | Scene cards with import and export of the script format | Must | `ToDo` |
+| FR-SB-003 | Scene cards with import and export of the script format | Must | `Done` |
 | FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `ToDo` |
 | FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `ToDo` |
 | FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `ToDo` |
@@ -236,6 +238,7 @@ Filled in as the phases land.
 | Route / URL | `apps/story/src/app/create/`, `apps/story/src/components/create/` → `http://localhost:3001/create` |
 | Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
+| Examples | `apps/story/src/lib/storyboard-examples.ts`, `lib/server/storyboard-examples.ts`, `app/api/storyboard-examples/` (P2) |
 | Key-frames mode | `packages/story-core/src/key-frames/`, `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
 
 ## Dependencies
