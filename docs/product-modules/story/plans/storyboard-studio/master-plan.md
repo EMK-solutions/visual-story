@@ -138,7 +138,7 @@ Steps:
 
 ### P3 — Key-frames mode in the engine and the route
 
-- Status: in review
+- Status: done (#81)
 - Phase file: `P3-key-frames-mode.md`
 - Delivery: branch `feat/storyboard-studio-p3`, PR "feat(story): key frames first, engine and route (SB P3)". Independent of P2 (no shared files): may run in parallel, own worktree `../VisualStory-sb-key-frames`
 - Detail: needed · Review: opus · Implementer: opus
@@ -154,17 +154,19 @@ Steps:
 
 ### P4 — Storyboard view and create actions
 
-- Status: todo
+- Status: in review
 - Phase file: `P4-storyboard-view.md`
 - Delivery: branch `feat/storyboard-studio-p4`, PR "feat(story): storyboard view (SB P4)"; after P2 and P3
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P4.1 Step 3: *Create storyboard* and *Create animated draft* with estimates and progress per scene; the animated draft goes through `v3-agent` with the doc's settings and opens in the player
-- P4.2 Storyboard sheet: rows (picture | words | hint) by scene, grid toggle, key-visuals strip (reuse `StoryboardFrame`, `StoryboardSheet`, judge-still rendering)
-- P4.3 *Rough play* of the assembled project in the existing `Player`/`Stage`
-- P4.4 Preview in the browser pane; component tests
+- P4.1 Estimates and the studio's calls: estimate module and read-only route `GET /api/storyboards/<id>/estimate` (last run, else measured numbers, else "not measured yet"), `fetchEstimates`, `createVersion`, `readVersion`
+- P4.2 Step 3: *Create storyboard* and *Create animated draft* with estimates and honest progress (elapsed while waiting; answers, faults and frames per scene once the route answers); both through `/api/storyboard-agent`
+- P4.3 Step 4: view-only version picker, storyboard sheet (picture | words | hint) by scene, grid toggle, key-visuals strip with close-ups (still rendering reused, not the lab components)
+- P4.4 *Rough play* of the kept project and the animated draft in `StoryViewer`
+- P4.5 Long pastes in scene fields: a counter near the limit and a note when a paste is cut (PL1 from P2)
+- P4.6 Preview in the browser pane without a paid model call (a long paste included); docs, statuses, Feature map
 
 ### P5 — Feedback, update and versions
 
@@ -190,7 +192,7 @@ Steps:
   1. Budget and set. Recommended: six business stories × (key frames, one update with notes, animated draft) on GPT-6.2 Sol, judged with `judge-run`; about USD 3.
 
 Steps:
-- P6.1 Run the set through the studio's route (runner), cost and time per mode
+- P6.1 Run the set through the studio's route (runner), cost and time per mode; fill `ESTIMATE_BASIS['key-frames']` from the measured runs
 - P6.2 Report in `test-plans/storyboard-studio-round1.md`: key frames vs one-pass (cost, time, judge scores, key-visual consistency), update applied or not
 - P6.3 Doc status, roadmap, Feature map
 
@@ -223,6 +225,10 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P2 in review: steps 08950c3, 39684d0, 37fed5d, 88dce94, 4ac8ba9, 5b4dcc6; review round 1: 2 blocking (CRLF preset text, autosave test timeout) fixed in 07a8bf6; round 2: no blocking, one-line nits fixed in 1276f78; plan finding PL1 (scene field cuts a paste) to the product owner
 - 2026-12-19 · P2 done: PR #80 squash-merged (83cd8bd) after green CI
 - 2026-12-19 · P3 in review: steps ef32fe3, 278c928, 29c5cc0, 236fc98, 6b6eeaa, 875ebdb; review round 1: 1 blocking (lines drawn before their ends under build) and 5 nits fixed in d9124b9; round 2: engine-timed diagram lines still early, fixed in 68a5a19; round 3: no blocking, test nit fixed in 58a11ca; origin/dev (P2, TM P6) merged in 0a56c97, conflicts in AGENTS.md files and the product doc resolved; `pnpm check` green
+- 2026-12-19 · P3 done: PR #81 squash-merged (8efa55f) after green CI (one re-run: `script-lab-narration.test.ts` failed once in CI on a story-switch race, not touched by P3, passed 3× locally and on the re-run)
+- 2026-12-19 · P4 started on `feat/storyboard-studio-p4` in the plan worktree; planner writing the phase file
+- 2026-12-19 · P4 phase file approved with its deviations (estimate route, honest progress, animated draft through `/api/storyboard-agent`, still rendering instead of the lab components, view-only version picker, small changes to P1–P3 code); PL1 decided: count and note, step P4.5; P6.1 fills the key-frames estimate
+- 2026-12-19 · P4 in review: steps bbfb6d6, cf778ea, cb87b0e, ac29f06, f664ba7, ace058e (browser walk-through by the lead, label fix); review round 1: 1 blocking (cut paste not normalised) and 10 nits fixed in 09a63f4; round 2: no blocking, leftovers fixed in b577413
 
 ## Verification
 

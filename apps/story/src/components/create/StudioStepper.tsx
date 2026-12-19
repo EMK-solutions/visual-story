@@ -1,15 +1,15 @@
 'use client';
 
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
-import { STUDIO_STEPS, stepMeta, type OpenStep } from './studio-steps';
+import { STUDIO_STEPS, isStepOpen, stepMeta, type StudioStep } from './studio-steps';
 
 export interface StudioStepperProps {
-  step: OpenStep;
-  doc: Pick<StoryboardDoc, 'settings' | 'scenes'>;
-  onStep: (step: OpenStep) => void;
+  step: StudioStep;
+  doc: Pick<StoryboardDoc, 'settings' | 'scenes' | 'versions' | 'currentVersionId'>;
+  onStep: (step: StudioStep) => void;
 }
 
-/** Steps 1 to 4; 3 and 4 are shown but disabled until the create actions arrive. */
+/** Steps 1 to 4; step 4 is disabled until a version exists. */
 export function StudioStepper({ step, doc, onStep }: StudioStepperProps) {
   return (
     <nav aria-label="Steps">
@@ -20,9 +20,9 @@ export function StudioStepper({ step, doc, onStep }: StudioStepperProps) {
             <li key={info.step}>
               <button
                 type="button"
-                disabled={!info.isOpen}
+                disabled={!isStepOpen(info.step, doc)}
                 aria-current={isCurrent ? 'step' : undefined}
-                onClick={() => (info.step === 1 || info.step === 2) && onStep(info.step)}
+                onClick={() => onStep(info.step)}
                 className={`w-full rounded-md border px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-50 ${isCurrent ? 'border-slate-900 bg-slate-50' : 'border-slate-200 hover:bg-slate-50'}`}
               >
                 <span className="block text-sm font-medium text-slate-900">

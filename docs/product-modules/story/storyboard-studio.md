@@ -54,6 +54,7 @@ A storyboard is a document of its own (ADR-010), not a project: projects are mad
 | `POST /api/storyboards/<id>/restore` | `{ versionId }`: make an earlier version the current one (*Restore*) |
 | `POST /api/storyboards/<id>/versions` | Keep a new version (answer, project, prompt); it becomes the current one. A project that is not a story is refused (400, also by the store itself); a storyboard that holds the most versions it can keep answers 409 |
 | `GET /api/storyboards/<id>/versions/<v>` | A version with its answer, project and prompt |
+| `GET /api/storyboards/<id>/estimate` | What each create action would about cost and take, and why none can run now (no words, too long, a provider without key). Reads the storyboard and the guides; no model call |
 | `GET /api/storyboard-presets` | Style and pace presets with the text of their guide part |
 | `GET /api/storyboard-examples` | The examples of *Start from an example* (id, title, whether they have scenes) |
 | `GET /api/storyboard-examples/<id>` | One example with its script text |
@@ -106,7 +107,7 @@ Lines and connectors never take part in that one-after-another: a line that come
 
 A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.
 
-The page opens on the list of storyboards (newest first) with *New storyboard*. The URL keeps the storyboard and the step (`/create?id=…&step=2`), so a reload returns to the same place. The header shows the save state ("Saving…", "All changes saved", or "Not saved" with *Retry*). Steps 3 and 4 are shown but disabled until the create actions arrive.
+The page opens on the list of storyboards (newest first) with *New storyboard*. The URL keeps the storyboard and the step (`/create?id=…&step=2`), so a reload returns to the same place. The header shows the save state ("Saving…", "All changes saved", or "Not saved" with *Retry*). Step 4 opens once a version exists.
 
 ### Step 1 · Brief and look
 
@@ -153,7 +154,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, and move up or down (buttons, or Alt+↑ / Alt+↓ in a card). Typing stops at the limits: 40 scenes; title 200, what it shows 3000, speech 20 000 characters.
+- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, and move up or down (buttons, or Alt+↑ / Alt+↓ in a card). Typing stops at the limits: 40 scenes; title 200, what it shows 3000, speech 20 000 characters. A counter shows when a field is near its limit. Words are never cut silently: a paste longer than the room left is cut at the limit, and a note says how many characters were left out.
 - Each card shows its words, about how long it takes (150 words a minute) and its speech segments as the engine cuts them.
 - *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way (*Open a file*). A pasted or opened script, or an example, that breaks a limit is refused with the reason: nothing is cut, except a title that is too long, which is shortened with a notice.
 - *Start from an example* fills the step from a story of the business set. Only *Monthly review and planning board* comes with scenes; the others open as one scene. An untitled storyboard takes the example's title as its name.
@@ -173,7 +174,10 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 - **Create storyboard**: the model answers with the key visuals, the key frames of every scene and a transition hint into every frame after the first. Code checks the answer and asks again, at most three times, when it has faults.
 - **Create animated draft**: the one-pass mode, in spec v3 with the same settings; it opens in the player.
-- Before the press: about how long and how much. During: progress per scene.
+- Before the press: about how long and how much. The autosave is sent before a run, and a run does not start while the last change is not saved.
+- During: the model answers the whole story at once, so the studio shows the time since the press and the scenes waiting. After the answer: the answers with their faults (`Answer 1: 4 faults, asked again`), the key frames of each scene and the kept version; errors are shown as the route says them. A kept run opens step 4 when the author is still on step 3; an author who went back to edit stays where they are, and step 4 shows the new version.
+
+**Estimates.** The numbers under each button come from three sources, in this order, and the studio says which: (1) this storyboard's own last run of the same mode with the model that would answer now, scaled by the number of speech segments; (2) measured runs: the real prompt's length of this storyboard, a measured answer length per segment, and the price list of the chosen model, with the time only for the model that was measured; (3) else "Time and cost not measured yet: the first run shows them." A line says what one answer takes and what up to three answers (the most the route asks) could take. Key frames are not measured until the first storyboard of a storyboard is made (or the P6 test round fills it); the animated draft is measured on five GPT-6.2 Sol runs (2026-12-17).
 
 ### Step 4 · Review and update
 
@@ -195,10 +199,12 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 ```
 
 - A classic storyboard sheet: one row per key frame (picture, the words it covers, the hint into it), grouped by scene. A grid of thumbnails as the other view.
-- *Rough play* plays the storyboard with the moves code makes from the hints.
+- *Rough play* plays the kept project with the moves code made from the hints (no model call), in the player of the app. An animated draft opens in the same player as soon as its version is shown.
 - Per key frame: *Approve* (locks it) or a note. Per scene and for the whole story: a note. A note on a key visual changes it in every frame.
 - *Update storyboard* sends only what has notes. Approved frames, and key visuals no note names, are fixed: code refuses an answer that changes them.
 - Every *Create* and *Update* is a new version; *Compare* shows two versions side by side with the changed frames marked; *Restore* makes an earlier one current.
+
+Built in P4 (the view side; notes, approval, update, *Compare* and *Restore* come with P5): the sheet shows each key frame as picture | the words, with their segment numbers | the hint (its words, its sentence, and what it keeps by key-visual name; the first frame says "Start of the story"); *Grid* shows the same frames as thumbnails; the key-visuals strip above them shows a close-up of each key visual and the frames it is seen in. The version picker shows any version without changing the current one (view only; *Restore* comes with P5). The wireframe's header line keeps *Compare* for P5.
 
 ### Why this flow
 
@@ -210,7 +216,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 ## User stories
 
-### US-SB-001: Set the goal and the look of my story — `InProgress`
+### US-SB-001: Set the goal and the look of my story — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -239,7 +245,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-003-5 | The storyboard costs at most a third of an animated draft of the same script | auto (test round) |
 | AC-SB-003-6 | The hints read as a plan for the motion I would want | eye |
 
-### US-SB-004: See the storyboard move before it is animated — `InProgress`
+### US-SB-004: See the storyboard move before it is animated — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -255,7 +261,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | AC-SB-005-3 | Notes the model did not apply are named | auto |
 | AC-SB-005-4 | Every create and update is a version that can be compared and restored | auto |
 
-### US-SB-006: Still get an animated draft in one go — `InProgress`
+### US-SB-006: Still get an animated draft in one go — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -270,9 +276,9 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 | FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `Done` |
 | FR-SB-003 | Scene cards with import and export of the script format | Must | `Done` |
 | FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `Done` |
-| FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `ToDo` |
+| FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `Done` |
 | FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `ToDo` |
-| FR-SB-007 | The animated draft in spec v3 from the studio | Should | `InProgress` (route built; the button comes in P4) |
+| FR-SB-007 | The animated draft in spec v3 from the studio | Should | `Done` |
 
 ## Code
 
@@ -287,6 +293,7 @@ Filled in as the phases land.
 | Examples | `apps/story/src/lib/storyboard-examples.ts`, `lib/server/storyboard-examples.ts`, `app/api/storyboard-examples/` (P2) |
 | Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; the guide `apps/story/mixed/v3/key-frames.md` (an overlay of `mixed/v3/core.md`), `apps/story/src/lib/server/guide-overlay.ts`, `key-frames-guide.ts`, `key-frames-story.ts` (the answer check), `agent-rounds.ts` (up to three answers in one chat), `storyboard-run.ts`, `apps/story/src/app/api/storyboard-agent/` (modes `key-frames` and `animated`) (P3) |
 | Runner | `pnpm --filter @visual-flow/story mixed-run <fa id> --format v3 --mode key-frames` (also `--prompt <dir>`, `--answers <dir> --model <id>`, `--set`): a storyboard of a frame-area story through `/api/storyboard-agent`; run file `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json` with the sheet (`apps/story/scripts/v3-run.ts`, `lib/server/v3-run.ts`) (P3) |
+| Create and review (P4) | `apps/story/src/components/create/` (`CreateStep`, `CreateProgress`, `ReviewStep`, `StoryboardBoard`, `KeyVisualsStrip`, `SceneRows`, `FrameRow`, `FrameGrid`, `RoughPlay`, `AnimatedDraftView`; `create-outcome.ts`, `storyboard-view.ts`, `key-visual-still.ts`, `use-create-run.ts`, `use-estimates.ts`, `use-storyboard-version.ts`; `LimitedField`, `paste-fit.ts` for long pastes in step 2), `lib/storyboard-estimate.ts`, `lib/server/storyboard-estimate.ts`, `app/api/storyboards/[id]/estimate/` |
 
 ## Dependencies
 

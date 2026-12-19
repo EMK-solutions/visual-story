@@ -11,7 +11,7 @@ import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
 configure({ asyncUtilTimeout: 5_000 });
 
 const summary = (id: string, name: string, scenes: number) => ({ id, name, updatedAt: '2026-12-01T10:00:00.000Z', scenes, versions: 1 });
-const show = (initialId: string | null = null, initialStep: 1 | 2 = 1) => render(createElement(StoryboardStudio, { initialId, initialStep }));
+const show = (initialId: string | null = null, initialStep: 1 | 2 | 3 | 4 = 1) => render(createElement(StoryboardStudio, { initialId, initialStep }));
 const GET = `GET /api/storyboards/${DOC_ID}`;
 const PUT = `PUT /api/storyboards/${DOC_ID}`;
 
@@ -62,19 +62,57 @@ describe('the Storyboard studio', () => {
     expect((await screen.findByRole<HTMLInputElement>('textbox', { name: 'Storyboard name' })).value).toBe('Q3 review');
   });
 
-  it('disables steps 3 and 4, marks step 1 and switches to step 2', async () => {
+  it('opens steps 1 to 3, disables step 4 without versions, marks step 1 and switches to step 2', async () => {
     const replace = vi.spyOn(window.history, 'replaceState');
-    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }) });
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc({ versions: [], currentVersionId: null }) }) });
     const user = userEvent.setup();
     show(DOC_ID);
     const steps = await screen.findByRole('navigation', { name: 'Steps' });
     const buttons = Array.from(steps.querySelectorAll('button'));
-    expect(buttons.map((button) => button.disabled)).toEqual([false, false, true, true]);
+    expect(buttons.map((button) => button.disabled)).toEqual([false, false, false, true]);
     expect(buttons[0]?.getAttribute('aria-current')).toBe('step');
     await user.click(buttons[1] as HTMLElement);
     expect(buttons[1]?.getAttribute('aria-current')).toBe('step');
     expect(buttons[0]?.hasAttribute('aria-current')).toBe(false);
     expect(replace).toHaveBeenLastCalledWith(null, '', `/create?id=${DOC_ID}&step=2`);
+  });
+
+  it('opens step 4 once a version exists', async () => {
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }), 'GET /api/storyboards/q3-review-1a2b3c/estimate': () => jsonResponse({ problem: null, segments: 0, estimates: null }) });
+    show(DOC_ID);
+    const steps = await screen.findByRole('navigation', { name: 'Steps' });
+    const buttons = Array.from(steps.querySelectorAll('button'));
+    expect(buttons[3]?.disabled).toBe(false);
+    expect(buttons[3]?.textContent).toContain('Version 1 of 1 · Storyboard');
+  });
+
+  it('views another version at step 4 by a GET alone and keeps the current version', async () => {
+    const first = storedDoc().versions[0] as NonNullable<ReturnType<typeof storedDoc>['versions'][0]>;
+    const second = { ...first, id: 'v2', answerFile: 'v2.answer.json', createdAt: '2026-12-01T12:00:00.000Z' };
+    const doc = storedDoc({ versions: [first, second], currentVersionId: 'v2' });
+    const api = fakeApi({
+      [GET]: () => jsonResponse({ doc }),
+      [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+      [`${GET}/versions/v1`]: () => jsonResponse({ version: first, answer: null, project: null }),
+      [`${GET}/versions/v2`]: () => jsonResponse({ version: second, answer: null, project: null }),
+    });
+    const user = userEvent.setup();
+    show(DOC_ID, 4);
+    await screen.findByText('Version 2 of 2');
+    await user.selectOptions(screen.getByLabelText('Version'), 'v1');
+    await screen.findByText('Version 1 of 2');
+    expect(api.calls.some((call) => call.path.endsWith('/versions/v1'))).toBe(true);
+    expect(api.calls.filter((call) => call.method === 'PUT' || call.method === 'POST')).toHaveLength(0);
+    const steps = screen.getByRole('navigation', { name: 'Steps' });
+    expect(Array.from(steps.querySelectorAll('button'))[3]?.textContent).toContain('Version 2 of 2');
+  });
+
+  it('shows step 3 when step 4 is asked for and there is no version', async () => {
+    const replace = vi.spyOn(window.history, 'replaceState');
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc({ versions: [], currentVersionId: null }) }), 'GET /api/storyboards/q3-review-1a2b3c/estimate': () => jsonResponse({ problem: null, segments: 0, estimates: null }) });
+    show(DOC_ID, 4);
+    expect(await screen.findByRole('heading', { name: 'Create' })).toBeTruthy();
+    await waitFor(() => expect(replace).toHaveBeenLastCalledWith(null, '', `/create?id=${DOC_ID}&step=3`));
   });
 
   it('says no such storyboard and goes back to the list', async () => {
