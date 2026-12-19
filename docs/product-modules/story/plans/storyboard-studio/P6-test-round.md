@@ -456,7 +456,7 @@ Key implementation changes:
 - Acceptance: `pnpm --filter @visual-flow/story typecheck` and `test` pass; the dry run as above; `git status` shows only the three files (the round folder and the storyboards are git-ignored). The step report gives the stamp and the console table of the dry run.
 - Parallel: no
 
-### [ ] P6.5 The round, and the key-frames estimate
+### [x] P6.5 The round, and the key-frames estimate
 - Run (**the only paid step**; budget USD 3): on the dev server of P6.4 (same host), `storyboard-round --run <stamp of P6.4>`, in the background (expected 20 to 45 minutes; do not start a second run, do not restart the server while it runs). When it ends:
   - exit 0: read `summary.md`; the ledger's total must be ≤ the cap.
   - exit 1 (an error): **stop the step**, commit nothing, report to the lead the error line, the ledger (`round.json`) and what was spent. Do not run `--run` again without the lead's word.

@@ -2,7 +2,7 @@ import { KEY_FRAMES_FIXTURES } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { GenerationInput } from '@/lib/generation-input';
 import { newStoryboard, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
-import { estimateMode, estimateStoryboard, type EstimateInput } from '../storyboard-estimate';
+import { ESTIMATE_BASIS, estimateMode, estimateStoryboard, type EstimateInput, type MeasuredBasis } from '../storyboard-estimate';
 
 const SOL = { provider: 'openai', model: 'gpt-6.2-sol' } as const;
 const NOW = new Date('2026-12-19T10:00:00.000Z');
@@ -34,6 +34,12 @@ const version = (id: string, patch: Partial<StoryboardVersion> = {}, input: Part
 });
 
 const input = (patch: Partial<EstimateInput> = {}): EstimateInput => ({ mode: 'animated', doc: { versions: [] }, segments: 4, promptChars: 40_000, choice: SOL, ...patch });
+/** The measured key-frames basis; throws when there is none. */
+function keyFramesBasis(): MeasuredBasis {
+  const basis = ESTIMATE_BASIS['key-frames'];
+  if (basis === null) throw new Error('No measured key-frames runs.');
+  return basis;
+}
 const keyFrames = (versions: StoryboardVersion[], segments = 8): EstimateInput => input({ mode: 'key-frames', doc: { versions }, segments });
 
 describe('estimateMode, measured', () => {
@@ -87,8 +93,17 @@ describe('estimateMode, measured', () => {
 });
 
 describe('estimateMode, key frames', () => {
-  it('is not measured with no version', () => {
-    expect(estimateMode(keyFrames([]))).toMatchObject({ basis: 'not-measured', costUsd: null, seconds: null, basisNote: null });
+  it('is not measured with no version and no measured runs', () => {
+    expect(estimateMode(keyFrames([]), { ...ESTIMATE_BASIS, 'key-frames': null })).toMatchObject({ basis: 'not-measured', costUsd: null, seconds: null, basisNote: null });
+  });
+
+  it('comes from the measured storyboard runs with no version', () => {
+    const basis = keyFramesBasis();
+    const estimate = estimateMode(keyFrames([]));
+    expect(estimate.basis).toBe('measured');
+    expect(estimate.costUsd?.one).toBe(Math.round(((10000 * 2 + basis.outputTokensPerSegment * 8 * 10) / 1e6) * 10000) / 10000);
+    expect(estimate.seconds?.one).toBe(Math.round(basis.secondsPerSegment * 8));
+    expect(estimate.basisNote).toBe('From measured runs of GPT-6.2 Sol, for 8 segments; prices of GPT-6.2 Sol.');
   });
 
   it('scales the last version of the same model by its answers and the segments', () => {
@@ -113,7 +128,7 @@ describe('estimateMode, key frames', () => {
     ['the other mode', version('v1', { mode: 'animated' })],
     ['an update', version('v2', { mode: 'update', basedOn: 'v1' })],
   ])('does not use a version made by %s', (_name, other) => {
-    expect(estimateMode(keyFrames([other])).basis).toBe('not-measured');
+    expect(estimateMode(keyFrames([other])).basis).toBe('measured');
   });
 
   it('has no cost when the version has none, but its time', () => {
@@ -140,7 +155,7 @@ describe('estimateStoryboard', () => {
     expect(answer.problem).toBeNull();
     expect(answer.segments).toBe(4);
     expect(answer.estimates?.animated.model.id).toBe('gpt-6.2-sol');
-    expect(answer.estimates?.['key-frames'].basis).toBe('not-measured');
+    expect(answer.estimates?.['key-frames'].basis).toBe('measured');
     expect(answer.estimates?.animated.basis).toBe('measured');
   });
 
