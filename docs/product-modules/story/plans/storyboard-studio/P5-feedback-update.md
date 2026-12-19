@@ -526,3 +526,9 @@ Approved by the product owner, 2026-12-19: "P5 approved as planned"; fixed input
 - Nit 4: the `anchor` wording says it lifts an element in a still too; it stays out of the comparison, recorded under *Risks*.
 - Nit 5: a map always counts `neutral` and no default `primary`; a legend counts its map's scale tone.
 - Nit 6: the describe title; a stopped update's last answer reads `changed nothing and said why for each note`.
+
+**Round 4 (opus, 06718ca..eeedf3e):** B1 light panels (plate) left position-coloured, B2 drawing tone colours outside the palette check, B3 numbers advice refused or not followable — fixed; nit list row bullets fixed; versions saved before fix3 keep position colours (dev only, none on disk). Fix commit: this commit (SB P5.fix4). What changed:
+- B1: `plate` (a light panel) is a coloured kind in `withElementTones`; its tone shows in its outline, glow and look.
+- B2: with the theme by model, an element counts the roles of the `tone:<role>` colours of its drawing as its tones.
+- B3: a number's `decimals: 0` is compared as no `decimals` (the player writes both alike, assembly adds decimals only above 0). A fault on a number the model wrote as before quotes the base's values, e.g. `set "width": 210 and "decimals": 0 on "a"`; tests show that writing them keeps the fixed frame (stat and figure). A number without an engine-given width gets only `decimals` and is told to list the note in `notApplied` when it still changes. `NUMBERS_LINE` says to set the values a fault names.
+- Nit: words in a list (its rows) without a tone take the list's resolved tone, so their bullets keep their colour (key-frames assembly only).

@@ -101,6 +101,8 @@ export function writtenAlike(before: unknown, after: unknown): (elementId: strin
 }
 
 const CUSTOM_ICON = /^custom:(.+)$/;
+/** A colour of a drawing (`drawing.ts`, `DrawingFace`): `tone:<role>` takes the theme's colour of the role. */
+const TONE_COLOUR = /^tone:(.+)$/;
 const isToneRole = (value: unknown): value is ToneRole => typeof value === 'string' && (TONE_ROLES as readonly string[]).includes(value);
 
 /** Every `[key, value]` of a value, at any depth, in written order. */
@@ -132,17 +134,25 @@ function legendTones(project: Project, content: Json): ToneRole[] {
   return scale === undefined ? [] : [scale.tone ?? 'primary'];
 }
 
-/** The `custom:` icons a record names and the tone roles it uses (named, its kind's default when it names none, a legend's map scale), sorted, each once. */
+/** The roles of the `tone:<role>` colours of a drawing's parts and gradients, at any depth (a `custom:` icon is stroked in its element's colour). */
+function toneColours(value: unknown): ToneRole[] {
+  return entriesDeep(value)
+    .map(([, inner]) => (typeof inner === 'string' ? TONE_COLOUR.exec(inner)?.[1] : undefined))
+    .filter(isToneRole);
+}
+
+/** The `custom:` icons a record names and the tone roles it uses (named, the `tone:<role>` colours of its drawing, its kind's default when it names none, a legend's map scale), sorted, each once. */
 function usesOf(project: Project, record: Json): { icons: string[]; tones: ToneRole[] } {
   const entries = entriesDeep(record);
   const icons = entries.map(([, value]) => (typeof value === 'string' ? CUSTOM_ICON.exec(value)?.[1] : undefined)).filter((name): name is string => name !== undefined);
   const named = entries.filter(([key, value]) => key === 'tone' && isToneRole(value)).map(([, value]) => value as ToneRole);
+  const drawn = toneColours(record);
   const content = isJson(record.content) ? record.content : {};
   const kind = typeof content.kind === 'string' ? content.kind : '';
   const defaults = record.tone === undefined ? (DEFAULT_TONES[kind] ?? []) : [];
   const scales: ToneRole[] = entries.some(([, value]) => isScaleWithoutTone(value)) ? ['primary'] : [];
   const legend = kind === 'legend' ? legendTones(project, content) : [];
-  return { icons: [...new Set(icons)].sort(), tones: [...new Set([...named, ...defaults, ...(ALWAYS_TONES[kind] ?? []), ...scales, ...legend])].sort() };
+  return { icons: [...new Set(icons)].sort(), tones: [...new Set([...named, ...drawn, ...defaults, ...(ALWAYS_TONES[kind] ?? []), ...scales, ...legend])].sort() };
 }
 
 /**
@@ -154,7 +164,14 @@ function usesOf(project: Project, record: Json): { icons: string[]; tones: ToneR
  */
 function ownRecord(element: Element): Json {
   const { id: _id, focusSnapshotId: _focus, anchor: _anchor, ...record } = element;
-  return record;
+  return { ...record, content: withDefaultDecimals(element.content) };
+}
+
+/** A number with `decimals: 0` is written as one without: the player writes no decimals for both (`formatStat`), and assembly only adds them above 0. */
+function withDefaultDecimals(content: Element['content']): Element['content'] {
+  if (content.kind !== 'stat' || content.decimals !== 0) return content;
+  const { decimals: _decimals, ...rest } = content;
+  return rest;
 }
 
 /** An element's record as compared: its own record, with the drawings of its own icons and, with `palette`, its tones' colours. */
@@ -324,18 +341,28 @@ export function compareKeyFrames(before: KeyFramesSide, after: KeyFramesSide, op
   return { frames: [...kept, ...gone], keyVisuals };
 }
 
-/** One difference of a fixed frame in words for the model. */
-/** Why an element the model wrote as before looks different: the engine changed it because of another key frame. */
-function engineChange(after: KeyFramesSide, elementId: string): string {
-  const isStat = elementOf(after.project, elementId)?.content.kind === 'stat';
-  const why = isStat
-    ? 'numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: set "width" or "decimals" on it to keep this frame'
-    : 'keep the other key frames that show it as they were';
-  return `"${elementId}" looks different though it is written as before: the engine changed it because of another key frame (${why})`;
+/**
+ * What to write on a number of a fixed frame to keep it, from the base's assembled number: its shared width (only when the
+ * engine gave it one: a number with its own `width` keeps it, `areas/stat-widths.ts`) and its decimals. Without a width to
+ * copy, the change may not come from the numbers beside it, so the model is told to list the note instead.
+ */
+function numberAdvice(before: KeyFramesSide, elementId: string): string {
+  const content = elementOf(before.project, elementId)?.content;
+  if (content?.kind !== 'stat') return 'keep the other key frames that show it as they were';
+  const decimals = `"decimals": ${content.decimals ?? 0}`;
+  const shared = 'numbers side by side share one width across the story, and a number keeps the decimals it has anywhere';
+  if (content.sizedBy === 'box' && typeof content.width === 'number') return `${shared}: set "width": ${content.width} and ${decimals} on "${elementId}" to keep this frame`;
+  return `${shared}: set ${decimals} on "${elementId}" to keep this frame; if it still changes, list the note that needs the change in "notApplied"`;
 }
 
-function differencePart(difference: FrameDifference, after: KeyFramesSide, options: CompareOptions): string {
-  if (difference.kind === 'element' && options.isWrittenAlike?.(difference.elementId) === true) return engineChange(after, difference.elementId);
+/** Why an element the model wrote as before looks different: the engine changed it because of another key frame. */
+function engineChange(before: KeyFramesSide, elementId: string): string {
+  return `"${elementId}" looks different though it is written as before: the engine changed it because of another key frame (${numberAdvice(before, elementId)})`;
+}
+
+/** One difference of a fixed frame in words for the model. */
+function differencePart(difference: FrameDifference, before: KeyFramesSide, options: CompareOptions): string {
+  if (difference.kind === 'element' && options.isWrittenAlike?.(difference.elementId) === true) return engineChange(before, difference.elementId);
   switch (difference.kind) {
     case 'missing':
       return 'it is missing';
@@ -372,7 +399,7 @@ function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, frameId: s
   const why = fixed.approved.includes(frameId) ? 'approved' : 'no note is about it';
   const head = `Key frame "${frameId}" (${labels.get(frameId) ?? '?'}) is fixed (${why})`;
   if (differences.some((difference) => difference.kind === 'missing')) return `${head} but is missing. Return it exactly as it was.`;
-  return `${head} but changed: ${differences.map((difference) => differencePart(difference, after, context.options)).join('; ')}. Return it exactly as it was.`;
+  return `${head} but changed: ${differences.map((difference) => differencePart(difference, before, context.options)).join('; ')}. Return it exactly as it was.`;
 }
 
 function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: string, options: CompareOptions): string | null {

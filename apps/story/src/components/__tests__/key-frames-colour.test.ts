@@ -31,4 +31,19 @@ describe('the colour of a toneless element of a storyboard', () => {
     expect(after.story.elements.findIndex((element) => element.id === 'warehouse')).not.toBe(before.story.elements.findIndex((element) => element.id === 'warehouse'));
     expect(colourOf(after, 'warehouse')).toBe(colourOf(before, 'warehouse'));
   });
+
+  it('holds for a light panel (a plate) and the rows of a list with paper (their bullets)', () => {
+    const note = { id: 'note', look: { surface: 'outline' }, content: { kind: 'panel', width: 600, height: 300, children: [{ id: 'note-text', content: { kind: 'text', text: 'Open 24/7', style: 'title' }, box: { x: 40, y: 100, width: 520, height: 100 } }] } };
+    const steps = { id: 'steps', content: { kind: 'list', items: ['Pick', 'Pack'] } };
+    const withExtras = (answer: Json): Json => ({
+      ...answer,
+      elements: [...(answer.elements as Json[]), note, steps],
+      snapshots: (answer.snapshots as Json[]).map((snapshot) => (snapshot.id === 'p1' ? { ...snapshot, contents: { header: { ids: ['title'] }, main: { arrange: 'row', ids: ['warehouse', 'note', 'steps'] } } } : snapshot)),
+    });
+    const before = projectOf(withExtras(TONELESS));
+    const after = projectOf(withExtras(WITH_BACKDROP));
+    const rows = before.story.elements.filter((element) => element.parentId === 'steps').map((element) => element.id);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const id of ['note', ...rows]) expect(colourOf(after, id)).toBe(colourOf(before, id));
+  });
 });

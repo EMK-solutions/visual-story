@@ -95,7 +95,7 @@ describe('keyFramesUpdateRequest', () => {
         '- Key frames: p1 (1.1, approved), p2 (1.2, approved). Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.',
         '- Key visuals: warehouse. Same id, name, role and element, and the element looks the same.',
         '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.',
-        '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: to keep a fixed key frame as it was when a number elsewhere changes, set "width" or "decimals" on its numbers.',
+        '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it.',
         '',
         ...HOW_TO_AND_ANSWER,
       ].join('\n'),

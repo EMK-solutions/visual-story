@@ -277,6 +277,20 @@ describe('the model\'s own icons and its palette', () => {
     expect(fixedFrameFaults(scaled(BASE), primary(scaled(BASE)), { frames: ['p1'], approved: ['p1'], keyVisuals: [] }, { palette: true })[0]).toContain('"title" looks different');
   });
 
+  it('counts the tone colours of a drawing ("tone:<role>"), with the theme by model', () => {
+    const crate = { id: 'crate', content: { kind: 'drawing', width: 100, height: 100, parts: [{ tag: 'rect', attrs: { x: 0, y: 0, width: 100, height: 100, fill: 'tone:warning' } }] } };
+    const withCrate = (warning: string): Json => ({
+      ...withSnapshot(parcel.answer, 'p1', (snapshot) => ({ ...snapshot, contents: { header: { ids: ['title'] }, main: { arrange: 'row', ids: ['warehouse', 'crate'] } } })),
+      palette: { ...PALETTE, neutral: '#64748b', warning },
+      elements: [...(parcel.answer.elements as Json[]), crate],
+    });
+    const before = sideOf(withCrate('#2563eb'), parcel.segments);
+    const after = sideOf(withCrate('#7c3aed'), parcel.segments);
+    const p1 = { frames: ['p1'], approved: ['p1'], keyVisuals: [] };
+    expect(fixedFrameFaults(before, after, p1, { palette: true })).toEqual([looks('p1', '1.1', 'crate')]);
+    expect(fixedFrameFaults(before, after, p1)).toEqual([]);
+  });
+
   it('counts the scale tone of a legend\'s map', () => {
     const withLegend = (side: KeyFramesSide): KeyFramesSide =>
       withElement(withElement(side, 'house', { tone: 'ink', content: { kind: 'map', map: 'world', scale: { min: 0, max: 10, breaks: [5], tone: 'positive' } } }), 'title', { content: { kind: 'legend', mapId: 'house' } });
@@ -413,6 +427,55 @@ describe('a tone for every coloured element (key-frames assembly)', () => {
     expect(withElementTones(allToned)).toBe(allToned);
   });
 
+  it('gives a light panel (a plate) a tone, so a backdrop added first in a noted frame cannot recolour it in a fixed one', () => {
+    const note = {
+      id: 'note',
+      look: { surface: 'outline' },
+      content: { kind: 'panel', width: 600, height: 300, children: [{ id: 'note-text', content: { kind: 'text', text: 'Open 24/7', style: 'title' }, box: { x: 40, y: 100, width: 520, height: 100 } }] },
+    };
+    const base = withSnapshot({ ...parcel.answer, elements: [...(parcel.answer.elements as Json[]), note] }, 'p1', (snapshot) => ({
+      ...snapshot,
+      contents: { header: { ids: ['title'] }, main: { arrange: 'row', ids: ['warehouse', 'note'] } },
+    }));
+    const after = withSnapshot(base, 'p3', (snapshot) => ({ ...snapshot, areas: { template: 'header-main', show: { main: {} } } }));
+    const before = sideOf(base, parcel.segments);
+    const now = sideOf(after, parcel.segments);
+    const plateOf = (side: KeyFramesSide): Element | undefined => side.project.story.elements.find((element) => element.id === 'note');
+    expect(plateOf(before)?.content.kind).toBe('plate');
+    expect(plateOf(before)?.tone).toBe('primary');
+    expect(plateOf(now)?.tone).toBe('primary');
+    expect(fixedFrameFaults(before, now, { frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] })).toEqual([]);
+  });
+
+  it('gives the rows of a list the list\'s tone, so their bullets keep their colour', () => {
+    const project = {
+      schemaVersion: SCHEMA_VERSION,
+      frame: DEMO_FRAME,
+      speech: { segments: [] },
+      story: {
+        id: 's',
+        elements: [
+          { id: 'steps', tone: 'positive', content: { kind: 'list' } },
+          { id: 'step-1', parentId: 'steps', content: { kind: 'text', text: 'Pick' } },
+          { id: 'step-2', parentId: 'steps', tone: 'warning', content: { kind: 'text', text: 'Pack' } },
+          { id: 'plain', content: { kind: 'list' } },
+          { id: 'plain-1', parentId: 'plain', content: { kind: 'text', text: 'Ship' } },
+        ] as Element[],
+        snapshots: [],
+        sceneIds: [],
+        scenes: {},
+        transitions: [],
+      },
+    } as unknown as Project;
+    expect(withElementTones(project).story.elements.map((element) => [element.id, element.tone])).toEqual([
+      ['steps', 'positive'],
+      ['step-1', 'positive'],
+      ['step-2', 'warning'],
+      ['plain', 'primary'],
+      ['plain-1', 'primary'],
+    ]);
+  });
+
   it('still assembles the fixtures without faults', () => {
     for (const fixture of [parcel, shops]) expect(assembleKeyFrames(fixture.answer, fixture.segments, 'tones').faults).toEqual([]);
   });
@@ -432,14 +495,61 @@ describe('a fixed frame the engine changed because of another frame', () => {
     ),
   });
 
-  it('says that the engine changed a number the model wrote as before, and how to keep it', () => {
+  const P1 = { frames: ['p1'], approved: ['p1'], keyVisuals: [] };
+  const widthOf = (side: KeyFramesSide, id: string): unknown => {
+    const content = side.project.story.elements.find((element) => element.id === id)?.content;
+    return content?.kind === 'stat' ? content.width : undefined;
+  };
+
+  it('says that the engine changed a number the model wrote as before, and quotes the width and decimals to keep it', () => {
     const baseAnswer = answerWith(stat('c', 9));
     const afterAnswer = answerWith(stat('c', 123456));
-    const faults = fixedFrameFaults(sideOf(baseAnswer, parcel.segments), sideOf(afterAnswer, parcel.segments), { frames: ['p1'], approved: ['p1'], keyVisuals: [] }, { isWrittenAlike: writtenAlike(baseAnswer, afterAnswer) });
+    const base = sideOf(baseAnswer, parcel.segments);
+    const width = widthOf(base, 'a');
+    expect(typeof width).toBe('number');
+    const faults = fixedFrameFaults(base, sideOf(afterAnswer, parcel.segments), P1, { isWrittenAlike: writtenAlike(baseAnswer, afterAnswer) });
     expect(faults).toHaveLength(1);
     expect(faults[0]).toContain(
-      '"a" looks different though it is written as before: the engine changed it because of another key frame (numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: set "width" or "decimals" on it to keep this frame)',
+      `"a" looks different though it is written as before: the engine changed it because of another key frame (numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: set "width": ${String(width)} and "decimals": 0 on "a" to keep this frame)`,
     );
+  });
+
+  it('keeps the fixed frame when the model follows that advice, for a stat and for a figure', () => {
+    const figure = (id: string, value: number, extra: Json = {}): Json => ({ id, tone: 'primary', content: { kind: 'figure', value, label: id, ...extra } });
+    const numbers = [(id: string, value: number, extra: Json = {}): Json => ({ ...stat(id, value), content: { ...(stat(id, value).content as Json), ...extra } }), figure];
+    for (const make of numbers) {
+      const answerOf = (a: Json, b: Json, c: Json): Json => ({ ...answerWith(c), elements: [...(parcel.answer.elements as Json[]), a, b, c] });
+      const baseAnswer = answerOf(make('a', 5), make('b', 7), make('c', 9));
+      const base = sideOf(baseAnswer, parcel.segments);
+      const keep = { width: widthOf(base, 'a'), decimals: 0 };
+      const followed = answerOf(make('a', 5, keep), make('b', 7, { width: widthOf(base, 'b'), decimals: 0 }), make('c', 123456));
+      expect(fixedFrameFaults(base, sideOf(followed, parcel.segments), P1, { isWrittenAlike: writtenAlike(baseAnswer, followed) })).toEqual([]);
+    }
+  });
+
+  it('counts "decimals": 0 the same as none, so a number kept to its decimals keeps its frame', () => {
+    const churn = (extra: Json = {}): Json => ({ id: 'churn', tone: 'warning', content: { kind: 'figure', value: 7, suffix: '%', label: 'Churn', ...extra } });
+    const answerOf = (element: Json, p3Value?: number): Json => ({
+      ...parcel.answer,
+      elements: [...(parcel.answer.elements as Json[]), element],
+      snapshots: (parcel.answer.snapshots as Json[]).map((snapshot) =>
+        snapshot.id === 'p1'
+          ? { ...snapshot, contents: { header: { ids: ['title'] }, main: { arrange: 'row', ids: ['warehouse', 'churn'] } } }
+          : snapshot.id === 'p3'
+            ? { ...snapshot, contents: { main: { arrange: 'row', ids: ['parcel', 'churn'] } }, ...(p3Value === undefined ? {} : { states: { churn: { value: p3Value } } }) }
+            : snapshot,
+      ),
+    });
+    const baseAnswer = answerOf(churn());
+    const base = sideOf(baseAnswer, parcel.segments);
+    // The note "churn was 7.5% in Q3" written without decimals: 7.5 gives churn one decimal everywhere, so p1 shows 7.0%.
+    const unkept = answerOf(churn(), 7.5);
+    const faults = fixedFrameFaults(base, sideOf(unkept, parcel.segments), P1, { isWrittenAlike: writtenAlike(baseAnswer, unkept) });
+    expect(faults).toHaveLength(1);
+    expect(faults[0]).toContain('set "decimals": 0 on "churn" to keep this frame; if it still changes, list the note that needs the change in "notApplied"');
+    // Following it: "decimals": 0 keeps p1 as it was.
+    const followed = answerOf(churn({ decimals: 0 }), 7.5);
+    expect(fixedFrameFaults(base, sideOf(followed, parcel.segments), P1, { isWrittenAlike: writtenAlike(baseAnswer, followed) })).toEqual([]);
   });
 
   it('tells elements written alike from elements written otherwise', () => {

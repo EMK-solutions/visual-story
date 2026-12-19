@@ -122,7 +122,7 @@ const SHARED_LINE = '- Your own icons ("icons") and the palette ("palette") are 
 
 /** Stat widths and decimals are shared across the story (`areas/stat-widths.ts`, `withStatDecimals`). */
 const NUMBERS_LINE =
-  '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: to keep a fixed key frame as it was when a number elsewhere changes, set "width" or "decimals" on its numbers.';
+  '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it.';
 
 function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): string[] {
   const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
