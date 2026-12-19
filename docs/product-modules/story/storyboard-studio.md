@@ -89,7 +89,7 @@ The page opens on the list of storyboards (newest first) with *New storyboard*. 
 | Frame | 16:9, shown only | no | 16:9 |
 | Model | under *Advanced* | — | GPT-6.2 Sol |
 
-What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none.
+What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none. *Advanced* holds the pace instructions and the model; switching a style or pace preset that has the author's own text asks first, because the text is dropped.
 
 ### Step 2 · Scenes and script
 
@@ -219,7 +219,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `InProgress` (presets and texts built; the UI comes in P2) |
+| FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `Done` |
 | FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `Done` |
 | FR-SB-003 | Scene cards with import and export of the script format | Must | `ToDo` |
 | FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `ToDo` |

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { json } from '@/components/lab/lab-api';
+import { PACE_IDS, STYLE_IDS, type GuidePreset, type PacePresetId, type StylePresetId } from '@/lib/guide-presets';
 import { storyboardDocSchema, type StoryboardDoc, type StoryboardEdit, type StoryboardSummary } from '@/lib/storyboard-doc';
 
 /** Browser calls of the Storyboard studio to `/api/storyboards`. */
@@ -19,6 +20,24 @@ const NOT_READ = 'The storyboard could not be read.';
 const summarySchema = z.object({ id: z.string(), name: z.string(), updatedAt: z.string(), scenes: z.number(), versions: z.number() });
 const listSchema = z.object({ storyboards: z.array(summarySchema) });
 const docAnswerSchema = z.object({ doc: z.unknown() });
+
+export interface PresetWithText<Id extends string> extends GuidePreset<Id> {
+  text: string;
+}
+export interface PresetTexts {
+  styles: PresetWithText<StylePresetId>[];
+  paces: PresetWithText<PacePresetId>[];
+}
+
+const presetSchema = <Id extends string>(ids: readonly [Id, ...Id[]]) =>
+  z.object({ id: z.enum(ids), title: z.string(), description: z.string(), text: z.string() });
+const presetTextsSchema = z.object({ styles: z.array(presetSchema(STYLE_IDS)), paces: z.array(presetSchema(PACE_IDS)) });
+
+export async function fetchPresetTexts(): Promise<PresetTexts> {
+  const answer = presetTextsSchema.safeParse(await json<unknown>(await fetch('/api/storyboard-presets', { cache: 'no-store' })));
+  if (!answer.success) throw new Error('The presets could not be read.');
+  return answer.data;
+}
 
 export async function listStoryboards(): Promise<StoryboardSummary[]> {
   const answer = listSchema.safeParse(await json<unknown>(await fetch('/api/storyboards', { cache: 'no-store' })));

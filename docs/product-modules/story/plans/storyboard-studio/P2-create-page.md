@@ -385,7 +385,7 @@ Routes (`devOnly()` first; errors `{ error }` with fixed sentences, never an err
 - Acceptance: `pnpm --filter @visual-flow/story typecheck` and `pnpm --filter @visual-flow/story test` pass with the new tests; `pnpm check` passes. By hand on `pnpm dev:story`: `/create` lists storyboards, *New storyboard* opens one, renaming saves (the file `apps/story/storyboards/<id>/storyboard.json` changes, its `currentVersionId` untouched), reload returns to the same storyboard and step; the top bar shows *Storyboard studio* first under *Make*, highlighted on `/create`.
 - Parallel: no
 
-### [ ] P2.2 Step 1: brief and look
+### [x] P2.2 Step 1: brief and look
 
 - Files:
   - `apps/story/src/components/FontPicker.tsx` (change): optional `label`, `withOwnOption`, `footnote` (Design); defaults keep today's output.

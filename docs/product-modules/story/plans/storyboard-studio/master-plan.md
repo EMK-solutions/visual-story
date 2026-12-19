@@ -52,7 +52,7 @@ Progress shows per scene as answers are checked and assembled (the existing `Dra
 **What the storyboard holds** (the model's answer, checked by code):
 - **Key visuals**: the elements that recur across frames — an id, a name, a role in the story ("the warehouse", "a parcel", "the price tag"), its look (icon, own drawing, card, stat, panel), and the frames it appears in. Shown as a strip above the storyboard. Built once, referenced by id in every frame, so they look the same everywhere and the later animation pass can move them.
 - **Key frames**: per scene 1 to N pictures in spec v3 (areas or free), each with the speech segments it covers.
-- **Transition hint** into each frame after the first: a move from a small vocabulary (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`) plus one plain sentence ("the parcel travels from the warehouse to the house; the figure counts up"), and which key visuals stay.
+- **Transition hint** into each frame after the first: one to three move words from a small vocabulary (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`) plus one plain sentence ("the parcel travels from the warehouse to the house; the figure counts up"), and which key visuals stay.
 
 **Recommended addition: rough play.** Because frames share element ids, code can play the storyboard with default moves (what stays moves, what is new fades in, what leaves fades out; camera eases) at no model cost. The author sees the storyboard as a sheet *and* can press play for a rough motion preview. This is the "rough animation first" alternative from BZ §3 for free, and it shows where real animation work is needed.
 
@@ -145,10 +145,12 @@ Steps:
 - Blocking questions: none. Answered 2026-12-19: option A, a hint of move words from a small vocabulary + one sentence + `keeps` ids, with **several move words allowed** in one hint
 
 Steps:
-- P3.1 Answer format in story-core (`key-frames/`): spec v3 answer without `transitions` and interim pictures, plus `keyVisuals` [{id, name, role, elementId}] and `hints` per key picture; zod schema, `readKeyFramesAnswer`; tests
-- P3.2 Checks (`keyFrameFaults`): every scene has a key frame, segments in order and each once, a hint into every frame after the first, a key visual appears in at least two frames, `keeps` ids exist in both frames; plus the existing v3 still checks; tests
-- P3.3 Assembly with rough motion (`assembleKeyFrames`): a project whose transitions are made by code from the hints (`move`/`fade`/`zoom-*`/`pan`/`count`; default timing per segment), so the player can play it; tests on two fixtures
-- P3.4 The key-frames guide (`apps/story/mixed/v3/key-frames.md`, built from `core.md` with the motion sections replaced by the hint rules) and route `app/api/storyboard-agent/` (mode `key-frames` | `animated`, settings from the doc, retry on faults as `v3-agent`), runner `scripts/v3-run.ts --mode key-frames`; route tests with a mocked model
+- P3.1 Answer format in story-core (`key-frames/`): spec v3 answer with key pictures only, `keyVisuals`, a hint `{ moves (1 to 3 words), text, keeps }` per key picture after the first, combination rules; reader and transitions from the move words; ADR-010 and product doc updated
+- P3.2 Checks (`keyFrameFaults`: key visuals in two frames, `keeps` in both, camera and count words fit), a `stills` fault scope, `assembleKeyFrames`, `keyFramesSheet`, two fixtures
+- P3.3 Rough timing from the move words (`roughTiming`); play tests. Parallel with P3.4
+- P3.4 The key-frames guide as an overlay of `core.md`, `checkKeyFramesAnswer`, generation record format `key-frames`
+- P3.5 Store fixes from the P1 review, `POST /api/storyboard-agent` (modes `key-frames` | `animated`; storyboard id or inline settings); route tests
+- P3.6 Runner `mixed-run --format v3 --mode key-frames`, docs, statuses, Feature map
 
 ### P4 — Storyboard view and create actions
 
