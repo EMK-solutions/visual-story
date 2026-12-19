@@ -203,6 +203,7 @@ Product owner, 2026-12-19:
 - The elements that recur across frames are *key visuals* (not "cast": spec v2 code already uses that word in `spec-cast.ts`).
 - Storyboards are files under `apps/story/storyboards/<id>/`, written through an API route, not committed.
 - Every phase's pull request merges automatically after green CI.
+- A late autosave must never change which version is current: the autosave PUT has no `currentVersionId`; only a new version or *Restore* (its own route, `POST /api/storyboards/[id]/restore`, UI in P5) changes it.
 
 ## Progress log
 
@@ -211,6 +212,7 @@ Product owner, 2026-12-19:
 - 2026-12-19 · P0 done: commits be03fa3, 6836188, 5b93aeb; PR #77 squash-merged (cab72bb) after green CI; review verify-only
 - 2026-12-19 · P1 phase file written; deviations approved by the product owner (presets route, `{{STAGE}}` slot, guide text and hash change, `sceneBlocks`); P1 in progress
 - 2026-12-19 · P1 steps committed (8c5be78, 75296b6, 51fd827, 093940b); `pnpm check` green (one earlier run failed in @visual-flow/story tests, not reproduced); P1 in review
+- 2026-12-19 · P1 review round 1: 2 blocking (version cap, folder id) and flake sources fixed in 04c3609; plan finding (late autosave resets the current version) decided by the product owner, fixed in 382adec; re-review: no blocking, nits recorded in the phase file. `pnpm check` green; one run timed out in the existing `gallery-entries.test.ts` (5 s under load, not touched by P1)
 
 ## Verification
 

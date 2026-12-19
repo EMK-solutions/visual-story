@@ -487,3 +487,13 @@ Nits, not fixed:
 
 - `scenesFromScript` can produce scenes the schema refuses; P2 must clip or warn.
 - A note's target is not tied to its scope.
+
+### Round 2 (re-review of 04c3609 and 382adec)
+
+No blocking findings. Round 1 fixes: 04c3609 (version cap, folder id, flake sources, project checked on write and read, rename, docs), 382adec (autosave PUT without `currentVersionId`, `POST /api/storyboards/[id]/restore`). Nits left, not fixed:
+1. **For P3/P4:** the store's `addVersion` does not run `validateProject`; only the versions route does, while `readVersion` validates on read. A server path that calls `addVersion` directly must validate first (or move the check into the store), else that version is unreadable.
+2. **For P3/P4:** `updateStoryboard` merges `{ ...doc, ...edit }`; a server caller passing a full doc could overwrite `versions`, `id`, `createdAt`. Build the next doc from the edit's fields only when a server caller appears.
+3. `createStoryboard` creates the folder before the doc is parsed; callers return the unparsed doc (trimmed fields may differ). Only direct callers can reach it.
+4. No route test shows that the versions route stores the checked (stripped) project.
+5. This file's P1.4 test bullets and signature block still describe `currentVersionId` in the PUT and lack `restoreVersion`, the `full` result and the 409; the product doc's API table lacks the 409. The decision above supersedes them.
+
