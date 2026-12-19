@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateSpecFromNarration } from '../verbs/generate-narration';
 import { splitSegments } from '../voice/narration';
-import { maskSceneLines, scenePlan, sceneRequest } from '../voice/scene-notes';
+import { maskSceneLines, sceneBlocks, scenePlan, sceneRequest } from '../voice/scene-notes';
 
 const texts = (spoken: string): string[] => splitSegments(spoken).map((segment) => segment.text);
 
@@ -59,5 +59,27 @@ describe('scenes the author describes in the script', () => {
     } });
     expect(seen[0]).toContain('4 segments');
     expect(seen[0]).toContain('"This month" speaks segment 4.');
+  });
+});
+
+describe('sceneBlocks', () => {
+  it('is one block with all lines for a text without heading', () => {
+    expect(sceneBlocks('One.\nTwo.')).toEqual([{ title: '', notes: [], lines: ['One.', 'Two.'] }]);
+  });
+
+  it('cuts at the headings: words before them are block 0', () => {
+    expect(sceneBlocks(SCRIPT)).toEqual([
+      { title: '', notes: [], lines: ['Welcome to the review.', ''] },
+      { title: 'Last month', notes: ['A Kanban board with three columns.', 'The portal tile opens into its parts.'], lines: ['In October we planned eight items. Five are done.', ''] },
+      { title: 'This month', notes: [], lines: ['For November, we plan five items.'] },
+    ]);
+  });
+
+  it('keeps a bare > as an empty note', () => {
+    expect(sceneBlocks('# A\n>\n> x\nWords.')[1]?.notes).toEqual(['', 'x']);
+  });
+
+  it('reads CRLF text like LF text', () => {
+    expect(sceneBlocks(SCRIPT.replace(/\n/g, '\r\n'))).toEqual(sceneBlocks(SCRIPT));
   });
 });

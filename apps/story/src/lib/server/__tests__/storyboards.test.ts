@@ -1,0 +1,264 @@
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beyondSlidesStory } from '@visual-flow/story-core';
+import type { NewVersion, StoryboardEdit } from '@/lib/storyboard-doc';
+
+type Store = typeof import('../storyboards');
+
+const NOW = new Date('2026-12-19T10:00:00.000Z');
+const LATER = new Date('2026-12-19T11:00:00.000Z');
+const input = { schema: 1 as const, made: 'model' as const, format: 'v3' as const, script: { segments: ['One.'] } };
+const project = beyondSlidesStory();
+const prompt = { guideVersion: 'abc', system: 'S', user: 'U' };
+
+const newVersion = (patch: Partial<NewVersion> = {}): NewVersion => ({ mode: 'storyboard', input, answer: '{"scenes":[]}', project, costUsd: 0.5, seconds: 4, ...patch });
+const randoms = (...values: string[]) => {
+  let index = 0;
+  return () => values[Math.min(index++, values.length - 1)] ?? 'aaaaaa';
+};
+
+let tmp = '';
+let store: Store;
+const root = () => path.join(tmp, 'storyboards');
+
+beforeEach(async () => {
+  tmp = mkdtempSync(path.join(os.tmpdir(), 'storyboards-'));
+  vi.spyOn(process, 'cwd').mockReturnValue(tmp);
+  vi.resetModules();
+  store = await import('../storyboards');
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+});
+
+describe('createStoryboard and readStoryboard', () => {
+  it('writes storyboard.json, which reads back equal', async () => {
+    const doc = await store.createStoryboard('Q3 review!', NOW, randoms('1a2b3c4d'));
+    expect(doc.id).toBe('q3-review-1a2b3c');
+    expect(existsSync(path.join(root(), doc.id, 'storyboard.json'))).toBe(true);
+    expect(await store.readStoryboard(doc.id)).toEqual(doc);
+  });
+
+  it('makes a slug of letters only, or `storyboard` when there are none', async () => {
+    expect((await store.createStoryboard('Квартал', NOW, randoms('abcdef12'))).id).toBe('storyboard-abcdef');
+  });
+
+  it('tries a new suffix when the folder exists', async () => {
+    const first = await store.createStoryboard('Same', NOW, randoms('111111'));
+    const second = await store.createStoryboard('Same', NOW, randoms('111111', '222222'));
+    expect(first.id).toBe('same-111111');
+    expect(second.id).toBe('same-222222');
+  });
+
+  it('gives up after three tries', async () => {
+    await store.createStoryboard('Same', NOW, randoms('111111'));
+    await expect(store.createStoryboard('Same', NOW, randoms('111111'))).rejects.toThrow();
+  });
+
+  it.each(['../x', 'a/b', 'A', '', 'nul', 'presets'])('reads %j as none', async (id) => {
+    expect(await store.readStoryboard(id)).toBeNull();
+  });
+
+  it('gives null for an id nobody made', async () => {
+    expect(await store.readStoryboard('nobody-123abc')).toBeNull();
+  });
+
+  it('throws for a damaged document', async () => {
+    const doc = await store.createStoryboard('Broken', NOW, randoms('abcabc'));
+    writeFileSync(path.join(root(), doc.id, 'storyboard.json'), '{ not json', 'utf8');
+    await expect(store.readStoryboard(doc.id)).rejects.toThrow();
+  });
+});
+
+describe('a folder that holds another storyboard', () => {
+  it('is damaged: nothing reads or writes through it, the original stays, the list shows it once', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const copy = 'plain-bbbbbb';
+    cpSync(path.join(root(), doc.id), path.join(root(), copy), { recursive: true });
+    const before = readFileSync(path.join(root(), doc.id, 'storyboard.json'), 'utf8');
+    await expect(store.readStoryboard(copy)).rejects.toThrow();
+    const edit: StoryboardEdit = { name: 'X', settings: doc.settings, scenes: [], notes: [] };
+    await expect(store.updateStoryboard(copy, edit, LATER)).rejects.toThrow();
+    await expect(store.addVersion(copy, newVersion(), LATER)).rejects.toThrow();
+    expect(readFileSync(path.join(root(), doc.id, 'storyboard.json'), 'utf8')).toBe(before);
+    expect((await store.listStoryboards()).map((entry) => entry.id)).toEqual([doc.id]);
+  });
+});
+
+describe('listStoryboards', () => {
+  it('has none without a folder', async () => {
+    expect(await store.listStoryboards()).toEqual([]);
+  });
+
+  it('lists newest first and skips a broken or oddly named folder', async () => {
+    const older = await store.createStoryboard('Older', NOW, randoms('aaaaaa'));
+    const newer = await store.createStoryboard('Newer', LATER, randoms('bbbbbb'));
+    mkdirSync(path.join(root(), 'broken-cccccc'));
+    writeFileSync(path.join(root(), 'broken-cccccc', 'storyboard.json'), '{ nope', 'utf8');
+    mkdirSync(path.join(root(), 'Not A Name'));
+    const list = await store.listStoryboards();
+    expect(list.map((entry) => entry.id)).toEqual([newer.id, older.id]);
+    expect(list[0]).toEqual({ id: newer.id, name: 'Newer', updatedAt: LATER.toISOString(), scenes: 0, versions: 0 });
+  });
+});
+
+describe('updateStoryboard', () => {
+  const edit = (doc: { name: string; settings: StoryboardEdit['settings'] }, patch: Partial<StoryboardEdit> = {}): StoryboardEdit => ({
+    name: 'Renamed',
+    settings: doc.settings,
+    scenes: [{ id: 'scene-aaaa1111', title: 'One', shows: '', speech: 'Words.' }],
+    notes: [],
+    ...patch,
+  });
+
+  it('changes the edited fields and updatedAt, and keeps id, createdAt and versions', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const added = await store.addVersion(doc.id, newVersion(), NOW);
+    expect(added.kind).toBe('ok');
+    const result = await store.updateStoryboard(doc.id, edit(doc), LATER);
+    if (result.kind !== 'ok') throw new Error('not ok');
+    expect(result.value.name).toBe('Renamed');
+    expect(result.value.scenes).toHaveLength(1);
+    expect(result.value.id).toBe(doc.id);
+    expect(result.value.createdAt).toBe(doc.createdAt);
+    expect(result.value.versions).toHaveLength(1);
+    expect(result.value.updatedAt).toBe(LATER.toISOString());
+    expect(await store.readStoryboard(doc.id)).toEqual(result.value);
+  });
+
+  it('says missing for an unknown id', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    expect(await store.updateStoryboard('nobody-123abc', edit(doc))).toEqual({ kind: 'missing' });
+  });
+
+  it('built from a stale copy after addVersion, leaves the new version current', async () => {
+    const stale = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(stale.id, newVersion(), NOW);
+    await store.addVersion(stale.id, newVersion({ mode: 'update', basedOn: 'v1' }), NOW);
+    const result = await store.updateStoryboard(stale.id, edit(stale), LATER);
+    if (result.kind !== 'ok') throw new Error('not ok');
+    expect(result.value.currentVersionId).toBe('v2');
+    expect(result.value.versions).toHaveLength(2);
+  });
+});
+
+describe('restoreVersion', () => {
+  it('makes an earlier version current and keeps the rest', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion(), NOW);
+    await store.addVersion(doc.id, newVersion({ mode: 'update', basedOn: 'v1' }), NOW);
+    const result = await store.restoreVersion(doc.id, 'v1', LATER);
+    if (result.kind !== 'ok') throw new Error('not ok');
+    expect(result.value.currentVersionId).toBe('v1');
+    expect(result.value.updatedAt).toBe(LATER.toISOString());
+    expect(result.value.versions).toHaveLength(2);
+    expect((await store.readStoryboard(doc.id))?.currentVersionId).toBe('v1');
+  });
+
+  it('says unknown-version for a version it does not hold and missing for no storyboard', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    expect(await store.restoreVersion(doc.id, 'v9')).toEqual({ kind: 'unknown-version' });
+    expect(await store.restoreVersion('nobody-123abc', 'v1')).toEqual({ kind: 'missing' });
+    expect(await store.restoreVersion('../x', 'v1')).toEqual({ kind: 'missing' });
+  });
+
+  it('throws for a damaged document and writes nothing', async () => {
+    const doc = await store.createStoryboard('Broken', NOW, randoms('abcabc'));
+    const file = path.join(root(), doc.id, 'storyboard.json');
+    writeFileSync(file, '{ not json', 'utf8');
+    await expect(store.restoreVersion(doc.id, 'v1')).rejects.toThrow();
+    expect(readFileSync(file, 'utf8')).toBe('{ not json');
+  });
+
+  it('runs after an addVersion that started first: the restore wins, the new version stays', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion(), NOW);
+    const [added, restored] = await Promise.all([store.addVersion(doc.id, newVersion({ mode: 'update', basedOn: 'v1' }), NOW), store.restoreVersion(doc.id, 'v1', LATER)]);
+    expect(added.kind).toBe('ok');
+    expect(restored.kind).toBe('ok');
+    const after = await store.readStoryboard(doc.id);
+    expect(after?.versions.map((version) => version.id)).toEqual(['v1', 'v2']);
+    expect(after?.currentVersionId).toBe('v1');
+  });
+});
+
+describe('addVersion and readVersion', () => {
+  it('refuses the 201st version and leaves a readable document', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const first = await store.addVersion(doc.id, newVersion({ project: null }), NOW);
+    if (first.kind !== 'ok') throw new Error('not ok');
+    const file = path.join(root(), doc.id, 'storyboard.json');
+    const full = { ...first.value.doc, versions: Array.from({ length: 200 }, (_, index) => ({ ...first.value.version, id: `v${index + 1}`, answerFile: `v${index + 1}.answer.json` })), currentVersionId: 'v200' };
+    writeFileSync(file, JSON.stringify(full), 'utf8');
+    expect(await store.addVersion(doc.id, newVersion(), LATER)).toEqual({ kind: 'full' });
+    expect(existsSync(path.join(root(), doc.id, 'v201.answer.json'))).toBe(false);
+    expect((await store.readStoryboard(doc.id))?.versions).toHaveLength(200);
+  });
+
+  it('treats a stored project that is not a story as damaged', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion(), NOW);
+    writeFileSync(path.join(root(), doc.id, 'v1.project.json'), '{"nope":true}', 'utf8');
+    await expect(store.readVersion(doc.id, 'v1')).rejects.toThrow();
+  });
+
+  it('writes v1 then v2 with their files, the answer verbatim', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const first = await store.addVersion(doc.id, newVersion({ answer: 'not json at all', prompt }), NOW);
+    if (first.kind !== 'ok') throw new Error('not ok');
+    expect(first.value.version.id).toBe('v1');
+    expect(first.value.doc.currentVersionId).toBe('v1');
+    const folder = path.join(root(), doc.id);
+    expect(readFileSync(path.join(folder, 'v1.answer.json'), 'utf8')).toBe('not json at all');
+    expect(JSON.parse(readFileSync(path.join(folder, 'v1.project.json'), 'utf8'))).toEqual(JSON.parse(JSON.stringify(project)));
+    expect(JSON.parse(readFileSync(path.join(folder, 'v1.prompt.json'), 'utf8'))).toEqual(prompt);
+    const second = await store.addVersion(doc.id, newVersion({ mode: 'update', basedOn: 'v1', project: null }), LATER);
+    if (second.kind !== 'ok') throw new Error('not ok');
+    expect(second.value.version.id).toBe('v2');
+    expect(second.value.version.projectFile).toBeNull();
+    expect(second.value.version.promptFile).toBeNull();
+    expect(existsSync(path.join(folder, 'v2.project.json'))).toBe(false);
+    expect(second.value.doc.currentVersionId).toBe('v2');
+    expect(second.value.doc.versions.map((version) => version.id)).toEqual(['v1', 'v2']);
+  });
+
+  it('says unknown-version for a wrong basedOn and missing for no storyboard', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    expect(await store.addVersion(doc.id, newVersion({ mode: 'update', basedOn: 'v3' }))).toEqual({ kind: 'unknown-version' });
+    expect(await store.addVersion('nobody-123abc', newVersion())).toEqual({ kind: 'missing' });
+  });
+
+  it('keeps both changes when an update and a new version start together', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const [updated, added] = await Promise.all([
+      store.updateStoryboard(doc.id, { name: 'Together', settings: doc.settings, scenes: [], notes: [] }, LATER),
+      store.addVersion(doc.id, newVersion(), NOW),
+    ]);
+    expect(updated.kind).toBe('ok');
+    expect(added.kind).toBe('ok');
+    const after = await store.readStoryboard(doc.id);
+    expect(after?.name).toBe('Together');
+    expect(after?.versions.map((version) => version.id)).toEqual(['v1']);
+  });
+
+  it('leaves no temp file in the folder', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion({ prompt }), NOW);
+    expect(readdirSync(path.join(root(), doc.id)).filter((file) => file.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('reads a version with its answer, project and prompt, and null for an unknown one', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion({ prompt }), NOW);
+    const found = await store.readVersion(doc.id, 'v1');
+    expect(found?.answer).toBe('{"scenes":[]}');
+    expect(found?.project).toEqual(JSON.parse(JSON.stringify(project)));
+    expect(found?.prompt).toEqual(prompt);
+    expect(await store.readVersion(doc.id, 'v2')).toBeNull();
+    expect(await store.readVersion(doc.id, '../x')).toBeNull();
+  });
+});
