@@ -428,7 +428,7 @@ Key implementation changes:
 - Acceptance: `pnpm --filter @visual-flow/story typecheck` and `test` pass.
 - Parallel: yes (with P6.1)
 
-### [ ] P6.3 The round's tables
+### [x] P6.3 The round's tables
 - Files: `apps/story/src/lib/server/storyboard-round-report.ts` (create): Design § P6.3. Imports `NO_REASON` from `./storyboard-update`, `roundNoteIds` and the round types from `./storyboard-round`, `JUDGE_CRITERIA` and `JudgeCriterion` from `@/lib/judge-types`, `SEEN_OPACITY`, `keyFrameLabels`, `Project`, `KeyFramesSheet` from `@visual-flow/story-core`.
 - Tests: `apps/story/src/lib/server/__tests__/storyboard-round-report.test.ts`:
   - `isFixedFault`: true for `Key frame "p1" (1.1) is fixed (approved) but changed: …` and `Key visual "parcel" is fixed (no note names it) but is missing. …`; false for `Key frame "p1" overlaps …`-like still faults and for `Not carried out, and the model gave no reason.`.
