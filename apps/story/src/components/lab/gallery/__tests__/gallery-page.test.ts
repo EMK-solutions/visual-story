@@ -18,6 +18,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** The group headings of a section, without their arrows. */
+const groupsOf = (section: Element | undefined): HTMLButtonElement[] => [...(section?.querySelectorAll<HTMLButtonElement>('h3 button') ?? [])];
+const titlesOf = (section: Element | undefined): string[] => groupsOf(section).map((button) => button.querySelector('span:nth-child(2)')?.textContent ?? '');
+const expandedOf = (section: Element | undefined): boolean[] => groupsOf(section).map((button) => button.getAttribute('aria-expanded') === 'true');
+
+/** A list whose Patterns section has two groups. */
+const TWO_GROUPS = { ...LIST, patterns: [...LIST.patterns, pattern('GAL-GGG-01', 'Lists', ['a'])] };
+
 describe('GalleryPage', () => {
   it('lists patterns by section, closed at first, and shows the first pattern by default', async () => {
     render(createElement(GalleryPage, { patternId: null }));
@@ -26,7 +34,7 @@ describe('GalleryPage', () => {
     expect(sections.map((section) => section.querySelector('summary')?.textContent)).toEqual([expect.stringContaining('Patterns'), expect.stringContaining('Maps')]);
     expect(sections.every((section) => !(section as HTMLDetailsElement).open)).toBe(true);
     expect(sections[0]?.querySelector('summary')?.textContent).toContain('Title GAL-AAA-01');
-    expect([...(sections[0]?.querySelectorAll('h3') ?? [])].map((heading) => heading.textContent)).toEqual(['Counting']);
+    expect(titlesOf(sections[0])).toEqual(['Counting']);
     expect(screen.getAllByTestId('version').map((node) => node.textContent)).toEqual(['GAL-AAA-01/a', 'GAL-AAA-01/b']);
     expect(screen.getByTestId('gallery-words').textContent).toContain('Line two.');
   });
@@ -52,7 +60,35 @@ describe('GalleryPage', () => {
     expect(summaries[4]).toContain('parked');
     expect(sections[4]?.textContent).toContain(PARKED_NOTE);
     expect(sections.slice(0, 4).some((section) => section.textContent?.includes(PARKED_NOTE))).toBe(false);
-    expect([...(sections[0]?.querySelectorAll('h3') ?? [])].map((heading) => heading.textContent)).toEqual(['Counting', 'Lists']);
+    expect(titlesOf(sections[0])).toEqual(['Counting', 'Lists']);
+  });
+
+  it('starts the only group of a section open', async () => {
+    render(createElement(GalleryPage, { patternId: null }));
+    await screen.findByText('Title GAL-BBB-01');
+    expect(expandedOf([...document.querySelectorAll('nav details')][1])).toEqual([true]);
+  });
+
+  it('starts the groups of a section closed, but for the one with the chosen pattern', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(TWO_GROUPS)));
+    render(createElement(GalleryPage, { patternId: 'GAL-GGG-01' }));
+    await screen.findByText('Title GAL-AAA-01');
+    const patterns = document.querySelector('nav details') ?? undefined;
+    expect(expandedOf(patterns)).toEqual([false, true]);
+  });
+
+  it('opens and closes a group on a click, and names the chosen pattern on its closed group', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(TWO_GROUPS)));
+    render(createElement(GalleryPage, { patternId: 'GAL-GGG-01' }));
+    await screen.findByText('Title GAL-AAA-01');
+    const [counting, lists] = groupsOf(document.querySelector('nav details') ?? undefined);
+    fireEvent.click(counting as HTMLButtonElement);
+    expect(counting?.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(counting as HTMLButtonElement);
+    expect(counting?.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(lists as HTMLButtonElement);
+    expect(lists?.getAttribute('aria-expanded')).toBe('false');
+    expect(lists?.textContent).toContain('Title GAL-GGG-01');
   });
 
   it('names the chosen pattern on its closed section', async () => {

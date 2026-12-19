@@ -60,7 +60,7 @@ The patterns, in 12 groups, are listed in [gallery.md](./gallery.md): 30 in all,
 | Loader | `apps/story/src/lib/server/gallery.ts` |
 | Tests | Next to the code; plus one test that every entry compiles, speaks its words and has no overlaps |
 
-Since the use-case groups plan (P3, 2026-12-18) the page lists patterns by the six sections of the player, then by group, and the folders keep their names.
+Since the use-case groups plan (P3, 2026-12-18) the page lists patterns by the six sections of the player, then by group, and the folders keep their names. Sections and groups open and close as in the player ([Demo stories in the player](../../README.md#demo-stories-in-the-player)).
 
 ## Execution
 

@@ -24,6 +24,15 @@ function renderNav({ current = { id: 'beyond-slides', version: 'v1' }, v2Ids = [
 /** The text of a summary without its arrow. */
 const summaryText = (details: HTMLDetailsElement): string => (details.querySelector('summary')?.textContent ?? '').replace('▶', '');
 
+/** The heading button of the group with this title. */
+function groupNamed(within_: HTMLElement, title: string): HTMLButtonElement {
+  const found = [...within_.querySelectorAll<HTMLButtonElement>('h3 button')].find((button) => button.querySelector('span:nth-child(2)')?.textContent === title);
+  if (!found) throw new Error(`no group ${title}`);
+  return found;
+}
+
+const isExpanded = (button: HTMLButtonElement): boolean => button.getAttribute('aria-expanded') === 'true';
+
 /** The `details` of the section with this title. */
 function sectionNamed(container: HTMLElement, title: string): HTMLDetailsElement {
   const found = [...container.querySelectorAll('details')].find((details) => details.querySelector('summary span:nth-child(2)')?.textContent === title);
@@ -41,6 +50,49 @@ describe('StoryNav', () => {
     expect(sections).toHaveLength(6);
     sections.forEach((details, index) => expect(summaryText(details).startsWith(TITLES[index] ?? '')).toBe(true));
     expect(sections.filter((details) => details.open)).toEqual([]);
+  });
+
+  it('draws the groups of a section closed', () => {
+    const { container } = renderNav();
+    const groups = [...sectionNamed(container, 'Patterns').querySelectorAll<HTMLButtonElement>('h3 button')];
+    expect(groups.length).toBeGreaterThan(1);
+    expect(groups.filter(isExpanded)).toEqual([]);
+    groups.forEach((button) => expect((button.closest('h3')?.nextElementSibling as HTMLElement).hidden).toBe(true));
+  });
+
+  it('gives a section with one untitled group no heading, and shows its rows', () => {
+    const { container } = renderNav();
+    const combined = sectionNamed(container, 'Combined patterns');
+    expect(combined.querySelector('h3')).toBeNull();
+    expect(within(combined).getByRole('button', { name: 'Beyond slides', hidden: true }).closest('[hidden]')).toBeNull();
+  });
+
+  it('opens and closes a group on a click of its heading', () => {
+    const { container } = renderNav();
+    const camera = groupNamed(sectionNamed(container, 'Patterns'), 'Camera');
+    const buildUp = groupNamed(sectionNamed(container, 'Patterns'), 'Build up');
+    fireEvent.click(camera);
+    expect(isExpanded(camera)).toBe(true);
+    expect(isExpanded(buildUp)).toBe(false);
+    fireEvent.click(camera);
+    expect(isExpanded(camera)).toBe(false);
+  });
+
+  it('starts the group of the current story open, and names the story on it once closed', () => {
+    const { container } = renderNav({ current: { id: 'kl5-02-timeline-history', version: 'v2' }, v2Ids: ['kl5-02-timeline-history'] });
+    const steps = groupNamed(sectionNamed(container, 'Storyboards from speech'), 'Steps and time');
+    expect(isExpanded(steps)).toBe(true);
+    expect(isExpanded(groupNamed(sectionNamed(container, 'Storyboards from speech'), 'Structure'))).toBe(false);
+    fireEvent.click(steps);
+    expect(steps.textContent).toContain('Food bank history v2');
+  });
+
+  it('opens the group of a story that becomes current', () => {
+    const props = { v2Ids: new Set<string>(), best: {}, onSelect: vi.fn() };
+    const { container, rerender } = render(createElement(StoryNav, { ...props, current: { id: 'beyond-slides', version: 'v1' } }));
+    rerender(createElement(StoryNav, { ...props, current: { id: 'pan-strip', version: 'v1' } }));
+    expect(isExpanded(groupNamed(sectionNamed(container, 'Patterns'), 'Camera'))).toBe(true);
+    expect(sectionNamed(container, 'Patterns').open).toBe(false);
   });
 
   it('says the parked section is parked', () => {

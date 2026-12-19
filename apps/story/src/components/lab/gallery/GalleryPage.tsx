@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { GalleryList, MarksFile } from '@/lib/gallery-types';
 import { PARKED_NOTE, type SectionId } from '@/lib/sections';
+import { PanelGroup } from '../PanelGroup';
 import { PanelSection } from '../PanelSection';
 import { fetchGallery } from './gallery-api';
 import { chosenPattern, sectionMeta, sectionPatterns } from './gallery-view';
@@ -11,7 +12,7 @@ import { PatternView } from './PatternView';
 
 type Loaded = GalleryList & { problems?: string[] };
 
-/** The pattern gallery: patterns on the left in the player's six sections, then by group (sections closed at first), and the chosen one with its versions on the right. */
+/** The pattern gallery: patterns on the left in the player's six sections, then by group (sections and their groups closed at first, see `PanelGroup`), and the chosen one with its versions on the right. */
 export function GalleryPage({ patternId }: { patternId: string | null }) {
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,14 +62,18 @@ export function GalleryPage({ patternId }: { patternId: string | null }) {
               onOpenChange={(next) => setOpenSections((current) => ({ ...current, [entry.section.id]: next }))}
             >
               {entry.section.parked ? <p className="px-2 text-xs text-slate-500">{PARKED_NOTE}</p> : null}
-              {entry.groups.map((group) => (
-                <div key={group.group} className="flex flex-col gap-1">
-                  <h3 className="px-2 pt-1 text-xs text-slate-500">{group.group}</h3>
-                  {group.patterns.map((pattern) => (
-                    <PatternButton key={pattern.id} pattern={pattern} marks={data.marks} isChosen={chosen?.id === pattern.id} onChoose={choose} />
-                  ))}
-                </div>
-              ))}
+              {entry.groups.map((group) => {
+                const held = group.patterns.find((pattern) => pattern.id === chosen?.id);
+                return (
+                  <PanelGroup key={group.group} title={group.group} isOnly={entry.groups.length === 1} current={held ? { id: held.id, label: held.title } : null}>
+                    <div className="flex flex-col gap-1">
+                      {group.patterns.map((pattern) => (
+                        <PatternButton key={pattern.id} pattern={pattern} marks={data.marks} isChosen={chosen?.id === pattern.id} onChoose={choose} />
+                      ))}
+                    </div>
+                  </PanelGroup>
+                );
+              })}
             </PanelSection>
           );
         })}

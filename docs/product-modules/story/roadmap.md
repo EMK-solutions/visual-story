@@ -23,6 +23,7 @@ This is the master plan from the motion engine to a product a business user can 
 | TM | Text measure and project fonts | [Text and fonts](./text-and-fonts.md): project fonts (self-hosted, Inter by default), a text measurer passed into the engine, the browser measurer, stories with areas laid out in the browser, heights from content, overflow, live text edits, reflow to other aspect ratios ([ADR-009](../../technical-architecture/adr-009-text-measure-and-fonts.md), Proposed, [plan](./plans/text-measure/master-plan.md)). Done: P1 fonts, P2 seam, P3 browser measurer, P4 layout in the browser and the drift check, P5 stats, composites, styled texts and diagrams measured, P6 heights and overflow; next P7. Later: [Text measure, later](#text-measure-later) | player, `/lab` | `InProgress` |
 | TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
 | LM | Local model | Stories drafted by a local model (Ollama, Qwen 3.5 9B). One round on 8 business stories: none came out without faults, while the cloud model passed all 8 ([report](./plans/mixed-mode/local-model-qwen.md)). Runnable, no further work: the focus is on capable cloud APIs | `mixed-run --provider ollama` | `Parked` |
+| SB | Storyboard studio | [Storyboard studio](#storyboard-studio): a page where the author sets the goal and the look (style, pace, colours, font), writes the story as scenes with their speech, gets a **storyboard** (key frames, key visuals, a transition hint into each frame; rough play made by code) or an animated draft, and steers the storyboard with notes, approvals and versions ([doc](./storyboard-studio.md), [ADR-010](../../technical-architecture/adr-010-key-frames-first.md), Proposed, [plan](./plans/storyboard-studio/master-plan.md)) | `/create` | `InProgress` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
 
 ## Main scenarios
@@ -188,6 +189,35 @@ Not planned yet. All `ToDo`.
 | **Say what to show** | Saying per segment what should be shown, and linking words to new or existing items | |
 | **Sentence across scenes in step mode** | Step mode that plays a sentence to its end across scenes | Step mode stops at the last picture of the first scene today |
 | **Transitions over several segments** | Transitions without a camera move that span several segments | |
+
+## Storyboard studio
+
+Doc: [Storyboard studio](./storyboard-studio.md). Decision: [ADR-010](../../technical-architecture/adr-010-key-frames-first.md) (Proposed). Plan: [master plan](./plans/storyboard-studio/master-plan.md), phases P0 to P6. It is step BZ.5 of the [business-set plan](./plans/mixed-mode/business-set-plan.md#3-key-frames-first-then-animation-with-assets-and-variants).
+
+| Part | Delivers | Testable via |
+|---|---|---|
+| P0 | Product doc, ADR-010, this section | review |
+| P1 | Theme presets, style and pace presets with editable text, the storyboard document and its storage | engine and route tests |
+| P2 | The `/create` page: brief and look, scenes and script | `/create` |
+| P3 | Key-frames mode: answer, checks, rough motion, guide and route | engine tests, runner |
+| P4 | Storyboard view: sheet, grid, key visuals, rough play; the animated draft from the studio | `/create` |
+| P5 | Notes, approvals, update with fixed input, versions | `/create` |
+| P6 | Test round: storyboard against animated draft | report |
+
+### Storyboard studio, later
+
+Not planned yet. All `ToDo`.
+
+| Topic | What it adds | Notes |
+|---|---|---|
+| **Animate approved scenes** | The author selects consecutive approved scenes and presses *Animate*: the model adds interim pictures, moves and timing, with the key frames and key visuals as fixed input | The next plan, after SB |
+| **Scenes during creation** | Today the whole storyboard is written up front. Later the author starts with a few scenes, then adds, edits, splits and reorders scenes while working; only the changed scene is drafted, against the fixed key visuals and its neighbours | Needs drafting per scene with fixed input (ADR-010) |
+| **Scene breakdown by AI** | The author describes what to present ("an intro, then the three pillars, then the plan") and the AI proposes scenes, each with a title, what it shows and a first speech; the author edits the proposal in step 2 | Close to the brief → outline path of the Script lab (`generateOutline`) |
+| **Directions** | Two or three looks, one hero frame each, before the storyboard ([ADR-010](../../technical-architecture/adr-010-key-frames-first.md) option C) | When the look is the open question |
+| **Variants of a frame or scene** | Two or three alternatives to choose from instead of one update | |
+| **Direct edits** | Small changes on a frame without the model: a word, an icon, a colour, a key visual swapped | Overlaps the fine-tuning topics of [From script to draft](#left-for-the-fine-tuning-plan) |
+| **Brand kit** | Own colours, logo and fonts; an approved key-visual sheet reused in later stories | Themes become editable here |
+| **Voice in the studio** | Choose a voice, hear the script, use its times | Today in the Script lab |
 
 ## Frame areas
 

@@ -1,0 +1,227 @@
+# Feature: Storyboard studio
+
+> **Module:** Story playback
+> **Status:** `ToDo`
+> **Priority:** `P1-high`
+> **MVP:** Yes
+
+## Overview
+
+The Storyboard studio is where an author makes a story in steps they can see and steer: first the look, then the scenes and their words, then a **storyboard** of static key frames, and only after that the animation. Each step ends in something the author approves before the next, more expensive one starts.
+
+Today the Script lab turns a whole script into a finished animation in one model call (*Draft animation*). That is quick when the draft is close, and costly when its direction is wrong: every note sends the whole story back. The studio adds a cheaper first pass. *Create storyboard* answers with the key frames of every scene, the **key visuals** that recur in them, and a **transition hint** into each frame, in plain words. The author marks frames, writes notes, and updates only what the notes name. *Create animated draft* (the one-pass mode of today) stays one click away.
+
+Plan and decisions: [master plan](./plans/storyboard-studio/master-plan.md). Decision record: [ADR-010](../../technical-architecture/adr-010-key-frames-first.md) (Proposed). Animating approved scenes is the next plan ([roadmap](./roadmap.md#storyboard-studio-later)).
+
+## The workflow
+
+```
+ 1 Brief and look      2 Scenes and script     3 Create                  4 Review and update      (next plan)
+ goal, style, pace, →  scene cards with     →  storyboard: key       →  approve, notes,       →  Animate
+ colours, font         the words to say        frames, key visuals,     update, versions          approved scenes
+                                               hints; or an
+                                               animated draft
+```
+
+## Words used
+
+| Word | Meaning |
+|---|---|
+| **Storyboard** | The key frames of a story, each with the words it covers and a hint for the move into it, and the key visuals. No motion is made yet |
+| **Key frame** | A whole picture the viewer stops on. It covers one or more speech segments |
+| **Key visual** | An element that recurs across frames ("the warehouse", "a parcel", "the price tag"): made once, with a name and a role, and used by id in every frame it is in, so it looks the same everywhere and can move later |
+| **Transition hint** | How the story gets into a key frame from the one before: a move word (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`), one sentence, and the key visuals that stay |
+| **Rough play** | The storyboard played with moves code makes from the hints, at no model cost |
+| **Animated draft** | Every picture and every move from one model call: the mode of the Script lab's *Draft animation*, in spec v3 |
+| **Version** | What one *Create* or *Update* made. Earlier versions can be compared and restored |
+| **Speech segment** | The smallest piece of the script with its own time (as in [script to draft](./script-to-draft.md#words-used)) |
+
+## User experience
+
+A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.
+
+### Step 1 · Brief and look
+
+```
+┌ Storyboard studio ─────────────────────────────────────────────────────────┐
+│ ● 1 Brief and look │ Goal (optional)                                         │
+│ ○ 2 Scenes         │  Audience [Leadership team          ]                   │
+│ ○ 3 Create         │  The one takeaway [Payments first   ]                   │
+│ ○ 4 Review         │  What it is for [Quarterly update   ]                   │
+│                    │ Style   [■ Business] [□ Explainer] [□ Editorial] [□ Data]│
+│                    │         Customise ▸                                      │
+│                    │ Pace    ( Calm | Balanced | Lively )   Advanced ▸        │
+│                    │ Colours [Midnight][Daylight][Slate][Ocean][Forest]...    │
+│                    │ Font    [Inter            ▾]  The quick brown fox        │
+│                    │ Frame   16:9                                             │
+└────────────────────┴─────────────────────────────────────────────────────────┘
+```
+
+| Field | Control | Text the author can edit? | Default |
+|---|---|---|---|
+| **Goal** (optional) | *Audience*, *The one takeaway*, *What it is for* | yes | empty |
+| **Style** | cards: *Business presentation*, *Explainer* (friendly, drawn objects), *Editorial* (calm, type-led, few shapes), *Data story* (numbers and charts lead) | yes: *Customise* shows the preset's instructions in a text box; an edited one reads "Custom (from Business)"; *Reset* | Business |
+| **Pace** | *Calm*, *Balanced* (chosen per scene by its content), *Lively*, each with one line | yes, under *Advanced* | Balanced |
+| **Colours** | six themes as swatches (stage and the eight tone colours): *Midnight* (today's dark stage), *Daylight*, *Slate*, *Ocean*, *Forest*, *Sunset*; and *Let the model choose* | no | Midnight |
+| **Font** | the project fonts, with a sample line | no | Inter |
+| Frame | 16:9, shown only | no | 16:9 |
+| Model | under *Advanced* | — | GPT-6.2 Sol |
+
+What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none.
+
+### Step 2 · Scenes and script
+
+```
+┌ 2 Scenes and script ───────────────────────── 3 scenes · 214 words · ~1:26 ┐
+│ ┌ Scene 1 ─────────────────────────────────────────── ⋮ duplicate, delete ┐ │
+│ │ Title          [October: planned against done                       ]  │ │
+│ │ What it shows  [A board with three columns: Planned, In progress, Done] │ │
+│ │ Speech         [Here is our team's board for the November planning.  ] │ │
+│ │                [In October we planned eight items. …                 ] │ │
+│ │ 96 words · ~38 s · 7 segments                                          │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ ┌ Scene 2 … ┐                                                              │
+│ [+ Add scene]   Paste a whole script · Copy as text · Start from an example │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, drag to reorder.
+- Each card shows its words, about how long it takes (150 words a minute) and its speech segments as the engine cuts them.
+- *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way.
+- *Start from an example* fills the step from a story of the business set.
+- Above 360 words a note says that a generated voice takes at most that much.
+
+### Step 3 · Create
+
+```
+┌ 3 Create ───────────────────────────────────────────────────────────────────┐
+│  [ Create storyboard ]                    [ Create animated draft ]          │
+│  key frames, key visuals, hints           every picture and every move       │
+│  about 40 s · about $0.02                 about 2 min · about $0.10          │
+│                                                                              │
+│  ✓ Scene 1  3 key frames   ✓ Scene 2  2 key frames   … Scene 3              │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Create storyboard**: the model answers with the key visuals, the key frames of every scene and a transition hint into every frame after the first. Code checks the answer and asks again, at most three times, when it has faults.
+- **Create animated draft**: the one-pass mode, in spec v3 with the same settings; it opens in the player.
+- Before the press: about how long and how much. During: progress per scene.
+
+### Step 4 · Review and update
+
+```
+┌ 4 Review ─────────── Version 2 of 2 ▾ · Compare · Rough play ▶ · Sheet | Grid ┐
+│ Key visuals: [warehouse] [parcel] [price tag] [team of five]                 │
+│ ── Scene 1 · October: planned against done ─────────────────────────────────│
+│ ┌──────────┐ s1–s2 "Here is our team's board…"           ✓ Approve  ✎ Note  │
+│ │ picture  │ —                                                               │
+│ └──────────┘                                                                 │
+│ ┌──────────┐ s3–s4 "Five are done: …"                     ✓ Approve  ✎ Note  │
+│ │ picture  │ move · Five tiles slide to Done, one after another.            │
+│ └──────────┘          keeps: board, portal tile                              │
+│ Note on the scene [                                                     ]   │
+│ Note on the story [                                                     ]   │
+│                                   [ Update storyboard ]   Animate (next plan)│
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+- A classic storyboard sheet: one row per key frame (picture, the words it covers, the hint into it), grouped by scene. A grid of thumbnails as the other view.
+- *Rough play* plays the storyboard with the moves code makes from the hints.
+- Per key frame: *Approve* (locks it) or a note. Per scene and for the whole story: a note. A note on a key visual changes it in every frame.
+- *Update storyboard* sends only what has notes. Approved frames, and key visuals no note names, are fixed: code refuses an answer that changes them.
+- Every *Create* and *Update* is a new version; *Compare* shows two versions side by side with the changed frames marked; *Restore* makes an earlier one current.
+
+### Why this flow
+
+1. **The words lead.** Frames are tied to speech segments; the words are never rewritten by the model.
+2. **Cheap before expensive.** Look and words cost nothing; a storyboard costs about a fifth of an animated draft; animation comes only for approved scenes.
+3. **Presets first, edits one click away.** Nobody has to write a style guide to start.
+4. **Change only what is named.** A frame, a scene or a key visual can be redone; approved work is locked.
+5. **Nothing is lost.** Autosave, versions, compare, restore.
+
+## User stories
+
+### US-SB-001: Set the goal and the look of my story — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SB-001-1 | A style, a pace, a colour theme and a font can be chosen; each preset has a name and one line that says what it does | eye |
+| AC-SB-001-2 | The instructions of a style or pace can be edited and reset; an edited one is marked as custom | auto |
+| AC-SB-001-3 | The chosen theme and font are those of every frame and draft made from it | auto |
+| AC-SB-001-4 | A light theme gives dark words on the stage, a dark theme light ones | auto |
+
+### US-SB-002: Write my story as scenes — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SB-002-1 | Scenes can be added, duplicated, deleted and reordered | auto |
+| AC-SB-002-2 | A script in today's format (`# title`, `> what it shows`, words) reads into scenes and writes back to the same text | auto |
+| AC-SB-002-3 | Each scene shows its words, its length and its speech segments as the engine cuts them | auto |
+| AC-SB-002-4 | Leaving and coming back keeps everything, without a *Save* | auto |
+
+### US-SB-003: Get a storyboard of key frames — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SB-003-1 | Every scene has at least one key frame; every segment is in exactly one frame, in order | auto |
+| AC-SB-003-2 | Every key frame after the first has a hint: a move word, one sentence, the key visuals that stay, which are in both frames | auto |
+| AC-SB-003-3 | Every key visual has a name and a role and is in at least two frames | auto |
+| AC-SB-003-4 | Nothing overlaps or is cut off in a key frame (AC-COMMON-1 and 2) | auto |
+| AC-SB-003-5 | The storyboard costs at most a third of an animated draft of the same script | auto (test round) |
+| AC-SB-003-6 | The hints read as a plan for the motion I would want | eye |
+
+### US-SB-004: See the storyboard move before it is animated — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SB-004-1 | *Rough play* plays the storyboard from start to end without a model call | auto |
+| AC-SB-004-2 | A key visual that stays moves from its place to its next one; one that is new fades in; one that leaves fades out | auto |
+
+### US-SB-005: Steer the storyboard with notes — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SB-005-1 | A note can be written on a key frame, a scene, a key visual and the whole story; a key frame can be approved | auto |
+| AC-SB-005-2 | An update never changes an approved frame or a key visual no note names | auto |
+| AC-SB-005-3 | Notes the model did not apply are named | auto |
+| AC-SB-005-4 | Every create and update is a version that can be compared and restored | auto |
+
+### US-SB-006: Still get an animated draft in one go — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SB-006-1 | *Create animated draft* makes a spec v3 story from the same settings and scenes and opens it in the player | auto |
+| AC-SB-006-2 | Its scenes are the author's scenes, in order | auto |
+
+## Functional requirements
+
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `ToDo` |
+| FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `ToDo` |
+| FR-SB-003 | Scene cards with import and export of the script format | Must | `ToDo` |
+| FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `ToDo` |
+| FR-SB-005 | Storyboard sheet, grid, key-visuals strip, rough play | Must | `ToDo` |
+| FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `ToDo` |
+| FR-SB-007 | The animated draft in spec v3 from the studio | Should | `ToDo` |
+
+## Code
+
+Filled in as the phases land.
+
+| Kind | Path |
+|------|------|
+| Route / URL | `apps/story/src/app/create/` → `http://localhost:3001/create` (P2) |
+| Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/mixed/l0/parts/`, `apps/story/src/lib/server/mixed-guide.ts` (P1) |
+| Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `lib/server/storyboards.ts`, `app/api/storyboards/` (P1) |
+| Key-frames mode | `packages/story-core/src/key-frames/`, `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
+
+## Dependencies
+
+- Spec v3 and frame areas ([ADR-008](../../technical-architecture/adr-008-frame-areas.md)): the format of every frame.
+- Scene notes and speech segments ([script to draft](./script-to-draft.md)).
+- Project fonts ([text and fonts](./text-and-fonts.md)).
+
+## Out of scope
+
+In the [roadmap](./roadmap.md#storyboard-studio-later): animating approved scenes (the next plan), scenes added after the storyboard, a scene breakdown proposed by the AI, variants, direct edits on a frame, a brand kit, the voice in the studio, storage in Supabase (M5), other aspect ratios.

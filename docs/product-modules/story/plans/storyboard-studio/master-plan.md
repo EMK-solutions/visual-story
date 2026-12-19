@@ -1,0 +1,216 @@
+# Storyboard studio (SB): master plan
+
+Plan folder: `docs/product-modules/story/plans/storyboard-studio/` (this file is `master-plan.md`)
+Status: in progress
+Auto-merge: yes, all phases (product owner, 2026-12-19): squash-merge after green CI on a branch synced with the latest `dev`; stop only for blocking questions
+
+## Context
+
+Today an author gets an animated story in the Script lab: *Use my script* → *Draft animation* sends the whole script to one model call, which answers with every picture and every move at once (one pass). The lab still drafts in spec v2 (`/api/spec-agent`, revisions through `/api/revise-agent`); spec v3 with frame areas (`/api/v3-agent`, guide `apps/story/mixed/v3/core.md`) is the format that replaces it (FA5), but is reachable only from the runner `scripts/v3-run.ts`, and has no revise path yet. The studio builds on v3 only.
+
+What exists to reuse: guide slots `{{STYLE}}`, `{{PACE}}`, `{{COLOURS}}`, `{{AUTHOR}}` and `GuideSettings` (`lib/server/mixed-guide.ts`, exposed only in API bodies and CLI flags); `Theme` (palette by tone role, background, font) and `stageLook` (`story-core/theme.ts`); scene notes (`voice/scene-notes.ts`: `scenePlan`, `sceneRequest`, already passed to `v3-agent` as `scenes`); the v3 answer (one whole story: elements, snapshots, transitions, scenes with beats; `templates` and own `icons` already let one design recur); `checkV3Answer` (`lib/server/v3-story.ts`); the lab's per-frame review (`Storyboard`, `StoryboardFrame`, `lab/review.ts`, approve or note) and still rendering (`KeyStills`, `keyStillsOf`, `StoryboardSheet`); the record of what a version was made from (`lib/server/generation-input.ts`, `v3Input`). What does not exist: a prose transition hint, any labelled key visual, a v3 revise path, a saved "project" with its settings. The lab is a developer tool: style, pace and colours are guide parts chosen per run on the command line (`mixed-run --pace`, `GUIDE_PARTS` in `apps/story/src/lib/server/mixed-guide.ts`), not by the author; a scene is written as `# title` / `> what it shows` lines inside the script (`voice/scene-notes.ts`); revision is "notes on pictures, then *Revise with notes*".
+
+The business-set plan (`plans/mixed-mode/business-set-plan.md` §3, step BZ.5 "Key frames first: a plan of its own") recommended a cheaper, steerable path: **key frames first, approved by the author, then animation**. This plan builds that as an author-facing flow, the **Storyboard studio**: settings → scenes and script → key frames (static, with transition hints and key visuals) → feedback and update. Animating approved scenes is the next, separate plan.
+
+Outcome: a business user, without touching JSON or the command line, picks a look, writes or pastes their scenes, gets a reviewable storyboard in about a minute at a fraction of a full draft's cost, steers it with notes, and can still ask for today's one-pass animated draft.
+
+## The flow, from the author's side (recommended)
+
+A new page `/create`, first entry *Storyboard studio* of the top bar's *Make* area (`components/site-areas.ts`), with a left stepper and one main view per step. Every step autosaves; the author can go back to any earlier step. The Script lab stays as the developer tool.
+
+### Step 1 · Brief and look
+
+| Field | Control | Editable text? | Default |
+|---|---|---|---|
+| **Goal** (optional) | three short fields: *Audience*, *The one takeaway*, *What it is for* (free text) | yes, it is text | empty |
+| **Style** | cards: *Business presentation*, *Explainer* (friendly, drawn objects), *Editorial* (calm, type-led, few shapes), *Data story* (numbers and charts lead) | **yes**: *Customise* opens the preset's instructions in a text box; edited = "Custom (from Business)", *Reset* | Business |
+| **Pace** | segmented: *Calm*, *Balanced (by content)*, *Lively*, each with a one-line description | **yes, under *Advanced***: same as style | Balanced |
+| **Colour theme** | 6 swatch cards (background + the 8 tone roles): *Midnight* (today's dark stage), *Daylight*, *Slate*, *Ocean*, *Forest*, *Sunset*; plus *Let the model choose* | **no** in v1 (brand kit later) | Midnight |
+| **Font** | dropdown from `FONT_CATALOGUE` with a sample line | no | Inter |
+| Frame | 16:9 shown, disabled (other ratios come with TM reflow) | no | 16:9 |
+| Model | in *Advanced*, existing `ModelPicker` | — | GPT-6.2 Sol |
+
+Why this split: what changes *meaning or tone* (goal, style, pace) is text the model reads, so the author may edit it; what is *visual identity* (colours, font) is applied by code, so it is a pick that can never come out wrong. Voice is not asked here: key frames need no voice; it is chosen when animating.
+
+### Step 2 · Scenes and script
+
+- A list of **scene cards**: title, *What it shows* (optional, never spoken: today's `>` lines), and the *Speech* for that scene. Add, delete, duplicate, drag to reorder.
+- Each card shows words, estimated seconds (150 words/min) and its speech segments as the engine will cut them (`splitSegments`), so the author sees what one picture can cover.
+- *Paste a whole script* imports the existing `# title` / `> note` / speech format (`scenePlan`) into cards; *Copy as text* exports it back. Existing `*.narration.md` scripts open the same way.
+- Totals bar: scenes, words, about how long; a soft warning above the voice limit (360 words).
+- *Start from an example* fills the step from one of the business set (`apps/story/gallery/business/*/words.scenes.md`).
+
+### Step 3 · Create
+
+Two buttons, side by side, with time and cost estimates under each:
+
+- **Create storyboard** (primary, new): static key frames per scene, the *key visuals* sheet, and a transition hint into every frame. About one fifth of the cost of a full draft.
+- **Create animated draft** (today's mode, one pass): every picture and every move. Opens in the player as today.
+
+Progress shows per scene as answers are checked and assembled (the existing `DraftProgress` pattern).
+
+**What the storyboard holds** (the model's answer, checked by code):
+- **Key visuals**: the elements that recur across frames — an id, a name, a role in the story ("the warehouse", "a parcel", "the price tag"), its look (icon, own drawing, card, stat, panel), and the frames it appears in. Shown as a strip above the storyboard. Built once, referenced by id in every frame, so they look the same everywhere and the later animation pass can move them.
+- **Key frames**: per scene 1 to N pictures in spec v3 (areas or free), each with the speech segments it covers.
+- **Transition hint** into each frame after the first: a move from a small vocabulary (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`) plus one plain sentence ("the parcel travels from the warehouse to the house; the figure counts up"), and which key visuals stay.
+
+**Recommended addition: rough play.** Because frames share element ids, code can play the storyboard with default moves (what stays moves, what is new fades in, what leaves fades out; camera eases) at no model cost. The author sees the storyboard as a sheet *and* can press play for a rough motion preview. This is the "rough animation first" alternative from BZ §3 for free, and it shows where real animation work is needed.
+
+### Step 4 · Review and update
+
+- The storyboard as a **classic storyboard sheet**: one row per key frame — picture | the words it covers | transition hint — grouped by scene (like Boords or StudioBinder). A toggle to a grid of thumbnails, and *Rough play*.
+- Per frame: *Approve* (locks it), or a **note** ("make the price tag larger", "use a map here"). Per scene: a note. Per story: a note (e.g. "fewer cards, more drawings"). Notes on a key visual change it everywhere.
+- **Update storyboard** sends only what has notes; approved frames and key visuals not named in a note are fixed input the model may not change (checked by code: same ids, same boxes).
+- Every create and update is a **version**: a version list with *Compare* (before | after, frames side by side, changed frames marked) and *Restore*.
+- From here: *Animate* (greyed, "next plan") for a run of consecutive approved scenes.
+
+### Better-flow recommendations taken into the plan
+
+From tools in this space (Gamma, Tome, Pitch, Canva Magic Design, Synthesia, Descript, Boords, Storyboarder) and the repo's own lessons:
+1. **Words are the source of truth**, visuals follow them (Descript, Synthesia): frames are tied to speech segments; editing words never silently breaks frames.
+2. **Cheap before expensive, approve between** (already the repo's authoring principle): settings → script → storyboard → animation.
+3. **Presets first, customise behind one click** (progressive disclosure, Canva/Gamma).
+4. **Scoped regeneration and locks**: a frame, a scene or a key visual — never "regenerate everything" as the only option.
+5. **Non-destructive**: versions, compare, restore; autosave.
+6. **Show progress per scene** and the cost/time before an expensive action.
+7. Later: **variants** (2–3 directions with one hero frame, BZ §3), **direct edits** on a frame for small fixes (text, icon) instead of prompting, **brand kit** from themes and an approved key-visual sheet.
+
+## Scope
+
+- In scope: the `/create` page with steps 1–4; style, pace and colour presets; the storyboard document and its storage; the key-frames mode (guide, schema, checks, assembly, rough play); today's one-pass draft reachable from the same page; feedback, update, versions; a test round; docs and roadmap notes.
+- Out of scope (roadmap notes written in P0): animating selected consecutive scenes (next plan); adding/editing scenes after the storyboard with incremental generation; AI scene breakdown from a description; variants/directions; direct edits on frames; voice in the studio; storage in Supabase (M5); other aspect ratios.
+
+## Execution
+
+- Base: `dev`
+- Branch: `feat/storyboard-studio` (P0), then `feat/storyboard-studio-p<n>` per phase from the updated `dev`
+- Worktree: yes, `../VisualStory-storyboard-studio`
+- Check: `pnpm check`
+- Commits: Conventional Commits, `type(story): <what> (SB P<n>.<step>)`, body says why; attribution lines as the session requires
+- Pull requests: title from the phase name; body: summary, changes, test plan; `gh pr create --base dev` (`ship-to-dev` is user-invoked only, so the defaults apply)
+- Merge: squash after green CI on a branch synced with the latest `origin/dev` and `pnpm check` re-run; delete the branch, sync `dev`
+- Checkpoints: blocking findings only; merges are automatic (see Auto-merge)
+- Release: `dev` to `main` is a separate request
+
+## Phases
+
+### P0 — Product doc, ADR, roadmap
+
+- Status: todo
+- Phase file: none (docs only)
+- Delivery: branch `feat/storyboard-studio`, plan worktree, PR "docs(story): storyboard studio concept (SB P0)", one commit per step
+- Detail: ready · Review: verify-only · Implementer: lead
+- Blocking questions: none
+
+Steps:
+- P0.1 `docs/product-modules/story/storyboard-studio.md`: the flow above, user stories US-SB-001…006 with status `ToDo`, wireframe sketches (ASCII) of the four steps
+- P0.2 ADR-010 "Key frames first" (`docs/technical-architecture/adr-010-key-frames-first.md`): the storyboard answer (spec v3 key pictures + key visuals + hints), code-made rough motion, fixed input for updates and the later animation pass; index in `architecture-decisions.md`
+- P0.3 Roadmap: new row SB; section *Storyboard studio, later* with: scenes added and edited during creation (incremental generation of one scene against the fixed key visuals), AI scene breakdown from a description of the sections, animate selected consecutive scenes (next plan), directions/variants, direct edits, brand kit; BZ.5 in the business-set plan points here; `authoring-experience.md` steps 1–4 link the studio; this master plan in the plan folder; Feature map row in `AGENTS.md`
+
+### P1 — Settings, presets and the storyboard document
+
+- Status: todo
+- Phase file: `P1-settings.md`
+- Delivery: branch `feat/storyboard-studio-p1`, PR "feat(story): storyboard settings and presets (SB P1)"
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none. Answered 2026-12-19: storyboards are files under `apps/story/storyboards/<id>/` through an API route, not committed (like `test-runs/`); Supabase comes with M5
+
+Steps:
+- P1.1 Theme presets in story-core (`theme-presets.ts`: six `Theme`s with palette and background, contrast checked against `stageLook`), exported; tests
+- P1.2 Style and pace presets: extend the existing guide parts (`apps/story/mixed/l0/parts/`, `GUIDE_PARTS` and `composeL0Guide` in `lib/server/mixed-guide.ts`) with a title and one-line description per part and the three new styles (*Explainer*, *Editorial*, *Data story*); `GuideSettings` gains the author's edited text of a part, which replaces the part's file text in `{{STYLE}}` / `{{PACE}}`; the goal goes into `{{AUTHOR}}`; `{{COLOURS}}` is written from the chosen theme (stage dark or light via `stageLook`, the tone names and what they mean), and the fixed "the stage is dark navy" line of `mixed/v3/core.md` follows it; `guideSettingsField` (`lib/server/agent-fields.ts`) accepts the new fields; tests
+- P1.3 `StoryboardDoc` type and zod schema (`apps/story/src/lib/storyboard-doc.ts`): settings (goal, style {presetId, text}, pace {presetId, text}, themeId, font, model), scenes [{id, title, shows, speech}], versions (each with its `generation-input` record), notes; conversion to and from the `# / >` script text (reusing `scenePlan`, `splitSegments`); tests
+- P1.4 Storage: `apps/story/storyboards/` (git-ignored), `lib/server/storyboards.ts` + `app/api/storyboards/` (list, read, write, new version), Zod at the boundary; route tests
+
+### P2 — Create page: brief, look, scenes
+
+- Status: todo
+- Phase file: `P2-create-page.md`
+- Delivery: branch `feat/storyboard-studio-p2`, PR "feat(story): create page, brief and scenes (SB P2)"
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P2.1 Route `apps/story/src/app/create/`, *Storyboard studio* first in the *Make* area of `site-areas.ts`, stepper shell, open/new storyboard, autosave hook
+- P2.2 Step 1 view: goal fields, style cards with *Customise*/*Reset*, pace segmented control with *Advanced* text, theme swatches, font picker (reuse `FontPicker`), model in *Advanced*
+- P2.3 Step 2 view: scene cards (add, delete, duplicate, reorder), per-scene words/seconds/segments, totals, paste and copy as text, *Start from an example*
+- P2.4 Preview in the browser pane (screenshots of both steps) before the commit; component tests
+
+### P3 — Key-frames mode in the engine and the route
+
+- Status: todo
+- Phase file: `P3-key-frames-mode.md`
+- Delivery: branch `feat/storyboard-studio-p3`, PR "feat(story): key frames first, engine and route (SB P3)". Independent of P2 (no shared files): may run in parallel, own worktree `../VisualStory-sb-key-frames`
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions:
+  1. Shape of the transition hint. Options: A a move word from a small vocabulary + one sentence + `keeps` ids; B free sentence only. Recommended: A, because code can play the rough motion from the word and the later animation pass gets a checkable intent.
+
+Steps:
+- P3.1 Answer format in story-core (`key-frames/`): spec v3 answer without `transitions` and interim pictures, plus `keyVisuals` [{id, name, role, elementId}] and `hints` per key picture; zod schema, `readKeyFramesAnswer`; tests
+- P3.2 Checks (`keyFrameFaults`): every scene has a key frame, segments in order and each once, a hint into every frame after the first, a key visual appears in at least two frames, `keeps` ids exist in both frames; plus the existing v3 still checks; tests
+- P3.3 Assembly with rough motion (`assembleKeyFrames`): a project whose transitions are made by code from the hints (`move`/`fade`/`zoom-*`/`pan`/`count`; default timing per segment), so the player can play it; tests on two fixtures
+- P3.4 The key-frames guide (`apps/story/mixed/v3/key-frames.md`, built from `core.md` with the motion sections replaced by the hint rules) and route `app/api/storyboard-agent/` (mode `key-frames` | `animated`, settings from the doc, retry on faults as `v3-agent`), runner `scripts/v3-run.ts --mode key-frames`; route tests with a mocked model
+
+### P4 — Storyboard view and create actions
+
+- Status: todo
+- Phase file: `P4-storyboard-view.md`
+- Delivery: branch `feat/storyboard-studio-p4`, PR "feat(story): storyboard view (SB P4)"; after P2 and P3
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P4.1 Step 3: *Create storyboard* and *Create animated draft* with estimates and progress per scene; the animated draft goes through `v3-agent` with the doc's settings and opens in the player
+- P4.2 Storyboard sheet: rows (picture | words | hint) by scene, grid toggle, key-visuals strip (reuse `StoryboardFrame`, `StoryboardSheet`, judge-still rendering)
+- P4.3 *Rough play* of the assembled project in the existing `Player`/`Stage`
+- P4.4 Preview in the browser pane; component tests
+
+### P5 — Feedback, update and versions
+
+- Status: todo
+- Phase file: `P5-feedback-update.md`
+- Delivery: branch `feat/storyboard-studio-p5`, PR "feat(story): storyboard notes and update (SB P5)"
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps:
+- P5.1 Notes and approvals per frame, scene, key visual and story, stored in the doc (reuse `FrameComment`, `review.ts` shapes)
+- P5.2 Update in the engine: request with fixed input (approved frames, untouched key visuals), built like `revisionRequest` / `revision-request.ts` for spec v2 and `mixed-agent`'s `revise: {answer, notes}`; `fixedFrameFaults` (same ids, same boxes, as `spec-compare.ts` does for v2) and a `notApplied` list; `revise` mode of the route; tests
+- P5.3 *Update storyboard* in the UI, a new version per create/update, version list with *Compare* and *Restore*
+- P5.4 Preview in the browser pane; component tests
+
+### P6 — Test round and status
+
+- Status: todo
+- Phase file: `P6-test-round.md`
+- Delivery: branch `feat/storyboard-studio-p6`, PR "docs(story): storyboard studio test round (SB P6)"
+- Detail: needed · Review: verify-only · Implementer: sonnet
+- Blocking questions:
+  1. Budget and set. Recommended: six business stories × (key frames, one update with notes, animated draft) on GPT-6.2 Sol, judged with `judge-run`; about USD 3.
+
+Steps:
+- P6.1 Run the set through the studio's route (runner), cost and time per mode
+- P6.2 Report in `test-plans/storyboard-studio-round1.md`: key frames vs one-pass (cost, time, judge scores, key-visual consistency), update applied or not
+- P6.3 Doc status, roadmap, Feature map
+
+## Open questions
+
+None.
+
+## Decisions
+
+Product owner, 2026-12-19:
+- The two actions are *Create storyboard* (static key frames with transition hints) and *Create animated draft* (today's one-pass mode).
+- The elements that recur across frames are *key visuals* (not "cast": spec v2 code already uses that word in `spec-cast.ts`).
+- Storyboards are files under `apps/story/storyboards/<id>/`, written through an API route, not committed.
+- Every phase's pull request merges automatically after green CI.
+
+## Progress log
+
+<!-- one line per phase event: date, phase, status, commits, PR, review result -->
+- 2026-12-19 · plan approved; worktree `../VisualStory-storyboard-studio`, branch `feat/storyboard-studio` from `origin/dev`
+
+## Verification
+
+- `pnpm check` per phase; story-core tests for the answer, checks, assembly and fixed-input faults; route tests with a mocked model.
+- Browser pane on `pnpm dev:story` (http://localhost:3001/create): steps 1–4 walked with an example from the business set, screenshots in each UI phase.
+- P6 test round with real model calls and the judge.
