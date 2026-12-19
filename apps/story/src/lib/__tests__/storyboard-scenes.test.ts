@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { scenePlan, splitSegments } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
@@ -6,6 +6,29 @@ import { SCENE_ID, type StoryboardScene } from '@/lib/storyboard-doc';
 import { newSceneId, sceneStats, scenesFromScript, scenesToScript, storyboardPlan, storyboardTotals } from '@/lib/storyboard-scenes';
 
 const STORY_ROOT = path.resolve(__dirname, '../../..');
+/** The plain narrations kept in git (not the files the lab writes beside them). */
+const SCRIPT_NARRATIONS = ['script-first-weeks.narration.md', 'script-media-library.narration.md', 'script-quarter-review.narration.md', 'script-warehouse.narration.md'];
+const BUSINESS_NARRATIONS = [
+  'budget-vs-actual',
+  'customer-first-two-weeks',
+  'customer-quarterly-review',
+  'hiring-steps',
+  'incident-handling',
+  'marketing-funnel',
+  'monthly-planning-board',
+  'monthly-support-review',
+  'order-to-cash',
+  'project-status-erp',
+  'purchase-approval',
+  'quarterly-sales-review',
+  'release-stages',
+  'roadmap-update',
+  'sprint-review',
+  'support-board',
+  'training-seats',
+  'weekly-warehouse-status',
+  'year-in-review',
+];
 const texts = (spoken: string): string[] => splitSegments(spoken).map(({ text }) => text);
 const read = (file: string): string => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const scene = (id: string, title: string, shows: string, speech: string): StoryboardScene => ({ id, title, shows, speech });
@@ -24,20 +47,7 @@ describe('scenes and the script text', () => {
   });
 
   it('opens every plain narration as one scene', () => {
-    const files = [
-      ...readdirSync(path.join(STORY_ROOT, 'scripts')).filter((name) => name.endsWith('.narration.md')).map((name) => path.join(STORY_ROOT, 'scripts', name)),
-      ...readdirSync(path.join(STORY_ROOT, 'gallery/business'), { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => path.join(STORY_ROOT, 'gallery/business', entry.name, 'words.narration.md'))
-        .filter((file) => {
-          try {
-            readFileSync(file);
-            return true;
-          } catch {
-            return false;
-          }
-        }),
-    ];
+    const files = [...SCRIPT_NARRATIONS.map((name) => path.join('scripts', name)), ...BUSINESS_NARRATIONS.map((name) => path.join('gallery/business', name, 'words.narration.md'))].map((file) => path.join(STORY_ROOT, file));
     expect(files.length).toBeGreaterThan(4);
     for (const file of files) {
       const text = read(file).trim();

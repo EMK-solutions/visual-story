@@ -26,13 +26,13 @@ export const SCENE_ID = /^scene-[a-z0-9]{1,32}$/;
 export const VERSION_ID = /^v[1-9][0-9]{0,3}$/;
 export const VERSION_MODES = ['storyboard', 'animated', 'update'] as const;
 export type VersionMode = (typeof VERSION_MODES)[number];
-export const NOTE_SCOPES = ['story', 'scene', 'frame', 'key-visual'] as const;
-export type StoryboardNoteScope = (typeof NOTE_SCOPES)[number];
+export const STORYBOARD_NOTE_SCOPES = ['story', 'scene', 'frame', 'key-visual'] as const;
+export type StoryboardNoteScope = (typeof STORYBOARD_NOTE_SCOPES)[number];
 export const THEME_CHOICE_MODEL = 'model';
 export type ThemeChoice = ThemePresetId | typeof THEME_CHOICE_MODEL;
 
 const MAX_SCENES = 40;
-const MAX_VERSIONS = 200;
+export const MAX_VERSIONS = 200;
 const MAX_NOTES = 500;
 const MAX_ANSWER_CHARS = 4_000_000;
 
@@ -161,7 +161,7 @@ const sceneSchema = z.strictObject({
 
 const noteSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]{1,64}$/),
-  scope: z.enum(NOTE_SCOPES),
+  scope: z.enum(STORYBOARD_NOTE_SCOPES),
   target: z.string().min(1).max(200).optional(),
   versionId: z.string().regex(VERSION_ID).optional(),
   text: z.string().min(1).max(2000),

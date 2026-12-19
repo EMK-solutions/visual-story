@@ -1,7 +1,7 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { beyondSlidesStory } from '@visual-flow/story-core';
 import type { NewVersion, StoryboardEdit } from '@/lib/storyboard-doc';
 
@@ -23,18 +23,16 @@ let tmp = '';
 let store: Store;
 const root = () => path.join(tmp, 'storyboards');
 
-beforeAll(async () => {
+beforeEach(async () => {
   tmp = mkdtempSync(path.join(os.tmpdir(), 'storyboards-'));
   vi.spyOn(process, 'cwd').mockReturnValue(tmp);
   vi.resetModules();
   store = await import('../storyboards');
 });
 
-beforeEach(() => rmSync(root(), { recursive: true, force: true }));
-
-afterAll(() => {
+afterEach(() => {
   vi.restoreAllMocks();
-  rmSync(tmp, { recursive: true, force: true });
+  rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 describe('createStoryboard and readStoryboard', () => {
@@ -73,6 +71,21 @@ describe('createStoryboard and readStoryboard', () => {
     const doc = await store.createStoryboard('Broken', NOW, randoms('abcabc'));
     writeFileSync(path.join(root(), doc.id, 'storyboard.json'), '{ not json', 'utf8');
     await expect(store.readStoryboard(doc.id)).rejects.toThrow();
+  });
+});
+
+describe('a folder that holds another storyboard', () => {
+  it('is damaged: nothing reads or writes through it, the original stays, the list shows it once', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const copy = 'plain-bbbbbb';
+    cpSync(path.join(root(), doc.id), path.join(root(), copy), { recursive: true });
+    const before = readFileSync(path.join(root(), doc.id, 'storyboard.json'), 'utf8');
+    await expect(store.readStoryboard(copy)).rejects.toThrow();
+    const edit: StoryboardEdit = { name: 'X', settings: doc.settings, scenes: [], notes: [], currentVersionId: null };
+    await expect(store.updateStoryboard(copy, edit, LATER)).rejects.toThrow();
+    await expect(store.addVersion(copy, newVersion(), LATER)).rejects.toThrow();
+    expect(readFileSync(path.join(root(), doc.id, 'storyboard.json'), 'utf8')).toBe(before);
+    expect((await store.listStoryboards()).map((entry) => entry.id)).toEqual([doc.id]);
   });
 });
 
@@ -126,6 +139,25 @@ describe('updateStoryboard', () => {
 });
 
 describe('addVersion and readVersion', () => {
+  it('refuses the 201st version and leaves a readable document', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const first = await store.addVersion(doc.id, newVersion({ project: null }), NOW);
+    if (first.kind !== 'ok') throw new Error('not ok');
+    const file = path.join(root(), doc.id, 'storyboard.json');
+    const full = { ...first.value.doc, versions: Array.from({ length: 200 }, (_, index) => ({ ...first.value.version, id: `v${index + 1}`, answerFile: `v${index + 1}.answer.json` })), currentVersionId: 'v200' };
+    writeFileSync(file, JSON.stringify(full), 'utf8');
+    expect(await store.addVersion(doc.id, newVersion(), LATER)).toEqual({ kind: 'full' });
+    expect(existsSync(path.join(root(), doc.id, 'v201.answer.json'))).toBe(false);
+    expect((await store.readStoryboard(doc.id))?.versions).toHaveLength(200);
+  });
+
+  it('treats a stored project that is not a story as damaged', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    await store.addVersion(doc.id, newVersion(), NOW);
+    writeFileSync(path.join(root(), doc.id, 'v1.project.json'), '{"nope":true}', 'utf8');
+    await expect(store.readVersion(doc.id, 'v1')).rejects.toThrow();
+  });
+
   it('writes v1 then v2 with their files, the answer verbatim', async () => {
     const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
     const first = await store.addVersion(doc.id, newVersion({ answer: 'not json at all', prompt }), NOW);

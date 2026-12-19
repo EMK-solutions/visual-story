@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { Project } from '@visual-flow/story-core';
+import { validateProject, type Project } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
 import {
+  MAX_VERSIONS,
   STORYBOARD_ID,
   VERSION_ID,
   newStoryboard,
@@ -27,6 +28,8 @@ const MAX_SLUG_LENGTH = 40;
 const RENAME_WAITS_MS = [30, 100, 250];
 
 export type StoryboardWrite<T> = { kind: 'ok'; value: T } | { kind: 'missing' } | { kind: 'unknown-version' };
+/** A new version is refused when the storyboard already holds `MAX_VERSIONS`. */
+export type AddVersionResult = StoryboardWrite<{ doc: StoryboardDoc; version: StoryboardVersion }> | { kind: 'full' };
 
 const rootDir = (): string => path.join(process.cwd(), 'storyboards');
 const folderOf = (id: string): string => path.join(rootDir(), id);
@@ -96,10 +99,17 @@ async function readText(file: string): Promise<string | null> {
 async function readDoc(id: string): Promise<StoryboardDoc | null> {
   const text = await readText(path.join(folderOf(id), DOC_FILE));
   if (text === null) return null;
-  return storyboardDocSchema.parse(JSON.parse(text));
+  const doc = storyboardDocSchema.parse(JSON.parse(text));
+  // A copied folder holds a document of another storyboard: damaged, so no write can land in the original.
+  if (doc.id !== id) throw new Error('The document does not belong to this folder');
+  return doc;
 }
 
-const writeDoc = (doc: StoryboardDoc): Promise<void> => writeFileAtomic(path.join(folderOf(doc.id), DOC_FILE), jsonText(doc));
+/** Writes the document into the folder `id` (checked by the caller), after proving that it reads back. */
+function writeDoc(id: string, doc: StoryboardDoc): Promise<void> {
+  const checked = storyboardDocSchema.parse(doc);
+  return writeFileAtomic(path.join(folderOf(id), DOC_FILE), jsonText(checked));
+}
 
 /** Newest change first. A folder with a bad name or a document that does not read is left out. */
 export async function listStoryboards(): Promise<StoryboardSummary[]> {
@@ -154,7 +164,7 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
       throw error;
     }
     const doc = newStoryboard(id, name, now);
-    await inQueue(id, () => writeDoc(doc));
+    await inQueue(id, () => writeDoc(id, doc));
     return doc;
   }
   throw new Error('No free storyboard id');
@@ -167,7 +177,7 @@ export function updateStoryboard(id: string, edit: StoryboardEdit, now: Date = n
     if (!doc) return { kind: 'missing' };
     if (edit.currentVersionId !== null && !doc.versions.some((version) => version.id === edit.currentVersionId)) return { kind: 'unknown-version' };
     const next: StoryboardDoc = { ...doc, ...edit, updatedAt: now.toISOString() };
-    await writeDoc(next);
+    await writeDoc(id, next);
     return { kind: 'ok', value: next };
   });
 }
@@ -178,14 +188,14 @@ export function addVersion(
   id: string,
   version: NewVersion,
   now: Date = new Date(),
-): Promise<StoryboardWrite<{ doc: StoryboardDoc; version: StoryboardVersion }>> {
+): Promise<AddVersionResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
-  return inQueue(id, async (): Promise<StoryboardWrite<{ doc: StoryboardDoc; version: StoryboardVersion }>> => {
+  return inQueue(id, async (): Promise<AddVersionResult> => {
     const doc = await readDoc(id);
     if (!doc) return { kind: 'missing' };
     if (version.basedOn !== undefined && !doc.versions.some((earlier) => earlier.id === version.basedOn)) return { kind: 'unknown-version' };
+    if (doc.versions.length >= MAX_VERSIONS) return { kind: 'full' };
     const versionId = nextVersionId(doc);
-    if (!VERSION_ID.test(versionId)) throw new Error('Too many versions');
     const folder = folderOf(id);
     const record: StoryboardVersion = {
       id: versionId,
@@ -199,13 +209,21 @@ export function addVersion(
       costUsd: version.costUsd,
       seconds: version.seconds,
     };
+    const next: StoryboardDoc = { ...doc, versions: [...doc.versions, record], currentVersionId: versionId, updatedAt: now.toISOString() };
+    storyboardDocSchema.parse(next);
     await writeFileAtomic(path.join(folder, record.answerFile), version.answer);
     if (record.projectFile !== null) await writeFileAtomic(path.join(folder, record.projectFile), jsonText(version.project));
     if (record.promptFile !== null) await writeFileAtomic(path.join(folder, record.promptFile), jsonText(version.prompt));
-    const next: StoryboardDoc = { ...doc, versions: [...doc.versions, record], currentVersionId: versionId, updatedAt: now.toISOString() };
-    await writeDoc(next);
+    await writeDoc(id, next);
     return { kind: 'ok', value: { doc: next, version: record } };
   });
+}
+
+/** The stored project, checked as on the way in; a project that does not pass is damaged. */
+function readProject(text: string): Project {
+  const checked = validateProject(JSON.parse(text));
+  if (!checked.ok) throw new Error('The stored project is damaged');
+  return checked.project;
 }
 
 /** A version with the files it points to; null for a bad id or none. */
@@ -224,7 +242,7 @@ export async function readVersion(
   return {
     version,
     answer,
-    project: projectText === null ? null : (JSON.parse(projectText) as Project),
+    project: projectText === null ? null : readProject(projectText),
     prompt: promptText === null ? null : promptRecordSchema.parse(JSON.parse(promptText)),
   };
 }

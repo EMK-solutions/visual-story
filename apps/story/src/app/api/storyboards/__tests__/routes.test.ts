@@ -102,6 +102,13 @@ describe('/api/storyboards/[id]/versions', () => {
     store.addVersion.mockResolvedValueOnce({ kind: 'unknown-version' });
     expect((await postVersion(request(version), ctx({ id: ID }))).status).toBe(400);
   });
+
+  it('answers 409 with a fixed sentence when the storyboard is full', async () => {
+    store.addVersion.mockResolvedValueOnce({ kind: 'full' });
+    const response = await postVersion(request(version), ctx({ id: ID }));
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toBe('This storyboard has the most versions it can keep.');
+  });
 });
 
 describe('/api/storyboards/[id]/versions/[versionId]', () => {
@@ -144,9 +151,19 @@ describe('every route', () => {
       postVersion(request(version), ctx({ id: ID })),
       getVersion(request(), ctx({ id: ID, versionId: 'v1' })),
     ]);
-    for (const answer of answers) {
+    const sentences = [
+      'The storyboards could not be read.',
+      'The storyboard could not be saved.',
+      'The storyboard could not be read.',
+      'The storyboard could not be saved.',
+      'The version could not be saved.',
+      'The version could not be read.',
+    ];
+    for (const [index, answer] of answers.entries()) {
       expect(answer.status).toBe(500);
-      expect(JSON.stringify(await answer.json())).not.toMatch(/EACCES|secret|private/);
+      const body = JSON.stringify(await answer.json());
+      expect(body).not.toMatch(/EACCES|secret|private/);
+      expect(body).toContain(sentences[index]);
     }
   });
 });

@@ -1,6 +1,6 @@
 # P1 — Settings, presets and the storyboard document
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -465,3 +465,23 @@ Out of P1: any UI (P2), any model call or the route that makes versions (P3/P4),
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (review of cab72bb..093940b)
+
+Fixed (step P1.fix):
+
+- Blocking: `addVersion` did not check `MAX_VERSIONS`, so the 201st version wrote a doc that `readDoc` then refused for good. Now it answers `{ kind: 'full' }` (route: 409, fixed sentence) before any file is written, and every `writeDoc` parses the doc first, so the store cannot write what it cannot read back. The unreachable `VERSION_ID` guard is gone.
+- Blocking: `readDoc(id)` did not check `doc.id === id`, and `writeDoc` wrote to `folderOf(doc.id)`, so a copied folder wrote into the original. A doc whose id differs from its folder is now damaged (throws; the list skips it) and `writeDoc` takes the checked folder id.
+- Flake: the store test now uses its own `mkdtempSync` root per test and removes it with retries.
+- `storyboard-scenes.test.ts` uses a fixed list of the narration files tracked in git, not the files on disk.
+- The versions route stores the validated `checked.project`; `readVersion` validates the stored project and treats a failure as damaged.
+- The 500 route test also asserts each route's fixed sentence.
+- `NOTE_SCOPES` in `storyboard-doc.ts` is now `STORYBOARD_NOTE_SCOPES`.
+- Doubled blank line in `generation-input.md` removed.
+
+Plan finding, open: `currentVersionId` in the autosave PUT — waits for the product owner.
+
+Nits, not fixed:
+
+- `scenesFromScript` can produce scenes the schema refuses; P2 must clip or warn.
+- A note's target is not tied to its scope.
