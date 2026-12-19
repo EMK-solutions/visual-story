@@ -28,12 +28,13 @@ const LONG_TEXT = 'Each region sent its numbers on time. Two of them grew faster
 const lineOf = (faults: readonly string[], start: string): string | undefined => faults.find((fault) => fault.startsWith(start));
 
 const CUT_ADVICE = 'Make its box that wide, lower its box, or say it in fewer words.';
-const IN_PANEL = ` In a panel, its box is in the panel's units: widen it there, or give the panel "sizing": { "width": "hug" } (or the type "badge") to let it grow to fit, up to its cell.`;
+const IN_PANEL = ` On a panel, the text's box is in the panel's units: widen it or lower it there, give the panel "sizing": { "width": "hug" } (or the type "badge") to let it grow to fit, up to its cell, or say it in fewer words.`;
 const IN_COMPACT = ' A panel drawn small is one row in its area: shorten its first text to 1–3 words, or give the area more room.';
 const BODY_ADVICE = 'Give its box more height or width (a body keeps its letter size), or say it in fewer words.';
 const BODY_IN_PANEL = ' In a panel, the types "card", "bar" and "note" grow to fit it, up to their cell; or give the panel "sizing": { "height": "hug" }.';
-const IN_FULL_PANEL = " Its panel cannot grow wider in its place, and a larger cell scales its letters with it: in the panel's units, lower the text's box or widen it, or say it in fewer words.";
-const IN_WIDE_CELL = " Its panel cannot grow wider in its place, and a larger cell scales its letters with it: in the panel's units, lower the text's box or widen it, give the panel a wider cell of the same height (its width follows its cell), or say it in fewer words.";
+const IN_FULL_PANEL = " Its panel cannot grow wider in its place, and a larger cell of the same shape scales its letters with it: in the panel's units, lower the text's box or widen it, or say it in fewer words.";
+const IN_WIDE_CELL = " Its panel cannot grow wider in its place, and a larger cell of the same shape scales its letters with it: in the panel's units, lower the text's box or widen it, give the panel a wider cell of the same height (its width follows its cell), or say it in fewer words.";
+const IN_DIAGRAM = " Its panel is placed by its diagram, which sets its box in the shape of its units: in the panel's units, lower the text's box or widen it, or say it in fewer words.";
 const IN_OWN_BOX = " Its panel is placed by its own box, and a larger box scales its letters with it: in the panel's units, lower the text's box or widen it, give the panel a box wider for its height, or say it in fewer words.";
 const BODY_IN_OWN_BOX = ' Its panel is placed by its own box: give it a larger box, or say it in fewer words.';
 const BODY_IN_FULL_PANEL = ' Its panel cannot grow taller in its place: give it a larger cell (a larger area, fewer panels beside it), or say it in fewer words.';
@@ -52,7 +53,7 @@ describe('the faults of panels say how (D9)', () => {
 
   it('a label cut in a panel: widen it in the units, or let the panel grow', () => {
     const faults = faultsOf([panel('a', 'tile', [title('a-name', 'Team leads in every region we serve today and the partners', { x: 200, y: 150, width: 200, height: 100 })])], [centre(['a'])]);
-    expect(lineOf(faults, 'Picture "p1": text cut off')).toBe(`Picture "p1": text cut off with "…": "a-name" (2505) (the width it needs at its height). ${CUT_ADVICE}${IN_PANEL}`);
+    expect(lineOf(faults, 'Picture "p1": text cut off')).toBe(`Picture "p1": text cut off with "…": "a-name" (2505) (the width it needs at its height).${IN_PANEL}`);
   });
 
   it('a label cut in a card that fills its cell in a spread row: in its units or fewer words, no hug and no larger cell (P8.fix B2, P8.fix2)', () => {
@@ -61,13 +62,13 @@ describe('the faults of panels say how (D9)', () => {
     const faults = faultsOf(cards, [key('p1', { areas: { template: 'main' }, contents: { main: { arrange: 'row', ids: ['a', 'b', 'c'] } } })]);
     const line = lineOf(faults, 'Picture "p1": text cut off');
     expect(line?.startsWith('Picture "p1": text cut off with "…": "a-name" (')).toBe(true);
-    expect(line?.endsWith(`(the width it needs at its height). ${CUT_ADVICE}${IN_FULL_PANEL}`)).toBe(true);
+    expect(line?.endsWith(`(the width it needs at its height).${IN_FULL_PANEL}`)).toBe(true);
   });
 
   it('a label cut in a badge that grew to its cell: its width follows its cell, so a wider cell of the same height (P8.fix2)', () => {
     const name = 'Team leads in every region we serve today, and the partners who work with each of them across the world';
     const faults = faultsOf([panel('a', 'badge', [title('a-name', name, { x: 20, y: 150, width: 560, height: 100 })])], [centre(['a'])]);
-    expect(lineOf(faults, 'Picture "p1": text cut off')?.endsWith(`${CUT_ADVICE}${IN_WIDE_CELL}`)).toBe(true);
+    expect(lineOf(faults, 'Picture "p1": text cut off')?.endsWith(`(the width it needs at its height).${IN_WIDE_CELL}`)).toBe(true);
   });
 
   it('a label cut in a panel placed by its own box: a box wider for its height, never a cell (P8.fix2)', () => {
@@ -75,7 +76,7 @@ describe('the faults of panels say how (D9)', () => {
     const own = key('p1', { states: { a: { x: 100, y: 100, width: 600, height: 400, opacity: 1 } } });
     const faults = faultsOf([panel('a', 'tile', [title('a-name', name, { x: 200, y: 150, width: 200, height: 100 })])], [own]);
     const line = lineOf(faults, 'Picture "p1": text cut off');
-    expect(line?.endsWith(`${CUT_ADVICE}${IN_OWN_BOX}`)).toBe(true);
+    expect(line?.endsWith(`(the width it needs at its height).${IN_OWN_BOX}`)).toBe(true);
     expect(line?.includes('cell')).toBe(false);
   });
 
@@ -84,7 +85,30 @@ describe('the faults of panels say how (D9)', () => {
     const cut = faults.filter((fault) => fault.includes('text cut off') && fault.includes('"audience--name"'));
     expect(cut.length).toBeGreaterThan(0);
     expect(cut.every((fault) => !fault.includes('"hug"'))).toBe(true);
-    expect(cut.some((fault) => fault.endsWith(`${CUT_ADVICE}${IN_FULL_PANEL}`) || fault.endsWith(`${CUT_ADVICE}${IN_FULL_PANEL}${IN_COMPACT}`))).toBe(true);
+    expect(cut.some((fault) => fault.endsWith(`height).${IN_FULL_PANEL}`) || fault.endsWith(`height).${IN_FULL_PANEL}${IN_COMPACT}`))).toBe(true);
+  });
+
+  it('a label cut in a diagram item: in its units or fewer words, never a box the diagram computes (P8.fix3)', () => {
+    const name = 'Team leads in every region we serve today and the partners';
+    const cards = ['a', 'b', 'c'].map((id) => panel(id, 'card', [title(`${id}-name`, id === 'a' ? name : 'North', { x: 20, y: 150, width: 560, height: 100 })]));
+    const faults = faultsOf(cards, [key('p1', { areas: { template: 'main' }, contents: { main: { diagram: 'timeline', ids: ['a', 'b', 'c'] } } })]);
+    expect(lineOf(faults, 'Picture "p1": text cut off')?.endsWith(`(the width it needs at its height).${IN_DIAGRAM}`)).toBe(true);
+  });
+
+  it('a label cut in a panel whose box `states` writes over its cell: the advice of its own box (P8.fix3)', () => {
+    const name = 'Team leads in every region we serve today and the partners';
+    const cards = ['a', 'b'].map((id) => panel(id, 'card', [title(`${id}-name`, id === 'a' ? name : 'North', { x: 20, y: 150, width: 560, height: 100 })]));
+    const written = key('p1', { areas: { template: 'main' }, contents: { main: { arrange: 'row', ids: ['a', 'b'] } }, states: { a: { x: 100, y: 100, width: 600, height: 300, opacity: 1 } } });
+    expect(lineOf(faultsOf(cards, [written]), 'Picture "p1": text cut off')?.endsWith(`(the width it needs at its height).${IN_OWN_BOX}`)).toBe(true);
+  });
+
+  it('a cut on a panel and a cut title: each sentence once, the generic one for the title (P8.fix3)', () => {
+    const name = 'Team leads in every region we serve today and the partners';
+    const text = 'Team leads in every region we serve today and the partners who work with each of them, across the world';
+    const faults = faultsOf([panel('a', 'tile', [title('a-name', name, { x: 200, y: 150, width: 200, height: 100 })]), { id: 't', content: { kind: 'text', text, style: 'title' } }], [key('p1', { areas: { template: 'main' }, contents: { main: { arrange: 'column', ids: ['a', 't'] } } })]);
+    const line = lineOf(faults, 'Picture "p1": text cut off');
+    expect(line?.split(CUT_ADVICE).length).toBe(2);
+    expect(line?.endsWith(`${CUT_ADVICE}${IN_PANEL}`)).toBe(true);
   });
 
   it('a top-level title cut: no panel sentence', () => {
@@ -95,7 +119,7 @@ describe('the faults of panels say how (D9)', () => {
 
   it('a name cut in a panel drawn small: one row, a shorter first text', () => {
     const { faults } = assembleFreeStory(withTextEdits(answer, { 'elements/#audience/with/name': 'Audience and partners' }), freeSegments(words), 'fa-launch-review');
-    expect(lineOf(faults, 'Picture "Audience": text cut off')).toBe(`Picture "Audience": text cut off with "…": "audience--name" (324) (the width it needs at its height). ${CUT_ADVICE}${IN_COMPACT}`);
+    expect(lineOf(faults, 'Picture "Audience": text cut off')).toBe(`Picture "Audience": text cut off with "…": "audience--name" (324) (the width it needs at its height).${IN_COMPACT}`);
   });
 
   it('an icon below 64 on a panel drawn small: the area needs more room', () => {

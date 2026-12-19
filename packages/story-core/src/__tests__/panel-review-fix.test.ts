@@ -11,7 +11,7 @@ import type { Element, Project } from '../types';
 import type { Box } from '../verbs/arrange';
 import { perCharMeasurer } from './measurer-helpers';
 
-/** TM P8.fix: the findings of the P8 review (B1, B3, B4, X1, X2, N5, N12). */
+/** TM P8.fix: the findings of the P8 review (B1, B3, B4, X1, X2, N5, N12); TM P8.fix3: the `auto` track's unit caps X1, X2's trigger. */
 
 type Json = Record<string, unknown>;
 
@@ -162,5 +162,40 @@ describe('N12: a label on a light panel is checked against the panel limit', () 
     } as unknown as Project;
     expect(designFaults(project).some((fault) => fault.includes('labels in panels'))).toBe(false);
     expect(designFaults(project, new Map(), estimateMeasurer, new Set(['paper'])).some((fault) => fault.startsWith('Picture "P1": labels in panels too small to read: "low" (50).'))).toBe(true);
+  });
+});
+
+describe.each(MEASURERS)('P8.fix3: a fit-content panel takes at most the unit of its `auto` track, %s', (_name, measuring) => {
+  const main = { id: 'm', content: { kind: 'text', text: 'Main', style: 'title' } };
+  const badge = (id: string, text: string): Json => ({ id, tone: 'primary', content: { kind: 'panel', type: 'badge', width: 480, height: 200, paper: 'dark', children: [{ id: `${id}-name`, content: { kind: 'text', text, style: 'title', align: 'center' }, box: { x: 20, y: 55, width: 440, height: 90 } }] } });
+  const tile = (id: string, width: number, height: number): Json => ({ id, tone: 'primary', content: { kind: 'panel', type: 'tile', width, height, paper: 'dark', children: [{ id: `${id}-figure`, content: { kind: 'figure', value: 4.2, label: 'revenue' }, box: { x: width * 0.1, y: height * 0.1, width: width * 0.8, height: height * 0.8 } }] } });
+
+  it('keeps a short badge at its units in one leaf of an `auto` column while a long one grows in the other', () => {
+    const picture = { id: 'p1', title: 'p1', kind: 'key', states: {}, areas: { template: ['t1 main', 't2 main'], columns: ['auto', '1fr'] }, contents: { t1: { ids: ['a'] }, t2: { ids: ['b'] }, main: { ids: ['m'] } } };
+    const { project, faults } = assembled([badge('a', 'North'), badge('b', 'Regional team leads in the north'), main], [picture], measuring);
+    const world = worldOf(project, 'p1');
+    expect(world.a?.width).toBeCloseTo(480, 6);
+    expect(world.a?.height).toBeCloseTo(200, 6);
+    expect(world['a-name']?.height).toBeCloseTo(90, 6);
+    expect(world['b-name']?.height).toBeCloseTo(90, 6);
+    expect(faults.filter((fault) => fault.includes('text cut off'))).toEqual([]);
+  });
+
+  it('leaves tiles, which do not grow, as large as their cell allows in an `auto` row', () => {
+    const picture = { id: 'p1', title: 'p1', kind: 'key', states: {}, areas: { template: ['top', 'bottom'], rows: ['auto', '1fr'] }, contents: { top: { arrange: 'row', ids: ['a', 'b'] }, bottom: { ids: ['m'] } } };
+    const { project } = assembled([tile('a', 480, 270), tile('b', 300, 300), main], [picture], measuring);
+    const world = worldOf(project, 'p1');
+    expect(world.a?.height).toBeCloseTo(300, 6);
+    expect(world.a?.width).toBeCloseTo(1600 / 3, 6);
+    expect(world.b?.height).toBeCloseTo(300, 6);
+  });
+});
+
+describe('P8.fix3: the second run of X2 only when the key picture made the panel taller', () => {
+  it('lets an interim picture that measured the panel taller than the key picture keep its own height', () => {
+    const at = (id: string, kind: string, size: number): Json => ({ id, title: id, kind, states: {}, areas: { template: 'main' }, contents: { main: { arrange: 'center', ids: ['n'], size } } });
+    const { project } = assembled([note()], [at('p0', 'interim', 0.5), at('p1', 'key', 0.7)]);
+    const unitsHeight = (world: ReturnType<typeof worldOf>): number => ((world.n?.height ?? 0) * 1000) / (world.n?.width ?? 1);
+    expect(unitsHeight(worldOf(project, 'p0'))).toBeGreaterThan(unitsHeight(worldOf(project, 'p1')) + 1);
   });
 });

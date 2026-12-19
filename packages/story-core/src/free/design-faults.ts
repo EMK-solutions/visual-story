@@ -6,7 +6,7 @@ import { estimateMeasurer, measuringFor, type Measuring, type TextMeasurer } fro
 import { cutTolerance, oneLineNeed } from '../text-lines';
 import { textKindOf } from '../text-styles';
 import type { Element, ElementState, Project, Snapshot } from '../types';
-import { NO_ROOM, type PanelRoom, type StoredRoom } from './panel-size';
+import { NO_ROOM, readRoom, type PanelRoom, type StoredRoom } from './panel-room';
 import { growingTypes } from './panel-types';
 
 /**
@@ -88,8 +88,7 @@ export type CompactPanels = ReadonlyMap<string, ReadonlySet<string>>;
 export type PanelRooms = ReadonlyMap<string, PanelRoom>;
 
 /** `ExpandedScene.room` as the checks read it. */
-export const panelRooms = (room: Readonly<Record<string, StoredRoom>>): PanelRooms =>
-  new Map(Object.entries(room).map(([id, each]) => [id, { width: new Set(each.width), height: new Set(each.height), cell: new Set(each.cell), wide: new Set(each.wide) }]));
+export const panelRooms = (room: Readonly<Record<string, StoredRoom>>): PanelRooms => new Map(Object.entries(room).map(([id, each]) => [id, readRoom(each)]));
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -110,13 +109,16 @@ interface SmallItems {
   cut: Array<[string, number]>;
   stat: Array<[string, number]>;
   /**
-   * Whether a cut text lies on a panel not drawn small that could still grow wider in its cell (`hug`); on one that cannot,
-   * whose box keeps the shape of its units or less (`cutInFullPanel`) or is wider for its height (`cutInWideCell`); on one
-   * placed by its own box; on a panel drawn small (the advice of each, TM P8.10, P8.fix B2, P8.fix2).
+   * Whether a cut text lies on no panel (`cutOutsidePanel`); on a panel not drawn small that could still grow wider in its
+   * cell (`hug`); on one that cannot, whose box keeps the shape of its units or less (`cutInFullPanel`) or is wider for its
+   * height (`cutInWideCell`); on one a diagram places; on one placed by its own box; on a panel drawn small (the advice of
+   * each, TM P8.10, P8.fix B2, P8.fix2, P8.fix3).
    */
+  cutOutsidePanel: boolean;
   cutInPanel: boolean;
   cutInFullPanel: boolean;
   cutInWideCell: boolean;
+  cutInDiagram: boolean;
   cutInOwnBox: boolean;
   cutInCompact: boolean;
 }
@@ -125,15 +127,19 @@ interface SmallItems {
 const LARGER_CELL = 'a larger cell (a larger area, fewer panels beside it, a closer camera)';
 
 /**
- * The cut fault's advice (D9, B2, P8.fix2): for a text on a panel narrower than its cell that does not grow on width (`hug`
- * or a type that grows for its label lets it); on a panel that cannot grow wider there; and for the first text of a panel
- * drawn small. A label's letters follow its box, which follows its panel: a larger cell or box of the same shape scales
- * the width it needs and its room together. Only a panel whose width follows its cell (its box is wider for its height
- * than its units) gains room from a wider cell; a panel placed by its own box, from a box wider for its height.
+ * The cut fault's advice (D9, B2, P8.fix2, P8.fix3): for a text on no panel; for a text on a panel narrower than its cell
+ * that does not grow on width (`hug` or a type that grows for its label lets it); on a panel that cannot grow wider there;
+ * on a panel a diagram places; and for the first text of a panel drawn small. A text on a panel gets only its panel's
+ * sentence: its box is in the panel's units, not in the width the fault names. A label's letters follow its box, which
+ * follows its panel: a larger cell or box of the same shape scales the width it needs and its room together. Only a panel
+ * whose width follows its cell (its box is wider for its height than its units) gains room from a wider cell; a panel
+ * placed by its own box, from a box wider for its height. A diagram computes its items' boxes in their own shape.
  */
-const CUT_IN_PANEL = ` In a panel, its box is in the panel's units: widen it there, or give the panel "sizing": { "width": "hug" } (or the type ${growingTypes('width')}) to let it grow to fit, up to its cell.`;
-const CUT_IN_FULL_PANEL = " Its panel cannot grow wider in its place, and a larger cell scales its letters with it: in the panel's units, lower the text's box or widen it, or say it in fewer words.";
-const CUT_IN_WIDE_CELL = " Its panel cannot grow wider in its place, and a larger cell scales its letters with it: in the panel's units, lower the text's box or widen it, give the panel a wider cell of the same height (its width follows its cell), or say it in fewer words.";
+const CUT_OUTSIDE_PANEL = ' Make its box that wide, lower its box, or say it in fewer words.';
+const CUT_IN_PANEL = ` On a panel, the text's box is in the panel's units: widen it or lower it there, give the panel "sizing": { "width": "hug" } (or the type ${growingTypes('width')}) to let it grow to fit, up to its cell, or say it in fewer words.`;
+const CUT_IN_FULL_PANEL = " Its panel cannot grow wider in its place, and a larger cell of the same shape scales its letters with it: in the panel's units, lower the text's box or widen it, or say it in fewer words.";
+const CUT_IN_WIDE_CELL = " Its panel cannot grow wider in its place, and a larger cell of the same shape scales its letters with it: in the panel's units, lower the text's box or widen it, give the panel a wider cell of the same height (its width follows its cell), or say it in fewer words.";
+const CUT_IN_DIAGRAM = " Its panel is placed by its diagram, which sets its box in the shape of its units: in the panel's units, lower the text's box or widen it, or say it in fewer words.";
 const CUT_IN_OWN_BOX = " Its panel is placed by its own box, and a larger box scales its letters with it: in the panel's units, lower the text's box or widen it, give the panel a box wider for its height, or say it in fewer words.";
 const CUT_IN_COMPACT = ' A panel drawn small is one row in its area: shorten its first text to 1–3 words, or give the area more room.';
 
@@ -150,7 +156,7 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
   const isUnit = (element: Element): boolean => element.content.kind === 'icon' && (kinds.get(kindOf(element.id)) ?? 0) >= DESIGN_LIMITS.units;
   const groupIds = new Set(seen.filter(({ element }) => element.content.kind === 'group').map(({ element }) => element.id));
-  const small: SmallItems = { text: [], footer: [], panel: [], icon: [], cardIcon: [], compactIcon: [], cut: [], stat: [], cutInPanel: false, cutInFullPanel: false, cutInWideCell: false, cutInOwnBox: false, cutInCompact: false };
+  const small: SmallItems = { text: [], footer: [], panel: [], icon: [], cardIcon: [], compactIcon: [], cut: [], stat: [], cutOutsidePanel: false, cutInPanel: false, cutInFullPanel: false, cutInWideCell: false, cutInDiagram: false, cutInOwnBox: false, cutInCompact: false };
   for (const { element, box } of seen) {
     if (isUnit(element)) continue;
     const kind = element.content.kind;
@@ -190,9 +196,10 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
 function noteCut(small: SmallItems, element: Element, needed: number, { compact, panels, room }: PicturePanels): void {
   small.cut.push([element.id, needed]);
   const parent = element.parentId;
-  if (parent === undefined || !panels.has(parent)) return;
-  if (compact.has(parent)) small.cutInCompact = true;
+  if (parent === undefined || !panels.has(parent)) small.cutOutsidePanel = true;
+  else if (compact.has(parent)) small.cutInCompact = true;
   else if (room.width.has(parent)) small.cutInPanel = true;
+  else if (room.diagram.has(parent)) small.cutInDiagram = true;
   else if (!room.cell.has(parent)) small.cutInOwnBox = true;
   else if (room.wide.has(parent)) small.cutInWideCell = true;
   else small.cutInFullPanel = true;
@@ -201,7 +208,7 @@ function noteCut(small: SmallItems, element: Element, needed: number, { compact,
 /** The size faults of one picture, one line per kind, with the advice that says how (TM P8.10, D9). */
 function sizeLines(name: string, small: SmallItems): string[] {
   const list = (items: Array<[string, number]>): string => items.map(([id, size]) => `"${id}" (${Math.round(size)})`).join(', ');
-  const cutAdvice = [[small.cutInPanel, CUT_IN_PANEL], [small.cutInFullPanel, CUT_IN_FULL_PANEL], [small.cutInWideCell, CUT_IN_WIDE_CELL], [small.cutInOwnBox, CUT_IN_OWN_BOX], [small.cutInCompact, CUT_IN_COMPACT]].map(([is, text]) => (is ? text : '')).join('');
+  const cutAdvice = [[small.cutOutsidePanel, CUT_OUTSIDE_PANEL], [small.cutInPanel, CUT_IN_PANEL], [small.cutInFullPanel, CUT_IN_FULL_PANEL], [small.cutInWideCell, CUT_IN_WIDE_CELL], [small.cutInDiagram, CUT_IN_DIAGRAM], [small.cutInOwnBox, CUT_IN_OWN_BOX], [small.cutInCompact, CUT_IN_COMPACT]].map(([is, text]) => (is ? text : '')).join('');
   return [
     ...(small.text.length ? [`${name}: text too small to read: ${list(small.text)}. A text box must be at least ${DESIGN_LIMITS.textHeight} high as seen, camera included; its letters are about half of it.`] : []),
     ...(small.footer.length ? [`${name}: footer text too small to read: ${list(small.footer)}. A text box in a footer must be at least ${DESIGN_LIMITS.smallTextHeight} high as seen.`] : []),
@@ -209,7 +216,7 @@ function sizeLines(name: string, small: SmallItems): string[] {
     ...(small.icon.length ? [`${name}: icons too small: ${list(small.icon)}. Make each at least ${DESIGN_LIMITS.iconSize} across as seen.`] : []),
     ...(small.cardIcon.length ? [`${name}: panels or cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). Their icon grows with them: give each ${LARGER_CELL}, or the icon a larger box in the panel's units, so it is at least ${DESIGN_LIMITS.iconSize} across.`] : []),
     ...(small.compactIcon.length ? [`${name}: panels drawn small too small for their icons: ${list(small.compactIcon)} (the icon's size as seen). A panel drawn small is one row, ${COMPACT_HEIGHT} high, in its area: give the area more room (taller or wider, fewer panels in it), so each icon is at least ${DESIGN_LIMITS.compactIcon} across.`] : []),
-    ...(small.cut.length ? [`${name}: text cut off with "…": ${list(small.cut)} (the width it needs at its height). Make its box that wide, lower its box, or say it in fewer words.${cutAdvice}`] : []),
+    ...(small.cut.length ? [`${name}: text cut off with "…": ${list(small.cut)} (the width it needs at its height).${cutAdvice}`] : []),
     ...(small.stat.length ? [`${name}: numbers too small: ${list(small.stat)}. Make each at least ${DESIGN_LIMITS.statHeight} high as seen.`] : []),
   ];
 }

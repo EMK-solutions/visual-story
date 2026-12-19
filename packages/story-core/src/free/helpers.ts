@@ -12,7 +12,8 @@ import { withChildren } from '../verbs/children';
 import { arrangedWithCells, readArrange, type KnownSizes } from './arrange';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { expandPanels } from './panel';
-import { decidedPlans, joinedRoom, panelPlan, resolvedPlans, roomToGrow, spreadChildren, storedRoom, typedPlans, withWords, type PanelPlan, type PanelPlans, type PanelRoom, type StoredRoom } from './panel-size';
+import { decidedPlans, panelPlan, resolvedPlans, spreadChildren, typedPlans, withWords, type PanelPlan, type PanelPlans } from './panel-size';
+import { joinedRoom, roomToGrow, storedRoom, type PanelRoom, type StoredRoom } from './panel-room';
 import { readPictureTypes, type PanelType } from './panel-types';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
@@ -293,7 +294,7 @@ const withSeed = (decided: ReadonlyMap<string, number>, seed: ReadonlyMap<string
 const isEarlyGrowth = (decided: ReadonlyMap<string, number>, interim: ReadonlyMap<string, number>, sizes: KnownSizes): boolean =>
   [...interim].some(([id, height]) => {
     const key = decided.get(id);
-    return key !== undefined && key !== height && key > (sizes.get(id)?.height ?? Infinity);
+    return key !== undefined && key > height && key > (sizes.get(id)?.height ?? Infinity);
   });
 
 /**

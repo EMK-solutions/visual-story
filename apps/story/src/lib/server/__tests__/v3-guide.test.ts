@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AREA_TEMPLATE_NAMES,
   ARRANGEMENTS,
+  AUTO_MOST,
   COMPACT_HEIGHT,
   DESIGN_LIMITS,
   DIAGRAMS,
@@ -176,6 +177,12 @@ describe('the Panels section (TM P8.11)', () => {
     ]) expect(section).toContain(part);
     expect(text).toContain(`least readable size is ${DESIGN_LIMITS.textHeight} high as seen (${DESIGN_LIMITS.smallTextHeight} in a footer)`);
     expect(text).toContain(`a figure ${DESIGN_LIMITS.statHeight}`);
+  });
+
+  it('says how far an `auto` track grows as the engine caps it (TM P8.fix3, N9)', async () => {
+    const shares: Readonly<Record<number, string>> = { 0.25: 'a quarter of', 0.5: 'half', 0.75: 'three quarters of' };
+    expect(shares[AUTO_MOST]).toBeDefined();
+    expect(panelsSection(await guide())).toContain(`the column grows with it, up to ${shares[AUTO_MOST]} its area`);
   });
 
   it('compiles every panel example alone in center of main, types required, with no panel fault', async () => {

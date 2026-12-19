@@ -1,7 +1,8 @@
 import type { Element, ElementState, Frame } from '../types';
 import type { Box } from '../verbs/arrange';
-import type { KnownSizes } from '../free/arrange';
-import { NO_ROOM, decidedPlans, huggedSizes, roomToGrow, type PanelPlans, type PanelRoom } from '../free/panel-size';
+import type { ArrangedCell, KnownSizes } from '../free/arrange';
+import { decidedPlans, huggedSizes, type PanelPlans } from '../free/panel-size';
+import { NO_ROOM, roomToGrow, type PanelRoom } from '../free/panel-room';
 import { readRenamedField } from '../free/aliases';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
@@ -12,9 +13,10 @@ import { drawnParts, withLines, type DrawnParts } from './drawn';
 import { contentNeeds } from './needs';
 import { areaTree, type AreaTree } from './parse';
 import { resolveAreas, type ResolvedGrid } from './resolve';
+import { diagramIds } from './diagram';
 import { cornerBoxes, cornerFaults, pinnedTwice, pinTarget, readPin, withLeafPins, type PinCorner, type PinSpec } from './pin';
 import { readAreasSpec, readContents } from './schema';
-import { type AreaContents, type AreaRole, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
+import { isDiagramContents, type AreaContents, type AreaRole, type AreaShow, type ResolvedArea, type SnapshotArea } from './types';
 import { withTextVersions } from './texts';
 import { readWalkthrough, withWalkthrough } from './walkthrough';
 
@@ -238,8 +240,20 @@ function measuredPicture(snapshot: Json, tree: AreaTree, kept: InEffect, context
   const names = new Set(elements.map((element) => element.id));
   const reserved = drawn.elements.filter((element) => names.has(element.id)).map((element) => `${where}: "${element.id}" is a name the engine uses for areas; rename the element.`);
   const faults = [...layout.faults, ...placement.faults, ...reserved, ...cornerFaults(corner, placement.boxes, where)];
-  const room = roomToGrow(placement.cells, placement.boxes, new Map([...(stepPlans ?? [])].filter(([each]) => !compact.has(each))));
+  const room = pictureRoom(snapshot, contents, placement, new Map([...(stepPlans ?? [])].filter(([each]) => !compact.has(each))));
   return { contents, layout, place, placement, corner, drawn, compact, room, faults };
+}
+
+/**
+ * The room of a picture's panels for the advice of its faults (B2, TM P8.fix3): a panel whose box `states` writes is placed
+ * by that box, not by its cell or its diagram, so its advice follows the box it ends with.
+ */
+function pictureRoom(snapshot: Json, contents: Readonly<Record<string, AreaContents>>, placement: { cells: Readonly<Record<string, ArrangedCell>>; boxes: Readonly<Record<string, Box>> }, plans: PanelPlans): PanelRoom {
+  const written = isRecord(snapshot.states) ? (snapshot.states as Readonly<Record<string, Partial<ElementState>>>) : {};
+  const isPlaced = (id: string): boolean => !hasWrittenBox(written[id]);
+  const cells = Object.fromEntries(Object.entries(placement.cells).filter(([id]) => isPlaced(id)));
+  const diagram = new Set(Object.values(contents).flatMap((entry) => (isDiagramContents(entry) ? diagramIds(entry) : [])).filter(isPlaced));
+  return roomToGrow(cells, placement.boxes, plans, diagram);
 }
 
 /** A snapshot's areas and contents measured; null when it has no `areas` (`null` counts as none). With faults, everything but `faults` is empty. */

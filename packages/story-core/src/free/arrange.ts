@@ -3,7 +3,7 @@ import type { Box } from '../verbs/arrange';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { bodyBox, bodyHeight, hasContentHeights } from '../text-lines';
-import { fitted, ownScale, plannedBoxWithBodies, type AutoTrack, type PanelPlans } from './panel-size';
+import { fitContentScale, fitted, plannedBoxWithBodies, type AutoTrack, type PanelPlans } from './panel-size';
 
 /**
  * `arrange` in a free scene: code places elements the model made, in a row, a column, a grid
@@ -109,16 +109,18 @@ export interface ArrangedCell {
 }
 
 /**
- * The scale the panels of an entry in an `auto` track share (TM P8.fix2): the smallest any of them would take alone in its
- * cell. The panel whose words set the track is held by it, so the others keep its letter size rather than each growing to
- * its own cell. Undefined outside an `auto` track and for fewer than two panels.
+ * The scale the fit-content panels of an entry in an `auto` track share (TM P8.fix2, P8.fix3): the smallest any of them would
+ * take alone in its cell, at most the track's unit. The panel whose words set the track is held by it, so the others keep its
+ * letter size. Panels that do not grow there take no part: they are as large as their cell allows. Undefined outside an
+ * `auto` track and for fewer than two such panels.
  */
 function entryScale(spec: ArrangeSpec, ids: readonly string[], boxes: readonly Box[], plans: PanelPlans): number | undefined {
   const { auto } = spec;
   if (auto === undefined || (!auto.width && !auto.height)) return undefined;
   const scales = ids.flatMap((id, index) => {
     const [plan, cell] = [plans.get(id), boxes[index]];
-    return plan === undefined || cell === undefined ? [] : [ownScale(cell, plan, auto)];
+    const scale = plan === undefined || cell === undefined ? undefined : fitContentScale(cell, plan, auto);
+    return scale === undefined ? [] : [scale];
   });
   return scales.length < 2 ? undefined : Math.min(...scales);
 }

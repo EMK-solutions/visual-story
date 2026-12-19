@@ -343,6 +343,7 @@ export { SIZING_SHARE, readPanelSizing } from './free/panel-size';
 export type { AxisSizing, PanelSizing } from './free/panel-size';
 export { SHRINK_FLOOR } from './areas/overflow';
 export { COMPACT_HEIGHT } from './areas/compact';
+export { AUTO_MOST } from './areas/tracks';
 
 // Key frames first (ADR-010): the storyboard answer (key-frames/)
 export { CAMERA_MOVES, FALLBACK_MOVES, HINT_MOVES, HINT_MOVE_FACTS, KEY_FRAME_LIMITS, KEY_VISUAL_ID, keyFrameHintSchema, keyVisualSchema, moveCombinationFaults, movePlay } from './key-frames/types';
