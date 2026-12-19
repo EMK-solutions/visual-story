@@ -1,12 +1,12 @@
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { scenesFromScript } from '@/lib/storyboard-scenes';
-import { fitScenes, type FittedScenes } from './scene-list';
+import { fitScenes, plural, type FittedScenes } from './scene-list';
 
 export type ImportAnswer = { kind: 'cancelled' } | { kind: 'refused'; problems: string[] } | { kind: 'ok'; scenes: StoryboardScene[]; notices: string[] };
 
 /** True when nothing would be replaced or the author agrees. */
 export function confirmReplace(current: readonly StoryboardScene[]): boolean {
-  return current.length === 0 || window.confirm(`This replaces the ${current.length} scenes. Scene ids are kept by position.`);
+  return current.length === 0 || window.confirm(`This replaces the ${plural(current.length, 'scene')}. Scene ids are kept by position.`);
 }
 
 /** Reads script text into scenes that keep the ids of the current ones by position; asks first when scenes would be replaced. */

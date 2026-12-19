@@ -123,7 +123,7 @@ Steps:
 
 ### P2 — Create page: brief, look, scenes
 
-- Status: in progress
+- Status: in review
 - Phase file: `P2-create-page.md`
 - Delivery: branch `feat/storyboard-studio-p2`, PR "feat(story): create page, brief and scenes (SB P2)"
 - Detail: needed · Review: opus · Implementer: sonnet
@@ -226,3 +226,4 @@ Product owner, 2026-12-19:
 - `pnpm check` per phase; story-core tests for the answer, checks, assembly and fixed-input faults; route tests with a mocked model.
 - Browser pane on `pnpm dev:story` (http://localhost:3001/create): steps 1–4 walked with an example from the business set, screenshots in each UI phase.
 - P6 test round with real model calls and the judge.
+- 2026-12-19 · P2 · in review · steps 08950c3, 39684d0, 37fed5d, 88dce94, 4ac8ba9, 5b4dcc6; review round 1: 2 blocking fixed in 07a8bf6; round 2: no blocking, nits in the next commit

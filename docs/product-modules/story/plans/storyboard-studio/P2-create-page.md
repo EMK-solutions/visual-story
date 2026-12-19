@@ -104,7 +104,7 @@ export async function readExample(id: string): Promise<StoryboardExampleText>;
 ```
 
 - Every call uses `cache: 'no-store'`; errors throw `Error(route's error text)` through `json` from `components/lab/lab-api.ts`, except `saveStoryboard`, which never throws (network failure → `{ kind: 'failed', message: 'No connection to the app. Your changes are kept here.' }`, 5xx → `failed` with the route's text, an answer that fails `storyboardDocSchema` → `failed`, 'The saved storyboard could not be read back.').
-- `saveStoryboard` sends exactly `JSON.stringify(edit)` with `PUT`; `keepalive: true` is passed to `fetch` only when asked **and** the body is under 60 000 characters (the browser's keepalive cap is 64 KiB).
+- `saveStoryboard` sends exactly `JSON.stringify(edit)` with `PUT`; `keepalive: true` is passed to `fetch` only when asked **and** the body is under 60 000 bytes (the browser's keepalive cap is 64 KiB).
 
 ### Autosave (`autosave.ts`)
 
@@ -458,7 +458,7 @@ Routes (`devOnly()` first; errors `{ error }` with fixed sentences, never an err
 - **A late autosave and the current version.** The PUT body is built by `editOf` (four named fields) and checked by the strict edit schema before it leaves; the server refuses `currentVersionId` too. Tests assert the body's keys with a doc that has a current version.
 - **Typing during a save** must not be lost: the server's answer only replaces server-owned fields; the edit made meanwhile is sent next.
 - **Two tabs on one storyboard**: the last PUT wins (no version check in v1, as P1 decided). Not handled in P2; noted in the product doc only if the lead wants it.
-- **Leaving the page**: `beforeunload` asks while something is unsaved; `pagehide` sends with `keepalive` when the body is under 60 000 characters, else the prompt is the only guard.
+- **Leaving the page**: `beforeunload` asks while something is unsaved; `pagehide` sends with `keepalive` when the body is under 60 000 bytes, else the prompt is the only guard.
 - **Import limits**: speech and `shows` over the limit refuse the import (words are never cut); only a title is shortened. 40 scenes is the doc's limit; the agent routes' own limit (12 scenes, 80 segments) is P4's to show before *Create*.
 - **Speech lines starting with `#` or `>`** in a card would become scene lines in the script text; `SceneTotals` lists them from `storyboardPlan` ("Check the words").
 - **Blank name**: not saved, the status says why; the input keeps the blank so the author can type a new name.
@@ -484,3 +484,5 @@ Routes (`devOnly()` first; errors `{ error }` with fixed sentences, never an err
 - Preview (lead, 2026-12-19): walk-through held; fix: example button width
 
 - Round 1 (opus): blocking B1 CRLF preset text, B2 autosave test timeout — fixed; nits 1,4,5,6,7,8,9,10,13 fixed; nits 2 (pagehide during a save sends the newer edit without keepalive; beforeunload is the guard), 3 (leaving after a refused/failed save loses edits silently), 11 (totals recomputed per key press), 12 (ScenesStep/ExamplePicker/StoryboardList over 50 lines) left; plan PL1 (scene field maxLength cuts a paste silently) to the user. Fix commit: this commit.
+
+Round 2 (opus, fix range 4b279e6..07a8bf6): no blocking findings; B1 and B2 confirmed fixed. Nits fixed by the lead in the next commit: a failed list load resets the create-retry flag (StoryboardList race), "1 scenes" in the replace confirm, the presets route test checks for no `\r`, "bytes" in this file. Nits left: the editor test does not pin B1 (the route and client tests do); no test pins confirm-before-read in ExamplePicker or *Try again* after a failed create; the autosave tests' wait limit equals the 5 s test limit; no multibyte case for the keepalive byte limit; `plural` and `lf` defined twice.

@@ -24,7 +24,10 @@ export function StoryboardList({ onOpen, onCreated }: StoryboardListProps) {
   const load = useCallback(() => {
     setItems(null);
     setError(null);
-    listStoryboards().then(setItems, (failure: unknown) => setError(failure instanceof Error ? failure.message : 'The storyboards could not be read.'));
+    listStoryboards().then(setItems, (failure: unknown) => {
+      setIsCreateError(false);
+      setError(failure instanceof Error ? failure.message : 'The storyboards could not be read.');
+    });
   }, []);
   useEffect(load, [load]);
 
