@@ -31,7 +31,9 @@ const CUT_ADVICE = 'Make its box that wide, lower its box, or say it in fewer wo
 const IN_PANEL = ` In a panel, its box is in the panel's units: widen it there, or give the panel "sizing": { "width": "hug" } (or the type "badge") to let it grow to fit, up to its cell.`;
 const IN_COMPACT = ' A panel drawn small is one row in its area: shorten its first text to 1–3 words, or give the area more room.';
 const BODY_ADVICE = 'Give its box more height or width (a body keeps its letter size), or say it in fewer words.';
-const BODY_IN_PANEL = ' In a panel, the types "note", "card" and "bar" grow to fit it, up to their cell; or give the panel "sizing": { "height": "hug" }.';
+const BODY_IN_PANEL = ' In a panel, the types "card", "bar" and "note" grow to fit it, up to their cell; or give the panel "sizing": { "height": "hug" }.';
+const IN_FULL_PANEL = ' Its panel cannot grow wider in its place: give it a larger cell (a larger area, fewer panels beside it), or say it in fewer words.';
+const BODY_IN_FULL_PANEL = ' Its panel cannot grow taller in its place: give it a larger cell (a larger area, fewer panels beside it), or say it in fewer words.';
 const BODY_BOX = { x: 40, y: 40, width: 920, height: 120 };
 const notePanel = (type: string): Json => ({ id: 'n', tone: 'neutral', content: { kind: 'panel', type, width: 1000, height: 300, paper: 'dark', children: [{ id: 'n-words', content: { kind: 'text', text: LONG_TEXT, style: 'body', align: 'left' }, box: BODY_BOX }] } });
 /** A picture without areas that places `t` by its own box. */
@@ -41,13 +43,36 @@ describe('the faults of panels say how (D9)', () => {
   it('a label too small in a panel: its units are not its size on screen', () => {
     const faults = faultsOf([panel('a', 'card', [title('a-name', 'Go', { x: 20, y: 190, width: 560, height: 20 })])], [centre(['a'])]);
     expect(lineOf(faults, 'Picture "p1": labels in panels')).toBe(
-      `Picture "p1": labels in panels too small to read: "a-name" (46). A text in a panel must be at least 56 high as seen. A panel's "width" and "height" are its units, not its size on screen: give it a larger cell (a larger area, fewer panels beside it, a closer camera), a type or "sizing" that fills an axis with room, or give the text a taller box in the panel's units.`,
+      `Picture "p1": labels in panels too small to read: "a-name" (46). A text in a panel must be at least 56 high as seen. A panel's "width" and "height" are its units, not its size on screen: give it a larger cell (a larger area, fewer panels beside it, a closer camera), or give the text a taller box in the panel's units.`,
     );
   });
 
   it('a label cut in a panel: widen it in the units, or let the panel grow', () => {
     const faults = faultsOf([panel('a', 'tile', [title('a-name', 'Team leads in every region we serve today and the partners', { x: 200, y: 150, width: 200, height: 100 })])], [centre(['a'])]);
     expect(lineOf(faults, 'Picture "p1": text cut off')).toBe(`Picture "p1": text cut off with "…": "a-name" (2505) (the width it needs at its height). ${CUT_ADVICE}${IN_PANEL}`);
+  });
+
+  it('a label cut in a card that fills its cell in a spread row: a larger cell, no hug (P8.fix B2)', () => {
+    const name = 'Team leads in every region we serve today and the partners';
+    const cards = ['a', 'b', 'c'].map((id) => panel(id, 'card', [title(`${id}-name`, id === 'a' ? name : 'North', { x: 20, y: 150, width: 560, height: 100 })]));
+    const faults = faultsOf(cards, [key('p1', { areas: { template: 'main' }, contents: { main: { arrange: 'row', ids: ['a', 'b', 'c'] } } })]);
+    const line = lineOf(faults, 'Picture "p1": text cut off');
+    expect(line?.startsWith('Picture "p1": text cut off with "…": "a-name" (')).toBe(true);
+    expect(line?.endsWith(`(the width it needs at its height). ${CUT_ADVICE}${IN_FULL_PANEL}`)).toBe(true);
+  });
+
+  it('a label cut in a badge that grew to its cell: a larger cell, no hug (P8.fix B2)', () => {
+    const name = 'Team leads in every region we serve today, and the partners who work with each of them across the world';
+    const faults = faultsOf([panel('a', 'badge', [title('a-name', name, { x: 20, y: 150, width: 560, height: 100 })])], [centre(['a'])]);
+    expect(lineOf(faults, 'Picture "p1": text cut off')?.endsWith(`${CUT_ADVICE}${IN_FULL_PANEL}`)).toBe(true);
+  });
+
+  it('the 50-letter name in Launch review: where the card fills its cell, a larger cell (P8.fix B2)', () => {
+    const { faults } = assembleFreeStory(withTextEdits(answer, { 'elements/#audience/with/name': 'Audience, partners and team leads in every region!' }), freeSegments(words), 'fa-launch-review');
+    const cut = faults.filter((fault) => fault.includes('text cut off') && fault.includes('"audience--name"'));
+    expect(cut.length).toBeGreaterThan(0);
+    expect(cut.every((fault) => !fault.includes('"hug"'))).toBe(true);
+    expect(cut.some((fault) => fault.endsWith(`${CUT_ADVICE}${IN_FULL_PANEL}`) || fault.endsWith(`${CUT_ADVICE}${IN_FULL_PANEL}${IN_COMPACT}`))).toBe(true);
   });
 
   it('a top-level title cut: no panel sentence', () => {
@@ -88,6 +113,13 @@ describe('the faults of panels say how (D9)', () => {
   it('a body cut in a tile: the types that grow for it', () => {
     const faults = faultsOf([notePanel('tile')], [centre(['n'], 0.6)]);
     expect(lineOf(faults, 'Picture "p1": body text')).toBe(`Picture "p1": body text longer than its box, 3 of its 5 lines fit: "n-words". ${BODY_ADVICE}${BODY_IN_PANEL}`);
+  });
+
+  it('a body cut in a note that grew to its cell: a larger cell, no hug (P8.fix B2)', () => {
+    const below = { id: 'f', content: { kind: 'text', text: 'Below', style: 'title' } };
+    // An `auto` row takes at most half the frame: the note grows to it, and its body still needs a line more.
+    const faults = faultsOf([notePanel('note'), below], [key('p1', { areas: { template: ['top', 'bottom'], rows: ['auto', '1fr'] }, contents: { top: { arrange: 'center', ids: ['n'] }, bottom: { ids: ['f'] } } })]);
+    expect(lineOf(faults, 'Picture "p1": body text')?.endsWith(`${BODY_ADVICE}${BODY_IN_FULL_PANEL}`)).toBe(true);
   });
 
   it('a top-level body cut: no panel sentence', () => {

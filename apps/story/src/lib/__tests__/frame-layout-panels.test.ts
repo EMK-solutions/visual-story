@@ -23,6 +23,16 @@ describe('frameLayout and panel types', () => {
     expect(frameLayout(origin)?.panels[0]).toContain('; sizing width 0.6');
   });
 
+  it('gives a panel without paper its type\'s paper (TM P8.fix, N11)', () => {
+    const lineOf = (type: string): string | undefined => {
+      const panel = { id: 'a', content: { kind: 'panel', type, width: 600, height: 400 } };
+      return frameLayout({ mode: 'free', scene: 1, sceneTitle: 'Teams', source: { snapshot: {}, elements: [panel] } })?.panels[0];
+    };
+    expect(lineOf('card')).toContain(': dark paper 600 × 400');
+    expect(lineOf('note')).toContain(': light paper 600 × 400');
+    expect(lineOf('box')).toContain(': light paper 600 × 400');
+  });
+
   it('has no types line without `types`', () => {
     expect(frameLayout(free({}))?.main.some((line) => line.startsWith('types:'))).toBe(false);
   });

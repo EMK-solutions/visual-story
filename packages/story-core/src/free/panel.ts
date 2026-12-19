@@ -94,6 +94,13 @@ function readTypeAndSizing(id: string, content: Json, { out, requireTypes }: Pan
   return type.type;
 }
 
+/** A `width` or `height` written that is not a positive number (TM P8.fix, B3): they are the panel's units; growing is `sizing`'s. */
+function unitFaults(id: string, content: Json): string[] {
+  return (['width', 'height'] as const).flatMap((axis) =>
+    content[axis] !== undefined && positive(content[axis]) === undefined ? [`Panel "${id}": "${axis}" is its units, a number; to let it grow write "sizing": { "${axis}": "hug" }.`] : [],
+  );
+}
+
 function addElement(element: Json, parent: { id: string; paper: PanelPaper } | undefined, context: PanelContext): void {
   const { out, measuring } = context;
   const content = isRecord(element.content) ? element.content : {};
@@ -107,6 +114,7 @@ function addElement(element: Json, parent: { id: string; paper: PanelPaper } | u
   const preset = PANEL_PRESETS.find((name) => name === content.preset) ?? (typeof content.preset === 'string' ? PRESET_ALIASES[content.preset] : undefined);
   if (content.preset !== undefined && !preset) out.faults.push(`Panel "${id}": unknown preset "${String(content.preset)}"; the presets are ${PANEL_PRESETS.join(', ')}.`);
   const size = { width: positive(content.width) ?? PRESET_SIZE[preset ?? 'none'].width, height: positive(content.height) ?? PRESET_SIZE[preset ?? 'none'].height };
+  out.faults.push(...unitFaults(id, content));
   out.sizes.set(id, size);
   const type = readTypeAndSizing(id, content, context);
   const paper = PANEL_PAPERS.find((name) => name === content.paper) ?? PANEL_TYPES[type].paper;

@@ -2,6 +2,7 @@ import { fromView, toView, type MoveCameras } from './anchor';
 import { easeProgress, interpolateElementState, windowProgress, type MotionSample } from './interpolate';
 import { partsMap } from './maps/stack';
 import { pictureTilt } from './maps/tilt';
+import { keepsLength } from './child-stretch';
 import type { Element, ElementState, TimingWindow } from './types';
 
 /**
@@ -157,6 +158,7 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
   };
   const regions = new Set(elements.filter(({ content }) => content.kind === 'map-region').map(({ id }) => id));
   const onMap = sizedOnMaps(elements);
+  const keepsSizeIn = sizedOnPanels(elements);
   for (const element of parentOrder(elements)) {
     const from = move.from[element.id];
     const to = move.to[element.id];
@@ -176,7 +178,9 @@ export function blendNested(elements: readonly Element[], move: NestedMove): Rec
     }
     if (from?.detached !== true && to?.detached !== true && !changesSide(element, move, regions) && !keepsSizeOnMap(element, move, onMap)) {
       const parent = world[element.parentId];
-      if (parent) world[element.id] = toWorld(between(from, to, t, move.motion, fade), parent);
+      if (!parent) continue;
+      const relative = toWorld(between(from, to, t, move.motion, fade), parent);
+      world[element.id] = (keepsSizeIn.has(element.id) ? keptSize(element, relative, worldEnds(), { t, motion: move.motion, fade }) : null) ?? relative;
       continue;
     }
     const both = worldEnds();
@@ -239,6 +243,34 @@ function withTilts(elements: readonly Element[], { from, to, progress, progressO
     return [[id, { ...state, tilt: along(isOff[0] ? 0 : before, isOff[1] ? 0 : after, progressOf(element)) }]];
   });
   return { ...world, ...Object.fromEntries(tilted) };
+}
+
+/** Panel paper (`free/panel.ts`): a light panel is a plate, a dark one a group that lays out nothing itself (a box of the `group` verb has a layout). */
+const isPanelPaper = ({ content }: Element): boolean => content.kind === 'plate' || (content.kind === 'group' && content.layout === undefined);
+
+/** The children of panels that keep their length (an icon, a figure, a drawing, a circle: `keepsLength`, TM P8, D4). */
+function sizedOnPanels(elements: readonly Element[]): ReadonlySet<string> {
+  const panels = new Set(elements.filter(isPanelPaper).map(({ id }) => id));
+  return new Set(elements.filter((element) => element.parentId != null && panels.has(element.parentId) && keepsLength(element)).map(({ id }) => id));
+}
+
+/** Whether a box has another width to height at each end (a panel that fills its cell in one picture and keeps its shape in the other). */
+const changesShape = (a: Rect, b: Rect): boolean => a.height > 0 && b.height > 0 && b.width > 0 && Math.abs(a.width / a.height / (b.width / b.height) - 1) > SAME_SHARE;
+
+/**
+ * A child that keeps its length while its panel changes its shape mid-move (TM P8.fix, B1): its centre rides its panel as
+ * its relative box does, and its size blends between its two world sizes, so an icon stays square all the way. Null when
+ * the panel keeps its shape: the relative box is exact then.
+ */
+function keptSize(element: Element, relative: ElementState, ends: { from: Record<string, ElementState>; to: Record<string, ElementState> }, at: { t: number; motion: MotionSample; fade: number | undefined }): ElementState | null {
+  const parentId = element.parentId as string;
+  const [panelFrom, panelTo] = [ends.from[parentId], ends.to[parentId]];
+  const [start, end] = [ends.from[element.id], ends.to[element.id]];
+  // Only a child of one shape at both ends keeps it mid-move; one that takes another shape (a sub-item of a box) blends its relative box.
+  if (!panelFrom || !panelTo || !changesShape(panelFrom, panelTo) || (start && end && changesShape(start, end))) return null;
+  const size = between(start, end, at.t, at.motion, at.fade);
+  const centre = { x: relative.x + relative.width / 2, y: relative.y + relative.height / 2 };
+  return { ...relative, x: centre.x - size.width / 2, y: centre.y - size.height / 2, width: size.width, height: size.height };
 }
 
 /** A label of a region that is off its map at one end of the move at least, and has another place by the region at each. */

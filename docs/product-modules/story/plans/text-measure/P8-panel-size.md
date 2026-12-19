@@ -955,6 +955,7 @@ No finding needed a fix in this step.
 
 - **The cut advice on a badge** says `or give the panel "sizing": { "width": "hug" } (or the type "badge")` also when the panel is already a badge that grew to its cell (panel-size fixture p7). A badge at its cell can only get a larger cell or fewer words; the sentence could leave out the type when the panel already grows on width.
 - **The long-text fixture's faults**: with `note-long` a tile, picture *Cut* has, besides its cut faults, "the bottom 33% of the frame is empty" (both panels keep their shape in a 770-high row); picture *Body* has "the bottom 38% of the frame is empty" and the fixture "2 moves pass through an empty view", in Inter and Lora. The fixture exists to show cut texts; these faults are noise on the drift page's report. Not changed here.
+- **For the storyboard plan (SB), with review nit N8**: `apps/story/mixed/v3/key-frames.md` line 176 still lists "a panel keeps its shape between neighbouring frames" among the checks. Panels are no longer checked for their shape (D4), so the sentence is stale; the SB plan owns that guide, so P8 leaves it (N7).
 - **US-TF-006**: the phase file names the user story US-TF-006; the lead's brief said US-TF-005 if none exists, but US-TF-005 is the aspect-ratio story (P9). The P8 story is US-TF-006, `Done`.
 
 ## Risks and edge cases
@@ -974,6 +975,13 @@ No finding needed a fix in this step.
 - The phase file, its 14 deviations and the 8 golden lines it names (P8.3: 1, P8.4: 7) are approved; the product owner said stored data is not a constraint. Any golden line beyond those named stops the step.
 - The storyboard studio (`key-frames/assemble.ts`, plan SB, worked on in parallel) is a producer of spec v3 answers whose guide this plan does not own. In P8.7 it reads a missing `type` as `generic`, like mixed mode, so its prompts and fixtures keep working; the SB plan adopts types on its own. Its fixtures may get types if a test needs them.
 - Default papers per type and centred children in a filled card stay as designed; the product owner is told and may change them later.
+
+On the review (2026-12-19):
+
+- **X1, fit-content** (product owner, 2026-12-19, "Grow longer"): a panel that grows with its content (`hug` on an axis: a badge on its width, a note on its height) in an `auto` track grows **longer** on that axis. The track gives it the room its words ask for, and the panel takes its scale from that grown size, so its letters keep their size and its name or body fits; it is never scaled up as a whole. It stops at its cell only when the track is not `auto`. This replaces P8.5's rule that a badge "stops at its cell and is cut" in `auto` tracks (deviation 5 holds for tracks that are not `auto`).
+- **X2** (lead): the height a panel's bodies ask for is decided by the first **key** picture that places it, not the first written one ("key frames decide", P6). An interim picture before it takes the key's height, as `floorScales` does for labels.
+- **X3** (lead): the guide says how to fill a column with panels (leave `align` out; `"sizing": { "height": "fill" }` for a `card`, `bar` or `note`), with a small example.
+- **Plan item 2** (lead): the long-text fixture's extra faults predate P8; documented as expected in `text-and-fonts.md`, the fixture unchanged.
 
 On the P8.5 to P8.9 report:
 
@@ -1040,3 +1048,19 @@ Recorded by the implementer:
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Review round 1 (2026-12-19), fixed in P8.fix
+
+Five blocking findings fixed, X1 decided by the product owner, X2 and X3 by the lead, the nits fixed.
+
+- **B1, children stretched mid-move.** `blendNested` (`nesting.ts`): a child of a panel's paper (a plate, or a group with no layout) that keeps its length (`keepsLength`, `child-stretch.ts`) and has one shape at both ends rides the panel by its relative centre and blends its world size while the panel changes its shape. *Launch review* p1 → p2: `audience--icon` was 117 × 196 at t = 5.49; every icon now stays square (`panel-review-fix.test.ts`, fails on 74e0173). The boxes of the `group` verb (with a layout) keep the relative blend (`box-pictures.test.ts` unchanged).
+- **B2, advice that cannot work.** "Labels too small" no longer offers a type or `sizing`. A cut label offers `hug` or `badge` only on a panel whose box in that picture is narrower than its cell and that does not grow on width (`roomToGrow`, `ExpandedScene.room`, `freeFaults(…, room)`); otherwise: "Its panel cannot grow wider in its place: give it a larger cell (a larger area, fewer panels beside it), or say it in fewer words." A cut body likewise on height. The type names come from `PANEL_TYPES` (`growingTypes`). Tests in `panel-faults.test.ts`: a card in a spread row, a badge grown to its cell, the 50-letter *Launch review* name, a note grown to its `auto` row's limit.
+- **B3, `"width": "hug"` bare.** The guide writes `"sizing": { "width": "hug" }`; a panel `width` or `height` written but not a positive number is the fault `Panel "<id>": "width" is its units, a number; to let it grow write "sizing": { "width": "hug" }.` (and for height).
+- **B4, a body panel in an `auto` track.** The picture that decides a body's height is laid out again with it (`measuredPicture`), so the `auto` track gives it room there as in every later picture; with X1 two equal pictures give equal boxes.
+- **B5, a type change dropped the decided height.** `decidedPlans` keeps a decided height as the panel's least height whatever its type (`withLeastHeight`): a note drawn as a `tile` stays 1056 × 468, its body whole.
+- **X1** in `plannedBox` (`scaleBase`): a panel that grows on an axis whose track is `auto` (`ResolvedArea.auto`, `ArrangeSpec.auto`) takes its scale from its hugged size. `panel-hug.test.ts`: the badge in an `auto` column now holds its name, no cut fault.
+- **X2** in `expandFreeScene` (`expandSnapshots`): key pictures decide; when an interim picture placed a panel first, the pictures are expanded once more with the decided heights.
+- **X3** in the guide, *Filling a column*.
+- **Nits**: N1 `expandFreeScene` 40 lines (`expandSnapshots`, `expandedSnapshots`); N3 the guide's *Use it for* and *Its paper* columns tested against `PANEL_TYPES` (the `use` strings are the guide's words); N4 the guide says "cell" throughout, `align: center` is packed, G10 covers `center`, `match` only among panels `contents` places; N5 a circle keeps its length (`stretchAxes`); N6 the guide's "lie on it" line under *Panel checks* removed, "make it a child" kept; N7 the stale sentence removed from `mixed/l0/core.md` (for `key-frames.md`, see *Plan items for the lead*); N9 the `types` paper test also checks the note's size; N10 `picturePlans` returns the next types; N11 the inspector's default paper is the type's; N12 a text on any panel is checked against 56.
+
+Checked against 74e0173 in Node (estimate and `perCharMeasurer(0.507)`, every picture of the 12 hand answers, the 10 drafts and both fixtures): no box changes in any story; no fault added or lost in the 22 stored stories (N12 adds none); in the two fixtures only the advice of three cut faults changes (`east--name`, `badge-3--name`, `chapter-3--name`: a larger cell instead of `hug`) and the body advice lists the types as `"card", "bar" and "note"`. No stored project and no golden line changes.

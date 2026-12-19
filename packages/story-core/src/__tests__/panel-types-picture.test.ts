@@ -68,10 +68,24 @@ describe('a type per picture (D7)', () => {
     expect(midway?.height).toBeGreaterThan(Math.min(from, to) + 1);
   });
 
-  it('keeps the paper of the element: a dark card drawn as a note stays dark', () => {
+  it('draws a card as a note by the note\'s size and keeps the paper of the element: it stays dark', () => {
     const noted = assembled([picture('p1'), picture('p2', { a: 'note' })]);
     expect(noted.faults).toEqual([]);
+    // A note keeps its own height in a spread row (a card takes the row's), so the panel is its units' shape there.
+    expect(aspect(noted.project, 'p1')).toBeLessThan(400 / 420 - 0.05);
+    expect(aspect(noted.project, 'p2')).toBeCloseTo(400 / 420, 9);
     expect(noted.project?.story.elements.find((element) => element.id === 'a')?.content.kind).toBe('group');
+  });
+
+  it('keeps a height decided for a body when the panel is drawn as a type that does not grow (P8.fix B5)', () => {
+    const LONG = 'Each region sent its numbers on time. Two of them grew faster than planned, one held steady, and one fell behind because a large customer moved its orders to the spring. The plan for the next quarter keeps the targets and adds one more person in the north.';
+    const note = { id: 'n', tone: 'neutral', content: { kind: 'panel', type: 'note', width: 1000, height: 300, paper: 'dark', children: [{ id: 'n-words', content: { kind: 'text', text: LONG, style: 'body', align: 'left' }, box: { x: 40, y: 40, width: 920, height: 120 } }] } };
+    const centred = (id: string, types?: Json): Json => ({ id, title: id, kind: 'key', states: {}, areas: { template: 'main' }, contents: { main: { arrange: 'center', ids: ['n'], size: 0.6 } }, ...(types === undefined ? {} : { types }) });
+    const { project, faults } = assembled([centred('p1'), centred('p2', { n: 'tile' })], [note]);
+    expect(stateOf(project, 'p1', 'n')?.height ?? 0).toBeGreaterThan((stateOf(project, 'p1', 'n')?.width ?? 0) * 0.3 + 1);
+    expect(stateOf(project, 'p2', 'n')).toEqual(stateOf(project, 'p1', 'n'));
+    expect(stateOf(project, 'p2', 'n-words')).toEqual(stateOf(project, 'p1', 'n-words'));
+    expect(faults.filter((fault) => fault.includes('body text longer'))).toEqual([]);
   });
 
   it('faults a name that is no panel and a value that is no type', () => {

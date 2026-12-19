@@ -6,6 +6,8 @@ import { estimateMeasurer, measuringFor, type Measuring, type TextMeasurer } fro
 import { cutTolerance, oneLineNeed } from '../text-lines';
 import { textKindOf } from '../text-styles';
 import type { Element, ElementState, Project, Snapshot } from '../types';
+import type { PanelRoom } from './panel-size';
+import { growingTypes } from './panel-types';
 
 /**
  * Picture checks that the author's G1 marks asked for (C3 to C5, C7), as faults a model gets back:
@@ -72,8 +74,8 @@ const isBackdrop = ({ element, box }: Seen, frameArea: number): boolean => {
 /** An id without its numbers, so `parcel-12` and `parcel-45` are one kind. */
 const kindOf = (id: string): string => id.replace(/[-_ ]?\d+/g, '') || id;
 
-/** A text placed in a panel (its parent is a group), so the panel's own label limit applies. */
-const isPanelText = (element: Element, groupIds: ReadonlySet<string>): boolean => element.parentId !== undefined && groupIds.has(element.parentId);
+/** A text placed in a panel or a card (its parent is a group, or any panel of the answer, light ones included: N12), so the panel's own label limit applies. */
+const isPanelText = (element: Element, groupIds: ReadonlySet<string>, panels: ReadonlySet<string>): boolean => element.parentId !== undefined && (groupIds.has(element.parentId) || panels.has(element.parentId));
 
 /** The ids placed in the leaf areas of a snapshot whose role allows small text (D13). */
 const smallTextIds = (snapshot: Snapshot): ReadonlySet<string> =>
@@ -81,6 +83,13 @@ const smallTextIds = (snapshot: Snapshot): ReadonlySet<string> =>
 
 /** The panels of each picture (by snapshot id) that take the compact look (F7). */
 export type CompactPanels = ReadonlyMap<string, ReadonlySet<string>>;
+
+/** The panels of each picture (by snapshot id) that could still grow on each axis in their cell (TM P8.fix, B2). */
+export type PanelRooms = ReadonlyMap<string, PanelRoom>;
+
+/** `ExpandedScene.room` as the checks read it. */
+export const panelRooms = (room: Readonly<Record<string, { width: readonly string[]; height: readonly string[] }>>): PanelRooms =>
+  new Map(Object.entries(room).map(([id, each]) => [id, { width: new Set(each.width), height: new Set(each.height) }]));
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -100,24 +109,39 @@ interface SmallItems {
   compactIcon: Array<[string, number]>;
   cut: Array<[string, number]>;
   stat: Array<[string, number]>;
-  /** Whether a cut text lies on a panel not drawn small, and on a panel drawn small (the advice of each, TM P8.10). */
+  /**
+   * Whether a cut text lies on a panel not drawn small that could still grow wider in its cell (`hug`), on one that cannot,
+   * and on a panel drawn small (the advice of each, TM P8.10, P8.fix B2).
+   */
   cutInPanel: boolean;
+  cutInFullPanel: boolean;
   cutInCompact: boolean;
 }
 
 /** How to give a panel more room: the advice of the panel faults (TM P8.10, D9). */
 const LARGER_CELL = 'a larger cell (a larger area, fewer panels beside it, a closer camera)';
 
-/** The cut fault's advice for a text on a panel, and for the first text of a panel drawn small (D9). */
-const CUT_IN_PANEL = ` In a panel, its box is in the panel's units: widen it there, or give the panel "sizing": { "width": "hug" } (or the type "badge") to let it grow to fit, up to its cell.`;
+/**
+ * The cut fault's advice (D9, B2): for a text on a panel narrower than its cell that does not grow on width (`hug` or a type
+ * that grows for its label lets it); on a panel that cannot grow wider there; and for the first text of a panel drawn small.
+ */
+const CUT_IN_PANEL = ` In a panel, its box is in the panel's units: widen it there, or give the panel "sizing": { "width": "hug" } (or the type ${growingTypes('width')}) to let it grow to fit, up to its cell.`;
+const CUT_IN_FULL_PANEL = ` Its panel cannot grow wider in its place: give it a larger cell (a larger area, fewer panels beside it), or say it in fewer words.`;
 const CUT_IN_COMPACT = ' A panel drawn small is one row in its area: shorten its first text to 1–3 words, or give the area more room.';
 
-function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText: ReadonlySet<string> = NONE, compact: ReadonlySet<string> = NONE, panels: ReadonlySet<string> = NONE): string[] {
+/** What a picture's size check knows of its panels: those drawn small, every panel, those with room to grow wider (B2). */
+interface PicturePanels {
+  compact: ReadonlySet<string>;
+  panels: ReadonlySet<string>;
+  wider: ReadonlySet<string>;
+}
+
+function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText: ReadonlySet<string>, { compact, panels, wider }: PicturePanels): string[] {
   const kinds = new Map<string, number>();
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
   const isUnit = (element: Element): boolean => element.content.kind === 'icon' && (kinds.get(kindOf(element.id)) ?? 0) >= DESIGN_LIMITS.units;
   const groupIds = new Set(seen.filter(({ element }) => element.content.kind === 'group').map(({ element }) => element.id));
-  const small: SmallItems = { text: [], footer: [], panel: [], icon: [], cardIcon: [], compactIcon: [], cut: [], stat: [], cutInPanel: false, cutInCompact: false };
+  const small: SmallItems = { text: [], footer: [], panel: [], icon: [], cardIcon: [], compactIcon: [], cut: [], stat: [], cutInPanel: false, cutInFullPanel: false, cutInCompact: false };
   for (const { element, box } of seen) {
     if (isUnit(element)) continue;
     const kind = element.content.kind;
@@ -126,7 +150,7 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
       const isSmall = smallText.has(element.id);
       if (isBelow(box.height, isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
     }
-    if (kind === 'text' && isPanelText(element, groupIds) && isBelow(box.height, DESIGN_LIMITS.panelTextHeight)) small.panel.push([element.id, box.height]);
+    if (kind === 'text' && isPanelText(element, groupIds, panels) && isBelow(box.height, DESIGN_LIMITS.panelTextHeight)) small.panel.push([element.id, box.height]);
     const isCompactIcon = element.parentId !== undefined && compact.has(element.parentId);
     if (kind === 'icon' && isCompactIcon) {
       const size = Math.min(box.width, box.height);
@@ -141,7 +165,7 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
     if (element.content.kind === 'text' && element.content.lines !== 2 && element.content.style !== 'body') {
       // The width it needs at its box height (`oneLineNeed`); a real measurer may exceed the box by `cutTolerance` (P4.fix).
       const needed = oneLineNeed(measuring, element.content.text, box.height, textKindOf(element.content), element.look?.weight);
-      if (needed > box.width + cutTolerance(measuring.measurer)) noteCut(small, element, needed, compact, panels);
+      if (needed > box.width + cutTolerance(measuring.measurer)) noteCut(small, element, needed, { compact, panels, wider });
     }
     if (kind === 'stat' && box.height < DESIGN_LIMITS.statHeight) small.stat.push([element.id, box.height]);
     if (element.content.kind === 'drawing') {
@@ -153,23 +177,24 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
   return sizeLines(name, small);
 }
 
-/** A cut text, and whether it lies on a panel drawn small or on another panel. */
-function noteCut(small: SmallItems, element: Element, needed: number, compact: ReadonlySet<string>, panels: ReadonlySet<string>): void {
+/** A cut text, and whether it lies on a panel drawn small, on a panel that could grow wider, or on one that cannot. */
+function noteCut(small: SmallItems, element: Element, needed: number, { compact, panels, wider }: PicturePanels): void {
   small.cut.push([element.id, needed]);
   const parent = element.parentId;
   if (parent === undefined) return;
   if (compact.has(parent)) small.cutInCompact = true;
-  else if (panels.has(parent)) small.cutInPanel = true;
+  else if (wider.has(parent)) small.cutInPanel = true;
+  else if (panels.has(parent)) small.cutInFullPanel = true;
 }
 
 /** The size faults of one picture, one line per kind, with the advice that says how (TM P8.10, D9). */
 function sizeLines(name: string, small: SmallItems): string[] {
   const list = (items: Array<[string, number]>): string => items.map(([id, size]) => `"${id}" (${Math.round(size)})`).join(', ');
-  const cutAdvice = `${small.cutInPanel ? CUT_IN_PANEL : ''}${small.cutInCompact ? CUT_IN_COMPACT : ''}`;
+  const cutAdvice = `${small.cutInPanel ? CUT_IN_PANEL : ''}${small.cutInFullPanel ? CUT_IN_FULL_PANEL : ''}${small.cutInCompact ? CUT_IN_COMPACT : ''}`;
   return [
     ...(small.text.length ? [`${name}: text too small to read: ${list(small.text)}. A text box must be at least ${DESIGN_LIMITS.textHeight} high as seen, camera included; its letters are about half of it.`] : []),
     ...(small.footer.length ? [`${name}: footer text too small to read: ${list(small.footer)}. A text box in a footer must be at least ${DESIGN_LIMITS.smallTextHeight} high as seen.`] : []),
-    ...(small.panel.length ? [`${name}: labels in panels too small to read: ${list(small.panel)}. A text in a panel must be at least ${DESIGN_LIMITS.panelTextHeight} high as seen. A panel's "width" and "height" are its units, not its size on screen: give it ${LARGER_CELL}, a type or "sizing" that fills an axis with room, or give the text a taller box in the panel's units.`] : []),
+    ...(small.panel.length ? [`${name}: labels in panels too small to read: ${list(small.panel)}. A text in a panel must be at least ${DESIGN_LIMITS.panelTextHeight} high as seen. A panel's "width" and "height" are its units, not its size on screen: give it ${LARGER_CELL}, or give the text a taller box in the panel's units.`] : []),
     ...(small.icon.length ? [`${name}: icons too small: ${list(small.icon)}. Make each at least ${DESIGN_LIMITS.iconSize} across as seen.`] : []),
     ...(small.cardIcon.length ? [`${name}: panels or cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). Their icon grows with them: give each ${LARGER_CELL}, or the icon a larger box in the panel's units, so it is at least ${DESIGN_LIMITS.iconSize} across.`] : []),
     ...(small.compactIcon.length ? [`${name}: panels drawn small too small for their icons: ${list(small.compactIcon)} (the icon's size as seen). A panel drawn small is one row, ${COMPACT_HEIGHT} high, in its area: give the area more room (taller or wider, fewer panels in it), so each icon is at least ${DESIGN_LIMITS.compactIcon} across.`] : []),
@@ -216,9 +241,10 @@ function shapeFaults(name: string, before: Seen[], now: Seen[], compact: Readonl
  * in the compact look (F7); their icons have a limit of their own, and going compact or back is no change of shape.
  * `measurer`: what measures the width a text needs, in the project's font (the estimate by default). `panels`: the
  * panels of the answer, never checked for their shape: their children keep their size whatever the panel's shape (TM P8.3, D4);
- * a text cut on one of them gets the advice of panels (TM P8.10).
+ * a text cut on one of them gets the advice of panels (TM P8.10). `room`: the panels of each picture that could still grow in
+ * their cell (`ExpandedScene.room`); only for them does the advice offer `hug` (TM P8.fix, B2).
  */
-export function designFaults(project: Project, compact: CompactPanels = new Map(), measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NONE): string[] {
+export function designFaults(project: Project, compact: CompactPanels = new Map(), measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NONE, room: PanelRooms = new Map()): string[] {
   const { frame } = project;
   const measuring = measuringFor(project.theme, measurer);
   const keys = project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
@@ -229,7 +255,7 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     const seen = seenElements(project, snapshot);
     const compactNow = compact.get(snapshot.id) ?? NONE;
     const shapeExempt = new Set([...compactBefore, ...compactNow, ...panels]);
-    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), compactNow, panels), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen, shapeExempt)];
+    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, wider: room.get(snapshot.id)?.width ?? NONE }), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen, shapeExempt)];
     before = seen;
     compactBefore = compactNow;
     return faults;

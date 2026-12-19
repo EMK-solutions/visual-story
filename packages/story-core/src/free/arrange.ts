@@ -4,6 +4,7 @@ import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { bodyBox, bodyHeight, hasContentHeights } from '../text-lines';
 import { fitted, plannedBoxWithBodies, type PanelPlans } from './panel-size';
+import type { AutoAxes } from '../areas/types';
 
 /**
  * `arrange` in a free scene: code places elements the model made, in a row, a column, a grid
@@ -27,6 +28,8 @@ export interface ArrangeSpec {
   align?: 'start' | 'center' | 'end';
   /** `contain` keeps the element's proportions; `fill` takes the whole cell. Omitted: `contain`, `fill` for a shape. */
   fit?: 'contain' | 'fill';
+  /** The axes on which the area's track is `auto` (areas only, TM P8.fix, X1): a panel that grows on one takes its scale from its words. */
+  auto?: AutoAxes;
 }
 
 type Json = Record<string, unknown>;
@@ -134,7 +137,7 @@ export function arrangedWithCells(
       const cell = boxes[index];
       if (!element || !cell) return;
       const plan = plans.get(id);
-      const planned = plan ? plannedBoxWithBodies(cell, plan, spec.layout, spread, spec.align, measuring) : null;
+      const planned = plan ? plannedBoxWithBodies(cell, plan, spec.layout, spread, spec.align, measuring, spec.auto) : null;
       const fill = spec.fit === 'fill' || (spec.fit === undefined && element.content.kind === 'shape');
       const box = planned?.box ?? (fill ? cell : placedIn(cell, element, elements, sizes, measuring, spec.align));
       next[id] = { ...states[id], ...box, opacity: states[id]?.opacity ?? 1 };

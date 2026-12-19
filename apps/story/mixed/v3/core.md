@@ -101,7 +101,7 @@ Reading order is header, main, sections (in the order of the grid), aside, foote
 | `{ "free": { "<id>": { "x": 0.1, "y": 0, "width": 0.5, "height": 1 } } }` | boxes you write, as shares 0 to 1 of the leaf (`x + width` and `y + height` at most 1) | |
 
 - **A text alone in a leaf** gets the leaf's width and one line, as high as the leaf allows up to its role's height (110; 64 in a footer; 88 in a header inside a split area) and low enough that its words fit across. A **title card**, a text alone in a `main` that is the whole view, may be 200 high. Its least readable size is 80 high as seen (56 in a footer); a longer text is drawn smaller down to it, then cut with "…".
-- Panels of the same `width` and `height` packed at one end of a row or column (`align` `start` or `end`) and keeping their shape share one size. Numbers placed by one entry share one letter size.
+- Panels of the same `width` and `height` packed together in a row or column (`align` `start`, `center` or `end`) and keeping their shape share one size. Numbers placed by one entry share one letter size.
 - **A box you write in `states`** (all of `x`, `y`, `width`, `height`) wins over the one `contents` computes; other fields there (`opacity`, `value`, `counting`) apply on top of a computed box.
 
 **Diagrams.** An entry may be a diagram: its items placed in a known shape, joined by lines the engine draws.
@@ -212,12 +212,12 @@ A panel is a piece of paper that holds other blocks, its **children**, and moves
 
 | Type | Use it for | Its size in its area | Its paper |
 |---|---|---|---|
-| `card` | an item among others: an icon with its name, a person, a step, a topic | In a row: its share of the row's width, as tall as the row. In a column: as wide as the column, its own height. In a grid: its cell. Alone or in a list packed at one end: its own shape. Taller when a `body` on it needs it. | dark |
-| `tile` | a number or one key fact | Always its own shape, as large as its place allows: tiles side by side stay the shape you drew. | dark |
-| `bar` | a strip across its area: an agenda line, a row of a list read left to right | The whole width of its place, its own height; taller when a `body` on it needs it. | dark |
-| `note` | a block of running text, a `body` | As wide as its cell in a row, column or grid; its own height, taller when its `body` needs it, up to its place. | light |
-| `badge` | a short tag: a year, a status, one or two words | Its own shape, wider when its words need it, up to its place. | dark |
-| `generic` | anything else | In a row, column or grid that spreads its cells: its cell. Packed at one end, in `center` or alone: its own shape. | light |
+| `card` | an item among others: an icon with its name, a person, a step, a topic | In a row that spreads its cells: its cell. In such a column: as wide as its cell, its own height. In a grid: its cell. In `center`, alone, or in a list packed together (`align` `start`, `center` or `end`): its own shape. Taller when a `body` on it needs it, up to its cell. | dark |
+| `tile` | a number or one key fact | Always its own shape, as large as its cell allows: tiles side by side stay the shape you drew. | dark |
+| `bar` | a strip across its area: an agenda line, a row of a list read left to right | The whole width of its cell, its own height; taller when a `body` on it needs it, up to its cell. | dark |
+| `note` | a block of running text, a `body` | As wide as its cell in a row, column or grid that spreads its cells; its own height, taller when its `body` needs it, up to its cell. | light |
+| `badge` | a short tag: a year, a status, one or two words | Its own shape, wider when its words need it, up to its cell. | dark |
+| `generic` | anything else | In a row, column or grid that spreads its cells: its cell. In `center`, alone, or in a list packed together: its own shape. | light |
 
 ```json
 { "id": "audience", "tone": "primary", "content": { "kind": "panel", "type": "card", "width": 480, "height": 360, "paper": "dark",
@@ -247,9 +247,18 @@ A panel is a piece of paper that holds other blocks, its **children**, and moves
 | `"shape"` | As large as the cell allows in the shape of its units. |
 | `"fill"` | The cell's whole length. |
 | a number from 0.1 to 1 | That share of the cell's length. |
-| `"hug"` | Its own shape, longer when its words need it (a label on the width, a `body` on the height), up to the cell. |
+| `"hug"` | Its own shape, longer when its words need it (a label on the width, a `body` on the height), up to the cell. In an `auto` column (or row), the column grows with it, and it grows longer, not larger. |
 
-`"match": "<name>"`: panels with the same name in one picture take the same width and height, the largest among them but no larger than the smallest cell.
+`"match": "<name>"`: panels with the same name that one picture's `contents` places take the same width and height, the largest among them but no larger than the smallest cell. It does not reach panels placed in any other way (`free`, `slots`, a diagram, `states`, a free picture's `arrange`).
+
+**Filling a column.** A list packed at the top (`"align": "start"`) keeps each panel its own height, so a few flat panels leave the bottom of the column empty. When the panels should share the whole column, leave `align` out: the column spreads equal cells over its height. A `generic` panel then takes its cell; a `card`, `bar` or `note` keeps its own height in it, so give it `"sizing": { "height": "fill" }` to take the cell's height too. Keep `"align": "start"` for a list that may grow from picture to picture, where the panels should not change size.
+
+```json
+{ "id": "step-1", "tone": "primary", "content": { "kind": "panel", "type": "bar", "width": 1500, "height": 160, "paper": "dark", "sizing": { "height": "fill" },
+  "children": [ { "id": "step-1-name", "content": { "kind": "text", "text": "Plan the route", "style": "title" }, "box": { "x": 40, "y": 40, "width": 1420, "height": 80 } } ] } }
+```
+
+placed with `{ "arrange": "column", "ids": ["step-1", "step-2", "step-3"] }`: three bars, each a third of the column high.
 
 ```json
 { "id": "kpi-revenue", "content": { "kind": "panel", "type": "tile", "width": 480, "height": 270, "paper": "dark", "sizing": { "width": "fill", "match": "kpis" },
@@ -266,8 +275,8 @@ When a panel is wider or taller than its units, its children keep their size. If
 
 Sizes are as seen through the camera.
 
-- A title or label in a panel too long for its box is drawn smaller, down to 70% of its box and never below 56 high; past that it is cut with "…" and the checks say so. A `badge` (or `"width": "hug"`) grows first.
-- A `body` in a panel shows the lines that fit its box, then "…", and the checks say so. A `note`, `card` or `bar` (or `"height": "hug"`) grows first; its lines are those of the first picture that shows it.
+- A title or label in a panel too long for its box is drawn smaller, down to 70% of its box and never below 56 high; past that it is cut with "…" and the checks say so. A `badge` (or a panel with `"sizing": { "width": "hug" }`) grows first, up to its cell.
+- A `body` in a panel shows the lines that fit its box, then "…", and the checks say so. A `card`, `bar` or `note` (or a panel with `"sizing": { "height": "hug" }`) grows first, up to its cell. The first key picture that places the panel decides its height; it keeps that height in every picture, whatever its type there.
 
 #### A panel drawn small
 
@@ -289,7 +298,6 @@ Their children are named `<panel id>--<part>` (`team--figure`, `team--feature-2`
 
 - A label in a panel is at least 56 high; an icon on a panel at least 96 across (64 on a panel drawn small).
 - Words cut with "…" and a `body` longer than its box are faults.
-- Things placed wholly on a much larger dark panel lie on it; they do not overlap it.
 
 ### Templates: one design, many copies
 

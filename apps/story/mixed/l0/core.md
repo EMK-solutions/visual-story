@@ -222,4 +222,4 @@ When one picture fills in as the words go on (four ideas named one by one), writ
 
 {{AUTHOR}}## Checks
 
-Your answer is checked; if it fails, you get the faults back per scene and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off; moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; a panel keeps its shape between neighbouring pictures; not too many words at once. Drawings, shapes and backdrops may lie behind other elements.
+Your answer is checked; if it fails, you get the faults back per scene and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key snapshot; nothing seen is cut off; moves don't make things cross badly; no long silence; text, icons and figures are large enough; the frame is not mostly empty; not too many words at once. Drawings, shapes and backdrops may lie behind other elements.

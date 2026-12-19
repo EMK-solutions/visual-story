@@ -8,6 +8,7 @@ import {
   DESIGN_LIMITS,
   DIAGRAMS,
   ELEMENT_FIELDS,
+  PANEL_TYPES,
   PANEL_TYPE_NAMES,
   SHRINK_FLOOR,
   SIZING_SHARE,
@@ -43,6 +44,19 @@ function tableNames(text: string, first: string): string[] {
   for (const line of lines.slice(start + 2)) {
     if (!line.startsWith('|')) break;
     rows.push((line.split('|')[1] ?? '').trim().replace(/`/g, ''));
+  }
+  return rows;
+}
+
+/** The cells of each row of the table whose header row starts with `| <first> |`, as written. */
+function tableRows(text: string, first: string): string[][] {
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.startsWith(`| ${first} |`));
+  if (start < 0) return [];
+  const rows: string[][] = [];
+  for (const line of lines.slice(start + 2)) {
+    if (!line.startsWith('|')) break;
+    rows.push(line.split('|').slice(1, -1).map((cell) => cell.trim()));
   }
   return rows;
 }
@@ -145,6 +159,11 @@ describe('the Panels section (TM P8.11)', () => {
     expect(tableNames(panelsSection(await guide()), 'Type')).toEqual([...PANEL_TYPE_NAMES]);
   });
 
+  it('says what each type is for and its paper as the engine\'s table does (TM P8.fix, N3)', async () => {
+    const rows = tableRows(panelsSection(await guide()), 'Type');
+    expect(rows.map(([type, use, , paper]) => [type, use, paper])).toEqual(PANEL_TYPE_NAMES.map((name) => [`\`${name}\``, PANEL_TYPES[name].use, PANEL_TYPES[name].paper]));
+  });
+
   it('states the engine\'s numbers', async () => {
     const text = await guide();
     const section = panelsSection(text);
@@ -180,12 +199,14 @@ describe('the Panels section (TM P8.11)', () => {
 
   it('writes every sizing it quotes so that it reads, and `types` as JSON', async () => {
     const section = panelsSection(await guide());
-    const quoted = [...section.matchAll(/`"sizing": (\{[^`]*\})`/g), ...section.matchAll(/`("(?:width|height)": "\w+")`/g)].map((match) => match[1] ?? '');
+    const quoted = [...section.matchAll(/`"sizing": (\{[^`]*\})`/g)].map((match) => match[1] ?? '');
     expect(quoted.length).toBeGreaterThan(0);
     for (const each of quoted) {
       const value = JSON.parse(each.startsWith('{') ? each : `{ ${each} }`) as unknown;
       expect(readPanelSizing(value, 'quoted').faults, each).toEqual([]);
     }
+    // TM P8.fix B3: a panel's `width` and `height` are its units; growing is written only in `sizing`.
+    expect(section).not.toMatch(/`"(?:width|height)": "\w+"`/);
     const types = /`"types": (\{[^`]*\})`/.exec(section)?.[1] ?? '';
     expect(JSON.parse(types)).toEqual({ audience: 'bar' });
     expect(SNAPSHOT_FIELDS).toContain('types');

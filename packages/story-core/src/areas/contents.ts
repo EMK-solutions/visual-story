@@ -28,7 +28,7 @@ export interface Placement {
   packed: PackedEntry[];
   /** The cell each element of a center, row, column, grid or stack was given (TM P8.4). */
   cells: Record<string, ArrangedCell>;
-  /** The heights, in their units, the bodies of panels asked for in this placement (D5, TM P8.6): the first picture that places a panel decides. */
+  /** The heights, in their units, the bodies of panels asked for in this placement (D5, TM P8.6): the first key picture that places a panel decides (TM P8.fix, X2). */
   hugHeights: Record<string, number>;
   /** The compact panels whose cell is smaller than their compact size: they take at most the cell (D8, TM P8.9). */
   capped: string[];
@@ -161,6 +161,7 @@ function arrangedBoxes(one: LeafInput): { boxes: Record<string, Box>; cells?: Re
     ...(entry.columns === undefined ? {} : { columns: entry.columns }),
     ...(align === undefined ? {} : { align }),
     ...(entry.fit === undefined ? {} : { fit: entry.fit }),
+    ...(leaf.auto === undefined ? {} : { auto: leaf.auto }),
   };
   const placed = arrangedWithCells({}, [spec], input.elements, input.shown, input.sizes, input.measuring, cellPlans(input));
   const { boxes, capped } = compactBoxes(boxesOf(placed.states, entry.ids), placed.cells, input);
@@ -180,7 +181,7 @@ function stackBoxes({ leaf, entry, input }: LeafInput): { boxes: Record<string, 
   const placed = entry.ids.map((id, index) => {
     const cell = { x: leaf.box.x + index * offset, y: leaf.box.y + index * offset, width, height };
     const align = cellAlign(entry.align);
-    const spec = { ids: [id], layout: 'center' as const, area: cell, ...(align === undefined ? {} : { align }), ...(entry.fit === undefined ? {} : { fit: entry.fit }) };
+    const spec = { ids: [id], layout: 'center' as const, area: cell, ...(align === undefined ? {} : { align }), ...(entry.fit === undefined ? {} : { fit: entry.fit }), ...(leaf.auto === undefined ? {} : { auto: leaf.auto }) };
     const one = arrangedWithCells({}, [spec], input.elements, undefined, input.sizes, input.measuring, cellPlans(input));
     return { boxes: boxesOf(one.states, [id]), cells: one.cells };
   });

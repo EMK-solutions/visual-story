@@ -12,7 +12,7 @@ import { withChildren } from '../verbs/children';
 import { arrangedWithCells, readArrange, type KnownSizes } from './arrange';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { expandPanels } from './panel';
-import { decidedPlans, panelPlan, resolvedPlans, spreadChildren, typedPlans, withWords, type PanelPlan, type PanelPlans } from './panel-size';
+import { decidedPlans, panelPlan, resolvedPlans, roomToGrow, spreadChildren, typedPlans, withWords, type PanelPlan, type PanelPlans, type PanelRoom } from './panel-size';
 import { readPictureTypes, type PanelType } from './panel-types';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
@@ -44,6 +44,8 @@ export interface ExpandedScene {
   compact?: Record<string, string[]>;
   /** The ids of the scene's panels (TM P8.3): the shape check skips them, their children keep their size (D4). */
   panels?: string[];
+  /** The panels of each picture (by snapshot id) that could still grow on each axis in their cell (TM P8.fix, B2): the faults offer `hug` only for them. */
+  room?: Record<string, { width: string[]; height: string[] }>;
 }
 
 /** The compact panels of an expanded scene as the design checks read them. */
@@ -176,7 +178,10 @@ function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: stri
 }
 
 /** A written snapshot expanded, and the heights its panels' bodies asked for where it placed them first (D5, TM P8.6). */
-type SnapshotExpansion = ExpandedSnapshot & { hugHeights: Readonly<Record<string, number>> };
+type SnapshotExpansion = ExpandedSnapshot & { hugHeights: Readonly<Record<string, number>>; room: PanelRoom };
+
+/** The panels with room in a picture: those of its areas and those of its own `arrange` (B2). */
+const joinedRoom = (a: PanelRoom | undefined, b: PanelRoom): PanelRoom => (a === undefined ? b : { width: new Set([...a.width, ...b.width]), height: new Set([...a.height, ...b.height]) });
 
 function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain, measuring: Measuring): SnapshotExpansion {
   const { elements, places, sizes, plans } = expanded;
@@ -201,6 +206,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   // D5: the whole picture decides a panel's height; the steps of its reveal keep it.
   const hugHeights = { ...hugHeightsOf(wholeArranged.cells), ...area?.hugHeights };
   const stepPlans = decidedPlans(plans, hugHeights);
+  const room = joinedRoom(area?.room, roomToGrow(wholeArranged.cells, wholeArranged.states, stepPlans));
   const picture = (shown?: ReadonlySet<string>): Record<string, ElementState> => ({
     ...withChildren(elements, placed(withHelpers(helpers, states, (shown === undefined ? wholeArranged : arrangedAt(shown, stepPlans)).states), { places, sizes }, elements, { ...(area ? { compact: area.compact, capped: area.cappedCompact } : {}), measuring, seenScale }), undefined, undefined, undefined, measuring),
     ...area?.drawn.states,
@@ -210,10 +216,10 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const fadeWith = (each: Record<string, ElementState>) => fadedStates(each, { dim: dim.dim, lit: lit.lit, written: states, picture: area, where });
   if (area === null || area.faults.length === 0) faults.push(...fadeWith(whole).faults);
   const fade = (each: Json): Json => ({ ...each, states: fadeWith(each.states as Record<string, ElementState>).states });
-  if (faults.length > 0 || reveal.reveal === null) return { pictures: [fade({ ...rest, states: whole })], reveal: null, helpers, picture: area, faults, hugHeights };
+  if (faults.length > 0 || reveal.reveal === null) return { pictures: [fade({ ...rest, states: whole })], reveal: null, helpers, picture: area, faults, hugHeights, room };
   const placedIds = [...specs.flatMap((spec) => spec.ids), ...(area?.leafOf.keys() ?? [])];
   const pictures = countOnce([...stepPictures(rest, reveal.reveal, placedIds, whole, picture, area?.drawn.lines), { ...rest, states: whole }].map(fade));
-  return { pictures, reveal: reveal.reveal, helpers, picture: area, faults, hugHeights };
+  return { pictures, reveal: reveal.reveal, helpers, picture: area, faults, hugHeights, room };
 }
 
 /** A free scene with its helpers turned into plain project parts. */
@@ -247,23 +253,74 @@ function withVersions(expanded: Expanded, scene: Json): { expanded: Expanded; ve
 
 /** What the pictures pass on about their panels, in written order. */
 interface PanelChain {
-  /** D5 (TM P8.6): the height in units the bodies of a panel asked for in the first picture that placed it. */
-  decided: Map<string, number>;
+  /** D5 (TM P8.6, X2): the height in units the bodies of a panel asked for in the first key picture that placed it. */
+  decided: ReadonlyMap<string, number>;
   /** D7 (TM P8.8): the type each panel is drawn as, from the picture whose `types` names it on. */
-  drawnAs: Map<string, PanelType>;
+  drawnAs: ReadonlyMap<string, PanelType>;
   panelIds: ReadonlySet<string>;
 }
 
-/** The plans a written snapshot places its panels with, and the faults of its `types`; its `types` hold from it on (`chain.drawnAs`). */
-function picturePlans(snapshot: Json, expanded: Expanded, chain: PanelChain): { plans: PanelPlans; faults: string[] } {
+/** The plans a written snapshot places its panels with, the faults of its `types`, and the types drawn from it on (its `types` hold from it on). */
+function picturePlans(snapshot: Json, expanded: Expanded, chain: PanelChain): { plans: PanelPlans; drawnAs: ReadonlyMap<string, PanelType>; faults: string[] } {
   const read = readPictureTypes(snapshot.types, `Snapshot "${String(snapshot.id)}"`, chain.panelIds);
-  for (const [id, type] of Object.entries(read.types)) chain.drawnAs.set(id, type);
-  return { plans: decidedPlans(typedPlans(expanded.plans, chain.drawnAs, expanded.planOf), chain.decided), faults: read.faults };
+  const drawnAs = Object.keys(read.types).length === 0 ? chain.drawnAs : new Map([...chain.drawnAs, ...Object.entries(read.types)]);
+  return { plans: decidedPlans(typedPlans(expanded.plans, drawnAs, expanded.planOf), chain.decided), drawnAs, faults: read.faults };
 }
 
-/** The heights a picture's panels decided, kept where no earlier picture decided one (D5). */
-function keepDecided(chain: PanelChain, heights: Readonly<Record<string, number>>): void {
-  for (const [id, height] of Object.entries(heights)) if (!chain.decided.has(id)) chain.decided.set(id, height);
+/** The heights a picture decided that no picture before it did (D5). */
+const newHeights = (decided: ReadonlyMap<string, number>, heights: Readonly<Record<string, number>>): Array<[string, number]> => Object.entries(heights).filter(([id]) => !decided.has(id));
+
+/** The written snapshots expanded in order, and the heights of their panels' bodies (D5). */
+interface SnapshotRun {
+  snapshots: Json[];
+  done: Map<string, ExpandedSnapshot>;
+  drawn: Map<string, Element>;
+  beforeOf: Map<ResolvedPicture, ResolvedPicture | undefined>;
+  faults: string[];
+  /** The heights the key pictures decided, and, for a panel no key picture places, the first interim picture's. */
+  decided: Map<string, number>;
+  /** Whether an interim picture placed a panel before the key picture that decides its height (X2): the run is done again. */
+  isEarly: boolean;
+  /** The panels with room to grow in each picture, step pictures included (B2). */
+  room: Record<string, { width: string[]; height: string[] }>;
+}
+
+/**
+ * The written snapshots expanded in order (D9: the chain of pictures with areas follows the written order; a picture without
+ * areas breaks it). `seed`: heights decided before the run. A key picture decides the height of the bodies of the panels it
+ * places first (X2: "key frames decide"); an interim picture before it measures its own, and the run says so (`isEarly`).
+ */
+function expandSnapshots(written: readonly Json[], expanded: Expanded, versions: TextVersions, measuring: Measuring, seed: ReadonlyMap<string, number>): SnapshotRun {
+  const run: SnapshotRun = { snapshots: [], done: new Map(), drawn: new Map(), beforeOf: new Map(), faults: [], decided: new Map(seed), isEarly: false, room: {} };
+  const known = new Set(expanded.elements.map((element) => element.id));
+  const interim = new Map<string, number>();
+  const scales = floorScales(written);
+  let chain: PanelChain = { decided: run.decided, drawnAs: new Map(), panelIds: new Set(expanded.sizes.keys()) };
+  let before: ResolvedPicture | undefined;
+  for (const [index, snapshot] of written.entries()) {
+    const plans = picturePlans(snapshot, expanded, chain);
+    chain = { ...chain, drawnAs: plans.drawnAs };
+    const one = expandSnapshot(snapshot, { ...expanded, plans: plans.plans }, known, { before, drawn: run.drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index] }, measuring);
+    const heights = newHeights(run.decided, one.hugHeights);
+    for (const [id, height] of heights) if (isKeySnapshot(snapshot)) run.decided.set(id, height);
+    else if (!interim.has(id)) interim.set(id, height);
+    run.isEarly ||= !isKeySnapshot(snapshot) && heights.length > 0;
+    run.faults.push(...plans.faults, ...one.faults);
+    run.snapshots.push(...one.pictures);
+    run.done.set(String(snapshot.id), one);
+    for (const picture of one.pictures) run.room[String(picture.id)] = { width: [...one.room.width], height: [...one.room.height] };
+    if (one.picture) run.beforeOf.set(one.picture, before);
+    before = one.picture ?? undefined;
+    for (const element of one.picture?.drawn.elements ?? []) if (!run.drawn.has(element.id)) run.drawn.set(element.id, element);
+  }
+  for (const [id, height] of interim) if (!run.decided.has(id)) run.decided.set(id, height);
+  return run;
+}
+
+/** The written snapshots expanded; done again, with the heights the key pictures decided, when an interim picture came first (X2). */
+function expandedSnapshots(written: readonly Json[], expanded: Expanded, versions: TextVersions, measuring: Measuring): SnapshotRun {
+  const first = expandSnapshots(written, expanded, versions, measuring, new Map());
+  return first.isEarly ? expandSnapshots(written, expanded, versions, measuring, first.decided) : first;
 }
 
 /**
@@ -281,30 +338,10 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring; r
   // G12: numbers one entry sets side by side take one natural width, so they have one type size.
   const expanded = { ...versioned.expanded, elements: withSharedStatWidths(versioned.expanded.elements, list(scene.snapshots), measuring) };
   const { elements } = expanded;
-  const faults = [...versions.faults];
   const known = new Set(elements.map((element) => element.id));
   let beats = list(scene.beats);
-  const snapshots: Json[] = [];
-  const done = new Map<string, ExpandedSnapshot>();
-  const drawn = new Map<string, Element>();
-  const beforeOf = new Map<ResolvedPicture, ResolvedPicture | undefined>();
-  // D9: the chain of pictures with areas follows the written order; a picture without areas breaks it.
-  let before: ResolvedPicture | undefined;
-  const written = list(scene.snapshots);
-  const scales = floorScales(written);
-  const panelChain: PanelChain = { decided: new Map(), drawnAs: new Map(), panelIds: new Set(expanded.sizes.keys()) };
-  for (const [index, snapshot] of written.entries()) {
-    const plans = picturePlans(snapshot, expanded, panelChain);
-    faults.push(...plans.faults);
-    const one = expandSnapshot(snapshot, { ...expanded, plans: plans.plans }, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index] }, measuring);
-    keepDecided(panelChain, one.hugHeights);
-    faults.push(...one.faults);
-    snapshots.push(...one.pictures);
-    done.set(String(snapshot.id), one);
-    if (one.picture) beforeOf.set(one.picture, before);
-    before = one.picture ?? undefined;
-    for (const element of one.picture?.drawn.elements ?? []) if (!drawn.has(element.id)) drawn.set(element.id, element);
-  }
+  const { snapshots, done, drawn, beforeOf, room, faults: pictureFaults } = expandedSnapshots(list(scene.snapshots), expanded, versions, measuring);
+  const faults = [...versions.faults, ...pictureFaults];
   const pictures = new Map(snapshots.map((snapshot) => [String(snapshot.id), (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>]));
   const bases = new Map(versions.elements.flatMap((version) => {
     const base = version.id.slice(0, version.id.lastIndexOf(TEXT_VERSION_MARK));
@@ -328,5 +365,5 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring; r
   const index: PictureIndex = { pictureOf: new Map([...done.values()].flatMap((one) => one.pictures.map((picture) => [String(picture.id), one.picture] as const))), beforeOf };
   const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], frame: DEMO_FRAME, anchoredIn: anchoredIn(index), keptAcross: keptAcross(index) });
   const compact = Object.fromEntries([...done.values()].flatMap((one) => (one.picture && one.picture.compact.size > 0 ? one.pictures.map((picture) => [String(picture.id), [...(one.picture?.compact ?? [])]]) : [])));
-  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}), panels: [...expanded.sizes.keys()] };
+  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}), panels: [...expanded.sizes.keys()], room };
 }

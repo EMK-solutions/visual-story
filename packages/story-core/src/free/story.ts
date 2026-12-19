@@ -3,6 +3,7 @@ import { estimateMeasurer, type Measuring, type TextMeasurer } from '../measure'
 import { answerShapeFaults, assembleFreeProject, type FreeSceneAssembly } from './assemble';
 import { freeFaults, type FaultScope, type FreeSegment } from './faults';
 import { compactPanels, expandFreeScene } from './helpers';
+import { panelRooms } from './design-faults';
 
 /**
  * A free answer with several story scenes, assembled as one project. All pictures are expanded as one
@@ -110,7 +111,7 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   if (shape.length > 0 || !isRecord(answer)) return { project: null, faults: shape };
   const read = storyScenes(answer.scenes);
   if (read.faults.length > 0) return { project: null, faults: read.faults };
-  const { scene, faults, choreographed = [], compact = {}, panels = [] } = expandFreeScene({
+  const { scene, faults, choreographed = [], compact = {}, panels = [], room = {} } = expandFreeScene({
     elements: answer.elements,
     snapshots: answer.snapshots,
     transitions: answer.transitions,
@@ -129,5 +130,5 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   const assembled = assembleFreeProject(piece, segments, id);
   if (!assembled.ok) return { project: null, faults: assembled.faults };
   const project = font === undefined ? assembled.project : withFont(assembled.project, font);
-  return { project, faults: freeFaults(project, segments, new Set(choreographed), compactPanels(compact), measuring.measurer, options.faults, new Set(panels)) };
+  return { project, faults: freeFaults(project, segments, new Set(choreographed), compactPanels(compact), measuring.measurer, options.faults, new Set(panels), panelRooms(room)) };
 }

@@ -103,18 +103,23 @@ describe.each(MEASURERS)('three badges in a spread column of main, 1760 wide (D5
     expect(grown.faults.some((fault) => fault.includes('text cut off') && fault.includes('"c-name"'))).toBe(true);
   });
 
-  it('gives an `auto` column the room a growing badge asks for', () => {
+  it('gives an `auto` column the room a growing badge asks for, and the badge grows longer in it: its name fits (P8.fix X1)', () => {
     const answer = (type: string): Json => ({
       ...badgeAnswer(type, {}),
       elements: [badge('a', [label('a-name', NAMES[1] ?? '')], { type })],
       snapshots: [{ id: 'p1', title: 'Teams', kind: 'key', states: {}, areas: { template: ['side main'], columns: ['auto', '1fr'] }, contents: { side: { ids: ['a'] } } }],
     });
-    const sideWidth = (type: string): number => {
-      const { project } = assembleFreeStory(answer(type), segments, 'side', { measurer: measuring.measurer });
-      const areas = project?.story.snapshots.find((each) => each.id === 'p1')?.areas ?? [];
-      return areas.find((area) => area.name === 'side')?.box.width ?? 0;
+    const run = (type: string) => {
+      const { project, faults } = assembleFreeStory(answer(type), segments, 'side', { measurer: measuring.measurer });
+      const snapshot = project?.story.snapshots.find((each) => each.id === 'p1');
+      const world = snapshot && project ? resolveWorldStates(project.story.elements, snapshot.states) : {};
+      return { project, faults, world, side: snapshot?.areas?.find((area) => area.name === 'side')?.box.width ?? 0 };
     };
-    expect(sideWidth('badge')).toBeGreaterThan(sideWidth('tile') + 1);
+    const [grown, shaped] = [run('badge'), run('tile')];
+    expect(grown.side).toBeGreaterThan(shaped.side + 1);
+    const name = grown.project?.story.elements.find((element) => element.id === 'a-name') as Element;
+    expect(labelFits(measuring, name, grown.world['a-name'] as Box)).toBe(true);
+    expect(grown.faults.filter((fault) => fault.includes('text cut off'))).toEqual([]);
   });
 });
 
