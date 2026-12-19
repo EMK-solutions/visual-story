@@ -6,6 +6,7 @@ import type { Measuring } from '../measure';
 import { BODY_LINE, bodyHeight } from '../text-lines';
 import type { Element } from '../types';
 import { naturalSize } from '../verbs/children';
+import { lineEms } from '../verbs/letters';
 import { perCharMeasurer } from './measurer-helpers';
 
 const m: Measuring = { measurer: perCharMeasurer(0.5), font: 'inter' };
@@ -22,6 +23,9 @@ const ROLES: [string, AreaRole][] = [
 const need = (contents: Record<string, AreaContents>, elements: readonly Element[], measuring?: Measuring) =>
   contentNeeds({ contents, roles: new Map(ROLES), elements, sizes: new Map(), unit: 1, ...(measuring ? { measuring } : {}) });
 
+/** 256 letters: three lines across a 1760-wide footer with `m`, more than one footer line. */
+const SUMMARY =
+  'Each region sent its numbers on time. Two of them grew faster than planned, one held steady, and one fell behind because a large customer moved its orders to the spring. The plan for the next quarter keeps the targets and adds one more person in the north.';
 describe('a body alone in its entry (TM P6.2)', () => {
   const alone = (measuring?: Measuring, words = LONG) => need({ footer: { ids: ['b'] } }, [body('b', words)], measuring);
 
@@ -30,8 +34,9 @@ describe('a body alone in its entry (TM P6.2)', () => {
     expect(alone(m)('footer', 'height', 300)).toBe(162);
   });
 
-  it('keeps one line of the role with the estimate', () => {
-    expect(alone()('footer', 'height', 560)).toBe(31.32867132867133);
+  it('needs its wrapped height with the estimate too (TM P6.2b)', () => {
+    // before P6.2b: 31.32867132867133 (one line of the footer, scaled to fit 560)
+    expect(alone()('footer', 'height', 560)).toBe(81);
   });
 
   it('needs its words on one line, at most 560 wide, with a real measurer', () => {
@@ -39,9 +44,18 @@ describe('a body alone in its entry (TM P6.2)', () => {
     expect(alone(m)('footer', 'width')).toBe(560);
   });
 
-  it('keeps its one-line width with the estimate', () => {
-    expect(alone(undefined, 'Short words')('footer', 'width')).toBe(231);
-    expect(alone()('footer', 'width')).toBe(1144);
+  it('needs its one-line body width, at most 560, with the estimate too (TM P6.2b)', () => {
+    // before P6.2b: 231 and 1144 (one line of the footer's height)
+    expect(alone(undefined, 'Short words')('footer', 'width')).toBe(Math.min(560, lineEms('Short words') * 30));
+    expect(alone(undefined, 'Short words')('footer', 'width')).toBeCloseTo(184.8, 6);
+    expect(alone()('footer', 'width')).toBe(560);
+  });
+
+  it('gives a 256-letter body three lines across 1760 with the estimate and with a real measurer (TM P6.2b)', () => {
+    const summary = (measuring?: Measuring) => need({ main: { ids: ['s'] } }, [body('s', SUMMARY)], measuring)('main', 'height', 1760);
+    // before P6.2b, estimate: 23.48089751364463 (one line of letters scaled to fit 1760)
+    expect(summary()).toBe(121.5);
+    expect(summary({ measurer: perCharMeasurer(0.507), font: 'inter' })).toBe(121.5);
   });
 });
 
@@ -81,9 +95,6 @@ describe('bodies in arranged entries (TM P6.2)', () => {
   });
 });
 
-/** 256 letters: three lines across a 1760-wide footer with `m`, more than one footer line. */
-const SUMMARY =
-  'Each region sent its numbers on time. Two of them grew faster than planned, one held steady, and one fell behind because a large customer moved its orders to the spring. The plan for the next quarter keeps the targets and adds one more person in the north.';
 const ANSWER = {
   elements: [
     { id: 'title', content: { kind: 'text', text: 'Plan', style: 'title' } },

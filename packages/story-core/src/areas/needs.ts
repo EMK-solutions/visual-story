@@ -173,8 +173,18 @@ function bodyEntryHeight({ entry, arrangement, items, gap, across, unit, measuri
   return heights[0] ?? 0;
 }
 
-/** Whether an entry is measured with its bodies' content heights: with a real measurer, when it holds a body (TM P6.2). */
-function measuresBodies(elements: readonly Element[], measuring: Measuring): boolean {
+/** An entry `loneTextBox` places with a body: measured as `center`, one id, no `fit`, a `body` (TM P6.2b). */
+function isLoneBody(entry: ArrangedContents, elements: readonly Element[], axis: 'width' | 'height'): boolean {
+  const [element] = elements;
+  return measuredAs(entry, axis) === 'center' && entry.ids.length === 1 && entry.fit === undefined && element !== undefined && bodyText(element) !== null;
+}
+
+/**
+ * Whether an entry is measured with its bodies' content heights: with a real measurer when it holds a body (TM P6.2); a
+ * lone body with every measurer, as `loneTextBox` places it (TM P6.2b, product owner 2026-12-19).
+ */
+function measuresBodies(entry: ArrangedContents, elements: readonly Element[], axis: 'width' | 'height', measuring: Measuring): boolean {
+  if (isLoneBody(entry, elements, axis)) return true;
   return hasContentHeights(measuring) && elements.some((element) => bodyText(element) !== null);
 }
 
@@ -190,7 +200,7 @@ export function contentNeeds(input: NeedsInput): AreaNeed {
     const role = input.roles.get(leaf) ?? 'section';
     const elements = entry.ids.flatMap((id) => byId.get(id) ?? []);
     if (elements.length === 0) return undefined;
-    const withBodies = measuresBodies(elements, measuring);
+    const withBodies = measuresBodies(entry, elements, axis, measuring);
     const items = elements.map((element) => {
       const text = bodyText(element);
       if (withBodies && axis === 'width' && text !== null) return { element, size: { width: bodyWidth(measuring, text), height: 0 } };

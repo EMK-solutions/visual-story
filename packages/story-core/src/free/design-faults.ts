@@ -110,7 +110,8 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
   for (const { element, box } of seen) {
     if (isUnit(element)) continue;
     const kind = element.content.kind;
-    if (kind === 'text' && element.parentId === undefined) {
+    // A body's letters are 30 px at its resting box, whatever the box's height (TM P6.2b).
+    if (element.content.kind === 'text' && element.parentId === undefined && element.content.style !== 'body') {
       const isSmall = smallText.has(element.id);
       if (box.height < (isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
     }

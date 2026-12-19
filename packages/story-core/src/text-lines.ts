@@ -11,8 +11,9 @@ import type { Box } from './verbs/arrange';
  */
 
 /**
- * Whether a body takes its height from its wrapped lines alone in a leaf, in arranged cells and at its natural size: with a
- * real measurer (`scaledMeasurer(1)` counts as real). The estimate keeps today's heights there (TM P6, D2).
+ * Whether a body takes its height from its wrapped lines in arranged cells, at its natural size, in `auto` entries other
+ * than a lone body, and in cards: with a real measurer (`scaledMeasurer(1)` counts as real). The estimate keeps today's
+ * heights there. A body alone in a leaf takes its wrapped height with every measurer (TM P6, D2, product owner 2026-12-19).
  */
 export function hasContentHeights(measuring: Measuring): boolean {
   return measuring.measurer !== estimateMeasurer;

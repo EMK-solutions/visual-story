@@ -448,7 +448,7 @@ Under the estimate, D3 (`arranged`, `textNaturalSize`), D4 (entries other than a
 - Commit: `feat(story): auto rows hold the wrapped height of a body (TM P6.2)`
 - Parallel: no
 
-### [ ] P6.2b A lone body takes its wrapped height on the server too
+### [x] P6.2b A lone body takes its wrapped height on the server too
 
 The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the estimate, a body alone in a leaf gets its wrapped height, its need follows, and a top-level body is no longer judged "too small" by its box height. Its own commit, so the one change to the estimate's boxes is reviewed alone.
 
@@ -634,7 +634,23 @@ The product owner's approved exception of 2026-12-19 (D2, D4, D5, D11): with the
 
 ### Lone bodies on the server (P6.2b)
 
-<!-- P6.2b: before and after numbers, the scan of stored answers, golden unchanged, "too small" faults no longer raised -->
+Measured by the tests of P6.2b (estimate unless said; before = P6.2's commit `4c7e011`):
+
+| Case | Before | After |
+|---|---|---|
+| `summary` (256 letters) alone in `main` `{ 80, 230, 1760, 770 }`, `loneTextBox` | 1760 × 23.482948… at y 603.258… (one line of letters) | 1760 × 121.5 at y 554.25 (3 lines); the same with `perCharMeasurer(0.507)` |
+| `'Weekly numbers'` alone in that area | 1760 × 110 at y 560 (the role's line) | 1760 × 40.5 at y 594.75 |
+| `LONG` (60 letters) alone in `{ 0, 0, 560, 300 }` | 560 × 31.332… at y 134.334 | 560 × 81 at y 109.5 (2 lines) |
+| `LONG` alone in `main`, assembled (`header-main`) | 1760 × 98.473… | 1760 × 40.5 (`bodyHeight` at 1760, whole lines) |
+| `summary` alone in `main`, assembled | 1760 × 23.48, "text too small to read" naming it | 1760 × 121.5, no fault naming it, no "too small" |
+| Need, `LONG` alone in `footer`, height across 560 | 31.329… | 81 |
+| Need, `'Short words'` / `LONG` alone, width | 231 / 1144 | 184.8 / 560 (`bodyWidth`) |
+| Need, `summary` alone in `main`, height across 1760 | 23.481… | 121.5 (estimate and `perCharMeasurer(0.507)`) |
+| A top-level body `'Weekly numbers'` at 560 × 40.5 (key picture; in `main` and in a footer) | "text too small to read" / "footer text too small to read" | no fault; a title in that box is still named |
+
+- **Scan of the stored answers** (scratch script, not committed): 22 `*.answer.json` (12 in `apps/story/frame-areas/`, 10 in `drafts/`); 0 `contents` entries list a body, so 0 lone bodies. The only body elements are the 4 of `fa-planning-board.sol` (`october-total`, `done-total`, `november-total`, `drop-reason`), placed by `free` entries.
+- **Stored files:** no `*.project.json` changed; `estimate-golden.txt` unchanged (`git diff --exit-code`); `measured-layout-stored.test.ts`, `frame-areas.test.ts`, `box-demos.test.ts`, `replay.test.ts` and every `areas-*.test.ts` pass unchanged.
+- **"Too small" on bodies:** the 31 mentions of top-level bodies in the 4 stored version-D drafts (Context) are no longer raised if those drafts are checked again; none in v3; no fault is added.
 
 ### Against P5
 

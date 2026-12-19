@@ -2,7 +2,7 @@ import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { ESTIMATE_MEASURING, measuredSize, type Measuring } from '../measure';
 import { textKindOf } from '../text-styles';
-import { bodyHeight, hasContentHeights } from '../text-lines';
+import { bodyHeight } from '../text-lines';
 import { TITLE_CARD_LINE, textHeightOf } from './roles';
 import type { KnownSizes } from '../free/arrange';
 import type { AreaRole, ArrangedContents, ResolvedArea } from './types';
@@ -24,12 +24,12 @@ const MEASURE = 1000;
  * at most the role's text height at the leaf's level (`textHeightOf`) and low enough that the words fit across. Centred
  * from top to bottom; the text's own `align` places the words in the box. A title card (`isTitleCard`: a `main` leaf
  * that is the whole view) has a line of `TITLE_CARD_LINE` instead. The words are measured with `measuring` (omitted: the estimate).
- * A `body` takes the height its wrapped lines need at the leaf's width, at most the leaf's, with a real measurer (TM P6.1).
+ * A body takes the height its wrapped lines need at the leaf's width, at most the leaf's, with every measurer (TM P6.2b, product owner 2026-12-19).
  */
 export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: number, level: 1 | 2 | 3 = 1, isTitleCard = false, measuring: Measuring = ESTIMATE_MEASURING): Box | null {
   const { content } = element;
   if (content.kind !== 'text') return null;
-  if (content.style === 'body' && hasContentHeights(measuring)) return centredBody(area, bodyHeight(measuring, content.text, area.width));
+  if (content.style === 'body') return centredBody(area, bodyHeight(measuring, content.text, area.width));
   const lines = content.lines === 2 ? 2 : 1;
   const measured = measuredSize(measuring, content.text, textKindOf(content), MEASURE, lines, element.look?.weight);
   const boxPerLine = measured.height / MEASURE;
