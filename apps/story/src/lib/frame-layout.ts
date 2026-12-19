@@ -79,6 +79,13 @@ function ownBoxes(snapshot: Json, arranged: ReadonlySet<string>): { lines: strin
   return { lines, count };
 }
 
+/** A panel's written `sizing` (TM P8.10): `sizing width hug, height fill, match teams`; a share is written `width 0.6`. */
+function sizingPart(sizing: unknown): string | null {
+  if (!isRecord(sizing)) return null;
+  const parts = (['width', 'height', 'match'] as const).flatMap((key) => (sizing[key] === undefined ? [] : [`${key} ${String(sizing[key])}`]));
+  return parts.length === 0 ? null : `sizing ${parts.join(', ')}`;
+}
+
 /** One line for a panel and one for each panel inside it. */
 function panelLines(element: Json, where: string, depth: number): string[] {
   const content = isRecord(element.content) ? element.content : {};
@@ -89,7 +96,9 @@ function panelLines(element: Json, where: string, depth: number): string[] {
   const byBox = children.filter((child) => !innerIds.has(String(child.id))).length;
   const parts = [
     `${String(content.paper ?? 'light')} paper ${Math.round(num(content.width, 0))} × ${Math.round(num(content.height, 0))}`,
+    typeof content.type === 'string' ? `type ${content.type}` : null,
     typeof content.preset === 'string' ? `preset ${content.preset}` : null,
+    sizingPart(content.sizing),
     inner.length > 0 ? inner.map((group) => `arrange ${String(group.layout ?? 'row')} of ${idsOf(group.ids).length}`).join(', ') : null,
     byBox > 0 ? `${byBox} by own boxes` : null,
   ].filter((part): part is string => part !== null);

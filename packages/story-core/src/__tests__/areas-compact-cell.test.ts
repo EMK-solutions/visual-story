@@ -132,6 +132,6 @@ describe('a compact panel in a cell lower than its row (D8)', () => {
     expect(world.a?.height).toBeCloseTo(cell, 6);
     expect(world['a-icon']?.height).toBeCloseTo((78 * cell) / COMPACT_HEIGHT, 6);
     expect((78 * cell) / COMPACT_HEIGHT).toBeLessThan(DESIGN_LIMITS.compactIcon);
-    expect(faults.some((fault) => fault.includes('compact panels too small for their icons'))).toBe(true);
+    expect(faults.some((fault) => fault.includes('panels drawn small too small for their icons'))).toBe(true);
   });
 });

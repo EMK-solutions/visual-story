@@ -126,6 +126,11 @@ interface WorldStill {
   world: Record<string, ElementState>;
 }
 
+const NO_PANELS: ReadonlySet<string> = new Set();
+
+/** The advice for a body cut on a panel: the types that grow for it (TM P8.10, D9). */
+const BODY_IN_PANEL = ' In a panel, the types "note", "card" and "bar" grow to fit it, up to their cell; or give the panel "sizing": { "height": "hug" }.';
+
 /** The first still (in story order) that shows an element, with its world box there: where the stage rests it. */
 function restingBox(stills: readonly WorldStill[], id: string): { snapshot: Snapshot; state: ElementState } | undefined {
   for (const { snapshot, world } of stills) {
@@ -139,24 +144,27 @@ function restingBox(stills: readonly WorldStill[], id: string): { snapshot: Snap
  * Bodies whose wrapped lines are more than their resting box holds. The stage draws a body at its resting box and scales
  * it, so its lines are the same in every still: one fault per body, named by the still it rests in.
  */
-export function bodyCutFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
+export function bodyCutFaults(project: Project, measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NO_PANELS): string[] {
   const { elements, snapshots } = project.story;
   const bodies = elements.filter(({ content }) => content.kind === 'text' && content.style === 'body');
   if (bodies.length === 0) return [];
   const measuring = measuringFor(project.theme, measurer);
   const stills = snapshots.map((snapshot) => ({ snapshot, world: resolveWorldStates(elements, snapshot.states) }));
-  return bodies.flatMap(({ id, content }) => {
+  return bodies.flatMap(({ id, content, parentId }) => {
     if (content.kind !== 'text') return [];
     const rest = restingBox(stills, id);
     if (rest === undefined) return [];
     const lines = wrappedBodyLines(measuring, content.text, rest.state.width);
     const fits = bodyLines(rest.state.height);
     if (lines <= fits) return [];
-    return [`${nameOf(rest.snapshot)}: body text longer than its box, ${fits} of its ${lines} lines fit: "${id}". Give its box more height or width (a body keeps its type size), or say it in fewer words.`];
+    return [`${nameOf(rest.snapshot)}: body text longer than its box, ${fits} of its ${lines} lines fit: "${id}". Give its box more height or width (a body keeps its letter size), or say it in fewer words.${parentId !== undefined && panels.has(parentId) ? BODY_IN_PANEL : ''}`];
   });
 }
 
-/** The faults of every still: camera shape, texts that overlap (lane titles measured by `measurer`), two-line texts cut, bodies cut. */
-export function stillFaults(project: Project, measurer: TextMeasurer = estimateMeasurer): string[] {
-  return [...cameraShapeFaults(project), ...textOverlapFaults(project, measurer), ...twoLineFaults(project, measurer), ...bodyCutFaults(project, measurer)];
+/**
+ * The faults of every still: camera shape, texts that overlap (lane titles measured by `measurer`), two-line texts cut,
+ * bodies cut. `panels`: the panels of the answer, whose cut bodies get the advice of panels (TM P8.10).
+ */
+export function stillFaults(project: Project, measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NO_PANELS): string[] {
+  return [...cameraShapeFaults(project), ...textOverlapFaults(project, measurer), ...twoLineFaults(project, measurer), ...bodyCutFaults(project, measurer, panels)];
 }

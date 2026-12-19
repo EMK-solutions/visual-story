@@ -11,6 +11,18 @@ describe('frameLayout and panel types', () => {
     expect(frameLayout(free({ types: { a: 'bar', team: 'tile' } }))?.main).toContain('types: a bar, team tile');
   });
 
+  it('names a panel\'s type and its sizing after the paper and the preset (TM P8.10)', () => {
+    const panel = { id: 'a', content: { kind: 'panel', type: 'card', width: 480, height: 360, paper: 'dark', preset: 'figure', sizing: { width: 'hug', height: 'fill', match: 'teams' } } };
+    const origin: FrameOrigin = { mode: 'free', scene: 1, sceneTitle: 'Teams', source: { snapshot: {}, elements: [panel] } };
+    expect(frameLayout(origin)?.panels).toEqual(['panel a (placed by its own box): dark paper 480 × 360; type card; preset figure; sizing width hug, height fill, match teams']);
+  });
+
+  it('writes a share as its number', () => {
+    const panel = { id: 'a', content: { kind: 'panel', type: 'generic', width: 600, height: 400, sizing: { width: 0.6 } } };
+    const origin: FrameOrigin = { mode: 'free', scene: 1, sceneTitle: 'Teams', source: { snapshot: {}, elements: [panel] } };
+    expect(frameLayout(origin)?.panels[0]).toContain('; sizing width 0.6');
+  });
+
   it('has no types line without `types`', () => {
     expect(frameLayout(free({}))?.main.some((line) => line.startsWith('types:'))).toBe(false);
   });

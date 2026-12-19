@@ -693,7 +693,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `fix(story): the compact look stays in its cell, its name is cut instead (TM P8.9)`
 - Parallel: no
 
-### [ ] P8.10 Checks that say how, and the inspector
+### [x] P8.10 Checks that say how, and the inspector
 
 - Files:
   - `packages/story-core/src/free/design-faults.ts` (change): D9's wording (labels in panels, card icons, panels drawn small, the cut fault split by parent).
@@ -943,6 +943,12 @@ A panel that is pinned (`pin`), or that moves into an aside from another area, i
 - The phase file, its 14 deviations and the 8 golden lines it names (P8.3: 1, P8.4: 7) are approved; the product owner said stored data is not a constraint. Any golden line beyond those named stops the step.
 - The storyboard studio (`key-frames/assemble.ts`, plan SB, worked on in parallel) is a producer of spec v3 answers whose guide this plan does not own. In P8.7 it reads a missing `type` as `generic`, like mixed mode, so its prompts and fixtures keep working; the SB plan adopts types on its own. Its fixtures may get types if a test needs them.
 - Default papers per type and centred children in a filled card stay as designed; the product owner is told and may change them later.
+
+On the P8.5 to P8.9 report:
+
+- **P8.12 p7** (a badge that grows for its name): use a spread `column` of `main`, as in P8.5's test. A badge in a spread row of three already fills its cell.
+- **The long-text fixture**: `note-long` gets the type `tile`, so the fixture again shows P6's cut body with its fault (it exists to show cut text). The cut-body assertion in `long-texts.test.ts` comes back; the test's other P8 edits stay. The panel-size fixture (P8.12) shows a note that grows for its body.
+- **Live v3 model runs fail on missing types between P8.7 and P8.11.** Accepted: all of P8 ships in one pull request, so no released state has it. P8.11 makes the guide teach types; after it, every panel in the guide's examples has a type, and `v3-guide.test.ts` compiles the guide's examples with types required.
 
 ## Deviations from the master plan
 
