@@ -36,6 +36,15 @@ Plan and decisions: [master plan](./plans/storyboard-studio/master-plan.md). Dec
 | **Version** | What one *Create* or *Update* made. Earlier versions can be compared and restored |
 | **Speech segment** | The smallest piece of the script with its own time (as in [script to draft](./script-to-draft.md#words-used)) |
 
+## The storyboard document
+
+A storyboard is a document of its own (ADR-010), not a project: projects are made from its versions. It holds:
+
+- **Settings**: the goal (audience, one takeaway, what it is for), the style and pace presets with the author's own text when they customised one, the theme (a preset, or *Let the model choose*), the font and the model picked under *Advanced*.
+- **Scenes** with stable ids: a title, what the scene shows (never spoken) and its speech. The scenes read from and write to today's script format (`# title`, `> what it shows`, the speech), by the same rules as the script plan, so a pasted script keeps scene ids by position and a plain narration opens as one scene.
+- **Versions**: one record per *Create* or *Update* (mode, the version it was based on, what it was made from, the files of its answer, project and prompt, cost, seconds), and the current version.
+- **Notes** of the author, each for the story, a scene, a frame or a key visual.
+
 ## User experience
 
 A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.
@@ -213,7 +222,7 @@ Filled in as the phases land.
 |------|------|
 | Route / URL | `apps/story/src/app/create/` → `http://localhost:3001/create` (P2) |
 | Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
-| Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `lib/server/storyboards.ts`, `app/api/storyboards/` (P1) |
+| Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/` (P1) |
 | Key-frames mode | `packages/story-core/src/key-frames/`, `apps/story/mixed/v3/key-frames.md`, `app/api/storyboard-agent/` (P3) |
 
 ## Dependencies

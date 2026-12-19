@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_STORYBOARD_SETTINGS,
+  guideRequestOf,
+  newStoryboard,
+  newVersionSchema,
+  storyboardDocSchema,
+  storyboardEditSchema,
+  type StoryboardDoc,
+  type StoryboardVersion,
+} from '@/lib/storyboard-doc';
+
+const NOW = new Date('2026-12-19T10:00:00.000Z');
+const input = { schema: 1 as const, made: 'model' as const, format: 'v3' as const, script: { segments: ['One.'] } };
+
+const version = (id: string, patch: Partial<StoryboardVersion> = {}): StoryboardVersion => ({
+  id,
+  createdAt: NOW.toISOString(),
+  mode: 'storyboard',
+  input,
+  answerFile: `${id}.answer.json`,
+  projectFile: `${id}.project.json`,
+  promptFile: null,
+  costUsd: null,
+  seconds: 3,
+  ...patch,
+});
+
+const base = (): StoryboardDoc => newStoryboard('q3-review-1a2b3c', 'Q3 review', NOW);
+const scene = (id: string) => ({ id, title: 'T', shows: '', speech: 'Words.' });
+const refuses = (doc: unknown): boolean => !storyboardDocSchema.safeParse(doc).success;
+
+describe('storyboardDocSchema', () => {
+  it('takes a new storyboard with the defaults', () => {
+    const doc = base();
+    expect(storyboardDocSchema.safeParse(doc).success).toBe(true);
+    expect(doc.createdAt).toBe(NOW.toISOString());
+    expect(doc.updatedAt).toBe(NOW.toISOString());
+    expect(doc.settings).toEqual(DEFAULT_STORYBOARD_SETTINGS);
+    expect(doc.scenes).toEqual([]);
+  });
+
+  it('does not share the default settings between storyboards', () => {
+    const doc = base();
+    expect(doc.settings.goal).not.toBe(DEFAULT_STORYBOARD_SETTINGS.goal);
+    expect(doc.settings.style).not.toBe(DEFAULT_STORYBOARD_SETTINGS.style);
+  });
+
+  it('takes two versions (an update based on the first) and notes of every scope', () => {
+    const doc: StoryboardDoc = {
+      ...base(),
+      scenes: [scene('scene-aaaa1111')],
+      versions: [version('v1'), version('v2', { mode: 'update', basedOn: 'v1', promptFile: 'v2.prompt.json' })],
+      currentVersionId: 'v2',
+      notes: [
+        { id: 'n-1', scope: 'story', text: 'Overall.', at: NOW.toISOString() },
+        { id: 'n-2', scope: 'scene', target: 'scene-aaaa1111', versionId: 'v1', text: 'Shorter.', at: NOW.toISOString() },
+        { id: 'n-3', scope: 'frame', target: 'snap-1', text: 'Bigger.', at: NOW.toISOString() },
+      ],
+    };
+    expect(storyboardDocSchema.safeParse(doc).success).toBe(true);
+    expect(storyboardDocSchema.safeParse({ ...doc, notes: [...doc.notes, { id: 'n-4', scope: 'key-visual', target: 'kv-1', text: 'Same look.', at: NOW.toISOString() }] }).success).toBe(true);
+  });
+
+  it('refuses unknown keys at every level', () => {
+    const doc = base();
+    expect(refuses({ ...doc, extra: 1 })).toBe(true);
+    expect(refuses({ ...doc, settings: { ...doc.settings, extra: 1 } })).toBe(true);
+    expect(refuses({ ...doc, settings: { ...doc.settings, goal: { ...doc.settings.goal, extra: '' } } })).toBe(true);
+    expect(refuses({ ...doc, scenes: [{ ...scene('scene-aaaa1111'), extra: 1 }] })).toBe(true);
+    expect(refuses({ ...doc, versions: [{ ...version('v1'), extra: 1 }] })).toBe(true);
+  });
+
+  it('refuses a wrong schema number, ids, theme, text, font and scene lists', () => {
+    const doc = base();
+    expect(refuses({ ...doc, schema: 2 })).toBe(true);
+    expect(refuses({ ...doc, id: '../x-1a2b3c' })).toBe(true);
+    expect(refuses({ ...doc, id: 'nul' })).toBe(true);
+    expect(refuses({ ...doc, scenes: [scene('scene-aaaa1111'), scene('scene-aaaa1111')] })).toBe(true);
+    expect(refuses({ ...doc, scenes: [scene('s1')] })).toBe(true);
+    expect(refuses({ ...doc, settings: { ...doc.settings, themeId: 'Midnight' } })).toBe(true);
+    expect(refuses({ ...doc, settings: { ...doc.settings, style: { presetId: 'business', text: '' } } })).toBe(true);
+    expect(refuses({ ...doc, settings: { ...doc.settings, font: 'comic-sans' } })).toBe(true);
+    expect(refuses({ ...doc, scenes: Array.from({ length: 41 }, (_, index) => scene(`scene-${index + 1000}`)) })).toBe(true);
+    expect(storyboardDocSchema.safeParse({ ...doc, settings: { ...doc.settings, themeId: 'model' } }).success).toBe(true);
+  });
+
+  it('refuses versions that do not fit their record', () => {
+    const doc = base();
+    expect(refuses({ ...doc, versions: [version('v1', { mode: 'update' })] })).toBe(true);
+    expect(refuses({ ...doc, versions: [version('v1', { basedOn: 'v1' })] })).toBe(true);
+    expect(refuses({ ...doc, versions: [version('v1'), version('v2', { mode: 'update', basedOn: 'v3' })] })).toBe(true);
+    expect(refuses({ ...doc, versions: [version('v1', { answerFile: 'v2.answer.json' })] })).toBe(true);
+    expect(refuses({ ...doc, versions: [version('v1', { projectFile: '../x.json' })] })).toBe(true);
+    expect(refuses({ ...doc, currentVersionId: 'v9' })).toBe(true);
+  });
+});
+
+describe('storyboardEditSchema and newVersionSchema', () => {
+  it('take what PUT may change and nothing else', () => {
+    const { name, settings, scenes, notes, currentVersionId } = base();
+    const edit = { name, settings, scenes, notes, currentVersionId };
+    expect(storyboardEditSchema.safeParse(edit).success).toBe(true);
+    expect(storyboardEditSchema.safeParse({ ...edit, versions: [] }).success).toBe(false);
+    expect(storyboardEditSchema.safeParse({ ...edit, id: 'q3-review-1a2b3c' }).success).toBe(false);
+  });
+
+  it('refuses a one-character answer and an update without basedOn', () => {
+    const body = { mode: 'storyboard', input, answer: '{}', project: null, costUsd: null, seconds: 1 };
+    expect(newVersionSchema.safeParse(body).success).toBe(true);
+    expect(newVersionSchema.safeParse({ ...body, answer: '{' }).success).toBe(false);
+    expect(newVersionSchema.safeParse({ ...body, mode: 'update' }).success).toBe(false);
+    expect(newVersionSchema.safeParse({ ...body, mode: 'update', basedOn: 'v1' }).success).toBe(true);
+  });
+});
+
+describe('guideRequestOf', () => {
+  it('gives the default request with the theme', () => {
+    expect(guideRequestOf(DEFAULT_STORYBOARD_SETTINGS)).toEqual({ style: 'business', pace: 'by-content', theme: 'midnight' });
+  });
+
+  it('leaves the theme out when the model chooses', () => {
+    expect('theme' in guideRequestOf({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'model' })).toBe(false);
+  });
+
+  it('carries own texts', () => {
+    const request = guideRequestOf({ ...DEFAULT_STORYBOARD_SETTINGS, style: { presetId: 'editorial', text: 'Ours' }, pace: { presetId: 'calm', text: 'Slow' } });
+    expect(request).toMatchObject({ style: 'editorial', styleText: 'Ours', pace: 'calm', paceText: 'Slow' });
+  });
+
+  it('gives the goal only when a field is not blank, then whole', () => {
+    const blank = { audience: '  ', takeaway: '', purpose: ' ' };
+    expect('goal' in guideRequestOf({ ...DEFAULT_STORYBOARD_SETTINGS, goal: blank })).toBe(false);
+    const one = { audience: 'Board', takeaway: '', purpose: '' };
+    expect(guideRequestOf({ ...DEFAULT_STORYBOARD_SETTINGS, goal: one }).goal).toEqual(one);
+  });
+});

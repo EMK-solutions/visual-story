@@ -51,10 +51,28 @@ export const spokenScript = (text: string): string =>
     .filter((line) => !isSceneLine(line))
     .join('\n');
 
-interface Block {
+/** One part of a script cut at its headings. */
+export interface SceneBlock {
   title: string;
   notes: string[];
   lines: string[];
+}
+
+/**
+ * The script cut at its `# ` headings: block 0 (title '') holds what comes before the first heading, then one
+ * block per heading. `notes`: the text of each `>` line, trimmed ('' for a bare `>`); `lines`: the other lines as written.
+ */
+export function sceneBlocks(text: string): SceneBlock[] {
+  const blocks: SceneBlock[] = [{ title: '', notes: [], lines: [] }];
+  for (const line of text.split(LINES)) {
+    const heading = SCENE_HEADING.exec(line);
+    const note = heading ? null : SCENE_NOTE.exec(line);
+    const block = blocks[blocks.length - 1] as SceneBlock;
+    if (heading) blocks.push({ title: (heading[1] ?? '').trim(), notes: [], lines: [] });
+    else if (note) block.notes.push((note[1] ?? '').trim());
+    else block.lines.push(line);
+  }
+  return blocks;
 }
 
 /**
@@ -63,19 +81,11 @@ interface Block {
  * the whole script. Words before the first heading belong to the first scene.
  */
 export function scenePlan(text: string, split: (spoken: string) => readonly string[]): ScenePlan {
-  const blocks: Block[] = [{ title: '', notes: [], lines: [] }];
-  for (const line of text.split(LINES)) {
-    const heading = SCENE_HEADING.exec(line);
-    const note = heading ? null : SCENE_NOTE.exec(line);
-    const block = blocks[blocks.length - 1] as Block;
-    if (heading) blocks.push({ title: (heading[1] ?? '').trim(), notes: [], lines: [] });
-    else if (note) block.notes.push((note[1] ?? '').trim());
-    else block.lines.push(line);
-  }
+  const blocks = sceneBlocks(text);
   const spoken = blocks.flatMap((block) => block.lines).join('\n');
   const pieces = blocks.map((block) => [...split(block.lines.join('\n'))]);
   const segments = pieces.flat();
-  const lead = blocks[0] as Block;
+  const lead = blocks[0] as SceneBlock;
   const isPlanned = blocks.length > 1 || lead.notes.length > 0;
   if (!isPlanned) return { spoken, segments, scenes: [], problems: [] };
   // Words before the first heading open the first scene.

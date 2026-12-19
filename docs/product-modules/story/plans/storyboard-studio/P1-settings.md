@@ -396,7 +396,7 @@ Out of P1: any UI (P2), any model call or the route that makes versions (P3/P4),
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass; the default v3 and l0 guides differ from before only by the two part edits (`business.md`, `default.md`): check by hand with `POST /api/v3-agent` `{ "segments": ["One."], "mode": "prompt" }` on `pnpm dev:story` before and after, and once with `guide.theme: "daylight"` and a `styleText` (system prompt shows them, no slot left). The runners (`scripts/mixed-run.ts`, `scripts/v3-run.ts`) still typecheck unchanged.
 - Parallel: no
 
-### [ ] P1.3 The storyboard document and its scenes
+### [x] P1.3 The storyboard document and its scenes
 
 - Files:
   - `packages/story-core/src/voice/scene-notes.ts` (change): `SceneBlock`, `sceneBlocks` (Design § P1.3); `scenePlan` uses it, behaviour unchanged.
