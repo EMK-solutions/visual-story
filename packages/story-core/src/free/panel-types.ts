@@ -58,3 +58,20 @@ export function readPanelType(value: unknown, panelId: string, required: boolean
   }
   return { type: DEFAULT_PANEL_TYPE, faults: [`Panel "${panelId}": "type" "${String(value)}" is not a panel type; the types are ${typeList('and')}.`] };
 }
+
+/**
+ * A picture's `types` (D7): the panels it draws as another type, from that picture on. A name that is no panel, or a value
+ * that is no type, is a fault; the rest is read.
+ */
+export function readPictureTypes(value: unknown, where: string, panels: ReadonlySet<string>): { types: Record<string, PanelType>; faults: string[] } {
+  if (value === undefined) return { types: {}, faults: [] };
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return { types: {}, faults: [`${where}: "types" is an object such as { "audience": "bar" }.`] };
+  const types: Record<string, PanelType> = {};
+  const faults: string[] = [];
+  for (const [id, type] of Object.entries(value)) {
+    if (!panels.has(id)) faults.push(`${where}: types names "${id}", which is not a panel.`);
+    else if (!isPanelType(type)) faults.push(`${where}: types gives "${id}" the type "${String(type)}"; the types are ${typeList('and')}.`);
+    else types[id] = type;
+  }
+  return { types, faults };
+}

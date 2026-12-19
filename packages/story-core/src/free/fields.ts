@@ -11,7 +11,7 @@ const isRecord = (value: unknown): value is Json => typeof value === 'object' &&
 export const SNAPSHOT_FIELDS = [
   'id', 'title', 'kind', 'parentSnapshotId', 'layout', 'states', 'camera',
   'arrange', 'reveal', 'build', 'slots', 'fill', 'open', 'move',
-  'areas', 'contents', 'dim', 'lit', 'walkthrough', 'pin', 'texts',
+  'areas', 'contents', 'dim', 'lit', 'walkthrough', 'pin', 'texts', 'types',
 ] as const;
 export const TRANSITION_FIELDS = ['id', 'fromSnapshotId', 'toSnapshotId', 'durationSeconds', 'ease', 'path', 'via', 'timing', 'stagger'] as const;
 /** Element fields: the project's own and a template's `use` and `with`. */

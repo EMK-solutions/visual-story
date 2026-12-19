@@ -37,7 +37,7 @@ export function frameLayout(origin: FrameOrigin | undefined): FrameLayout | null
   const arranged = new Set(arranges.flatMap((group) => idsOf(group.ids)));
   const main = arranges.map(arrangeLine);
   const own = ownBoxes(snapshot, arranged);
-  main.push(...own.lines);
+  main.push(...own.lines, ...typesLine(snapshot));
   const freely = arranges.length > 0 ? (own.count > 0 ? 'arrange and own boxes' : 'arrange') : 'own boxes';
   // Spec v3: the areas place what they hold; own boxes are the elements outside them.
   const inAreas = `frame areas (${origin.areas ?? ''})` as const;
@@ -45,6 +45,12 @@ export function frameLayout(origin: FrameOrigin | undefined): FrameLayout | null
   const cellOf = new Map(arranges.flatMap((group) => idsOf(group.ids).map((id) => [id, String(group.layout ?? 'row')] as const)));
   const panels = elements.flatMap((element) => panelLines(element, cellOf.has(String(element.id)) ? `in a cell of the ${cellOf.get(String(element.id))}` : 'placed by its own box', 0));
   return { placedBy, main, panels };
+}
+
+/** The panels a picture draws as another type from it on (`types`, TM P8.8): `types: audience bar, team tile`. */
+function typesLine(snapshot: Json): string[] {
+  const types = isRecord(snapshot.types) ? Object.entries(snapshot.types) : [];
+  return types.length === 0 ? [] : [`types: ${types.map(([id, type]) => `${id} ${String(type)}`).join(', ')}`];
 }
 
 function arrangeLine(group: Json): string {

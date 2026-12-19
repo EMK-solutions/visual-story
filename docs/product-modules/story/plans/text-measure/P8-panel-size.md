@@ -647,7 +647,7 @@ The golden test is never run with `-u`. A step whose acceptance lists golden lin
 - Commit: `feat(story): every panel of a spec v3 answer names its type (TM P8.7)`
 - Parallel: no
 
-### [ ] P8.8 A type per picture
+### [x] P8.8 A type per picture
 
 - Files:
   - `packages/story-core/src/free/fields.ts` (change): `types` in `SNAPSHOT_FIELDS`.
@@ -989,6 +989,9 @@ Recorded by the implementer:
 - **P8.7** (lead decision): `assembleFreeStory` takes `requirePanelTypes` (default true); `assembleKeyFrames` passes false, so the storyboard studio reads a missing type as `generic`, its guide, prompts, `KEY_FRAMES_FIXTURES` and tests unchanged. A test assembles the parcel fixture with an untyped panel.
 - **P8.7**, two `apps/story` edits the step did not name, so that `pnpm check` passes: the guide's worked *Agenda* answer (`mixed/v3/core.md`) gets `"type": "bar"` on its `topic` template, the value P8.11 gives it (`v3-guide.test.ts` compiles that answer with `assembleFreeStory`); `v3-story.test.ts`'s icon test gets `type: 'card'` on its panel. The rest of the guide stays for P8.11. Until P8.11, model runs on the v3 guide (`v3-agent`, `v3-run`, the studio's v3 mode) get the missing-type fault for every panel the model writes without a type.
 - **P8.7**, the callers of `assembleFreeStory` and `expandFreeScene` in `apps/story`: types required in `lib/server/v3-story.ts` (`checkV3Answer`: the v3-agent route, `storyboard-run.ts` in v3 mode, `v3-run`, `scripts/v3-drafts.ts`), `lib/server/frame-areas.ts` (the hand answers: `api/frame-areas`, `scripts/frame-areas.ts`), `lib/measure/measured-layout.ts` (*Measured here* in the player and the gallery's *Play*, fed only hand answers and the drafts), `components/lab/drift/long-texts.ts`; not required in `lib/server/key-frames-story.ts` (`assembleKeyFrames`: the key-frames APIs and the studio's key-frames mode) and `lib/server/mixed-story.ts` (`assembleFreeScene`). No file in `apps/story` calls `expandFreeScene`.
+- **P8.8**: `types` that is not an object gets a third fault, `Snapshot "<id>": "types" is an object such as { "audience": "bar" }.`; D7 names only the other two.
+- **P8.8**: `apps/story/src/lib/__tests__/frame-layout-panels.test.ts` is created here with the `types` line's cases; P8.10 adds its `type` and `sizing` cases to it.
+- **P8.8**: the per-picture plans live in `free/helpers.ts` (`picturePlans`, `keepDecided`, a `PanelChain` beside the `Chain`) and `free/panel-size.ts` (`typedPlans`); `readPictureTypes` is in `free/panel-types.ts`. `expandFreeScene` is 60 lines (56 before P8).
 
 ## Review
 

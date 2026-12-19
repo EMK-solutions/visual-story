@@ -12,7 +12,8 @@ import { withChildren } from '../verbs/children';
 import { arrangedWithCells, readArrange, type KnownSizes } from './arrange';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { expandPanels } from './panel';
-import { decidedPlans, resolvedPlans, spreadChildren, type PanelPlans } from './panel-size';
+import { decidedPlans, panelPlan, resolvedPlans, spreadChildren, typedPlans, withWords, type PanelPlan, type PanelPlans } from './panel-size';
+import { readPictureTypes, type PanelType } from './panel-types';
 import { readRenamedField } from './aliases';
 import { readReveal, splitBeats } from './reveal';
 import { helperElements, readHelpers, withHelpers } from './moves';
@@ -57,14 +58,16 @@ interface Expanded {
   sizes: KnownSizes;
   /** Each panel's plan: its type and `sizing` (TM P8.4). */
   plans: PanelPlans;
+  /** A panel's plan as another type (a picture's `types`, D7); undefined for an id that is no panel. */
+  planOf: (id: string, type: PanelType) => PanelPlan | undefined;
   faults: string[];
 }
 
 function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: boolean): Expanded {
   const templated = expandTemplates(list(scene.elements), scene.templates);
-  if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), faults: templated.faults };
+  if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, faults: templated.faults };
   const panels = expandPanels(templated.elements, measuring, requirePanelTypes);
-  const failed = (faults: string[]): Expanded => ({ elements: [], places: panels.places, sizes: panels.sizes, plans: resolvedPlans(panels.types, panels.sizings, panels.sizes), faults });
+  const failed = (faults: string[]): Expanded => ({ elements: [], places: panels.places, sizes: panels.sizes, plans: resolvedPlans(panels.types, panels.sizings, panels.sizes), planOf: () => undefined, faults });
   if (panels.faults.length > 0) return failed(panels.faults);
   // What the move helpers draw themselves: placeholders behind everything, lines on top.
   const drawn = helperElements(list(scene.snapshots), new Set(panels.elements.map((element) => String(element.id))));
@@ -73,8 +76,13 @@ function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: 
   try {
     const elements = expandCards([...placeholders, ...panels.elements, ...lines] as unknown as ScriptElement[]);
     // D5 (TM P8.5): a panel that grows for its words knows, from them, the units it asks for.
-    const plans = resolvedPlans(panels.types, panels.sizings, panels.sizes, { elements, places: panels.places, measuring });
-    return { elements, places: panels.places, sizes: panels.sizes, plans, faults: [] };
+    const words = { elements, places: panels.places, measuring };
+    const plans = resolvedPlans(panels.types, panels.sizings, panels.sizes, words);
+    const planOf = (id: string, type: PanelType): PanelPlan | undefined => {
+      const units = panels.sizes.get(id);
+      return units === undefined ? undefined : withWords(panelPlan(type, panels.sizings.get(id), units, units), id, words);
+    };
+    return { elements, places: panels.places, sizes: panels.sizes, plans, planOf, faults: [] };
   } catch (error) {
     return failed([`A card could not be read: ${error instanceof Error ? error.message : String(error)}`]);
   }
@@ -176,7 +184,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const dim = readDim(snapshot.dim, where, known);
   const lit = readLit(snapshot.lit, where, known);
   const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults, ...dim.faults, ...lit.faults];
-  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, walkthrough: _walkthrough, pin: _pin, texts: _texts, ...own } = snapshot;
+  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, walkthrough: _walkthrough, pin: _pin, texts: _texts, types: _types, ...own } = snapshot;
   const rest = area !== null && area.faults.length === 0 ? { ...own, areas: area.stored } : own;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = arrange.specs;
@@ -231,6 +239,27 @@ function withVersions(expanded: Expanded, scene: Json): { expanded: Expanded; ve
   return { expanded: { ...expanded, elements }, versions };
 }
 
+/** What the pictures pass on about their panels, in written order. */
+interface PanelChain {
+  /** D5 (TM P8.6): the height in units the bodies of a panel asked for in the first picture that placed it. */
+  decided: Map<string, number>;
+  /** D7 (TM P8.8): the type each panel is drawn as, from the picture whose `types` names it on. */
+  drawnAs: Map<string, PanelType>;
+  panelIds: ReadonlySet<string>;
+}
+
+/** The plans a written snapshot places its panels with, and the faults of its `types`; its `types` hold from it on (`chain.drawnAs`). */
+function picturePlans(snapshot: Json, expanded: Expanded, chain: PanelChain): { plans: PanelPlans; faults: string[] } {
+  const read = readPictureTypes(snapshot.types, `Snapshot "${String(snapshot.id)}"`, chain.panelIds);
+  for (const [id, type] of Object.entries(read.types)) chain.drawnAs.set(id, type);
+  return { plans: decidedPlans(typedPlans(expanded.plans, chain.drawnAs, expanded.planOf), chain.decided), faults: read.faults };
+}
+
+/** The heights a picture's panels decided, kept where no earlier picture decided one (D5). */
+function keepDecided(chain: PanelChain, heights: Readonly<Record<string, number>>): void {
+  for (const [id, height] of Object.entries(heights)) if (!chain.decided.has(id)) chain.decided.set(id, height);
+}
+
 /**
  * A free scene with its helpers turned into plain project parts. `measuring`: the measurer and font its texts are laid out
  * with (omitted: the estimate). `requirePanelTypes` (spec v3, TM P8): a panel without a `type` is a fault; otherwise it is `generic`.
@@ -257,12 +286,12 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring; r
   let before: ResolvedPicture | undefined;
   const written = list(scene.snapshots);
   const scales = floorScales(written);
-  // D5 (TM P8.6): the first picture that places a panel decides the height its bodies ask for; later pictures keep it.
-  const decided = new Map<string, number>();
+  const panelChain: PanelChain = { decided: new Map(), drawnAs: new Map(), panelIds: new Set(expanded.sizes.keys()) };
   for (const [index, snapshot] of written.entries()) {
-    const current = { ...expanded, plans: decidedPlans(expanded.plans, decided) };
-    const one = expandSnapshot(snapshot, current, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index] }, measuring);
-    for (const [id, height] of Object.entries(one.hugHeights)) if (!decided.has(id)) decided.set(id, height);
+    const plans = picturePlans(snapshot, expanded, panelChain);
+    faults.push(...plans.faults);
+    const one = expandSnapshot(snapshot, { ...expanded, plans: plans.plans }, known, { before, drawn, texts: versions.bySnapshot.get(String(snapshot.id)), seenScale: scales[index] }, measuring);
+    keepDecided(panelChain, one.hugHeights);
     faults.push(...one.faults);
     snapshots.push(...one.pictures);
     done.set(String(snapshot.id), one);

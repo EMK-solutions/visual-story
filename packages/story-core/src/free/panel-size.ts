@@ -184,6 +184,18 @@ export function resolvedPlans(types: ReadonlyMap<string, PanelType>, sizings: Re
   return plans;
 }
 
+/**
+ * The plans of one picture (D7): a panel drawn as another type than its own takes the plan of that type (`planOf`); the
+ * rest keep theirs. `plans` itself when no panel changes type.
+ */
+export function typedPlans(plans: PanelPlans, drawnAs: ReadonlyMap<string, PanelType>, planOf: (id: string, type: PanelType) => PanelPlan | undefined): PanelPlans {
+  const changed = [...drawnAs].flatMap(([id, type]) => {
+    const plan = plans.get(id)?.type === type ? undefined : planOf(id, type);
+    return plan === undefined ? [] : [[id, plan] as const];
+  });
+  return changed.length === 0 ? plans : new Map([...plans, ...changed]);
+}
+
 /** The sizes with each growing panel at the units its words ask for (D5), so an `auto` track gives it room; `sizes` itself when none grows. */
 export function huggedSizes(sizes: ReadonlyMap<string, Size>, plans: PanelPlans): ReadonlyMap<string, Size> {
   const grown = [...plans].filter(([id, plan]) => sizes.has(id) && (plan.hugged.width !== plan.units.width || plan.hugged.height !== plan.units.height));
