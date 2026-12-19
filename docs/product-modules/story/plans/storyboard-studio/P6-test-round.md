@@ -411,7 +411,7 @@ Key implementation changes:
 - Acceptance: `pnpm --filter @visual-flow/story typecheck` and `test` pass. By hand on `pnpm dev:story` (launch configuration `story`, or `story-3011` when 3001 is taken), **no paid call**: create a scratch storyboard (`POST /api/storyboards { "name": "judge still check" }`), `PUT` it with the two parcel scenes of P5.7 (as there), seed v1 with `POST /api/storyboard-agent { "mode": "key-frames", "run": "answers", "storyboardId": "<id>", "answers": ["<KEY_FRAMES_FIXTURES.parcel.answer as a string>"], "source": "fixture" }`, then open `/lab/gallery/still?storyboard=<id>&version=v1&t=0` in the browser pane: the first frame is drawn at 1920 × 1080 and the root gets `data-ready="true"`; `/lab/gallery/still?pattern=GAL-BIZ-16&version=v3-sol&t=0` still draws. Remove the scratch storyboard folder afterwards.
 - Parallel: yes (with P6.2)
 
-### [ ] P6.2 The round plan, its brief and its guard
+### [x] P6.2 The round plan, its brief and its guard
 - Files:
   - `apps/story/scripts/briefs/storyboard-round1.json` (create): Design § P6.2, the six stories of § The round, word for word.
   - `apps/story/src/lib/server/storyboard-round.ts` (create): Design § P6.2 (`ROUND_STEPS`, `STEP_RESERVE_USD`, `LEDGER_OUTCOMES`, `roundBriefSchema`, `roundScript`, `segmentIndex`, the ledger and state types and `roundStateSchema`, `spentOf`, `mayRun`, `isDone`, `chooseUpdateTargets`, `roundNotes`, `roundNoteIds`). Imports `withNote`, `withApproval`, `noteId` from `@/lib/storyboard-notes`, `EXAMPLE_ID` from `@/lib/storyboard-examples`, `NOTE_TEXT_LIMIT`, `VERSION_ID` and the note and approval types from `@/lib/storyboard-doc`, `KeyFramesSheet` from `@visual-flow/story-core`.
