@@ -13,6 +13,15 @@ function isHighSurrogate(unit: number): boolean {
   return unit >= 0xd800 && unit <= 0xdbff;
 }
 
+/**
+ * A paste as the field itself would take it: a textarea turns CR and CRLF into LF; a one-line input drops trailing
+ * line breaks and turns the others into spaces.
+ */
+export function normalisePaste(pasted: string, kind: 'input' | 'textarea'): string {
+  if (kind === 'textarea') return pasted.replace(/\r\n?/g, '\n');
+  return pasted.replace(/[\r\n]+$/, '').replace(/\r\n|\r|\n/g, ' ');
+}
+
 /** The field after pasting `pasted` over the selection `[start, end)` of `value` with `limit`. */
 export function fitPaste(value: string, start: number, end: number, pasted: string, limit: number): PasteFit {
   const room = Math.max(0, limit - (value.length - (end - start)));

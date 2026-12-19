@@ -31,7 +31,7 @@ The studio shows, under each button, about how long the run takes and what it co
    - output tokens = `outputTokensPerSegment × segments`;
    - cost of one answer = `(input × price.input + output × price.output) / 1e6` with `priceOf(choice)` (the catalog's prices); null when the model has no price; 0 for a local model;
    - seconds of one answer = `secondsPerSegment × segments`, only when the model that answers is the basis' model; else null.
-   `ESTIMATE_BASIS.animated` is measured: the five GPT-6.2 Sol runs of the spec v3 drafts round, 2026-12-17 (run files `apps/story/test-runs/v3/fa-{four-corners,keep-goal,org-chart,planning-board,quarterly-results}-by-content-gpt-6.2-sol-*.json` in the main worktree; costs also in `test-plans/frame-areas-v3-drafts.md`). Per answer and segment (usage and seconds divided by calls, then by segments): output tokens 534, 550, 520, 822, 466 → median **534**; seconds 7.15, 7.34, 6.56, 9.78, 6.49 → median **7.2**. `ESTIMATE_BASIS['key-frames']` is **null**: no real key-frames run has been measured (P3 deferred it to P6). P6 fills it from its round.
+   `ESTIMATE_BASIS.animated` is measured: the five GPT-6.2 Sol runs of the spec v3 drafts round, 2026-12-17 (run files `apps/story/test-runs/v3/fa-{four-corners,keep-goal,org-chart,planning-board,quarterly-results}-by-content-gpt-6.2-sol-*.json` in the main worktree; costs also in `test-plans/frame-areas-v3-drafts.md`). Per answer and segment (usage and seconds divided by calls, then by segments): output tokens 534, 550, 520, 822, 466 → median **534**; seconds 7.15, 7.34, 6.56, 9.78, 6.49 → median **7.15**. `ESTIMATE_BASIS['key-frames']` is **null**: no real key-frames run has been measured (P3 deferred it to P6). P6 fills it from its round.
 3. **Not measured** (`basis: 'not-measured'`): cost and time null; the studio says "Time and cost not measured yet: the first run shows them."
 
 **One answer and the most**: the route asks up to `MAX_ROUNDS` (3) answers. `seconds.most = 3 × one`. For cost, a retry resends the chat, so the most is `(3 × input + 3 × output) × price.input / 1e6 + 3 × output × price.output / 1e6` (cached input ignored: an upper bound). For `last-version`: `most = 3 × one` for both.
@@ -96,7 +96,7 @@ export interface MeasuredBasis {
   source: string;
 }
 export const ESTIMATE_BASIS: Readonly<Record<StoryboardMode, MeasuredBasis | null>> = {
-  animated: { outputTokensPerSegment: 534, secondsPerSegment: 7.2, model: { provider: 'openai', model: 'gpt-6.2-sol' }, source: 'Median per answer of five GPT-6.2 Sol spec v3 runs, 2026-12-17 (test-runs/v3/fa-*-gpt-6.2-sol-*)' },
+  animated: { outputTokensPerSegment: 534, secondsPerSegment: 7.15, model: { provider: 'openai', model: 'gpt-6.2-sol' }, source: 'Median per answer of five GPT-6.2 Sol spec v3 runs, 2026-12-17 (test-runs/v3/fa-*-gpt-6.2-sol-*)' },
   'key-frames': null, // no real key-frames run measured yet; P6 fills it
 };
 export interface EstimateInput {
@@ -521,6 +521,10 @@ Approved by the product owner, 2026-12-19: "P4 approved as planned; PL1: count a
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (opus)
+
+Round 1 (opus): blocking B1 (cut paste not normalised: CR in textarea state, line breaks lost in the title) fixed; nits 1–6, 8–11 fixed; nit 7 (several components per file, two functions over 50 lines) left. Fix commit: this commit.
 
 ### Preview (lead), 2026-12-19, P4.6
 

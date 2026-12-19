@@ -86,6 +86,27 @@ describe('the Storyboard studio', () => {
     expect(buttons[3]?.textContent).toContain('Version 1 of 1 · Storyboard');
   });
 
+  it('views another version at step 4 by a GET alone and keeps the current version', async () => {
+    const first = storedDoc().versions[0] as NonNullable<ReturnType<typeof storedDoc>['versions'][0]>;
+    const second = { ...first, id: 'v2', answerFile: 'v2.answer.json', createdAt: '2026-12-01T12:00:00.000Z' };
+    const doc = storedDoc({ versions: [first, second], currentVersionId: 'v2' });
+    const api = fakeApi({
+      [GET]: () => jsonResponse({ doc }),
+      [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+      [`${GET}/versions/v1`]: () => jsonResponse({ version: first, answer: null, project: null }),
+      [`${GET}/versions/v2`]: () => jsonResponse({ version: second, answer: null, project: null }),
+    });
+    const user = userEvent.setup();
+    show(DOC_ID, 4);
+    await screen.findByText('Version 2 of 2');
+    await user.selectOptions(screen.getByLabelText('Version'), 'v1');
+    await screen.findByText('Version 1 of 2');
+    expect(api.calls.some((call) => call.path.endsWith('/versions/v1'))).toBe(true);
+    expect(api.calls.filter((call) => call.method === 'PUT' || call.method === 'POST')).toHaveLength(0);
+    const steps = screen.getByRole('navigation', { name: 'Steps' });
+    expect(Array.from(steps.querySelectorAll('button'))[3]?.textContent).toContain('Version 2 of 2');
+  });
+
   it('shows step 3 when step 4 is asked for and there is no version', async () => {
     const replace = vi.spyOn(window.history, 'replaceState');
     fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc({ versions: [], currentVersionId: null }) }), 'GET /api/storyboards/q3-review-1a2b3c/estimate': () => jsonResponse({ problem: null, segments: 0, estimates: null }) });

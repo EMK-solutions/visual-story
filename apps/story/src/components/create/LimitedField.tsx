@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useLayoutEffect, useRef, useState, type ClipboardEvent } from 'react';
-import { counterText, cutNote, fitPaste, showsCounter } from './paste-fit';
+import { counterText, cutNote, fitPaste, normalisePaste, showsCounter } from './paste-fit';
 
 export interface LimitedFieldProps {
   kind: 'input' | 'textarea';
@@ -32,7 +32,7 @@ export function LimitedField({ kind, label, value, limit, onChange, placeholder,
 
   const onPaste = (event: ClipboardEvent<Field>) => {
     const field = event.currentTarget;
-    const fit = fitPaste(value, field.selectionStart ?? value.length, field.selectionEnd ?? value.length, event.clipboardData.getData('text'), limit);
+    const fit = fitPaste(value, field.selectionStart ?? value.length, field.selectionEnd ?? value.length, normalisePaste(event.clipboardData.getData('text'), kind), limit);
     if (fit.cut === 0) {
       setNote(null);
       return;
@@ -68,11 +68,9 @@ export function LimitedField({ kind, label, value, limit, onChange, placeholder,
         <textarea rows={rows} {...shared} onChange={(event) => onType(event.target.value)} />
       )}
       {showsCounter(value.length, limit) ? <span id={counterId} className="self-end font-normal text-slate-500">{counterText(value.length, limit)}</span> : null}
-      {note ? (
-        <p role="status" aria-live="polite" className="font-normal text-amber-700">
-          {note}
-        </p>
-      ) : null}
+      <p role="status" aria-live="polite" className="font-normal text-amber-700">
+        {note ?? ''}
+      </p>
     </>
   );
 }

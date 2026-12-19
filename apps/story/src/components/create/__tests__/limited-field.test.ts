@@ -35,9 +35,11 @@ describe.each(['input', 'textarea'] as const)('LimitedField (%s)', (kind) => {
     expect(field().value).toBe('a'.repeat(20));
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith('a'.repeat(20));
-    expect(screen.getByRole('status').textContent).toBe('The paste was cut at the limit of 20 characters: 5 characters were left out.');
+    const note = 'The paste was cut at the limit of 20 characters: 5 characters were left out.';
+    expect(screen.getByRole('status').textContent).toBe(note);
     await user.keyboard('{Backspace}');
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(note)).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 
   it('lets a paste that fits through without a note', async () => {
@@ -46,7 +48,7 @@ describe.each(['input', 'textarea'] as const)('LimitedField (%s)', (kind) => {
     await user.click(field());
     await user.paste('short');
     expect(field().value).toBe('short');
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 
   it('shows the counter from 18 of 20 and keeps maxLength', async () => {
@@ -66,5 +68,29 @@ describe.each(['input', 'textarea'] as const)('LimitedField (%s)', (kind) => {
     await user.paste('a'.repeat(25));
     expect(screen.getByRole('textbox', { name: 'Speech' })).toBe(field());
     expect(field().getAttribute('aria-describedby')).toBe(screen.getByText('20 / 20').id);
+  });
+});
+
+describe('LimitedField, line breaks in a cut paste', () => {
+  it('keeps LF only in a textarea, fills the limit and counts without CRs', async () => {
+    const user = userEvent.setup();
+    render(createElement(Harness, { kind: 'textarea' }));
+    await user.click(field());
+    await user.paste('a\r\nb'.repeat(10));
+    expect(field().value).toBe('a\nb'.repeat(10).slice(0, 20));
+    expect(field().value).not.toContain('\r');
+    expect(onChange).toHaveBeenCalledWith(field().value);
+    expect(onChange.mock.calls[0]?.[0]).not.toContain('\r');
+    expect(screen.getByRole('status').textContent).toBe('The paste was cut at the limit of 20 characters: 10 characters were left out.');
+  });
+
+  it('turns line breaks into spaces in an input', async () => {
+    const user = userEvent.setup();
+    render(createElement(Harness, { kind: 'input' }));
+    await user.click(field());
+    await user.paste('word\nword\r\nword\rword\nword\n');
+    expect(onChange.mock.calls[0]?.[0]).toBe('word word word word ');
+    expect(field().value).toBe('word word word word ');
+    expect(field().value).not.toMatch(/[\r\n]/);
   });
 });

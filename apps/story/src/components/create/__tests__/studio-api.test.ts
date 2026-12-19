@@ -118,6 +118,14 @@ describe('fetchEstimates', () => {
   });
 });
 
+describe('a rejected fetch', () => {
+  it('says there is no connection for the estimate and for a version', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    await expect(fetchEstimates(DOC_ID)).rejects.toThrow('No connection to the app.');
+    await expect(readVersion(DOC_ID, 'v1')).rejects.toThrow('No connection to the app.');
+  });
+});
+
 describe('createVersion', () => {
   const POST = 'POST /api/storyboard-agent';
   const created = (saved: unknown) => ({ ok: true, done: true, mode: 'key-frames', attempts: [{ seconds: 3, answerChars: 10, faults: [] }], project: null, projectAttempt: 1, model: 'gpt-6.2-sol', costUsd: null, seconds: 3, saved });

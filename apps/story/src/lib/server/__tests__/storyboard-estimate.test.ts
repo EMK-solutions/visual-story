@@ -66,6 +66,10 @@ describe('estimateMode, measured', () => {
     expect(estimateMode(input({ choice: { provider: 'ollama', model: 'qwen3.5:9b' } })).costUsd).toEqual({ one: 0, most: 0 });
   });
 
+  it('costs nothing on any local model, listed or not', () => {
+    expect(estimateMode(input({ choice: { provider: 'ollama', model: 'unlisted:7b' } })).costUsd).toEqual({ one: 0, most: 0 });
+  });
+
   it('says 1 segment for one', () => {
     expect(estimateMode(input({ segments: 1 })).basisNote).toContain('for 1 segment;');
   });

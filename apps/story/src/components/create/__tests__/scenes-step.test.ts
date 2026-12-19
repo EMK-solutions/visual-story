@@ -136,7 +136,7 @@ describe('step 2, long pastes', () => {
     await user.click(within(card(1)).getByLabelText('Speech'));
     await user.paste('a'.repeat(20010));
     expect(latest[0]?.speech).toHaveLength(20000);
-    expect(within(card(1)).getByRole('status').textContent).toContain('10 characters were left out');
+    expect(within(card(1)).getByText(/10 characters were left out/)).toBeTruthy();
     expect(within(card(1)).getByText('20,000 / 20,000')).toBeTruthy();
   });
 

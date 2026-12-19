@@ -59,10 +59,16 @@ const SECONDS_UNDER = 90;
 const SECONDS_PER_MINUTE = 60;
 const CENT = 0.01;
 
+/** An estimate rounded the way it is said, in seconds: under 90 s to 5 s (at least 5), else to whole minutes. */
+export function roundEstimateSeconds(seconds: number): number {
+  if (seconds < SECONDS_UNDER) return Math.max(SECONDS_STEP, Math.round(seconds / SECONDS_STEP) * SECONDS_STEP);
+  return Math.round(seconds / SECONDS_PER_MINUTE) * SECONDS_PER_MINUTE;
+}
+
 /** `about 30 s` / `about 2 min`: under 90 s, rounded to 5 s (at least 5); else whole minutes. */
 export function aboutSeconds(seconds: number): string {
-  if (seconds < SECONDS_UNDER) return `about ${Math.max(SECONDS_STEP, Math.round(seconds / SECONDS_STEP) * SECONDS_STEP)} s`;
-  return `about ${Math.round(seconds / SECONDS_PER_MINUTE)} min`;
+  const rounded = roundEstimateSeconds(seconds);
+  return seconds < SECONDS_UNDER ? `about ${rounded} s` : `about ${rounded / SECONDS_PER_MINUTE} min`;
 }
 
 /** `no cost (local model)` for 0; `under $0.01`; else `about $0.04` (two decimals). */

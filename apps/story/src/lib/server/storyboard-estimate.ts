@@ -30,12 +30,12 @@ export interface MeasuredBasis {
  * Measured runs per mode. `animated`: the five GPT-6.2 Sol runs of the spec v3 drafts round, 2026-12-17
  * (`test-runs/v3/fa-{four-corners,keep-goal,org-chart,planning-board,quarterly-results}-by-content-gpt-6.2-sol-*`;
  * costs also in `test-plans/frame-areas-v3-drafts.md`). Per answer and segment the medians are 534 output tokens
- * (534, 550, 520, 822, 466) and 7.2 seconds (7.15, 7.34, 6.56, 9.78, 6.49). `key-frames` has no real run yet (P6).
+ * (534, 550, 520, 822, 466) and 7.15 seconds (7.15, 7.34, 6.56, 9.78, 6.49). `key-frames` has no real run yet (P6).
  */
 export const ESTIMATE_BASIS: Readonly<Record<StoryboardMode, MeasuredBasis | null>> = {
   animated: {
     outputTokensPerSegment: 534,
-    secondsPerSegment: 7.2,
+    secondsPerSegment: 7.15,
     model: { provider: 'openai', model: 'gpt-6.2-sol' },
     source: 'Median per answer of five GPT-6.2 Sol spec v3 runs, 2026-12-17 (test-runs/v3/fa-*-gpt-6.2-sol-*)',
   },
@@ -92,8 +92,9 @@ function fromVersion(input: EstimateInput, version: StoryboardVersion, base: Pic
   };
 }
 
-/** Dollars of one answer and of the most (every retry resends the chat); null without a price. */
+/** Dollars of one answer and of the most (every retry resends the chat); 0 on a local model; null without a price. */
 function measuredCost(input: EstimateInput, basis: MeasuredBasis): { one: number; most: number } | null {
+  if (input.choice.provider === 'ollama') return { one: 0, most: 0 };
   const price = priceOf(input.choice);
   if (price === null) return null;
   const inTokens = Math.ceil(input.promptChars / CHARS_PER_TOKEN);

@@ -1,11 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { AnimatedDraftView } from './AnimatedDraftView';
 import { CreateProgress } from './CreateProgress';
 import type { CreateOutcome } from './create-outcome';
+import { BoardControls } from './BoardControls';
 import { StoryboardBoard } from './StoryboardBoard';
 import { VersionBar } from './VersionBar';
+import type { BoardLayout } from './ViewToggle';
 import { useStoryboardVersion, type VersionView } from './use-storyboard-version';
 
 export interface ReviewStepProps {
@@ -22,34 +25,32 @@ export interface ReviewStepProps {
 
 type Ready = Extract<VersionView, { status: 'ready' }>;
 
-function Version({ view, bar }: { view: Ready; bar: Omit<ReviewStepProps, 'storyboardId' | 'versionId' | 'outcome' | 'onHideOutcome'> }) {
+function Version({ view, layout, isPlaying }: { view: Ready; layout: BoardLayout; isPlaying: boolean }) {
   const { version, project, answer } = view;
-  if (project === null) {
-    return (
-      <>
-        <VersionBar {...bar} version={version} />
-        <p className="text-sm text-slate-600">This version has no pictures.</p>
-      </>
-    );
-  }
-  if (version.mode === 'animated') {
-    return (
-      <>
-        <VersionBar {...bar} version={version} />
-        <AnimatedDraftView project={project} versionId={version.id} />
-      </>
-    );
-  }
-  return <StoryboardBoard {...bar} version={version} project={project} answer={answer} />;
+  if (project === null) return <p className="text-sm text-slate-600">This version has no pictures.</p>;
+  if (version.mode === 'animated') return <AnimatedDraftView project={project} versionId={version.id} />;
+  return <StoryboardBoard versionId={version.id} project={project} answer={answer} layout={layout} isPlaying={isPlaying} />;
 }
 
-/** Step 4: a kept version, shown by its mode. */
+/** Step 4: a kept version, shown by its mode. The version bar stays mounted while a version loads. */
 export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome }: ReviewStepProps) {
   const view = useStoryboardVersion(storyboardId, versionId);
-  const bar = { versions, currentVersionId, onView };
+  const [layout, setLayout] = useState<BoardLayout>('sheet');
+  const [isPlaying, setPlaying] = useState(false);
+  const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
+  const hasBoard = view.status === 'ready' && view.project !== null && view.version.mode !== 'animated';
+  const selectVersion = (id: string) => {
+    setPlaying(false);
+    onView(id);
+  };
   return (
     <div className="space-y-4">
       {outcome !== null && <CreateProgress state={{ kind: 'done', mode: outcome.mode, outcome }} sceneTitles={[]} estimateSeconds={null} onHide={onHideOutcome} />}
+      {shown !== null && (
+        <VersionBar versions={versions} currentVersionId={currentVersionId} version={shown} onView={selectVersion}>
+          {hasBoard && <BoardControls layout={layout} onLayout={setLayout} isPlaying={isPlaying} onPlaying={setPlaying} />}
+        </VersionBar>
+      )}
       {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}
       {view.status === 'failed' && (
         <div className="space-y-2">
@@ -61,7 +62,7 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
           </button>
         </div>
       )}
-      {view.status === 'ready' && <Version view={view} bar={bar} />}
+      {view.status === 'ready' && <Version view={view} layout={layout} isPlaying={isPlaying} />}
     </div>
   );
 }

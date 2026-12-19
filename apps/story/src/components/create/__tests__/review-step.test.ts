@@ -3,7 +3,7 @@ import type { Project } from '@visual-flow/story-core';
 import { KEY_FRAMES_FIXTURES, assembleKeyFrames, withThemePreset } from '@visual-flow/story-core';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createElement } from 'react';
+import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { ReviewStep, type ReviewStepProps } from '../ReviewStep';
@@ -91,6 +91,22 @@ describe('step 4 for a storyboard', () => {
     await user.selectOptions(screen.getByLabelText('Version'), 'v2');
     expect(onView).toHaveBeenCalledWith('v2');
     expect(api.calls.every((call) => call.method === 'GET')).toBe(true);
+  });
+
+  it('keeps the version picker in the document while another version loads', async () => {
+    fakeApi({ ...storyboardRoute, [VERSION_URL('v2')]: () => new Promise<Response>(() => undefined) });
+    function Host() {
+      const [id, setId] = useState('v1');
+      return createElement(ReviewStep, { storyboardId: DOC_ID, versions: [v1Made, v2], currentVersionId: 'v1', versionId: id, onView: setId, outcome: null, onHideOutcome: () => {} });
+    }
+    render(createElement(Host));
+    const user = userEvent.setup();
+    await screen.findByText('Version 1 of 2');
+    const select = screen.getByLabelText('Version');
+    await user.selectOptions(select, 'v2');
+    expect(await screen.findByText('Loading the version…')).toBeTruthy();
+    expect(screen.getByLabelText('Version')).toBe(select);
+    expect(document.body.contains(select)).toBe(true);
   });
 
   it('says what went wrong and tries again', async () => {

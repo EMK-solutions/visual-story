@@ -25,6 +25,7 @@ export type SaveResult =
 /** The browser's keepalive cap is 64 KiB of body. */
 const KEEPALIVE_LIMIT = 60_000;
 const NO_CONNECTION = 'No connection to the app. Your changes are kept here.';
+const NO_CONNECTION_READ = 'No connection to the app.';
 const NOT_READ_BACK = 'The saved storyboard could not be read back.';
 const NOT_READ = 'The storyboard could not be read.';
 
@@ -171,9 +172,18 @@ export const createResponseSchema: z.ZodType<CreateResponse> = z.object({
 
 const versionAnswerSchema = z.object({ version: storyboardVersionSchema, answer: z.string().nullable(), project: z.unknown() });
 
+async function getOrThrow(url: string): Promise<Response> {
+  try {
+    return await fetch(url, { cache: 'no-store' });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+}
+
 /** GET /api/storyboards/<id>/estimate; throws the route's error text, or 'The estimate could not be read.' for a bad answer. */
 export async function fetchEstimates(id: string): Promise<EstimateAnswer> {
-  const answer = estimateAnswerSchema.safeParse(await json<unknown>(await fetch(`/api/storyboards/${encodeURIComponent(id)}/estimate`, { cache: 'no-store' })));
+  const response = await getOrThrow(`/api/storyboards/${encodeURIComponent(id)}/estimate`);
+  const answer = estimateAnswerSchema.safeParse(await json<unknown>(response));
   if (!answer.success) throw new Error('The estimate could not be read.');
   return answer.data;
 }
@@ -199,7 +209,7 @@ export async function createVersion(id: string, mode: StoryboardMode): Promise<C
 /** GET /api/storyboards/<id>/versions/<v>; the project is checked with `validateProject`. */
 export async function readVersion(id: string, versionId: string): Promise<VersionAnswer> {
   const url = `/api/storyboards/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}`;
-  const parsed = versionAnswerSchema.safeParse(await json<unknown>(await fetch(url, { cache: 'no-store' })));
+  const parsed = versionAnswerSchema.safeParse(await json<unknown>(await getOrThrow(url)));
   if (!parsed.success) throw new Error('The version could not be read.');
   const { version, answer, project } = parsed.data;
   if (project === null || project === undefined) return { version, answer, project: null };

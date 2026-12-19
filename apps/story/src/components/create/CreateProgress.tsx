@@ -1,5 +1,6 @@
 'use client';
 
+import { roundEstimateSeconds } from '@/lib/storyboard-estimate';
 import { attemptLines, formatElapsed, sceneLabel, type CreateOutcome } from './create-outcome';
 import type { CreateRunState } from './use-create-run';
 import { useElapsed } from './use-elapsed';
@@ -16,18 +17,13 @@ export interface CreateProgressProps {
 const MODE_WORDS = { 'key-frames': 'storyboard', animated: 'animated draft' } as const;
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
-/** An estimate as the clock shows it: to 5 s under 90 s, else whole minutes. */
-function aboutClock(seconds: number): string {
-  return formatElapsed(seconds < 90 ? Math.max(5, Math.round(seconds / 5) * 5) : Math.round(seconds / 60) * 60);
-}
-
 function Asking({ mode, startedAt, sceneTitles, estimateSeconds }: { mode: keyof typeof MODE_WORDS; startedAt: number; sceneTitles: string[]; estimateSeconds: number | null }) {
   const elapsed = useElapsed(startedAt);
   return (
     <>
       <p>
         The model writes the whole {MODE_WORDS[mode]} at once · {formatElapsed(elapsed)}
-        {estimateSeconds === null ? '' : ` (about ${aboutClock(estimateSeconds)})`}
+        {estimateSeconds === null ? '' : ` (about ${formatElapsed(roundEstimateSeconds(estimateSeconds))})`}
       </p>
       <ul className="space-y-0.5 text-slate-600">
         {sceneTitles.map((title, index) => (
@@ -68,8 +64,8 @@ function Result({ outcome }: { outcome: CreateOutcome }) {
         <div className="text-amber-800">
           <p>{plural(faultsLeft.count, 'fault', 'faults')} left in it:</p>
           <ul className="list-disc pl-5">
-            {faultsLeft.shown.map((fault) => (
-              <li key={fault}>{fault}</li>
+            {faultsLeft.shown.map((fault, index) => (
+              <li key={index}>{fault}</li>
             ))}
           </ul>
         </div>

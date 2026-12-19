@@ -237,3 +237,21 @@ describe('step 3: the run', () => {
     expect(await screen.findByText('Kept as version v1 · 22 s · $0.04')).toBeTruthy();
   });
 });
+
+describe('step 3: the flush', () => {
+  it('sends no run while the last change is still being saved', async () => {
+    const held = defer();
+    const api = fakeApi(baseRoutes({ [PUT]: () => held.promise, [POST]: () => jsonResponse(failedResponse()) }));
+    const user = userEvent.setup();
+    show();
+    await user.type(await screen.findByRole('textbox', { name: 'Storyboard name' }), 'X');
+    await create(user);
+    await waitFor(() => expect(api.calls.some((call) => call.method === 'PUT')).toBe(true));
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 50));
+    });
+    expect(posts(api)).toHaveLength(0);
+    held.resolve(jsonResponse({ doc: { ...readyDoc(), name: 'Q3 reviewX' } }));
+    await waitFor(() => expect(posts(api)).toHaveLength(1));
+  });
+});

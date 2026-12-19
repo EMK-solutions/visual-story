@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { counterText, cutNote, fitPaste, showsCounter } from '../paste-fit';
+import { counterText, cutNote, fitPaste, normalisePaste, showsCounter } from '../paste-fit';
 
 describe('fitPaste', () => {
   it('inserts a paste that fits at the selection', () => {
@@ -38,5 +38,15 @@ describe('counter and note', () => {
     expect(counterText(18000, 20000)).toBe('18,000 / 20,000');
     expect(cutNote(20000, 1234)).toBe('The paste was cut at the limit of 20,000 characters: 1,234 characters were left out.');
     expect(cutNote(200, 1)).toBe('The paste was cut at the limit of 200 characters: 1 character was left out.');
+  });
+});
+
+describe('normalisePaste', () => {
+  it('turns CR and CRLF into LF for a textarea', () => {
+    expect(normalisePaste('a\r\nb\rc\nd', 'textarea')).toBe('a\nb\nc\nd');
+  });
+
+  it('drops trailing line breaks and turns the others into spaces for an input', () => {
+    expect(normalisePaste('a\r\nb\rc\nd\r\n', 'input')).toBe('a b c d');
   });
 });
