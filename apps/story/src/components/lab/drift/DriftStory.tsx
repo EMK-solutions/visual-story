@@ -7,20 +7,19 @@ import { keyStillsOf } from '@/lib/key-stills';
 import { textDrift } from '@/lib/measure/drift';
 import type { TextDrift } from '@/lib/measure/drift';
 import { afterPaint, readDrawnTexts } from '@/lib/measure/drift-dom';
-import { layoutSourceOf } from '@/lib/measure/measured-layout';
 import type { MeasuredLayout } from '@/lib/measure/measured-layout';
 import { useMeasuredProject } from '@/lib/measure/use-measured-project';
-import { FRAME_AREA_STORIES, frameAreaStory } from '../../frame-area-demos';
-import type { FrameAreaId } from '../../frame-area-demos';
 import { Stage } from '../../Stage';
 import { StageMeasuringProvider } from '../../stage-measuring';
-import { useFrameAreaAnswer } from '../../use-frame-area-answer';
 import { useMapOutlines } from '../../use-map-outlines';
 import type { StillDrift, StoryDrift } from './drift-report';
 import { driftSettle } from './drift-settle';
+import { driftLabel } from './long-texts';
+import type { DriftStoryId } from './long-texts';
+import { useDriftSource } from './use-drift-source';
 
 interface Props {
-  id: FrameAreaId;
+  id: DriftStoryId;
   font: FontId;
   onDone: (story: StoryDrift) => void;
   onError: (message: string) => void;
@@ -33,15 +32,16 @@ function readStill(root: HTMLElement, index: number, layout: Layout): TextDrift[
   return wrapper === null ? null : readDrawnTexts(wrapper).map(textDrift);
 }
 
-function storyDrift(id: FrameAreaId, measured: MeasuredLayout, stills: StillDrift[]): StoryDrift {
+function storyDrift(id: DriftStoryId, measured: MeasuredLayout, stills: StillDrift[]): StoryDrift {
   const laidOut = measured.status === 'ready' || measured.status === 'failed';
   return {
     id,
-    label: FRAME_AREA_STORIES[id].label,
+    label: driftLabel(id),
     layout: laidOut ? measured.status : 'none',
     ms: laidOut ? measured.ms : null,
     checks: laidOut ? measured.faults.length : 0,
     boxes: measured.status === 'ready' ? measured.boxes : null,
+    faults: laidOut ? measured.faults : [],
     stills,
   };
 }
@@ -81,9 +81,7 @@ function useDrawnLayouts(stored: Project, measured: MeasuredLayout, font: FontId
 
 /** One story of the drift check: every key still drawn in the stored and the measured layout, read once all is drawn. */
 export function DriftStory({ id, font, onDone, onError }: Props) {
-  const stored = useMemo(() => frameAreaStory(id), [id]);
-  const answer = useFrameAreaAnswer(id);
-  const source = useMemo(() => layoutSourceOf(stored, answer.status === 'ready' ? answer.answer : undefined), [stored, answer]);
+  const { stored, answer, source } = useDriftSource(id);
   const measured = useMeasuredProject(stored, source, font);
   const stills = useMemo(() => keyStillsOf(stored), [stored]);
   const { storedDrawn, measuredDrawn } = useDrawnLayouts(stored, measured, font);
@@ -107,7 +105,7 @@ export function DriftStory({ id, font, onDone, onError }: Props) {
     if (settle.kind === 'wait' || hasRun.current) return;
     hasRun.current = true;
     if (settle.kind === 'error') {
-      callbacks.current.onError(`${FRAME_AREA_STORIES[id].label}: ${settle.message}`);
+      callbacks.current.onError(`${driftLabel(id)}: ${settle.message}`);
       return;
     }
     afterPaint()

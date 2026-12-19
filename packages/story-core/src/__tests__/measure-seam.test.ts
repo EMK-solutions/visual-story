@@ -88,8 +88,15 @@ describe('loneTextBox', () => {
     expect(heightOf(measuring)).toBe(heightOf());
   });
 
-  it('halves a width-bound line under a measurer twice as wide', () => {
-    expect(heightOf(scaled(2))).toBeCloseTo(heightOf() / 2, 6);
+  it('shrinks a width-bound line under a measurer twice as wide down to the header\'s floor (TM P6.4)', () => {
+    const wide = { x: 0, y: 0, width: 1200, height: 300 };
+    const wideHeight = (measuring?: Measuring) => loneTextBox(element, wide, 'header', 1, 1, false, measuring)?.height ?? NaN;
+    expect(wideHeight()).toBeGreaterThan(80);
+    expect(wideHeight()).toBeLessThan(110);
+    // Before TM P6.4: half of the estimate's line (51.03).
+    expect(wideHeight(scaled(2))).toBe(80);
+    // Before TM P6.4: 51.03 (600 wide), below the floor.
+    expect(heightOf()).toBe(80);
   });
 });
 

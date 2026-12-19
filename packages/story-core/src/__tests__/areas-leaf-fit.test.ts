@@ -93,14 +93,17 @@ describe('a text alone in a leaf (G4)', () => {
     expect((title?.y ?? 0) + (title?.height ?? 0) / 2).toBeCloseTo((main?.y ?? 0) + (main?.height ?? 0) / 2);
   });
 
-  it('is low enough that long words fit across a narrow leaf', () => {
+  it('shrinks long words in a narrow leaf down to the floor, then cuts them (TM P6.4)', () => {
     const long = 'A long sentence that does not fit at full height';
     const written = { ...scene({ areas: { template: 'aside-main' }, contents: { aside: { ids: ['title'] }, main: { ids: ['a'] } } }, ['s1']), elements: [text('title', long), icon('a', 'star')] };
     const { states, area } = expanded(written);
     const aside = area('p1', 'aside')?.box;
     const title = states('p1').title;
+    // Before TM P6.4 the title shrank to about 30 high so its words fit the aside (431 wide). The lead approved the floor of answer A:
+    // it keeps 80 and its words are cut.
+    expect(title?.height).toBeCloseTo(DESIGN_LIMITS.textHeight, 6);
     expect(title?.height).toBeLessThan(ROLE_FACTS.aside.autoTextHeight);
-    expect(textSize(long, title?.height ?? 0).width).toBeLessThanOrEqual((aside?.width ?? 0) + 1);
+    expect(textSize(long, title?.height ?? 0).width).toBeGreaterThan((aside?.width ?? 0) + 1);
   });
 
   it('keeps the natural box when the entry names a fit', () => {

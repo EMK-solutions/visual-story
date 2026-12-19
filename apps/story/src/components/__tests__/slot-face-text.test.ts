@@ -32,10 +32,13 @@ describe('the text a slot draws', () => {
     expect(spanOf({ kind: 'text', text: 'Quarterly review', style: 'title' }, 'regular')).toContain('font-weight:450');
   });
 
-  it('balances a title of two lines, without padding', () => {
+  // TM P6.5: the two-line clamp clips its span, so the span gets room for the descenders of its second line;
+  // a negative margin takes that room back, and the lines stay where they were (before P6.5: no padding at all).
+  it('balances a title of two lines, its descenders room taken back by a margin', () => {
     const style = spanOf({ kind: 'text', text: 'A title long enough for two lines', style: 'title', lines: 2 });
     expect(style).toContain('text-wrap:balance');
-    expect(style).not.toContain('padding');
+    expect(style).toContain('padding:0.12em 0');
+    expect(style).toContain('margin:-0.12em 0');
   });
 
   it('draws a caption lighter', () => {
@@ -62,6 +65,51 @@ describe('the text a slot draws', () => {
     const span = styleOf(html, 'span');
     expect(span).toContain('font-size:40px');
     expect(span).toContain('font-weight:650');
+  });
+
+  describe('cuts a text after the lines its box holds, with "…" (TM P6.5)', () => {
+    const LONG = 'Each region sent its numbers on time, and two of them grew faster than planned.';
+    const body: SlotContent = { kind: 'text', text: LONG, style: 'body' };
+    const styled = (content: SlotContent, props: { height?: number; haloColor?: string }): string =>
+      styleOf(renderToStaticMarkup(createElement(SlotFace, { content, accent: '#123456', ...props })), 'span');
+
+    it('clamps a body to the lines its box holds', () => {
+      const style = styled(body, { height: 81 });
+      expect(style).toContain('-webkit-line-clamp:2');
+      expect(style).toContain('display:-webkit-box');
+      expect(style).toContain('-webkit-box-orient:vertical');
+      expect(style).toContain('overflow:hidden');
+    });
+
+    it('shows at least one line of a body, however low its box', () => {
+      expect(styled(body, { height: 40 })).toContain('-webkit-line-clamp:1');
+      expect(styled(body, { height: 20 })).toContain('-webkit-line-clamp:1');
+    });
+
+    it('does not clamp a body without a height', () => {
+      expect(styled(body, {})).not.toContain('line-clamp');
+    });
+
+    it('clamps a two-line title to two balanced lines', () => {
+      const style = styled({ kind: 'text', text: LONG, style: 'title', lines: 2 }, {});
+      expect(style).toContain('-webkit-line-clamp:2');
+      expect(style).toContain('text-wrap:balance');
+      expect(style).toContain('overflow:hidden');
+    });
+
+    it('does not clamp a two-line title with a halo, which the clip would cut', () => {
+      expect(styled({ kind: 'text', text: LONG, style: 'title', lines: 2 }, { haloColor: '#0f172a' })).not.toContain('line-clamp');
+    });
+
+    it('keeps a one-line title on one line, cut by its ellipsis', () => {
+      const style = styled({ kind: 'text', text: LONG, style: 'title' }, { height: 81 });
+      expect(style).toContain('white-space:nowrap');
+      expect(style).not.toContain('line-clamp');
+    });
+
+    it('clamps a two-line statement to two lines', () => {
+      expect(styled({ kind: 'text', text: LONG, lines: 2 }, {})).toContain('-webkit-line-clamp:2');
+    });
   });
 
   describe('marks the kind of text it draws, for the drift check', () => {

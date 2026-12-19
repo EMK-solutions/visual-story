@@ -4,7 +4,7 @@ import type { FontId } from '@visual-flow/story-core';
 import { DRIFT_KINDS, driftSummary } from '@/lib/measure/drift';
 import type { DriftKind, DriftSummary, TextDrift } from '@/lib/measure/drift';
 import type { TextBoxChanges } from '@/lib/measure/measured-layout';
-import type { FrameAreaId } from '../../frame-area-demos';
+import type { DriftStoryId } from './long-texts';
 
 export interface StillDrift {
   label: string;
@@ -13,13 +13,15 @@ export interface StillDrift {
 }
 
 export interface StoryDrift {
-  id: FrameAreaId;
+  id: DriftStoryId;
   label: string;
   /** What the browser assembly gave; `none`: the answer could not be loaded. */
   layout: 'ready' | 'failed' | 'none';
   ms: number | null;
   checks: number;
   boxes: TextBoxChanges | null;
+  /** The faults of the measured layout; `[]` without one. */
+  faults: readonly string[];
   stills: readonly StillDrift[];
 }
 
@@ -128,7 +130,13 @@ const KIND_HEAD = [
 ];
 const OVERFLOW_HEAD = ['| Story | Still | Layout | Element | Kind | Overflow px (→ / ↓) | Text |', '|---|---|---|---|---|---|---|'];
 
-/** The report: a table per story and over all of them, a table per kind of text, then every overflowing text (story, still, stored before measured). */
+/** `- <label>: <fault>` for every fault of a measured layout, story by story; a section only when there is one (TM P6.8). */
+function faultLines(stories: readonly StoryDrift[]): string[] {
+  const lines = stories.flatMap((story) => story.faults.map((fault) => `- ${story.label}: ${fault}`));
+  return lines.length === 0 ? [] : ['', '### Faults of the measured layout', '', ...lines];
+}
+
+/** The report: a table per story and over all of them, a table per kind of text, every overflowing text (story, still, stored before measured), then the faults of the measured layouts. */
 export function markdownDriftReport(font: FontId, stories: readonly StoryDrift[]): string {
   const overflows = overflowRows(stories);
   return [
@@ -146,5 +154,6 @@ export function markdownDriftReport(font: FontId, stories: readonly StoryDrift[]
     '### Overflowing texts',
     '',
     ...(overflows.length === 0 ? ['none'] : [...OVERFLOW_HEAD, ...overflows]),
+    ...faultLines(stories),
   ].join('\n');
 }

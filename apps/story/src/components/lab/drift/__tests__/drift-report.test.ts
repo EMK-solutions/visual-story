@@ -24,7 +24,7 @@ function drift(elementId: string, fields: Partial<TextDrift> = {}): TextDrift {
 const over = (elementId: string, overflowX: number): TextDrift => drift(elementId, { overflowX, slack: 0, fit: 'overflow' });
 
 function story(fields: Partial<StoryDrift> & Pick<StoryDrift, 'stills'>): StoryDrift {
-  return { id: 'fa-agenda', label: 'Agenda', layout: 'ready', ms: 3.14, checks: 0, boxes: { texts: 19, changed: 4, ids: [] }, ...fields };
+  return { id: 'fa-agenda', label: 'Agenda', layout: 'ready', ms: 3.14, checks: 0, boxes: { texts: 19, changed: 4, ids: [] }, faults: [], ...fields };
 }
 
 const tableRows = (report: string): string[] => report.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| Story'));
@@ -109,5 +109,16 @@ describe('markdownDriftReport', () => {
   it('shows — for measured by kind when there is no measured check', () => {
     expect(kindRows(report)).toEqual(['| title | 4 | 2 | 12.0 | 30.0 | 3 | 1 | 5.0 | 40.0 |']);
     expect(kindRows(markdownDriftReport('inter', [quarterly]))).toEqual(['| title | 1 | 1 | 3.0 | 0.0 | — | — | — | — |']);
+  });
+
+  it('lists the faults of the measured layouts after the overflowing texts (TM P6.8)', () => {
+    const faulted = story({ label: 'Long texts (fixture)', faults: ['F1', 'F2'], stills: [{ label: '1.1 Cut', stored: [drift('a')], measured: [drift('a')] }] });
+    const text = markdownDriftReport('inter', [agenda, faulted]);
+    expect(text.indexOf('### Faults of the measured layout')).toBeGreaterThan(text.indexOf('### Overflowing texts'));
+    expect(text.endsWith('### Faults of the measured layout\n\n- Long texts (fixture): F1\n- Long texts (fixture): F2')).toBe(true);
+  });
+
+  it('has no faults section when no story has faults', () => {
+    expect(report).not.toContain('### Faults of the measured layout');
   });
 });
