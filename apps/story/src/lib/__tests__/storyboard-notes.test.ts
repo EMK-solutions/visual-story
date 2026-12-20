@@ -60,6 +60,17 @@ describe('noteId', () => {
   });
 });
 
+describe('notes on a building block', () => {
+  it('has an id that fits the rule, and is added and removed like any note', () => {
+    const place = { scope: 'block', target: 'element:parcel' } as const;
+    expect(noteId('v1', place)).toMatch(/^n-v1-block-/);
+    expect(noteId('v1', place)).toMatch(NOTE_ID);
+    const added = withNote([], 'v1', place, 'Larger', NOW);
+    expect(added).toMatchObject([{ scope: 'block', target: 'element:parcel', versionId: 'v1', text: 'Larger' }]);
+    expect(withNote(added, 'v1', place, '  ', NOW)).toEqual([]);
+  });
+});
+
 describe('withNote, noteAt and notesOf', () => {
   it('adds a note with the place id, version, scope, target and time', () => {
     const notes = withNote([], 'v1', P2, 'Bigger parcel', NOW);
@@ -172,6 +183,16 @@ describe('updateRequestOf', () => {
       noteId('v1', { scope: 'frame', target: 'p3' }),
       noteId('v1', { scope: 'key-visual', target: 'parcel' }),
     ]);
+  });
+
+  it('puts building blocks after frames and before key visuals, in sheet order, a target not in the sheet last', () => {
+    let notes = write([], 'v1', { scope: 'key-visual', target: 'parcel' }, 'Green');
+    notes = write(notes, 'v1', { scope: 'block', target: 'element:gone' }, 'Lost');
+    notes = write(notes, 'v1', { scope: 'block', target: 'element:house' }, 'Smaller');
+    notes = write(notes, 'v1', { scope: 'block', target: 'element:warehouse' }, 'Bigger');
+    notes = write(notes, 'v1', { scope: 'frame', target: 'p2' }, 'Wider');
+    const { request } = updateRequestOf(notes, [], 'v1', sheet);
+    expect(request.notes.map((note) => `${note.handle} ${note.target}`)).toEqual(['N1 p2', 'N2 element:warehouse', 'N3 element:house', 'N4 element:gone', 'N5 parcel']);
   });
 
   it("leaves out blank notes and other versions' notes", () => {

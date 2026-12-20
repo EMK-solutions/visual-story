@@ -4,12 +4,12 @@ import { storyboardPlan } from '@/lib/storyboard-scenes';
 
 /**
  * Notes and approvals of a storyboard. Each belongs to the version it was written on, and its target is an id of
- * that version: a frame is a snapshot id, a scene the project's scene id, a key visual its `keyVisuals` id. One note
+ * that version: a frame is a snapshot id, a scene the project's scene id, a key visual its `keyVisuals` id, a building block its id (`template:<name>`, `element:<id>`). One note
  * per place and version. Pure and client-safe; never changes its input.
  */
 
-/** Where a note is: the whole story, or one scene, key frame or key visual of a version. */
-export type NotePlace = { scope: 'story' } | { scope: 'scene' | 'frame' | 'key-visual'; target: string };
+/** Where a note is: the whole story, or one scene, key frame, building block or key visual of a version. */
+export type NotePlace = { scope: 'story' } | { scope: 'scene' | 'frame' | 'key-visual' | 'block'; target: string };
 
 const FNV_OFFSET = 0x811c9dc5;
 const FNV_PRIME = 0x01000193;
@@ -116,18 +116,19 @@ function sheetOrder(sheet: KeyFramesSheet): Record<StoryboardNote['scope'], (tar
   const sceneIds = [...new Set(sheet.rows.map((row) => row.sceneId))];
   const frameIds = sheet.rows.map((row) => row.snapshotId);
   const visualIds = sheet.keyVisuals.map((visual) => visual.id);
+  const blockIds = sheet.blocks.map((block) => block.id);
   const rank = (ids: readonly string[]) => (target: string | undefined) => {
     const index = target === undefined ? -1 : ids.indexOf(target);
     return index === -1 ? ids.length : index;
   };
-  return { story: () => 0, scene: rank(sceneIds), frame: rank(frameIds), 'key-visual': rank(visualIds) };
+  return { story: () => 0, scene: rank(sceneIds), frame: rank(frameIds), 'key-visual': rank(visualIds), block: rank(blockIds) };
 }
 
-const SCOPE_ORDER: readonly StoryboardNote['scope'][] = ['story', 'scene', 'frame', 'key-visual'];
+const SCOPE_ORDER: readonly StoryboardNote['scope'][] = ['story', 'scene', 'frame', 'block', 'key-visual'];
 
 /**
  * The base version's notes with non-blank text as the engine's request: handles N1… in the order story, scenes (sheet
- * order), frames (sheet order), key visuals (sheet order); a target not in the sheet last in its scope. `noteIds[i]` is
+ * order), frames (sheet order), building blocks (sheet order), key visuals (sheet order); a target not in the sheet last in its scope. `noteIds[i]` is
  * the doc note id of handle N(i+1). Approved: the version's approvals, in sheet order (one not in the sheet last).
  */
 export function updateRequestOf(

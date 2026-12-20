@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '../fixtures/key-frames';
+import { KEY_FRAMES_BLOCKS_FIXTURE } from '../fixtures/key-frames-blocks';
 import { assembleKeyFrames } from '../key-frames/assemble';
 import { compareKeyFrames, type KeyFramesSide } from '../key-frames/compare';
 import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
@@ -71,6 +72,7 @@ const HOW_TO_AND_ANSWER = [
   '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed.',
   '- A note on a scene may change the key frames of that scene that are not fixed. A note on the whole story may change every key frame that is not fixed.',
   '- A note on a key visual changes its element, and so every key frame it is in. An element looks the same in every key frame, so an element seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
+  '- A note on a building block changes that element ("element:<id>"), or that template in "templates" ("template:<name>") and so every copy made from it, and so every key frame they are in. A building block seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
   '- Keep the ids of the key frames, elements and key visuals you keep; a new key frame gets a new id.',
   "- The words are the author's: every segment stays, exactly once, in order, in its scene.",
   '- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.',
@@ -210,5 +212,45 @@ describe('ignoredNotes and keyFramesChanged', () => {
   it('tells a changed answer from the base again', () => {
     expect(keyFramesChanged(compareKeyFrames(BASE, UPDATED))).toBe(true);
     expect(keyFramesChanged(compareKeyFrames(BASE, sideOf(parcel.answer)))).toBe(false);
+  });
+});
+
+describe('notes on a building block', () => {
+  const stepsAssembly = assembleKeyFrames(KEY_FRAMES_BLOCKS_FIXTURE.answer, KEY_FRAMES_BLOCKS_FIXTURE.segments, 'steps');
+  const STEPS: KeyFramesSide = { project: stepsAssembly.project as KeyFramesSide['project'], sheet: stepsAssembly.sheet as KeyFramesSide['sheet'] };
+
+  it('frees the frames a noted block reaches, and the key visuals of its elements', () => {
+    expect(fixedInputOf(SHEET, requestOf([note('N1', 'block', 'element:parcel')]))).toEqual({ frames: ['p1'], approved: [], keyVisuals: ['warehouse'] });
+    expect(fixedInputOf(SHEET, requestOf([note('N1', 'block', 'element:parcel')], ['p2']))).toEqual({ frames: ['p1', 'p2'], approved: ['p2'], keyVisuals: ['warehouse'] });
+  });
+
+  it('frees only the ring frame for the ring template, and all frames for the step template', () => {
+    expect(fixedInputOf(STEPS.sheet, requestOf([note('N1', 'block', 'template:ring')]))).toEqual({ frames: ['k1', 'k3'], approved: [], keyVisuals: ['brief-step'] });
+    expect(fixedInputOf(STEPS.sheet, requestOf([note('N1', 'block', 'template:step')]))).toEqual({ frames: [], approved: [], keyVisuals: [] });
+  });
+
+  it('refuses a block that is not in the storyboard and accepts one that is', () => {
+    expect(updateRequestFaults(SHEET, requestOf([note('N1', 'block', 'element:nope')]))).toEqual(['A note names building block "element:nope", which is not in this storyboard.']);
+    expect(updateRequestFaults(SHEET, requestOf([note('N1', 'block', 'element:parcel')]))).toEqual([]);
+  });
+
+  it('names the block in the request', () => {
+    const template = requestOf([note('N1', 'block', 'template:step')]);
+    expect(keyFramesUpdateRequest(STEPS, template, fixedInputOf(STEPS.sheet, template))).toContain(
+      '- N1 · building block "template:step" (template "step", copies brief, call, offer; in key frames 1.1, 1.2, 1.3): Change it.',
+    );
+    const element = requestOf([note('N1', 'block', 'element:parcel')]);
+    expect(keyFramesUpdateRequest(BASE, element, fixedInputOf(SHEET, element))).toContain('- N1 · building block "element:parcel" (element "parcel", in key frames 1.2, 2.1, 2.2): Change it.');
+  });
+
+  it('faults a block note whose key frames all came back the same, unless one changed or it is listed', () => {
+    const retitled = (parcel.answer.snapshots as Json[]).map((snapshot) => (snapshot.id === 'p1' ? { ...snapshot, title: 'The depot' } : snapshot));
+    const first = sideOf({ ...parcel.answer, snapshots: retitled });
+    const request = requestOf([note('N1', 'frame', 'p1'), note('N2', 'block', 'element:parcel')]);
+    const fault = 'Note N2 on building block "element:parcel" is not carried out: its key frames came back the same. Carry it out, or list N2 in "notApplied" with the reason.';
+    expect(updateNoteFaults(BASE, compareKeyFrames(BASE, first), request, [])).toEqual([fault]);
+    expect(updateNoteFaults(BASE, compareKeyFrames(BASE, first), request, [{ note: 'N2', partly: false, reason: 'Approved.' }])).toEqual([]);
+    const update = splitUpdateAnswer(FIXTURE_ANSWER, FIXTURE_REQUEST);
+    expect(updateNoteFaults(BASE, compareKeyFrames(BASE, sideOf(update.answer)), requestOf([note('N2', 'block', 'element:parcel')]), [])).toEqual([]);
   });
 });

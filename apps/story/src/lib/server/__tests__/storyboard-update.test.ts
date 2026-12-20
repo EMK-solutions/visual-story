@@ -92,6 +92,20 @@ describe('planUpdate', () => {
     expect(planUpdate(doc, runOf(doc), 'v1', base)).toEqual({ ok: false, status, error });
   });
 
+  it('plans a note on a building block: what it frees and how the request names it', () => {
+    const base = parcelDoc();
+    const doc = { ...base, notes: withNote([], 'v1', { scope: 'block', target: 'element:parcel' }, 'Larger', NOW), approvals: [] };
+    const plan = planUpdate(doc, runOf(doc), 'v1', BASE);
+    if (!plan.ok) throw new Error(plan.error);
+    expect(plan.plan.fixed).toEqual({ frames: ['p1'], approved: [], keyVisuals: ['warehouse'] });
+    expect(updateText(plan.plan)).toContain('building block "element:parcel" (element "parcel", in key frames 1.2, 2.1, 2.2)');
+  });
+
+  it('refuses a note on a building block that is not in the storyboard', () => {
+    const doc = { ...parcelDoc(), notes: withNote([], 'v1', { scope: 'block', target: 'element:nope' }, 'Larger', NOW), approvals: [] };
+    expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'A note names building block "element:nope", which is not in this storyboard.' });
+  });
+
   it('refuses a version without notes', () => {
     const doc = parcelDoc({ notes: [] });
     expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has no notes: write a note first.' });

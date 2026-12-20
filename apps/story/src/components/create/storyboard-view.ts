@@ -1,5 +1,5 @@
 import { keyFramesSheet, parseAnswer, readKeyFramesAnswer, stopTime, storylineOutline } from '@visual-flow/story-core';
-import type { KeyFrameHint, KeyFramesSheet, KeyVisualUse, Project } from '@visual-flow/story-core';
+import type { BlockCopy, BuildingBlock, KeyFrameHint, KeyFramesSheet, KeyVisualUse, Project } from '@visual-flow/story-core';
 import { madeBy } from '@/lib/generation-input';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 
@@ -35,9 +35,25 @@ export interface KeyVisualView extends KeyVisualUse {
   frameLabels: string[];
 }
 
+export interface BlockCopyView extends BlockCopy {
+  frameLabels: string[];
+}
+
+export interface BlockView {
+  block: BuildingBlock;
+  /** `block.frames` as labels ('1.2'). */
+  frameLabels: string[];
+  /** A template block's copies with their frames as labels; [] for an element block. */
+  copies: BlockCopyView[];
+  /** The `seconds` of the frame of `block.still`; null without a still. */
+  stillSeconds: number | null;
+}
+
 export interface StoryboardView {
   scenes: SceneView[];
   keyVisuals: KeyVisualView[];
+  /** The building blocks in `sheet.blocks` order. */
+  blocks: BlockView[];
 }
 
 /** The sheet of a saved version: its answer read again, its project's beats. A missing or unreadable answer gives rows without hints and no key visuals. */
@@ -87,7 +103,14 @@ export function storyboardView(project: Project, sheet: KeyFramesSheet): Storybo
   });
   const labelOf = new Map(scenes.flatMap((scene) => scene.frames.map((frame) => [frame.snapshotId, frame.label] as const)));
   const keyVisuals = sheet.keyVisuals.map((visual) => ({ ...visual, frameLabels: visual.frames.flatMap((id) => labelOf.get(id) ?? []) }));
-  return { scenes, keyVisuals };
+  const labels = (ids: readonly string[]): string[] => ids.flatMap((id) => labelOf.get(id) ?? []);
+  const blocks = sheet.blocks.map((block): BlockView => ({
+    block,
+    frameLabels: labels(block.frames),
+    copies: block.kind === 'template' ? block.copies.map((copy) => ({ ...copy, frameLabels: labels(copy.frames) })) : [],
+    stillSeconds: block.still === null ? null : (times.get(block.still.snapshotId) ?? 0),
+  }));
+  return { scenes, keyVisuals, blocks };
 }
 
 /** 'move + count'. */

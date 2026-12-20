@@ -14,7 +14,7 @@ export interface UpdateNotesPanelProps {
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 const listOrNone = (items: readonly string[]): string => (items.length === 0 ? 'none' : items.join(', '));
 
-/** `The story`, `Scene 2 · On the road`, `Frame 2.1 To the door`, `Key visual The parcel`; by id when the place is not in the view. */
+/** `The story`, `Scene 2 · On the road`, `Frame 2.1 To the door`, `Building block The parcel`, `Key visual The parcel`; by id when the place is not in the view. */
 function placeOf(note: StoryboardNote, view: StoryboardView): string {
   const target = note.target ?? '';
   if (note.scope === 'story') return 'The story';
@@ -25,6 +25,10 @@ function placeOf(note: StoryboardNote, view: StoryboardView): string {
   if (note.scope === 'frame') {
     const frame = view.scenes.flatMap((scene) => scene.frames).find((one) => one.snapshotId === target);
     return frame ? `Frame ${frame.label} ${frame.title}` : `Frame "${target}" (not in this version)`;
+  }
+  if (note.scope === 'block') {
+    const block = view.blocks.find((one) => one.block.id === target);
+    return block ? `Building block ${block.block.name}` : `Building block "${target}"`;
   }
   const visual = view.keyVisuals.find((one) => one.id === target);
   return visual ? `Key visual ${visual.name}` : `Key visual "${target}"`;

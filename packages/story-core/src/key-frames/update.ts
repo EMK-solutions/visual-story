@@ -5,18 +5,18 @@ import type { KeyFramesSheet } from './sheet';
 /**
  * An update of a storyboard from the author's notes (ADR-010 Decision 4, SB P5): what stays fixed,
  * why a request cannot be sent, the request the model gets after its own earlier answer, the
- * `notApplied` field of its answer, and the notes it neither carried out nor listed. The model calls
+ * `notApplied` field of its answer, and the notes it neither carried out nor listed. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
  * stay in `apps/story`. Pure and deterministic.
  */
 
-export const UPDATE_NOTE_SCOPES = ['story', 'scene', 'frame', 'key-visual'] as const;
+export const UPDATE_NOTE_SCOPES = ['story', 'scene', 'frame', 'key-visual', 'block'] as const;
 export type UpdateNoteScope = (typeof UPDATE_NOTE_SCOPES)[number];
 
 export interface UpdateNote {
   /** 'N1', 'N2', … */
   handle: string;
   scope: UpdateNoteScope;
-  /** Project scene id, snapshot id or key-visual id; absent for 'story'. */
+  /** Project scene id, snapshot id, key-visual id, or building-block id (`template:<name>`, `element:<id>`); absent for 'story'. */
   target?: string;
   text: string;
 }
@@ -42,7 +42,7 @@ export const notAppliedEntrySchema = z.object({
   reason: z.string().trim().min(1).max(300),
 });
 
-type SheetPart = Pick<KeyFramesSheet, 'rows' | 'keyVisuals'>;
+type SheetPart = Pick<KeyFramesSheet, 'rows' | 'keyVisuals' | 'blocks'>;
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -55,23 +55,27 @@ export function fixedInputOf(sheet: SheetPart, request: UpdateRequest): FixedInp
   const frameNotes = new Set(notesOf(request, 'frame'));
   const sceneNotes = new Set(notesOf(request, 'scene'));
   const visualNotes = new Set(notesOf(request, 'key-visual'));
-  const freedByVisuals = new Set(sheet.keyVisuals.filter((visual) => visualNotes.has(visual.id)).flatMap((visual) => visual.frames));
+  const blockNotes = new Set(notesOf(request, 'block'));
+  const notedBlocks = sheet.blocks.filter((block) => blockNotes.has(block.id));
+  const noted = new Set(notedBlocks.flatMap((block) => block.elementIds));
+  const freedByVisuals = new Set([...sheet.keyVisuals.filter((visual) => visualNotes.has(visual.id)).flatMap((visual) => visual.frames), ...notedBlocks.flatMap((block) => block.reaches)]);
   const approved = sheet.rows.map((row) => row.snapshotId).filter((id) => request.approved.includes(id));
   const isFree = (row: SheetPart['rows'][number]): boolean =>
     hasStoryNote || frameNotes.has(row.snapshotId) || sceneNotes.has(row.sceneId) || freedByVisuals.has(row.snapshotId);
   return {
     frames: sheet.rows.filter((row) => approved.includes(row.snapshotId) || !isFree(row)).map((row) => row.snapshotId),
     approved,
-    keyVisuals: sheet.keyVisuals.filter((visual) => !visualNotes.has(visual.id)).map((visual) => visual.id),
+    keyVisuals: sheet.keyVisuals.filter((visual) => !visualNotes.has(visual.id) && !noted.has(visual.elementId)).map((visual) => visual.id),
   };
 }
 
-const TARGET_WORDS: Readonly<Record<Exclude<UpdateNoteScope, 'story'>, string>> = { scene: 'scene', frame: 'key frame', 'key-visual': 'key visual' };
+const TARGET_WORDS: Readonly<Record<Exclude<UpdateNoteScope, 'story'>, string>> = { scene: 'scene', frame: 'key frame', 'key-visual': 'key visual', block: 'building block' };
 
 /** Whether a note's target is in the sheet. */
 function isKnownTarget(sheet: SheetPart, scope: Exclude<UpdateNoteScope, 'story'>, target: string): boolean {
   if (scope === 'scene') return sheet.rows.some((row) => row.sceneId === target);
   if (scope === 'frame') return sheet.rows.some((row) => row.snapshotId === target);
+  if (scope === 'block') return sheet.blocks.some((block) => block.id === target);
   return sheet.keyVisuals.some((visual) => visual.id === target);
 }
 
@@ -99,6 +103,15 @@ const sceneNumber = (base: KeyFramesSide, sceneId: string): number => base.proje
 const sceneTitle = (base: KeyFramesSide, sceneId: string): string => base.project.story.scenes[sceneId]?.title ?? sceneId;
 const labelList = (ids: readonly string[], labels: ReadonlyMap<string, string>): string => ids.map((id) => labels.get(id) ?? id).join(', ');
 
+/** Where a note on a building block is. */
+function blockPlace(base: KeyFramesSide, target: string, labels: ReadonlyMap<string, string>): string {
+  const block = base.sheet.blocks.find((one) => one.id === target);
+  if (block === undefined) return `building block "${target}"`;
+  const seen = block.frames.length > 0 ? `in key frames ${labelList(block.frames, labels)}` : 'in no key frame';
+  if (block.kind === 'element') return `building block "${target}" (element "${block.elementId}", ${seen})`;
+  return `building block "${target}" (template "${block.templateId}", copies ${block.copies.map((copy) => copy.elementId).join(', ')}; ${seen})`;
+}
+
 /** Where a note is, in the words of the request. */
 function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<string, string>): string {
   const target = note.target ?? '';
@@ -111,6 +124,7 @@ function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<st
     const row = base.sheet.rows.find((one) => one.snapshotId === target);
     return row === undefined ? `key frame "${target}"` : `key frame "${target}" (${labels.get(target) ?? '?'} "${row.title}")`;
   }
+  if (note.scope === 'block') return blockPlace(base, target, labels);
   const visual = base.sheet.keyVisuals.find((one) => one.id === target);
   if (visual === undefined) return `key visual "${target}"`;
   const seen = visual.frames.length > 0 ? `in key frames ${labelList(visual.frames, labels)}` : 'in no key frame';
@@ -142,6 +156,7 @@ const HOW_TO = [
   '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed.',
   '- A note on a scene may change the key frames of that scene that are not fixed. A note on the whole story may change every key frame that is not fixed.',
   '- A note on a key visual changes its element, and so every key frame it is in. An element looks the same in every key frame, so an element seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
+  '- A note on a building block changes that element ("element:<id>"), or that template in "templates" ("template:<name>") and so every copy made from it, and so every key frame they are in. A building block seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
   '- Keep the ids of the key frames, elements and key visuals you keep; a new key frame gets a new id.',
   '- The words are the author\'s: every segment stays, exactly once, in order, in its scene.',
   '- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.',
@@ -226,6 +241,11 @@ function untouchedNote(base: KeyFramesSide, note: UpdateNote, isSame: (frameId: 
     const visual = base.sheet.keyVisuals.find((one) => one.id === target);
     if (visual === undefined || !visualSame(target) || !visual.frames.every(isSame)) return null;
     return `Note ${note.handle} on key visual "${target}" is not carried out: it and its key frames came back the same. ${carryOut(note.handle)}`;
+  }
+  if (note.scope === 'block') {
+    const block = base.sheet.blocks.find((one) => one.id === target);
+    if (block === undefined || block.reaches.length === 0 || !block.reaches.every(isSame)) return null;
+    return `Note ${note.handle} on building block "${target}" is not carried out: its key frames came back the same. ${carryOut(note.handle)}`;
   }
   return null;
 }

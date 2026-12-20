@@ -309,7 +309,7 @@ New files in `apps/story/src/components/create/`, one component each:
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` green; existing `keyVisualCamera` tests unchanged.
 - Parallel: yes (after P4.1; touches no file of P4.3)
 
-### [ ] P4.3 Notes on a block
+### [x] P4.3 Notes on a block
 
 - Files:
   - `packages/story-core/src/key-frames/update.ts` (change): scope, `SheetPart`, `fixedInputOf`, `TARGET_WORDS`, `isKnownTarget`, `notePlace`, `HOW_TO`, `untouchedNote` (Design). The module comment mentions notes on building blocks.

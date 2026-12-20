@@ -63,6 +63,14 @@ describe('storyboardDocSchema', () => {
     expect(storyboardDocSchema.safeParse({ ...doc, notes: [...doc.notes, { id: 'n-4', scope: 'key-visual', target: 'kv-1', text: 'Same look.', at: NOW.toISOString() }] }).success).toBe(true);
   });
 
+  it('reads a note on a building block, refuses an unknown scope and a target over the limit', () => {
+    const doc = base();
+    const note = (extra: object) => ({ id: 'n-5', text: 'Larger.', at: NOW.toISOString(), ...extra });
+    expect(refuses({ ...doc, notes: [note({ scope: 'block', target: 'template:step' })] })).toBe(false);
+    expect(refuses({ ...doc, notes: [note({ scope: 'widget', target: 'x' })] })).toBe(true);
+    expect(refuses({ ...doc, notes: [note({ scope: 'block', target: 'x'.repeat(201) })] })).toBe(true);
+  });
+
   it('refuses unknown keys at every level', () => {
     const doc = base();
     expect(refuses({ ...doc, extra: 1 })).toBe(true);

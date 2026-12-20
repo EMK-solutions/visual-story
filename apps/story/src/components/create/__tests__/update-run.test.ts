@@ -195,7 +195,7 @@ describe('Update storyboard', () => {
     app(parcelDoc());
     await showSheet();
     expect(updateButton().disabled).toBe(true);
-    expect(updateBar().textContent).toContain('Write a note on a frame, a scene, a key visual or the story first.');
+    expect(updateBar().textContent).toContain('Write a note on a frame, a scene, a building block or the story first.');
   });
 
   it('cannot run when the words changed since the version', async () => {

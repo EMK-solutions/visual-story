@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Project } from '@visual-flow/story-core';
+import { withNote } from '@/lib/storyboard-notes';
 import { UpdateNotesPanel } from '../UpdateNotesPanel';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { PARCEL_NOTES, UPDATE_ANSWER, UPDATE_PROJECT, UPDATE_REASON, updateVersion } from './parcel-versions';
@@ -15,6 +16,17 @@ const VIEW = storyboardView(PROJECT, sheetOfVersion(PROJECT, UPDATE_ANSWER));
 afterEach(cleanup);
 
 describe('UpdateNotesPanel', () => {
+  it('names the place of a note on a building block, by its name or by its id', () => {
+    const notes = [
+      ...withNote([], 'v1', { scope: 'block', target: 'element:parcel' }, 'Larger', new Date()),
+      ...withNote([], 'v1', { scope: 'block', target: 'element:gone' }, 'Lost', new Date()),
+    ];
+    const version = updateVersion({ update: { notes, fixed: { frames: [], approved: [], keyVisuals: [] }, notApplied: [] } });
+    render(createElement(UpdateNotesPanel, { version, view: VIEW }));
+    const items = within(screen.getByRole('region', { name: 'Notes of this update' })).getAllByRole('listitem').map((item) => item.textContent);
+    expect(items).toEqual([expect.stringContaining('Building block The parcel: “Larger”'), expect.stringContaining('Building block "element:gone": “Lost”')]);
+  });
+
   it('shows a note the model ignored without a reason as not applied, with the reason code gave', () => {
     const [frameNote, visualNote] = PARCEL_NOTES;
     const version = updateVersion({
