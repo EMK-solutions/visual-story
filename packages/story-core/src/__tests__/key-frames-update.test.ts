@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '../fixtures/key-frames';
 import { KEY_FRAMES_BLOCKS_FIXTURE } from '../fixtures/key-frames-blocks';
 import { assembleKeyFrames } from '../key-frames/assemble';
+import { buildingBlocks } from '../key-frames/blocks';
 import { compareKeyFrames, type KeyFramesSide } from '../key-frames/compare';
 import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
 
@@ -227,6 +228,16 @@ describe('notes on a building block', () => {
   it('frees only the ring frame for the ring template, and all frames for the step template', () => {
     expect(fixedInputOf(STEPS.sheet, requestOf([note('N1', 'block', 'template:ring')]))).toEqual({ frames: ['k1', 'k3'], approved: [], keyVisuals: ['brief-step'] });
     expect(fixedInputOf(STEPS.sheet, requestOf([note('N1', 'block', 'template:step')]))).toEqual({ frames: [], approved: [], keyVisuals: [] });
+  });
+
+  it('also frees the key visual of an element that uses the block\'s own custom icon', () => {
+    const project = JSON.parse(JSON.stringify(STEPS.project)) as KeyFramesSide['project'];
+    project.story.elements.push({ id: 'star-2', content: { kind: 'icon', icon: 'custom:star', shape: 'circle' } });
+    (project.story.snapshots.find((one) => one.id === 'k1') as { states: Record<string, unknown> }).states['star-2'] = { x: 0, y: 0, width: 100, height: 100, opacity: 1 };
+    const answer = { ...KEY_FRAMES_BLOCKS_FIXTURE.answer, keyVisuals: [{ id: 'kv-star2', name: 'Second star', role: 'Another star.', elementId: 'star-2' }] };
+    const blocks = buildingBlocks(answer, project);
+    const sheet = { ...STEPS.sheet, blocks, keyVisuals: [{ id: 'kv-star2', name: 'Second star', role: 'Another star.', elementId: 'star-2', frames: ['k1'] }] };
+    expect(fixedInputOf(sheet, requestOf([note('N1', 'block', 'element:star')]))).toEqual({ frames: ['k2'], approved: [], keyVisuals: [] });
   });
 
   it('refuses a block that is not in the storyboard and accepts one that is', () => {

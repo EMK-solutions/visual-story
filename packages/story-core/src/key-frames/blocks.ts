@@ -47,6 +47,8 @@ interface BlockBase {
   frames: string[];
   /** What a change to it reaches: `frames`, plus the frames of every element that uses one of the block's own icons (`custom:<name>`, drawn once for the story). What a note on it frees. Story order. */
   reaches: string[];
+  /** The elements behind `reaches`: `elementIds` plus every element that uses one of the block's own icons, in `project.story.elements` order. A note on the block frees the key visuals of these. */
+  reachElementIds: string[];
   /** Every element of the block, in `project.story.elements` order: a template's copies and everything inside them (by `parentId`, any depth); an element and everything inside it. */
   elementIds: string[];
   /** Null when no element of the block can be drawn alone. */
@@ -117,7 +119,7 @@ function writtenRecords(answer: Json): Map<string, Json> {
 }
 
 /** Rule 3: the elements inside `rootId` (their `parentId` chain reaches it), any depth; a cycle stops after `elements.length` steps. */
-function insideOf(elements: readonly Element[], rootId: string): Set<string> {
+export function insideOf(elements: readonly Element[], rootId: string): Set<string> {
   const byId = new Map(elements.map((element) => [element.id, element]));
   const inside = new Set<string>();
   for (const element of elements) {
@@ -167,12 +169,12 @@ function customIcons(value: unknown, found: Set<string> = new Set()): Set<string
 }
 
 /** Rule 11: the frames of the block's elements together with those of every element that uses one of the block's own icons. */
-function reachOf(context: Context, elementIds: ReadonlySet<string>): string[] {
+function reachOf(context: Context, elementIds: ReadonlySet<string>): { reaches: string[]; reachElementIds: string[] } {
   const icons = new Set<string>();
   for (const element of context.elements) if (elementIds.has(element.id)) customIcons(element.content, icons);
-  if (icons.size === 0) return framesOf(context, elementIds);
-  const users = context.elements.filter((element) => [...customIcons(element.content)].some((name) => icons.has(name)));
-  return framesOf(context, new Set([...elementIds, ...users.map((element) => element.id)]));
+  const users = icons.size === 0 ? [] : context.elements.filter((element) => [...customIcons(element.content)].some((name) => icons.has(name)));
+  const all = new Set([...elementIds, ...users.map((element) => element.id)]);
+  return { reaches: framesOf(context, all), reachElementIds: context.elements.filter((element) => all.has(element.id)).map((element) => element.id) };
 }
 
 /** The name of an element block (rule 10). */
@@ -237,7 +239,7 @@ function templateBlocks(context: Context): Ranked[] {
       templateId: name,
       name,
       frames,
-      reaches: reachOf(context, new Set(elementIds)),
+      ...reachOf(context, new Set(elementIds)),
       elementIds,
       copies,
       still: stillOf(context, copyElements.map((copy) => copy.id), frames),
@@ -269,7 +271,7 @@ function elementBlocks(context: Context, inTemplate: ReadonlySet<string>): Ranke
         shows,
         name: elementName(context, element),
         frames,
-        reaches: reachOf(context, idSet),
+        ...reachOf(context, idSet),
         elementIds: context.elements.filter((one) => idSet.has(one.id)).map((one) => one.id),
         still: stillOf(context, [id], frames),
       },

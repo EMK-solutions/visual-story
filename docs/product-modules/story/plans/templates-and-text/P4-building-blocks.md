@@ -1,6 +1,6 @@
 # P4 — Building blocks
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -376,6 +376,16 @@ New files in `apps/story/src/components/create/`, one component each:
 3. **The sheet carries the blocks** (`KeyFramesSheet.blocks`), so the studio and an update read one list. Not named in the master plan; two small type follow-ups come with it (`sheetOf` of the round report, one test literal).
 4. **Interpretations, flagged:** drawings or icons seen in two or more frames go to *Recurring elements* (one group per block); "icons (custom = drawing)" is read as: a custom icon is shown as a drawing and a built-in icon is shown as an icon, both one block per element; old key-visual notes are listed on the panel with *Remove note* (the UI no longer writes them) and are still sent by an update. `FixedInput` keeps its shape: a block note frees frames and key visuals, there are no fixed blocks.
 
+5. **Found in the preview and kept:** `scrollToFrame` uses `behavior: 'auto'` (smooth did not move the page in the app's browser; an instant jump is fine for users). `KEY_VISUAL_MAX_ZOOM = 4` in `key-visual-still.ts`: without it a 20 px element got a camera of about 26 px (about 74 times zoom) and filled its tile with one blurred element; the clamp keeps some surroundings.
+6. **Type follow-ups:** `KeyFramesSide.sheet` in `compare.ts` picks `blocks` from P4.1 (not P4.3), because `planUpdate` did not typecheck without it; `review-step.test.ts` was updated for the panel.
+7. **`reachElementIds`** (review round 1): a block carries the elements behind `reaches` (its own and those that use its `custom:` icons), so a note on it also frees their key visuals.
+
 ## Review
 
-<!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+### Round 1
+
+No blocking findings.
+- Nits fixed: a second component (`Links`) in `BlockTile.tsx` moved to `BlockLinks.tsx`; `withInside` in `key-visual-still.ts` replaced by the exported `insideOf` of `key-frames/blocks.ts`; `SEEN_OPACITY` imported from the engine instead of a local copy.
+- Plan gap fixed: a note on a block freed the frames of every element using the block's own `custom:` icon (`reaches`) but freed key visuals only through `elementIds`; an element such as `star-2` named by a key visual stayed fixed and the update was refused. `fixedInputOf` now uses `reachElementIds`; tested in `key-frames-update.test.ts`.
+- Noted, no change: commit becb25f does not build on its own (squash hides it).
+- Fix commit: `fix(story): review findings of building blocks (TT P4.fix)`.

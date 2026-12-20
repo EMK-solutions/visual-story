@@ -359,7 +359,7 @@ export type { KeyFramesRead } from './key-frames/read';
 export { keyFrameFaults } from './key-frames/checks';
 export { keyFramesSheet, SEEN_OPACITY } from './key-frames/sheet';
 export type { KeyFrameRow, KeyFramesSheet, KeyVisualUse } from './key-frames/sheet';
-export { BLOCK_GROUPS, buildingBlocks, elementBlockId, templateBlockId } from './key-frames/blocks';
+export { BLOCK_GROUPS, buildingBlocks, elementBlockId, insideOf, templateBlockId } from './key-frames/blocks';
 export type { BlockCopy, BlockGroup, BlockStill, BuildingBlock, ElementBlock, TemplateBlock } from './key-frames/blocks';
 export { assembleKeyFrames } from './key-frames/assemble';
 export type { KeyFramesAssembly } from './key-frames/assemble';

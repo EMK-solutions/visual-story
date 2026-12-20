@@ -3,6 +3,7 @@
 import { useId, useMemo } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import { NOTE_TARGET_LIMIT } from '@/lib/storyboard-doc';
+import { BlockLinks, LINK } from './BlockLinks';
 import { BlockNote } from './BlockNote';
 import type { BoardReview } from './board-review';
 import { scrollToFrame } from './block-links';
@@ -16,17 +17,6 @@ export interface BlockTileProps {
   /** Snapshot id to frame label ('1.2'). */
   labelOf: ReadonlyMap<string, string>;
   review?: BoardReview;
-}
-
-const LINK = 'rounded border border-slate-300 px-1.5 py-0.5 text-xs text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50';
-
-function Links({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-0.5">
-      <p className="text-xs text-slate-500">{title}</p>
-      <div className="flex flex-wrap gap-1">{children}</div>
-    </div>
-  );
 }
 
 /** One building block: its element or one copy drawn alone, its name and role, where it is used (each a link to its key frame), and a note. */
@@ -48,24 +38,24 @@ export function BlockTile({ project, item, labelOf, review }: BlockTileProps) {
       {block.kind === 'template' ? (
         <>
           <p className="text-xs text-slate-500">{item.copies.length === 1 ? '1 copy' : `${item.copies.length} copies`}</p>
-          <Links title="Used by">
+          <BlockLinks title="Used by">
             {item.copies.map((copy) => (
               <button key={copy.elementId} type="button" disabled={copy.frames.length === 0} onClick={() => scrollToFrame(copy.frames[0] ?? '')} className={LINK}>
                 {copy.name}
               </button>
             ))}
-          </Links>
+          </BlockLinks>
         </>
       ) : (
         <>
           {block.shows !== 'other' && <p className="text-xs text-slate-500">{block.shows === 'drawing' ? 'Drawing' : 'Icon'}</p>}
-          <Links title="In frames">
+          <BlockLinks title="In frames">
             {block.frames.map((id) => (
               <button key={id} type="button" onClick={() => scrollToFrame(id)} className={LINK}>
                 {labelOf.get(id) ?? id}
               </button>
             ))}
-          </Links>
+          </BlockLinks>
         </>
       )}
       {review && block.id.length <= NOTE_TARGET_LIMIT && <BlockNote block={block} labelOf={labelOf} review={review} nameId={nameId} />}

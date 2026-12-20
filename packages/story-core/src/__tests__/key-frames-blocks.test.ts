@@ -48,6 +48,7 @@ describe('buildingBlocks on the blocks fixture', () => {
       name: 'step',
       frames: ALL,
       reaches: ALL,
+      reachElementIds: ['brief', 'brief--number', 'brief--label', 'call', 'call--number', 'call--label', 'offer', 'offer--number', 'offer--label'],
       elementIds: ['brief', 'brief--number', 'brief--label', 'call', 'call--number', 'call--label', 'offer', 'offer--number', 'offer--label'],
       copies: [
         { elementId: 'brief', name: 'The brief step', role: 'Where every hire starts.', frames: ALL },
@@ -95,7 +96,7 @@ describe('buildingBlocks on the blocks fixture', () => {
       stateIn(copy, 'k1')['star-2'] = { x: 0, y: 0, width: 100, height: 100, opacity: 1 };
     });
     const blocks = buildingBlocks(KEY_FRAMES_BLOCKS_FIXTURE.answer, project);
-    expect(blockOf(blocks, 'element:star')).toMatchObject({ frames: ['k3'], reaches: ['k1', 'k3'] });
+    expect(blockOf(blocks, 'element:star')).toMatchObject({ frames: ['k3'], reaches: ['k1', 'k3'], reachElementIds: ['star', 'star-2'] });
     expect(blockOf(blocks, 'element:star-2')).toBeUndefined();
   });
 

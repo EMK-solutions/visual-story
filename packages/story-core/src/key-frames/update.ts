@@ -57,7 +57,7 @@ export function fixedInputOf(sheet: SheetPart, request: UpdateRequest): FixedInp
   const visualNotes = new Set(notesOf(request, 'key-visual'));
   const blockNotes = new Set(notesOf(request, 'block'));
   const notedBlocks = sheet.blocks.filter((block) => blockNotes.has(block.id));
-  const noted = new Set(notedBlocks.flatMap((block) => block.elementIds));
+  const noted = new Set(notedBlocks.flatMap((block) => block.reachElementIds));
   const freedByVisuals = new Set([...sheet.keyVisuals.filter((visual) => visualNotes.has(visual.id)).flatMap((visual) => visual.frames), ...notedBlocks.flatMap((block) => block.reaches)]);
   const approved = sheet.rows.map((row) => row.snapshotId).filter((id) => request.approved.includes(id));
   const isFree = (row: SheetPart['rows'][number]): boolean =>
