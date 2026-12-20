@@ -106,7 +106,7 @@ Steps:
 
 ### P1 — Drawing ink fix (bug)
 
-- Status: in review · Phase file: `P1-drawing-ink.md`
+- Status: done (PR #92, squash eff6528; design ended as "bare stage only", user decision after six review rounds) · Phase file: `P1-drawing-ink.md`
 - Delivery: own branch `fix/story-drawing-ink`, own worktree (independent of P0 and P2–P5), PR "fix(story): ink in drawings follows what they stand on (TT P1)"
 - Detail: ready · Review: opus · Implementer: sonnet
 - Blocking questions: none
@@ -146,7 +146,7 @@ Steps:
 
 ### P4 — Building blocks
 
-- Status: in progress · Phase file: `P4-building-blocks.md`
+- Status: done (PR #93, squash f071a215) · Phase file: `P4-building-blocks.md`
 - Delivery: branch `feat/story-templates-text-p4`, PR "feat(story): building blocks in the storyboard review (TT P4)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
@@ -207,3 +207,5 @@ none
 - 2026-12-20 P3: built (ffc634a, 79b4614, 97aec25, 37265d4); review round 1: 1 blocking (Compare counted the link) + nits, fixed in 1fbe48b; re-review clean; wording nits fixed; PR next.
 - 2026-12-20 P3: merged as PR #91 (squash commit a95800f). CI green.
 - 2026-12-20 P4: phase file written (2d1b6ea); user accepted its deviations (notes before panel, prefixed block ids, sheet carries blocks, drawings seen twice are recurring); implementation started.
+- 2026-12-20 P1: merged as PR #92 (squash eff6528). Design ended as "bare stage only": user decision after six review rounds (the contrast check judges only dark words directly on the bare Midnight stage; rare false flags on other shapes accepted).
+- 2026-12-20 P4: merged as PR #93 (squash f071a215) after merging origin/dev (P1) into the branch; AGENTS.md conflict resolved keeping both table rows. Check green; branch deleted.

@@ -1,6 +1,6 @@
 # P1 — Drawing ink fix (bug)
 
-Master plan: [master-plan.md](./master-plan.md) (lands with P0) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) (lands with P0) · Status: done
 
 ## Context
 
