@@ -359,6 +359,8 @@ export type { KeyFramesRead } from './key-frames/read';
 export { keyFrameFaults } from './key-frames/checks';
 export { keyFramesSheet, SEEN_OPACITY } from './key-frames/sheet';
 export type { KeyFrameRow, KeyFramesSheet, KeyVisualUse } from './key-frames/sheet';
+export { BLOCK_GROUPS, buildingBlocks, elementBlockId, templateBlockId } from './key-frames/blocks';
+export type { BlockCopy, BlockGroup, BlockStill, BuildingBlock, ElementBlock, TemplateBlock } from './key-frames/blocks';
 export { assembleKeyFrames } from './key-frames/assemble';
 export type { KeyFramesAssembly } from './key-frames/assemble';
 // `frameLabels` and `ChangeKind` are taken by frame-labels.ts and the variety report: the key-frame ones are exported under these names.
@@ -369,6 +371,7 @@ export type { NotAppliedNote, UpdateNote, UpdateNoteScope, UpdateRequest } from 
 export { withElementTones } from './key-frames/tones';
 export { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from './fixtures/key-frames';
 export type { KeyFramesFixture, KeyFramesUpdateFixture } from './fixtures/key-frames';
+export { KEY_FRAMES_BLOCKS_FIXTURE } from './fixtures/key-frames-blocks';
 
 // Frame areas (spec v3): a picture's areas, their roles and templates, checks (areas/)
 export { AREA_LIMITS, AREA_NAME, AREA_ROLES, ARRANGEMENTS, DIAGRAMS, DIAGRAM_LINES } from './areas/types';

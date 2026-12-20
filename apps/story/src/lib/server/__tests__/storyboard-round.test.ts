@@ -195,6 +195,7 @@ const visual = (id: string, frames: string[]): KeyVisualUse => ({ id, name: id, 
 const sheetOf = (rows: number, keyVisuals: KeyVisualUse[]): KeyFramesSheet => ({
   rows: Array.from({ length: rows }, (_, index) => row(index + 1)),
   keyVisuals,
+  blocks: [],
 });
 
 describe('chooseUpdateTargets', () => {
@@ -223,7 +224,7 @@ describe('chooseUpdateTargets', () => {
   });
 
   it('finds a segment among several of one frame', () => {
-    const sheet: KeyFramesSheet = { rows: [row(1), { ...row(2), segmentIds: ['s2', 's3'] }], keyVisuals: [] };
+    const sheet: KeyFramesSheet = { rows: [row(1), { ...row(2), segmentIds: ['s2', 's3'] }], keyVisuals: [], blocks: [] };
     expect(chooseUpdateTargets(sheet, 'v1', 3)).toMatchObject({ frameId: 'p2', approvedFrameId: 'p1' });
   });
 

@@ -7,6 +7,9 @@ import type { TransitionEase } from '../types';
  * into every key frame after the first: the words of the move, one sentence, the ids that stay.
  */
 
+/** An element is seen above this opacity (as `areas/move-timing.ts`); also what `compare.ts` counts as seen. */
+export const SEEN_OPACITY = 0.01;
+
 /** The move words of a hint. */
 export const HINT_MOVES = ['cut', 'fade', 'move', 'build', 'zoom-in', 'zoom-out', 'pan', 'count', 'morph', 'replace'] as const;
 export type HintMove = (typeof HINT_MOVES)[number];

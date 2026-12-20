@@ -57,10 +57,10 @@ const sheetSchema = z.object({
   keyVisuals: z.array(z.object({ id: z.string(), name: z.string(), role: z.string(), elementId: z.string(), frames: z.array(z.string()) })),
 });
 
-/** A loose read of a sheet (rows: snapshotId, sceneId, title, segmentIds, hint {moves, text, keeps} | null; keyVisuals: id, name, role, elementId, frames). Null when it does not read. */
+/** A loose read of a sheet (rows: snapshotId, sceneId, title, segmentIds, hint {moves, text, keeps} | null; keyVisuals: id, name, role, elementId, frames). Null when it does not read. Round sheets are stored without blocks and the report does not use them: `blocks` is `[]`. */
 export function sheetOf(value: unknown): KeyFramesSheet | null {
   const read = sheetSchema.safeParse(value);
-  return read.success ? read.data : null;
+  return read.success ? { ...read.data, blocks: [] } : null;
 }
 
 /** A fault of the fixed input: starts `Key frame "<id>" (<label>) is fixed (` or `Key visual "<id>" is fixed (`. */

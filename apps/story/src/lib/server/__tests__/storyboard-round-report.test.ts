@@ -187,7 +187,7 @@ describe('keyVisualRow', () => {
 describe('sheetOf', () => {
   it('reads a sheet and refuses what is not one', () => {
     const { sheet } = assembled();
-    expect(sheetOf(JSON.parse(JSON.stringify(sheet)))).toEqual(sheet);
+    expect(sheetOf(JSON.parse(JSON.stringify(sheet)))).toEqual({ ...sheet, blocks: [] });
     expect(sheetOf({ rows: 'no' })).toBeNull();
     expect(sheetOf(null)).toBeNull();
   });

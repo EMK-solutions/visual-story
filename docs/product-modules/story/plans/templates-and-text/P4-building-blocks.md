@@ -261,7 +261,7 @@ New files in `apps/story/src/components/create/`, one component each:
 
 ## Steps
 
-### [ ] P4.1 Engine: `buildingBlocks` and the sheet's blocks
+### [x] P4.1 Engine: `buildingBlocks` and the sheet's blocks
 
 - Files:
   - `packages/story-core/src/key-frames/types.ts` (change): `SEEN_OPACITY` moved here, same value and doc.

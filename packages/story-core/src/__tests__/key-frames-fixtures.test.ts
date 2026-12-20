@@ -69,3 +69,12 @@ describe('KEY_FRAMES_UPDATE_FIXTURE', () => {
     expect(split.notApplied.map((entry) => entry.note)).toEqual(['N2']);
   });
 });
+
+describe('KEY_FRAMES_BLOCKS_FIXTURE', () => {
+  it('assembles with no faults and has a block in each group', () => {
+    const { answer, segments } = storyCore.KEY_FRAMES_BLOCKS_FIXTURE;
+    const assembled = assembleKeyFrames(answer, segments, 'blocks');
+    expect(assembled.faults).toEqual([]);
+    expect([...new Set(assembled.sheet?.blocks.map((block) => block.group))]).toEqual(['templates', 'recurring', 'drawings']);
+  });
+});
