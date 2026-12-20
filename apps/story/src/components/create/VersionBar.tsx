@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { VERSION_MODE_LABELS } from './studio-steps';
+import { ContrastWarnings } from './ContrastWarnings';
 import { contrastWarnings, versionMeta } from './storyboard-view';
 
 export interface VersionBarProps {
@@ -15,21 +16,6 @@ export interface VersionBarProps {
   /** Makes the shown version current; throws the route's sentence. Absent: no *Restore*. */
   onRestore?: () => Promise<void>;
   children?: React.ReactNode;
-}
-
-/** A small disclosure of the words that show little in their colour: for review, nothing the model saw. */
-function ContrastWarnings({ warnings }: { warnings: readonly string[] }) {
-  if (warnings.length === 0) return null;
-  return (
-    <details className="text-xs text-amber-800">
-      <summary className="cursor-pointer">{warnings.length === 1 ? '1 contrast warning' : `${warnings.length} contrast warnings`}</summary>
-      <ul className="mt-1 list-disc pl-5">
-        {warnings.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-    </details>
-  );
 }
 
 const DATE = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });

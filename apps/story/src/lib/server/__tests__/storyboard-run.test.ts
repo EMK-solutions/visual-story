@@ -189,8 +189,8 @@ describe('contrast warnings of a drawing', () => {
     const elements = (parcel.answer.elements as Array<{ id: string }>).map((element) => (element.id === 'house' ? drawing : element));
     return JSON.stringify({ ...parcel.answer, elements });
   };
-  const keep = (answer: string) => {
-    const run = inlineRun({ theme: 'midnight' });
+  const keep = (answer: string, theme: 'midnight' | 'daylight' = 'midnight') => {
+    const run = inlineRun({ theme });
     const checked = checkStoryboardAnswer(run, answer);
     const project = checked.value?.project;
     if (!project) throw new Error('no project');
@@ -204,6 +204,18 @@ describe('contrast warnings of a drawing', () => {
     expect(checked.faults.filter((fault) => fault.includes('91%'))).toEqual([]);
     expect(version.input.run?.warnings).toEqual([expect.stringMatching(/^house: the words "91%" in tone:negative show at contrast \d\.\d\d on the stage$/)]);
     expect(generationInputSchema.safeParse(version.input).success).toBe(true);
+  });
+
+  it('keeps a warning on a light stage too: ochre on Sunset\'s cream is faint, every tone of Daylight shows', () => {
+    expect(keep(withWord('tone:warning'), 'daylight').version.input.run?.warnings).toBeUndefined();
+    const run = inlineRun({ theme: 'sunset' });
+    const checked = checkStoryboardAnswer(run, withWord('tone:warning'));
+    const project = checked.value?.project;
+    if (!project) throw new Error('no project');
+    const built = { value: { project, sheet: null }, round: 1, answer: '{}' };
+    const version = newVersionOf({ run, prompt: { system: 'S', user: 'U', version: 'abc123' }, built, attempts: [{ seconds: 1, answerChars: 1, faults: [] }], provider: 'openai', model: 'gpt-6.2-sol', isAgent: false, costUsd: 0.1, seconds: 3, at: NOW.toISOString() });
+    expect(checked.faults.filter((fault) => fault.includes('91%'))).toEqual([]);
+    expect(version.input.run?.warnings).toEqual([expect.stringMatching(/in tone:warning show at contrast 2\.\d\d on the stage$/)]);
   });
 
   it('keeps no warnings when every word shows', () => {

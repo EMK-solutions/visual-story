@@ -14,7 +14,7 @@ Branch `fix/story-drawing-ink`, worktree `../VisualStory-drawing-ink`, independe
 
 - `tone:ink` is the palette's ink again, and `surface` its paper: no code remaps a colour. They stay valid as old names, but the guide no longer teaches them for drawings.
 - Three new theme colours for a drawing, accepted wherever a drawing takes a `tone:<role>` (fills, strokes, gradient stops): `tone:light` (the theme's near-white: the palette's `surface`), `tone:dark` (its near-black: the palette's `ink`), `tone:stage` (the stage background, `DEFAULT_BACKGROUND` when the theme has none). `drawingToneColour` (`theme.ts`) resolves them for `DrawingFace` (prop `stage`) and for the check. Every preset has them, since each has a `surface` and an `ink`; no theme field was added.
-- Check (`drawing-contrast.ts`, part of `designFaults`; rewritten in P1.6): a WCAG ratio under 3 is a fault, but **only where the ground is sure**. Sure: an opaque (95% or more), untransformed rect, circle, ellipse, polygon or straight path of the same drawing that contains the word's anchor (exact containment), a plain hex or tone fill; or the bare stage: no shape of the drawing under the anchor and no other element of the key picture (a wider drawing, a plate, a card, the drawing's parent) under it. A tint under 60% of a shape, and a lane, a group or a panel whose fill is under 60%, count as the stage. Everything else is skipped: transforms, shapes 60 to 95% opaque, gradients, colours with alpha, curves and arcs whose box holds the word, another element beneath. Every tone is resolved, `tone:ink` too. One fault line per drawing, listing its words once.
+- Check (`drawing-contrast.ts`, `drawing-cover.ts`, part of `designFaults`; rewritten in P1.6 and P1.8): a WCAG ratio under 3 is a fault, but **only where the ground is sure**, and the ground is computed, not guessed. Behind the drawing: the bare stage, or one flat tint of it exactly as Stage draws it (a lane `rgba(148,163,184,.16)`, a group `color-mix(tone 22%, transparent)`, a plate or panel `look.fill` at its strength, all alpha-blended in sRGB over the stage). Then the shapes of the drawing under the word are laid over it in drawn order, each blended at its opacity times its fill-opacity (groups' included): the result is the colour the word stands on, and a word that is itself translucent is blended too. Not sure, so skipped: paper, a chip, another drawing or an icon behind the drawing, two tints; a transform; a gradient or alpha-hex colour; any curve or arc (the word is skipped inside the path's box widened by its size and twice its largest arc radius), the rounded corners of a rect, a path that cannot be read; a word with a stroke; a word outside the frame. Circles, ellipses, polygons, polylines and straight paths are exact (nonzero winding, the SVG default). Every tone is resolved, `tone:ink` too. One fault line per drawing, listing its words once.
 - A word in one of the theme's meaning tones (`primary` to `negative`) is never a fault: `drawingContrast(project)` returns `{ faults, warnings }`, and the warnings are kept with the version (`input.run.warnings`) and shown in the version bar as a "N contrast warnings" disclosure. The model never sees them.
 - The studio checks an answer before its theme is applied, so the run's theme goes into the check (`FreeStoryOptions.theme`, set by `storyboard-run.ts` and `storyboard-update.ts`): a Daylight run is judged on its light stage.
 - The guides (`mixed/v3/core.md`, `mixed/l0/core.md`, `gallery/free-scene-guide.md`, and `guide-theme.ts` for a chosen theme) teach the model the three colours and tell it to choose words that show on what is behind them: on a colour `tone:light` or `tone:dark`, whichever shows on it; for a chosen theme, the one that shows on that theme's stage.
@@ -56,10 +56,18 @@ Branch `fix/story-drawing-ink`, worktree `../VisualStory-drawing-ink`, independe
 - Acceptance: tests pass; the stored storyboards keep their true faults (dark words straight on the stage or on a tint under 60%) and the gallery's light boards give none.
 - Parallel: no
 
+
+
 ### [x] P1.7 Guides name what shows, not a stage they may not have
 - Files: the three guides, `guide-theme.ts`
 - Tests: `guide-theme.test.ts`
 - Acceptance: tests pass; `pnpm check` passes.
+- Parallel: no
+
+### [x] P1.8 The check skips grounds it cannot outline and blends tints
+- Files: `drawing-cover.ts` (new: what a shape covers; `in`, `out` or `maybe`), `drawing-contrast.ts` (blending of shapes, group opacity, Stage's tints behind the drawing), `ContrastWarnings.tsx` (new)
+- Tests: `drawing-contrast.test.ts` (pie slice, `S`/`T` curves, relative arc, rounded corners, polyline, nonzero rule, stroke, outside the frame, blended tints, plate and group tints), `storyboard-run.test.ts` (a light stage)
+- Acceptance: tests pass; `pnpm check` passes; the stored storyboards keep their true faults (tone:ink on 15% tints, on a 13% neutral rect).
 - Parallel: no
 
 ## Risks and edge cases
@@ -77,3 +85,4 @@ Branch `fix/story-drawing-ink`, worktree `../VisualStory-drawing-ink`, independe
 
 - Round 1: the first reviewer found that `tone:ink` repainted what the model chose (the warehouse doors turned near-white) and that the check was run before the theme was applied. Fixed in P1.4 and P1.5.
 - Round 2: words in a drawing on another element (a light board, a plate, a card) were judged against the stage; ground the check could not read (transforms, translucent fills, arcs, the inside of an ellipse's box) fell back to the stage; the guide's "warning badge" example failed the check in four themes, and "on the dark stage" named a stage that light themes do not have. Fixed in P1.6 and P1.7.
+- Round 3: a curved path's box was too small (a large arc reaches twice its radius; `S`/`T` imply control points), a filled `polyline` was ignored, and `fill-opacity` and `opacity` of a group were not inherited; tints were treated as the stage instead of being blended. Fixed in P1.8: what cannot be outlined exactly is skipped, and what can be computed (tints, translucent shapes, translucent words) is blended and judged.
