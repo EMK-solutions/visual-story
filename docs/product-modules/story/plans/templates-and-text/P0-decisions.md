@@ -1,6 +1,6 @@
 # P0 — Decisions and docs
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -24,7 +24,7 @@ Records the decisions of the TT plan before any code: what a label is, `lineHeig
 - Acceptance: the ADR follows the format of `adr-010-key-frames-first.md`; links resolve.
 - Parallel: no
 
-### [ ] P0.2 Product docs and roadmap
+### [x] P0.2 Product docs and roadmap
 - Files: `docs/product-modules/story/text-and-fonts.md`: a section *Labels* (definition, `lines`, shrink, several labels in a card), `lineHeight` (keywords table, legacy rule; status ToDo until P2), `fit` (ToDo until P3). `docs/product-modules/story/element-library.md`: templates (link to copies; ToDo P3) and variants (ToDo P5). `docs/product-modules/story/roadmap.md`: frame 1.1 centring (a row centred in its visible area, not the frame); labels that grow with their words; built-in transitions between template copies, based on variants (travelling border and other candidates, to be defined); template copies as clickable menu items in slide mode (builds on `MenuChoice`); measure whether dropping `keyVisuals` from the guide costs anything. `AGENTS.md` feature map: add the plan folder and ADR-011 to the *Story element library* row.
 - Acceptance: `pnpm check` passes (docs only, lint of md if any).
 - Parallel: no
