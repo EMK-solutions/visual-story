@@ -91,6 +91,7 @@ In a picture with areas, `slots` and the other arrangements are entries of `cont
 - Every snapshot is a **key frame**: a picture the viewer stops on, shown by its beat. Write `"kind": "key"` or no `kind`.
 - Each has an `id`, a short `title`, `states`, an optional `camera`, and, after the first, its `hint`.
 - `states` holds what you set per element: a box (free pictures, or one that wins over areas), `opacity`, `draw` (a drawing, line or path: how much is drawn), `value` (a figure), `counting: true` (a figure counts to its `value` while its line is spoken: from 0, or from `countFrom`), `typing: true` (a text is typed).
+- `variants`: the look this frame picks for some elements, `{ "<element id>": "<variant>" }` ([Variants](#variants-one-look-per-picture)). A change of look needs no word of its own in the hint.
 - No interim snapshots and no `via`: the moves between frames are made by code from the hints.
 
 ## A worked example

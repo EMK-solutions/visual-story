@@ -170,6 +170,7 @@ In a picture with areas, `reveal` is the word `"one by one"`, and `slots` and th
 - Every snapshot has an `id`, a short `title` and a `kind`.
 - **A key snapshot** is a picture the viewer stops on, with its beat. **An interim snapshot** (`"kind": "interim"`) has no beat; a move passes through it (`via`).
 - `states` holds what you set per element: a box (free pictures, or one that wins over areas), `opacity`, `draw` (a drawing, line or path: how much is drawn), `value` (a figure), `counting: true` (a figure counts to its `value` while its line is spoken: from 0, or from `countFrom`), `typing: true` (a text is typed).
+- `variants`: the look this picture picks for some elements, `{ "<element id>": "<variant>" }`: [Variants](#variants-one-look-per-picture).
 
 ## Building blocks
 
@@ -349,12 +350,39 @@ The labels of copies of one template take one size: when one copy's words need a
     { "id": "team", "use": "step", "with": { "number": "04", "name": "Team session" } } ] }
 ```
 
+#### Variants: one look per picture
+
+An element can look different in some pictures: the step being spoken has a bold edge, a finished step a quiet fill. Write each such look once, as a variant on the template (or on the element), and let each picture pick it:
+
+```json
+{ "templates": { "step": { "tone": "primary",
+    "variants": {
+      "active": { "look": { "border": { "width": 8, "tone": "accent" }, "shadow": "strong" } },
+      "done": { "look": { "fill": { "tone": "neutral", "strength": 0.35 } } } },
+    "content": { "kind": "panel", "type": "card", "width": 320, "height": 210, "paper": "dark", "children": [
+      { "id": "number", "variants": { "active": { "tone": "accent" } }, "content": { "kind": "text", "text": "{{number}}", "style": "caption", "align": "center" }, "box": { "x": 20, "y": 20, "width": 280, "height": 60 } },
+      { "id": "name", "content": { "kind": "text", "text": "{{name}}", "style": "title", "align": "center", "lines": 2, "fit": "same" }, "box": { "x": 20, "y": 90, "width": 280, "height": 100 } } ] } } },
+  "elements": [
+    { "id": "brief", "use": "step", "with": { "number": "01", "name": "Role brief" } },
+    { "id": "call", "use": "step", "with": { "number": "02", "name": "Manager call" } } ],
+  "snapshots": [
+    { "id": "p3", "title": "The call", "kind": "key", "areas": { "template": "main" },
+      "contents": { "main": { "arrange": "row", "ids": ["brief", "call"] } },
+      "variants": { "brief": "done", "call": "active" } } ] }
+```
+
+- A variant changes only `look` (`border`, `fill`, `corners`, `shadow`) and `tone`: never words, size, place or the weight of letters. Lines have none.
+- `"variants"` on a picture: `{ "<element id>": "<variant>" }`. Naming a copy gives the variant to the copy and to each of its parts that has one of that name (`number` above). An element a picture does not name has its own look: name it in every picture that shows the variant.
+- The move between two pictures changes the look smoothly: colours blend, edges and fills grow or fade.
+- Mark one of several copies (the step being spoken, the chosen option, a finished task) with a variant, not with an element laid over it: an overlay does not move with its card.
+- A picture that names an element it does not show, or a variant the element does not have, is a fault.
+
 ### Looks
 
 `"look": { "surface": "raised" | "flat" | "glow" | "outline" | "none", "weight": "regular" | "bold", "lineWidth": 4 to 30, "corners": 0 to 120, "shadow": "none" | "soft" | "strong", "border": { "width": 0 to 16, "tone": "…" }, "fill": { "tone": "…", "strength": 0 to 1 } }`.
 
 - `surface` is the paper of a figure or a light panel (`glow`: a halo for the one thing that matters; `none`: no paper). `weight` is for a text, `lineWidth` for a line or path.
-- `corners`, `shadow`, `border` and `fill` change the paper of a panel or a figure, and a shape. With a strong `fill`, use `"paper": "dark"` or light words. There is one font.
+- `corners`, `shadow`, `border` and `fill` change the paper of a panel or a figure, and a shape. With a strong `fill`, use `"paper": "dark"` or light words. There is one font. A look that changes from picture to picture is a variant: [Variants](#variants-one-look-per-picture).
 
 ### Your own icons
 

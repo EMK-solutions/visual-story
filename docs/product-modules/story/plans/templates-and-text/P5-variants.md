@@ -483,7 +483,7 @@ In `apps/story/mixed/v3/key-frames.md`, `## Snapshots`: after the `states` bulle
 - Acceptance: `pnpm check` green. Commit `feat(story): the stage draws the look a picture picks (TT P5.3)`. The visual check of this step is the hand check of P5.4 (before the PR).
 - Parallel: no
 
-### [ ] P5.4 Guide, docs and the hand check
+### [x] P5.4 Guide, docs and the hand check
 
 - Files:
   - `apps/story/mixed/v3/core.md` (change): the three edits of Design, *Guide text*.

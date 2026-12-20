@@ -130,6 +130,26 @@ describe('the v3 guide', () => {
     for (const element of elements) expect(unknownKeys(element, ELEMENT_FIELDS), `element "${String(element.id)}"`).toEqual([]);
   });
 
+  it('teaches variants with an example that assembles (TT P5.4)', async () => {
+    const fence = (await parsedFences()).filter(isRecord).find((each) => isRecord(each.templates) && isRecord(each.templates.step) && isRecord(each.templates.step.variants));
+    if (fence === undefined) throw new Error('No example of variants in the guide.');
+    const answer = {
+      title: 'Variants',
+      templates: fence.templates,
+      elements: fence.elements,
+      snapshots: fence.snapshots,
+      transitions: [],
+      scenes: [{ id: 'one', title: 'One', beats: [{ id: 'b1', snapshotId: 'p3', speechSegmentId: 's1' }] }],
+    };
+    const { project, faults } = assembleFreeStory(answer, [{ id: 's1', text: 'The call comes after the brief.' }], 'variants');
+    expect(faults).toEqual([]);
+    const states = project?.story.snapshots.find((snapshot) => snapshot.id === 'p3')?.states ?? {};
+    expect(states.brief?.look?.variant).toBe('done');
+    expect(states.call?.look?.variant).toBe('active');
+    expect(states['call--number']?.look).toEqual({ variant: 'active', tone: 'accent' });
+    for (const id of ['brief--number', 'brief--name', 'call--name']) expect(states[id]?.look, id).toBeUndefined();
+  });
+
   it('names only templates and diagrams the engine has', async () => {
     const text = await guide();
     const templates = tableNames(text, 'Template');
