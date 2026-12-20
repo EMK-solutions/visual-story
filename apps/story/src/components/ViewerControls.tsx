@@ -13,13 +13,12 @@ interface ViewerControlsProps {
   onPlayOrPause: () => void;
   onForward: () => void;
   onRestart: () => void;
-  onSeek: (seconds: number) => void;
   onCaptionsChange: (hasCaptions: boolean) => void;
   /** More switches, at the end of the row. */
   children?: ReactNode;
 }
 
-/** The row of controls below the storyline strip. */
+/** The row of controls below the storyline strip and its time slider. */
 export function ViewerControls({
   timeSeconds,
   durationSeconds,
@@ -32,7 +31,6 @@ export function ViewerControls({
   onPlayOrPause,
   onForward,
   onRestart,
-  onSeek,
   onCaptionsChange,
   children,
 }: ViewerControlsProps) {
@@ -72,17 +70,6 @@ export function ViewerControls({
       >
         Restart
       </button>
-      <input
-        aria-label="Time"
-        type="range"
-        min={0}
-        max={durationSeconds}
-        step={0.01}
-        value={timeSeconds}
-        disabled={isWaiting}
-        onChange={(event) => onSeek(Number(event.target.value))}
-        className="min-w-48 flex-1"
-      />
       <span data-testid="time" className="tabular-nums text-sm">
         {timeSeconds.toFixed(1)}s / {durationSeconds.toFixed(1)}s
       </span>
