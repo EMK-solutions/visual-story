@@ -1,4 +1,4 @@
-import type { Element, ElementState } from '../types';
+import type { Element, ElementState, LineHeightKeyword } from '../types';
 import type { Box, Size } from '../verbs/arrange';
 import type { Measuring } from '../measure';
 import { bodyHeight, oneLineNeed } from '../text-lines';
@@ -67,6 +67,13 @@ export interface AxisPlan {
 }
 
 /** A panel as it is sized in one picture: its type in that picture (D7), its axes after `sizing`, its units and the units its words ask for (D5). */
+/** A body of a panel, in the panel's units: its words, its box and the line height they are set with. */
+export interface PanelBody {
+  text: string;
+  box: Box;
+  lineHeight?: LineHeightKeyword;
+}
+
 export interface PanelPlan {
   type: PanelType;
   width: AxisPlan;
@@ -78,7 +85,7 @@ export interface PanelPlan {
    * The direct `body` children of a panel that grows on height, in its units, while its height is not yet decided (D5):
    * the first key picture that places it decides (TM P8.fix, X2), and the plans of the other pictures carry that height without them.
    */
-  bodies?: ReadonlyArray<{ text: string; box: Box }>;
+  bodies?: ReadonlyArray<PanelBody>;
 }
 export type PanelPlans = ReadonlyMap<string, PanelPlan>;
 
@@ -133,11 +140,11 @@ export function huggedWidth(id: string, units: Size, words: PanelWords): number 
 }
 
 /** The direct `body` children of panel `id`, in its units. */
-function bodiesOf(id: string, units: Size, words: PanelWords): Array<{ text: string; box: Box }> {
+function bodiesOf(id: string, units: Size, words: PanelWords): PanelBody[] {
   return words.elements.flatMap((child) => {
     const place = words.places.get(child.id);
     const { content } = child;
-    return child.parentId === id && place !== undefined && content.kind === 'text' && content.style === 'body' ? [{ text: content.text, box: inUnits(place, units) }] : [];
+    return child.parentId === id && place !== undefined && content.kind === 'text' && content.style === 'body' ? [{ text: content.text, box: inUnits(place, units), ...(content.lineHeight ? { lineHeight: content.lineHeight } : {}) }] : [];
   });
 }
 
@@ -156,14 +163,14 @@ export function withWords(plan: PanelPlan, id: string, words: PanelWords | undef
  * paper), its letters 30 px whatever the scale, so it needs `bodyHeight / s0` units; a body whose span gains `g` > 0 of the
  * extra height asks for `units.height + (need − height) / g`. At least `units.height`.
  */
-export function huggedHeight(plan: PanelPlan, bodies: ReadonlyArray<{ text: string; box: Box }>, paperWidth: number, s0: number, measuring: Measuring): number {
+export function huggedHeight(plan: PanelPlan, bodies: ReadonlyArray<PanelBody>, paperWidth: number, s0: number, measuring: Measuring): number {
   const { units } = plan;
   let height = units.height;
-  for (const { text, box } of bodies) {
+  for (const { text, box, lineHeight } of bodies) {
     const gain = spanGain(box.y, box.y + box.height, units.height);
     if (gain <= 0) continue;
     const worldWidth = box.width * s0 + spanGain(box.x, box.x + box.width, units.width) * (paperWidth - units.width * s0);
-    const need = bodyHeight(measuring, text, worldWidth) / s0;
+    const need = bodyHeight(measuring, text, worldWidth, lineHeight) / s0;
     height = Math.max(height, units.height + (need - box.height) / gain);
   }
   return height;

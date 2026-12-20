@@ -32,9 +32,9 @@ const MEASURE = 1000;
 export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: number, level: 1 | 2 | 3 = 1, isTitleCard = false, measuring: Measuring = ESTIMATE_MEASURING): Box | null {
   const { content } = element;
   if (content.kind !== 'text') return null;
-  if (content.style === 'body') return centredBody(area, bodyHeight(measuring, content.text, area.width));
+  if (content.style === 'body') return centredBody(area, bodyHeight(measuring, content.text, area.width, content.lineHeight));
   const lines = content.lines === 2 ? 2 : 1;
-  const measured = measuredSize(measuring, content.text, textKindOf(content), MEASURE, lines, element.look?.weight);
+  const measured = measuredSize(measuring, content.text, textKindOf(content), MEASURE, lines, element.look?.weight, undefined, content.lineHeight);
   const boxPerLine = measured.height / MEASURE;
   const widthPerLine = measured.width / MEASURE;
   const roleLine = (isTitleCard ? TITLE_CARD_LINE : textHeightOf(role, level)) * unit;

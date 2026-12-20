@@ -360,7 +360,7 @@ function startingAtLeft(draft: StoryDraft, id: string, box: ElementState): Eleme
   const own = requireElement(draft, id).content;
   const { content } = own.kind === 'card' && own.variant === 'text' && own.titleId ? requireElement(draft, own.titleId) : { content: own };
   if (content.kind !== 'text') return box;
-  const widthOf = (line: string): number => lineEms(line) * textFont(box.height, content.lines);
+  const widthOf = (line: string): number => lineEms(line) * textFont(box.height, content.lines, content.lineHeight);
   const words = Math.max(...(content.lines === 2 ? splitLines(content.text, widthOf) : [content.text]).map(widthOf));
   return { ...box, x: box.x - Math.max(0, box.width - words) / 2 };
 }

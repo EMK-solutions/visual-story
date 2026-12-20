@@ -93,7 +93,7 @@ function proportions(element: Element, elements: readonly Element[], sizes: Know
 /** An element that does not fill its cell: a body takes the cell's width and its wrapped height with a real measurer (TM P6.1); the rest keep their proportions. */
 function placedIn(cell: Box, element: Element, elements: readonly Element[], sizes: KnownSizes, measuring: Measuring, align: ArrangeSpec['align']): Box {
   const { content } = element;
-  if (content.kind === 'text' && content.style === 'body' && hasContentHeights(measuring)) return bodyBox(cell, bodyHeight(measuring, content.text, cell.width), align);
+  if (content.kind === 'text' && content.style === 'body' && hasContentHeights(measuring)) return bodyBox(cell, bodyHeight(measuring, content.text, cell.width, content.lineHeight), align);
   return fitted(cell, proportions(element, elements, sizes, measuring), align);
 }
 

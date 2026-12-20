@@ -59,7 +59,7 @@ function wordsOf({ story: { elements }, frame }: Project, { states, camera }: Sn
 
 /** The type size of its words, or what it goes by. Undefined without words. */
 function fontOf(content: SlotContent, { height }: ElementState): number | undefined {
-  if (content.kind === 'text') return textFont(height, content.lines);
+  if (content.kind === 'text') return textFont(height, content.lines, content.lineHeight);
   if (content.kind === 'chip') return height;
   // The number and its caption keep their shares of the box.
   return content.kind === 'stat' ? height / statHeight(content) : undefined;

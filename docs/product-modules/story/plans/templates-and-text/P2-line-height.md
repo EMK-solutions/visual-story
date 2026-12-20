@@ -251,7 +251,7 @@ It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lin
 - Acceptance: story-core `test` green with existing cases unchanged; `pnpm check` green; estimate golden unchanged.
 - Parallel: yes (after P2.2; disjoint from P2.4 and P2.5)
 
-### [ ] P2.4 Layout: boxes the engine sizes keep the letters
+### [x] P2.4 Layout: boxes the engine sizes keep the letters
 
 - Files (all in `packages/story-core/src/`, change; each passes the content's keyword as the Design list says):
   - `verbs/children.ts`: `boxLines(content)` returns `twoLineBox(content.lineHeight)` for a two-line text; `textNaturalSize` passes `content.lineHeight` to `measuredStatement` (new last parameter `lineHeight?: LineHeightKeyword`) and to `measuredSize` (after `{ fixed: base.width }`); its body branch passes it to `bodyHeight`; `childTextSize` passes `content.lineHeight` (with `undefined` for `estimate`). `textSize`, `groupWidthFor`, `groupCell` unchanged.
