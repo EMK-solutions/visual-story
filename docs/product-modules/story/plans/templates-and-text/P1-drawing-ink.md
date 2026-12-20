@@ -29,7 +29,7 @@ Branch `fix/story-drawing-ink`, worktree `../VisualStory-drawing-ink`, independe
 - Acceptance: tests pass.
 - Parallel: no
 
-### [ ] P1.3 Guide line and docs
+### [x] P1.3 Guide line and docs
 - Files: `apps/story/mixed/v3/key-frames.md` and `apps/story/mixed/v3/core.md` where drawing colours (`tone:<role>`) are described: one line, "`tone:ink` is the colour of words where the drawing stands (light on a dark stage, dark on light paper); use it for words in a drawing". Update tests that pin the guide's text or version if any fail. `docs/product-modules/story/` doc of drawings (ADR-007 section in `visual-standard.md` or wherever `tone:` colours of drawings are documented): the same rule. `AGENTS.md` feature map if a new file was added.
 - Acceptance: `pnpm check` passes.
 - Parallel: no

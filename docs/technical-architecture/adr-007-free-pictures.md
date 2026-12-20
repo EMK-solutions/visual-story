@@ -23,6 +23,7 @@ The free versions are still limited by the parts the engine can draw. Text is on
    - **Checking:** the tree is checked with Zod when a project is loaded. Anything not on the list makes the project invalid; nothing is dropped silently.
    - **Rendering:** with `React.createElement`, never as HTML. Gradient ids get the element's id as a prefix, so two drawings can't clash.
    - **Motion:** the drawing moves and scales with its box like any element. Its state `draw` (0 to 1) brings its top-level parts in one after another: lines draw themselves, and fills fade in.
+   - **Words:** `tone:ink` in a drawing is the colour of words where the drawing stands (light on a dark stage, dark on light paper). A check (`drawingContrastFaults`, among the design faults) names words whose colour hardly shows on the stage, and goes back to the model.
 3. **Richer looks for the parts we have:**
    - card surfaces (shadow, soft glow, outline);
    - a number without its card;
