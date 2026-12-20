@@ -148,6 +148,18 @@ In a script, `icon-label` and `detail` elements compile to cards (`icon-left`, a
 | `map`, `map-region`, `legend` | A map with regions that light up or show a value; a region that opens into its own map or becomes the legend in a corner; a map that tips back, with regions that rise out of it | `Done` (MP1, MP3, MP4) |
 | `marker` | An office or site on a map | `Done` (MP2) |
 
+## Templates and variants
+
+Decided in [ADR-011](../../technical-architecture/adr-011-templates-variants-text-fit.md).
+
+### Copies of a template — `ToDo` (TT P3)
+
+A copy of a template keeps `template: { id, part? }` after expansion, so the engine knows which elements are copies of one thing. Labels of copies fit alike (`fit: "same"`, see [Text and fonts](./text-and-fonts.md#fit--todo-tt-p3)).
+
+### Variants — `ToDo` (TT P5)
+
+A template or element names variants, each a set of overrides of `look` and `tone` only (border, fill, corners, shadow). A snapshot picks one per element; elements not named keep their base look. The engine moves between looks, like switching a CSS class. Built-in transitions between copies and copies as slide-mode menu items build on this: see the [roadmap](./roadmap.md).
+
 ## Custom widgets
 
 For visuals that are drawn as a whole (a chart, a gauge, "a growing number of items", a grid of dots), use `content: { kind: 'widget', type, props }`:
