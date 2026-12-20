@@ -169,6 +169,10 @@ export const elementSchema = z.object({
   anchor: z.enum(['world', 'view']).optional(),
 });
 
+/** The link of a stored element to its template (`TemplateLink`); written by `expandTemplates`, never by a model, so not in `elementSchema`. */
+const templateLink = z.object({ id, part: id.optional() }).strict();
+const storedElementSchema = elementSchema.extend({ template: templateLink.optional() });
+
 const align = z.enum(['start', 'center', 'end', 'stretch']);
 const track = z.union([finite, z.object({ fr: finite })]);
 
@@ -259,7 +263,7 @@ const transition = z.object({
 
 const story = z.object({
   id,
-  elements: z.array(elementSchema),
+  elements: z.array(storedElementSchema),
   snapshots: z.array(snapshot),
   sceneIds: z.array(id),
   scenes: z.record(z.string(), scene),

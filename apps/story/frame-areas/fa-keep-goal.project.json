@@ -14,7 +14,10 @@
           "kind": "group"
         },
         "tone": "positive",
-        "anchor": "view"
+        "anchor": "view",
+        "template": {
+          "id": "goal"
+        }
       },
       {
         "id": "goal--icon",
@@ -23,7 +26,11 @@
           "icon": "lucide:trees",
           "shape": "rounded"
         },
-        "parentId": "goal"
+        "parentId": "goal",
+        "template": {
+          "id": "goal",
+          "part": "icon"
+        }
       },
       {
         "id": "goal--name",
@@ -33,7 +40,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "goal"
+        "parentId": "goal",
+        "template": {
+          "id": "goal",
+          "part": "name"
+        }
       },
       {
         "id": "sources-title",
@@ -50,7 +61,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "source"
+        }
       },
       {
         "id": "schools--icon",
@@ -59,7 +73,11 @@
           "icon": "lucide:school",
           "shape": "rounded"
         },
-        "parentId": "schools"
+        "parentId": "schools",
+        "template": {
+          "id": "source",
+          "part": "icon"
+        }
       },
       {
         "id": "schools--name",
@@ -69,14 +87,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "schools"
+        "parentId": "schools",
+        "template": {
+          "id": "source",
+          "part": "name"
+        }
       },
       {
         "id": "companies",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "source"
+        }
       },
       {
         "id": "companies--icon",
@@ -85,7 +110,11 @@
           "icon": "lucide:building-2",
           "shape": "rounded"
         },
-        "parentId": "companies"
+        "parentId": "companies",
+        "template": {
+          "id": "source",
+          "part": "icon"
+        }
       },
       {
         "id": "companies--name",
@@ -95,14 +124,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "companies"
+        "parentId": "companies",
+        "template": {
+          "id": "source",
+          "part": "name"
+        }
       },
       {
         "id": "donors",
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "source"
+        }
       },
       {
         "id": "donors--icon",
@@ -111,7 +147,11 @@
           "icon": "lucide:heart-handshake",
           "shape": "rounded"
         },
-        "parentId": "donors"
+        "parentId": "donors",
+        "template": {
+          "id": "source",
+          "part": "icon"
+        }
       },
       {
         "id": "donors--name",
@@ -121,7 +161,11 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "donors"
+        "parentId": "donors",
+        "template": {
+          "id": "source",
+          "part": "name"
+        }
       }
     ],
     "snapshots": [

@@ -201,7 +201,7 @@ The heading `#### Labels of copies` must be the only heading of that name in `co
 - Acceptance: `pnpm check` green with no test edited; `types.ts` under 600 lines; `git diff --stat` shows only the two source files and `AGENTS.md`. Commit `refactor(story): element content types in their own file (TT P3.1)`.
 - Parallel: no
 
-### [ ] P3.2 Copies keep their template
+### [x] P3.2 Copies keep their template
 
 - Files:
   - `packages/story-core/src/types.ts` (change): `TemplateLink`, `Element.template` (Design).

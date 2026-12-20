@@ -152,9 +152,20 @@ In a script, `icon-label` and `detail` elements compile to cards (`icon-left`, a
 
 Decided in [ADR-011](../../technical-architecture/adr-011-templates-variants-text-fit.md).
 
-### Copies of a template — `ToDo` (TT P3)
+### Copies of a template — `Done` (TT P3)
 
-A copy of a template keeps `template: { id, part? }` after expansion, so the engine knows which elements are copies of one thing. Labels of copies fit alike (`fit: "same"`, see [Text and fonts](./text-and-fonts.md#fit--todo-tt-p3)).
+A copy of a template keeps `template: { id, part? }` (`TemplateLink`) after expansion, so the engine knows which elements are copies of one thing. Labels of copies fit alike (`fit: "same"`, see [Text and fonts](./text-and-fonts.md#fit--todo-tt-p3)).
+
+The rules of the link (`expandTemplates`, `free/templates.ts`):
+
+1. The copy, the element that writes `use`, gets `{ id: <template name> }`.
+2. Every element inside the copy whose id the template defines gets `{ id: <template name>, part: <its id in the template> }`, at any depth of the children. An element given whole through a slot (in `with`) gets none.
+3. The ready-made children of a preset panel inherit its link: on the copy `{ id, part: "title" }`; on a part `head` of the copy `{ id, part: "head--title" }`. So `part` is always the element's id with the copy's id and `--` taken off.
+4. The innermost template wins: a template child that uses another template is a copy of that one (its place in the outer copy stays readable through `parentId`); a template whose root uses another template makes copies of the inner one.
+5. A `template` a model writes on any element is removed before expansion: the link is the engine's alone.
+6. Inline cards and lists and the versions of a text get no link of their own.
+
+`templateCopyId(element)` gives the id of the copy an element belongs to: its own id for a copy, its id less `--<part>` for a part, nothing without a link. The link is kept through assembly and in stored projects (`validateProject` accepts it on stored elements; the script agent's schema does not show it). The templates themselves (their slots, their variants) are not stored in the project.
 
 ### Variants — `ToDo` (TT P5)
 

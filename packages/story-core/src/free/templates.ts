@@ -9,8 +9,11 @@
  * words is replaced by the value's text. Ids inside a template are prefixed with the element's id
  * (`login--name`), and so are the references to them, so every copy has ids of its own. What the
  * element writes beside `use` (its tone, look) wins over the template. Templates may be used inside
- * a panel's children and may use other templates.
+ * a panel's children and may use other templates. Each copy and each element inside it keeps
+ * `template` (`TemplateLink`): the template's name, and its place in it.
  */
+
+import type { TemplateLink } from '../types';
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -55,6 +58,30 @@ function filled(value: unknown, values: Json, rename: (id: string) => string, mi
   return value;
 }
 
+/** Whether a record is an element: an id and a content or a use. */
+const isElementRecord = (value: Json): boolean => typeof value.id === 'string' && (value.content !== undefined || value.use !== undefined);
+
+/** A value with `template` removed from every element in it, deep: the link is the engine's alone (rule 5 of the link). */
+function withoutWrittenLinks(value: unknown, isRoot = false): unknown {
+  if (Array.isArray(value)) return value.map((item) => withoutWrittenLinks(item));
+  if (!isRecord(value)) return value;
+  const strip = isRoot || isElementRecord(value);
+  return Object.fromEntries(Object.entries(value).filter(([name]) => !(strip && name === 'template')).map(([name, item]) => [name, withoutWrittenLinks(item)]));
+}
+
+/** A copy whose elements made from the template (ids `<copy>--<part>`, `part` defined by it) carry their link, deep through `content.children`. */
+function linked(value: Json, id: string, name: string, own: ReadonlySet<string>): Json {
+  const content = isRecord(value.content) ? value.content : undefined;
+  if (!content || !Array.isArray(content.children)) return value;
+  const children = content.children.map((child) => {
+    if (!isRecord(child)) return child;
+    const inner = linked(child, id, name, own);
+    const part = typeof child.id === 'string' && child.id.startsWith(`${id}--`) ? child.id.slice(id.length + 2) : undefined;
+    return part !== undefined && own.has(part) ? { ...inner, template: { id: name, part } } : inner;
+  });
+  return { ...value, content: { ...content, children } };
+}
+
 /** Removes keys whose value is undefined (an optional slot left out), deep. */
 function pruned(value: unknown): unknown {
   if (Array.isArray(value)) return value.filter((item) => item !== undefined).map(pruned);
@@ -73,11 +100,11 @@ function instance(element: Json, templates: Json, faults: string[], depth: numbe
   const own = definedIds(template);
   const values = isRecord(element.with) ? element.with : {};
   const missing = new Set<string>();
-  const copy = pruned(filled(template, values, (ref) => (own.has(ref) ? `${id}--${ref}` : ref), missing)) as Json;
+  const copy = linked(pruned(filled(template, values, (ref) => (own.has(ref) ? `${id}--${ref}` : ref), missing)) as Json, id, name, own);
   const { use: _use, with: _with, ...rest } = element;
   const look = isRecord(copy.look) || isRecord(rest.look) ? { look: { ...(isRecord(copy.look) ? copy.look : {}), ...(isRecord(rest.look) ? rest.look : {}) } } : {};
   if (missing.size > 0) faults.push(`Element "${id}" leaves slots of the template "${name}" empty: ${[...missing].join(', ')}. Give them in "with".`);
-  return expandOne({ ...copy, ...rest, ...look, id }, templates, faults, depth + 1);
+  return expandOne({ ...copy, ...rest, ...look, id, template: { id: name } }, templates, faults, depth + 1);
 }
 
 function expandOne(element: Json, templates: Json, faults: string[], depth: number): Json {
@@ -93,7 +120,16 @@ function expandOne(element: Json, templates: Json, faults: string[], depth: numb
 
 /** The elements of a scene with every use of a template replaced by its filled copy. */
 export function expandTemplates(elements: readonly Json[], templates: unknown): TemplateResult {
-  const known = isRecord(templates) ? templates : {};
+  const known = isRecord(templates) ? Object.fromEntries(Object.entries(templates).map(([name, template]) => [name, withoutWrittenLinks(template, true)])) : {};
   const faults: string[] = [];
-  return { elements: elements.map((element) => expandOne(element, known, faults, 0)), faults };
+  return { elements: elements.map((element) => expandOne(withoutWrittenLinks(element, true) as Json, known, faults, 0)), faults };
+}
+
+/** The id of the copy an element belongs to: its own id for a copy, its id less `--<part>` for a part; undefined without a link. For P4 (blocks) and P5 (variants). */
+export function templateCopyId(element: { id: string; template?: TemplateLink }): string | undefined {
+  const link = element.template;
+  if (!link) return undefined;
+  if (link.part === undefined) return element.id;
+  const suffix = `--${link.part}`;
+  return element.id.endsWith(suffix) && element.id.length > suffix.length ? element.id.slice(0, -suffix.length) : undefined;
 }

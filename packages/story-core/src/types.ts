@@ -79,6 +79,22 @@ export interface Element {
   parentId?: string;
   /** `view`: during a move it stands still on screen while the camera moves (F4 of FA P5). Omitted: `world`. Top-level elements only. */
   anchor?: 'world' | 'view';
+  /** The template this element is a copy of, or a part of (`TemplateLink`). Omitted: made from no template. */
+  template?: TemplateLink;
+}
+
+/**
+ * The template an element was made from (TT P3, ADR-011). Set by `expandTemplates` on every copy and on every element inside it;
+ * never written by a model (a written one is dropped). The templates themselves are not stored in the project.
+ */
+export interface TemplateLink {
+  /** The template's name in the answer's `templates`. */
+  id: string;
+  /**
+   * The element's place inside the template: its id with the copy's id and `--` taken off (`label` in `call--label`; a preset's
+   * child of a panel `head` in the template: `head--title`). Omitted on the copy itself, the element that wrote `use`.
+   */
+  part?: string;
 }
 
 /** How an element looks beyond its kind (ADR-007). */

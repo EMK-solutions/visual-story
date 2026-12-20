@@ -66,7 +66,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "lead"
+        }
       },
       {
         "id": "dana--icon",
@@ -75,7 +78,11 @@
           "icon": "lucide:user-round",
           "shape": "circle"
         },
-        "parentId": "dana"
+        "parentId": "dana",
+        "template": {
+          "id": "lead",
+          "part": "icon"
+        }
       },
       {
         "id": "dana--name",
@@ -85,7 +92,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "dana"
+        "parentId": "dana",
+        "template": {
+          "id": "lead",
+          "part": "name"
+        }
       },
       {
         "id": "dana--role",
@@ -95,14 +106,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "dana"
+        "parentId": "dana",
+        "template": {
+          "id": "lead",
+          "part": "role"
+        }
       },
       {
         "id": "leo",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "person"
+        }
       },
       {
         "id": "leo--icon",
@@ -111,7 +129,11 @@
           "icon": "lucide:truck",
           "shape": "circle"
         },
-        "parentId": "leo"
+        "parentId": "leo",
+        "template": {
+          "id": "person",
+          "part": "icon"
+        }
       },
       {
         "id": "leo--name",
@@ -121,7 +143,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "leo"
+        "parentId": "leo",
+        "template": {
+          "id": "person",
+          "part": "name"
+        }
       },
       {
         "id": "leo--role",
@@ -131,14 +157,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "leo"
+        "parentId": "leo",
+        "template": {
+          "id": "person",
+          "part": "role"
+        }
       },
       {
         "id": "priya",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "person"
+        }
       },
       {
         "id": "priya--icon",
@@ -147,7 +180,11 @@
           "icon": "lucide:shopping-cart",
           "shape": "circle"
         },
-        "parentId": "priya"
+        "parentId": "priya",
+        "template": {
+          "id": "person",
+          "part": "icon"
+        }
       },
       {
         "id": "priya--name",
@@ -157,7 +194,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "priya"
+        "parentId": "priya",
+        "template": {
+          "id": "person",
+          "part": "name"
+        }
       },
       {
         "id": "priya--role",
@@ -167,14 +208,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "priya"
+        "parentId": "priya",
+        "template": {
+          "id": "person",
+          "part": "role"
+        }
       },
       {
         "id": "sam",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "person"
+        }
       },
       {
         "id": "sam--icon",
@@ -183,7 +231,11 @@
           "icon": "lucide:building-2",
           "shape": "circle"
         },
-        "parentId": "sam"
+        "parentId": "sam",
+        "template": {
+          "id": "person",
+          "part": "icon"
+        }
       },
       {
         "id": "sam--name",
@@ -193,7 +245,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "sam"
+        "parentId": "sam",
+        "template": {
+          "id": "person",
+          "part": "name"
+        }
       },
       {
         "id": "sam--role",
@@ -203,14 +259,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "sam"
+        "parentId": "sam",
+        "template": {
+          "id": "person",
+          "part": "role"
+        }
       },
       {
         "id": "nina",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "person"
+        }
       },
       {
         "id": "nina--icon",
@@ -219,7 +282,11 @@
           "icon": "lucide:monitor",
           "shape": "circle"
         },
-        "parentId": "nina"
+        "parentId": "nina",
+        "template": {
+          "id": "person",
+          "part": "icon"
+        }
       },
       {
         "id": "nina--name",
@@ -229,7 +296,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "nina"
+        "parentId": "nina",
+        "template": {
+          "id": "person",
+          "part": "name"
+        }
       },
       {
         "id": "nina--role",
@@ -239,7 +310,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "nina"
+        "parentId": "nina",
+        "template": {
+          "id": "person",
+          "part": "role"
+        }
       }
     ],
     "snapshots": [

@@ -62,7 +62,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "stop"
+        }
       },
       {
         "id": "y1999--icon",
@@ -71,7 +74,11 @@
           "icon": "lucide:church",
           "shape": "rounded"
         },
-        "parentId": "y1999"
+        "parentId": "y1999",
+        "template": {
+          "id": "stop",
+          "part": "icon"
+        }
       },
       {
         "id": "y1999--year",
@@ -81,7 +88,11 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y1999"
+        "parentId": "y1999",
+        "template": {
+          "id": "stop",
+          "part": "year"
+        }
       },
       {
         "id": "y1999--name",
@@ -91,14 +102,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y1999"
+        "parentId": "y1999",
+        "template": {
+          "id": "stop",
+          "part": "name"
+        }
       },
       {
         "id": "y2006",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "stop"
+        }
       },
       {
         "id": "y2006--icon",
@@ -107,7 +125,11 @@
           "icon": "lucide:warehouse",
           "shape": "rounded"
         },
-        "parentId": "y2006"
+        "parentId": "y2006",
+        "template": {
+          "id": "stop",
+          "part": "icon"
+        }
       },
       {
         "id": "y2006--year",
@@ -117,7 +139,11 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2006"
+        "parentId": "y2006",
+        "template": {
+          "id": "stop",
+          "part": "year"
+        }
       },
       {
         "id": "y2006--name",
@@ -127,14 +153,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2006"
+        "parentId": "y2006",
+        "template": {
+          "id": "stop",
+          "part": "name"
+        }
       },
       {
         "id": "y2014",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "stop"
+        }
       },
       {
         "id": "y2014--icon",
@@ -143,7 +176,11 @@
           "icon": "lucide:truck",
           "shape": "rounded"
         },
-        "parentId": "y2014"
+        "parentId": "y2014",
+        "template": {
+          "id": "stop",
+          "part": "icon"
+        }
       },
       {
         "id": "y2014--year",
@@ -153,7 +190,11 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2014"
+        "parentId": "y2014",
+        "template": {
+          "id": "stop",
+          "part": "year"
+        }
       },
       {
         "id": "y2014--name",
@@ -163,14 +204,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2014"
+        "parentId": "y2014",
+        "template": {
+          "id": "stop",
+          "part": "name"
+        }
       },
       {
         "id": "y2020",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "stop"
+        }
       },
       {
         "id": "y2020--icon",
@@ -179,7 +227,11 @@
           "icon": "lucide:users",
           "shape": "rounded"
         },
-        "parentId": "y2020"
+        "parentId": "y2020",
+        "template": {
+          "id": "stop",
+          "part": "icon"
+        }
       },
       {
         "id": "y2020--year",
@@ -189,7 +241,11 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2020"
+        "parentId": "y2020",
+        "template": {
+          "id": "stop",
+          "part": "year"
+        }
       },
       {
         "id": "y2020--name",
@@ -199,14 +255,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2020"
+        "parentId": "y2020",
+        "template": {
+          "id": "stop",
+          "part": "name"
+        }
       },
       {
         "id": "y2024",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "stop"
+        }
       },
       {
         "id": "y2024--icon",
@@ -215,7 +278,11 @@
           "icon": "lucide:utensils",
           "shape": "rounded"
         },
-        "parentId": "y2024"
+        "parentId": "y2024",
+        "template": {
+          "id": "stop",
+          "part": "icon"
+        }
       },
       {
         "id": "y2024--year",
@@ -225,7 +292,11 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2024"
+        "parentId": "y2024",
+        "template": {
+          "id": "stop",
+          "part": "year"
+        }
       },
       {
         "id": "y2024--name",
@@ -235,7 +306,11 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2024"
+        "parentId": "y2024",
+        "template": {
+          "id": "stop",
+          "part": "name"
+        }
       }
     ],
     "snapshots": [

@@ -61,6 +61,7 @@ export type {
   VoiceWord,
   Camera,
   LineHeightKeyword,
+  TemplateLink,
 } from './types';
 
 export { STORY_PRESETS, presetById } from './catalog';
@@ -330,6 +331,7 @@ export type { FreeAssembly, FreeSceneAssembly, FreeSceneOptions } from './free/a
 export { assembleFreeStory } from './free/story';
 export type { FreeStoryOptions } from './free/story';
 export { expandFreeScene } from './free/helpers';
+export { templateCopyId } from './free/templates';
 export { readRenamedField } from './free/aliases';
 export type { FieldRead, RenamedField } from './free/aliases';
 export type { ExpandedScene } from './free/helpers';
