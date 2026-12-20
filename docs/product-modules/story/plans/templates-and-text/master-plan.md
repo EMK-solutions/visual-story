@@ -133,7 +133,7 @@ Steps:
 
 ### P3 — Template link and `fit`
 
-- Status: in progress · Phase file: `P3-template-link.md`
+- Status: in review · Phase file: `P3-template-link.md`
 - Delivery: branch `feat/story-templates-text-p3`, PR "feat(story): copies know their template, labels fit alike (TT P3)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: answered (user, 2026-12-20): the default `fit` for labels in template copies is `same`. Stories without templates don't change; demos that use templates may need golden values updated, and the phase lists them.
@@ -204,3 +204,4 @@ none
 - 2026-12-20 P2: merged, PR #90 (245e2b3).
 - 2026-12-20 P1: user decisions: fault only where the ground is sure; theme meaning tones never faulted, recorded as warnings shown in Review (presets tuned later, after manual trials). Round 3: 98ad114, c4afac1; re-review running.
 - 2026-12-20 P3: phase file written (P3.1 types split added; `same` shares a share of the box, equal boxes give equal letters); implementation started.
+- 2026-12-20 P3: built (ffc634a, 79b4614, 97aec25, 37265d4); review round 1: 1 blocking (Compare counted the link) + nits, fixed in 1fbe48b; re-review clean; wording nits fixed; PR next.

@@ -337,7 +337,7 @@ The labels of copies of one template take one size: when one copy's words need a
 - `"shrink"`: each copy as small as its own words need. Use it when the copies stand apart and need not match.
 - `"none"`: never smaller; words that do not fit are cut with "…". Use it when the size matters more than the last words, as for a number.
 
-`same` and `shrink` stop at 70% of the box and 56 high, then cut with "…". A name of two or three words fits better on two lines in a taller box, at full size:
+`"same"` and `"shrink"` stop at 70% of the box and 56 high, then cut with "…". A name of two or three words fits better on two lines in a taller box, at full size:
 
 ```json
 { "templates": { "step": { "tone": "primary", "content": { "kind": "panel", "type": "card", "width": 320, "height": 240, "paper": "dark", "children": [

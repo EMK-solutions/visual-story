@@ -150,7 +150,7 @@ Every copy placed in the picture counts, seen or not (a copy waiting for its `re
 
 `free/fields.ts`: a text fit written on the element is a precise fault. `unknownFieldFaults` adds `misplacedFitFaults(scene)`: every element record of `scene.elements` (through `content.children`) and of `scene.templates` (each template and its `content.children`) whose `fit` is a `TextFit` gives `<at>: "fit" belongs inside "content".`, where `<at>` is `Element "<id>"`, `Template "<name>"` for a template's root, `Template "<name>", element "<id>"` for an element inside a template. `fit: "scale"` and `"reflow"` stay allowed and silent.
 
-**Cut checks do not change.** A `same` label is never lower than its own share, so words that fit alone still fit; a `none` label that does not fit is cut and faulted by the existing checks (`text cut off with "…"`, `text cut off after two lines`).
+**Cut checks do not change.** A `same` label is never above its own share (it can only get the same or a lower box), so words that fit alone still fit; a `none` label that does not fit is cut and faulted by the existing checks (`text cut off with "…"`, `text cut off after two lines`).
 
 ### Guide text (P3.4, write it exactly)
 
@@ -169,7 +169,7 @@ The labels of copies of one template take one size: when one copy's words need a
 - `"shrink"`: each copy as small as its own words need. Use it when the copies stand apart and need not match.
 - `"none"`: never smaller; words that do not fit are cut with "…". Use it when the size matters more than the last words, as for a number.
 
-Each stops at 70% of its box and 56 high, then cuts with "…". A name of two or three words fits better on two lines in a taller box, at full size:
+`"same"` and `"shrink"` stop at 70% of the box and 56 high, then cut with "…". A name of two or three words fits better on two lines in a taller box, at full size:
 
 ```json
 { "templates": { "step": { "tone": "primary", "content": { "kind": "panel", "type": "card", "width": 320, "height": 240, "paper": "dark", "children": [
