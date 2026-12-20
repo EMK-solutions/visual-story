@@ -16,6 +16,7 @@ import {
   SHRINK_FLOOR,
   SIZING_SHARE,
   SNAPSHOT_FIELDS,
+  TEXT_FITS,
   TRANSITION_FIELDS,
   assembleFreeStory,
   freeSegments,
@@ -297,5 +298,62 @@ describe('the Line height section (TT P2.6)', () => {
   it('shows lineHeight in the Text row', async () => {
     const row = (await guide()).split(/\r?\n/).find((line) => line.startsWith('| Text | `{ "kind": "text"'));
     expect(row).toContain('"lineHeight": "tight"');
+  });
+});
+
+describe('Labels of copies (TT P3.4)', () => {
+  /** The subsection from `#### Labels of copies` to the next heading outside its fence. */
+  const labelsSection = (text: string): string => {
+    const lines = text.split(/\r?\n/);
+    const start = lines.findIndex((line) => line === '#### Labels of copies');
+    let isInFence = false;
+    const end = lines.findIndex((line, index) => {
+      if (index <= start) return false;
+      if (line.startsWith('```')) isInFence = !isInFence;
+      return !isInFence && line.startsWith('#');
+    });
+    return start < 0 ? '' : lines.slice(start, end < 0 ? undefined : end).join('\n');
+  };
+
+  it('has one bullet per fit, the default first, each saying when to use it', async () => {
+    const bullets = labelsSection(await guide()).split('\n').filter((line) => line.startsWith('- '));
+    const fits = bullets.map((bullet) => /^- `"([a-z]+)"`: /.exec(bullet)?.[1]);
+    // The guide names the default (`same`) first; the three are exactly the engine's.
+    expect(fits).toEqual(['same', 'shrink', 'none']);
+    expect([...fits].sort()).toEqual([...TEXT_FITS].sort());
+    bullets.forEach((bullet) => expect(bullet).toContain('Use it'));
+  });
+
+  it('gives a step card whose name fits on two lines, the same in every copy', async () => {
+    const fences = jsonFences(labelsSection(await guide()));
+    expect(fences).toHaveLength(1);
+    const example = JSON.parse(fences[0] ?? '') as { templates: { step: { content: { children: Json[] } } } };
+    const name = example.templates.step.content.children.find((child) => child.id === 'name');
+    expect(name?.content).toMatchObject({ lines: 2, fit: 'same' });
+  });
+
+  it('assembles the example with three copies, no faults and one size for their names', async () => {
+    const fence = jsonFences(labelsSection(await guide()))[0] ?? '';
+    const { templates } = JSON.parse(fence) as { templates: Json };
+    const steps = [['brief', '01', 'Role brief'], ['call', '03', 'Manager call'], ['team', '04', 'Team session']] as const;
+    const answer = {
+      title: 'Hiring',
+      templates,
+      elements: [{ id: 'title', content: { kind: 'text', text: 'How we hire', style: 'title', align: 'left' } }, ...steps.map(([id, number, name]) => ({ id, use: 'step', with: { number, name } }))],
+      snapshots: [{ id: 'p1', title: 'Steps', kind: 'key', states: {}, areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { arrange: 'row', ids: steps.map(([id]) => id) } } }],
+      scenes: [{ id: 'main', title: 'Hiring', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
+      transitions: [],
+    };
+    const { project, faults } = assembleFreeStory(answer, [{ id: 's1', text: 'Three steps.' }], 'labels-of-copies', { requirePanelTypes: true });
+    expect(faults).toEqual([]);
+    const states = project?.story.snapshots[0]?.states ?? {};
+    const heights = steps.map(([id]) => states[`${id}--name`]?.height ?? Number.NaN);
+    expect(heights[0]).toBeGreaterThan(0);
+    heights.forEach((height) => expect(height).toBeCloseTo(heights[0] ?? Number.NaN, 12));
+  });
+
+  it('shows fit in the Text row', async () => {
+    const row = (await guide()).split(/\r?\n/).find((line) => line.startsWith('| Text | `{ "kind": "text"'));
+    expect(row).toContain('"lineHeight": "tight", "fit": "same" }`');
   });
 });

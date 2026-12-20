@@ -31,7 +31,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "quadrant"
+        }
       },
       {
         "id": "donors--symbol",
@@ -41,7 +44,11 @@
           "shape": "plain"
         },
         "tone": "positive",
-        "parentId": "donors"
+        "parentId": "donors",
+        "template": {
+          "id": "quadrant",
+          "part": "symbol"
+        }
       },
       {
         "id": "donors--category",
@@ -51,7 +58,11 @@
           "style": "caption",
           "align": "left"
         },
-        "parentId": "donors"
+        "parentId": "donors",
+        "template": {
+          "id": "quadrant",
+          "part": "category"
+        }
       },
       {
         "id": "donors--label",
@@ -61,14 +72,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "donors"
+        "parentId": "donors",
+        "template": {
+          "id": "quadrant",
+          "part": "label"
+        }
       },
       {
         "id": "staff",
         "content": {
           "kind": "group"
         },
-        "tone": "warning"
+        "tone": "warning",
+        "template": {
+          "id": "quadrant"
+        }
       },
       {
         "id": "staff--symbol",
@@ -78,7 +96,11 @@
           "shape": "plain"
         },
         "tone": "warning",
-        "parentId": "staff"
+        "parentId": "staff",
+        "template": {
+          "id": "quadrant",
+          "part": "symbol"
+        }
       },
       {
         "id": "staff--category",
@@ -88,7 +110,11 @@
           "style": "caption",
           "align": "left"
         },
-        "parentId": "staff"
+        "parentId": "staff",
+        "template": {
+          "id": "quadrant",
+          "part": "category"
+        }
       },
       {
         "id": "staff--label",
@@ -98,14 +124,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "staff"
+        "parentId": "staff",
+        "template": {
+          "id": "quadrant",
+          "part": "label"
+        }
       },
       {
         "id": "grants",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "quadrant"
+        }
       },
       {
         "id": "grants--symbol",
@@ -115,7 +148,11 @@
           "shape": "plain"
         },
         "tone": "primary",
-        "parentId": "grants"
+        "parentId": "grants",
+        "template": {
+          "id": "quadrant",
+          "part": "symbol"
+        }
       },
       {
         "id": "grants--category",
@@ -125,7 +162,11 @@
           "style": "caption",
           "align": "left"
         },
-        "parentId": "grants"
+        "parentId": "grants",
+        "template": {
+          "id": "quadrant",
+          "part": "category"
+        }
       },
       {
         "id": "grants--label",
@@ -135,14 +176,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "grants"
+        "parentId": "grants",
+        "template": {
+          "id": "quadrant",
+          "part": "label"
+        }
       },
       {
         "id": "costs",
         "content": {
           "kind": "group"
         },
-        "tone": "negative"
+        "tone": "negative",
+        "template": {
+          "id": "quadrant"
+        }
       },
       {
         "id": "costs--symbol",
@@ -152,7 +200,11 @@
           "shape": "plain"
         },
         "tone": "negative",
-        "parentId": "costs"
+        "parentId": "costs",
+        "template": {
+          "id": "quadrant",
+          "part": "symbol"
+        }
       },
       {
         "id": "costs--category",
@@ -162,7 +214,11 @@
           "style": "caption",
           "align": "left"
         },
-        "parentId": "costs"
+        "parentId": "costs",
+        "template": {
+          "id": "quadrant",
+          "part": "category"
+        }
       },
       {
         "id": "costs--label",
@@ -172,7 +228,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "costs"
+        "parentId": "costs",
+        "template": {
+          "id": "quadrant",
+          "part": "label"
+        }
       }
     ],
     "snapshots": [

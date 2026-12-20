@@ -22,7 +22,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "year"
+        }
       },
       {
         "id": "y1999--label",
@@ -32,14 +35,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y1999"
+        "parentId": "y1999",
+        "template": {
+          "id": "year",
+          "part": "label"
+        }
       },
       {
         "id": "y2006",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "year"
+        }
       },
       {
         "id": "y2006--label",
@@ -49,14 +59,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2006"
+        "parentId": "y2006",
+        "template": {
+          "id": "year",
+          "part": "label"
+        }
       },
       {
         "id": "y2014",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "year"
+        }
       },
       {
         "id": "y2014--label",
@@ -66,14 +83,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2014"
+        "parentId": "y2014",
+        "template": {
+          "id": "year",
+          "part": "label"
+        }
       },
       {
         "id": "y2020",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "year"
+        }
       },
       {
         "id": "y2020--label",
@@ -83,14 +107,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2020"
+        "parentId": "y2020",
+        "template": {
+          "id": "year",
+          "part": "label"
+        }
       },
       {
         "id": "y2024",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "year"
+        }
       },
       {
         "id": "y2024--label",
@@ -100,14 +131,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "y2024"
+        "parentId": "y2024",
+        "template": {
+          "id": "year",
+          "part": "label"
+        }
       },
       {
         "id": "basement",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "milestone"
+        }
       },
       {
         "id": "basement--icon",
@@ -116,7 +154,11 @@
           "icon": "lucide:church",
           "shape": "rounded"
         },
-        "parentId": "basement"
+        "parentId": "basement",
+        "template": {
+          "id": "milestone",
+          "part": "icon"
+        }
       },
       {
         "id": "basement--name",
@@ -126,14 +168,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "basement"
+        "parentId": "basement",
+        "template": {
+          "id": "milestone",
+          "part": "name"
+        }
       },
       {
         "id": "warehouse",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "milestone"
+        }
       },
       {
         "id": "warehouse--icon",
@@ -142,7 +191,11 @@
           "icon": "lucide:warehouse",
           "shape": "rounded"
         },
-        "parentId": "warehouse"
+        "parentId": "warehouse",
+        "template": {
+          "id": "milestone",
+          "part": "icon"
+        }
       },
       {
         "id": "warehouse--name",
@@ -152,14 +205,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "warehouse"
+        "parentId": "warehouse",
+        "template": {
+          "id": "milestone",
+          "part": "name"
+        }
       },
       {
         "id": "van",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "milestone"
+        }
       },
       {
         "id": "van--icon",
@@ -168,7 +228,11 @@
           "icon": "lucide:truck",
           "shape": "rounded"
         },
-        "parentId": "van"
+        "parentId": "van",
+        "template": {
+          "id": "milestone",
+          "part": "icon"
+        }
       },
       {
         "id": "van--name",
@@ -178,7 +242,11 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "van"
+        "parentId": "van",
+        "template": {
+          "id": "milestone",
+          "part": "name"
+        }
       },
       {
         "id": "families",

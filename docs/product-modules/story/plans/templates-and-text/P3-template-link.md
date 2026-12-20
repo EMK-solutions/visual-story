@@ -266,7 +266,7 @@ The heading `#### Labels of copies` must be the only heading of that name in `co
 - Acceptance: `pnpm check` green; estimate golden unchanged; `frame-areas.test.ts` and `box-demos.test.ts` pass with the files of P3.2 (no number moves). By hand, outside the repo: copy `apps/story/storyboards/sb-round-1-hiring-steps-24d229/` from `../VisualStory-storyboard-studio` into a scratch folder, run `assembleKeyFrames` on `v3.answer.json` with the speech segments of its `v3.project.json` (a throwaway `tsx` script importing `@visual-flow/story-core` from this worktree): in every snapshot the five `*--label` heights are equal (0.3643 of the card in p2 to p7, 0.15 in p1), against 0.4286 / 0.4071 / 0.3643 before.
 - Parallel: no
 
-### [ ] P3.4 Guide, docs and status
+### [x] P3.4 Guide, docs and status
 
 - Files:
   - `apps/story/mixed/v3/core.md` (change): the three edits of Design (*Guide text*). Nothing else in the file.

@@ -154,7 +154,7 @@ Decided in [ADR-011](../../technical-architecture/adr-011-templates-variants-tex
 
 ### Copies of a template — `Done` (TT P3)
 
-A copy of a template keeps `template: { id, part? }` (`TemplateLink`) after expansion, so the engine knows which elements are copies of one thing. Labels of copies fit alike (`fit: "same"`, see [Text and fonts](./text-and-fonts.md#fit--todo-tt-p3)).
+A copy of a template keeps `template: { id, part? }` (`TemplateLink`) after expansion, so the engine knows which elements are copies of one thing. Labels of copies fit alike (`fit: "same"`, see [Text and fonts](./text-and-fonts.md#fit--done-tt-p3)).
 
 The rules of the link (`expandTemplates`, `free/templates.ts`):
 

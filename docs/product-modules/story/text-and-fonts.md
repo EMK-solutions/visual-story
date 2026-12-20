@@ -181,7 +181,7 @@ There is no custom number. **Legacy rule:** with no value a style keeps its own 
 
 The guide teaches it in `apps/story/mixed/v3/core.md`, *Line height* (the storyboard guide carries it through the overlay). Editing it by hand is a later plan.
 
-### `fit` — `ToDo` (TT P3)
+### `fit` — `Done` (TT P3)
 
 `fit` on a text says how its label fits when the words do not:
 
@@ -201,6 +201,8 @@ Labels that are not template copies default to `shrink`. `lines` works with any 
 - `fit` is for labels in panels. A text alone in an area keeps its own rule (`loneTextBox`).
 - The cut checks do not change: a `same` label is never lower than its own share, so words that fit alone still fit; a `none` label that does not fit is cut and faulted.
 - A text fit written on the element instead of its content is a fault: `"fit" belongs inside "content"` (`free/fields.ts`). The element's own `fit` (`scale`, `reflow`: how the renderer paints a moving element) is another field and stays allowed.
+
+The guide teaches it in `apps/story/mixed/v3/core.md`, *Labels of copies* (under *Templates*, with a two-line step card); both the v3 and the storyboard guide carry it.
 
 ## Panel types and size
 
