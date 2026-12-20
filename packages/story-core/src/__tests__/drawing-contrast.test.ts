@@ -119,108 +119,100 @@ describe('only where the ground is sure: another element beneath', () => {
   });
 });
 
-describe('only where the ground is sure: shapes of the drawing', () => {
-  it('judges a word against an opaque shape under its anchor, not against the stage', () => {
-    const faults = lines(project([drawing([rect('tone:light'), word('tone:light')])], midnight));
+describe('whitelist: a plain solid shape under the word', () => {
+  const on = (shape: unknown, fill: string, at = { x: 100, y: 50 }) => lines(project([drawing([shape, word(fill, 'On', at)])], midnight));
+  const box = (extra: Record<string, unknown> = {}) => rect('tone:light', extra);
+
+  it('judges a word against the solid rect, circle or ellipse under its anchor, not against the stage', () => {
+    const faults = on(box(), 'tone:light');
     expect(faults).toHaveLength(1);
     expect(faults[0]).toContain('hardly show on the shape behind them');
-    expect(lines(project([drawing([rect('tone:light'), word('tone:dark')])], midnight))).toEqual([]);
-    expect(lines(project([drawing([rect('tone:dark'), rect('tone:light'), word('tone:dark')])], midnight))).toEqual([]);
+    expect(faults[0]).toContain('use a colour that shows on the shape behind them');
+    expect(on(box(), 'tone:dark')).toEqual([]);
+    expect(on({ tag: 'circle', attrs: { cx: 100, cy: 50, r: 60, fill: '#ffffff' } }, '#f8fafc')).toHaveLength(1);
+    expect(on({ tag: 'ellipse', attrs: { cx: 100, cy: 50, rx: 80, ry: 40, fill: '#ffffff' } }, '#f8fafc')).toHaveLength(1);
   });
 
-  it('ignores a shape drawn after the word, one elsewhere and one with no fill', () => {
-    expect(lines(project([drawing([word('tone:light'), rect('tone:light')])], midnight))).toEqual([]);
-    expect(lines(project([drawing([rect('tone:light', { x: 500 }), word('tone:light')])], midnight))).toEqual([]);
-    expect(lines(project([drawing([rect('none'), word('tone:dark')])], midnight))).toHaveLength(1);
+  it('judges the last shape under the word, and skips a later part over it', () => {
+    expect(lines(project([drawing([rect('tone:dark'), rect('tone:light'), word('tone:dark', 'On', { x: 100, y: 50 })])], midnight))).toEqual([]);
+    expect(lines(project([drawing([box(), word('tone:light', 'On', { x: 100, y: 50 }), rect('tone:dark')])], midnight))).toEqual([]);
+    expect(lines(project([drawing([box(), rect('#ffffff', { x: 50, fillOpacity: 0.5 }), word('#f8fafc', 'On', { x: 100, y: 50 })])], midnight))).toEqual([]);
   });
 
-  it('blends a translucent shape over the ground and judges the result', () => {
-    // 15% light over the dark stage is still dark: dark words still fault, light words show
-    expect(lines(project([drawing([rect('tone:light', { fillOpacity: 0.15 }), word('#0f172a')])], midnight))).toHaveLength(1);
-    expect(lines(project([drawing([rect('tone:light', { fillOpacity: 0.15 }), word('#f8fafc')])], midnight))).toEqual([]);
-    // 80% and 70% light are mostly light: dark words show, light words fault
-    expect(lines(project([drawing([rect('tone:light', { fillOpacity: 0.8 }), word('#0f172a')])], midnight))).toEqual([]);
-    expect(lines(project([drawing([rect('tone:light', { opacity: 0.7 }), word('#f8fafc')])], midnight))).toHaveLength(1);
-    expect(lines(project([drawing([rect('tone:light', { fillOpacity: 0.96 }), word('#f8fafc')])], midnight))).toHaveLength(1);
+  it('skips a shape that is translucent, in a faded or moved group, with a gradient or an alpha fill, or no fill', () => {
+    for (const shape of [box({ fillOpacity: 0.9 }), box({ opacity: 0.5 }), rect('url(#sky)'), rect('#ffffffcc'), rect('none', { stroke: '#ffffff', strokeWidth: 4 })]) expect(on(shape, '#f8fafc')).toEqual([]);
+    const group = (attrs: Record<string, unknown>) => ({ tag: 'g', attrs, children: [box(), word('#f8fafc', 'On', { x: 100, y: 50 })] });
+    for (const attrs of [{ opacity: 0.5 }, { fillOpacity: 0.5 }, { transform: 'translate(900 0)' }]) expect(lines(project([drawing([group(attrs)])], midnight))).toEqual([]);
+    expect(on(box({ transform: 'translate(900 0)' }), '#f8fafc')).toEqual([]);
   });
 
-  it('carries opacity and fill-opacity of a group down to its shapes and words', () => {
-    const light = (attrs: Record<string, unknown>) => ({ tag: 'g', attrs, children: [rect('tone:light'), word('#0f172a')] });
-    expect(lines(project([drawing([light({ fillOpacity: 0.1 })])], midnight))).toHaveLength(1);
-    expect(lines(project([drawing([light({ opacity: 0.1 })])], midnight))).toHaveLength(1);
-    expect(lines(project([drawing([light({})])], midnight))).toEqual([]);
+  it('keeps the word off the stroke of the shape and off the rounded corners of a rect', () => {
+    const framed = rect('tone:light', { x: 0, y: 0, width: 200, height: 100, stroke: '#0b1220', strokeWidth: 30 });
+    expect(on(framed, '#f8fafc', { x: 10, y: 50 })).toEqual([]);
+    expect(on(framed, '#f8fafc', { x: 100, y: 50 })).toHaveLength(1);
+    const round = rect('tone:light', { rx: 30 });
+    expect(on(round, '#f8fafc', { x: 5, y: 5 })).toEqual([]);
+    expect(on(round, '#f8fafc', { x: 100, y: 50 })).toHaveLength(1);
+    const circle = { tag: 'circle', attrs: { cx: 100, cy: 50, r: 40, fill: '#ffffff' } };
+    expect(on(circle, '#f8fafc', { x: 135, y: 50 })).toHaveLength(1);
+    expect(on(circle, '#f8fafc', { x: 139, y: 50 })).toHaveLength(1);
+    expect(on(circle, '#f8fafc', { x: 150, y: 50 })).toEqual([]);
   });
 
-  it('blends a word that is itself translucent', () => {
-    expect(lines(project([drawing([word('tone:light', 'Faint', { x: 10, y: 40 }, { opacity: 0.05 })])], midnight))).toHaveLength(1);
-    expect(lines(project([drawing([word('tone:light', 'Faint', { x: 10, y: 40 }, { fillOpacity: 0.9 })])], midnight))).toEqual([]);
-  });
-
-  it('skips a transformed shape, a gradient shape and an alpha colour shape', () => {
-    expect(lines(project([drawing([rect('tone:light', { transform: 'translate(900 0)' }), word('tone:light')])], midnight))).toEqual([]);
-    expect(lines(project([drawing([rect('url(#sky)'), word('tone:light')])], midnight))).toEqual([]);
-    expect(lines(project([drawing([rect('#ffffffcc'), word('tone:light')])], midnight))).toEqual([]);
-  });
-
-  it('knows circles and ellipses exactly, polygons, polylines and straight paths by their outline', () => {
-    const on = (shape: unknown, at = { x: 50, y: 50 }) => lines(project([drawing([shape, word('#f8fafc', 'On', at)])], midnight));
-    const fill = { fill: '#ffffff' };
-    expect(on({ tag: 'circle', attrs: { cx: 50, cy: 50, r: 40, ...fill } })).toHaveLength(1);
-    expect(on({ tag: 'circle', attrs: { cx: 50, cy: 50, r: 40, ...fill } }, { x: 85, y: 85 })).toEqual([]);
-    expect(on({ tag: 'ellipse', attrs: { cx: 50, cy: 50, rx: 40, ry: 30, ...fill } })).toHaveLength(1);
-    expect(on({ tag: 'ellipse', attrs: { cx: 50, cy: 50, rx: 40, ry: 30, ...fill } }, { x: 85, y: 70 })).toHaveLength(0);
-    expect(on({ tag: 'polygon', attrs: { points: '0,0 100,0 100,100 0,100', ...fill } })).toHaveLength(1);
-    expect(on({ tag: 'polygon', attrs: { points: '0,0 100,0 0,100', ...fill } }, { x: 90, y: 90 })).toEqual([]);
-    expect(on({ tag: 'polyline', attrs: { points: '0,0 100,0 100,100 0,100', ...fill } })).toHaveLength(1);
-    expect(on({ tag: 'polyline', attrs: { points: '0,0 100,0 100,100 0,100', fill: 'none', stroke: '#fff' } })).toEqual([]);
-    expect(on({ tag: 'path', attrs: { d: 'M0 0 L100 0 L100 100 L0 100 Z', ...fill } })).toHaveLength(1);
-    expect(on({ tag: 'path', attrs: { d: 'M0 0 h100 v100 h-100 z', ...fill } })).toHaveLength(1);
-  });
-
-  it('skips a word whose anchor lies in the box of a curve or an arc, where the shape is not sure', () => {
-    const curve = { tag: 'path', attrs: { d: 'M0 0 C 50 0 100 50 100 100 L0 100 Z', fill: '#ffffff' } };
-    const arc = { tag: 'path', attrs: { d: 'M10 50 A 40 40 0 0 1 90 50 Z', fill: '#ffffff' } };
-    expect(lines(project([drawing([curve, word('#f8fafc', 'On', { x: 50, y: 50 })])], midnight))).toEqual([]);
-    expect(lines(project([drawing([arc, word('#f8fafc', 'On', { x: 50, y: 20 })])], midnight))).toEqual([]);
-    // far away from the box, the stage is the ground
-    expect(lines(project([drawing([curve, word('#0f172a', 'Away', { x: 600, y: 300 })])], midnight))).toHaveLength(1);
+  it('skips a word on any other kind of part: polygon, polyline, path, line', () => {
+    for (const shape of [
+      { tag: 'polygon', attrs: { points: '0,0 300,0 300,200 0,200', fill: '#ffffff' } },
+      { tag: 'polyline', attrs: { points: '0,0 300,0 300,200 0,200', fill: '#ffffff' } },
+      { tag: 'path', attrs: { d: 'M0 0 L300 0 L300 200 L0 200 Z', fill: '#ffffff' } },
+    ]) expect(on(shape, '#f8fafc')).toEqual([]);
   });
 });
 
-describe('only where the outline is known', () => {
-  const on = (shape: unknown, at: { x: number; y: number }, fill = '#f8fafc') => lines(project([drawing([shape, word(fill, 'On', at)])], midnight));
-  const white = '#ffffff';
+describe('whitelist: the bare ground only where no part of the drawing may paint', () => {
+  const bare = (shapes: unknown[], fill = '#0f172a', at = { x: 600, y: 300 }) => lines(project([drawing([...shapes, word(fill, 'Bare', at)])], midnight));
 
-  it('skips a word near a big arc: the 90% pie slice', () => {
+  it('faults a dark word on a bare stage, and skips it when a part of the drawing may paint there', () => {
+    expect(bare([])).toHaveLength(1);
+    expect(bare([rect('#ffffff', { x: 500, y: 250, width: 200, height: 100 })], '#0f172a', { x: 100, y: 100 })).toHaveLength(1);
+    expect(bare([rect('none', { x: 500, y: 250, width: 200, height: 100, stroke: '#ffffff', strokeWidth: 4 })])).toEqual([]);
+    expect(bare([rect('none', { x: 500, y: 250, width: 200, height: 100 })])).toHaveLength(1);
+  });
+
+  it('skips the round-4 probes: arc with small unequal radii, a donut ring, a thick line, a stroked rect, an odd polygon', () => {
+    const arc = { tag: 'path', attrs: { d: 'M 100 400 a 1 10 0 0 0 100 0 Z', fill: '#ffffff' } };
+    expect(lines(project([drawing([arc, word('#0f172a', 'W', { x: 150, y: 100 })])], midnight))).toEqual([]);
+    const ring = { tag: 'circle', attrs: { cx: 300, cy: 250, r: 150, fill: 'none', stroke: '#f8fafc', strokeWidth: 80 } };
+    expect(lines(project([drawing([ring, word('#0f172a', 'W', { x: 300, y: 110 })])], midnight))).toEqual([]);
+    const band = { tag: 'line', attrs: { x1: 0, y1: 250, x2: 1000, y2: 250, stroke: '#f8fafc', strokeWidth: 100 } };
+    expect(lines(project([drawing([band, word('#0f172a', 'W', { x: 400, y: 260 })])], midnight))).toEqual([]);
+    const framed = { tag: 'rect', attrs: { x: 100, y: 100, width: 200, height: 200, fill: '#0b1220', stroke: '#f8fafc', strokeWidth: 80 } };
+    expect(lines(project([drawing([framed, word('#0f172a', 'W', { x: 200, y: 80 })])], midnight))).toEqual([]);
+    const odd = { tag: 'polygon', attrs: { points: '0,0 300,0 300,200 0,200 5', fill: '#ffffff' } };
+    expect(lines(project([drawing([odd, word('#0f172a', 'W', { x: 100, y: 100 })])], midnight))).toEqual([]);
+  });
+
+  it('skips the pie slice, smooth curves, and a path that cannot be read, wherever the word is', () => {
     const pie = { tag: 'path', attrs: { d: 'M200 200 L174 347.7 A150 150 0 1 1 226 347.7 Z', fill: 'tone:light' } };
     expect(lines(project([drawing([pie, word('tone:dark', 'Slice', { x: 200, y: 110 })])], midnight))).toEqual([]);
-    expect(on(pie, { x: 200, y: 110 }, '#0f172a')).toEqual([]);
+    expect(bare([{ tag: 'path', attrs: { d: 'M0 100 C40 0 80 0 100 60 S160 160 200 100 Z', fill: '#ffffff' } }])).toEqual([]);
+    expect(bare([{ tag: 'path', attrs: { d: 'M0 0 Q', fill: '#ffffff' } }])).toEqual([]);
+    expect(bare([{ tag: 'path', attrs: { d: 'M0 0 L100 0 L100 100 Z', transform: 'scale(9)', fill: '#ffffff' } }])).toEqual([]);
   });
 
-  it('skips a word near a curve with smooth control points (S, T) and a relative arc', () => {
-    const smooth = { tag: 'path', attrs: { d: 'M0 100 C40 0 80 0 100 60 S160 160 200 100 L200 200 L0 200 Z', fill: white } };
-    expect(on(smooth, { x: 150, y: 20 })).toEqual([]);
-    const quad = { tag: 'path', attrs: { d: 'M0 100 Q50 0 100 100 T200 100 L200 200 L0 200 Z', fill: white } };
-    expect(on(quad, { x: 150, y: 40 })).toEqual([]);
-    const arc = { tag: 'path', attrs: { d: 'M100 100 a30 30 0 1 1 1 0 z', fill: white } };
-    expect(on(arc, { x: 100, y: 20 })).toEqual([]);
+  it('judges a straight path by the box of its numbers, and a word beyond it as bare', () => {
+    const shape = { tag: 'path', attrs: { d: 'M0 0 L100 0 L100 100 L0 100 Z', fill: '#ffffff' } };
+    expect(bare([shape])).toHaveLength(1);
+    expect(bare([shape], '#0f172a', { x: 50, y: 50 })).toEqual([]);
   });
 
-  it('skips a word on the rounded corner of a rect, judges the middle', () => {
-    const round = { tag: 'rect', attrs: { x: 0, y: 0, width: 200, height: 100, rx: 30, fill: white } };
-    expect(on(round, { x: 5, y: 5 })).toEqual([]);
-    expect(on(round, { x: 100, y: 50 })).toHaveLength(1);
-  });
-
-  it('judges by the nonzero rule, so a star drawn in one outline is filled in the middle', () => {
-    const star = { tag: 'polygon', attrs: { points: '50,0 80,100 0,40 100,40 20,100', fill: white } };
-    expect(on(star, { x: 50, y: 50 })).toHaveLength(1);
-  });
-
-  it('skips a path that cannot be read, a word with a stroke and a word outside the frame', () => {
-    expect(on({ tag: 'path', attrs: { d: 'M0 0 Q', fill: white } }, { x: 50, y: 50 })).toEqual([]);
-    expect(lines(project([drawing([word('#0f172a', 'Edged', { x: 10, y: 40 }, { stroke: '#ffffff' })])], midnight))).toEqual([]);
+  it('skips words with a stroke, outside the frame, translucent, moved or faded, and a drawing not fully drawn', () => {
+    const one = (extra: Record<string, unknown>) => lines(project([drawing([word('#0f172a', 'W', { x: 10, y: 40 }, extra)])], midnight));
+    expect(one({})).toHaveLength(1);
+    for (const extra of [{ stroke: '#ffffff' }, { opacity: 0.5 }, { fillOpacity: 0.5 }, { transform: 'rotate(5)' }]) expect(one(extra)).toEqual([]);
     expect(lines(project([drawing([word('#0f172a', 'Away', { x: 5000, y: 40 })])], midnight))).toEqual([]);
+    expect(lines(project([drawing([{ tag: 'g', attrs: { opacity: 0.5 }, children: [word('#0f172a')] }])], midnight))).toEqual([]);
+    expect(lines(project([drawing([word('#0f172a')])], midnight, { scene: { ...BOX, draw: 0.5 } as typeof BOX }))).toEqual([]);
+    expect(lines(project([drawing([word('#0f172a')])], midnight, { scene: { ...BOX, opacity: 0.9 } }))).toEqual([]);
   });
 });
 
@@ -236,12 +228,26 @@ describe('what Stage draws behind the drawing', () => {
     expect(tinted({ content: { kind: 'lane' } } as Partial<Element>, '#0f172a')).toHaveLength(1);
   });
 
+  it('treats a group without paper and without a fill as clear (Stage draws it transparent), also on Daylight', () => {
+    const paperless = { content: { kind: 'group' }, tone: 'accent', look: { surface: 'none' } } as Partial<Element>;
+    const daylight = { palette: {}, background: '#f8fafc' };
+    const faults = (fill: string) => lines(project([{ id: 'backdrop', ...paperless } as Element, drawing([word(fill)])], daylight, { backdrop: FRAME }));
+    expect(faults('#f8fafc')).toHaveLength(1);
+    expect(faults('#0f172a')).toEqual([]);
+  });
+
+  it('skips a tint whose colour is not a plain hex, such as a palette entry "white"', () => {
+    const panel = { id: 'backdrop', content: { kind: 'group' }, look: { fill: { tone: 'surface' as const, strength: 1 } } } as Element;
+    expect(lines(project([panel, drawing([word('#0f172a')])], { palette: { surface: 'white' }, background: '#0b1220' }, { backdrop: FRAME }))).toEqual([]);
+  });
+
   it('judges a strong fill by its blended colour, and skips paper, a chip, two tints and a group with no tone', () => {
     expect(tinted({ look: { fill: { tone: 'warning', strength: 1 } } }, '#0f172a')).toEqual([]);
     expect(tinted({ look: { fill: { tone: 'warning', strength: 1 } } }, '#d97706')).toHaveLength(1);
     expect(tinted({}, '#0f172a')).toEqual([]);
     expect(tinted({ content: { kind: 'chip', text: 'x' }, look: { fill: { tone: 'primary', strength: 0.1 } } } as Partial<Element>, '#0f172a')).toEqual([]);
     expect(tinted({ content: { kind: 'group' } } as Partial<Element>, '#0f172a')).toEqual([]);
+    expect(tinted({ content: { kind: 'group' }, tone: 'accent', look: { fill: { tone: 'surface' as const, strength: 1 } } } as Partial<Element>, '#0f172a')).toEqual([]);
     const two = project([{ id: 'one', content: { kind: 'plate' }, look: { fill: { tone: 'primary', strength: 0.1 } } } as Element, { id: 'two', content: { kind: 'plate' }, look: { fill: { tone: 'accent', strength: 0.1 } } } as Element, drawing([word('#0f172a')])], midnight, { one: FRAME, two: FRAME });
     expect(lines(two)).toEqual([]);
   });
