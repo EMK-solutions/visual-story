@@ -141,6 +141,46 @@ The product owner's answer A: titles and labels shrink down to a minimum size, a
 
 **What the model is told.** The faults reach it through `freeFaults` on the server (estimate), and the inspector shows the measured layout's faults in the browser. The v3 guide (`apps/story/mixed/v3/core.md`) states the least readable size of a lone text (80 high as seen, 56 in a footer) under *What a leaf holds*, and the rest in *Panels*, *Words that do not fit*: a title or label in a panel is drawn smaller down to 70% of its box and never below 56 high, then cut with "…"; a body in a panel shows the lines that fit, then "…"; a `badge`, `note`, `card` or `bar` (or `"hug"`) grows first; the checks name every cut.
 
+## Labels, line height and fit
+
+Decided in [ADR-011](../../technical-architecture/adr-011-templates-variants-text-fit.md); plan [templates and text](./plans/templates-and-text/master-plan.md).
+
+### Labels
+
+A label is a text child of a panel (card) in one of the styles `title`, `caption` or `statement` (`isLabel`, `areas/overflow.ts`).
+
+- Its box is fixed: the template or panel sets it, and it never grows.
+- Its font size is never written down. It follows the box height: 0.52 x height for one line, divided by 1.5 for `lines: 2` (`textFont`, `text-styles.ts`).
+- `lines` is 1 (the default) or 2. With 2, the words wrap, the lines are balanced, and anything past the second line is cut with "...".
+- When the words do not fit, the engine lowers the box about its middle in 5% steps, down to 70% (never below 56 px as seen; `shrunkLabels`). A lower box means a smaller font. Past 70% the words are cut and a check names the text.
+- A card can hold several labels: in a step card, "04" is a `caption` label and "Team session" is a `title` label.
+- `body` text has a fixed size (30) and never shrinks.
+
+### `lineHeight` — `ToDo` (TT P2)
+
+A text's `lineHeight` takes only the Tailwind `leading-*` keywords:
+
+| Keyword | Multiple of the font size |
+|---|---|
+| `none` | 1 |
+| `tight` | 1.25 |
+| `snug` | 1.375 |
+| `normal` | 1.5 |
+| `relaxed` | 1.625 |
+| `loose` | 2 |
+
+There is no custom number. **Legacy rule:** with no value a style keeps its own spacing (1.15 for box-scaled text, 1.35 for `body`), so no existing story changes. The rule lives in the engine and these docs only; the guide lists the six keywords and never says to leave the field out. Editing it by hand in the inspector is a later plan.
+
+### `fit` — `ToDo` (TT P3)
+
+`fit` on a text says how its label fits when the words do not:
+
+- `shrink`: each label on its own (today's rule).
+- `same`: all copies of one template part (`template.id` + `part`) in a snapshot share one size. Each copy first works out its own share with its own `lines`, then all take the smallest, still with the 70% floor and then "...". The default for labels of template copies.
+- `none`: full size always, cut with "...".
+
+Labels that are not template copies default to `shrink`. `lines` works with any fit. A box that grows with its words is in the [roadmap](./roadmap.md).
+
 ## Panel types and size
 
 Every panel of a spec v3 answer names its `type`; the type and the cell its area gives it decide how large it is on screen (TM P8, [P8-panel-size.md](plans/text-measure/P8-panel-size.md)). A panel's `width` and `height` are its **units**: the space its children's boxes are written in, and its shape, never its size on screen. The guide teaches it in *Panels* ([core.md](../../../apps/story/mixed/v3/core.md)).

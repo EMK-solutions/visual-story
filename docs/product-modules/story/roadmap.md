@@ -316,6 +316,18 @@ Not in the [text measure plan](./plans/text-measure/master-plan.md):
 | Font pairs and uploads | A heading font and a body font per project; fonts a user uploads (R2, licence check) | `ToDo` |
 | Older verbs on the measurer | `place`, spec v2 and mixed mode measure text with the measurer instead of the estimate; also `groupWidthFor`, `groupCell`, `stopNeed`, `chipWidth`, `entrySize`, map labels and legends (moved out of TM P6, 2026-12-19) | `ToDo` |
 
+## Templates and text, later
+
+Not in the [templates and text plan](./plans/templates-and-text/master-plan.md):
+
+| Item | What | Status |
+|---|---|---|
+| Centring of frame 1.1 | A row is centred in its visible area, not in the whole frame | `ToDo` |
+| Labels that grow with their words | A fourth fit: the box grows to fit its words, and the card grows with it (changes the layout around the card) | `ToDo` |
+| Built-in transitions between template copies | When one copy loses a variant and another gains it, the change moves between them instead of fading out and in. Builds on variants. Candidates, to be defined: travelling border, cross-fade, slide of the fill | `ToDo` |
+| Template copies as menu items in slide mode | In step mode the engine detects copies whose variant marks the active one across frames and makes them clickable: a click shows the frame where that copy is active. Builds on `MenuChoice` | `ToDo` |
+| Drop `keyVisuals` from the guide | Measure whether the storyboard guide loses anything without it, since building blocks come from code | `ToDo` |
+
 ## Notes on order
 
 - **Motion before elements:** M1 proves the explainer moves (structure, then focus on a part) with today's elements. M2 then adds the elements those moves need most: cards whose icon or title can leave the card.
