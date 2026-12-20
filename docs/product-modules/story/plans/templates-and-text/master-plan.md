@@ -159,16 +159,16 @@ Steps:
 
 ### P5 — Template variants (per-frame look)
 
-- Status: todo · Phase file: `P5-variants.md`
+- Status: in progress · Phase file: `P5-variants.md`
 - Delivery: branch `feat/story-templates-text-p5`, PR "feat(story): variants of a template per frame (TT P5)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: answered (user, 2026-12-20): a variant changes `look` (border, fill, corners, shadow) and `tone` only.
 
 Steps:
-- P5.1 Types and schema: `variants` on a template or element, `variants: { [id]: name }` on a snapshot. `ElementState.look?` is written by the free and areas paths.
-- P5.2 Timeline: `stateAt` moves between looks (colours mixed, widths and strengths interpolated). Tests in `timeline-*.test.ts`.
-- P5.3 Renderer: `Stage.tsx` / `paper-look.ts` read the state's look over the element's. Test: `paper-look.test.ts`.
-- P5.4 Guide: the active-step example with variants in place of an overlay border; checks for unknown variant names.
+- P5.1 Types, schema and the free path: `variants` on a template or element (read at assembly, not stored), `variants: { [id]: name }` on a snapshot, `ElementState.look` written per picture; checks for unknown names, unknown or unseen elements, malformed variants, variants on lines.
+- P5.2 Timeline and compare: `stateAt` carries both ends of a look move (`lookMove`); compare reports a look change as its own difference.
+- P5.3 Renderer: `paper-look.ts` / `Stage.tsx` mix colours and interpolate widths, strengths and corners; a block's still uses the base look.
+- P5.4 Guide (*Variants: one look per picture*, the active-step example instead of an overlay border), docs, hand check of hiring-steps.
 
 ### P6 — Test round (optional, paid)
 
@@ -209,3 +209,4 @@ none
 - 2026-12-20 P4: phase file written (2d1b6ea); user accepted its deviations (notes before panel, prefixed block ids, sheet carries blocks, drawings seen twice are recurring); implementation started.
 - 2026-12-20 P1: merged as PR #92 (squash eff6528). Design ended as "bare stage only": user decision after six review rounds (the contrast check judges only dark words directly on the bare Midnight stage; rare false flags on other shapes accepted).
 - 2026-12-20 P4: merged as PR #93 (squash f071a215) after merging origin/dev (P1) into the branch; AGENTS.md conflict resolved keeping both table rows. Check green; branch deleted.
+- 2026-12-20 P5: phase file written (04205dc); user accepted its deviations (checks in P5.1, compare look difference, block still in base look, colours mixed in the renderer, no stored `variants` on elements); implementation started.
