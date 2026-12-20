@@ -28,6 +28,9 @@ export interface Item {
   isMoved: boolean;
   /** A group around it has opacity or fill-opacity under `SOLID`. */
   isFaded: boolean;
+  /** The font size and anchor of a word: its own, else its group's. */
+  fontSize: number | undefined;
+  textAnchor: 'start' | 'middle' | 'end';
 }
 
 /** A part at least this opaque is solid. */
@@ -39,21 +42,23 @@ interface Inherited {
   strokeWidth: number | undefined;
   isMoved: boolean;
   isFaded: boolean;
+  fontSize: number | undefined;
+  textAnchor: 'start' | 'middle' | 'end';
 }
 
 /** Every part but groups, in drawn order (document order). */
-export function itemsOf(parts: readonly DrawingNode[], inherited: Inherited = { fill: undefined, stroke: undefined, strokeWidth: undefined, isMoved: false, isFaded: false }): Item[] {
+export function itemsOf(parts: readonly DrawingNode[], inherited: Inherited = { fill: undefined, stroke: undefined, strokeWidth: undefined, isMoved: false, isFaded: false, fontSize: undefined, textAnchor: 'start' }): Item[] {
   return parts.flatMap((node): Item[] => {
     const a = node.attrs ?? {};
     const stroke = a.stroke ?? inherited.stroke;
-    const own = { fill: a.fill ?? inherited.fill, stroke, strokeWidth: a.strokeWidth ?? inherited.strokeWidth, isMoved: inherited.isMoved || a.transform !== undefined };
+    const own = { fill: a.fill ?? inherited.fill, stroke, strokeWidth: a.strokeWidth ?? inherited.strokeWidth, isMoved: inherited.isMoved || a.transform !== undefined, fontSize: a.fontSize ?? inherited.fontSize, textAnchor: a.textAnchor ?? inherited.textAnchor };
     if (node.tag === 'g') return itemsOf(node.children ?? [], { ...own, isFaded: inherited.isFaded || (a.opacity ?? 1) < SOLID || (a.fillOpacity ?? 1) < SOLID });
-    return [{ node, fill: own.fill ?? '#000000', stroke: stroke === undefined || stroke === 'none' ? undefined : stroke, strokeWidth: own.strokeWidth ?? 1, alpha: (a.opacity ?? 1) * (a.fillOpacity ?? 1), isMoved: own.isMoved, isFaded: inherited.isFaded }];
+    return [{ node, fill: own.fill ?? '#000000', stroke: stroke === undefined || stroke === 'none' ? undefined : stroke, strokeWidth: own.strokeWidth ?? 1, alpha: (a.opacity ?? 1) * (a.fillOpacity ?? 1), isMoved: own.isMoved, isFaded: inherited.isFaded, fontSize: own.fontSize, textAnchor: own.textAnchor }];
   });
 }
 
-/** Whether a part paints at all: a fill or a stroke (text is not a ground). */
-export const isPainted = ({ node, fill, stroke }: Item): boolean => node.tag !== 'text' && (fill !== 'none' || stroke !== undefined);
+/** Whether a part paints at all: a fill or a stroke. Words count: letters are paint too. */
+export const isPainted = ({ fill, stroke }: Item): boolean => fill !== 'none' || stroke !== undefined;
 
 const numbers = (text: string): number[] => (text.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/gi) ?? []).map(Number);
 
@@ -150,13 +155,28 @@ function pathBox(data: string, pad: number): Box | null {
   return walk.xs.length === 0 ? null : around(walk.xs, walk.ys, pad);
 }
 
+/** The room a word may take, generously: letters are at most 0.7 of the font size wide, rise 1.1 and drop 0.35 from the baseline, and keep a quarter of the size around them. */
+export function lettersBox({ node, fontSize, textAnchor }: Item): Box {
+  if (fontSize === undefined) return EVERYWHERE;
+  const [x, y] = [node.attrs?.x ?? 0, node.attrs?.y ?? 0];
+  const width = [...(node.text ?? '')].length * fontSize * 0.7;
+  const left = textAnchor === 'middle' ? x - width / 2 : textAnchor === 'end' ? x - width : x;
+  const margin = 0.25 * fontSize;
+  return { x0: left - margin, x1: left + width + margin, y0: y - 1.1 * fontSize - margin, y1: y + 0.35 * fontSize + margin };
+}
+
+export const overlaps = (a: Box, b: Box): boolean => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
+
 /** The place a part may paint, widened by its stroke and 2; everywhere when it cannot be told. */
 export function boxOf(item: Item): Box {
   const { node, strokeWidth } = item;
   const a = node.attrs ?? {};
-  const pad = (item.stroke === undefined ? 0 : strokeWidth) + 2;
+  // A mitred corner reaches twice the stroke width.
+  const pad = (item.stroke === undefined ? 0 : 2 * strokeWidth) + 2;
   if (item.isMoved) return EVERYWHERE;
   switch (node.tag) {
+    case 'text':
+      return lettersBox(item);
     case 'rect':
       return a.width === undefined || a.height === undefined ? EVERYWHERE : around([a.x ?? 0, (a.x ?? 0) + a.width], [a.y ?? 0, (a.y ?? 0) + a.height], pad);
     case 'circle':
@@ -178,4 +198,3 @@ export function boxOf(item: Item): Box {
   }
 }
 
-export const hasPoint = ({ x0, y0, x1, y1 }: Box, x: number, y: number): boolean => x >= x0 && x <= x1 && y >= y0 && y <= y1;
