@@ -106,7 +106,7 @@ Steps:
 
 ### P1 — Drawing ink fix (bug)
 
-- Status: blocked: the meaning of `tone:ink` (user question) · Phase file: `P1-drawing-ink.md`
+- Status: in review · Phase file: `P1-drawing-ink.md`
 - Delivery: own branch `fix/story-drawing-ink`, own worktree (independent of P0 and P2–P5), PR "fix(story): ink in drawings follows what they stand on (TT P1)"
 - Detail: ready · Review: opus · Implementer: sonnet
 - Blocking questions: none
@@ -118,7 +118,7 @@ Steps:
 
 ### P2 — `lineHeight`
 
-- Status: in progress · Phase file: `P2-line-height.md`
+- Status: in review · Phase file: `P2-line-height.md`
 - Delivery: branch `feat/story-templates-text-p2`, PR "feat(story): line height of texts (TT P2)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
@@ -198,3 +198,5 @@ none
 - 2026-12-20 P2: planning.
 - 2026-12-20 P2: phase file written (six steps, same scope: engine step split, guide only in `core.md`); P2.1 started.
 - 2026-12-20 P1: review found 2 blocking (contrast check ignores drawn shapes under words; studio checks before the theme is applied) and a product question on `tone:ink`; blocked on the user.
+- 2026-12-20 P1: user decided (the model chooses colours, code only checks; theme colours always): remapping undone; new drawing tones `light`, `dark`, `stage`; check judges words against the shape under them or the stage, in the run's theme. Rework 295a5d5, 31ee900; re-review running.
+- 2026-12-20 P2: steps P2.1–P2.6 done (359e071, 99958c8, 855c2c6, 30f0b08, 5a4c9a6, aa94981); review round 1: 1 blocking (lone-text floor on the box, not the letters), fixed in 174b717 with nits; the `loose` guide row now "Two short lines, or a short `body`, that should stand apart"; re-review of the fix running.

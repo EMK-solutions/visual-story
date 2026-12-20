@@ -326,6 +326,8 @@ Not in the [templates and text plan](./plans/templates-and-text/master-plan.md):
 | Labels that grow with their words | A fourth fit: the box grows to fit its words, and the card grows with it (changes the layout around the card) | `ToDo` |
 | Built-in transitions between template copies | When one copy loses a variant and another gains it, the change moves between them instead of fading out and in. Builds on variants. Candidates, to be defined: travelling border, cross-fade, slide of the fill | `ToDo` |
 | Template copies as menu items in slide mode | In step mode the engine detects copies whose variant marks the active one across frames and makes them clickable: a click shows the frame where that copy is active. Builds on `MenuChoice` | `ToDo` |
+| Per-frame stage colour | A scene or key frame sets its own `background` from the theme's colours (or a gradient of them): words on the stage and the contrast check follow it, and the player blends from one background to the next. For colourful decks (a yellow section slide, then a blue one) | `ToDo` |
+| Gradient paper | `look.fill` of a card or panel takes a gradient of theme colours, as drawings already can | `ToDo` |
 | Drop `keyVisuals` from the guide | Measure whether the storyboard guide loses anything without it, since building blocks come from code | `ToDo` |
 
 ## Notes on order
