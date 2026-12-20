@@ -335,7 +335,7 @@ function StageView({
               }}
             >
               {under ? <LabelGhost under={under} /> : null}
-              {element.content.kind === 'drawing' ? <DrawingFace elementId={element.id} content={element.content} {...(project.theme?.palette ? { palette: project.theme.palette } : {})} draw={box.draw ?? 1} /> : null}
+              {element.content.kind === 'drawing' ? <DrawingFace elementId={element.id} content={element.content} {...(project.theme?.palette ? { palette: project.theme.palette } : {})} stage={stageBackground(project)} draw={box.draw ?? 1} /> : null}
               {element.content.kind === 'map' && isTiltedMap ? (
                 <TiltedMapFace project={project} mapId={element.id} content={element.content} boxes={flatBoxes} left={leftOf(drawn.stills)} flagOf={flagOf} colors={colors} detail={outlineDetail(project, element.content.map)} camera={frame.camera} isOpening={opensAlone(project.story.elements, element.content.map)} />
               ) : element.content.kind === 'map' ? (

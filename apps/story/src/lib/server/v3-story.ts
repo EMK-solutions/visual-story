@@ -1,4 +1,4 @@
-import { assembleFreeStory, parseAnswer, type FontId, type FreeSegment, type Project, type SceneNote } from '@visual-flow/story-core';
+import { assembleFreeStory, parseAnswer, type FontId, type FreeSegment, type ThemePresetId, type Project, type SceneNote } from '@visual-flow/story-core';
 import { authorSceneFaults, sceneNumbers } from './mixed-story';
 
 /** One answer of a model as a spec v3 story (FA P6.2b): parsed, the author's scenes kept, assembled, its icons known. */
@@ -42,13 +42,13 @@ export function checkV3Answer(
   text: string,
   segments: readonly FreeSegment[],
   id: string,
-  options: { scenes?: readonly SceneNote[]; isKnownIcon?: (icon: string) => boolean; font?: FontId } = {},
+  options: { scenes?: readonly SceneNote[]; isKnownIcon?: (icon: string) => boolean; font?: FontId; theme?: ThemePresetId | null } = {},
 ): V3Check {
   const answer = parseAnswer(text);
   if (answer === null) return { project: null, faults: ['The answer is not valid JSON.'] };
   const sceneFaults = answerSceneFaults(answer, options.scenes);
   if (sceneFaults.length > 0) return { project: null, faults: sceneFaults };
-  const { project, faults } = assembleFreeStory(answer, segments, id, options.font === undefined ? {} : { font: options.font });
+  const { project, faults } = assembleFreeStory(answer, segments, id, { ...(options.font === undefined ? {} : { font: options.font }), ...(options.theme === undefined ? {} : { theme: options.theme }) });
   if (project === null || options.isKnownIcon === undefined) return { project, faults };
   return { project, faults: [...faults, ...iconFaults(project, options.isKnownIcon)] };
 }

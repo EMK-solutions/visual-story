@@ -1,3 +1,4 @@
+import { withThemePreset, type ThemePresetId } from '../theme-presets';
 import { DEFAULT_FONT_ID, isFontId, withFont, type FontId } from '../fonts';
 import { estimateMeasurer, type Measuring, type TextMeasurer } from '../measure';
 import { answerShapeFaults, assembleFreeProject, type FreeSceneAssembly } from './assemble';
@@ -17,6 +18,8 @@ export interface FreeStoryOptions {
   measurer?: TextMeasurer;
   /** The font the layout is measured in; when given, the assembled project is drawn in it (`theme.font`). */
   font?: FontId;
+  /** The theme preset the story will be drawn in. The checks see the story in it (the colours of a drawing's words are judged on its stage); the project returned is not changed. */
+  theme?: ThemePresetId | null;
   /** Which checks run (`freeFaults`); omitted: `story`, every check. */
   faults?: FaultScope;
   /**
@@ -130,5 +133,6 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   const assembled = assembleFreeProject(piece, segments, id);
   if (!assembled.ok) return { project: null, faults: assembled.faults };
   const project = font === undefined ? assembled.project : withFont(assembled.project, font);
-  return { project, faults: freeFaults(project, segments, new Set(choreographed), compactPanels(compact), measuring.measurer, options.faults, new Set(panels), panelRooms(room)) };
+  const seen = withThemePreset(project, options.theme ?? null);
+  return { project, faults: freeFaults(seen, segments, new Set(choreographed), compactPanels(compact), measuring.measurer, options.faults, new Set(panels), panelRooms(room)) };
 }

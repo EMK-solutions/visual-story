@@ -1,4 +1,4 @@
-import { withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
+import { drawingContrast, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
 import { guideRequestOf, type NewVersion, type StoryboardDoc, type StoryboardMode } from '@/lib/storyboard-doc';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
 import type { Built, Checked, RoundReport } from './agent-rounds';
@@ -79,7 +79,7 @@ const segmentsOf = (run: StoryboardRun): FreeSegment[] => run.segments.map((text
 
 /** One answer checked; the project drawn in the theme (`withThemePreset(project, run.theme)`) and, for key-frames, its sheet. */
 export function checkStoryboardAnswer(run: StoryboardRun, answer: string): Checked<StoryboardResult> {
-  const options = { scenes: run.scenes, isKnownIcon, font: run.font };
+  const options = { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme };
   const id = STORY_IDS[run.mode];
   const checked =
     run.mode === 'key-frames'
@@ -141,6 +141,7 @@ export function newVersionOf(args: NewVersionArgs): NewVersion {
     isAgent: args.isAgent,
     attempts: attempts.length,
     faults: attempts[built.round - 1]?.faults.length ?? 0,
+    warnings: drawingContrast(built.value.project).warnings.map(({ line }) => line),
     costUsd: args.costUsd,
     seconds: args.seconds,
     at: args.at,

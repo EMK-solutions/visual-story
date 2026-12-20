@@ -77,7 +77,7 @@ async function promptOrNull(data: Body): Promise<Awaited<ReturnType<typeof promp
 
 /** One answer checked as a v3 story, with its report. */
 function check(answer: string, data: Body, segments: readonly FreeSegment[], seconds: number): { report: AttemptReport; project: Project | null } {
-  const { project, faults } = checkV3Answer(answer, segments, STORY_ID, { scenes: data.scenes ?? [], isKnownIcon });
+  const { project, faults } = checkV3Answer(answer, segments, STORY_ID, { scenes: data.scenes ?? [], isKnownIcon, ...(data.guide?.theme ? { theme: data.guide.theme } : {}) });
   return { report: { seconds, answerChars: answer.length, faults }, project };
 }
 
