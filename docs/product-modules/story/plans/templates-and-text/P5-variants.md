@@ -396,7 +396,7 @@ In `apps/story/mixed/v3/key-frames.md`, `## Snapshots`: after the `states` bulle
 
 ## Steps
 
-### [ ] P5.1 Types, schema and the free path
+### [x] P5.1 Types, schema and the free path
 
 - Files:
   - `packages/story-core/src/types.ts` (change): `VariantLook`, `ElementVariant`, `StateLook`, `LookMove`; `ElementState.look`; `ElementFrameState.lookMove` (Design, *Types*). `lookMove` is typed now and set in P5.2.

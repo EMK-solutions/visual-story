@@ -10,6 +10,7 @@ import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent, withCurrentKind } from './kinds';
 import { parentOrder } from './nesting';
 import { mapIssues } from './validate-maps';
+import { VARIANT_NAME } from './look';
 import { LINE_HEIGHT_KEYWORDS, NAME_SIZES, SCHEMA_VERSION, TEXT_FITS, TONE_ROLES, type Beat, type Element, type Project, type SlotContent, type Snapshot } from './types';
 import { projectVoiceSchema, voiceIssues } from './voice/project-voice';
 
@@ -26,6 +27,16 @@ const box = z.object({ x: finite, y: finite, width: nonNegative, height: nonNega
 
 const unit = (name: string) => finite.refine((value) => value >= 0 && value <= 1, `${name} must be between 0 and 1`);
 
+const lookBorder = z.object({ width: z.number().min(0).max(40), tone: tone.optional() }).strict();
+const lookFill = z.object({ tone: tone.optional(), strength: z.number().min(0).max(1).optional() }).strict();
+const lookCorners = z.number().min(0).max(400);
+const lookShadow = z.enum(['none', 'soft', 'strong']);
+/** What a variant may change (`VariantLook`). */
+export const variantLookSchema = z.object({ border: lookBorder.optional(), fill: lookFill.optional(), corners: lookCorners.optional(), shadow: lookShadow.optional() }).strict();
+/** One variant (`ElementVariant`). */
+export const elementVariantSchema = z.object({ look: variantLookSchema.optional(), tone: tone.optional() }).strict();
+const stateLook = variantLookSchema.extend({ variant: z.string().regex(VARIANT_NAME), tone: tone.optional() }).strict();
+
 const elementState = box.extend({
   opacity: unit('opacity'),
   selection: finite.optional(),
@@ -41,6 +52,7 @@ const elementState = box.extend({
   tilt: finite.refine((value) => value >= 0 && value <= TILT.most, `tilt must be between 0 and ${TILT.most}`).optional(),
   raise: finite.refine((value) => value >= 0 && value <= RAISE.most, `raise must be between 0 and ${RAISE.most}`).optional(),
   closeUp: z.boolean().optional(),
+  look: stateLook.optional(),
 });
 
 const point = z.object({ x: finite, y: finite });
@@ -159,10 +171,10 @@ export const elementSchema = z.object({
       surface: z.enum(['raised', 'flat', 'glow', 'outline', 'none']).optional(),
       weight: z.enum(['regular', 'bold']).optional(),
       lineWidth: z.number().min(1).max(80).optional(),
-      corners: z.number().min(0).max(400).optional(),
-      shadow: z.enum(['none', 'soft', 'strong']).optional(),
-      border: z.object({ width: z.number().min(0).max(40), tone: tone.optional() }).strict().optional(),
-      fill: z.object({ tone: tone.optional(), strength: z.number().min(0).max(1).optional() }).strict().optional(),
+      corners: lookCorners.optional(),
+      shadow: lookShadow.optional(),
+      border: lookBorder.optional(),
+      fill: lookFill.optional(),
     })
     .strict()
     .optional(),

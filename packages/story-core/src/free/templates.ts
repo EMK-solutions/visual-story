@@ -11,6 +11,7 @@
  * element writes beside `use` (its tone, look) wins over the template. Templates may be used inside
  * a panel's children and may use other templates. Each copy and each element inside it keeps
  * `template` (`TemplateLink`): the template's name, and its place in it.
+ * `variants` are merged by name like `look`.
  */
 
 import type { TemplateLink } from '../types';
@@ -104,7 +105,8 @@ function instance(element: Json, templates: Json, faults: string[], depth: numbe
   const { use: _use, with: _with, ...rest } = element;
   const look = isRecord(copy.look) || isRecord(rest.look) ? { look: { ...(isRecord(copy.look) ? copy.look : {}), ...(isRecord(rest.look) ? rest.look : {}) } } : {};
   if (missing.size > 0) faults.push(`Element "${id}" leaves slots of the template "${name}" empty: ${[...missing].join(', ')}. Give them in "with".`);
-  return expandOne({ ...copy, ...rest, ...look, id, template: { id: name } }, templates, faults, depth + 1);
+  const variants = isRecord(copy.variants) || isRecord(rest.variants) ? { variants: { ...(isRecord(copy.variants) ? copy.variants : {}), ...(isRecord(rest.variants) ? rest.variants : {}) } } : {};
+  return expandOne({ ...copy, ...rest, ...look, ...variants, id, template: { id: name } }, templates, faults, depth + 1);
 }
 
 function expandOne(element: Json, templates: Json, faults: string[], depth: number): Json {

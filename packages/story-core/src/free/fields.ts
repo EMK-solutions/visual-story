@@ -13,11 +13,11 @@ const isRecord = (value: unknown): value is Json => typeof value === 'object' &&
 export const SNAPSHOT_FIELDS = [
   'id', 'title', 'kind', 'parentSnapshotId', 'layout', 'states', 'camera',
   'arrange', 'reveal', 'build', 'slots', 'fill', 'open', 'move',
-  'areas', 'contents', 'dim', 'lit', 'walkthrough', 'pin', 'texts', 'types',
+  'areas', 'contents', 'dim', 'lit', 'walkthrough', 'pin', 'texts', 'types', 'variants',
 ] as const;
 export const TRANSITION_FIELDS = ['id', 'fromSnapshotId', 'toSnapshotId', 'durationSeconds', 'ease', 'path', 'via', 'timing', 'stagger'] as const;
 /** Element fields: the project's own and a template's `use` and `with`. */
-export const ELEMENT_FIELDS = ['id', 'content', 'tone', 'look', 'parentId', 'anchor', 'fit', 'focusSnapshotId', 'use', 'with'] as const;
+export const ELEMENT_FIELDS = ['id', 'content', 'tone', 'look', 'parentId', 'anchor', 'fit', 'focusSnapshotId', 'use', 'with', 'variants'] as const;
 export const STAGGER_FIELDS = ['groups', 'overlap', 'path'] as const;
 
 /** Fields of `areas` (`areasSchema`). */

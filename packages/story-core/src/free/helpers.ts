@@ -22,6 +22,7 @@ import { countOnce, stepPictures } from './steps';
 import { hasHelpers, timedStepMoves, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
 import { unknownFieldFaults } from './fields';
+import { pickedLooks, readVariants, unshownPicks, variantDefinitionFaults, withLooks, type Variants } from './variants';
 import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
 import { hugHeightsOf } from '../areas/contents';
 
@@ -63,14 +64,19 @@ interface Expanded {
   plans: PanelPlans;
   /** A panel's plan as another type (a picture's `types`, D7); undefined for an id that is no panel. */
   planOf: (id: string, type: PanelType) => PanelPlan | undefined;
+  /** The variants of each element by id (TT P5), read from the expanded records. */
+  variants: ReadonlyMap<string, Variants>;
   faults: string[];
 }
 
 function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: boolean): Expanded {
   const templated = expandTemplates(list(scene.elements), scene.templates);
-  if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, faults: templated.faults };
+  if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: templated.faults };
+  const read = readVariants(templated.elements);
+  if (read.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: read.faults };
+  const { variants } = read;
   const panels = expandPanels(templated.elements, measuring, requirePanelTypes);
-  const failed = (faults: string[]): Expanded => ({ elements: [], places: panels.places, sizes: panels.sizes, plans: resolvedPlans(panels.types, panels.sizings, panels.sizes), planOf: () => undefined, faults });
+  const failed = (faults: string[]): Expanded => ({ elements: [], places: panels.places, sizes: panels.sizes, plans: resolvedPlans(panels.types, panels.sizings, panels.sizes), planOf: () => undefined, variants, faults });
   if (panels.faults.length > 0) return failed(panels.faults);
   // What the move helpers draw themselves: placeholders behind everything, lines on top.
   const drawn = helperElements(list(scene.snapshots), new Set(panels.elements.map((element) => String(element.id))));
@@ -85,7 +91,7 @@ function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: 
       const units = panels.sizes.get(id);
       return units === undefined ? undefined : withWords(panelPlan(type, panels.sizings.get(id), units, units), id, words);
     };
-    return { elements, places: panels.places, sizes: panels.sizes, plans, planOf, faults: [] };
+    return { elements, places: panels.places, sizes: panels.sizes, plans, planOf, variants, faults: [] };
   } catch (error) {
     return failed([`A card could not be read: ${error instanceof Error ? error.message : String(error)}`]);
   }
@@ -183,6 +189,7 @@ function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: stri
 /** A written snapshot expanded, and the heights its panels' bodies asked for where it placed them first (D5, TM P8.6). */
 type SnapshotExpansion = ExpandedSnapshot & { hugHeights: Readonly<Record<string, number>>; room: PanelRoom };
 
+/** A written snapshot as its pictures (the whole one and the steps of its reveal), faded by `dim` and `lit`, with the looks its `variants` picks (TT P5) on every picture. */
 function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain, measuring: Measuring): SnapshotExpansion {
   const { elements, places, sizes, plans } = expanded;
   const where = `Snapshot "${String(snapshot.id)}"`;
@@ -194,8 +201,9 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const { helpers, faults: helperFaults } = readHelpers(source, where, known);
   const dim = readDim(snapshot.dim, where, known);
   const lit = readLit(snapshot.lit, where, known);
-  const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults, ...dim.faults, ...lit.faults];
-  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, walkthrough: _walkthrough, pin: _pin, texts: _texts, types: _types, ...own } = snapshot;
+  const picks = pickedLooks(snapshot.variants, { variants: expanded.variants, elements, where });
+  const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults, ...dim.faults, ...lit.faults, ...picks.faults];
+  const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, walkthrough: _walkthrough, pin: _pin, texts: _texts, types: _types, variants: _variants, ...own } = snapshot;
   const rest = area !== null && area.faults.length === 0 ? { ...own, areas: area.stored } : own;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
   const specs = arrange.specs;
@@ -214,8 +222,9 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const whole = picture();
   // F6: dim and lit fade the whole picture and every step of it.
   const fadeWith = (each: Record<string, ElementState>) => fadedStates(each, { dim: dim.dim, lit: lit.lit, written: states, picture: area, where });
-  if (area === null || area.faults.length === 0) faults.push(...fadeWith(whole).faults);
-  const fade = (each: Json): Json => ({ ...each, states: fadeWith(each.states as Record<string, ElementState>).states });
+  if (area === null || area.faults.length === 0) faults.push(...fadeWith(whole).faults, ...unshownPicks(picks.named, whole, where));
+  // TT P5: the looks the snapshot's variants pick, on every picture of it (the whole one, each step of a reveal).
+  const fade = (each: Json): Json => ({ ...each, states: withLooks(fadeWith(each.states as Record<string, ElementState>).states, picks.looks) });
   if (faults.length > 0 || reveal.reveal === null) return { pictures: [fade({ ...rest, states: whole })], reveal: null, helpers, picture: area, faults, hugHeights, room };
   const placedIds = [...specs.flatMap((spec) => spec.ids), ...(area?.leafOf.keys() ?? [])];
   const pictures = countOnce([...stepPictures(rest, reveal.reveal, placedIds, whole, picture, area?.drawn.lines), { ...rest, states: whole }].map(fade));
@@ -346,7 +355,7 @@ function expandedSnapshots(written: readonly Json[], expanded: Expanded, version
 export function expandFreeScene(scene: Json, options: { measuring?: Measuring; requirePanelTypes?: boolean } = {}): ExpandedScene {
   const measuring = options.measuring ?? ESTIMATE_MEASURING;
   // Fields the engine does not read are faults: a field of spec v3 written in the wrong place, or misspelled.
-  const fields = unknownFieldFaults(scene);
+  const fields = [...unknownFieldFaults(scene), ...variantDefinitionFaults(scene)];
   const read = expandedElements(scene, measuring, options.requirePanelTypes ?? false);
   if (fields.length > 0 || read.faults.length > 0) return { scene, faults: [...fields, ...read.faults] };
   const versioned = withVersions(read, scene);

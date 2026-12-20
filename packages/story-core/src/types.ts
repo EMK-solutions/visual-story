@@ -119,6 +119,37 @@ export interface ElementLook {
   fill?: { tone?: ToneRole; strength?: number };
 }
 
+/** What a variant may change of an element's look (TT P5, ADR-011 decision 4): the edge, fill, corners and shadow of its paper. */
+export type VariantLook = Pick<ElementLook, 'border' | 'fill' | 'corners' | 'shadow'>;
+
+/**
+ * A look of an element besides its own, which a picture may pick (TT P5): written once on a template or an element of a
+ * free answer as `"variants": { "<name>": { "look"?, "tone"? } }`, and picked by a snapshot's `"variants": { "<id>": "<name>" }`.
+ * Read while the answer is assembled; not stored in the project: the picked look is (`ElementState.look`).
+ */
+export interface ElementVariant {
+  look?: VariantLook;
+  tone?: ToneRole;
+}
+
+/**
+ * An element's look in one still whose picture picks a variant for it (TT P5): the variant's name and what it changes, each
+ * field the variant's. Fields it leaves out are the element's own (`Element.look`, `Element.tone`).
+ */
+export interface StateLook extends VariantLook {
+  variant: string;
+  tone?: ToneRole;
+}
+
+/**
+ * Part-way through a move between two looks (TT P5): the look at share 0 (null: the element's own) and how far the
+ * element's move is, 0 to 1, eased and in its timing window. The frame's `look` is the look at share 1 (omitted: its own).
+ */
+export interface LookMove {
+  from: StateLook | null;
+  share: number;
+}
+
 /**
  * One entry in a last-frame menu. The triggers stay where the frame left
  * them. Choosing an entry reveals its panels and hides the other entries' panels.
@@ -219,6 +250,8 @@ export interface ElementState {
   raise?: number;
   /** Only for a `map-region`: its labels keep the size of the close view a zoom gave them, although its look says nothing of a zoom any more. Set as long as the camera stays there. */
   closeUp?: boolean;
+  /** The look a still's picture picks for it (`StateLook`, TT P5). Omitted: its own look. Never part of a move's interpolation: `stateAt` gives both ends (`ElementFrameState.lookMove`). */
+  look?: StateLook;
 }
 
 /** The rectangle of the design surface that fills the frame. Omitted on a still means the whole frame. */
@@ -508,6 +541,8 @@ export interface ElementFrameState extends ElementState {
   letters?: number;
   /** Share of its value a counting stat has reached, 0 to 1. Omitted means all. */
   counted?: number;
+  /** Part-way through a move between two different looks (`LookMove`); omitted when the look does not change. */
+  lookMove?: LookMove;
 }
 
 /** Every story element's box at one instant. Absent elements are hidden. */
