@@ -536,3 +536,11 @@ In `apps/story/mixed/v3/key-frames.md`, `## Snapshots`: after the `states` bulle
 - **Nit 5**: a group without paper (`paper: none`) had no `KindPaper.background`, so a variant's fill switched half-way. Fixed: `transparent` for bare kinds. Test.
 - **Nit 6**: the list row paper `#eef2f7` is one constant (`LIST_ROW_PAPER`); this phase file's Design line on what reads the still's look is corrected.
 - Fix commit: `fix(story): review findings of variants (TT P5.fix)`.
+
+### Round 2 (re-review of the fix commit cdf896e)
+
+- No blocking findings; all round-1 findings verified fixed.
+- **Nit**: a marker without a tone of its own jumps from accent to its palette colour when a move into a variant tone starts (`Stage.tsx:369`; rare, no markers in free scenes in the v3 guide). Not fixed; recorded.
+- **Nit**: `variantsFaulted` (`free/helpers.ts:80`) hides every `readVariants` fault once any definition fault exists; a line-copy fault can then appear one retry round later. Not fixed; recorded.
+- **Nit**: `element-library.md` said a variant tone is "mixed during a move" for words; fixed in the docs to match the Design (switch half-way when one end has no tone; neutral/surface/ink and body texts keep their colour).
+
