@@ -334,7 +334,7 @@ New files in `apps/story/src/components/create/`, one component each:
 - Acceptance: `pnpm check` green. The parcel update fixture and every existing update, compare and route test pass unchanged but for the request text line and the no-notes sentence.
 - Parallel: yes (after P4.1; touches no file of P4.2)
 
-### [ ] P4.4 The building-blocks panel replaces the key-visuals strip
+### [x] P4.4 The building-blocks panel replaces the key-visuals strip
 
 - Files: `apps/story/src/components/create/block-links.ts`, `BuildingBlocksPanel.tsx`, `BlockTile.tsx`, `BlockNote.tsx`, `KeyVisualNotes.tsx` (create); `StoryboardBoard.tsx` (change); `KeyVisualsStrip.tsx` (delete). As in the Design.
 - Tests:

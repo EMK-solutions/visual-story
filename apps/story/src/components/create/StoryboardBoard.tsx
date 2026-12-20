@@ -4,8 +4,8 @@ import { useMemo } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import type { BoardReview } from './board-review';
+import { BuildingBlocksPanel } from './BuildingBlocksPanel';
 import { FrameGrid } from './FrameGrid';
-import { KeyVisualsStrip } from './KeyVisualsStrip';
 import { NoteBox } from './NoteBox';
 import type { ReviewActions } from './review-actions';
 import { RoughPlay } from './RoughPlay';
@@ -36,7 +36,7 @@ export interface StoryboardBoardProps {
 const STORY_PLACE = { scope: 'story' } as const;
 
 /**
- * A storyboard under its version bar: the rough play when on, the notes of an update version, the key visuals, then
+ * A storyboard under its version bar: the rough play when on, the notes of an update version, the building blocks, then
  * the sheet (with the story note and *Update storyboard*) or the grid of key frames.
  */
 export function StoryboardBoard({ version, project, answer, layout, isPlaying, review, update }: StoryboardBoardProps) {
@@ -47,7 +47,7 @@ export function StoryboardBoard({ version, project, answer, layout, isPlaying, r
     <div className="space-y-6">
       {isPlaying && <RoughPlay project={project} versionId={version.id} />}
       {version.mode === 'update' && <UpdateNotesPanel version={version} view={view} />}
-      <KeyVisualsStrip project={project} view={view} review={review} />
+      <BuildingBlocksPanel project={project} view={view} review={review} />
       {isSheet ? <SceneRows project={project} view={view} review={review} /> : <FrameGrid project={project} view={view} review={review} />}
       {isSheet && review && (
         <NoteBox label="Note on the story" value={review.noteText(STORY_PLACE)} onChange={(text) => review.setNote(STORY_PLACE, text)} disabled={review.isLocked} />
