@@ -3,6 +3,7 @@ export {
   DEMO_FRAME,
   NAME_SIZES,
   LINE_HEIGHT_KEYWORDS,
+  TEXT_FITS,
   TONE_ROLES,
 } from './types';
 export type {
@@ -62,6 +63,7 @@ export type {
   Camera,
   LineHeightKeyword,
   TemplateLink,
+  TextFit,
 } from './types';
 
 export { STORY_PRESETS, presetById } from './catalog';
@@ -345,7 +347,7 @@ export { PANEL_TYPES, PANEL_TYPE_NAMES, readPanelType } from './free/panel-types
 export type { PanelType } from './free/panel-types';
 export { SIZING_SHARE, readPanelSizing } from './free/panel-size';
 export type { AxisSizing, PanelSizing } from './free/panel-size';
-export { SHRINK_FLOOR } from './areas/overflow';
+export { SHRINK_FLOOR, fitGroup, isTextFit, labelFit } from './areas/overflow';
 export { COMPACT_HEIGHT } from './areas/compact';
 export { AUTO_MOST } from './areas/tracks';
 

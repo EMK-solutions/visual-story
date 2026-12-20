@@ -41,6 +41,22 @@ describe('fields a free answer may write (review of P5, traps)', () => {
     expect(faultsOf((s) => Object.assign(s.elements[0]!, { lineHeight: 'tight' }))).toEqual(['Element "title": "lineHeight" belongs inside "content".']);
   });
 
+  it('says a text fit written on an element belongs inside content (TT P3)', () => {
+    const name = { id: 'name', content: { kind: 'text', text: '{{name}}', style: 'title' } };
+    const step = { content: { kind: 'panel', type: 'card', width: 320, height: 240, children: [{ ...name }] } };
+    const withStep = (s: { elements: Json[] }, template: Json) => Object.assign(s, { templates: { step: template } });
+    expect(faultsOf((s) => Object.assign(s.elements[1]!, { fit: 'same' }))).toEqual(['Element "a": "fit" belongs inside "content".']);
+    const panel = { id: 'p', content: { kind: 'panel', type: 'card', width: 320, height: 240, children: [{ id: 'kid', fit: 'none', content: { kind: 'text', text: 'Kid', style: 'title' } }] } };
+    expect(unknownFieldFaults(scene((s) => s.elements.push(panel)))).toEqual(['Element "kid": "fit" belongs inside "content".']);
+    expect(unknownFieldFaults(scene((s) => withStep(s, { ...step, fit: 'same' })))).toEqual(['Template "step": "fit" belongs inside "content".']);
+    expect(unknownFieldFaults(scene((s) => withStep(s, { content: { ...step.content, children: [{ ...name, fit: 'shrink' }] } })))).toEqual(['Template "step", element "name": "fit" belongs inside "content".']);
+  });
+
+  it('keeps an element-level fit of the renderer silent', () => {
+    expect(faultsOf((s) => Object.assign(s.elements[1]!, { fit: 'scale' }))).toEqual([]);
+    expect(faultsOf((s) => Object.assign(s.elements[1]!, { fit: 'reflow' }))).toEqual([]);
+  });
+
   it('names the field a misspelling means', () => {
     expect(faultsOf((s) => Object.assign(s.snapshots[1]!, { dims: { ids: ['a'] } }))).toEqual(['Snapshot "p2": "dims" is not a field of a snapshot; did you mean "dim"?']);
     expect(faultsOf((s) => Object.assign(s.snapshots[1]!, { walkThrough: { ids: ['a'] } }))).toEqual(['Snapshot "p2": "walkThrough" is not a field of a snapshot; did you mean "walkthrough"?']);

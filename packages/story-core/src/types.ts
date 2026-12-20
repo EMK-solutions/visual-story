@@ -3,8 +3,8 @@
 import type { SnapshotArea } from './areas/types';
 import type { SlotContent } from './content-types';
 
-export type { CardSurface, CardVariant, ColorScale, ConnectorRoute, GroupLayout, IconShape, LineHeightKeyword, ListMarker, MapRegionFlag, MarkerSide, NameSize, ShapeKind, SlotContent, TextAlign, TextStyle } from './content-types';
-export { LINE_HEIGHT_KEYWORDS, NAME_SIZES } from './content-types';
+export type { CardSurface, CardVariant, ColorScale, ConnectorRoute, GroupLayout, IconShape, LineHeightKeyword, ListMarker, MapRegionFlag, MarkerSide, NameSize, ShapeKind, SlotContent, TextAlign, TextFit, TextStyle } from './content-types';
+export { LINE_HEIGHT_KEYWORDS, NAME_SIZES, TEXT_FITS } from './content-types';
 
 /**
  * 2: `kind` moved from the beat to the snapshot, speech durations may be estimated,

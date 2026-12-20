@@ -42,6 +42,12 @@ export type SlotContent =
       lines?: 2;
       /** Space from one line to the next, as a Tailwind `leading-*` keyword (`LINE_HEIGHTS`). Omitted (stories made before TT P2): the style's own, 1.15 or a body's 1.35. */
       lineHeight?: LineHeightKeyword;
+      /**
+       * How it fits as a label in a panel when its words do not: `shrink` lowers its box alone (to 70%, and 56 as seen); `same` takes
+       * the smallest share among the copies of its template part in the snapshot; `none` keeps its full size. Then cut with "…".
+       * Omitted: `same` for an element made from a template (`Element.template`), else `shrink`. A text alone in an area keeps its own rule.
+       */
+      fit?: TextFit;
     }
   | { kind: 'copy'; title: string; body: string }
   | { kind: 'plate' }
@@ -236,6 +242,9 @@ export type TextStyle = 'title' | 'body' | 'caption';
 /** The Tailwind `leading-*` keywords a text's `lineHeight` takes (ADR-011); `LINE_HEIGHTS` (`text-styles.ts`) gives their multiples. */
 export const LINE_HEIGHT_KEYWORDS = ['none', 'tight', 'snug', 'normal', 'relaxed', 'loose'] as const;
 export type LineHeightKeyword = (typeof LINE_HEIGHT_KEYWORDS)[number];
+/** How a label fits its box when its words do not (TT P3, ADR-011); `labelFit` (`areas/overflow.ts`) reads it. Not the element's `fit` (`ElementFit`, how the renderer paints a moving element). */
+export const TEXT_FITS = ['shrink', 'same', 'none'] as const;
+export type TextFit = (typeof TEXT_FITS)[number];
 /** How large the name and the figure of a region or a marker are, against the size they get by themselves. */
 export const NAME_SIZES = ['small', 'normal', 'large'] as const;
 export type NameSize = (typeof NAME_SIZES)[number];

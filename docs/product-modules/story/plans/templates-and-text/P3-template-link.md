@@ -235,7 +235,7 @@ The heading `#### Labels of copies` must be the only heading of that name in `co
 - Acceptance: `pnpm check` green. Existing tests unedited. The regenerated stored files differ from `HEAD` only by `template` keys: for each changed file, parse `git show HEAD:<file>` and the new file, delete `template` from every element of the new one, and compare (a throwaway check outside the repo; commit nothing of it); no other file under `apps/story/frame-areas/` or `src/components/box-demos/` changes. `estimate-golden.txt` unchanged (`git diff --stat` shows nothing under `__snapshots__/`).
 - Parallel: no
 
-### [ ] P3.3 `fit` on a text; labels of copies fit alike
+### [x] P3.3 `fit` on a text; labels of copies fit alike
 
 - Files:
   - `packages/story-core/src/content-types.ts` (change): `TEXT_FITS`, `TextFit`, `fit?` on the text member (Design).
