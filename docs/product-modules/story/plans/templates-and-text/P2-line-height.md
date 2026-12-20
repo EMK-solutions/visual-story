@@ -274,7 +274,7 @@ It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lin
 - Acceptance: story-core `test` green, no existing test edited; `pnpm check` green; estimate golden unchanged. A search `grep -rn "textFont(.*content.lines)" packages/story-core/src --include=*.ts | grep -v __tests__` lists no call without `content.lineHeight` (`map-layout.ts` and `icon-top-text.ts` use local `lines` and are left, see Design).
 - Parallel: yes (after P2.2; disjoint from P2.3 and P2.5)
 
-### [ ] P2.5 Renderer: the stage draws the keyword
+### [x] P2.5 Renderer: the stage draws the keyword
 
 - Files:
   - `apps/story/src/components/SlotFace.tsx` (change): import `lineHeightOf` (and keep `bodyLines`). Title/caption span: `lineHeight: lineHeightOf(kind, content.lineHeight)`. Body span: `lineHeight: lineHeightOf('body', content.lineHeight)` and `clampTo(bodyLines(height, content.lineHeight))`. Statement span: `lineHeight: lineHeightOf('statement', content.lineHeight)`. Update the `TWO_LINE_CLAMP` comment: the lines fill the box at any line height (`twoLineBox`); the 0.12 em room still covers the descenders of the last line (it reaches 0.1 em below its line box at `none`).

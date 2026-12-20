@@ -134,3 +134,30 @@ describe('the text a slot draws', () => {
     });
   });
 });
+
+describe('the line height of a text (TT P2.5)', () => {
+  const at = (content: SlotContent, height?: number): string =>
+    styleOf(renderToStaticMarkup(createElement(SlotFace, { content, accent: '#123456', ...(height !== undefined ? { height } : {}) })), 'span');
+  const WORDS = 'Each region sent its numbers on time, and two of them grew faster than planned.';
+
+  it('draws the keyword on a title, a caption and a statement', () => {
+    expect(at({ kind: 'text', text: 'Review', style: 'title', lineHeight: 'tight' })).toContain('line-height:1.25');
+    expect(at({ kind: 'text', text: 'Review', style: 'caption', lineHeight: 'snug' })).toContain('line-height:1.375');
+    const statement = at({ kind: 'text', text: WORDS, lines: 2, lineHeight: 'loose' });
+    expect(statement).toContain('line-height:2');
+    expect(statement).toContain('text-wrap:balance');
+    expect(statement).toContain('margin:-0.12em 0');
+  });
+
+  it('clamps a body to the lines its line height lets its box hold', () => {
+    const body = (lineHeight?: 'relaxed'): SlotContent => ({ kind: 'text', text: WORDS, style: 'body', ...(lineHeight ? { lineHeight } : {}) });
+    expect(at(body('relaxed'))).toContain('line-height:1.625');
+    expect(at(body('relaxed'), 243)).toContain('-webkit-line-clamp:5');
+    expect(at(body(), 243)).toContain('-webkit-line-clamp:6');
+  });
+
+  it('draws the row of its style for a value that is not a keyword', () => {
+    const odd = 'wide' as unknown as 'tight';
+    expect(at({ kind: 'text', text: 'Review', style: 'title', lineHeight: odd })).toContain('line-height:1.15');
+  });
+});

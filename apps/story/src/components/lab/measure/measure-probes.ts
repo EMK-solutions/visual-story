@@ -2,7 +2,7 @@
  * The texts the accuracy check measures: every text of the twelve v3 stories as drawn and as every other kind and
  * weight, plus extra texts, and body line breaks at three widths; and the number and label of every stat. Pure. Text-and-fonts doc: `story/text-and-fonts.md`.
  */
-import { TWO_LINE_BOX, measureStat, measureStyle, resolveWorldStates, statHeight, statText, textKindOf } from '@visual-flow/story-core';
+import { measureStat, measureStyle, resolveWorldStates, statHeight, statText, textKindOf, twoLineBox } from '@visual-flow/story-core';
 import type { FontId, LookWeight, MeasureStyle, SlotContent, StatContent, StatTextKind, TextKind, TextStyle } from '@visual-flow/story-core';
 import { FRAME_AREA_IDS, frameAreaStory } from '@/components/frame-area-demos';
 import type { FrameAreaId } from '@/components/frame-area-demos';
@@ -82,7 +82,7 @@ function storyProbes(source: FrameAreaId): MeasureProbe[] {
     const height = heightOf(story, element.id);
     if (height === null) continue;
     const isTwoLines = content.kind === 'text' && content.lines === 2;
-    const base = { source, elementId: element.id, box: height / (isTwoLines ? TWO_LINE_BOX : 1) };
+    const base = { source, elementId: element.id, box: height / (isTwoLines && content.kind === 'text' ? twoLineBox(content.lineHeight) : 1) };
     if (content.kind === 'lane') probes.push({ ...base, text: content.title, kind: 'lane' });
     else {
       const look = element.look?.weight;

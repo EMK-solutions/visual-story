@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TEXT_STYLES, bodyLines, textWeight, type IconShape, type SlotContent, type TextAlign } from '@visual-flow/story-core';
+import { TEXT_STYLES, bodyLines, lineHeightOf, textWeight, type IconShape, type SlotContent, type TextAlign } from '@visual-flow/story-core';
 import { ChipFace } from './ChipFace';
 import { IconGlyph } from './IconGlyph';
 import { StatFace } from './StatFace';
@@ -50,7 +50,8 @@ const clampTo = (lines: number) =>
   ({ display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: Math.max(1, lines), overflow: 'hidden' }) as const;
 
 /**
- * A two-line text cut after its second line. Its lines are as tall as its box (line height 1.15), so the
+ * A two-line text cut after its second line. Its lines fill its box at any line height (`twoLineBox`: a larger line
+ * height has smaller letters), so the
  * descenders of the second line reach below it: the clip gets room for them (padding), which a negative
  * margin of the same size takes back, so the lines stay where they were before the clamp.
  */
@@ -170,7 +171,7 @@ export function SlotFace({
           fontWeight: textWeight(kind, weight),
           color: isCaption ? `color-mix(in srgb, ${ink} ${CAPTION_INK}%, transparent)` : ink,
           textAlign: align,
-          lineHeight: TEXT_STYLES[kind].lineHeight,
+          lineHeight: lineHeightOf(kind, content.lineHeight),
           ...(content.lines === 2
             ? { textWrap: 'balance' as const, ...(haloColor ? {} : TWO_LINE_CLAMP) }
             : { whiteSpace: 'nowrap' as const, overflow: 'hidden', textOverflow: 'ellipsis', padding: `${TEXT_STYLES[kind].descenders}em 0` }),
@@ -191,11 +192,11 @@ export function SlotFace({
           width: '100%',
           fontSize: TEXT_STYLES.body.size,
           fontWeight: TEXT_STYLES.body.weight,
-          lineHeight: TEXT_STYLES.body.lineHeight,
+          lineHeight: lineHeightOf('body', content.lineHeight),
           color: muted,
           textAlign: align,
           // The lines its box holds, as the body-cut check counts them.
-          ...(height !== undefined ? clampTo(bodyLines(height)) : {}),
+          ...(height !== undefined ? clampTo(bodyLines(height, content.lineHeight)) : {}),
         }}
       >
         <TypedText text={content.text} letters={letters} />
@@ -204,7 +205,7 @@ export function SlotFace({
   }
   if (content.kind === 'text') {
     return (
-      <span data-text-kind="statement" style={{ fontSize: 'inherit', fontWeight: textWeight('statement', weight), color: ink, textAlign: 'center', lineHeight: TEXT_STYLES.statement.lineHeight, ...(content.lines === 2 ? { textWrap: 'balance' as const, ...TWO_LINE_CLAMP } : {}) }}>
+      <span data-text-kind="statement" style={{ fontSize: 'inherit', fontWeight: textWeight('statement', weight), color: ink, textAlign: 'center', lineHeight: lineHeightOf('statement', content.lineHeight), ...(content.lines === 2 ? { textWrap: 'balance' as const, ...TWO_LINE_CLAMP } : {}) }}>
         <TypedText text={content.text} letters={letters} />
       </span>
     );

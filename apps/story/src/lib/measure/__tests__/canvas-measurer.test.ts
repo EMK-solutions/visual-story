@@ -280,3 +280,18 @@ describe('tabular digits', () => {
     });
   });
 });
+
+describe('a line height (TT P2.5)', () => {
+  it('does not change the width of a line: the CSS font has no line height', () => {
+    const measurer = createCanvasMeasurer({ textWidth: fakeWidth().fn });
+    const loose = measureStyle('title', 'inter', { box: 80, lineHeight: 'loose' }, 'letters');
+    const plain = measureStyle('title', 'inter', { box: 80 }, 'letters');
+    expect(measurer.lineWidth('Quarterly review', loose)).toBe(measurer.lineWidth('Quarterly review', plain));
+  });
+
+  it('wraps a body into lines of 30 times its line height', () => {
+    const measurer = createCanvasMeasurer({ textWidth: fakeWidth(10).fn });
+    const loose = measureStyle('body', 'inter', { lineHeight: 'loose' }, 'glyphs');
+    expect(measurer.wrap('aa bb cc', loose, 50).height).toBe(2 * 30 * 2);
+  });
+});
