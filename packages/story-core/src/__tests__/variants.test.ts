@@ -322,3 +322,31 @@ describe('looks on every picture of a snapshot, and only there', () => {
     expect(looks('p2')).toEqual({ 'heading--text-2': { variant: 'loud', tone: 'accent' } });
   });
 });
+
+describe('review round 1 (TT P5.fix)', () => {
+  it('does not fault a slotted variant again when the written variants are already faulted', () => {
+    const scene = {
+      templates: { step: { variants: { active: { tone: '{{tone}}' }, bad: 'bold' }, content: { kind: 'text', text: 'A' } } },
+      elements: [{ id: 'one', use: 'step', with: { tone: 'gold' } }],
+      snapshots: [{ id: 'p1', title: 'One', states: { one: { x: 0, y: 0, width: 100, height: 50, opacity: 1 } } }],
+      beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }],
+      transitions: [],
+    };
+    const { faults } = expandFreeScene(scene);
+    expect(faults).toEqual(['Template "step": variant "bad" must be an object with "look" and "tone".']);
+  });
+
+  it('faults variants on a copy of a line template', () => {
+    const { elements } = expandTemplates([{ id: 'line', use: 'link', variants: { active: { tone: 'accent' } } }], { link: { content: { kind: 'connector', fromId: 'a', toId: 'b' } } });
+    expect(variantDefinitionFaults({ elements: [{ id: 'line', use: 'link', variants: { active: { tone: 'accent' } } }] })).toEqual([]);
+    const read = readVariants(elements);
+    expect(read.faults).toEqual(['Element "line": a line has no variants; its look and tone are the same in every picture.']);
+    expect(read.variants.has('line')).toBe(false);
+  });
+
+  it('faults a look written in states and points to variants', () => {
+    const story = storyOf(onePicture({ states: { packed: { look: { variant: 'active' } } } }));
+    expect(story.faults).toContain(`${WHERE}: states: "packed" writes "look"; a picture picks a look with "variants": { "packed": "<variant>" }.`);
+    expect(story.faults.some((fault) => fault.includes('story.snapshots'))).toBe(false);
+  });
+});

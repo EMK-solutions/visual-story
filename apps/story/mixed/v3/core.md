@@ -371,7 +371,7 @@ An element can look different in some pictures: the step being spoken has a bold
       "variants": { "brief": "done", "call": "active" } } ] }
 ```
 
-- A variant changes only `look` (`border`, `fill`, `corners`, `shadow`) and `tone`: never words, size, place or the weight of letters. Lines have none.
+- A variant changes only `look` (`border`, `fill`, `corners`, `shadow`) and `tone`: never words, size, place or the weight of letters. Lines have none. Its `tone` colours texts, icons and markers; a drawing keeps the colours of its parts.
 - `"variants"` on a picture: `{ "<element id>": "<variant>" }`. Naming a copy gives the variant to the copy and to each of its parts that has one of that name (`number` above). An element a picture does not name has its own look: name it in every picture that shows the variant.
 - The move between two pictures changes the look smoothly: colours blend, edges and fills grow or fade.
 - Mark one of several copies (the step being spoken, the chosen option, a finished task) with a variant, not with an element laid over it: an overlay does not move with its card.

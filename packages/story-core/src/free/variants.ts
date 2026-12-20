@@ -98,6 +98,11 @@ export function readVariants(records: readonly Json[]): { variants: ReadonlyMap<
   const faults: string[] = [];
   for (const record of records.flatMap(withInner)) {
     if (typeof record.id !== 'string' || !isRecord(record.variants)) continue;
+    // A copy of a line template has no content before expansion, so rule 9 is judged here too.
+    if (isRecord(record.content) && LINE_KINDS.has(record.content.kind)) {
+      faults.push(`Element "${record.id}": a line has no variants; its look and tone are the same in every picture.`);
+      continue;
+    }
     const kept: Record<string, ElementVariant> = {};
     for (const [name, value] of Object.entries(record.variants)) {
       if (!VARIANT_NAME.test(name)) continue;
@@ -163,6 +168,23 @@ export function pickedLooks(
     }
   }
   return { looks, named, faults };
+}
+
+/** A snapshot whose `states` write no `look` (the engine writes it from `variants`), and a fault for each state that wrote one. */
+export function withoutWrittenLooks(snapshot: Json, where: string): { snapshot: Json; faults: string[] } {
+  const { states } = snapshot;
+  if (!isRecord(states)) return { snapshot, faults: [] };
+  const written = Object.entries(states).filter(([, state]) => isRecord(state) && 'look' in state).map(([id]) => id);
+  if (written.length === 0) return { snapshot, faults: [] };
+  const faults = written.map((id) => `${where}: states: "${id}" writes "look"; a picture picks a look with "variants": { "${id}": "<variant>" }.`);
+  const cleaned = Object.fromEntries(
+    Object.entries(states).map(([id, state]) => {
+      if (!isRecord(state) || !('look' in state)) return [id, state];
+      const { look: _look, ...rest } = state;
+      return [id, rest];
+    }),
+  );
+  return { snapshot: { ...snapshot, states: cleaned }, faults };
 }
 
 /** A fault for each named id without a state in the picture's states (a text whose version shows, `texts`, is shown). */

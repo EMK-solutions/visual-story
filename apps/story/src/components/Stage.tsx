@@ -48,7 +48,7 @@ import {
 } from '@visual-flow/story-core';
 import { DrawingFace } from './DrawingFace';
 import { CustomIconsProvider } from './IconGlyph';
-import { isSurfaceless, labelColor, onPaper } from './label-color';
+import { isSurfaceless, labelColorAt, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
 import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
@@ -60,7 +60,7 @@ import { PhotoTimeProvider } from './PhotoFill';
 import { readyPhoto } from './photos';
 import { MapRegionFace, type ShownFlag } from './MapRegionFace';
 import { SlotFace, type Plate } from './SlotFace';
-import { colorAt, paperLookAt, type KindPaper } from './paper-look';
+import { colorAt, inLook, paperLookAt, type KindPaper } from './paper-look';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';
 import { TiltedMapRegionFace } from './tilt/TiltedMapRegionFace';
@@ -222,7 +222,7 @@ function StageView({
           const kindPaper: KindPaper = {
             edge,
             corners: typeof radius === 'number' ? radius : null,
-            background: shape ? shape.background : group ? boxColors(color).background : onList ? '#eef2f7' : solidPaper(element.look?.surface),
+            background: shape ? shape.background : group ? boxColors(color).background : bare ? 'transparent' : onList ? LIST_ROW_PAPER : solidPaper(element.look?.surface),
           };
           // A point under a label without paper is drawn as a caption: at the left, after its bullet. One that has left its list is a text like any other.
           const hasLeft = drawn.stills.some(({ states }) => states[element.id]?.detached === true);
@@ -265,7 +265,7 @@ function StageView({
           const onCountry = onRegion ?? (isMapLabel && !isRegionLabel && parent && !hasLeft ? markerInk(project, element, parent, ends, { zoom: (boxes[parent.id]?.width ?? 0) / frame.camera.width, tilt: boxes[parent.id]?.tilt ?? 0, boxes }) : undefined);
           const plate = isRegionLabel && parent ? plateOf(parent) : undefined;
           const landInk = plate && onCountry ? mixColors(onCountry.color, DEFAULT_PALETTE.ink, plate.strength) : onCountry?.color;
-          const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColor(project, drawn, element) ?? landInk) : undefined;
+          const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColorAt(project, drawn, element, box) ?? landInk) : undefined;
           return (
             <article
               key={element.id}
@@ -305,7 +305,7 @@ function StageView({
                         : bare
                           ? 'transparent'
                           : onList
-                            ? '#eef2f7'
+                            ? LIST_ROW_PAPER
                             : paperOf(element.look?.surface),
                 border: edge ? `${edge.width}px solid ${edge.color}` : undefined,
                 boxSizing: group || side || under ? 'border-box' : undefined,
@@ -366,7 +366,7 @@ function StageView({
                 />
               ) : null}
               {kind === 'marker' ? (
-                <MarkerFace color={element.tone ? color : toneColor(project, 'accent')} ring={stageLook(project) === 'light' ? stageInk(project).strong : stageBackground(project)} size={box.width * view.scale} />
+                <MarkerFace color={inLook(element, box.look).tone || (box.lookMove && inLook(element, box.lookMove.from).tone) ? color : toneColor(project, 'accent')} ring={stageLook(project) === 'light' ? stageInk(project).strong : stageBackground(project)} size={box.width * view.scale} />
               ) : kind === 'legend' ? (
                 <LegendFace project={project} element={element} />
               ) : null}
@@ -465,6 +465,9 @@ function onLightPaper(project: Project, drawn: Parameters<typeof onPaper>[1], el
   const parent = element.parentId == null ? undefined : project.story.elements.find((item) => item.id === element.parentId);
   return parent !== undefined && parent.content.kind !== 'group' && !isSurfaceless(parent) && onPaper(project, drawn, element);
 }
+
+/** The flat paper of a card that is a row of a list. */
+const LIST_ROW_PAPER = '#eef2f7';
 
 function paperOf(surface: ElementLook['surface']): string {
   return surface === 'flat' || surface === 'outline' || surface === 'glow' ? '#f8fafc' : 'linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)';

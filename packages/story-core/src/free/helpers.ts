@@ -22,7 +22,7 @@ import { countOnce, stepPictures } from './steps';
 import { hasHelpers, timedStepMoves, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
 import { unknownFieldFaults } from './fields';
-import { pickedLooks, readVariants, unshownPicks, variantDefinitionFaults, withLooks, type Variants } from './variants';
+import { pickedLooks, readVariants, unshownPicks, variantDefinitionFaults, withLooks, withoutWrittenLooks, type Variants } from './variants';
 import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
 import { hugHeightsOf } from '../areas/contents';
 
@@ -69,11 +69,15 @@ interface Expanded {
   faults: string[];
 }
 
-function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: boolean): Expanded {
+/**
+ * The elements of a scene expanded. `variantsFaulted`: `variantDefinitionFaults` already faulted the written variants, so a
+ * variant that does not read after its slots are filled is not faulted again (with misleading words).
+ */
+function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: boolean, variantsFaulted = false): Expanded {
   const templated = expandTemplates(list(scene.elements), scene.templates);
   if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: templated.faults };
   const read = readVariants(templated.elements);
-  if (read.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: read.faults };
+  if (read.faults.length > 0 && !variantsFaulted) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: read.faults };
   const { variants } = read;
   const panels = expandPanels(templated.elements, measuring, requirePanelTypes);
   const failed = (faults: string[]): Expanded => ({ elements: [], places: panels.places, sizes: panels.sizes, plans: resolvedPlans(panels.types, panels.sizings, panels.sizes), planOf: () => undefined, variants, faults });
@@ -190,9 +194,11 @@ function withAreas(snapshot: Json, expanded: Expanded, chain: Chain, where: stri
 type SnapshotExpansion = ExpandedSnapshot & { hugHeights: Readonly<Record<string, number>>; room: PanelRoom };
 
 /** A written snapshot as its pictures (the whole one and the steps of its reveal), faded by `dim` and `lit`, with the looks its `variants` picks (TT P5) on every picture. */
-function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain, measuring: Measuring): SnapshotExpansion {
+function expandSnapshot(written: Json, expanded: Expanded, known: ReadonlySet<string>, chain: Chain, measuring: Measuring): SnapshotExpansion {
   const { elements, places, sizes, plans } = expanded;
-  const where = `Snapshot "${String(snapshot.id)}"`;
+  const where = `Snapshot "${String(written.id)}"`;
+  // TT P5: a look is picked with `variants`, never written in `states`.
+  const { snapshot, faults: lookFaults } = withoutWrittenLooks(written, where);
   const areas = withAreas(snapshot, expanded, chain, where, measuring);
   const { source, picture: area } = areas;
   const arrange = readArrange(source.arrange, where, known);
@@ -202,7 +208,7 @@ function expandSnapshot(snapshot: Json, expanded: Expanded, known: ReadonlySet<s
   const dim = readDim(snapshot.dim, where, known);
   const lit = readLit(snapshot.lit, where, known);
   const picks = pickedLooks(snapshot.variants, { variants: expanded.variants, elements, where });
-  const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults, ...dim.faults, ...lit.faults, ...picks.faults];
+  const faults = [...areas.faults, ...arrange.faults, ...read.faults, ...reveal.faults, ...helperFaults, ...dim.faults, ...lit.faults, ...picks.faults, ...lookFaults];
   const { arrange: _arrange, reveal: _reveal, build: _build, slots: _slots, fill: _fill, open: _open, move: _move, areas: _areas, contents: _contents, dim: _dim, lit: _lit, walkthrough: _walkthrough, pin: _pin, texts: _texts, types: _types, variants: _variants, ...own } = snapshot;
   const rest = area !== null && area.faults.length === 0 ? { ...own, areas: area.stored } : own;
   const states = (isRecord(snapshot.states) ? snapshot.states : {}) as Record<string, ElementState>;
@@ -355,8 +361,9 @@ function expandedSnapshots(written: readonly Json[], expanded: Expanded, version
 export function expandFreeScene(scene: Json, options: { measuring?: Measuring; requirePanelTypes?: boolean } = {}): ExpandedScene {
   const measuring = options.measuring ?? ESTIMATE_MEASURING;
   // Fields the engine does not read are faults: a field of spec v3 written in the wrong place, or misspelled.
-  const fields = [...unknownFieldFaults(scene), ...variantDefinitionFaults(scene)];
-  const read = expandedElements(scene, measuring, options.requirePanelTypes ?? false);
+  const definitions = variantDefinitionFaults(scene);
+  const fields = [...unknownFieldFaults(scene), ...definitions];
+  const read = expandedElements(scene, measuring, options.requirePanelTypes ?? false, definitions.length > 0);
   if (fields.length > 0 || read.faults.length > 0) return { scene, faults: [...fields, ...read.faults] };
   const versioned = withVersions(read, scene);
   const { versions } = versioned;

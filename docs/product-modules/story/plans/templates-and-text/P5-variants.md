@@ -1,6 +1,6 @@
 # P5 — Template variants (per-frame look)
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -301,7 +301,7 @@ export function paperLookAt(project: Project, element: Element, frame: Pick<Elem
 - Two consts made from today's inline expressions and used by the style: `radius` (`shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28`) and `edge` (`group ? { width: 3, color: boxColors(color).edge } : !bare && !shape && !lane && !chip && !onList && element.look?.surface === 'outline' ? { width: 4, color } : null`); the style writes `border: edge ? \`${edge.width}px solid ${edge.color}\` : undefined` and `borderRadius: radius`, so the output of today's elements does not change.
 - `const kindPaper: KindPaper = { edge, corners: typeof radius === 'number' ? radius : null, background: shape ? shape.background : group ? boxColors(color).background : onList ? '#eef2f7' : solidPaper(element.look?.surface) }`, with `solidPaper(surface)` = `paperOf(surface)` when it starts with `#`, else null.
 - `paperLook(project, element.look, color)` becomes `paperLookAt(project, element, box, index, kindPaper)` under the same condition.
-- Nothing else reads the still's look: `surface`, `weight` and the kind rules keep using `element`.
+- The words of a text and a marker also read the still's look (review round 1): a text's ink is `labelColorAt` (`label-color.ts`: `labelColor` of `inLook(element, frame.look)`, mixed with the ink of the look being left during a move, or switched half-way when one end has none), and a marker is drawn in `color` when the look at either end gives it a tone. `surface`, `weight` and the kind rules keep using `element`. A drawing ignores a variant's tone (its parts pick their colours). A bare kind's paper (`KindPaper.background`) is `transparent`.
 
 **Building blocks** (`create/key-visual-still.ts`): with `alone`, the element and the elements inside it keep their states **without `look`**: a block's still shows its own look (the design), not a frame's variant. Without `alone` nothing changes (a key visual's crop shows the frame as it is).
 
@@ -526,3 +526,13 @@ In `apps/story/mixed/v3/key-frames.md`, `## Snapshots`: after the `states` bulle
 ## Review
 
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1
+
+- **Blocking 1**: a variant's `tone` never coloured a text's words: the stage took the ink from `labelColor(element)` (the element's own tone), and markers from `element.tone`. Fixed: `labelColorAt` (`label-color.ts`) reads the still's look and mixes the two ends during a move (switch half-way when one end has no tone); a marker is drawn in its colour when the look at either end gives it a tone. Drawings keep the colours of their parts: `element-library.md` and the v3 guide now say a variant's tone shows on texts, icons and markers, not on drawings. Tests in `stage-variants.test.ts` (k2 hold, k1, two pose samples).
+- **Nit 2**: `readVariants` faulted "not valid after its slots are filled" when `variantDefinitionFaults` had already faulted the written variants. Fixed: `expandedElements` skips those faults then.
+- **Nit 3**: a copy of a line template (`use` with no `content` before expansion) could carry variants. Fixed: `readVariants` faults an expanded line record with variants (rule 9). Test.
+- **Nit 4**: a model-written `states.<id>.look` failed the whole answer with a schema error. Fixed: `withoutWrittenLooks` (`free/variants.ts`) drops it in `expandSnapshot` with a fault that points to `variants`. Test.
+- **Nit 5**: a group without paper (`paper: none`) had no `KindPaper.background`, so a variant's fill switched half-way. Fixed: `transparent` for bare kinds. Test.
+- **Nit 6**: the list row paper `#eef2f7` is one constant (`LIST_ROW_PAPER`); this phase file's Design line on what reads the still's look is corrected.
+- Fix commit: `fix(story): review findings of variants (TT P5.fix)`.
