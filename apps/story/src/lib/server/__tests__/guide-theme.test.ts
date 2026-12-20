@@ -46,4 +46,16 @@ describe('coloursText', () => {
     }
     expect(stageText()).not.toContain('tone:light');
   });
+
+  it('names the tone that shows on the stage of the theme: light on a dark stage, dark on a light one', () => {
+    for (const id of THEME_PRESET_IDS) {
+      const look = THEME_PRESETS[id].background === '#f8fafc' || id === 'sunset' ? 'dark' : 'light';
+      expect(stageText(id)).toContain(`take \`tone:${look}\``);
+      expect(coloursText('x', id)).toContain(`on the stage that is \`tone:${look}\``);
+    }
+  });
+
+  it('does not tell a theme what its stage is not: no dark stage for the light themes, no warning badge', () => {
+    for (const id of THEME_PRESET_IDS) expect(coloursText('x', id)).not.toContain('badge');
+  });
 });
