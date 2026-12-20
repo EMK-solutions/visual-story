@@ -29,12 +29,12 @@ export function stageText(theme?: ThemePresetId): string {
     stageLook({ theme: themeOfPreset(theme) }) === 'light'
       ? `The stage is ${preset.stageWords}, a light stage: words on it are drawn dark, so a text on the stage needs no \`tone\`.`
       : `The stage is ${preset.stageWords}; ${DARK_WORDS}`;
-  return `An element has an \`id\`, a \`content\`, an optional \`tone\` and an optional \`look\`. The tones are the colours of the author's theme, *${preset.title}*: ${tones}, and \`surface\` and \`ink\`, the paper and the words and lines on it. ${stage}`;
+  return `An element has an \`id\`, a \`content\`, an optional \`tone\` and an optional \`look\`. The tones are the colours of the author's theme, *${preset.title}*: ${tones}, and \`surface\` and \`ink\`, the paper and the words and lines on it. In a drawing the tones are colours too, and so are \`tone:light\` (the theme's near-white), \`tone:dark\` (its near-black) and \`tone:stage\` (the stage colour). ${stage}`;
 }
 
 /** The {{COLOURS}} slot: the colours part, trimmed; with a theme, one more bullet. */
 export function coloursText(part: string, theme?: ThemePresetId): string {
   const base = part.trim();
   if (theme === undefined) return base;
-  return `${base}\n- **The colours are the author's theme, *${THEME_PRESETS[theme].title}*.** Don't write a \`palette\`: the theme replaces it. Give each element the \`tone\` its meaning asks for, and in a drawing colour with \`tone:<role>\` (as \`"fill": "tone:primary"\`), not with hex values of your own.`;
+  return `${base}\n- **The colours are the author's theme, *${THEME_PRESETS[theme].title}*.** Don't write a \`palette\`: the theme replaces it. Give each element the \`tone\` its meaning asks for, and in a drawing colour with \`tone:<role>\` (as \`"fill": "tone:primary"\`), not with hex values of your own. Besides the meaning tones a drawing may use \`tone:light\`, \`tone:dark\` and \`tone:stage\` (in gradient stops too); you choose the colour of every shape and word, so that words show on what is behind them: \`tone:light\` on the dark stage or on a warning badge, \`tone:dark\` on a light shape.`;
 }

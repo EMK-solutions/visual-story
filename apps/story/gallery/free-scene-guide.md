@@ -69,6 +69,7 @@ A drawing is a tree of SVG nodes as JSON, drawn in its own units `0 0 width heig
 - **Colours:** `#rrggbb`, `none`, `tone:<role>` (the theme's colour of that role), or `url(#<id>)` for one of the drawing's own `gradients` (linear or radial, 2 to 8 stops; `x1 y1 x2 y2` from 0 to 1 set a linear one's direction).
 - **At most 400 nodes**, groups at most 6 deep.
 - **It comes in by parts:** its state `draw` (0 to 1) brings its top-level parts in one after another. Lines (`fill: none` with a `stroke`) draw themselves, the rest fades in. Order the top-level parts in the order they should appear, and set `draw: 0` where it is first seen, `draw: 1` in the next picture, to build it up while it is spoken. Without `draw` it is whole.
+- **Theme colours in a drawing:** besides the meaning tones, a drawing may use `tone:light` (the theme's near-white), `tone:dark` (its near-black) and `tone:stage` (the colour of the stage); gradient stops may use them too. You choose the colour of every shape and word, so that words show on what is behind them: `tone:light` on the dark stage or on a warning badge, `tone:dark` on a light shape. A check sends back words that hardly show.
 - **Words in a drawing** are part of the picture: keep them few and large (fontSize at least 1/10 of the drawing's height when the drawing fills the frame).
 - To move, grow or bring in one part of a picture on its own, make that part a separate element (its own drawing, shape or icon) so it has its own box in every snapshot.
 

@@ -39,4 +39,11 @@ describe('coloursText', () => {
     expect(text).toContain('Ocean');
     expect(text).toContain('tone:primary');
   });
+
+  it('names the light, dark and stage colours of a drawing, for every theme, and not for no theme', () => {
+    for (const id of THEME_PRESET_IDS) {
+      for (const text of [stageText(id), coloursText('x', id)]) for (const tone of ['tone:light', 'tone:dark', 'tone:stage']) expect(text).toContain(tone);
+    }
+    expect(stageText()).not.toContain('tone:light');
+  });
 });

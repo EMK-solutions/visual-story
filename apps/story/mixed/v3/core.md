@@ -202,7 +202,7 @@ A drawing is a tree of SVG nodes as JSON, drawn in its own units `0 0 width heig
 - **Tags:** `g` (a group with `children`), `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text` (its words in `text`).
 - **Attributes** (camelCase): `x y width height rx ry cx cy r x1 y1 x2 y2 d points fill stroke opacity fillOpacity strokeOpacity strokeWidth strokeLinecap strokeLinejoin strokeDasharray transform fontSize fontWeight textAnchor`. Nothing else.
 - **Colours:** `#rrggbb`, `none`, `tone:<role>`, or `url(#<id>)` for one of its `gradients` (linear or radial, 2 to 8 stops). **At most 400 nodes**, groups at most 6 deep.
-- **Words in a drawing:** `tone:ink` is the colour of words where the drawing stands (light on a dark stage, dark on light paper); use it for words in a drawing. Any other colour for words must show against the stage: dark words on the dark stage are a fault.
+- **Theme colours in a drawing:** besides the meaning tones, a drawing may use `tone:light` (the theme's near-white), `tone:dark` (its near-black) and `tone:stage` (the colour of the stage); gradient stops may use them too. You choose the colour of every shape and word, so that words show on what is behind them: `tone:light` on the dark stage or on a warning badge, `tone:dark` on a light shape. A check sends back words that hardly show.
 - **It comes in by parts:** its state `draw` (0 to 1) brings its top-level parts in one after another. Set `draw: 0` where it is first seen and `draw: 1` in the next picture. To move one part on its own, make it a separate element.
 
 ### Panels
