@@ -460,7 +460,7 @@ In `apps/story/mixed/v3/key-frames.md`, `## Snapshots`: after the `states` bulle
 - Acceptance: `pnpm check` green; every existing timeline, nesting and compare test passes unedited. Commit `feat(story): the timeline moves between looks (TT P5.2)`.
 - Parallel: no
 
-### [ ] P5.3 Renderer: the still's look over the element's
+### [x] P5.3 Renderer: the still's look over the element's
 
 - Files:
   - `apps/story/src/components/paper-look.ts` (change): `inLook`, `mixCss`, `colorAt`, `KindPaper`, `paperLookAt` (Design, *Renderer*); `paperLook` unchanged.

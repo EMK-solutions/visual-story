@@ -1,4 +1,4 @@
-import { KEY_FRAMES_BLOCKS_FIXTURE, KEY_FRAMES_FIXTURES, assembleKeyFrames, type Project } from '@visual-flow/story-core';
+import { KEY_FRAMES_BLOCKS_FIXTURE, KEY_FRAMES_FIXTURES, KEY_FRAMES_VARIANTS_FIXTURE, assembleKeyFrames, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { KEY_VISUAL_MAX_ZOOM, KEY_VISUAL_PAD, keyVisualCamera, keyVisualProject } from '../key-visual-still';
 
@@ -107,6 +107,15 @@ describe('keyVisualProject alone', () => {
     const before = JSON.stringify(project);
     keyVisualProject(project, 'p2', 'parcel', { alone: true });
     expect(JSON.stringify(project)).toBe(before);
+  });
+
+  it('draws a block in its own look alone, and keeps the frame looks without alone (TT P5.3)', () => {
+    const marked = assembleKeyFrames(KEY_FRAMES_VARIANTS_FIXTURE.answer, KEY_FRAMES_VARIANTS_FIXTURE.segments, 'variants').project as Project;
+    const alone = statesOf(keyVisualProject(marked, 'k2', 'packed', { alone: true }), 'k2');
+    for (const id of ['packed', 'packed--number', 'packed--label']) expect(alone[id]?.look).toBeUndefined();
+    const framed = statesOf(keyVisualProject(marked, 'k2', 'packed'), 'k2');
+    expect(framed.packed?.look?.variant).toBe('active');
+    expect(framed['packed--number']?.look?.variant).toBe('active');
   });
 
   it('gives none where the plain close-up gives none', () => {
