@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { VERSION_MODE_LABELS } from './studio-steps';
-import { versionMeta } from './storyboard-view';
+import { ContrastWarnings } from './ContrastWarnings';
+import { contrastWarnings, versionMeta } from './storyboard-view';
 
 export interface VersionBarProps {
   versions: readonly StoryboardVersion[];
@@ -78,6 +79,7 @@ export function VersionBar({ versions, currentVersionId, version, onView, onRest
             )}
           </div>
           <p className="text-xs text-slate-600">{versionMeta(version)}</p>
+          <ContrastWarnings warnings={contrastWarnings(version)} />
         </div>
         {children}
       </div>

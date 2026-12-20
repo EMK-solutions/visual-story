@@ -50,6 +50,8 @@ export interface V3InputArgs {
   seconds: number;
   at: string;
   runFile?: string;
+  /** Warnings for the author's review (contrast of words in a meaning tone); omitted or empty: none. */
+  warnings?: readonly string[];
   /** `key-frames`: a storyboard of the studio (its guide is `KEY_FRAMES_CORE`); omitted: `v3`. */
   format?: 'v3' | 'key-frames';
 }
@@ -74,7 +76,7 @@ export function v3Input(args: V3InputArgs): GenerationInput {
       notes: authorNotes({ author: settings.author, goal: settings.goal, style: args.style, scenes: args.scenes }),
     },
     model: { provider: args.provider, id: args.model.id, label: args.model.label },
-    run: { at: args.at, attempts: args.attempts, faults: args.faults, costUsd: args.costUsd, seconds: args.seconds, ...(args.runFile ? { file: args.runFile } : {}) },
+    run: { at: args.at, attempts: args.attempts, faults: args.faults, costUsd: args.costUsd, seconds: args.seconds, ...(args.runFile ? { file: args.runFile } : {}), ...(args.warnings?.length ? { warnings: [...args.warnings] } : {}) },
   };
 }
 

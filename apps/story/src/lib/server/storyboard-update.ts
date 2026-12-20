@@ -156,7 +156,7 @@ function readUpdate(plan: UpdatePlan, answer: string): Reading {
   if (parsed === null) return { kind: 'unread', faults: ['The answer is not valid JSON.'] };
   const split = splitUpdateAnswer(parsed, plan.request);
   const { run } = plan;
-  const checked = checkKeyFramesValue(split.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font });
+  const checked = checkKeyFramesValue(split.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme });
   if (checked.project === null || checked.sheet === null) return { kind: 'unread', faults: [...split.faults, ...checked.faults] };
   const after: KeyFramesSide = { project: checked.project, sheet: checked.sheet };
   const options = { palette: run.theme === null };
