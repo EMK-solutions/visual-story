@@ -1,4 +1,4 @@
-import { KEY_FRAMES_FIXTURES, assembleKeyFrames, type Project } from '@visual-flow/story-core';
+import { KEY_FRAMES_BLOCKS_FIXTURE, KEY_FRAMES_FIXTURES, assembleKeyFrames, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { KEY_VISUAL_PAD, keyVisualCamera, keyVisualProject } from '../key-visual-still';
 
@@ -61,5 +61,46 @@ describe('keyVisualProject', () => {
       if (snapshot.id !== 'p2') expect(snapshot).toEqual(project.story.snapshots.find((one) => one.id === snapshot.id));
     }
     expect(keyVisualProject(project, 'nope', 'parcel')).toBeNull();
+  });
+});
+
+describe('keyVisualProject alone', () => {
+  const statesOf = (made: Project | null, id: string) => made?.story.snapshots.find((one) => one.id === id)?.states ?? {};
+  const steps = assembleKeyFrames(KEY_FRAMES_BLOCKS_FIXTURE.answer, KEY_FRAMES_BLOCKS_FIXTURE.segments, 'steps').project as Project;
+
+  it('hides every other element in that snapshot and touches no other snapshot', () => {
+    const made = keyVisualProject(project, 'p2', 'parcel', { alone: true });
+    const was = project.story.snapshots.find((one) => one.id === 'p2');
+    for (const [id, state] of Object.entries(statesOf(made, 'p2'))) {
+      expect(state).toEqual(id === 'parcel' ? was?.states[id] : { ...was?.states[id], opacity: 0 });
+    }
+    expect(made?.story.snapshots.find((one) => one.id === 'p2')?.camera).toEqual(keyVisualCamera(project, 'p2', 'parcel'));
+    for (const snapshot of made?.story.snapshots ?? []) {
+      if (snapshot.id !== 'p2') expect(snapshot).toEqual(project.story.snapshots.find((one) => one.id === snapshot.id));
+    }
+  });
+
+  it('keeps the parts of a copy and hides the other copies and the heading', () => {
+    const states = statesOf(keyVisualProject(steps, 'k1', 'brief', { alone: true }), 'k1');
+    for (const id of ['brief', 'brief--number', 'brief--label']) expect(states[id]?.opacity).toBeGreaterThan(0.01);
+    for (const id of ['call', 'call--label', 'heading']) expect(states[id]?.opacity).toBe(0);
+  });
+
+  it('equals the plain close-up without the option or with alone false', () => {
+    const plain = keyVisualProject(project, 'p2', 'parcel');
+    expect(keyVisualProject(project, 'p2', 'parcel', {})).toEqual(plain);
+    expect(keyVisualProject(project, 'p2', 'parcel', { alone: false })).toEqual(plain);
+  });
+
+  it('never changes the input', () => {
+    const before = JSON.stringify(project);
+    keyVisualProject(project, 'p2', 'parcel', { alone: true });
+    expect(JSON.stringify(project)).toBe(before);
+  });
+
+  it('gives none where the plain close-up gives none', () => {
+    expect(keyVisualProject(project, 'nope', 'parcel', { alone: true })).toBeNull();
+    expect(keyVisualProject(steps, 'k1', 'brief--label', { alone: true })).toBeNull();
+    expect(keyVisualProject(steps, 'k1', 'pen', { alone: true })).toBeNull();
   });
 });

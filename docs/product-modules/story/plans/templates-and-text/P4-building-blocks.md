@@ -296,7 +296,7 @@ New files in `apps/story/src/components/create/`, one component each:
 - Acceptance: `pnpm check` green. `key-frames-blocks.test.ts` passes all cases; `storyboard-view.test.ts` *rebuilds the sheet of the assembly from the answer text* still passes (both sheets carry equal blocks). By hand: the throwaway script of *What the hiring-steps storyboard yields* (`tsx`, outside the repo, importing this worktree's `src/index.ts`) prints the table's blocks for `v3.answer.json` with both the stored `v3.project.json` and the answer assembled again.
 - Parallel: no
 
-### [ ] P4.2 A close-up of one element alone
+### [x] P4.2 A close-up of one element alone
 
 - Files: `apps/story/src/components/create/key-visual-still.ts` (change): `CloseUpOptions`, `keyVisualProject(project, snapshotId, elementId, options = {})` (Design). The file's top comment: "A close-up of a key visual or a building block: a camera on the element's box, and with `alone` only the element drawn. Pure."
 - Tests: `apps/story/src/components/create/__tests__/key-visual-still.test.ts` (change), new `describe('keyVisualProject alone')`:

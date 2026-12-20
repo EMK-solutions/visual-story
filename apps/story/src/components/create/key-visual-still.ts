@@ -1,6 +1,6 @@
 import type { Camera, Project } from '@visual-flow/story-core';
 
-/** A close-up of a key visual: a camera on the element's box. Pure. */
+/** A close-up of a key visual or a building block: a camera on the element's box, and with `alone` only the element drawn. Pure. */
 
 export const KEY_VISUAL_PAD = 0.15;
 /** An element is seen above this opacity. */
@@ -23,10 +23,36 @@ export function keyVisualCamera(project: Project, snapshotId: string, elementId:
   return { x: cx - camWidth / 2, y: cy - camHeight / 2, width: camWidth, height: camHeight };
 }
 
-/** A copy of the project with that snapshot's `camera` set to `keyVisualCamera`; the input is never changed; null as above. */
-export function keyVisualProject(project: Project, snapshotId: string, elementId: string): Project | null {
+export interface CloseUpOptions {
+  /** Draw the element alone: in that snapshot every other element is at opacity 0; the element and the elements inside it (by `parentId`, any depth) keep their states. */
+  alone?: boolean;
+}
+
+/** The element and every element whose `parentId` chain reaches it (a cycle stops after `elements.length` steps). */
+function withInside(project: Project, elementId: string): Set<string> {
+  const { elements } = project.story;
+  const parentOf = new Map(elements.map((element) => [element.id, element.parentId]));
+  const kept = new Set([elementId]);
+  for (const element of elements) {
+    let parent = element.parentId;
+    for (let steps = 0; parent !== undefined && steps < elements.length; steps += 1) {
+      if (parent === elementId) {
+        kept.add(element.id);
+        break;
+      }
+      parent = parentOf.get(parent);
+    }
+  }
+  return kept;
+}
+
+/** A copy of the project with that snapshot's `camera` set to `keyVisualCamera` and, with `alone`, only the element drawn (the other states are kept at opacity 0, so the timeline holds the still); the input is never changed; null as `keyVisualCamera`. */
+export function keyVisualProject(project: Project, snapshotId: string, elementId: string, options: CloseUpOptions = {}): Project | null {
   const camera = keyVisualCamera(project, snapshotId, elementId);
   if (camera === null) return null;
-  const snapshots = project.story.snapshots.map((snapshot) => (snapshot.id === snapshotId ? { ...snapshot, camera } : snapshot));
+  const kept = options.alone === true ? withInside(project, elementId) : null;
+  const hidden = (states: Project['story']['snapshots'][number]['states']): Project['story']['snapshots'][number]['states'] =>
+    kept === null ? states : Object.fromEntries(Object.entries(states).map(([id, state]) => [id, kept.has(id) ? state : { ...state, opacity: 0 }]));
+  const snapshots = project.story.snapshots.map((snapshot) => (snapshot.id === snapshotId ? { ...snapshot, camera, states: hidden(snapshot.states) } : snapshot));
   return { ...project, story: { ...project.story, snapshots } };
 }
