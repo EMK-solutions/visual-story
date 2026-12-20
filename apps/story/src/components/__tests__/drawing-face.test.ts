@@ -37,3 +37,29 @@ describe('DrawingFace', () => {
     expect(container.querySelector('text')).toBeNull();
   });
 });
+
+describe('DrawingFace ink', () => {
+  const words: DrawingContent = {
+    kind: 'drawing',
+    width: 100,
+    height: 50,
+    parts: [
+      { tag: 'text', attrs: { x: 1, y: 1, fill: 'tone:ink' }, text: 'Manager' },
+      { tag: 'text', attrs: { x: 1, y: 9, fill: 'tone:accent' }, text: 'Plan' },
+    ],
+  };
+  const fills = (container: HTMLElement) => [...container.querySelectorAll('text')].map((node) => node.getAttribute('fill'));
+
+  it('turns tone:ink into the ink it is given', () => {
+    const { container } = render(createElement(DrawingFace, { elementId: 'd', content: words, ink: '#f8fafc' }));
+    expect(fills(container)[0]).toBe('#f8fafc');
+  });
+
+  it('keeps the ink of the palette without one, and leaves other tones alone', () => {
+    const { container } = render(createElement(DrawingFace, { elementId: 'd', content: words, palette: { ink: '#111111', accent: '#222222' } }));
+    expect(fills(container)).toEqual(['#111111', '#222222']);
+    cleanup();
+    const given = render(createElement(DrawingFace, { elementId: 'd', content: words, palette: { accent: '#222222' }, ink: '#f8fafc' }));
+    expect(fills(given.container)[1]).toBe('#222222');
+  });
+});

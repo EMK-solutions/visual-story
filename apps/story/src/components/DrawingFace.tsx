@@ -15,12 +15,14 @@ import {
  * A picture the model drew itself (ADR-007). Every node is made with `createElement` from
  * the checked tree, never from markup. Colours `tone:<role>` take the theme's colour, and
  * gradient ids get the element's id in front, so two drawings never share one.
+ * `ink` is what `tone:ink` becomes: the colour of words where the drawing stands (the palette's own ink, made for light paper, when omitted).
  * `draw` (0 to 1) brings the top-level parts in one after another: lines draw, fills fade in.
  */
-export function DrawingFace({ elementId, content, palette, draw = 1 }: { elementId: string; content: DrawingContent; palette?: Partial<Record<ToneRole, string>>; draw?: number }) {
+export function DrawingFace({ elementId, content, palette, ink, draw = 1 }: { elementId: string; content: DrawingContent; palette?: Partial<Record<ToneRole, string>>; ink?: string; draw?: number }) {
   const colour = (value: string | undefined): string | undefined => {
     if (value === undefined) return undefined;
     const tone = toneOfColour(value) as ToneRole | null;
+    if (tone === 'ink' && ink !== undefined) return ink;
     if (tone) return palette?.[tone] ?? DEFAULT_PALETTE[tone];
     const link = gradientLink(value);
     return link ? `url(#${scopedGradientId(elementId, link)})` : value;

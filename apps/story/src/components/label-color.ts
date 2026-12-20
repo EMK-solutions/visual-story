@@ -1,5 +1,5 @@
 import type { Element, Project, Snapshot } from '@visual-flow/story-core';
-import { toneColor, wordColor } from './theme';
+import { INK, stageInk, toneColor, wordColor } from './theme';
 
 /** What is drawn now: how visible each element is, and the stills it is drawn from (two during a move). */
 export interface Drawn {
@@ -40,3 +40,14 @@ export function labelColor(project: Project, drawn: Drawn, element: Element): st
 }
 
 const parentOf = (project: Project, { parentId }: Element): Element | undefined => (parentId == null ? undefined : project.story.elements.find((item) => item.id === parentId));
+
+/**
+ * The colour of words in a drawing (`tone:ink`): where the drawing stands. On the paper of a
+ * panel that is seen, the dark ink of paper; on the stage, in a group's tinted box or in a panel
+ * without paper, the ink of the stage (light on a dark stage).
+ */
+export function drawingInk(project: Project, drawn: Drawn, element: Element): string {
+  const parent = parentOf(project, element);
+  const onLightPaper = parent !== undefined && parent.content.kind !== 'group' && !isSurfaceless(parent) && onPaper(project, drawn, element);
+  return onLightPaper ? INK.light.strong : stageInk(project).strong;
+}
