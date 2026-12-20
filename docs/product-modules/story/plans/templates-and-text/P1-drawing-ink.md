@@ -23,7 +23,7 @@ Branch `fix/story-drawing-ink`, worktree `../VisualStory-drawing-ink`, independe
 - Acceptance: tests pass; hiring-steps v3 frames 1.4–1.6 show light labels (checked by the lead).
 - Parallel: no
 
-### [ ] P1.2 Contrast check of drawing text
+### [x] P1.2 Contrast check of drawing text
 - Files: `packages/story-core/src/free/design-faults.ts` (change) or a new `packages/story-core/src/drawing-contrast.ts` used from there; export what the tests need.
 - Tests: `packages/story-core/src/__tests__/free-design-faults.test.ts` (or a new `drawing-contrast.test.ts`): dark hex text on the Midnight stage faults; `tone:ink` never faults; light text on the stage passes; text nested in a `g` is found; a drawing with no text has no fault.
 - Acceptance: tests pass.

@@ -6,6 +6,7 @@ import { estimateMeasurer, measuringFor, type Measuring, type TextMeasurer } fro
 import { cutTolerance, oneLineNeed } from '../text-lines';
 import { textKindOf } from '../text-styles';
 import type { Element, ElementState, Project, Snapshot } from '../types';
+import { drawingContrastFaults } from '../drawing-contrast';
 import { NO_ROOM, readRoom, type PanelRoom, type StoredRoom } from './panel-room';
 import { growingTypes } from './panel-types';
 
@@ -268,7 +269,7 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
   const keys = project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
   let before: Seen[] = [];
   let compactBefore: ReadonlySet<string> = NONE;
-  return keys.flatMap((snapshot) => {
+  const picture = keys.flatMap((snapshot) => {
     const name = `Picture "${snapshot.title || snapshot.id}"`;
     const seen = seenElements(project, snapshot);
     const compactNow = compact.get(snapshot.id) ?? NONE;
@@ -278,4 +279,8 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     compactBefore = compactNow;
     return faults;
   });
+  // Words in a drawing are judged once, for the drawings some key picture shows.
+  const shown = new Set(keys.flatMap((snapshot) => seenElements(project, snapshot).map(({ element }) => element.id)));
+  const words = drawingContrastFaults(project).filter((fault) => shown.has(fault.slice(0, fault.indexOf(': '))));
+  return [...picture, ...words];
 }

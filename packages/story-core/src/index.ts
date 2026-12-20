@@ -319,6 +319,7 @@ export { splitSegments, segmentTimes } from './voice/narration';
 export type { ScriptSegment, TimedSegment } from './voice/narration';
 export { isSceneLine, maskSceneLines, sceneBlocks, scenePlan, sceneRequest, spokenScript } from './voice/scene-notes';
 export type { SceneBlock, SceneNote, ScenePlan } from './voice/scene-notes';
+export { DRAWING_CONTRAST, drawingContrastFaults } from './drawing-contrast';
 export { DRAWING_LIMITS, DRAWING_TAGS, drawingContentSchema, drawingIssues, drawingReveal, gradientLink, scopedGradientId, toneOfColour } from './drawing';
 export type { DrawingAttrs, DrawingContent, DrawingGradient, DrawingGradientStop, DrawingNode, DrawingTag } from './drawing';
 export { countBucket, frameLabels, type Arrangement as FrameArrangement, type ElementType, type FrameLabels, type FrameRole, type MoveIn } from './frame-labels';
