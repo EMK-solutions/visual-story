@@ -156,7 +156,7 @@ A label is a text child of a panel (card) in one of the styles `title`, `caption
 - A card can hold several labels: in a step card, "04" is a `caption` label and "Team session" is a `title` label.
 - `body` text has a fixed size (30) and never shrinks.
 
-### `lineHeight` — `ToDo` (TT P2)
+### `lineHeight` — `Done` (TT P2)
 
 A text's `lineHeight` takes only the Tailwind `leading-*` keywords:
 
@@ -178,6 +178,8 @@ There is no custom number. **Legacy rule:** with no value a style keeps its own 
 - *One line*: the font does not depend on the keyword; the line is centred in its box.
 - *Body*: the letters stay 30 px; one line is `30 × L` high (`bodyLine`), so the same words need more height.
 - *Readable-size checks* judge a two-line text by its letters: `readableHeight`.
+
+The guide teaches it in `apps/story/mixed/v3/core.md`, *Line height* (the storyboard guide carries it through the overlay). Editing it by hand is a later plan.
 
 ### `fit` — `ToDo` (TT P3)
 

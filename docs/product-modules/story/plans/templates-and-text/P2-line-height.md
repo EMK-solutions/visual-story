@@ -1,6 +1,6 @@
 # P2 — `lineHeight`
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -288,7 +288,7 @@ It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lin
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` green; `pnpm check` green; estimate golden unchanged. By hand (`run-app` skill, story at :3001): copy one hand answer in `apps/story/frame-areas/` that has a two-line title, set `"lineHeight": "loose"` then `"none"` on it, open it in the player's *Static-slide presets* section: `loose` shows smaller letters with wide spacing inside the same box, `none` larger letters with tight lines, nothing cut at the top or bottom; revert the file (commit no stored answer).
 - Parallel: yes (after P2.2; disjoint from P2.3 and P2.4)
 
-### [ ] P2.6 Guide, docs and status
+### [x] P2.6 Guide, docs and status
 
 - Files:
   - `apps/story/mixed/v3/core.md` (change): the Text row and the new `### Line height` subsection, exactly as in Design (*Guide text*). Nothing else in the file.

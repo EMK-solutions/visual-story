@@ -177,7 +177,7 @@ In a picture with areas, `reveal` is the word `"one by one"`, and `slots` and th
 
 | Block | Content | What it does | What it cannot do |
 |---|---|---|---|
-| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2 }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size; alone in an area it gets the height its lines need. Words too long for their box: [Words that do not fit](#words-that-do-not-fit) | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
+| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2, "lineHeight": "tight" }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size; alone in an area it gets the height its lines need. Words too long for their box: [Words that do not fit](#words-that-do-not-fit) Space between its lines: [Line height](#line-height). | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
 | Figure | `{ "kind": "figure", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "decimals": 1 }` | A large number with its label, on white paper (or none with `"look": { "surface": "none" }`). Its `value` may change per snapshot and it counts between them | No chart, no second number, no font of its own |
 | **Panel** | `{ "kind": "panel", "type": "card", "width": 480, "height": 360, "paper": "dark", "children": [ … ] }` | **A piece of paper you fill with any blocks**, a panel included. It moves, grows and fades as one. **It needs a `type`** ([Panels](#panels)); its size on screen comes from its type and its area, not from `width` and `height` | Nothing of its own but the paper |
 | Icon | `{ "kind": "icon", "icon": "lucide:<name>", "shape": "circle" \| "rounded" \| "square" \| "outline" \| "plain" }` | Any [Lucide](https://lucide.dev/icons) icon whose name you know, in its tone, or `custom:<id>` for your own | One colour, a simple symbol. If no icon fits well, draw your own |
@@ -185,6 +185,21 @@ In a picture with areas, `reveal` is the word `"one by one"`, and `slots` and th
 | Line | `{ "kind": "connector", "fromId": "a", "toId": "b", "arrow": "end" \| "none", "route": "straight" \| "elbow", "flow": "forward" }` | A line between two elements that follows them when they move | No curves, no other heads, no label. For any other line, draw it |
 | Path | `{ "kind": "path", "points": [ { "x": 0, "y": 0 }, … ] }` | A line through world points (box `{ "x": 0, "y": 0, "width": 1, "height": 1 }`) | Does not follow elements |
 | **Drawing** | `{ "kind": "drawing", "width": 400, "height": 300, "parts": [ … ], "gradients": [ … ] }` | **Anything you draw yourself** in SVG shapes: objects, places, people, arrows of any shape, charts. Scaled into its box | Text inside it is part of the picture: keep it short |
+
+### Line height
+
+`lineHeight` on a text sets the space from one line to the next, as a multiple of its letter size. Write one of these words:
+
+| Line height | Space from line to line | Use it for |
+|---|---|---|
+| `none` | 1 × the letter size | A large statement of two short lines that reads as one block |
+| `tight` | 1.25 × the letter size | Titles and labels of two lines |
+| `snug` | 1.375 × the letter size | Captions and short notes of two lines |
+| `normal` | 1.5 × the letter size | A `body` of several lines |
+| `relaxed` | 1.625 × the letter size | A `body` that should breathe: a quote or a key sentence |
+| `loose` | 2 × the letter size | Two or three short lines that should stand apart |
+
+It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lines always fill their box the same way, so in the same box more space between them means smaller letters (`loose` letters are half the size of `none`'s): give a two-line text with `relaxed` or `loose` a taller box. A `body` keeps its letter size: more space between its lines needs more height for the same words.
 
 ### Drawings
 
