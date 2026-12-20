@@ -2,6 +2,7 @@ export {
   SCHEMA_VERSION,
   DEMO_FRAME,
   NAME_SIZES,
+  LINE_HEIGHT_KEYWORDS,
   TONE_ROLES,
 } from './types';
 export type {
@@ -59,6 +60,7 @@ export type {
   VoicePart,
   VoiceWord,
   Camera,
+  LineHeightKeyword,
 } from './types';
 
 export { STORY_PRESETS, presetById } from './catalog';
@@ -295,11 +297,11 @@ export { legendModel, mapColors, regionPaint } from './maps/paint';
 export type { LegendModel, MapColors, RegionPaint } from './maps/paint';
 export { DEFAULT_FONT_ID, FONT_CATALOGUE, FONT_IDS, STAGE_FONT_WEIGHTS, drawnWeight, fontIssues, fontOf, fontStack, isFontId, withFont } from './fonts';
 export type { FontCategory, FontId, FontScript, FontWeights, ProjectFont } from './fonts';
-export { DESCENDERS, LOOK_WEIGHTS, STATEMENT_FONT, TEXT_KINDS, TEXT_STYLES, TWO_LINE_BOX, textFont, textKindOf, textWeight } from './text-styles';
+export { BOX_LINE_HEIGHT, DESCENDERS, LINE_HEIGHTS, LOOK_WEIGHTS, STATEMENT_FONT, TEXT_KINDS, TEXT_STYLES, TWO_LINE_BOX, isLineHeightKeyword, lineHeightOf, readableHeight, textFont, textKindOf, textLineHeight, textWeight, twoLineBox } from './text-styles';
 export type { LookWeight, StatTextKind, TextKind, TextStyleRow } from './text-styles';
 export { ESTIMATE_MEASURING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText } from './measure';
 export type { EstimateRule, MeasureStyle, Measuring, TextMeasurer, WrappedText } from './measure';
-export { BODY_LINE, bodyHeight, bodyLines, hasContentHeights } from './text-lines';
+export { BODY_LINE, bodyHeight, bodyLine, bodyLines, hasContentHeights } from './text-lines';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, stageBackground, stageLook } from './theme';
 export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, contrastRatio, isThemePresetId, themeOfPreset, withThemePreset } from './theme-presets';
 export type { ColourTone, ThemePreset, ThemePresetId } from './theme-presets';

@@ -5,6 +5,7 @@ import { SHRINK_FLOOR, SHRINK_STEP, labelShare, leastShare, minTextHeight, shrun
 import { DESIGN_LIMITS } from '../free/design-faults';
 import { assembleFreeStory } from '../free/story';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
+import { labelFits } from '../text-lines';
 import { holdStart, stateAt } from '../timeline';
 import type { Element, ElementState } from '../types';
 import { perCharMeasurer } from './measurer-helpers';
@@ -289,5 +290,33 @@ describe('a text at its floor seen through a camera (TM P6.fix)', () => {
     const named = result.faults.filter((fault) => fault.includes('"big"'));
     expect(named).toHaveLength(1);
     expect(named[0]).toContain('text cut off with "…"');
+  });
+});
+
+describe('a line height moves the floor and the steps of a two-line label (TT P2.3)', () => {
+  const WORDS = 'Usually within a week of the first call';
+  const labelOf = (words: string, lineHeight?: 'none' | 'loose'): Element => ({
+    id: 'q',
+    content: { kind: 'text', text: words, style: 'title', lines: 2, ...(lineHeight ? { lineHeight } : {}) },
+  });
+  const widest = (): number => {
+    let width = 100;
+    while (!labelFits(ESTIMATE_MEASURING, labelOf(WORDS), { width, height: 120 })) width += 1;
+    return width;
+  };
+
+  it('judges the least share on the letters: 56 of the 69 the letters stand for with loose', () => {
+    const never = Array.from({ length: 40 }, () => 'words').join(' ');
+    const box = { width: 1000, height: 120 };
+    expect(labelShare(labelOf(never), box, ESTIMATE_MEASURING)).toBe(0.7);
+    expect(labelShare(labelOf(never, 'loose'), box, ESTIMATE_MEASURING)).toBeCloseTo(56 / 69, 6);
+  });
+
+  it('fits with loose what needs a shrink without a keyword, and shrinks more with none', () => {
+    const narrow = { width: 0.8 * widest(), height: 120 };
+    const plain = labelShare(labelOf(WORDS), narrow, ESTIMATE_MEASURING);
+    expect(plain).toBeLessThan(1);
+    expect(labelShare(labelOf(WORDS, 'loose'), narrow, ESTIMATE_MEASURING)).toBe(1);
+    expect(labelShare(labelOf(WORDS, 'none'), narrow, ESTIMATE_MEASURING)).toBeLessThan(plain);
   });
 });

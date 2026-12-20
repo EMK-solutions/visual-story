@@ -98,7 +98,7 @@ Left for later (drawn, but not measured on the areas path yet; they keep their c
 - styled texts (TM P5.5): the natural size of a `title` or a `caption` is at least as wide as its measured words (one line, or the wider of two), with `STATEMENT_PADDING × box` beside them, and never narrower than the old 560 (rule `{ fixed: 560 }`, so the estimate gives 560 as before). A `body` is 560 wide; its height comes from its lines with a real measurer (below, TM P6.1), 120 with the estimate. A list of long rows is then wider instead of cutting them;
 - a text with a style the engine does not know (a model's `'heading'`) is sized as a statement wherever the expansion meets it (a panel, an arranged row); nothing throws, and `validateProject` reports `content.style: Invalid option`, which the assembly returns as a fault.
 
-**Heights from content (TM P6).** `packages/story-core/src/text-lines.ts` holds the lines of a text: a `body` is drawn at 30 px with a line height of 1.35 across its whole box, so its height at a width is its wrapped lines × `BODY_LINE` (40.5), wrapped with `bodyStyle(font)` (rule `{ slack: 1 }`, no room) by `bodyHeight`; `bodyLines(height)` is how many whole lines a box holds: a line counts when its letters fit, so a box may be 2.25 lower than its lines × 40.5 (the space under the last line's letters, (40.5 − 1.2 × 30) / 2; a box 120 high holds 3 lines, TM P6.fix). `hasContentHeights(measuring)` says whether a body takes its height from its lines: with a real measurer (any measurer but `estimateMeasurer`, as `cutTolerance` tells them apart). Then a body alone in a leaf (`loneTextBox`) takes the leaf's width and its wrapped height, centred; a body in an arranged cell (`arranged`) takes the cell's width and its wrapped height, placed by `align` (`fit: 'fill'` still takes the whole cell); its natural size (`naturalSize`) is 560 × its wrapped height at 560; `auto` rows and columns ask a body's wrapped height at the width its cell gets (`areas/needs.ts`), and its one-line width, at most 560, on the width axis. A body alone in an area takes its wrapped height with every measurer, the server's estimate too (product owner, 2026-12-19); elsewhere the estimate keeps today's heights (the natural 560 × 120 scaled into a cell). A body is not judged too small by its box: its letters are 30 px whatever the box. A body placed by `free` shares or in a panel keeps the model's box.
+**Heights from content (TM P6).** `packages/story-core/src/text-lines.ts` holds the lines of a text: a `body` is drawn at 30 px with a line height of 1.35 (or its `lineHeight`) across its whole box, so its height at a width is its wrapped lines × `bodyLine` (40.5 with no keyword), wrapped with `bodyStyle(font)` (rule `{ slack: 1 }`, no room) by `bodyHeight`; `bodyLines(height)` is how many whole lines a box holds: a line counts when its letters fit, so a box may be 2.25 lower than its lines × 40.5 (the space under the last line's letters, (40.5 − 1.2 × 30) / 2; a box 120 high holds 3 lines, TM P6.fix). `hasContentHeights(measuring)` says whether a body takes its height from its lines: with a real measurer (any measurer but `estimateMeasurer`, as `cutTolerance` tells them apart). Then a body alone in a leaf (`loneTextBox`) takes the leaf's width and its wrapped height, centred; a body in an arranged cell (`arranged`) takes the cell's width and its wrapped height, placed by `align` (`fit: 'fill'` still takes the whole cell); its natural size (`naturalSize`) is 560 × its wrapped height at 560; `auto` rows and columns ask a body's wrapped height at the width its cell gets (`areas/needs.ts`), and its one-line width, at most 560, on the width axis. A body alone in an area takes its wrapped height with every measurer, the server's estimate too (product owner, 2026-12-19); elsewhere the estimate keeps today's heights (the natural 560 × 120 scaled into a cell). A body is not judged too small by its box: its letters are 30 px whatever the box. A body placed by `free` shares or in a panel keeps the model's box.
 
 **Cards, groups and lists widen to their words** (TM P6.6, `verbs/card-widths.ts`). `partWords(part, lineBox, measuring)` is the width the words of a card's title or caption need at the box of one line, measured with the rule `{ fixed: 0 }`: 0 under the estimate, the words + 0.4 × the line box with a real measurer; `widened(today, words, beside)` keeps today's width unless the measured words and what stands beside them need more. So with the estimate every card is as wide as before (the golden test pins it), and with a real measurer `icon-left`, `title-only`, `icon-top`, `icon-title-body` and `stop` (`stopLayout(…, measuring)`) widen to their title or caption; the bodies of `icon-top` and `icon-title-body` take their wrapped height (`bodyHeight`) and the card grows by the difference. `groupLayout` and `listLayout` widen their body to the measured title (`TITLE_BAND`), beside the icon of a group.
 
@@ -150,13 +150,13 @@ Decided in [ADR-011](../../technical-architecture/adr-011-templates-variants-tex
 A label is a text child of a panel (card) in one of the styles `title`, `caption` or `statement` (`isLabel`, `areas/overflow.ts`).
 
 - Its box is fixed: the template or panel sets it, and it never grows.
-- Its font size is never written down. It follows the box height: 0.52 x height for one line, divided by 1.5 for `lines: 2` (`textFont`, `text-styles.ts`).
+- Its font size is never written down. It follows the box height: 0.52 x height for one line, divided by 1.5 for `lines: 2` (by 1.5 × L / 1.15 with a `lineHeight` of multiple L, `twoLineBox`; `textFont`, `text-styles.ts`).
 - `lines` is 1 (the default) or 2. With 2, the words wrap, the lines are balanced, and anything past the second line is cut with "...".
 - When the words do not fit, the engine lowers the box about its middle in 5% steps, down to 70% (never below 56 px as seen; `shrunkLabels`). A lower box means a smaller font. Past 70% the words are cut and a check names the text.
 - A card can hold several labels: in a step card, "04" is a `caption` label and "Team session" is a `title` label.
 - `body` text has a fixed size (30) and never shrinks.
 
-### `lineHeight` — `ToDo` (TT P2)
+### `lineHeight` — `Done` (TT P2)
 
 A text's `lineHeight` takes only the Tailwind `leading-*` keywords:
 
@@ -170,6 +170,16 @@ A text's `lineHeight` takes only the Tailwind `leading-*` keywords:
 | `loose` | 2 |
 
 There is no custom number. **Legacy rule:** with no value a style keeps its own spacing (1.15 for box-scaled text, 1.35 for `body`), so no existing story changes. The rule lives in the engine and these docs only; the guide lists the six keywords and never says to leave the field out. Editing it by hand in the inspector is a later plan.
+
+**The rule (built, TT P2.2).** Let L be the keyword's multiple.
+
+- *Two lines in a fixed box* (`lines: 2`): the font is `0.52 × height / (1.5 × L / 1.15)`. The two lines always fill the same share of the box, so a larger line height means smaller letters and a smaller one larger letters. Letters against today's: `none` 1.15, `tight` 0.92, `snug` 0.836, `normal` 0.767, `relaxed` 0.708, `loose` 0.575. With no value the numbers are exactly today's.
+- *Two-line boxes the engine sizes* (natural size, `auto` tracks, a lone text in a leaf, titles of cards except those of an `icon-top` card, which keeps the legacy two-line box): the box grows instead, by `twoLineBox(keyword)`, so the letters stay.
+- *One line*: the font does not depend on the keyword; the line is centred in its box.
+- *Body*: the letters stay 30 px; one line is `30 × L` high (`bodyLine`), so the same words need more height.
+- *Readable-size checks* judge a two-line text by its letters: `readableHeight`.
+
+The guide teaches it in `apps/story/mixed/v3/core.md`, *Line height* (the storyboard guide carries it through the overlay). Editing it by hand is a later plan.
 
 ### `fit` — `ToDo` (TT P3)
 

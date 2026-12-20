@@ -95,7 +95,7 @@ Both are in the roadmap and not built in this plan.
 
 ### P0 — Decisions and docs
 
-- Status: in review · Phase file: `P0-decisions.md`
+- Status: done · Phase file: `P0-decisions.md`
 - Delivery: branch `feat/story-templates-text`, PR "docs(story): templates, text and building blocks plan (TT P0)"
 - Detail: ready · Review: verify-only · Implementer: sonnet
 - Blocking questions: none
@@ -106,7 +106,7 @@ Steps:
 
 ### P1 — Drawing ink fix (bug)
 
-- Status: in progress · Phase file: `P1-drawing-ink.md`
+- Status: in review · Phase file: `P1-drawing-ink.md`
 - Delivery: own branch `fix/story-drawing-ink`, own worktree (independent of P0 and P2–P5), PR "fix(story): ink in drawings follows what they stand on (TT P1)"
 - Detail: ready · Review: opus · Implementer: sonnet
 - Blocking questions: none
@@ -118,16 +118,18 @@ Steps:
 
 ### P2 — `lineHeight`
 
-- Status: todo · Phase file: `P2-line-height.md`
+- Status: in review · Phase file: `P2-line-height.md`
 - Delivery: branch `feat/story-templates-text-p2`, PR "feat(story): line height of texts (TT P2)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P2.1 Types and schema: `lineHeight?: LineHeightKeyword` (the six keywords, nothing else) on `kind: 'text'` content (`types.ts`, free fields `free/fields.ts`, `areas/free-fields.ts`, Zod schema). A `LINE_HEIGHTS` table in `text-styles.ts`. When the field is missing, each style keeps its own value (legacy rule, documented).
-- P2.2 Engine: `textFont` and `TWO_LINE_BOX` take the line height. With no value the sizes stay exactly as they are (golden tests unchanged). The overflow and measurer paths (`areas/overflow.ts` `labelShare`, `measure.ts`, `lib/measure/canvas-measurer.ts`) use it. Tests: `text-styles.test.ts`, `measure*.test.ts`, a new `line-height.test.ts`.
-- P2.3 Renderer: `SlotFace.tsx` writes the CSS `lineHeight` from the content, falling back to the style's own. Test: `slot-face-text.test.ts`.
-- P2.4 Guide: the field and its six keywords, each with its multiple and when to use it, in `key-frames.md` and `core.md`. Nothing about leaving it out. The guide's version hash changes.
+- P2.1 Types, Zod schema (`validate.ts`), `LINE_HEIGHTS` table and `lineHeightOf`, element-field message, exports.
+- P2.2 The rule: `twoLineBox`, `textFont(height, lines?, lineHeight?)`, `readableHeight`, measurer and body lines (no value = today's numbers).
+- P2.3 Checks: shrink floor, two-line and body cut checks, size faults (parallel after P2.2).
+- P2.4 Layout paths that size text boxes (parallel after P2.2).
+- P2.5 Renderer: `SlotFace.tsx` CSS line height, `Stage.tsx`, measure probes (parallel after P2.2).
+- P2.6 Guide: a *Line height* table in `core.md` (the storyboard guide takes it from there); docs status Done.
 
 ### P3 — Template link and `fit`
 
@@ -191,3 +193,10 @@ none
 - 2026-12-20 plan approved; worktrees `../VisualStory-templates-text` (P0, P2–P5) and `../VisualStory-drawing-ink` (P1) made from `origin/dev` 8c97f73.
 - 2026-12-20 P0: steps done (cf497fa, 4d921fa), `pnpm check` green, verify-only review passed; PR next.
 - 2026-12-20 P1: in progress in `../VisualStory-drawing-ink`.
+- 2026-12-20 P0: merged, PR #89 (4d34aa4).
+- 2026-12-20 P1: steps done (7ad4ef3, 809f04d, dc69585), check green; in review.
+- 2026-12-20 P2: planning.
+- 2026-12-20 P2: phase file written (six steps, same scope: engine step split, guide only in `core.md`); P2.1 started.
+- 2026-12-20 P1: review found 2 blocking (contrast check ignores drawn shapes under words; studio checks before the theme is applied) and a product question on `tone:ink`; blocked on the user.
+- 2026-12-20 P1: user decided (the model chooses colours, code only checks; theme colours always): remapping undone; new drawing tones `light`, `dark`, `stage`; check judges words against the shape under them or the stage, in the run's theme. Rework 295a5d5, 31ee900; re-review running.
+- 2026-12-20 P2: steps P2.1–P2.6 done (359e071, 99958c8, 855c2c6, 30f0b08, 5a4c9a6, aa94981); review round 1: 1 blocking (lone-text floor on the box, not the letters), fixed in 174b717 with nits; the `loose` guide row now "Two short lines, or a short `body`, that should stand apart"; re-review of the fix running.

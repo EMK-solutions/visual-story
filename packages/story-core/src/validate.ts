@@ -10,7 +10,7 @@ import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent, withCurrentKind } from './kinds';
 import { parentOrder } from './nesting';
 import { mapIssues } from './validate-maps';
-import { NAME_SIZES, SCHEMA_VERSION, TONE_ROLES, type Beat, type Element, type Project, type SlotContent, type Snapshot } from './types';
+import { LINE_HEIGHT_KEYWORDS, NAME_SIZES, SCHEMA_VERSION, TONE_ROLES, type Beat, type Element, type Project, type SlotContent, type Snapshot } from './types';
 import { projectVoiceSchema, voiceIssues } from './voice/project-voice';
 
 /**
@@ -67,6 +67,7 @@ const slotContent = z.preprocess(withCurrentKind, z.discriminatedUnion('kind', [
     style: z.enum(['title', 'body', 'caption']).optional(),
     align: textAlign.optional(),
     lines: z.literal(2).optional(),
+    lineHeight: z.enum(LINE_HEIGHT_KEYWORDS).optional(),
   }),
   z.object({ kind: z.literal('copy'), title: z.string(), body: z.string() }),
   z.object({ kind: z.literal('plate') }),

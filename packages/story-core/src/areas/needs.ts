@@ -3,7 +3,7 @@ import type { KnownSizes } from '../free/arrange';
 import type { Size } from '../verbs/arrange';
 import { naturalSize } from '../verbs/children';
 import { ESTIMATE_MEASURING, measuredSize, measuredWidth, type Measuring } from '../measure';
-import { textKindOf } from '../text-styles';
+import { boxForReadable, textKindOf, textLineHeight } from '../text-styles';
 import { BODY_WIDTH, bodyHeight, bodyWidth, hasContentHeights } from '../text-lines';
 import { minTextHeight } from './overflow';
 import { CONTENTS_GAP, STACK_OFFSET } from './contents';
@@ -40,7 +40,7 @@ function ownNeed(element: Element, textHeight: number, elements: readonly Elemen
     const height = textHeight;
     const kind = textKindOf(content);
     const look = element.look?.weight;
-    return content.lines === 2 ? measuredSize(measuring, content.text, kind, height, 2, look) : { width: measuredWidth(measuring, content.text, kind, height, look), height };
+    return content.lines === 2 ? measuredSize(measuring, content.text, kind, height, 2, look, undefined, content.lineHeight) : { width: measuredWidth(measuring, content.text, kind, height, look), height };
   }
   if (content.kind === 'drawing') return { width: content.width, height: content.height };
   return naturalSize(element, elements, measuring);
@@ -164,7 +164,7 @@ function bodyEntryHeight({ entry, arrangement, items, gap, across, unit, measuri
   const cell = cellWidthAcross(arrangement, entry, items.length, gap, across, unit) * size;
   const heights = items.map(({ element, size }) => {
     const text = bodyText(element);
-    return text === null ? size.height * fitShare(cell, size.width) : bodyHeight(measuring, text, cell);
+    return text === null ? size.height * fitShare(cell, size.width) : bodyHeight(measuring, text, cell, textLineHeight(element.content));
   });
   const tallest = largest(heights);
   if (arrangement === 'row') return tallest;
@@ -226,6 +226,8 @@ export function contentNeeds(input: NeedsInput): AreaNeed {
     const need = arrangedNeed(entry, arrangement, { sizes, gap, axis, ...(room === undefined ? {} : { across: room }) }, input.unit) + edges;
     // TM P6.4: a text alone in its leaf never needs less than its role's floor, as `loneTextBox` keeps it (at most its full line).
     if (axis !== 'height' || !isLoneLabel(entry, elements, axis)) return need;
-    return Math.max(need, Math.min(items[0]?.size.height ?? 0, minTextHeight(role) * input.unit));
+    const lone = elements[0];
+    const floor = lone === undefined ? minTextHeight(role) * input.unit : boxForReadable(lone.content, minTextHeight(role) * input.unit);
+    return Math.max(need, Math.min(items[0]?.size.height ?? 0, floor));
   };
 }

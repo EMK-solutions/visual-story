@@ -88,6 +88,12 @@ describe('the key-frames guide', () => {
     for (const line of ['Audience: Board', 'The one takeaway: Payments first', 'What it is for: A decision']) expect(text).toContain(line);
   });
 
+  it('carries the Line height section from core.md (TT P2.6)', async () => {
+    const text = lf(await guide());
+    expect(text).toContain('### Line height');
+    expect(text).toContain('| `loose` | 2 × the letter size |');
+  });
+
   it('gives the same version on every load', async () => {
     expect(guideVersion(await guide())).toBe(guideVersion(await guide()));
   });

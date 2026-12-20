@@ -5,9 +5,9 @@
  */
 import { DEFAULT_FONT_ID, FONT_CATALOGUE, drawnWeight, fontOf, isFontId } from './fonts';
 import type { FontId } from './fonts';
-import { STATEMENT_FONT, TEXT_STYLES, TWO_LINE_BOX, textFont, textWeight } from './text-styles';
+import { STATEMENT_FONT, TEXT_STYLES, lineHeightOf, textFont, textWeight, twoLineBox } from './text-styles';
 import type { LookWeight, TextKind, TextStyleRow } from './text-styles';
-import type { Theme } from './types';
+import type { LineHeightKeyword, Theme } from './types';
 import type { Size } from './verbs/arrange';
 import { lineEms, splitLines } from './verbs/letters';
 
@@ -38,7 +38,7 @@ export interface MeasureStyle {
   weight: number;
   /** Ems. */
   letterSpacing: number;
-  /** A multiple of `size`. */
+  /** A multiple of `size`: the text's keyword, else its row's. */
   lineHeight: number;
   /** How digits are drawn (the row's): a real measurer counts every digit of a `tabular` style as wide. The estimate ignores it. */
   numerals: TextStyleRow['numerals'];
@@ -105,7 +105,7 @@ export function letterWidth(text: string, height: number): number {
 }
 
 /** The style of a text of `kind` in the project's font (a font outside the catalogue, from untyped input, weighs as the default font). `box`: the height of the box of ONE line (box kinds; ignored by fixed kinds), also for a text of two lines. */
-export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; look?: LookWeight }, estimate: EstimateRule): MeasureStyle {
+export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; look?: LookWeight; lineHeight?: LineHeightKeyword }, estimate: EstimateRule): MeasureStyle {
   const row: TextStyleRow = TEXT_STYLES[kind];
   const id: FontId = isFontId(font) ? font : DEFAULT_FONT_ID;
   const size = row.size === 'box' ? textFont(at.box ?? 0) : row.size;
@@ -116,7 +116,7 @@ export function measureStyle(kind: TextKind, font: FontId, at: { box?: number; l
     size,
     weight: drawnWeight(FONT_CATALOGUE[id], textWeight(kind, at.look)),
     letterSpacing: row.letterSpacing,
-    lineHeight: row.lineHeight,
+    lineHeight: lineHeightOf(kind, at.lineHeight),
     numerals: row.numerals,
     box,
     estimate,
@@ -153,11 +153,11 @@ export function measuredWidth(measuring: Measuring, text: string, kind: TextKind
 }
 
 /** The box of a text whose one line is `box` high, on one line or split over two: what `textSize(text, box, lines)` gives under the estimate (rule `letters`, the default). */
-export function measuredSize(measuring: Measuring, text: string, kind: TextKind, box: number, lines: 1 | 2 = 1, look?: LookWeight, estimate: EstimateRule = 'letters'): Size {
-  const style = measureStyle(kind, measuring.font, { box, look }, estimate);
+export function measuredSize(measuring: Measuring, text: string, kind: TextKind, box: number, lines: 1 | 2 = 1, look?: LookWeight, estimate: EstimateRule = 'letters', lineHeight?: LineHeightKeyword): Size {
+  const style = measureStyle(kind, measuring.font, { box, look, lineHeight }, estimate);
   const widthOf = (line: string): number => measuring.measurer.lineWidth(line, style);
   if (lines === 1) return { width: widthOf(text), height: box };
-  return { width: Math.max(...splitLines(text, widthOf).map(widthOf)), height: box * TWO_LINE_BOX };
+  return { width: Math.max(...splitLines(text, widthOf).map(widthOf)), height: box * twoLineBox(lineHeight) };
 }
 
 /** Where a line may end: after a space, or after a hyphen between two letters (as browsers break; `3-4` does not). */

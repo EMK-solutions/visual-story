@@ -1,6 +1,6 @@
 import { measuredSize, type Measuring } from '../measure';
 import { bodyHeight, hasContentHeights } from '../text-lines';
-import { TWO_LINE_BOX, textKindOf } from '../text-styles';
+import { textKindOf, twoLineBox } from '../text-styles';
 import type { Element } from '../types';
 import type { Size } from './arrange';
 import type { CompositeLayout } from './children';
@@ -17,7 +17,7 @@ import type { CompositeLayout } from './children';
 export function partWords(part: Element | undefined, lineBox: number, measuring: Measuring): number {
   if (part?.content.kind !== 'text') return 0;
   const { content } = part;
-  return measuredSize(measuring, content.text, textKindOf(content), lineBox, content.lines === 2 ? 2 : 1, part.look?.weight, { fixed: 0 }).width;
+  return measuredSize(measuring, content.text, textKindOf(content), lineBox, content.lines === 2 ? 2 : 1, part.look?.weight, { fixed: 0 }, content.lineHeight).width;
 }
 
 /** `today`, or `words + beside` when the words are measured (> 0) and need more. */
@@ -26,7 +26,7 @@ export const widened = (today: number, words: number, beside: number): number =>
 /** The height of a card's body box at `width`: its wrapped lines with a real measurer, at least `today`; `today` with the estimate. */
 export function cardBodyHeight(body: Element | undefined, width: number, today: number, measuring: Measuring): number {
   if (body?.content.kind !== 'text' || !hasContentHeights(measuring)) return today;
-  return Math.max(today, bodyHeight(measuring, body.content.text, width));
+  return Math.max(today, bodyHeight(measuring, body.content.text, width, body.content.lineHeight));
 }
 
 /** An `icon-title-body` card: 960 × 460 under the estimate; wider for a measured title, higher for a measured body. */
@@ -42,7 +42,7 @@ interface IconTitleBodyParts {
 /** The `icon-title-body` card (D8): the title widens the card, the body takes its wrapped height with a real measurer. */
 export function iconTitleBodyLayout({ icon, title, body, flag }: IconTitleBodyParts, flagSize: Size, measuring: Measuring): CompositeLayout {
   const titleX = icon ? ITB.iconX : ITB.edge;
-  const titleLines = title?.content.kind === 'text' && title.content.lines === 2 ? TWO_LINE_BOX : 1;
+  const titleLines = title?.content.kind === 'text' && title.content.lines === 2 ? twoLineBox(title.content.lineHeight) : 1;
   const whole = widened(ITB.width, partWords(title, ITB.titleBox / titleLines, measuring), titleX + ITB.edge);
   const bodyBoxHeight = cardBodyHeight(body, whole - 2 * ITB.edge, ITB.body, measuring);
   const boxes: CompositeLayout['boxes'] = {};
