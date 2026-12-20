@@ -3,7 +3,7 @@
  * The renderer (`apps/story` `SlotFace.tsx`, `LabelGhost.tsx`) and the engine's checks read the same values, so the two
  * cannot drift apart. Pure data; imports types only. Text-and-fonts doc: `story/text-and-fonts.md`.
  */
-import type { ElementLook, SlotContent, TextStyle } from './types';
+import type { ElementLook, LineHeightKeyword, SlotContent, TextStyle } from './types';
 
 /** A share of the box height: a statement's font (the player's rule). */
 export const STATEMENT_FONT = 0.52;
@@ -44,8 +44,14 @@ export interface TextStyleRow {
 /** The weights `look.weight` asks for, where a kind takes it. */
 export const LOOK_WEIGHTS: Readonly<Record<LookWeight, number>> = { regular: 450, bold: 750 };
 
-/** Line height of a text scaled to its box (statement, title, caption). */
-const BOX_LINE_HEIGHT = 1.15;
+/** Line height of a text scaled to its box (statement, title, caption). Exported (was private). */
+export const BOX_LINE_HEIGHT = 1.15;
+/** The multiples of the font size the `lineHeight` keywords stand for. */
+export const LINE_HEIGHTS: Readonly<Record<LineHeightKeyword, number>> = { none: 1, tight: 1.25, snug: 1.375, normal: 1.5, relaxed: 1.625, loose: 2 };
+/** Whether `value` is one of the six keywords. */
+export function isLineHeightKeyword(value: unknown): value is LineHeightKeyword {
+  return typeof value === 'string' && Object.hasOwn(LINE_HEIGHTS, value);
+}
 
 export const TEXT_STYLES = {
   /** A `text` without `style`: centred, scaled to its box; may wrap. */
@@ -78,4 +84,14 @@ export function textKindOf(content: Pick<Extract<SlotContent, { kind: 'text' }>,
 export function textWeight(kind: TextKind, look?: LookWeight): number {
   const row: TextStyleRow = TEXT_STYLES[kind];
   return row.hasLookWeight && look ? LOOK_WEIGHTS[look] : row.weight;
+}
+
+/** The line height a text of `kind` is drawn with: its keyword's multiple, else its row's (the legacy rule). Total: a value the validation refuses gives the row's. */
+export function lineHeightOf(kind: TextKind, keyword?: LineHeightKeyword): number {
+  return isLineHeightKeyword(keyword) ? LINE_HEIGHTS[keyword] : TEXT_STYLES[kind].lineHeight;
+}
+
+/** The keyword of a text content, or undefined (no keyword, an unknown value, or not a text). */
+export function textLineHeight(content: SlotContent): LineHeightKeyword | undefined {
+  return content.kind === 'text' && isLineHeightKeyword(content.lineHeight) ? content.lineHeight : undefined;
 }

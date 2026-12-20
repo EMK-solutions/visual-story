@@ -72,8 +72,10 @@ export type SlotContent =
       style?: TextStyle;
       /** Alignment of a `title` or `body` text. Omitted: its card's `align`, else by the card's variant. */
       align?: TextAlign;
-      /** The text may wrap onto two lines; its box is then half as high again for the same font. Not for `body`. Omitted: one line. */
+      /** The text may wrap onto two lines; its box is then half as high again for the same font (more with a larger `lineHeight`, `twoLineBox`). Not for `body`. Omitted: one line. */
       lines?: 2;
+      /** Space from one line to the next, as a Tailwind `leading-*` keyword (`LINE_HEIGHTS`). Omitted (stories made before TT P2): the style's own, 1.15 or a body's 1.35. */
+      lineHeight?: LineHeightKeyword;
     }
   | { kind: 'copy'; title: string; body: string }
   | { kind: 'plate' }
@@ -266,6 +268,9 @@ export type ListMarker = 'bullet' | 'number' | 'none';
 
 export type TextStyle = 'title' | 'body' | 'caption';
 /** How large the name and the figure of a region or a marker are, against the size they get by themselves. */
+/** The Tailwind `leading-*` keywords a text's `lineHeight` takes (ADR-011); `LINE_HEIGHTS` (`text-styles.ts`) gives their multiples. */
+export const LINE_HEIGHT_KEYWORDS = ['none', 'tight', 'snug', 'normal', 'relaxed', 'loose'] as const;
+export type LineHeightKeyword = (typeof LINE_HEIGHT_KEYWORDS)[number];
 export const NAME_SIZES = ['small', 'normal', 'large'] as const;
 export type NameSize = (typeof NAME_SIZES)[number];
 
