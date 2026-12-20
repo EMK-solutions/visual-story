@@ -5,7 +5,7 @@ import { kindSpec } from '../kinds';
 import { resolveWorldStates } from '../nesting';
 import { estimateMeasurer, measuringFor, type Measuring, type TextMeasurer } from '../measure';
 import { cutTolerance, oneLineNeed } from '../text-lines';
-import { textKindOf } from '../text-styles';
+import { readableHeight, textKindOf } from '../text-styles';
 import type { Element, ElementState, Project, Snapshot } from '../types';
 import { NO_ROOM, readRoom, type PanelRoom, type StoredRoom } from './panel-room';
 import { growingTypes } from './panel-types';
@@ -164,9 +164,10 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
     // A body's letters are 30 px at its resting box, whatever the box's height (TM P6.2b).
     if (element.content.kind === 'text' && element.parentId === undefined && element.content.style !== 'body') {
       const isSmall = smallText.has(element.id);
-      if (isBelow(box.height, isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, box.height]);
+      const readable = readableHeight(element.content, box.height);
+      if (isBelow(readable, isSmall ? DESIGN_LIMITS.smallTextHeight : DESIGN_LIMITS.textHeight)) (isSmall ? small.footer : small.text).push([element.id, readable]);
     }
-    if (kind === 'text' && isPanelText(element, groupIds, panels) && isBelow(box.height, DESIGN_LIMITS.panelTextHeight)) small.panel.push([element.id, box.height]);
+    if (kind === 'text' && isPanelText(element, groupIds, panels) && isBelow(readableHeight(element.content, box.height), DESIGN_LIMITS.panelTextHeight)) small.panel.push([element.id, readableHeight(element.content, box.height)]);
     const isCompactIcon = element.parentId !== undefined && compact.has(element.parentId);
     if (kind === 'icon' && isCompactIcon) {
       const size = Math.min(box.width, box.height);

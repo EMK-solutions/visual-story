@@ -252,6 +252,7 @@ function StageView({
           const laid = placeElement({ ...box, opacity }, isLabel || keepsItsShape(kind) ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
           const placed = isCloseStory && (onMap || isMapLabel) ? exactlyPlaced(laid) : laid;
           const lines = element.content.kind === 'text' ? element.content.lines : undefined;
+          const lineHeight = element.content.kind === 'text' ? element.content.lineHeight : undefined;
           const onRegion = isRegionLabel && parent !== undefined && !hasLeft ? regionInk(project, parent.id, boxes[parent.id]?.highlight ?? 0, parent.parentId ? labelsFitNow(project, ends, { regionId: parent.id, mapId: parent.parentId, zoom: (boxes[parent.parentId]?.width ?? 0) / frame.camera.width, tilt: boxes[parent.parentId]?.tilt ?? 0, box: flatBoxes[parent.id], labelId: element.id, label: flatBoxes[element.id] }) : undefined) : undefined;
           const onCountry = onRegion ?? (isMapLabel && !isRegionLabel && parent && !hasLeft ? markerInk(project, element, parent, ends, { zoom: (boxes[parent.id]?.width ?? 0) / frame.camera.width, tilt: boxes[parent.id]?.tilt ?? 0, boxes }) : undefined);
           const plate = isRegionLabel && parent ? plateOf(parent) : undefined;
@@ -327,7 +328,7 @@ function StageView({
                 pointerEvents: canSelect ? 'auto' : 'none',
                 fontSize:
                   isLabel
-                    ? textFont(element.fit === 'reflow' ? box.height : rest.height, lines)
+                    ? textFont(element.fit === 'reflow' ? box.height : rest.height, lines, lineHeight)
                     : kind === 'shape'
                       ? Math.min(rest.height * 0.36, 56)
                       : undefined,

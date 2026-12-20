@@ -2,6 +2,7 @@ import { DESIGN_LIMITS } from '../free/design-faults';
 import type { Measuring } from '../measure';
 import { resolveWorldStates } from '../nesting';
 import { labelFits } from '../text-lines';
+import { readableHeight } from '../text-styles';
 import type { Element, ElementState } from '../types';
 import { ROLE_FACTS } from './roles';
 import type { AreaRole } from './types';
@@ -46,11 +47,12 @@ export function leastShare(height: number, seenScale: number): number {
  * The share of its height a label keeps so its words fit `box` (world units): 1 when they fit (or it is no label), else
  * the first of 0.95, 0.90, … at which they fit (`labelFits`, the cut check's own measure), down to `leastShare` (70%, or
  * 56 as seen through `seenScale`, the key frame camera's scale; omitted: 1), else that least share: then it is cut, and faulted.
+ * The floor is judged on the letters (`readableHeight`): a two-line label with a `lineHeight` has smaller letters in the same box.
  * A label: a text that is not a body.
  */
 export function labelShare(element: Element, box: { width: number; height: number }, measuring: Measuring, seenScale = 1): number {
   if (labelFits(measuring, element, box)) return 1;
-  const least = leastShare(box.height, seenScale);
+  const least = leastShare(readableHeight(element.content, box.height), seenScale);
   const steps = SHARES.filter((share) => share > least);
   return steps.find((share) => labelFits(measuring, element, { width: box.width, height: box.height * share })) ?? least;
 }

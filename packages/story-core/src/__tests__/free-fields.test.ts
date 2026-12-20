@@ -37,6 +37,10 @@ describe('fields a free answer may write (review of P5, traps)', () => {
     expect(faultsOf((s) => Object.assign(s.transitions[0]!, { walkthrough: { ids: ['a'] } }))).toEqual(['Transition "t1": "walkthrough" belongs on a snapshot.']);
   });
 
+  it('says an element-level lineHeight belongs inside content', () => {
+    expect(faultsOf((s) => Object.assign(s.elements[0]!, { lineHeight: 'tight' }))).toEqual(['Element "title": "lineHeight" belongs inside "content".']);
+  });
+
   it('names the field a misspelling means', () => {
     expect(faultsOf((s) => Object.assign(s.snapshots[1]!, { dims: { ids: ['a'] } }))).toEqual(['Snapshot "p2": "dims" is not a field of a snapshot; did you mean "dim"?']);
     expect(faultsOf((s) => Object.assign(s.snapshots[1]!, { walkThrough: { ids: ['a'] } }))).toEqual(['Snapshot "p2": "walkThrough" is not a field of a snapshot; did you mean "walkthrough"?']);

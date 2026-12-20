@@ -90,7 +90,7 @@ function iconWidth(element: Element, elements: readonly Element[], unit: number,
 /** Font size of the label of a text, a stat, a card, a group or a label with points drawn at `size`. */
 function labelFont(element: Element, elements: readonly Element[], size: Size, unit: number, measuring: Measuring): Pick<ItemSpec, 'font'> {
   const { content } = element;
-  if (content.kind === 'text') return content.style === 'body' ? {} : { font: textFont(size.height, content.lines) * unit };
+  if (content.kind === 'text') return content.style === 'body' ? {} : { font: textFont(size.height, content.lines, content.lineHeight) * unit };
   if (content.kind === 'stat' && content.sizedBy === 'box') {
     const { font } = measureStat(content, measuring);
     return font ? { font: font * unit } : {};
@@ -134,7 +134,7 @@ function placedSize(element: Element, elements: readonly Element[], measuring: M
   const { content } = element;
   if (content.kind !== 'text' || content.style === 'body') return naturalSize(element, elements, measuring);
   const height = content.style === 'title' ? TITLE_HEIGHT : STATEMENT_HEIGHT;
-  return measuredSize(measuring, content.text, content.style === 'title' ? 'title' : 'statement', height, content.lines, element.look?.weight);
+  return measuredSize(measuring, content.text, content.style === 'title' ? 'title' : 'statement', height, content.lines, element.look?.weight, undefined, content.lineHeight);
 }
 
 /** The smallest share of `size` at which the element and each of its parts can still be read. */
@@ -146,7 +146,7 @@ export function smallestScale(element: Element, elements: readonly Element[], si
   }
   if (content.kind === 'chip' && content.sizedBy === 'box') return MIN_TEXT / (CHIP_FONT * size.height);
   if (FIXED_TYPE.has(content.kind) || (content.kind === 'text' && content.style === 'body')) return 1 / Math.min(unit, 1);
-  if (content.kind === 'text') return MIN_TEXT / textFont(size.height, content.lines);
+  if (content.kind === 'text') return MIN_TEXT / textFont(size.height, content.lines, content.lineHeight);
   if (content.kind === 'icon') return MIN_ICON / size.width;
   const parts = canHaveChildren(content) ? partSizes(element, elements, size, measuring) : [];
   // Markers and their labels are as large on the frame whatever the size of their map, so they set no limit.

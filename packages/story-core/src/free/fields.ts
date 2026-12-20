@@ -58,6 +58,7 @@ type Owner = 'snapshot' | 'transition' | 'element' | 'stagger';
 function belongs(owner: Owner, field: string): string | undefined {
   if (owner === 'snapshot' && AREAS_FIELDS.has(field)) return `"${field}" belongs inside "areas"`;
   if (owner === 'snapshot' && CONTENTS_FIELDS.has(field)) return `"${field}" belongs inside an entry of "contents"`;
+  if (owner === 'element' && field === 'lineHeight') return '"lineHeight" belongs inside "content"';
   if (owner !== 'element' && field === 'anchor') return '"anchor" belongs on an element';
   if (owner !== 'transition' && ON_A_TRANSITION.has(field)) return `"${field}" belongs on a transition`;
   if (owner !== 'snapshot' && ON_A_SNAPSHOT.has(field)) return `"${field}" belongs on a snapshot`;

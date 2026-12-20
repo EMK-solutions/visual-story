@@ -3,6 +3,7 @@ import decomposeDemo from '../../../../apps/story/scripts/uc-struct-006.script.j
 import { compileScript, parseScript } from '../verbs/script';
 import { bodyCutFaults, cameraShapeFaults, stillFaults, textOverlapFaults, twoLineFaults } from '../free/still-faults';
 import { perCharMeasurer } from './measurer-helpers';
+import { wrappedBodyLines } from '../text-lines';
 import { DEMO_FRAME, SCHEMA_VERSION, type Camera, type Element, type ElementState, type Project, type Snapshot } from '../types';
 
 /** One still with the given camera. */
@@ -151,5 +152,31 @@ describe('a body box counts the lines whose letters it holds (TM P6.fix, B1)', (
     const fault = 'Picture "Data residency": body text longer than its box, 3 of its 4 lines fit: "residency-body". Give its box more height or width (a body keeps its letter size), or say it in fewer words.';
     expect(bodyCutFaults(demo)).toEqual([fault]);
     expect(bodyCutFaults(demo, perCharMeasurer(0.507))).toEqual([fault]);
+  });
+});
+
+describe('a line height moves the cut checks (TT P2.3)', () => {
+  const WORDS = 'Usually within a week of the first call';
+  const titleOf = (lineHeight?: 'none'): Element => ({ id: 't', content: { kind: 'text', text: WORDS, style: 'title', lines: 2, ...(lineHeight ? { lineHeight } : {}) } });
+  const bodyOf = (words: string, lineHeight?: 'relaxed'): Element => ({ id: 'b', content: { kind: 'text', text: words, style: 'body', align: 'left', ...(lineHeight ? { lineHeight } : {}) } });
+
+  it('cuts a two-line title after two lines only with a smaller line height', () => {
+    let width = 100;
+    while (twoLineFaults(stills([titleOf()], [{ id: 'p1', title: 'One', states: { t: box(0, 0, width, 120) } }])).length > 0) width += 1;
+    const at = (element: Element) => twoLineFaults(stills([element], [{ id: 'p1', title: 'One', states: { t: box(0, 0, width, 120) } }]));
+    expect(at(titleOf())).toEqual([]);
+    expect(at(titleOf('none'))).toHaveLength(1);
+    expect(at(titleOf('none'))[0]).toContain('text cut off after two lines: "t"');
+  });
+
+  it('counts a body\'s lines by its line height', () => {
+    const m = perCharMeasurer(0.5);
+    const measuring = { measurer: m, font: 'inter' as const };
+    let words = 'word';
+    while (wrappedBodyLines(measuring, words, 560) < 6) words += ' word';
+    expect(wrappedBodyLines(measuring, words, 560)).toBe(6);
+    const at = (element: Element) => bodyCutFaults(stills([element], [{ id: 'p1', title: 'One', states: { b: box(0, 0, 560, 243) } }]), m);
+    expect(at(bodyOf(words))).toEqual([]);
+    expect(at(bodyOf(words, 'relaxed'))[0]).toContain('5 of its 6 lines fit');
   });
 });

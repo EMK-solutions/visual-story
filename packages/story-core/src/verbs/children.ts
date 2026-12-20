@@ -1,7 +1,7 @@
 import { canHaveChildren, kindSpec } from '../kinds';
 import { measureLayout } from '../layout';
 import { childrenOf, parentOrder, toRelative } from '../nesting';
-import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, TextStyle } from '../types';
+import type { CardVariant, Element, ElementState, FrameLayout, GroupLayout, LineHeightKeyword, TextStyle } from '../types';
 import type { Size } from './arrange';
 import { bareListLayout } from './bare-list';
 import { CHIP_HEIGHT, CHIP_MARGIN, NUMBER_BEFORE_ICON, NUMBER_CORNER, NUMBER_OVER_ICON, NUMBER_ROOM, NUMBER_SIZE, TOP_CHIP, TOP_CHIP_ROOM, UNDER_CHIP_GAP, UNDER_CHIP_ROOM, flagRoomFor } from './card-marks';
@@ -11,7 +11,7 @@ import { legendSize, mapLayout, mapSize, regionBox, regionLayout } from './map-l
 import { measureStat } from './stat-size';
 import { stopLayout } from './stop-card';
 import { cardBodyHeight, iconTitleBodyLayout, partWords, widened } from './card-widths';
-import { TWO_LINE_BOX, textKindOf, type LookWeight } from '../text-styles';
+import { TWO_LINE_BOX, textKindOf, twoLineBox, type LookWeight } from '../text-styles';
 import { ESTIMATE_MEASURING, STATEMENT_PADDING, letterWidth, measuredSize, measuredWidth, textWidth, type Measuring } from '../measure';
 import { BODY_WIDTH, bodyHeight, hasContentHeights } from '../text-lines';
 
@@ -93,18 +93,18 @@ type TextContent = Extract<Element['content'], { kind: 'text' }>;
 function textNaturalSize(content: TextContent, look: LookWeight | undefined, measuring: Measuring): Size {
   const kind = textKindOf(content);
   const lines = content.lines === 2 ? 2 : 1;
-  if (kind === 'statement') return measuredStatement(content.text, lines, look, measuring);
+  if (kind === 'statement') return measuredStatement(content.text, lines, look, measuring, content.lineHeight);
   const base = TEXT_STYLE_SIZES[kind];
   const height = base.height * boxLines(content);
-  if (kind === 'body') return hasContentHeights(measuring) ? { width: BODY_WIDTH, height: bodyHeight(measuring, content.text, BODY_WIDTH) } : { width: base.width, height };
-  const words = measuredSize(measuring, content.text, kind, base.height, lines, look, { fixed: base.width });
+  if (kind === 'body') return hasContentHeights(measuring) ? { width: BODY_WIDTH, height: bodyHeight(measuring, content.text, BODY_WIDTH, content.lineHeight) } : { width: base.width, height };
+  const words = measuredSize(measuring, content.text, kind, base.height, lines, look, { fixed: base.width }, content.lineHeight);
   return { width: Math.max(base.width, words.width), height };
 }
 
 /** A statement's natural size by the measurer: split over two lines, or `statementSize` on one. */
-function measuredStatement(text: string, lines: 1 | 2, look: LookWeight | undefined, measuring: Measuring): Size {
+function measuredStatement(text: string, lines: 1 | 2, look: LookWeight | undefined, measuring: Measuring, lineHeight?: LineHeightKeyword): Size {
   const base = kindSpec('text').baseSize;
-  if (lines === 2) return measuredSize(measuring, text, 'statement', base.height, 2, look);
+  if (lines === 2) return measuredSize(measuring, text, 'statement', base.height, 2, look, undefined, lineHeight);
   return { width: Math.max(base.width, measuredWidth(measuring, text, 'statement', base.height, look)), height: base.height };
 }
 
@@ -124,8 +124,10 @@ export function textSize(text: string, height: number, lines: 1 | 2 = 1, split: 
   return { width: Math.max(...split(text, widthOf).map(widthOf)), height: height * TWO_LINE_BOX };
 }
 
+/** The same with no line height: the icon-top card keeps the legacy two-line box (P2 Risks). */
+const legacyLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? TWO_LINE_BOX : 1);
 /** How many times higher than one line's the box of a text is. */
-const boxLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? TWO_LINE_BOX : 1);
+const boxLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? twoLineBox(content.lineHeight) : 1);
 
 /** A composite's natural size and the boxes of its children inside it. */
 export function compositeLayout(parent: Element, elements: readonly Element[], width?: number, measuring: Measuring = ESTIMATE_MEASURING): CompositeLayout {
@@ -140,7 +142,7 @@ export function compositeLayout(parent: Element, elements: readonly Element[], w
 
 /** The box of a text child whose one line is `height` high, by the measurer (`textSize` under the estimate). */
 function childTextSize(child: Element, content: TextContent, height: number, lines: 1 | 2 | undefined, measuring: Measuring): Size {
-  return measuredSize(measuring, content.text, textKindOf(content), height, lines, child.look?.weight);
+  return measuredSize(measuring, content.text, textKindOf(content), height, lines, child.look?.weight, undefined, content.lineHeight);
 }
 
 type GroupContent = Extract<Element['content'], { kind: 'group' }>;
@@ -307,6 +309,10 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       return { size: { width: whole, height }, boxes };
     }
     case 'icon-top': {
+      // Icon-top is not covered by `lineHeight` (P2 Risks): its boxes keep the legacy two-line box.
+      const titleHeight = LABEL_HEIGHT * legacyLines(children.find((child) => child.id === titleId)?.content);
+      const captionBox = captionId ? CAPTION_HEIGHT * legacyLines(children.find((child) => child.id === captionId)?.content) : 0;
+      const captionHeight = content?.isCaptionOneLine ? Math.min(CAPTION_HEIGHT, captionBox) : captionBox;
       const whole = widened(content?.width ?? ICON_TOP_WIDTH, words, 48);
       put(iconId, { x: (whole - 120) / 2, y: 28, width: 120, height: 120 });
       putNumber({ x: (whole - 120) / 2 - NUMBER_BEFORE_ICON, y: NUMBER_OVER_ICON, width: NUMBER_SIZE, height: NUMBER_SIZE });

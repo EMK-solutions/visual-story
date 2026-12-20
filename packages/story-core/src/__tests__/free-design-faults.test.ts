@@ -146,3 +146,17 @@ describe('a body is not judged by its box height (TM P6.2b)', () => {
     expect(designFaults({ ...project, story: { ...project.story, snapshots } }).join(' ')).not.toContain('too small to read');
   });
 });
+
+describe('a text with a line height is judged on its letters (TT P2.3)', () => {
+  const twoLine = (lineHeight?: string) => ({ id: 'title', content: { kind: 'text', text: 'Nine days of hiring', style: 'title', lines: 2, ...(lineHeight ? { lineHeight } : {}) } });
+  const faultsOf = (lineHeight?: string): string[] =>
+    designFaults(story([twoLine(lineHeight), card], [{ states: { title: box(160, 100, 1600, 120), card: box(560, 340, 800, 600) } }]));
+
+  it('has no fault with no keyword or none, and one naming the readable height with loose', () => {
+    expect(faultsOf()).toEqual([]);
+    expect(faultsOf('none')).toEqual([]);
+    const loose = faultsOf('loose');
+    expect(loose).toHaveLength(1);
+    expect(loose[0]).toContain('text too small to read: "title" (69)');
+  });
+});

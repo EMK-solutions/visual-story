@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ESTIMATE_MEASURING, STATEMENT_PADDING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText, type MeasureStyle, type TextMeasurer } from '../measure';
 import { perCharMeasurer } from './measurer-helpers';
-import { textFont, type TextKind } from '../text-styles';
+import { textFont, twoLineBox, type TextKind } from '../text-styles';
 import * as children from '../verbs/children';
 import { textSize } from '../verbs/children';
 import { lineEms } from '../verbs/letters';
@@ -296,5 +296,37 @@ describe('the wrap contract (TM P6.0)', () => {
     expect(real.lines).toEqual(estimate.lines);
     expect(real.height).toBe(estimate.height);
     expect(real.height).toBeCloseTo(1 * 52 * 1.15, 9);
+  });
+});
+
+describe('measureStyle and measuredSize with a line height (TT P2.2)', () => {
+  it('a body keeps its size and box, the style carries the line height', () => {
+    expect(measureStyle('body', 'inter', { lineHeight: 'loose' }, { slack: 1 })).toMatchObject({ lineHeight: 2, size: 30, box: 40.5 });
+  });
+
+  it('a title keeps size, box and room, and takes the line height', () => {
+    const plain = measureStyle('title', 'inter', { box: 80 }, 'letters');
+    const loose = measureStyle('title', 'inter', { box: 80, lineHeight: 'tight' }, 'letters');
+    expect(loose.size).toBeCloseTo(41.6, 9);
+    expect(loose.box).toBe(80);
+    expect(loose.room).toBeCloseTo(32, 9);
+    expect(loose.lineHeight).toBe(1.25);
+    expect([loose.size, loose.box, loose.room]).toEqual([plain.size, plain.box, plain.room]);
+    expect(estimateMeasurer.lineWidth('Some words', loose)).toBe(estimateMeasurer.lineWidth('Some words', plain));
+  });
+
+  it('the estimate wraps to lines x size x line height', () => {
+    const style = measureStyle('body', 'inter', { lineHeight: 'loose' }, { slack: 1 });
+    const wrapped = estimateMeasurer.wrap('word '.repeat(40).trim(), style, 300);
+    expect(wrapped.height).toBe(wrapped.lines.length * 30 * 2);
+  });
+
+  it('measuredSize: same width, taller box for two lines', () => {
+    const text = 'Nine days of hiring';
+    const plain = measuredSize(ESTIMATE_MEASURING, text, 'title', 80, 2);
+    const loose = measuredSize(ESTIMATE_MEASURING, text, 'title', 80, 2, undefined, undefined, 'loose');
+    expect(loose.width).toBe(plain.width);
+    expect(loose.height).toBeCloseTo(80 * twoLineBox('loose'), 9);
+    expect(plain.height).toBe(120);
   });
 });
