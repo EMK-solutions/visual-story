@@ -115,7 +115,7 @@ export function twoLineFaults(project: Project, measurer: TextMeasurer = estimat
     const cut = elements.filter(({ id, content, look }) => {
       const state = world[id];
       if (content.kind !== 'text' || content.lines !== 2 || content.style === 'body' || !isSeen(state)) return false;
-      return !twoLineFits(measuring, content.text, state.height, textKindOf(content), look?.weight, state.width);
+      return !twoLineFits(measuring, content.text, state.height, textKindOf(content), look?.weight, state.width, content.lineHeight);
     });
     if (cut.length === 0) return [];
     return [`${nameOf(snapshot)}: text cut off after two lines: ${cut.map(({ id }) => `"${id}"`).join(', ')}. Make its box wider, lower its box, or say it in fewer words.`];
@@ -171,7 +171,7 @@ export function bodyCutFaults(project: Project, measurer: TextMeasurer = estimat
     const rest = restingBox(stills, id);
     if (rest === undefined) return [];
     const lines = wrappedBodyLines(measuring, content.text, rest.state.width);
-    const fits = bodyLines(rest.state.height);
+    const fits = bodyLines(rest.state.height, content.lineHeight);
     if (lines <= fits) return [];
     return [`${nameOf(rest.snapshot)}: body text longer than its box, ${fits} of its ${lines} lines fit: "${id}". Give its box more height or width (a body keeps its letter size), or say it in fewer words.${bodyAdvice(parentId, rest.snapshot.id, panels, room)}`];
   });

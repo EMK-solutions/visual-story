@@ -237,7 +237,7 @@ It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lin
 - Acceptance: story-core `typecheck` and `test` green with no existing test edited; `pnpm check` green; `apps/story` `src/lib/__tests__/estimate-golden.test.ts` passes with its snapshot file unchanged (`git diff --stat` shows no change under `__snapshots__/`).
 - Parallel: no (P2.3, P2.4 and P2.5 build on it)
 
-### [ ] P2.3 Checks: shrink floor, two-line cut, body cut, readable size
+### [x] P2.3 Checks: shrink floor, two-line cut, body cut, readable size
 
 - Files:
   - `packages/story-core/src/areas/overflow.ts` (change): in `labelShare`, `const least = leastShare(readableHeight(element.content, box.height), seenScale);`. `leastShare` itself does not change. Update the doc comment of `labelShare`: the floor is judged on the letters (`readableHeight`).
