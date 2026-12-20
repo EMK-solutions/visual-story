@@ -1,6 +1,6 @@
 import { KEY_FRAMES_BLOCKS_FIXTURE, KEY_FRAMES_FIXTURES, assembleKeyFrames, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
-import { KEY_VISUAL_PAD, keyVisualCamera, keyVisualProject } from '../key-visual-still';
+import { KEY_VISUAL_MAX_ZOOM, KEY_VISUAL_PAD, keyVisualCamera, keyVisualProject } from '../key-visual-still';
 
 const parcel = KEY_FRAMES_FIXTURES.parcel;
 const project = assembleKeyFrames(parcel.answer, parcel.segments, 'parcel').project as Project;
@@ -61,6 +61,17 @@ describe('keyVisualProject', () => {
       if (snapshot.id !== 'p2') expect(snapshot).toEqual(project.story.snapshots.find((one) => one.id === snapshot.id));
     }
     expect(keyVisualProject(project, 'nope', 'parcel')).toBeNull();
+  });
+});
+
+describe('keyVisualProject alone camera', () => {
+  it('puts the camera around a small element, never zooming in more than 4 times', () => {
+    const small = withBox({ x: 900, y: 500, width: 20, height: 20 });
+    const camera = keyVisualProject(small, 'p2', 'parcel', { alone: true })?.story.snapshots.find((one) => one.id === 'p2')?.camera;
+    expect(camera?.width).toBeCloseTo(1920 / KEY_VISUAL_MAX_ZOOM, 9);
+    expect((camera?.x ?? 0) + (camera?.width ?? 0) / 2).toBeCloseTo(910, 9);
+    expect((camera?.y ?? 0) + (camera?.height ?? 0) / 2).toBeCloseTo(510, 9);
+    expect((camera?.width ?? 0) / (camera?.height ?? 1)).toBeCloseTo(RATIO, 9);
   });
 });
 

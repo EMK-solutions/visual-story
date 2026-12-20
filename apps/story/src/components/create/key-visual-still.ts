@@ -3,6 +3,8 @@ import type { Camera, Project } from '@visual-flow/story-core';
 /** A close-up of a key visual or a building block: a camera on the element's box, and with `alone` only the element drawn. Pure. */
 
 export const KEY_VISUAL_PAD = 0.15;
+/** A close-up never zooms in more than this many times on the frame. */
+export const KEY_VISUAL_MAX_ZOOM = 4;
 /** An element is seen above this opacity. */
 const SEEN_OPACITY = 0.01;
 
@@ -18,8 +20,9 @@ export function keyVisualCamera(project: Project, snapshotId: string, elementId:
   const ratio = project.frame.designWidth / project.frame.designHeight;
   const cx = state.x + state.width / 2;
   const cy = state.y + state.height / 2;
-  const camWidth = Math.max(width, height * ratio);
-  const camHeight = Math.max(height, width / ratio);
+  const minWidth = project.frame.designWidth / KEY_VISUAL_MAX_ZOOM;
+  const camWidth = Math.max(width, height * ratio, minWidth);
+  const camHeight = Math.max(height, width / ratio, minWidth / ratio);
   return { x: cx - camWidth / 2, y: cy - camHeight / 2, width: camWidth, height: camHeight };
 }
 
