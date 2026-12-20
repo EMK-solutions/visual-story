@@ -182,7 +182,7 @@ In `apps/story/mixed/v3/core.md`, section *Building blocks*:
 | `snug` | 1.375 × the letter size | Captions and short notes of two lines |
 | `normal` | 1.5 × the letter size | A `body` of several lines |
 | `relaxed` | 1.625 × the letter size | A `body` that should breathe: a quote or a key sentence |
-| `loose` | 2 × the letter size | Two or three short lines that should stand apart |
+| `loose` | 2 × the letter size | Two short lines, or a short `body`, that should stand apart |
 
 It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lines always fill their box the same way, so in the same box more space between them means smaller letters (`loose` letters are half the size of `none`'s): give a two-line text with `relaxed` or `loose` a taller box. A `body` keeps its letter size: more space between its lines needs more height for the same words.
 ```
@@ -338,3 +338,12 @@ It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lin
 9. `types.ts` is near the 800 line maximum: to be split in P3 (text-content types into their own file) if it grows.
 
 Fix commit: `fix(story): review findings of line height (TT P2.fix)`.
+
+### Round 2
+
+No blocking findings. Nits 1 to 4 fixed in `test(story): review nits of line height (TT P2.fix2)`:
+
+1. JSDoc of `boxLines` and `legacyLines` (`children.ts`) back on the right declarations.
+2. Test: `contentNeeds` height of a lone two-line title (`loose`, `none`) equals the `loneTextBox` height (about 139.13 and 69.57 at 300 wide). The `lone === undefined` branch in `needs.ts` stays: `elements[0]` is typed as possibly undefined (`noUncheckedIndexedAccess`), although `elements` is never empty there.
+3. Test: an `icon-top` card with a two-line `loose` title keeps `LABEL_HEIGHT × 1.5`.
+4. Texts: guide `loose` row, `text-and-fonts.md` icon-top exception, `loneTextBox` doc (floor is on the letters).

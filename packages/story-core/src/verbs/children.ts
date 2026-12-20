@@ -124,8 +124,9 @@ export function textSize(text: string, height: number, lines: 1 | 2 = 1, split: 
   return { width: Math.max(...split(text, widthOf).map(widthOf)), height: height * TWO_LINE_BOX };
 }
 
-/** How many times higher than one line's the box of a text is. */
+/** The same with no line height: the icon-top card keeps the legacy two-line box (P2 Risks). */
 const legacyLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? TWO_LINE_BOX : 1);
+/** How many times higher than one line's the box of a text is. */
 const boxLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? twoLineBox(content.lineHeight) : 1);
 
 /** A composite's natural size and the boxes of its children inside it. */

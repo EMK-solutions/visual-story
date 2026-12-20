@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { loneTextBox } from '../areas/leaf-fit';
+import { contentNeeds } from '../areas/needs';
 import { huggedHeight, panelPlan, spanGain, type PanelBody } from '../free/panel-size';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
 import { bodyHeight, wrappedBodyLines } from '../text-lines';
 import { readableHeight, textFont, twoLineBox } from '../text-styles';
 import type { Element, LineHeightKeyword } from '../types';
 import { compositeLayout, naturalSize } from '../verbs/children';
+import { LABEL_HEIGHT } from '../verbs/card-text';
 import { MIN_TEXT, smallestScale } from '../verbs/place-size';
 import { perCharMeasurer } from './measurer-helpers';
 
@@ -92,6 +94,26 @@ describe('boxes the engine sizes keep the letters (TT P2.4)', () => {
     expect(at([{ ...body, lineHeight: 'relaxed' }])).toBeCloseTo(expected('relaxed'), 9);
     expect(at([{ ...body, lineHeight: 'relaxed' }])).toBeGreaterThan(at([body]));
     expect(at([body])).toBeCloseTo(expected(), 9);
+  });
+
+  it('keeps the legacy title box of an icon-top card', () => {
+    const elements: Element[] = [
+      { id: 'c', content: { kind: 'card', titleId: 't', variant: 'icon-top' } },
+      { id: 't', parentId: 'c', content: { kind: 'text', text: WORDS, style: 'title', lines: 2, lineHeight: 'loose' } },
+    ];
+    expect(compositeLayout(elements[0], elements).boxes.t.height).toBe(LABEL_HEIGHT * 1.5);
+  });
+
+  it('needs of a lone two-line title as high as the box loneTextBox keeps', () => {
+    const area = { x: 0, y: 0, width: 300, height: 900 };
+    for (const lineHeight of ['loose', 'none'] as const) {
+      const element = { ...twoLine('title', lineHeight), id: 'e' };
+      const need = contentNeeds({ contents: { leaf: { ids: ['e'] } }, roles: new Map([['leaf', 'section' as const]]), elements: [element], sizes: new Map(), unit: 1 })('leaf', 'height', 300);
+      const box = loneTextBox(element, area, 'section', 1)?.height ?? NaN;
+      expect(need).toBeCloseTo(box, 9);
+    }
+    expect(loneTextBox(twoLine('title', 'loose'), { x: 0, y: 0, width: 300, height: 900 }, 'section', 1)?.height).toBeCloseTo(139.13, 2);
+    expect(loneTextBox(twoLine('title', 'none'), { x: 0, y: 0, width: 300, height: 900 }, 'section', 1)?.height).toBeCloseTo(69.57, 2);
   });
 
   it('floors the scale of a two-line text on its letters', () => {

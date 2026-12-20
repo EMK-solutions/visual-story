@@ -174,7 +174,7 @@ There is no custom number. **Legacy rule:** with no value a style keeps its own 
 **The rule (built, TT P2.2).** Let L be the keyword's multiple.
 
 - *Two lines in a fixed box* (`lines: 2`): the font is `0.52 × height / (1.5 × L / 1.15)`. The two lines always fill the same share of the box, so a larger line height means smaller letters and a smaller one larger letters. Letters against today's: `none` 1.15, `tight` 0.92, `snug` 0.836, `normal` 0.767, `relaxed` 0.708, `loose` 0.575. With no value the numbers are exactly today's.
-- *Two-line boxes the engine sizes* (natural size, `auto` tracks, a lone text in a leaf, titles of cards): the box grows instead, by `twoLineBox(keyword)`, so the letters stay.
+- *Two-line boxes the engine sizes* (natural size, `auto` tracks, a lone text in a leaf, titles of cards except those of an `icon-top` card, which keeps the legacy two-line box): the box grows instead, by `twoLineBox(keyword)`, so the letters stay.
 - *One line*: the font does not depend on the keyword; the line is centred in its box.
 - *Body*: the letters stay 30 px; one line is `30 × L` high (`bodyLine`), so the same words need more height.
 - *Readable-size checks* judge a two-line text by its letters: `readableHeight`.
