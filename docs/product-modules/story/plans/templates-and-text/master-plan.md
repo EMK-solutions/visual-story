@@ -95,7 +95,7 @@ Both are in the roadmap and not built in this plan.
 
 ### P0 — Decisions and docs
 
-- Status: todo · Phase file: `P0-decisions.md`
+- Status: in review · Phase file: `P0-decisions.md`
 - Delivery: branch `feat/story-templates-text`, PR "docs(story): templates, text and building blocks plan (TT P0)"
 - Detail: ready · Review: verify-only · Implementer: sonnet
 - Blocking questions: none
@@ -106,7 +106,7 @@ Steps:
 
 ### P1 — Drawing ink fix (bug)
 
-- Status: todo · Phase file: `P1-drawing-ink.md`
+- Status: in progress · Phase file: `P1-drawing-ink.md`
 - Delivery: own branch `fix/story-drawing-ink`, own worktree (independent of P0 and P2–P5), PR "fix(story): ink in drawings follows what they stand on (TT P1)"
 - Detail: ready · Review: opus · Implementer: sonnet
 - Blocking questions: none
@@ -189,3 +189,5 @@ none
 ## Progress log
 
 - 2026-12-20 plan approved; worktrees `../VisualStory-templates-text` (P0, P2–P5) and `../VisualStory-drawing-ink` (P1) made from `origin/dev` 8c97f73.
+- 2026-12-20 P0: steps done (cf497fa, 4d921fa), `pnpm check` green, verify-only review passed; PR next.
+- 2026-12-20 P1: in progress in `../VisualStory-drawing-ink`.
