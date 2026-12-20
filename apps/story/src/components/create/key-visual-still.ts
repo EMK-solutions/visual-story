@@ -1,10 +1,10 @@
-import type { Camera, Project } from '@visual-flow/story-core';
+import { insideOf, SEEN_OPACITY, type Camera, type Project } from '@visual-flow/story-core';
 
-/** A close-up of a key visual: a camera on the element's box. Pure. */
+/** A close-up of a key visual or a building block: a camera on the element's box, and with `alone` only the element drawn. Pure. */
 
 export const KEY_VISUAL_PAD = 0.15;
-/** An element is seen above this opacity. */
-const SEEN_OPACITY = 0.01;
+/** A close-up never zooms in more than this many times on the frame. */
+export const KEY_VISUAL_MAX_ZOOM = 4;
 
 /** A camera on the element's box in the snapshot: the box grown by KEY_VISUAL_PAD × its larger side on each side, then widened or heightened around its centre to the frame's ratio. Null when the snapshot or the element's state is missing, the element is unseen or has a `parentId`. */
 export function keyVisualCamera(project: Project, snapshotId: string, elementId: string): Camera | null {
@@ -18,15 +18,24 @@ export function keyVisualCamera(project: Project, snapshotId: string, elementId:
   const ratio = project.frame.designWidth / project.frame.designHeight;
   const cx = state.x + state.width / 2;
   const cy = state.y + state.height / 2;
-  const camWidth = Math.max(width, height * ratio);
-  const camHeight = Math.max(height, width / ratio);
+  const minWidth = project.frame.designWidth / KEY_VISUAL_MAX_ZOOM;
+  const camWidth = Math.max(width, height * ratio, minWidth);
+  const camHeight = Math.max(height, width / ratio, minWidth / ratio);
   return { x: cx - camWidth / 2, y: cy - camHeight / 2, width: camWidth, height: camHeight };
 }
 
-/** A copy of the project with that snapshot's `camera` set to `keyVisualCamera`; the input is never changed; null as above. */
-export function keyVisualProject(project: Project, snapshotId: string, elementId: string): Project | null {
+export interface CloseUpOptions {
+  /** Draw the element alone: in that snapshot every other element is at opacity 0; the element and the elements inside it (by `parentId`, any depth) keep their states. */
+  alone?: boolean;
+}
+
+/** A copy of the project with that snapshot's `camera` set to `keyVisualCamera` and, with `alone`, only the element drawn (the other states are kept at opacity 0, so the timeline holds the still); the input is never changed; null as `keyVisualCamera`. */
+export function keyVisualProject(project: Project, snapshotId: string, elementId: string, options: CloseUpOptions = {}): Project | null {
   const camera = keyVisualCamera(project, snapshotId, elementId);
   if (camera === null) return null;
-  const snapshots = project.story.snapshots.map((snapshot) => (snapshot.id === snapshotId ? { ...snapshot, camera } : snapshot));
+  const kept = options.alone === true ? new Set([elementId, ...insideOf(project.story.elements, elementId)]) : null;
+  const hidden = (states: Project['story']['snapshots'][number]['states']): Project['story']['snapshots'][number]['states'] =>
+    kept === null ? states : Object.fromEntries(Object.entries(states).map(([id, state]) => [id, kept.has(id) ? state : { ...state, opacity: 0 }]));
+  const snapshots = project.story.snapshots.map((snapshot) => (snapshot.id === snapshotId ? { ...snapshot, camera, states: hidden(snapshot.states) } : snapshot));
   return { ...project, story: { ...project.story, snapshots } };
 }

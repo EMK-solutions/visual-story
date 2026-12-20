@@ -133,7 +133,7 @@ Steps:
 
 ### P3 — Template link and `fit`
 
-- Status: in review · Phase file: `P3-template-link.md`
+- Status: done · Phase file: `P3-template-link.md`
 - Delivery: branch `feat/story-templates-text-p3`, PR "feat(story): copies know their template, labels fit alike (TT P3)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: answered (user, 2026-12-20): the default `fit` for labels in template copies is `same`. Stories without templates don't change; demos that use templates may need golden values updated, and the phase lists them.
@@ -146,16 +146,16 @@ Steps:
 
 ### P4 — Building blocks
 
-- Status: todo · Phase file: `P4-building-blocks.md`
+- Status: in progress · Phase file: `P4-building-blocks.md`
 - Delivery: branch `feat/story-templates-text-p4`, PR "feat(story): building blocks in the storyboard review (TT P4)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P4.1 Engine: `buildingBlocks(answer, project)` in `key-frames/blocks.ts`. It groups into templates (copies, frames), recurring elements (in ≥2 key frames, not template copies), drawings and icons (custom = drawing), and takes names and roles from `keyVisuals` where the ids match. Tests in `key-frames-blocks.test.ts`.
-- P4.2 Still: one element drawn alone in the state of its first frame, with the camera fit to its box. This is a new option of `key-visual-still.ts` (`keyVisualProject`), not a crop.
-- P4.3 UI: `BuildingBlocksPanel.tsx` replaces `KeyVisualsStrip.tsx` on the Review step. It has three groups of tiles; each tile has "used by …" or "in frames …" links that scroll to the frame. Preview step before the commit.
-- P4.4 Notes on a block: note scope `block` with an element or template id. `key-frames/update.ts` works out the frames a block reaches (every frame any copy is in). Old `key-visual` notes still read. Tests in the update tests.
+- P4.1 Engine: `buildingBlocks(answer, project)` in `key-frames/blocks.ts`, carried on the sheet. Groups: templates (copies, frames), recurring elements (in ≥2 key frames, not template copies; drawings and icons seen twice go here), drawings and icons (custom = drawing); block ids `template:<name>` / `element:<id>`; names and roles from `keyVisuals` where ids match. Tests in `key-frames-blocks.test.ts`.
+- P4.2 Still: one element drawn alone in the state of its first frame (`keyVisualProject(..., { alone: true })`), not a crop.
+- P4.3 Notes on a block: note scope `block` with a block id. `key-frames/update.ts` works out the frames a block reaches (every frame any copy is in). Old `key-visual` notes still read (listed as older notes, not created any more).
+- P4.4 UI: `BuildingBlocksPanel.tsx` replaces `KeyVisualsStrip.tsx` on the Review step. Three groups of tiles; each tile has "used by …" or "in frames …" links that scroll to the frame. Preview step before the commit.
 
 ### P5 — Template variants (per-frame look)
 
@@ -205,3 +205,5 @@ none
 - 2026-12-20 P1: user decisions: fault only where the ground is sure; theme meaning tones never faulted, recorded as warnings shown in Review (presets tuned later, after manual trials). Round 3: 98ad114, c4afac1; re-review running.
 - 2026-12-20 P3: phase file written (P3.1 types split added; `same` shares a share of the box, equal boxes give equal letters); implementation started.
 - 2026-12-20 P3: built (ffc634a, 79b4614, 97aec25, 37265d4); review round 1: 1 blocking (Compare counted the link) + nits, fixed in 1fbe48b; re-review clean; wording nits fixed; PR next.
+- 2026-12-20 P3: merged as PR #91 (squash commit a95800f). CI green.
+- 2026-12-20 P4: phase file written (2d1b6ea); user accepted its deviations (notes before panel, prefixed block ids, sheet carries blocks, drawings seen twice are recurring); implementation started.

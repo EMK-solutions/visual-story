@@ -32,7 +32,7 @@ export type StoryboardMode = (typeof STORYBOARD_MODES)[number];
 /** Run modes of `/api/storyboard-agent`: the two create actions and *Update storyboard*. */
 export const AGENT_MODES = ['key-frames', 'animated', 'update'] as const;
 export type AgentMode = (typeof AGENT_MODES)[number];
-export const STORYBOARD_NOTE_SCOPES = ['story', 'scene', 'frame', 'key-visual'] as const;
+export const STORYBOARD_NOTE_SCOPES = ['story', 'scene', 'frame', 'key-visual', 'block'] as const;
 export type StoryboardNoteScope = (typeof STORYBOARD_NOTE_SCOPES)[number];
 export const THEME_CHOICE_MODEL = 'model';
 export type ThemeChoice = ThemePresetId | typeof THEME_CHOICE_MODEL;
@@ -102,7 +102,7 @@ export interface StoryboardNote {
   /** Made by the client. */
   id: string;
   scope: StoryboardNoteScope;
-  /** Scene id, frame (snapshot) id or key-visual id; omitted for 'story'. */
+  /** Scene id, frame (snapshot) id, key-visual id or building-block id (`template:<name>`, `element:<id>`); omitted for 'story'. */
   target?: string;
   /** The version it was written on. */
   versionId?: string;
@@ -208,10 +208,13 @@ const sceneSchema = z.strictObject({
   speech: z.string().max(SCENE_LIMITS.speech),
 });
 
+/** The longest note target. */
+export const NOTE_TARGET_LIMIT = 200;
+
 export const storyboardNoteSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]{1,64}$/),
   scope: z.enum(STORYBOARD_NOTE_SCOPES),
-  target: z.string().min(1).max(200).optional(),
+  target: z.string().min(1).max(NOTE_TARGET_LIMIT).optional(),
   versionId: z.string().regex(VERSION_ID).optional(),
   text: z.string().min(1).max(NOTE_TEXT_LIMIT),
   at: isoTime,

@@ -19,7 +19,7 @@ export const STATE_TOLERANCE = 0.001;
 /** One side of a comparison: an assembled storyboard (unthemed or both themed alike). */
 export interface KeyFramesSide {
   project: Project;
-  sheet: Pick<KeyFramesSheet, 'rows' | 'keyVisuals'>;
+  sheet: Pick<KeyFramesSheet, 'rows' | 'keyVisuals' | 'blocks'>;
 }
 
 export type ChangeKind = 'same' | 'changed' | 'new' | 'gone';

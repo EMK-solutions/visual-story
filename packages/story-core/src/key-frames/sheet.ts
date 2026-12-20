@@ -1,7 +1,10 @@
 import { segmentIdsOf } from '../speech';
 import type { Project } from '../types';
+import { buildingBlocks, type BuildingBlock } from './blocks';
 import type { KeyFramesRead } from './read';
-import type { KeyFrameHint, KeyVisual } from './types';
+import { SEEN_OPACITY, type KeyFrameHint, type KeyVisual } from './types';
+
+export { SEEN_OPACITY } from './types';
 
 /**
  * The storyboard sheet (ADR-010): one row per key frame in story order, with its scene, its speech
@@ -28,10 +31,9 @@ export interface KeyVisualUse extends KeyVisual {
 export interface KeyFramesSheet {
   keyVisuals: KeyVisualUse[];
   rows: KeyFrameRow[];
+  /** The building blocks (`buildingBlocks`), for the studio's Review step and for notes on a block. */
+  blocks: BuildingBlock[];
 }
-
-/** An element is seen above this opacity (as `areas/move-timing.ts`); also what `compare.ts` counts as seen. */
-export const SEEN_OPACITY = 0.01;
 
 /** The rows of the sheet: scenes in `story.sceneIds` order, then each scene's beats. */
 function sheetRows(project: Project, hints: KeyFramesRead['hints']): KeyFrameRow[] {
@@ -52,7 +54,7 @@ function sheetRows(project: Project, hints: KeyFramesRead['hints']): KeyFrameRow
 }
 
 /** The sheet of an assembled storyboard. `read`: what `readKeyFramesAnswer` gave. Pure. */
-export function keyFramesSheet(project: Project, read: Pick<KeyFramesRead, 'hints' | 'keyVisuals'>): KeyFramesSheet {
+export function keyFramesSheet(project: Project, read: Pick<KeyFramesRead, 'hints' | 'keyVisuals' | 'v3'>): KeyFramesSheet {
   const rows = sheetRows(project, read.hints);
   const keyVisuals = read.keyVisuals.map((visual) => ({
     ...visual,
@@ -63,5 +65,6 @@ export function keyFramesSheet(project: Project, read: Pick<KeyFramesRead, 'hint
         return state !== undefined && state.opacity > SEEN_OPACITY;
       }),
   }));
-  return { keyVisuals, rows };
+  const blocks = buildingBlocks(read.v3 === null ? null : { ...read.v3, keyVisuals: read.keyVisuals }, project);
+  return { keyVisuals, rows, blocks };
 }

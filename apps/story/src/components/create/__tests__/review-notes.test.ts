@@ -72,7 +72,7 @@ async function showSheet(props: HarnessProps = {}) {
 }
 const row = (id: string): HTMLElement => document.querySelector<HTMLElement>(`[data-snapshot-id="${id}"]`) as HTMLElement;
 const approveOf = (id: string) => within(row(id)).getByRole('button', { name: 'Approve' });
-const parcelCard = (): HTMLElement => within(screen.getByRole('region', { name: 'Key visuals' })).getByText('The parcel').closest('li') as HTMLElement;
+const parcelCard = (): HTMLElement => within(screen.getByRole('region', { name: 'Building blocks' })).getByText('The parcel').closest('li') as HTMLElement;
 
 describe('notes and approvals of a frame', () => {
   it('writes a frame note, which blocks Approve until it is removed', async () => {
@@ -120,14 +120,24 @@ describe('a note written over, and the names of the buttons', () => {
     expect(held.notes).toEqual([expect.objectContaining({ scope: 'frame', target: 'p2', text: 'Smaller' })]);
   });
 
-  it('keeps an existing key-visual note open when its text is cleared, so the new text is the note', async () => {
-    const user = await showSheet({ initialNotes: visualNote });
-    await user.clear(screen.getByRole('textbox', { name: 'Note on key visual The parcel' }));
-    await user.type(screen.getByRole('textbox', { name: 'Note on key visual The parcel' }), 'Blue');
-    expect(held.notes).toEqual([expect.objectContaining({ scope: 'key-visual', target: 'parcel', text: 'Blue' })]);
+  it('keeps an existing building-block note open when its text is cleared, so the new text is the note', async () => {
+    const blockNote = withNote([], 'v1', { scope: 'block', target: 'element:parcel' }, 'Green', NOW);
+    const user = await showSheet({ initialNotes: blockNote });
+    await user.clear(screen.getByRole('textbox', { name: 'Note on building block The parcel' }));
+    await user.type(screen.getByRole('textbox', { name: 'Note on building block The parcel' }), 'Blue');
+    expect(held.notes).toEqual([expect.objectContaining({ scope: 'block', target: 'element:parcel', text: 'Blue' })]);
   });
 
-  it('describes each Approve and Note button by its frame or key visual', async () => {
+  it('lists an existing key-visual note under older notes, and removes it', async () => {
+    const user = await showSheet({ initialNotes: visualNote });
+    const older = screen.getByRole('region', { name: 'Older notes on key visuals' });
+    expect(within(older).getByText('The parcel: “Green”')).toBeTruthy();
+    await user.click(within(older).getByRole('button', { name: 'Remove note' }));
+    expect(held.notes).toEqual([]);
+    expect(screen.queryByRole('region', { name: 'Older notes on key visuals' })).toBeNull();
+  });
+
+  it('describes each Approve and Note button by its frame or building block', async () => {
     await showSheet();
     expect(screen.getByRole('button', { name: 'Approve', description: '1.2 A parcel leaves the shelf' })).toBe(approveOf('p2'));
     expect(screen.getByRole('button', { name: 'Note', description: '2.1 To the door' })).toBe(within(row('p3')).getByRole('button', { name: 'Note' }));
@@ -135,7 +145,7 @@ describe('a note written over, and the names of the buttons', () => {
   });
 });
 
-describe('notes on a scene, a key visual and the story', () => {
+describe('notes on a scene, a building block and the story', () => {
   it('writes a scene note on the project scene id', async () => {
     const user = await showSheet();
     await user.type(screen.getByRole('textbox', { name: 'Note on scene 2 · On the road' }), 'Faster');
@@ -143,17 +153,17 @@ describe('notes on a scene, a key visual and the story', () => {
     expect(held.notes[0]).toMatchObject({ scope: 'scene', target: 'delivery', versionId: 'v1', text: 'Faster' });
   });
 
-  it('writes a key-visual note and warns when the key visual is in an approved frame', async () => {
+  it('writes a building-block note and warns when the block is in an approved frame', async () => {
     const user = await showSheet();
     await user.click(within(parcelCard()).getByRole('button', { name: 'Note' }));
-    await user.type(screen.getByRole('textbox', { name: 'Note on key visual The parcel' }), 'Green');
-    expect(held.notes[0]).toMatchObject({ scope: 'key-visual', target: 'parcel', versionId: 'v1', text: 'Green' });
+    await user.type(screen.getByRole('textbox', { name: 'Note on building block The parcel' }), 'Green');
+    expect(held.notes[0]).toMatchObject({ scope: 'block', target: 'element:parcel', versionId: 'v1', text: 'Green' });
     expect(parcelCard().textContent).not.toContain('approved frame');
     await user.click(approveOf('p2'));
     expect(within(parcelCard()).getByText('It is in the approved frame(s) 1.2, so an update cannot change its look. Unapprove them to let it change.')).toBeTruthy();
   });
 
-  it('warns on a key-visual card in an approved frame only when the card has a note or its box is open', async () => {
+  it('warns on a building-block tile in an approved frame only when the card has a note or its box is open', async () => {
     const user = await showSheet();
     await user.click(approveOf('p2'));
     expect(parcelCard().textContent).not.toContain('approved frame');
@@ -161,7 +171,7 @@ describe('notes on a scene, a key visual and the story', () => {
     expect(parcelCard().textContent).toContain('It is in the approved frame(s) 1.2');
     await user.click(within(parcelCard()).getByRole('button', { name: 'Note' }));
     expect(parcelCard().textContent).not.toContain('approved frame');
-    const warehouse = within(screen.getByRole('region', { name: 'Key visuals' })).getByText('The warehouse').closest('li') as HTMLElement;
+    const warehouse = within(screen.getByRole('region', { name: 'Building blocks' })).getByText('The warehouse').closest('li') as HTMLElement;
     expect(warehouse.textContent).not.toContain('approved frame');
   });
 

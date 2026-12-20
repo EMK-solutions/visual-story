@@ -18,7 +18,7 @@ export interface UpdateBarProps {
   onUpdate: () => void;
 }
 
-const NO_NOTES = 'Write a note on a frame, a scene, a key visual or the story first.';
+const NO_NOTES = 'Write a note on a frame, a scene, a building block or the story first.';
 const WORDS_CHANGED = 'The words changed since this version, and an update keeps them. Make a new storyboard in step 3.';
 
 const listOrNone = (items: readonly string[]): string => (items.length === 0 ? 'none' : items.join(', '));

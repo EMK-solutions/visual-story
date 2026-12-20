@@ -111,7 +111,7 @@ describe('frameDifferences: a child in a group', () => {
         transitions: [],
       },
     } as Project;
-    return { project, sheet: { rows: [{ snapshotId: 'p1', sceneId: 'main', title: 'Group', segmentIds: ['s1'], hint: null }], keyVisuals: [] } };
+    return { project, sheet: { rows: [{ snapshotId: 'p1', sceneId: 'main', title: 'Group', segmentIds: ['s1'], hint: null }], keyVisuals: [], blocks: [] } };
   };
 
   it('judges a child by fractions of its parent', () => {

@@ -1,4 +1,4 @@
-import { KEY_FRAMES_FIXTURES, assembleKeyFrames, stopTime, storylineOutline, type Project } from '@visual-flow/story-core';
+import { KEY_FRAMES_BLOCKS_FIXTURE, KEY_FRAMES_FIXTURES, assembleKeyFrames, stopTime, storylineOutline, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { contrastWarnings, hintWords, segmentRange, sheetOfVersion, storyboardView, versionMeta } from '../storyboard-view';
@@ -11,6 +11,29 @@ const answerText = JSON.stringify(parcel.answer);
 const view = storyboardView(project, sheetOfVersion(project, answerText));
 const frames = view.scenes.flatMap((scene) => scene.frames);
 const frameOf = (label: string) => frames.find((frame) => frame.label === label);
+
+describe('storyboardView blocks', () => {
+  it('lists the parcel blocks with their frame labels and the time of their close-up', () => {
+    expect(view.blocks.map((one) => one.block.id)).toEqual(['element:warehouse', 'element:parcel', 'element:title', 'element:house']);
+    const parcelBlock = view.blocks.find((one) => one.block.id === 'element:parcel');
+    expect(parcelBlock).toMatchObject({ frameLabels: ['1.2', '2.1', '2.2'], copies: [], stillSeconds: frameOf('1.2')?.seconds });
+  });
+
+  it('gives a template block its copies with their frame labels', () => {
+    const steps = assembleKeyFrames(KEY_FRAMES_BLOCKS_FIXTURE.answer, KEY_FRAMES_BLOCKS_FIXTURE.segments, 'steps').project as Project;
+    const stepsView = storyboardView(steps, sheetOfVersion(steps, JSON.stringify(KEY_FRAMES_BLOCKS_FIXTURE.answer)));
+    const step = stepsView.blocks.find((one) => one.block.id === 'template:step');
+    expect(step?.copies.map((copy) => [copy.elementId, copy.frameLabels])).toEqual([
+      ['brief', ['1.1', '1.2', '1.3']],
+      ['call', ['1.1', '1.2', '1.3']],
+      ['offer', ['1.1', '1.2', '1.3']],
+    ]);
+  });
+
+  it('has no blocks for a missing answer on the parcel', () => {
+    expect(sheetOfVersion(project, null).blocks).toEqual([]);
+  });
+});
 
 describe('storyboardView', () => {
   it('groups the key frames by scene and numbers them', () => {

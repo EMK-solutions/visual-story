@@ -42,14 +42,15 @@ describe('step 4 for a storyboard', () => {
     expect(document.body.textContent).toContain('GPT-6.2 Sol · 2 answers · 41 s · $0.04 · no faults left');
   });
 
-  it('shows the key visuals with their frames and a close-up', async () => {
+  it('shows the building blocks with their frames and a close-up', async () => {
     fakeApi(storyboardRoute);
     show();
-    const strip = await screen.findByRole('region', { name: 'Key visuals' });
-    expect(within(strip).getByText('The warehouse')).toBeTruthy();
-    expect(within(strip).getByText('One order on its way to the customer.')).toBeTruthy();
-    expect(within(strip).getByText('in frames 1.2, 2.1, 2.2')).toBeTruthy();
-    expect(within(within(strip).getByRole('img', { name: 'Close-up of The parcel' })).getByTestId('stage')).toBeTruthy();
+    const panel = await screen.findByRole('region', { name: 'Building blocks' });
+    expect(within(panel).getByText('The warehouse')).toBeTruthy();
+    expect(within(panel).getByText('One order on its way to the customer.')).toBeTruthy();
+    const parcelTile = within(panel).getByText('The parcel').closest('li') as HTMLElement;
+    expect(within(parcelTile).getAllByRole('button').map((button) => button.textContent)).toEqual(['1.2', '2.1', '2.2']);
+    expect(within(within(panel).getByRole('img', { name: 'Close-up of The parcel' })).getByTestId('stage')).toBeTruthy();
   });
 
   it('shows each scene with its frames as rows of picture, words and hint', async () => {
@@ -152,14 +153,14 @@ describe('rough play', () => {
 });
 
 describe('step 4 for an animated draft', () => {
-  it('opens the player at once, without key visuals or the view toggle', async () => {
+  it('opens the player at once, without building blocks or the view toggle', async () => {
     fakeApi({ [VERSION_URL('v2')]: () => jsonResponse({ version: v2, answer: ANSWER, project: PROJECT }) });
     show({ versionId: 'v2' });
     const draft = await screen.findByRole('region', { name: 'Animated draft' });
     expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
     expect(within(draft).getByText('Every picture and every move from one model call.')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('Version 2 of 2')).toBeTruthy());
-    expect(screen.queryByRole('region', { name: 'Key visuals' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Building blocks' })).toBeNull();
     expect(screen.queryByRole('group', { name: 'View' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Rough play' })).toBeNull();
   });
