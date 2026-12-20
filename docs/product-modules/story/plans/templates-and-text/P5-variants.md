@@ -430,7 +430,7 @@ In `apps/story/mixed/v3/key-frames.md`, `## Snapshots`: after the `states` bulle
 - Acceptance: `pnpm check` green; `git status` shows no change under `apps/story/frame-areas/`, `apps/story/src/components/box-demos/`, `__snapshots__/`. Commit `feat(story): variants of an element, picked per picture (TT P5.1)`.
 - Parallel: no
 
-### [ ] P5.2 Timeline and compare read the looks
+### [x] P5.2 Timeline and compare read the looks
 
 - Files:
   - `packages/story-core/src/frame-sample.ts` (change): `looked` (Design, *Timeline*).

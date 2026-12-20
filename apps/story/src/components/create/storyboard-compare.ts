@@ -34,6 +34,12 @@ export function versionModeText(version: StoryboardVersion): string {
   return version.mode === 'update' && version.basedOn !== undefined ? `Update of ${version.basedOn}` : VERSION_MODE_LABELS[version.mode];
 }
 
+/** A look difference (TT P5) in the author's words: the variant a frame shows now, or that its look changed. */
+function lookText(name: string, before: string | null, after: string | null): string {
+  if (before !== after) return after === null ? `${name} is back to its own look` : `${name} shows its "${after}" look`;
+  return after === null ? `${name} has another look` : `${name}'s "${after}" look changed`;
+}
+
 /** In words, for the author. `names`: key-visual names by element id. */
 export function differenceText(difference: FrameDifference, names: ReadonlyMap<string, string>): string {
   const nameOf = (elementId: string): string => names.get(elementId) ?? `"${elementId}"`;
@@ -54,6 +60,8 @@ export function differenceText(difference: FrameDifference, names: ReadonlyMap<s
       return `${nameOf(difference.elementId)} is gone`;
     case 'state':
       return `${nameOf(difference.elementId)} moved or changed size`;
+    case 'look':
+      return lookText(nameOf(difference.elementId), difference.before, difference.after);
     case 'element':
       return `${nameOf(difference.elementId)} looks different`;
   }

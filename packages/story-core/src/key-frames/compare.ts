@@ -1,4 +1,4 @@
-import { TONE_ROLES, type Camera, type Element, type ElementState, type Project, type Snapshot, type ToneRole } from '../types';
+import { TONE_ROLES, type Camera, type Element, type ElementState, type Project, type Snapshot, type StateLook, type ToneRole } from '../types';
 import { TEXT_VERSION_MARK } from '../areas/texts';
 import { SEEN_OPACITY, type KeyFramesSheet } from './sheet';
 
@@ -38,6 +38,8 @@ export type FrameDifference =
   | { kind: 'hidden'; elementId: string }
   /** Place, size or another state field. */
   | { kind: 'state'; elementId: string }
+  /** Its look in this still: the variant it shows (`ElementState.look`, TT P5); null is its own look. The same name on both sides: that variant looks different. */
+  | { kind: 'look'; elementId: string; before: string | null; after: string | null }
   /** Its record: content, tone, look, …, the drawing of a `custom:` icon it uses, and with `palette` the colours of its tones. */
   | { kind: 'element'; elementId: string };
 
@@ -238,12 +240,21 @@ function sameState(before: ElementState, after: ElementState, isChild: boolean):
   const fields = new Set([...Object.keys(before), ...Object.keys(after)]);
   const beforeFields = before as unknown as Record<string, unknown>;
   const afterFields = after as unknown as Record<string, unknown>;
+  // TT P5: the look is a difference of its own (`lookText`).
+  fields.delete('look');
   return [...fields].every((field) => {
     const a = beforeFields[field];
     const b = afterFields[field];
     if (a === undefined || b === undefined) return a === b;
     return sameValue(a, b, BOX_FIELDS.has(field) ? boxTolerance : STATE_TOLERANCE);
   });
+}
+
+/** A still's look as compared (TT P5): the look and, with `palette`, the theme colours of the tones it names. */
+function lookText(project: Project, look: StateLook | undefined, options: CompareOptions): string {
+  const tones = look === undefined ? [] : [look.tone, look.border?.tone, look.fill?.tone].filter((tone): tone is ToneRole => tone !== undefined);
+  const palette = options.palette === true ? Object.fromEntries(tones.map((tone) => [tone, project.theme?.palette[tone] ?? null])) : {};
+  return stableJson({ look: look ?? null, palette });
 }
 
 /** A still's camera; none is the whole frame. */
@@ -263,7 +274,7 @@ interface MatchedIds {
   is?: string;
 }
 
-/** The differences of one element in one frame, in the order shown, hidden, state, element; named by its id after (before when it is hidden). */
+/** The differences of one element in one frame, in the order shown, hidden, state, look, element; named by its id after (before when it is hidden). */
 function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills: { was: Snapshot; is: Snapshot }, ids: MatchedIds, options: CompareOptions): FrameDifference[] {
   const was = ids.was === undefined ? undefined : stills.was.states[ids.was];
   const is = ids.is === undefined ? undefined : stills.is.states[ids.is];
@@ -274,6 +285,9 @@ function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills:
   const differences: FrameDifference[] = [];
   const isChild = elementOf(before.project, ids.was ?? '')?.parentId !== undefined;
   if (!sameState(was, is, isChild)) differences.push({ kind: 'state', elementId });
+  if (lookText(before.project, was.look, options) !== lookText(after.project, is.look, options)) {
+    differences.push({ kind: 'look', elementId, before: was.look?.variant ?? null, after: is.look?.variant ?? null });
+  }
   if (!sameRecord(before.project, after.project, ids.was, options, ids.is)) differences.push({ kind: 'element', elementId });
   return differences;
 }
@@ -298,7 +312,7 @@ function rowDifferences(beforeRow: SheetRow | undefined, afterRow: SheetRow): Fr
   return differences;
 }
 
-/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. Order: segments, hint, title, camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, element. */
+/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. Order: segments, hint, title, camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, look, element. */
 export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string, options: CompareOptions = {}): FrameDifference[] {
   const beforeRow = before.sheet.rows.find((row) => row.snapshotId === frameId);
   const afterRow = after.sheet.rows.find((row) => row.snapshotId === frameId);
@@ -361,6 +375,16 @@ function engineChange(before: KeyFramesSide, elementId: string): string {
   return `"${elementId}" looks different though it is written as before: the engine changed it because of another key frame (${numberAdvice(before, elementId)})`;
 }
 
+/** The words of a look of a still: a variant by name, or the element's own look. */
+const lookWords = (variant: string | null): string => (variant === null ? 'its own look' : `the variant "${variant}"`);
+
+/** A look difference in words for the model (TT P5). */
+function lookPart(difference: { elementId: string; before: string | null; after: string | null }): string {
+  const { elementId, before, after } = difference;
+  if (before !== after) return `"${elementId}" shows ${lookWords(after)} instead of ${lookWords(before)}`;
+  return after === null ? `"${elementId}" has another look` : `"${elementId}" has another look in the variant "${after}"`;
+}
+
 /** One difference of a fixed frame in words for the model. */
 function differencePart(difference: FrameDifference, before: KeyFramesSide, options: CompareOptions): string {
   if (difference.kind === 'element' && options.isWrittenAlike?.(difference.elementId) === true) return engineChange(before, difference.elementId);
@@ -381,6 +405,8 @@ function differencePart(difference: FrameDifference, before: KeyFramesSide, opti
       return `"${difference.elementId}" is no longer in it`;
     case 'state':
       return `"${difference.elementId}" has another place or size`;
+    case 'look':
+      return lookPart(difference);
     case 'element':
       return `"${difference.elementId}" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame)`;
   }

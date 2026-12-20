@@ -1,5 +1,6 @@
 import { easeProgress } from './interpolate';
 import { isStrokeContent } from './kinds';
+import { sameLook } from './look';
 import { flowPhase } from './stroke';
 import type { Element, ElementFrameState, ElementState } from './types';
 
@@ -29,6 +30,23 @@ function frameFromState(elementId: string, state: ElementState | undefined, stro
 
 export function hiddenFrame(elementId: string): ElementFrameState {
   return { elementId, ...HIDDEN_BOX, visible: false };
+}
+
+/**
+ * The look of a frame in a move (TT P5): the look of the element at the move's `to` end (or its `from` end when `to` has
+ * no state of it), and, when both ends have a state and their looks differ (`sameLook`) and `share` < 1, `lookMove` with
+ * the `from` end's look (null: its own) and `share`. A frame whose element has no look at the chosen end has neither field.
+ */
+export function looked(frame: ElementFrameState, from: ElementState | undefined, to: ElementState | undefined, share: number): ElementFrameState {
+  const { look: _look, lookMove: _lookMove, ...bare } = frame;
+  const look = (to ?? from)?.look;
+  const clamped = Math.min(1, Math.max(0, share));
+  const isMoving = from !== undefined && to !== undefined && !sameLook(from.look, to.look) && clamped < 1;
+  return {
+    ...bare,
+    ...(look === undefined ? {} : { look }),
+    ...(isMoving ? { lookMove: { from: from.look ?? null, share: clamped } } : {}),
+  };
 }
 
 /** A typed text is complete at this share of its still's hold, before the line ends. */
