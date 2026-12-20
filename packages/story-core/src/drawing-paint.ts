@@ -1,4 +1,6 @@
 import type { DrawingNode } from './drawing';
+import { DEFAULT_FONT_ID } from './fonts';
+import { estimateMeasurer, measureStyle } from './measure';
 
 /**
  * The parts of a drawing in drawn order, each with what it inherits, and where each may paint (a box that is
@@ -155,14 +157,22 @@ function pathBox(data: string, pad: number): Box | null {
   return walk.xs.length === 0 ? null : around(walk.xs, walk.ys, pad);
 }
 
-/** The room a word may take, generously: letters are at most 0.7 of the font size wide, rise 1.1 and drop 0.35 from the baseline, and keep a quarter of the size around them. */
+/** Safety on the measured width. */
+const WIDTH_SAFETY = 1.1;
+
+/** The width of a word at a size as the engine's measurer (the estimate the layout uses) gives it. */
+function wordWidth(text: string, size: number): number {
+  return estimateMeasurer.lineWidth(text, { ...measureStyle('body', DEFAULT_FONT_ID, {}, { slack: 1 }), size });
+}
+
+/** The room a word may take: its measured width with a tenth more, from one size above the baseline to 0.3 below, and a tenth of the size around. */
 export function lettersBox({ node, fontSize, textAnchor }: Item): Box {
   if (fontSize === undefined) return EVERYWHERE;
   const [x, y] = [node.attrs?.x ?? 0, node.attrs?.y ?? 0];
-  const width = [...(node.text ?? '')].length * fontSize * 0.7;
+  const width = wordWidth(node.text ?? '', fontSize) * WIDTH_SAFETY;
   const left = textAnchor === 'middle' ? x - width / 2 : textAnchor === 'end' ? x - width : x;
-  const margin = 0.25 * fontSize;
-  return { x0: left - margin, x1: left + width + margin, y0: y - 1.1 * fontSize - margin, y1: y + 0.35 * fontSize + margin };
+  const margin = 0.1 * fontSize;
+  return { x0: left - margin, x1: left + width + margin, y0: y - fontSize - margin, y1: y + 0.3 * fontSize + margin };
 }
 
 export const overlaps = (a: Box, b: Box): boolean => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;

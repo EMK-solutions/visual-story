@@ -121,8 +121,8 @@ describe('only the bare stage: nothing under the letters', () => {
   });
 
   it('keeps off the glow of another element: 40 px around its box', () => {
-    // The letters of "Manager" end at x 610 on the frame; a box that starts 14 px beyond is inside the glow, one that starts 60 px beyond is not.
-    const near = { x: 624, y: 130, width: 100, height: 100, opacity: 1 };
+    // The letters of "Manager" end at x 582 on the frame; a box that starts 14 px beyond is inside the glow, one that starts 60 px beyond is not.
+    const near = { x: 596, y: 130, width: 100, height: 100, opacity: 1 };
     expect(under(plate, near)).toEqual([]);
     expect(under(plate, { ...near, x: 670 })).toHaveLength(1);
     expect(under(plate, { ...near, x: 1750 })).toHaveLength(1);
@@ -173,6 +173,14 @@ describe('only the bare stage: letters clear of every part of the drawing', () =
     for (const extra of [{ stroke: '#ffffff' }, { opacity: 0.5 }, { fillOpacity: 0.5 }, { transform: 'rotate(5)' }]) expect(one(extra)).toEqual([]);
     expect(lines(project([drawing([{ tag: 'g', attrs: { opacity: 0.5 }, children: [word('#0f172a')] }])], midnight))).toEqual([]);
     expect(on([{ tag: 'path', attrs: { d: 'M0 0 Q', fill: '#ffffff' } }], word('#0f172a', 'W', { x: 10, y: 400 }))).toEqual([]);
+  });
+
+  it('judges the words of the hiring steps beside their icons: sized by the measurer, not by a guess', () => {
+    const document = { tag: 'path', attrs: { d: 'M174 50h206l72 72v248H174z', fill: 'tone:primary', stroke: 'tone:primary', fillOpacity: 0.18, strokeWidth: 8 } };
+    const details = { tag: 'path', attrs: { d: 'M380 50v72h72 M220 186h175 M220 232h175 M220 301h96', fill: 'none', stroke: 'tone:primary', strokeWidth: 9 } };
+    const calendar = { tag: 'rect', attrs: { x: 585, y: 112, width: 211, height: 147, rx: 16, fill: 'none', stroke: 'tone:accent', strokeWidth: 8 } };
+    const timing = word('tone:ink', 'Usually within a week', { x: 690, y: 318 }, { fontSize: 35, fontWeight: 700, textAnchor: 'middle' });
+    expect(on([document, details, calendar], timing)).toHaveLength(1);
   });
 
   it('judges a word clear of the person icons of the hiring steps, arcs and all', () => {
