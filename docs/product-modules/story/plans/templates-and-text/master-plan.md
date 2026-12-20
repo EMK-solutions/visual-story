@@ -159,7 +159,7 @@ Steps:
 
 ### P5 — Template variants (per-frame look)
 
-- Status: in progress · Phase file: `P5-variants.md`
+- Status: done (PR #94, squash 32b899e8) · Phase file: `P5-variants.md`
 - Delivery: branch `feat/story-templates-text-p5`, PR "feat(story): variants of a template per frame (TT P5)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: answered (user, 2026-12-20): a variant changes `look` (border, fill, corners, shadow) and `tone` only.
@@ -210,3 +210,4 @@ none
 - 2026-12-20 P1: merged as PR #92 (squash eff6528). Design ended as "bare stage only": user decision after six review rounds (the contrast check judges only dark words directly on the bare Midnight stage; rare false flags on other shapes accepted).
 - 2026-12-20 P4: merged as PR #93 (squash f071a215) after merging origin/dev (P1) into the branch; AGENTS.md conflict resolved keeping both table rows. Check green; branch deleted.
 - 2026-12-20 P5: phase file written (04205dc); user accepted its deviations (checks in P5.1, compare look difference, block still in base look, colours mixed in the renderer, no stored `variants` on elements); implementation started.
+- 2026-12-20 P5: merged as PR #94 (squash 32b899e8) after merging origin/dev into the branch; review round 1 blocking fix (variant tone on words) in cdf896e, round 2 clean; CI green; branch deleted.
