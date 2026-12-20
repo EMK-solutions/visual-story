@@ -302,6 +302,7 @@ export type { LookWeight, StatTextKind, TextKind, TextStyleRow } from './text-st
 export { ESTIMATE_MEASURING, estimateMeasurer, measureStyle, measuredSize, measuredWidth, measuringFor, textWidth, wrapText } from './measure';
 export type { EstimateRule, MeasureStyle, Measuring, TextMeasurer, WrappedText } from './measure';
 export { BODY_LINE, bodyHeight, bodyLine, bodyLines, hasContentHeights } from './text-lines';
+export type { DrawingTone } from './theme';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, drawingToneColour, stageBackground, stageLook } from './theme';
 export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, contrastRatio, isThemePresetId, themeOfPreset, withThemePreset } from './theme-presets';
 export type { ColourTone, ThemePreset, ThemePresetId } from './theme-presets';
@@ -321,8 +322,8 @@ export { splitSegments, segmentTimes } from './voice/narration';
 export type { ScriptSegment, TimedSegment } from './voice/narration';
 export { isSceneLine, maskSceneLines, sceneBlocks, scenePlan, sceneRequest, spokenScript } from './voice/scene-notes';
 export type { SceneBlock, SceneNote, ScenePlan } from './voice/scene-notes';
-export { DRAWING_CONTRAST, drawingContrastFaults } from './drawing-contrast';
-export type { DrawingContrastFault } from './drawing-contrast';
+export { DRAWING_CONTRAST, drawingContrast } from './drawing-contrast';
+export type { DrawingContrast, DrawingContrastLine } from './drawing-contrast';
 export { DRAWING_LIMITS, DRAWING_TAGS, drawingContentSchema, drawingIssues, drawingReveal, gradientLink, scopedGradientId, toneOfColour } from './drawing';
 export type { DrawingAttrs, DrawingContent, DrawingGradient, DrawingGradientStop, DrawingNode, DrawingTag } from './drawing';
 export { countBucket, frameLabels, type Arrangement as FrameArrangement, type ElementType, type FrameLabels, type FrameRole, type MoveIn } from './frame-labels';

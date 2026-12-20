@@ -61,6 +61,8 @@ export const generationInputSchema = z.object({
       seconds: z.number().min(0),
       /** The run file under `test-runs/` (not in git). */
       file: z.string().optional(),
+      /** What the author should look at in review: words in a theme's meaning colour that show little (never sent to the model). Omitted: none. */
+      warnings: z.array(z.string()).optional(),
     })
     .optional(),
   /** Anything else worth knowing, in a sentence. */

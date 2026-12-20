@@ -1,6 +1,6 @@
 import { ROLE_FACTS } from '../areas/roles';
 import { COMPACT_HEIGHT } from '../areas/compact';
-import { drawingContrastFaults } from '../drawing-contrast';
+import { drawingContrast } from '../drawing-contrast';
 import { kindSpec } from '../kinds';
 import { resolveWorldStates } from '../nesting';
 import { estimateMeasurer, measuringFor, type Measuring, type TextMeasurer } from '../measure';
@@ -263,7 +263,7 @@ function shapeFaults(name: string, before: Seen[], now: Seen[], compact: Readonl
  * panels of the answer, never checked for their shape: their children keep their size whatever the panel's shape (TM P8.3, D4);
  * a text cut on one of them gets the advice of panels (TM P8.10). `room`: the panels of each picture that could still grow in
  * their cell (`ExpandedScene.room`); only for them does the advice offer `hug` (TM P8.fix, B2). After the pictures come the words of
- * a drawing a key picture shows that hardly show on what is behind them (`drawingContrastFaults`, the project's theme as it is).
+ * a drawing a key picture shows that hardly show on what is behind them, where that is sure (`drawingContrast`, the project's theme as it is).
  */
 export function designFaults(project: Project, compact: CompactPanels = new Map(), measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NONE, room: PanelRooms = new Map()): string[] {
   const { frame } = project;
@@ -281,8 +281,6 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     compactBefore = compactNow;
     return faults;
   });
-  // Words in a drawing are judged once, for the drawings some key picture shows.
-  const shown = new Set(keys.flatMap((snapshot) => seenElements(project, snapshot).map(({ element }) => element.id)));
-  const words = drawingContrastFaults(project).filter(({ id }) => shown.has(id)).map(({ line }) => line);
-  return [...picture, ...words];
+  // Words in a drawing, judged in the key pictures that show it; warnings (meaning tones) are for the author, not the model.
+  return [...picture, ...drawingContrast(project).faults.map(({ line }) => line)];
 }

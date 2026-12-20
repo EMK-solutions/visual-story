@@ -182,3 +182,31 @@ describe('STORYBOARD_MODES', () => {
     expect(STORYBOARD_MODES).toBe(DOC_MODES);
   });
 });
+
+describe('contrast warnings of a drawing', () => {
+  const withWord = (fill: string): string => {
+    const drawing = { id: 'house', content: { kind: 'drawing', width: 400, height: 300, parts: [{ tag: 'text', attrs: { x: 20, y: 150, fontSize: 90, fill }, text: '91%' }] } };
+    const elements = (parcel.answer.elements as Array<{ id: string }>).map((element) => (element.id === 'house' ? drawing : element));
+    return JSON.stringify({ ...parcel.answer, elements });
+  };
+  const keep = (answer: string) => {
+    const run = inlineRun({ theme: 'midnight' });
+    const checked = checkStoryboardAnswer(run, answer);
+    const project = checked.value?.project;
+    if (!project) throw new Error('no project');
+    const built = { value: { project, sheet: null }, round: 1, answer };
+    const version = newVersionOf({ run, prompt: { system: 'S', user: 'U', version: 'abc123' }, built, attempts: [{ seconds: 1, answerChars: 1, faults: [] }], provider: 'openai', model: 'gpt-6.2-sol', isAgent: false, costUsd: 0.1, seconds: 3, at: NOW.toISOString() });
+    return { checked, version };
+  };
+
+  it('keeps a word in a meaning tone that shows little as a warning of the version, and not as a fault for the model', () => {
+    const { checked, version } = keep(withWord('tone:negative'));
+    expect(checked.faults.filter((fault) => fault.includes('91%'))).toEqual([]);
+    expect(version.input.run?.warnings).toEqual([expect.stringMatching(/^house: the words "91%" in tone:negative show at contrast \d\.\d\d on the stage$/)]);
+    expect(generationInputSchema.safeParse(version.input).success).toBe(true);
+  });
+
+  it('keeps no warnings when every word shows', () => {
+    expect(keep(withWord('tone:light')).version.input.run?.warnings).toBeUndefined();
+  });
+});

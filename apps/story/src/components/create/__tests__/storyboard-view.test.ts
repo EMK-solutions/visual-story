@@ -1,7 +1,7 @@
 import { KEY_FRAMES_FIXTURES, assembleKeyFrames, stopTime, storylineOutline, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
-import { hintWords, segmentRange, sheetOfVersion, storyboardView, versionMeta } from '../storyboard-view';
+import { contrastWarnings, hintWords, segmentRange, sheetOfVersion, storyboardView, versionMeta } from '../storyboard-view';
 import { storedDoc } from './fake-api';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
@@ -96,5 +96,16 @@ describe('versionMeta', () => {
 
   it('marks an agent', () => {
     expect(versionMeta(made({ seconds: 41, costUsd: 0.04 }, { made: 'agent' }))).toMatch(/^GPT-6\.2 Sol \(agent\) · /);
+  });
+});
+
+describe('contrastWarnings', () => {
+  const base = storedDoc().versions[0] as StoryboardVersion;
+  const run = { at: 'x', attempts: 1, faults: 0, costUsd: null, seconds: 1 };
+
+  it('lists what the version kept, and nothing for a version without them', () => {
+    expect(contrastWarnings({ ...base, input: { ...base.input, run: { ...run, warnings: ['house: a warning'] } } })).toEqual(['house: a warning']);
+    expect(contrastWarnings({ ...base, input: { ...base.input, run } })).toEqual([]);
+    expect(contrastWarnings({ ...base, input: { ...base.input, run: undefined } })).toEqual([]);
   });
 });

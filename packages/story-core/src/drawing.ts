@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { DrawingTone } from './theme';
 
 /**
  * A picture a model draws itself (ADR-007): a tree of SVG nodes as JSON, never markup.
@@ -80,7 +81,7 @@ export interface DrawingContent {
 }
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const TONE = /^tone:(primary|accent|neutral|ink|positive|warning|negative|light|dark|stage)$/;
+const TONE = /^tone:(primary|accent|neutral|ink|surface|positive|warning|negative|light|dark|stage)$/;
 const URL_REF = /^url\(#([a-z][a-z0-9-]{0,31})\)$/i;
 const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]*$/;
 const POINTS = /^[0-9eE.,\s+-]*$/;
@@ -205,6 +206,6 @@ export function gradientLink(value: string): string | null {
 }
 
 /** The tone of a `tone:<role>` colour. */
-export function toneOfColour(value: string): string | null {
-  return TONE.exec(value)?.[1] ?? null;
+export function toneOfColour(value: string): DrawingTone | null {
+  return (TONE.exec(value)?.[1] as DrawingTone | undefined) ?? null;
 }

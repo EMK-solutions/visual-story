@@ -1,4 +1,4 @@
-import { withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
+import { drawingContrast, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
 import { guideRequestOf, type NewVersion, type StoryboardDoc, type StoryboardMode } from '@/lib/storyboard-doc';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
 import type { Built, Checked, RoundReport } from './agent-rounds';
@@ -141,6 +141,7 @@ export function newVersionOf(args: NewVersionArgs): NewVersion {
     isAgent: args.isAgent,
     attempts: attempts.length,
     faults: attempts[built.round - 1]?.faults.length ?? 0,
+    warnings: drawingContrast(built.value.project).warnings.map(({ line }) => line),
     costUsd: args.costUsd,
     seconds: args.seconds,
     at: args.at,

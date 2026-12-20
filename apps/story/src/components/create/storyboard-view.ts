@@ -105,6 +105,9 @@ export function segmentRange(segments: readonly FrameSegmentView[]): string {
 
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
+/** The contrast warnings of a version: words in a meaning colour that show little, for the author's review (none for versions made before they were kept). */
+export const contrastWarnings = (version: StoryboardVersion): readonly string[] => version.input.run?.warnings ?? [];
+
 /** 'GPT-6.2 Sol · 2 answers · 41 s · $0.04 · no faults left'. */
 export function versionMeta(version: StoryboardVersion): string {
   const run = version.input.run;
