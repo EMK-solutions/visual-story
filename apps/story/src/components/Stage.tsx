@@ -48,7 +48,7 @@ import {
 } from '@visual-flow/story-core';
 import { DrawingFace } from './DrawingFace';
 import { CustomIconsProvider } from './IconGlyph';
-import { isSurfaceless, labelColor, onPaper } from './label-color';
+import { isSurfaceless, labelColorAt, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
 import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
@@ -60,11 +60,11 @@ import { PhotoTimeProvider } from './PhotoFill';
 import { readyPhoto } from './photos';
 import { MapRegionFace, type ShownFlag } from './MapRegionFace';
 import { SlotFace, type Plate } from './SlotFace';
-import { paperLook } from './paper-look';
+import { colorAt, inLook, paperLookAt, type KindPaper } from './paper-look';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';
 import { TiltedMapRegionFace } from './tilt/TiltedMapRegionFace';
-import { boxColors, elementColor, isLightColor, stageInk, toneColor, wordColor } from './theme';
+import { boxColors, isLightColor, stageInk, toneColor, wordColor } from './theme';
 import { outlineDetail, useMapOutlines } from './use-map-outlines';
 import { VIEW_LAYER, viewLayerIds } from './view-layer';
 import { INSIDE_STEP, insideDepths } from './inside-layer';
@@ -203,7 +203,8 @@ function StageView({
           if (kind === 'connector' || kind === 'path') return null;
           const onMap = kind === 'map' || kind === 'map-region' || kind === 'marker';
           const bare = onMap || kind === 'legend' || kind === 'icon' || kind === 'text' || kind === 'copy' || kind === 'drawing' || isSurfaceless(element);
-          const color = elementColor(project, element, index);
+          // TT P5: in the look the still picks, mixed with the look it leaves during a move.
+          const color = colorAt(project, element, box, index);
           const shape = shapeLook(element, color);
           const lane = kind === 'lane';
           // A group without paper (a panel with `paper: none`) draws no box: only its children show.
@@ -216,6 +217,13 @@ function StageView({
           // A card that is a row of a list sits flat on the list's paper.
           const listRow = parent?.content.kind === 'list';
           const onList = listRow && parent !== undefined && !isSurfaceless(parent);
+          const radius = shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28;
+          const edge = group ? { width: 3, color: boxColors(color).edge } : !bare && !shape && !lane && !chip && !onList && element.look?.surface === 'outline' ? { width: 4, color } : null;
+          const kindPaper: KindPaper = {
+            edge,
+            corners: typeof radius === 'number' ? radius : null,
+            background: shape ? shape.background : group ? boxColors(color).background : bare ? 'transparent' : onList ? LIST_ROW_PAPER : solidPaper(element.look?.surface),
+          };
           // A point under a label without paper is drawn as a caption: at the left, after its bullet. One that has left its list is a text like any other.
           const hasLeft = drawn.stills.some(({ states }) => states[element.id]?.detached === true);
           const bareList = parent && isSurfaceless(parent) && !hasLeft && listMarker(project, parent, element) !== undefined ? parent : undefined;
@@ -257,7 +265,7 @@ function StageView({
           const onCountry = onRegion ?? (isMapLabel && !isRegionLabel && parent && !hasLeft ? markerInk(project, element, parent, ends, { zoom: (boxes[parent.id]?.width ?? 0) / frame.camera.width, tilt: boxes[parent.id]?.tilt ?? 0, boxes }) : undefined);
           const plate = isRegionLabel && parent ? plateOf(parent) : undefined;
           const landInk = plate && onCountry ? mixColors(onCountry.color, DEFAULT_PALETTE.ink, plate.strength) : onCountry?.color;
-          const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColor(project, drawn, element) ?? landInk) : undefined;
+          const ink = element.content.kind === 'text' && textStyle !== 'body' ? (labelColorAt(project, drawn, element, box) ?? landInk) : undefined;
           return (
             <article
               key={element.id}
@@ -297,18 +305,18 @@ function StageView({
                         : bare
                           ? 'transparent'
                           : onList
-                            ? '#eef2f7'
+                            ? LIST_ROW_PAPER
                             : paperOf(element.look?.surface),
-                border: group ? `3px solid ${boxColors(color).edge}` : !bare && !shape && !lane && !chip && !onList && element.look?.surface === 'outline' ? `4px solid ${color}` : undefined,
+                border: edge ? `${edge.width}px solid ${edge.color}` : undefined,
                 boxSizing: group || side || under ? 'border-box' : undefined,
-                borderRadius: shape ? shape.radius : bare ? 0 : chip ? 999 : group ? 36 : onList ? 20 : 28,
+                borderRadius: radius,
                 boxShadow: shape
                   ? shape.shadow
                   : lane || bare || group || chip || onList
                     ? 'none'
                     : cardShadow(kind === 'plate' ? (box.selection ?? 0) : 0, element.look?.surface, color),
                 // A panel without paper may still have an edge or a fill of its own.
-                ...((bare && kind !== 'group' && kind !== 'plate') || lane || chip ? {} : paperLook(project, element.look, color)),
+                ...((bare && kind !== 'group' && kind !== 'plate') || lane || chip ? {} : paperLookAt(project, element, box, index, kindPaper)),
                 ...(isTiltedMap || isLeavingTilted ? overFrame(project.frame, frame.camera) : {}),
                 ...(kind === 'map' || hasLeft || isOnTiltedMap ? {} : halfMask(box, frame.camera, half)),
                 overflow: under?.label || kind === 'map-region' || isMapLabel ? 'visible' : 'hidden',
@@ -358,7 +366,7 @@ function StageView({
                 />
               ) : null}
               {kind === 'marker' ? (
-                <MarkerFace color={element.tone ? color : toneColor(project, 'accent')} ring={stageLook(project) === 'light' ? stageInk(project).strong : stageBackground(project)} size={box.width * view.scale} />
+                <MarkerFace color={inLook(element, box.look).tone || (box.lookMove && inLook(element, box.lookMove.from).tone) ? color : toneColor(project, 'accent')} ring={stageLook(project) === 'light' ? stageInk(project).strong : stageBackground(project)} size={box.width * view.scale} />
               ) : kind === 'legend' ? (
                 <LegendFace project={project} element={element} />
               ) : null}
@@ -458,8 +466,17 @@ function onLightPaper(project: Project, drawn: Parameters<typeof onPaper>[1], el
   return parent !== undefined && parent.content.kind !== 'group' && !isSurfaceless(parent) && onPaper(project, drawn, element);
 }
 
+/** The flat paper of a card that is a row of a list. */
+const LIST_ROW_PAPER = '#eef2f7';
+
 function paperOf(surface: ElementLook['surface']): string {
   return surface === 'flat' || surface === 'outline' || surface === 'glow' ? '#f8fafc' : 'linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)';
+}
+
+/** The paper of a surface when it is one colour; null for the raised paper's gradient. */
+function solidPaper(surface: ElementLook['surface']): string | null {
+  const paper = paperOf(surface);
+  return paper.startsWith('#') ? paper : null;
 }
 
 function cardShadow(selection: number, surface?: ElementLook['surface'], color = '#7dd3fc'): string {

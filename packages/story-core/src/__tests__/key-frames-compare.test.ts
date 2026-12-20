@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '../fixtures/key-frames';
+import { KEY_FRAMES_VARIANTS_FIXTURE } from '../fixtures/key-frames-variants';
 import { assembleKeyFrames } from '../key-frames/assemble';
 import { compareKeyFrames, fixedFrameFaults, frameDifferences, frameLabels, writtenAlike, type KeyFramesSide } from '../key-frames/compare';
 import { withElementTones } from '../key-frames/tones';
@@ -573,5 +574,56 @@ describe('a fixed frame the engine changed because of another frame', () => {
     expect(isAlike('a')).toBe(true);
     expect(isAlike('c')).toBe(false);
     expect(isAlike('nowhere')).toBe(false);
+  });
+});
+
+describe('looks (TT P5.2)', () => {
+  const variantsSide = (): KeyFramesSide => sideOf(JSON.parse(JSON.stringify(KEY_FRAMES_VARIANTS_FIXTURE.answer)), KEY_FRAMES_VARIANTS_FIXTURE.segments);
+  /** A side whose project is changed by hand (a deep copy). */
+  const editedSide = (edit: (project: Project) => void): KeyFramesSide => {
+    const side = variantsSide();
+    const project = JSON.parse(JSON.stringify(side.project)) as Project;
+    edit(project);
+    return { ...side, project };
+  };
+  const stateOf = (project: Project, snapshotId: string, id: string): ElementState => {
+    const state = project.story.snapshots.find((snapshot) => snapshot.id === snapshotId)?.states[id];
+    if (state === undefined) throw new Error(`No state of ${id} in ${snapshotId}`);
+    return state;
+  };
+  const BASE = variantsSide();
+
+  it('finds a look taken off, and no state difference for it', () => {
+    const after = editedSide((project) => void delete stateOf(project, 'k3', 'packed').look);
+    expect(frameDifferences(BASE, after, 'k3')).toEqual([{ kind: 'look', elementId: 'packed', before: 'done', after: null }]);
+  });
+
+  it('finds a variant that looks different under the same name', () => {
+    const after = editedSide((project) => {
+      const state = stateOf(project, 'k2', 'packed');
+      state.look = { variant: 'active', border: { width: 6, tone: 'accent' }, shadow: 'strong' };
+    });
+    expect(frameDifferences(BASE, after, 'k2')).toEqual([{ kind: 'look', elementId: 'packed', before: 'active', after: 'active' }]);
+  });
+
+  it('counts the colours of a look tones only with the palette', () => {
+    const themed = (accent: string) => (project: Project) => void Object.assign(project, { theme: { palette: { accent } } });
+    const before = editedSide(themed('#f97316'));
+    const after = editedSide(themed('#22c55e'));
+    const lookOfPacked = (options: { palette?: boolean }) =>
+      frameDifferences(before, after, 'k2', options).filter((difference) => difference.kind === 'look' && difference.elementId === 'packed');
+    expect(lookOfPacked({ palette: true })).toEqual([{ kind: 'look', elementId: 'packed', before: 'active', after: 'active' }]);
+    expect(lookOfPacked({})).toEqual([]);
+  });
+
+  it('faults a fixed frame whose look changed, in words for the model', () => {
+    const after = editedSide((project) => void delete stateOf(project, 'k3', 'shipped').look);
+    const faults = fixedFrameFaults(BASE, after, { frames: ['k3'], approved: [], keyVisuals: [] });
+    expect(faults).toHaveLength(1);
+    expect(faults[0]).toContain('"shipped" shows its own look instead of the variant "active"');
+  });
+
+  it('finds every frame of an unchanged storyboard the same', () => {
+    expect(compareKeyFrames(BASE, variantsSide()).frames.map((frame) => frame.change)).toEqual(['same', 'same', 'same']);
   });
 });

@@ -334,3 +334,20 @@ function stripDetached(state: ElementState): ElementState {
   const { detached: _detached, ...rest } = state;
   return rest;
 }
+
+/** The elements inside `rootId` (their `parentId` chain reaches it), any depth; a cycle stops after `elements.length` steps. */
+export function insideOf(elements: readonly Element[], rootId: string): Set<string> {
+  const byId = new Map(elements.map((element) => [element.id, element]));
+  const inside = new Set<string>();
+  for (const element of elements) {
+    let parent = element.parentId;
+    for (let steps = 0; parent !== undefined && steps < elements.length; steps += 1) {
+      if (parent === rootId) {
+        inside.add(element.id);
+        break;
+      }
+      parent = byId.get(parent)?.parentId;
+    }
+  }
+  return inside;
+}

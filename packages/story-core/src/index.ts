@@ -64,7 +64,12 @@ export type {
   LineHeightKeyword,
   TemplateLink,
   TextFit,
+  ElementVariant,
+  VariantLook,
+  StateLook,
+  LookMove,
 } from './types';
+export { VARIANT_LOOK_FIELDS, VARIANT_NAME, sameLook, stateLookOf } from './look';
 
 export { STORY_PRESETS, presetById } from './catalog';
 export { compileSequence } from './sequence';
@@ -375,6 +380,7 @@ export { withElementTones } from './key-frames/tones';
 export { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from './fixtures/key-frames';
 export type { KeyFramesFixture, KeyFramesUpdateFixture } from './fixtures/key-frames';
 export { KEY_FRAMES_BLOCKS_FIXTURE } from './fixtures/key-frames-blocks';
+export { KEY_FRAMES_VARIANTS_FIXTURE } from './fixtures/key-frames-variants';
 
 // Frame areas (spec v3): a picture's areas, their roles and templates, checks (areas/)
 export { AREA_LIMITS, AREA_NAME, AREA_ROLES, ARRANGEMENTS, DIAGRAMS, DIAGRAM_LINES } from './areas/types';

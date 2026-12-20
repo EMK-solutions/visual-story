@@ -167,9 +167,21 @@ The rules of the link (`expandTemplates`, `free/templates.ts`):
 
 `templateCopyId(element)` gives the id of the copy an element belongs to: its own id for a copy, its id less `--<part>` for a part, nothing without a link. The link is kept through assembly and in stored projects (`validateProject` accepts it on stored elements; the script agent's schema does not show it). The templates themselves (their slots, their variants) are not stored in the project.
 
-### Variants — `ToDo` (TT P5)
+### Variants — `Done` (TT P5)
 
-A template or element names variants, each a set of overrides of `look` and `tone` only (border, fill, corners, shadow). A snapshot picks one per element; elements not named keep their base look. The engine moves between looks, like switching a CSS class. Built-in transitions between copies and copies as slide-mode menu items build on this: see the [roadmap](./roadmap.md).
+A variant is a look of an element besides its own, which a picture may pick: the step being spoken with a bold edge, a finished step with a quiet fill. It replaces an element laid over a card to mark it, which does not move with its card.
+
+- **What it may change**: `look` (`border`, `fill`, `corners`, `shadow`) and `tone`, nothing else: never texts, size, place or the weight of letters (`VARIANT_LOOK_FIELDS`). A name starts with a letter and holds letters, digits, `-` and `_`, at most 40 (`VARIANT_NAME`).
+- **Where it is written**: once, on a template or an element of a free answer, `"variants": { "active": { "look": { "border": { "width": 8, "tone": "accent" } }, "tone"?: … } }`, also on a template's children. A copy has its template's variants and its own, merged by name (its own wins whole for a name both have).
+- **How a picture picks it**: `"variants": { "<element or copy id>": "active" }` on a snapshot. Naming a copy gives the variant to the copy and to each of its parts that has one of that name; when a part is named too, the nearer name wins (the element itself, else its nearest ancestor). An element a picture does not name keeps its own look: a picture names its variants each time, in every picture that shows them (`free/variants.ts` `pickedLooks`, on every picture of the snapshot, the steps of a reveal and the versions of a text included).
+- **What is stored**: the picked look on the state, `ElementState.look` (`StateLook`: the variant's name and what it changes). The project stores no variants: they are read from the answer while it is assembled (`ElementVariant`, `readVariants`), so editing a variant needs the answer.
+- **The move between looks**: `stateAt` gives the look of the still a move goes to and, while the look changes, the look it leaves and how far the element's move is (`ElementFrameState.lookMove`, in its timing window). The stage (`components/paper-look.ts`) mixes the colours, puts edge widths, fill strengths and corners in between and switches a shadow half-way; a field one end lacks is blended from the kind's own paper (a group's 3 px edge, its corners, its plain paper), so the edge grows instead of popping. Two copies do not trade one look: one fades out while the other grows (a travelling border is on the [roadmap](./roadmap.md)).
+- **Faults** (to the model): a `variants` that is no object of named looks, a bad name, a key other than `look` and `tone`, a tone that is no tone, look fields a variant cannot change or values out of range, a variant on a line; on a picture: an id that is no element (with a guess), a variant the element and its parts do not have, an element the picture does not show.
+- **Lines have none**: connectors and paths look the same in every picture. On a text, an icon or a marker only the tone of a variant shows (they have no paper): a text's words and a marker take the variant's tone (mixed during a move when both ends have a tone, switched half-way when only one has). The tones `neutral`, `surface` and `ink` leave a text's words as they are, and so do body texts and texts on a card's paper, as with an element's own tone. A drawing shows none of it: it picks its colours per part.
+- **Building blocks**: a block's still shows the element in its own look (its design), not the variant its frame picks.
+- **Compare**: a frame whose picked look changes is a changed frame (`look` difference: "shows the variant … instead of its own look"), and an update that changes the look of a fixed frame is faulted.
+
+Built-in transitions between copies and copies as slide-mode menu items build on this: see the [roadmap](./roadmap.md).
 
 ## Custom widgets
 

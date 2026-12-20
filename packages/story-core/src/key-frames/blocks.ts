@@ -1,6 +1,9 @@
 import { isVersionOf } from '../areas/texts';
+import { insideOf } from '../nesting';
 import type { Element, Project } from '../types';
 import { keyVisualSchema, SEEN_OPACITY, type KeyVisual } from './types';
+
+export { insideOf } from '../nesting';
 
 /**
  * The building blocks of a storyboard (TT P4, ADR-011 decision 5): the things it is built from, worked out by code from the
@@ -116,23 +119,6 @@ function writtenRecords(answer: Json): Map<string, Json> {
   const records = new Map<string, Json>();
   for (const entry of list) if (isRecord(entry) && typeof entry.id === 'string' && !records.has(entry.id)) records.set(entry.id, entry);
   return records;
-}
-
-/** Rule 3: the elements inside `rootId` (their `parentId` chain reaches it), any depth; a cycle stops after `elements.length` steps. */
-export function insideOf(elements: readonly Element[], rootId: string): Set<string> {
-  const byId = new Map(elements.map((element) => [element.id, element]));
-  const inside = new Set<string>();
-  for (const element of elements) {
-    let parent = element.parentId;
-    for (let steps = 0; parent !== undefined && steps < elements.length; steps += 1) {
-      if (parent === rootId) {
-        inside.add(element.id);
-        break;
-      }
-      parent = byId.get(parent)?.parentId;
-    }
-  }
-  return inside;
 }
 
 /** Rule 2: the key frames where any of `ids`, or a text version of one, is seen, in story order. */

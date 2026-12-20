@@ -37,7 +37,7 @@ Built-in transitions between template copies (a travelling border), and copies a
 
 ## Consequences
 
-- story-core types and schema gain `Element.template`, `fit`, `lineHeight` and `variants`; `ElementState.look` is written from the chosen variant.
+- story-core types and schema gain `Element.template`, `fit` and `lineHeight`, and the variant types (`ElementVariant`, `StateLook`). Elements do not store their variants: they are read from the answer while it is assembled, and only `ElementState.look`, written from the chosen variant, is stored (TT P5).
 - `shrunkLabels` groups labels by template id and part within a snapshot; the measurers and `textFont` take the line height.
 - The v3 and key-frames guides gain the new fields, so the guide's version hash changes. The guide says nothing about leaving `lineHeight` out.
 - Stories with no templates and no `lineHeight` render as before; demos that use templates may need golden values updated.

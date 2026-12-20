@@ -2,8 +2,8 @@ import type { MoveCameras } from './anchor';
 import { blendNested, resolveWorldStates } from './nesting';
 import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
-import { windowed } from './interpolate';
-import { countedShare, counting, hiddenFrame, sampleElement, TYPING_SHARE, typed } from './frame-sample';
+import { easeProgress, windowed } from './interpolate';
+import { countedShare, counting, hiddenFrame, looked, sampleElement, TYPING_SHARE, typed } from './frame-sample';
 import { segmentIdsOf, segmentSeconds } from './speech';
 import { retimed } from './voice/retime';
 import type {
@@ -192,7 +192,10 @@ export function blendSnapshots(
   });
   const elements = project.story.elements.map((element) => {
     const state = world[element.id];
-    return state ? sampleElement(element, state, 0) : hiddenFrame(element.id);
+    if (!state) return hiddenFrame(element.id);
+    // TT P5: both ends' looks and the share of the move, in the stored direction, so a reversed pose mixes the right way round.
+    const share = easeProgress(move.ease, windowed(progressed, move.timing?.[element.id]).progress);
+    return looked(sampleElement(element, state, 0), from.states[element.id], to.states[element.id], share);
   });
   return {
     timeSeconds: 0,
@@ -323,7 +326,9 @@ function boxesAt(project: Project, timeline: Timeline, time: number): ElementFra
   return project.story.elements.map((element) => {
     const entering = !isAgain && to.states[element.id]?.typing === true && from.states[element.id]?.typing !== true;
     const isCounting = !isAgain && to.states[element.id]?.counting === true && from.states[element.id]?.counting !== true;
-    return counting(typed(sampleElement(element, world[element.id], time), entering, 0), isCounting, 0, to.states[element.id]?.countFrom);
+    const frame = counting(typed(sampleElement(element, world[element.id], time), entering, 0), isCounting, 0, to.states[element.id]?.countFrom);
+    const share = easeProgress(segment.ease, windowed(located.progress, segment.timing?.[element.id]).progress);
+    return looked(frame, from.states[element.id], to.states[element.id], share);
   });
 }
 

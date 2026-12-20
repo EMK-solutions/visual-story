@@ -112,6 +112,10 @@ describe('differenceText', () => {
     [{ kind: 'title' }, 'Its title changed'],
     [{ kind: 'segments', before: ['s3'], after: ['s3', 's4'] }, 'Covers other words'],
     [{ kind: 'missing' }, 'Gone'],
+    [{ kind: 'look', elementId: 'parcel', before: null, after: 'active' }, 'The parcel shows its "active" look'],
+    [{ kind: 'look', elementId: 'parcel', before: 'active', after: null }, 'The parcel is back to its own look'],
+    [{ kind: 'look', elementId: 'parcel', before: 'active', after: 'active' }, 'The parcel\'s "active" look changed'],
+    [{ kind: 'look', elementId: 'truck', before: null, after: null }, '"truck" has another look'],
   ])('%o → %s', (difference, text) => {
     expect(differenceText(difference, names)).toBe(text);
   });

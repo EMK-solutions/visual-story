@@ -1,4 +1,5 @@
-import type { Element, Project, Snapshot } from '@visual-flow/story-core';
+import type { Element, ElementFrameState, Project, Snapshot } from '@visual-flow/story-core';
+import { inLook, mixCss } from './paper-look';
 import { toneColor, wordColor } from './theme';
 
 /** What is drawn now: how visible each element is, and the stills it is drawn from (two during a move). */
@@ -37,6 +38,18 @@ export function labelColor(project: Project, drawn: Drawn, element: Element): st
   const hasLeft = drawn.stills.some(({ states }) => states[element.id]?.detached === true);
   const tone = element.tone ?? (parent?.content.kind === 'card' && hasLeft ? parent.tone : undefined);
   return tone && TELLING_TONES.has(tone) ? wordColor(project, toneColor(project, tone)) : undefined;
+}
+
+/**
+ * `labelColor` in the look a still picks (TT P5): the words take the tone of the frame's look; during a move between looks the
+ * colours of both ends are mixed (`mixCss`), or, when one end has none, the words switch half-way.
+ */
+export function labelColorAt(project: Project, drawn: Drawn, element: Element, frame: Pick<ElementFrameState, 'look' | 'lookMove'>): string | undefined {
+  const to = labelColor(project, drawn, inLook(element, frame.look));
+  if (!frame.lookMove) return to;
+  const from = labelColor(project, drawn, inLook(element, frame.lookMove.from));
+  if (from !== undefined && to !== undefined) return mixCss(from, to, frame.lookMove.share);
+  return frame.lookMove.share < 0.5 ? from : to;
 }
 
 const parentOf = (project: Project, { parentId }: Element): Element | undefined => (parentId == null ? undefined : project.story.elements.find((item) => item.id === parentId));
