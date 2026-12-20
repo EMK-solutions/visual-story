@@ -23,7 +23,7 @@ function definedIds(project: Project): Set<string> {
   return new Set([...story.elements.map((each) => each.id), ...story.snapshots.map((each) => each.id), ...story.transitions.map((each) => each.id), ...story.sceneIds, ...beats, ...speech.segments.map((each) => each.id)]);
 }
 
-/** A copy of a value with each id reference renamed: `id`, `…Id`, `…Ids` and the keys of id-keyed records. */
+/** A copy of a value with each id reference renamed: `id`, `…Id`, `…Ids` and the keys of id-keyed records. A `template` link (its `id` names a template, not an element) passes unchanged. */
 export function renamed(value: unknown, rename: (id: string) => string, key = ''): unknown {
   if (Array.isArray(value)) return value.map((item) => (key.endsWith('Ids') && typeof item === 'string' ? rename(item) : renamed(item, rename)));
   if (typeof value === 'string') return key === 'id' || key.endsWith('Id') ? rename(value) : value;
@@ -33,7 +33,7 @@ export function renamed(value: unknown, rename: (id: string) => string, key = ''
       if (ID_KEYED.has(name) && isRecord(item)) {
         return [name, Object.fromEntries(Object.entries(item).map(([inner, entry]) => [rename(inner), name === 'targets' && typeof entry === 'string' ? rename(entry) : renamed(entry, rename)]))];
       }
-      return [name, renamed(item, rename, name)];
+      return [name, name === 'template' ? item : renamed(item, rename, name)];
     }),
   );
 }

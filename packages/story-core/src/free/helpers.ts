@@ -96,8 +96,9 @@ function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: 
  * A panel whose box has another shape than its units keeps its children's sizes (`spreadChildren`, D4).
  * The children of a compact panel (F7) take their compact places (in the box it has when its cell made it smaller, D8,
  * TM P8.9); the ones it hides wait unseen at their own. A label
- * whose words do not fit its place shrinks, down to 70% of it but never below 56 as seen at `seenScale`, its key frame's
- * (`shrunkLabels`, TM P6.4, P6.fix, P6.fix2).
+ * whose words do not fit its place shrinks, alone or with the other copies of its template part (`fit`, TT P3), down to 70%
+ * of it but never below 56 as seen at `seenScale`, its key frame's (`shrunkLabels`, TM P6.4, P6.fix, P6.fix2); the children
+ * of compact panels are grouped apart.
  */
 function placed(states: Record<string, ElementState>, panels: { places: ReadonlyMap<string, Box>; sizes: KnownSizes }, elements: readonly Element[], options: { compact?: ReadonlySet<string>; capped?: ReadonlySet<string>; measuring: Measuring; seenScale: number }): Record<string, ElementState> {
   const { compact = new Set<string>(), capped = new Set<string>(), measuring, seenScale } = options;
@@ -119,7 +120,8 @@ function placed(states: Record<string, ElementState>, panels: { places: Readonly
     next[element.id] = { ...next[element.id], ...place, opacity: isHidden ? 0 : (next[element.id]?.opacity ?? 1) };
     ids.add(element.id);
   }
-  return ids.size === 0 ? next : shrunkLabels(next, elements, ids, measuring, seenScale);
+  const compactIds = new Set(compactLook ? [...compactLook.places.keys(), ...compactLook.hidden] : []);
+  return ids.size === 0 ? next : shrunkLabels(next, elements, ids, measuring, seenScale, compactIds);
 }
 
 /** The scale a snapshot's camera shows the world at (the frame's width / the camera's); 1 without a camera. */

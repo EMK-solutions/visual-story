@@ -31,7 +31,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "unit"
+        }
       },
       {
         "id": "cells--icon",
@@ -40,7 +43,11 @@
           "icon": "lucide:microscope",
           "shape": "rounded"
         },
-        "parentId": "cells"
+        "parentId": "cells",
+        "template": {
+          "id": "unit",
+          "part": "icon"
+        }
       },
       {
         "id": "cells--name",
@@ -50,14 +57,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "cells"
+        "parentId": "cells",
+        "template": {
+          "id": "unit",
+          "part": "name"
+        }
       },
       {
         "id": "genetics",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "unit"
+        }
       },
       {
         "id": "genetics--icon",
@@ -66,7 +80,11 @@
           "icon": "lucide:dna",
           "shape": "rounded"
         },
-        "parentId": "genetics"
+        "parentId": "genetics",
+        "template": {
+          "id": "unit",
+          "part": "icon"
+        }
       },
       {
         "id": "genetics--name",
@@ -76,14 +94,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "genetics"
+        "parentId": "genetics",
+        "template": {
+          "id": "unit",
+          "part": "name"
+        }
       },
       {
         "id": "ecology",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "unit"
+        }
       },
       {
         "id": "ecology--icon",
@@ -92,7 +117,11 @@
           "icon": "lucide:leaf",
           "shape": "rounded"
         },
-        "parentId": "ecology"
+        "parentId": "ecology",
+        "template": {
+          "id": "unit",
+          "part": "icon"
+        }
       },
       {
         "id": "ecology--name",
@@ -102,14 +131,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "ecology"
+        "parentId": "ecology",
+        "template": {
+          "id": "unit",
+          "part": "name"
+        }
       },
       {
         "id": "evolution",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "unit"
+        }
       },
       {
         "id": "evolution--icon",
@@ -118,7 +154,11 @@
           "icon": "custom:evolution",
           "shape": "rounded"
         },
-        "parentId": "evolution"
+        "parentId": "evolution",
+        "template": {
+          "id": "unit",
+          "part": "icon"
+        }
       },
       {
         "id": "evolution--name",
@@ -128,14 +168,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "evolution"
+        "parentId": "evolution",
+        "template": {
+          "id": "unit",
+          "part": "name"
+        }
       },
       {
         "id": "dna-genes",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "topic"
+        }
       },
       {
         "id": "dna-genes--icon",
@@ -144,7 +191,11 @@
           "icon": "lucide:dna",
           "shape": "circle"
         },
-        "parentId": "dna-genes"
+        "parentId": "dna-genes",
+        "template": {
+          "id": "topic",
+          "part": "icon"
+        }
       },
       {
         "id": "dna-genes--name",
@@ -154,14 +205,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "dna-genes"
+        "parentId": "dna-genes",
+        "template": {
+          "id": "topic",
+          "part": "name"
+        }
       },
       {
         "id": "inheritance",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "topic"
+        }
       },
       {
         "id": "inheritance--icon",
@@ -170,7 +228,11 @@
           "icon": "lucide:users",
           "shape": "circle"
         },
-        "parentId": "inheritance"
+        "parentId": "inheritance",
+        "template": {
+          "id": "topic",
+          "part": "icon"
+        }
       },
       {
         "id": "inheritance--name",
@@ -180,14 +242,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "inheritance"
+        "parentId": "inheritance",
+        "template": {
+          "id": "topic",
+          "part": "name"
+        }
       },
       {
         "id": "mutations",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "topic"
+        }
       },
       {
         "id": "mutations--icon",
@@ -196,7 +265,11 @@
           "icon": "lucide:shuffle",
           "shape": "circle"
         },
-        "parentId": "mutations"
+        "parentId": "mutations",
+        "template": {
+          "id": "topic",
+          "part": "icon"
+        }
       },
       {
         "id": "mutations--name",
@@ -206,14 +279,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "mutations"
+        "parentId": "mutations",
+        "template": {
+          "id": "topic",
+          "part": "name"
+        }
       },
       {
         "id": "traits-lab",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "topic"
+        }
       },
       {
         "id": "traits-lab--icon",
@@ -222,7 +302,11 @@
           "icon": "lucide:flask-conical",
           "shape": "circle"
         },
-        "parentId": "traits-lab"
+        "parentId": "traits-lab",
+        "template": {
+          "id": "topic",
+          "part": "icon"
+        }
       },
       {
         "id": "traits-lab--name",
@@ -232,7 +316,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "traits-lab"
+        "parentId": "traits-lab",
+        "template": {
+          "id": "topic",
+          "part": "name"
+        }
       }
     ],
     "snapshots": [

@@ -315,6 +315,9 @@
               "text": "layout"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -360,6 +363,9 @@
               "text": "emails"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -405,6 +411,9 @@
               "text": "Excel"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -450,6 +459,9 @@
               "text": "fix"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -495,6 +507,9 @@
               "text": "page"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -540,6 +555,9 @@
               "text": "portal"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -585,6 +603,9 @@
               "text": "mode"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -630,6 +651,9 @@
               "text": "reports"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -665,6 +689,9 @@
               "text": "Login"
             }
           ]
+        },
+        "template": {
+          "id": "part"
         }
       },
       {
@@ -700,6 +727,9 @@
               "text": "Order list"
             }
           ]
+        },
+        "template": {
+          "id": "part"
         }
       },
       {
@@ -735,6 +765,9 @@
               "text": "Payments"
             }
           ]
+        },
+        "template": {
+          "id": "part"
         }
       },
       {
@@ -770,6 +803,9 @@
               "text": "Invoices"
             }
           ]
+        },
+        "template": {
+          "id": "part"
         }
       },
       {
@@ -815,6 +851,9 @@
               "text": "checkout"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -860,6 +899,9 @@
               "text": "dashboard"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -905,6 +947,9 @@
               "text": "data export"
             }
           ]
+        },
+        "template": {
+          "id": "task"
         }
       },
       {
@@ -927,6 +972,9 @@
               "text": "Carryover"
             }
           ]
+        },
+        "template": {
+          "id": "badge"
         }
       },
       {
@@ -949,6 +997,9 @@
               "text": "Carryover"
             }
           ]
+        },
+        "template": {
+          "id": "badge"
         }
       },
       {
@@ -971,6 +1022,9 @@
               "text": "Half done"
             }
           ]
+        },
+        "template": {
+          "id": "badge"
         }
       },
       {

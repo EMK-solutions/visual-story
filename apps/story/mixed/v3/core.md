@@ -177,7 +177,7 @@ In a picture with areas, `reveal` is the word `"one by one"`, and `slots` and th
 
 | Block | Content | What it does | What it cannot do |
 |---|---|---|---|
-| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2, "lineHeight": "tight" }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size; alone in an area it gets the height its lines need. Words too long for their box: [Words that do not fit](#words-that-do-not-fit). Space between its lines: [Line height](#line-height). | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
+| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2, "lineHeight": "tight", "fit": "same" }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size; alone in an area it gets the height its lines need. Words too long for their box: [Words that do not fit](#words-that-do-not-fit). Space between its lines: [Line height](#line-height). How a label shares its size with the other copies of its template: [Labels of copies](#labels-of-copies). | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
 | Figure | `{ "kind": "figure", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "decimals": 1 }` | A large number with its label, on white paper (or none with `"look": { "surface": "none" }`). Its `value` may change per snapshot and it counts between them | No chart, no second number, no font of its own |
 | **Panel** | `{ "kind": "panel", "type": "card", "width": 480, "height": 360, "paper": "dark", "children": [ … ] }` | **A piece of paper you fill with any blocks**, a panel included. It moves, grows and fades as one. **It needs a `type`** ([Panels](#panels)); its size on screen comes from its type and its area, not from `width` and `height` | Nothing of its own but the paper |
 | Icon | `{ "kind": "icon", "icon": "lucide:<name>", "shape": "circle" \| "rounded" \| "square" \| "outline" \| "plain" }` | Any [Lucide](https://lucide.dev/icons) icon whose name you know, in its tone, or `custom:<id>` for your own | One colour, a simple symbol. If no icon fits well, draw your own |
@@ -290,7 +290,7 @@ When a panel is wider or taller than its units, its children keep their size. If
 
 Sizes are as seen through the camera.
 
-- A title or label in a panel too long for its box is drawn smaller, down to 70% of its box and never below 56 high; past that it is cut with "…" and the checks say so. A `badge` (or a panel with `"sizing": { "width": "hug" }`) grows first, up to its cell (in an `auto` column, as `"hug"` says above).
+- A title or label in a panel too long for its box is drawn smaller, down to 70% of its box and never below 56 high; past that it is cut with "…" and the checks say so. A `badge` (or a panel with `"sizing": { "width": "hug" }`) grows first, up to its cell (in an `auto` column, as `"hug"` says above). The labels of copies of one template share one size: [Labels of copies](#labels-of-copies).
 - A `body` in a panel shows the lines that fit its box, then "…", and the checks say so. A `card`, `bar` or `note` (or a panel with `"sizing": { "height": "hug" }`) grows first, up to its cell (in an `auto` row, as `"hug"` says above). The first key picture that places the panel decides its height in its units; it keeps that height in its units in every picture, whatever its type there, still no larger than its cell.
 
 #### A panel drawn small
@@ -328,6 +328,25 @@ When several elements share one design and differ only in words, icon, colour or
 - Every slot used in the template must be given in `with`. A slot that is a whole value (`"{{tone}}"`) takes the value as it is, a number too.
 - Ids inside a template get the element's id in front: the copy above has the children `login--icon` and `login--name`.
 - What the element writes beside `use` (`tone`, `look`) wins over the template. A template can be any block.
+
+#### Labels of copies
+
+The labels of copies of one template take one size: when one copy's words need a smaller size, that label is smaller in every copy, so the copies look alike. `"fit"` on a text says how its label fits:
+
+- `"same"`: one size for this label in every copy of its template (what copies do unless told otherwise). Use it for names in a row of cards, steps or tiles.
+- `"shrink"`: each copy as small as its own words need. Use it when the copies stand apart and need not match.
+- `"none"`: never smaller; words that do not fit are cut with "…". Use it when the size matters more than the last words, as for a number.
+
+`"same"` and `"shrink"` stop at 70% of the box and 56 high, then cut with "…". A name of two or three words fits better on two lines in a taller box, at full size:
+
+```json
+{ "templates": { "step": { "tone": "primary", "content": { "kind": "panel", "type": "card", "width": 320, "height": 240, "paper": "dark", "children": [
+    { "id": "number", "content": { "kind": "text", "text": "{{number}}", "style": "caption", "align": "center" }, "box": { "x": 20, "y": 20, "width": 280, "height": 60 } },
+    { "id": "name", "content": { "kind": "text", "text": "{{name}}", "style": "title", "align": "center", "lines": 2, "lineHeight": "tight", "fit": "same" }, "box": { "x": 20, "y": 90, "width": 280, "height": 130 } } ] } } },
+  "elements": [
+    { "id": "call", "use": "step", "with": { "number": "03", "name": "Manager call" } },
+    { "id": "team", "use": "step", "with": { "number": "04", "name": "Team session" } } ] }
+```
 
 ### Looks
 

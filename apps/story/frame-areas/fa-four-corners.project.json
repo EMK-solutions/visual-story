@@ -122,7 +122,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "point"
+        }
       },
       {
         "id": "donors--icon",
@@ -131,7 +134,11 @@
           "icon": "lucide:heart-handshake",
           "shape": "circle"
         },
-        "parentId": "donors"
+        "parentId": "donors",
+        "template": {
+          "id": "point",
+          "part": "icon"
+        }
       },
       {
         "id": "donors--name",
@@ -141,14 +148,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "donors"
+        "parentId": "donors",
+        "template": {
+          "id": "point",
+          "part": "name"
+        }
       },
       {
         "id": "staff",
         "content": {
           "kind": "group"
         },
-        "tone": "negative"
+        "tone": "negative",
+        "template": {
+          "id": "point"
+        }
       },
       {
         "id": "staff--icon",
@@ -157,7 +171,11 @@
           "icon": "lucide:users",
           "shape": "circle"
         },
-        "parentId": "staff"
+        "parentId": "staff",
+        "template": {
+          "id": "point",
+          "part": "icon"
+        }
       },
       {
         "id": "staff--name",
@@ -167,14 +185,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "staff"
+        "parentId": "staff",
+        "template": {
+          "id": "point",
+          "part": "name"
+        }
       },
       {
         "id": "grants",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "point"
+        }
       },
       {
         "id": "grants--icon",
@@ -183,7 +208,11 @@
           "icon": "lucide:building-2",
           "shape": "circle"
         },
-        "parentId": "grants"
+        "parentId": "grants",
+        "template": {
+          "id": "point",
+          "part": "icon"
+        }
       },
       {
         "id": "grants--name",
@@ -193,14 +222,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "grants"
+        "parentId": "grants",
+        "template": {
+          "id": "point",
+          "part": "name"
+        }
       },
       {
         "id": "costs",
         "content": {
           "kind": "group"
         },
-        "tone": "warning"
+        "tone": "warning",
+        "template": {
+          "id": "point"
+        }
       },
       {
         "id": "costs--icon",
@@ -209,7 +245,11 @@
           "icon": "lucide:trending-up",
           "shape": "circle"
         },
-        "parentId": "costs"
+        "parentId": "costs",
+        "template": {
+          "id": "point",
+          "part": "icon"
+        }
       },
       {
         "id": "costs--name",
@@ -219,7 +259,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "costs"
+        "parentId": "costs",
+        "template": {
+          "id": "point",
+          "part": "name"
+        }
       }
     ],
     "snapshots": [

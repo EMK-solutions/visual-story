@@ -48,7 +48,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "neutral"
+        "tone": "neutral",
+        "template": {
+          "id": "way"
+        }
       },
       {
         "id": "forms--icon",
@@ -57,7 +60,11 @@
           "icon": "lucide:files",
           "shape": "rounded"
         },
-        "parentId": "forms"
+        "parentId": "forms",
+        "template": {
+          "id": "way",
+          "part": "icon"
+        }
       },
       {
         "id": "forms--name",
@@ -67,14 +74,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "forms"
+        "parentId": "forms",
+        "template": {
+          "id": "way",
+          "part": "name"
+        }
       },
       {
         "id": "meetings",
         "content": {
           "kind": "group"
         },
-        "tone": "neutral"
+        "tone": "neutral",
+        "template": {
+          "id": "way"
+        }
       },
       {
         "id": "meetings--icon",
@@ -83,7 +97,11 @@
           "icon": "lucide:calendar-days",
           "shape": "rounded"
         },
-        "parentId": "meetings"
+        "parentId": "meetings",
+        "template": {
+          "id": "way",
+          "part": "icon"
+        }
       },
       {
         "id": "meetings--name",
@@ -93,14 +111,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "meetings"
+        "parentId": "meetings",
+        "template": {
+          "id": "way",
+          "part": "name"
+        }
       },
       {
         "id": "laptop-late",
         "content": {
           "kind": "group"
         },
-        "tone": "negative"
+        "tone": "negative",
+        "template": {
+          "id": "way"
+        }
       },
       {
         "id": "laptop-late--icon",
@@ -109,7 +134,11 @@
           "icon": "lucide:laptop",
           "shape": "rounded"
         },
-        "parentId": "laptop-late"
+        "parentId": "laptop-late",
+        "template": {
+          "id": "way",
+          "part": "icon"
+        }
       },
       {
         "id": "laptop-late--name",
@@ -119,14 +148,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "laptop-late"
+        "parentId": "laptop-late",
+        "template": {
+          "id": "way",
+          "part": "name"
+        }
       },
       {
         "id": "checklist",
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "way"
+        }
       },
       {
         "id": "checklist--icon",
@@ -135,7 +171,11 @@
           "icon": "lucide:list-checks",
           "shape": "rounded"
         },
-        "parentId": "checklist"
+        "parentId": "checklist",
+        "template": {
+          "id": "way",
+          "part": "icon"
+        }
       },
       {
         "id": "checklist--name",
@@ -145,14 +185,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "checklist"
+        "parentId": "checklist",
+        "template": {
+          "id": "way",
+          "part": "name"
+        }
       },
       {
         "id": "call",
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "way"
+        }
       },
       {
         "id": "call--icon",
@@ -161,7 +208,11 @@
           "icon": "lucide:phone",
           "shape": "rounded"
         },
-        "parentId": "call"
+        "parentId": "call",
+        "template": {
+          "id": "way",
+          "part": "icon"
+        }
       },
       {
         "id": "call--name",
@@ -171,14 +222,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "call"
+        "parentId": "call",
+        "template": {
+          "id": "way",
+          "part": "name"
+        }
       },
       {
         "id": "laptop-ready",
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "way"
+        }
       },
       {
         "id": "laptop-ready--icon",
@@ -187,7 +245,11 @@
           "icon": "lucide:laptop",
           "shape": "rounded"
         },
-        "parentId": "laptop-ready"
+        "parentId": "laptop-ready",
+        "template": {
+          "id": "way",
+          "part": "icon"
+        }
       },
       {
         "id": "laptop-ready--name",
@@ -197,7 +259,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "laptop-ready"
+        "parentId": "laptop-ready",
+        "template": {
+          "id": "way",
+          "part": "name"
+        }
       }
     ],
     "snapshots": [

@@ -4,6 +4,8 @@
  * too high or too low) or which field was meant (a misspelling).
  */
 
+import { TEXT_FITS } from '../types';
+
 type Json = Readonly<Record<string, unknown>>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -80,6 +82,28 @@ function unknownFields(value: unknown, owner: Owner, known: readonly string[], a
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const named = (kind: string, value: unknown, index: number): string => `${kind} "${isRecord(value) && typeof value.id === 'string' ? value.id : String(index + 1)}"`;
 
+const TEXT_FIT_NAMES: ReadonlySet<unknown> = new Set(TEXT_FITS);
+const misplacedFit = (element: unknown, at: string): string[] => (isRecord(element) && TEXT_FIT_NAMES.has(element.fit) ? [`${at}: "fit" belongs inside "content".`] : []);
+const childrenOf = (element: unknown): unknown[] => (isRecord(element) && isRecord(element.content) ? list(element.content.children) : []);
+
+/** An element and every element inside it (`content.children`), deep. */
+function withInner(element: unknown): unknown[] {
+  return [element, ...childrenOf(element).flatMap(withInner)];
+}
+const idOf = (element: unknown): string => (isRecord(element) && typeof element.id === 'string' ? element.id : '?');
+
+/** A text fit (`TEXT_FITS`) written on an element instead of its content (TT P3); the element's own `scale` and `reflow` stay allowed. */
+function misplacedFitFaults(scene: Json): string[] {
+  const elements = list(scene.elements).flatMap(withInner).flatMap((element) => misplacedFit(element, `Element "${idOf(element)}"`));
+  const templates = isRecord(scene.templates)
+    ? Object.entries(scene.templates).flatMap(([name, template]) => [
+        ...misplacedFit(template, `Template "${name}"`),
+        ...childrenOf(template).flatMap(withInner).flatMap((element) => misplacedFit(element, `Template "${name}", element "${idOf(element)}"`)),
+      ])
+    : [];
+  return [...elements, ...templates];
+}
+
 /** The faults of fields a free scene writes that the engine does not read. */
 export function unknownFieldFaults(scene: Json): string[] {
   const snapshots = list(scene.snapshots).flatMap((snapshot, index) => unknownFields(snapshot, 'snapshot', SNAPSHOT_FIELDS, named('Snapshot', snapshot, index)));
@@ -89,5 +113,5 @@ export function unknownFieldFaults(scene: Json): string[] {
     return [...unknownFields(transition, 'transition', TRANSITION_FIELDS, at), ...stagger];
   });
   const elements = list(scene.elements).flatMap((element, index) => unknownFields(element, 'element', ELEMENT_FIELDS, named('Element', element, index)));
-  return [...elements, ...snapshots, ...transitions];
+  return [...elements, ...misplacedFitFaults(scene), ...snapshots, ...transitions];
 }

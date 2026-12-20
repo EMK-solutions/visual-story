@@ -40,9 +40,25 @@ interface Attempt {
   project: Project | null;
 }
 
+type Json = Record<string, unknown>;
+const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** An element without the `template` a model wrote, deep through `content.children`: a link comes only from expanding a template (TT P3). */
+function withoutWrittenLink(element: unknown): unknown {
+  if (!isRecord(element)) return element;
+  const { template: _template, ...rest } = element;
+  const { content } = rest;
+  return isRecord(content) && Array.isArray(content.children) ? { ...rest, content: { ...content, children: content.children.map(withoutWrittenLink) } } : rest;
+}
+
+/** An answer whose elements carry no `template` written by the model. */
+function withoutWrittenLinks(answer: unknown): unknown {
+  return isRecord(answer) && Array.isArray(answer.elements) ? { ...answer, elements: answer.elements.map(withoutWrittenLink) } : answer;
+}
+
 /** Reads one reply: its faults, and the project when it assembled. */
 function judge(reply: string, segments: FreeSegment[], seconds: number): Attempt {
-  const parsed = parseAnswer(reply);
+  const parsed = withoutWrittenLinks(parseAnswer(reply));
   const assembled = parsed === null ? null : assembleFreeProject(parsed, segments, 'free-story');
   const project = assembled?.ok ? assembled.project : null;
   const faults = assembled === null ? ['The answer is not valid JSON.'] : assembled.ok ? freeFaults(assembled.project, segments) : assembled.faults;

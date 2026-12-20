@@ -18,7 +18,7 @@
           "height": 200,
           "paper": "dark",
           "children": [
-            { "id": "name", "content": { "kind": "text", "text": "{{name}}", "style": "title", "align": "center" }, "box": { "x": 20, "y": 55, "width": 440, "height": 90 } }
+            { "id": "name", "content": { "kind": "text", "text": "{{name}}", "style": "title", "align": "center", "fit": "shrink" }, "box": { "x": 20, "y": 55, "width": 440, "height": 90 } }
           ]
         }
       },

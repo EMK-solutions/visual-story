@@ -37,7 +37,7 @@ export function parseVerbs(scriptSource: string): Set<string> {
   return verbs;
 }
 
-/** Element kinds of the `SlotContent` union in `types.ts`. */
+/** Element kinds of the `SlotContent` union in `content-types.ts`. */
 export function parseKinds(typesSource: string): Set<string> {
   const start = typesSource.indexOf('export type SlotContent');
   if (start < 0) return new Set();

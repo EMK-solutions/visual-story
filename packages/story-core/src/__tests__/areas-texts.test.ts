@@ -96,3 +96,15 @@ describe('texts: the title morph (F10)', () => {
     expect(plain.timing('t1').title).toBeUndefined();
   });
 });
+
+describe('texts: versions of a copy of a template (TT P3.fix)', () => {
+  it('gives a version no link of its own, while the copy keeps its link', () => {
+    const written = { ...scene([p1, next('p2', 'b', NOVEMBER)]), templates: { heading: { content: { ...title.content, text: '{{words}}' } } }, elements: [{ id: 'title', use: 'heading', with: { words: 'Team board · October' } }, ...elements.slice(1)] };
+    const result = expandFreeScene(written);
+    expect(result.faults).toEqual([]);
+    const element = (id: string) => ((result.scene.elements as Json[]) ?? []).find((each) => each.id === id);
+    expect(element('title')?.template).toEqual({ id: 'heading' });
+    expect(element('title--text-2')).toBeDefined();
+    expect(element('title--text-2')).not.toHaveProperty('template');
+  });
+});
