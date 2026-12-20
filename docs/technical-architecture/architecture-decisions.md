@@ -22,3 +22,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-008 | 2026-12-17 | [Frame areas: one picture format with named, nested areas](./adr-008-frame-areas.md) | Proposed |
 | ADR-009 | 2026-12-18 | [Text measurement and project fonts](./adr-009-text-measure-and-fonts.md) | Proposed |
 | ADR-010 | 2026-12-19 | [Key frames first: a storyboard before the animation](./adr-010-key-frames-first.md) | Proposed |
+| ADR-011 | 2026-12-20 | [Element templates, variants and text fit](./adr-011-templates-variants-text-fit.md) | Proposed |

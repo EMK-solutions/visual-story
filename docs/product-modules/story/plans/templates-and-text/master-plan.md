@@ -1,0 +1,191 @@
+# Templates, text and building blocks (TT): master plan
+
+Plan folder: `docs/product-modules/story/plans/templates-and-text/` (this file is `master-plan.md`)
+Status: in progress
+Auto-merge: all automatically (user, 2026-12-20): each PR merges after syncing `origin/dev`, `pnpm check` and green CI
+
+## Context
+
+The first storyboard-update test (`sb-round-1-hiring-steps`, v1→v3) worked, but showed five problems:
+
+- Labels the model draws inside a drawing (`tone:ink`) can't be seen on the dark stage. This is a bug (frame 1.4 "Manager"/"Candidate", 1.5 "Half day", 1.6 "Usually within a week").
+- The model can't set line spacing.
+- Copies of one element template lose their link to the template once built. So "Team session" shrinks on its own and the step cards end up with different font sizes.
+- An element can't change its look in one frame. The model drew the "active step" border as a separate element placed on top of the card.
+- The *Key visuals* strip shows crops of frame 1.1 for five copies of one card.
+
+This plan fixes the first and closes the other four, in that order. The centring of frame 1.1 (centred in the frame, not in the main panel) is out of scope and goes in the roadmap.
+
+## Answers to the questions in the request
+
+**What a label is in this engine.** A label is a text child of a panel (card) in one of the styles `title`, `caption` or `statement` (`isLabel`, `areas/overflow.ts`).
+- Its box is fixed: the template or panel sets it, and it never grows.
+- Its font size is never written down. It follows the box height: 0.52 × height for one line, divided by 1.5 for `lines: 2` (`textFont`, `text-styles.ts`).
+- `lines` is 1 (the default) or 2. With 2, the words wrap, the lines are balanced, and anything past the second line is cut with "…".
+- When the words don't fit, the engine lowers the box about its middle in 5% steps, down to 70% (never below 56 px as seen; `shrunkLabels`). A lower box means a smaller font. Past 70% the words are cut with "…" and a check names the text.
+- A card can hold several labels. In the step card, "04" is a `caption` label and "Team session" is a `title` label.
+- `body` text has a fixed size (30) and never shrinks.
+
+**What "the smallest size" means.**
+1. Each copy of a template part (e.g. `milestone/label`) first works out its own share: how far it would shrink to fit. It uses its own `lines`, so with `lines: 2` the share is measured over two lines. "Team session" would then fit on two lines at 100% and not shrink at all.
+2. The copies then all take the smallest share among them. One font size for all copies, still with the 70% floor, then "…".
+
+**Ways a label can fit.** A new field `fit` on a text:
+- `"shrink"`: each label on its own. This is what happens today.
+- `"same"`: all copies of one template part share one size.
+- `"none"`: full size always, and cut with "…".
+
+`lines` (1 or 2) works with any of them. "Box grows to fit its words" (the card grows too) is a fourth mode; it goes in the roadmap because it changes the layout around the card.
+
+**Line spacing (decided).**
+- The field is `lineHeight`, the CSS name in the camelCase the answer already uses (`strokeWidth`, `fontSize`).
+- It takes only the Tailwind `leading-*` keywords: `none` 1, `tight` 1.25, `snug` 1.375, `normal` 1.5, `relaxed` 1.625, `loose` 2. There is no custom number.
+- The guide lists each keyword with its multiple and a plain description (e.g. `tight`: 1.25 × the font size, for headings of two lines). It says nothing about leaving the field out.
+- A story with no value (legacy only) keeps today's spacing: 1.15 for box-scaled text, 1.35 for `body`. That fallback lives in the engine and the docs only, so no existing story changes.
+- Editing it by hand (a select of the six keywords over the inspector's text edits, `answerTextFields`, `withTextEdits`, `lib/text-edits/edit-store.ts`) is a later plan.
+
+**Per-frame look: template variants (recommended).**
+- A template (or any element) names variants: `"variants": { "active": { "look": { "border": { "width": 6, "tone": "warning" } } } }`.
+- A frame picks one: `"variants": { "call": "active" }`. Elements not named stay in their base look.
+- The engine stores the look in the snapshot state and moves between looks: border colour and width, fill tone and strength.
+- It works like a CSS class or `:hover` state: the look is written once and switched per frame.
+
+**Transitions between copies of one template (roadmap, decided).** These build on variants.
+- **Built-in transitions.** When one copy loses a variant and another gains it in the next frame, the change can move between them instead of fading out and in: for example a border that travels (today's overlay, done by the engine). Which built-in transitions to offer is still to be defined, so the roadmap lists candidates only: travel, cross-fade, slide of the fill.
+- **Slide mode: copies as menu items.** In step (static) mode the engine detects copies of one template whose variant marks the active one across frames, and marks them as clickable menu items: a click shows the frame where that copy is active. This builds on the existing last-frame menu (`MenuChoice`, `types.ts`).
+
+Both are in the roadmap and not built in this plan.
+
+**Building blocks: from code, or from the model?**
+- Build them from code, from the answer and the project: templates and their copies, elements seen in two or more key frames, drawings, and icons. This is free and always right.
+- The model's `keyVisuals` adds meaning, not structure: a name, a role ("the start of the hiring clock") and which elements matter most. Use them as names and as an order when present, but nothing depends on them.
+- No guide change in this plan. Later we can measure whether dropping `keyVisuals` from the guide costs anything.
+
+## Scope
+
+- In scope:
+  - The ink fix plus a contrast check.
+  - `lineHeight` in the schema, guide, renderer, measurer and checks.
+  - The link between templates and copies, plus `fit` (`shrink` / `same` / `none`).
+  - Building blocks in the studio's Review step, including notes on a block.
+  - Template variants for per-frame looks.
+  - Docs, roadmap entries and an ADR.
+- Out of scope:
+  - Frame 1.1 centring.
+  - Labels that grow with their words.
+  - Built-in transitions between template copies (the travelling border) and copies as menu items in slide mode (both in the roadmap).
+  - `lineHeight` on drawing text and on `copy`/`detail` bodies.
+  - Editing line height by hand in the inspector (user, 2026-12-20: a later plan).
+  - A paid test round (optional P5).
+
+## Execution
+
+- Base: `dev`
+- Branch: `feat/story-templates-text` (P0), then `feat/story-templates-text-p<n>`; P1 on its own branch `fix/story-drawing-ink`
+- Worktree: yes, `../VisualStory-templates-text`, made with `git worktree add -b feat/story-templates-text ../VisualStory-templates-text origin/dev`. P1 gets `../VisualStory-drawing-ink` so it can run in parallel.
+- Check: `pnpm check` (as AGENTS.md says)
+- Commits: Conventional Commits `type(story): <what> (TT P<n>.<k>)`, body says why
+- Pull requests: title `feat(story): <phase name> (TT P<n>)`, body: summary, changes, test plan, Claude Code footer; `gh pr create --base dev`
+- Merge: sync with `origin/dev` and re-run `pnpm check` before merging (other sessions merge in parallel), green CI, `gh pr merge --squash --delete-branch`
+- Checkpoints: blocking findings only
+- Release: to `main` is a separate request
+- Docs: every phase updates `docs/product-modules/story/` and the AGENTS.md feature map (the AGENTS.md "Before you finish" list)
+
+## Phases
+
+### P0 — Decisions and docs
+
+- Status: todo · Phase file: `P0-decisions.md`
+- Delivery: branch `feat/story-templates-text`, PR "docs(story): templates, text and building blocks plan (TT P0)"
+- Detail: ready · Review: verify-only · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P0.1 Plan folder with `master-plan.md`. ADR-011 "Element templates, variants and text fit" in `docs/technical-architecture/` plus its line in the ADR index.
+- P0.2 `text-and-fonts.md`: definition of a label, `lineHeight`, `fit`. `element-library.md`: templates and variants. `roadmap.md`: frame 1.1 centring, labels that grow, built-in transitions between template copies (travelling border and other candidates, to be defined), template copies as clickable menu items in slide mode, dropping `keyVisuals` from the guide.
+
+### P1 — Drawing ink fix (bug)
+
+- Status: todo · Phase file: `P1-drawing-ink.md`
+- Delivery: own branch `fix/story-drawing-ink`, own worktree (independent of P0 and P2–P5), PR "fix(story): ink in drawings follows what they stand on (TT P1)"
+- Detail: ready · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P1.1 `Stage.tsx` passes `DrawingFace` the ink its words would get where it stands. On the stage that is `stageInk(project).strong`; on a panel it is the paper's word colour, the same `wordColor`/`boxColors` path SlotFace uses. `DrawingFace.tsx` resolves `tone:ink` to it, before falling back to the palette. Test: `components/__tests__/drawing-face.test.ts`, for the stage and on paper, in Midnight and Daylight.
+- P1.2 Contrast check: drawing `text` whose fill is too close to the background it stands on (stage background or paper) becomes a fault fed back to the model. It goes in `free/design-faults.ts` (or `free/still-faults.ts` if it needs boxes) and reuses the theme's colours. Tests in `free-design-faults.test.ts`.
+- P1.3 Guide: in `apps/story/mixed/v3/key-frames.md` (and `core.md` if it lists the drawing tones), one line saying that `tone:ink` is the word colour of what the drawing stands on. Check by hand: the hiring-steps v3 frames 1.4–1.6 at :3012 show the labels (no re-run needed).
+
+### P2 — `lineHeight`
+
+- Status: todo · Phase file: `P2-line-height.md`
+- Delivery: branch `feat/story-templates-text-p2`, PR "feat(story): line height of texts (TT P2)"
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P2.1 Types and schema: `lineHeight?: LineHeightKeyword` (the six keywords, nothing else) on `kind: 'text'` content (`types.ts`, free fields `free/fields.ts`, `areas/free-fields.ts`, Zod schema). A `LINE_HEIGHTS` table in `text-styles.ts`. When the field is missing, each style keeps its own value (legacy rule, documented).
+- P2.2 Engine: `textFont` and `TWO_LINE_BOX` take the line height. With no value the sizes stay exactly as they are (golden tests unchanged). The overflow and measurer paths (`areas/overflow.ts` `labelShare`, `measure.ts`, `lib/measure/canvas-measurer.ts`) use it. Tests: `text-styles.test.ts`, `measure*.test.ts`, a new `line-height.test.ts`.
+- P2.3 Renderer: `SlotFace.tsx` writes the CSS `lineHeight` from the content, falling back to the style's own. Test: `slot-face-text.test.ts`.
+- P2.4 Guide: the field and its six keywords, each with its multiple and when to use it, in `key-frames.md` and `core.md`. Nothing about leaving it out. The guide's version hash changes.
+
+### P3 — Template link and `fit`
+
+- Status: todo · Phase file: `P3-template-link.md`
+- Delivery: branch `feat/story-templates-text-p3`, PR "feat(story): copies know their template, labels fit alike (TT P3)"
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: answered (user, 2026-12-20): the default `fit` for labels in template copies is `same`. Stories without templates don't change; demos that use templates may need golden values updated, and the phase lists them.
+
+Steps:
+- P3.1 `Element.template?: { id: string; part?: string }`, set by `expandTemplates` (`free/templates.ts`) on each copy and its children, and kept through `assemble`/`story`. Schema and validate. Tests in the templates and free-assemble tests.
+- P3.2 `fit?: 'shrink' | 'same' | 'none'` on `text` content (types, fields, schema). `shrunkLabels` groups labels by `template.id + part` within a snapshot. `same` takes the group's smallest share, `none` skips the shrink. Tests: `areas-overflow.test.ts`, a new `label-fit.test.ts` (one line, `lines: 2`, the floor, a mix of fits).
+- P3.3 Guide: an example step-card template with `lines: 2` and `fit: "same"`; one line on when to use each fit.
+
+### P4 — Building blocks
+
+- Status: todo · Phase file: `P4-building-blocks.md`
+- Delivery: branch `feat/story-templates-text-p4`, PR "feat(story): building blocks in the storyboard review (TT P4)"
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P4.1 Engine: `buildingBlocks(answer, project)` in `key-frames/blocks.ts`. It groups into templates (copies, frames), recurring elements (in ≥2 key frames, not template copies), drawings and icons (custom = drawing), and takes names and roles from `keyVisuals` where the ids match. Tests in `key-frames-blocks.test.ts`.
+- P4.2 Still: one element drawn alone in the state of its first frame, with the camera fit to its box. This is a new option of `key-visual-still.ts` (`keyVisualProject`), not a crop.
+- P4.3 UI: `BuildingBlocksPanel.tsx` replaces `KeyVisualsStrip.tsx` on the Review step. It has three groups of tiles; each tile has "used by …" or "in frames …" links that scroll to the frame. Preview step before the commit.
+- P4.4 Notes on a block: note scope `block` with an element or template id. `key-frames/update.ts` works out the frames a block reaches (every frame any copy is in). Old `key-visual` notes still read. Tests in the update tests.
+
+### P5 — Template variants (per-frame look)
+
+- Status: todo · Phase file: `P5-variants.md`
+- Delivery: branch `feat/story-templates-text-p5`, PR "feat(story): variants of a template per frame (TT P5)"
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: answered (user, 2026-12-20): a variant changes `look` (border, fill, corners, shadow) and `tone` only.
+
+Steps:
+- P5.1 Types and schema: `variants` on a template or element, `variants: { [id]: name }` on a snapshot. `ElementState.look?` is written by the free and areas paths.
+- P5.2 Timeline: `stateAt` moves between looks (colours mixed, widths and strengths interpolated). Tests in `timeline-*.test.ts`.
+- P5.3 Renderer: `Stage.tsx` / `paper-look.ts` read the state's look over the element's. Test: `paper-look.test.ts`.
+- P5.4 Guide: the active-step example with variants in place of an overlay border; checks for unknown variant names.
+
+### P6 — Test round (optional, paid)
+
+- Status: todo · Detail: ready · Review: verify-only
+- Blocking questions:
+  1. Budget. Recommended: up to USD 2 (one new storyboard plus two updates of hiring-steps and one other set).
+
+Steps:
+- P6.1 Run the updates and record whether the model uses `lineHeight`, `fit` and `variants` unprompted and when asked, in `test-plans/templates-and-text-round.md`.
+
+## Verification
+
+- Each phase: `pnpm check`, plus the named tests.
+- P1, P3, P4 and P5 are checked by hand in the studio at :3012 (`/create?id=sb-round-1-hiring-steps-24d229&step=4`) and in the player.
+- After P3 and P5, the hiring-steps answer edited by hand (`fit: "same"`, `lines: 2`, a variant in place of `active-border`) shows equal card labels and the active border.
+
+## Open questions
+
+none
+
+## Progress log
+
+- 2026-12-20 plan approved; worktrees `../VisualStory-templates-text` (P0, P2–P5) and `../VisualStory-drawing-ink` (P1) made from `origin/dev` 8c97f73.
