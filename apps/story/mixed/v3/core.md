@@ -177,7 +177,7 @@ In a picture with areas, `reveal` is the word `"one by one"`, and `slots` and th
 
 | Block | Content | What it does | What it cannot do |
 |---|---|---|---|
-| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2, "lineHeight": "tight" }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size; alone in an area it gets the height its lines need. Words too long for their box: [Words that do not fit](#words-that-do-not-fit) Space between its lines: [Line height](#line-height). | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
+| Text | `{ "kind": "text", "text": "…", "style": "title" \| "body" \| "caption", "align": "left" \| "center" \| "right", "tone": "dark", "lines": 2, "lineHeight": "tight" }` | Words on the stage. The letters are about half as high as the box; give about 0.3 × box height of width per letter. `body` wraps at a fixed size; alone in an area it gets the height its lines need. Words too long for their box: [Words that do not fit](#words-that-do-not-fit). Space between its lines: [Line height](#line-height). | No background, no colour of its own beyond light or dark, at most two lines unless `body` |
 | Figure | `{ "kind": "figure", "value": 400, "label": "for one parcel", "prefix": "≈", "suffix": " m", "decimals": 1 }` | A large number with its label, on white paper (or none with `"look": { "surface": "none" }`). Its `value` may change per snapshot and it counts between them | No chart, no second number, no font of its own |
 | **Panel** | `{ "kind": "panel", "type": "card", "width": 480, "height": 360, "paper": "dark", "children": [ … ] }` | **A piece of paper you fill with any blocks**, a panel included. It moves, grows and fades as one. **It needs a `type`** ([Panels](#panels)); its size on screen comes from its type and its area, not from `width` and `height` | Nothing of its own but the paper |
 | Icon | `{ "kind": "icon", "icon": "lucide:<name>", "shape": "circle" \| "rounded" \| "square" \| "outline" \| "plain" }` | Any [Lucide](https://lucide.dev/icons) icon whose name you know, in its tone, or `custom:<id>` for your own | One colour, a simple symbol. If no icon fits well, draw your own |
@@ -197,7 +197,7 @@ In a picture with areas, `reveal` is the word `"one by one"`, and `slots` and th
 | `snug` | 1.375 × the letter size | Captions and short notes of two lines |
 | `normal` | 1.5 × the letter size | A `body` of several lines |
 | `relaxed` | 1.625 × the letter size | A `body` that should breathe: a quote or a key sentence |
-| `loose` | 2 × the letter size | Two or three short lines that should stand apart |
+| `loose` | 2 × the letter size | Two short lines, or a short `body`, that should stand apart |
 
 It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lines always fill their box the same way, so in the same box more space between them means smaller letters (`loose` letters are half the size of `none`'s): give a two-line text with `relaxed` or `loose` a taller box. A `body` keeps its letter size: more space between its lines needs more height for the same words.
 

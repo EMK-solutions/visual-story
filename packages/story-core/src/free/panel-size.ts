@@ -2,7 +2,7 @@ import type { Element, ElementState, LineHeightKeyword } from '../types';
 import type { Box, Size } from '../verbs/arrange';
 import type { Measuring } from '../measure';
 import { bodyHeight, oneLineNeed } from '../text-lines';
-import { textKindOf } from '../text-styles';
+import { textKindOf, textLineHeight } from '../text-styles';
 import type { ArrangeLayout, ArrangedCell } from './arrange';
 import { PANEL_TYPES, type AxisRule, type PanelType } from './panel-types';
 import { stretchAxes } from '../child-stretch';
@@ -66,7 +66,6 @@ export interface AxisPlan {
   grows: boolean;
 }
 
-/** A panel as it is sized in one picture: its type in that picture (D7), its axes after `sizing`, its units and the units its words ask for (D5). */
 /** A body of a panel, in the panel's units: its words, its box and the line height they are set with. */
 export interface PanelBody {
   text: string;
@@ -74,6 +73,7 @@ export interface PanelBody {
   lineHeight?: LineHeightKeyword;
 }
 
+/** A panel as it is sized in one picture: its type in that picture (D7), its axes after `sizing`, its units and the units its words ask for (D5). */
 export interface PanelPlan {
   type: PanelType;
   width: AxisPlan;
@@ -144,7 +144,8 @@ function bodiesOf(id: string, units: Size, words: PanelWords): PanelBody[] {
   return words.elements.flatMap((child) => {
     const place = words.places.get(child.id);
     const { content } = child;
-    return child.parentId === id && place !== undefined && content.kind === 'text' && content.style === 'body' ? [{ text: content.text, box: inUnits(place, units), ...(content.lineHeight ? { lineHeight: content.lineHeight } : {}) }] : [];
+    const lineHeight = textLineHeight(content);
+    return child.parentId === id && place !== undefined && content.kind === 'text' && content.style === 'body' ? [{ text: content.text, box: inUnits(place, units), ...(lineHeight ? { lineHeight } : {}) }] : [];
   });
 }
 

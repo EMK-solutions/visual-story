@@ -1,7 +1,7 @@
 import type { Element } from '../types';
 import type { Box } from '../verbs/arrange';
 import { ESTIMATE_MEASURING, measuredSize, type Measuring } from '../measure';
-import { textKindOf } from '../text-styles';
+import { boxForReadable, textKindOf } from '../text-styles';
 import { bodyHeight } from '../text-lines';
 import { minTextHeight } from './overflow';
 import { TITLE_CARD_LINE, textHeightOf } from './roles';
@@ -39,7 +39,8 @@ export function loneTextBox(element: Element, area: Box, role: AreaRole, unit: n
   const widthPerLine = measured.width / MEASURE;
   const roleLine = (isTitleCard ? TITLE_CARD_LINE : textHeightOf(role, level)) * unit;
   const widthLine = widthPerLine > 0 ? area.width / widthPerLine : Infinity;
-  const floorLine = Math.min(roleLine, (minTextHeight(role) * unit) / boxPerLine);
+  // The floor is on the letters: the box that reads as `minTextHeight` (a keyword makes a two-line box taller for the same letters).
+  const floorLine = Math.min(roleLine, boxForReadable(content, minTextHeight(role) * unit) / boxPerLine);
   const line = Math.min(roleLine, area.height / boxPerLine, Math.max(widthLine, floorLine));
   const height = line * boxPerLine;
   return { x: area.x, y: area.y + (area.height - height) / 2, width: area.width, height };

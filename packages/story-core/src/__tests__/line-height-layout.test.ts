@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { loneTextBox } from '../areas/leaf-fit';
-import { huggedHeight, panelPlan, type PanelBody } from '../free/panel-size';
+import { huggedHeight, panelPlan, spanGain, type PanelBody } from '../free/panel-size';
 import { ESTIMATE_MEASURING, type Measuring } from '../measure';
-import { wrappedBodyLines } from '../text-lines';
-import { textFont, twoLineBox } from '../text-styles';
+import { bodyHeight, wrappedBodyLines } from '../text-lines';
+import { readableHeight, textFont, twoLineBox } from '../text-styles';
 import type { Element, LineHeightKeyword } from '../types';
 import { compositeLayout, naturalSize } from '../verbs/children';
 import { MIN_TEXT, smallestScale } from '../verbs/place-size';
@@ -11,14 +11,16 @@ import { perCharMeasurer } from './measurer-helpers';
 
 const m: Measuring = { measurer: perCharMeasurer(0.5), font: 'inter' };
 const WORDS = 'Usually within a week of the first call';
+/** The box of that text with no keyword: its role floor, today's value. */
+const PLAIN_FLOOR_BOX = 80;
 /** Sixty characters: two lines at 560 with `m`. */
 const LONG = 'Revenue grew in every region we serve, quarter after quarter';
 
-const text = (style: 'title' | 'statement' | 'body', words: string, extra: Record<string, unknown> = {}): Element => ({
+const text = (style: 'title' | 'body' | undefined, words: string, extra: Record<string, unknown> = {}): Element => ({
   id: 'e',
-  content: { kind: 'text', text: words, style, ...extra } as Element['content'],
+  content: { kind: 'text', text: words, ...(style ? { style } : {}), ...extra } as Element['content'],
 });
-const twoLine = (style: 'title' | 'statement', lineHeight?: LineHeightKeyword): Element => text(style, WORDS, { lines: 2, ...(lineHeight ? { lineHeight } : {}) });
+const twoLine = (style: 'title' | undefined, lineHeight?: LineHeightKeyword): Element => text(style, WORDS, { lines: 2, ...(lineHeight ? { lineHeight } : {}) });
 
 describe('boxes the engine sizes keep the letters (TT P2.4)', () => {
   it('grows the natural box of a two-line title and keeps its width', () => {
@@ -30,10 +32,10 @@ describe('boxes the engine sizes keep the letters (TT P2.4)', () => {
     expect(loose.width).toBe(plain.width);
   });
 
-  it('grows the natural box of a two-line statement', () => {
-    const one = naturalSize(text('statement', WORDS), []);
-    expect(naturalSize(twoLine('statement', 'tight'), []).height).toBeCloseTo(naturalSize(twoLine('statement'), []).height / 1.5 * twoLineBox('tight'), 9);
+  it('grows the natural box of a two-line text without a style', () => {
+    const one = naturalSize(text(undefined, WORDS), []);
     expect(one.height).toBeGreaterThan(0);
+    expect(naturalSize(twoLine(undefined, 'tight'), []).height).toBeCloseTo(one.height * twoLineBox('tight'), 9);
   });
 
   it('gives a body its wrapped lines times its line', () => {
@@ -62,13 +64,34 @@ describe('boxes the engine sizes keep the letters (TT P2.4)', () => {
     expect(loneTextBox(text('body', LONG, { lineHeight: 'relaxed' }), area, 'main', 1, 1, false, m)?.height).toBe(lines * 48.75);
   });
 
+  it('keeps the floor of a lone two-line text on its letters', () => {
+    const area = { x: 0, y: 0, width: 300, height: 900 };
+    const words = 'A title of sixty-six letters that cannot fit across a narrow leaf!';
+    const boxOf = (lineHeight?: LineHeightKeyword): { height: number; readable: number } => {
+      const element = twoLine('title', lineHeight);
+      element.content = { ...element.content, text: words } as Element['content'];
+      const box = loneTextBox(element, area, 'section', 1);
+      return { height: box?.height ?? NaN, readable: readableHeight(element.content, box?.height ?? NaN) };
+    };
+    expect(words).toHaveLength(66);
+    const plain = boxOf();
+    expect(plain.height).toBe(PLAIN_FLOOR_BOX);
+    expect(plain.readable).toBe(plain.height);
+    expect(boxOf('loose').readable).toBeGreaterThanOrEqual(80 - 1e-9);
+    expect(boxOf('loose').height).toBeGreaterThan(plain.height);
+    expect(boxOf('none').readable).toBeGreaterThanOrEqual(80 - 1e-9);
+    expect(boxOf('none').height).toBeLessThan(plain.height);
+  });
+
   it('asks a panel for more height for a body with a larger line height', () => {
     const plan = panelPlan('card', undefined, { width: 400, height: 300 }, { width: 400, height: 300 });
     const body = { text: LONG, box: { x: 0, y: 100, width: 400, height: 20 } };
     const at = (bodies: PanelBody[]): number => huggedHeight(plan, bodies, 400, 1, m);
-    const withRelaxed = at([{ ...body, lineHeight: 'relaxed' }]);
-    expect(withRelaxed).toBeGreaterThan(at([body]));
-    expect(at([body])).toBe(at([{ ...body }]));
+    const gain = spanGain(100, 120, 300);
+    const expected = (lineHeight?: LineHeightKeyword): number => Math.max(300, 300 + (bodyHeight(m, LONG, 400, lineHeight) - 20) / gain);
+    expect(at([{ ...body, lineHeight: 'relaxed' }])).toBeCloseTo(expected('relaxed'), 9);
+    expect(at([{ ...body, lineHeight: 'relaxed' }])).toBeGreaterThan(at([body]));
+    expect(at([body])).toBeCloseTo(expected(), 9);
   });
 
   it('floors the scale of a two-line text on its letters', () => {

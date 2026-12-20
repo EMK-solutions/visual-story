@@ -125,6 +125,7 @@ export function textSize(text: string, height: number, lines: 1 | 2 = 1, split: 
 }
 
 /** How many times higher than one line's the box of a text is. */
+const legacyLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? TWO_LINE_BOX : 1);
 const boxLines = (content: Element['content'] | undefined): number => (content?.kind === 'text' && content.lines === 2 ? twoLineBox(content.lineHeight) : 1);
 
 /** A composite's natural size and the boxes of its children inside it. */
@@ -307,6 +308,10 @@ function cardLayout(variant: CardVariant | undefined, card: Element, children: r
       return { size: { width: whole, height }, boxes };
     }
     case 'icon-top': {
+      // Icon-top is not covered by `lineHeight` (P2 Risks): its boxes keep the legacy two-line box.
+      const titleHeight = LABEL_HEIGHT * legacyLines(children.find((child) => child.id === titleId)?.content);
+      const captionBox = captionId ? CAPTION_HEIGHT * legacyLines(children.find((child) => child.id === captionId)?.content) : 0;
+      const captionHeight = content?.isCaptionOneLine ? Math.min(CAPTION_HEIGHT, captionBox) : captionBox;
       const whole = widened(content?.width ?? ICON_TOP_WIDTH, words, 48);
       put(iconId, { x: (whole - 120) / 2, y: 28, width: 120, height: 120 });
       putNumber({ x: (whole - 120) / 2 - NUMBER_BEFORE_ICON, y: NUMBER_OVER_ICON, width: NUMBER_SIZE, height: NUMBER_SIZE });

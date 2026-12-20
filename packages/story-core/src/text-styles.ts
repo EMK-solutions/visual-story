@@ -107,3 +107,9 @@ export function readableHeight(content: SlotContent, height: number): number {
   const keyword = textLineHeight(content);
   return content.kind === 'text' && content.lines === 2 && keyword ? (height * TWO_LINE_BOX) / twoLineBox(keyword) : height;
 }
+
+/** The box height whose `readableHeight` is `readable`: the inverse of `readableHeight` (a floor on the letters, taken as a box). */
+export function boxForReadable(content: SlotContent, readable: number): number {
+  const keyword = textLineHeight(content);
+  return content.kind === 'text' && content.lines === 2 && keyword ? (readable * twoLineBox(keyword)) / TWO_LINE_BOX : readable;
+}

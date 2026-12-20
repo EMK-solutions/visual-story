@@ -267,10 +267,10 @@ export type ConnectorRoute = 'straight' | 'elbow';
 export type ListMarker = 'bullet' | 'number' | 'none';
 
 export type TextStyle = 'title' | 'body' | 'caption';
-/** How large the name and the figure of a region or a marker are, against the size they get by themselves. */
 /** The Tailwind `leading-*` keywords a text's `lineHeight` takes (ADR-011); `LINE_HEIGHTS` (`text-styles.ts`) gives their multiples. */
 export const LINE_HEIGHT_KEYWORDS = ['none', 'tight', 'snug', 'normal', 'relaxed', 'loose'] as const;
 export type LineHeightKeyword = (typeof LINE_HEIGHT_KEYWORDS)[number];
+/** How large the name and the figure of a region or a marker are, against the size they get by themselves. */
 export const NAME_SIZES = ['small', 'normal', 'large'] as const;
 export type NameSize = (typeof NAME_SIZES)[number];
 

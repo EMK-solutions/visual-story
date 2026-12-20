@@ -51,9 +51,9 @@ const clampTo = (lines: number) =>
 
 /**
  * A two-line text cut after its second line. Its lines fill its box at any line height (`twoLineBox`: a larger line
- * height has smaller letters), so the
- * descenders of the second line reach below it: the clip gets room for them (padding), which a negative
- * margin of the same size takes back, so the lines stay where they were before the clamp.
+ * height has smaller letters), so the descenders of the second line reach below it: the clip gets room for them
+ * (padding), which a negative margin of the same size takes back, so the lines stay where they were before the
+ * clamp. The 0.12 em room still covers the last line's descenders with `none` (about 0.1 em below the box).
  */
 const TWO_LINE_CLAMP = {
   ...clampTo(TWO_LINES),

@@ -311,7 +311,7 @@ It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lin
 - **Readable-size faults for two-line texts with a keyword** show the readable height (`"title" (69)`) under the wording "A text box must be at least 80 high"; the box itself may be 120. Accepted for now; the number is what the rule compares.
 - **One line is unaffected**: its font, its cut check and the compact look ignore L. A statement without `lines` that wraps follows the CSS `line-height` on the stage, as today with 1.15.
 - **Bodies**: `none` gives a negative line rounding (−3): a body box must be 3 px taller than its lines to hold the last line's letters. Tested (`bodyLines(90, 'none')` = 2).
-- **Not covered** (by design): inline-card title strings, spec v2 and script texts, map names, the icon-top ghost label, `copy`/`detail`/`chapter` bodies, drawing text, hand editing.
+- **Not covered** (by design): the icon-top card variant (its boxes keep `TWO_LINE_BOX`; `lineHeight` on its title is drawn but does not size it), inline-card title strings, spec v2 and script texts, map names, the icon-top ghost label, `copy`/`detail`/`chapter` bodies, drawing text, hand editing.
 - **Update requests.** `key-frames/compare.ts` compares whole content records, so an update that changes a text's `lineHeight` in an approved frame counts as a change of fixed input. Correct, no code needed.
 - **Merging with P1** (`fix/story-drawing-ink`, open in parallel): P1 touches `Stage.tsx` (the `DrawingFace` line about 337 and the `./label-color` import), `core.md` (a bullet inside *Drawings*), `free/design-faults.ts` (a new import after the `../types` import line and the end of `designFaults`), and `index.ts` (a `drawing-contrast` export about line 322). P2 edits other lines in each; when P1 lands first, rebase and keep both sides if git still flags a hunk.
 - **Zod message**: the refusal text comes from zod 4's enum error and lists the six keywords; tests match the path, not the wording.
@@ -325,4 +325,16 @@ It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lin
 
 ## Review
 
-<!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+### Round 1
+
+1. Blocking: the floor of a text alone in a leaf (`leaf-fit.ts`, `needs.ts`) was taken on the box, so a keyword changed it. Fixed: the floor is on the letters through `boxForReadable` (inverse of `readableHeight`, `text-styles.ts`); with no keyword the numbers are unchanged. Test in `line-height-layout.test.ts` (narrow leaf, `loose` and `none`).
+2. Doc comments on the wrong declarations (`types.ts`, `free/panel-size.ts`): moved back.
+3. Guide: period after the *Words that do not fit* link.
+4. Tests: the panel test compares with a value computed in the test; the statement test uses a text without a style.
+5. `SlotFace.tsx` clamp comment rewritten (0.12 em room covers `none` descenders, about 0.1 em).
+6. `bodiesOf` passes `textLineHeight(content)`.
+7. Icon-top card keeps `TWO_LINE_BOX` (out of scope, noted in Risks).
+8. Guide: the `loose` row now says "Two short lines, or a short `body`, that should stand apart".
+9. `types.ts` is near the 800 line maximum: to be split in P3 (text-content types into their own file) if it grows.
+
+Fix commit: `fix(story): review findings of line height (TT P2.fix)`.
