@@ -196,10 +196,10 @@ Labels that are not template copies default to `shrink`. `lines` works with any 
 - Each label first works out its own share of its box, as `shrink` does: measured with its own `lines` and `lineHeight`, in 5% steps, down to its own floor (70%, and 56 as seen in its key frame, judged on its letters).
 - The `same` labels of one template part in a snapshot form a group (`fitGroup`: the template's id and the part). Each takes the group's smallest share, but never less than its own floor. A label whose own floor is higher (its box is seen smaller) keeps that floor.
 - A `none` label is never lowered and does not lower the others; a `shrink` label keeps its own share and stays out of any group.
-- Groups are made per snapshot. The children of panels drawn compact in that picture form groups of their own. Every copy placed in the picture counts, seen or not (one waiting for its step, one at opacity 0), so the size holds across the steps of a picture.
+- Groups are made per snapshot. The children of panels drawn compact in that picture form groups of their own. Every copy placed in the picture counts, seen or not (one waiting for its step, one at opacity 0), so the size holds across the steps of a picture (without `reflow`).
 - A `same` text without a template acts as `shrink` (a group of one).
 - `fit` is for labels in panels. A text alone in an area keeps its own rule (`loneTextBox`).
-- The cut checks do not change: a `same` label is never lower than its own share, so words that fit alone still fit; a `none` label that does not fit is cut and faulted.
+- The cut checks do not change: a `same` label is never above its own share (it can only get the same or a lower box), so words that fit alone still fit; a `none` label that does not fit is cut and faulted.
 - A text fit written on the element instead of its content is a fault: `"fit" belongs inside "content"` (`free/fields.ts`). The element's own `fit` (`scale`, `reflow`: how the renderer paints a moving element) is another field and stays allowed.
 
 The guide teaches it in `apps/story/mixed/v3/core.md`, *Labels of copies* (under *Templates*, with a two-line step card); both the v3 and the storyboard guide carry it.

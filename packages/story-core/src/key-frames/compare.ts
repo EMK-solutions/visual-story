@@ -156,14 +156,15 @@ function usesOf(project: Project, record: Json): { icons: string[]; tones: ToneR
 }
 
 /**
- * An element's own record: everything but its id, `focusSnapshotId` and `anchor`. `anchor: 'view'` is derived from the
+ * An element's own record: everything but its id, `focusSnapshotId`, `anchor` and `template` (the link to its template,
+ * TT P3: a version stored before P3 has none, and the link is no look). `anchor: 'view'` is derived from the
  * camera moves of the whole storyboard (`areas/anchor-fields.ts`), so a camera move in a noted frame can set it on an
  * element of a fixed one. In a still it lifts the element above the world (`apps/story` `view-layer.ts`), so it can change
  * which of two overlapping elements is on top; it stays out of the comparison all the same, or a change in another frame
  * would fault a fixed one (a known leak, in the phase file's Risks).
  */
 function ownRecord(element: Element): Json {
-  const { id: _id, focusSnapshotId: _focus, anchor: _anchor, ...record } = element;
+  const { id: _id, focusSnapshotId: _focus, anchor: _anchor, template: _template, ...record } = element;
   return { ...record, content: withDefaultDecimals(element.content) };
 }
 

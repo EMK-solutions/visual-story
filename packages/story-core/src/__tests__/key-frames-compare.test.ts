@@ -305,6 +305,22 @@ function withElement(side: KeyFramesSide, id: string, change: Json): KeyFramesSi
   return { ...side, project: { ...side.project, story: { ...side.project.story, elements } } };
 }
 
+describe('a template link is no change (TT P3.fix)', () => {
+  it('finds a storyboard the same when only the links to templates differ', () => {
+    const linked: KeyFramesSide = {
+      ...PARCEL,
+      project: { ...PARCEL.project, story: { ...PARCEL.project.story, elements: PARCEL.project.story.elements.map((element) => ({ ...element, template: { id: 'kpi', ...(element.parentId ? { part: 'x' } : {}) } })) } },
+    };
+    const comparison = compareKeyFrames(PARCEL, linked);
+    expect(comparison.frames.map((frame) => frame.change)).toEqual(['same', 'same', 'same', 'same']);
+    expect(comparison.keyVisuals).toEqual([
+      { id: 'warehouse', change: 'same' },
+      { id: 'parcel', change: 'same' },
+    ]);
+    expect(fixedFrameFaults(PARCEL, linked, ALL_PARCEL)).toEqual([]);
+  });
+});
+
 describe('what never faults a fixed frame', () => {
   const NOTHING_ELSE = { frames: ['p1', 'p2', 'p4'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] };
   const withP3 = (answer: Json, change: (snapshot: Json) => Json): Json => withSnapshot(answer, 'p3', change);

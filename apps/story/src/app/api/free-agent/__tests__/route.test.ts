@@ -57,6 +57,16 @@ describe('POST /api/free-agent', () => {
     expect(mocks.chat).toHaveBeenCalledTimes(1);
   });
 
+  it('drops a template link the model wrote, so a malformed one does not fail the answer (TT P3)', async () => {
+    const written = JSON.parse(GOOD) as { elements: Array<Record<string, unknown>> };
+    written.elements = written.elements.map((element) => ({ ...element, template: 'note' }));
+    mocks.chat.mockResolvedValue(JSON.stringify(written));
+    const data = await (await post({ words: WORDS })).json();
+    expect(data.attempts).toHaveLength(1);
+    expect(data.attempts[0].faults).toEqual([]);
+    expect(data.project.story.elements[0]).not.toHaveProperty('template');
+  });
+
   it('asks again with the faults when the first answer has some', async () => {
     mocks.chat.mockResolvedValueOnce(BAD).mockResolvedValueOnce(GOOD);
     const data = await (await post({ words: WORDS })).json();

@@ -1,6 +1,6 @@
 # P3 — Template link and `fit`
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -307,3 +307,16 @@ The heading `#### Labels of copies` must be the only heading of that name in `co
 4. **The master plan names `shrunkLabels` grouping "by `template.id + part`".** Kept; the group also separates compact copies, and members with another `fit` stay out.
 
 ## Review
+
+### Round 1 (2026-12-20) — fixed in TT P3.fix
+
+1. **Blocking.** `key-frames/compare.ts` `ownRecord` counted `template` as a look change, so the studio's Compare marked every copy "looks different" between a version stored before P3 and one after. Fixed: `template` is left out like `anchor` and `focusSnapshotId`; test in `key-frames-compare.test.ts` (two projects differing only by links: same frames, same key visuals, no fixed-frame fault).
+2. `apps/story/src/lib/server/mixed-join.ts` `renamed` renamed `template.id` (key `id`). Fixed: a `template` value passes through unchanged; test in `mixed-story.test.ts`.
+3. `apps/story/src/app/api/free-agent/route.ts` passed a `template` written by the model to `assembleFreeProject`, so a malformed one failed the answer (rule 5: links come only from expansion). Fixed: removed from the answer's elements (deep through `content.children`) before assembly; test in its `route.test.ts`.
+4. `areas/texts.ts`: text versions copied `...element` and inherited the link. Fixed: a version has no `template` (rule 6); test in `areas-texts.test.ts`.
+5. `text-and-fonts.md`: "a `same` label is never lower than its own share" said the opposite; now "never above its own share (it can only get the same or a lower box)".
+6. `text-and-fonts.md`: "so the size holds across the steps of a picture" gains "(without `reflow`)".
+7. `mixed/v3/core.md` *Labels of copies*: "Each stops at 70% …" contradicted `none`; now "`same` and `shrink` stop at 70% of the box and 56 high". No guide test pins the line.
+8. Noted, no change.
+9. This status line set to "in review" and this record.
+10. Noted, no change.
