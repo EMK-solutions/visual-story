@@ -80,7 +80,7 @@ export interface DrawingContent {
 }
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const TONE = /^tone:(primary|accent|neutral|ink|positive|warning|negative)$/;
+const TONE = /^tone:(primary|accent|neutral|ink|positive|warning|negative|light|dark|stage)$/;
 const URL_REF = /^url\(#([a-z][a-z0-9-]{0,31})\)$/i;
 const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]*$/;
 const POINTS = /^[0-9eE.,\s+-]*$/;

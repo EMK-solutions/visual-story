@@ -48,7 +48,7 @@ import {
 } from '@visual-flow/story-core';
 import { DrawingFace } from './DrawingFace';
 import { CustomIconsProvider } from './IconGlyph';
-import { drawingInk, isSurfaceless, labelColor, onPaper } from './label-color';
+import { isSurfaceless, labelColor, onPaper } from './label-color';
 import { LabelGhost } from './LabelGhost';
 import { LegendFace } from './LegendFace';
 import { MapFace } from './MapFace';
@@ -334,7 +334,7 @@ function StageView({
               }}
             >
               {under ? <LabelGhost under={under} /> : null}
-              {element.content.kind === 'drawing' ? <DrawingFace elementId={element.id} content={element.content} {...(project.theme?.palette ? { palette: project.theme.palette } : {})} ink={drawingInk(project, drawn, element)} draw={box.draw ?? 1} /> : null}
+              {element.content.kind === 'drawing' ? <DrawingFace elementId={element.id} content={element.content} {...(project.theme?.palette ? { palette: project.theme.palette } : {})} stage={stageBackground(project)} draw={box.draw ?? 1} /> : null}
               {element.content.kind === 'map' && isTiltedMap ? (
                 <TiltedMapFace project={project} mapId={element.id} content={element.content} boxes={flatBoxes} left={leftOf(drawn.stills)} flagOf={flagOf} colors={colors} detail={outlineDetail(project, element.content.map)} camera={frame.camera} isOpening={opensAlone(project.story.elements, element.content.map)} />
               ) : element.content.kind === 'map' ? (

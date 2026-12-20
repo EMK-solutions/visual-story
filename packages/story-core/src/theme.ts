@@ -23,3 +23,20 @@ export const stageBackground = (project: Pick<Project, 'theme'>): string => proj
 
 /** Which of its two looks the stage has: dark words on a light background, or light words on a dark one. */
 export const stageLook = (project: Pick<Project, 'theme'>): 'light' | 'dark' => (relativeLuminance(stageBackground(project)) >= LIGHT_FROM ? 'light' : 'dark');
+
+/**
+ * The tones a drawing may use besides the eight roles: the theme's near-white (`light`), its near-black
+ * (`dark`) and the colour of the stage (`stage`). They are the theme's own colours, so a drawing follows the theme.
+ */
+export const DRAWING_TONES = ['light', 'dark', 'stage'] as const;
+
+/**
+ * The colour of a drawing's `tone:<name>`: a role of the palette (the default palette fills a role the theme leaves out),
+ * `light` (the palette's `surface`, the near-white of paper), `dark` (its `ink`, the near-black of words on paper), or `stage` (the background).
+ * Nothing is chosen for the drawing: `ink` stays the palette's ink, dark, and `surface` its paper.
+ */
+export function drawingToneColour(tone: string, palette: Partial<Record<ToneRole, string>> | undefined, stage: string): string {
+  if (tone === 'stage') return stage;
+  const role = (tone === 'light' ? 'surface' : tone === 'dark' ? 'ink' : tone) as ToneRole;
+  return palette?.[role] ?? DEFAULT_PALETTE[role];
+}

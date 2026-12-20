@@ -1,12 +1,12 @@
 import { ROLE_FACTS } from '../areas/roles';
 import { COMPACT_HEIGHT } from '../areas/compact';
+import { drawingContrastFaults } from '../drawing-contrast';
 import { kindSpec } from '../kinds';
 import { resolveWorldStates } from '../nesting';
 import { estimateMeasurer, measuringFor, type Measuring, type TextMeasurer } from '../measure';
 import { cutTolerance, oneLineNeed } from '../text-lines';
 import { textKindOf } from '../text-styles';
 import type { Element, ElementState, Project, Snapshot } from '../types';
-import { drawingContrastFaults } from '../drawing-contrast';
 import { NO_ROOM, readRoom, type PanelRoom, type StoredRoom } from './panel-room';
 import { growingTypes } from './panel-types';
 
@@ -261,7 +261,8 @@ function shapeFaults(name: string, before: Seen[], now: Seen[], compact: Readonl
  * `measurer`: what measures the width a text needs, in the project's font (the estimate by default). `panels`: the
  * panels of the answer, never checked for their shape: their children keep their size whatever the panel's shape (TM P8.3, D4);
  * a text cut on one of them gets the advice of panels (TM P8.10). `room`: the panels of each picture that could still grow in
- * their cell (`ExpandedScene.room`); only for them does the advice offer `hug` (TM P8.fix, B2).
+ * their cell (`ExpandedScene.room`); only for them does the advice offer `hug` (TM P8.fix, B2). After the pictures come the words of
+ * a drawing a key picture shows that hardly show on what is behind them (`drawingContrastFaults`, the project's theme as it is).
  */
 export function designFaults(project: Project, compact: CompactPanels = new Map(), measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NONE, room: PanelRooms = new Map()): string[] {
   const { frame } = project;
@@ -281,6 +282,6 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
   });
   // Words in a drawing are judged once, for the drawings some key picture shows.
   const shown = new Set(keys.flatMap((snapshot) => seenElements(project, snapshot).map(({ element }) => element.id)));
-  const words = drawingContrastFaults(project).filter((fault) => shown.has(fault.slice(0, fault.indexOf(': '))));
+  const words = drawingContrastFaults(project).filter(({ id }) => shown.has(id)).map(({ line }) => line);
   return [...picture, ...words];
 }

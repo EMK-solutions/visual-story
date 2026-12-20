@@ -79,7 +79,7 @@ const segmentsOf = (run: StoryboardRun): FreeSegment[] => run.segments.map((text
 
 /** One answer checked; the project drawn in the theme (`withThemePreset(project, run.theme)`) and, for key-frames, its sheet. */
 export function checkStoryboardAnswer(run: StoryboardRun, answer: string): Checked<StoryboardResult> {
-  const options = { scenes: run.scenes, isKnownIcon, font: run.font };
+  const options = { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme };
   const id = STORY_IDS[run.mode];
   const checked =
     run.mode === 'key-frames'

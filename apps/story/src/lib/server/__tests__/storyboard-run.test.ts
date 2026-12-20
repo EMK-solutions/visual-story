@@ -125,6 +125,25 @@ describe('checkStoryboardAnswer', () => {
   });
 });
 
+
+describe('checkStoryboardAnswer: the colours of a drawing are judged on the theme the story is drawn in', () => {
+  const withWord = (fill: string): string => {
+    const drawing = { id: 'house', content: { kind: 'drawing', width: 400, height: 300, parts: [{ tag: 'text', attrs: { x: 20, y: 150, fontSize: 90, fill }, text: 'Home' }] } };
+    const elements = (parcel.answer.elements as Array<{ id: string }>).map((element) => (element.id === 'house' ? drawing : element));
+    return JSON.stringify({ ...parcel.answer, elements });
+  };
+  const contrast = (faults: string[]) => faults.filter((fault) => fault.includes('hardly show'));
+
+  it('lets dark words stand on the Daylight stage and faults light ones', () => {
+    expect(contrast(checkStoryboardAnswer(inlineRun({ theme: 'daylight' }), withWord('#0f172a')).faults)).toEqual([]);
+    expect(contrast(checkStoryboardAnswer(inlineRun({ theme: 'daylight' }), withWord('#f8fafc')).faults)).toHaveLength(1);
+  });
+
+  it('faults dark words on the Midnight stage', () => {
+    expect(contrast(checkStoryboardAnswer(inlineRun({ theme: 'midnight' }), withWord('#0f172a')).faults)).toHaveLength(1);
+  });
+});
+
 describe('newVersionOf', () => {
   const attempts = [
     { seconds: 3, answerChars: 10, faults: ['one', 'two'] },

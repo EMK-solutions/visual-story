@@ -1,7 +1,8 @@
 import { createElement, type ReactNode } from 'react';
 import {
-  DEFAULT_PALETTE,
+  DEFAULT_BACKGROUND,
   drawingReveal,
+  drawingToneColour,
   gradientLink,
   scopedGradientId,
   toneOfColour,
@@ -15,15 +16,14 @@ import {
  * A picture the model drew itself (ADR-007). Every node is made with `createElement` from
  * the checked tree, never from markup. Colours `tone:<role>` take the theme's colour, and
  * gradient ids get the element's id in front, so two drawings never share one.
- * `ink` is what `tone:ink` becomes: the colour of words where the drawing stands (the palette's own ink, made for light paper, when omitted).
+ * `stage` is the colour of the stage, what `tone:stage` is; `tone:light` and `tone:dark` are the theme's near-white and near-black.
  * `draw` (0 to 1) brings the top-level parts in one after another: lines draw, fills fade in.
  */
-export function DrawingFace({ elementId, content, palette, ink, draw = 1 }: { elementId: string; content: DrawingContent; palette?: Partial<Record<ToneRole, string>>; ink?: string; draw?: number }) {
+export function DrawingFace({ elementId, content, palette, stage = DEFAULT_BACKGROUND, draw = 1 }: { elementId: string; content: DrawingContent; palette?: Partial<Record<ToneRole, string>>; stage?: string; draw?: number }) {
   const colour = (value: string | undefined): string | undefined => {
     if (value === undefined) return undefined;
-    const tone = toneOfColour(value) as ToneRole | null;
-    if (tone === 'ink' && ink !== undefined) return ink;
-    if (tone) return palette?.[tone] ?? DEFAULT_PALETTE[tone];
+    const tone = toneOfColour(value);
+    if (tone) return drawingToneColour(tone, palette, stage);
     const link = gradientLink(value);
     return link ? `url(#${scopedGradientId(elementId, link)})` : value;
   };
