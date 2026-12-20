@@ -59,37 +59,95 @@ const numbers = (text: string): number[] => (text.match(/-?\d*\.?\d+(?:e[-+]?\d+
 
 const around = (xs: readonly number[], ys: readonly number[], pad: number): Box => ({ x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad });
 
-/** Numbers each path command takes; `S`, `T` and arcs are left out on purpose: their curves are not in the numbers. */
-const ARGS: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, q: 4, z: 0 };
+/** Numbers each path command takes (arcs are read apart: their flags may touch the next number). */
+const ARGS: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, q: 4, s: 4, t: 2, z: 0 };
 
-/** The box of every number of a path read as coordinates (relative ones accumulated); null when it cannot be read or has an arc or a smooth curve. */
-function pathBox(data: string, pad: number): Box | null {
-  const [xs, ys]: [number[], number[]] = [[], []];
-  let [x, y, startX, startY] = [0, 0, 0, 0];
-  for (const [, letter = '', args = ''] of data.matchAll(/([a-z])([^a-z]*)/gi)) {
-    const kind = letter.toLowerCase();
-    const size = ARGS[kind];
-    const list = numbers(args);
-    if (size === undefined || (size > 0 && (list.length === 0 || list.length % size !== 0))) return null;
-    if (size === 0) [x, y] = [startX, startY];
-    for (let at = 0; size > 0 && at < list.length; at += size) {
-      const group = list.slice(at, at + size);
-      const [fromX, fromY] = letter === kind ? [x, y] : [0, 0];
-      if (kind === 'h') x = (group[0] ?? 0) + fromX;
-      else if (kind === 'v') y = (group[0] ?? 0) + fromY;
-      else {
-        for (let pair = 0; pair + 1 < size; pair += 2) {
-          xs.push((group[pair] ?? 0) + fromX);
-          ys.push((group[pair + 1] ?? 0) + fromY);
-        }
-        [x, y] = [(group[size - 2] ?? 0) + fromX, (group[size - 1] ?? 0) + fromY];
-        if (kind === 'm' && at === 0) [startX, startY] = [x, y];
-      }
-      xs.push(x);
-      ys.push(y);
-    }
+const NUMBER = '(-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?)';
+const SEP = '[\\s,]*';
+const ARC = new RegExp(`${SEP}${NUMBER}${SEP}${NUMBER}${SEP}${NUMBER}${SEP}([01])${SEP}([01])${SEP}${NUMBER}${SEP}${NUMBER}`, 'iy');
+
+/** Arcs of a path: radii, rotation and end point of each, or null when the text is not a whole list of arcs. */
+function arcsOf(args: string): number[][] | null {
+  const out: number[][] = [];
+  let end = 0;
+  ARC.lastIndex = 0;
+  for (let match = ARC.exec(args); match; match = ARC.exec(args)) {
+    out.push([match[1], match[2], match[3], match[6], match[7]].map(Number));
+    end = ARC.lastIndex;
   }
-  return xs.length === 0 ? null : around(xs, ys, pad);
+  return out.length > 0 && args.slice(end).trim() === '' ? out : null;
+}
+
+/** How far an arc from (x0,y0) to (x,y) can reach from its end points: the larger of its radii after SVG (F.6.6) scales up radii that are too small. */
+function arcReach([rx0, ry0, turn, x, y]: number[], x0: number, y0: number): number {
+  const [rx, ry] = [Math.abs(rx0 ?? 0), Math.abs(ry0 ?? 0)];
+  if (rx === 0 || ry === 0) return 0;
+  const angle = ((turn ?? 0) * Math.PI) / 180;
+  const [hx, hy] = [(x0 - (x ?? 0)) / 2, (y0 - (y ?? 0)) / 2];
+  const [px, py] = [Math.cos(angle) * hx + Math.sin(angle) * hy, -Math.sin(angle) * hx + Math.cos(angle) * hy];
+  const grow = Math.max(1, Math.sqrt((px / rx) ** 2 + (py / ry) ** 2));
+  return Math.max(rx, ry) * grow;
+}
+
+interface Walk {
+  xs: number[];
+  ys: number[];
+  x: number;
+  y: number;
+  startX: number;
+  startY: number;
+  /** The last control point of a cubic or a quadratic, for `S` and `T` to reflect. */
+  control: { kind: 'c' | 'q'; x: number; y: number } | null;
+}
+
+/** One command of a path laid into the walk; false when it cannot be read. */
+function step(walk: Walk, letter: string, args: string): boolean {
+  const kind = letter.toLowerCase();
+  const relative = letter === kind;
+  if (kind === 'a') {
+    const arcs = arcsOf(args);
+    if (!arcs) return false;
+    for (const arc of arcs) {
+      const [x, y] = [(arc[3] ?? 0) + (relative ? walk.x : 0), (arc[4] ?? 0) + (relative ? walk.y : 0)];
+      const reach = 2 * arcReach([arc[0] ?? 0, arc[1] ?? 0, arc[2] ?? 0, x, y], walk.x, walk.y);
+      walk.xs.push(walk.x - reach, walk.x + reach, x - reach, x + reach);
+      walk.ys.push(walk.y - reach, walk.y + reach, y - reach, y + reach);
+      [walk.x, walk.y, walk.control] = [x, y, null];
+    }
+    return true;
+  }
+  const size = ARGS[kind];
+  const list = numbers(args);
+  if (size === undefined || (size > 0 && (list.length === 0 || list.length % size !== 0))) return false;
+  if (size === 0) [walk.x, walk.y, walk.control] = [walk.startX, walk.startY, null];
+  for (let at = 0; size > 0 && at < list.length; at += size) {
+    const group = list.slice(at, at + size);
+    const [fromX, fromY] = relative ? [walk.x, walk.y] : [0, 0];
+    const points: number[][] = [];
+    for (let pair = 0; pair + 1 < size; pair += 2) points.push([(group[pair] ?? 0) + fromX, (group[pair + 1] ?? 0) + fromY]);
+    if (kind === 'h') points.push([(group[0] ?? 0) + fromX, walk.y]);
+    if (kind === 'v') points.push([walk.x, (group[0] ?? 0) + fromY]);
+    const previous = walk.control;
+    const smooth = kind === 's' || kind === 't' ? [previous?.kind === (kind === 's' ? 'c' : 'q') ? 2 * walk.x - previous.x : walk.x, previous?.kind === (kind === 's' ? 'c' : 'q') ? 2 * walk.y - previous.y : walk.y] : null;
+    if (smooth) points.push(smooth);
+    const last = points[kind === 'h' || kind === 'v' ? 0 : points.length - (smooth ? 2 : 1)] ?? [walk.x, walk.y];
+    const handle = kind === 'c' ? points[1] : kind === 's' ? points[0] : kind === 'q' ? points[0] : kind === 't' ? smooth : null;
+    for (const [px, py] of points) {
+      walk.xs.push(px ?? 0);
+      walk.ys.push(py ?? 0);
+    }
+    [walk.x, walk.y] = [last[0] ?? 0, last[1] ?? 0];
+    walk.control = handle ? { kind: kind === 'c' || kind === 's' ? 'c' : 'q', x: handle[0] ?? 0, y: handle[1] ?? 0 } : null;
+    if (kind === 'm' && at === 0) [walk.startX, walk.startY] = [walk.x, walk.y];
+  }
+  return true;
+}
+
+/** The box a path stays inside: every control point, explicit and implied, and the reach of each arc; null when it cannot be read. */
+function pathBox(data: string, pad: number): Box | null {
+  const walk: Walk = { xs: [], ys: [], x: 0, y: 0, startX: 0, startY: 0, control: null };
+  for (const [, letter = '', args = ''] of data.matchAll(/([a-z])([^a-z]*)/gi)) if (!step(walk, letter, args)) return null;
+  return walk.xs.length === 0 ? null : around(walk.xs, walk.ys, pad);
 }
 
 /** The place a part may paint, widened by its stroke and 2; everywhere when it cannot be told. */

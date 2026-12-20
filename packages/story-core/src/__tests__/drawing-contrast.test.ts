@@ -191,12 +191,32 @@ describe('whitelist: the bare ground only where no part of the drawing may paint
     expect(lines(project([drawing([odd, word('#0f172a', 'W', { x: 100, y: 100 })])], midnight))).toEqual([]);
   });
 
-  it('skips the pie slice, smooth curves, and a path that cannot be read, wherever the word is', () => {
+  it('skips the pie slice and a word in the reach of an arc, and a path that cannot be read', () => {
     const pie = { tag: 'path', attrs: { d: 'M200 200 L174 347.7 A150 150 0 1 1 226 347.7 Z', fill: 'tone:light' } };
     expect(lines(project([drawing([pie, word('tone:dark', 'Slice', { x: 200, y: 110 })])], midnight))).toEqual([]);
-    expect(bare([{ tag: 'path', attrs: { d: 'M0 100 C40 0 80 0 100 60 S160 160 200 100 Z', fill: '#ffffff' } }])).toEqual([]);
     expect(bare([{ tag: 'path', attrs: { d: 'M0 0 Q', fill: '#ffffff' } }])).toEqual([]);
     expect(bare([{ tag: 'path', attrs: { d: 'M0 0 L100 0 L100 100 Z', transform: 'scale(9)', fill: '#ffffff' } }])).toEqual([]);
+    expect(bare([{ tag: 'path', attrs: { d: 'M0 0 a5 5 0 0 1' } }])).toEqual([]);
+  });
+
+  it('keeps the reach of an arc small: a word clear of the person icons of the hiring steps is judged on the stage', () => {
+    const person = { tag: 'path', attrs: { d: 'M116 255v-7a32 32 0 0 1 32-32h32a32 32 0 0 1 32 32v7z', fill: '#475569' } };
+    expect(bare([person], '#0f172a', { x: 490, y: 386 })).toHaveLength(1);
+    expect(bare([person], '#0f172a', { x: 150, y: 240 })).toEqual([]);
+  });
+
+  it('scales arc radii up as SVG does: tiny radii reach far, covering the word', () => {
+    const arc = { tag: 'path', attrs: { d: 'M100 400 a1 10 0 0 1 100 0 Z', fill: '#ffffff' } };
+    expect(lines(project([drawing([arc, word('#0f172a', 'W', { x: 150, y: 100 })])], midnight))).toEqual([]);
+  });
+
+  it('adds the control points that S and T imply, so a smooth chain stays covered, and skips far words', () => {
+    const smooth = { tag: 'path', attrs: { d: 'M0 100 C0 0 100 0 100 100 S200 200 200 100', fill: '#ffffff' } };
+    expect(bare([smooth], '#0f172a', { x: 150, y: 195 })).toEqual([]);
+    expect(bare([smooth])).toHaveLength(1);
+    const wave = { tag: 'path', attrs: { d: 'M0 100 Q50 0 100 100 T200 100 T300 100 T400 100', fill: '#ffffff' } };
+    expect(bare([wave], '#0f172a', { x: 350, y: 190 })).toEqual([]);
+    expect(bare([wave])).toHaveLength(1);
   });
 
   it('judges a straight path by the box of its numbers, and a word beyond it as bare', () => {
