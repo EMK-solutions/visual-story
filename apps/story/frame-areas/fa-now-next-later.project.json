@@ -97,7 +97,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "plan"
+        }
       },
       {
         "id": "food-drive--icon",
@@ -106,7 +109,11 @@
           "icon": "lucide:shopping-basket",
           "shape": "rounded"
         },
-        "parentId": "food-drive"
+        "parentId": "food-drive",
+        "template": {
+          "id": "plan",
+          "part": "icon"
+        }
       },
       {
         "id": "food-drive--name",
@@ -116,14 +123,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "food-drive"
+        "parentId": "food-drive",
+        "template": {
+          "id": "plan",
+          "part": "name"
+        }
       },
       {
         "id": "cleanup",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "plan"
+        }
       },
       {
         "id": "cleanup--icon",
@@ -132,7 +146,11 @@
           "icon": "lucide:leaf",
           "shape": "rounded"
         },
-        "parentId": "cleanup"
+        "parentId": "cleanup",
+        "template": {
+          "id": "plan",
+          "part": "icon"
+        }
       },
       {
         "id": "cleanup--name",
@@ -142,14 +160,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "cleanup"
+        "parentId": "cleanup",
+        "template": {
+          "id": "plan",
+          "part": "name"
+        }
       },
       {
         "id": "coats",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "plan"
+        }
       },
       {
         "id": "coats--icon",
@@ -158,7 +183,11 @@
           "icon": "lucide:shirt",
           "shape": "rounded"
         },
-        "parentId": "coats"
+        "parentId": "coats",
+        "template": {
+          "id": "plan",
+          "part": "icon"
+        }
       },
       {
         "id": "coats--name",
@@ -168,14 +197,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "coats"
+        "parentId": "coats",
+        "template": {
+          "id": "plan",
+          "part": "name"
+        }
       },
       {
         "id": "camp",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "plan"
+        }
       },
       {
         "id": "camp--icon",
@@ -184,7 +220,11 @@
           "icon": "lucide:tent",
           "shape": "rounded"
         },
-        "parentId": "camp"
+        "parentId": "camp",
+        "template": {
+          "id": "plan",
+          "part": "icon"
+        }
       },
       {
         "id": "camp--name",
@@ -194,14 +234,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "camp"
+        "parentId": "camp",
+        "template": {
+          "id": "plan",
+          "part": "name"
+        }
       },
       {
         "id": "supplies",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "plan"
+        }
       },
       {
         "id": "supplies--icon",
@@ -210,7 +257,11 @@
           "icon": "lucide:backpack",
           "shape": "rounded"
         },
-        "parentId": "supplies"
+        "parentId": "supplies",
+        "template": {
+          "id": "plan",
+          "part": "icon"
+        }
       },
       {
         "id": "supplies--name",
@@ -220,14 +271,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "supplies"
+        "parentId": "supplies",
+        "template": {
+          "id": "plan",
+          "part": "name"
+        }
       },
       {
         "id": "gala",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "plan"
+        }
       },
       {
         "id": "gala--icon",
@@ -236,7 +294,11 @@
           "icon": "lucide:sparkles",
           "shape": "rounded"
         },
-        "parentId": "gala"
+        "parentId": "gala",
+        "template": {
+          "id": "plan",
+          "part": "icon"
+        }
       },
       {
         "id": "gala--name",
@@ -246,7 +308,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "gala"
+        "parentId": "gala",
+        "template": {
+          "id": "plan",
+          "part": "name"
+        }
       }
     ],
     "snapshots": [

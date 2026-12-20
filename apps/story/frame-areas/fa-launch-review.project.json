@@ -22,7 +22,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "chapter"
+        }
       },
       {
         "id": "audience--icon",
@@ -31,7 +34,11 @@
           "icon": "lucide:users",
           "shape": "rounded"
         },
-        "parentId": "audience"
+        "parentId": "audience",
+        "template": {
+          "id": "chapter",
+          "part": "icon"
+        }
       },
       {
         "id": "audience--name",
@@ -41,14 +48,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "audience"
+        "parentId": "audience",
+        "template": {
+          "id": "chapter",
+          "part": "name"
+        }
       },
       {
         "id": "message",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "chapter"
+        }
       },
       {
         "id": "message--icon",
@@ -57,7 +71,11 @@
           "icon": "lucide:message-square",
           "shape": "rounded"
         },
-        "parentId": "message"
+        "parentId": "message",
+        "template": {
+          "id": "chapter",
+          "part": "icon"
+        }
       },
       {
         "id": "message--name",
@@ -67,14 +85,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "message"
+        "parentId": "message",
+        "template": {
+          "id": "chapter",
+          "part": "name"
+        }
       },
       {
         "id": "ask",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "chapter"
+        }
       },
       {
         "id": "ask--icon",
@@ -83,7 +108,11 @@
           "icon": "lucide:check",
           "shape": "rounded"
         },
-        "parentId": "ask"
+        "parentId": "ask",
+        "template": {
+          "id": "chapter",
+          "part": "icon"
+        }
       },
       {
         "id": "ask--name",
@@ -93,14 +122,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "ask"
+        "parentId": "ask",
+        "template": {
+          "id": "chapter",
+          "part": "name"
+        }
       },
       {
         "id": "audience-note",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "note"
+        }
       },
       {
         "id": "audience-note--icon",
@@ -109,7 +145,11 @@
           "icon": "lucide:users",
           "shape": "rounded"
         },
-        "parentId": "audience-note"
+        "parentId": "audience-note",
+        "template": {
+          "id": "note",
+          "part": "icon"
+        }
       },
       {
         "id": "audience-note--words",
@@ -120,14 +160,21 @@
           "align": "center",
           "lines": 2
         },
-        "parentId": "audience-note"
+        "parentId": "audience-note",
+        "template": {
+          "id": "note",
+          "part": "words"
+        }
       },
       {
         "id": "message-note",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "note"
+        }
       },
       {
         "id": "message-note--icon",
@@ -136,7 +183,11 @@
           "icon": "lucide:message-square",
           "shape": "rounded"
         },
-        "parentId": "message-note"
+        "parentId": "message-note",
+        "template": {
+          "id": "note",
+          "part": "icon"
+        }
       },
       {
         "id": "message-note--words",
@@ -147,14 +198,21 @@
           "align": "center",
           "lines": 2
         },
-        "parentId": "message-note"
+        "parentId": "message-note",
+        "template": {
+          "id": "note",
+          "part": "words"
+        }
       },
       {
         "id": "ask-note",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "note"
+        }
       },
       {
         "id": "ask-note--icon",
@@ -163,7 +221,11 @@
           "icon": "lucide:check",
           "shape": "rounded"
         },
-        "parentId": "ask-note"
+        "parentId": "ask-note",
+        "template": {
+          "id": "note",
+          "part": "icon"
+        }
       },
       {
         "id": "ask-note--words",
@@ -174,7 +236,11 @@
           "align": "center",
           "lines": 2
         },
-        "parentId": "ask-note"
+        "parentId": "ask-note",
+        "template": {
+          "id": "note",
+          "part": "words"
+        }
       }
     ],
     "snapshots": [

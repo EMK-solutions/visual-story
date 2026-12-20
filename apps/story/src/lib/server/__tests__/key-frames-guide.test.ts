@@ -94,6 +94,12 @@ describe('the key-frames guide', () => {
     expect(text).toContain('| `loose` | 2 × the letter size |');
   });
 
+  it('carries the Labels of copies subsection from core.md once (TT P3.4)', async () => {
+    const text = lf(await guide());
+    expect(text.split('#### Labels of copies').length - 1).toBe(1);
+    expect(text).toContain('"fit": "same"');
+  });
+
   it('gives the same version on every load', async () => {
     expect(guideVersion(await guide())).toBe(guideVersion(await guide()));
   });

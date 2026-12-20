@@ -115,6 +115,9 @@
               }
             }
           ]
+        },
+        "template": {
+          "id": "funding-slot"
         }
       },
       {
@@ -139,6 +142,9 @@
               }
             }
           ]
+        },
+        "template": {
+          "id": "funding-slot"
         }
       },
       {
@@ -163,6 +169,9 @@
               }
             }
           ]
+        },
+        "template": {
+          "id": "funding-slot"
         }
       },
       {
@@ -170,7 +179,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "funding-card"
+        }
       },
       {
         "id": "schools--symbol",
@@ -180,7 +192,11 @@
           "shape": "plain"
         },
         "tone": "primary",
-        "parentId": "schools"
+        "parentId": "schools",
+        "template": {
+          "id": "funding-card",
+          "part": "symbol"
+        }
       },
       {
         "id": "schools--label",
@@ -190,14 +206,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "schools"
+        "parentId": "schools",
+        "template": {
+          "id": "funding-card",
+          "part": "label"
+        }
       },
       {
         "id": "companies",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "funding-card"
+        }
       },
       {
         "id": "companies--symbol",
@@ -207,7 +230,11 @@
           "shape": "plain"
         },
         "tone": "primary",
-        "parentId": "companies"
+        "parentId": "companies",
+        "template": {
+          "id": "funding-card",
+          "part": "symbol"
+        }
       },
       {
         "id": "companies--label",
@@ -217,14 +244,21 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "companies"
+        "parentId": "companies",
+        "template": {
+          "id": "funding-card",
+          "part": "label"
+        }
       },
       {
         "id": "donors",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "funding-card"
+        }
       },
       {
         "id": "donors--symbol",
@@ -234,7 +268,11 @@
           "shape": "plain"
         },
         "tone": "primary",
-        "parentId": "donors"
+        "parentId": "donors",
+        "template": {
+          "id": "funding-card",
+          "part": "symbol"
+        }
       },
       {
         "id": "donors--label",
@@ -244,7 +282,11 @@
           "style": "title",
           "align": "center"
         },
-        "parentId": "donors"
+        "parentId": "donors",
+        "template": {
+          "id": "funding-card",
+          "part": "label"
+        }
       }
     ],
     "snapshots": [

@@ -164,7 +164,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "invoice--name",
@@ -174,14 +177,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "invoice"
+        "parentId": "invoice",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "reminders",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "reminders--name",
@@ -191,14 +201,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "reminders"
+        "parentId": "reminders",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "excel",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "excel--name",
@@ -208,14 +225,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "excel"
+        "parentId": "excel",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "login-fix",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "login-fix--name",
@@ -225,14 +249,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "login-fix"
+        "parentId": "login-fix",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "price-page",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "price-page--name",
@@ -242,14 +273,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "price-page"
+        "parentId": "price-page",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "portal",
         "content": {
           "kind": "group"
         },
-        "tone": "warning"
+        "tone": "warning",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "portal--name",
@@ -259,14 +297,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "portal"
+        "parentId": "portal",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "dark-mode",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "dark-mode--name",
@@ -276,14 +321,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "dark-mode"
+        "parentId": "dark-mode",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "partner-reports",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "partner-reports--name",
@@ -293,14 +345,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "partner-reports"
+        "parentId": "partner-reports",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "checkout",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "checkout--name",
@@ -310,14 +369,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "checkout"
+        "parentId": "checkout",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "dashboard",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "dashboard--name",
@@ -327,14 +393,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "dashboard"
+        "parentId": "dashboard",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "privacy",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "tile"
+        }
       },
       {
         "id": "privacy--name",
@@ -344,14 +417,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "privacy"
+        "parentId": "privacy",
+        "template": {
+          "id": "tile",
+          "part": "name"
+        }
       },
       {
         "id": "part-login",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "part"
+        }
       },
       {
         "id": "part-login--icon",
@@ -360,7 +440,11 @@
           "icon": "lucide:log-in",
           "shape": "rounded"
         },
-        "parentId": "part-login"
+        "parentId": "part-login",
+        "template": {
+          "id": "part",
+          "part": "icon"
+        }
       },
       {
         "id": "part-login--name",
@@ -370,14 +454,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "part-login"
+        "parentId": "part-login",
+        "template": {
+          "id": "part",
+          "part": "name"
+        }
       },
       {
         "id": "part-orders",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "part"
+        }
       },
       {
         "id": "part-orders--icon",
@@ -386,7 +477,11 @@
           "icon": "lucide:list-ordered",
           "shape": "rounded"
         },
-        "parentId": "part-orders"
+        "parentId": "part-orders",
+        "template": {
+          "id": "part",
+          "part": "icon"
+        }
       },
       {
         "id": "part-orders--name",
@@ -396,14 +491,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "part-orders"
+        "parentId": "part-orders",
+        "template": {
+          "id": "part",
+          "part": "name"
+        }
       },
       {
         "id": "part-payments",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "part"
+        }
       },
       {
         "id": "part-payments--icon",
@@ -412,7 +514,11 @@
           "icon": "lucide:credit-card",
           "shape": "rounded"
         },
-        "parentId": "part-payments"
+        "parentId": "part-payments",
+        "template": {
+          "id": "part",
+          "part": "icon"
+        }
       },
       {
         "id": "part-payments--name",
@@ -422,14 +528,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "part-payments"
+        "parentId": "part-payments",
+        "template": {
+          "id": "part",
+          "part": "name"
+        }
       },
       {
         "id": "part-invoices",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "part"
+        }
       },
       {
         "id": "part-invoices--icon",
@@ -438,7 +551,11 @@
           "icon": "lucide:receipt",
           "shape": "rounded"
         },
-        "parentId": "part-invoices"
+        "parentId": "part-invoices",
+        "template": {
+          "id": "part",
+          "part": "icon"
+        }
       },
       {
         "id": "part-invoices--name",
@@ -448,7 +565,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "part-invoices"
+        "parentId": "part-invoices",
+        "template": {
+          "id": "part",
+          "part": "name"
+        }
       }
     ],
     "snapshots": [

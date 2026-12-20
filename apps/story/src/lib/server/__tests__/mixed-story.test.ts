@@ -69,6 +69,13 @@ describe('renamed', () => {
   });
 });
 
+describe('renamed and the link to a template (TT P3.fix)', () => {
+  it('passes a template link through unchanged: its id names a template, not an element', () => {
+    const value = { id: 'a', template: { id: 'a', part: 'a' }, content: { kind: 'panel' } };
+    expect(renamed(value, (id) => (id === 'a' ? 'm1-a' : id))).toEqual({ id: 'm1-a', template: { id: 'a', part: 'a' }, content: { kind: 'panel' } });
+  });
+});
+
 describe('assembleMixedProject', () => {
   it('joins a layouts scene and a free scene into one story that speaks the script in order', () => {
     const assembled = assembleMixedProject(answer, segments, 'mixed-test');

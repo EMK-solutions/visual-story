@@ -127,7 +127,7 @@ function addElement(element: Json, parent: { id: string; paper: PanelPaper } | u
   const look = paper === 'none' ? { ...(isRecord(element.look) ? element.look : {}), surface: 'none' } : element.look;
   out.elements.push({ ...own, ...(parent ? { parentId: parent.id } : {}), content: paper === 'light' ? { kind: 'plate' } : { kind: 'group' }, ...(look ? { look } : {}) });
   const children: Child[] = [
-    ...(preset ? presetChildren(id, preset, content, size, element.tone, measuring) : []),
+    ...(preset ? presetChildren(id, preset, content, size, element.tone, measuring).map((child) => withPanelLink(child, id, element.template)) : []),
     ...list(content.children).map((child) => ({ element: child, box: areaOf(child.box) })),
   ];
   const arranged = innerArrange(id, content.arrange, children, out);
@@ -142,6 +142,18 @@ function addElement(element: Json, parent: { id: string; paper: PanelPaper } | u
     const { box: _box, ...plain } = child.element;
     addElement(plain, { id, paper }, context);
   }
+}
+
+/**
+ * A preset's child of a panel made from a template inherits the panel's link (rule 3 of the link, TT P3): `part` is its id
+ * with the copy's id and `--` taken off, so `<part of the panel>--<preset part>`, or the preset part on the copy itself.
+ */
+function withPanelLink(child: Child, panelId: string, link: unknown): Child {
+  if (!isRecord(link) || typeof link.id !== 'string' || (link.part !== undefined && typeof link.part !== 'string')) return child;
+  const childId = String(child.element.id);
+  const presetPart = childId.startsWith(`${panelId}--`) ? childId.slice(panelId.length + 2) : childId;
+  const part = typeof link.part === 'string' ? `${link.part}--${presetPart}` : presetPart;
+  return { ...child, element: { ...child.element, template: { id: link.id, part } } };
 }
 
 /**

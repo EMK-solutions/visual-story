@@ -79,7 +79,10 @@
         "content": {
           "kind": "plate"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "task"
+        }
       },
       {
         "id": "login--name",
@@ -89,14 +92,21 @@
           "tone": "dark",
           "style": "title"
         },
-        "parentId": "login"
+        "parentId": "login",
+        "template": {
+          "id": "task",
+          "part": "name"
+        }
       },
       {
         "id": "search",
         "content": {
           "kind": "plate"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "task"
+        }
       },
       {
         "id": "search--name",
@@ -106,14 +116,21 @@
           "tone": "dark",
           "style": "title"
         },
-        "parentId": "search"
+        "parentId": "search",
+        "template": {
+          "id": "task",
+          "part": "name"
+        }
       },
       {
         "id": "export",
         "content": {
           "kind": "plate"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "task"
+        }
       },
       {
         "id": "export--name",
@@ -123,14 +140,21 @@
           "tone": "dark",
           "style": "title"
         },
-        "parentId": "export"
+        "parentId": "export",
+        "template": {
+          "id": "task",
+          "part": "name"
+        }
       },
       {
         "id": "invoices",
         "content": {
           "kind": "plate"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "task"
+        }
       },
       {
         "id": "invoices--name",
@@ -140,14 +164,21 @@
           "tone": "dark",
           "style": "title"
         },
-        "parentId": "invoices"
+        "parentId": "invoices",
+        "template": {
+          "id": "task",
+          "part": "name"
+        }
       },
       {
         "id": "reports",
         "content": {
           "kind": "plate"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "task"
+        }
       },
       {
         "id": "reports--name",
@@ -157,7 +188,11 @@
           "tone": "dark",
           "style": "title"
         },
-        "parentId": "reports"
+        "parentId": "reports",
+        "template": {
+          "id": "task",
+          "part": "name"
+        }
       }
     ],
     "snapshots": [

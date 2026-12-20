@@ -10,7 +10,7 @@ import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent, withCurrentKind } from './kinds';
 import { parentOrder } from './nesting';
 import { mapIssues } from './validate-maps';
-import { LINE_HEIGHT_KEYWORDS, NAME_SIZES, SCHEMA_VERSION, TONE_ROLES, type Beat, type Element, type Project, type SlotContent, type Snapshot } from './types';
+import { LINE_HEIGHT_KEYWORDS, NAME_SIZES, SCHEMA_VERSION, TEXT_FITS, TONE_ROLES, type Beat, type Element, type Project, type SlotContent, type Snapshot } from './types';
 import { projectVoiceSchema, voiceIssues } from './voice/project-voice';
 
 /**
@@ -68,6 +68,7 @@ const slotContent = z.preprocess(withCurrentKind, z.discriminatedUnion('kind', [
     align: textAlign.optional(),
     lines: z.literal(2).optional(),
     lineHeight: z.enum(LINE_HEIGHT_KEYWORDS).optional(),
+    fit: z.enum(TEXT_FITS).optional(),
   }),
   z.object({ kind: z.literal('copy'), title: z.string(), body: z.string() }),
   z.object({ kind: z.literal('plate') }),
@@ -169,6 +170,10 @@ export const elementSchema = z.object({
   anchor: z.enum(['world', 'view']).optional(),
 });
 
+/** The link of a stored element to its template (`TemplateLink`); written by `expandTemplates`, never by a model, so not in `elementSchema`. */
+const templateLink = z.object({ id, part: id.optional() }).strict();
+const storedElementSchema = elementSchema.extend({ template: templateLink.optional() });
+
 const align = z.enum(['start', 'center', 'end', 'stretch']);
 const track = z.union([finite, z.object({ fr: finite })]);
 
@@ -259,7 +264,7 @@ const transition = z.object({
 
 const story = z.object({
   id,
-  elements: z.array(elementSchema),
+  elements: z.array(storedElementSchema),
   snapshots: z.array(snapshot),
   sceneIds: z.array(id),
   scenes: z.record(z.string(), scene),

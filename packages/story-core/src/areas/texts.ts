@@ -66,7 +66,9 @@ export function textVersions(snapshots: readonly Json[], elements: readonly Elem
     const element = byId.get(id);
     if (element === undefined || element.content.kind !== 'text') return [];
     const { content } = element;
-    return words.slice(1).map((text, index): Element => ({ ...element, id: textVersionId(id, index + 2), content: { ...content, text } }));
+    // A version gets no link to a template of its own (TT P3, rule 6 of the link).
+    const { template: _template, ...own } = element;
+    return words.slice(1).map((text, index): Element => ({ ...own, id: textVersionId(id, index + 2), content: { ...content, text } }));
   });
   // As D12: an id the engine gives a version must not be the answer's own.
   const reserved = added.filter((version) => byId.has(version.id)).map((version) => `"${version.id}" is a name the engine uses for the new words of "${version.id.slice(0, version.id.lastIndexOf(TEXT_VERSION_MARK))}" (texts); rename the element.`);

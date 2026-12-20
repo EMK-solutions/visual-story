@@ -122,6 +122,8 @@ const TEAM = {
   tone: 'primary',
   content: { kind: 'panel', type: 'card', width: 480, height: 200, paper: 'dark', children: [{ id: 'name', content: { kind: 'text', text: '{{name}}', style: 'title', align: 'center' }, box: { x: 20, y: 55, width: 440, height: 90 } }] },
 };
+/** `TEAM` whose label fits on its own (`fit: "shrink"`). */
+const SHRINKING_TEAM = { ...TEAM, content: { ...TEAM.content, children: TEAM.content.children.map((child) => ({ ...child, content: { ...child.content, fit: 'shrink' } })) } };
 const picture = (id: string, kind: 'key' | 'interim', team: string) => ({ id, title: id, kind, states: {}, areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: [team] } } });
 
 /** One picture (and an interim one) with a header title and a team panel in main. */
@@ -164,13 +166,13 @@ describe('the policy, assembled with the estimate (TM P6.4)', () => {
 });
 
 /** Three team panels placed by `states`, their label box (90 units) seen at `seen` px, through `camera` if given. */
-function teams(words: readonly string[], seen: number, camera?: { x: number; y: number; width: number; height: number }) {
+function teams(words: readonly string[], seen: number, camera?: { x: number; y: number; width: number; height: number }, template: Record<string, unknown> = TEAM) {
   const scale = camera === undefined ? 1 : 1920 / camera.width;
   const world = seen / 90 / scale;
   const states = Object.fromEntries(words.map((_, index) => [`t${index}`, { x: 200 + index * 520 / scale, y: 400, width: 480 * world, height: 200 * world, opacity: 1 }]));
   const answer = {
     title: 'Panels',
-    templates: { team: TEAM },
+    templates: { team: template },
     elements: [title('head', 'Teams'), ...words.map((name, index) => ({ id: `t${index}`, use: 'team', with: { name } }))],
     snapshots: [{ id: 'p1', title: 'One', kind: 'key', states: { head: { x: 80, y: 80, width: 1760 / scale, height: 110 / scale, opacity: 1 }, ...states }, ...(camera ? { camera } : {}) }],
     scenes: [{ id: 'main', title: 'S', beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }] }],
@@ -196,9 +198,23 @@ describe('a panel label never shrinks below readable (TM P6.fix, product owner)'
     ['placed by states', undefined],
     ['seen through a camera', { x: 0, y: 0, width: 2700, height: 1518.75 }],
   ])('stops a label seen at 64 at 56, cut with only the cut fault, when %s', (_name, camera) => {
-    const { result, share } = teams(WORDS, 64, camera);
+    // TT P3: fit "shrink" keeps each copy on its own.
+    const { result, share } = teams(WORDS, 64, camera, SHRINKING_TEAM);
     expect(share(0)).toBeCloseTo(0.9, 12);
     // Before P6.fix: 0.7 (45 seen), with "too small to read" beside the cut fault.
+    expect(share(1)).toBeCloseTo(0.875, 12);
+    expect(share(2)).toBeCloseTo(0.875, 12);
+    const named = (id: string) => result.faults.filter((fault) => fault.includes(`"${id}"`));
+    expect(named('t0--name')).toEqual([]);
+    expect(named('t1--name')).toHaveLength(1);
+    expect(named('t1--name')[0]).toContain('text cut off with "…"');
+    expect(named('t2--name')).toHaveLength(1);
+    expect(result.faults.join('\n')).not.toContain('too small');
+  });
+
+  it('gives the copies of one template the smallest share among them by default (TT P3)', () => {
+    const { result, share } = teams(WORDS, 64);
+    expect(share(0)).toBeCloseTo(0.875, 12);
     expect(share(1)).toBeCloseTo(0.875, 12);
     expect(share(2)).toBeCloseTo(0.875, 12);
     const named = (id: string) => result.faults.filter((fault) => fault.includes(`"${id}"`));

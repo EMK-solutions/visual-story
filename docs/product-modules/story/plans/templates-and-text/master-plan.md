@@ -118,7 +118,7 @@ Steps:
 
 ### P2 — `lineHeight`
 
-- Status: in review · Phase file: `P2-line-height.md`
+- Status: done · Phase file: `P2-line-height.md`
 - Delivery: branch `feat/story-templates-text-p2`, PR "feat(story): line height of texts (TT P2)"
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
@@ -133,15 +133,16 @@ Steps:
 
 ### P3 — Template link and `fit`
 
-- Status: todo · Phase file: `P3-template-link.md`
+- Status: in review · Phase file: `P3-template-link.md`
 - Delivery: branch `feat/story-templates-text-p3`, PR "feat(story): copies know their template, labels fit alike (TT P3)"
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: answered (user, 2026-12-20): the default `fit` for labels in template copies is `same`. Stories without templates don't change; demos that use templates may need golden values updated, and the phase lists them.
 
 Steps:
-- P3.1 `Element.template?: { id: string; part?: string }`, set by `expandTemplates` (`free/templates.ts`) on each copy and its children, and kept through `assemble`/`story`. Schema and validate. Tests in the templates and free-assemble tests.
-- P3.2 `fit?: 'shrink' | 'same' | 'none'` on `text` content (types, fields, schema). `shrunkLabels` groups labels by `template.id + part` within a snapshot. `same` takes the group's smallest share, `none` skips the shrink. Tests: `areas-overflow.test.ts`, a new `label-fit.test.ts` (one line, `lines: 2`, the floor, a mix of fits).
-- P3.3 Guide: an example step-card template with `lines: 2` and `fit: "same"`; one line on when to use each fit.
+- P3.1 Split `types.ts` (797 of 800 lines): content types to `content-types.ts`, re-exported (refactor only).
+- P3.2 Copies keep their template: `Element.template { id, part? }` set by `expandTemplates`, stored schema, `templateCopyId`; frame-areas and box-demo projects regenerated (`template` keys only).
+- P3.3 `fit` (`shrink` | `same` | `none`, template-copy labels default `same`) in `shrunkLabels`; compact copies grouped apart.
+- P3.4 Guide (*Labels of copies* with a step-card example), docs Done, feature map.
 
 ### P4 — Building blocks
 
@@ -200,3 +201,7 @@ none
 - 2026-12-20 P1: review found 2 blocking (contrast check ignores drawn shapes under words; studio checks before the theme is applied) and a product question on `tone:ink`; blocked on the user.
 - 2026-12-20 P1: user decided (the model chooses colours, code only checks; theme colours always): remapping undone; new drawing tones `light`, `dark`, `stage`; check judges words against the shape under them or the stage, in the run's theme. Rework 295a5d5, 31ee900; re-review running.
 - 2026-12-20 P2: steps P2.1–P2.6 done (359e071, 99958c8, 855c2c6, 30f0b08, 5a4c9a6, aa94981); review round 1: 1 blocking (lone-text floor on the box, not the letters), fixed in 174b717 with nits; the `loose` guide row now "Two short lines, or a short `body`, that should stand apart"; re-review of the fix running.
+- 2026-12-20 P2: merged, PR #90 (245e2b3).
+- 2026-12-20 P1: user decisions: fault only where the ground is sure; theme meaning tones never faulted, recorded as warnings shown in Review (presets tuned later, after manual trials). Round 3: 98ad114, c4afac1; re-review running.
+- 2026-12-20 P3: phase file written (P3.1 types split added; `same` shares a share of the box, equal boxes give equal letters); implementation started.
+- 2026-12-20 P3: built (ffc634a, 79b4614, 97aec25, 37265d4); review round 1: 1 blocking (Compare counted the link) + nits, fixed in 1fbe48b; re-review clean; wording nits fixed; PR next.

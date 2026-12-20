@@ -152,7 +152,7 @@ A label is a text child of a panel (card) in one of the styles `title`, `caption
 - Its box is fixed: the template or panel sets it, and it never grows.
 - Its font size is never written down. It follows the box height: 0.52 x height for one line, divided by 1.5 for `lines: 2` (by 1.5 × L / 1.15 with a `lineHeight` of multiple L, `twoLineBox`; `textFont`, `text-styles.ts`).
 - `lines` is 1 (the default) or 2. With 2, the words wrap, the lines are balanced, and anything past the second line is cut with "...".
-- When the words do not fit, the engine lowers the box about its middle in 5% steps, down to 70% (never below 56 px as seen; `shrunkLabels`). A lower box means a smaller font. Past 70% the words are cut and a check names the text.
+- When the words do not fit, the engine lowers the box about its middle in 5% steps, down to 70% (never below 56 px as seen; `shrunkLabels`); copies of one template part take one size (`fit`). A lower box means a smaller font. Past 70% the words are cut and a check names the text.
 - A card can hold several labels: in a step card, "04" is a `caption` label and "Team session" is a `title` label.
 - `body` text has a fixed size (30) and never shrinks.
 
@@ -181,7 +181,7 @@ There is no custom number. **Legacy rule:** with no value a style keeps its own 
 
 The guide teaches it in `apps/story/mixed/v3/core.md`, *Line height* (the storyboard guide carries it through the overlay). Editing it by hand is a later plan.
 
-### `fit` — `ToDo` (TT P3)
+### `fit` — `Done` (TT P3)
 
 `fit` on a text says how its label fits when the words do not:
 
@@ -190,6 +190,19 @@ The guide teaches it in `apps/story/mixed/v3/core.md`, *Line height* (the storyb
 - `none`: full size always, cut with "...".
 
 Labels that are not template copies default to `shrink`. `lines` works with any fit. A box that grows with its words is in the [roadmap](./roadmap.md).
+
+**The rule (built, TT P3.3; `labelFit`, `fitGroup`, `shrunkLabels` in `areas/overflow.ts`).**
+
+- Each label first works out its own share of its box, as `shrink` does: measured with its own `lines` and `lineHeight`, in 5% steps, down to its own floor (70%, and 56 as seen in its key frame, judged on its letters).
+- The `same` labels of one template part in a snapshot form a group (`fitGroup`: the template's id and the part). Each takes the group's smallest share, but never less than its own floor. A label whose own floor is higher (its box is seen smaller) keeps that floor.
+- A `none` label is never lowered and does not lower the others; a `shrink` label keeps its own share and stays out of any group.
+- Groups are made per snapshot. The children of panels drawn compact in that picture form groups of their own. Every copy placed in the picture counts, seen or not (one waiting for its step, one at opacity 0), so the size holds across the steps of a picture (except a `reveal` with `"reflow": true`, whose step pictures place only the copies that have arrived).
+- A `same` text without a template acts as `shrink` (a group of one).
+- `fit` is for labels in panels. A text alone in an area keeps its own rule (`loneTextBox`).
+- The cut checks do not change: a `same` label is never above its own share (it can only get the same or a lower box), so words that fit alone still fit; a `none` label that does not fit is cut and faulted.
+- A text fit written on the element instead of its content is a fault: `"fit" belongs inside "content"` (`free/fields.ts`). The element's own `fit` (`scale`, `reflow`: how the renderer paints a moving element) is another field and stays allowed.
+
+The guide teaches it in `apps/story/mixed/v3/core.md`, *Labels of copies* (under *Templates*, with a two-line step card); both the v3 and the storyboard guide carry it.
 
 ## Panel types and size
 

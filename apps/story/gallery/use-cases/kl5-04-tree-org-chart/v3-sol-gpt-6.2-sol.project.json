@@ -67,7 +67,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "neutral"
+        "tone": "neutral",
+        "template": {
+          "id": "team-member"
+        }
       },
       {
         "id": "leo--profile",
@@ -77,7 +80,11 @@
           "shape": "circle"
         },
         "tone": "primary",
-        "parentId": "leo"
+        "parentId": "leo",
+        "template": {
+          "id": "team-member",
+          "part": "profile"
+        }
       },
       {
         "id": "leo--name",
@@ -87,7 +94,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "leo"
+        "parentId": "leo",
+        "template": {
+          "id": "team-member",
+          "part": "name"
+        }
       },
       {
         "id": "leo--role",
@@ -97,14 +108,21 @@
           "style": "caption",
           "align": "left"
         },
-        "parentId": "leo"
+        "parentId": "leo",
+        "template": {
+          "id": "team-member",
+          "part": "role"
+        }
       },
       {
         "id": "priya",
         "content": {
           "kind": "group"
         },
-        "tone": "neutral"
+        "tone": "neutral",
+        "template": {
+          "id": "team-member"
+        }
       },
       {
         "id": "priya--profile",
@@ -114,7 +132,11 @@
           "shape": "circle"
         },
         "tone": "primary",
-        "parentId": "priya"
+        "parentId": "priya",
+        "template": {
+          "id": "team-member",
+          "part": "profile"
+        }
       },
       {
         "id": "priya--name",
@@ -124,7 +146,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "priya"
+        "parentId": "priya",
+        "template": {
+          "id": "team-member",
+          "part": "name"
+        }
       },
       {
         "id": "priya--role",
@@ -134,14 +160,21 @@
           "style": "caption",
           "align": "left"
         },
-        "parentId": "priya"
+        "parentId": "priya",
+        "template": {
+          "id": "team-member",
+          "part": "role"
+        }
       },
       {
         "id": "sam",
         "content": {
           "kind": "group"
         },
-        "tone": "neutral"
+        "tone": "neutral",
+        "template": {
+          "id": "team-member"
+        }
       },
       {
         "id": "sam--profile",
@@ -151,7 +184,11 @@
           "shape": "circle"
         },
         "tone": "primary",
-        "parentId": "sam"
+        "parentId": "sam",
+        "template": {
+          "id": "team-member",
+          "part": "profile"
+        }
       },
       {
         "id": "sam--name",
@@ -161,7 +198,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "sam"
+        "parentId": "sam",
+        "template": {
+          "id": "team-member",
+          "part": "name"
+        }
       },
       {
         "id": "sam--role",
@@ -171,14 +212,21 @@
           "style": "caption",
           "align": "left"
         },
-        "parentId": "sam"
+        "parentId": "sam",
+        "template": {
+          "id": "team-member",
+          "part": "role"
+        }
       },
       {
         "id": "nina",
         "content": {
           "kind": "group"
         },
-        "tone": "neutral"
+        "tone": "neutral",
+        "template": {
+          "id": "team-member"
+        }
       },
       {
         "id": "nina--profile",
@@ -188,7 +236,11 @@
           "shape": "circle"
         },
         "tone": "primary",
-        "parentId": "nina"
+        "parentId": "nina",
+        "template": {
+          "id": "team-member",
+          "part": "profile"
+        }
       },
       {
         "id": "nina--name",
@@ -198,7 +250,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "nina"
+        "parentId": "nina",
+        "template": {
+          "id": "team-member",
+          "part": "name"
+        }
       },
       {
         "id": "nina--role",
@@ -208,7 +264,11 @@
           "style": "caption",
           "align": "left"
         },
-        "parentId": "nina"
+        "parentId": "nina",
+        "template": {
+          "id": "team-member",
+          "part": "role"
+        }
       }
     ],
     "snapshots": [

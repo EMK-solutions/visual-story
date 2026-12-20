@@ -68,7 +68,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "event"
+        }
       },
       {
         "id": "food--icon",
@@ -77,7 +80,11 @@
           "icon": "lucide:shopping-basket",
           "shape": "rounded"
         },
-        "parentId": "food"
+        "parentId": "food",
+        "template": {
+          "id": "event",
+          "part": "icon"
+        }
       },
       {
         "id": "food--name",
@@ -87,14 +94,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "food"
+        "parentId": "food",
+        "template": {
+          "id": "event",
+          "part": "name"
+        }
       },
       {
         "id": "cleanup",
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "event"
+        }
       },
       {
         "id": "cleanup--icon",
@@ -103,7 +117,11 @@
           "icon": "lucide:trash-2",
           "shape": "rounded"
         },
-        "parentId": "cleanup"
+        "parentId": "cleanup",
+        "template": {
+          "id": "event",
+          "part": "icon"
+        }
       },
       {
         "id": "cleanup--name",
@@ -113,14 +131,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "cleanup"
+        "parentId": "cleanup",
+        "template": {
+          "id": "event",
+          "part": "name"
+        }
       },
       {
         "id": "coats",
         "content": {
           "kind": "group"
         },
-        "tone": "primary"
+        "tone": "primary",
+        "template": {
+          "id": "event"
+        }
       },
       {
         "id": "coats--icon",
@@ -129,7 +154,11 @@
           "icon": "lucide:shirt",
           "shape": "rounded"
         },
-        "parentId": "coats"
+        "parentId": "coats",
+        "template": {
+          "id": "event",
+          "part": "icon"
+        }
       },
       {
         "id": "coats--name",
@@ -139,14 +168,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "coats"
+        "parentId": "coats",
+        "template": {
+          "id": "event",
+          "part": "name"
+        }
       },
       {
         "id": "camp",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "event"
+        }
       },
       {
         "id": "camp--icon",
@@ -155,7 +191,11 @@
           "icon": "lucide:tent",
           "shape": "rounded"
         },
-        "parentId": "camp"
+        "parentId": "camp",
+        "template": {
+          "id": "event",
+          "part": "icon"
+        }
       },
       {
         "id": "camp--name",
@@ -165,14 +205,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "camp"
+        "parentId": "camp",
+        "template": {
+          "id": "event",
+          "part": "name"
+        }
       },
       {
         "id": "supplies",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "event"
+        }
       },
       {
         "id": "supplies--icon",
@@ -181,7 +228,11 @@
           "icon": "lucide:pencil",
           "shape": "rounded"
         },
-        "parentId": "supplies"
+        "parentId": "supplies",
+        "template": {
+          "id": "event",
+          "part": "icon"
+        }
       },
       {
         "id": "supplies--name",
@@ -191,14 +242,21 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "supplies"
+        "parentId": "supplies",
+        "template": {
+          "id": "event",
+          "part": "name"
+        }
       },
       {
         "id": "gala",
         "content": {
           "kind": "group"
         },
-        "tone": "accent"
+        "tone": "accent",
+        "template": {
+          "id": "event"
+        }
       },
       {
         "id": "gala--icon",
@@ -207,7 +265,11 @@
           "icon": "lucide:ticket",
           "shape": "rounded"
         },
-        "parentId": "gala"
+        "parentId": "gala",
+        "template": {
+          "id": "event",
+          "part": "icon"
+        }
       },
       {
         "id": "gala--name",
@@ -217,7 +279,11 @@
           "style": "title",
           "align": "left"
         },
-        "parentId": "gala"
+        "parentId": "gala",
+        "template": {
+          "id": "event",
+          "part": "name"
+        }
       }
     ],
     "snapshots": [

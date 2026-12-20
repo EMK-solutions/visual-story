@@ -31,7 +31,10 @@
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "metric"
+        }
       },
       {
         "id": "revenue--figure",
@@ -46,14 +49,21 @@
         "look": {
           "surface": "none"
         },
-        "parentId": "revenue"
+        "parentId": "revenue",
+        "template": {
+          "id": "metric",
+          "part": "figure"
+        }
       },
       {
         "id": "customers",
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "metric"
+        }
       },
       {
         "id": "customers--figure",
@@ -68,14 +78,21 @@
         "look": {
           "surface": "none"
         },
-        "parentId": "customers"
+        "parentId": "customers",
+        "template": {
+          "id": "metric",
+          "part": "figure"
+        }
       },
       {
         "id": "churn",
         "content": {
           "kind": "group"
         },
-        "tone": "positive"
+        "tone": "positive",
+        "template": {
+          "id": "metric"
+        }
       },
       {
         "id": "churn--figure",
@@ -90,7 +107,11 @@
         "look": {
           "surface": "none"
         },
-        "parentId": "churn"
+        "parentId": "churn",
+        "template": {
+          "id": "metric",
+          "part": "figure"
+        }
       },
       {
         "id": "team",
