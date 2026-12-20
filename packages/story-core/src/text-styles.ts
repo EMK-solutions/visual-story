@@ -1,5 +1,6 @@
 /**
- * One table of the text kinds the player's stage draws: how each gets its font size, weight, line height and padding.
+ * One table of the text kinds the player's stage draws: how each gets its font size, weight, line height and padding,
+ * and the line-height keywords (`LINE_HEIGHTS`) a text may ask for.
  * The renderer (`apps/story` `SlotFace.tsx`, `LabelGhost.tsx`) and the engine's checks read the same values, so the two
  * cannot drift apart. Pure data; imports types only. Text-and-fonts doc: `story/text-and-fonts.md`.
  */
@@ -9,8 +10,8 @@ import type { ElementLook, LineHeightKeyword, SlotContent, TextStyle } from './t
 export const STATEMENT_FONT = 0.52;
 /** The box of a text of two lines is this much higher than that of one line in the same font. */
 export const TWO_LINE_BOX = 1.5;
-/** Font size of a text in a box `height` high. */
-export const textFont = (height: number, lines?: 2): number => (height * STATEMENT_FONT) / (lines === 2 ? TWO_LINE_BOX : 1);
+/** Font size of a text in a box `height` high. Two lines in a fixed box: the larger the line height, the smaller the letters (`twoLineBox`). */
+export const textFont = (height: number, lines?: 2, lineHeight?: LineHeightKeyword): number => (height * STATEMENT_FONT) / (lines === 2 ? twoLineBox(lineHeight) : 1);
 /** Room for the tails of g, p and y, which the clipped box of a title would cut off. The same above keeps the line in the middle. In ems. */
 export const DESCENDERS = 0.12;
 
@@ -94,4 +95,15 @@ export function lineHeightOf(kind: TextKind, keyword?: LineHeightKeyword): numbe
 /** The keyword of a text content, or undefined (no keyword, an unknown value, or not a text). */
 export function textLineHeight(content: SlotContent): LineHeightKeyword | undefined {
   return content.kind === 'text' && isLineHeightKeyword(content.lineHeight) ? content.lineHeight : undefined;
+}
+
+/** How much higher than its one-line box a two-line box is at the same font: exactly `TWO_LINE_BOX` with no keyword (or an unknown one), else `TWO_LINE_BOX × LINE_HEIGHTS[keyword] / BOX_LINE_HEIGHT`. */
+export function twoLineBox(keyword?: LineHeightKeyword): number {
+  return isLineHeightKeyword(keyword) ? (TWO_LINE_BOX * LINE_HEIGHTS[keyword]) / BOX_LINE_HEIGHT : TWO_LINE_BOX;
+}
+
+/** The box height a text without `lineHeight` would need for the letters this one has in a box `height` high: what the readable-size checks compare. */
+export function readableHeight(content: SlotContent, height: number): number {
+  const keyword = textLineHeight(content);
+  return content.kind === 'text' && content.lines === 2 && keyword ? (height * TWO_LINE_BOX) / twoLineBox(keyword) : height;
 }

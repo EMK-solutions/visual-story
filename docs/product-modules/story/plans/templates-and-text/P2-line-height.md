@@ -212,7 +212,7 @@ It shows where a text has more than one line: `"lines": 2`, or a `body`. Two lin
 - Acceptance: `pnpm --filter @visual-flow/story-core typecheck` and `test` green; `pnpm check` green. No existing test changed except the new case in `free-fields.test.ts`. `grep -rn '"lineHeight"' apps/story packages/story-core/src --include=*.json` still finds nothing (no stored story touched).
 - Parallel: no
 
-### [ ] P2.2 The rule in the engine: font, two-line box, body lines, measurer
+### [x] P2.2 The rule in the engine: font, two-line box, body lines, measurer
 
 - Files:
   - `packages/story-core/src/text-styles.ts` (change): `twoLineBox`, `readableHeight`, and the third parameter of `textFont` (Design). Update the file's top comment: the table now also gives the line-height keywords.
