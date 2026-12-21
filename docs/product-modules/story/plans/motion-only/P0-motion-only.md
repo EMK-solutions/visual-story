@@ -41,7 +41,7 @@ export function motionOnly(project: Project): Project;
 - Acceptance: story test, typecheck and lint pass; existing viewer tests are not changed.
 - Parallel: no
 
-### [ ] P0.3 Docs
+### [x] P0.3 Docs
 - Files: `docs/product-modules/story/storyline-playback.md` (section *Motion only* after *Playing with a voice*; code table), `packages/story-core/AGENTS.md` (file table), root `AGENTS.md` (Feature map row *Story web player*: code and tests).
 - Acceptance: the docs say what the code does.
 - Parallel: no
