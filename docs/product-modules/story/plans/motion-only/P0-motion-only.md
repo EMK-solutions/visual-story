@@ -1,6 +1,6 @@
 # P0 — Motion only
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -57,3 +57,8 @@ export function motionOnly(project: Project): Project;
 None.
 
 ## Review
+
+Round 1 (range `origin/dev..069696a`): no blocking findings.
+
+- nit, fixed: the controls moved when *Motion only* was clicked, because the caption band went. The band now stays, empty.
+- nit (`plan`), open, for the user: with *Play all* off, a step into a picture with several speech segments that counts or types no longer plays that motion (2 stories). Documented in `storyline-playback.md`.

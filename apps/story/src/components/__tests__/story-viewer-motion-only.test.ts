@@ -113,11 +113,11 @@ describe('Motion only', () => {
     expect(time()).toContain(`/ ${estimated.durationSeconds.toFixed(1)}s`);
   });
 
-  it('draws no captions, which return as they were', () => {
+  it('keeps the caption band empty, and the captions return as they were', () => {
     show(VOICED, SOUND);
     expect(screen.queryByTestId('speech')).not.toBeNull();
     toggleMotionOnly();
-    expect(screen.queryByTestId('speech')).toBeNull();
+    expect(screen.getByTestId('speech').textContent).toBe('');
     expect(checkbox('Captions').disabled).toBe(true);
     expect(checkbox('Captions').checked).toBe(true);
     toggleMotionOnly();

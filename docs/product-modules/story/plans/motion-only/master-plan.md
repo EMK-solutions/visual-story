@@ -1,7 +1,7 @@
 # Motion only in the story player: master plan
 
 Plan folder: `docs/product-modules/story/plans/motion-only/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: all automatically (answered 2026-12-21)
 
 ## Context and goal
@@ -47,7 +47,7 @@ A pure function in the engine returns the project with short holds, the way `wit
 
 ### P0 — Motion only
 
-- Status: in progress
+- Status: done
 - Phase file: `P0-motion-only.md`
 - Delivery: branch `feat/story-motion-only`, plan worktree, PR "feat(story): Motion only, playback without the waits for speech" into `dev`, one commit per step
 - Detail: ready · Review: opus · Implementer: sonnet
@@ -83,3 +83,5 @@ None.
 ## Progress log
 
 - 2026-12-21: P0 in progress
+- 2026-12-21: P0 in review; commits 24b46f4, 069696a, 7983f04 and the review fix; no blocking findings; checked in the browser
+- 2026-12-21: P0 done with the merge of its pull request

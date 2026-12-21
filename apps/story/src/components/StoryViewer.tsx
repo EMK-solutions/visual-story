@@ -278,7 +278,8 @@ export function StoryViewer({
           wholeText={isAtStill}
         />
       </div>
-      {captions && !isMotionOnly ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
+      {/* With "Motion only" there are no words: the band stays empty, so the controls below keep their place. */}
+      {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
       <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} onSeek={pauseAt}>
         <TimeSlider timeSeconds={timeSeconds} durationSeconds={duration} isDisabled={isWaiting} onSeek={pauseAt} />
       </StorylineStrip>

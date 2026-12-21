@@ -108,7 +108,8 @@ The checkbox **Motion only**, in the row of controls, plays the story without th
 - Every move keeps its authored speed. A picture in which nothing moves then stands for 0.4 s (`MOTION_REST_SECONDS`), interim snapshots too, and never longer than it does with its speech.
 - A picture stays for the motion inside it. A count runs at its usual speed and ends before the picture leaves; the hold is at most 1.67 s. A typed text keeps its typing speed, so its picture stands for its first speech segment. Further segments are left out, because nothing moves in them. A picture that shows again only rests.
 - A story with a voice plays silently on estimated time, where its moves are not stretched to the words. The timing and sound switches are hidden meanwhile, and come back as they were.
-- Captions are hidden, and their checkbox is disabled.
+- No captions show, and their checkbox is disabled. Their band stays, empty, so the controls keep their place.
+- With *Play all* off, a step rests at the start of every picture, as it does on estimated time for a picture with one speech segment. A count or a typed text then shows at once, whole.
 
 The time, the slider and the strip show the short version. Switching pauses, and shows the same picture in the other version. It is off at first. A story opened later starts with the last choice, until the page is reloaded; other viewers that are already open on the page do not change.
 
