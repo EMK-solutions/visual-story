@@ -102,11 +102,19 @@ describe('shrunkLabels with fit (TT P3.3)', () => {
     expect(share(1)).toBeCloseTo(0.95, 12);
   });
 
-  it('keeps each copy above its own floor', () => {
+  it('takes one size as seen for every copy, never below 56 (TT round: same size, not same share)', () => {
     const { share } = shrunk([{ words: LONG }, { words: LONG }, { words: LONG, seen: 64 }]);
-    expect(share(0)).toBeCloseTo(0.7, 12);
-    expect(share(1)).toBeCloseTo(0.7, 12);
+    expect(share(0)).toBeCloseTo(56 / 90, 12);
+    expect(share(1)).toBeCloseTo(56 / 90, 12);
     expect(share(2)).toBeCloseTo(56 / 64, 12);
+  });
+
+  it('lowers the label of a copy drawn larger to the size of the smaller copy, though its words fit', () => {
+    const { share } = shrunk([{ words: FIT }, { words: FIT, seen: 75 }]);
+    expect(share(0)).toBeCloseTo(75 / 90, 12);
+    expect(share(1)).toBe(1);
+    const alone = shrunk([{ words: FIT, fit: 'shrink' }, { words: FIT, seen: 75, fit: 'shrink' }]);
+    expect(alone.share(0)).toBe(1);
   });
 
   it('groups the copies drawn compact apart', () => {

@@ -335,7 +335,7 @@ When several elements share one design and differ only in words, icon, colour or
 
 The labels of copies of one template take one size: when one copy's words need a smaller size, that label is smaller in every copy, so the copies look alike. `"fit"` on a text says how its label fits:
 
-- `"same"`: one size for this label in every copy of its template (what copies do unless told otherwise). Use it for names in a row of cards, steps or tiles.
+- `"same"`: one size for this label in every copy of its template in a picture, as seen: a copy drawn larger gets its words at the size of the smaller copies (what copies do unless told otherwise). Use it for names in a row of cards, steps or tiles; to make one copy's words larger, give it `"fit": "shrink"`.
 - `"shrink"`: each copy as small as its own words need. Use it when the copies stand apart and need not match.
 - `"none"`: never smaller; words that do not fit are cut with "…". Use it when the size matters more than the last words, as for a number.
 

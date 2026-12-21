@@ -13,7 +13,7 @@ import type { AreaRole } from './types';
  * alone in a leaf shrinks down to its role's least readable height (`minTextHeight`, used by `loneTextBox`); a label in a
  * panel in steps of 5% down to 70% of its box, never below 56 as seen in its key frame (`shrunkLabels`; an interim snapshot
  * takes its key's seen scale, `free/helpers.ts` `floorScales`, TM P6.fix2). The labels of the copies of one template part
- * share the smallest share among them (`fit: "same"`, the default for copies, TT P3); a `none` label is never lowered.
+ * share one size in a picture, the smallest among them (`fit: "same"`, the default for copies, TT P3; one size as seen, not one share, since the TT round); a `none` label is never lowered.
  * Past that it is cut with "…" and the checks say so. A body is never shrunk. Product doc: `docs/product-modules/story/text-and-fonts.md` (Overflow).
  */
 
@@ -42,6 +42,12 @@ export function leastShare(height: number, seenScale: number): number {
   const seen = height * seenScale;
   if (seen <= DESIGN_LIMITS.panelTextHeight) return 1;
   return Math.max(SHRINK_FLOOR, DESIGN_LIMITS.panelTextHeight / seen);
+}
+
+/** The least share a label of a box `height` high keeps only to stay readable (56 as seen, no 70% floor); 1 when it is seen at 56 or lower. */
+function readableShare(element: Element, height: number, seenScale: number): number {
+  const seen = readableHeight(element.content, height) * seenScale;
+  return seen <= DESIGN_LIMITS.panelTextHeight ? 1 : DESIGN_LIMITS.panelTextHeight / seen;
 }
 
 /** The least share of a label `height` high seen at `seenScale`, judged on its letters (`readableHeight`). */
@@ -87,11 +93,14 @@ export function fitGroup(element: Element): string | undefined {
 
 interface LabelShare {
   share: number;
-  least: number;
+  /** The height of its box in the world: the size of its type follows it. */
+  height: number;
+  /** The least share it keeps to stay readable when it takes the size of a smaller copy. */
+  readable: number;
   group?: string;
 }
 
-/** Each label of `ids` with a world box: its own share and floor, and the group of its fit (`same` with a link); a `none` label is left out. */
+/** Each label of `ids` with a world box: its own share, height and readable floor, and the group of its fit (`same` with a link); a `none` label is left out. */
 function ownShares(world: Record<string, ElementState>, states: Record<string, ElementState>, elements: readonly Element[], ids: ReadonlySet<string>, context: { measuring: Measuring; seenScale: number; compact: ReadonlySet<string> }): Map<string, LabelShare> {
   const out = new Map<string, LabelShare>();
   for (const element of elements) {
@@ -101,7 +110,7 @@ function ownShares(world: Record<string, ElementState>, states: Record<string, E
     if (fit === 'none') continue;
     const key = fit === 'same' ? fitGroup(element) : undefined;
     const group = key === undefined ? undefined : `${key}${context.compact.has(element.id) ? ' compact' : ''}`;
-    out.set(element.id, { share: labelShare(element, seen, context.measuring, context.seenScale), least: labelLeast(element, seen.height, context.seenScale), ...(group === undefined ? {} : { group }) });
+    out.set(element.id, { share: labelShare(element, seen, context.measuring, context.seenScale), height: seen.height, readable: readableShare(element, seen.height, context.seenScale), ...(group === undefined ? {} : { group }) });
   }
   return out;
 }
@@ -110,17 +119,19 @@ function ownShares(world: Record<string, ElementState>, states: Record<string, E
  * The panel children `ids` of `states` (fractions of their panel) whose words do not fit at their world box, lowered about
  * their middle; the width is kept. A share of the world box applies to the fraction alike. `seenScale`: the scale the camera
  * of their key snapshot shows them at (1920 / its width; omitted: 1), for the readable floor. By its `fit` (`labelFit`): a
- * `shrink` label takes its own share (`labelShare`); the `same` labels of one template part (`fitGroup`) take the smallest
- * share among them, never below their own floor; a `none` label is never lowered. Every label placed counts, seen or not.
+ * `shrink` label takes its own share (`labelShare`); the `same` labels of one template part (`fitGroup`) take one size, the
+ * smallest among them (box height × share in the world, so as seen in this picture): a copy drawn larger is lowered to it,
+ * never below 56 as seen (`readableShare`); a `none` label is never lowered. Every label placed counts, seen or not.
  * `compact`: the ids of the children of panels drawn compact in this picture; they form groups of their own.
  */
 export function shrunkLabels(states: Record<string, ElementState>, elements: readonly Element[], ids: ReadonlySet<string>, measuring: Measuring, seenScale = 1, compact: ReadonlySet<string> = new Set()): Record<string, ElementState> {
   const shares = ownShares(resolveWorldStates(elements, states), states, elements, ids, { measuring, seenScale, compact });
   const groups = new Map<string, number>();
-  for (const { share, group } of shares.values()) if (group !== undefined) groups.set(group, Math.min(groups.get(group) ?? 1, share));
+  for (const { share, height, group } of shares.values()) if (group !== undefined) groups.set(group, Math.min(groups.get(group) ?? Infinity, share * height));
   const next = { ...states };
-  for (const [id, { share: own, least, group }] of shares) {
-    const share = group === undefined ? own : Math.min(own, Math.max(groups.get(group) ?? own, least));
+  for (const [id, { share: own, height, readable, group }] of shares) {
+    const size = group === undefined ? undefined : groups.get(group);
+    const share = size === undefined ? own : Math.min(own, Math.max(size / height, readable));
     const state = next[id];
     if (share < 1 && state !== undefined) next[id] = { ...state, y: state.y + (state.height * (1 - share)) / 2, height: state.height * share };
   }
