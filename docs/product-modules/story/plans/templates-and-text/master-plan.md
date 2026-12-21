@@ -1,7 +1,7 @@
 # Templates, text and building blocks (TT): master plan
 
 Plan folder: `docs/product-modules/story/plans/templates-and-text/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: all automatically (user, 2026-12-20): each PR merges after syncing `origin/dev`, `pnpm check` and green CI
 
 ## Context
@@ -211,3 +211,4 @@ none
 - 2026-12-20 P4: merged as PR #93 (squash f071a215) after merging origin/dev (P1) into the branch; AGENTS.md conflict resolved keeping both table rows. Check green; branch deleted.
 - 2026-12-20 P5: phase file written (04205dc); user accepted its deviations (checks in P5.1, compare look difference, block still in base look, colours mixed in the renderer, no stored `variants` on elements); implementation started.
 - 2026-12-20 P5: merged as PR #94 (squash 32b899e8) after merging origin/dev into the branch; review round 1 blocking fix (variant tone on words) in cdf896e, round 2 clean; CI green; branch deleted.
+- 2026-12-21 P6: round run (USD 0.62 of 2: order-to-cash v1, hiring-steps v5, warehouse v4); the model uses variants unprompted, lineHeight and fit when asked; the contrast check missed words under arcs, fixed (exact arc bounds); report in test-plans/templates-and-text-round.md. Plan done.
