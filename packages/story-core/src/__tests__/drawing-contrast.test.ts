@@ -188,6 +188,26 @@ describe('only the bare stage: letters clear of every part of the drawing', () =
     expect(on([person], word('#0f172a', 'Half day', { x: 490, y: 386 }, { fontSize: 30 }))).toHaveLength(1);
     expect(on([{ tag: 'path', attrs: { d: 'M100 400 a1 10 0 0 1 100 0 Z', fill: '#fff' } }], word('#0f172a', 'W', { x: 150, y: 100 }))).toEqual([]);
   });
+
+  it('judges the words under the person icons of the phone call (TT P6: the arcs reach no lower than the shoulders)', () => {
+    const people = { tag: 'g', attrs: { fill: 'tone:primary' }, children: [
+      { tag: 'circle', attrs: { cx: 190, cy: 152, r: 44 } },
+      { tag: 'path', attrs: { d: 'M103 286v-18a59 59 0 0 1 59-59h56a59 59 0 0 1 59 59v18z' } },
+      { tag: 'circle', attrs: { cx: 790, cy: 152, r: 44 } },
+      { tag: 'path', attrs: { d: 'M703 286v-18a59 59 0 0 1 59-59h56a59 59 0 0 1 59 59v18z' } },
+    ] };
+    const manager = word('tone:ink', 'Manager', { x: 190, y: 348 }, { fontSize: 38, fontWeight: 700, textAnchor: 'middle' });
+    const candidate = word('tone:ink', 'Candidate', { x: 790, y: 348 }, { fontSize: 38, fontWeight: 700, textAnchor: 'middle' });
+    expect(on([people, manager], candidate)).toEqual([expect.stringContaining('"Manager", "Candidate"')]);
+  });
+
+  it('bounds an arc by the half of the circle it passes: a word inside the upper half sits on paint, clear of the lower half', () => {
+    const lower = { tag: 'path', attrs: { d: 'M100 200 A100 100 0 0 0 300 200 Z', fill: '#ffffff' } };
+    const upper = { tag: 'path', attrs: { d: 'M100 200 A100 100 0 0 1 300 200 Z', fill: '#ffffff' } };
+    const inside = word('#0f172a', 'W', { x: 200, y: 150 }, { fontSize: 30 });
+    expect(on([lower], inside)).toHaveLength(1);
+    expect(on([upper], inside)).toEqual([]);
+  });
 });
 
 describe('only the bare stage: where Stage puts the drawing', () => {
