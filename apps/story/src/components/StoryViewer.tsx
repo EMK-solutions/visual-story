@@ -9,6 +9,7 @@ import {
   frameAt,
   heldSnapshotId,
   menuForSnapshot,
+  motionOnly,
   nextStop,
   projectDuration,
   stillTime,
@@ -27,6 +28,7 @@ import { Captions } from './Captions';
 import { FrameInspector } from './FrameInspector';
 import { KeyFrameRail } from './KeyFrameRail';
 import { LayoutSwitch } from './LayoutSwitch';
+import { MotionOnlySwitch } from './MotionOnlySwitch';
 import { SoundSwitch } from './SoundSwitch';
 import { StageMeasuringProvider } from './stage-measuring';
 import { Stage } from './Stage';
@@ -37,6 +39,7 @@ import { TimeSlider } from './TimeSlider';
 import { ViewerControls } from './ViewerControls';
 import { useLayoutChoice, type LayoutChoice } from './use-layout-choice';
 import { useMapOutlines } from './use-map-outlines';
+import { useMotionOnly } from './use-motion-only';
 import { useSoundChoice } from './use-sound-choice';
 import { useStoryClock } from './use-story-clock';
 import { useTextEdits } from './use-text-edits';
@@ -49,6 +52,7 @@ import { backTime, isStill, jumpTime, timeInOther } from './viewer-time';
  * Its controls and keys wait until the outlines of the story's maps are loaded; a jump on the strip before that keeps its time.
  * With a voice it plays on the voice's time, or on estimated time without sound; `soundUrl` is the recording, and then the clock; `voiceLabel` names it on the timing switch (default "My voice").
  * With `frames`, a rail of its key frames and an inspector of the current one show below the controls.
+ * With "Motion only" on, it plays without the waits for the speech: silent, without captions, and without the timing and sound switches.
  * With `layoutAnswer`, the story is laid out again here with the browser measurer, and a switch picks the stored or the measured layout.
  * Give it a `key` per project so a new story starts from the beginning.
  */
@@ -76,16 +80,17 @@ export function StoryViewer({
   const [playAll, setPlayAll] = useState(true);
   // The pictures come first; a voice is easier to follow with its words.
   const [captions, setCaptions] = useState(true);
+  const [isMotionOnly, setMotionOnly] = useMotionOnly();
   const [menuChoiceByStory, setMenuChoiceByStory] = useState<Record<string, string>>({});
   const [pose, setPose] = useState<{ fromSnapshotId: string; toSnapshotId: string; progress: number } | null>(null);
   const sound = project.voice ? soundUrl : null;
-  const isOnVoice = project.voice !== undefined && source === 'voice';
+  const isOnVoice = project.voice !== undefined && source === 'voice' && !isMotionOnly;
   const [fontId, setFontId] = useState<FontId | null>(null);
   const shownFont: FontId = fontId ?? fontOf(project.theme).id;
   const edits = useTextEdits(layoutAnswer !== undefined ? (editKey ?? null) : null, layoutAnswer);
   const layout = useLayoutChoice(project, edits.answer, shownFont);
   /** The story in the shown layout, on the chosen time. */
-  const played = useMemo(() => withFont(isOnVoice ? layout.base : withoutVoice(layout.base), fontId), [layout.base, isOnVoice, fontId]);
+  const played = useMemo(() => withFont(playedAs(layout.base, isMotionOnly, isOnVoice), fontId), [layout.base, isMotionOnly, isOnVoice, fontId]);
   const fontChoice = useMemo(
     () => ({ own: fontOf(project.theme), issues: fontIssues(project), chosen: fontId, onChange: setFontId }),
     [project, fontId],
@@ -226,7 +231,7 @@ export function StoryViewer({
   /** The other timing shows the same picture, paused. */
   function changeTiming(next: TimingSource) {
     if (next === source) return;
-    const other = storylineOutline(next === 'voice' ? project : withoutVoice(project));
+    const other = storylineOutline(playedAs(project, isMotionOnly, next === 'voice'));
     pauseAt(timeInOther(outline, other, timeSeconds, playAll));
     setSource(next);
   }
@@ -235,9 +240,17 @@ export function StoryViewer({
   function changeLayout(next: LayoutChoice) {
     if (next === layout.choice) return;
     const nextBase = layout.baseFor(next);
-    const other = storylineOutline(isOnVoice ? nextBase : withoutVoice(nextBase));
+    const other = storylineOutline(playedAs(nextBase, isMotionOnly, isOnVoice));
     pauseAt(timeInOther(outline, other, timeSeconds, playAll));
     layout.setChoice(next);
+  }
+
+  /** With or without the waits, the same picture shows, paused: beat ids are the same in both. */
+  function changeMotionOnly(next: boolean) {
+    const nextOnVoice = !next && project.voice !== undefined && source === 'voice';
+    const other = storylineOutline(playedAs(layout.base, next, nextOnVoice));
+    pauseAt(timeInOther(outline, other, timeSeconds, playAll));
+    setMotionOnly(next);
   }
 
   function showElement(elementId: string) {
@@ -265,7 +278,7 @@ export function StoryViewer({
           wholeText={isAtStill}
         />
       </div>
-      {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
+      {captions && !isMotionOnly ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
       <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} onSeek={pauseAt}>
         <TimeSlider timeSeconds={timeSeconds} durationSeconds={duration} isDisabled={isWaiting} onSeek={pauseAt} />
       </StorylineStrip>
@@ -275,6 +288,7 @@ export function StoryViewer({
         isPlaying={playing}
         isPlayAll={playAll}
         hasCaptions={captions}
+        isCaptionsDisabled={isMotionOnly}
         isWaiting={isWaiting}
         onPlayAllChange={(next) => {
           setPlayAll(next);
@@ -286,7 +300,8 @@ export function StoryViewer({
         onRestart={restart}
         onCaptionsChange={setCaptions}
       >
-        {project.voice ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} voiceLabel={voiceLabel} /> : null}
+        <MotionOnlySwitch isOn={isMotionOnly} onChange={changeMotionOnly} />
+        {project.voice && !isMotionOnly ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} voiceLabel={voiceLabel} /> : null}
         {sound !== null && isOnVoice ? <SoundSwitch isOn={isSoundOn} onChange={setSoundOn} /> : null}
         {layout.hasSource ? <LayoutSwitch choice={layout.choice} measured={layout.measured} onChange={changeLayout} edits={edits.count} isRefreshing={layout.isRefreshing} /> : null}
       </ViewerControls>
@@ -316,6 +331,12 @@ export function StoryViewer({
       ) : null}
     </StageMeasuringProvider>
   );
+}
+
+/** The project a base plays as: without its waits, on its voice, or on estimated time. */
+function playedAs(base: Project, isMotionOnly: boolean, isOnVoice: boolean): Project {
+  if (isMotionOnly) return motionOnly(base);
+  return isOnVoice ? base : withoutVoice(base);
 }
 
 /** The key frame the playhead is on or has passed last; the first before it reaches one. */

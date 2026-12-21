@@ -31,7 +31,7 @@ export function motionOnly(project: Project): Project;
 - Acceptance: story-core test, typecheck and lint pass.
 - Parallel: no
 
-### [ ] P0.2 Player: the checkbox
+### [x] P0.2 Player: the checkbox
 - Files, in `apps/story/src/components/`:
   - `use-motion-only.ts` (create): `useMotionOnly(): [boolean, (isOn: boolean) => void]`. State of this viewer, opened with the last choice made on the page (kept in the module, written only by the setter). Other open viewers do not change.
   - `MotionOnlySwitch.tsx` (create): label and checkbox styled as *Captions* in `ViewerControls`, text "Motion only", title "Plays the animation only: no voice, and no waiting for the speech".
