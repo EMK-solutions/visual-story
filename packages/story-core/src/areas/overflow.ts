@@ -131,7 +131,7 @@ export function shrunkLabels(states: Record<string, ElementState>, elements: rea
   const next = { ...states };
   for (const [id, { share: own, height, readable, group }] of shares) {
     const size = group === undefined ? undefined : groups.get(group);
-    const share = size === undefined ? own : Math.min(own, Math.max(size / height, readable));
+    const share = size === undefined || own * height <= size ? own : Math.min(own, Math.max(size / height, readable));
     const state = next[id];
     if (share < 1 && state !== undefined) next[id] = { ...state, y: state.y + (state.height * (1 - share)) / 2, height: state.height * share };
   }
