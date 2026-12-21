@@ -54,7 +54,7 @@ describe('faults on the bare stage', () => {
   it('names dark words on the dark stage, as one line for the drawing with its words, advising the tone that shows', () => {
     const faults = lines(project([drawing([word('#0f172a'), word('#1e293b', 'Candidate', { x: 10, y: 400 })])], midnight));
     expect(faults).toHaveLength(1);
-    expect(faults[0]).toMatch(/^scene: in the drawing, the words "Manager", "Candidate" hardly show on the stage \(contrast 1\.\d\d\); use tone:light, or another colour that shows on the stage$/);
+    expect(faults[0]).toMatch(/^scene: in the drawing, the words "Manager", "Candidate" hardly show on the stage \(contrast 1\.\d\d\); use tone:light \(write the tone, not its hex code\)$/);
     expect(drawingContrast(project([drawing([word('#0f172a')])], midnight)).faults[0]?.id).toBe('scene');
     expect(lines(project([drawing([word('#f8fafc')])], { palette: {}, background: '#f8fafc' }))[0]).toContain('use tone:dark');
   });

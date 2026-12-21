@@ -16,15 +16,16 @@ const VIEW = storyboardView(PROJECT, sheetOfVersion(PROJECT, UPDATE_ANSWER));
 afterEach(cleanup);
 
 describe('UpdateNotesPanel', () => {
-  it('names the place of a note on a building block, by its name or by its id', () => {
+  it('names the place of a note on a building block, by its name, or by the name in its id when the update removed it', () => {
     const notes = [
       ...withNote([], 'v1', { scope: 'block', target: 'element:parcel' }, 'Larger', new Date()),
       ...withNote([], 'v1', { scope: 'block', target: 'element:gone' }, 'Lost', new Date()),
+      ...withNote([], 'v1', { scope: 'block', target: 'template:step-border' }, 'Not on top', new Date()),
     ];
     const version = updateVersion({ update: { notes, fixed: { frames: [], approved: [], keyVisuals: [] }, notApplied: [] } });
     render(createElement(UpdateNotesPanel, { version, view: VIEW }));
     const items = within(screen.getByRole('region', { name: 'Notes of this update' })).getAllByRole('listitem').map((item) => item.textContent);
-    expect(items).toEqual([expect.stringContaining('Building block The parcel: “Larger”'), expect.stringContaining('Building block "element:gone": “Lost”')]);
+    expect(items).toEqual([expect.stringContaining('Building block The parcel: “Larger”'), expect.stringContaining('Building block gone (not in this version): “Lost”'), expect.stringContaining('Building block step-border (not in this version): “Not on top”')]);
   });
 
   it('shows a note the model ignored without a reason as not applied, with the reason code gave', () => {

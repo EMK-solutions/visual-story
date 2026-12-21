@@ -217,7 +217,7 @@ A drawing is a tree of SVG nodes as JSON, drawn in its own units `0 0 width heig
 
 - **Tags:** `g` (a group with `children`), `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text` (its words in `text`).
 - **Attributes** (camelCase): `x y width height rx ry cx cy r x1 y1 x2 y2 d points fill stroke opacity fillOpacity strokeOpacity strokeWidth strokeLinecap strokeLinejoin strokeDasharray transform fontSize fontWeight textAnchor`. Nothing else.
-- **Colours:** `#rrggbb`, `none`, `tone:<role>`, or `url(#<id>)` for one of its `gradients` (linear or radial, 2 to 8 stops). **At most 400 nodes**, groups at most 6 deep.
+- **Colours:** `#rrggbb`, `none`, `tone:<role>`, or `url(#<id>)` for one of its `gradients` (linear or radial, 2 to 8 stops). Write a colour of the theme as its tone, never as its hex code, so it follows the theme; `#rrggbb` is for a colour the theme does not have (a brand, a flag). **At most 400 nodes**, groups at most 6 deep.
 - **Theme colours in a drawing:** besides the meaning tones, a drawing may use `tone:light` (the theme's near-white), `tone:dark` (its near-black) and `tone:stage` (the colour of the stage); gradient stops may use them too. You choose the colour of every shape and word, so that words show on what is behind them: on a colour, `tone:light` or `tone:dark`, whichever shows on it. A check sends back words that hardly show.
 - **It comes in by parts:** its state `draw` (0 to 1) brings its top-level parts in one after another. Set `draw: 0` where it is first seen and `draw: 1` in the next picture. To move one part on its own, make it a separate element.
 
@@ -335,7 +335,7 @@ When several elements share one design and differ only in words, icon, colour or
 
 The labels of copies of one template take one size: when one copy's words need a smaller size, that label is smaller in every copy, so the copies look alike. `"fit"` on a text says how its label fits:
 
-- `"same"`: one size for this label in every copy of its template (what copies do unless told otherwise). Use it for names in a row of cards, steps or tiles.
+- `"same"`: one size for this label in every copy of its template in a picture, as seen: a copy drawn larger gets its words at the size of the smaller copies (what copies do unless told otherwise). Use it for names in a row of cards, steps or tiles. When a copy is drawn larger on purpose (it grows as the focus) and its words should grow with it, give the template's text `"fit": "shrink"`.
 - `"shrink"`: each copy as small as its own words need. Use it when the copies stand apart and need not match.
 - `"none"`: never smaller; words that do not fit are cut with "…". Use it when the size matters more than the last words, as for a number.
 

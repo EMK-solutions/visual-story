@@ -14,7 +14,10 @@ export interface UpdateNotesPanelProps {
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 const listOrNone = (items: readonly string[]): string => (items.length === 0 ? 'none' : items.join(', '));
 
-/** `The story`, `Scene 2 · On the road`, `Frame 2.1 To the door`, `Building block The parcel`, `Key visual The parcel`; by id when the place is not in the view. */
+/** The name in a block id the update removed: `template:step-border` and `element:step-border` give `step-border`. */
+const blockNameOf = (target: string): string => target.replace(/^(template|element):/, '');
+
+/** `The story`, `Scene 2 · On the road`, `Frame 2.1 To the door`, `Building block The parcel`, `Key visual The parcel`; by id when the place is not in the view (a block by the name in its id). */
 function placeOf(note: StoryboardNote, view: StoryboardView): string {
   const target = note.target ?? '';
   if (note.scope === 'story') return 'The story';
@@ -28,7 +31,7 @@ function placeOf(note: StoryboardNote, view: StoryboardView): string {
   }
   if (note.scope === 'block') {
     const block = view.blocks.find((one) => one.block.id === target);
-    return block ? `Building block ${block.block.name}` : `Building block "${target}"`;
+    return block ? `Building block ${block.block.name}` : `Building block ${blockNameOf(target)} (not in this version)`;
   }
   const visual = view.keyVisuals.find((one) => one.id === target);
   return visual ? `Key visual ${visual.name}` : `Key visual "${target}"`;

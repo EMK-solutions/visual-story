@@ -186,7 +186,7 @@ The guide teaches it in `apps/story/mixed/v3/core.md`, *Line height* (the storyb
 `fit` on a text says how its label fits when the words do not:
 
 - `shrink`: each label on its own (today's rule).
-- `same`: all copies of one template part (`template.id` + `part`) in a snapshot share one size. Each copy first works out its own share with its own `lines`, then all take the smallest, still with the 70% floor and then "...". The default for labels of template copies.
+- `same`: all copies of one template part (`template.id` + `part`) in a snapshot share one size as seen. Each copy first works out its own share with its own `lines`; the group's size is the smallest box height × share among them (in the world, so as seen in that picture), and every copy takes it. A copy drawn larger is lowered to it even when its words fit, never below 56 as seen; a copy whose words need less keeps its own (70% floor, then "..."). The default for labels of template copies. Until the TT test round (2026-12-21) the copies shared one share of their own box, so a larger card had larger words.
 - `none`: full size always, cut with "...".
 
 Labels that are not template copies default to `shrink`. `lines` works with any fit. A box that grows with its words is in the [roadmap](./roadmap.md).
@@ -194,7 +194,7 @@ Labels that are not template copies default to `shrink`. `lines` works with any 
 **The rule (built, TT P3.3; `labelFit`, `fitGroup`, `shrunkLabels` in `areas/overflow.ts`).**
 
 - Each label first works out its own share of its box, as `shrink` does: measured with its own `lines` and `lineHeight`, in 5% steps, down to its own floor (70%, and 56 as seen in its key frame, judged on its letters).
-- The `same` labels of one template part in a snapshot form a group (`fitGroup`: the template's id and the part). Each takes the group's smallest share, but never less than its own floor. A label whose own floor is higher (its box is seen smaller) keeps that floor.
+- The `same` labels of one template part in a snapshot form a group (`fitGroup`: the template's id and the part). The group's size is the smallest world height × share among them; each takes that size (`size / height` of its own box), but never less than 56 as seen (`readableShare`) and never more than its own share.
 - A `none` label is never lowered and does not lower the others; a `shrink` label keeps its own share and stays out of any group.
 - Groups are made per snapshot. The children of panels drawn compact in that picture form groups of their own. Every copy placed in the picture counts, seen or not (one waiting for its step, one at opacity 0), so the size holds across the steps of a picture (except a `reveal` with `"reflow": true`, whose step pictures place only the copies that have arrived).
 - A `same` text without a template acts as `shrink` (a group of one).

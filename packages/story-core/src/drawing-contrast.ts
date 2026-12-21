@@ -140,7 +140,7 @@ function collect(into: Collected, judged: Judged[]): void {
 /** The lines of one drawing: one fault line listing its words once, and one warning line per meaning tone. */
 function linesOf(id: string, { faults, warnings }: Collected, advice: string): DrawingContrast {
   const result: DrawingContrast = { faults: [], warnings: [] };
-  if (faults.size > 0) result.faults.push({ id, line: `${id}: in the drawing, the words ${quoted([...faults.keys()])} hardly show on the stage (contrast ${lowest(faults)}); use ${advice}, or another colour that shows on the stage` });
+  if (faults.size > 0) result.faults.push({ id, line: `${id}: in the drawing, the words ${quoted([...faults.keys()])} hardly show on the stage (contrast ${lowest(faults)}); use ${advice} (write the tone, not its hex code)` });
   for (const [tone, words] of warnings) result.warnings.push({ id, line: `${id}: the words ${quoted([...words.keys()])} in tone:${tone} show at contrast ${lowest(words)} on the stage` });
   return result;
 }
