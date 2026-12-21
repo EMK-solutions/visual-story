@@ -322,6 +322,7 @@ export { hasSameWords, lineWords, wordUnits } from './voice/word-units';
 export { alignWords } from './voice/align';
 export type { AlignedLine, AlignedWord, Alignment, LineStatus } from './voice/align';
 export { projectVoiceSchema, withoutVoice } from './voice/project-voice';
+export { motionOnly, MOTION_REST_SECONDS } from './motion-only';
 export { matchVoice } from './voice/match';
 export type { LineReport, VoiceMatch } from './voice/match';
 export { captionAt, captionParts, MAX_CAPTION_WORDS } from './voice/captions';

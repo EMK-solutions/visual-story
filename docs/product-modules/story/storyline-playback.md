@@ -101,6 +101,18 @@ Switching pauses, and shows the same picture in the other timing. With *Play all
 
 When the first picture of a story has several segments, the story still opens at the start of it on estimated time, so that *Play* shows all its captions. The first step does not wait for them: it moves on at once. **←** goes from the end of that picture to its start.
 
+## Motion only
+
+The checkbox **Motion only**, in the row of controls, plays the story without the waits for its speech, to look at the animation alone. `motionOnly(project)` returns the project that is played:
+
+- Every move keeps its authored speed. A picture in which nothing moves then stands for 0.4 s (`MOTION_REST_SECONDS`), interim snapshots too, and never longer than it does with its speech.
+- A picture stays for the motion inside it. A count runs at its usual speed and ends before the picture leaves; the hold is at most 1.67 s. A typed text keeps its typing speed, so its picture stands for its first speech segment. Further segments are left out, because nothing moves in them. A picture that shows again only rests.
+- A story with a voice plays silently on estimated time, where its moves are not stretched to the words. The timing and sound switches are hidden meanwhile, and come back as they were.
+- No captions show, and their checkbox is disabled. Their band stays, empty, so the controls keep their place.
+- With *Play all* off, a step rests at the start of every picture, as it does on estimated time for a picture with one speech segment. A count or a typed text then shows at once, whole.
+
+The time, the slider and the strip show the short version. Switching pauses, and shows the same picture in the other version. It is off at first. A story opened later starts with the last choice, until the page is reloaded; other viewers that are already open on the page do not change.
+
 ## Captions
 
 `captionAt(project, t)` gives the caption at a time: the words that show, and the one being said. It is always the story's own line, never the transcript, so "um", repeated words and misheard words do not show.
@@ -115,6 +127,6 @@ The player shows them in a band between the stage and the strip (`Captions`). Th
 
 | Kind | Path |
 |------|------|
-| Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `voice/retime.ts`, `voice/project-voice.ts`, `voice/captions.ts` |
-| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `TimeSlider.tsx`, `ViewerControls.tsx`, `TimingSwitch.tsx`, `SoundSwitch.tsx`, `use-sound-choice.ts`, `LayoutSwitch.tsx`, `use-layout-choice.ts`, `viewer-time.ts`, `use-playhead.ts`, `use-media-playhead.ts`, `use-story-clock.ts`, `Stage.tsx`, `use-map-outlines.ts`, `map-view.ts`, `marker-ink.ts`; `packages/story-maps/src/borders.ts`, `inside.ts` |
-| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `voice-timeline.test.ts`, `voice-several-segments.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts`, `map-view.test.ts`, `map-stage.test.ts`, `captions.test.ts`, `story-viewer-captions.test.ts`, `story-viewer-voice.test.ts`, `viewer-time.test.ts`, `use-media-playhead.test.ts`, `packages/story-maps/src/__tests__/borders.test.ts` |
+| Engine | `packages/story-core/src/outline.ts`, `speech.ts`, `timeline.ts`, `motion-only.ts`, `voice/retime.ts`, `voice/project-voice.ts`, `voice/captions.ts` |
+| Player | `apps/story/src/components/Player.tsx`, `StoryViewer.tsx`, `Captions.tsx`, `StorylineStrip.tsx`, `TimeSlider.tsx`, `ViewerControls.tsx`, `TimingSwitch.tsx`, `SoundSwitch.tsx`, `use-sound-choice.ts`, `MotionOnlySwitch.tsx`, `use-motion-only.ts`, `LayoutSwitch.tsx`, `use-layout-choice.ts`, `viewer-time.ts`, `use-playhead.ts`, `use-media-playhead.ts`, `use-story-clock.ts`, `Stage.tsx`, `use-map-outlines.ts`, `map-view.ts`, `marker-ink.ts`; `packages/story-maps/src/borders.ts`, `inside.ts` |
+| Tests | `packages/story-core/src/__tests__/outline.test.ts`, `motion-only.test.ts`, `voice-timeline.test.ts`, `voice-several-segments.test.ts`, `voice-outline.test.ts`, `voice-project.test.ts`, `voice-captions.test.ts`, `apps/story/src/components/__tests__/map-loading.test.ts`, `map-view.test.ts`, `map-stage.test.ts`, `captions.test.ts`, `story-viewer-captions.test.ts`, `story-viewer-voice.test.ts`, `story-viewer-motion-only.test.ts`, `viewer-time.test.ts`, `use-media-playhead.test.ts`, `packages/story-maps/src/__tests__/borders.test.ts` |

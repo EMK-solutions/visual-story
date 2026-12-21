@@ -6,6 +6,8 @@ interface ViewerControlsProps {
   isPlaying: boolean;
   isPlayAll: boolean;
   hasCaptions: boolean;
+  /** Captions are not drawn now: their checkbox keeps its value and cannot be changed. */
+  isCaptionsDisabled?: boolean;
   /** The story cannot be shown yet: its maps are loading. */
   isWaiting: boolean;
   onPlayAllChange: (isPlayAll: boolean) => void;
@@ -25,6 +27,7 @@ export function ViewerControls({
   isPlaying,
   isPlayAll,
   hasCaptions,
+  isCaptionsDisabled = false,
   isWaiting,
   onPlayAllChange,
   onBack,
@@ -73,8 +76,8 @@ export function ViewerControls({
       <span data-testid="time" className="tabular-nums text-sm">
         {timeSeconds.toFixed(1)}s / {durationSeconds.toFixed(1)}s
       </span>
-      <label className="flex items-center gap-1.5 text-sm">
-        <input type="checkbox" checked={hasCaptions} onChange={(event) => onCaptionsChange(event.target.checked)} />
+      <label className={`flex items-center gap-1.5 text-sm ${isCaptionsDisabled ? 'text-slate-400' : ''}`}>
+        <input type="checkbox" checked={hasCaptions} disabled={isCaptionsDisabled} onChange={(event) => onCaptionsChange(event.target.checked)} />
         Captions
       </label>
       {children}
