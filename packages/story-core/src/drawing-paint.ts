@@ -73,27 +73,53 @@ const NUMBER = '(-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?)';
 const SEP = '[\\s,]*';
 const ARC = new RegExp(`${SEP}${NUMBER}${SEP}${NUMBER}${SEP}${NUMBER}${SEP}([01])${SEP}([01])${SEP}${NUMBER}${SEP}${NUMBER}`, 'iy');
 
-/** Arcs of a path: radii, rotation and end point of each, or null when the text is not a whole list of arcs. */
+/** Arcs of a path: radii, rotation, the two flags and end point of each, or null when the text is not a whole list of arcs. */
 function arcsOf(args: string): number[][] | null {
   const out: number[][] = [];
   let end = 0;
   ARC.lastIndex = 0;
   for (let match = ARC.exec(args); match; match = ARC.exec(args)) {
-    out.push([match[1], match[2], match[3], match[6], match[7]].map(Number));
+    out.push([match[1], match[2], match[3], match[4], match[5], match[6], match[7]].map(Number));
     end = ARC.lastIndex;
   }
   return out.length > 0 && args.slice(end).trim() === '' ? out : null;
 }
 
-/** How far an arc from (x0,y0) to (x,y) can reach from its end points: the larger of its radii after SVG (F.6.6) scales up radii that are too small. */
-function arcReach([rx0, ry0, turn, x, y]: number[], x0: number, y0: number): number {
-  const [rx, ry] = [Math.abs(rx0 ?? 0), Math.abs(ry0 ?? 0)];
-  if (rx === 0 || ry === 0) return 0;
-  const angle = ((turn ?? 0) * Math.PI) / 180;
+/** The angle from (ux,uy) to (vx,vy), signed. */
+const turnBetween = (ux: number, uy: number, vx: number, vy: number): number => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+
+/**
+ * The points that bound an arc from (x0,y0): its two ends and each point where the ellipse is widest or tallest that the
+ * arc passes. Centre and sweep as SVG (F.6.5) gives them, radii scaled up as F.6.6 says. Empty radii: a straight line.
+ */
+function arcPoints([rx0, ry0, turn, large, sweep, x, y]: number[], x0: number, y0: number): number[][] {
+  const ends = [[x0, y0], [x ?? 0, y ?? 0]];
+  let [rx, ry] = [Math.abs(rx0 ?? 0), Math.abs(ry0 ?? 0)];
+  if (rx === 0 || ry === 0 || (x0 === x && y0 === y)) return ends;
+  const phi = ((turn ?? 0) * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(phi), Math.sin(phi)];
   const [hx, hy] = [(x0 - (x ?? 0)) / 2, (y0 - (y ?? 0)) / 2];
-  const [px, py] = [Math.cos(angle) * hx + Math.sin(angle) * hy, -Math.sin(angle) * hx + Math.cos(angle) * hy];
-  const grow = Math.max(1, Math.sqrt((px / rx) ** 2 + (py / ry) ** 2));
-  return Math.max(rx, ry) * grow;
+  const [px, py] = [cos * hx + sin * hy, -sin * hx + cos * hy];
+  const grow = Math.sqrt((px / rx) ** 2 + (py / ry) ** 2);
+  if (grow > 1) [rx, ry] = [rx * grow, ry * grow];
+  const top = rx * rx * ry * ry - rx * rx * py * py - ry * ry * px * px;
+  const bottom = rx * rx * py * py + ry * ry * px * px;
+  const coef = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, top / bottom));
+  const [cxp, cyp] = [(coef * rx * py) / ry, (-coef * ry * px) / rx];
+  const [cx, cy] = [cos * cxp - sin * cyp + (x0 + (x ?? 0)) / 2, sin * cxp + cos * cyp + (y0 + (y ?? 0)) / 2];
+  const start = turnBetween(1, 0, (px - cxp) / rx, (py - cyp) / ry);
+  let span = turnBetween((px - cxp) / rx, (py - cyp) / ry, (-px - cxp) / rx, (-py - cyp) / ry);
+  if (sweep === 0 && span > 0) span -= 2 * Math.PI;
+  if (sweep === 1 && span < 0) span += 2 * Math.PI;
+  const at = (theta: number): number[] => [cx + rx * cos * Math.cos(theta) - ry * sin * Math.sin(theta), cy + rx * sin * Math.cos(theta) + ry * cos * Math.sin(theta)];
+  const wide = Math.atan2(-ry * sin, rx * cos);
+  const tall = Math.atan2(ry * cos, rx * sin);
+  const passed = (theta: number): boolean => {
+    const along = (((theta - start) * Math.sign(span)) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    return along <= Math.abs(span);
+  };
+  const extremes = [wide, wide + Math.PI, tall, tall + Math.PI].filter(passed).map(at);
+  return [...ends, ...extremes];
 }
 
 interface Walk {
@@ -115,10 +141,11 @@ function step(walk: Walk, letter: string, args: string): boolean {
     const arcs = arcsOf(args);
     if (!arcs) return false;
     for (const arc of arcs) {
-      const [x, y] = [(arc[3] ?? 0) + (relative ? walk.x : 0), (arc[4] ?? 0) + (relative ? walk.y : 0)];
-      const reach = 2 * arcReach([arc[0] ?? 0, arc[1] ?? 0, arc[2] ?? 0, x, y], walk.x, walk.y);
-      walk.xs.push(walk.x - reach, walk.x + reach, x - reach, x + reach);
-      walk.ys.push(walk.y - reach, walk.y + reach, y - reach, y + reach);
+      const [x, y] = [(arc[5] ?? 0) + (relative ? walk.x : 0), (arc[6] ?? 0) + (relative ? walk.y : 0)];
+      for (const [px, py] of arcPoints([arc[0] ?? 0, arc[1] ?? 0, arc[2] ?? 0, arc[3] ?? 0, arc[4] ?? 0, x, y], walk.x, walk.y)) {
+        walk.xs.push(px ?? 0);
+        walk.ys.push(py ?? 0);
+      }
       [walk.x, walk.y, walk.control] = [x, y, null];
     }
     return true;
@@ -150,7 +177,7 @@ function step(walk: Walk, letter: string, args: string): boolean {
   return true;
 }
 
-/** The box a path stays inside: every control point, explicit and implied, and the reach of each arc; null when it cannot be read. */
+/** The box a path stays inside: every control point, explicit and implied, and the bounds of each arc; null when it cannot be read. */
 function pathBox(data: string, pad: number): Box | null {
   const walk: Walk = { xs: [], ys: [], x: 0, y: 0, startX: 0, startY: 0, control: null };
   for (const [, letter = '', args = ''] of data.matchAll(/([a-z])([^a-z]*)/gi)) if (!step(walk, letter, args)) return null;
