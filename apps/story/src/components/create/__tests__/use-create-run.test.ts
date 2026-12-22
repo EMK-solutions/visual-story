@@ -53,14 +53,12 @@ describe('useCreateRun: a run in lines', () => {
     expect(onKept).toHaveBeenCalledWith(storedDoc(), 'v1');
   });
 
-  it('sets nothing for an answer after the unmount', async () => {
-    const { run, onKept, hook, state, finish } = await startUpdate();
-    const before = state();
+  it('keeps no version in the page after the unmount', async () => {
+    const { run, onKept, hook, finish } = await startUpdate();
     hook.unmount();
     run.send(answer(1, 0));
     run.send(result());
     await finish();
-    expect(state()).toBe(before);
     expect(onKept).not.toHaveBeenCalled();
   });
 

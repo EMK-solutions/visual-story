@@ -263,3 +263,15 @@ Small points inside the steps, for the lead to confirm:
 4. P3.3 is committed after the preview (P3.4), as the master plan asks; P3.4 has no commit of its own.
 
 ## Review
+
+### Round 1 (2026-12-22)
+
+No blocking finding. Nits:
+
+| Finding | What was done |
+|---|---|
+| Between about 1200 and 1250 px of window width the longer words take the top bar to a second row, so the frame moves 19 px down during a correction | Left: the sizes of the review page (1440 and 1280) are fine. The spec says so now |
+| The focus goes to the page when the run ends while the fold button has it | Left, as the chip already did |
+| A test's assertion after the unmount could not fail | Test renamed to what it proves, assertion dropped |
+| The studio spec said "asks again, at most three times" | "at most twice" |
+| A double blank line in `CreateStep.tsx` | Removed |

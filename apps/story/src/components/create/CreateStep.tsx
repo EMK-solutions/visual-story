@@ -18,7 +18,6 @@ function linesOf(estimates: EstimatesState, mode: StoryboardMode): string[] {
   return estimates.answer.estimates === null ? [] : estimateLines(estimates.answer.estimates[mode]);
 }
 
-
 /** Step 3: the two create actions with what each will cost and take, and the run as it goes. */
 export function CreateStep({ estimates, run }: CreateStepProps) {
   const { state } = run;
