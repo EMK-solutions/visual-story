@@ -1,7 +1,7 @@
 # ADR-012: Notes on parts of a frame
 
 **Date:** 2026-12-22
-**Status:** Proposed
+**Status:** Accepted
 **Deciders:** Product Owner
 
 Module docs: [Storyboard review](../product-modules/story/storyboard-review.md), [Storyboard studio](../product-modules/story/storyboard-studio.md). Plan: [storyboard review](../product-modules/story/plans/storyboard-review/master-plan.md).
