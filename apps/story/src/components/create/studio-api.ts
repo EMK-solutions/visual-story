@@ -11,8 +11,8 @@ import {
   storyboardVersionSchema,
   type AgentMode,
   type StoryboardDoc,
-  type StoryboardEdit,
   type StoryboardMode,
+  type StoryboardSave,
   type StoryboardSummary,
   type StoryboardVersion,
   type VersionNotApplied,
@@ -130,7 +130,7 @@ export async function applyLook(id: string, versionId: string): Promise<{ doc: S
 }
 
 /** Never throws. */
-export async function saveStoryboard(id: string, edit: StoryboardEdit, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
+export async function saveStoryboard(id: string, edit: StoryboardSave, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
   const body = JSON.stringify(edit);
   let response: Response;
   try {

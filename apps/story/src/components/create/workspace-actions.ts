@@ -1,10 +1,10 @@
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
-import { removeNote, withApproval, withApprovalsOf, withNote, withNotesOf, writeNote } from '@/lib/storyboard-notes';
+import { removeNote, withApproval, withNote, writeNote } from '@/lib/storyboard-notes';
 import type { ReviewActions } from './review-actions';
 import type { CreateRun } from './use-create-run';
 import type { StoryboardState } from './use-storyboard';
 
-/** What the workspace does to the local edit for its steps: step 4's actions, and the marks the server copied to a new version. No React. */
+/** What the workspace does to the local edit for step 4. No React. */
 
 type Change = StoryboardState['change'];
 
@@ -32,19 +32,4 @@ export function reviewActions(doc: StoryboardDoc, change: Change, run: CreateRun
     run,
     restore,
   };
-}
-
-/**
- * The notes and approvals the server copied to a new version, added to the local edit: a save replaces both lists, so
- * without them the next one would delete the copies. Nothing is sent when none is missing.
- */
-export function carryMarks(doc: StoryboardDoc, server: StoryboardDoc, versionId: string, change: Change): void {
-  const hasNotes = withNotesOf(doc.notes, server.notes, versionId) === doc.notes;
-  const hasApprovals = withApprovalsOf(doc.approvals, server.approvals, versionId) === doc.approvals;
-  if (hasNotes && hasApprovals) return;
-  change((edit) => ({
-    ...edit,
-    notes: withNotesOf(edit.notes, server.notes, versionId),
-    approvals: withApprovalsOf(edit.approvals, server.approvals, versionId),
-  }));
 }

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { StoryboardSave } from '@/lib/storyboard-doc';
 import { AUTOSAVE_DELAY_MS } from '../autosave';
 import { useStoryboard } from '../use-storyboard';
-import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { DOC_ID, fakeApi, jsonResponse, savedIn, storedDoc } from './fake-api';
 
 const GET = `GET /api/storyboards/${DOC_ID}`;
 const PUT = `PUT /api/storyboards/${DOC_ID}`;
@@ -26,7 +27,7 @@ describe('useStoryboard', () => {
     expect(result.current.doc?.name).toBe('Q3 review');
   });
 
-  it('shows a change at once and PUTs the five fields only, never the current version', async () => {
+  it('shows a change at once and PUTs the five fields and the newest version it knows, never the current one', async () => {
     const api = fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }), [PUT]: () => jsonResponse({ doc: storedDoc({ name: 'Renamed' }) }) });
     const { result } = renderHook(() => useStoryboard(DOC_ID));
     await settle();
@@ -35,7 +36,8 @@ describe('useStoryboard', () => {
     expect(result.current.save).toEqual({ kind: 'waiting' });
     await wait(AUTOSAVE_DELAY_MS);
     const put = api.calls.find((call) => call.method === 'PUT');
-    expect(Object.keys(put?.body as object).sort()).toEqual(['approvals', 'name', 'notes', 'scenes', 'settings']);
+    expect(Object.keys(put?.body as object).sort()).toEqual(['approvals', 'knownVersionId', 'name', 'notes', 'scenes', 'settings']);
+    expect((put?.body as StoryboardSave).knownVersionId).toBe('v1');
     expect(result.current.save).toEqual({ kind: 'saved' });
   });
 
@@ -87,7 +89,7 @@ describe('useStoryboard', () => {
     fakeApi({
       [GET]: () => jsonResponse({ doc: stored }),
       [PUT]: (init) => {
-        stored = { ...stored, ...JSON.parse(String(init?.body)) };
+        stored = savedIn(stored, init);
         return jsonResponse({ doc: stored });
       },
     });

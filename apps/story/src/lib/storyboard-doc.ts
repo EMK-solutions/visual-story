@@ -157,6 +157,12 @@ export interface StoryboardDoc {
  */
 export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' | 'notes' | 'approvals'>;
 
+/** The PUT body: the edit, and what the page knew when it was made. */
+export interface StoryboardSave extends StoryboardEdit {
+  /** The newest version the page had; null: none. The stored notes and approvals of later ones are kept. Absent: both lists are replaced as they are. */
+  knownVersionId?: string | null;
+}
+
 /** The POST body of a new version; the server gives id, createdAt and file names. */
 export interface NewVersion {
   mode: VersionMode;
@@ -322,12 +328,13 @@ export const storyboardDocSchema: z.ZodType<StoryboardDoc> = z
     }
   });
 
-export const storyboardEditSchema: z.ZodType<StoryboardEdit> = z.strictObject({
+export const storyboardSaveSchema: z.ZodType<StoryboardSave> = z.strictObject({
   name: nameSchema,
   settings: settingsSchema,
   scenes: scenesSchema,
   notes: notesSchema,
   approvals: approvalsSchema,
+  knownVersionId: currentVersionSchema.optional(),
 });
 
 /** The POST body of *Restore*: which version becomes the current one. */

@@ -140,6 +140,7 @@ describe('Apply new look', () => {
     expect(step()).toMatch(/^3 Create/);
     expect(calls(api.calls, LOOK).map((call) => call.body)).toEqual([{ versionId: 'v1' }]);
     expect(calls(api.calls, AGENT)).toEqual([]);
+    await user.type(screen.getByRole('textbox', { name: 'Storyboard name' }), 'X');
     await waitFor(() => expect(calls(api.calls, PUT)).toHaveLength(1));
     const edit = calls(api.calls, PUT)[0]?.body as StoryboardEdit;
     expect(edit.notes).toEqual([...PARCEL_NOTES, COPIED]);

@@ -19,7 +19,7 @@ import { useNewLook } from './use-new-look';
 import { useEstimates } from './use-estimates';
 import { useScriptPlace } from './use-script-place';
 import { useUpdateTabs } from './use-update-tabs';
-import { carryMarks, reviewActions } from './workspace-actions';
+import { reviewActions } from './workspace-actions';
 
 export interface StudioWorkspaceProps {
   doc: StoryboardDoc;
@@ -83,7 +83,6 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
     hasUnsaved,
     onKept: (server, versionId) => {
       adopt(server);
-      carryMarks(doc, server, versionId, change);
       setViewedVersionId(versionId);
       if (server.versions.find((version) => version.id === versionId)?.mode === 'update') updateTabs.open(versionId);
       if (stepRef.current === 3) go(4);
@@ -95,7 +94,6 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
     hasUnsaved,
     onKept: (server, versionId) => {
       adopt(server);
-      carryMarks(doc, server, versionId, change);
       setViewedVersionId(versionId);
     },
   });

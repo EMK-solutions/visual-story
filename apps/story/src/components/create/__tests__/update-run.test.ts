@@ -149,7 +149,7 @@ describe('Update storyboard', () => {
     });
   });
 
-  it('opens the Update tab of the kept update, carries the approvals and saves them', async () => {
+  it('opens the Update tab of the kept update, carries the approvals, which are in the next save', async () => {
     const api = app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(keptDoc())) });
     const user = await showPage();
     await startUpdate(user);
@@ -163,6 +163,7 @@ describe('Update storyboard', () => {
     expect(screen.queryByRole('status', { name: 'Progress' })).toBeNull();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^1\.1 /);
     await waitFor(() => expect(tileNames().map((name) => name.endsWith(', approved'))).toEqual([true, true, false, false]));
+    await user.type(screen.getByRole('textbox', { name: 'Storyboard name' }), 'X');
     await waitFor(() => expect(sentTo(api.calls, PUT)).toHaveLength(1));
     const approvals = (sentTo(api.calls, PUT)[0]?.body as StoryboardDoc).approvals;
     expect(approvals.filter((approval) => approval.versionId === 'v2').map((approval) => approval.frameId)).toEqual(['p1', 'p2']);

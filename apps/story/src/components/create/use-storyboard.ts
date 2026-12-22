@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StoryboardDoc, StoryboardEdit } from '@/lib/storyboard-doc';
+import { newestVersionId, withLaterMarks } from '@/lib/storyboard-notes';
 import { createAutosave, editOf, type Autosave, type SaveState } from './autosave';
 import { readStoryboard, saveStoryboard } from './studio-api';
 
@@ -15,7 +16,7 @@ export interface StoryboardState {
   /** After a failed load: load again; after a failed save: send again. */
   retry(): void;
   flush(): Promise<void>;
-  /** Takes a document the server answered (a kept version, a restore): its server fields, under the local edit, as `onSaved` does. Ignored when its `updatedAt` is earlier than the local document's. */
+  /** Takes a document the server answered (a kept version, a restore): its server fields, under the local edit, as `onSaved` does, and the notes and approvals of versions that are new here. Ignored when its `updatedAt` is earlier than the local document's. */
   adopt(server: StoryboardDoc): void;
   /** The autosave holds an edit that is not on the server (waiting, saving, failed, refused). */
   hasUnsaved(): boolean;
@@ -41,7 +42,7 @@ export function useStoryboard(id: string): StoryboardState {
       if (!local || local.id !== server.id) return;
       // A late answer (an autosave sent before a restore or a kept version) never undoes a newer document.
       if (Date.parse(server.updatedAt) < Date.parse(local.updatedAt)) return;
-      commit({ ...server, ...editOf(local) });
+      commit({ ...server, ...editOf(local), ...withLaterMarks(local, server, newestVersionId(local.versions)) });
     },
     [commit],
   );
@@ -97,7 +98,7 @@ export function useStoryboard(id: string): StoryboardState {
       if (!current) return;
       const next = editOf(update(editOf(current)));
       commit({ ...current, ...next });
-      autosaveRef.current?.push(next);
+      autosaveRef.current?.push({ ...next, knownVersionId: newestVersionId(current.versions) });
     },
     [commit],
   );

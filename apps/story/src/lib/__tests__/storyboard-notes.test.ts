@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assembleKeyFrames, fixedInputOf, KEY_FRAMES_FIXTURES, type EarlierNote, type FixedInput, type KeyFramesSheet, type UpdateNote } from '@visual-flow/story-core';
-import { newStoryboard, storyboardEditSchema, type StoryboardApproval, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
+import { MAX_APPROVALS, newStoryboard, storyboardSaveSchema, type StoryboardApproval, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
 import {
   addNote,
   approvalsOf,
@@ -22,6 +22,7 @@ import {
   updateRequestOf,
   withApproval,
   withApprovalsOf,
+  withLaterMarks,
   withNote,
   writeNote,
   type NewNote,
@@ -140,7 +141,7 @@ describe('several notes per place', () => {
   const { name, settings, scenes, approvals } = newStoryboard('parcel-1a2b3c', 'Parcel', NOW);
   /** The notes, once they are known to pass the schema of a save. */
   const valid = (notes: StoryboardNote[]): StoryboardNote[] => {
-    expect(storyboardEditSchema.safeParse({ name, settings, scenes, approvals, notes }).success).toBe(true);
+    expect(storyboardSaveSchema.safeParse({ name, settings, scenes, approvals, notes }).success).toBe(true);
     return notes;
   };
 
@@ -271,7 +272,7 @@ describe('writeNote', () => {
   const note: NewNote = { id: 'n-1', versionId: 'v1', reach: P2, on: { frameId: 'p2', part: { kind: 'element', id: 'parcel' } }, text: 'Green' };
   const base = newStoryboard('sb-write-0001', 'Notes', NOW);
   const isValid = (notes: StoryboardNote[]) =>
-    storyboardEditSchema.safeParse({ name: base.name, settings: base.settings, scenes: base.scenes, approvals: [], notes }).success;
+    storyboardSaveSchema.safeParse({ name: base.name, settings: base.settings, scenes: base.scenes, approvals: [], notes }).success;
 
   it('adds a note, then changes its text and its reach', () => {
     const added = writeNote([], note, NOW);
@@ -326,6 +327,18 @@ describe('approvals', () => {
     expect(withApprovalsOf(local, server, 'v3')).toBe(local);
     const merged = withApprovalsOf(local, server, 'v2');
     expect(withApprovalsOf(merged, server, 'v2')).toBe(merged);
+  });
+
+  it('adds only the marks of versions later than the known one, by number, and no more than fit', () => {
+    const versions = ['v2', 'v9', 'v10'].map((id) => ({ id }) as StoryboardVersion);
+    const page = { notes: [], approvals: [approval('v2', 'p1')] };
+    const stored = { versions, notes: [], approvals: [approval('v2', 'p2'), approval('v9', 'p1'), approval('v10', 'p1')] };
+    expect(withLaterMarks(page, stored, 'v9').approvals).toEqual([approval('v2', 'p1'), approval('v10', 'p1')]);
+    expect(withLaterMarks(page, stored, null).approvals).toHaveLength(4);
+    expect(withLaterMarks(page, stored, 'v10')).toEqual(page);
+    expect(withLaterMarks(page, stored, 'v10').approvals).toBe(page.approvals);
+    const full = { notes: [], approvals: Array.from({ length: MAX_APPROVALS }, (_, index) => approval('v2', `f${index}`)) };
+    expect(withLaterMarks(full, stored, 'v9').approvals).toEqual(full.approvals);
   });
 });
 

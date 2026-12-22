@@ -1,5 +1,5 @@
 import { fixedInputOf, textVersionBase, type EarlierNote, type FixedInput, type FramePartRef, type KeyFramesSheet, type NoteOrigin, type UpdateNote, type UpdateRequest } from '@visual-flow/story-core';
-import { MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
+import { MAX_APPROVALS, MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardDoc, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
 import type { VersionKept } from '@/lib/version-record';
 
 /**
@@ -191,17 +191,38 @@ export function carriedApprovals(
     .map((approval) => ({ versionId, frameId: approval.frameId, at }));
 }
 
-/** The local list plus the server's approvals of `versionId` that it lacks; the same array when none (for `onKept`). */
+/** The local list plus the server's approvals of `versionId` that it lacks; the same array when none. */
 export function withApprovalsOf(local: readonly StoryboardApproval[], server: readonly StoryboardApproval[], versionId: string): StoryboardApproval[] {
   const missing = approvalsOf(server, versionId).filter((approval) => !isApproved(local, versionId, approval.frameId));
   return missing.length === 0 ? (local as StoryboardApproval[]) : [...local, ...missing];
 }
 
-/** The local list plus the server's notes of `versionId` that it lacks; the same array when none (for `onKept`). */
+/** The local list plus the server's notes of `versionId` that it lacks; the same array when none. */
 export function withNotesOf(local: readonly StoryboardNote[], server: readonly StoryboardNote[], versionId: string): StoryboardNote[] {
   const known = new Set(local.map(({ id }) => id));
   const missing = notesOf(server, versionId).filter(({ id }) => !known.has(id));
   return missing.length === 0 ? (local as StoryboardNote[]) : [...local, ...missing];
+}
+
+type Marks = Pick<StoryboardDoc, 'notes' | 'approvals'>;
+
+/** The newest version of a storyboard; null: it has none. */
+export const newestVersionId = (versions: readonly Pick<StoryboardVersion, 'id'>[]): string | null => versions.at(-1)?.id ?? null;
+
+const upTo = <T>(list: T[], limit: number): T[] => (list.length > limit ? list.slice(0, limit) : list);
+
+/**
+ * The marks of a page that knew the versions up to `knownVersionId`, with the stored ones of later versions: a run copies
+ * marks to its version, and a page that did not see it says nothing about them. Marks of a known version stay as the
+ * page has them. As many as fit; the same lists when nothing is added.
+ */
+export function withLaterMarks({ notes, approvals }: Marks, stored: Marks & Pick<StoryboardDoc, 'versions'>, knownVersionId: string | null): Marks {
+  const known = knownVersionId === null ? 0 : Number(knownVersionId.slice(1));
+  const later = stored.versions.filter(({ id }) => Number(id.slice(1)) > known);
+  return {
+    notes: upTo(later.reduce((list, { id }) => withNotesOf(list, stored.notes, id), notes), MAX_NOTES),
+    approvals: upTo(later.reduce((list, { id }) => withApprovalsOf(list, stored.approvals, id), approvals), MAX_APPROVALS),
+  };
 }
 
 /** Where each id of a scope stands in the sheet; an id not in it stands after all that are. */

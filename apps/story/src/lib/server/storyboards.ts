@@ -3,7 +3,7 @@ import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promise
 import path from 'node:path';
 import { validateProject, type Project } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
-import { carriedApprovals } from '@/lib/storyboard-notes';
+import { carriedApprovals, withLaterMarks } from '@/lib/storyboard-notes';
 import {
   MAX_APPROVALS,
   MAX_NOTES,
@@ -14,7 +14,7 @@ import {
   storyboardDocSchema,
   type NewVersion,
   type StoryboardDoc,
-  type StoryboardEdit,
+  type StoryboardSave,
   type StoryboardSummary,
   type StoryboardVersion,
 } from '@/lib/storyboard-doc';
@@ -177,14 +177,16 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
 /**
  * Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. The next
  * document takes the edit's five fields only, so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
+ * With `knownVersionId` the notes and approvals of later versions stay: the page that saves has not seen them.
  */
-export function updateStoryboard(id: string, edit: StoryboardEdit, now: Date = new Date()): Promise<UpdateResult> {
+export function updateStoryboard(id: string, edit: StoryboardSave, now: Date = new Date()): Promise<UpdateResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   return inQueue(id, async (): Promise<UpdateResult> => {
     const doc = await readDoc(id);
     if (!doc) return { kind: 'missing' };
-    const { name, settings, scenes, notes, approvals } = edit;
-    const next: StoryboardDoc = { ...doc, name, settings, scenes, notes, approvals, updatedAt: now.toISOString() };
+    const { name, settings, scenes, notes, approvals, knownVersionId } = edit;
+    const marks = knownVersionId === undefined ? { notes, approvals } : withLaterMarks({ notes, approvals }, doc, knownVersionId);
+    const next: StoryboardDoc = { ...doc, name, settings, scenes, ...marks, updatedAt: now.toISOString() };
     await writeDoc(id, next);
     return { kind: 'ok', value: next };
   });

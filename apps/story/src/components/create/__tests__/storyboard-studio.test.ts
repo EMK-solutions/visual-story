@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newStoryboard } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
-import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { DOC_ID, fakeApi, jsonResponse, savedIn, storedDoc } from './fake-api';
 import { openFrame, pickVersion } from './review-page';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
 
@@ -207,7 +207,7 @@ describe('notes and approvals at step 4', () => {
       [GET]: () => jsonResponse({ doc: parcelDoc() }),
       [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
       [`${GET}/versions/v1`]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
-      [PUT]: (init) => jsonResponse({ doc: { ...parcelDoc(), ...(JSON.parse(String(init?.body)) as object) } }),
+      [PUT]: (init) => jsonResponse({ doc: savedIn(parcelDoc(), init) }),
     });
     const user = userEvent.setup();
     show(DOC_ID, 4);
@@ -231,7 +231,7 @@ describe('notes and approvals at step 4', () => {
       [GET]: () => jsonResponse({ doc: parcelDoc() }),
       [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
       [`${GET}/versions/v1`]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
-      [PUT]: (init) => jsonResponse({ doc: { ...parcelDoc(), ...(JSON.parse(String(init?.body)) as object) } }),
+      [PUT]: (init) => jsonResponse({ doc: savedIn(parcelDoc(), init) }),
     });
     const user = userEvent.setup();
     show(DOC_ID, 4);

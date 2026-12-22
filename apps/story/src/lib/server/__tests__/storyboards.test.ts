@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { beyondSlidesStory, validateProject } from '@visual-flow/story-core';
-import { MAX_APPROVALS, MAX_NOTES, type NewVersion, type StoryboardEdit } from '@/lib/storyboard-doc';
+import { MAX_APPROVALS, MAX_NOTES, type NewVersion, type StoryboardEdit, type StoryboardNote } from '@/lib/storyboard-doc';
 
 type Store = typeof import('../storyboards');
 
@@ -160,6 +160,54 @@ describe('updateStoryboard', () => {
     if (result.kind !== 'ok') throw new Error('not ok');
     expect(result.value.currentVersionId).toBe('v2');
     expect(result.value.versions).toHaveLength(2);
+  });
+
+  describe('from a page that did not see the newest version', () => {
+    const note = (id: string, versionId: string): StoryboardNote => ({ id, scope: 'story', versionId, text: 'Calmer', at: NOW.toISOString() });
+    const approval = (versionId: string, frameId = 'p1') => ({ versionId, frameId, at: NOW.toISOString() });
+    const copies = { notes: [note('n-copy', 'v2')], approvals: [approval('v2')] };
+
+    /** v1 with marks, and v2, which a run made with copies of them; the document as the page has it, from before v2. */
+    async function ran() {
+      const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+      await store.addVersion(doc.id, newVersion(), NOW);
+      const page = edit(doc, { notes: [note('n-1', 'v1')], approvals: [approval('v1')] });
+      await store.updateStoryboard(doc.id, page, NOW);
+      await store.addVersion(doc.id, newVersion({ mode: 'look', basedOn: 'v1' }), NOW, () => copies);
+      return { id: doc.id, page };
+    }
+    const saved = async (id: string, save: Parameters<typeof store.updateStoryboard>[1]) => {
+      const result = await store.updateStoryboard(id, save, LATER);
+      if (result.kind !== 'ok') throw new Error('not ok');
+      expect(await store.readStoryboard(id)).toEqual(result.value);
+      return { notes: result.value.notes.map((one) => one.id), approvals: result.value.approvals.map((one) => `${one.versionId} ${one.frameId}`) };
+    };
+
+    it('keeps the copied notes and approvals of the later version, and what the page changed on the known one', async () => {
+      const { id, page } = await ran();
+      expect(await saved(id, { ...page, approvals: [approval('v1', 'p2')], knownVersionId: 'v1' })).toEqual({ notes: ['n-1', 'n-copy'], approvals: ['v1 p2', 'v2 p1'] });
+    });
+
+    it('keeps those of all versions for a page that knew none', async () => {
+      const { id, page } = await ran();
+      expect(await saved(id, { ...page, notes: [], approvals: [], knownVersionId: null })).toEqual({ notes: ['n-1', 'n-copy'], approvals: ['v1 p1', 'v2 p1'] });
+    });
+
+    it('takes away what the page deleted on a version it knows', async () => {
+      const { id, page } = await ran();
+      expect(await saved(id, { ...page, knownVersionId: 'v2' })).toEqual({ notes: ['n-1'], approvals: ['v1 p1'] });
+    });
+
+    it('has no mark twice when the page sends it too', async () => {
+      const { id, page } = await ran();
+      const both = { notes: [...page.notes, ...copies.notes], approvals: [...page.approvals, ...copies.approvals] };
+      expect(await saved(id, { ...page, ...both, knownVersionId: 'v1' })).toEqual({ notes: ['n-1', 'n-copy'], approvals: ['v1 p1', 'v2 p1'] });
+    });
+
+    it('replaces both lists as they are without the field', async () => {
+      const { id, page } = await ran();
+      expect(await saved(id, page)).toEqual({ notes: ['n-1'], approvals: ['v1 p1'] });
+    });
   });
 });
 

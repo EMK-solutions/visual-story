@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { StoryboardDoc, StoryboardScene } from '@/lib/storyboard-doc';
 import { ESTIMATE, GET, POST, PUT, VERSION, answer, baseRoutes, button, clearPage, current, defer, estimateRoute, failedResponse, posts, scenesAnswer, show, stepButtons, stubPage } from './create-host';
-import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
+import { DOC_ID, fakeApi, jsonResponse, savedIn } from './fake-api';
 import { HALL_SCENE, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, SCENES_ANSWER, SCENES_PROJECT, parcelDoc, scenesVersion } from './parcel-versions';
 
 /** *Create* after a first run: which scenes are ticked, what the run would do, and what is sent (AC-SB-003-8, 9, 10). */
@@ -28,7 +28,7 @@ function open(doc: StoryboardDoc = grownDoc(), over: Parameters<typeof baseRoute
     baseRoutes({
       [GET]: () => jsonResponse({ doc: stored }),
       [PUT]: (init) => {
-        stored = { ...stored, ...(JSON.parse(String(init?.body)) as object) };
+        stored = savedIn(stored, init);
         return jsonResponse({ doc: stored });
       },
       ...over,

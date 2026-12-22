@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import { RUN_LINES_TYPE, type RunLine } from '@/lib/run-lines';
-import { newStoryboard, type StoryboardDoc } from '@/lib/storyboard-doc';
+import { newStoryboard, type StoryboardDoc, type StoryboardSave } from '@/lib/storyboard-doc';
+import { withLaterMarks } from '@/lib/storyboard-notes';
 
 /** A fake `fetch` for component tests: routes keyed '<METHOD> <path>' (no query); unknown ones answer 404 `{ error }`. */
 
@@ -81,4 +82,10 @@ export function storedDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
     currentVersionId: 'v1',
     ...over,
   };
+}
+
+/** The document after a PUT, as the store writes it: the edit, and the marks of versions the page did not know. */
+export function savedIn(doc: StoryboardDoc, init: RequestInit | undefined): StoryboardDoc {
+  const { knownVersionId, ...edit } = JSON.parse(String(init?.body)) as StoryboardSave;
+  return { ...doc, ...edit, ...(knownVersionId === undefined ? {} : withLaterMarks(edit, doc, knownVersionId)) };
 }
