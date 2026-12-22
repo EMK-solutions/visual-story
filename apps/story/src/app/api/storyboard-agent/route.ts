@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { DEFAULT_FONT_ID, FONT_IDS, type ChatMessage } from '@visual-flow/story-core';
 import { guideSettingsField, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
-import { MAX_ROUNDS, answerRounds, chatRoundsFrom, type Built, type Checked, type RoundReport, type Rounds } from '@/lib/server/agent-rounds';
+import { MAX_ROUNDS, answerRounds, chatRoundsFrom, type Built, type Checked, type RetryNote, type RoundReport, type Rounds } from '@/lib/server/agent-rounds';
 import { devOnly } from '@/lib/server/dev-only';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
 import { ModelError, createChat } from '@/lib/server/models';
@@ -21,7 +21,7 @@ import {
   type StoryboardResult,
   type StoryboardRun,
 } from '@/lib/server/storyboard-run';
-import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, stoppedNotApplied, updateMessages, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
+import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, stoppedNotApplied, updateMessages, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
 import { AGENT_MODES, MAX_VERSIONS, STORYBOARD_ID, VERSION_ID, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
 
 /**
@@ -79,6 +79,8 @@ interface RunSpec<T extends StoryboardResult> {
   /** Whose answer schema the provider gets. */
   schema: StoryboardMode;
   check: (answer: string) => Checked<T>;
+  /** The note after a faulty answer; omitted: `retryNote`. */
+  retry?: RetryNote;
   /** Null: nothing is kept (no storyboard). */
   keep: Keeper<T> | null;
   /** The last answer ends the run with nothing kept, even when an earlier round built (an update that changed nothing and said why for every note). */
@@ -186,7 +188,7 @@ async function respond<T extends StoryboardResult>(spec: RunSpec<T>, rounds: Fin
 function checkAnswers<T extends StoryboardResult>(spec: RunSpec<T>, answers: readonly string[], source: string) {
   let rounds: Finished<T>;
   try {
-    rounds = answerRounds(answers, spec.check);
+    rounds = answerRounds(answers, spec.check, { retry: spec.retry });
   } catch {
     return fail('The storyboard could not be made.', 500);
   }
@@ -202,7 +204,7 @@ async function askModel<T extends StoryboardResult>(spec: RunSpec<T>) {
   let report: ReturnType<typeof modelReport>;
   try {
     const { chat, usage } = createChat(choice, ANSWER_SCHEMAS[spec.schema]);
-    rounds = await chatRoundsFrom(chat, spec.messages, spec.check);
+    rounds = await chatRoundsFrom(chat, spec.messages, spec.check, { retry: spec.retry });
     report = modelReport(choice, usage, started);
   } catch (error) {
     if (error instanceof ModelError) return modelErrorResponse(error, choice);
@@ -271,6 +273,7 @@ async function runUpdate(data: Body, storyboardId: string, basedOn: string) {
     messages: updateMessages(plan, prompt),
     schema: 'key-frames',
     check: (answer) => checkUpdateAnswer(plan, answer),
+    retry: updateRetryNote,
     keep: { storyboardId, version: (built, attempts, call, at) => newUpdateVersionOf({ plan, prompt, built, attempts, ...call, at }) },
     isStop: (answer) => stoppedNotApplied(plan, answer) !== null,
     // Nothing built: the notes with their reasons when the last answer changed nothing and said why for every note.

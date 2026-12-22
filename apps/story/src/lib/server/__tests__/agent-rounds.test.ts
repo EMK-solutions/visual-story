@@ -112,3 +112,25 @@ describe('answerRounds', () => {
     expect(rounds.built).toEqual({ value: 'clean value', round: 2, answer: 'clean' });
   });
 });
+
+describe('the retry note of a caller', () => {
+  const retry = (faults: readonly string[]): string => `Again: ${faults.join(', ')}`;
+
+  it('stands in the second and third request of a chat', async () => {
+    const chat = chatOf('first', 'second', 'third');
+    await chatRoundsFrom(chat, [{ role: 'user', content: 'U' }], check, { retry });
+    expect(chat.mock.calls[1]?.[0].at(-1)).toEqual({ role: 'user', content: 'Again: fault of first' });
+    expect(chat.mock.calls[2]?.[0].at(-1)).toEqual({ role: 'user', content: 'Again: fault of second' });
+  });
+
+  it('is the next note of answers not done', () => {
+    expect(answerRounds(['first'], check, { retry }).next).toBe('Again: fault of first');
+  });
+
+  it('is retryNote when undefined', async () => {
+    const chat = chatOf('first', 'clean');
+    await chatRoundsFrom(chat, [{ role: 'user', content: 'U' }], check, { retry: undefined });
+    expect(chat.mock.calls[1]?.[0].at(-1)).toEqual({ role: 'user', content: retryNote(['fault of first']) });
+    expect(answerRounds(['first'], check, { retry: undefined }).next).toBe(retryNote(['fault of first']));
+  });
+});

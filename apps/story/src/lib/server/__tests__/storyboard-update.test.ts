@@ -3,7 +3,7 @@ import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '@visual-flow/sto
 import { newStoryboard, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { addNote, noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { runFromDoc, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
-import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, stoppedNotApplied, updateMessages, updatePromptRecord, updateText, type UpdatePlan } from '../storyboard-update';
+import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, stoppedNotApplied, updateMessages, updatePromptRecord, updateRetryNote, updateText, type UpdatePlan } from '../storyboard-update';
 
 type Json = Record<string, unknown>;
 
@@ -315,5 +315,20 @@ describe('newUpdateVersionOf', () => {
       at: NOW.toISOString(),
     });
     expect(version.update).toEqual({ notes: plan.notes, fixed: plan.fixed, notApplied: [], toCheck: ['n-parcel'] });
+  });
+});
+
+describe('updateRetryNote', () => {
+  it('lists the faults and asks for all changes again, not for the whole storyboard', () => {
+    expect(updateRetryNote(['Fault one.', 'Fault two.'])).toBe(
+      [
+        '## Faults of your last answer',
+        '',
+        'Fault one.',
+        'Fault two.',
+        '',
+        'Nothing of your last answer was taken over. Fix the faults and send all your changes to the storyboard you are updating again, also those without a fault: the new and changed entries only, each complete, "remove" when something goes, and "notApplied". A fault can name an entry you did not send: then change what causes it, or send that entry too. Answer with the JSON object, nothing else.',
+      ].join('\n'),
+    );
   });
 });

@@ -120,6 +120,12 @@ export function updateMessages(plan: UpdatePlan, prompt: StoryboardPrompt): Chat
   ];
 }
 
+const RETRY_LINE =
+  'Nothing of your last answer was taken over. Fix the faults and send all your changes to the storyboard you are updating again, also those without a fault: the new and changed entries only, each complete, "remove" when something goes, and "notApplied". A fault can name an entry you did not send: then change what causes it, or send that entry too. Answer with the JSON object, nothing else.';
+
+/** The user turn after an update answer with faults. The server keeps no state: every answer is checked against the base, so all changes are asked for again. */
+export const updateRetryNote = (faults: readonly string[]): string => `## Faults of your last answer\n\n${faults.join('\n')}\n\n${RETRY_LINE}`;
+
 /** The prompt as the model read it, the two turns after the script request written into `user`. */
 export function updatePromptRecord(plan: UpdatePlan, prompt: StoryboardPrompt): PromptRecord {
   const user = `${prompt.user}\n\n--- assistant: the answer of ${plan.basedOn} ---\n${plan.base.answerText}\n\n--- user ---\n${updateText(plan)}`;

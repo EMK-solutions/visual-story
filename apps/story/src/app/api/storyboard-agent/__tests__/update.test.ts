@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, type ChatMessage } from '@visual-flow/story-core';
-import { retryNote } from '@/lib/server/agent-fields';
+import { updateRetryNote } from '@/lib/server/storyboard-update';
 import { MAX_VERSIONS, newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { GET, POST } from '../route';
@@ -227,8 +227,17 @@ describe('POST /api/storyboard-agent, mode update', () => {
     const second = mocks.chat.mock.calls[1]?.[0] as ChatMessage[];
     expect(second).toHaveLength(6);
     expect(second[4]).toEqual({ role: 'assistant', content: GREEN });
-    expect(second[5]?.content).toBe(retryNote((data.attempts as Array<{ faults: string[] }>)[0]?.faults ?? []));
+    expect(second[5]?.content).toBe(updateRetryNote((data.attempts as Array<{ faults: string[] }>)[0]?.faults ?? []));
     expect(store.addVersion).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives an agent the same note after a faulty answer', async () => {
+    const { status, data } = await json(answers(GREEN));
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ ok: false, done: false, saved: null });
+    const { faults } = (data.attempts as Array<{ faults: string[] }>)[0] ?? { faults: [] };
+    expect(faults.length).toBeGreaterThan(0);
+    expect(data.next).toBe(updateRetryNote(faults));
   });
 
   it('gives the prompt and the update text without a model call', async () => {

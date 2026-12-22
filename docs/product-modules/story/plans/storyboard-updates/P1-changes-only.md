@@ -222,7 +222,7 @@ The server keeps no state: each round merges into `plan.base`.
 - Acceptance: tests, typecheck and lint of story-core pass, and `pnpm --filter @visual-flow/story test`. Read the request of the fixture once as a whole: nothing asks for the whole storyboard, and nothing says to return a fixed frame
 - Parallel: no
 
-### [ ] P1.3 The retry asks for all changes again
+### [x] P1.3 The retry asks for all changes again
 
 - Files:
   - `apps/story/src/lib/server/agent-rounds.ts` (change): `RetryNote`, `RoundOptions`, the last argument of `chatRoundsFrom` and `answerRounds`
