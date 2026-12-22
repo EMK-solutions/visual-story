@@ -1,8 +1,27 @@
 import { describe, expect, it, vi } from 'vitest';
 import { inventedProject } from '../../__tests__/invented-project';
 import { judgeStills } from '../../judge-stills';
-import { askJudge, judgePrompt, parseJudgeAnswer } from '../judge';
-import { ModelError } from '../models/types';
+import { askJudge, judgePrompt, parseJudgeAnswer, visionFor } from '../judge';
+import { emptyUsage, ModelError } from '../models/types';
+
+const anthropicCreate = vi.hoisted(() => vi.fn());
+const openAiCreate = vi.hoisted(() => vi.fn());
+
+vi.mock('@anthropic-ai/sdk', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@anthropic-ai/sdk')>();
+  class FakeAnthropic {
+    messages = { create: anthropicCreate };
+  }
+  return { default: Object.assign(FakeAnthropic, actual.default) };
+});
+
+vi.mock('openai', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('openai')>();
+  class FakeOpenAI {
+    responses = { create: openAiCreate };
+  }
+  return { default: Object.assign(FakeOpenAI, actual.default) };
+});
 
 const GOOD = { verdict: 'fix', summary: 'Too empty.', issues: [{ still: 'key 2', point: 1, severity: 'major', note: 'Big hole at the bottom.' }] };
 const issue = (point: number) => ({ still: 'key 1', point, severity: 'minor', note: 'x' });
@@ -80,5 +99,25 @@ describe('askJudge', () => {
     await expect(askJudge(vision, 'prompt', images)).rejects.toMatchObject({ kind: 'bad-reply' });
     expect(vision).toHaveBeenCalledTimes(2);
     expect(new ModelError('bad-reply', 'x')).toBeInstanceOf(Error);
+  });
+});
+
+describe('visionFor', () => {
+  it('counts what Claude read from the cache as part of the input', async () => {
+    anthropicCreate.mockResolvedValue({
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: 'ok' }],
+      usage: { input_tokens: 100, output_tokens: 20, cache_creation_input_tokens: 50, cache_read_input_tokens: 400 },
+    });
+    const usage = emptyUsage();
+    await visionFor({ provider: 'anthropic', model: 'claude-opus-5-5' }, usage)('prompt', []);
+    expect(usage).toEqual({ calls: 1, inputTokens: 550, outputTokens: 20, cachedInputTokens: 400 });
+  });
+
+  it('takes the OpenAI input as it is, the cached part included', async () => {
+    openAiCreate.mockResolvedValue({ output_text: 'ok', usage: { input_tokens: 80, output_tokens: 10, input_tokens_details: { cached_tokens: 30 } } });
+    const usage = emptyUsage();
+    await visionFor({ provider: 'openai', model: 'gpt-6.2-sol' }, usage)('prompt', []);
+    expect(usage).toEqual({ calls: 1, inputTokens: 80, outputTokens: 10, cachedInputTokens: 30 });
   });
 });

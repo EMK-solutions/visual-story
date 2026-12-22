@@ -16,9 +16,10 @@ export interface ModelChoice {
 /** Token counts summed over every call of one agent request (retries included). */
 export interface ModelUsage {
   calls: number;
+  /** All input, cached or not. */
   inputTokens: number;
   outputTokens: number;
-  /** Input tokens served from a prompt cache, when the provider reports them. */
+  /** The part of `inputTokens` served from a prompt cache, when the provider reports it. */
   cachedInputTokens: number;
 }
 

@@ -104,10 +104,12 @@ function anthropicVision(model: string, usage: ModelUsage): VisionFn {
         content.push({ type: 'text', text: `Still: ${image.label}` }, { type: 'image', source: { type: 'base64', media_type: PNG, data: image.pngBase64 } });
       }
       const response = await client.messages.create({ model, max_tokens: MAX_TOKENS, messages: [{ role: 'user', content }] });
+      const cachedInputTokens = response.usage.cache_read_input_tokens ?? 0;
       addUsage(usage, {
-        inputTokens: response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0),
+        // Anthropic's `input_tokens` leaves out both what it wrote to the cache and what it read from it.
+        inputTokens: response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0) + cachedInputTokens,
         outputTokens: response.usage.output_tokens,
-        cachedInputTokens: response.usage.cache_read_input_tokens ?? 0,
+        cachedInputTokens,
       });
       if (response.stop_reason === 'refusal') throw new ModelError('refused', 'Claude declined this request.');
       const text = response.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('');

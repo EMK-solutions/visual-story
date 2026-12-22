@@ -51,10 +51,12 @@ export const anthropicChat: ChatFactory = ({ model, schema, usage }) => {
           ...(effort() ? { effort: effort() } : {}),
         },
       });
+      const cachedInputTokens = response.usage.cache_read_input_tokens ?? 0;
       addUsage(usage, {
-        inputTokens: response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0),
+        // Anthropic's `input_tokens` leaves out both what it wrote to the cache and what it read from it.
+        inputTokens: response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0) + cachedInputTokens,
         outputTokens: response.usage.output_tokens,
-        cachedInputTokens: response.usage.cache_read_input_tokens ?? 0,
+        cachedInputTokens,
       });
       if (response.stop_reason === 'refusal') throw new ModelError('refused', 'Claude declined this request.');
       const text = response.content
