@@ -1,6 +1,6 @@
 # Storyboard updates that send only what changed (SU): master plan
 
-Plan folder: `docs/product-modules/story/plans/storyboard-updates/` (this file becomes `master-plan.md`)
+Plan folder: `docs/product-modules/story/plans/storyboard-updates/` (this file is `master-plan.md`)
 Status: in progress
 Auto-merge: automatically (user, 2026-12-22): the one pull request merges at the end, after syncing `origin/dev`, `pnpm check` and green CI
 

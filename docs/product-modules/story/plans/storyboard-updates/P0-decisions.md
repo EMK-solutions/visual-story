@@ -24,7 +24,7 @@ No code. Criteria keep the style of the tables they join (id, criterion, check, 
 - Acceptance: links resolve; ADR numbers in the index are right
 - Parallel: no
 
-### [ ] P0.2 Criteria and roadmap
+### [x] P0.2 Criteria and roadmap
 
 - Files:
   - `docs/product-modules/story/storyboard-studio.md` (change), US-SB-005, new criteria after AC-SB-005-4: an update answers with the changed entries only and the kept version is the whole storyboard (P1); earlier notes that were applied go along with a new update, those of an abandoned branch do not (P2). US-SB-003 and US-SB-005: while the model works, the page shows each finished answer, the correction under way and the time (P3). US-SB-005 becomes `InProgress`; correct prose that says an update returns the whole storyboard

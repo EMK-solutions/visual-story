@@ -206,7 +206,7 @@ Doc: [Storyboard studio](./storyboard-studio.md). Decision: [ADR-010](../../tech
 
 ### Storyboard studio, later
 
-Not planned yet. All `ToDo`.
+All `ToDo` and not planned yet, except *Updates that send only what changed*, which is `InProgress`.
 
 | Topic | What it adds | Notes |
 |---|---|---|
@@ -216,7 +216,9 @@ Not planned yet. All `ToDo`.
 | **Directions** | Two or three looks, one hero frame each, before the storyboard ([ADR-010](../../technical-architecture/adr-010-key-frames-first.md) option C) | When the look is the open question |
 | **Variants of a frame or scene** | Two or three alternatives to choose from instead of one update | |
 | **Direct edits** | Small changes on a frame without the model: a word, an icon, a colour, a key visual swapped | Overlaps the fine-tuning topics of [From script to draft](#left-for-the-fine-tuning-plan). The selection of the [review page](./storyboard-review.md) will carry them |
-| **Updates that send only what changed** | The model answers an update with the changed frames and elements instead of the whole storyboard, and code merges them into the base answer | Meant to make updates cheaper and quicker: the update of a seven-frame story took 195 s and USD 0.33 on 2026-12-21. A separate plan (product owner, 2026-12-22), which also tests AC-SR-003-4 of the [review page](./storyboard-review.md) |
+| **Updates that send only what changed** | The model answers an update with the changed frames and elements instead of the whole storyboard, and code merges them into the base answer | Meant to make updates cheaper and quicker: the update of a seven-frame story took 195 s and USD 0.33 on 2026-12-21. `InProgress`: [plan](./plans/storyboard-updates/master-plan.md) (product owner, 2026-12-22). It also sends earlier notes along, shows progress, and tests AC-SR-003-4 of the [review page](./storyboard-review.md) |
+| **Long storyboards do not fit one answer** | Create a storyboard that is longer than one answer of the model can hold | One answer may have 16,000 tokens. 13 segments took 9,759, so creating a storyboard should stop fitting somewhere above 20 segments |
+| **Copy notes that were not applied** | Notes an update did not apply are copied to the new version, so the author need not write them again | A new update version starts with no notes |
 | **A text that changes its number** | An update can number the texts of a card or a heading anew. The comparison then finds no match: a note on it gets no *Check*, and an unchanged fixed frame can be refused, which costs a paid resend | `matchKey` in `key-frames/compare.ts`; found in the review of SR P1 (findings 4 and N2), older than that plan |
 | **Brand kit** | Own colours, logo and fonts; an approved key-visual sheet reused in later stories | Themes become editable here |
 | **Voice in the studio** | Choose a voice, hear the script, use its times | Today in the Script lab |
