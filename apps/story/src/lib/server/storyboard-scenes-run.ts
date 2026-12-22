@@ -20,7 +20,7 @@ import {
 import type { PromptRecord } from '@/lib/generation-input';
 import type { NewVersion, StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { approvalsOf, storyNotesOf } from '@/lib/storyboard-notes';
-import { lookOfVersion, themeFor } from '@/lib/version-look';
+import { lookOfVersion } from '@/lib/version-look';
 import { sceneStats } from '@/lib/storyboard-scenes';
 import { fitsSegments, versionKeptSchema, type VersionKept, type VersionScene } from '@/lib/version-record';
 import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
@@ -29,7 +29,7 @@ import { isKnownIcon } from './icons';
 import { checkKeyFramesValue } from './key-frames-story';
 import { leftOutOf, newVersionOf, runFromDoc, storySizeError, titledScenes, wordsToMake, type NewVersionArgs, type RunSettings, type StoryboardPrompt, type StoryboardRun, type WordsToMake } from './storyboard-run';
 import type { ScenesResult } from './storyboard-scenes-check';
-import { baseSide, segmentsOf, STORY_ID } from './storyboard-update';
+import { baseSide, segmentsOf, settingsOn, STORY_ID } from './storyboard-update';
 
 /**
  * Key frames for chosen scenes (SS P5, ADR-014): the scenes the author ticked are made from the script, those with
@@ -114,15 +114,11 @@ const runSceneOf = ({ scene, isKept }: StoryScene): RunScene =>
 
 /** The settings' run for this story, in the theme that leaves the kept key frames their colours. */
 function runOfStory(doc: StoryboardDoc, settings: RunSettings, { version, side }: ReadBase, story: readonly StoryScene[]): StoryboardRun {
-  const theme = themeFor(doc.settings, lookOfVersion(version, side.project));
-  const { theme: _theme, ...guide } = settings.guide;
   return {
     mode: 'key-frames',
     segments: story.flatMap(({ words }) => words),
     scenes: story.map(({ scene: { title, shows, first, last } }) => ({ title, description: shows, first, last })),
-    ...settings,
-    guide: theme === null ? guide : { ...guide, theme },
-    theme,
+    ...settingsOn(settings, doc.settings, lookOfVersion(version, side.project)),
   };
 }
 

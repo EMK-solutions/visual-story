@@ -3,7 +3,7 @@ import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, mergeUpdateAnswer } fro
 import { newStoryboard, newVersionSchema, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type NewVersion, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { addNote, noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { runSettings, storyboardPrompt, type RunSettings, type StoryboardPrompt } from '../storyboard-run';
-import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, stoppedNotApplied, updateMessages, updatePromptRecord, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '../storyboard-update';
+import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, settingsOn, stoppedNotApplied, updateMessages, updatePromptRecord, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '../storyboard-update';
 
 type Json = Record<string, unknown>;
 
@@ -160,6 +160,37 @@ describe('planUpdate', () => {
     const doc = parcelDoc();
     const noted = { ...doc, notes: withNote(doc.notes, 'v1', { scope: 'frame', target: 'p1' }, 'Smaller', NOW) };
     expect(planUpdate(noted, settingsOf(noted), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Key frame "p1" is approved and has a note: remove one of the two.' });
+  });
+});
+
+describe('the colours of an update', () => {
+  const drawnIn = (preset: string): StoryboardVersion => versionOf({ input: { ...versionOf().input, guide: { core: 'c', version: 'g', params: [{ name: 'theme', preset }], notes: [] } } });
+  const withTheme = (themeId: StoryboardDoc['settings']['themeId']): StoryboardDoc => {
+    const doc = parcelDoc();
+    return { ...doc, settings: { ...doc.settings, themeId } };
+  };
+
+  it('are those of the preset the base is drawn in, when the model chooses', () => {
+    expect(planOf(withTheme(THEME_CHOICE_MODEL), { ...BASE, version: drawnIn('ocean') }).run).toMatchObject({ theme: 'ocean', guide: { theme: 'ocean' } });
+  });
+
+  it("are the model's own on a base in the model's colours", () => {
+    const { run } = planOf(withTheme(THEME_CHOICE_MODEL));
+    expect(run.theme).toBeNull();
+    expect('theme' in run.guide).toBe(false);
+  });
+
+  it('are the chosen preset, whatever the base is drawn in', () => {
+    expect(planOf(withTheme('forest'), { ...BASE, version: drawnIn('ocean') }).run).toMatchObject({ theme: 'forest', guide: { theme: 'forest' } });
+  });
+
+  it('never change the inputs', () => {
+    const settings = settingsOf(withTheme('forest'));
+    const before = structuredClone(settings);
+    const look = { theme: 'ocean', font: 'inter' } as const;
+    expect(settingsOn(settings, { themeId: THEME_CHOICE_MODEL }, look)).toEqual({ ...before, theme: 'ocean', guide: { ...before.guide, theme: 'ocean' } });
+    expect(settings).toEqual(before);
+    expect(look).toEqual({ theme: 'ocean', font: 'inter' });
   });
 });
 

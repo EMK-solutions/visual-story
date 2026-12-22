@@ -26,8 +26,9 @@ import {
   type UpdateRequest,
 } from '@visual-flow/story-core';
 import type { PromptRecord } from '@/lib/generation-input';
-import { MAX_UPDATE_ITEMS, type NewVersion, type StoryboardDoc, type StoryboardNote, type StoryboardVersion, type VersionNotApplied } from '@/lib/storyboard-doc';
+import { MAX_UPDATE_ITEMS, type NewVersion, type StoryboardDoc, type StoryboardNote, type StoryboardSettings, type StoryboardVersion, type VersionNotApplied } from '@/lib/storyboard-doc';
 import { earlierNotes, leavesNoFrameFree, updateRequestOf } from '@/lib/storyboard-notes';
+import { lookOfVersion, themeFor, type VersionLook } from '@/lib/version-look';
 import type { VersionScene } from '@/lib/version-record';
 import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
 import type { Built, Checked } from './agent-rounds';
@@ -94,6 +95,13 @@ export function baseScenes(doc: StoryboardDoc, version: StoryboardVersion, proje
   return scenes.map((scene) => ({ ...scene, sceneId: idOf.get(scene) ?? null }));
 }
 
+/** The settings of a run on a stored storyboard: when the model chooses the colours, in the theme its key frames are drawn in. */
+export function settingsOn(settings: RunSettings, chosen: Pick<StoryboardSettings, 'themeId'>, look: VersionLook): RunSettings {
+  const theme = themeFor(chosen, look);
+  const { theme: _theme, ...guide } = settings.guide;
+  return { ...settings, theme, guide: theme === null ? guide : { ...guide, theme } };
+}
+
 /** The author's scenes as the request and the checks name them. */
 const sceneNotesOf = (scenes: readonly VersionScene[]): SceneNote[] => scenes.map(({ title, shows, first, last }) => ({ title, description: shows, first, last }));
 
@@ -128,7 +136,7 @@ export function planUpdate(
   if (leavesNoFrameFree(fixed, side.sheet)) return refuse(400, NOTHING_FREE);
   const earlier = earlierNotes(doc.versions, basedOn, side.sheet, { request, fixed });
   const sent = earlier.length > 0 ? { ...request, earlier } : request;
-  const run: StoryboardRun = { mode: 'key-frames', segments, scenes: sceneNotesOf(scenes), ...settings };
+  const run: StoryboardRun = { mode: 'key-frames', segments, scenes: sceneNotesOf(scenes), ...settingsOn(settings, doc.settings, lookOfVersion(base.version, side.project)) };
   return { ok: true, plan: { run, scenes, basedOn, base: side, notes, request: sent, fixed } };
 }
 

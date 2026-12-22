@@ -359,7 +359,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 - Commit: `feat(story): copied notes stay, scene states in create (SS P6.0)`
 - Parallel: no
 
-### [ ] P6.0b An update keeps the colours of its storyboard
+### [x] P6.0b An update keeps the colours of its storyboard
 
 - Files: `lib/server/storyboard-update.ts` (`settingsOn`, used by `planUpdate` with `lookOfVersion(base.version, side.project)`), `lib/server/storyboard-scenes-run.ts` (`runOfStory` uses it)
 - Tests, `lib/server/__tests__/storyboard-update.test.ts`:
