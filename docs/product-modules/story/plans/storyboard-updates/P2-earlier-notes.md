@@ -47,7 +47,7 @@ In this order:
 2. **Order.** Oldest version first; within one update by `at`, equal times in stored order.
 3. **Outcome** `applied` or `partly` only.
 4. **Reach.** Some key frame that the note reaches (see the facts above) is not in `sent.fixed.frames`.
-5. **Repeats.** A note goes out when a later one of the list, or a new note in `sent.request.notes`, has the same scope, target, part (`on.part`: kind and id) and trimmed text. `on.frameId` does not count.
+5. **Repeats.** A note goes out when a later one of the list, or a new note in `sent.request.notes`, has the same scope, target, part (`on.part`: kind and id, a text without its `--text-<n>`) and trimmed text. `on.frameId` does not count.
 6. The **last 20** of what is left.
 
 | Case | Decision | Why |
@@ -77,7 +77,7 @@ The section stands between the notes and *Fixed*, with an empty line before and 
 Notes of the author:
 - N1 · key frame "p4" (2.2 "…"): …
 
-Earlier notes of the author, oldest first. They are already carried out in your answer above: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".
+Earlier notes of the author, oldest first. They are already carried out in the storyboard you are updating: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".
 - key frame "p3" (2.1 "To the door"): Show a truck instead of the house.
 - scene 2 "On the road" (key frames 2.1, 2.2); carried out only in part, leave the rest as it is: Larger numbers.
 - key frame "p3" (2.1 "To the door"), on element "house"; that part is no longer there: Remove this.
@@ -87,6 +87,7 @@ Fixed: …
 
 - The place is written by `notePlace` as for new notes, with the labels of the base storyboard. `notePlace`, `reachPlace` and the two type guards take a note without a handle (`Omit<UpdateNote, 'handle'>`).
 - After the place, in this order: `; that part is no longer there`, `; carried out only in part, leave the rest as it is`. Then `: ` and the text through `oneLine`.
+- A part is there when some part of the key frame has the same kind and the same words for the model (`partInAnswer`), not the same id: the engine can number the wordings of a header text differently in each version (`title--text-2`, `title--text-3`, `title`).
 - `on` whose key frame is not in the sheet: the place is written without `on`.
 - `HOW_TO`, `PART_LINE` and `EXAMPLE_LINE` still look at the new notes only: they say how to carry a note out.
 - The model's reason for a partly applied note is not sent: it names frames and approvals of an older version.
@@ -161,6 +162,7 @@ It stands directly under the list of notes, before "May change: …". The button
 
 - **The opening line** says "Carry out each note below", and the earlier notes are below too. Their section therefore says that nothing is to be done for them. The line itself stays, so that a request without earlier notes does not change.
 - **A frame id used again**: when an update removes `p3` and a later one makes a new `p3`, an old note on `p3` goes along with the wrong frame. The request tells the model to give new frames new ids; not handled.
+- **Numbered parts that look like wordings**: a repeat is found by the id without `--text-<n>`. A frame shows one wording of a text, but a panel's own children `card--text-2` and `card--text-3` count as one part too. The same words on both in the same frame are then sent once, for the later note. Accepted.
 - **An author who changed their mind without a note** (by *Restore*) is covered: the notes of the version left behind are not in the chain.
 - **A stored version laid out by an older engine**: the page reads the sheet from the stored project, the server assembles it again. The lines about the frames already have this difference; the earlier notes add none, because whether a part is still there does not decide what is sent.
 
@@ -169,3 +171,11 @@ It stands directly under the list of notes, before "May change: …". The button
 None in the steps. Design 7 leaves open what these three rules settle: a note marked *Check* is not sent, a repeated note is sent once, and a note whose part is gone is still sent.
 
 ## Review
+
+### Round 1 (2026-12-22)
+
+| Finding | What was done |
+|---|---|
+| **B1, blocking.** An earlier note on a header text whose words change (`title--text-2`) said "that part is no longer there" when a later version numbered the wording differently or went back to `title` | The part is looked for by its kind and its words for the model, not by its stored id. Tests: back to `title`, renumbered to `title--text-3`, really gone. Fixed in this commit |
+| **N1.** The same note on `title--text-2` and later on `title--text-3` was not seen as a repeat | Text parts are compared without `--text-<n>` (`textVersionBase`). The side effect is named under Risks. Fixed in this commit |
+| **N2.** "Fixed: …" and the line of the earlier notes said "in your answer above". In a correction the nearest answer is the faulty one (as B1 of P1) | Both name "the storyboard you are updating". The opening sentence stays: it says which storyboard that is. Fixed in this commit |

@@ -101,7 +101,7 @@ describe('keyFramesUpdateRequest', () => {
         '- N1 · key frame "p3" (2.1 "To the door"): Show a truck instead of the house.',
         '- N2 · key visual "parcel" (The parcel, element "parcel", in key frames 1.2, 2.1, 2.2): Make the parcel green.',
         '',
-        'Fixed: these must look exactly as in your answer above. Leave them out of your answer, unless a line below says to send one.',
+        'Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.',
         '- Key frames: p1 (1.1, approved), p2 (1.2, approved). Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.',
         TAKES_OVER_LINE,
         '- Key visuals: warehouse. Same id, name, role and element, and the element looks the same.',
@@ -117,7 +117,7 @@ describe('keyFramesUpdateRequest', () => {
     const request = requestOf([note('N1', 'story', undefined, '  Calmer,\n  please. '), note('N2', 'scene', 'delivery', 'Faster.'), note('N3', 'key-visual', 'warehouse'), note('N4', 'key-visual', 'parcel')]);
     const text = keyFramesUpdateRequest(BASE, request, fixedInputOf(SHEET, request));
     expect(text).toContain('- N1 · the whole story: Calmer, please.\n- N2 · scene 2 "On the road" (key frames 2.1, 2.2): Faster.\n');
-    expect(text).toContain('Fixed: these must look exactly as in your answer above. Leave them out of your answer, unless a line below says to send one.\n- Key frames: none.\n- Key visuals: none.\n- Your own icons');
+    expect(text).toContain('Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.\n- Key frames: none.\n- Key visuals: none.\n- Your own icons');
     expect(text).not.toContain(TAKES_OVER_LINE);
   });
 
@@ -362,7 +362,7 @@ describe('notes with where they were written', () => {
     expect(`${head}\n\nFixed: ${tail}`).toBe(without);
     const lines = (section ?? '').split('\n');
     expect(lines[0]).toBe(
-      'oldest first. They are already carried out in your answer above: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".',
+      'oldest first. They are already carried out in the storyboard you are updating: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".',
     );
     const frame = 'key frame "k2" (1.2 "The brief")';
     expect(lines.slice(1, 8)).toEqual([
@@ -377,6 +377,33 @@ describe('notes with where they were written', () => {
     expect(lines[8]).toMatch(/^- building block "template:step" \(template "step", copies [^;]+; in key frames [^)]+\): Block\.$/);
     expect(lines[9]).toMatch(/^- key visual "brief-step" \(The brief step, element "brief", in key frames [^)]+\): Visual\.$/);
     expect(lines.slice(10)).toEqual(['- the whole story: Calmer, please.']);
+  });
+
+  it('finds the text of an earlier note though the engine numbers its words differently now', () => {
+    const PARCEL_TITLE: FramePartRef = { kind: 'element', id: 'title--text-2' };
+    const withHeader = (over: Record<string, Json>, header = 'title'): KeyFramesSide => {
+      const snapshots = (parcel.answer.snapshots as Json[]).map((snapshot) => {
+        const texts = over[snapshot.id as string];
+        return texts === undefined ? snapshot : { ...snapshot, contents: { header: { ids: [header] }, ...(snapshot.contents as Json) }, ...texts };
+      });
+      const claim = { id: 'claim', content: { kind: 'text', text: 'At the door', style: 'title', align: 'center' } };
+      return sideOf({ ...parcel.answer, elements: [...(parcel.answer.elements as Json[]), ...(header === 'claim' ? [claim] : [])], snapshots });
+    };
+    const titlesIn = (side: KeyFramesSide): string[] =>
+      Object.keys(side.project.story.snapshots.find(({ id }) => id === 'p3')?.states ?? {}).filter((id) => /^(title|claim)/.test(id));
+    const lineOf = (side: KeyFramesSide): string | undefined => {
+      const earlier: EarlierNote[] = [{ scope: 'frame', target: 'p3', on: { frameId: 'p3', part: PARCEL_TITLE }, text: 'Shorter.', partly: false }];
+      const request = { ...requestOf([note('N1', 'story')]), earlier };
+      return keyFramesUpdateRequest(side, request, fixedInputOf(side.sheet, request)).split('\n').find((line) => line.endsWith(': Shorter.'));
+    };
+    const own = { texts: { title: 'At the door' } };
+    const plain = withHeader({ p3: {} });
+    const renumbered = withHeader({ p2: { texts: { title: 'On the shelf' } }, p3: own });
+    const gone = withHeader({ p3: {} }, 'claim');
+    expect([withHeader({ p3: own }), plain, renumbered, gone].map(titlesIn)).toEqual([['title--text-2'], ['title'], ['title--text-3'], ['claim']]);
+    const there = '- key frame "p3" (2.1 "To the door"), on element "title": Shorter.';
+    expect([lineOf(plain), lineOf(renumbered)]).toEqual([there, there]);
+    expect(lineOf(gone)).toBe('- key frame "p3" (2.1 "To the door"), on element "title"; that part is no longer there: Shorter.');
   });
 
   it('writes the same request with an empty list of earlier notes, and fixes the same with and without them', () => {

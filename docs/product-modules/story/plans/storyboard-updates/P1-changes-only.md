@@ -82,7 +82,7 @@ Whole request for the fixture `KEY_FRAMES_UPDATE_FIXTURE`; ★ marks new or chan
   Notes of the author:
   - N1 · … (unchanged)
 
-★ Fixed: these must look exactly as in your answer above. Leave them out of your answer, unless a line below says to send one.
+★ Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.
   - Key frames: p1 (1.1, approved), p2 (1.2, approved). … (unchanged)
 ★ - A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents". Send it too when its hint no longer fits the key frame before it.
   - Key visuals: … (unchanged)

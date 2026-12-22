@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { frameLabels, type CompareOptions, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
-import { frameParts, partInAnswer, partPath, type FramePartRef, type NoteOrigin } from './parts';
+import { frameParts, partInAnswer, partPath, type FramePart, type FramePartRef, type NoteOrigin } from './parts';
 import { partIsSame } from './part-change';
 import type { KeyFramesSheet } from './sheet';
 
@@ -176,7 +176,14 @@ function notePlace(base: KeyFramesSide, note: PlacedNote, labels: ReadonlyMap<st
 }
 
 const EARLIER_LINE =
-  'Earlier notes of the author, oldest first. They are already carried out in your answer above: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".';
+  'Earlier notes of the author, oldest first. They are already carried out in the storyboard you are updating: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".';
+
+/** Whether a key frame shows a part, by what the model calls it: the engine may have numbered a text's words differently since the note was written. */
+function showsPart(base: KeyFramesSide, frameId: string, part: FramePartRef): boolean {
+  const words = partInAnswer(base.project, part);
+  const isShown = (one: FramePart): boolean => (one.kind === part.kind && partInAnswer(base.project, one) === words) || one.children.some(isShown);
+  return frameParts(base, frameId).some(isShown);
+}
 
 /** An earlier note's place, as a new note's, and what has become of it since. Its key frame may be gone. */
 function earlierLine(base: KeyFramesSide, note: EarlierNote, labels: ReadonlyMap<string, string>): string {
@@ -184,7 +191,7 @@ function earlierLine(base: KeyFramesSide, note: EarlierNote, labels: ReadonlyMap
   const written: PlacedNote = on !== undefined && base.sheet.rows.some((row) => row.snapshotId === on.frameId) ? note : plain;
   const namesPart = isPartNote(written) || isExampleNote(written);
   const part = namesPart ? written.on?.part : undefined;
-  const isGone = part !== undefined && partPath(frameParts(base, written.on?.frameId ?? ''), part).length === 0;
+  const isGone = part !== undefined && !showsPart(base, written.on?.frameId ?? '', part);
   const state = `${isGone ? '; that part is no longer there' : ''}${note.partly ? '; carried out only in part, leave the rest as it is' : ''}`;
   return `- ${notePlace(base, written, labels)}${state}: ${oneLine(note.text)}`;
 }
@@ -257,7 +264,7 @@ export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateReque
     ...notes,
     '',
     ...earlierLines(base, request.earlier ?? [], labels),
-    'Fixed: these must look exactly as in your answer above. Leave them out of your answer, unless a line below says to send one.',
+    'Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.',
     ...fixedLines(fixed, labels),
     '',
     ...howTo(request),

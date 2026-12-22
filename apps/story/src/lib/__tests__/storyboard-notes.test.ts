@@ -593,6 +593,18 @@ describe('earlierNotes', () => {
     expect(texts(earlier(versions, 'v3'))).toEqual(['Wider', 'A truck ']);
   });
 
+  it('sees a repeat on a text whose words the engine numbers differently now', () => {
+    const on = (id: string) => ({ frameId: 'p3', part: { kind: 'element', id } }) as const;
+    const versions = [
+      made('v1'),
+      made('v2', 'v1', updateOf([sentNote('Shorter', { on: on('title--text-2') }), sentNote('Shorter', { on: on('house') })])),
+      made('v3', 'v2', updateOf([sentNote('Shorter', { on: on('title--text-3') })])),
+    ];
+    expect(earlier(versions, 'v3').map((note) => note.on?.part?.id)).toEqual(['house', 'title--text-3']);
+    const notes: UpdateNote[] = [{ handle: 'N1', scope: 'frame', target: 'p3', on: on('title'), text: 'Shorter' }];
+    expect(earlier(versions, 'v3', { notes }).map((note) => note.on?.part?.id)).toEqual(['house']);
+  });
+
   it('keeps the same text on another part and on another frame', () => {
     const on = (id: string) => ({ frameId: 'p3', part: { kind: 'element', id } }) as const;
     const notes = [sentNote('Larger', { on: on('house') }), sentNote('Larger', { on: on('parcel') }), sentNote('Larger', { target: 'p4' })];

@@ -1,4 +1,4 @@
-import { fixedInputOf, type EarlierNote, type FixedInput, type KeyFramesSheet, type NoteOrigin, type UpdateNote, type UpdateRequest } from '@visual-flow/story-core';
+import { fixedInputOf, textVersionBase, type EarlierNote, type FixedInput, type FramePartRef, type KeyFramesSheet, type NoteOrigin, type UpdateNote, type UpdateRequest } from '@visual-flow/story-core';
 import { MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
 
@@ -290,9 +290,12 @@ function reachesFreeFrame(sheet: KeyFramesSheet, note: EarlierNote, fixed: Fixed
   return sheet.rows.some(({ snapshotId }) => !unreached.has(snapshotId) && !fixed.frames.includes(snapshotId));
 }
 
+/** The id of a note's part; a text without the number of its wording, which can differ from version to version. */
+const repeatPartId = ({ kind, id }: FramePartRef): string => (kind === 'element' ? (textVersionBase(id) ?? id) : id);
+
 /** The same for two notes that ask the same of the same place. */
 const repeatKey = ({ scope, target, on, text }: Omit<UpdateNote, 'handle'>): string =>
-  JSON.stringify([scope, target ?? null, on?.part?.kind ?? null, on?.part?.id ?? null, text.trim()]);
+  JSON.stringify([scope, target ?? null, on?.part?.kind ?? null, on?.part ? repeatPartId(on.part) : null, text.trim()]);
 
 /** The notes carried out on the way to `versionId` that a new update should keep in mind, oldest first. */
 export function earlierNotes(

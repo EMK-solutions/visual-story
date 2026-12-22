@@ -370,6 +370,7 @@ export { keyFramesSheet, SEEN_OPACITY } from './key-frames/sheet';
 export type { KeyFrameRow, KeyFramesSheet, KeyVisualUse } from './key-frames/sheet';
 export { BLOCK_GROUPS, buildingBlocks, elementBlockId, insideOf, templateBlockId } from './key-frames/blocks';
 export type { BlockCopy, BlockGroup, BlockStill, BuildingBlock, ElementBlock, TemplateBlock } from './key-frames/blocks';
+export { textVersionBase } from './areas/texts';
 export { clickedPart, FRAME_PART_KINDS, frameParts, isSamePart, outerPart, partInAnswer, partPath, partsAt } from './key-frames/parts';
 export type { FramePart, FramePartKind, FramePartRef, FramePartsSide, NoteOrigin } from './key-frames/parts';
 export { partIsSame } from './key-frames/part-change';

@@ -1,5 +1,5 @@
 import { TONE_ROLES, type Camera, type Element, type ElementState, type Project, type Snapshot, type StateLook, type ToneRole } from '../types';
-import { TEXT_VERSION_MARK } from '../areas/texts';
+import { textVersionBase } from '../areas/texts';
 import { SEEN_OPACITY, type KeyFramesSheet } from './sheet';
 
 /**
@@ -206,9 +206,7 @@ const sameRecord = (before: Project, after: Project, id: string | undefined, opt
 /** Ids the engine numbers in order of first appearance: an area's backdrop by look (`<area>--area`, `<area>--area-2`), a text's wording (`<id>--text-2`). The base the number is on, or null. */
 function numberedBase(id: string): string | null {
   const backdrop = /^(.+--area)(?:-\d+)?$/.exec(id);
-  if (backdrop?.[1] !== undefined) return backdrop[1];
-  const at = id.lastIndexOf(TEXT_VERSION_MARK);
-  return at > 0 && /^\d+$/.test(id.slice(at + TEXT_VERSION_MARK.length)) ? id.slice(0, at) : null;
+  return backdrop?.[1] ?? textVersionBase(id);
 }
 
 /** What an element of a still is matched by: its id, or for an engine-numbered one its base and its own record, so renumbering alone is never a difference. */
