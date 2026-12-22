@@ -82,7 +82,7 @@ Steps (in `apps/story/src/components/create/`):
 
 ### P3 — Select and write notes
 
-- Status: done, open for findings of the trial · Phase file: `P3-select-and-note.md`
+- Status: done · Phase file: `P3-select-and-note.md`
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -97,15 +97,15 @@ Steps:
 
 ### P4 — Approve, update and check
 
-- Status: todo · Phase file: `P4-approve-update.md`
+- Status: in progress · Phase file: `P4-approve-update.md`
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
 Steps:
-- P4.1 *Approve frame* in the panel; *Approve all frames* in a scene's menu, skipping frames with notes of their own and naming them.
+- P4.1 *Approve frame* in the panel; *Approve all frames* in a scene's menu, skipping frames with notes of their own and naming them, and *Take back approvals*. Notes on something that is no longer in the version are listed with *Delete*.
 - P4.2 The summary before an update: the notes sent, the frames that may change, the frames that stay; a confirm starts the run. The words-changed and no-notes reasons of today's `UpdateBar` stay. Progress in the top bar, notes read-only meanwhile.
-- P4.3 The *Update* tab: *Applied*, *Partly applied*, *Not applied*, *Check*; open once per new version, *Got it*, then in the version menu. The band marks the frames that changed or are new.
-- P4.4 *Hold to see before*: the same frame in the version it was made from, by pointer and by key; a frame that is new says so.
+- P4.3 The *Update* tab: *Applied*, *Partly applied*, *Not applied*, *Check*; open once per new version, *Got it*, then in the version menu.
+- P4.4 The band marks the frames that changed or are new. *Hold to see before*: the same frame in the version it was made from, by pointer and by key; a frame that is new says so.
 - P4.5 Preview, with a stored update version (no model call); screenshots.
 
 ### P5 — Clean up and close
@@ -151,3 +151,4 @@ none
 - 2026-12-22 P1 done: review found 2 blocking, fixed in 81327871; re-review 1 blocking, fixed in 57f8ea77 (checked with the reviewer's scripts and by the lead). Left: the numbered headings of finding 4, for a separate change. P2 in progress: 28b66ff.
 - 2026-12-22 P2 built: 28b66ff, 5d1bae7, 9572180, 985a014, 7a40bc1; review 1 blocking and 7 nits, preview 3, all fixed in ff8d3cd; `pnpm check` passes. P3 planned.
 - 2026-12-22 P2 done: re-review without blocking findings, nits fixed in be9d1ffc. P3 built: 824b4aa3, 240ad780, aa0243fc, 0bfebf7d, e68d5673; review 2 blocking and 7 nits, fixed in 832bf39f; re-review clean; `pnpm check` and CI pass. Stopped for the product owner's trial.
+- 2026-12-22 P3 done: trial by the product owner without findings. P4 planned; the marks in the band moved from P4.3 to P4.4, lost notes of all kinds are listed in P4.1.

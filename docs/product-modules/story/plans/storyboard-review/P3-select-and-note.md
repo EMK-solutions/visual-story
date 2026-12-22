@@ -1,6 +1,6 @@
 # P3 — Select and write notes
 
-Master plan: [master-plan.md](./master-plan.md) · Status: done, open for findings of the trial
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
