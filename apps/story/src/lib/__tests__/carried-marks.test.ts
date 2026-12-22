@@ -55,6 +55,12 @@ describe('carriedMarks', () => {
     expect(carry([], [approval('p1'), approval('p3'), approval('p4', 'v0')]).approvals).toEqual([{ versionId: 'v2', frameId: 'p3', at: NOW.toISOString() }]);
   });
 
+  it('leaves the approval of a kept key frame that is drawn otherwise now, and copies its notes', () => {
+    const { notes, approvals } = carry([note('frame', 'p3')], [approval('p3'), approval('p4')], { ...FROM, redrawn: ['p3'] });
+    expect(approvals.map(({ frameId }) => frameId)).toEqual(['p4']);
+    expect(notes.map(({ target }) => target)).toEqual(['p3']);
+  });
+
   describe('where a note was written', () => {
     const on = (origin: StoryboardNote['on'], from = FROM) => carry([note('story', undefined, { on: origin })], [], from).notes[0]?.on;
 
@@ -98,6 +104,12 @@ describe('noRoomForMarks', () => {
   it('is null while the copies fit, counting only what goes along', () => {
     expect(noRoomForMarks({ notes: [...others(MAX_NOTES - 2), note('story')], approvals: [] }, 'v1', FROM.kept)).toBeNull();
     expect(noRoomForMarks({ notes: [...others(MAX_NOTES - 1), note('frame', 'p1')], approvals: [] }, 'v1', FROM.kept)).toBeNull();
+  });
+
+  it('counts no approval that stays behind', () => {
+    const doc = { notes: [], approvals: [...approved(MAX_APPROVALS), approval('p3')] };
+    expect(noRoomForMarks(doc, 'v1', FROM.kept)).toContain('too many approvals');
+    expect(noRoomForMarks({ ...doc, approvals: doc.approvals.slice(1) }, 'v1', FROM.kept, ['p3'])).toBeNull();
   });
 
   it('says what is too many', () => {

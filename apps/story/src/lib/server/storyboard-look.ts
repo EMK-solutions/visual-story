@@ -1,4 +1,4 @@
-import { drawingContrast, fontOf, parseAnswer, THEME_PRESETS, withFont, withThemePreset } from '@visual-flow/story-core';
+import { drawingContrast, fontOf, keyFramesSheet, parseAnswer, readKeyFramesAnswer, THEME_PRESETS, withFont, withThemePreset, type KeyFramesSide, type Project } from '@visual-flow/story-core';
 import type { CarryFrom } from '@/lib/carried-marks';
 import type { GenerationInput } from '@/lib/generation-input';
 import type { NewVersion, StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
@@ -11,7 +11,8 @@ import { baseScenes, baseSide, segmentsOf, STORY_ID } from './storyboard-update'
 
 /**
  * *Apply new look* (SS P5, ADR-014): a storyboard in the colours and the font of the document's settings now. No model
- * is asked: the same answer is assembled in the new font and drawn in the new theme, and kept as a version of its own.
+ * is asked and nothing is laid out again: the stored project is drawn in the new theme and font, and kept as a version
+ * of its own. An older engine may have made it, and assembled now its key frames could be others than the approved ones.
  */
 
 type StoredVersion = Pick<NonNullable<Awaited<ReturnType<typeof readVersion>>>, 'version' | 'answer' | 'project'>;
@@ -35,7 +36,15 @@ function withThemeParam({ guide }: GenerationInput, theme: VersionLook['theme'])
   return { guide: { ...guide, params: isThere ? guide.params.map((old) => (old.name === 'theme' ? param : old)) : [...guide.params, param] } };
 }
 
-/** The faults of the storyboard in its new look: words may take more room in another font. */
+/** The stored project in this look. The model's palette is that of the answer, as a preset replaced it in the project; a look that leaves the colours leaves them as they are. */
+function inLook(stored: Project, current: VersionLook, look: VersionLook, { project: { theme: own } }: Side): Project {
+  const project = withThemePreset(withFont(stored, look.font), look.theme);
+  if (look.theme !== null || current.theme === null) return project;
+  const { background: _background, ...theme } = project.theme ?? { palette: {} };
+  return { ...project, theme: { ...theme, palette: own?.palette ?? {}, ...(own?.background !== undefined ? { background: own.background } : {}) } };
+}
+
+/** The faults of the answer in its new look, as the checks find them now: words may take more room in another font. */
 function faultsOf({ answerText }: Side, { input }: StoryboardVersion, scenes: readonly VersionScene[], look: VersionLook): number {
   const notes = scenes.map(({ title, shows, first, last }) => ({ title, description: shows, first, last }));
   const options = { ...(notes.length > 0 ? { scenes: notes } : {}), isKnownIcon, font: look.font, theme: look.theme };
@@ -43,7 +52,7 @@ function faultsOf({ answerText }: Side, { input }: StoryboardVersion, scenes: re
 }
 
 /** The base's record with the new theme, and a run without a model. Style and pace stay: they say how the content was made. */
-function inputOf({ id, input }: StoryboardVersion, look: VersionLook, project: Side['project'], faults: number, at: string): GenerationInput {
+function inputOf({ id, input }: StoryboardVersion, look: VersionLook, project: Project, faults: number, at: string): GenerationInput {
   const warnings = drawingContrast(project).warnings.map(({ line }) => line);
   return {
     ...input,
@@ -59,21 +68,22 @@ export function newLookVersion(doc: StoryboardDoc, base: StoredVersion, at: stri
   if (version.mode === 'animated') return refuse(`Only a storyboard can have a new look; version ${version.id} is an animated draft.`);
   const { segments } = version.input.script;
   const current = stored === null ? null : lookOfVersion(version, stored);
-  const before = current === null ? null : baseSide({ segments, font: current.font }, answer);
-  if (answer === null || current === null || before === null) return refuse(`Version ${version.id} can no longer be read as a storyboard, so it cannot have a new look.`);
+  const read = current === null ? null : baseSide({ segments, font: current.font }, answer);
+  if (answer === null || stored === null || current === null || read === null) return refuse(`Version ${version.id} can no longer be read as a storyboard, so it cannot have a new look.`);
   const look = newLookOf(doc.settings, current, hasOwnPalette(answer));
   if (look === null) return refuse('This storyboard has these colours and this font already.');
-  // Whether an answer assembles does not depend on the font.
-  const drawn = baseSide({ segments, font: look.font }, answer) ?? before;
-  const project = withThemePreset(withFont(drawn.project, look.font), look.theme);
+  // The theme of a version stands in the record of its guide only; one is not made up, as it says what a model read.
+  if (look.theme !== current.theme && version.input.guide === undefined) return refuse(`Version ${version.id} does not say which guide it was made with, so new colours cannot be recorded for it. Only its font can change.`);
+  const project = inLook(stored, current, look, read);
+  const sideOf = (drawn: Project): KeyFramesSide => ({ project: drawn, sheet: keyFramesSheet(drawn, readKeyFramesAnswer(parseAnswer(read.answerText))) });
   const scenes = baseScenes(doc, version, project);
   return {
     ok: true,
-    sides: { before, after: { project, sheet: drawn.sheet } },
+    sides: { before: sideOf(stored), after: sideOf(project) },
     version: {
       mode: 'look',
       basedOn: version.id,
-      input: inputOf(version, look, project, faultsOf(drawn, version, scenes, look), at),
+      input: inputOf(version, look, project, faultsOf(read, version, scenes, look), at),
       answer,
       project,
       costUsd: 0,

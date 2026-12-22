@@ -79,7 +79,8 @@ function restored(entry: Json, was: Json, field: string): Json {
 
 /**
  * Kept scenes and fixed key visuals as they were, whatever is sent for them: a scene sent again may have more beats or
- * another order, which no check of the key frames sees. Then the sent key frames that no beat shows go.
+ * another order, which no check of the key frames sees. Then the key frames only such a beat showed go; one that no beat
+ * shows for another reason stays, and is a fault.
  */
 function withKeptEntries(run: SceneRun, answer: Json): Json {
   const restoredList = (field: 'scenes' | 'keyVisuals', isFixed: (id: string) => boolean): Json => {
@@ -88,8 +89,10 @@ function withKeptEntries(run: SceneRun, answer: Json): Json {
   };
   const keptScenes = new Set(run.scenes.flatMap((scene) => (scene.kind === 'keep' ? [scene.sceneId] : [])));
   const next: Json = { ...answer, ...restoredList('scenes', (id) => keptScenes.has(id)), ...restoredList('keyVisuals', (id) => run.fixed.keyVisuals.includes(id)) };
-  const needed = new Set([...shownBeats(next).map((beat) => beat.snapshotId), ...recordsOf(run.answer.snapshots).map(idIn)]);
-  return Array.isArray(next.snapshots) ? { ...next, snapshots: recordsOf(next.snapshots).filter((frame) => needed.has(idIn(frame))) } : next;
+  const shownIn = (scenes: Json[]): string[] => shownBeats({ scenes }).map((beat) => beat.snapshotId);
+  const needed = new Set([...shownIn(recordsOf(next.scenes)), ...recordsOf(run.answer.snapshots).map(idIn)]);
+  const dropped = new Set(shownIn(recordsOf(answer.scenes).filter((scene) => keptScenes.has(idIn(scene)))).filter((id) => !needed.has(id)));
+  return Array.isArray(next.snapshots) ? { ...next, snapshots: recordsOf(next.snapshots).filter((frame) => !dropped.has(idIn(frame))) } : next;
 }
 
 /**

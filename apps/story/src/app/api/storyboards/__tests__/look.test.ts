@@ -92,6 +92,17 @@ describe('POST /api/storyboards/[id]/look', () => {
     expect((await store.readStoryboard(id))?.versions).toHaveLength(1);
   });
 
+  it('answers 500 without details when the project is no valid story', async () => {
+    const id = await stored();
+    const real = store.addVersion;
+    vi.resetModules();
+    vi.doMock('@/lib/server/storyboards', () => ({ ...store, addVersion: (...args: Parameters<typeof real>) => real(args[0], { ...args[1], project: { story: 'secret' } }, args[2], args[3]) }));
+    ({ POST } = await import('../[id]/look/route'));
+    vi.doUnmock('@/lib/server/storyboards');
+    expect(await post(id, { versionId: 'v1' })).toEqual({ status: 500, data: { error: 'The new look could not be saved.' } });
+    expect((await store.readStoryboard(id))?.versions).toHaveLength(1);
+  });
+
   it('answers 409 with 200 versions', async () => {
     const id = await stored();
     const doc = (await store.readStoryboard(id)) as StoryboardDoc;

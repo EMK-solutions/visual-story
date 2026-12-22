@@ -111,6 +111,13 @@ describe('mergeSceneRun', () => {
     expect(mergeOf({ ...changes, scenes: [sent, NEW_SCENE], snapshots: [...listIn(changes, 'snapshots'), extra] })).toEqual({ answer: MERGED, faults: [] });
   });
 
+  it('leaves a key frame of a new scene that no beat shows to the checks', () => {
+    const beats = [{ id: 'h1', snapshotId: 'h1', speechSegmentId: 's3', moreSegmentIds: ['s4'] }];
+    const { answer } = mergeOf({ ...changes, scenes: [{ ...NEW_SCENE, beats }] });
+    expect(idsIn(answer, 'snapshots')).toContain('h2');
+    expect(assembleKeyFrames(answer, segments, 'merge').faults).toEqual(['Key frame "h2" is shown by no beat: every key frame is shown by one beat.']);
+  });
+
   it('keeps the order of the beats of a kept scene, and of its key frames', () => {
     const [, delivery] = listIn(RUN.answer, 'scenes');
     const [first, second] = listIn(delivery, 'beats');

@@ -70,7 +70,24 @@ describe('newLookVersion', () => {
     expect(() => newVersionSchema.parse(version)).not.toThrow();
   });
 
-  it('assembles it in a new font: the same ids, words and key frames', () => {
+  it.each<[string, StoryboardDoc]>([
+    ['new colours', docOf('daylight')],
+    ['a new font', docOf('ocean', 'lora')],
+    ["the model's colours", docOf('model')],
+  ])('leaves every key frame of a project that an older engine made where it is: %s', (_, doc) => {
+    const now = drawn(WITH_PALETTE, 'ocean');
+    const moved = now.story.snapshots.map((still) => ({ ...still, states: Object.fromEntries(Object.entries(still.states).map(([id, state]) => [id, { ...state, x: state.x + 40 }])) }));
+    const old: Project = { ...now, story: { ...now.story, snapshots: moved } };
+    const { version, sides } = lookOf(doc, baseOf({ answer: WITH_PALETTE, project: old }));
+    const { theme, ...project } = version.project as Project;
+    const { theme: _theme, ...before } = old;
+    expect(project).toEqual(before);
+    expect(theme).not.toEqual(old.theme);
+    expect(sides.before.project).toBe(old);
+    expect(compareKeyFrames(sides.before, sides.after).frames.every(({ change }) => change === 'same')).toBe(true);
+  });
+
+  it('draws it in a new font: the same ids, words and key frames', () => {
     const { version, sides } = lookOf(docOf('ocean', 'lora'));
     const project = version.project as Project;
     const before = baseOf().project as Project;
@@ -102,6 +119,16 @@ describe('newLookVersion', () => {
     expect(own.input.guide?.params).toEqual([OCEAN[0], OCEAN[2]]);
     expect((own.project as Project).theme?.palette.primary).toBe('#ff0000');
     expect(own.input.note).toBe("New look of v3: the model's colours, Inter.");
+  });
+
+  it('refuses new colours for a version without a record of its guide, not a new font', () => {
+    const version = versionOf([]);
+    const { guide: _guide, ...input } = version.input;
+    const base = baseOf({ version: { ...version, input } });
+    expect(newLookVersion(docOf('daylight', 'lora'), base, AT)).toEqual({ ok: false, status: 400, error: 'Version v3 does not say which guide it was made with, so new colours cannot be recorded for it. Only its font can change.' });
+    const made = lookOf(docOf('model', 'lora'), base).version;
+    expect('guide' in made.input).toBe(false);
+    expect((made.project as Project).theme).toEqual({ ...base.project?.theme, font: 'lora' });
   });
 
   it('works for a version from before scenes were stored', () => {

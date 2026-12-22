@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, sceneRunRetryNote, type ChatMessage } from '@visual-flow/story-core';
+import { assembleKeyFrames, KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, sceneRunRetryNote, type ChatMessage, type Project } from '@visual-flow/story-core';
 import { ANSWER_SCHEMAS } from '@/lib/server/storyboard-run';
 import { MAX_NOTES, MAX_VERSIONS, newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardNote, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { POST } from '../route';
@@ -126,6 +126,19 @@ describe('a run of scenes', () => {
     expect(notes.map(({ target, versionId }) => [target, versionId])).toEqual([['p3', 'v2'], ['p3', 'v2']]);
     expect(notes.some(({ id }) => ['n-1', 'n-late'].includes(id))).toBe(false);
     expect(approvals).toMatchObject([{ versionId: 'v2', frameId: 'p1' }]);
+  });
+
+  it('copies no approval of a kept key frame that an older engine drew otherwise', async () => {
+    const now = assembleKeyFrames(parcel.answer, parcel.segments, 'key-frames').project as Project;
+    const snapshots = now.story.snapshots.map((still) => (still.id === 'p1' ? { ...still, camera: { x: 0, y: 0, width: 960, height: 540 } } : still));
+    store.readVersion.mockResolvedValue({ version: versionOf(), answer: PARCEL, project: { ...now, story: { ...now.story, snapshots } }, prompt: null });
+    mocks.chat.mockResolvedValueOnce(CHANGES);
+    await json(BODY);
+    const carry = store.addVersion.mock.calls[0]?.[3] as Carry;
+    const approvals = ['p1', 'p2'].map((frameId) => ({ versionId: 'v1', frameId, at: NOW.toISOString() }));
+    const added = carry(docOf({ approvals, notes: [{ ...note('n-1'), target: 'p1' }] }), 'v2');
+    expect(added.approvals.map(({ frameId }) => frameId)).toEqual(['p2']);
+    expect(added.notes.map(({ target }) => target)).toEqual(['p1']);
   });
 
   it('checks a second answer against the base, not against the faulty one', async () => {

@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, sceneRunRetryNote } from '@visual-flow/story-core';
+import { assembleKeyFrames, KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, sceneRunRetryNote, THEME_PRESETS, withFont, withThemePreset, type Project } from '@visual-flow/story-core';
 import { newStoryboard, newVersionSchema, type NewVersion, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { runFromDoc, runSettings, storyboardPrompt, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
 import { checkScenesAnswer, type ScenesResult } from '../storyboard-scenes-check';
+import { newLookVersion } from '../storyboard-look';
 import { newScenesVersionOf, planScenes, scenesMessages, scenesText, type ScenesPlan, type ScenesPlanResult } from '../storyboard-scenes-run';
 import { updateRetryNote } from '../storyboard-update';
 
 type Json = Record<string, unknown>;
-type Base = { version: StoryboardVersion; answer: string | null };
+type Base = { version: StoryboardVersion; answer: string | null; project?: Project | null };
 
 const NOW = new Date('2026-12-22T10:00:00.000Z');
 const { parcel } = KEY_FRAMES_FIXTURES;
@@ -49,7 +50,7 @@ function docOf(over: Partial<StoryboardDoc> = {}, themeId: StoryboardDoc['settin
 function resultOf(doc: StoryboardDoc, sceneIds: string[], basedOn: string | null = 'v1', base: Base | null = BASE): ScenesPlanResult {
   const made = runSettings(doc);
   if (!made.ok) throw new Error(made.error);
-  return planScenes(doc, made.settings, sceneIds, basedOn, basedOn === null ? null : base);
+  return planScenes(doc, made.settings, sceneIds, basedOn, basedOn === null || base === null ? null : { project: null, ...base });
 }
 function planOf(doc = docOf(), sceneIds = ['scene-h'], base = BASE): ScenesPlan {
   const planned = resultOf(doc, sceneIds, base.version.id, base);
@@ -398,18 +399,57 @@ describe('the theme', () => {
     expect(planOf(docOf({}, 'model'), ['scene-h'], { ...BASE, version: drawnIn('ocean') }).run).toMatchObject({ theme: 'ocean', guide: { theme: 'ocean' } });
   });
 
-  it('leaves no palette in a storyboard drawn in a preset, and keeps it otherwise', () => {
-    const paletteOf = (themeId: 'forest' | 'model') => (JSON.parse(valueOf(planOf(docOf({}, themeId), ['scene-h'], own)).answerText) as Json).palette;
-    expect(paletteOf('forest')).toBeUndefined();
-    expect(paletteOf('model')).toEqual({ primary: '#114488' });
+  it.each(['forest', 'model'] as const)('keeps the palette of the base in the answer, never one of the model: %s', (themeId) => {
+    const paletteOf = (base: Base) => {
+      const { value, faults } = checkScenesAnswer(planOf(docOf({}, themeId), ['scene-h'], base), JSON.stringify({ ...changes, palette: { primary: '#aa0000', accent: '#00aa00' } }));
+      expect(faults).toEqual([]);
+      return (JSON.parse(value?.answerText ?? '') as Json).palette;
+    };
+    expect(paletteOf(own)).toEqual({ primary: '#114488' });
+    expect(paletteOf(BASE)).toBeUndefined();
   });
 
-  it("holds the kept key frames to the palette when it is the model's", () => {
-    const plan = planOf(docOf({}, 'model'), ['scene-h'], own);
-    expect(checkScenesAnswer(plan, CHANGES).value).not.toBeNull();
-    const { value, faults } = checkScenesAnswer(plan, JSON.stringify({ ...changes, palette: { primary: '#aa0000' } }));
-    expect(value).toBeNull();
-    expect(faults.join()).toContain('is fixed');
+  it("finds the model's palette again after a new look and a run of scenes", () => {
+    const keep = (made: NewVersion, id: string) => {
+      const { answer, project, prompt: _prompt, ...rest } = made;
+      const version: StoryboardVersion = { ...rest, id, createdAt: NOW.toISOString(), answerFile: `${id}.answer.json`, projectFile: `${id}.project.json`, promptFile: null };
+      return { version, answer, project: project as Project };
+    };
+    const look = (themeId: 'daylight' | 'model', base: Parameters<typeof newLookVersion>[1]): NewVersion => {
+      const made = newLookVersion(docOf({}, themeId), base, NOW.toISOString());
+      if (!made.ok) throw new Error(made.error);
+      return made.version;
+    };
+    const guide = { core: 'c', version: 'g', params: [], notes: [] };
+    const v1 = { ...own, version: versionOf({ input: { ...versionOf().input, guide } }), project: assembleKeyFrames(JSON.parse(own.answer), parcel.segments, 'key-frames').project };
+    const v2 = keep(look('daylight', v1), 'v2');
+    const plan = planOf(docOf({}, 'model'), ['scene-h'], v2);
+    const v3 = keep(versionFrom(plan, valueOf(plan)), 'v3');
+    expect(v3.project.theme?.palette).toEqual(THEME_PRESETS.daylight.palette);
+    const v4 = look('model', v3);
+    expect((v4.project as Project).theme?.palette).toEqual({ primary: '#114488' });
+    expect((v4.project as Project).theme?.background).toBeUndefined();
+    expect(v4.input.guide?.params.some(({ name }) => name === 'theme')).toBe(false);
+  });
+});
+
+describe('kept key frames that are drawn otherwise now', () => {
+  const now = assembleKeyFrames(parcel.answer, parcel.segments, 'key-frames').project as Project;
+  const movedIn = (frameId: string): Project => ({
+    ...now,
+    story: { ...now.story, snapshots: now.story.snapshots.map((still) => (still.id === frameId ? { ...still, states: Object.fromEntries(Object.entries(still.states).map(([id, state]) => [id, { ...state, x: state.x + 40 }])) } : still)) },
+  });
+
+  it('are those the stored project shows in another way', () => {
+    expect(planOf(docOf(), ['scene-h'], { ...BASE, project: now }).redrawn).toEqual([]);
+    expect(planOf(docOf(), ['scene-h'], { ...BASE, project: movedIn('p3') }).redrawn).toEqual(['p3']);
+    expect(planOf(docOf({ scenes: [WAREHOUSE, HALL] }), ['scene-h'], { ...BASE, project: movedIn('p3') }).redrawn).toEqual([]);
+  });
+
+  it('are none for a new theme or font only', () => {
+    const doc = docOf({}, 'forest');
+    const other = { ...doc, settings: { ...doc.settings, font: 'lora' as const } };
+    expect(planOf(other, ['scene-h'], { ...BASE, project: withThemePreset(withFont(now, 'inter'), 'ocean') }).redrawn).toEqual([]);
   });
 });
 

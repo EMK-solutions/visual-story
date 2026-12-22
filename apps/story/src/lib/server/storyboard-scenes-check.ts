@@ -28,10 +28,10 @@ function checkWhole({ run, sceneRun }: ScenesPlan, merged: Record<string, unknow
   return { answer: settled, check: settled === merged ? first : check(settled) };
 }
 
-/** A storyboard drawn in a preset has no colours of its own: they would show when the author gives the choice back to the model. */
-function withoutPalette(answer: Record<string, unknown>): Record<string, unknown> {
+/** The storyboard with the palette of the kept scenes or with none, never one of this answer: *Apply new look* goes back to the colours the author has seen. */
+function withKeptPalette({ answer: { palette } }: ScenesPlan['sceneRun'], answer: Record<string, unknown>): Record<string, unknown> {
   const { palette: _palette, ...rest } = answer;
-  return rest;
+  return palette === undefined ? rest : { ...rest, palette };
 }
 
 /** Whether the project has exactly the scenes the version will name, in their order. */
@@ -49,8 +49,7 @@ export function checkScenesAnswer(plan: ScenesPlan, answer: string): Checked<Sce
   if (parsed === null) return { value: null, faults: ['The answer is not valid JSON.'] };
   const merged = mergeSceneRun(sceneRun, parsed);
   if (merged.answer === null) return { value: null, faults: merged.faults };
-  const used = withoutUnusedVisuals(sceneRun, merged.answer);
-  const { answer: whole, check } = checkWhole(plan, run.theme === null ? used : withoutPalette(used));
+  const { answer: whole, check } = checkWhole(plan, withKeptPalette(sceneRun, withoutUnusedVisuals(sceneRun, merged.answer)));
   const faults = [...merged.faults, ...capFaults(check.faults.filter((fault) => !baseFaults.includes(fault)))];
   if (check.project === null || check.sheet === null) return { value: null, faults };
   const after: KeyFramesSide = { project: check.project, sheet: check.sheet };

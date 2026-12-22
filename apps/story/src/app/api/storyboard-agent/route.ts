@@ -311,13 +311,13 @@ async function scenesPlanOf(data: Body, storyboardId: string, sceneIds: readonly
   if (base instanceof NextResponse) return base;
   const planned = planScenes(doc, settings, sceneIds, basedOn, base);
   if (!planned.ok) return fail(planned.error, planned.status);
-  const noRoom = planned.kind === 'scenes' && data.run === 'model' ? noRoomForMarks(doc, planned.plan.basedOn, keptOf(planned.plan.sceneRun)) : null;
+  const noRoom = planned.kind === 'scenes' && data.run === 'model' ? noRoomForMarks(doc, planned.plan.basedOn, keptOf(planned.plan.sceneRun), planned.plan.redrawn) : null;
   return noRoom === null ? planned : fail(noRoom, 409);
 }
 
 /** The marks of the base for the storyboard made from it. */
-const carryOf = ({ basedOn, sceneRun }: ScenesPlan, { value: { project, sheet } }: Built<ScenesResult>, now: Date): CarryMarks | undefined =>
-  sheet === null ? undefined : (doc, versionId) => carriedMarks(doc, { basedOn, kept: keptOf(sceneRun), before: sceneRun.held, after: { project, sheet } }, versionId, now);
+const carryOf = ({ basedOn, sceneRun, redrawn }: ScenesPlan, { value: { project, sheet } }: Built<ScenesResult>, now: Date): CarryMarks | undefined =>
+  sheet === null ? undefined : (doc, versionId) => carriedMarks(doc, { basedOn, kept: keptOf(sceneRun), redrawn, before: sceneRun.held, after: { project, sheet } }, versionId, now);
 
 /** Key frames for chosen scenes: the kept scenes as the model's own turn. Nothing to keep: a create of these scenes. */
 async function runScenes(data: Body, storyboardId: string, sceneIds: readonly string[], basedOn: string | null) {

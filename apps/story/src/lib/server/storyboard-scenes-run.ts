@@ -1,5 +1,7 @@
 import {
   assembleKeyFrames,
+  fontOf,
+  frameDifferences,
   NO_KEY_VISUAL,
   keptSceneFits,
   newAnswerSceneId,
@@ -10,6 +12,7 @@ import {
   type ChatMessage,
   type KeyFramesSide,
   type FreeSegment,
+  type Project,
   type RunScene,
   type SceneRun,
   type SceneRunRequest,
@@ -44,6 +47,8 @@ export interface ScenesPlan {
   request: SceneRunRequest;
   /** Faults the kept key frames have already, all of them, as the checks of the new story word them. */
   baseFaults: readonly string[];
+  /** Kept key frames the engine draws otherwise now than in the stored project the author saw: their approvals are not copied. */
+  redrawn: readonly string[];
 }
 
 export type ScenesPlanResult =
@@ -54,10 +59,13 @@ export type ScenesPlanResult =
 interface Base {
   version: StoryboardVersion;
   answer: string | null;
+  /** As it was stored; null when it has none. */
+  project: Project | null;
 }
 /** The base as it reads now: assembled, and the scenes it was made from. */
 interface ReadBase {
   version: StoryboardVersion;
+  stored: Project | null;
   side: NonNullable<ReturnType<typeof baseSide>>;
   made: readonly VersionScene[];
 }
@@ -193,6 +201,16 @@ function faultsOfKept(run: StoryboardRun, sceneRun: SceneRun, reduced: KeyFrames
   return project === null ? null : faults.filter((fault) => fault !== NO_KEY_VISUAL);
 }
 
+/**
+ * The key frames that an older engine drew otherwise. The base is assembled in the font it was stored in, so a new font
+ * or theme is no difference; what the run makes of these frames is held to the base by `fixedFrameFaults`.
+ */
+function redrawnFrames({ version, side, stored }: ReadBase, frames: readonly string[]): string[] {
+  if (stored === null) return [];
+  const now = baseSide({ segments: version.input.script.segments, font: fontOf(stored.theme).id }, side.answerText) ?? side;
+  return frames.filter((id) => frameDifferences({ project: stored, sheet: now.sheet }, now, id).length > 0);
+}
+
 /** The plan of a run that keeps scenes, or why they cannot stay as they are; null when they cannot be read. */
 function keepingPlan(doc: StoryboardDoc, settings: RunSettings, base: ReadBase, story: readonly StoryScene[]): ScenesPlanResult | null {
   const { version, side } = base;
@@ -212,7 +230,7 @@ function keepingPlan(doc: StoryboardDoc, settings: RunSettings, base: ReadBase, 
   const inRun = new Set(scenes.map(({ sceneId }) => sceneId));
   const leftOut = leftOutOf(titledScenes(doc.scenes), ({ id }) => inRun.has(id));
   const request: SceneRunRequest = { leftOut, storyNotes: storyNotesOf(doc.versions, version.id) };
-  return { ok: true, kind: 'scenes', plan: { run, basedOn: version.id, scenes, sceneRun, request, baseFaults } };
+  return { ok: true, kind: 'scenes', plan: { run, basedOn: version.id, scenes, sceneRun, request, baseFaults, redrawn: redrawnFrames(base, kept.frames) } };
 }
 
 /** The first run, or one that keeps nothing: an ordinary storyboard of the ticked scenes. */
@@ -244,7 +262,7 @@ export function planScenes(doc: StoryboardDoc, settings: RunSettings, sceneIds: 
   const side = baseSide({ segments: version.input.script.segments, font: settings.font }, base.answer);
   const scenes = side === null ? null : scenesOfVersion(version, side.project);
   if (side === null || scenes === null) return cannotRead();
-  const read: ReadBase = { version, side, made: scenes };
+  const read: ReadBase = { version, stored: base.project, side, made: scenes };
   const story = newStory(doc, made.words, read);
   if (!story.some(({ isKept }) => isKept)) return createRun(doc, settings, sceneIds);
   const tooLarge = storySizeError(story.at(-1)?.scene.last ?? 0, story.length);

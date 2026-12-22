@@ -6,6 +6,7 @@ import { versionsFullError } from '@/lib/server/storyboard-run';
 import { addVersion, readStoryboard, readVersion } from '@/lib/server/storyboards';
 import { STORYBOARD_ID, restoreRequestSchema } from '@/lib/storyboard-doc';
 
+const SAVE_ERROR = 'The new look could not be saved.';
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 /** The version in the look of the settings, kept with all notes and approvals of its base; or why it cannot be. */
@@ -26,7 +27,7 @@ async function applyLook(id: string, versionId: string, now: Date): Promise<Next
   if (result.kind === 'missing') return fail('No such storyboard.', 404);
   if (result.kind === 'unknown-version') return fail('No such version.', 404);
   if (result.kind === 'full') return fail('This storyboard has the most versions it can keep.', 409);
-  return fail(`The project is not a valid story: ${result.issue}`, 400);
+  return fail(SAVE_ERROR, 500);
 }
 
 /** POST `{ versionId }`: *Apply new look* (SS P5). The version in the colours and the font of the settings, as a new version; no model is asked. */
@@ -40,6 +41,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     return await applyLook(id, parsed.data.versionId, new Date());
   } catch {
-    return fail('The new look could not be saved.', 500);
+    return fail(SAVE_ERROR, 500);
   }
 }

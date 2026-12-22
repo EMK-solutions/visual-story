@@ -25,7 +25,8 @@ export function hasOwnPalette(answer: string | null): boolean {
 
 /**
  * The theme for a run that keeps key frames: the preset; for the model's choice the one they were drawn in (null: the
- * model's colours), also when the answer has a palette, which nobody has seen then. So they are never coloured anew.
+ * model's colours), so they are never coloured anew. Also when the answer has a palette: a new look may have replaced
+ * it. The answer keeps it (`checkScenesAnswer`), and *Apply new look* with the model's choice goes back to it.
  */
 export function themeFor({ themeId }: Pick<StoryboardSettings, 'themeId'>, current: VersionLook): ThemePresetId | null {
   return themeId === THEME_CHOICE_MODEL ? current.theme : themeId;

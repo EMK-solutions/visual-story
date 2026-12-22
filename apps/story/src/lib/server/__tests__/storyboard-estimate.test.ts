@@ -180,7 +180,7 @@ describe('estimateScenes', () => {
   const ENV = { OPENAI_API_KEY: 'k' };
   const HALL: StoryboardScene = { id: 'scene-cccc3333', title: 'At the sorting hall', shows: '', speech: 'The parcel is sorted. It goes onto a van.' };
   const BASE = version('v1', {}, { made: 'agent', script: { segments: texts } });
-  const stored = (over: Partial<StoryboardVersion> = {}) => ({ version: { ...BASE, ...over }, answer: JSON.stringify(KEY_FRAMES_FIXTURES.parcel.answer) });
+  const stored = (over: Partial<StoryboardVersion> = {}) => ({ version: { ...BASE, ...over }, answer: JSON.stringify(KEY_FRAMES_FIXTURES.parcel.answer), project: null });
   const docOf = (over: Partial<StoryboardDoc> = {}): StoryboardDoc => ({ ...newStoryboard('parcel-1a2b3c', 'Parcel', NOW), scenes: [SCENES[0] as StoryboardScene, HALL, SCENES[1] as StoryboardScene], versions: [BASE], currentVersionId: 'v1', ...over });
   const SCENES_RUN = version('v2', {
     mode: 'scenes',
