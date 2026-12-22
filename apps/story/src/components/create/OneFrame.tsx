@@ -2,7 +2,9 @@
 
 import { useCallback, useMemo, useRef } from 'react';
 import type { FramePart, FramePartRef, Project } from '@visual-flow/story-core';
+import { BeforePicture } from './BeforePicture';
 import type { BoardReview } from './board-review';
+import { HoldBeforeButton } from './HoldBeforeButton';
 import { notePins, type NoteGroup } from './note-list';
 import { NotePins } from './NotePins';
 import { NotePopup } from './NotePopup';
@@ -12,6 +14,8 @@ import type { ReviewTab } from './review-view';
 import { SelectionLayer } from './SelectionLayer';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
 import type { UpdateTabInfo } from './update-report';
+import type { BaseVersion } from './use-base-version';
+import type { HoldBefore } from './use-hold-before';
 import type { OpenNote } from './use-open-note';
 import type { ReviewPlayback } from './use-review-playback';
 import type { SelectionState } from './use-selection';
@@ -40,6 +44,11 @@ export interface OneFrameProps {
   onOpen: (frameId: string) => void;
   /** The *Update* tab of the panel; null: none. */
   update: UpdateTabInfo | null;
+  /** The version this one was made from; null: it is no update. */
+  base: BaseVersion | null;
+  hold: HoldBefore;
+  /** The version shown. */
+  versionId: string;
 }
 
 /** Enlarged, the note is in a pop-up beside the part. Nothing selected shows none; the button in the head is for a note on the frame. */
@@ -66,6 +75,23 @@ function enlargedNote({ view, scene, frame, selection, note, review, playback, i
   };
 }
 
+/** *Hold to see before* on an update, enlarged too, then what the enlarged note puts in the head. */
+function frameExtras(props: OneFrameProps, onLeave: () => void): Pick<ReviewFrameProps, 'headAction' | 'popup'> {
+  const { base, hold, playback } = props;
+  const note = enlargedNote(props, onLeave);
+  if (!base) return note;
+  const button = <HoldBeforeButton base={base} isStill={playback.status === 'still'} hold={hold} />;
+  return {
+    ...note,
+    headAction: (
+      <>
+        {button}
+        {note.headAction}
+      </>
+    ),
+  };
+}
+
 /** The parts of the picture, and a way back to the one the Tab key reaches. */
 function useLayerFocus() {
   const layer = useRef<HTMLDivElement>(null);
@@ -79,7 +105,7 @@ function useLayerFocus() {
 
 /** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
 export function OneFrame(props: OneFrameProps) {
-  const { frames, parts, playback, isEnlarged, onEnlarge, onTab, ...shown } = props;
+  const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, versionId, ...shown } = props;
   const { project, frame, selection, note, groups, review } = shown;
   const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
   const { layer, onLeave } = useLayerFocus();
@@ -91,7 +117,7 @@ export function OneFrame(props: OneFrameProps) {
   const onSelect = (part: FramePartRef | null) => selection.select(part && { kind: 'part', part });
   return (
     <>
-      <ReviewFrame project={project} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} {...enlargedNote(props, onLeave)}>
+      <ReviewFrame project={project} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} {...frameExtras(props, onLeave)}>
         {review && playback.status === 'still' && (
           <SelectionLayer
             ref={layer}
@@ -105,6 +131,7 @@ export function OneFrame(props: OneFrameProps) {
             {note && <NotePins pins={pins} note={note} />}
           </SelectionLayer>
         )}
+        {hold.isOn && base?.status === 'ready' && <BeforePicture base={base} frameId={frame.snapshotId} shownId={versionId} />}
       </ReviewFrame>
       <ReviewPanel {...shown} status={playback.status} onTab={onTab} onLeave={onLeave} hasEditor={!isEnlarged} onPlayMove={playback.playMove} />
     </>

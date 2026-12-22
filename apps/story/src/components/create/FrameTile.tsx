@@ -3,6 +3,7 @@
 import { memo, useMemo } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import { Stage } from '../Stage';
+import { CHANGE_MARKS } from './change-marks';
 import { stateWords, type FrameState } from './frame-states';
 import type { FrameView } from './storyboard-view';
 import { SPACE_PLAYS } from './use-review-keys';
@@ -15,6 +16,17 @@ export interface FrameTileProps {
   isCurrent: boolean;
   hasTitle: boolean;
   onOpen: (frameId: string) => void;
+}
+
+/** *Changed* or *New*; the tile's name says it too. */
+function ChangeMark({ change }: Pick<FrameState, 'change'>) {
+  if (!change) return null;
+  const { text, className } = CHANGE_MARKS[change];
+  return (
+    <span aria-hidden className={`shrink-0 rounded px-1 text-[0.65rem] font-semibold ${className}`}>
+      {text}
+    </span>
+  );
 }
 
 /** The frame's state at the right of its label: approved, or its number of notes. */
@@ -51,6 +63,7 @@ export const FrameTile = memo(function FrameTile({ project, frame, state, isCurr
       <span className="storyboard-still pointer-events-none block aspect-video w-full overflow-hidden rounded bg-slate-200 [&_.stage-frame]:!w-full">{still}</span>
       <span className="flex w-full items-center gap-1 px-1 text-xs text-slate-700">
         <span className="shrink-0 font-medium">{frame.label}</span>
+        <ChangeMark change={state.change} />
         {hasTitle && <span className="min-w-0 truncate">{frame.title}</span>}
         <StateMark state={state} />
       </span>

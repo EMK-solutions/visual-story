@@ -12,6 +12,7 @@ import { ReviewBoard } from './ReviewBoard';
 import { ReviewTopBar } from './ReviewTopBar';
 import { RunProgress } from './RunProgress';
 import { compareCandidates, defaultCompareWith } from './storyboard-compare';
+import { useBaseVersion } from './use-base-version';
 import { useStoryboardVersion, type VersionView } from './use-storyboard-version';
 import type { UpdateTabs } from './use-update-tabs';
 
@@ -88,6 +89,7 @@ function VersionFailed({ message, retry }: { message: string; retry: () => void 
 export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions, updateTabs, head }: ReviewStepProps) {
   const view = useStoryboardVersion(storyboardId, versionId);
   const board = useLoadedBoard(view);
+  const base = useBaseVersion(storyboardId, board);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
   const compare = useCompare(versions, shown);
   const { placeOf, keep } = usePlaces();
@@ -118,7 +120,7 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
       <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
       {board !== null && !isComparing ? (
         // Mounted anew for another version: it starts at that version's first frame, or where the author left it.
-        <ReviewBoard key={board.version.id} board={board} actions={actions} start={placeOf(board.version.id)} onPlace={keep} updateTabs={updateTabs} />
+        <ReviewBoard key={board.version.id} board={board} actions={actions} start={placeOf(board.version.id)} onPlace={keep} updateTabs={updateTabs} base={base} />
       ) : (
         <div className="relative min-h-0 flex-1 overflow-y-auto">
           {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}

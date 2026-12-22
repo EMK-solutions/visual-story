@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { StoryboardNote } from '@/lib/storyboard-doc';
 import { addNote, withApproval, withNote } from '@/lib/storyboard-notes';
 import { boardReview } from '../board-review';
-import { boardStates, sceneSummary, stateWords } from '../frame-states';
+import { boardStates, sceneSummary, stateWords, summaryWords } from '../frame-states';
 import type { ReviewActions } from '../review-actions';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { PARCEL_ANSWER, PARCEL_PROJECT } from './parcel-versions';
@@ -60,8 +60,17 @@ describe('boardStates', () => {
 describe('sceneSummary', () => {
   it('counts the notes of its frames and its own', () => {
     const states = boardStates(VIEW, reviewOf());
-    expect(warehouse && sceneSummary(warehouse, states)).toEqual({ frames: 2, approved: 1, notes: 3 });
-    expect(road && sceneSummary(road, states)).toEqual({ frames: 2, approved: 0, notes: 0 });
+    expect(warehouse && sceneSummary(warehouse, states)).toEqual({ frames: 2, approved: 1, notes: 3, changed: 0, added: 0 });
+    expect(road && sceneSummary(road, states)).toEqual({ frames: 2, approved: 0, notes: 0, changed: 0, added: 0 });
+  });
+});
+
+describe('changes', () => {
+  it('marks the frames it is given and counts them per scene, with the words of a folded one', () => {
+    const states = boardStates(VIEW, reviewOf(), new Map([['p1', 'changed'], ['p2', 'new']]));
+    expect([states.frames.get('p1')?.change, states.frames.get('p3')?.change]).toEqual(['changed', undefined]);
+    expect(warehouse && summaryWords(sceneSummary(warehouse, states))).toBe('2 frames · 1 changed · 1 new · 1 approved · 3 notes');
+    expect(road && summaryWords(sceneSummary(road, states))).toBe('2 frames');
   });
 });
 
@@ -71,5 +80,11 @@ describe('stateWords', () => {
     expect(stateWords({ isApproved: true, notes: 0 })).toBe('approved');
     expect(stateWords({ isApproved: false, notes: 1 })).toBe('1 note');
     expect(stateWords({ isApproved: false, notes: 2 })).toBe('2 notes');
+  });
+
+  it('puts a change first', () => {
+    expect(stateWords({ isApproved: false, notes: 2, change: 'changed' })).toBe('changed, 2 notes');
+    expect(stateWords({ isApproved: true, notes: 0, change: 'changed' })).toBe('changed, approved');
+    expect(stateWords({ isApproved: false, notes: 0, change: 'new' })).toBe('new');
   });
 });

@@ -1,8 +1,10 @@
 import type { FramePart } from '@visual-flow/story-core';
 import type { StoryboardVersion, VersionUpdate } from '@/lib/storyboard-doc';
 import { notePlaceWords, type NotePlaceWords } from './note-places';
-import { frameRanges } from './reach-words';
+import { frameRanges, listed } from './reach-words';
+import type { VersionComparison } from './storyboard-compare';
 import type { StoryboardView } from './storyboard-view';
+import type { BaseVersion } from './use-base-version';
 
 /** What became of each note of an update, in words for the *Update* tab. Pure. */
 
@@ -29,6 +31,8 @@ export interface UpdateReport {
 export interface UpdateTabInfo {
   basedOn: string;
   report: UpdateReport | null;
+  /** The version it was made from, for the line of changes. */
+  base: BaseVersion | null;
   onClose: () => void;
 }
 
@@ -62,6 +66,18 @@ function stayedWords(frameIds: readonly string[], view: StoryboardView): string 
   if (frameIds.length === 0) return null;
   const [stayed, noun] = frameIds.length === 1 ? ['Stayed as it was', 'frame'] : ['Stayed as they were', 'frames'];
   return `${stayed}: ${noun} ${frameRanges(view, frameIds)}.`;
+}
+
+function framesLine(name: string, view: StoryboardView, ids: readonly string[]): string[] {
+  return ids.length === 0 ? [] : [`${name}: ${ids.length === 1 ? 'frame' : 'frames'} ${frameRanges(view, ids)}.`];
+}
+
+/** 'Changed: frames 1.3 to 1.5.', 'New: frame 1.2.', 'Gone: 1.4 The offer (in v1).', as *Compare* finds them. */
+export function changeLines({ rows }: VersionComparison, view: StoryboardView, basedOn: string): string[] {
+  const idsOf = (kind: 'changed' | 'new') => rows.filter((row) => row.change === kind).map((row) => row.frameId);
+  const gone = rows.filter((row) => row.change === 'gone').map((row) => `${row.label} ${row.title}`);
+  const lines = [...framesLine('Changed', view, idsOf('changed')), ...framesLine('New', view, idsOf('new')), ...(gone.length === 0 ? [] : [`Gone: ${listed(gone)} (in ${basedOn}).`])];
+  return lines.length === 0 ? ['No frame changed.'] : lines;
 }
 
 /** Null: the version has no record of its notes. */

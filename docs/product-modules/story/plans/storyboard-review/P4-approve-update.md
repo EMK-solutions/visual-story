@@ -333,7 +333,7 @@ Order: P4.1 to P4.4, one after the other. One agent may do P4.1 and P4.2 in a ro
 - Commit: `feat(story): the Update tab (SR P4.3)`
 - Parallel: no
 
-### [ ] P4.4 The changed frames and *Hold to see before*
+### [x] P4.4 The changed frames and *Hold to see before*
 
 - Files:
   - `create/use-storyboard-version.ts` (change): `versionId: string | null`; null asks for nothing and stays `loading`

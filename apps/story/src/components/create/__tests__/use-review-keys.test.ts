@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 function start({ isOn = true, isEscaped = true } = {}) {
-  const keys = { onStep: vi.fn(), onToggle: vi.fn(), onEscape: vi.fn(() => isEscaped), onNote: vi.fn(() => true) };
+  const keys = { onStep: vi.fn(), onToggle: vi.fn(), onEscape: vi.fn(() => isEscaped), onNote: vi.fn(() => true), onBefore: vi.fn(() => true) };
   renderHook(() => useReviewKeys(keys, isOn));
   return keys;
 }
@@ -107,5 +107,22 @@ describe('useReviewKeys', () => {
     const keys = start({ isOn: false });
     expect(press('ArrowRight')).toBe(true);
     expect(keys.onStep).not.toHaveBeenCalled();
+  });
+});
+
+describe('B', () => {
+  it('asks for the frame before with the key as pressed, also with Shift', () => {
+    const keys = start();
+    expect(press('b')).toBe(false);
+    expect(press('B', document.body, { shiftKey: true })).toBe(false);
+    expect(keys.onBefore.mock.calls).toEqual([['b'], ['B']]);
+  });
+
+  it('starts nothing anew for a held key, and leaves a field alone', () => {
+    const keys = start();
+    expect(press('b', document.body, { repeat: true })).toBe(false);
+    expect(press('b', add('textarea'))).toBe(true);
+    expect(press('b', document.body, { ctrlKey: true })).toBe(true);
+    expect(keys.onBefore).not.toHaveBeenCalled();
   });
 });

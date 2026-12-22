@@ -94,7 +94,7 @@ function TabBody({ project, view, scene, frame, review, selection, note, groups,
       // No note shows while the story plays.
       return <BlocksTab project={project} view={view} frame={frame} review={isStill ? review : undefined} onOpen={onOpen} />;
     case 'update':
-      return update && <UpdateTab basedOn={update.basedOn} report={update.report} isStill={isStill} onOpen={onOpen} onClose={onGotIt} />;
+      return update && <UpdateTab basedOn={update.basedOn} report={update.report} base={update.base} view={view} isStill={isStill} onOpen={onOpen} onClose={onGotIt} />;
   }
 }
 

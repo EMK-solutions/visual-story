@@ -54,6 +54,16 @@ describe('FrameBand', () => {
     expect(button(third).hasAttribute('aria-current')).toBe(false);
   });
 
+  it('names a change first, and counts the changes of a folded scene', async () => {
+    const user = userEvent.setup();
+    const states = { ...STATES, frames: new Map([...STATES.frames, ['p1', { isApproved: true, notes: 0, change: 'changed' as const }], ['p2', { isApproved: false, notes: 2, change: 'new' as const }]]) };
+    render(band('p3', 'one', { states }));
+    expect(button(`${first}, changed, approved`)).toBeDefined();
+    expect(button(`${second}, new, 2 notes`)).toBeDefined();
+    await user.click(fold(1));
+    expect(screen.getByRole('region', { name: 'Scene 1 · In the warehouse' }).textContent).toContain('2 frames · 1 changed · 1 new · 1 approved · 3 notes');
+  });
+
   it('folds a scene into its counts and unfolds it again', async () => {
     const user = userEvent.setup();
     render(band('p3'));
