@@ -1,6 +1,7 @@
 import { THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
 import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type VersionMode } from '@/lib/storyboard-doc';
+import { presetHeading } from './preset-words';
 
 /** The steps of the Storyboard studio, the page's address and the grey line under each step. No React: tests read it. */
 
@@ -52,13 +53,11 @@ export function studioUrl(id: string | null, step: StudioStep): string {
   return id === null ? '/create' : `/create?id=${encodeURIComponent(id)}&step=${step}`;
 }
 
-const withCustom = (title: string, hasOwnText: boolean): string => (hasOwnText ? `${title} (custom)` : title);
-
 function briefMeta(settings: StoryboardDoc['settings']): string {
   const style = STYLE_PRESETS.find((preset) => preset.id === settings.style.presetId)?.title ?? settings.style.presetId;
   const pace = PACE_PRESETS.find((preset) => preset.id === settings.pace.presetId)?.title ?? settings.pace.presetId;
   const theme = settings.themeId === THEME_CHOICE_MODEL ? "Model's colours" : THEME_PRESETS[settings.themeId as ThemePresetId].title;
-  return [withCustom(style, settings.style.text !== undefined), withCustom(pace, settings.pace.text !== undefined), theme].join(' · ');
+  return [presetHeading(style, settings.style.text), presetHeading(pace, settings.pace.text), theme].join(' · ');
 }
 
 function scenesMeta(scenes: StoryboardDoc['scenes']): string {

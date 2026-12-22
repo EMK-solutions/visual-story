@@ -171,7 +171,7 @@ Component tests are `.test.ts` with `// @vitest-environment jsdom` first and `cr
 - Parallel: no
 - Commit: `feat(story): one top row and one page for all studio steps (SS P2.1)`
 
-### [ ] P2.2 Brief as sections
+### [x] P2.2 Brief as sections
 
 - Files:
   - `create/BriefSection.tsx` (create): as in Design

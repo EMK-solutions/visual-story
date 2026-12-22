@@ -128,10 +128,10 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
         />
       ) : (
         <StudioStepPage step={step} head={head} onStep={go}>
-          {step !== 4 && (
+          {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
+          {(step === 2 || step === 3) && (
             <div className={STEP_SCROLL}>
               <div className="mx-auto w-full max-w-5xl px-1 pb-6">
-                {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
                 {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} />}
                 {step === 3 && <CreateStep estimates={estimates} run={run} />}
               </div>

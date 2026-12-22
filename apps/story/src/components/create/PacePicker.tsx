@@ -2,37 +2,32 @@
 
 import { PACE_PRESETS, type PacePresetId } from '@/lib/guide-presets';
 import type { PresetChoice } from '@/lib/storyboard-doc';
+import { PresetCards } from './PresetCards';
+import { PresetInstructions } from './PresetInstructions';
+import { titleOfPreset } from './preset-words';
+import type { PresetTextsState } from './use-preset-texts';
 
 export interface PacePickerProps {
   pace: PresetChoice<PacePresetId>;
+  presets: PresetTextsState;
   onChange: (pace: PresetChoice<PacePresetId>) => void;
 }
 
-const titleOf = (id: PacePresetId): string => PACE_PRESETS.find((preset) => preset.id === id)?.title ?? id;
-
-export function PacePicker({ pace, onChange }: PacePickerProps) {
-  const choose = (id: PacePresetId) => {
-    if (id === pace.presetId) return;
-    if (pace.text !== undefined && !window.confirm(`Your own instructions for ${titleOf(pace.presetId)} will be dropped. Switch to ${titleOf(id)}?`)) return;
-    onChange({ presetId: id });
-  };
-  const chosen = PACE_PRESETS.find((preset) => preset.id === pace.presetId);
-
+/** All pace presets, and the instructions of the chosen one. */
+export function PacePicker({ pace, presets, onChange }: PacePickerProps) {
+  const { presetId, text } = pace;
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-semibold text-slate-900">Pace</legend>
-      <div className="flex items-center gap-2">
-        <div className="flex overflow-hidden rounded-md border border-slate-300 text-xs">
-          {PACE_PRESETS.map((preset) => (
-            <label key={preset.id} className={`has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-500 cursor-pointer px-3 py-1 ${preset.id === pace.presetId ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}`}>
-              <input type="radio" name="pace" value={preset.id} checked={preset.id === pace.presetId} onChange={() => choose(preset.id)} className="sr-only" />
-              {preset.title}
-            </label>
-          ))}
-        </div>
-        {pace.text !== undefined ? <span className="text-xs text-amber-800">(custom)</span> : null}
-      </div>
-      {chosen ? <p className="text-xs text-slate-600">{chosen.description}</p> : null}
-    </fieldset>
+    <>
+      <PresetCards legend="Pace" name="pace" presets={PACE_PRESETS} choice={pace} columns="grid-cols-1 md:grid-cols-3" onChange={onChange} />
+      <PresetInstructions
+        key={presetId}
+        kind="pace"
+        presetTitle={titleOfPreset(PACE_PRESETS, presetId)}
+        presetText={presets.texts?.paces.find((preset) => preset.id === presetId)?.text ?? null}
+        ownText={text}
+        loadError={presets.error}
+        onChange={(next) => onChange(next === undefined ? { presetId } : { presetId, text: next })}
+      />
+    </>
   );
 }
