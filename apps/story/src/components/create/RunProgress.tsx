@@ -21,7 +21,7 @@ export function RunProgress({ outcome, onHideOutcome, actions }: RunProgressProp
   if (state.kind === 'done' && state.mode === 'update' && state.outcome.faultsLeft.count === 0) return null;
   return (
     <div className="max-h-24 shrink-0 overflow-y-auto">
-      <CreateProgress state={state} sceneTitles={[]} estimateSeconds={null} onHide={actions ? actions.run.clear : onHideOutcome} notes={actions?.notes} />
+      <CreateProgress state={state} estimateSeconds={null} onHide={actions ? actions.run.clear : onHideOutcome} notes={actions?.notes} />
     </div>
   );
 }

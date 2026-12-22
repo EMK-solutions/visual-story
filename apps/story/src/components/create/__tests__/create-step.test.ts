@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardDoc, StoryboardMode } from '@/lib/storyboard-doc';
 import type { EstimateAnswer, ModeEstimate } from '@/lib/storyboard-estimate';
 import { StoryboardStudio } from '../StoryboardStudio';
-import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { DOC_ID, fakeApi, jsonResponse, openRun, storedDoc } from './fake-api';
 
 type FakeApi = ReturnType<typeof fakeApi>;
 
@@ -126,7 +126,7 @@ describe('step 3: the create actions', () => {
     const relevant = api.calls.filter((call) => call.method === 'PUT' || call.method === 'POST');
     expect(relevant.map((call) => call.method)).toEqual(['PUT', 'POST']);
     expect((relevant[0]?.body as { name: string }).name).toBe('Q3 reviewX');
-    expect(relevant[1]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID });
+    expect(relevant[1]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, stream: true });
   });
 
   it('does not start while the last change is not saved', async () => {
@@ -141,26 +141,45 @@ describe('step 3: the create actions', () => {
 });
 
 describe('step 3: the run', () => {
-  it('counts the wait, lists the scenes and locks both buttons', async () => {
+  it('counts the wait beside its estimate and locks both buttons', async () => {
     const held = defer();
     fakeApi(baseRoutes({ [POST]: () => held.promise }));
     const user = userEvent.setup();
     show();
     await create(user);
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
-    const progress = await screen.findByRole('status', { name: 'Progress' });
-    await waitFor(() => expect(progress.textContent).toContain('The model writes the whole storyboard at once · 0:0'));
-    expect(progress.textContent).toContain('(about 0:30)');
+    const progress = await screen.findByRole('group', { name: 'Progress' });
+    await waitFor(() => expect(progress.textContent).toMatch(/^Writing the storyboard0:0\d \(about 0:30\)$/));
     act(() => void vi.advanceTimersByTime(23_000));
-    await waitFor(() => expect(progress.textContent).toMatch(/at once · 0:2\d \(about 0:30\)/));
-    expect(within(progress).getByText('… Scene 1 · In the warehouse')).toBeTruthy();
-    expect(within(progress).getByText('… Scene 2 · On the road')).toBeTruthy();
-    expect(within(progress).getByText('Each scene is checked when the answer comes.')).toBeTruthy();
+    await waitFor(() => expect(progress.textContent).toMatch(/^Writing the storyboard0:2\d \(about 0:30\)$/));
+    expect(progress.textContent).not.toContain('Scene');
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create storyboard' }).disabled).toBe(true);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create animated draft' }).disabled).toBe(true);
     vi.useRealTimers();
     held.resolve(jsonResponse(savedResponse()));
     await waitFor(() => expect(current()).toBe(4));
+  });
+
+  it('shows each finished answer of a run in lines, then opens step 4', async () => {
+    const run = openRun();
+    fakeApi(baseRoutes({ [POST]: () => run.response }));
+    const user = userEvent.setup();
+    show();
+    await create(user);
+    const progress = await screen.findByRole('group', { name: 'Progress' });
+    act(() => {
+      run.send({ type: 'start' });
+      run.send({ type: 'answer', number: 1, most: 3, faults: 2 });
+    });
+    const steps = await within(progress).findByRole('list', { name: 'Finished steps' });
+    expect(steps.textContent).toContain('Storyboard written');
+    expect(within(progress).getByRole('status').textContent).toBe('Fixing 2 problems · pass 1 of 2');
+    act(() => run.send({ type: 'answer', number: 2, most: 3, faults: 0 }));
+    await waitFor(() => expect(steps.textContent).toContain('Problems fixed'));
+    expect(within(progress).getByRole('status').textContent).toBe('Finishing');
+    act(() => run.send({ type: 'result', result: savedResponse() }));
+    await waitFor(() => expect(current()).toBe(4));
+    expect(screen.getByText('Kept as version v1 · 22 s · $0.04')).toBeTruthy();
   });
 
   it('opens step 4 with the answers, the scenes and the kept version, and asks for estimates again', async () => {
@@ -194,7 +213,7 @@ describe('step 3: the run', () => {
     await waitFor(() => expect(current()).toBe(4));
     const draft = await screen.findByRole('region', { name: 'Animated draft' });
     expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
-    expect(posts(api)[0]?.body).toEqual({ mode: 'animated', storyboardId: DOC_ID });
+    expect(posts(api)[0]?.body).toEqual({ mode: 'animated', storyboardId: DOC_ID, stream: true });
   });
 
   it('stays on step 3 with an alert when nothing passed the checks, and the buttons work again', async () => {

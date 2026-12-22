@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '@visual-flow/story-core';
 import { retryNote } from '../agent-fields';
-import { answerRounds, chatRounds, chatRoundsFrom, type Checked } from '../agent-rounds';
+import { answerRounds, chatRounds, chatRoundsFrom, type Checked, type RoundReport } from '../agent-rounds';
 
 /** An answer is "clean", "faulty" or "builds": faulty with a value. */
 const check = (answer: string): Checked<string> => {
@@ -88,6 +88,33 @@ describe('chatRoundsFrom', () => {
   });
 });
 
+describe('onRound', () => {
+  it('gets each report and its number, in order, before the next question is asked', async () => {
+    const events: string[] = [];
+    const answers = ['first', 'builds', 'clean'];
+    const chat = async (messages: ChatMessage[]): Promise<string> => {
+      const number = messages.filter((message) => message.role === 'assistant').length + 1;
+      events.push(`question ${number}`);
+      return answers[number - 1] ?? '';
+    };
+    const reports: RoundReport[] = [];
+    const onRound = (report: RoundReport, round: number): void => {
+      reports.push(report);
+      events.push(`round ${round}`);
+    };
+    const rounds = await chatRoundsFrom(chat, [{ role: 'user', content: 'U' }], check, { onRound });
+    expect(events).toEqual(['question 1', 'round 1', 'question 2', 'round 2', 'question 3', 'round 3']);
+    expect(reports).toEqual(rounds.attempts);
+    expect(reports.map((report) => report.faults.length)).toEqual([1, 1, 0]);
+  });
+
+  it('is told of a third answer with faults too', async () => {
+    const onRound = vi.fn();
+    await chatRoundsFrom(chatOf('first', 'second', 'third'), [{ role: 'user', content: 'U' }], check, { onRound });
+    expect(onRound.mock.calls.map(([, round]) => round)).toEqual([1, 2, 3]);
+  });
+});
+
 describe('answerRounds', () => {
   it('is not done after one faulty answer, and gives the note for the next round', () => {
     const rounds = answerRounds(['first'], check);
@@ -110,5 +137,27 @@ describe('answerRounds', () => {
     expect(rounds.done).toBe(true);
     expect(rounds.ok).toBe(true);
     expect(rounds.built).toEqual({ value: 'clean value', round: 2, answer: 'clean' });
+  });
+});
+
+describe('the retry note of a caller', () => {
+  const retry = (faults: readonly string[]): string => `Again: ${faults.join(', ')}`;
+
+  it('stands in the second and third request of a chat', async () => {
+    const chat = chatOf('first', 'second', 'third');
+    await chatRoundsFrom(chat, [{ role: 'user', content: 'U' }], check, { retry });
+    expect(chat.mock.calls[1]?.[0].at(-1)).toEqual({ role: 'user', content: 'Again: fault of first' });
+    expect(chat.mock.calls[2]?.[0].at(-1)).toEqual({ role: 'user', content: 'Again: fault of second' });
+  });
+
+  it('is the next note of answers not done', () => {
+    expect(answerRounds(['first'], check, { retry }).next).toBe('Again: fault of first');
+  });
+
+  it('is retryNote when undefined', async () => {
+    const chat = chatOf('first', 'clean');
+    await chatRoundsFrom(chat, [{ role: 'user', content: 'U' }], check, { retry: undefined });
+    expect(chat.mock.calls[1]?.[0].at(-1)).toEqual({ role: 'user', content: retryNote(['fault of first']) });
+    expect(answerRounds(['first'], check, { retry: undefined }).next).toBe(retryNote(['fault of first']));
   });
 });

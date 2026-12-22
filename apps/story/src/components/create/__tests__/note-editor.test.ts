@@ -142,7 +142,7 @@ describe('NoteEditor', () => {
   });
 
   it('locks everything but the path while a run is under way', async () => {
-    const user = show({ notes: sceneNote, runState: { kind: 'asking', mode: 'key-frames', startedAt: 0 } });
+    const user = show({ notes: sceneNote, runState: { kind: 'asking', mode: 'key-frames', startedAt: 0, answers: [] } });
     await user.click(button('Select the label'));
     expect(screen.getByText('Notes cannot be changed while the update runs.')).toBeTruthy();
     expect(noteField().disabled).toBe(true);

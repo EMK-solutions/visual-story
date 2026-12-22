@@ -26,7 +26,9 @@ export function createChat(choice: ModelChoice, schema: Record<string, unknown>)
 export function costOf(choice: ModelChoice, usage: ModelUsage): number | null {
   const price = priceOf(choice);
   if (!price) return null;
-  const dollars = (usage.inputTokens * price.input + usage.outputTokens * price.output) / 1_000_000;
+  const { inputTokens, outputTokens, cachedInputTokens } = usage;
+  const inputCost = (inputTokens - cachedInputTokens) * price.input + cachedInputTokens * (price.cachedInput ?? price.input);
+  const dollars = (inputCost + outputTokens * price.output) / 1_000_000;
   return Math.round(dollars * 10_000) / 10_000;
 }
 

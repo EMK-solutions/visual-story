@@ -68,7 +68,7 @@ describe('anthropicChat', () => {
     expect(request.messages).toEqual([{ role: 'user', content: 'Brief' }]);
     expect(request.output_config.format.schema.additionalProperties).toBe(false);
     expect(request.fallbacks).toBe('default');
-    expect(usage).toEqual({ calls: 1, inputTokens: 150, outputTokens: 20, cachedInputTokens: 400 });
+    expect(usage).toEqual({ calls: 1, inputTokens: 550, outputTokens: 20, cachedInputTokens: 400 });
   });
 
   it('asks for JSON in words when the schema has a record', async () => {
@@ -138,7 +138,7 @@ describe('googleChat', () => {
   it('sends the guide as system instruction and asks for JSON with a reduced schema', async () => {
     geminiGenerate.mockResolvedValue({
       text: '{"title":"A"}',
-      usageMetadata: { promptTokenCount: 60, candidatesTokenCount: 8, thoughtsTokenCount: 4 },
+      usageMetadata: { promptTokenCount: 60, cachedContentTokenCount: 25, candidatesTokenCount: 8, thoughtsTokenCount: 4 },
     });
     const usage = emptyUsage();
     const text = await googleChat({ model: 'gemini-x', schema, usage })([...messages, { role: 'assistant', content: '{}' }]);
@@ -148,6 +148,6 @@ describe('googleChat', () => {
     expect(request.config.responseMimeType).toBe('application/json');
     expect(JSON.stringify(request.config.responseJsonSchema)).not.toContain('minLength');
     expect(request.contents.map((turn: { role: string }) => turn.role)).toEqual(['user', 'model']);
-    expect(usage).toMatchObject({ inputTokens: 60, outputTokens: 12 });
+    expect(usage).toMatchObject({ inputTokens: 60, outputTokens: 12, cachedInputTokens: 25 });
   });
 });

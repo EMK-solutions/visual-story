@@ -5,7 +5,7 @@ import { assembleKeyFrames } from '../key-frames/assemble';
 import { buildingBlocks } from '../key-frames/blocks';
 import { compareKeyFrames, type KeyFramesSide } from '../key-frames/compare';
 import type { FramePartRef, NoteOrigin } from '../key-frames/parts';
-import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, noteOriginFaults, notesToCheck, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
+import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, noteOriginFaults, notesToCheck, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type EarlierNote, type UpdateNote, type UpdateRequest } from '../key-frames/update';
 
 type Json = Record<string, unknown>;
 
@@ -69,19 +69,25 @@ describe('updateRequestFaults', () => {
   });
 });
 
+const TAKES_OVER_LINE =
+  '- A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents". Send it too when its hint no longer fits the key frame before it.';
+
 const HOW_TO_AND_ANSWER = [
   'How to carry out the notes:',
-  '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed.',
+  '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed. The beats say which key frames are shown and in which order, so send the scene too when you add one. To remove one, put its id in "remove" and send its scene without its beat.',
   '- A note on a scene may change the key frames of that scene that are not fixed. A note on the whole story may change every key frame that is not fixed.',
   '- A note on a key visual changes its element, and so every key frame it is in. An element looks the same in every key frame, so an element seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
   '- A note on a building block changes that element ("element:<id>"), or that template in "templates" ("template:<name>") and so every copy made from it, and so every key frame they are in. A building block seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
-  '- Keep the ids of the key frames, elements and key visuals you keep; a new key frame gets a new id.',
+  '- An entry you send takes the place of the one with the same id, so keep the ids; a new key frame, element or key visual gets a new id.',
   "- The words are the author's: every segment stays, exactly once, in order, in its scene.",
   '- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.',
   '',
-  'Answer with the whole storyboard as JSON, in the same shape as before, with one more field:',
-  '"notApplied": [{ "note": "N2", "partly": false, "reason": "…" }]',
-  'Use [] when every note was carried out.',
+  'Answer with your changes only: one JSON object with the fields of a storyboard, holding just the entries that are new or changed. Everything you leave out stays as it is in the storyboard you are updating. A correction is again all your changes to that storyboard, not only what you corrected, and never the whole JSON, whatever is said above.',
+  '{ "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, "notApplied": [{ "note": "N2", "partly": false, "reason": "…" }] }',
+  '- "elements", "snapshots", "keyVisuals" and "scenes" are lists of complete entries: send the whole entry even when one field changes, a panel with all its children, a scene with all its beats.',
+  '- "templates", "icons" and "palette" are objects: send only the names that are new or changed, each complete. Send "title" only when it changes.',
+  '- "remove" lists the ids to take out, such as elements that no key frame shows any more. Leaving an entry out does not take it out. Leave "remove" out when nothing goes.',
+  '- "notApplied" is [] when every note was carried out.',
 ];
 
 describe('keyFramesUpdateRequest', () => {
@@ -95,11 +101,12 @@ describe('keyFramesUpdateRequest', () => {
         '- N1 · key frame "p3" (2.1 "To the door"): Show a truck instead of the house.',
         '- N2 · key visual "parcel" (The parcel, element "parcel", in key frames 1.2, 2.1, 2.2): Make the parcel green.',
         '',
-        'Fixed: return these exactly as in your answer above.',
+        'Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.',
         '- Key frames: p1 (1.1, approved), p2 (1.2, approved). Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.',
+        TAKES_OVER_LINE,
         '- Key visuals: warehouse. Same id, name, role and element, and the element looks the same.',
         '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.',
-        '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it.',
+        '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it and send that element.',
         '',
         ...HOW_TO_AND_ANSWER,
       ].join('\n'),
@@ -110,7 +117,15 @@ describe('keyFramesUpdateRequest', () => {
     const request = requestOf([note('N1', 'story', undefined, '  Calmer,\n  please. '), note('N2', 'scene', 'delivery', 'Faster.'), note('N3', 'key-visual', 'warehouse'), note('N4', 'key-visual', 'parcel')]);
     const text = keyFramesUpdateRequest(BASE, request, fixedInputOf(SHEET, request));
     expect(text).toContain('- N1 · the whole story: Calmer, please.\n- N2 · scene 2 "On the road" (key frames 2.1, 2.2): Faster.\n');
-    expect(text).toContain('Fixed: return these exactly as in your answer above.\n- Key frames: none.\n- Key visuals: none.\n- Your own icons');
+    expect(text).toContain('Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.\n- Key frames: none.\n- Key visuals: none.\n- Your own icons');
+    expect(text).not.toContain(TAKES_OVER_LINE);
+  });
+
+  it('says what a key frame takes over as soon as one key frame is fixed', () => {
+    const request = requestOf([note('N1', 'scene', 'delivery'), note('N2', 'frame', 'p2')]);
+    const fixed = fixedInputOf(SHEET, request);
+    expect(fixed.frames).toEqual(['p1']);
+    expect(keyFramesUpdateRequest(BASE, request, fixed).split('\n')).toContain(TAKES_OVER_LINE);
   });
 
   it('marks only approved frames as approved', () => {
@@ -311,10 +326,91 @@ describe('notes with where they were written', () => {
     const onPart = written('frame', 'k2', { frameId: 'k2', part: LABEL }, 'N2');
     const example = written('scene', 'steps', { frameId: 'k2' });
     const without = textOf(STEPS, written('frame', 'k2', { frameId: 'k2' }));
-    expect(without).toContain(`${LAST_LINE}\n\nAnswer with`);
-    expect(textOf(STEPS, onPart)).toContain(`${LAST_LINE}\n${PART_LINE}\n\nAnswer with`);
-    expect(textOf(STEPS, example)).toContain(`${LAST_LINE}\n${EXAMPLE_LINE}\n\nAnswer with`);
-    expect(textOf(STEPS, example, onPart)).toContain(`${LAST_LINE}\n${PART_LINE}\n${EXAMPLE_LINE}\n\nAnswer with`);
+    expect(without).toContain(`${LAST_LINE}\n\nAnswer with your changes only: one JSON object`);
+    expect(textOf(STEPS, onPart)).toContain(`${LAST_LINE}\n${PART_LINE}\n\nAnswer with your changes only: one JSON object`);
+    expect(textOf(STEPS, example)).toContain(`${LAST_LINE}\n${EXAMPLE_LINE}\n\nAnswer with your changes only: one JSON object`);
+    expect(textOf(STEPS, example, onPart)).toContain(`${LAST_LINE}\n${PART_LINE}\n${EXAMPLE_LINE}\n\nAnswer with your changes only: one JSON object`);
+  });
+
+  it('writes the earlier notes between the notes and what is fixed, each with what became of it', () => {
+    const earlierOf = (scope: EarlierNote['scope'], target: string | undefined, text: string, over: Partial<EarlierNote> = {}): EarlierNote => ({
+      scope,
+      ...(target ? { target } : {}),
+      text,
+      partly: false,
+      ...over,
+    });
+    const gone: FramePartRef = { kind: 'element', id: 'gone' };
+    const earlier = [
+      earlierOf('frame', 'k2', 'Plain.'),
+      earlierOf('scene', 'steps', 'Partly.', { partly: true }),
+      earlierOf('frame', 'k2', 'Gone.', { on: { frameId: 'k2', part: gone } }),
+      earlierOf('frame', 'k2', 'Both.', { on: { frameId: 'k2', part: gone }, partly: true }),
+      earlierOf('frame', 'k2', 'There.', { on: { frameId: 'k2', part: LABEL } }),
+      earlierOf('story', undefined, 'Example.', { on: { frameId: 'k2', part: RAIL } }),
+      earlierOf('story', undefined, 'Frame gone.', { on: { frameId: 'k9', part: BRIEF } }),
+      earlierOf('block', 'template:step', 'Block.'),
+      earlierOf('key-visual', 'brief-step', 'Visual.'),
+      earlierOf('story', undefined, '  Calmer,\n  please. '),
+    ];
+    const request = requestOf([note('N1', 'story')]);
+    const fixed = fixedInputOf(STEPS.sheet, request);
+    const without = keyFramesUpdateRequest(STEPS, request, fixed);
+    const text = keyFramesUpdateRequest(STEPS, { ...request, earlier }, fixed);
+    const [head, rest] = text.split('\n\nEarlier notes of the author, ');
+    const [section, tail] = (rest ?? '').split('\n\nFixed: ');
+    expect(`${head}\n\nFixed: ${tail}`).toBe(without);
+    const lines = (section ?? '').split('\n');
+    expect(lines[0]).toBe(
+      'oldest first. They are already carried out in the storyboard you are updating: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".',
+    );
+    const frame = 'key frame "k2" (1.2 "The brief")';
+    expect(lines.slice(1, 8)).toEqual([
+      `- ${frame}: Plain.`,
+      '- scene 1 "Three steps" (key frames 1.1, 1.2, 1.3); carried out only in part, leave the rest as it is: Partly.',
+      `- ${frame}, on element "gone"; that part is no longer there: Gone.`,
+      `- ${frame}, on element "gone"; that part is no longer there; carried out only in part, leave the rest as it is: Both.`,
+      `- ${frame}, on part "label" of element "brief" (template "step"): There.`,
+      '- the whole story, written on area "rail" in key frame "k2" (1.2), as an example: Example.',
+      '- the whole story: Frame gone.',
+    ]);
+    expect(lines[8]).toMatch(/^- building block "template:step" \(template "step", copies [^;]+; in key frames [^)]+\): Block\.$/);
+    expect(lines[9]).toMatch(/^- key visual "brief-step" \(The brief step, element "brief", in key frames [^)]+\): Visual\.$/);
+    expect(lines.slice(10)).toEqual(['- the whole story: Calmer, please.']);
+  });
+
+  it('finds the text of an earlier note though the engine numbers its words differently now', () => {
+    const PARCEL_TITLE: FramePartRef = { kind: 'element', id: 'title--text-2' };
+    const withHeader = (over: Record<string, Json>, header = 'title'): KeyFramesSide => {
+      const snapshots = (parcel.answer.snapshots as Json[]).map((snapshot) => {
+        const texts = over[snapshot.id as string];
+        return texts === undefined ? snapshot : { ...snapshot, contents: { header: { ids: [header] }, ...(snapshot.contents as Json) }, ...texts };
+      });
+      const claim = { id: 'claim', content: { kind: 'text', text: 'At the door', style: 'title', align: 'center' } };
+      return sideOf({ ...parcel.answer, elements: [...(parcel.answer.elements as Json[]), ...(header === 'claim' ? [claim] : [])], snapshots });
+    };
+    const titlesIn = (side: KeyFramesSide): string[] =>
+      Object.keys(side.project.story.snapshots.find(({ id }) => id === 'p3')?.states ?? {}).filter((id) => /^(title|claim)/.test(id));
+    const lineOf = (side: KeyFramesSide): string | undefined => {
+      const earlier: EarlierNote[] = [{ scope: 'frame', target: 'p3', on: { frameId: 'p3', part: PARCEL_TITLE }, text: 'Shorter.', partly: false }];
+      const request = { ...requestOf([note('N1', 'story')]), earlier };
+      return keyFramesUpdateRequest(side, request, fixedInputOf(side.sheet, request)).split('\n').find((line) => line.endsWith(': Shorter.'));
+    };
+    const own = { texts: { title: 'At the door' } };
+    const plain = withHeader({ p3: {} });
+    const renumbered = withHeader({ p2: { texts: { title: 'On the shelf' } }, p3: own });
+    const gone = withHeader({ p3: {} }, 'claim');
+    expect([withHeader({ p3: own }), plain, renumbered, gone].map(titlesIn)).toEqual([['title--text-2'], ['title'], ['title--text-3'], ['claim']]);
+    const there = '- key frame "p3" (2.1 "To the door"), on element "title": Shorter.';
+    expect([lineOf(plain), lineOf(renumbered)]).toEqual([there, there]);
+    expect(lineOf(gone)).toBe('- key frame "p3" (2.1 "To the door"), on element "title"; that part is no longer there: Shorter.');
+  });
+
+  it('writes the same request with an empty list of earlier notes, and fixes the same with and without them', () => {
+    const request = requestOf([written('frame', 'k2', { frameId: 'k2' })]);
+    const fixed = fixedInputOf(STEPS.sheet, request);
+    expect(keyFramesUpdateRequest(STEPS, { ...request, earlier: [] }, fixed)).toBe(keyFramesUpdateRequest(STEPS, request, fixed));
+    expect(fixedInputOf(STEPS.sheet, { ...request, earlier: [{ scope: 'story', text: 'All.', partly: false }] })).toEqual(fixed);
   });
 
   it('gives two notes on one frame in their order', () => {

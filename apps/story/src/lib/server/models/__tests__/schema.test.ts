@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { agentScriptJsonSchema, outlineDraftJsonSchema, revisionDraftJsonSchema, specDraftJsonSchema } from '@visual-flow/story-core';
+import { ANSWER_SCHEMAS } from '../../storyboard-run';
 import { dropNulls, isClosed, toAnthropicSchema, toGeminiSchema, toOpenAiSchema, withoutNulls } from '../schema';
 
 const sample = {
@@ -33,6 +34,21 @@ describe('isClosed', () => {
 
   it('rejects a record (an object with a value schema for any key)', () => {
     expect(isClosed({ type: 'object', additionalProperties: { type: 'number' }, propertyNames: { type: 'string' } })).toBe(false);
+  });
+});
+
+describe('the schema of an update answer', () => {
+  it('is open, so OpenAI and Anthropic fall back to JSON mode', () => {
+    expect(toOpenAiSchema(ANSWER_SCHEMAS.update)).toBeNull();
+    expect(toAnthropicSchema(ANSWER_SCHEMAS.update)).toBeNull();
+  });
+
+  it('reaches Gemini whole: open maps, and the lists of remove', () => {
+    const schema = toGeminiSchema(ANSWER_SCHEMAS.update);
+    const ids = { type: 'array', items: { type: 'string' } };
+    const map = { type: 'object', additionalProperties: true };
+    expect(schema).toEqual(ANSWER_SCHEMAS.update);
+    expect(schema.properties).toMatchObject({ templates: map, icons: map, palette: map, remove: { type: 'object', properties: { snapshots: ids, elements: ids, keyVisuals: ids } } });
   });
 });
 

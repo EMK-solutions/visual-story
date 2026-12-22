@@ -1,14 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RunAnswer } from '@/lib/run-lines';
 import type { AgentMode, StoryboardDoc, StoryboardMode } from '@/lib/storyboard-doc';
 import { createOutcome, type CreateOutcome } from './create-outcome';
 import { createVersion, updateVersion, type CreateResponse } from './studio-api';
 
+/** `endedAt`: when it reached the page (`Date.now()`). */
+export interface FinishedAnswer extends RunAnswer {
+  endedAt: number;
+}
+
 export type CreateRunState =
   | { kind: 'idle' }
   | { kind: 'saving'; mode: AgentMode }
-  | { kind: 'asking'; mode: AgentMode; startedAt: number }
+  | { kind: 'asking'; mode: AgentMode; startedAt: number; answers: readonly FinishedAnswer[] }
   | { kind: 'done'; mode: AgentMode; outcome: CreateOutcome }
   | { kind: 'failed'; mode: AgentMode; message: string; outcome: CreateOutcome | null };
 
@@ -53,16 +59,24 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
     if (isMounted.current) setState(next);
   }, []);
 
+  const addAnswer = useCallback(
+    (answer: RunAnswer) => {
+      const now = stateRef.current;
+      if (now.kind === 'asking') set({ ...now, answers: [...now.answers, { ...answer, endedAt: Date.now() }] });
+    },
+    [set],
+  );
+
   const run = useCallback(
-    async (mode: AgentMode, ask: (storyboardId: string) => Promise<CreateResponse>): Promise<void> => {
+    async (mode: AgentMode, ask: (storyboardId: string, onAnswer: (answer: RunAnswer) => void) => Promise<CreateResponse>): Promise<void> => {
       if (stateRef.current.kind === 'saving' || stateRef.current.kind === 'asking') return;
       const { storyboardId, flush, hasUnsaved } = optionsRef.current;
       set({ kind: 'saving', mode });
       await flush();
       if (hasUnsaved()) return set({ kind: 'failed', mode, message: NOT_SAVED, outcome: null });
-      set({ kind: 'asking', mode, startedAt: Date.now() });
+      set({ kind: 'asking', mode, startedAt: Date.now(), answers: [] });
       try {
-        const response = await ask(storyboardId);
+        const response = await ask(storyboardId, addAnswer);
         const outcome = createOutcome(response);
         if (response.saved === null) return set({ kind: 'failed', mode, message: outcome.problem ?? 'Nothing was made.', outcome });
         if (!isMounted.current) return;
@@ -73,11 +87,11 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
         set({ kind: 'failed', mode, message: error instanceof Error ? error.message : 'Nothing was made.', outcome: null });
       }
     },
-    [set],
+    [set, addAnswer],
   );
 
-  const start = useCallback((mode: StoryboardMode) => run(mode, (id) => createVersion(id, mode)), [run]);
-  const update = useCallback((basedOn: string) => run('update', (id) => updateVersion(id, basedOn)), [run]);
+  const start = useCallback((mode: StoryboardMode) => run(mode, (id, onAnswer) => createVersion(id, mode, onAnswer)), [run]);
+  const update = useCallback((basedOn: string) => run('update', (id, onAnswer) => updateVersion(id, basedOn, onAnswer)), [run]);
   const clear = useCallback(() => set({ kind: 'idle' }), [set]);
 
   return { state, kept, start, update, clear };

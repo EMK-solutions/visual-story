@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { json } from '@/components/lab/lab-api';
 import { PACE_IDS, STYLE_IDS, type GuidePreset, type PacePresetId, type StylePresetId } from '@/lib/guide-presets';
 import { EXAMPLE_ID, type StoryboardExample, type StoryboardExampleText } from '@/lib/storyboard-examples';
+import { RUN_LINES_TYPE, type RunAnswer } from '@/lib/run-lines';
 import { estimateAnswerSchema, type EstimateAnswer } from '@/lib/storyboard-estimate';
 import {
   AGENT_MODES,
@@ -16,6 +17,7 @@ import {
   type StoryboardVersion,
   type VersionNotApplied,
 } from '@/lib/storyboard-doc';
+import { RUN_LOST, RUN_NOT_READ, readRun } from './read-run';
 
 /** Browser calls of the Storyboard studio to `/api/storyboards`. */
 
@@ -214,31 +216,39 @@ export async function fetchEstimates(id: string): Promise<EstimateAnswer> {
   return answer.data;
 }
 
-async function askAgent(body: Record<string, string>): Promise<CreateResponse> {
+type OnAnswer = (answer: RunAnswer) => void;
+
+/** The run's result, unchecked: from its lines, or from plain JSON (an error before the run started). Throws the route's sentence. */
+function runResult(response: Response, onAnswer: OnAnswer): Promise<unknown> {
+  if (response.headers.get('content-type')?.startsWith(RUN_LINES_TYPE) !== true) return json<unknown>(response);
+  return response.body === null ? Promise.reject(new Error(RUN_LOST)) : readRun(response.body, onAnswer);
+}
+
+async function askAgent(body: Record<string, string>, onAnswer: OnAnswer = () => undefined): Promise<CreateResponse> {
   let response: Response;
   try {
     response = await fetch('/api/storyboard-agent', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, stream: true }),
       cache: 'no-store',
     });
   } catch {
     throw new Error('No connection to the app. Nothing was made.');
   }
-  const answer = createResponseSchema.safeParse(await json<unknown>(response));
-  if (!answer.success) throw new Error('The answer of the run could not be read.');
+  const answer = createResponseSchema.safeParse(await runResult(response, onAnswer));
+  if (!answer.success) throw new Error(RUN_NOT_READ);
   return answer.data;
 }
 
-/** POST /api/storyboard-agent with exactly `{ mode, storyboardId: id }`. */
-export function createVersion(id: string, mode: StoryboardMode): Promise<CreateResponse> {
-  return askAgent({ mode, storyboardId: id });
+/** POST /api/storyboard-agent with exactly `{ mode, storyboardId: id, stream: true }`; `onAnswer` gets each checked answer as it comes. */
+export function createVersion(id: string, mode: StoryboardMode, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode, storyboardId: id }, onAnswer);
 }
 
-/** *Update storyboard*: POST /api/storyboard-agent with exactly `{ mode: 'update', storyboardId: id, basedOn }`. */
-export function updateVersion(id: string, basedOn: string): Promise<CreateResponse> {
-  return askAgent({ mode: 'update', storyboardId: id, basedOn });
+/** *Update storyboard*: POST /api/storyboard-agent with exactly `{ mode: 'update', storyboardId: id, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
+export function updateVersion(id: string, basedOn: string, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode: 'update', storyboardId: id, basedOn }, onAnswer);
 }
 
 /** GET /api/storyboards/<id>/versions/<v>; the project is checked with `validateProject`. */

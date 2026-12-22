@@ -174,7 +174,7 @@ describe('notes', () => {
   });
 
   it('disables every field and button while a run asks', () => {
-    show({ runState: { kind: 'asking', mode: 'key-frames', startedAt: 0 } });
+    show({ runState: { kind: 'asking', mode: 'key-frames', startedAt: 0, answers: [] } });
     expect(screen.getAllByRole('textbox').map((one) => (one as HTMLTextAreaElement).disabled)).toEqual([true]);
     expect(approve().disabled).toBe(true);
   });

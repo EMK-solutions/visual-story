@@ -1,6 +1,6 @@
 import { buildingBlocks, fixedInputOf, frameParts, KEY_FRAMES_BLOCKS_FIXTURE, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
-import type { StoryboardApproval, StoryboardDoc, StoryboardNote } from '@/lib/storyboard-doc';
+import type { StoryboardApproval, StoryboardDoc, StoryboardNote, StoryboardVersion } from '@/lib/storyboard-doc';
 import { updateRequestOf, withApproval, withNote, type NotePlace, type NoteReach } from '@/lib/storyboard-notes';
 import { runFromDoc } from '@/lib/server/storyboard-run';
 import { planUpdate } from '@/lib/server/storyboard-update';
@@ -8,7 +8,7 @@ import { frameRanges, reachLine } from '../reach-words';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { updateSummary } from '../update-summary';
 import { STEPS_ANSWER, STEPS_PROJECT, STEPS_SHEET } from './steps-parts';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, parcelDoc } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, parcelDoc, updateVersion } from './parcel-versions';
 
 const NOW = new Date('2026-12-22T10:00:00.000Z');
 const project = PARCEL_PROJECT as Project;
@@ -31,7 +31,7 @@ interface Start {
   scenes?: StoryboardDoc['scenes'];
 }
 
-const summaryOf = ({ notes = [], approved = [], scenes = PARCEL_SCENES }: Start) => updateSummary(BOARD, { notes, approvals: approvalsOn(approved), scenes }, partsOf);
+const summaryOf = ({ notes = [], approved = [], scenes = PARCEL_SCENES }: Start) => updateSummary(BOARD, [PARCEL_V1], { notes, approvals: approvalsOn(approved), scenes }, partsOf);
 
 const REACHED: readonly [string, NotePlace, string[]][] = [
   ['frame', FRAME, ['p3']],
@@ -128,10 +128,47 @@ describe('the reason', () => {
 
   it('makes no claim about how much is sent, nor about time or price', () => {
     for (const [, start] of REASONS) {
-      const { notes, mayChange, approved, stays, reason } = summaryOf(start);
-      const words = [mayChange, approved, stays, reason, ...notes.map(({ warning }) => warning)].join(' ');
+      const { notes, earlier, mayChange, approved, stays, reason } = summaryOf(start);
+      const words = [earlier, mayChange, approved, stays, reason, ...notes.map(({ warning }) => warning)].join(' ');
       expect(words).not.toMatch(/sent to the model|whole|second|minute|\$|cost/i);
     }
+  });
+});
+
+/** v2, the update of v1, as the board shows it. */
+const v2Board = (version: StoryboardVersion) => {
+  const updated = UPDATE_PROJECT as Project;
+  const updatedSheet = sheetOfVersion(updated, UPDATE_ANSWER);
+  return { version, project: updated, answer: UPDATE_ANSWER, sheet: updatedSheet, view: storyboardView(updated, updatedSheet) };
+};
+const notedOnV2 = (place: NotePlace) => withNote([], 'v2', place, 'Calmer', NOW);
+const allApplied = updateVersion({ update: { ...updateVersion().update!, notApplied: [] } });
+/** An update that carried out 21 different notes on key frame p3. */
+const manyApplied = updateVersion({
+  update: { ...updateVersion().update!, notes: many(21).map((note, index) => ({ ...note, text: `Larger ${index}` })), notApplied: [] },
+});
+
+const summaryOnV2 = (version: StoryboardVersion, notes: StoryboardNote[]) => {
+  const board = v2Board(version);
+  const actions = { notes, approvals: [], scenes: PARCEL_SCENES };
+  return updateSummary(board, [PARCEL_V1, version], actions, (frameId) => frameParts(board, frameId));
+};
+
+describe('the earlier notes', () => {
+  const ALONG = 'along, so that what you asked for before is kept.';
+
+  it('are not there on a version that is no update', () => {
+    expect(summaryOf({ notes: noted(STORY) }).earlier).toBeNull();
+  });
+
+  it('are not there when none reaches a frame that may change', () => {
+    expect(summaryOnV2(updateVersion(), notedOnV2({ scope: 'frame', target: 'p4' })).earlier).toBeNull();
+    expect(summaryOnV2(updateVersion(), []).earlier).toBeNull();
+  });
+
+  it('are counted for one and for two', () => {
+    expect(summaryOnV2(updateVersion(), notedOnV2(STORY)).earlier).toBe(`1 earlier note goes ${ALONG}`);
+    expect(summaryOnV2(allApplied, notedOnV2(STORY)).earlier).toBe(`2 earlier notes go ${ALONG}`);
   });
 });
 
@@ -161,7 +198,7 @@ describe('a building block that draws an icon used elsewhere', () => {
 
   it('names the approved frames that see the icon through another element', () => {
     const actions = { notes: noted({ scope: 'block', target: 'element:star' }), approvals: approvalsOn(['k1']), scenes: PARCEL_SCENES };
-    const [note] = updateSummary(board, actions, (frameId) => frameParts({ project: shared, sheet: stepsSheet }, frameId)).notes;
+    const [note] = updateSummary(board, [version], actions, (frameId) => frameParts({ project: shared, sheet: stepsSheet }, frameId)).notes;
     expect(note?.warning).toBe('It is in approved frame 1.1, so its look cannot change.');
   });
 });
@@ -193,5 +230,20 @@ describe('as the server', () => {
     expect(summary.approved?.split(/frames? /)[1]).toBe(ranges(fixed.approved));
     expect(summary.stays?.split(/frames? /)[1]).toBe(ranges(kept));
     expect(summary.notes.map(({ id }) => id)).toEqual(notes.map(({ id }) => id));
+  });
+
+  it.each([
+    ['one earlier note', updateVersion(), 1],
+    ['two', allApplied, 2],
+    ['more than are sent', manyApplied, 20],
+  ])('counts the earlier notes it sends, for %s', (_, version, count) => {
+    const notes = notedOnV2(STORY);
+    const doc = { ...parcelDoc(), versions: [PARCEL_V1, version], currentVersionId: 'v2', notes };
+    const run = runFromDoc(doc, 'key-frames');
+    if (!run.ok) throw new Error(run.error);
+    const planned = planUpdate(doc, run.run, 'v2', { version, answer: UPDATE_ANSWER });
+    if (!planned.ok) throw new Error(planned.error);
+    expect(planned.plan.request.earlier).toHaveLength(count);
+    expect(summaryOnV2(version, notes).earlier).toMatch(new RegExp(`^${count} earlier `));
   });
 });

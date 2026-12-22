@@ -1,5 +1,6 @@
 import type { FrameDifference, FramePart } from '@visual-flow/story-core';
 import type { StoryboardVersion, VersionUpdate } from '@/lib/storyboard-doc';
+import { noteOutcome, type NoteOutcome } from '@/lib/storyboard-notes';
 import { notePlaceWords, type NotePlaceWords } from './note-places';
 import { frameRanges, listed } from './reach-words';
 import type { VersionComparison } from './storyboard-compare';
@@ -7,8 +8,6 @@ import type { StoryboardView } from './storyboard-view';
 import type { BaseVersion } from './use-base-version';
 
 /** What became of each note of an update, in words for the *Update* tab. Pure. */
-
-export type NoteOutcome = 'not-applied' | 'partly' | 'check' | 'applied';
 
 export interface ReportNote extends NotePlaceWords {
   id: string;
@@ -45,15 +44,21 @@ const COUNTED: readonly [NoteOutcome, string][] = [
   ['check', 'to check'],
 ];
 
-/** A note both not applied and to check is not applied. */
-function outcomeOf({ notApplied, toCheck = [] }: VersionUpdate, noteId: string): { outcome: NoteOutcome; words: string } {
-  const entry = notApplied.find((one) => one.noteId === noteId);
-  if (entry) return entry.partly ? { outcome: 'partly', words: `Partly applied: ${entry.reason}` } : { outcome: 'not-applied', words: `Not applied: ${entry.reason}` };
-  return toCheck.includes(noteId) ? { outcome: 'check', words: 'Check: this part looks the same' } : { outcome: 'applied', words: 'Applied' };
+const OUTCOME_WORDS: Readonly<Record<NoteOutcome, (reason: string) => string>> = {
+  'not-applied': (reason) => `Not applied: ${reason}`,
+  partly: (reason) => `Partly applied: ${reason}`,
+  check: () => 'Check: this part looks the same',
+  applied: () => 'Applied',
+};
+
+function outcomeOf(update: VersionUpdate, noteId: string): { outcome: NoteOutcome; words: string } {
+  const outcome = noteOutcome(update, noteId);
+  const reason = update.notApplied.find((one) => one.noteId === noteId)?.reason ?? '';
+  return { outcome, words: OUTCOME_WORDS[outcome](reason) };
 }
 
 export function countWords(update: VersionUpdate): string {
-  const outcomes = update.notes.map(({ id }) => outcomeOf(update, id).outcome);
+  const outcomes = update.notes.map(({ id }) => noteOutcome(update, id));
   const parts = COUNTED.flatMap(([outcome, word]) => {
     const count = outcomes.filter((one) => one === outcome).length;
     return count === 0 ? [] : [`${count} ${word}`];

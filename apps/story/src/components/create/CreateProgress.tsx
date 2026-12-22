@@ -1,15 +1,15 @@
 'use client';
 
 import type { StoryboardNote } from '@/lib/storyboard-doc';
-import { roundEstimateSeconds } from '@/lib/storyboard-estimate';
-import { attemptLines, formatElapsed, sceneLabel, type CreateOutcome } from './create-outcome';
+import { attemptLines, sceneLabel, type CreateOutcome } from './create-outcome';
+import { RunNow } from './RunNow';
+import { RunSteps, STEP_ROW } from './RunSteps';
+import { SAVING_VIEW, isAnswering, runView } from './run-view';
 import type { CreateRunState } from './use-create-run';
 import { useElapsed } from './use-elapsed';
 
 export interface CreateProgressProps {
   state: CreateRunState;
-  /** The doc's scenes, as `Scene <n> · <title>` labels, listed while the model answers. */
-  sceneTitles: string[];
   /** About how long one answer takes, when known. */
   estimateSeconds: number | null;
   onHide?: () => void;
@@ -17,26 +17,21 @@ export interface CreateProgressProps {
   notes?: readonly StoryboardNote[];
 }
 
-const MODE_WORDS = { 'key-frames': 'storyboard', animated: 'animated draft', update: 'updated storyboard' } as const;
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
-function Asking({ mode, startedAt, sceneTitles, estimateSeconds }: { mode: keyof typeof MODE_WORDS; startedAt: number; sceneTitles: string[]; estimateSeconds: number | null }) {
-  const elapsed = useElapsed(startedAt);
+/** Saving and asking, one part for both: the live region stays the same element while its words change. */
+function Running({ state, estimateSeconds }: { state: Extract<CreateRunState, { kind: 'saving' | 'asking' }>; estimateSeconds: number | null }) {
+  const asking = state.kind === 'asking' ? state : null;
+  const elapsed = useElapsed(asking?.startedAt ?? null);
+  const view = asking ? runView(asking, elapsed) : SAVING_VIEW;
   return (
-    <>
-      <p>
-        The model writes the whole {MODE_WORDS[mode]} at once · {formatElapsed(elapsed)}
-        {estimateSeconds === null ? '' : ` (about ${formatElapsed(roundEstimateSeconds(estimateSeconds))})`}
-      </p>
-      <ul className="space-y-0.5 text-slate-600">
-        {sceneTitles.map((title, index) => (
-          <li key={index}>
-            … {title}
-          </li>
-        ))}
-      </ul>
-      <p className="text-slate-500">Each scene is checked when the answer comes.</p>
-    </>
+    <div className="max-w-md space-y-0.5">
+      <RunSteps view={view}>
+        <p className={STEP_ROW}>
+          <RunNow words={view.now.words} seconds={asking && view.now.seconds} estimateSeconds={asking && isAnswering(asking) ? estimateSeconds : null} />
+        </p>
+      </RunSteps>
+    </div>
   );
 }
 
@@ -109,21 +104,21 @@ function Failure({ message, outcome, notes }: { message: string; outcome: Create
 }
 
 function body(props: CreateProgressProps): React.ReactNode {
-  const { state, sceneTitles, estimateSeconds, notes } = props;
-  if (state.kind === 'saving') return <p>Saving your changes…</p>;
-  if (state.kind === 'asking') return <Asking mode={state.mode} startedAt={state.startedAt} sceneTitles={sceneTitles} estimateSeconds={estimateSeconds} />;
+  const { state, estimateSeconds, notes } = props;
+  if (state.kind === 'saving' || state.kind === 'asking') return <Running state={state} estimateSeconds={estimateSeconds} />;
   if (state.kind === 'done') return <Result outcome={state.outcome} notes={notes} />;
   if (state.kind === 'failed') return <Failure message={state.message} outcome={state.outcome} notes={notes} />;
   return null;
 }
 
-/** The run as it goes: saving, the wait with its clock and scenes, then the answers and what was kept. */
+/** The run as it goes: saving, each step with its time, then the answers and what was kept. */
 export function CreateProgress(props: CreateProgressProps) {
   const { state, onHide } = props;
   if (state.kind === 'idle') return null;
   const isOver = state.kind === 'done' || state.kind === 'failed';
   return (
-    <div role="status" aria-label="Progress" className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
+    // A live region only for the result: during the run its clocks would be read out each second.
+    <div role={isOver ? 'status' : 'group'} aria-label="Progress" className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
       {isOver && onHide && (
         <button type="button" onClick={onHide} className="sticky top-0 float-right rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs text-slate-700 hover:bg-white">
           Hide

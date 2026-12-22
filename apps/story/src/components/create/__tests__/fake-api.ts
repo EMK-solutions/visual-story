@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { RUN_LINES_TYPE, type RunLine } from '@/lib/run-lines';
 import { newStoryboard, type StoryboardDoc } from '@/lib/storyboard-doc';
 
 /** A fake `fetch` for component tests: routes keyed '<METHOD> <path>' (no query); unknown ones answer 404 `{ error }`. */
@@ -15,6 +16,25 @@ export interface FakeCall {
 
 export const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+const RUN_HEADERS = { 'content-type': `${RUN_LINES_TYPE}; charset=utf-8` };
+const lineText = (line: RunLine): string => `${JSON.stringify(line)}\n`;
+
+/** A run that answered with these lines and ended. */
+export const runResponse = (lines: readonly RunLine[], status = 200): Response => new Response(lines.map(lineText).join(''), { status, headers: RUN_HEADERS });
+
+/** A run whose lines the test sends one by one; `end` closes the connection, `lose` breaks it. */
+export function openRun(): { response: Response; send: (line: RunLine) => void; end: () => void; lose: () => void } {
+  let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
+  const body = new ReadableStream<Uint8Array>({ start: (started) => void (controller = started) });
+  const encoder = new TextEncoder();
+  return {
+    response: new Response(body, { status: 200, headers: RUN_HEADERS }),
+    send: (line) => controller?.enqueue(encoder.encode(lineText(line))),
+    end: () => controller?.close(),
+    lose: () => controller?.error(new TypeError('network error')),
+  };
+}
 
 export function fakeApi(routes: Record<string, FakeRoute>): { calls: FakeCall[]; fetch: ReturnType<typeof vi.fn> } {
   const calls: FakeCall[] = [];

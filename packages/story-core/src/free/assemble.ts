@@ -34,6 +34,18 @@ export function answerShapeFaults(answer: unknown): string[] {
   return KEYS.filter((key) => !Array.isArray(answer[key])).map((key) => `The answer has no "${key}" list.`);
 }
 
+/** Where an issue of the validation starts when it counts in a list of the story. */
+const LIST_ISSUE = /^story\.(elements|snapshots|transitions)\.(\d+)(?=[.:])/;
+
+/** An issue that names an entry by its id: the lists hold what the engine added or opened, so a position says nothing to the writer. An entry without an id keeps its position. */
+function issueById(issue: string, piece: Json): string {
+  return issue.replace(LIST_ISSUE, (start: string, field: string, index: string) => {
+    const list = piece[field];
+    const entry: unknown = Array.isArray(list) ? list[Number(index)] : undefined;
+    return isRecord(entry) && typeof entry.id === 'string' && entry.id !== '' ? `story.${field}["${entry.id}"]` : start;
+  });
+}
+
 /** Builds a schema-2 project around the model's answer and validates it. */
 export function assembleFreeProject(answer: unknown, segments: readonly FreeSegment[], id: string): FreeAssembly {
   const faults = answerShapeFaults(answer);
@@ -58,7 +70,7 @@ export function assembleFreeProject(answer: unknown, segments: readonly FreeSegm
     });
     return { ok: true, project };
   } catch (error) {
-    if (error instanceof ProjectValidationError) return { ok: false, faults: error.issues.slice(0, 30).map((issue) => `Invalid project: ${issue}`) };
+    if (error instanceof ProjectValidationError) return { ok: false, faults: error.issues.slice(0, 30).map((issue) => `Invalid project: ${issueById(issue, answer)}`) };
     return { ok: false, faults: ['The answer could not be read as a project.'] };
   }
 }

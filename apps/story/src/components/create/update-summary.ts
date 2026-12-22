@@ -8,15 +8,15 @@ import {
   type UpdateNote,
   type UpdateRequest,
 } from '@visual-flow/story-core';
-import { MAX_UPDATE_ITEMS, type StoryboardNote } from '@/lib/storyboard-doc';
-import { leavesNoFrameFree, updateRequestOf, wordsChanged } from '@/lib/storyboard-notes';
+import { MAX_UPDATE_ITEMS, type StoryboardNote, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { earlierNotes, leavesNoFrameFree, updateRequestOf, wordsChanged } from '@/lib/storyboard-notes';
 import type { LoadedBoard } from './loaded-board';
 import { lostPlace } from './note-list';
 import { notePlaceWords } from './note-places';
 import { frameRanges } from './reach-words';
 import type { ReviewActions } from './review-actions';
 
-/** What *Update storyboard* would send and what it may change, read before the paid run. From the two functions the server uses. Pure. */
+/** What *Update storyboard* would send and what it may change, read before the paid run. From the functions the server uses. Pure. */
 
 export interface SummaryNote {
   id: string;
@@ -28,6 +28,8 @@ export interface SummaryNote {
 
 export interface UpdateSummary {
   notes: SummaryNote[];
+  /** How many notes of earlier updates go along with the new ones; null for none. */
+  earlier: string | null;
   /** The three lines; null when there is no such frame. */
   mayChange: string | null;
   approved: string | null;
@@ -104,6 +106,13 @@ function reasonOf(sent: Sent, actions: Pick<ReviewActions, 'scenes'>): string | 
   return leavesNoFrameFree(fixed, sheet) ? NOTHING_FREE : null;
 }
 
+/** The sentence about the earlier notes; it counts what the server sends. */
+function earlierLine({ board, request, fixed }: Sent, versions: readonly StoryboardVersion[]): string | null {
+  const count = earlierNotes(versions, board.version.id, board.sheet, { request, fixed }).length;
+  if (count === 0) return null;
+  return `${count} earlier ${count === 1 ? 'note goes' : 'notes go'} along, so that what you asked for before is kept.`;
+}
+
 /** The three lines about the frames; all null without notes. */
 function lines({ board, request, fixed }: Sent): Pick<UpdateSummary, 'mayChange' | 'approved' | 'stays'> {
   if (request.notes.length === 0) return { mayChange: null, approved: null, stays: null };
@@ -118,7 +127,12 @@ function lines({ board, request, fixed }: Sent): Pick<UpdateSummary, 'mayChange'
   };
 }
 
-export function updateSummary(board: LoadedBoard, actions: Pick<ReviewActions, 'notes' | 'approvals' | 'scenes'>, partsOf: PartsOf): UpdateSummary {
+export function updateSummary(
+  board: LoadedBoard,
+  versions: readonly StoryboardVersion[],
+  actions: Pick<ReviewActions, 'notes' | 'approvals' | 'scenes'>,
+  partsOf: PartsOf,
+): UpdateSummary {
   const { request, noteIds } = updateRequestOf(actions.notes, actions.approvals, board.version.id, board.sheet);
   const notes = noteIds.flatMap((id) => actions.notes.find((note) => note.id === id) ?? []);
   const sent: Sent = { board, request, notes, fixed: fixedInputOf(board.sheet, request), partsOf };
@@ -127,6 +141,7 @@ export function updateSummary(board: LoadedBoard, actions: Pick<ReviewActions, '
       const asked = request.notes[index];
       return { id: note.id, where: notePlaceWords(note, board.view, partsOf).where, text: note.text, warning: asked ? warningOf(sent, asked) : null };
     }),
+    earlier: earlierLine(sent, versions),
     ...lines(sent),
     reason: reasonOf(sent, actions),
   };

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '../fixtures/key-frames';
+import { KEY_FRAMES_BLOCKS_FIXTURE } from '../fixtures/key-frames-blocks';
 import { KEY_FRAMES_VARIANTS_FIXTURE } from '../fixtures/key-frames-variants';
 import { assembleKeyFrames } from '../key-frames/assemble';
 import { compareKeyFrames, fixedFrameFaults, frameDifferences, frameLabels, writtenAlike, type KeyFramesSide } from '../key-frames/compare';
 import { withElementTones } from '../key-frames/tones';
+import { mergeUpdateAnswer } from '../key-frames/merge';
 import { splitUpdateAnswer } from '../key-frames/update';
 import { DEMO_FRAME, SCHEMA_VERSION, type Element, type ElementState, type Project } from '../types';
 import type { FreeSegment } from '../free/faults';
@@ -178,7 +180,7 @@ describe('fixedFrameFaults', () => {
   it('names a fixed frame that is missing', () => {
     const rows = PARCEL.sheet.rows.filter((row) => row.snapshotId !== 'p4');
     expect(fixedFrameFaults(PARCEL, { ...PARCEL, sheet: { ...PARCEL.sheet, rows } }, fixed(['p4']))).toEqual([
-      'Key frame "p4" (2.2) is fixed (no note is about it) but is missing. Return it exactly as it was.',
+      'Key frame "p4" (2.2) is fixed (no note is about it) but is missing. Keep it, and the beat that shows it.',
     ]);
   });
 
@@ -189,9 +191,9 @@ describe('fixedFrameFaults', () => {
     const changed = { ...after, sheet: { ...after.sheet, rows } };
     const looks = '"parcel" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame)';
     expect(fixedFrameFaults(PARCEL, changed, fixed(['p2'], ['p2']))).toEqual([
-      `Key frame "p2" (1.2) is fixed (approved) but changed: it covers s2, s3 instead of s2; ${looks}. Return it exactly as it was.`,
+      `Key frame "p2" (1.2) is fixed (approved) but changed: it covers s2, s3 instead of s2; ${looks}. It must look exactly as it was.`,
     ]);
-    expect(fixedFrameFaults(PARCEL, after, fixed(['p3']))).toEqual([`Key frame "p3" (2.1) is fixed (no note is about it) but changed: ${looks}. Return it exactly as it was.`]);
+    expect(fixedFrameFaults(PARCEL, after, fixed(['p3']))).toEqual([`Key frame "p3" (2.1) is fixed (no note is about it) but changed: ${looks}. It must look exactly as it was.`]);
   });
 
   it('names the other parts: camera, new, gone, place or size', () => {
@@ -204,7 +206,7 @@ describe('fixedFrameFaults', () => {
       shops.segments,
     );
     expect(fixedFrameFaults(SHOPS, moved, fixed(['p2']))).toEqual([
-      'Key frame "p2" (1.2) is fixed (no note is about it) but changed: its camera moved; "old-label" is no longer in it; "shop-old" has another place or size; "station-label" is new in it. Return it exactly as it was.',
+      'Key frame "p2" (1.2) is fixed (no note is about it) but changed: its camera moved; "old-label" is no longer in it; "shop-old" has another place or size; "station-label" is new in it. It must look exactly as it was.',
     ]);
   });
 
@@ -212,11 +214,36 @@ describe('fixedFrameFaults', () => {
     const without = { ...PARCEL, sheet: { ...PARCEL.sheet, keyVisuals: PARCEL.sheet.keyVisuals.filter((visual) => visual.id !== 'warehouse') } };
     expect(fixedFrameFaults(PARCEL, without, fixed([], [], ['warehouse']))).toEqual(['Key visual "warehouse" is fixed (no note names it) but is missing. Keep it in "keyVisuals" with the same element.']);
     const renamed = { ...PARCEL, sheet: { ...PARCEL.sheet, keyVisuals: PARCEL.sheet.keyVisuals.map((visual) => (visual.id === 'warehouse' ? { ...visual, name: 'The depot' } : visual)) } };
-    expect(fixedFrameFaults(PARCEL, renamed, fixed([], [], ['warehouse']))).toEqual(['Key visual "warehouse" is fixed (no note names it) but changed: its name, role or element changed. Return it as it was.']);
+    expect(fixedFrameFaults(PARCEL, renamed, fixed([], [], ['warehouse']))).toEqual(['Key visual "warehouse" is fixed (no note names it) but changed: its name, role or element changed. Keep it as it was.']);
     const elements = (parcel.answer.elements as Json[]).map((element) => (element.id === 'warehouse' ? { ...element, tone: 'accent' } : element));
     expect(fixedFrameFaults(PARCEL, sideOf({ ...parcel.answer, elements }, parcel.segments), fixed([], [], ['warehouse']))).toEqual([
-      'Key visual "warehouse" is fixed (no note names it) but changed: its element "warehouse" looks different. Return it as it was.',
+      'Key visual "warehouse" is fixed (no note names it) but changed: its element "warehouse" looks different. It must look as it was.',
     ]);
+  });
+});
+
+describe('a header that fixed frames take over (SU P1.2)', () => {
+  const FIXED = { frames: ['p2', 'p3', 'p4'], approved: [], keyVisuals: [] };
+  const SUBTITLE = { id: 'subtitle', content: { kind: 'text', text: 'In one day', style: 'caption', align: 'center' } };
+  const frameOf = (id: string, contents: Json): Json => {
+    const snapshot = snapshotsOf(parcel.answer).find((one) => one.id === id) ?? {};
+    return { ...snapshot, contents: { ...(snapshot.contents as Json), ...contents } };
+  };
+  const P1 = frameOf('p1', { header: { arrange: 'row', ids: ['title', 'subtitle'] } });
+  const faultsOf = (snapshots: Json[]): string[] => {
+    const merged = mergeUpdateAnswer(parcel.answer, { elements: [SUBTITLE], snapshots });
+    expect(merged.faults).toEqual([]);
+    return fixedFrameFaults(PARCEL, sideOf(merged.answer, parcel.segments), FIXED);
+  };
+
+  it('faults every fixed frame that takes over the header changed in p1, though none was sent', () => {
+    const faults = faultsOf([P1]);
+    expect(faults.map((fault) => fault.slice(0, 'Key frame "p2"'.length))).toEqual(['Key frame "p2"', 'Key frame "p3"', 'Key frame "p4"']);
+    for (const fault of faults) expect(fault).toMatch(/"subtitle" is new in it.*\. It must look exactly as it was\.$/);
+  });
+
+  it('gives no fault when the first fixed frame is sent with its own header', () => {
+    expect(faultsOf([P1, frameOf('p2', { header: { ids: ['title'] } })])).toEqual([]);
   });
 });
 
@@ -238,7 +265,7 @@ describe('the model\'s own icons and its palette', () => {
   const BASE = sideOf(drawn(), parcel.segments);
   const APPROVED = { frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] };
   const looks = (id: string, label: string, element: string): string =>
-    `Key frame "${id}" (${label}) is fixed (approved) but changed: "${element}" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame). Return it exactly as it was.`;
+    `Key frame "${id}" (${label}) is fixed (approved) but changed: "${element}" looks different (an element, its own icon and the colours of its tones look the same in every key frame: change them only when the element is in no fixed key frame). It must look exactly as it was.`;
 
   it('faults a redrawn icon of an element seen in an approved frame', () => {
     const after = sideOf(drawn({ box: { ...BOX, paths: ['M2 2 H22 V22 H2 Z'] }, home: HOME }), parcel.segments);
@@ -574,6 +601,33 @@ describe('a fixed frame the engine changed because of another frame', () => {
     expect(isAlike('a')).toBe(true);
     expect(isAlike('c')).toBe(false);
     expect(isAlike('nowhere')).toBe(false);
+  });
+
+  it('does not say a copy is written as before when only its template changed', () => {
+    const { answer, segments } = KEY_FRAMES_BLOCKS_FIXTURE;
+    const templates = answer.templates as Record<string, Json>;
+    const changed = { ...answer, templates: { ...templates, step: { ...templates.step, tone: 'accent' } } };
+    const isWrittenAlike = writtenAlike(answer, changed);
+    expect(isWrittenAlike('brief')).toBe(false);
+    expect(isWrittenAlike('heading')).toBe(true);
+    const faults = fixedFrameFaults(sideOf(answer, segments), sideOf(changed, segments), { frames: ['k2'], approved: ['k2'], keyVisuals: [] }, { isWrittenAlike });
+    expect(faults).toHaveLength(1);
+    expect(faults[0]).toContain('"brief" looks different (an element, its own icon');
+    expect(faults[0]).not.toContain('written as before');
+  });
+
+  it('finds a changed template through a panel\'s child and through another template, and ends on templates that use each other', () => {
+    const answerOf = (tone: string): Json => ({
+      templates: { badge: { tone, content: { kind: 'text', text: 'New' } }, card: { content: { kind: 'panel', children: [{ id: 'b', use: 'badge' }] } }, one: { use: 'two' }, two: { use: 'one' } },
+      elements: [
+        { id: 'panel', content: { kind: 'panel', children: [{ id: 'mark', use: 'badge' }] } },
+        { id: 'copy', use: 'card' },
+        { id: 'loop', use: 'one' },
+        { id: 'lost', use: 'nowhere' },
+      ],
+    });
+    const isAlike = writtenAlike(answerOf('primary'), answerOf('accent'));
+    expect(['panel', 'copy', 'loop', 'lost'].map(isAlike)).toEqual([false, false, true, true]);
   });
 });
 

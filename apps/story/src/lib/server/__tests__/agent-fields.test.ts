@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { guideSettingsField } from '../agent-fields';
+import { guideSettingsField, retryNote } from '../agent-fields';
+
+describe('retryNote', () => {
+  it('lists the faults and asks for the whole object', () => {
+    expect(retryNote(['Fault one.', 'Fault two.'])).toBe(
+      '## Faults of your last answer\n\nFault one.\nFault two.\n\nFix them and answer with the whole corrected JSON object, nothing else.',
+    );
+  });
+});
 
 describe('guideSettingsField', () => {
   it('takes the studio settings and trims them', () => {

@@ -3,6 +3,8 @@ import { isProviderId, PROVIDERS, type ModelChoice, type ProviderId } from './ty
 /** US dollars per million tokens. */
 export interface ModelPrice {
   input: number;
+  /** Input read from a prompt cache; `input` when none is known. */
+  cachedInput?: number;
   output: number;
   /** Where and when the price was read. Prices change: update them when a comparison is run. */
   source: string;
@@ -25,8 +27,9 @@ export interface ProviderEntry {
   models: readonly CatalogModel[];
 }
 
-const ANTHROPIC_PRICES = 'Anthropic pricing, read 2026-11-03';
-const OPENAI_PRICES = 'OpenAI API pricing, read 2026-12-14';
+// Left out: the surcharge for writing to the cache (1.25 times the input price), and the higher prices of very long prompts.
+const ANTHROPIC_PRICES = 'platform.claude.com/docs/en/about-claude/pricing, read 2026-12-22';
+const OPENAI_PRICES = 'developers.openai.com/api/docs/pricing, read 2026-12-22';
 
 /**
  * Known models per provider. The first is the default. OpenAI and Google list
@@ -40,9 +43,9 @@ export const CATALOG: Record<ProviderId, ProviderEntry> = {
     keyEnv: ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_PROFILE'],
     modelEnv: 'ANTHROPIC_MODEL',
     models: [
-      { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', tier: 'top', price: { input: 4, output: 20, source: ANTHROPIC_PRICES } },
-      { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', tier: 'mid', price: { input: 2, output: 10, source: ANTHROPIC_PRICES } },
-      { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', tier: 'fast', price: { input: 0.1, output: 0.5, source: ANTHROPIC_PRICES } },
+      { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', tier: 'top', price: { input: 4, cachedInput: 0.2, output: 20, source: ANTHROPIC_PRICES } },
+      { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', tier: 'mid', price: { input: 2, cachedInput: 0.1, output: 10, source: ANTHROPIC_PRICES } },
+      { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', tier: 'fast', price: { input: 0.1, cachedInput: 0.01, output: 0.5, source: ANTHROPIC_PRICES } },
     ],
   },
   openai: {
@@ -51,9 +54,9 @@ export const CATALOG: Record<ProviderId, ProviderEntry> = {
     keyEnv: ['OPENAI_API_KEY'],
     modelEnv: 'OPENAI_MODEL',
     models: [
-      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', tier: 'top', price: { input: 2, output: 10, source: OPENAI_PRICES } },
-      { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', tier: 'mid', price: { input: 1, output: 5, source: OPENAI_PRICES } },
-      { id: 'gpt-6-luna', label: 'GPT-6 Luna', tier: 'fast', price: { input: 0.1, output: 0.5, source: OPENAI_PRICES } },
+      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', tier: 'top', price: { input: 2, cachedInput: 0.1, output: 10, source: OPENAI_PRICES } },
+      { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', tier: 'mid', price: { input: 1, cachedInput: 0.05, output: 5, source: OPENAI_PRICES } },
+      { id: 'gpt-6-luna', label: 'GPT-6 Luna', tier: 'fast', price: { input: 0.1, cachedInput: 0.01, output: 0.5, source: OPENAI_PRICES } },
     ],
   },
   google: {

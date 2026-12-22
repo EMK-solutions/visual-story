@@ -52,7 +52,7 @@ describe('setAllApproved', () => {
     expect(sent()).toEqual(['v1 p1 false', 'v1 p2 false']);
   });
 
-  it.each([{ kind: 'saving', mode: 'update' }, { kind: 'asking', mode: 'update', startedAt: 0 }] as const)('does nothing while $kind', (runState) => {
+  it.each([{ kind: 'saving', mode: 'update' }, { kind: 'asking', mode: 'update', startedAt: 0, answers: [] }] as const)('does nothing while $kind', (runState) => {
     const { review, sent } = reviewOf({ runState, approvals: [approved('p1')] });
     review.setAllApproved(FRAMES, true);
     review.setAllApproved(FRAMES, false);

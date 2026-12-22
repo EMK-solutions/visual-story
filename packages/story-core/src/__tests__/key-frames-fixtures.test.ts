@@ -3,6 +3,7 @@ import * as storyCore from '../index';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '../fixtures/key-frames';
 import { assembleKeyFrames } from '../key-frames/assemble';
 import { compareKeyFrames, fixedFrameFaults } from '../key-frames/compare';
+import { mergeUpdateAnswer } from '../key-frames/merge';
 import { moveCombinationFaults, type HintMove } from '../key-frames/types';
 import { fixedInputOf, splitUpdateAnswer, updateNoteFaults, updateRequestFaults } from '../key-frames/update';
 
@@ -47,7 +48,7 @@ describe('KEY_FRAMES_FIXTURES', () => {
 });
 
 describe('KEY_FRAMES_UPDATE_FIXTURE', () => {
-  const { base, request, answer } = KEY_FRAMES_UPDATE_FIXTURE;
+  const { base, request, answer, changes } = KEY_FRAMES_UPDATE_FIXTURE;
 
   it('is exported from the package index, on the parcel fixture', () => {
     expect(storyCore.KEY_FRAMES_UPDATE_FIXTURE).toBe(KEY_FRAMES_UPDATE_FIXTURE);
@@ -67,6 +68,15 @@ describe('KEY_FRAMES_UPDATE_FIXTURE', () => {
     expect([split.faults, after.faults, fixedFrameFaults(baseSide, afterSide, fixed)]).toEqual([[], [], []]);
     expect(updateNoteFaults(baseSide, compareKeyFrames(baseSide, afterSide), request, split.notApplied)).toEqual([]);
     expect(split.notApplied.map((entry) => entry.note)).toEqual(['N2']);
+  });
+
+  it('merges its changes into the base without faults', () => {
+    const split = splitUpdateAnswer(changes, request);
+    const merged = mergeUpdateAnswer(base.answer, split.answer);
+    expect(split.faults).toEqual([]);
+    expect(split.notApplied.map((entry) => entry.note)).toEqual(['N2']);
+    expect(merged.faults).toEqual([]);
+    expect(assembleKeyFrames(merged.answer, base.segments, 'changes').faults).toEqual([]);
   });
 });
 

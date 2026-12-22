@@ -1,13 +1,14 @@
 import { z } from 'zod';
 import { frameLabels, type CompareOptions, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
-import { frameParts, partInAnswer, partPath, type FramePartRef, type NoteOrigin } from './parts';
+import { frameParts, partInAnswer, partPath, type FramePart, type FramePartRef, type NoteOrigin } from './parts';
 import { partIsSame } from './part-change';
 import type { KeyFramesSheet } from './sheet';
 
 /**
  * An update of a storyboard from the author's notes (ADR-010 Decision 4, SB P5): what stays fixed,
- * why a request cannot be sent, the request the model gets after its own earlier answer, the
- * `notApplied` field of its answer, the notes it neither carried out nor listed, and the notes whose part came back the same. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
+ * why a request cannot be sent, the request the model gets after its own earlier answer (it
+ * answers with its changes only, ADR-013; `merge.ts` puts them into the base), the earlier notes that
+ * go along with it (SU P2), the `notApplied` field of its answer, the notes it neither carried out nor listed, and the notes whose part came back the same. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
  * stay in `apps/story`. Pure and deterministic.
  */
 
@@ -25,10 +26,18 @@ export interface UpdateNote {
   text: string;
 }
 
+/** A note of an earlier update that was carried out. It has no handle, so the model cannot report on it. */
+export interface EarlierNote extends Omit<UpdateNote, 'handle'> {
+  /** Only a part of it was carried out. */
+  partly: boolean;
+}
+
 export interface UpdateRequest {
   notes: readonly UpdateNote[];
   /** Approved key frames, by snapshot id. */
   approved: readonly string[];
+  /** Notes of earlier updates to keep in mind, oldest first. */
+  earlier?: readonly EarlierNote[];
 }
 
 export interface NotAppliedNote {
@@ -128,8 +137,11 @@ function blockPlace(base: KeyFramesSide, target: string, labels: ReadonlyMap<str
   return `building block "${target}" (template "${block.templateId}", copies ${block.copies.map((copy) => copy.elementId).join(', ')}; ${seen})`;
 }
 
+/** A note as its place is written: an earlier one has no handle. */
+type PlacedNote = Omit<UpdateNote, 'handle'>;
+
 /** What a note is on, in the words of the request. */
-function reachPlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<string, string>): string {
+function reachPlace(base: KeyFramesSide, note: PlacedNote, labels: ReadonlyMap<string, string>): string {
   const target = note.target ?? '';
   if (note.scope === 'story') return 'the whole story';
   if (note.scope === 'scene') {
@@ -147,14 +159,14 @@ function reachPlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<s
   return `key visual "${target}" (${visual.name}, element "${visual.elementId}", ${seen})`;
 }
 
-type PartNote = UpdateNote & { on: NoteOrigin & { part: FramePartRef } };
+type PartNote = PlacedNote & { on: NoteOrigin & { part: FramePartRef } };
 /** A note about one part of its key frame. */
-const isPartNote = (note: UpdateNote): note is PartNote => note.scope === 'frame' && note.on?.part !== undefined;
+const isPartNote = (note: PlacedNote): note is PartNote => note.scope === 'frame' && note.on?.part !== undefined;
 /** A note on a scene or the story that says where the author wrote it. */
-const isExampleNote = (note: UpdateNote): note is UpdateNote & { on: NoteOrigin } => (note.scope === 'scene' || note.scope === 'story') && note.on !== undefined;
+const isExampleNote = (note: PlacedNote): note is PlacedNote & { on: NoteOrigin } => (note.scope === 'scene' || note.scope === 'story') && note.on !== undefined;
 
 /** Where a note is: what it is on, then the part it is about, or the example it was written on. */
-function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<string, string>): string {
+function notePlace(base: KeyFramesSide, note: PlacedNote, labels: ReadonlyMap<string, string>): string {
   const place = reachPlace(base, note, labels);
   if (isPartNote(note)) return `${place}, on ${partInAnswer(base.project, note.on.part)}`;
   if (!isExampleNote(note)) return place;
@@ -163,12 +175,42 @@ function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<st
   return `${place}, written on ${partWords}key frame "${frameId}" (${labels.get(frameId) ?? '?'}), as an example`;
 }
 
+const EARLIER_LINE =
+  'Earlier notes of the author, oldest first. They are already carried out in the storyboard you are updating: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".';
+
+/** Whether a key frame shows a part, by what the model calls it: the engine may have numbered a text's words differently since the note was written. */
+function showsPart(base: KeyFramesSide, frameId: string, part: FramePartRef): boolean {
+  const words = partInAnswer(base.project, part);
+  const isShown = (one: FramePart): boolean => (one.kind === part.kind && partInAnswer(base.project, one) === words) || one.children.some(isShown);
+  return frameParts(base, frameId).some(isShown);
+}
+
+/** An earlier note's place, as a new note's, and what has become of it since. Its key frame may be gone. */
+function earlierLine(base: KeyFramesSide, note: EarlierNote, labels: ReadonlyMap<string, string>): string {
+  const { on, ...plain } = note;
+  const written: PlacedNote = on !== undefined && base.sheet.rows.some((row) => row.snapshotId === on.frameId) ? note : plain;
+  const namesPart = isPartNote(written) || isExampleNote(written);
+  const part = namesPart ? written.on?.part : undefined;
+  const isGone = part !== undefined && !showsPart(base, written.on?.frameId ?? '', part);
+  const state = `${isGone ? '; that part is no longer there' : ''}${note.partly ? '; carried out only in part, leave the rest as it is' : ''}`;
+  return `- ${notePlace(base, written, labels)}${state}: ${oneLine(note.text)}`;
+}
+
+/** The section of the earlier notes with the empty line after it; nothing without them. */
+function earlierLines(base: KeyFramesSide, earlier: readonly EarlierNote[], labels: ReadonlyMap<string, string>): string[] {
+  return earlier.length === 0 ? [] : [EARLIER_LINE, ...earlier.map((note) => earlierLine(base, note, labels)), ''];
+}
+
 /** Your own icons and the palette are drawn once for the whole storyboard. */
 const SHARED_LINE = '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.';
 
 /** Stat widths and decimals are shared across the story (`areas/stat-widths.ts`, `withStatDecimals`). */
 const NUMBERS_LINE =
-  '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it.';
+  '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it and send that element.';
+
+/** A header, footer, pin or changed text goes on from frame to frame, so a fixed frame can change though it was not sent. */
+const TAKES_OVER_LINE =
+  '- A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents". Send it too when its hint no longer fits the key frame before it.';
 
 function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): string[] {
   const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
@@ -180,16 +222,16 @@ function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): str
     fixed.keyVisuals.length === 0
       ? '- Key visuals: none.'
       : `- Key visuals: ${fixed.keyVisuals.join(', ')}. Same id, name, role and element, and the element looks the same.`;
-  return [frameLine, visualLine, SHARED_LINE, NUMBERS_LINE];
+  return [frameLine, ...(frames.length === 0 ? [] : [TAKES_OVER_LINE]), visualLine, SHARED_LINE, NUMBERS_LINE];
 }
 
 const HOW_TO = [
   'How to carry out the notes:',
-  '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed.',
+  '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed. The beats say which key frames are shown and in which order, so send the scene too when you add one. To remove one, put its id in "remove" and send its scene without its beat.',
   '- A note on a scene may change the key frames of that scene that are not fixed. A note on the whole story may change every key frame that is not fixed.',
   '- A note on a key visual changes its element, and so every key frame it is in. An element looks the same in every key frame, so an element seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
   '- A note on a building block changes that element ("element:<id>"), or that template in "templates" ("template:<name>") and so every copy made from it, and so every key frame they are in. A building block seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
-  '- Keep the ids of the key frames, elements and key visuals you keep; a new key frame gets a new id.',
+  '- An entry you send takes the place of the one with the same id, so keep the ids; a new key frame, element or key visual gets a new id.',
   '- The words are the author\'s: every segment stays, exactly once, in order, in its scene.',
   '- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.',
 ];
@@ -203,9 +245,12 @@ const EXAMPLE_LINE =
 const howTo = ({ notes }: UpdateRequest): string[] => [...HOW_TO, ...(notes.some(isPartNote) ? [PART_LINE] : []), ...(notes.some(isExampleNote) ? [EXAMPLE_LINE] : [])];
 
 const ANSWER_LINES = [
-  'Answer with the whole storyboard as JSON, in the same shape as before, with one more field:',
-  '"notApplied": [{ "note": "N2", "partly": false, "reason": "…" }]',
-  'Use [] when every note was carried out.',
+  'Answer with your changes only: one JSON object with the fields of a storyboard, holding just the entries that are new or changed. Everything you leave out stays as it is in the storyboard you are updating. A correction is again all your changes to that storyboard, not only what you corrected, and never the whole JSON, whatever is said above.',
+  '{ "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, "notApplied": [{ "note": "N2", "partly": false, "reason": "…" }] }',
+  '- "elements", "snapshots", "keyVisuals" and "scenes" are lists of complete entries: send the whole entry even when one field changes, a panel with all its children, a scene with all its beats.',
+  '- "templates", "icons" and "palette" are objects: send only the names that are new or changed, each complete. Send "title" only when it changes.',
+  '- "remove" lists the ids to take out, such as elements that no key frame shows any more. Leaving an entry out does not take it out. Leave "remove" out when nothing goes.',
+  '- "notApplied" is [] when every note was carried out.',
 ];
 
 /** The user turn after the base answer. */
@@ -218,7 +263,8 @@ export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateReque
     'Notes of the author:',
     ...notes,
     '',
-    'Fixed: return these exactly as in your answer above.',
+    ...earlierLines(base, request.earlier ?? [], labels),
+    'Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.',
     ...fixedLines(fixed, labels),
     '',
     ...howTo(request),

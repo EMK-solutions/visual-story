@@ -32,10 +32,10 @@ export interface ReviewTopBarProps {
 const BUTTON = 'rounded-md border border-slate-300 px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50';
 
 /** The run while it saves or asks, also during *Compare* and while a version loads; else *Update storyboard*. */
-function RunOrUpdate({ board, actions, isComparing }: { board: LoadedBoard | null; actions: ReviewActions; isComparing: boolean }) {
+function RunOrUpdate({ board, versions, actions, isComparing }: { board: LoadedBoard | null; versions: readonly StoryboardVersion[]; actions: ReviewActions; isComparing: boolean }) {
   const { state } = actions.run;
   if (state.kind === 'saving' || state.kind === 'asking') return <RunStatus state={state} />;
-  return board !== null && !isComparing ? <UpdateMenu board={board} actions={actions} /> : null;
+  return board !== null && !isComparing ? <UpdateMenu board={board} versions={versions} actions={actions} /> : null;
 }
 
 /** The one row on top of step 4: the studio's head, then the version menu, *Compare* and *Update storyboard*. */
@@ -52,7 +52,7 @@ export function ReviewTopBar({ head, versions, currentVersionId, shown, board, c
             Compare
           </button>
         )}
-        {actions && <RunOrUpdate board={board} actions={actions} isComparing={compare.isOn} />}
+        {actions && <RunOrUpdate board={board} versions={versions} actions={actions} isComparing={compare.isOn} />}
       </div>
     </header>
   );

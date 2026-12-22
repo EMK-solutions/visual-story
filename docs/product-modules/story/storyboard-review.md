@@ -1,13 +1,13 @@
 # Feature: Storyboard review, one frame at a time
 
 > **Module:** Story playback, [Storyboard studio](./storyboard-studio.md) step 4
-> **Status:** `InProgress`
+> **Status:** `Done`
 > **Priority:** `P1-high`
 > **MVP:** Yes
 
 ## Overview
 
-Built in phases SR P1 to P5 (2026-12-22). Open: AC-SR-003-4.
+Built in phases SR P1 to P5 (2026-12-22). AC-SR-003-4 was tested with a real model the same day ([trial](./test-plans/storyboard-updates-trial.md)).
 
 Step 4 of the studio is a page for writing feedback. The author sees one large frame, plays the story in the same place, selects any part of the frame and writes a note on it. Everything else (script, motion, building blocks, the last update) is one click away and hidden until asked for.
 
@@ -96,8 +96,8 @@ Keys, everywhere but in a field:
 
 ### 6. Update and check
 
-1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, the frames that may change, the frames that stay. It starts nothing: *Start update* inside is the one confirm, and starting it is a paid model run. It is off, with one reason, when the words changed since the version, when there is no note or more than 200, when a note is for something that is not in the version, when an approved frame has a note of its own, when a note's part is not found, or when no frame may change because every frame the notes reach is approved. The server refuses such a run too, before the model is asked: a page with older approvals is told to reload. It also refuses a new version of a storyboard that already has 200, the most it can keep. A note whose block or key visual is seen in an approved frame, or whose frames are all approved, says so.
-2. While the update runs, notes and approvals are read-only, and the progress shows in the top bar, in the place of *Update storyboard*: saving, then the model's time counting. The author can go on looking at the frames. The row under the bar shows only a failure, or faults left in a kept version.
+1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, how many earlier notes go along, the frames that may change, the frames that stay. Earlier notes are those of the updates that led to this version which were carried out, in full or in part, and reach a frame that may change; they go along so that what the author asked for before is kept. Notes that were not applied or are marked *Check* do not. It starts nothing: *Start update* inside is the one confirm, and starting it is a paid model run. It is off, with one reason, when the words changed since the version, when there is no note or more than 200, when a note is for something that is not in the version, when an approved frame has a note of its own, when a note's part is not found, or when no frame may change because every frame the notes reach is approved. The server refuses such a run too, before the model is asked: a page with older approvals is told to reload. It also refuses a new version of a storyboard that already has 200, the most it can keep. A note whose block or key visual is seen in an approved frame, or whose frames are all approved, says so.
+2. While the update runs, notes and approvals are read-only, and the progress shows in the top bar, in the place of *Update storyboard*: saving, then the current step with its time: *Writing the changes*, *Fixing 3 problems · pass 1 of 2* while the model corrects its answer (at most two passes), *Finishing* while the version is saved. From the first finished answer on, a box below the bar lists the finished steps, each with its time, and the total. It lies over the page, so the frame stays where it is (between about 1200 and 1250 px of window width the longer words can take the bar to a second row); its button in the bar (*Steps of the run*) folds it for the rest of the run. The author can go on looking at the frames. When the connection to the app breaks during the run, the page says that a new version may still come and to reload before changing anything. The row under the bar shows only a failure, or faults left in a kept version.
 3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied*, *Not applied* and the reason, or *Check: this part looks the same*. What needs attention is first: *Not applied*, *Partly applied*, *Check*, then *Applied*. *Check* means that the part the note was written on came back exactly as before, and the model did not say that it left the note out. It is no error, because a note can be carried out by moving a neighbour: the author looks and decides. A click on a note shows its frame; it does not select the part, so the list stays. Below the list: the frames that stayed as they were. While the tab is there, the band and *All* mark the frames that changed (*Changed*) or are new (*New*), as *Compare* finds them, and the tab names them, with the frames that are gone. One difference: for a frame the update kept fixed, only another title, hint or words count, because the check of the update saw that the rest came back as it was. A version laid out by an earlier engine differs in places and looks, which *Compare* still shows; so after an engine change a frame that was free to change can be marked though the model left it as it was.
 4. *Hold to see before*, on every version made by an update, shows the same frame in the version before, for as long as the button or the key B is held; a screen reader's press turns it on and off. It says when the frame did not change, and a frame that is new says so. It goes by *Compare*, so after an engine change it can show a difference on a frame that stayed fixed.
 5. *Got it* closes the tab. The version menu keeps how many notes were applied, and *Show this update* opens the tab again. The tab is remembered until the page is reloaded; after that it is found there too.
@@ -138,14 +138,14 @@ The test files under *Tested by* are in `apps/story/src/components/create/__test
 | AC-SR-002-4 | The request to the model names the part a note is on, in ids of the answer it wrote | auto | `storyboard-update.test.ts`, `key-frames-update.test.ts`, `key-frames-parts.test.ts` |
 | AC-SR-002-5 | Notes written before this change still read, show and are sent | auto | `storyboard-doc.test.ts`, `note-list.test.ts`, `storyboard-notes.test.ts`, `key-frames-update.test.ts` |
 
-### US-SR-003: Write a note for a scene or the story — `InProgress`
+### US-SR-003: Write a note for a scene or the story — `Done`
 
 | ID | Criterion | Check | Tested by |
 |---|---|---|---|
 | AC-SR-003-1 | A note written on a part can apply to the frame, its scene or the story, and its reach can be changed later | auto | `note-editor.test.ts`, `use-open-note.test.ts` |
 | AC-SR-003-2 | A scene note shows on every frame of the scene, and only the frames it reaches may change in an update | auto | `note-list.test.ts`, `key-frames-update.test.ts`, `storyboard-update.test.ts` |
 | AC-SR-003-3 | The line under *Applies to* names the frames that may change and the approved ones that stay | auto | `note-editor.test.ts`, `reach-words.test.ts` |
-| AC-SR-003-4 | "Add an orange border to the active step", written on one card and applied to the scene, changes the active step of each frame that is not approved | eye, a paid run | **Open.** No model was run in this plan (product owner, 2026-12-22): how the model answers change notes changes in a separate plan, [Updates that send only what changed](./roadmap.md#storyboard-studio-later), which tests it. What code does for such a note is tested (AC-SR-002-4, AC-SR-003-2). |
+| AC-SR-003-4 | "Add an orange border to the active step", written on one card and applied to the scene, changes the active step of each frame that is not approved | eye, a paid run | [Trial of updates that send only changes](./test-plans/storyboard-updates-trial.md#notes-on-one-card) (2026-12-22): met; the approved frame stayed and the note was reported as partly applied. What code does for such a note is tested (AC-SR-002-4, AC-SR-003-2). |
 
 ### US-SR-004: Know what an update did — `Done`
 
@@ -206,7 +206,7 @@ Paths without a folder are in `apps/story/src/components/create/`.
 | Band and *All* | `FrameBand`, `BandScene`, `FrameTile`, `AllFrames`, `SceneMenu`, `frame-states.ts`, `scene-approval.ts` |
 | Selection | `SelectionLayer`, `use-selection.ts`, `use-frame-parts.ts`, `packages/story-core/src/key-frames/parts.ts` |
 | Notes | `NoteEditor`, `NoteList`, `NotePins`, `NotePopup`, `use-open-note.ts`, `note-list.ts`, `note-places.ts`, `reach-words.ts`, `apps/story/src/lib/storyboard-notes.ts` |
-| Update | `UpdateMenu`, `UpdateSummary`, `update-summary.ts`, `UpdateTab`, `update-report.ts`, `use-update-tabs.ts`, `HoldBeforeButton`, `use-hold-before.ts`, `use-base-version.ts`, `packages/story-core/src/key-frames/part-change.ts` |
+| Update | `UpdateMenu`, `UpdateSummary`, `update-summary.ts`, `RunStatus`, `RunNow`, `RunSteps`, `run-view.ts` (the steps of a run), `UpdateTab`, `update-report.ts`, `use-update-tabs.ts`, `HoldBeforeButton`, `use-hold-before.ts`, `use-base-version.ts`, `packages/story-core/src/key-frames/part-change.ts` |
 | Keys | `use-review-keys.ts` |
 | CSS | `.review-page`, `.review-room`, `.review-picture`, `review-wide` in `apps/story/src/app/globals.css` |
 

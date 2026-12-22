@@ -87,7 +87,7 @@ const misplacedFit = (element: unknown, at: string): string[] => (isRecord(eleme
 const childrenOf = (element: unknown): unknown[] => (isRecord(element) && isRecord(element.content) ? list(element.content.children) : []);
 
 /** An element and every element inside it (`content.children`), deep. */
-function withInner(element: unknown): unknown[] {
+export function withInner(element: unknown): unknown[] {
   return [element, ...childrenOf(element).flatMap(withInner)];
 }
 const idOf = (element: unknown): string => (isRecord(element) && typeof element.id === 'string' ? element.id : '?');

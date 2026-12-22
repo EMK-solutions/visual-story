@@ -3,10 +3,11 @@ import { z } from 'zod';
 import { DEFAULT_FONT_ID, FONT_IDS, type ChatMessage } from '@visual-flow/story-core';
 import { guideSettingsField, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
-import { MAX_ROUNDS, answerRounds, chatRoundsFrom, type Built, type Checked, type RoundReport, type Rounds } from '@/lib/server/agent-rounds';
+import { MAX_ROUNDS, answerRounds, chatRoundsFrom, type Built, type Checked, type OnRound, type RetryNote, type RoundReport, type Rounds } from '@/lib/server/agent-rounds';
 import { devOnly } from '@/lib/server/dev-only';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
-import { ModelError, createChat } from '@/lib/server/models';
+import { ModelError, createChat, type ModelChoice } from '@/lib/server/models';
+import { streamRun } from '@/lib/server/run-stream';
 import { addVersion, readStoryboard, readVersion } from '@/lib/server/storyboards';
 import {
   AGENT_RUNS,
@@ -21,7 +22,7 @@ import {
   type StoryboardResult,
   type StoryboardRun,
 } from '@/lib/server/storyboard-run';
-import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, stoppedNotApplied, updateMessages, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
+import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, stoppedNotApplied, updateMessages, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
 import { AGENT_MODES, MAX_VERSIONS, STORYBOARD_ID, VERSION_ID, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
 
 /**
@@ -29,6 +30,7 @@ import { AGENT_MODES, MAX_VERSIONS, STORYBOARD_ID, VERSION_ID, type AgentMode, t
  * (*Animated draft*) and `update` (*Update storyboard*: the notes of version `basedOn`, its approved and unnoted
  * frames fixed). The settings and scenes come from a storyboard (`storyboardId`; a finished run is kept as a version)
  * or, for a create, are given inline (the runner, tests; nothing is kept). Runs as `/api/v3-agent`: `model`, `prompt`, `answers`.
+ * With `stream`, a run `model` answers in lines (`lib/run-lines.ts`): each checked answer as it comes, then the result.
  */
 
 const body = z.strictObject({
@@ -48,6 +50,8 @@ const body = z.strictObject({
   answers: z.array(z.string().min(2).max(400000)).min(1).max(MAX_ROUNDS).optional(),
   /** Only and always with run `answers`: the model that wrote them. */
   source: z.string().trim().min(1).max(80).optional(),
+  /** Only with run `model`: the response comes as lines. An error before the first question is still plain JSON. */
+  stream: z.boolean().default(false),
 });
 type Body = z.infer<typeof body>;
 
@@ -77,19 +81,22 @@ interface RunSpec<T extends StoryboardResult> {
   /** The chat's first turns. */
   messages: ChatMessage[];
   /** Whose answer schema the provider gets. */
-  schema: StoryboardMode;
+  schema: AgentMode;
   check: (answer: string) => Checked<T>;
+  /** The note after a faulty answer; omitted: `retryNote`. */
+  retry?: RetryNote;
   /** Null: nothing is kept (no storyboard). */
   keep: Keeper<T> | null;
   /** The last answer ends the run with nothing kept, even when an earlier round built (an update that changed nothing and said why for every note). */
   isStop?: (answer: string) => boolean;
-  /** More fields of the response; `answer`: the last answer. */
+  /** More fields of the response, or others in place of the usual ones; `answer`: the last answer. */
   extra: (built: Built<T> | null, answer: string) => Record<string, unknown>;
 }
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 const GUIDE_ERROR = 'The guide could not be loaded.';
 const READ_ERROR = 'The storyboard could not be read.';
+const RUN_ERROR = 'The storyboard could not be made.';
 const UPDATE_SHAPE = 'Send the storyboardId and the version to update ("basedOn").';
 const FULL_ERROR = `This storyboard has ${MAX_VERSIONS} versions, the most it can keep, so no new one can be made. Start a new storyboard.`;
 
@@ -109,6 +116,7 @@ function shapeError(data: Body): string | null {
   if (hasId && hasSettings) return 'With a storyboardId, the settings and scenes come from the storyboard: send no scenes, style, guide or font.';
   const isAnswers = data.run === 'answers';
   if (isAnswers !== (data.answers !== undefined) || isAnswers !== (data.source !== undefined)) return 'Run "answers" takes "answers" and "source"; the other runs take neither.';
+  if (data.stream && data.run !== 'model') return 'Only run "model" takes "stream".';
   if (data.segments !== undefined && !scenesInOrder(data.scenes ?? [], data.segments.length)) return 'The scenes must take the segments in order, from the first to the last.';
   return null;
 }
@@ -186,35 +194,48 @@ async function respond<T extends StoryboardResult>(spec: RunSpec<T>, rounds: Fin
 function checkAnswers<T extends StoryboardResult>(spec: RunSpec<T>, answers: readonly string[], source: string) {
   let rounds: Finished<T>;
   try {
-    rounds = answerRounds(answers, spec.check);
+    rounds = answerRounds(answers, spec.check, { retry: spec.retry });
   } catch {
-    return fail('The storyboard could not be made.', 500);
+    return fail(RUN_ERROR, 500);
   }
   return respond(spec, rounds, { provider: 'agent', model: source, usage: null, costUsd: null, seconds: 0, isAgent: true });
 }
 
-/** Run `model`: up to three answers in one chat, a retry note after each faulty one. */
-async function askModel<T extends StoryboardResult>(spec: RunSpec<T>) {
+/** The error response of a run whose model call or check failed. */
+function runError(error: unknown, choice: ModelChoice) {
+  return error instanceof ModelError ? modelErrorResponse(error, choice) : fail(RUN_ERROR, 500);
+}
+
+/** Run `model`: up to three answers in one chat, a retry note after each faulty one; streamed, the response comes as lines. */
+async function askModel<T extends StoryboardResult>(spec: RunSpec<T>, isStreamed: boolean): Promise<Response> {
   const choice = chooseModel(spec.model);
   if (choice instanceof NextResponse) return choice;
   const started = Date.now();
-  let rounds: Rounds<T>;
-  let report: ReturnType<typeof modelReport>;
+  let model: ReturnType<typeof createChat>;
   try {
-    const { chat, usage } = createChat(choice, ANSWER_SCHEMAS[spec.schema]);
-    rounds = await chatRoundsFrom(chat, spec.messages, spec.check);
-    report = modelReport(choice, usage, started);
+    model = createChat(choice, ANSWER_SCHEMAS[spec.schema]);
   } catch (error) {
-    if (error instanceof ModelError) return modelErrorResponse(error, choice);
-    return fail('The storyboard could not be made.', 500);
+    return runError(error, choice);
   }
-  return respond(spec, { ...rounds, done: true }, { ...report, isAgent: false });
+  const { chat, usage } = model;
+  const ask = async (onRound?: OnRound): Promise<Response> => {
+    let rounds: Rounds<T>;
+    let report: ReturnType<typeof modelReport>;
+    try {
+      rounds = await chatRoundsFrom(chat, spec.messages, spec.check, { retry: spec.retry, onRound });
+      report = modelReport(choice, usage, started);
+    } catch (error) {
+      return runError(error, choice);
+    }
+    return respond(spec, { ...rounds, done: true }, { ...report, isAgent: false });
+  };
+  return isStreamed ? streamRun(ask) : ask();
 }
 
 /** Run `answers` or `model` of a spec. */
 function runRounds<T extends StoryboardResult>(data: Body, spec: RunSpec<T>) {
   if (data.run === 'answers' && data.answers !== undefined && data.source !== undefined) return checkAnswers(spec, data.answers, data.source);
-  return askModel(spec);
+  return askModel(spec, data.stream);
 }
 
 /** A create (`key-frames`, `animated`). */
@@ -269,12 +290,19 @@ async function runUpdate(data: Body, storyboardId: string, basedOn: string) {
     prompt,
     model: plan.run.model,
     messages: updateMessages(plan, prompt),
-    schema: 'key-frames',
+    schema: 'update',
     check: (answer) => checkUpdateAnswer(plan, answer),
+    retry: updateRetryNote,
     keep: { storyboardId, version: (built, attempts, call, at) => newUpdateVersionOf({ plan, prompt, built, attempts, ...call, at }) },
     isStop: (answer) => stoppedNotApplied(plan, answer) !== null,
+    // `projectAnswer`: the merged storyboard, as it is kept; `answer` stays the model's text.
     // Nothing built: the notes with their reasons when the last answer changed nothing and said why for every note.
-    extra: (built, answer) => ({ basedOn, fixed: plan.fixed, notApplied: built === null ? (stoppedNotApplied(plan, answer) ?? []) : notAppliedOf(plan, built.value.notApplied) }),
+    extra: (built, answer) => ({
+      projectAnswer: built?.value.answerText ?? '',
+      basedOn,
+      fixed: plan.fixed,
+      notApplied: built === null ? (stoppedNotApplied(plan, answer) ?? []) : notAppliedOf(plan, built.value.notApplied),
+    }),
   };
   return runRounds(data, spec);
 }
