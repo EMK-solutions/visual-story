@@ -1,6 +1,5 @@
 import { fixedInputOf, textVersionBase, type EarlierNote, type FixedInput, type FramePartRef, type KeyFramesSheet, type NoteOrigin, type UpdateNote, type UpdateRequest } from '@visual-flow/story-core';
-import { MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
-import { storyboardPlan } from '@/lib/storyboard-scenes';
+import { MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
 
 /**
  * Notes and approvals of a storyboard. Each belongs to the version it was written on, and its target is an id of
@@ -195,13 +194,6 @@ export function carriedApprovals(
 export function withApprovalsOf(local: readonly StoryboardApproval[], server: readonly StoryboardApproval[], versionId: string): StoryboardApproval[] {
   const missing = approvalsOf(server, versionId).filter((approval) => !isApproved(local, versionId, approval.frameId));
   return missing.length === 0 ? (local as StoryboardApproval[]) : [...local, ...missing];
-}
-
-/** The doc's speech segments (`storyboardPlan(scenes).segments`) differ from `version.input.script.segments`. */
-export function wordsChanged(scenes: readonly StoryboardScene[], version: StoryboardVersion): boolean {
-  const now = storyboardPlan(scenes).segments;
-  const then = version.input.script.segments;
-  return now.length !== then.length || now.some((segment, index) => segment !== then[index]);
 }
 
 /** Where each id of a scope stands in the sheet; an id not in it stands after all that are. */

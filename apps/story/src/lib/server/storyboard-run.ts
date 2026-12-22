@@ -22,7 +22,10 @@ import { v3ModelName } from './v3-run';
 
 export { STORYBOARD_MODES, type StoryboardMode } from '@/lib/storyboard-doc';
 export const AGENT_RUNS = ['model', 'prompt', 'answers'] as const;
+/** The most one run may make. */
 export const RUN_LIMITS = { segments: 80, segmentChars: 600, scenes: 12 } as const;
+/** The most a story made scene by scene, or updated, may hold. */
+export const STORY_LIMITS = { segments: 200, scenes: 40 } as const;
 
 export interface StoryboardRun {
   mode: StoryboardMode;
@@ -39,6 +42,9 @@ export interface StoryboardRun {
   theme: ThemePresetId | null;
   model?: { provider: ProviderId; model?: string };
 }
+
+/** What a run takes from the settings of a document. */
+export type RunSettings = Pick<StoryboardRun, 'guide' | 'font' | 'theme' | 'model'>;
 
 export interface StoryboardPrompt {
   system: string;
@@ -115,7 +121,23 @@ export function checkStoryboardAnswer(run: StoryboardRun, answer: string): Check
 
 const TOO_LONG = `The storyboard is too long for one run: at most ${RUN_LIMITS.segments} speech segments of up to ${RUN_LIMITS.segmentChars} characters, and ${RUN_LIMITS.scenes} scenes.`;
 
-/** The run of a document: `storyboardPlan(doc.scenes)`, `guideRequestOf(doc.settings)`, its font, its model. */
+/** The guide, font, theme and model of a document; an error for a model that is not known. */
+export function runSettings({ settings }: Pick<StoryboardDoc, 'settings'>): { ok: true; settings: RunSettings } | { ok: false; error: string } {
+  const chosen = settings.model;
+  if (chosen !== null && !isProviderId(chosen.provider)) return { ok: false, error: 'The model of this storyboard is not known.' };
+  const guide: GuideSettings = { ...DEFAULT_GUIDE_SETTINGS, ...guideRequestOf(settings) };
+  const model = chosen !== null && isProviderId(chosen.provider) ? { model: { provider: chosen.provider, model: chosen.model } } : {};
+  return { ok: true, settings: { guide, font: settings.font, theme: guide.theme ?? null, ...model } };
+}
+
+/** Why a story of this size cannot be made; null when it can. */
+export function storySizeError(segments: number, scenes: number): string | null {
+  if (segments > STORY_LIMITS.segments) return `The story would have ${segments} speech segments; a storyboard holds at most ${STORY_LIMITS.segments}.`;
+  if (scenes > STORY_LIMITS.scenes) return `The story would have ${scenes} scenes; a storyboard holds at most ${STORY_LIMITS.scenes}.`;
+  return null;
+}
+
+/** The run of a document: `storyboardPlan(doc.scenes)`, `runSettings(doc)`. */
 export function runFromDoc(doc: StoryboardDoc, mode: StoryboardMode): { ok: true; run: StoryboardRun } | { ok: false; error: string } {
   const plan = storyboardPlan(doc.scenes);
   const problem = plan.problems[0];
@@ -123,20 +145,9 @@ export function runFromDoc(doc: StoryboardDoc, mode: StoryboardMode): { ok: true
   if (plan.segments.length === 0) return { ok: false, error: 'The storyboard has no words yet.' };
   const isTooLong = plan.segments.length > RUN_LIMITS.segments || plan.scenes.length > RUN_LIMITS.scenes || plan.segments.some((text) => text.length > RUN_LIMITS.segmentChars);
   if (isTooLong) return { ok: false, error: TOO_LONG };
-  const chosen = doc.settings.model;
-  if (chosen !== null && !isProviderId(chosen.provider)) return { ok: false, error: 'The model of this storyboard is not known.' };
-  const guide: GuideSettings = { ...DEFAULT_GUIDE_SETTINGS, ...guideRequestOf(doc.settings) };
-  const run: StoryboardRun = {
-    mode,
-    segments: plan.segments,
-    scenes: plan.scenes,
-    sceneIds: doc.scenes.map(({ id }) => id),
-    guide,
-    font: doc.settings.font,
-    theme: guide.theme ?? null,
-    ...(chosen !== null && isProviderId(chosen.provider) ? { model: { provider: chosen.provider, model: chosen.model } } : {}),
-  };
-  return { ok: true, run };
+  const made = runSettings(doc);
+  if (!made.ok) return made;
+  return { ok: true, run: { mode, segments: plan.segments, scenes: plan.scenes, sceneIds: doc.scenes.map(({ id }) => id), ...made.settings } };
 }
 
 export interface NewVersionArgs {

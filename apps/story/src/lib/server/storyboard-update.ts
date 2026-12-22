@@ -22,15 +22,18 @@ import {
   type KeyFramesSide,
   type NotAppliedNote,
   type Project,
+  type SceneNote,
   type UpdateRequest,
 } from '@visual-flow/story-core';
 import type { PromptRecord } from '@/lib/generation-input';
 import { MAX_UPDATE_ITEMS, type NewVersion, type StoryboardDoc, type StoryboardNote, type StoryboardVersion, type VersionNotApplied } from '@/lib/storyboard-doc';
 import { earlierNotes, leavesNoFrameFree, updateRequestOf } from '@/lib/storyboard-notes';
+import type { VersionScene } from '@/lib/version-record';
+import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
 import type { Built, Checked } from './agent-rounds';
 import { isKnownIcon } from './icons';
 import { checkKeyFramesValue } from './key-frames-story';
-import { newVersionOf, type NewVersionArgs, type StoryboardPrompt, type StoryboardResult, type StoryboardRun } from './storyboard-run';
+import { newVersionOf, scenesInProject, storySizeError, type NewVersionArgs, type RunSettings, type StoryboardPrompt, type StoryboardResult, type StoryboardRun } from './storyboard-run';
 
 /**
  * *Update storyboard* (SB P5, ADR-010 Decision 4): the notes of a version sent with its answer as the model's own
@@ -46,8 +49,10 @@ const NO_NOTES: UpdateRequest = { notes: [], approved: [] };
 const NOTHING_FREE = 'No frame may change: every frame the notes reach is approved. Reload the page to see the approvals, then take one back.';
 
 export interface UpdatePlan {
-  /** From `runFromDoc(doc, 'key-frames')`, model override applied by the route. */
+  /** The words and scenes of the base version, the rest from the document's settings. */
   run: StoryboardRun;
+  /** The scenes of the base version, with the document's ids; [] when they cannot be told. */
+  scenes: VersionScene[];
   basedOn: string;
   /** The base answer assembled again now (unthemed) and its text without `notApplied` (`JSON.stringify` of the parsed answer). */
   base: KeyFramesSide & { answerText: string };
@@ -67,12 +72,11 @@ export interface UpdateResult extends StoryboardResult {
   toCheck: string[];
 }
 
-const segmentsOf = (run: StoryboardRun): FreeSegment[] => run.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
-const sameWords = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((text, index) => text === b[index]);
+const segmentsOf = (run: Pick<StoryboardRun, 'segments'>): FreeSegment[] => run.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
 const refuse = (status: 400 | 404, error: string): PlanResult => ({ ok: false, status, error });
 
 /** The base answer without `notApplied`, assembled again with the run's segments and font; null when it cannot be. */
-function baseSide(run: StoryboardRun, answer: string | null): (KeyFramesSide & { answerText: string }) | null {
+function baseSide(run: Pick<StoryboardRun, 'segments' | 'font'>, answer: string | null): (KeyFramesSide & { answerText: string }) | null {
   const parsed = answer === null ? null : parseAnswer(answer);
   if (parsed === null) return null;
   const { answer: rest } = splitUpdateAnswer(parsed, NO_NOTES);
@@ -81,20 +85,36 @@ function baseSide(run: StoryboardRun, answer: string | null): (KeyFramesSide & {
   return { project, sheet, answerText: JSON.stringify(rest) };
 }
 
-/** Pure. `base`: what `readVersion` gave, null when none. The refusals in the order of the phase file. */
+/** The scenes of the base; for one from before versions stored them, matched with the document's. */
+function baseScenes(doc: StoryboardDoc, version: StoryboardVersion, project: Project): VersionScene[] {
+  const scenes = scenesOfVersion(version, project) ?? [];
+  if (version.scenes !== undefined) return scenes;
+  const { bySceneId } = matchScenes(doc.scenes, scenes, version.input.script.segments);
+  const idOf = new Map([...bySceneId].map(([sceneId, scene]) => [scene, sceneId]));
+  return scenes.map((scene) => ({ ...scene, sceneId: idOf.get(scene) ?? null }));
+}
+
+/** The author's scenes as the request and the checks name them. */
+const sceneNotesOf = (scenes: readonly VersionScene[]): SceneNote[] => scenes.map(({ title, shows, first, last }) => ({ title, description: shows, first, last }));
+
+/**
+ * Pure. An update keeps the words of the version it starts from, whatever the script says now. `base`: what
+ * `readVersion` gave, null when none. `settings`: `runSettings(doc)`, model override applied by the route.
+ */
 export function planUpdate(
   doc: StoryboardDoc,
-  run: StoryboardRun,
+  settings: RunSettings,
   basedOn: string,
   base: { version: StoryboardVersion; answer: string | null } | null,
 ): PlanResult {
   if (base === null) return refuse(404, 'No such version.');
   if (base.version.mode === 'animated') return refuse(400, `Only a storyboard can be updated; version ${basedOn} is an animated draft.`);
-  if (!sameWords(run.segments, base.version.input.script.segments)) {
-    return refuse(400, `The words changed since version ${basedOn}. An update keeps the words of the version it starts from: create a new storyboard in step 3.`);
-  }
-  const side = baseSide(run, base.answer);
+  const { segments } = base.version.input.script;
+  const side = baseSide({ segments, font: settings.font }, base.answer);
   if (side === null) return refuse(400, `Version ${basedOn} can no longer be read as a storyboard, so it cannot be updated.`);
+  const scenes = baseScenes(doc, base.version, side.project);
+  const tooLarge = storySizeError(segments.length, scenes.length);
+  if (tooLarge !== null) return refuse(400, tooLarge);
   const { request, noteIds } = updateRequestOf(doc.notes, doc.approvals, basedOn, side.sheet);
   if (request.notes.length === 0) return refuse(400, `Version ${basedOn} has no notes: write a note first.`);
   // The record of an update keeps at most this many: refused here, before the paid run, not when its version is kept.
@@ -108,7 +128,8 @@ export function planUpdate(
   if (leavesNoFrameFree(fixed, side.sheet)) return refuse(400, NOTHING_FREE);
   const earlier = earlierNotes(doc.versions, basedOn, side.sheet, { request, fixed });
   const sent = earlier.length > 0 ? { ...request, earlier } : request;
-  return { ok: true, plan: { run, basedOn, base: side, notes, request: sent, fixed } };
+  const run: StoryboardRun = { mode: 'key-frames', segments, scenes: sceneNotesOf(scenes), ...settings };
+  return { ok: true, plan: { run, scenes, basedOn, base: side, notes, request: sent, fixed } };
 }
 
 /** The user turn after the base answer. */
@@ -279,6 +300,7 @@ export function newUpdateVersionOf(args: UpdateVersionArgs): NewVersion {
   const { plan, built, ...rest } = args;
   const made = newVersionOf({ ...rest, run: plan.run, built });
   const toCheck = toCheckOf(plan, built.value.toCheck);
+  const scenes = scenesInProject(plan.scenes, built.value.project, plan.run.segments.length);
   return {
     ...made,
     mode: 'update',
@@ -287,5 +309,6 @@ export function newUpdateVersionOf(args: UpdateVersionArgs): NewVersion {
     input: { ...made.input, note: updateNote(plan) },
     prompt: updatePromptRecord(plan, args.prompt),
     update: { notes: plan.notes, fixed: plan.fixed, notApplied: notAppliedOf(plan, built.value.notApplied), ...(toCheck.length > 0 ? { toCheck } : {}) },
+    ...(scenes !== undefined ? { scenes } : {}),
   };
 }

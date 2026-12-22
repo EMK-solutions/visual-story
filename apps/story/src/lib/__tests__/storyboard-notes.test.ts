@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assembleKeyFrames, fixedInputOf, KEY_FRAMES_FIXTURES, type EarlierNote, type FixedInput, type KeyFramesSheet, type UpdateNote } from '@visual-flow/story-core';
-import { newStoryboard, storyboardEditSchema, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
+import { newStoryboard, storyboardEditSchema, type StoryboardApproval, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
 import {
   addNote,
   approvalsOf,
@@ -22,7 +22,6 @@ import {
   withApproval,
   withApprovalsOf,
   withNote,
-  wordsChanged,
   writeNote,
   type NewNote,
 } from '@/lib/storyboard-notes';
@@ -37,10 +36,6 @@ const PARCEL_SEGMENTS = [
   'Within an hour, a parcel leaves the shelf.',
   "It travels to the customer's door.",
   'Ninety-eight of a hundred arrive the next day.',
-];
-const PARCEL_SCENES: StoryboardScene[] = [
-  { id: 'scene-aaaa1111', title: 'In the warehouse', shows: '', speech: `${PARCEL_SEGMENTS[0]}\n${PARCEL_SEGMENTS[1]}` },
-  { id: 'scene-bbbb2222', title: 'On the road', shows: '', speech: `${PARCEL_SEGMENTS[2]}\n${PARCEL_SEGMENTS[3]}` },
 ];
 const parcelVersion: StoryboardVersion = {
   id: 'v1',
@@ -330,14 +325,6 @@ describe('approvals', () => {
     expect(withApprovalsOf(local, server, 'v3')).toBe(local);
     const merged = withApprovalsOf(local, server, 'v2');
     expect(withApprovalsOf(merged, server, 'v2')).toBe(merged);
-  });
-});
-
-describe('wordsChanged', () => {
-  it('is false for the parcel scenes against their version, true after one word of scene 2 changes', () => {
-    expect(wordsChanged(PARCEL_SCENES, parcelVersion)).toBe(false);
-    const changed = PARCEL_SCENES.map((scene, index) => (index === 1 ? { ...scene, speech: scene.speech.replace('door', 'house') } : scene));
-    expect(wordsChanged(changed, parcelVersion)).toBe(true);
   });
 });
 

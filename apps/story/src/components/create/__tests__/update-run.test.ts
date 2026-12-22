@@ -325,12 +325,12 @@ describe('Update storyboard', () => {
     expect(updateBar().textContent).toContain('Write a note on a frame, a scene, a building block or the story first.');
   });
 
-  it('cannot run when the words changed since the version', async () => {
+  it('can run when the script changed since the version: an update keeps the words of the version', async () => {
     const scenes = PARCEL_SCENES.map((scene, index) => (index === 1 ? { ...scene, speech: `${scene.speech} More.` } : scene));
     app(withNotes({ scenes }));
     const user = await showPage();
     await openUpdate(user);
-    expect(startButton().disabled).toBe(true);
-    expect(updateBar().textContent).toContain('The words changed since this version, and an update keeps them. Make a new storyboard in step 3.');
+    expect(startButton().disabled).toBe(false);
+    expect(updateBar().textContent).not.toContain('The words changed');
   });
 });

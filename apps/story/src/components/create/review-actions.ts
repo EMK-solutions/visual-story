@@ -7,7 +7,7 @@ export interface ReviewActions {
   /** All notes and approvals of the doc (local edit). */
   notes: readonly StoryboardNote[];
   approvals: readonly StoryboardApproval[];
-  /** The doc's scenes: an update needs the words of its base version. */
+  /** The doc's scenes. */
   scenes: readonly StoryboardScene[];
   /** The one note of a building block or an older key visual. */
   setNote(versionId: string, place: NotePlace, text: string): void;

@@ -2,7 +2,7 @@ import { buildingBlocks, fixedInputOf, frameParts, KEY_FRAMES_BLOCKS_FIXTURE, ty
 import { describe, expect, it } from 'vitest';
 import type { StoryboardApproval, StoryboardDoc, StoryboardNote, StoryboardVersion } from '@/lib/storyboard-doc';
 import { updateRequestOf, withApproval, withNote, type NotePlace, type NoteReach } from '@/lib/storyboard-notes';
-import { runFromDoc } from '@/lib/server/storyboard-run';
+import { runSettings } from '@/lib/server/storyboard-run';
 import { planUpdate } from '@/lib/server/storyboard-update';
 import { frameRanges, reachLine } from '../reach-words';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
@@ -28,10 +28,11 @@ const approvalsOn = (ids: readonly string[]): StoryboardApproval[] => ids.reduce
 interface Start {
   notes?: StoryboardNote[];
   approved?: readonly string[];
+  /** The script of the document now; only the server is given it. */
   scenes?: StoryboardDoc['scenes'];
 }
 
-const summaryOf = ({ notes = [], approved = [], scenes = PARCEL_SCENES }: Start) => updateSummary(BOARD, [PARCEL_V1], { notes, approvals: approvalsOn(approved), scenes }, partsOf);
+const summaryOf = ({ notes = [], approved = [] }: Start) => updateSummary(BOARD, [PARCEL_V1], { notes, approvals: approvalsOn(approved) }, partsOf);
 
 const REACHED: readonly [string, NotePlace, string[]][] = [
   ['frame', FRAME, ['p3']],
@@ -109,7 +110,7 @@ const LOST = 'A note is for something that is not in this version. Delete it in 
 
 const REASONS: readonly [string, Start, string | null][] = [
   ['nothing in the way', { notes: noted(FRAME) }, null],
-  ['words changed, before anything else', { notes: [], scenes: CHANGED }, 'The words changed since this version, and an update keeps them. Make a new storyboard in step 3.'],
+  ['words changed since the version', { notes: noted(FRAME), scenes: CHANGED }, null],
   ['no notes', {}, 'Write a note on a frame, a scene, a building block or the story first.'],
   ['too many notes', { notes: many(201), approved: ['p3'] }, 'Version v1 has 201 notes; one update takes at most 200. Delete some first.'],
   ['a gone target, before an approved frame with a note', { notes: noted(FRAME, { scope: 'scene', target: 'gone' }), approved: ['p3'] }, LOST],
@@ -207,10 +208,14 @@ describe('as the server', () => {
   const plan = ({ notes = [], approved = [], scenes = PARCEL_SCENES }: Start) => {
     const base = parcelDoc();
     const doc = { ...base, scenes, notes, approvals: approvalsOn(approved) };
-    const run = runFromDoc(doc, 'key-frames');
-    if (!run.ok) throw new Error(run.error);
-    return planUpdate(doc, run.run, 'v1', { version: PARCEL_V1, answer: PARCEL_ANSWER });
+    const made = runSettings(doc);
+    if (!made.ok) throw new Error(made.error);
+    return planUpdate(doc, made.settings, 'v1', { version: PARCEL_V1, answer: PARCEL_ANSWER });
   };
+
+  it.each(REASONS.filter(([, , reason]) => reason === null))('plans with %s', (_, start) => {
+    expect(plan(start).ok).toBe(true);
+  });
 
   it.each(REASONS.filter(([, , reason]) => reason !== null))('refuses for %s', (_, start) => {
     expect(plan(start).ok).toBe(false);
@@ -239,9 +244,9 @@ describe('as the server', () => {
   ])('counts the earlier notes it sends, for %s', (_, version, count) => {
     const notes = notedOnV2(STORY);
     const doc = { ...parcelDoc(), versions: [PARCEL_V1, version], currentVersionId: 'v2', notes };
-    const run = runFromDoc(doc, 'key-frames');
-    if (!run.ok) throw new Error(run.error);
-    const planned = planUpdate(doc, run.run, 'v2', { version, answer: UPDATE_ANSWER });
+    const made = runSettings(doc);
+    if (!made.ok) throw new Error(made.error);
+    const planned = planUpdate(doc, made.settings, 'v2', { version, answer: UPDATE_ANSWER });
     if (!planned.ok) throw new Error(planned.error);
     expect(planned.plan.request.earlier).toHaveLength(count);
     expect(summaryOnV2(version, notes).earlier).toMatch(new RegExp(`^${count} earlier `));

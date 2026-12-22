@@ -9,7 +9,7 @@ import {
   type UpdateRequest,
 } from '@visual-flow/story-core';
 import { MAX_UPDATE_ITEMS, type StoryboardNote, type StoryboardVersion } from '@/lib/storyboard-doc';
-import { earlierNotes, leavesNoFrameFree, updateRequestOf, wordsChanged } from '@/lib/storyboard-notes';
+import { earlierNotes, leavesNoFrameFree, updateRequestOf } from '@/lib/storyboard-notes';
 import type { LoadedBoard } from './loaded-board';
 import { lostPlace } from './note-list';
 import { notePlaceWords } from './note-places';
@@ -41,7 +41,6 @@ export interface UpdateSummary {
 type PartsOf = (frameId: string) => readonly FramePart[];
 
 const NO_NOTES = 'Write a note on a frame, a scene, a building block or the story first.';
-const WORDS_CHANGED = 'The words changed since this version, and an update keeps them. Make a new storyboard in step 3.';
 const LOST_NOTE = 'A note is for something that is not in this version. Delete it in the Notes tab.';
 const NOTHING_FREE = 'No frame may change: every frame the notes reach is approved. Take back an approval first.';
 
@@ -93,10 +92,9 @@ function faultWords({ board, request, notes, partsOf }: Sent, fault: string): st
 }
 
 /** The first reason that holds, in the server's order. */
-function reasonOf(sent: Sent, actions: Pick<ReviewActions, 'scenes'>): string | null {
+function reasonOf(sent: Sent): string | null {
   const { board, request, fixed } = sent;
   const { version, sheet, project } = board;
-  if (wordsChanged(actions.scenes, version)) return WORDS_CHANGED;
   if (request.notes.length === 0) return NO_NOTES;
   if (request.notes.length > MAX_UPDATE_ITEMS) {
     return `Version ${version.id} has ${request.notes.length} notes; one update takes at most ${MAX_UPDATE_ITEMS}. Delete some first.`;
@@ -130,7 +128,7 @@ function lines({ board, request, fixed }: Sent): Pick<UpdateSummary, 'mayChange'
 export function updateSummary(
   board: LoadedBoard,
   versions: readonly StoryboardVersion[],
-  actions: Pick<ReviewActions, 'notes' | 'approvals' | 'scenes'>,
+  actions: Pick<ReviewActions, 'notes' | 'approvals'>,
   partsOf: PartsOf,
 ): UpdateSummary {
   const { request, noteIds } = updateRequestOf(actions.notes, actions.approvals, board.version.id, board.sheet);
@@ -143,6 +141,6 @@ export function updateSummary(
     }),
     earlier: earlierLine(sent, versions),
     ...lines(sent),
-    reason: reasonOf(sent, actions),
+    reason: reasonOf(sent),
   };
 }

@@ -16,6 +16,7 @@ import {
   checkStoryboardAnswer,
   newVersionOf,
   runFromDoc,
+  runSettings,
   storyboardPrompt,
   type StoryboardMode,
   type StoryboardPrompt,
@@ -130,10 +131,13 @@ async function docOf(storyboardId: string): Promise<StoryboardDoc | NextResponse
   }
 }
 
+/** The error response when no version fits any more. Refused here: the store refuses the version only after the model was paid. */
+const fullError = (doc: StoryboardDoc, data: Body): NextResponse | null => (data.run === 'model' && doc.versions.length >= MAX_VERSIONS ? fail(FULL_ERROR, 409) : null);
+
 /** The run of a document in a mode, the request's model winning; or the error response. */
 function docRun(doc: StoryboardDoc, mode: StoryboardMode, data: Body): StoryboardRun | NextResponse {
-  // Refused here: the store refuses the version only after the model was paid.
-  if (data.run === 'model' && doc.versions.length >= MAX_VERSIONS) return fail(FULL_ERROR, 409);
+  const full = fullError(doc, data);
+  if (full !== null) return full;
   const made = runFromDoc(doc, mode);
   if (!made.ok) return fail(made.error, 400);
   return data.model ? { ...made.run, model: data.model } : made.run;
@@ -266,15 +270,18 @@ async function runCreate(data: Body, mode: StoryboardMode) {
 async function updatePlanOf(data: Body, storyboardId: string, basedOn: string): Promise<UpdatePlan | NextResponse> {
   const doc = await docOf(storyboardId);
   if (doc instanceof NextResponse) return doc;
-  const run = docRun(doc, 'key-frames', data);
-  if (run instanceof NextResponse) return run;
+  const full = fullError(doc, data);
+  if (full !== null) return full;
+  const made = runSettings(doc);
+  if (!made.ok) return fail(made.error, 400);
+  const settings = data.model ? { ...made.settings, model: data.model } : made.settings;
   let base: Awaited<ReturnType<typeof readVersion>>;
   try {
     base = await readVersion(storyboardId, basedOn);
   } catch {
     return fail(READ_ERROR, 500);
   }
-  const planned = planUpdate(doc, run, basedOn, base);
+  const planned = planUpdate(doc, settings, basedOn, base);
   return planned.ok ? planned.plan : fail(planned.error, planned.status);
 }
 

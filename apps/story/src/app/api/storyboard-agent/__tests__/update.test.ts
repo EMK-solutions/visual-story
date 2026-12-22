@@ -318,13 +318,20 @@ describe('POST /api/storyboard-agent, mode update, errors', () => {
     expect(await json(UPDATE_BODY)).toEqual({ status: 400, data: { error: 'Only a storyboard can be updated; version v1 is an animated draft.' } });
   });
 
-  it('refuses when the words changed', async () => {
+  it('keeps the words of the version when the script changed', async () => {
+    savedOk();
     const scenes = SCENES.map((scene, index) => (index === 1 ? { ...scene, speech: `${TEXTS[2]} Most arrive the next day.` } : scene));
     store.readStoryboard.mockResolvedValue(parcelDoc({ scenes }));
-    expect(await json(UPDATE_BODY)).toEqual({
-      status: 400,
-      data: { error: 'The words changed since version v1. An update keeps the words of the version it starts from: create a new storyboard in step 3.' },
-    });
+    mocks.chat.mockResolvedValueOnce(CHANGES);
+    const { status, data } = await json(UPDATE_BODY);
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ ok: true, saved: { version: { id: 'v2' } } });
+    const [, request] = mocks.chat.mock.calls[0]?.[0] as ChatMessage[];
+    expect(request?.content).toContain(TEXTS[3]);
+    expect(request?.content).not.toContain('Most arrive the next day.');
+    const [, version] = store.addVersion.mock.calls[0] as [string, { input: { script: { segments: string[] } }; scenes: { sceneId: string }[] }];
+    expect(version.input.script.segments).toEqual(TEXTS);
+    expect(version.scenes.map(({ sceneId }) => sceneId)).toEqual(SCENES.map(({ id }) => id));
   });
 
   it('refuses a version without notes', async () => {
