@@ -153,7 +153,7 @@ const MERGED_FIELDS: readonly string[] = [...LIST_FIELDS, ...MAP_FIELDS, 'remove
 const otherFields = (changes: Json): Json => Object.fromEntries(Object.entries(changes).filter(([field, value]) => !MERGED_FIELDS.includes(field) && !isLeftOut(value)));
 
 /** The snapshots in the order of the first beat that shows each; those no beat shows last, in their old order. */
-function inBeatOrder(answer: Json): Json {
+export function inBeatOrder(answer: Json): Json {
   if (!Array.isArray(answer.snapshots)) return answer;
   const shown = shownBeats(answer).map((beat) => beat.snapshotId);
   const place = ({ id }: Entry): number => (shown.includes(id) ? shown.indexOf(id) : shown.length);

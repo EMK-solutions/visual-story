@@ -89,7 +89,19 @@ export interface CompareOptions {
   palette?: boolean;
   /** For the faults' words only: whether the model wrote an element as in the base answer (`writtenAlike`); a change of it then came from the engine. */
   isWrittenAlike?: (elementId: string) => boolean;
+  /** For the faults' words only: the frames' labels (`1.2`) when `before` does not number them as the author sees them. Omitted: `frameLabels(before.sheet)`. */
+  labels?: ReadonlyMap<string, string>;
+  /** For the faults' words only: why input is fixed. `notes` (omitted): no note is about it; `scenes`: it belongs to kept scenes (a run of scenes, `scene-run.ts`). */
+  fixedBy?: FixedBy;
 }
+
+type FixedBy = 'notes' | 'scenes';
+/** The words that differ by what fixes the input. */
+const FIXED_WORDS: Readonly<Record<FixedBy, { frame: string; visual: string; lastResort: string }>> = {
+  notes: { frame: 'no note is about it', visual: 'no note names it', lastResort: 'list the note that needs the change in "notApplied"' },
+  scenes: { frame: 'its scene is kept', visual: 'kept key frames show it', lastResort: 'leave the number that needs it out of the new key frames' },
+};
+const fixedWords = (options: CompareOptions) => FIXED_WORDS[options.fixedBy ?? 'notes'];
 
 /** The templates a written value is made from, by name: those it uses at any depth, and those they use. */
 function usedTemplates(value: unknown, templates: Json, found: ReadonlyMap<string, unknown> = new Map()): ReadonlyMap<string, unknown> {
@@ -385,20 +397,20 @@ export function compareKeyFrames(before: KeyFramesSide, after: KeyFramesSide, op
 /**
  * What to write on a number of a fixed frame to keep it, from the base's assembled number: its shared width (only when the
  * engine gave it one: a number with its own `width` keeps it, `areas/stat-widths.ts`) and its decimals. Without a width to
- * copy, the change may not come from the numbers beside it, so the model is told to list the note instead.
+ * copy, the change may not come from the numbers beside it, so the model is told what else to do (`FIXED_WORDS`).
  */
-function numberAdvice(before: KeyFramesSide, elementId: string): string {
+function numberAdvice(before: KeyFramesSide, elementId: string, options: CompareOptions): string {
   const content = elementOf(before.project, elementId)?.content;
   if (content?.kind !== 'stat') return 'keep the other key frames that show it as they were';
   const decimals = `"decimals": ${content.decimals ?? 0}`;
   const shared = 'numbers side by side share one width across the story, and a number keeps the decimals it has anywhere';
   if (content.sizedBy === 'box' && typeof content.width === 'number') return `${shared}: set "width": ${content.width} and ${decimals} on "${elementId}" to keep this frame`;
-  return `${shared}: set ${decimals} on "${elementId}" to keep this frame; if it still changes, list the note that needs the change in "notApplied"`;
+  return `${shared}: set ${decimals} on "${elementId}" to keep this frame; if it still changes, ${fixedWords(options).lastResort}`;
 }
 
 /** Why an element the model wrote as before looks different: the engine changed it because of another key frame. */
-function engineChange(before: KeyFramesSide, elementId: string): string {
-  return `"${elementId}" looks different though it is written as before: the engine changed it because of another key frame (${numberAdvice(before, elementId)})`;
+function engineChange(before: KeyFramesSide, elementId: string, options: CompareOptions): string {
+  return `"${elementId}" looks different though it is written as before: the engine changed it because of another key frame (${numberAdvice(before, elementId, options)})`;
 }
 
 /** The words of a look of a still: a variant by name, or the element's own look. */
@@ -413,7 +425,7 @@ function lookPart(difference: { elementId: string; before: string | null; after:
 
 /** One difference of a fixed frame in words for the model. */
 function differencePart(difference: FrameDifference, before: KeyFramesSide, options: CompareOptions): string {
-  if (difference.kind === 'element' && options.isWrittenAlike?.(difference.elementId) === true) return engineChange(before, difference.elementId);
+  if (difference.kind === 'element' && options.isWrittenAlike?.(difference.elementId) === true) return engineChange(before, difference.elementId, options);
   switch (difference.kind) {
     case 'missing':
       return 'it is missing';
@@ -449,7 +461,7 @@ function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, frameId: s
   // Decision 4: the hint into a fixed frame may change (the frame before it may have changed), and so may its title.
   const differences = frameDifferences(before, after, frameId, context.options).filter((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
   if (differences.length === 0) return null;
-  const why = fixed.approved.includes(frameId) ? 'approved' : 'no note is about it';
+  const why = fixed.approved.includes(frameId) ? 'approved' : fixedWords(context.options).frame;
   const head = `Key frame "${frameId}" (${labels.get(frameId) ?? '?'}) is fixed (${why})`;
   if (differences.some((difference) => difference.kind === 'missing')) return `${head} but is missing. Keep it, and the beat that shows it.`;
   return `${head} but changed: ${differences.map((difference) => differencePart(difference, before, context.options)).join('; ')}. It must look exactly as it was.`;
@@ -459,17 +471,18 @@ function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: st
   const was = before.sheet.keyVisuals.find((visual) => visual.id === id);
   const is = after.sheet.keyVisuals.find((visual) => visual.id === id);
   if (was === undefined) return null;
-  if (is === undefined) return `Key visual "${id}" is fixed (no note names it) but is missing. Keep it in "keyVisuals" with the same element.`;
+  const why = fixedWords(options).visual;
+  if (is === undefined) return `Key visual "${id}" is fixed (${why}) but is missing. Keep it in "keyVisuals" with the same element.`;
   if (was.name !== is.name || was.role !== is.role || was.elementId !== is.elementId) {
-    return `Key visual "${id}" is fixed (no note names it) but changed: its name, role or element changed. Keep it as it was.`;
+    return `Key visual "${id}" is fixed (${why}) but changed: its name, role or element changed. Keep it as it was.`;
   }
   if (sameRecord(before.project, after.project, was.elementId, options)) return null;
-  return `Key visual "${id}" is fixed (no note names it) but changed: its element "${was.elementId}" looks different. It must look as it was.`;
+  return `Key visual "${id}" is fixed (${why}) but changed: its element "${was.elementId}" looks different. It must look as it was.`;
 }
 
 /** The faults of an answer that changed fixed input, in words for the model; [] when it kept it. `options.palette`: the run's theme is the model's. */
 export function fixedFrameFaults(before: KeyFramesSide, after: KeyFramesSide, fixed: FixedInput, options: CompareOptions = {}): string[] {
-  const context: FaultContext = { fixed, labels: frameLabels(before.sheet), options };
+  const context: FaultContext = { fixed, labels: options.labels ?? frameLabels(before.sheet), options };
   const frames = fixed.frames.map((id) => fixedFrameFault(before, after, id, context));
   const visuals = fixed.keyVisuals.map((id) => fixedKeyVisualFault(before, after, id, options));
   return [...frames, ...visuals].filter((fault): fault is string => fault !== null);

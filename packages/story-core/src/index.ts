@@ -377,15 +377,21 @@ export { partIsSame } from './key-frames/part-change';
 export { assembleKeyFrames } from './key-frames/assemble';
 export type { KeyFramesAssembly } from './key-frames/assemble';
 // `frameLabels` and `ChangeKind` are taken by frame-labels.ts and the variety report: the key-frame ones are exported under these names.
-export { BOX_TOLERANCE, compareKeyFrames, FRACTION_TOLERANCE, fixedFrameFaults, frameDifferences, frameLabels as keyFrameLabels, STATE_TOLERANCE, writtenAlike } from './key-frames/compare';
+export { BOX_TOLERANCE, compareKeyFrames, FRACTION_TOLERANCE, fixedFrameFaults, frameDifferences, frameLabels as keyFrameLabels, matchedElementId, STATE_TOLERANCE, writtenAlike } from './key-frames/compare';
 export type { ChangeKind as KeyFrameChangeKind, CompareOptions as KeyFramesCompareOptions, FixedInput, FrameChange, FrameDifference, KeyFramesComparison, KeyFramesSide, KeyVisualChange } from './key-frames/compare';
 export { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, notAppliedEntrySchema, noteOriginFaults, notesToCheck, splitUpdateAnswer, UPDATE_NOTE_SCOPES, updateNoteFaults, updateRequestFaults } from './key-frames/update';
 export type { EarlierNote, NotAppliedNote, UpdateNote, UpdateNoteScope, UpdateRequest } from './key-frames/update';
 export { mergeUpdateAnswer } from './key-frames/merge';
 export type { MergedUpdate } from './key-frames/merge';
+// Runs of scenes (SS P5): scenes out of a storyboard, new ones in
+export { newAnswerSceneId, sceneRunDrift, sceneRunOf } from './key-frames/scene-run';
+export type { RunJoint, RunScene, SceneRun } from './key-frames/scene-run';
+export { mergeSceneRun, settleJoints } from './key-frames/scene-run-merge';
 export { withElementTones } from './key-frames/tones';
 export { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from './fixtures/key-frames';
 export type { KeyFramesFixture, KeyFramesUpdateFixture } from './fixtures/key-frames';
+export { KEY_FRAMES_SCENES_FIXTURE } from './fixtures/key-frames-scenes';
+export type { KeyFramesScenesFixture } from './fixtures/key-frames-scenes';
 export { KEY_FRAMES_BLOCKS_FIXTURE } from './fixtures/key-frames-blocks';
 export { KEY_FRAMES_VARIANTS_FIXTURE } from './fixtures/key-frames-variants';
 
