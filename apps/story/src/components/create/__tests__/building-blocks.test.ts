@@ -14,8 +14,7 @@ import { sheetOfVersion, storyboardView, type StoryboardView } from '../storyboa
 const NOW = new Date('2026-12-20T10:00:00.000Z');
 const project = assembleKeyFrames(KEY_FRAMES_BLOCKS_FIXTURE.answer, KEY_FRAMES_BLOCKS_FIXTURE.segments, 'steps').project as Project;
 const view = storyboardView(project, sheetOfVersion(project, JSON.stringify(KEY_FRAMES_BLOCKS_FIXTURE.answer)));
-const scrollIntoView = vi.fn();
-const original = HTMLElement.prototype.scrollIntoView;
+const onFrame = vi.fn();
 
 const held: { notes: StoryboardNote[] } = { notes: [] };
 
@@ -28,36 +27,52 @@ function Harness({ shown = view, withReview = true, initialNotes = [], approved 
     approvals,
     scenes: [],
     setNote: (version, place, text) => setNotes((list) => withNote(list, version, place, text, NOW)),
+    writeNote: vi.fn(),
+    removeNote: vi.fn(),
     setApproved: (version, frameId, value) => setApprovals((list) => withApproval(list, version, frameId, value, NOW)),
     run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
   };
-  return createElement(
-    'div',
-    null,
-    createElement('ul', null, ...['k1', 'k2', 'k3'].map((id) => createElement('li', { key: id, 'data-snapshot-id': id }))),
-    createElement(BuildingBlocksPanel, { project, view: shown, review: withReview ? boardReview(actions, 'v1') : undefined }),
-  );
+  return createElement(BuildingBlocksPanel, { project, view: shown, review: withReview ? boardReview(actions, 'v1') : undefined, onFrame });
 }
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-  HTMLElement.prototype.scrollIntoView = scrollIntoView;
 });
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  HTMLElement.prototype.scrollIntoView = original;
-  scrollIntoView.mockClear();
+  onFrame.mockClear();
 });
 
 const tile = (name: string): HTMLElement => {
   const heading = within(screen.getByRole('region', { name: 'Building blocks' })).getAllByText(name).find((one) => one.tagName === 'P');
   return heading?.closest('li') as HTMLElement;
 };
-const scrolledFrame = (): string | undefined => (scrollIntoView.mock.contexts.at(-1) as HTMLElement | undefined)?.dataset.snapshotId;
 
 describe('BuildingBlocksPanel', () => {
+  const block = (index: number): StoryboardNote => ({ id: `n-${index}`, scope: 'block', target: `element:other-${index}`, versionId: 'v1', text: 'Larger', at: NOW.toISOString() });
+  const full = Array.from({ length: 200 }, (_, index) => block(index));
+
+  it('takes no new note on a block at the limit, and says why', async () => {
+    const user = userEvent.setup();
+    render(createElement(Harness, { initialNotes: full }));
+    await user.click(within(tile('pen')).getByRole('button', { name: 'Note' }));
+    const field = within(tile('pen')).getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on building block pen' });
+    expect(field.disabled).toBe(true);
+    expect(tile('pen').textContent).toContain('Version v1 has 200 notes, the most one update can take.');
+  });
+
+  it('still changes and clears a note of a block at the limit', async () => {
+    const user = userEvent.setup();
+    render(createElement(Harness, { initialNotes: [...full.slice(1), { ...block(0), target: 'element:pen' }] }));
+    const field = () => within(tile('pen')).getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on building block pen' });
+    await user.type(field(), '!');
+    expect(held.notes.find((note) => note.target === 'element:pen')?.text).toBe('Larger!');
+    await user.clear(field());
+    expect(held.notes).toHaveLength(199);
+  });
+
   it('shows the groups in order, each tile with a close-up', () => {
     render(createElement(Harness));
     const panel = screen.getByRole('region', { name: 'Building blocks' });
@@ -68,23 +83,23 @@ describe('BuildingBlocksPanel', () => {
     for (const name of ['step', 'ring', 'Three steps to a hire', 'pen', 'star']) expect(within(tile(name)).getByRole('img', { name: `Close-up of ${name}` })).toBeTruthy();
   });
 
-  it('counts the copies of a template and scrolls to the first frame of one', async () => {
+  it('counts the copies of a template and opens the first frame of one', async () => {
     const user = userEvent.setup();
     render(createElement(Harness));
     const step = tile('step');
     expect(within(step).getByText('3 copies')).toBeTruthy();
     expect(within(step).getAllByRole('button').map((button) => button.textContent)).toEqual(['The brief step', 'call', 'offer', 'Note']);
     await user.click(within(step).getByRole('button', { name: 'call' }));
-    expect(scrolledFrame()).toBe('k1');
+    expect(onFrame).toHaveBeenCalledWith('k1');
   });
 
-  it('lists the frames of an element, scrolls to one, and says Drawing for a drawing', async () => {
+  it('lists the frames of an element, opens one, and says Drawing for a drawing', async () => {
     const user = userEvent.setup();
     render(createElement(Harness));
     const heading = tile('Three steps to a hire');
     expect(within(heading).getAllByRole('button').map((button) => button.textContent)).toEqual(['1.1', '1.2', '1.3', 'Note']);
     await user.click(within(heading).getByRole('button', { name: '1.2' }));
-    expect(scrolledFrame()).toBe('k2');
+    expect(onFrame).toHaveBeenCalledWith('k2');
     expect(within(tile('pen')).getByText('Drawing')).toBeTruthy();
   });
 
@@ -102,7 +117,7 @@ describe('BuildingBlocksPanel', () => {
     const user = userEvent.setup();
     render(createElement(Harness, { approved: ['k2'] }));
     await user.click(within(tile('ring')).getByRole('button', { name: 'Note' }));
-    expect(within(tile('ring')).getByText('It is in the approved frame(s) 1.2, so an update cannot change its look. Unapprove them to let it change.')).toBeTruthy();
+    expect(within(tile('ring')).getByText('It is in the approved frame(s) 1.2, so an update cannot change its look. Take back approval to let it change.')).toBeTruthy();
     await user.click(within(tile('star')).getByRole('button', { name: 'Note' }));
     expect(tile('star').textContent).not.toContain('approved frame');
   });

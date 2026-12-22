@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '@visual-flow/story-core';
 import { newStoryboard, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
-import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
+import { addNote, noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { runFromDoc, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
 import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, stoppedNotApplied, updateMessages, updatePromptRecord, updateText, type UpdatePlan } from '../storyboard-update';
 
@@ -111,6 +111,34 @@ describe('planUpdate', () => {
     expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has no notes: write a note first.' });
   });
 
+  it('plans 200 notes and refuses 201, before any run', () => {
+    const noted = (count: number): StoryboardDoc =>
+      parcelDoc({
+        approvals: [],
+        notes: Array.from({ length: count }, (_, index) => ({ id: `n-${index}`, scope: 'frame', target: 'p3', on: { frameId: 'p3' }, versionId: 'v1', text: 'Larger', at: NOW.toISOString() })),
+      });
+    expect(planOf(noted(200)).notes).toHaveLength(200);
+    const doc = noted(201);
+    expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has 201 notes; one update takes at most 200. Delete some first.' });
+  });
+
+  it('names the part a note is on in the request, and fixes the same as without it', () => {
+    const doc = parcelDoc({ notes: addNote([], { id: 'n-part', versionId: 'v1', reach: N1, on: { frameId: 'p3', part: { kind: 'element', id: 'house' } }, text: 'A truck' }, NOW) });
+    const plain = parcelDoc({ notes: withNote([], 'v1', N1, 'A truck', NOW) });
+    const plan = planOf(doc);
+    expect(updateText(plan)).toContain('- N1 · key frame "p3" (2.1 "To the door"), on element "house": A truck');
+    expect(plan.fixed).toEqual(planOf(plain).fixed);
+  });
+
+  it('refuses a note on a part that is not in its key frame', () => {
+    const doc = parcelDoc({ notes: addNote([], { id: 'n-part', versionId: 'v1', reach: N1, on: { frameId: 'p3', part: { kind: 'element', id: 'gone' } }, text: 'A truck' }, NOW) });
+    expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({
+      ok: false,
+      status: 400,
+      error: 'A note was written on element "gone" in key frame "p3", which is not seen there. Select the part again or delete the note.',
+    });
+  });
+
   it('refuses an approved frame with a note', () => {
     const doc = parcelDoc();
     const noted = { ...doc, notes: withNote(doc.notes, 'v1', { scope: 'frame', target: 'p1' }, 'Smaller', NOW) };
@@ -145,6 +173,7 @@ describe('checkUpdateAnswer', () => {
   it('builds the fixture answer in the doc theme, with N2 not applied', () => {
     const { value, faults } = checkUpdateAnswer(planOf(), UPDATE);
     expect(faults).toEqual([]);
+    expect(value?.toCheck).toEqual([]);
     expect(value?.project.theme?.background).toBe('#f8fafc');
     expect(value?.notApplied).toEqual([{ note: 'N2', partly: false, reason: 'The parcel is in the approved key frame 1.2, so its colour stays as it is.' }]);
     expect(value?.sheet?.rows.map((row) => row.snapshotId)).toEqual(['p1', 'p2', 'p3', 'p4']);
@@ -262,5 +291,29 @@ describe('newUpdateVersionOf', () => {
     expect(version.update?.notes.map((note) => note.text)).toEqual(['Show a truck instead of the house.', 'Make the parcel green.']);
     expect(version.prompt).toEqual(updatePromptRecord(plan, PROMPT));
     expect(version.project).toBe(checked.value.project);
+  });
+
+  it('keeps an answer that carries out one of two notes on a frame, and names the other to check', () => {
+    const onPart = (notes: StoryboardDoc['notes'], id: string, part: string): StoryboardDoc['notes'] =>
+      addNote(notes, { id, versionId: 'v1', reach: N1, on: { frameId: 'p3', part: { kind: 'element', id: part } }, text: 'Another one' }, NOW);
+    const plan = planOf(parcelDoc({ notes: onPart(onPart([], 'n-house', 'house'), 'n-parcel', 'parcel') }));
+    const answer = JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.answer, notApplied: [] });
+    const { value, faults } = checkUpdateAnswer(plan, answer);
+    expect(faults).toEqual([]);
+    if (value === null) throw new Error('the answer did not build');
+    expect(value.toCheck).toEqual(['N2']);
+    const version = newUpdateVersionOf({
+      plan,
+      prompt: PROMPT,
+      built: { value, round: 1, answer },
+      attempts: [{ seconds: 1, answerChars: answer.length, faults: [] }],
+      provider: 'openai',
+      model: 'gpt-6.2-sol',
+      isAgent: false,
+      costUsd: 0.01,
+      seconds: 1,
+      at: NOW.toISOString(),
+    });
+    expect(version.update).toEqual({ notes: plan.notes, fixed: plan.fixed, notApplied: [], toCheck: ['n-parcel'] });
   });
 });

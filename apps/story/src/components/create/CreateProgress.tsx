@@ -81,7 +81,7 @@ function Result({ outcome, notes = [] }: { outcome: CreateOutcome; notes?: reado
       )}
       {outcome.unapplied.length > 0 && <Unapplied outcome={outcome} notes={notes} />}
       {outcome.versionId !== null && outcome.notApplied > 0 && (
-        <p className="text-amber-800">{plural(outcome.notApplied, 'note', 'notes')} not applied: see the notes of this update.</p>
+        <p className="text-amber-800">{plural(outcome.notApplied, 'note', 'notes')} not applied: see the Update tab.</p>
       )}
       {faultsLeft.count > 0 && outcome.problem === null && (
         <div className="text-amber-800">
@@ -124,12 +124,12 @@ export function CreateProgress(props: CreateProgressProps) {
   const isOver = state.kind === 'done' || state.kind === 'failed';
   return (
     <div role="status" aria-label="Progress" className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
-      {body(props)}
       {isOver && onHide && (
-        <button type="button" onClick={onHide} className="rounded-md border border-slate-300 px-2 py-0.5 text-xs text-slate-700 hover:bg-white">
+        <button type="button" onClick={onHide} className="sticky top-0 float-right rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs text-slate-700 hover:bg-white">
           Hide
         </button>
       )}
+      {body(props)}
     </div>
   );
 }

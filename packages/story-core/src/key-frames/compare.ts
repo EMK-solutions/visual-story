@@ -274,6 +274,12 @@ interface MatchedIds {
   is?: string;
 }
 
+/** Elements by their ids before and after. */
+interface ElementIds {
+  was: readonly string[];
+  is: readonly string[];
+}
+
 /** The differences of one element in one frame, in the order shown, hidden, state, look, element; named by its id after (before when it is hidden). */
 function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills: { was: Snapshot; is: Snapshot }, ids: MatchedIds, options: CompareOptions): FrameDifference[] {
   const was = ids.was === undefined ? undefined : stills.was.states[ids.was];
@@ -292,12 +298,26 @@ function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills:
   return differences;
 }
 
-/** The differences of the elements of two stills, matched by `matchKey`, in key order. */
-function stillDifferences(before: KeyFramesSide, after: KeyFramesSide, stills: { was: Snapshot; is: Snapshot }, options: CompareOptions): FrameDifference[] {
-  const wasIds = keyedIds(before.project, stills.was);
-  const isIds = keyedIds(after.project, stills.is);
+/** The differences of the elements of two stills, matched by `matchKey`, in key order; `only`: of the elements named there. */
+function stillDifferences(before: KeyFramesSide, after: KeyFramesSide, stills: { was: Snapshot; is: Snapshot }, options: CompareOptions, only?: ElementIds): FrameDifference[] {
+  const named = (keyed: Map<string, string>, ids: readonly string[] | undefined): Map<string, string> => (ids === undefined ? keyed : new Map([...keyed].filter(([, id]) => ids.includes(id))));
+  const wasIds = named(keyedIds(before.project, stills.was), only?.was);
+  const isIds = named(keyedIds(after.project, stills.is), only?.is);
   const keys = [...new Set([...wasIds.keys(), ...isIds.keys()])].sort();
   return keys.flatMap((key) => elementDifferences(before, after, stills, { was: wasIds.get(key), is: isIds.get(key) }, options));
+}
+
+/** The id an element of a key frame has after, matched as `frameDifferences` matches; null when it is not in that still. */
+export function matchedElementId(before: KeyFramesSide, after: KeyFramesSide, frameId: string, id: string): string | null {
+  const still = snapshotOf(after.project, frameId);
+  return still === undefined ? null : (keyedIds(after.project, still).get(matchKey(before.project, id)) ?? null);
+}
+
+/** Whether the named elements of a key frame differ in nothing `frameDifferences` sees; `ids`: theirs before and after. False when a side does not have the frame. */
+export function elementsAlike(before: KeyFramesSide, after: KeyFramesSide, frameId: string, ids: ElementIds, options: CompareOptions = {}): boolean {
+  const was = snapshotOf(before.project, frameId);
+  const is = snapshotOf(after.project, frameId);
+  return was !== undefined && is !== undefined && stillDifferences(before, after, { was, is }, options, ids).length === 0;
 }
 
 type SheetRow = KeyFramesSheet['rows'][number];

@@ -28,10 +28,12 @@ export const BACKDROP_DEFAULTS = { fill: 'neutral', strength: 0.12, corners: 24 
 /** Width of a divider, design pixels (D4). */
 export const DIVIDER_WIDTH = 4;
 /** The grid of the view, in the ids of its dividers. */
-const VIEW_OWNER = 'view';
+export const VIEW_OWNER = 'view';
 
 /** The id of an area's backdrop; `version` counts the looks the area's backdrop had in the scene, from 1. */
 export const backdropId = (area: string, version = 1): string => (version === 1 ? `${area}--area` : `${area}--area-${version}`);
+/** Whether an id is one the engine gives a backdrop. */
+export const isBackdropId = (id: string): boolean => /--area(?:-\d+)?$/.test(id);
 export const dividerId = (owner: string | null, index: number): string => `${owner ?? VIEW_OWNER}--divider-${index}`;
 /** Whether an id is one the engine gives a divider. */
 export const isDividerId = (id: string): boolean => /--divider-\d+$/.test(id);

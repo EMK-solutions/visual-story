@@ -6,6 +6,8 @@ import {
   ignoredNotes,
   keyFramesChanged,
   keyFramesUpdateRequest,
+  noteOriginFaults,
+  notesToCheck,
   parseAnswer,
   splitUpdateAnswer,
   updateRequestFaults,
@@ -22,8 +24,8 @@ import {
   type UpdateRequest,
 } from '@visual-flow/story-core';
 import type { PromptRecord } from '@/lib/generation-input';
-import type { NewVersion, StoryboardDoc, StoryboardNote, StoryboardVersion, VersionNotApplied } from '@/lib/storyboard-doc';
-import { updateRequestOf } from '@/lib/storyboard-notes';
+import { MAX_UPDATE_ITEMS, type NewVersion, type StoryboardDoc, type StoryboardNote, type StoryboardVersion, type VersionNotApplied } from '@/lib/storyboard-doc';
+import { leavesNoFrameFree, updateRequestOf } from '@/lib/storyboard-notes';
 import type { Built, Checked } from './agent-rounds';
 import { isKnownIcon } from './icons';
 import { checkKeyFramesValue } from './key-frames-story';
@@ -38,6 +40,8 @@ import { newVersionOf, type NewVersionArgs, type StoryboardPrompt, type Storyboa
 /** The story id of an updated project, as a created storyboard's. */
 const STORY_ID = 'key-frames';
 const NO_NOTES: UpdateRequest = { notes: [], approved: [] };
+/** The page does not offer this run: it got here from a page with older approvals. */
+const NOTHING_FREE = 'No frame may change: every frame the notes reach is approved. Reload the page to see the approvals, then take one back.';
 
 export interface UpdatePlan {
   /** From `runFromDoc(doc, 'key-frames')`, model override applied by the route. */
@@ -55,6 +59,8 @@ export type PlanResult = { ok: true; plan: UpdatePlan } | { ok: false; status: 4
 
 export interface UpdateResult extends StoryboardResult {
   notApplied: NotAppliedNote[];
+  /** Handles of the notes whose part came back the same, though they are not in `notApplied`. */
+  toCheck: string[];
 }
 
 const segmentsOf = (run: StoryboardRun): FreeSegment[] => run.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
@@ -87,10 +93,16 @@ export function planUpdate(
   if (side === null) return refuse(400, `Version ${basedOn} can no longer be read as a storyboard, so it cannot be updated.`);
   const { request, noteIds } = updateRequestOf(doc.notes, doc.approvals, basedOn, side.sheet);
   if (request.notes.length === 0) return refuse(400, `Version ${basedOn} has no notes: write a note first.`);
-  const fault = updateRequestFaults(side.sheet, request)[0];
+  // The record of an update keeps at most this many: refused here, before the paid run, not when its version is kept.
+  if (request.notes.length > MAX_UPDATE_ITEMS) {
+    return refuse(400, `Version ${basedOn} has ${request.notes.length} notes; one update takes at most ${MAX_UPDATE_ITEMS}. Delete some first.`);
+  }
+  const fault = updateRequestFaults(side.sheet, request)[0] ?? noteOriginFaults(side, request)[0];
   if (fault !== undefined) return refuse(400, fault);
   const notes = noteIds.map((id) => doc.notes.find((note) => note.id === id)).filter((note): note is StoryboardNote => note !== undefined);
-  return { ok: true, plan: { run, basedOn, base: side, notes, request, fixed: fixedInputOf(side.sheet, request) } };
+  const fixed = fixedInputOf(side.sheet, request);
+  if (leavesNoFrameFree(fixed, side.sheet)) return refuse(400, NOTHING_FREE);
+  return { ok: true, plan: { run, basedOn, base: side, notes, request, fixed } };
 }
 
 /** The user turn after the base answer. */
@@ -135,6 +147,7 @@ type Reading =
       checked: { project: Project; sheet: KeyFramesSheet; faults: string[] };
       fixedFaults: string[];
       ignored: { faults: string[]; handles: string[] };
+      toCheck: string[];
       isChanged: boolean;
     };
 
@@ -161,13 +174,16 @@ function readUpdate(plan: UpdatePlan, answer: string): Reading {
   const after: KeyFramesSide = { project: checked.project, sheet: checked.sheet };
   const options = { palette: run.theme === null };
   const comparison = withoutFreeChanges(compareKeyFrames(plan.base, after, options), plan.fixed.frames);
+  const ignored = ignoredNotes(plan.base, comparison, plan.request, split.notApplied);
+  const notApplied = [...split.notApplied.map((entry) => entry.note), ...ignored.handles];
   const isWrittenAlike = writtenAlike(parseAnswer(plan.base.answerText), split.answer);
   return {
     kind: 'read',
     split,
     checked: { project: checked.project, sheet: checked.sheet, faults: checked.faults },
     fixedFaults: fixedFrameFaults(plan.base, after, plan.fixed, { ...options, isWrittenAlike }),
-    ignored: ignoredNotes(plan.base, comparison, plan.request, split.notApplied),
+    ignored,
+    toCheck: notesToCheck(plan.base, after, { request: plan.request, fixed: plan.fixed, notApplied }, options),
     isChanged: keyFramesChanged(comparison),
   };
 }
@@ -190,18 +206,18 @@ export function stoppedNotApplied(plan: UpdatePlan, answer: string): VersionNotA
  * (`checkKeyFramesValue`) → `fixedFrameFaults` (any: nothing built; the palette counts when the theme is the model's)
  * → `ignoredNotes`. Nothing is built either when nothing changed; when it also lists every note, there are no faults,
  * so the run stops (`stoppedNotApplied` gives the reasons). A note ignored without a reason is kept as not applied with
- * `NO_REASON`. The value drawn in the theme.
+ * `NO_REASON`; one whose part came back the same is named in `toCheck`, which is no fault. The value drawn in the theme.
  */
 export function checkUpdateAnswer(plan: UpdatePlan, answer: string): Checked<UpdateResult> {
   const reading = readUpdate(plan, answer);
   if (reading.kind === 'unread') return { value: null, faults: reading.faults };
   if (isStop(plan, reading)) return { value: null, faults: [] };
-  const { split, checked, fixedFaults, ignored, isChanged } = reading;
+  const { split, checked, fixedFaults, ignored, toCheck, isChanged } = reading;
   const nothingToKeep = !isChanged && split.notApplied.length > 0 ? [NOTHING_TO_KEEP] : [];
   const faults = [...split.faults, ...checked.faults, ...fixedFaults, ...ignored.faults, ...nothingToKeep];
   if (fixedFaults.length > 0 || !isChanged) return { value: null, faults };
   const notApplied = notAppliedWith(plan, split.notApplied, ignored.handles);
-  const value: UpdateResult = { project: withThemePreset(checked.project, plan.run.theme), sheet: checked.sheet, notApplied };
+  const value: UpdateResult = { project: withThemePreset(checked.project, plan.run.theme), sheet: checked.sheet, notApplied, toCheck };
   return { value, faults };
 }
 
@@ -213,6 +229,10 @@ export function notAppliedOf(plan: UpdatePlan, notApplied: readonly NotAppliedNo
     return note === undefined ? [] : [{ noteId: note.id, partly: entry.partly, reason: entry.reason }];
   });
 }
+
+/** The doc ids of the notes to check. */
+const toCheckOf = (plan: UpdatePlan, handles: readonly string[]): string[] =>
+  plan.request.notes.flatMap((note, index) => (handles.includes(note.handle) ? (plan.notes[index]?.id ?? []) : []));
 
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -231,12 +251,13 @@ export interface UpdateVersionArgs extends Omit<NewVersionArgs, 'built' | 'run'>
 export function newUpdateVersionOf(args: UpdateVersionArgs): NewVersion {
   const { plan, built, ...rest } = args;
   const made = newVersionOf({ ...rest, run: plan.run, built });
+  const toCheck = toCheckOf(plan, built.value.toCheck);
   return {
     ...made,
     mode: 'update',
     basedOn: plan.basedOn,
     input: { ...made.input, note: updateNote(plan) },
     prompt: updatePromptRecord(plan, args.prompt),
-    update: { notes: plan.notes, fixed: plan.fixed, notApplied: notAppliedOf(plan, built.value.notApplied) },
+    update: { notes: plan.notes, fixed: plan.fixed, notApplied: notAppliedOf(plan, built.value.notApplied), ...(toCheck.length > 0 ? { toCheck } : {}) },
   };
 }

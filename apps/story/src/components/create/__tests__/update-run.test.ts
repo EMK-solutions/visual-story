@@ -5,41 +5,15 @@ import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
-import { DOC_ID, fakeApi, jsonResponse, type FakeCall } from './fake-api';
-import {
-  PARCEL_ANSWER,
-  PARCEL_APPROVALS,
-  PARCEL_NOTES,
-  PARCEL_PROJECT,
-  PARCEL_SCENES,
-  PARCEL_V1,
-  UPDATE_ANSWER,
-  UPDATE_PROJECT,
-  UPDATE_REASON,
-  parcelDoc,
-  updateVersion,
-} from './parcel-versions';
+import { DOC_ID, jsonResponse, type FakeCall } from './fake-api';
+import { applyTo, noteField, openFrame, openUpdate, openVersions, startUpdate } from './review-page';
+import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_PROJECT, UPDATE_REASON, parcelDoc } from './parcel-versions';
+import { AGENT, GET, LATER, PUT, V2, app, keptDoc, withNotes } from './update-host';
 
 // The autosave waits 800 ms before it saves.
 configure({ asyncUtilTimeout: 5_000 });
 
-const GET = `GET /api/storyboards/${DOC_ID}`;
-const PUT = `PUT /api/storyboards/${DOC_ID}`;
-const AGENT = 'POST /api/storyboard-agent';
-const RESTORE = `POST /api/storyboards/${DOC_ID}/restore`;
-const LATER = '2026-12-02T12:00:00.000Z';
-const V2 = updateVersion();
 const P2_FAULT = 'Key frame "p2" (1.2) is fixed (approved) but changed: "parcel" looks different. Return it exactly as it was.';
-
-const withNotes = (over: Partial<StoryboardDoc> = {}): StoryboardDoc => parcelDoc({ notes: PARCEL_NOTES, approvals: PARCEL_APPROVALS, ...over });
-/** The doc after the update: v2 current, with the server's approvals of v2 on p1 and p2. */
-const keptDoc = (): StoryboardDoc =>
-  withNotes({
-    versions: [PARCEL_V1, V2],
-    currentVersionId: 'v2',
-    updatedAt: LATER,
-    approvals: [...PARCEL_APPROVALS, { versionId: 'v2', frameId: 'p1', at: LATER }, { versionId: 'v2', frameId: 'p2', at: LATER }],
-  });
 
 const attempt = (faults: string[]) => ({ seconds: 10, answerChars: 100, faults });
 const agentAnswer = (saved: StoryboardDoc | null) => ({
@@ -58,32 +32,19 @@ const agentAnswer = (saved: StoryboardDoc | null) => ({
   saved: saved === null ? null : { doc: saved, version: V2 },
 });
 
-/** A fake app: the doc as stored (PUT echoes into it), both versions, and the given agent and restore routes. */
-function app(doc: StoryboardDoc, routes: Record<string, (init: RequestInit | undefined) => Response | Promise<Response>> = {}) {
-  let stored = doc;
-  return fakeApi({
-    [GET]: () => jsonResponse({ doc: stored }),
-    [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
-    [`${GET}/versions/v1`]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
-    [`${GET}/versions/v2`]: () => jsonResponse({ version: V2, answer: UPDATE_ANSWER, project: UPDATE_PROJECT }),
-    [PUT]: (init) => {
-      stored = { ...stored, ...(JSON.parse(String(init?.body)) as object) };
-      return jsonResponse({ doc: stored });
-    },
-    ...routes,
-  });
-}
-
 const show = () => render(createElement(StoryboardStudio, { initialId: DOC_ID, initialStep: 4 }));
-const updateButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Update storyboard' });
+const startButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Start update' });
+const menuButton = () => screen.queryByRole<HTMLButtonElement>('button', { name: /^Update storyboard · / });
 const updateBar = () => screen.getByRole('region', { name: 'Update' });
-const row = (id: string): HTMLElement => document.querySelector<HTMLElement>(`[data-snapshot-id="${id}"]`) as HTMLElement;
+const tileNames = () =>
+  within(screen.getByRole('navigation', { name: 'Frames' }))
+    .getAllByRole('button', { name: /^Frame / })
+    .map((button) => button.getAttribute('aria-label') ?? '');
 const sentTo = (calls: FakeCall[], key: string) => calls.filter((call) => `${call.method} ${call.path}` === key);
-const reviewMeta = () => Array.from(screen.getByRole('navigation', { name: 'Steps' }).querySelectorAll('button'))[3]?.textContent ?? '';
 
-async function showSheet() {
+async function showPage() {
   show();
-  await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' });
+  await screen.findByRole('navigation', { name: 'Frames' });
   return userEvent.setup();
 }
 
@@ -95,64 +56,158 @@ afterEach(() => {
 });
 
 describe('Update storyboard', () => {
-  it('says what it sends and what stays as it is', async () => {
+  it('lists the notes it would send and the frames that may change or stay', async () => {
     app(withNotes());
-    await showSheet();
-    expect(updateBar().textContent).toContain('Sends 2 notes on v1. Stays as it is: frames 1.1, 1.2 · key visuals The warehouse');
-    expect(updateButton().disabled).toBe(false);
-    expect(within(updateBar()).getByRole<HTMLButtonElement>('button', { name: 'Animate' }).disabled).toBe(true);
+    const user = await showPage();
+    await openUpdate(user);
+    expect(within(updateBar()).getByRole('heading', { name: 'Notes on v1' })).toBeTruthy();
+    const notes = within(screen.getByRole('list', { name: 'Notes sent' })).getAllByRole('listitem').map((item) => item.textContent);
+    expect(notes).toEqual([
+      'Frame 2.1Show a truck instead of the house.',
+      'Key visual The parcelMake the parcel green.It is in approved frame 1.2, so its look cannot change.',
+    ]);
+    expect(updateBar().textContent).toContain('May change: frames 2.1 and 2.2.');
+    expect(updateBar().textContent).toContain('Approved, stay as they are: frames 1.1 and 1.2.');
+    expect(updateBar().textContent).toContain('Starting it is a paid model run.');
+    expect(startButton().disabled).toBe(false);
   });
 
-  it('saves a note typed just before, then asks for the update; notes are locked while the model answers', async () => {
+  it('sends nothing when the menu is opened, also by a double click on its button', async () => {
+    const api = app(withNotes());
+    const user = await showPage();
+    await user.dblClick(menuButton()!);
+    await openUpdate(user);
+    expect(api.calls.filter((call) => call.method !== 'GET')).toEqual([]);
+  });
+
+  it('saves a note typed just before, then asks for the update; the top bar shows it and notes are locked', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     let release: (response: Response) => void = () => undefined;
     const api = app(withNotes(), { [AGENT]: () => new Promise<Response>((resolve) => (release = resolve)) });
-    const user = await showSheet();
-    await user.type(screen.getByRole('textbox', { name: 'Note on the story' }), 'Calmer');
-    await user.click(updateButton());
-    await screen.findByText(/The model writes the whole updated storyboard at once · 0:00/);
+    const user = await showPage();
+    await applyTo(user, 'Whole story');
+    await user.type(noteField(), 'Calmer');
+    await startUpdate(user);
+    expect(screen.queryByRole('region', { name: 'Update' })).toBeNull();
+    await screen.findByText('Updating the storyboard…');
+    expect(screen.getByText('0:00')).toBeTruthy();
+    expect(menuButton()).toBeNull();
+    expect(screen.queryByRole('status', { name: 'Progress' })).toBeNull();
     const sent = api.calls.filter((call) => call.method !== 'GET').map((call) => `${call.method} ${call.path}`);
     expect(sent).toEqual([PUT, AGENT]);
     expect((sentTo(api.calls, PUT)[0]?.body as StoryboardDoc).notes.map((note) => note.text)).toContain('Calmer');
     expect(sentTo(api.calls, AGENT)[0]?.body).toEqual({ mode: 'update', storyboardId: DOC_ID, basedOn: 'v1' });
-    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on the story' }).disabled).toBe(true);
+    expect(noteField().disabled).toBe(true);
+    await openFrame(user, '2.1');
     expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on frame 2.1' }).disabled).toBe(true);
-    expect(updateButton().disabled).toBe(true);
+    await user.click(within(screen.getByRole('region', { name: 'Frame' })).getByRole('button', { name: 'Play' }));
+    expect(await screen.findByRole('button', { name: 'Pause' })).toBeTruthy();
     release(jsonResponse(agentAnswer(null)));
     await screen.findByRole('alert');
+    expect(screen.queryByRole('tab', { name: 'Update' })).toBeNull();
+    expect(menuButton()).toBeTruthy();
+    expect(screen.queryByText('Updating the storyboard…')).toBeNull();
   });
 
-  it('shows the kept update with its notes, carries the approvals and saves them', async () => {
+  it('saves a note on a part with the part, before it asks', async () => {
+    const api = app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(null)) });
+    const user = await showPage();
+    await openFrame(user, '2.1');
+    const parts = within(screen.getByRole('group', { name: 'Parts of frame 2.1' }));
+    const parcel = parts.getByRole('button', { name: /^The parcel/ });
+    parcel.focus();
+    await user.keyboard('{Enter}');
+    await user.type(noteField(), 'Green');
+    await applyTo(user, 'This scene');
+    await startUpdate(user);
+    await screen.findByRole('alert');
+    const sent = api.calls.filter((call) => call.method !== 'GET').map((call) => `${call.method} ${call.path}`);
+    expect(sent).toEqual([PUT, AGENT]);
+    expect((sentTo(api.calls, PUT)[0]?.body as StoryboardDoc).notes.at(-1)).toMatchObject({
+      scope: 'scene',
+      target: 'delivery',
+      on: { frameId: 'p3', part: { kind: 'element', id: 'parcel' } },
+      text: 'Green',
+    });
+  });
+
+  it('opens the Update tab of the kept update, carries the approvals and saves them', async () => {
     const api = app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(keptDoc())) });
-    const user = await showSheet();
-    await user.click(updateButton());
-    const panel = await screen.findByRole('region', { name: 'Notes of this update' }, { timeout: 5_000 });
-    expect(screen.getByText('Version 2 of 2')).toBeTruthy();
-    expect(within(panel).getByRole('heading', { name: 'Update of v1' })).toBeTruthy();
-    expect(panel.textContent).toContain('2 notes sent · 1 not applied');
-    const items = within(panel).getAllByRole('listitem').map((item) => item.textContent);
-    expect(items[0]).toContain('Frame 2.1 To the door: “Show a truck instead of the house.”');
-    expect(items[0]).toContain('Applied');
-    expect(items[1]).toContain('Key visual The parcel: “Make the parcel green.”');
-    expect(items[1]).toContain(`Not applied: ${UPDATE_REASON}`);
-    expect(panel.textContent).toContain('Stayed as they were: frames 1.1, 1.2 · key visuals The warehouse');
-    expect(screen.getByRole('status', { name: 'Progress' }).textContent).toContain('1 note not applied: see the notes of this update.');
-    await waitFor(() => expect(within(row('p1')).getByText('✓ Approved')).toBeTruthy());
-    expect(within(row('p2')).getByText('✓ Approved')).toBeTruthy();
-    expect(within(row('p3')).queryByText('✓ Approved')).toBeNull();
+    const user = await showPage();
+    await startUpdate(user);
+    expect(await screen.findByText('Version 2 of 2', undefined, { timeout: 5_000 })).toBeTruthy();
+    const notes = await screen.findByRole('list', { name: 'Notes of this update' }, { timeout: 5_000 });
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Update');
+    expect(within(notes).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      `Key visual The parcelMake the parcel green.Not applied: ${UPDATE_REASON}`,
+      'Frame 2.1Show a truck instead of the house.Applied',
+    ]);
+    expect(screen.queryByRole('status', { name: 'Progress' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^1\.1 /);
+    await waitFor(() => expect(tileNames().map((name) => name.endsWith(', approved'))).toEqual([true, true, false, false]));
     await waitFor(() => expect(sentTo(api.calls, PUT)).toHaveLength(1));
     const approvals = (sentTo(api.calls, PUT)[0]?.body as StoryboardDoc).approvals;
     expect(approvals.filter((approval) => approval.versionId === 'v2').map((approval) => approval.frameId)).toEqual(['p1', 'p2']);
   }, 15_000);
 
+  it('keeps the tab of a kept update open until Got it, over a change of step, and brings it back from the menu (AC-SR-004-2)', async () => {
+    app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(keptDoc())) });
+    const user = await showPage();
+    await startUpdate(user);
+    await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 });
+    await user.click(screen.getByRole('button', { name: /Scenes/ }));
+    await user.click(screen.getByRole('button', { name: /Storyboard$|Review/ }));
+    expect((await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 })).getAttribute('aria-selected')).toBe('true');
+    await user.click(await screen.findByRole('button', { name: 'Got it' }));
+    expect(screen.queryByRole('tab', { name: 'Update' })).toBeNull();
+    await openVersions(user);
+    await user.click(screen.getByRole('button', { name: 'Show this update' }));
+    expect(screen.getByRole('tab', { name: 'Update' }).getAttribute('aria-selected')).toBe('true');
+  }, 15_000);
+
+  it('shows the faults left in a kept update in the row under the bar', async () => {
+    app(withNotes(), { [AGENT]: () => jsonResponse({ ...agentAnswer(keptDoc()), attempts: [attempt(['Something is left.'])] }) });
+    const user = await showPage();
+    await startUpdate(user);
+    await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 });
+    expect(screen.getByRole('status', { name: 'Progress' }).textContent).toContain('Something is left.');
+  });
+
+  it('shows the run in the top bar during Compare too', async () => {
+    app(withNotes({ versions: [PARCEL_V1, V2] }), { [AGENT]: () => new Promise<Response>(() => undefined) });
+    const user = await showPage();
+    await startUpdate(user);
+    await screen.findByText('Updating the storyboard…');
+    await user.click(screen.getByRole('button', { name: 'Compare' }));
+    expect(await screen.findByRole('region', { name: 'Compare' }, { timeout: 5_000 })).toBeTruthy();
+    expect(screen.getByText('Updating the storyboard…')).toBeTruthy();
+  });
+
+  it('does not open the Update tab by itself for a new storyboard that is no update', async () => {
+    const version = { ...PARCEL_V1, id: 'v2', createdAt: LATER, answerFile: 'v2.answer.json', projectFile: 'v2.project.json' };
+    const saved = withNotes({ versions: [PARCEL_V1, version], currentVersionId: 'v2', updatedAt: LATER });
+    const created = { ...agentAnswer(saved), mode: 'key-frames', basedOn: undefined, notApplied: [], project: PARCEL_PROJECT, saved: { doc: saved, version } };
+    app(withNotes(), {
+      [AGENT]: () => jsonResponse(created),
+      [`${GET}/versions/v2`]: () => jsonResponse({ version, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+    });
+    render(createElement(StoryboardStudio, { initialId: DOC_ID, initialStep: 3 }));
+    const user = userEvent.setup();
+    await user.click(within(await screen.findByRole('region', { name: 'Create storyboard' })).getByRole('button', { name: 'Create storyboard' }));
+    expect(await screen.findByText('Version 2 of 2', undefined, { timeout: 5_000 })).toBeTruthy();
+    await screen.findByRole('tab', { name: 'Notes' }, { timeout: 5_000 });
+    expect(screen.queryByRole('tab', { name: 'Update' })).toBeNull();
+  }, 15_000);
+
   it('keeps v1 and its notes when no answer kept the fixed frames', async () => {
     app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(null)) });
-    const user = await showSheet();
-    await user.click(updateButton());
+    const user = await showPage();
+    await startUpdate(user);
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('No answer passed the checks in 3 answers:');
     expect(alert.textContent).toContain(P2_FAULT);
     expect(screen.getByText('Version 1 of 1')).toBeTruthy();
+    await openFrame(user, '2.1');
     expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on frame 2.1' }).value).toBe('Show a truck instead of the house.');
   });
 
@@ -169,8 +224,8 @@ describe('Update storyboard', () => {
       ],
     };
     app(withNotes(), { [AGENT]: () => jsonResponse(stopped) });
-    const user = await showSheet();
-    await user.click(updateButton());
+    const user = await showPage();
+    await startUpdate(user);
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe('No version was made: the model changed nothing and said why for each note.');
     const list = screen.getByRole('list', { name: 'Notes not applied' });
@@ -183,62 +238,43 @@ describe('Update storyboard', () => {
 
   it('asks nothing when the notes could not be saved', async () => {
     const api = app(withNotes(), { [PUT]: () => jsonResponse({ error: 'The storyboard could not be saved.' }, 500) });
-    const user = await showSheet();
-    await user.type(screen.getByRole('textbox', { name: 'Note on the story' }), 'Calmer');
-    await user.click(updateButton());
+    const user = await showPage();
+    await applyTo(user, 'Whole story');
+    await user.type(noteField(), 'Calmer');
+    await startUpdate(user);
     const alerts = await screen.findAllByRole('alert');
     expect(alerts.some((alert) => alert.textContent?.includes('Your last changes are not saved, so nothing was made.'))).toBe(true);
     expect(sentTo(api.calls, AGENT)).toHaveLength(0);
   });
 
+  it('counts the notes it would send on the menu button', async () => {
+    const counts: [StoryboardDoc['notes'], string][] = [
+      [PARCEL_NOTES, '2 notes'],
+      [PARCEL_NOTES.slice(0, 1), '1 note'],
+      [[], '0 notes'],
+    ];
+    for (const [notes, words] of counts) {
+      app(parcelDoc({ notes }));
+      await showPage();
+      expect(screen.getByRole('button', { name: `Update storyboard · ${words}` })).toBeTruthy();
+      cleanup();
+    }
+  });
+
   it('cannot run without notes', async () => {
     app(parcelDoc());
-    await showSheet();
-    expect(updateButton().disabled).toBe(true);
+    const user = await showPage();
+    await openUpdate(user);
+    expect(startButton().disabled).toBe(true);
     expect(updateBar().textContent).toContain('Write a note on a frame, a scene, a building block or the story first.');
   });
 
   it('cannot run when the words changed since the version', async () => {
     const scenes = PARCEL_SCENES.map((scene, index) => (index === 1 ? { ...scene, speech: `${scene.speech} More.` } : scene));
     app(withNotes({ scenes }));
-    await showSheet();
-    expect(updateButton().disabled).toBe(true);
+    const user = await showPage();
+    await openUpdate(user);
+    expect(startButton().disabled).toBe(true);
     expect(updateBar().textContent).toContain('The words changed since this version, and an update keeps them. Make a new storyboard in step 3.');
-  });
-});
-
-describe('Restore this version', () => {
-  const twoVersions = () => keptDoc();
-
-  it('makes a viewed version current with one POST, and no later PUT carries the current version', async () => {
-    const restored = { ...twoVersions(), currentVersionId: 'v1', updatedAt: '2026-12-03T10:00:00.000Z' };
-    const api = app(twoVersions(), { [RESTORE]: () => jsonResponse({ doc: restored }) });
-    show();
-    await screen.findByText('Version 2 of 2');
-    expect(screen.queryByRole('button', { name: 'Restore this version' })).toBeNull();
-    const user = userEvent.setup();
-    await user.selectOptions(screen.getByLabelText('Version'), 'v1');
-    await user.click(await screen.findByRole('button', { name: 'Restore this version' }));
-    await waitFor(() => expect(reviewMeta()).toContain('Version 1 of 2 · Storyboard'));
-    expect(sentTo(api.calls, RESTORE).map((call) => call.body)).toEqual([{ versionId: 'v1' }]);
-    expect(screen.queryByRole('button', { name: 'Restore this version' })).toBeNull();
-    const options = Array.from(screen.getByLabelText<HTMLSelectElement>('Version').options).map((option) => option.textContent ?? '');
-    expect(options.find((text) => text.startsWith('v1'))).toContain('(current)');
-    expect(options.find((text) => text.startsWith('v2'))).toContain('v2 · Update of v1 ·');
-    await user.type(await screen.findByRole('textbox', { name: 'Note on the story' }), 'Calmer');
-    await waitFor(() => expect(sentTo(api.calls, PUT)).toHaveLength(1));
-    expect('currentVersionId' in (sentTo(api.calls, PUT)[0]?.body as object)).toBe(false);
-  }, 15_000);
-
-  it('shows why a restore failed and keeps the current version', async () => {
-    app(twoVersions(), { [RESTORE]: () => jsonResponse({ error: 'The version could not be restored.' }, 500) });
-    show();
-    await screen.findByText('Version 2 of 2');
-    const user = userEvent.setup();
-    await user.selectOptions(screen.getByLabelText('Version'), 'v1');
-    await user.click(await screen.findByRole('button', { name: 'Restore this version' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('The version could not be restored.');
-    expect(reviewMeta()).toContain('Version 2 of 2 · Update');
-    expect(screen.getByRole('button', { name: 'Restore this version' })).toBeTruthy();
   });
 });

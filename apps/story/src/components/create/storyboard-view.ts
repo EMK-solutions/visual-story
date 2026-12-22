@@ -118,14 +118,6 @@ export function hintWords(hint: KeyFrameHint): string {
   return hint.moves.join(' + ');
 }
 
-/** 's3' for one, 's3–s4' for several (first and last), '' for none. */
-export function segmentRange(segments: readonly FrameSegmentView[]): string {
-  const first = segments[0];
-  const last = segments.at(-1);
-  if (!first || !last) return '';
-  return first === last ? `s${first.number}` : `s${first.number}–s${last.number}`;
-}
-
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
 /** The contrast warnings of a version: words in a meaning colour that show little, for the author's review (none for versions made before they were kept). */

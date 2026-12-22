@@ -1,7 +1,7 @@
 'use client';
 
 import { StudioWorkspace } from './StudioWorkspace';
-import type { StudioStep } from './studio-steps';
+import { NARROW_PAGE, type StudioStep } from './studio-steps';
 import { useStoryboard } from './use-storyboard';
 
 export interface StudioEditorProps {
@@ -20,7 +20,7 @@ export function StudioEditor({ id, step, onStep, onClose }: StudioEditorProps) {
 
   if (loadError !== null) {
     return (
-      <div className="space-y-3">
+      <div className={`${NARROW_PAGE} space-y-3`}>
         <p className="text-sm text-slate-700">{loadError === 'missing' ? 'No such storyboard.' : loadError}</p>
         <div className="flex gap-2">
           {loadError !== 'missing' && (
@@ -35,6 +35,12 @@ export function StudioEditor({ id, step, onStep, onClose }: StudioEditorProps) {
       </div>
     );
   }
-  if (doc === null) return <p className="text-sm text-slate-500">Loading the storyboard…</p>;
+  if (doc === null) {
+    return (
+      <div className={NARROW_PAGE}>
+        <p className="text-sm text-slate-500">Loading the storyboard…</p>
+      </div>
+    );
+  }
   return <StudioWorkspace doc={doc} state={state} step={step} onStep={onStep} onClose={onClose} />;
 }

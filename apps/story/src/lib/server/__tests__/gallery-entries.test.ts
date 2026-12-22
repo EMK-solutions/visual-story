@@ -8,7 +8,8 @@ import { compileVersion, findPatterns, versionCounts, wordsOf } from '../gallery
 
 const REAL_ROOT = path.join(process.cwd(), 'gallery');
 
-describe('the real gallery', () => {
+// Every test reads the whole gallery from disk: quick alone, over the default 5 s when the workspace runs all tests at once.
+describe('the real gallery', { timeout: 30_000 }, () => {
   it('has no pattern.json that cannot be read', async () => {
     const { entries, problems } = await findPatterns(REAL_ROOT);
     expect(problems).toEqual([]);

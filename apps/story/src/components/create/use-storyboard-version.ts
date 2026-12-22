@@ -12,12 +12,13 @@ export type VersionView =
 
 type Loaded = { key: string; view: VersionView };
 
-/** Reads one kept version of a storyboard; again when the version changes or on `retry`. Stale answers are dropped. */
-export function useStoryboardVersion(storyboardId: string, versionId: string): VersionView & { retry(): void } {
+/** Reads one kept version of a storyboard; again when the version changes or on `retry`. Stale answers are dropped. Null: nothing is asked for, and it stays `loading`. */
+export function useStoryboardVersion(storyboardId: string, versionId: string | null): VersionView & { retry(): void } {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
   const key = `${storyboardId}/${versionId}/${attempt}`;
   useEffect(() => {
+    if (versionId === null) return;
     let isCurrent = true;
     readVersion(storyboardId, versionId).then(
       (answer) => isCurrent && setLoaded({ key, view: { status: 'ready', ...answer } }),

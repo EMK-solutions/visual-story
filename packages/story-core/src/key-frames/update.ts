@@ -1,11 +1,13 @@
 import { z } from 'zod';
-import { frameLabels, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
+import { frameLabels, type CompareOptions, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
+import { frameParts, partInAnswer, partPath, type FramePartRef, type NoteOrigin } from './parts';
+import { partIsSame } from './part-change';
 import type { KeyFramesSheet } from './sheet';
 
 /**
  * An update of a storyboard from the author's notes (ADR-010 Decision 4, SB P5): what stays fixed,
  * why a request cannot be sent, the request the model gets after its own earlier answer, the
- * `notApplied` field of its answer, and the notes it neither carried out nor listed. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
+ * `notApplied` field of its answer, the notes it neither carried out nor listed, and the notes whose part came back the same. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
  * stay in `apps/story`. Pure and deterministic.
  */
 
@@ -18,6 +20,8 @@ export interface UpdateNote {
   scope: UpdateNoteScope;
   /** Project scene id, snapshot id, key-visual id, or building-block id (`template:<name>`, `element:<id>`); absent for 'story'. */
   target?: string;
+  /** The key frame it was written on, and the part of it (ADR-012): what a frame note is about, an example for a scene or story note. */
+  on?: NoteOrigin;
   text: string;
 }
 
@@ -96,6 +100,18 @@ export function updateRequestFaults(sheet: SheetPart, request: UpdateRequest): s
   return faults;
 }
 
+/** Why a note's origin does not hold in the storyboard; null when it does. */
+function originFault(base: KeyFramesSide, { frameId, part }: NoteOrigin): string | null {
+  if (!base.sheet.rows.some((row) => row.snapshotId === frameId)) return `A note was written on key frame "${frameId}", which is not in this storyboard.`;
+  if (part === undefined || partPath(frameParts(base, frameId), part).length > 0) return null;
+  return `A note was written on ${partInAnswer(base.project, part)} in key frame "${frameId}", which is not seen there. Select the part again or delete the note.`;
+}
+
+/** Notes whose `on` names a key frame or a part that the storyboard does not have; [] when none. */
+export function noteOriginFaults(base: KeyFramesSide, request: UpdateRequest): string[] {
+  return request.notes.flatMap(({ on }) => (on === undefined ? [] : (originFault(base, on) ?? [])));
+}
+
 /** A note's text on one line: trimmed, inner line breaks as spaces. */
 const oneLine = (text: string): string => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
 
@@ -112,8 +128,8 @@ function blockPlace(base: KeyFramesSide, target: string, labels: ReadonlyMap<str
   return `building block "${target}" (template "${block.templateId}", copies ${block.copies.map((copy) => copy.elementId).join(', ')}; ${seen})`;
 }
 
-/** Where a note is, in the words of the request. */
-function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<string, string>): string {
+/** What a note is on, in the words of the request. */
+function reachPlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<string, string>): string {
   const target = note.target ?? '';
   if (note.scope === 'story') return 'the whole story';
   if (note.scope === 'scene') {
@@ -129,6 +145,22 @@ function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<st
   if (visual === undefined) return `key visual "${target}"`;
   const seen = visual.frames.length > 0 ? `in key frames ${labelList(visual.frames, labels)}` : 'in no key frame';
   return `key visual "${target}" (${visual.name}, element "${visual.elementId}", ${seen})`;
+}
+
+type PartNote = UpdateNote & { on: NoteOrigin & { part: FramePartRef } };
+/** A note about one part of its key frame. */
+const isPartNote = (note: UpdateNote): note is PartNote => note.scope === 'frame' && note.on?.part !== undefined;
+/** A note on a scene or the story that says where the author wrote it. */
+const isExampleNote = (note: UpdateNote): note is UpdateNote & { on: NoteOrigin } => (note.scope === 'scene' || note.scope === 'story') && note.on !== undefined;
+
+/** Where a note is: what it is on, then the part it is about, or the example it was written on. */
+function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<string, string>): string {
+  const place = reachPlace(base, note, labels);
+  if (isPartNote(note)) return `${place}, on ${partInAnswer(base.project, note.on.part)}`;
+  if (!isExampleNote(note)) return place;
+  const { frameId, part } = note.on;
+  const partWords = part === undefined ? '' : `${partInAnswer(base.project, part)} in `;
+  return `${place}, written on ${partWords}key frame "${frameId}" (${labels.get(frameId) ?? '?'}), as an example`;
 }
 
 /** Your own icons and the palette are drawn once for the whole storyboard. */
@@ -162,6 +194,14 @@ const HOW_TO = [
   '- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.',
 ];
 
+const PART_LINE =
+  '- "on …" after a key frame names the part the note is about. Change that part, and the rest of the key frame only as far as the change needs, such as room for a larger part. To change the look of an element in this key frame only, let this key frame pick a variant.';
+const EXAMPLE_LINE =
+  '- "as an example" names where the author wrote the note: it is about everything like it in the key frames the note is on, not about that one alone.';
+
+/** `HOW_TO`, and what a note on a part or with an example needs, only when there is one. */
+const howTo = ({ notes }: UpdateRequest): string[] => [...HOW_TO, ...(notes.some(isPartNote) ? [PART_LINE] : []), ...(notes.some(isExampleNote) ? [EXAMPLE_LINE] : [])];
+
 const ANSWER_LINES = [
   'Answer with the whole storyboard as JSON, in the same shape as before, with one more field:',
   '"notApplied": [{ "note": "N2", "partly": false, "reason": "…" }]',
@@ -181,7 +221,7 @@ export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateReque
     'Fixed: return these exactly as in your answer above.',
     ...fixedLines(fixed, labels),
     '',
-    ...HOW_TO,
+    ...howTo(request),
     '',
     ...ANSWER_LINES,
   ].join('\n');
@@ -273,4 +313,21 @@ export function ignoredNotes(base: KeyFramesSide, comparison: KeyFramesCompariso
 /** Notes neither carried out nor listed, and "nothing changed" (Decision 6): the faults of `ignoredNotes`. */
 export function updateNoteFaults(base: KeyFramesSide, comparison: KeyFramesComparison, request: UpdateRequest, notApplied: readonly NotAppliedNote[]): string[] {
   return ignoredNotes(base, comparison, request, notApplied).faults;
+}
+
+/** An update as sent, and the handles of its notes that are listed in `notApplied`, by the model or by code. */
+interface SentUpdate {
+  request: UpdateRequest;
+  fixed: FixedInput;
+  notApplied: readonly string[];
+}
+
+/** The handles of the notes written on a part that came back the same, though nobody listed them (ADR-012 Decision 5), in note order. A part of a fixed key frame had to stay, so its notes are left out. */
+export function notesToCheck(base: KeyFramesSide, after: KeyFramesSide, { request, fixed, notApplied }: SentUpdate, options: CompareOptions = {}): string[] {
+  return request.notes
+    .filter(({ handle, on }) => {
+      if (on?.part === undefined || notApplied.includes(handle) || fixed.frames.includes(on.frameId)) return false;
+      return partIsSame(base, after, on.frameId, on.part, options);
+    })
+    .map(({ handle }) => handle);
 }

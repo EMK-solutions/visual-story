@@ -1,0 +1,94 @@
+'use client';
+
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+
+export interface TopBarMenuProps {
+  label: ReactNode;
+  isPrimary?: boolean;
+  /** The content of the box; `close` shuts it and puts the focus back on the button. */
+  children: (close: () => void) => ReactNode;
+}
+
+const PLAIN = 'border-slate-300 text-slate-700 hover:bg-slate-50';
+const PRIMARY = 'border-slate-900 bg-slate-900 font-medium text-white hover:bg-slate-700';
+
+/** While open, keeps the focus in the box when the control that had it goes away or is switched off: from the page's body the keys would act on the frame behind. */
+function useFocusKept(box: RefObject<HTMLDivElement | null>, isOpen: boolean) {
+  useEffect(() => {
+    const element = box.current;
+    if (!isOpen || !element) return;
+    const keep = () => {
+      const active = document.activeElement;
+      if (active === null || active === document.body || (element.contains(active) && active.matches(':disabled'))) element.focus({ preventScroll: true });
+    };
+    const changes = new MutationObserver(keep);
+    changes.observe(element, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+    return () => changes.disconnect();
+  }, [box, isOpen]);
+}
+
+/** While open, closes on *Esc* and on a click or a focus outside `root`. */
+function useClosing(root: RefObject<HTMLDivElement | null>, isOpen: boolean, onOutside: () => void, onEscape: () => void) {
+  const acts = useRef({ onOutside, onEscape });
+  acts.current = { onOutside, onEscape };
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOutside = (event: Event) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) acts.current.onOutside();
+    };
+    // On the document, before the page's keys on the window: wherever the focus is, an open menu closes first.
+    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      acts.current.onEscape();
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [root, isOpen]);
+}
+
+/** A button of the top bar that opens a box under it. Closes on the button, on *Esc*, and on a click or a focus outside. */
+export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuProps) {
+  const [isOpen, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const boxId = useId();
+  useFocusKept(box, isOpen);
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+  useClosing(root, isOpen, () => setOpen(false), close);
+  const onKeyDown = (event: KeyboardEvent) => {
+    // The page's keys (arrows, Page Up and Down, Space) act on the box, not on the frame behind it.
+    if (isOpen && event.key !== 'Escape') event.stopPropagation();
+  };
+  return (
+    <div ref={root} className="relative" onKeyDown={onKeyDown}>
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? boxId : undefined}
+        onClick={() => setOpen(!isOpen)}
+        className={`flex items-center gap-1 rounded-md border px-3 py-1 text-sm ${isPrimary ? PRIMARY : PLAIN}`}
+      >
+        {label}
+        <span aria-hidden>▾</span>
+      </button>
+      {/* Focusable, so that a click on its text keeps the keys inside. */}
+      {isOpen && (
+        <div ref={box} id={boxId} tabIndex={-1} className="absolute top-full right-0 z-30 mt-1 max-h-[70dvh] w-[28rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-slate-300 bg-white p-3 shadow-lg outline-none">
+          {children(close)}
+        </div>
+      )}
+    </div>
+  );
+}

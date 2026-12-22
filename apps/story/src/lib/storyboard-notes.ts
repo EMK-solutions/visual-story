@@ -1,11 +1,11 @@
-import type { KeyFramesSheet, UpdateNote, UpdateRequest } from '@visual-flow/story-core';
-import type { StoryboardApproval, StoryboardNote, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
+import type { FixedInput, KeyFramesSheet, NoteOrigin, UpdateNote, UpdateRequest } from '@visual-flow/story-core';
+import { MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
 
 /**
  * Notes and approvals of a storyboard. Each belongs to the version it was written on, and its target is an id of
- * that version: a frame is a snapshot id, a scene the project's scene id, a key visual its `keyVisuals` id, a building block its id (`template:<name>`, `element:<id>`). One note
- * per place and version. Pure and client-safe; never changes its input.
+ * that version: a frame is a snapshot id, a scene the project's scene id, a key visual its `keyVisuals` id, a building block its id (`template:<name>`, `element:<id>`). A place
+ * can have several notes (`addNote`); only `withNote` keeps one per place, among the notes without `on`. Pure and client-safe; never changes its input.
  */
 
 /** Where a note is: the whole story, or one scene, key frame, building block or key visual of a version. */
@@ -34,8 +34,9 @@ export function noteId(versionId: string, place: NotePlace): string {
   return target === undefined ? head : `${head}-${fnv1a(target).toString(HASH_RADIX)}`;
 }
 
+/** Notes that say where they were written (`on`) are never matched by place: they are found by id. */
 const isAt = (note: StoryboardNote, versionId: string, place: NotePlace): boolean =>
-  note.versionId === versionId && note.scope === place.scope && note.target === targetOf(place);
+  note.on === undefined && note.versionId === versionId && note.scope === place.scope && note.target === targetOf(place);
 
 /** The notes of one version, in stored order. */
 export function notesOf(notes: readonly StoryboardNote[], versionId: string): StoryboardNote[] {
@@ -58,6 +59,98 @@ export function withNote(notes: readonly StoryboardNote[], versionId: string, pl
   const target = targetOf(place);
   const note: StoryboardNote = { id: noteId(versionId, place), scope: place.scope, ...(target !== undefined ? { target } : {}), versionId, text, at };
   return [...notes, note];
+}
+
+/** How far a note can reach: what *Applies to* offers. */
+export type NoteReach = { scope: 'story' } | { scope: 'scene' | 'frame'; target: string };
+
+export interface NewNote {
+  id: string;
+  versionId: string;
+  reach: NoteReach;
+  on?: NoteOrigin;
+  text: string;
+}
+
+/** `n-<uuid>`. */
+export function newNoteId(random: () => string = () => globalThis.crypto.randomUUID()): string {
+  return `n-${random()}`;
+}
+
+/** Adds at the end; the same array when the text is blank. */
+export function addNote(notes: readonly StoryboardNote[], note: NewNote, now: Date): StoryboardNote[] {
+  if (note.text.trim() === '') return notes as StoryboardNote[];
+  const { id, versionId, reach, on, text } = note;
+  return [...notes, { id, ...reach, ...(on !== undefined ? { on } : {}), versionId, text, at: now.toISOString() }];
+}
+
+/** The origin of a note with this reach: on another key frame than the one it was written on, that frame. */
+export function originFor(on: NoteOrigin | undefined, reach: NoteReach): NoteOrigin | undefined {
+  return reach.scope !== 'frame' || on?.frameId === reach.target ? on : { frameId: reach.target };
+}
+
+/** The note with another reach, and the origin that goes with it. */
+function withReach(note: StoryboardNote, reach: NoteReach): StoryboardNote {
+  const { target: _target, on: _on, ...rest } = note;
+  const on = originFor(note.on, reach);
+  return { ...rest, ...reach, ...(on !== undefined ? { on } : {}) };
+}
+
+/**
+ * New text, new reach, or both, with a new `at`; id, place in the list and `on` kept. Blank text removes the note.
+ * The same array for an unknown id or when nothing changes.
+ */
+export function changeNote(notes: readonly StoryboardNote[], id: string, change: { text?: string; reach?: NoteReach }, now: Date): StoryboardNote[] {
+  const note = notes.find((one) => one.id === id);
+  if (note === undefined) return notes as StoryboardNote[];
+  const { text = note.text, reach } = change;
+  if (text.trim() === '') return removeNote(notes, id);
+  const isMoved = reach !== undefined && (reach.scope !== note.scope || targetOf(reach) !== note.target);
+  if (!isMoved && text === note.text) return notes as StoryboardNote[];
+  const changed: StoryboardNote = { ...(isMoved ? withReach(note, reach) : note), text, at: now.toISOString() };
+  return notes.map((one) => (one === note ? changed : one));
+}
+
+/** The same array for an unknown id. */
+export function removeNote(notes: readonly StoryboardNote[], id: string): StoryboardNote[] {
+  return notes.some((note) => note.id === id) ? notes.filter((note) => note.id !== id) : (notes as StoryboardNote[]);
+}
+
+/**
+ * The note as the author has it now: added when its id is new, else its text and reach changed; blank text removes it.
+ * The same array when nothing changes.
+ */
+export function writeNote(notes: readonly StoryboardNote[], note: NewNote, now: Date): StoryboardNote[] {
+  const { id, text, reach } = note;
+  return notes.some((one) => one.id === id) ? changeNote(notes, id, { text, reach }, now) : addNote(notes, note, now);
+}
+
+/** The notes of a version that reach a key frame, each list in stored order; block and key-visual notes are not among them. */
+export function notesReaching(
+  notes: readonly StoryboardNote[],
+  versionId: string,
+  frame: { frameId: string; sceneId: string },
+): { frame: StoryboardNote[]; scene: StoryboardNote[]; story: StoryboardNote[] } {
+  const own = notesOf(notes, versionId);
+  return {
+    frame: own.filter((note) => note.scope === 'frame' && note.target === frame.frameId),
+    scene: own.filter((note) => note.scope === 'scene' && note.target === frame.sceneId),
+    story: own.filter((note) => note.scope === 'story'),
+  };
+}
+
+/** Why no more notes can be added on this version, in words for the author; null when one can. */
+export function noteLimit(notes: readonly StoryboardNote[], versionId: string): string | null {
+  if (notesOf(notes, versionId).length >= MAX_UPDATE_ITEMS) {
+    return `Version ${versionId} has ${MAX_UPDATE_ITEMS} notes, the most one update can take. Update the storyboard or delete a note first.`;
+  }
+  if (notes.length >= MAX_NOTES) return `This storyboard has ${MAX_NOTES} notes in all its versions, the most it can keep. Delete some first.`;
+  return null;
+}
+
+/** Whether an update would keep every frame as it is, so that no answer to it could be kept. For the page's summary and the server. */
+export function leavesNoFrameFree(fixed: FixedInput, sheet: KeyFramesSheet): boolean {
+  return fixed.frames.length === sheet.rows.length;
 }
 
 /** The approvals of one version, in stored order. */
@@ -145,6 +238,7 @@ export function updateRequestOf(
     handle: `N${index + 1}`,
     scope: note.scope,
     ...(note.scope !== 'story' && note.target !== undefined ? { target: note.target } : {}),
+    ...(note.on !== undefined ? { on: note.on } : {}),
     text: note.text,
   }));
   const approved = approvalsOf(approvals, versionId)

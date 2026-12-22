@@ -1,18 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { assembleKeyFrames, KEY_FRAMES_FIXTURES, type KeyFramesSheet } from '@visual-flow/story-core';
-import type { StoryboardApproval, StoryboardNote, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
+import { newStoryboard, storyboardEditSchema, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import {
+  addNote,
   approvalsOf,
   carriedApprovals,
+  changeNote,
   isApproved,
+  newNoteId,
   noteAt,
   noteId,
+  noteLimit,
   notesOf,
+  notesReaching,
+  originFor,
+  removeNote,
   updateRequestOf,
   withApproval,
   withApprovalsOf,
   withNote,
   wordsChanged,
+  writeNote,
+  type NewNote,
 } from '@/lib/storyboard-notes';
 
 const NOW = new Date('2026-12-19T10:00:00.000Z');
@@ -125,6 +134,175 @@ describe('withNote, noteAt and notesOf', () => {
   });
 });
 
+describe('several notes per place', () => {
+  const ON = { frameId: 'p2', part: { kind: 'element', id: 'parcel' } } as const;
+  const newNote = (id: string, over: Partial<NewNote> = {}): NewNote => ({ id, versionId: 'v1', reach: P2, on: ON, text: 'Bigger', ...over });
+  const two = (): StoryboardNote[] => addNote(addNote([], newNote('n-a'), NOW), newNote('n-b', { text: 'Greener' }), NOW);
+  const { name, settings, scenes, approvals } = newStoryboard('parcel-1a2b3c', 'Parcel', NOW);
+  /** The notes, once they are known to pass the schema of a save. */
+  const valid = (notes: StoryboardNote[]): StoryboardNote[] => {
+    expect(storyboardEditSchema.safeParse({ name, settings, scenes, approvals, notes }).success).toBe(true);
+    return notes;
+  };
+
+  it('makes ids that fit the note id rule and differ', () => {
+    expect(newNoteId()).toMatch(NOTE_ID);
+    expect(newNoteId()).not.toBe(newNoteId());
+    expect(newNoteId(() => 'abc')).toBe('n-abc');
+  });
+
+  it('keeps two notes on one part, in order', () => {
+    expect(valid(two())).toEqual([
+      { id: 'n-a', scope: 'frame', target: 'p2', on: ON, versionId: 'v1', text: 'Bigger', at: NOW.toISOString() },
+      { id: 'n-b', scope: 'frame', target: 'p2', on: ON, versionId: 'v1', text: 'Greener', at: NOW.toISOString() },
+    ]);
+  });
+
+  it('adds a story note without a target, and no on key when there is none', () => {
+    const [note] = valid(addNote([], newNote('n-a', { reach: { scope: 'story' }, on: undefined }), NOW));
+    expect(Object.keys(note ?? {})).not.toContain('target');
+    expect(Object.keys(note ?? {})).not.toContain('on');
+  });
+
+  it('adds nothing for blank text', () => {
+    const notes = two();
+    expect(addNote(notes, newNote('n-c', { text: ' \n ' }), NOW)).toBe(notes);
+  });
+
+  it('changes the text, keeping id, place in the list and on', () => {
+    const notes = two();
+    const changed = valid(changeNote(notes, 'n-a', { text: ' Smaller ' }, LATER));
+    expect(changed).toEqual([{ ...notes[0], text: ' Smaller ', at: LATER.toISOString() }, notes[1]]);
+  });
+
+  it('keeps on from the frame to its scene, the story and back', () => {
+    const scene = valid(changeNote(two(), 'n-a', { reach: { scope: 'scene', target: 'delivery' } }, LATER));
+    expect(scene[0]).toMatchObject({ scope: 'scene', target: 'delivery', on: ON, at: LATER.toISOString() });
+    const story = valid(changeNote(scene, 'n-a', { reach: { scope: 'story' } }, LATER));
+    expect(story[0]).toMatchObject({ scope: 'story', on: ON });
+    expect(Object.keys(story[0] ?? {})).not.toContain('target');
+    const frame = valid(changeNote(story, 'n-a', { reach: P2, text: 'Back' }, LATER));
+    expect(frame[0]).toMatchObject({ id: 'n-a', scope: 'frame', target: 'p2', on: ON, text: 'Back' });
+  });
+
+  it('sets on to another key frame, also for a note without on', () => {
+    const p3 = { scope: 'frame', target: 'p3' } as const;
+    expect(valid(changeNote(two(), 'n-a', { reach: p3 }, LATER))[0]).toMatchObject({ target: 'p3', on: { frameId: 'p3' } });
+    expect(changeNote(two(), 'n-a', { reach: p3 }, LATER)[0]?.on).toEqual({ frameId: 'p3' });
+    const story = withNote([], 'v1', { scope: 'story' }, 'Calmer', NOW);
+    expect(valid(changeNote(story, noteId('v1', { scope: 'story' }), { reach: p3 }, LATER))[0]?.on).toEqual({ frameId: 'p3' });
+  });
+
+  it('removes a note, by blank text or by id', () => {
+    const notes = two();
+    expect(changeNote(notes, 'n-a', { text: '  ' }, LATER)).toEqual([notes[1]]);
+    expect(removeNote(notes, 'n-b')).toEqual([notes[0]]);
+  });
+
+  it('gives the same array for an unknown id and when nothing changes', () => {
+    const notes = two();
+    expect(changeNote(notes, 'n-x', { text: 'Other' }, LATER)).toBe(notes);
+    expect(changeNote(notes, 'n-a', { text: 'Bigger', reach: P2 }, LATER)).toBe(notes);
+    expect(changeNote(notes, 'n-a', {}, LATER)).toBe(notes);
+    expect(removeNote(notes, 'n-x')).toBe(notes);
+  });
+
+  it('gives the notes that reach a key frame', () => {
+    let notes = two();
+    const add = (id: string, over: Partial<NewNote>) => {
+      notes = addNote(notes, newNote(id, over), NOW);
+    };
+    add('n-story', { reach: { scope: 'story' } });
+    add('n-scene', { reach: { scope: 'scene', target: 'warehouse' } });
+    add('n-other-scene', { reach: { scope: 'scene', target: 'delivery' } });
+    add('n-other-frame', { reach: { scope: 'frame', target: 'p3' }, on: { frameId: 'p3' } });
+    add('n-other-version', { versionId: 'v2' });
+    notes = withNote(notes, 'v1', { scope: 'block', target: 'element:parcel' }, 'Larger', NOW);
+    const reaching = notesReaching(valid(notes), 'v1', { frameId: 'p2', sceneId: 'warehouse' });
+    expect(reaching.frame.map((note) => note.id)).toEqual(['n-a', 'n-b']);
+    expect(reaching.scene.map((note) => note.id)).toEqual(['n-scene']);
+    expect(reaching.story.map((note) => note.id)).toEqual(['n-story']);
+  });
+
+  it('says when a version or the storyboard can take no more notes', () => {
+    const many = (count: number, versionId: string): StoryboardNote[] =>
+      Array.from({ length: count }, (_, index) => ({ id: `n-${versionId}-${index}`, scope: 'story', versionId, text: 'T', at: NOW.toISOString() }));
+    expect(noteLimit(many(199, 'v3'), 'v3')).toBeNull();
+    expect(noteLimit(many(200, 'v3'), 'v3')).toBe('Version v3 has 200 notes, the most one update can take. Update the storyboard or delete a note first.');
+    expect(noteLimit(many(200, 'v3'), 'v4')).toBeNull();
+    const full = Array.from({ length: 10 }, (_, index) => many(200, `v${index + 1}`)).flat();
+    expect(noteLimit(full.slice(1), 'v11')).toBeNull();
+    expect(noteLimit(full, 'v11')).toBe('This storyboard has 2000 notes in all its versions, the most it can keep. Delete some first.');
+  });
+
+  it('never changes its input', () => {
+    const notes = two();
+    const copy = structuredClone(notes);
+    addNote(notes, newNote('n-c'), LATER);
+    changeNote(notes, 'n-a', { text: 'New', reach: { scope: 'story' } }, LATER);
+    changeNote(notes, 'n-a', { reach: { scope: 'frame', target: 'p3' } }, LATER);
+    removeNote(notes, 'n-a');
+    expect(notes).toEqual(copy);
+  });
+
+  it('leaves a note with on as it is when withNote writes on the same frame', () => {
+    const notes = two();
+    expect(noteAt(notes, 'v1', P2)).toBeUndefined();
+    const added = valid(withNote(notes, 'v1', P2, 'Whole frame', LATER));
+    expect(added.slice(0, 2)).toEqual(notes);
+    expect(added[2]).toMatchObject({ id: noteId('v1', P2), text: 'Whole frame' });
+    expect(withNote(added, 'v1', P2, '', LATER)).toEqual(notes);
+  });
+});
+
+describe('originFor', () => {
+  const on = { frameId: 'p2', part: { kind: 'element', id: 'parcel' } } as const;
+  it('keeps the origin, except on another key frame than its own', () => {
+    expect(originFor(on, P2)).toBe(on);
+    expect(originFor(on, { scope: 'scene', target: 's1' })).toBe(on);
+    expect(originFor(on, { scope: 'story' })).toBe(on);
+    expect(originFor(on, { scope: 'frame', target: 'p3' })).toEqual({ frameId: 'p3' });
+    expect(originFor(undefined, P2)).toEqual({ frameId: 'p2' });
+    expect(originFor(undefined, { scope: 'scene', target: 's1' })).toBeUndefined();
+    expect(originFor(undefined, { scope: 'story' })).toBeUndefined();
+  });
+});
+
+describe('writeNote', () => {
+  const note: NewNote = { id: 'n-1', versionId: 'v1', reach: P2, on: { frameId: 'p2', part: { kind: 'element', id: 'parcel' } }, text: 'Green' };
+  const base = newStoryboard('sb-write-0001', 'Notes', NOW);
+  const isValid = (notes: StoryboardNote[]) =>
+    storyboardEditSchema.safeParse({ name: base.name, settings: base.settings, scenes: base.scenes, approvals: [], notes }).success;
+
+  it('adds a note, then changes its text and its reach', () => {
+    const added = writeNote([], note, NOW);
+    expect(added).toEqual([{ id: 'n-1', ...P2, versionId: 'v1', on: note.on, text: 'Green', at: NOW.toISOString() }]);
+    const changed = writeNote(added, { ...note, text: 'Blue', reach: { scope: 'story' } }, LATER);
+    expect(changed).toEqual([{ id: 'n-1', scope: 'story', versionId: 'v1', on: note.on, text: 'Blue', at: LATER.toISOString() }]);
+    expect(isValid(added)).toBe(true);
+    expect(isValid(changed)).toBe(true);
+  });
+
+  it('removes on blank text, and adds again under the same id with its origin', () => {
+    const cleared = writeNote(writeNote([], note, NOW), { ...note, text: ' ' }, NOW);
+    expect(cleared).toEqual([]);
+    expect(writeNote(cleared, note, NOW)[0]).toMatchObject({ id: 'n-1', on: note.on });
+  });
+
+  it('gives an old note no origin for a change of its text', () => {
+    const old = withNote([], 'v1', P2, 'Old', NOW);
+    const changed = writeNote(old, { ...note, id: old[0]?.id ?? '', text: 'New' }, LATER);
+    expect(changed).toEqual([{ ...old[0], text: 'New', at: LATER.toISOString() }]);
+    expect(isValid(changed)).toBe(true);
+  });
+
+  it('gives the same array when nothing changes', () => {
+    const notes = writeNote([], note, NOW);
+    expect(writeNote(notes, note, LATER)).toBe(notes);
+    expect(writeNote(notes, { ...note, id: 'n-2', text: '' }, LATER)).toBe(notes);
+  });
+});
+
 describe('approvals', () => {
   it('adds once, removes, and leaves other versions', () => {
     const one = withApproval([approval('v2', 'p1')], 'v1', 'p1', true, NOW);
@@ -183,6 +361,22 @@ describe('updateRequestOf', () => {
       noteId('v1', { scope: 'frame', target: 'p3' }),
       noteId('v1', { scope: 'key-visual', target: 'parcel' }),
     ]);
+  });
+
+  it('carries where a note was written, keeps the stored order on one frame, and has no `on` without one', () => {
+    const onHouse = { frameId: 'p3', part: { kind: 'element', id: 'house' } } as const;
+    const reach = { scope: 'frame', target: 'p3' } as const;
+    let notes = addNote([], { id: 'n-c', versionId: 'v1', reach, on: onHouse, text: 'A truck' }, NOW);
+    notes = write(notes, 'v1', reach, 'Wider');
+    notes = addNote(notes, { id: 'n-a', versionId: 'v1', reach, on: { frameId: 'p3' }, text: 'Calmer' }, NOW);
+    const { request, noteIds } = updateRequestOf(notes, [], 'v1', sheet);
+    expect(request.notes).toEqual([
+      { handle: 'N1', scope: 'frame', target: 'p3', on: onHouse, text: 'A truck' },
+      { handle: 'N2', scope: 'frame', target: 'p3', text: 'Wider' },
+      { handle: 'N3', scope: 'frame', target: 'p3', on: { frameId: 'p3' }, text: 'Calmer' },
+    ]);
+    expect(request.notes.map((note) => 'on' in note)).toEqual([true, false, true]);
+    expect(noteIds).toEqual(['n-c', noteId('v1', reach), 'n-a']);
   });
 
   it('puts building blocks after frames and before key visuals, in sheet order, a target not in the sheet last', () => {

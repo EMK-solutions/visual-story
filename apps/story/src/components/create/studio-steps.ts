@@ -8,14 +8,19 @@ export type StudioStep = 1 | 2 | 3 | 4;
 export interface StudioStepInfo {
   step: StudioStep;
   title: string;
+  /** The title in the one-row stepper of step 4. */
+  short: string;
 }
 
 export const STUDIO_STEPS: readonly StudioStepInfo[] = [
-  { step: 1, title: 'Brief and look' },
-  { step: 2, title: 'Scenes and script' },
-  { step: 3, title: 'Create' },
-  { step: 4, title: 'Review' },
+  { step: 1, title: 'Brief and look', short: 'Brief' },
+  { step: 2, title: 'Scenes and script', short: 'Scenes' },
+  { step: 3, title: 'Create', short: 'Create' },
+  { step: 4, title: 'Review', short: 'Review' },
 ];
+
+/** The narrow column of the list, of steps 1 to 3 and of the loading and error messages. */
+export const NARROW_PAGE = 'mx-auto max-w-5xl p-6';
 
 export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update' };
 

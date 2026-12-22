@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Step 4 of the storyboard studio side by side, with the window's height. In any smaller window its parts stack and the page scrolls. */
+@custom-variant review-wide (@media (min-width: 64rem) and (min-height: 37.5rem));
+
 html,
 body {
   margin: 0;
@@ -45,6 +48,54 @@ main:has(.caption-band) .stage-frame {
 
 .storyboard-frame .storyboard-still .stage-frame {
   width: 100%;
+}
+
+/* Step 4 of the storyboard studio. The room is what the page leaves for the picture; the picture is the largest 16:9 box in it. */
+.review-room {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+}
+
+.review-picture {
+  position: relative;
+  /* Stacked: what the bars, the band and the controls leave of the first screen. */
+  width: min(100cqw, max(20rem, calc((100dvh - 28.5rem) * 16 / 9)));
+}
+
+/* After, and as specific as, `main:has(.caption-band) .stage-frame`, which would win otherwise. */
+main .review-picture .stage-frame {
+  width: 100%;
+}
+
+body:has(.review-page) {
+  @variant review-wide {
+    /* The page has the window's height; only its parts scroll. */
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+.review-room {
+  @variant review-wide {
+    container-type: size;
+  }
+}
+
+.review-picture {
+  @variant review-wide {
+    width: min(100cqw, calc(100cqh * 16 / 9));
+  }
+}
+
+.review-enlarged .review-room {
+  container-type: size;
+}
+
+.review-enlarged .review-picture {
+  width: min(100cqw, calc(100cqh * 16 / 9));
 }
 
 @media print {

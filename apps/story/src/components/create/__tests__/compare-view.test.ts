@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,7 @@ import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { ReviewStep } from '../ReviewStep';
 import type { ReviewActions } from '../review-actions';
 import { DOC_ID, fakeApi, jsonResponse, type FakeCall } from './fake-api';
+import { openFrame, openTab, openUpdate, openVersions, pickVersion } from './review-page';
 import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, updateVersion } from './parcel-versions';
 
 const V2 = updateVersion();
@@ -24,6 +25,8 @@ const actions: ReviewActions = {
   approvals: PARCEL_APPROVALS,
   scenes: PARCEL_SCENES,
   setNote: vi.fn(),
+  writeNote: vi.fn(),
+  removeNote: vi.fn(),
   setApproved: vi.fn(),
   run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
   restore: vi.fn(),
@@ -31,7 +34,7 @@ const actions: ReviewActions = {
 
 function Harness({ versions, initial }: { versions: StoryboardVersion[]; initial: string }) {
   const [versionId, setVersionId] = useState(initial);
-  return createElement(ReviewStep, { storyboardId: DOC_ID, versions, currentVersionId: 'v2', versionId, onView: setVersionId, outcome: null, onHideOutcome: () => {}, actions });
+  return createElement(ReviewStep, { storyboardId: DOC_ID, versions, currentVersionId: 'v2', versionId, onView: setVersionId, outcome: null, onHideOutcome: () => {}, actions, head: null });
 }
 
 let calls: FakeCall[] = [];
@@ -46,7 +49,7 @@ afterEach(() => {
 
 async function show(versions: StoryboardVersion[] = [PARCEL_V1, V2, V3], initial = 'v2') {
   render(createElement(Harness, { versions, initial }));
-  await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' }, { timeout: 5000 });
+  await screen.findByRole('navigation', { name: 'Frames' }, { timeout: 5000 });
   return userEvent.setup();
 }
 const compareButton = () => screen.getByRole('button', { name: 'Compare' });
@@ -73,17 +76,26 @@ describe('Compare', () => {
     for (const row of rows) expect(within(row).getAllByRole('img')).toHaveLength(2);
   });
 
-  it('hides the board, its controls, notes and Update while comparing, and brings them back', async () => {
+  it('hides the band, frame, panel and Update while comparing, and brings them back on the same frame and tab', async () => {
     const user = await show();
+    await openFrame(user, '2.1');
+    await openTab(user, 'Script');
     await user.click(compareButton());
     await comparedRows();
-    for (const name of ['Sheet', 'Grid', 'Rough play', 'Update storyboard', 'Note']) expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Update storyboard/ })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Frames' })).toBeNull();
+    for (const name of ['Frame', 'Details']) expect(screen.queryByRole('region', { name })).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Notes of this update' })).toBeNull();
     await user.click(compareButton());
-    expect(await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).toBeTruthy();
+    expect(await screen.findByRole('navigation', { name: 'Frames' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Update storyboard' })).toBeTruthy();
+    for (const name of ['Frame', 'Details']) expect(screen.getByRole('region', { name })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2.1 To the door');
+    expect(screen.getByRole('tab', { name: 'Script' }).getAttribute('aria-selected')).toBe('true');
+    await openUpdate(user);
+    expect(screen.getByRole('button', { name: 'Start update' })).toBeTruthy();
+    await openVersions(user);
+    expect(screen.getByText('2 notes sent: 1 applied, 1 not applied')).toBeTruthy();
   });
 
   it('reloads when another version is chosen', async () => {
@@ -107,10 +119,22 @@ describe('Compare', () => {
     const user = await show();
     await user.click(compareButton());
     await comparedRows();
-    await user.selectOptions(screen.getByLabelText('Version'), 'v1');
-    expect(await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).toBeTruthy();
+    await pickVersion(user, 'v1');
+    expect(await screen.findByRole('navigation', { name: 'Frames' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
     expect(compareButton().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('keeps the frame and the tab of each version', async () => {
+    const user = await show();
+    await openFrame(user, '2.1');
+    await openTab(user, 'Script');
+    await pickVersion(user, 'v1');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^1\.1 /));
+    expect(screen.getByRole('tab', { name: 'Notes' }).getAttribute('aria-selected')).toBe('true');
+    await pickVersion(user, 'v2');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2.1 To the door'));
+    expect(screen.getByRole('tab', { name: 'Script' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('only reads: every request is a GET', async () => {

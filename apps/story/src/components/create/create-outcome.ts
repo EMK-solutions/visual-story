@@ -68,6 +68,12 @@ export function sceneLabel(number: number, title: string): string {
   return title.trim() === '' ? `Scene ${number}` : `Scene ${number} · ${title}`;
 }
 
+/** 'Note on scene 2 · On the road'. */
+export function sceneNoteLabel(number: number, title: string): string {
+  const label = sceneLabel(number, title);
+  return `Note on ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+}
+
 /** `0:00`, `1:15`, `10:00`. */
 export function formatElapsed(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds));
