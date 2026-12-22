@@ -7,18 +7,20 @@
 
 ## Overview
 
-Step 4 of the studio becomes a page for writing feedback. The author sees one large frame, plays the story in the same place, selects any part of the frame and writes a note on it. Everything else (script, motion, building blocks, the last update) is one click away and hidden until asked for.
+Built in phases SR P1 to P5 (2026-12-22). Open: AC-SR-003-4.
+
+Step 4 of the studio is a page for writing feedback. The author sees one large frame, plays the story in the same place, selects any part of the frame and writes a note on it. Everything else (script, motion, building blocks, the last update) is one click away and hidden until asked for.
 
 Mock-up: [Storyboard review: UX alternatives](https://claude.ai/artifact/1bqcfNWQnwpkPEmsUf7juo) (private). The product owner chose alternative A on 2026-12-22.
 
 ## Problem statement
 
-Today's page shows everything at once, with the details first. Measured on 2026-12-22 with `sb-round-1-hiring-steps` v3 in a 1440 × 900 window:
+The page before this one showed everything at once, with the details first. Measured on 2026-12-22 with `sb-round-1-hiring-steps` v3 in a 1440 × 900 window:
 
-- the first key frame starts about 1450 px down the page, below the update summary and the building blocks;
-- a key frame is 378 px wide, although the window has room for more than twice that;
-- the note box sits in the narrowest of three columns, 189 px wide;
-- a frame takes one note only, and a note cannot say which part of the frame it means.
+- the first key frame started about 1450 px down the page, below the update summary and the building blocks;
+- a key frame was 378 px wide, although the window had room for more than twice that;
+- the note box sat in the narrowest of three columns, 189 px wide;
+- a frame took one note only, and a note could not say which part of the frame it meant.
 
 ## The page
 
@@ -43,7 +45,7 @@ The page uses the full width of the window. Only on large screens is the width l
 
 ### 1. Open and watch
 
-1. Step 4 opens on the rough play, paused on the first frame. There is no *Rough play* button any more: the frame is the player.
+1. Step 4 opens paused on the first frame. The frame is the player: it plays the storyboard with the moves made from the hints (*rough play*).
 2. *Play* plays the story. While it plays there are no pins, no selection and no notes, only the picture, its caption and the time line.
 3. *Pause* always ends on a frame. Pressed in the middle of a move, the player finishes the move and stops on the frame it leads to.
 
@@ -93,7 +95,7 @@ Keys, everywhere but in a field:
 
 ### 6. Update and check
 
-1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, the frames that may change, the frames that stay. It starts nothing: *Start update* inside is the one confirm, and starting it is a paid model run. It is off, with one reason, when the words changed since the version, when there is no note or more than 200, when a note is for something that is not in the version, when an approved frame has a note of its own, when a note's part is not found, or when no frame may change because every frame the notes reach is approved. A note whose block or key visual is seen in an approved frame, or whose frames are all approved, says so.
+1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, the frames that may change, the frames that stay. It starts nothing: *Start update* inside is the one confirm, and starting it is a paid model run. It is off, with one reason, when the words changed since the version, when there is no note or more than 200, when a note is for something that is not in the version, when an approved frame has a note of its own, when a note's part is not found, or when no frame may change because every frame the notes reach is approved. The server refuses such a run too, before the model is asked: a page with older approvals is told to reload. It also refuses a new version of a storyboard that already has 200, the most it can keep. A note whose block or key visual is seen in an approved frame, or whose frames are all approved, says so.
 2. While the update runs, notes and approvals are read-only, and the progress shows in the top bar, in the place of *Update storyboard*: saving, then the model's time counting. The author can go on looking at the frames. The row under the bar shows only a failure, or faults left in a kept version.
 3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied*, *Not applied* and the reason, or *Check: this part looks the same*. What needs attention is first: *Not applied*, *Partly applied*, *Check*, then *Applied*. *Check* means that the part the note was written on came back exactly as before, and the model did not say that it left the note out. It is no error, because a note can be carried out by moving a neighbour: the author looks and decides. A click on a note shows its frame; it does not select the part, so the list stays. Below the list: the frames that stayed as they were. While the tab is there, the band and *All* mark the frames that changed (*Changed*) or are new (*New*), as *Compare* finds them, and the tab names them, with the frames that are gone.
 4. *Hold to see before*, on every version made by an update, shows the same frame in the version before, for as long as the button or the key B is held; a screen reader's press turns it on and off. It says when the frame did not change, and a frame that is new says so.
@@ -113,49 +115,51 @@ The chosen tab stays when the frame changes.
 
 ## User stories
 
-### US-SR-001: See the story and its frames large — `InProgress`
+The test files under *Tested by* are in `apps/story/src/components/create/__tests__/`; `storyboard-doc.test.ts` and `storyboard-notes.test.ts` in `apps/story/src/lib/__tests__/`; `storyboard-update.test.ts` in `apps/story/src/lib/server/__tests__/`; `key-frames-*.test.ts` in `packages/story-core/src/__tests__/`.
 
-| ID | Criterion | Check |
-|---|---|---|
-| AC-SR-001-1 | In a 1440 × 900 window the frame is at least 850 px wide, and the frame, its controls and the note box show without scrolling | eye, measured |
-| AC-SR-001-2 | Step 4 opens with the player on the first frame; building blocks and the last update are not shown until asked for | auto |
-| AC-SR-001-3 | Pausing during a move ends on the frame the move leads to | auto |
-| AC-SR-001-4 | *Enlarge* shows the frame over the whole window, and *Esc* with nothing selected closes it | auto |
-| AC-SR-001-5 | Scenes in the band fold and unfold; the scene of the frame shown unfolds by itself | auto |
+### US-SR-001: See the story and its frames large — `Done`
 
-### US-SR-002: Write a note on a part — `InProgress`
+| ID | Criterion | Check | Tested by |
+|---|---|---|---|
+| AC-SR-001-1 | In a 1440 × 900 window the frame is at least 850 px wide, and the frame, its controls and the note box show without scrolling | eye, measured | By eye, measured in headless Chrome (SR P2): picture 880 × 495, bottom of the controls at 888, at 1440 × 900. P4 added controls; measured again in SR P5.4: **[to be measured]** |
+| AC-SR-001-2 | Step 4 opens with the player on the first frame; building blocks and the last update are not shown until asked for | auto | `review-board.test.ts`, `update-tab.test.ts` |
+| AC-SR-001-3 | Pausing during a move ends on the frame the move leads to | auto | `use-review-playback.test.ts`, `review-board.test.ts` |
+| AC-SR-001-4 | *Enlarge* shows the frame over the whole window, and *Esc* with nothing selected closes it | auto | `review-board.test.ts`, `review-selection.test.ts` |
+| AC-SR-001-5 | Scenes in the band fold and unfold; the scene of the frame shown unfolds by itself | auto | `frame-band.test.ts`, `review-board.test.ts` |
 
-| ID | Criterion | Check |
-|---|---|---|
-| AC-SR-002-1 | An area, a group and a single element can each be selected by pointer and by keyboard | auto |
-| AC-SR-002-2 | A frame can have several notes, also two on the same part | auto |
-| AC-SR-002-3 | No pin, selection or note shows while the story plays | auto |
-| AC-SR-002-4 | The request to the model names the part a note is on, in ids of the answer it wrote | auto |
-| AC-SR-002-5 | Notes written before this change still read, show and are sent | auto |
+### US-SR-002: Write a note on a part — `Done`
+
+| ID | Criterion | Check | Tested by |
+|---|---|---|---|
+| AC-SR-002-1 | An area, a group and a single element can each be selected by pointer and by keyboard | auto | `selection-layer.test.ts`, `key-frames-parts.test.ts` |
+| AC-SR-002-2 | A frame can have several notes, also two on the same part | auto | `storyboard-notes.test.ts`, `use-open-note.test.ts`, `note-editor.test.ts` |
+| AC-SR-002-3 | No pin, selection or note shows while the story plays | auto | `review-board.test.ts`, `review-selection.test.ts` |
+| AC-SR-002-4 | The request to the model names the part a note is on, in ids of the answer it wrote | auto | `storyboard-update.test.ts`, `key-frames-update.test.ts`, `key-frames-parts.test.ts` |
+| AC-SR-002-5 | Notes written before this change still read, show and are sent | auto | `storyboard-doc.test.ts`, `note-list.test.ts`, `storyboard-notes.test.ts`, `key-frames-update.test.ts` |
 
 ### US-SR-003: Write a note for a scene or the story — `InProgress`
 
-| ID | Criterion | Check |
-|---|---|---|
-| AC-SR-003-1 | A note written on a part can apply to the frame, its scene or the story, and its reach can be changed later | auto |
-| AC-SR-003-2 | A scene note shows on every frame of the scene, and only the frames it reaches may change in an update | auto |
-| AC-SR-003-3 | The line under *Applies to* names the frames that may change and the approved ones that stay | auto |
-| AC-SR-003-4 | "Add an orange border to the active step", written on one card and applied to the scene, changes the active step of each frame that is not approved | eye, a paid run |
+| ID | Criterion | Check | Tested by |
+|---|---|---|---|
+| AC-SR-003-1 | A note written on a part can apply to the frame, its scene or the story, and its reach can be changed later | auto | `note-editor.test.ts`, `use-open-note.test.ts` |
+| AC-SR-003-2 | A scene note shows on every frame of the scene, and only the frames it reaches may change in an update | auto | `note-list.test.ts`, `key-frames-update.test.ts`, `storyboard-update.test.ts` |
+| AC-SR-003-3 | The line under *Applies to* names the frames that may change and the approved ones that stay | auto | `note-editor.test.ts`, `reach-words.test.ts` |
+| AC-SR-003-4 | "Add an orange border to the active step", written on one card and applied to the scene, changes the active step of each frame that is not approved | eye, a paid run | **Open.** No model was run in this plan (product owner, 2026-12-22): how the model answers change notes changes in a separate plan, [Updates that send only what changed](./roadmap.md#storyboard-studio-later), which tests it. What code does for such a note is tested (AC-SR-002-4, AC-SR-003-2). |
 
-### US-SR-004: Know what an update did — `InProgress`
+### US-SR-004: Know what an update did — `Done`
 
-| ID | Criterion | Check |
-|---|---|---|
-| AC-SR-004-1 | Before an update the author sees what is sent, what may change and what stays | auto |
-| AC-SR-004-2 | After an update the *Update* tab is open once; after *Got it* it is found in the version menu | auto |
-| AC-SR-004-3 | The band marks exactly the frames *Compare* calls changed or new | auto |
-| AC-SR-004-4 | *Approve all frames* never approves a frame that has a note of its own | auto |
+| ID | Criterion | Check | Tested by |
+|---|---|---|---|
+| AC-SR-004-1 | Before an update the author sees what is sent, what may change and what stays | auto | `update-run.test.ts`, `update-summary.test.ts` |
+| AC-SR-004-2 | After an update the *Update* tab is open once; after *Got it* it is found in the version menu | auto | `update-run.test.ts`, `update-tab.test.ts` |
+| AC-SR-004-3 | The band marks exactly the frames *Compare* calls changed or new | auto | `changed-frames.test.ts` |
+| AC-SR-004-4 | *Approve all frames* never approves a frame that has a note of its own | auto | `board-review.test.ts`, `scene-menu.test.ts` |
 
-## What the code does today
+## What the code did before
 
-Facts the implementation has to deal with, checked on 2026-12-22 (`dev`, f225412).
+Facts the implementation had to deal with, checked on 2026-12-22 (`dev`, f225412). Kept to explain the decisions; [ADR-012](../../technical-architecture/adr-012-notes-on-parts-of-a-frame.md) and the code say what holds now.
 
-| Area | Today | What it means |
+| Area | Before | What it means |
 |---|---|---|
 | Notes | One note per place and version; the note id is made from the version, scope and target (`apps/story/src/lib/storyboard-notes.ts`) | Several notes per place need ids that do not come from the place |
 | Note shape | A strict schema: `scope`, `target`, `versionId`, `text`, `at` (`storyboard-doc.ts`); an update keeps a copy of the notes it sent | A part needs new optional fields; old documents and old update records must still read |
@@ -189,6 +193,21 @@ Product owner, 2026-12-22:
 - Groups of scenes, replies to notes, several reviewers.
 - Notes on an animated draft: it opens in the same player, view only.
 - Phones and narrow windows beyond keeping the page usable.
+
+## Code
+
+Paths without a folder are in `apps/story/src/components/create/`.
+
+| Kind | Path |
+|------|------|
+| Page | `ReviewStep`, `ReviewBoard`, `ReviewTopBar` |
+| Player | `OneFrame`, `ReviewFrame`, `use-review-playback.ts`, `review-time.ts` |
+| Band and *All* | `FrameBand`, `BandScene`, `FrameTile`, `AllFrames`, `SceneMenu`, `frame-states.ts`, `scene-approval.ts` |
+| Selection | `SelectionLayer`, `use-selection.ts`, `use-frame-parts.ts`, `packages/story-core/src/key-frames/parts.ts` |
+| Notes | `NoteEditor`, `NoteList`, `NotePins`, `NotePopup`, `use-open-note.ts`, `note-list.ts`, `note-places.ts`, `reach-words.ts`, `apps/story/src/lib/storyboard-notes.ts` |
+| Update | `UpdateMenu`, `UpdateSummary`, `update-summary.ts`, `UpdateTab`, `update-report.ts`, `use-update-tabs.ts`, `HoldBeforeButton`, `use-hold-before.ts`, `use-base-version.ts`, `packages/story-core/src/key-frames/part-change.ts` |
+| Keys | `use-review-keys.ts` |
+| CSS | `.review-page`, `.review-room`, `.review-picture`, `review-wide` in `apps/story/src/app/globals.css` |
 
 ## Related
 

@@ -39,7 +39,7 @@ Options B, D and F.
 
 ## Consequences
 
-- story-core gains `key-frames/parts.ts`: the tree of a frame's parts, with a name for people and a box in the view.
+- story-core gains `key-frames/parts.ts`: the tree of a frame's parts, with a name for people and a box in the view, and `key-frames/part-change.ts`: whether a part came back the same.
 - The note schema gains `on`, and the update record an optional *Check* field. Old documents read; a document with new notes cannot be opened by an older checkout, because the schemas are strict.
 - A request with no `on` in its notes reads as before.
 - Code does not check that only the selected part changed: changing one part often moves its neighbours.

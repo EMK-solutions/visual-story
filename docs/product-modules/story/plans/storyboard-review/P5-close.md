@@ -180,7 +180,7 @@ Two implementer runs: P5.1, then P5.2 with P5.3 in one run and one commit. P5.4 
 - Commit: `refactor(story): remove the old storyboard page (SR P5.1)`
 - Parallel: no
 
-### [ ] P5.2 AC-SR-003-4 stays open
+### [x] P5.2 AC-SR-003-4 stays open
 
 - Files: `story/storyboard-review.md` (change), the row AC-SR-003-4 of US-SR-003: Check "eye, a paid run"; Tested by "**Open.** No model was run in this plan (product owner, 2026-12-22): how the model answers change notes changes in a separate plan, [Updates that send only what changed](./roadmap.md#storyboard-studio-later), which tests it. What code does for such a note is tested (AC-SR-002-4, AC-SR-003-2)."
 - The roadmap row *Updates that send only what changed* already names the criterion: check that it does, change nothing there
@@ -188,7 +188,7 @@ Two implementer runs: P5.1, then P5.2 with P5.3 in one run and one commit. P5.4 
 - Commit: with P5.3
 - Parallel: no
 
-### [ ] P5.3 The documents
+### [x] P5.3 The documents
 
 - Files:
   - `story/storyboard-review.md` (change):
