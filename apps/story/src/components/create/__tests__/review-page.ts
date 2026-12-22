@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 
 /** Helpers for the tests of step 4's page. */
@@ -15,4 +15,14 @@ export const openUpdate = (user: UserEvent): Promise<void> => openMenu(user, /^U
 export async function pickVersion(user: UserEvent, versionId: string): Promise<void> {
   await openVersions(user);
   await user.selectOptions(screen.getByLabelText('Version'), versionId);
+}
+
+/** Opens a key frame by its label from the band of frames. */
+export async function openFrame(user: UserEvent, label: string): Promise<void> {
+  const band = await screen.findByRole('navigation', { name: 'Frames' }, { timeout: 5_000 });
+  await user.click(within(band).getByRole('button', { name: new RegExp(`^Frame ${label.replace('.', '\\.')} `) }));
+}
+
+export async function openTab(user: UserEvent, name: 'Notes' | 'Script' | 'Motion' | 'Blocks'): Promise<void> {
+  await user.click(await screen.findByRole('tab', { name }, { timeout: 5_000 }));
 }

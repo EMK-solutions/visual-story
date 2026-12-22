@@ -27,7 +27,8 @@ function FramePart({ frame, review }: { frame: FrameView; review: BoardReview })
   const id = frame.snapshotId;
   const place = { scope: 'frame', target: id } as const;
   const isApproved = review.isApproved(id);
-  const hasNotes = review.noteCount(place) > 0;
+  // An approval can always be taken back, whatever notes the frame has.
+  const isBlocked = !isApproved && review.noteCount(place) > 0;
   return (
     <div className="space-y-2">
       {isApproved ? (
@@ -38,13 +39,13 @@ function FramePart({ frame, review }: { frame: FrameView; review: BoardReview })
       <button
         type="button"
         aria-pressed={isApproved}
-        disabled={review.isLocked || hasNotes}
+        disabled={review.isLocked || isBlocked}
         onClick={() => review.setApproved(id, !isApproved)}
         className={`rounded-md border border-slate-300 px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50 ${isApproved ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-slate-50'}`}
       >
         Approve frame
       </button>
-      {hasNotes && <p className="text-xs text-slate-500">Remove the note to approve this frame.</p>}
+      {isBlocked && <p className="text-xs text-slate-500">Remove the note to approve this frame.</p>}
     </div>
   );
 }

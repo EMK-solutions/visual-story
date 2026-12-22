@@ -343,7 +343,7 @@ New components with their own tests, not on the page before P2.5.
 - Commit: `feat(story): notes, script, motion and blocks in one panel (SR P2.4)`
 - Parallel: no
 
-### [ ] P2.5 The page put together
+### [x] P2.5 The page put together
 
 - Files:
   - `create/ReviewBoard.tsx` (create): `{ board: LoadedBoard; actions?: ReviewActions }`. Holds the playback, `layout`, `tab`, `isEnlarged`; `review = boardReview(actions, version.id)` and `boardStates` in `useMemo`; the frame shown and its scene from `playback.frameId` (else the first frame)

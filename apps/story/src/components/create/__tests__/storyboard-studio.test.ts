@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, configure, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { newStoryboard } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
-import { pickVersion } from './review-page';
+import { openFrame, pickVersion } from './review-page';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
 
 // The autosave waits 800 ms before it saves.
@@ -186,10 +186,9 @@ describe('notes and approvals at step 4', () => {
     });
     const user = userEvent.setup();
     show(DOC_ID, 4);
-    const first = (await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).querySelector<HTMLElement>('[data-snapshot-id="p1"]') as HTMLElement;
-    await user.click(within(first).getByRole('button', { name: 'Approve' }));
-    const second = document.querySelector<HTMLElement>('[data-snapshot-id="p2"]') as HTMLElement;
-    await user.click(within(second).getByRole('button', { name: 'Note' }));
+    await openFrame(user, '1.1');
+    await user.click(screen.getByRole('button', { name: 'Approve frame' }));
+    await openFrame(user, '1.2');
     await user.type(screen.getByRole('textbox', { name: 'Note on frame 1.2' }), 'Bigger');
     await waitFor(() => expect(api.calls.some((call) => call.method === 'PUT')).toBe(true));
     await waitFor(() => expect(screen.getByText('All changes saved')).toBeTruthy());

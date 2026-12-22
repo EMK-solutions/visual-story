@@ -1,7 +1,7 @@
 # Feature: Storyboard review, one frame at a time
 
 > **Module:** Story playback, [Storyboard studio](./storyboard-studio.md) step 4
-> **Status:** `ToDo`
+> **Status:** `InProgress`
 > **Priority:** `P1-high`
 > **MVP:** Yes
 
@@ -97,11 +97,11 @@ The page uses the full width of the window. Only on large screens is the width l
 | *Blocks* | The building blocks seen in this frame; *Show all* lists templates, recurring elements, drawings and icons |
 | *Update* | Only after an update, until *Got it* |
 
-The chosen tab stays when the frame changes.
+The chosen tab stays when the frame changes. Until P3 of the [plan](./plans/storyboard-review/master-plan.md) there is no selection yet: the *Notes* tab holds one note each for the frame, its scene and the story.
 
 ## User stories
 
-### US-SR-001: See the story and its frames large — `ToDo`
+### US-SR-001: See the story and its frames large — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|

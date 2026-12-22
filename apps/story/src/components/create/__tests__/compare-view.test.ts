@@ -47,7 +47,7 @@ afterEach(() => {
 
 async function show(versions: StoryboardVersion[] = [PARCEL_V1, V2, V3], initial = 'v2') {
   render(createElement(Harness, { versions, initial }));
-  await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' }, { timeout: 5000 });
+  await screen.findByRole('navigation', { name: 'Frames' }, { timeout: 5000 });
   return userEvent.setup();
 }
 const compareButton = () => screen.getByRole('button', { name: 'Compare' });
@@ -74,17 +74,19 @@ describe('Compare', () => {
     for (const row of rows) expect(within(row).getAllByRole('img')).toHaveLength(2);
   });
 
-  it('hides the board, its controls, notes and Update while comparing, and brings them back', async () => {
+  it('hides the band, frame, panel and Update while comparing, and brings them back', async () => {
     const user = await show();
     await user.click(compareButton());
     await comparedRows();
     expect(screen.queryByRole('button', { name: /^Update storyboard/ })).toBeNull();
-    for (const name of ['Sheet', 'Grid', 'Rough play', 'Update storyboard', 'Note']) expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Frames' })).toBeNull();
+    for (const name of ['Frame', 'Details']) expect(screen.queryByRole('region', { name })).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Notes of this update' })).toBeNull();
     await user.click(compareButton());
-    expect(await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).toBeTruthy();
+    expect(await screen.findByRole('navigation', { name: 'Frames' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
+    for (const name of ['Frame', 'Details']) expect(screen.getByRole('region', { name })).toBeTruthy();
     await openUpdate(user);
     expect(screen.getByRole('button', { name: 'Update storyboard' })).toBeTruthy();
     await openVersions(user);
@@ -113,7 +115,7 @@ describe('Compare', () => {
     await user.click(compareButton());
     await comparedRows();
     await pickVersion(user, 'v1');
-    expect(await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).toBeTruthy();
+    expect(await screen.findByRole('navigation', { name: 'Frames' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
     expect(compareButton().getAttribute('aria-pressed')).toBe('false');
   });

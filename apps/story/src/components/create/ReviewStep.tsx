@@ -3,17 +3,14 @@
 import { useState, type ReactNode } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { AnimatedDraftView } from './AnimatedDraftView';
-import { boardReview } from './board-review';
 import type { CreateOutcome } from './create-outcome';
-import { BoardControls } from './BoardControls';
 import { CompareView } from './CompareView';
 import { useLoadedBoard, type LoadedBoard } from './loaded-board';
 import type { ReviewActions } from './review-actions';
+import { ReviewBoard } from './ReviewBoard';
 import { ReviewTopBar } from './ReviewTopBar';
 import { RunProgress } from './RunProgress';
-import { StoryboardBoard } from './StoryboardBoard';
 import { compareCandidates, defaultCompareWith } from './storyboard-compare';
-import type { BoardLayout } from './ViewToggle';
 import { useStoryboardVersion, type VersionView } from './use-storyboard-version';
 
 export interface ReviewStepProps {
@@ -36,34 +33,14 @@ type Ready = Extract<VersionView, { status: 'ready' }>;
 
 const ANIMATED_LINE = 'Notes and updates are for storyboards. Make a new animated draft in step 3.';
 
-interface VersionProps {
-  view: Ready;
-  board: LoadedBoard | null;
-  layout: BoardLayout;
-  isPlaying: boolean;
-  onLayout: (layout: BoardLayout) => void;
-  onPlaying: (isPlaying: boolean) => void;
-  actions?: ReviewActions;
-}
-
-function Version({ view, board, layout, isPlaying, onLayout, onPlaying, actions }: VersionProps) {
+/** A version without a board: an animated draft in its player, or one without pictures. */
+function Version({ view, actions }: { view: Ready; actions?: ReviewActions }) {
   const { version, project } = view;
-  if (project !== null && version.mode === 'animated') {
-    return (
-      <div className="mx-auto max-w-5xl space-y-3">
-        <AnimatedDraftView project={project} versionId={version.id} />
-        {actions && <p className="text-sm text-slate-600">{ANIMATED_LINE}</p>}
-      </div>
-    );
-  }
-  if (board === null) return <p className="text-sm text-slate-600">This version has no pictures.</p>;
-  const review = actions ? boardReview(actions, version.id) : undefined;
+  if (project === null || version.mode !== 'animated') return <p className="text-sm text-slate-600">This version has no pictures.</p>;
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <BoardControls layout={layout} onLayout={onLayout} isPlaying={isPlaying} onPlaying={onPlaying} compare={null} />
-      </div>
-      <StoryboardBoard version={version} project={board.project} answer={board.answer} layout={layout} isPlaying={isPlaying} review={review} />
+    <div className="mx-auto max-w-5xl space-y-3">
+      <AnimatedDraftView project={project} versionId={version.id} />
+      {actions && <p className="text-sm text-slate-600">{ANIMATED_LINE}</p>}
     </div>
   );
 }
@@ -98,18 +75,11 @@ function VersionFailed({ message, retry }: { message: string; retry: () => void 
 export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions, head }: ReviewStepProps) {
   const view = useStoryboardVersion(storyboardId, versionId);
   const board = useLoadedBoard(view);
-  const [layout, setLayout] = useState<BoardLayout>('sheet');
-  const [isPlaying, setPlaying] = useState(false);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
   const compare = useCompare(versions, shown);
   const selectVersion = (id: string) => {
-    setPlaying(false);
     compare.choose(null);
     onView(id);
-  };
-  const toggleCompare = () => {
-    setPlaying(false);
-    compare.toggle();
   };
   const isComparing = board !== null && compare.compareWith !== null;
   return (
@@ -120,21 +90,24 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
         currentVersionId={currentVersionId}
         shown={shown}
         board={board}
-        compare={{ isOn: isComparing, canCompare: compare.canCompare, onToggle: toggleCompare }}
+        compare={{ isOn: isComparing, canCompare: compare.canCompare, onToggle: compare.toggle }}
         onView={selectVersion}
         actions={actions}
       />
       <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
-      <div className="relative min-h-0 flex-1 overflow-y-auto">
-        {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}
-        {view.status === 'failed' && <VersionFailed message={view.message} retry={view.retry} />}
-        {board !== null && compare.compareWith !== null && (
-          <CompareView storyboardId={storyboardId} versions={versions} currentVersionId={currentVersionId} shown={board} compareWith={compare.compareWith} onCompareWith={compare.choose} />
-        )}
-        {view.status === 'ready' && !isComparing && (
-          <Version view={view} board={board} layout={layout} isPlaying={isPlaying} onLayout={setLayout} onPlaying={setPlaying} actions={actions} />
-        )}
-      </div>
+      {board !== null && !isComparing ? (
+        // Mounted anew for another version: it starts at that version's first frame.
+        <ReviewBoard key={board.version.id} board={board} actions={actions} />
+      ) : (
+        <div className="relative min-h-0 flex-1 overflow-y-auto">
+          {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}
+          {view.status === 'failed' && <VersionFailed message={view.message} retry={view.retry} />}
+          {board !== null && compare.compareWith !== null && (
+            <CompareView storyboardId={storyboardId} versions={versions} currentVersionId={currentVersionId} shown={board} compareWith={compare.compareWith} onCompareWith={compare.choose} />
+          )}
+          {view.status === 'ready' && !isComparing && <Version view={view} actions={actions} />}
+        </div>
+      )}
     </>
   );
 }
