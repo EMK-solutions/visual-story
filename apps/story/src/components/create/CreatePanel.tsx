@@ -1,0 +1,84 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import type { StoryboardMode, StoryboardSettings } from '@/lib/storyboard-doc';
+import { CreateProgress } from './CreateProgress';
+import { CreateRunning } from './CreateRunning';
+import { EstimateNote } from './EstimateNote';
+import { OtherOptions } from './OtherOptions';
+import { plural } from './scene-list';
+import { lookNames } from './studio-steps';
+import type { CreateRun } from './use-create-run';
+import type { EstimatesState } from './use-estimates';
+
+export interface CreatePanelProps {
+  settings: StoryboardSettings;
+  sceneCount: number;
+  /** A storyboard exists: a run makes a new version beside it. */
+  hasStoryboard: boolean;
+  estimates: EstimatesState;
+  run: CreateRun;
+}
+
+/** Beside a page that scrolls the panel stays in sight, so the button is in reach; with the window's height it is as high as the scenes. */
+const SIDE = 'min-[56.25rem]:sticky min-[56.25rem]:top-3 min-[56.25rem]:max-h-[calc(100dvh-1.5rem)] min-[56.25rem]:w-80 min-[56.25rem]:self-start min-[56.25rem]:overflow-y-auto review-wide:h-full review-wide:max-h-none';
+const PANEL = `relative flex shrink-0 flex-col gap-3.5 rounded-lg border border-slate-300 bg-white px-5 py-[18px] outline-none focus-visible:ring-2 focus-visible:ring-slate-500 ${SIDE}`;
+const MAIN = 'min-h-[46px] shrink-0 rounded-md border border-slate-900 bg-slate-900 px-3 text-[15px] font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50';
+
+/** The pressed button goes away with the start of a run, and the run's title with its end: the focus goes on to the title, then to the result. Never to a button that costs money, and at the end never away from another place. */
+function useRunFocus(isRunning: boolean) {
+  const title = useRef<HTMLHeadingElement>(null);
+  const result = useRef<HTMLDivElement>(null);
+  const wasRunning = useRef(isRunning);
+  useEffect(() => {
+    if (wasRunning.current === isRunning) return;
+    wasRunning.current = isRunning;
+    if (isRunning) title.current?.focus();
+    // The title is gone by now, so its focus is on the body.
+    else if (document.activeElement === document.body) result.current?.focus();
+  }, [isRunning]);
+  return { title, result };
+}
+
+/** The right side of *Create*: one action with its time and cost, the look, and the animated draft under *Other options*; during a run its steps. */
+export function CreatePanel({ settings, sceneCount, hasStoryboard, estimates, run }: CreatePanelProps) {
+  const { state } = run;
+  const running = state.kind === 'saving' || state.kind === 'asking' ? state : null;
+  const panel = useRef<HTMLElement>(null);
+  const { title, result } = useRunFocus(running !== null);
+  const answer = estimates.status === 'ready' ? estimates.answer : null;
+  const problem = answer?.problem ?? null;
+  const isDisabled = estimates.status === 'loading' || problem !== null || sceneCount === 0;
+  const start = (mode: StoryboardMode) => void run.start(mode, answer?.estimates?.[mode].seconds?.one);
+  const hide = () => {
+    panel.current?.focus();
+    run.clear();
+  };
+
+  return (
+    <section ref={panel} tabIndex={-1} aria-label="Key frames" className={PANEL}>
+      {running !== null ? (
+        <CreateRunning state={running} titleRef={title} />
+      ) : (
+        <>
+          {problem === null ? null : (
+            <p role="note" className="text-sm text-amber-800">
+              {problem}
+            </p>
+          )}
+          <button type="button" disabled={isDisabled} onClick={() => start('key-frames')} className={MAIN}>
+            {sceneCount === 0 ? 'Create key frames' : `Create key frames for ${plural(sceneCount, 'scene')}`}
+          </button>
+          <EstimateNote estimates={estimates} mode="key-frames" />
+          {hasStoryboard ? <p className="text-sm text-slate-700">This makes a new version of the whole story. The version you have stays.</p> : null}
+          <CreateProgress state={state} estimateSeconds={null} onHide={hide} boxRef={result} />
+        </>
+      )}
+      <div className="border-t border-slate-200 pt-3 text-sm text-slate-900">
+        <p className="text-[13px] text-slate-600">Look</p>
+        <p>{lookNames(settings).join(', ')}</p>
+      </div>
+      {running === null ? <OtherOptions startsOpen={state.kind === 'failed' && state.mode === 'animated'} estimates={estimates} isDisabled={isDisabled} onAnimated={() => start('animated')} /> : null}
+    </section>
+  );
+}

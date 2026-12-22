@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Step 4 of the storyboard studio side by side, with the window's height. In any smaller window its parts stack and the page scrolls. */
+/* The steps of the storyboard studio with the window's height, Review's parts side by side. In any smaller window the parts stack and the page scrolls. */
 @custom-variant review-wide (@media (min-width: 64rem) and (min-height: 37.5rem));
 
 html,
@@ -70,7 +70,7 @@ main .review-picture .stage-frame {
 
 body:has(.review-page) {
   @variant review-wide {
-    /* The page has the window's height; only its parts scroll. */
+    /* Every step of the studio has the window's height; only its parts scroll. */
     display: flex;
     flex-direction: column;
     height: 100dvh;

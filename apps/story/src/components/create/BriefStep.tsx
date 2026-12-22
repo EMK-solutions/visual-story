@@ -1,14 +1,19 @@
 'use client';
 
-import { FONT_CATALOGUE } from '@visual-flow/story-core';
-import { FontPicker } from '@/components/FontPicker';
+import { useState } from 'react';
 import type { StoryboardSettings } from '@/lib/storyboard-doc';
-import { GoalFields } from './GoalFields';
-import { PacePicker } from './PacePicker';
+import { withDefaultLook } from './brief-look';
+import type { BriefSectionId } from './BriefSection';
+import { ColoursSection } from './ColoursSection';
+import { FontSection } from './FontSection';
+import { GoalSection } from './GoalSection';
+import { LookHeading } from './LookHeading';
+import { PaceSection } from './PaceSection';
 import { StudioAdvanced } from './StudioAdvanced';
-import { StylePicker } from './StylePicker';
-import { ThemePicker } from './ThemePicker';
+import { StyleSection } from './StyleSection';
+import { STEP_SCROLL } from './studio-steps';
 import { usePresetTexts } from './use-preset-texts';
+import type { SectionToggle } from './use-section-toggle';
 
 export type SettingsUpdate = (change: (settings: StoryboardSettings) => StoryboardSettings) => void;
 
@@ -17,38 +22,31 @@ export interface BriefStepProps {
   update: SettingsUpdate;
 }
 
-/** Step 1: goal, style, pace, colours, font, frame, advanced. */
+/** Step 1: the goal and the look. The page shows what is chosen; *Change* opens the options of one section at a time. */
 export function BriefStep({ settings, update }: BriefStepProps) {
   const presets = usePresetTexts();
+  const [open, setOpen] = useState<BriefSectionId | null>(null);
+  const toggle = (id: BriefSectionId): SectionToggle => ({ isOpen: open === id, onToggle: () => setOpen((current) => (current === id ? null : id)) });
+  // An open text editor would keep showing the dropped text, so the open section closes.
+  const resetLook = () => {
+    update(withDefaultLook);
+    setOpen(null);
+  };
+
   return (
-    <form aria-label="Brief and look" onSubmit={(event) => event.preventDefault()} className="flex flex-col gap-5">
-      <GoalFields goal={settings.goal} onChange={(goal) => update((current) => ({ ...current, goal }))} />
-      <StylePicker style={settings.style} presets={presets} onChange={(style) => update((current) => ({ ...current, style }))} />
-      <PacePicker pace={settings.pace} onChange={(pace) => update((current) => ({ ...current, pace }))} />
-      <ThemePicker value={settings.themeId} onChange={(themeId) => update((current) => ({ ...current, themeId }))} />
-      <fieldset className="text-xs">
-        <legend className="mb-1 text-sm font-semibold text-slate-900">Font</legend>
-        <FontPicker
-          own={FONT_CATALOGUE[settings.font]}
-          chosen={settings.font}
-          issues={[]}
-          label="Font"
-          withOwnOption={false}
-          footnote={null}
-          onChange={(id) => {
-            if (id !== null) update((current) => ({ ...current, font: id }));
-          }}
-        />
-      </fieldset>
-      <fieldset className="text-xs text-slate-700">
-        <legend className="mb-1 text-sm font-semibold text-slate-900">Frame</legend>
-        <label className="flex items-center gap-2">
-          <input type="radio" name="frame" checked disabled readOnly />
-          16:9
-        </label>
-        <p className="text-slate-500">Other shapes come later.</p>
-      </fieldset>
-      <StudioAdvanced settings={settings} update={update} presets={presets} />
-    </form>
+    <div className={STEP_SCROLL}>
+      <div className="mx-auto flex w-full max-w-[70rem] flex-col gap-3.5 px-1 pb-7">
+        <h1 className="sr-only">Brief</h1>
+        <GoalSection goal={settings.goal} onChange={(goal) => update((current) => ({ ...current, goal }))} {...toggle('goal')} />
+        <LookHeading settings={settings} onReset={resetLook} />
+        <ColoursSection themeId={settings.themeId} font={settings.font} onChange={(themeId) => update((current) => ({ ...current, themeId }))} {...toggle('colours')} />
+        <div className="flex flex-wrap gap-3.5">
+          <FontSection font={settings.font} onChange={(font) => update((current) => ({ ...current, font }))} {...toggle('font')} />
+          <StyleSection style={settings.style} themeId={settings.themeId} font={settings.font} presets={presets} onChange={(style) => update((current) => ({ ...current, style }))} {...toggle('style')} />
+          <PaceSection pace={settings.pace} presets={presets} onChange={(pace) => update((current) => ({ ...current, pace }))} {...toggle('pace')} />
+        </div>
+        <StudioAdvanced settings={settings} update={update} {...toggle('advanced')} />
+      </div>
+    </div>
   );
 }

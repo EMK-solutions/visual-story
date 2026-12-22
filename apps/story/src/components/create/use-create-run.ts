@@ -11,10 +11,11 @@ export interface FinishedAnswer extends RunAnswer {
   endedAt: number;
 }
 
+/** `estimateSeconds`: about how long one answer takes, as known when the run started; absent: not known. */
 export type CreateRunState =
   | { kind: 'idle' }
-  | { kind: 'saving'; mode: AgentMode }
-  | { kind: 'asking'; mode: AgentMode; startedAt: number; answers: readonly FinishedAnswer[] }
+  | { kind: 'saving'; mode: AgentMode; estimateSeconds?: number }
+  | { kind: 'asking'; mode: AgentMode; startedAt: number; answers: readonly FinishedAnswer[]; estimateSeconds?: number }
   | { kind: 'done'; mode: AgentMode; outcome: CreateOutcome }
   | { kind: 'failed'; mode: AgentMode; message: string; outcome: CreateOutcome | null };
 
@@ -30,7 +31,7 @@ export interface CreateRun {
   state: CreateRunState;
   /** How many versions this run kept so far; the estimates refresh on it. */
   kept: number;
-  start(mode: StoryboardMode): Promise<void>;
+  start(mode: StoryboardMode, estimateSeconds?: number): Promise<void>;
   /** *Update storyboard*: the notes of version `basedOn`, as `start` does (save first, refuse when not saved). */
   update(basedOn: string): Promise<void>;
   clear(): void;
@@ -68,13 +69,13 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
   );
 
   const run = useCallback(
-    async (mode: AgentMode, ask: (storyboardId: string, onAnswer: (answer: RunAnswer) => void) => Promise<CreateResponse>): Promise<void> => {
+    async (mode: AgentMode, ask: (storyboardId: string, onAnswer: (answer: RunAnswer) => void) => Promise<CreateResponse>, estimateSeconds?: number): Promise<void> => {
       if (stateRef.current.kind === 'saving' || stateRef.current.kind === 'asking') return;
       const { storyboardId, flush, hasUnsaved } = optionsRef.current;
-      set({ kind: 'saving', mode });
+      set({ kind: 'saving', mode, estimateSeconds });
       await flush();
       if (hasUnsaved()) return set({ kind: 'failed', mode, message: NOT_SAVED, outcome: null });
-      set({ kind: 'asking', mode, startedAt: Date.now(), answers: [] });
+      set({ kind: 'asking', mode, startedAt: Date.now(), answers: [], estimateSeconds });
       try {
         const response = await ask(storyboardId, addAnswer);
         const outcome = createOutcome(response);
@@ -90,7 +91,7 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
     [set, addAnswer],
   );
 
-  const start = useCallback((mode: StoryboardMode) => run(mode, (id, onAnswer) => createVersion(id, mode, onAnswer)), [run]);
+  const start = useCallback((mode: StoryboardMode, estimateSeconds?: number) => run(mode, (id, onAnswer) => createVersion(id, mode, onAnswer), estimateSeconds), [run]);
   const update = useCallback((basedOn: string) => run('update', (id, onAnswer) => updateVersion(id, basedOn, onAnswer)), [run]);
   const clear = useCallback(() => set({ kind: 'idle' }), [set]);
 

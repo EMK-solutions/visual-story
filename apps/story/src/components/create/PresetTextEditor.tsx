@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PART_TEXT_LIMIT } from '@/lib/guide-presets';
 
 export interface PresetTextEditorProps {
@@ -18,6 +18,7 @@ export interface PresetTextEditorProps {
 
 /** The editable instructions of a style or pace preset. Key it by preset id so a switch starts fresh. */
 export function PresetTextEditor({ label, presetTitle, presetText, ownText, loadError, onChange }: PresetTextEditorProps) {
+  const field = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState(ownText ?? presetText ?? '');
   const isWaiting = presetText === null && ownText === undefined;
 
@@ -36,6 +37,8 @@ export function PresetTextEditor({ label, presetTitle, presetText, ownText, load
     setHasEdited(true);
     setDraft(presetText ?? '');
     onChange(undefined);
+    // The button is disabled now and would lose the focus.
+    field.current?.focus();
   };
 
   return (
@@ -45,6 +48,7 @@ export function PresetTextEditor({ label, presetTitle, presetText, ownText, load
         <span className="text-slate-500">{`${shown.length} / ${PART_TEXT_LIMIT}`}</span>
       </div>
       <textarea
+        ref={field}
         aria-label={label}
         value={shown}
         rows={12}

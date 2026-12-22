@@ -1,6 +1,7 @@
-import { THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
+import { FONT_CATALOGUE, THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
-import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type VersionMode } from '@/lib/storyboard-doc';
+import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardSettings, type VersionMode } from '@/lib/storyboard-doc';
+import { presetHeading, titleOfPreset } from './preset-words';
 
 /** The steps of the Storyboard studio, the page's address and the grey line under each step. No React: tests read it. */
 
@@ -8,18 +9,19 @@ export type StudioStep = 1 | 2 | 3 | 4;
 export interface StudioStepInfo {
   step: StudioStep;
   title: string;
-  /** The title in the one-row stepper of step 4. */
-  short: string;
 }
 
 export const STUDIO_STEPS: readonly StudioStepInfo[] = [
-  { step: 1, title: 'Brief and look', short: 'Brief' },
-  { step: 2, title: 'Scenes and script', short: 'Scenes' },
-  { step: 3, title: 'Create', short: 'Create' },
-  { step: 4, title: 'Review', short: 'Review' },
+  { step: 1, title: 'Brief' },
+  { step: 2, title: 'Script' },
+  { step: 3, title: 'Create' },
+  { step: 4, title: 'Review' },
 ];
 
-/** The narrow column of the list, of steps 1 to 3 and of the loading and error messages. */
+/** The root of a step that scrolls as a whole. In a smaller window the page scrolls. `relative` keeps its hidden radios inside, else the window scrolls to them; the gutter keeps the page still when the scrollbar comes and goes. */
+export const STEP_SCROLL = 'relative review-wide:min-h-0 review-wide:flex-1 review-wide:overflow-y-auto review-wide:[scrollbar-gutter:stable_both-edges]';
+
+/** The narrow column of the list and of the loading and error messages. */
 export const NARROW_PAGE = 'mx-auto max-w-5xl p-6';
 
 export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update' };
@@ -27,6 +29,12 @@ export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'S
 /** Steps 1 to 3 are always open; step 4 once a version exists. */
 export function isStepOpen(step: StudioStep, doc: Pick<StoryboardDoc, 'versions'>): boolean {
   return step !== 4 || doc.versions.length > 0;
+}
+
+/** The way on from steps 1 and 2, in the top row; null: the step has its action on its page. */
+export function nextStep(step: StudioStep): { label: string; to: StudioStep } | null {
+  const next = step <= 2 ? STUDIO_STEPS.find((info) => info.step === step + 1) : undefined;
+  return next === undefined ? null : { label: `Next: ${next.title}`, to: next.step };
 }
 
 const first = (value: string | string[] | undefined): string | undefined => (Array.isArray(value) ? value[0] : value);
@@ -45,14 +53,18 @@ export function studioUrl(id: string | null, step: StudioStep): string {
   return id === null ? '/create' : `/create?id=${encodeURIComponent(id)}&step=${step}`;
 }
 
-const withCustom = (title: string, hasOwnText: boolean): string => (hasOwnText ? `${title} (custom)` : title);
-
-function briefMeta(settings: StoryboardDoc['settings']): string {
-  const style = STYLE_PRESETS.find((preset) => preset.id === settings.style.presetId)?.title ?? settings.style.presetId;
-  const pace = PACE_PRESETS.find((preset) => preset.id === settings.pace.presetId)?.title ?? settings.pace.presetId;
-  const theme = settings.themeId === THEME_CHOICE_MODEL ? "Model's colours" : THEME_PRESETS[settings.themeId as ThemePresetId].title;
-  return [withCustom(style, settings.style.text !== undefined), withCustom(pace, settings.pace.text !== undefined), theme].join(' · ');
+/** Style, pace, colours and font in words; own instructions as '(custom)', colours by the model as "Model's colours". */
+export function lookNames({ style, pace, themeId, font }: StoryboardSettings): string[] {
+  return [
+    presetHeading(titleOfPreset(STYLE_PRESETS, style.presetId), style.text),
+    presetHeading(titleOfPreset(PACE_PRESETS, pace.presetId), pace.text),
+    themeId === THEME_CHOICE_MODEL ? "Model's colours" : THEME_PRESETS[themeId as ThemePresetId].title,
+    FONT_CATALOGUE[font].label,
+  ];
 }
+
+/** The look without its font: the line is narrow. */
+const briefMeta = (settings: StoryboardSettings): string => lookNames(settings).slice(0, 3).join(' · ');
 
 function scenesMeta(scenes: StoryboardDoc['scenes']): string {
   if (scenes.length === 0) return 'No scenes yet';
@@ -73,6 +85,6 @@ function reviewMeta({ versions, currentVersionId }: Pick<StoryboardDoc, 'version
 export function stepMeta(step: StudioStep, doc: Pick<StoryboardDoc, 'settings' | 'scenes' | 'versions' | 'currentVersionId'>): string {
   if (step === 1) return briefMeta(doc.settings);
   if (step === 2) return scenesMeta(doc.scenes);
-  if (step === 3) return doc.scenes.some((scene) => scene.speech.trim() !== '') ? 'Storyboard or animated draft' : 'Add words first';
+  if (step === 3) return doc.scenes.some((scene) => scene.speech.trim() !== '') ? 'Key frames for your scenes' : 'Add words first';
   return reviewMeta(doc);
 }

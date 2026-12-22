@@ -80,18 +80,22 @@ export function aboutUsd(usd: number): string {
 
 const dollars = (usd: number): string => (usd < CENT ? 'under $0.01' : `$${usd.toFixed(2)}`);
 
-/** The lines under a create button. */
-export function estimateLines(estimate: ModeEstimate): string[] {
-  if (estimate.basis === 'not-measured') return [NOT_MEASURED];
+const capitalized = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+/** `short`: 'About 30 s, about $0.04'. `more`: what up to three answers take, and where the numbers come from; [] when not measured. */
+export function estimateWords(estimate: ModeEstimate): { short: string; more: string[] } {
+  if (estimate.basis === 'not-measured') return { short: NOT_MEASURED, more: [] };
   const { seconds, costUsd } = estimate;
   const time = seconds === null ? `time not measured for ${estimate.model.label}` : aboutSeconds(seconds.one);
   const cost = costUsd === null ? 'cost not known' : aboutUsd(costUsd.one);
   const most: string[] = [];
   if (seconds !== null) most.push(aboutSeconds(seconds.most).replace(/^about /, ''));
   if (costUsd !== null && costUsd.most > 0) most.push(dollars(costUsd.most));
-  return [
-    `${time} · ${cost}`,
-    ...(most.length > 0 ? [`up to ${most.join(' · ')} if the model must answer again`] : []),
-    ...(estimate.basisNote !== null ? [estimate.basisNote] : []),
-  ];
+  return {
+    short: capitalized(`${time}, ${cost}`),
+    more: [
+      ...(most.length > 0 ? [`Up to ${most.join(', ')} if the model must answer again.`] : []),
+      ...(estimate.basisNote !== null ? [estimate.basisNote] : []),
+    ],
+  };
 }

@@ -53,6 +53,13 @@ describe('composeL0Guide slots', () => {
     expect(text.indexOf('## The goal of this story')).toBeLessThan(text.indexOf('## From the author'));
     expect(composeL0Guide('{{AUTHOR}}## Checks', parts, undefined, { audience: '', takeaway: ' ', purpose: '' })).toBe('## Checks');
   });
+
+  it('writes the whole goal section word for word, the takeaway before the purpose', () => {
+    const goal = { audience: 'Board', purpose: 'A decision', takeaway: 'Payments first' };
+    expect(composeL0Guide('{{AUTHOR}}', parts, undefined, goal)).toBe(
+      "## The goal of this story\n\nThe author's goal. Every picture serves it: show what this audience needs in order to take this away.\n\n- Audience: Board\n- The one takeaway: Payments first\n- What it is for: A decision\n\n",
+    );
+  });
 });
 
 describe('readGuideParts', () => {

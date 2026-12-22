@@ -99,7 +99,7 @@ export function composeL0Guide(core: string, parts: GuideTexts, author?: string,
 
 const partFile = (slot: keyof typeof GUIDE_PARTS, name: string): Promise<string> => readFile(path.join(L0_DIR, 'parts', slot, `${name}.md`), 'utf8');
 
-/** The text of one part file, as the author sees it under *Customise*. */
+/** The text of one part file, as the author sees it under *Edit the style instructions*. */
 export function readPartText(slot: 'style' | 'pace', id: StylePresetId | PacePresetId): Promise<string> {
   return partFile(slot, id);
 }

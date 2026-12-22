@@ -131,6 +131,20 @@ describe('TopBarMenu', () => {
     window.removeEventListener('keydown', onKey);
   });
 
+  it('is called by its name, with the label as a sign only', async () => {
+    render(createElement(TopBarMenu, { label: '⋯', name: 'Move this scene', isNarrow: true, children: () => createElement('p', null, 'Inside') }));
+    const sign = screen.getByRole('button', { name: 'Move this scene' });
+    expect(sign.textContent).toBe('⋯');
+    await userEvent.setup().click(sign);
+    expect(screen.getByText('Inside')).toBeTruthy();
+  });
+
+  it('shows ▾ beside a label without a name', () => {
+    show();
+    expect(button().textContent).toBe('Version 1 of 1▾');
+    expect(button().hasAttribute('aria-label')).toBe(false);
+  });
+
   it('closes when the content asks, with the focus on the button', async () => {
     const user = show();
     await user.click(button());

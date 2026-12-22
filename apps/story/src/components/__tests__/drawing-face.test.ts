@@ -22,11 +22,25 @@ afterEach(cleanup);
 describe('DrawingFace', () => {
   it('draws the nodes with theme colours and gradient ids of its own', () => {
     const { container } = render(createElement(DrawingFace, { elementId: 'scene', content, palette: { primary: '#123456' } }));
-    expect(container.querySelector('linearGradient')?.id).toBe('scene--sky');
+    const gradientId = container.querySelector('linearGradient')?.id;
+    expect(gradientId).toMatch(/^scene-.+--sky$/);
     expect(container.querySelector('stop:last-child')?.getAttribute('stop-color')).toBe('#123456');
-    expect(container.querySelector('rect')?.getAttribute('fill')).toBe('url(#scene--sky)');
+    expect(container.querySelector('rect')?.getAttribute('fill')).toBe(`url(#${gradientId})`);
     expect(container.querySelector('path')?.getAttribute('stroke')).toMatch(/^#/);
     expect(container.querySelector('text')?.textContent).toBe('Dock');
+  });
+
+  it('gives the same drawing shown twice gradients of its own, each in its palette', () => {
+    const face = (primary: string) => createElement(DrawingFace, { key: primary, elementId: 'scene', content, palette: { primary } });
+    const { container } = render(createElement('div', null, face('#123456'), face('#654321')));
+    const pictures = [...container.querySelectorAll('svg')].map((svg) => ({
+      id: svg.querySelector('linearGradient')?.id,
+      colour: svg.querySelector('stop:last-child')?.getAttribute('stop-color'),
+      fill: svg.querySelector('rect')?.getAttribute('fill'),
+    }));
+    expect(pictures.map(({ colour }) => colour)).toEqual(['#123456', '#654321']);
+    expect(new Set(pictures.map(({ id }) => id)).size).toBe(2);
+    for (const { id, fill } of pictures) expect(fill).toBe(`url(#${id})`);
   });
 
   it('brings parts in one after another while it draws', () => {

@@ -25,3 +25,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-011 | 2026-12-20 | [Element templates, variants and text fit](./adr-011-templates-variants-text-fit.md) | Proposed |
 | ADR-012 | 2026-12-22 | [Notes on parts of a frame](./adr-012-notes-on-parts-of-a-frame.md) | Accepted |
 | ADR-013 | 2026-12-22 | [Updates answer with changes](./adr-013-updates-answer-with-changes.md) | Accepted |
+| ADR-014 | 2026-12-22 | [Key frames scene by scene](./adr-014-key-frames-scene-by-scene.md) | Proposed |

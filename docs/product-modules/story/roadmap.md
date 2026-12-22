@@ -204,14 +204,26 @@ Doc: [Storyboard studio](./storyboard-studio.md). Decision: [ADR-010](../../tech
 | P5 | Notes, approvals, update with fixed input, versions | `/create` |
 | P6 | Test round: storyboard against animated draft | [report](./test-plans/storyboard-studio-round1.md) (round 1, 2026-12-19: cost and time criteria failed, a storyboard 1.14 times an animated draft and 182 s median; updates 4 of 4 kept) |
 
+### Studio steps and scene by scene (SS)
+
+`InProgress`. Plan: [studio steps and creation scene by scene](./plans/studio-steps/master-plan.md) (product owner, 2026-12-22). Decision: [ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md) (Proposed). Two pull requests: the pages, then scene by scene.
+
+| Part | Delivers | Testable via | Status |
+|---|---|---|---|
+| P0 | Plan, ADR-014, product doc, this section | review | `Done` |
+| P1 | New sample pictures for Colours and Style (built; the product owner chose them) | engine tests, canvas | `Done` |
+| P2 to P4 | The top row of Review on all steps, the steps **Brief, Script, Create, Review**, new Brief, Script and Create pages (built) | `/create` | `Done` |
+| P5 to P6 | Key frames for ticked scenes with the rest kept, scene states, *Apply new look* | `/create` | `ToDo` |
+| P7 | Paid trial and close | report | `ToDo` |
+
 ### Storyboard studio, later
 
-All `ToDo` and not planned yet, except *Updates that send only what changed*, which is `Done`.
+All `ToDo` and not planned yet, except *Updates that send only what changed*, which is `Done`, and *Scenes during creation*, which is `InProgress`.
 
 | Topic | What it adds | Notes |
 |---|---|---|
 | **Animate approved scenes** | The author selects consecutive approved scenes and presses *Animate*: the model adds interim pictures, moves and timing, with the key frames and key visuals as fixed input | The next plan, after SB |
-| **Scenes during creation** | Today the whole storyboard is written up front. Later the author starts with a few scenes, then adds, edits, splits and reorders scenes while working; only the changed scene is drafted, against the fixed key visuals and its neighbours | Needs drafting per scene with fixed input (ADR-010) |
+| **Scenes during creation** | The author starts with a few scenes, then adds, edits and reorders scenes while working; only the ticked scenes are made, with the other key frames kept | `InProgress` in [Studio steps and scene by scene](#studio-steps-and-scene-by-scene-ss) ([ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md)). Splitting a scene is not in that plan |
 | **Scene breakdown by AI** | The author describes what to present ("an intro, then the three pillars, then the plan") and the AI proposes scenes, each with a title, what it shows and a first speech; the author edits the proposal in step 2 | Close to the brief → outline path of the Script lab (`generateOutline`) |
 | **Directions** | Two or three looks, one hero frame each, before the storyboard ([ADR-010](../../technical-architecture/adr-010-key-frames-first.md) option C) | When the look is the open question |
 | **Variants of a frame or scene** | Two or three alternatives to choose from instead of one update | |
@@ -227,6 +239,10 @@ All `ToDo` and not planned yet, except *Updates that send only what changed*, wh
 | **Update estimate** | The summary before an update shows time and cost from measured updates; round 1 measured 668 output tokens and 7.62 s per answer and segment (four updates, one per story) | Today the update has no estimate |
 | **A contrast check** | A still fault for text too dark on a dark panel (or too light on a light one); both `bad` judge verdicts of round 1 were near-black text on dark panels | Also check the tone key-frames assembly gives text on cards |
 | **Raise the animated estimate basis** | Refresh `ESTIMATE_BASIS.animated` (534 tokens, 7.15 s per answer and segment) from newer runs: round 1's drafts wrote 747 to 839 tokens, and two of three cost more than the estimate's "most" | |
+| **Descriptions in parts** | A scene as a list of parts, each with words and a description | Later than [SS](./plans/studio-steps/master-plan.md) |
+| **Default look** | A new storyboard takes its look from the user's settings or last use | Today every new storyboard has the same default look |
+| **Colour samples per style, and what each colour means** | Colour samples drawn for each style; an explanation of each colour that the author can expand | Later than [SS](./plans/studio-steps/master-plan.md), which adds two neutral colour samples |
+| **Italic text** | Italic words in stories | The stage has no italic font files |
 
 ## Frame areas
 

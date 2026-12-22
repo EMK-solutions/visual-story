@@ -173,7 +173,7 @@ describe('Update storyboard', () => {
     const user = await showPage();
     await startUpdate(user);
     await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 });
-    await user.click(screen.getByRole('button', { name: /Scenes/ }));
+    await user.click(screen.getByRole('button', { name: /^2 Script/ }));
     await user.click(screen.getByRole('button', { name: /Storyboard$|Review/ }));
     expect((await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 })).getAttribute('aria-selected')).toBe('true');
     await user.click(await screen.findByRole('button', { name: 'Got it' }));
@@ -249,7 +249,9 @@ describe('Update storyboard', () => {
     });
     render(createElement(StoryboardStudio, { initialId: DOC_ID, initialStep: 3 }));
     const user = userEvent.setup();
-    await user.click(within(await screen.findByRole('region', { name: 'Create storyboard' })).getByRole('button', { name: 'Create storyboard' }));
+    const button = await screen.findByRole<HTMLButtonElement>('button', { name: /^Create key frames for/ });
+    await waitFor(() => expect(button.disabled).toBe(false));
+    await user.click(button);
     expect(await screen.findByText('Version 2 of 2', undefined, { timeout: 5_000 })).toBeTruthy();
     await screen.findByRole('tab', { name: 'Notes' }, { timeout: 5_000 });
     expect(screen.queryByRole('tab', { name: 'Update' })).toBeNull();

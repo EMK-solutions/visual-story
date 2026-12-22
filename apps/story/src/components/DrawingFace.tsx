@@ -1,4 +1,4 @@
-import { createElement, type ReactNode } from 'react';
+import { createElement, useId, type ReactNode } from 'react';
 import {
   DEFAULT_BACKGROUND,
   drawingReveal,
@@ -15,17 +15,19 @@ import {
 /**
  * A picture the model drew itself (ADR-007). Every node is made with `createElement` from
  * the checked tree, never from markup. Colours `tone:<role>` take the theme's colour, and
- * gradient ids get the element's id in front, so two drawings never share one.
+ * gradient ids get the element's id and an id of this picture in front, so two drawings never share one,
+ * not even the same drawing shown twice on a page in two themes.
  * `stage` is the colour of the stage, what `tone:stage` is; `tone:light` and `tone:dark` are the theme's near-white and near-black.
  * `draw` (0 to 1) brings the top-level parts in one after another: lines draw, fills fade in.
  */
 export function DrawingFace({ elementId, content, palette, stage = DEFAULT_BACKGROUND, draw = 1 }: { elementId: string; content: DrawingContent; palette?: Partial<Record<ToneRole, string>>; stage?: string; draw?: number }) {
+  const pictureId = `${elementId}-${useId()}`;
   const colour = (value: string | undefined): string | undefined => {
     if (value === undefined) return undefined;
     const tone = toneOfColour(value);
     if (tone) return drawingToneColour(tone, palette, stage);
     const link = gradientLink(value);
-    return link ? `url(#${scopedGradientId(elementId, link)})` : value;
+    return link ? `url(#${scopedGradientId(pictureId, link)})` : value;
   };
   const reveal = drawingReveal(content.parts.length, draw);
   return (
@@ -34,7 +36,7 @@ export function DrawingFace({ elementId, content, palette, stage = DEFAULT_BACKG
         <defs>
           {content.gradients.map((gradient) => {
             const stops = gradient.stops.map((stop, index) => <stop key={index} offset={stop.offset} stopColor={colour(stop.color)} stopOpacity={stop.opacity ?? 1} />);
-            const id = scopedGradientId(elementId, gradient.id);
+            const id = scopedGradientId(pictureId, gradient.id);
             return gradient.kind === 'radial' ? (
               <radialGradient key={gradient.id} id={id}>
                 {stops}
