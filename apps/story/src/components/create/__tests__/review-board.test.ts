@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addNote } from '@/lib/storyboard-notes';
-import { band, click, clock, current, expectFrame, frameNote, Harness, key, pass, STOPS, stubPage, tile, title } from './board-host';
+import { band, BOARD, click, clock, current, expectFrame, frameNote, Harness, key, pass, STOPS, stubPage, tile, title } from './board-host';
 import { elementRef } from './steps-parts';
 
 /** `wholeText` of every stage drawn, in order. */
@@ -42,6 +42,14 @@ afterEach(() => {
 });
 
 describe('ReviewBoard', () => {
+  it('shows nothing for a version without key frames, and the page once there are some', () => {
+    cleanup();
+    const { rerender } = render(createElement(Harness, { board: { ...BOARD, view: { ...BOARD.view, scenes: [] } } }));
+    expect(screen.queryByRole('navigation', { name: 'Frames' })).toBeNull();
+    rerender(createElement(Harness, { board: BOARD }));
+    expectFrame('1.1');
+  });
+
   it('opens with the player on the first frame, on the Notes tab, without building blocks', () => {
     expectFrame('1.1');
     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();

@@ -61,6 +61,17 @@ describe('FrameBand', () => {
     expect(screen.getAllByRole('button', { current: true })).toEqual([place]);
   });
 
+  it('unfolds the scene of the frame shown when a place closes, and gives that frame the focus', async () => {
+    const entries: BandEntry[] = [...ENTRIES, { kind: 'place', place: { sceneId: 'scene-x', title: 'Risks', first: 'Two risks remain.' } }];
+    const { rerender } = render(band('p2', 'one', { entries, placeId: 'scene-x' }));
+    await userEvent.setup().click(fold(1));
+    expect(tiles()).toHaveLength(2);
+    (document.activeElement as HTMLElement).blur();
+    rerender(band('p2', 'one', { entries }));
+    expect(tiles()).toHaveLength(4);
+    expect(document.activeElement).toBe(button(`${second}, 2 notes`));
+  });
+
   it('lists the scenes with their tiles, named with their states, one of them current', () => {
     render(band('p2'));
     expect(within(screen.getByRole('region', { name: 'Scene 1 · In the warehouse' })).getAllByRole('listitem')).toHaveLength(2);

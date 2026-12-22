@@ -9,7 +9,7 @@ import { StoryboardStudio } from '../StoryboardStudio';
 import type { StudioStep } from '../studio-steps';
 import { DOC_ID, jsonResponse, type FakeCall, type FakeRoute } from './fake-api';
 import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1 } from './parcel-versions';
-import { openVersions, startUpdate, tickAll } from './review-page';
+import { openUpdate, openVersions, startUpdate, tickAll } from './review-page';
 import { AGENT, GET, LATER, PUT, app, withNotes } from './update-host';
 
 /** *Apply new look* in Create and in Review's version menu. */
@@ -163,6 +163,21 @@ describe('Apply new look', () => {
     release();
     await screen.findByText('New look applied.');
     expect(calls(api.calls, LOOK)).toHaveLength(1);
+  });
+
+  it('lets no update start meanwhile, and says why', async () => {
+    let release: () => void = () => undefined;
+    const doc = docIn('daylight');
+    const { api, user } = show(4, doc, { [LOOK]: () => new Promise<Response>((resolve) => (release = () => resolve(applied(doc)))) });
+    await openVersions(user);
+    await pressOffer(user);
+    await waitFor(() => expect(calls(api.calls, LOOK)).toHaveLength(1));
+    await openUpdate(user);
+    expect(screen.getByText('A new look is being applied. Wait until it is done.')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Start update' }).disabled).toBe(true);
+    release();
+    await screen.findByRole('button', { name: /^Version 2 of 2/ });
+    expect(screen.queryByText('A new look is being applied. Wait until it is done.')).toBeNull();
   });
 
   it("shows the route's sentence, and the button can be pressed again", async () => {

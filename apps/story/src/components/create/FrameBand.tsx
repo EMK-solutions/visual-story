@@ -82,16 +82,27 @@ function useFocusAfterAll(list: RefObject<HTMLElement | null>, layout: ReviewLay
   }, [list, layout, placeId]);
 }
 
-/** The folded scenes. All start unfolded; the scene of a new frame unfolds, and that of the frame shown when *All* closes. */
-function useFoldedScenes(view: StoryboardView, frameId: string | null, layout: ReviewLayout) {
-  const [fold, setFold] = useState<{ frameId: string | null; layout: ReviewLayout; folded: ReadonlySet<string> }>({ frameId, layout, folded: new Set() });
-  if (fold.frameId !== frameId || fold.layout !== layout) {
-    const isOpened = fold.frameId !== frameId || layout === 'one';
+interface Shown {
+  frameId: string | null;
+  layout: ReviewLayout;
+  placeId: string | null;
+}
+
+/** Whether a frame came into sight between the two: a new one, or the same one after *All* or a place. */
+const isFrameBack = (before: Shown, now: Shown): boolean =>
+  before.frameId !== now.frameId || (before.layout !== now.layout && now.layout === 'one') || (before.placeId !== null && now.placeId === null);
+
+/** The folded scenes. All start unfolded; the scene of a new frame unfolds, and that of the frame shown when *All* or a place closes. */
+function useFoldedScenes(view: StoryboardView, now: Shown) {
+  const { frameId, layout, placeId } = now;
+  const [fold, setFold] = useState<Shown & { folded: ReadonlySet<string> }>({ ...now, folded: new Set() });
+  if (fold.frameId !== frameId || fold.layout !== layout || fold.placeId !== placeId) {
+    const isOpened = isFrameBack(fold, now);
     const shown = view.scenes.find((scene) => scene.frames.some((frame) => frame.snapshotId === frameId));
-    setFold({ frameId, layout, folded: isOpened ? new Set([...fold.folded].filter((id) => id !== shown?.sceneId)) : fold.folded });
+    setFold({ ...now, folded: isOpened ? new Set([...fold.folded].filter((id) => id !== shown?.sceneId)) : fold.folded });
   }
   const toggle = (sceneId: string) =>
-    setFold((now) => ({ ...now, folded: now.folded.has(sceneId) ? new Set([...now.folded].filter((id) => id !== sceneId)) : new Set([...now.folded, sceneId]) }));
+    setFold((old) => ({ ...old, folded: old.folded.has(sceneId) ? new Set([...old.folded].filter((id) => id !== sceneId)) : new Set([...old.folded, sceneId]) }));
   return { folded: fold.folded, toggle };
 }
 
@@ -118,7 +129,7 @@ function useSceneMenu() {
 export const FrameBand = memo(function FrameBand(props: FrameBandProps) {
   const { project, view, entries, states, frameId, placeId, selectedSceneId, layout, onLayout, onOpen, onPlace, onScene, isLocked = false, onApproveScene, makeAgain } = props;
   const list = useRef<HTMLDivElement>(null);
-  const { folded, toggle } = useFoldedScenes(view, frameId, layout);
+  const { folded, toggle } = useFoldedScenes(view, { frameId, layout, placeId });
   // The stills are drawn after the large frame.
   const stills = useDeferredValue<Project | null>(project, null);
   useCurrentInView(list, frameId, placeId);

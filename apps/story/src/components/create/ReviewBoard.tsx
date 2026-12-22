@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo } from 'react';
-import { sceneStats } from '@/lib/storyboard-scenes';
+import { firstSpokenLine } from '@/lib/storyboard-scenes';
 import { AllFrames } from './AllFrames';
 import { boardReview, type BoardReview } from './board-review';
 import { FrameBand } from './FrameBand';
@@ -158,7 +158,7 @@ function useMakeAgain(script: ReviewScript | undefined) {
   return useCallback(
     (sceneId: string | null) => {
       const scene = script?.scenes.find(({ id }) => id === sceneId);
-      return script && scene && sceneStats(scene).words > 0 ? () => script.onCreate([scene.id]) : undefined;
+      return script && scene && firstSpokenLine(scene) !== '' ? () => script.onCreate([scene.id]) : undefined;
     },
     [script],
   );
@@ -220,11 +220,11 @@ export function ReviewBoard(props: ReviewBoardProps) {
   const { project, view, version } = board;
   const { playback, layout: boardLayout, entries, place: scenePlace, states, shown, picks, approveScene, ...open } = useBoard(props);
   const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged, tab, setTab } = boardLayout;
+  const makeAgain = useMakeAgain(script);
   if (!shown) return null;
   const { review, selection } = open;
   // The band and the panel get single values: `playback` is new on every tick.
   const frameId = shown.frame.snapshotId;
-  const makeAgain = useMakeAgain(script);
   const { place } = scenePlace;
   // No selection shows while the story plays, nor under *All* or a place.
   const isSceneShown = place === null && selection.selection.target.kind === 'scene' && playback.status === 'still' && layout === 'one';

@@ -11,10 +11,12 @@ export interface UpdateMenuProps {
   board: LoadedBoard;
   versions: readonly StoryboardVersion[];
   actions: ReviewActions;
+  /** A new look is being made: no update starts. */
+  isApplyingLook?: boolean;
 }
 
 /** "Update storyboard · 2 notes": always opens, so that the reason why an update cannot run can be read. */
-export function UpdateMenu({ board, versions, actions }: UpdateMenuProps) {
+export function UpdateMenu({ board, versions, actions, isApplyingLook = false }: UpdateMenuProps) {
   const { version, sheet } = board;
   const count = updateRequestOf(actions.notes, actions.approvals, version.id, sheet).request.notes.length;
   return (
@@ -24,6 +26,7 @@ export function UpdateMenu({ board, versions, actions }: UpdateMenuProps) {
           board={board}
           versions={versions}
           actions={actions}
+          isApplyingLook={isApplyingLook}
           onStart={() => {
             close();
             void actions.run.update(version.id);

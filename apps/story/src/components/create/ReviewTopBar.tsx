@@ -35,6 +35,8 @@ export interface ReviewTopBarProps {
   actions?: ReviewActions;
   /** *Apply new look* of the version shown, for its menu. */
   newLook?: ReactNode;
+  /** A new look is being made: no update starts. */
+  isApplyingLook?: boolean;
   /** To Create with the scenes that need key frames; absent: none does. */
   toCreate?: ScenesToCreate;
   /** Opens the *Update* tab of a version; absent: no such button. */
@@ -43,15 +45,20 @@ export interface ReviewTopBarProps {
 
 const BUTTON = 'rounded-md border border-slate-300 px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50';
 
+interface RunOrUpdateProps extends Pick<ReviewTopBarProps, 'board' | 'versions' | 'isApplyingLook'> {
+  actions: ReviewActions;
+  isComparing: boolean;
+}
+
 /** The run while it saves or asks, also during *Compare* and while a version loads; else *Update storyboard*. */
-function RunOrUpdate({ board, versions, actions, isComparing }: { board: LoadedBoard | null; versions: readonly StoryboardVersion[]; actions: ReviewActions; isComparing: boolean }) {
+function RunOrUpdate({ board, versions, actions, isApplyingLook, isComparing }: RunOrUpdateProps) {
   const { state } = actions.run;
   if (state.kind === 'saving' || state.kind === 'asking') return <RunStatus state={state} />;
-  return board !== null && !isComparing ? <UpdateMenu board={board} versions={versions} actions={actions} /> : null;
+  return board !== null && !isComparing ? <UpdateMenu board={board} versions={versions} actions={actions} isApplyingLook={isApplyingLook} /> : null;
 }
 
 /** The one row on top of step 4: the studio's head, then the version menu, *Compare* and *Update storyboard*. */
-export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, newLook, toCreate, onShowUpdate }: ReviewTopBarProps) {
+export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, newLook, isApplyingLook, toCreate, onShowUpdate }: ReviewTopBarProps) {
   const canCreate = board !== null && !compare.isOn && !(actions && isRunning(actions.run));
   return (
     <StudioTopBar head={head}>
@@ -68,7 +75,7 @@ export function ReviewTopBar({ head, versions, currentVersionId, shown, board, c
           {toCreate.count === 1 ? '1 scene needs key frames' : `${toCreate.count} scenes need key frames`}
         </button>
       )}
-      {actions && <RunOrUpdate board={board} versions={versions} actions={actions} isComparing={compare.isOn} />}
+      {actions && <RunOrUpdate board={board} versions={versions} actions={actions} isApplyingLook={isApplyingLook} isComparing={compare.isOn} />}
     </StudioTopBar>
   );
 }
