@@ -36,6 +36,19 @@ export interface EstimateAnswer {
   estimates: Record<StoryboardMode, ModeEstimate> | null;
 }
 
+/** What key frames for chosen scenes would about cost and take (SS P5). */
+export interface ScenesEstimate {
+  /** Why it cannot run (a refusal of the run, or a provider without key); null: it can. */
+  problem: string | null;
+  /** Speech segments to make; 0 when `estimate` is null. */
+  segments: number;
+  /** Null when the run was refused. */
+  estimate: ModeEstimate | null;
+}
+
+/** Above this many segments the page advises fewer scenes: one answer holds 16,000 tokens. */
+export const ADVISED_SEGMENTS = 20;
+
 const spanSchema = z.strictObject({ one: z.number(), most: z.number() });
 
 const modeEstimateSchema = z.strictObject({
@@ -51,6 +64,12 @@ export const estimateAnswerSchema: z.ZodType<EstimateAnswer> = z.strictObject({
   problem: z.string().nullable(),
   segments: z.number().int().min(0),
   estimates: z.strictObject({ 'key-frames': modeEstimateSchema, animated: modeEstimateSchema }).nullable(),
+});
+
+export const scenesEstimateSchema: z.ZodType<ScenesEstimate> = z.strictObject({
+  problem: z.string().nullable(),
+  segments: z.number().int().min(0),
+  estimate: modeEstimateSchema.nullable(),
 });
 
 const NOT_MEASURED = 'Time and cost not measured yet: the first run shows them.';

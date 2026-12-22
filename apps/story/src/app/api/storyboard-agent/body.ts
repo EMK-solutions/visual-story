@@ -1,11 +1,10 @@
 import { z } from 'zod';
 import { FONT_IDS } from '@visual-flow/story-core';
-import { guideSettingsField, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
+import { guideSettingsField, sceneIdsField, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
 import { modelField } from '@/lib/server/agent-model';
 import { MAX_ROUNDS } from '@/lib/server/agent-rounds';
 import { AGENT_RUNS, RUN_LIMITS } from '@/lib/server/storyboard-run';
 import { AGENT_MODES, STORYBOARD_ID, VERSION_ID } from '@/lib/storyboard-doc';
-import { SCENE_ID, SCENE_LIMITS } from '@/lib/version-record';
 
 /** The body of a request to the storyboard agent, and what its schema cannot say. */
 
@@ -16,12 +15,7 @@ export const body = z.strictObject({
   /** Always with mode `update`: the version whose notes are carried out. Always with `sceneIds`: the version shown, null when there is none. */
   basedOn: z.string().regex(VERSION_ID).nullable().optional(),
   /** Only with mode `key-frames` and a storyboard: the scenes to make; those with key frames in `basedOn` are kept. */
-  sceneIds: z
-    .array(z.string().regex(SCENE_ID))
-    .min(1)
-    .max(SCENE_LIMITS.scenes)
-    .refine((ids) => new Set(ids).size === ids.length, 'A scene is named once')
-    .optional(),
+  sceneIds: sceneIdsField.optional(),
   segments: z.array(z.string().trim().min(1).max(RUN_LIMITS.segmentChars)).min(1).max(RUN_LIMITS.segments).optional(),
   scenes: scenesField,
   style: z.string().trim().min(1).max(400).optional(),

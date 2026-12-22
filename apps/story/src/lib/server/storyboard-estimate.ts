@@ -1,9 +1,12 @@
-import type { ModeEstimate, EstimateAnswer, Span } from '@/lib/storyboard-estimate';
+import { noRoomForMarks } from '@/lib/carried-marks';
+import type { ModeEstimate, EstimateAnswer, ScenesEstimate, Span } from '@/lib/storyboard-estimate';
 import { STORYBOARD_MODES, type StoryboardDoc, type StoryboardMode, type StoryboardVersion } from '@/lib/storyboard-doc';
+import type { VersionKept, VersionScene } from '@/lib/version-record';
 import { MAX_ROUNDS } from './agent-rounds';
 import { resolveChoice, type ModelChoice } from './models';
 import { CATALOG, defaultModel, priceOf } from './models/catalog';
-import { runFromDoc, storyboardPrompt } from './storyboard-run';
+import { runFromDoc, runSettings, storyboardPrompt, versionsFullError, type StoryboardRun } from './storyboard-run';
+import { keptOf, planScenes, scenesMessages } from './storyboard-scenes-run';
 
 /**
  * The numbers under the studio's create buttons (SB P4.1), by three sources in this order: this storyboard's own
@@ -55,12 +58,21 @@ export interface EstimateInput {
   mode: StoryboardMode;
   doc: Pick<StoryboardDoc, 'versions'>;
   segments: number;
-  /** `system.length + user.length` of this mode's prompt. */
+  /** The characters of all messages of the first request. */
   promptChars: number;
   choice: ModelChoice;
 }
 
-const VERSION_MODE: Readonly<Record<StoryboardMode, StoryboardVersion['mode']>> = { 'key-frames': 'storyboard', animated: 'animated' };
+/** The versions a mode's numbers can come from. An update and a new look say nothing about new key frames. */
+const VERSION_MODES_OF: Readonly<Record<StoryboardMode, readonly StoryboardVersion['mode'][]>> = { 'key-frames': ['storyboard', 'scenes'], animated: ['animated'] };
+
+/** The segments of the scenes that were not kept. */
+const segmentsToMake = (scenes: readonly VersionScene[], kept: VersionKept): number =>
+  scenes.reduce((sum, { first, last, answerSceneId }) => (kept.scenes.includes(answerSceneId) ? sum : sum + last - first + 1), 0);
+
+/** The segments a version's run made: all of its script, or those of the scenes it did not keep. */
+const segmentsMade = ({ input, kept, scenes }: StoryboardVersion): number =>
+  kept === undefined || scenes === undefined ? input.script.segments.length : segmentsToMake(scenes, kept);
 
 const roundCost = (usd: number): number => Math.round(usd * CENTS_FACTOR) / CENTS_FACTOR;
 const plural = (count: number): string => `${count} segment${count === 1 ? '' : 's'}`;
@@ -71,22 +83,21 @@ function span(one: number | null, most: number | null, round: (value: number) =>
   return one === null || most === null ? null : { one: round(one), most: round(most) };
 }
 
-/** The latest version of the mode that a model made with this model, with segments in its script. */
+/** The latest version of the mode that a model made with this model, with segments it made. */
 function lastVersion(input: EstimateInput): StoryboardVersion | null {
-  const wanted = VERSION_MODE[input.mode];
   const matches = input.doc.versions.filter(
     (version) =>
-      version.mode === wanted &&
+      VERSION_MODES_OF[input.mode].includes(version.mode) &&
       version.input.made === 'model' &&
       version.input.model?.provider === input.choice.provider &&
       version.input.model.id === input.choice.model &&
-      version.input.script.segments.length > 0,
+      segmentsMade(version) > 0,
   );
   return matches.at(-1) ?? null;
 }
 
 function fromVersion(input: EstimateInput, version: StoryboardVersion, base: Pick<ModeEstimate, 'mode' | 'model'>): ModeEstimate {
-  const then = version.input.script.segments.length;
+  const then = segmentsMade(version);
   const answers = Math.max(1, version.input.run?.attempts ?? 1);
   const scale = input.segments / then / answers;
   const isLocal = input.choice.provider === 'ollama';
@@ -140,14 +151,20 @@ export function estimateMode(input: EstimateInput, bases: Readonly<Record<Storyb
 
 type Env = Record<string, string | undefined>;
 
+/** The model that would answer, and why it cannot; without a key the numbers are still told. */
+function modelOf({ model }: Pick<StoryboardRun, 'model'>, env: Env): { choice: ModelChoice; problem: string | null } {
+  const resolved = resolveChoice(model, env);
+  if (resolved !== null) return { choice: resolved, problem: null };
+  const provider = model?.provider ?? 'openai';
+  return { choice: { provider, model: model?.model ?? defaultModel(provider, env) }, problem: `${CATALOG[provider].label} has no key. Add it to apps/story/.env.local and restart the app.` };
+}
+
 /** Both modes for a stored document: `runFromDoc`, the model, the prompts. Throws when a guide cannot be loaded. */
 export async function estimateStoryboard(doc: StoryboardDoc, env: Env = process.env): Promise<EstimateAnswer> {
   const made = runFromDoc(doc, 'key-frames');
   if (!made.ok) return { problem: made.error, segments: 0, estimates: null };
   const { run } = made;
-  const resolved = resolveChoice(run.model, env);
-  const choice: ModelChoice = resolved ?? { provider: run.model?.provider ?? 'openai', model: run.model?.model ?? defaultModel(run.model?.provider ?? 'openai', env) };
-  const problem = resolved === null ? `${CATALOG[choice.provider].label} has no key. Add it to apps/story/.env.local and restart the app.` : null;
+  const { choice, problem } = modelOf(run, env);
   const segments = run.segments.length;
   const entries = await Promise.all(
     STORYBOARD_MODES.map(async (mode) => {
@@ -156,4 +173,35 @@ export async function estimateStoryboard(doc: StoryboardDoc, env: Env = process.
     }),
   );
   return { problem, segments, estimates: Object.fromEntries(entries) as Record<StoryboardMode, ModeEstimate> };
+}
+
+type StoredBase = Parameters<typeof planScenes>[4];
+
+/**
+ * Key frames for the ticked scenes on `base` (null: a first run), as the run itself plans them: what it refuses is the
+ * problem. Counts the kept storyboard, which is sent along. Throws when the guide cannot be loaded.
+ */
+export async function estimateScenes(doc: StoryboardDoc, sceneIds: readonly string[], base: StoredBase, env: Env = process.env): Promise<ScenesEstimate> {
+  const refused = (problem: string): ScenesEstimate => ({ problem, segments: 0, estimate: null });
+  const full = versionsFullError(doc);
+  if (full !== null) return refused(full);
+  const made = runSettings(doc);
+  if (!made.ok) return refused(made.error);
+  const planned = planScenes(doc, made.settings, sceneIds, base?.version.id ?? null, base);
+  if (!planned.ok) return refused(planned.error);
+  const { choice, problem } = modelOf(made.settings, env);
+  const answer = (segments: number, texts: readonly string[]): ScenesEstimate => {
+    const promptChars = texts.reduce((sum, text) => sum + text.length, 0);
+    return { problem, segments, estimate: estimateMode({ mode: 'key-frames', doc, segments, promptChars, choice }) };
+  };
+  if (planned.kind === 'create') {
+    const { system, user } = await storyboardPrompt(planned.run);
+    return answer(planned.run.segments.length, [system, user]);
+  }
+  const { plan } = planned;
+  const kept = keptOf(plan.sceneRun);
+  const noRoom = noRoomForMarks(doc, plan.basedOn, kept);
+  if (noRoom !== null) return refused(noRoom);
+  const messages = scenesMessages(plan, await storyboardPrompt(plan.run));
+  return answer(segmentsToMake(plan.scenes, kept), messages.map(({ content }) => content));
 }
