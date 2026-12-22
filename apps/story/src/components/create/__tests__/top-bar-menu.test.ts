@@ -48,6 +48,27 @@ describe('TopBarMenu', () => {
     expect(document.activeElement).toBe(button());
   });
 
+  it('closes on Esc wherever the focus is, and leaves a focus elsewhere', async () => {
+    const user = show();
+    const outside = document.body.appendChild(document.createElement('button'));
+    await user.click(button());
+    outside.focus();
+    expect(fireEvent.keyDown(outside, { key: 'Escape' })).toBe(false);
+    expect(content()).toBeNull();
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
+  });
+
+  it('stays open on an Esc that something else handled', async () => {
+    const user = show();
+    await user.click(button());
+    const field = document.body.appendChild(document.createElement('textarea'));
+    field.addEventListener('keydown', (event) => event.preventDefault());
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(content()).not.toBeNull();
+    field.remove();
+  });
+
   it('leaves Esc alone while closed', () => {
     show();
     expect(fireEvent.keyDown(button(), { key: 'Escape' })).toBe(true);

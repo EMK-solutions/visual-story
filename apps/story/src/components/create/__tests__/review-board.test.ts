@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Project } from '@visual-flow/story-core';
+import type { FramePartRef, Project } from '@visual-flow/story-core';
 import type { StoryboardNote } from '@/lib/storyboard-doc';
 import { withNote } from '@/lib/storyboard-notes';
 import type { LoadedBoard } from '../loaded-board';
@@ -10,7 +10,9 @@ import { ReviewBoard } from '../ReviewBoard';
 import type { ReviewActions } from '../review-actions';
 import { reviewStops } from '../review-time';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
+import { TopBarMenu } from '../TopBarMenu';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, updateVersion } from './parcel-versions';
+import { areaRef, elementRef, partOf, STEPS_ANSWER, STEPS_PROJECT, STEPS_SHEET, stepsParts } from './steps-parts';
 
 /** `wholeText` of every stage drawn, in order. */
 const drawn = vi.hoisted(() => ({ whole: [] as boolean[] }));
@@ -29,11 +31,13 @@ const PROJECT = PARCEL_PROJECT as Project;
 const SHEET = sheetOfVersion(PROJECT, PARCEL_ANSWER);
 /** An update version, so that there are notes of a last update to leave out. */
 const BOARD: LoadedBoard = { version: updateVersion(), project: PROJECT, answer: PARCEL_ANSWER, sheet: SHEET, view: storyboardView(PROJECT, SHEET) };
+/** Its second frame, `k2`, has an area with cards that hold texts. */
+const STEPS_BOARD: LoadedBoard = { version: updateVersion(), project: STEPS_PROJECT, answer: STEPS_ANSWER, sheet: STEPS_SHEET, view: storyboardView(STEPS_PROJECT, STEPS_SHEET) };
 const STOPS = reviewStops(PROJECT);
 const [p1, p2, p3] = STOPS;
 const NOTES = withNote([], 'v2', { scope: 'frame', target: 'p2' }, 'Bigger parcel', new Date('2026-12-19T10:00:00.000Z'));
 
-function Harness() {
+function Harness({ board = BOARD, isViewOnly = false }: { board?: LoadedBoard; isViewOnly?: boolean }) {
   const [notes] = useState<StoryboardNote[]>(NOTES);
   const [actions] = useState<ReviewActions>(() => ({
     notes,
@@ -44,7 +48,12 @@ function Harness() {
     run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
   }));
-  return createElement(ReviewBoard, { board: BOARD, actions });
+  return createElement(
+    'div',
+    null,
+    createElement(TopBarMenu, { label: 'Versions', children: () => 'All versions' }),
+    createElement(ReviewBoard, { board, actions: isViewOnly ? undefined : actions }),
+  );
 }
 
 beforeEach(() => {
@@ -197,5 +206,100 @@ describe('ReviewBoard', () => {
     expect(title().startsWith('1.2 ')).toBe(true);
     expect(drawn.whole.length).toBeGreaterThan(5);
     expect(drawn.whole.filter(Boolean)).toEqual([]);
+  });
+});
+
+describe('ReviewBoard selection', () => {
+  const PICTURE = { width: 1000, height: 562.5 };
+  const LABEL = elementRef('brief--label');
+  const layer = () => screen.queryByRole('group', { name: /^Parts of frame / });
+  const pressed = () => within(layer() as HTMLElement).queryAllByRole('button', { pressed: true }).map((one) => one.dataset.part);
+  /** Clicks the picture of `k2` in the middle of a part. */
+  const clickPart = (ref: FramePartRef) => {
+    const { box } = partOf(stepsParts('k2'), ref);
+    fireEvent.click(layer() as HTMLElement, { clientX: (box.x + box.width / 2) * PICTURE.width, clientY: (box.y + box.height / 2) * PICTURE.height });
+  };
+
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, PICTURE.width, PICTURE.height));
+    cleanup();
+    render(createElement(Harness, { board: STEPS_BOARD }));
+    fireEvent.click(tile('1.2'));
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows the notes when a part is selected, from another tab', () => {
+    fireEvent.click(screen.getByRole('tab', { name: 'Script' }));
+    clickPart(LABEL);
+    expect(pressed()).toEqual(['element:brief']);
+    expect(screen.getByRole('tab', { name: 'Notes' }).getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('plays on Space after a click on the picture, and keeps the selection when it rests on the same frame', () => {
+    clickPart(LABEL);
+    key(document.activeElement ?? document.body, ' ');
+    expect(layer()).toBeNull();
+    click('Pause');
+    expect(pressed()).toEqual(['element:brief']);
+  });
+
+  it('has no parts to select while a move ends and in All', () => {
+    click('Previous frame');
+    click('Play');
+    const [first, second] = reviewStops(STEPS_PROJECT);
+    pass(((first?.endSeconds ?? 0) + (second?.startSeconds ?? 0)) / 2 - (first?.stillSeconds ?? 0));
+    click('Pause');
+    expect(title().startsWith('1.2 ')).toBe(true);
+    expect(layer()).toBeNull();
+    pass(5);
+    expect(layer()).not.toBeNull();
+    click('All');
+    expect(layer()).toBeNull();
+  });
+
+  it('ends the selection on another frame', () => {
+    clickPart(LABEL);
+    key(window, 'ArrowRight');
+    key(window, 'ArrowLeft');
+    expect(title().startsWith('1.2 ')).toBe(true);
+    expect(pressed()).toEqual([]);
+  });
+
+  it('takes Esc for a menu, then for each level of the selection, then for Enlarge', () => {
+    click(/Enlarge/);
+    clickPart(LABEL);
+    clickPart(LABEL);
+    expect(pressed()).toEqual(['element:brief--label']);
+    // One that a field took for itself does nothing more.
+    const field = screen.getByRole('textbox', { name: /^Note on frame / });
+    const take = (event: Event) => event.preventDefault();
+    field.addEventListener('keydown', take);
+    key(field, 'Escape');
+    field.removeEventListener('keydown', take);
+    expect(pressed()).toEqual(['element:brief--label']);
+    const menu = document.querySelector<HTMLButtonElement>('button[aria-expanded="false"]');
+    if (menu) fireEvent.click(menu);
+    expect(screen.getByText('All versions')).toBeTruthy();
+    key(document.body, 'Escape');
+    expect(screen.queryByText('All versions')).toBeNull();
+    expect(pressed()).toEqual(['element:brief--label']);
+    for (const next of [elementRef('brief'), areaRef('rail')]) {
+      key(document.body, 'Escape');
+      expect(pressed()).toEqual([`${next.kind}:${next.id}`]);
+    }
+    key(document.body, 'Escape');
+    expect(pressed()).toEqual([]);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    key(document.body, 'Escape');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('selects nothing in a view without actions', () => {
+    cleanup();
+    render(createElement(Harness, { board: STEPS_BOARD, isViewOnly: true }));
+    expect(title()).not.toBe('');
+    expect(layer()).toBeNull();
   });
 });

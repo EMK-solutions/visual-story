@@ -12,7 +12,7 @@ export interface TopBarMenuProps {
 const PLAIN = 'border-slate-300 text-slate-700 hover:bg-slate-50';
 const PRIMARY = 'border-slate-900 bg-slate-900 font-medium text-white hover:bg-slate-700';
 
-/** A button of the top bar that opens a box under it. Closes on the button, on *Esc* inside and on a click outside. */
+/** A button of the top bar that opens a box under it. Closes on the button, on *Esc* and on a click outside. */
 export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuProps) {
   const [isOpen, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -23,22 +23,28 @@ export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuPro
     const closeOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
     };
+    // On the document, before the page's keys on the window: wherever the focus is, an open menu closes first.
+    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      setOpen(false);
+      // A focus that is elsewhere on the page stays there.
+      if (document.activeElement === document.body || root.current?.contains(document.activeElement)) button.current?.focus();
+    };
     document.addEventListener('pointerdown', closeOutside);
-    return () => document.removeEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
   }, [isOpen]);
   const close = () => {
     setOpen(false);
     button.current?.focus();
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!isOpen) return;
-    if (event.key !== 'Escape') {
-      // The page's keys (arrows, Page Up and Down, Space) act on the box, not on the frame behind it.
-      event.stopPropagation();
-      return;
-    }
-    event.preventDefault();
-    close();
+    // The page's keys (arrows, Page Up and Down, Space) act on the box, not on the frame behind it.
+    if (isOpen && event.key !== 'Escape') event.stopPropagation();
   };
   return (
     <div ref={root} className="relative" onKeyDown={onKeyDown}>

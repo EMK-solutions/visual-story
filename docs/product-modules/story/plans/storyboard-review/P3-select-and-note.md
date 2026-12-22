@@ -1,6 +1,6 @@
 # P3 — Select and write notes
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in progress
 
 ## Context
 
@@ -184,7 +184,7 @@ Component tests follow `tests/review-notes.test.ts` (jsdom, `createElement`, `Re
 
 ## Steps
 
-### [ ] P3.1 Select parts of a still frame
+### [x] P3.1 Select parts of a still frame
 
 - Files:
   - `create/selection.ts`, `create/use-selection.ts` (create): as in *Design*

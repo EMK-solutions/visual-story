@@ -6,13 +6,14 @@ import { boardReview } from './board-review';
 import { FrameBand } from './FrameBand';
 import { boardStates } from './frame-states';
 import type { LoadedBoard } from './loaded-board';
+import { OneFrame } from './OneFrame';
 import type { ReviewActions } from './review-actions';
 import type { ReviewLayout, ReviewPlace, ReviewTab } from './review-view';
-import { ReviewFrame } from './ReviewFrame';
-import { ReviewPanel } from './ReviewPanel';
-import type { StoryboardView } from './storyboard-view';
+import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
+import { useFrameParts } from './use-frame-parts';
 import { useReviewKeys } from './use-review-keys';
 import { useReviewPlayback, type ReviewPlayback } from './use-review-playback';
+import { useSelection } from './use-selection';
 
 export interface ReviewBoardProps {
   board: LoadedBoard;
@@ -29,14 +30,19 @@ const COLUMNS: Readonly<Record<ReviewLayout, string>> = {
   all: 'review-wide:grid-cols-[11rem_minmax(0,1fr)]',
 };
 
+interface ShownFrame {
+  scene: SceneView;
+  frame: FrameView;
+}
+
 /** The frame the player is on (else the first) and its scene. */
-function shownFrame(view: StoryboardView, frameId: string | null) {
+function shownFrame(view: StoryboardView, frameId: string | null): ShownFrame | undefined {
   const all = view.scenes.flatMap((scene) => scene.frames.map((frame) => ({ scene, frame })));
   return all.find(({ frame }) => frame.snapshotId === frameId) ?? all[0];
 }
 
-/** *One frame* or *All*, *Enlarge* and the keys that go with them. */
-function useBoardLayout({ pick, step, toggle, frameId }: ReviewPlayback) {
+/** *One frame* or *All*, and *Enlarge*. */
+function useBoardLayout({ pick, frameId }: ReviewPlayback) {
   const [layout, setLayout] = useState<ReviewLayout>('one');
   const [isEnlarged, setEnlarged] = useState(false);
   const openFrame = useCallback(
@@ -54,13 +60,23 @@ function useBoardLayout({ pick, step, toggle, frameId }: ReviewPlayback) {
     },
     [pick, frameId],
   );
-  const onEscape = () => {
-    if (!isEnlarged) return false;
-    setEnlarged(false);
-    return true;
-  };
-  useReviewKeys({ onStep: step, onToggle: toggle, onEscape }, layout === 'one');
   return { layout, chooseLayout, openFrame, isEnlarged, setEnlarged };
+}
+
+/** What is selected on the frame shown, and the keys of the page: *Esc* goes out of the selection first, then out of *Enlarge*. */
+function useBoardSelection(board: LoadedBoard, shown: ShownFrame | undefined, playback: ReviewPlayback, layout: ReturnType<typeof useBoardLayout>, onSelect: () => void) {
+  const { openFrame, isEnlarged, setEnlarged } = layout;
+  const partsOf = useFrameParts(board.project, board.sheet);
+  const place = { frameId: shown?.frame.snapshotId ?? '', sceneId: shown?.scene.sceneId ?? '' };
+  const parts = partsOf(place.frameId);
+  const selection = useSelection({ place, parts, isStill: playback.status === 'still', openFrame, onSelect });
+  const onEscape = () => {
+    if (selection.goOut()) return true;
+    if (isEnlarged) setEnlarged(false);
+    return isEnlarged;
+  };
+  useReviewKeys({ onStep: playback.step, onToggle: playback.toggle, onEscape }, layout.layout === 'one');
+  return { parts, selection };
 }
 
 /**
@@ -70,12 +86,15 @@ function useBoardLayout({ pick, step, toggle, frameId }: ReviewPlayback) {
 export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps) {
   const { project, view, version } = board;
   const playback = useReviewPlayback(project, start?.frameId);
-  const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged } = useBoardLayout(playback);
+  const boardLayout = useBoardLayout(playback);
+  const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged } = boardLayout;
   const [tab, setTab] = useState<ReviewTab>(start?.tab ?? 'notes');
   const review = useMemo(() => (actions ? boardReview(actions, version.id) : undefined), [actions, version.id]);
   const states = useMemo(() => boardStates(view, review), [view, review]);
   const frames = useMemo(() => view.scenes.flatMap((scene) => scene.frames), [view]);
   const shown = shownFrame(view, playback.frameId);
+  const showNotes = useCallback(() => setTab('notes'), []);
+  const { parts, selection } = useBoardSelection(board, shown, playback, boardLayout, showNotes);
   const shownId = shown?.frame.snapshotId ?? null;
   useEffect(() => {
     if (shownId !== null) onPlace?.(version.id, { frameId: shownId, tab });
@@ -89,21 +108,22 @@ export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps
       {layout === 'all' ? (
         <AllFrames project={project} view={view} states={states} frameId={frameId} onOpen={openFrame} />
       ) : (
-        <>
-          <ReviewFrame project={project} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={setEnlarged} />
-          <ReviewPanel
-            project={project}
-            view={view}
-            scene={shown.scene}
-            frame={shown.frame}
-            review={review}
-            status={playback.status}
-            tab={tab}
-            onTab={setTab}
-            onOpen={openFrame}
-            onPlayMove={playback.playMove}
-          />
-        </>
+        <OneFrame
+          project={project}
+          view={view}
+          frames={frames}
+          scene={shown.scene}
+          frame={shown.frame}
+          parts={parts}
+          selection={selection}
+          review={review}
+          playback={playback}
+          isEnlarged={isEnlarged}
+          onEnlarge={setEnlarged}
+          tab={tab}
+          onTab={setTab}
+          onOpen={openFrame}
+        />
       )}
     </div>
   );
