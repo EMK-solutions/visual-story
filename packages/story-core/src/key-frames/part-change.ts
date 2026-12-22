@@ -1,5 +1,6 @@
 import { isCentreIn, isPlaceholderId } from '../areas/checks';
-import { isDividerId } from '../areas/drawn';
+import { isDividerId, VIEW_OWNER } from '../areas/drawn';
+import type { SnapshotArea } from '../areas/types';
 import type { Element, ElementState } from '../types';
 import { insideOf, resolveWorldStates } from '../nesting';
 import { BOX_TOLERANCE, STATE_TOLERANCE, elementsAlike, matchedElementId, type CompareOptions, type KeyFramesSide } from './compare';
@@ -42,6 +43,18 @@ const areaOfBackdrop = (id: string): string => id.slice(0, id.lastIndexOf('--are
 /** The area whose grid an engine-drawn divider is a line of. */
 const areaOfDivider = (id: string): string => id.slice(0, id.lastIndexOf('--divider-'));
 
+/** The level-1 areas a divider of the view's grid runs between: the nearest on each side, along its length. */
+function areasBeside(divider: ElementState, areas: readonly SnapshotArea[]): string[] {
+  const middle = divider.x + divider.width / 2;
+  const along = areas.filter(({ level, box }) => level === 1 && Math.min(box.y + box.height, divider.y + divider.height) - Math.max(box.y, divider.y) > BOX_TOLERANCE);
+  const gaps = along.map(({ name, box }) => ({ name, left: middle - (box.x + box.width), right: box.x - middle }));
+  return (['left', 'right'] as const).flatMap((side) => {
+    const onSide = gaps.filter((gap) => gap[side] >= -BOX_TOLERANCE);
+    const nearest = Math.min(...onSide.map((gap) => gap[side]));
+    return onSide.filter((gap) => gap[side] - nearest <= BOX_TOLERANCE).map(({ name }) => name);
+  });
+}
+
 const worldOf = ({ project }: KeyFramesSide, frameId: string): Record<string, ElementState> =>
   resolveWorldStates(project.story.elements, project.story.snapshots.find(({ id }) => id === frameId)?.states ?? {});
 
@@ -60,7 +73,7 @@ function elementIdsOf(side: KeyFramesSide, frameId: string, part: FramePartRef):
     const { id, content } = element;
     const state = world[id];
     if (content.kind === 'connector') return held.has(content.fromId) || held.has(content.toId);
-    if (isDividerId(id)) return names.includes(areaOfDivider(id));
+    if (isDividerId(id)) return names.includes(areaOfDivider(id)) || (areaOfDivider(id) === VIEW_OWNER && state !== undefined && areasBeside(state, areas).some((name) => names.includes(name)));
     if (isPlaceholderId(id) || content.kind === 'path') return box !== undefined && state !== undefined && isCentreIn(state, box);
     return isBackdrop(element) && names.includes(areaOfBackdrop(id));
   });
@@ -72,7 +85,9 @@ function sameStrength(before: KeyFramesSide, after: KeyFramesSide, frameId: stri
   const [was, is] = [worldOf(before, frameId), worldOf(after, frameId)];
   return ids.every((id) => {
     const a = was[id]?.opacity ?? 0;
-    const b = is[matchedElementId(before, after, frameId, id) ?? id]?.opacity ?? 0;
+    // Never by its old id: after renumbering that can be another backdrop's.
+    const nowId = matchedElementId(before, after, frameId, id);
+    const b = nowId === null ? 0 : (is[nowId]?.opacity ?? 0);
     return Math.max(a, b) <= SEEN_OPACITY || Math.abs(a - b) <= STATE_TOLERANCE;
   });
 }

@@ -117,8 +117,8 @@ Lines added at the end of *How to carry out the notes*, each only when a note ne
 1. The part is in the tree of the frame after: an area by name, an element by `matchedElementId` (the engine may have renumbered a text).
 2. Its box in the view is the same within `BOX_TOLERANCE` design pixels (shares × `designWidth` / `designHeight`). This also sees a camera that moved and a card that grew with the text in it.
 3. For an area: the areas inside it have the same names and boxes.
-4. Its elements are the same by the rules of `frameDifferences`: `elementsAlike` on the ids of both sides. The ids of an element part: itself and `insideOf`, seen or not. The ids of an area part, for the area and the areas inside it: `ids` with everything inside them, their backdrops (`isBackdropId` with the area's name before `--area`), the dividers of their grids (`isDividerId` with the area's name before `--divider-`), placeholders and paths whose centre is in the area, and connectors whose `fromId` or `toId` is among those ids.
-5. Those elements show as strongly as before: the same world opacity (`resolveWorldStates`) within `STATE_TOLERANCE`. A text in a card that was dimmed keeps its own state when the card is no longer dimmed.
+4. Its elements are the same by the rules of `frameDifferences`: `elementsAlike` on the ids of both sides. The ids of an element part: itself and `insideOf`, seen or not. The ids of an area part, for the area and the areas inside it: `ids` with everything inside them, their backdrops (`isBackdropId` with the area's name before `--area`), the dividers of their grids (`isDividerId` with the area's name before `--divider-`; a line of the view's own grid, `view--divider-<n>`, counts for the nearest level-1 areas on its two sides), placeholders and paths whose centre is in the area, and connectors whose `fromId` or `toId` is among those ids.
+5. Those elements show as strongly as before: the same world opacity (`resolveWorldStates`) within `STATE_TOLERANCE`. An element without a match after has opacity 0 there; its old id is never used, it can belong to another backdrop. A text in a card that was dimmed keeps its own state when the card is no longer dimmed.
 
 An element laid over the part, or a neighbour that moved, leaves the part the same. *Check* then says so, which is true and no fault (ADR-012, decision 5).
 
@@ -293,3 +293,11 @@ Fixed in the commit `fix(story): findings of the parts-and-notes review (SR P1.f
 4. **Nit, not fixed, left for a separate change.** A heading that goes from a numbered id (`heading--text-2`) back to its first id never gets *Check*, because `matchKey` in `compare.ts` matches the first wording only by id. The same older cause makes `fixedFrameFaults` refuse a fixed frame there, which costs a paid resend.
 5. **Nit, fixed.** A template used inside a template was named by an id the model did not write (`element "brief--tag" (a copy of …)`); it is now `part "tag" of element "brief"`. Still open: a part inside that inner copy reads `part "word" of element "brief--tag" (template "badge")`.
 6. **Nit, fixed.** The status line of this file.
+
+### Round 2 (81327871)
+
+Fixed in the commit `fix(story): Check of an area whose backdrop is renumbered (SR P1.fix2)`.
+
+- **B1, blocking, fixed.** The opacity check of round 1 looked up a backdrop that had no match by its old id. After renumbering that id belongs to another backdrop, so an unchanged area counted as changed and its note got no *Check* (planning-board v1, area `done`, p2 to p11). No match is now opacity 0.
+- **N1, nit, fixed.** A divider of the view's own grid belonged to no area. It now counts for the level-1 areas on its two sides.
+- **N2, nit, not fixed, left with finding 4.** Two numbered children of one card with the same words and look share one match key (`matchKey` in `compare.ts`), so such a part is not the same even against itself. Only a *Check* is missing; the cause is older than this plan.

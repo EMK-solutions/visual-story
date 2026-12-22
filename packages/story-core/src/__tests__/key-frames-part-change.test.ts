@@ -167,6 +167,35 @@ describe('partIsSame', () => {
     expect(partIsSame(after, before, 'k2', area('main'))).toBe(false);
   });
 
+  it('sees a divider between two areas of the view that went, in both, and not in the one above', () => {
+    const grid = (divider: boolean): KeyFramesSide =>
+      sideOf(blocks, withFrame(blocks.answer, 'k2', () => ({
+        areas: { template: ['header header header', 'planned progress done'], rows: ['auto', '1fr'], ...(divider ? { divider: true } : {}) },
+        contents: { header: { ids: ['heading'] }, planned: { ids: ['brief'] }, progress: { ids: ['pen'] }, done: { ids: ['call'] } },
+      })));
+    const drop = (side: KeyFramesSide, id: string): KeyFramesSide => ({
+      ...side,
+      project: { ...side.project, story: { ...side.project.story, snapshots: side.project.story.snapshots.map((one) => ({ ...one, states: Object.fromEntries(Object.entries(one.states).filter(([key]) => key !== id)) })) } },
+    });
+    const parts = ['planned', 'progress', 'done', 'header'].map(area);
+    const before = grid(true);
+    expect(before.project.story.snapshots.find(({ id }) => id === 'k2')?.states).toHaveProperty('view--divider-1');
+    expect(parts.map((part) => partIsSame(before, grid(false), 'k2', part))).toEqual([false, false, false, true]);
+    expect(parts.map((part) => partIsSame(before, drop(before, 'view--divider-1'), 'k2', part))).toEqual([false, false, true, true]);
+  });
+
+  it('keeps an area the same when its backdrop gets another number', () => {
+    const shown = (first: number): KeyFramesSide => {
+      const show = (strength: number): (() => Json) => () => ({ areas: { template: 'header-main', show: { main: { fill: 'primary', strength } } } });
+      return sideOf(parcel, withFrame(withFrame(parcel.answer, 'p1', show(first)), 'p2', show(0.3)));
+    };
+    const [before, after] = [shown(0.1), shown(0.3)];
+    const backdropIn = (side: KeyFramesSide): string[] => Object.keys(side.project.story.snapshots.find(({ id }) => id === 'p2')?.states ?? {}).filter((id) => id.startsWith('main--area'));
+    expect([backdropIn(before), backdropIn(after)]).toEqual([['main--area-2'], ['main--area']]);
+    expect(partIsSame(before, after, 'p2', area('main'))).toBe(true);
+    expect(partIsSame(after, before, 'p2', area('main'))).toBe(true);
+  });
+
   it('sees placeholders that went, in their area only', () => {
     const slots = (placeholders: boolean): KeyFramesSide =>
       sideOf(blocks, withFrame(blocks.answer, 'k2', () => ({ areas: { template: 'header-main' }, contents: { header: { ids: ['heading'] }, main: { arrange: 'slots', ids: ['brief', 'call'], count: 5, placeholders } } })));
