@@ -1,6 +1,7 @@
 import { FONT_CATALOGUE, THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
 import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardSettings, type StoryboardVersion, type VersionMode } from '@/lib/storyboard-doc';
+import type { VersionLook } from '@/lib/version-look';
 import { presetHeading, titleOfPreset } from './preset-words';
 
 /** The steps of the Storyboard studio, the page's address and the grey line under each step. No React: tests read it. */
@@ -60,12 +61,20 @@ export function studioUrl(id: string | null, step: StudioStep): string {
   return id === null ? '/create' : `/create?id=${encodeURIComponent(id)}&step=${step}`;
 }
 
+/** The title of a preset of colours; null: the model chose them. */
+const coloursTitle = (theme: ThemePresetId | null): string => (theme === null ? "Model's colours" : THEME_PRESETS[theme].title);
+
+/** 'Midnight, Inter'; "Model's colours, Lora". */
+export function lookWords({ theme, font }: VersionLook): string {
+  return `${coloursTitle(theme)}, ${FONT_CATALOGUE[font].label}`;
+}
+
 /** Style, pace, colours and font in words; own instructions as '(custom)', colours by the model as "Model's colours". */
 export function lookNames({ style, pace, themeId, font }: StoryboardSettings): string[] {
   return [
     presetHeading(titleOfPreset(STYLE_PRESETS, style.presetId), style.text),
     presetHeading(titleOfPreset(PACE_PRESETS, pace.presetId), pace.text),
-    themeId === THEME_CHOICE_MODEL ? "Model's colours" : THEME_PRESETS[themeId as ThemePresetId].title,
+    coloursTitle(themeId === THEME_CHOICE_MODEL ? null : themeId),
     FONT_CATALOGUE[font].label,
   ];
 }

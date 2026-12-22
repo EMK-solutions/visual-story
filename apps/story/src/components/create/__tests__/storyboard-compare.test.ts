@@ -1,8 +1,8 @@
-import { KEY_FRAMES_FIXTURES, assembleKeyFrames, type FrameDifference, type KeyFramesComparison, type Project } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, assembleKeyFrames, withFont, withThemePreset, type FrameDifference, type KeyFramesComparison, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { compareCandidates, compareSummary, compareVersions, defaultCompareWith, differenceText, type CompareSide } from '../storyboard-compare';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion } from './parcel-versions';
 
 type Json = Record<string, unknown>;
 const { parcel } = KEY_FRAMES_FIXTURES;
@@ -62,6 +62,62 @@ describe('compareVersions', () => {
     expect(gone).toMatchObject({ frameId: 'p4', right: null, lines: ['Gone'] });
     expect(gone?.left?.label).toBe('2.2');
     expect(comparison.summary).toBe('1 of 3 key frames changed · 1 gone');
+  });
+});
+
+describe('compareVersions: a scene added between two', () => {
+  const WITH_HALL: CompareSide = { version: scenesVersion(), project: SCENES_PROJECT as Project, answer: SCENES_ANSWER };
+  const comparison = compareVersions(V1, WITH_HALL);
+
+  it('keeps the frames of the other scenes the same: the numbers of their segments are no other words', () => {
+    expect(comparison.rows.map((row) => [row.label, row.frameId, row.change])).toEqual([
+      ['1.1', 'p1', 'same'],
+      ['1.2', 'p2', 'same'],
+      ['2.1', 'h1', 'new'],
+      ['2.2', 'h2', 'new'],
+      ['3.1', 'p3', 'changed'],
+      ['3.2', 'p4', 'same'],
+    ]);
+    expect(comparison.summary).toBe('1 of 4 key frames changed · 2 new · 1 new scene');
+  });
+
+  it('says that only the move into the frame after it changed, and which number a frame had', () => {
+    const lines = Object.fromEntries(comparison.rows.map((row) => [row.frameId, row.lines]));
+    expect(lines).toEqual({ p1: [], p2: [], h1: [], h2: [], p3: ['Was 2.1', 'The move into it changed'], p4: ['Was 2.2'] });
+  });
+
+  it('keeps the segment ids in what it shows', () => {
+    expect(comparison.rows.find((row) => row.frameId === 'p4')?.right?.segments.map(({ number }) => number)).toEqual([6]);
+  });
+
+  it('still says when a frame covers other words', () => {
+    const project = structuredClone(SCENES_PROJECT) as Project;
+    const spoken = project.speech.segments.find(({ id }) => id === 's6');
+    if (spoken === undefined) throw new Error('No sixth segment');
+    spoken.text = 'Other words.';
+    const row = compareVersions(V1, { ...WITH_HALL, project }).rows.find(({ frameId }) => frameId === 'p4');
+    expect(row).toMatchObject({ change: 'changed', lines: ['Was 2.2', 'Covers other words'] });
+  });
+});
+
+describe('compareVersions: a new look', () => {
+  const guideIn = (preset: string) => ({ ...PARCEL_V1.input, guide: { core: 'c', version: 'g', params: [{ name: 'theme', preset }], notes: [] } });
+  const looked = (id: string, preset: 'midnight' | 'daylight', font: 'inter' | 'lora'): CompareSide => ({
+    ...V1,
+    version: versionOf(id, 'look', { basedOn: 'v1', input: guideIn(preset) }),
+    project: withThemePreset(withFont(PARCEL_PROJECT as Project, font), preset),
+  });
+
+  it('names the colours and the font before and now, with no frame changed', () => {
+    const comparison = compareVersions(looked('v2', 'midnight', 'inter'), looked('v3', 'daylight', 'lora'));
+    expect(comparison.lookLine).toBe('Colours and font: Midnight, Inter → Daylight, Lora');
+    expect(comparison.summary).toBe('No key frame changed');
+    expect(comparison.rows.every(({ change }) => change === 'same')).toBe(true);
+  });
+
+  it("names the model's colours, and says nothing of the same look", () => {
+    expect(compareVersions(V1, looked('v2', 'daylight', 'inter')).lookLine).toBe("Colours and font: Model's colours, Inter → Daylight, Inter");
+    expect(compareVersions(V1, V2).lookLine).toBeNull();
   });
 });
 
@@ -128,6 +184,12 @@ describe('compareSummary', () => {
   it('counts the changed frames of those both sides have, then the new and gone ones', () => {
     expect(compareSummary(of('same', 'changed', 'new', 'new', 'gone'))).toBe('1 of 2 key frames changed · 2 new · 1 gone');
     expect(compareSummary(of('same', 'new'))).toBe('0 of 1 key frames changed · 1 new');
+  });
+
+  it('counts the scenes after the frames, each word in its number', () => {
+    expect(compareSummary(of('same', 'new', 'gone'), { added: 1, madeAgain: 1, gone: 1 })).toBe('0 of 1 key frames changed · 1 new · 1 gone · 1 new scene · 1 scene made again · 1 scene gone');
+    expect(compareSummary(of('changed'), { added: 2, madeAgain: 3, gone: 4 })).toBe('1 of 1 key frames changed · 2 new scenes · 3 scenes made again · 4 scenes gone');
+    expect(compareSummary(of('same'), { added: 0, madeAgain: 1, gone: 0 })).toBe('No key frame changed · 1 scene made again');
   });
 
   it('says so when nothing changed', () => {

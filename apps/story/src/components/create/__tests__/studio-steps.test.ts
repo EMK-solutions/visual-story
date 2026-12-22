@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
 import { DOC_ID, storedDoc } from './fake-api';
-import { STUDIO_STEPS, isStepOpen, lookNames, nextStep, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
+import { STUDIO_STEPS, isStepOpen, lookNames, lookWords, nextStep, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
 
 const ID = DOC_ID;
 const scene = (speech: string) => ({ id: 'scene-1', title: '', shows: '', speech });
@@ -57,6 +57,13 @@ describe('lookNames', () => {
 
   it('says that the model chooses the colours', () => {
     expect(lookNames({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'model' })[2]).toBe("Model's colours");
+  });
+});
+
+describe('lookWords', () => {
+  it('names the colours and the font of a version', () => {
+    expect(lookWords({ theme: 'midnight', font: 'inter' })).toBe('Midnight, Inter');
+    expect(lookWords({ theme: null, font: 'lora' })).toBe("Model's colours, Lora");
   });
 });
 

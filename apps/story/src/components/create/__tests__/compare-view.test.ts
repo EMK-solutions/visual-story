@@ -8,16 +8,20 @@ import { ReviewStep } from '../ReviewStep';
 import type { ReviewActions } from '../review-actions';
 import { DOC_ID, fakeApi, jsonResponse, type FakeCall } from './fake-api';
 import { openFrame, openTab, openUpdate, openVersions, pickVersion } from './review-page';
-import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion } from './parcel-versions';
 
 const V2 = updateVersion();
 const V3: StoryboardVersion = { ...PARCEL_V1, id: 'v3', mode: 'animated', createdAt: '2026-12-03T11:00:00.000Z', answerFile: 'v3.answer.json', projectFile: 'v3.project.json' };
 const V4: StoryboardVersion = { ...PARCEL_V1, id: 'v4', createdAt: '2026-12-04T11:00:00.000Z', answerFile: 'v4.answer.json', projectFile: 'v4.project.json' };
+/** v5: a scene added between the two of v1, in other colours. */
+const V5 = scenesVersion({ id: 'v5', answerFile: 'v5.answer.json', projectFile: 'v5.project.json' });
+const V5_THEMED: StoryboardVersion = { ...V5, input: { ...V5.input, guide: { core: 'c', version: 'g', params: [{ name: 'theme', preset: 'daylight' }], notes: [] } } };
 const VERSION_URL = (id: string) => `GET /api/storyboards/${DOC_ID}/versions/${id}`;
 const routes = {
   [VERSION_URL('v1')]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
   [VERSION_URL('v2')]: () => jsonResponse({ version: V2, answer: UPDATE_ANSWER, project: UPDATE_PROJECT }),
   [VERSION_URL('v4')]: () => jsonResponse({ version: V4, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+  [VERSION_URL('v5')]: () => jsonResponse({ version: V5_THEMED, answer: SCENES_ANSWER, project: SCENES_PROJECT }),
 };
 
 const actions: ReviewActions = {
@@ -107,6 +111,25 @@ describe('Compare', () => {
     expect(await screen.findByText('v4 · Storyboard')).toBeTruthy();
     expect(calls.some((call) => call.path.endsWith('/versions/v4'))).toBe(true);
     expect(await comparedRows()).toHaveLength(4);
+  });
+
+  it('has a heading for each scene, says which one is new, and names the look when it differs', async () => {
+    const user = await show([PARCEL_V1, V5_THEMED], 'v5');
+    await user.click(compareButton());
+    const rows = await comparedRows();
+    const section = within(screen.getByRole('region', { name: 'Compare' }));
+    expect(section.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['Scene 1 · In the warehouse', 'Scene 2 · At the sorting hall · New scene', 'Scene 3 · On the road']);
+    expect(section.getByText("Colours and font: Model's colours, Inter → Daylight, Inter")).toBeTruthy();
+    expect(section.getByText('1 of 4 key frames changed · 2 new · 1 new scene')).toBeTruthy();
+    expect(within(rows[4] as HTMLElement).getByText('Was 2.1')).toBeTruthy();
+    expect(within(rows[2] as HTMLElement).getByText('Not in v1')).toBeTruthy();
+  });
+
+  it('says nothing of the look when it is the same', async () => {
+    const user = await show();
+    await user.click(compareButton());
+    await comparedRows();
+    expect(screen.queryByText(/^Colours and font/)).toBeNull();
   });
 
   it('is disabled when there is no other storyboard version', async () => {

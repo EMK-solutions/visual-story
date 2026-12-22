@@ -427,6 +427,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
   - `tests/scene-place.test.ts` (create): the band and *All* show the tile; it opens, the story rests; *Create this scene* opens Create with only that scene ticked and the focus on the section; *Edit its script* opens that scene; no words: only *Edit its script*; a frame, *All* and *Esc* close it; the arrows, Space, N and B do nothing; the focus after *Esc*; no note field
   - `tests/review-step.test.ts`: a `scenes` version opens on its first new frame, and where the author left it the second time; a `look` version where its base was left; without `script` all as today
   - `tests/studio-step-page.test.ts`: `takesFocus` on mount, and none without it
+  - `tests/restore-version.test.ts`: the case described in P6.4, which was built before this step
 - Docs: none yet
 - Acceptance: `pnpm check`. By hand: a scene added in Script stands in the band in its place; `R-review`
 - Commit: `feat(story): review shows scenes without key frames (SS P6.2)`
@@ -465,7 +466,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 - Commit: `feat(story): apply a new look from create and review (SS P6.3)`
 - Parallel: no (after P6.1b and P6.2b, same files, and P6.4 for `lookWords`)
 
-### [ ] P6.4 Compare and Restore across scenes
+### [x] P6.4 Compare and Restore across scenes
 
 - Files:
   - `create/compare-scenes.ts` (create): pairs of scenes and groups
