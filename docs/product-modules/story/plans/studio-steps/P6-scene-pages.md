@@ -372,7 +372,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 - Commit: `fix(story): an update keeps the colours of its storyboard (SS P6.0)`
 - Parallel: yes, with P6.1a and P6.4
 
-### [ ] P6.1a Calls and run for chosen scenes
+### [x] P6.1a Calls and run for chosen scenes
 
 - Files:
   - `create/studio-api.ts`: `ScenesAsk`, `createScenes`, `fetchScenesEstimate`; the body of `askAgent` becomes `Record<string, unknown>`; `createResponseSchema` accepts `basedOn`

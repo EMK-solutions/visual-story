@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { attemptLines, createOutcome, formatElapsed, sceneLabel } from '../create-outcome';
 import type { CreateResponse } from '../studio-api';
 import { storedDoc } from './fake-api';
+import { parcelDoc, PARCEL_APPROVALS, PARCEL_V1, SCENES_PROJECT, scenesVersion } from './parcel-versions';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
 const project = (): unknown => JSON.parse(JSON.stringify(assembleKeyFrames(parcel.answer, parcel.segments, 'parcel').project));
@@ -91,6 +92,39 @@ describe('createOutcome', () => {
     expect(outcome.notApplied).toBe(2);
     expect(outcome.mode).toBe('update');
     expect(createOutcome(response()).notApplied).toBe(0);
+  });
+});
+
+describe('createOutcome: a run of scenes', () => {
+  /** v2 with a new scene on v1, whose p1 and p2 are approved; these approvals were copied. */
+  const scenesResponse = (copied: string[]): CreateResponse => {
+    const version = scenesVersion();
+    const approvals = [...PARCEL_APPROVALS, ...copied.map((frameId) => ({ versionId: 'v2', frameId, at: version.createdAt }))];
+    return response({ basedOn: 'v1', project: SCENES_PROJECT, saved: { doc: parcelDoc({ versions: [PARCEL_V1, version], currentVersionId: 'v2', approvals }), version } });
+  };
+
+  it('lists only the scene that was made, with its number in the story', () => {
+    expect(createOutcome(scenesResponse(['p1', 'p2'])).scenes).toEqual([{ number: 2, title: 'At the sorting hall', frames: 2 }]);
+  });
+
+  it('lists all scenes of a storyboard', () => {
+    expect(createOutcome(response({ project: SCENES_PROJECT })).scenes).toHaveLength(3);
+  });
+
+  it.each([
+    [0, ['p1', 'p2']],
+    [1, ['p2']],
+    [2, []],
+  ])('counts %i approvals that were not copied', (count, copied) => {
+    expect(createOutcome(scenesResponse(copied)).approvalsLeft).toBe(count);
+  });
+
+  it('counts no approval of a key frame that was made again, and none when nothing was saved', () => {
+    const made = scenesResponse([]);
+    const version = scenesVersion({ kept: { scenes: ['delivery'], frames: ['p3', 'p4'] } });
+    expect(createOutcome({ ...made, saved: made.saved && { ...made.saved, version } }).approvalsLeft).toBe(0);
+    expect(createOutcome({ ...made, saved: null }).approvalsLeft).toBe(0);
+    expect(createOutcome(response()).approvalsLeft).toBe(0);
   });
 });
 

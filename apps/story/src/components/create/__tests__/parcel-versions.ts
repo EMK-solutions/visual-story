@@ -1,4 +1,4 @@
-import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, assembleKeyFrames, splitUpdateAnswer } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, KEY_FRAMES_UPDATE_FIXTURE, assembleKeyFrames, splitUpdateAnswer } from '@visual-flow/story-core';
 import type { StoryboardApproval, StoryboardDoc, StoryboardNote, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import { withApproval, withNote } from '@/lib/storyboard-notes';
 import { storedDoc } from './fake-api';
@@ -85,6 +85,36 @@ export function updateVersion(over: Partial<StoryboardVersion> = {}): Storyboard
       fixed: { frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] },
       notApplied: [{ noteId: PARCEL_NOTES[1]?.id ?? '', partly: false, reason: UPDATE_REASON }],
     },
+    ...over,
+  };
+}
+
+/** The parcel script with the scene of `KEY_FRAMES_SCENES_FIXTURE` between its two. */
+export const HALL_SCENE: StoryboardScene = {
+  id: 'scene-cccc3333',
+  title: 'At the sorting hall',
+  shows: 'The parcel is sorted and loaded onto a van.',
+  speech: `${KEY_FRAMES_SCENES_FIXTURE.segments[2]?.text}\n${KEY_FRAMES_SCENES_FIXTURE.segments[3]?.text}`,
+};
+export const HALL_SCENES: StoryboardScene[] = [...PARCEL_SCENES.slice(0, 1), HALL_SCENE, ...PARCEL_SCENES.slice(1)];
+
+/** The storyboard with that scene, as stored text and assembled, through JSON. */
+export const SCENES_ANSWER = JSON.stringify(KEY_FRAMES_SCENES_FIXTURE.answer);
+export const SCENES_PROJECT = JSON.parse(JSON.stringify(assembleKeyFrames(KEY_FRAMES_SCENES_FIXTURE.answer, KEY_FRAMES_SCENES_FIXTURE.segments, 'parcel').project)) as unknown;
+
+/** v2: key frames for the new scene on v1, both others kept (h1 and h2 are new). */
+export function scenesVersion(over: Partial<StoryboardVersion> = {}): StoryboardVersion {
+  return {
+    ...PARCEL_V1,
+    id: 'v2',
+    createdAt: '2026-12-02T11:00:00.000Z',
+    mode: 'scenes',
+    basedOn: 'v1',
+    input: { ...PARCEL_V1.input, script: { segments: KEY_FRAMES_SCENES_FIXTURE.segments.map((segment) => segment.text) } },
+    answerFile: 'v2.answer.json',
+    projectFile: 'v2.project.json',
+    scenes: HALL_SCENES.map(({ id, title, shows }, index) => ({ sceneId: id, title, shows, first: 2 * index + 1, last: 2 * index + 2, answerSceneId: ['warehouse', 'scene-1', 'delivery'][index] ?? '' })),
+    kept: { scenes: ['warehouse', 'delivery'], frames: ['p1', 'p2', 'p3', 'p4'] },
     ...over,
   };
 }

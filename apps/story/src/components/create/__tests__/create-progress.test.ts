@@ -18,6 +18,7 @@ const outcome: CreateOutcome = {
     { number: 2, title: 'On the road', frames: 1 },
   ],
   versionId: 'v1',
+  approvalsLeft: 0,
   seconds: 10,
   costUsd: null,
   faultsLeft: { shown: [], count: 0 },
@@ -31,6 +32,15 @@ describe('CreateProgress', () => {
     render(createElement(CreateProgress, { state: { kind: 'done', mode: 'key-frames', outcome }, estimateSeconds: null }));
     expect(screen.getByText('✓ Scene 1 · 2 key frames')).toBeTruthy();
     expect(screen.getByText('✓ Scene 2 · On the road · 1 key frame')).toBeTruthy();
+  });
+
+  it.each([
+    [0, null],
+    [1, '1 approval was not copied, because this key frame looks a little different now. Please check it.'],
+    [2, '2 approvals were not copied, because these key frames look a little different now. Please check them.'],
+  ])('says that %i approvals were not copied', (approvalsLeft, words) => {
+    render(createElement(CreateProgress, { state: { kind: 'done', mode: 'key-frames', outcome: { ...outcome, approvalsLeft } }, estimateSeconds: null }));
+    expect(screen.queryByText(/approvals? w/)?.textContent ?? null).toBe(words);
   });
 
   it('sends to the Update tab for the notes a kept update did not apply', () => {

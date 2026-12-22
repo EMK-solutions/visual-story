@@ -29,7 +29,7 @@ function Harness({ shown = view, withReview = true, initialNotes = [], approved 
     writeNote: vi.fn(),
     removeNote: vi.fn(),
     setApproved: (version, frameId, value) => setApprovals((list) => withApproval(list, version, frameId, value, NOW)),
-    run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
+    run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
   };
   return createElement(BuildingBlocksPanel, { project, view: shown, review: withReview ? boardReview(actions, 'v1') : undefined, onFrame });

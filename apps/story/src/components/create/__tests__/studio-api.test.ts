@@ -1,7 +1,7 @@
 import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
-import { createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, readStoryboard, readVersion, restoreStoryboardVersion, saveStoryboard, updateVersion } from '../studio-api';
+import { createScenes, createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, fetchScenesEstimate, readStoryboard, readVersion, restoreStoryboardVersion, saveStoryboard, updateVersion } from '../studio-api';
 import { DOC_ID, fakeApi, jsonResponse, runResponse, storedDoc } from './fake-api';
 
 const edit: StoryboardEdit = { name: 'Q3 review', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], approvals: [] };
@@ -118,6 +118,34 @@ describe('fetchEstimates', () => {
   });
 });
 
+describe('fetchScenesEstimate', () => {
+  const GET = `GET /api/storyboards/${DOC_ID}/estimate`;
+  const ANSWER = { problem: null, segments: 2, estimate: { ...ESTIMATE, mode: 'key-frames' } };
+
+  it('names the scenes and the base, and leaves the base out for a first run', async () => {
+    const api = fakeApi({ [GET]: () => jsonResponse(ANSWER) });
+    expect(await fetchScenesEstimate(DOC_ID, ['scene-a', 'scene-b'], 'v3')).toEqual(ANSWER);
+    await fetchScenesEstimate(DOC_ID, ['scene-a'], null);
+    expect(api.calls.map((call) => call.url)).toEqual([`/api/storyboards/${DOC_ID}/estimate?scenes=scene-a,scene-b&base=v3`, `/api/storyboards/${DOC_ID}/estimate?scenes=scene-a`]);
+  });
+
+  it('encodes the ids', async () => {
+    const api = fakeApi({ [GET]: () => jsonResponse(ANSWER) });
+    await fetchScenesEstimate(DOC_ID, ['a&b', 'c,d'], 'v 1');
+    expect(api.calls[0]?.url).toBe(`/api/storyboards/${DOC_ID}/estimate?scenes=a%26b,c%2Cd&base=v%201`);
+  });
+
+  it('reads a refusal, and throws the sentence of the route or its own', async () => {
+    const refused = { problem: 'Tick it too.', segments: 0, estimate: null };
+    fakeApi({ [GET]: () => jsonResponse(refused) });
+    expect(await fetchScenesEstimate(DOC_ID, ['scene-a'], 'v1')).toEqual(refused);
+    fakeApi({ [GET]: () => jsonResponse({ error: 'No such version.' }, 404) });
+    await expect(fetchScenesEstimate(DOC_ID, ['scene-a'], 'v9')).rejects.toThrow('No such version.');
+    fakeApi({ [GET]: () => jsonResponse(ESTIMATES) });
+    await expect(fetchScenesEstimate(DOC_ID, ['scene-a'], 'v1')).rejects.toThrow('The estimate could not be read.');
+  });
+});
+
 describe('a rejected fetch', () => {
   it('says there is no connection for the estimate and for a version', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
@@ -181,6 +209,31 @@ describe('createVersion', () => {
   it('reads a response without notApplied as []', async () => {
     fakeApi({ [POST]: () => jsonResponse(created(null)) });
     expect((await createVersion(DOC_ID, 'key-frames')).notApplied).toEqual([]);
+  });
+});
+
+describe('createScenes', () => {
+  const POST = 'POST /api/storyboard-agent';
+  const answer = { ok: false, done: false, mode: 'key-frames', attempts: [], project: null, projectAttempt: null, model: 'gpt-6.2-sol', costUsd: null, seconds: 3, saved: null };
+
+  it.each(['v3', null])('posts exactly the scenes and the version they are based on (%s)', async (basedOn) => {
+    const api = fakeApi({ [POST]: () => jsonResponse(answer) });
+    await createScenes(DOC_ID, { sceneIds: ['scene-b', 'scene-a'], basedOn });
+    expect(api.calls.map((call) => call.body)).toEqual([{ mode: 'key-frames', storyboardId: DOC_ID, sceneIds: ['scene-b', 'scene-a'], basedOn, stream: true }]);
+  });
+
+  it('reads the base in the answer and reports each checked answer', async () => {
+    fakeApi({ [POST]: () => runResponse([{ type: 'start' }, { type: 'answer', number: 1, most: 3, faults: 0 }, { type: 'result', result: { ...answer, basedOn: 'v3' } }]) });
+    const onAnswer = vi.fn();
+    expect((await createScenes(DOC_ID, { sceneIds: ['scene-a'], basedOn: 'v3' }, onAnswer)).basedOn).toBe('v3');
+    expect(onAnswer.mock.calls).toEqual([[{ number: 1, most: 3, faults: 0 }]]);
+  });
+
+  it('refuses an answer that cannot be read, and throws the sentence of the route', async () => {
+    fakeApi({ [POST]: () => jsonResponse({ nope: true }) });
+    await expect(createScenes(DOC_ID, { sceneIds: ['scene-a'], basedOn: null })).rejects.toThrow('The answer of the run could not be read.');
+    fakeApi({ [POST]: () => jsonResponse({ error: 'This storyboard has key frames by now. Reload the page.' }, 400) });
+    await expect(createScenes(DOC_ID, { sceneIds: ['scene-a'], basedOn: null })).rejects.toThrow('This storyboard has key frames by now. Reload the page.');
   });
 });
 
