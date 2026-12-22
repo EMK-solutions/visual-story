@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -33,7 +33,13 @@ const isOpen = (n: number) => items().map((item) => item.getAttribute('aria-curr
 const open = (user: ReturnType<typeof userEvent.setup>, n: number) => user.click(items()[n - 1] as HTMLElement);
 const words = (count: number) => Array.from({ length: count }, () => 'word').join(' ');
 
-const deleteOpen = (user: ReturnType<typeof userEvent.setup>, n: number) => user.click(screen.getByRole('button', { name: `Delete scene ${n}` }));
+const menu = () => screen.getByRole('button', { name: 'Move, duplicate or delete this scene' });
+const action = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+/** Presses an action of the open scene's menu. */
+const press = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+  if (menu().getAttribute('aria-expanded') !== 'true') await user.click(menu());
+  await user.click(action(name));
+};
 
 afterEach(() => {
   cleanup();
@@ -55,11 +61,12 @@ describe('step 2, the open scene', () => {
     show([scene('scene-a', 'One'), scene('scene-b', 'Two')]);
     await user.type(title(1), ' x');
     expect(items()[0]?.textContent).toContain('1 One x');
-    const speech = within(card(1)).getByLabelText('Speech');
+    const speech = within(card(1)).getByLabelText('What is said');
     await user.click(speech);
     await user.paste('First one. Second one. Third one.');
-    expect(card(1).textContent).toMatch(/6 words · \d+ s · 3 segments/);
-    await user.click(within(card(1)).getByText('Show the segments'));
+    expect(card(1).textContent).toMatch(/\d+ s/);
+    await user.click(within(card(1)).getByText('6 words · 3 segments'));
+    expect(card(1).querySelector('details')?.open).toBe(true);
     expect(within(card(1)).getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByText(/^2 scenes · 6 words · about \d+ s$/)).toBeTruthy();
   });
@@ -67,7 +74,7 @@ describe('step 2, the open scene', () => {
   it('shows the voice note above 360 words only', async () => {
     const user = userEvent.setup();
     show([scene('scene-a', 'One')]);
-    const speech = within(card(1)).getByLabelText('Speech');
+    const speech = within(card(1)).getByLabelText('What is said');
     await user.click(speech);
     await user.paste(words(360));
     expect(screen.queryByText(/a generated voice takes at most/)).toBeNull();
@@ -83,11 +90,14 @@ describe('step 2, the open scene', () => {
   it('duplicates, and moves with buttons and the live line', async () => {
     const user = userEvent.setup();
     show([scene('scene-a', 'One')]);
-    await user.click(screen.getByRole('button', { name: 'Duplicate scene 1' }));
+    await press(user, 'Duplicate');
     expect(title(2).value).toBe('One (copy)');
-    expect((screen.getByRole('button', { name: 'Move scene 2 down' }) as HTMLButtonElement).disabled).toBe(true);
-    await user.click(screen.getByRole('button', { name: 'Move scene 2 up' }));
-    expect((screen.getByRole('button', { name: 'Move scene 1 up' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(document.activeElement).toBe(title(2));
+    expect(menu().getAttribute('aria-expanded')).toBe('false');
+    await user.click(menu());
+    expect(action('Move down').disabled).toBe(true);
+    await press(user, 'Move up');
+    expect(action('Move up').disabled).toBe(true);
     expect(title(1).value).toBe('One (copy)');
     expect(screen.getByText('Scene 2 moved to position 1.')).toBeTruthy();
   });
@@ -95,19 +105,20 @@ describe('step 2, the open scene', () => {
   it('moves with Alt+ArrowDown and keeps focus in the speech box', async () => {
     const user = userEvent.setup();
     show([scene('scene-a', 'One'), scene('scene-b', 'Two')]);
-    await user.click(within(card(1)).getByLabelText('Speech'));
+    await user.click(within(card(1)).getByLabelText('What is said'));
     await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
     expect(latest.map((item) => item.title)).toEqual(['Two', 'One']);
-    expect(document.activeElement).toBe(within(card(2)).getByLabelText('Speech'));
+    expect(document.activeElement).toBe(within(card(2)).getByLabelText('What is said'));
   });
 
   it('asks before deleting a scene with words and focuses the next title', async () => {
     const user = userEvent.setup();
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     show([scene('scene-a', 'One', 'Some words'), scene('scene-b', 'Two')]);
-    await user.click(screen.getByRole('button', { name: 'Delete scene 1' }));
+    await press(user, 'Delete');
     expect(latest).toHaveLength(2);
-    await user.click(screen.getByRole('button', { name: 'Delete scene 1' }));
+    expect(document.activeElement).toBe(menu());
+    await press(user, 'Delete');
     expect(confirm).toHaveBeenCalledWith('Delete scene 1 "One"? Its words go with it.');
     expect(latest.map((item) => item.title)).toEqual(['Two']);
     expect(document.activeElement).toBe(title(1));
@@ -117,24 +128,67 @@ describe('step 2, the open scene', () => {
     const user = userEvent.setup();
     const confirm = vi.spyOn(window, 'confirm');
     show([scene('scene-a', '')]);
-    await user.click(screen.getByRole('button', { name: 'Delete scene 1' }));
+    await press(user, 'Delete');
     expect(confirm).not.toHaveBeenCalled();
     expect(latest).toHaveLength(0);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add scene' }));
   });
 
-  it('stops adding at 40 scenes', () => {
+  it('stops adding at 40 scenes', async () => {
+    const user = userEvent.setup();
     show(Array.from({ length: 40 }, (_, index) => scene(`scene-${index}`, `S${index}`)));
     expect((screen.getByRole('button', { name: 'Add scene' }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('button', { name: 'Duplicate scene 1' }) as HTMLButtonElement).disabled).toBe(true);
+    await user.click(menu());
+    expect(action('Duplicate').disabled).toBe(true);
     expect(screen.getByText('A storyboard holds at most 40 scenes.')).toBeTruthy();
+  });
+
+  it('moves two places with the menu open, then keeps the focus in the menu', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One'), scene('scene-b', 'Two'), scene('scene-c', 'Three')]);
+    await open(user, 3);
+    await press(user, 'Move up');
+    expect(document.activeElement).toBe(action('Move up'));
+    await press(user, 'Move up');
+    expect(latest.map((item) => item.title)).toEqual(['Three', 'One', 'Two']);
+    expect(title(1).value).toBe('Three');
+    expect(menu().getAttribute('aria-expanded')).toBe('true');
+    const box = document.getElementById(menu().getAttribute('aria-controls') ?? '');
+    await waitFor(() => expect(document.activeElement).toBe(box));
+    await user.keyboard('{Escape}');
+    expect(menu().getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(menu());
+  });
+
+  it('says a move again when the same one is made twice in a row', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One'), scene('scene-b', 'Two')]);
+    items()[1]?.focus();
+    await user.keyboard('{Alt>}{ArrowUp}{/Alt}');
+    const first = screen.getByText(/Scene 2 moved to position 1/).textContent;
+    items()[1]?.focus();
+    await user.keyboard('{Alt>}{ArrowUp}{/Alt}');
+    expect(screen.getByText(/Scene 2 moved to position 1/).textContent).not.toBe(first);
+  });
+
+  it('shows the words and the description of the open scene at once (AC-SB-002-5)', () => {
+    show([{ ...scene('scene-a', 'One', 'Some words.'), shows: 'A chart.' }]);
+    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What is said').value).toBe('Some words.');
+    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What the picture shows').value).toBe('A chart.');
+    expect(within(card(1)).getByText('optional, never spoken')).toBeTruthy();
+  });
+
+  it('says No words yet beside the title and has no segments without words', () => {
+    show([scene('scene-a', 'One')]);
+    expect(within(card(1)).getByText('No words yet')).toBeTruthy();
+    expect(card(1).querySelector('details')).toBeNull();
   });
 
   it('limits the three fields', () => {
     show([scene('scene-a', 'One')]);
     expect(title(1).maxLength).toBe(200);
-    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>(/What it shows/).maxLength).toBe(3000);
-    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('Speech').maxLength).toBe(20000);
+    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What the picture shows').maxLength).toBe(3000);
+    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What is said').maxLength).toBe(20000);
   });
 });
 
@@ -167,10 +221,10 @@ describe('step 2, the scene list', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     show([scene('scene-a', 'One'), scene('scene-b', 'Two'), scene('scene-c', 'Three')]);
     await open(user, 2);
-    await deleteOpen(user, 2);
+    await press(user, 'Delete');
     expect(title(2).value).toBe('Three');
     expect(document.activeElement).toBe(title(2));
-    await deleteOpen(user, 2);
+    await press(user, 'Delete');
     expect(title(1).value).toBe('One');
     expect(document.activeElement).toBe(title(1));
   });
@@ -234,7 +288,7 @@ describe('step 2, long pastes', () => {
   it('cuts a speech at the limit and says how much was left out', async () => {
     const user = userEvent.setup();
     show([scene('scene-a', 'One')]);
-    await user.click(within(card(1)).getByLabelText('Speech'));
+    await user.click(within(card(1)).getByLabelText('What is said'));
     await user.paste('a'.repeat(20010));
     expect(latest[0]?.speech).toHaveLength(20000);
     expect(within(card(1)).getByText(/10 characters were left out/)).toBeTruthy();

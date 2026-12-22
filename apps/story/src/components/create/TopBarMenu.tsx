@@ -5,10 +5,16 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode,
 export interface TopBarMenuProps {
   label: ReactNode;
   isPrimary?: boolean;
+  /** The button's accessible name; the label is then only a sign: no ▾ and no border. */
+  name?: string;
+  /** A small box for a few short actions. */
+  isNarrow?: boolean;
   /** The content of the box; `close` shuts it and puts the focus back on the button. */
   children: (close: () => void) => ReactNode;
 }
 
+const FRAMED = 'flex items-center gap-1 rounded-md border px-3 py-1 text-sm';
+const SIGN = 'flex size-11 items-center justify-center rounded-md text-lg text-slate-700 hover:bg-slate-100';
 const PLAIN = 'border-slate-300 text-slate-700 hover:bg-slate-50';
 const PRIMARY = 'border-slate-900 bg-slate-900 font-medium text-white hover:bg-slate-700';
 
@@ -54,7 +60,7 @@ function useClosing(root: RefObject<HTMLDivElement | null>, isOpen: boolean, onO
 }
 
 /** A button of the top bar that opens a box under it. Closes on the button, on *Esc*, and on a click or a focus outside. */
-export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuProps) {
+export function TopBarMenu({ label, isPrimary = false, name, isNarrow = false, children }: TopBarMenuProps) {
   const [isOpen, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -75,17 +81,19 @@ export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuPro
       <button
         ref={button}
         type="button"
+        aria-label={name}
+        title={name}
         aria-expanded={isOpen}
         aria-controls={isOpen ? boxId : undefined}
         onClick={() => setOpen(!isOpen)}
-        className={`flex items-center gap-1 rounded-md border px-3 py-1 text-sm ${isPrimary ? PRIMARY : PLAIN}`}
+        className={name === undefined ? `${FRAMED} ${isPrimary ? PRIMARY : PLAIN}` : SIGN}
       >
-        {label}
-        <span aria-hidden>▾</span>
+        {name === undefined ? label : <span aria-hidden>{label}</span>}
+        {name === undefined ? <span aria-hidden>▾</span> : null}
       </button>
       {/* Focusable, so that a click on its text keeps the keys inside. */}
       {isOpen && (
-        <div ref={box} id={boxId} tabIndex={-1} className="absolute top-full right-0 z-30 mt-1 max-h-[70dvh] w-[28rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-slate-300 bg-white p-3 shadow-lg outline-none">
+        <div ref={box} id={boxId} tabIndex={-1} className={`absolute top-full right-0 z-30 mt-1 max-h-[70dvh] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-slate-300 bg-white shadow-lg outline-none ${isNarrow ? 'w-44 p-1.5' : 'w-[28rem] p-3'}`}>
           {children(close)}
         </div>
       )}

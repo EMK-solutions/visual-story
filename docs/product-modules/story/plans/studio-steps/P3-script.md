@@ -161,7 +161,7 @@ The list is a list of buttons: Tab, Enter, Space. No other keys. *Esc* closes th
 - Commit: `feat(story): a scene list with one scene open (SS P3.1)`
 - Parallel: no
 
-### [ ] P3.2 The page of one scene
+### [x] P3.2 The page of one scene
 
 - Files:
   - `create/TopBarMenu.tsx` (change): two optional props, nothing else changes for Review: `name?: string` (the button's accessible name; `label` is then decoration, no ▾, no border, 44 px square) and `isNarrow?: boolean` (box `w-44` instead of `w-[28rem]`)

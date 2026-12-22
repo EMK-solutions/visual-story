@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { CopyScript } from './CopyScript';
 import { ExamplePicker } from './ExamplePicker';
-import { SceneCard } from './SceneCard';
+import { ScenePage } from './ScenePage';
 import { SceneList } from './SceneList';
 import { ScriptImport } from './ScriptImport';
 import { canAddScene, openIndex, updateScene, type ScenesUpdate } from './scene-list';
@@ -46,11 +46,11 @@ export function ScenesStep({ scenes, update, name, rename, place }: ScenesStepPr
         ) : null}
       </SceneList>
       <div className="relative min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-7 pt-4 pb-7 review-wide:min-h-0 review-wide:overflow-y-auto">
-        <div className="mx-auto max-w-[70rem]">
+        <div className="mx-auto max-w-[70rem] review-wide:h-full">
           {scene === undefined ? (
             <p className="text-sm text-slate-600">No scenes yet. Add one, paste a script or start from an example.</p>
           ) : (
-            <SceneCard
+            <ScenePage
               key={scene.id}
               scene={scene}
               position={index}
