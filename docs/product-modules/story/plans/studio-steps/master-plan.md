@@ -157,23 +157,27 @@ Steps:
 
 ### P5 — Scene by scene, engine and server
 
-- Status: todo · Detail: needed · Review: opus · Implementer: opus
+- Status: in progress (engine first, in its own worktree) · Phase file: [P5-scene-runs.md](./P5-scene-runs.md) · Detail: ready · Review: opus · Implementer: opus
 
 Steps:
-- P5.1 `scenes` in the version schema (optional, so stored versions still read); written by every new version; `scenesOfVersion(version, doc)` works it out for old ones. `sceneStates(doc, version)`. Tests with stored shapes, two scenes with the same words, reordered and deleted scenes.
-- P5.2 Engine, pure: `key-frames/scene-run.ts`: take scenes out of an answer, shift its segment ids, clean `keeps`. Tests: a scene added first, in the middle, last; made again with more and fewer segments; deleted; reordered; inputs never changed; nothing ticked gives the same answer back.
-- P5.3 The request for new scenes (`key-frames/update.ts` or a file beside it) and `lib/server/storyboard-scenes-run.ts`: plan, messages, check, retry, version. The version's mode, and whether it carries `basedOn`, are settled in the phase file; earlier notes must still be found through it.
-- P5.4 Route: `scenes: [ids]` for mode `key-frames`; refusals before any paid call (unknown scene, no words, too long). Notes and approvals copied. Update reads its words from the version (design 15).
-- P5.5 Estimate for the ticked scenes (segments ticked, not all). Above about 20 ticked segments the page advises fewer scenes: one answer holds 16,000 tokens.
+- P5.1 The version record knows its scenes (`scenes`, `kept`, modes `scenes` and `look`); `scenesOfVersion(version, project)`, `matchScenes`, `sceneStates`.
+- P5.2 Engine: scenes out of a storyboard, segments renumbered, headers written in at the joints, new scenes merged in, hints settled.
+- P5.3 Engine: request and retry text for new scenes.
+- P5.4 Updates take their words from the version (design 15).
+- P5.5 The run of scenes on the server: plan, refusals, check, version, theme rule, earlier notes.
+- P5.6 Route: `sceneIds` and `basedOn`; notes and approvals copied inside the save queue.
+- P5.7 Estimate for the ticked scenes.
+- P5.8 *Apply new look* on the server; ADR-014, module docs, Feature map.
 
 ### P6 — Scene by scene, pages
 
 - Status: todo · Detail: needed · Review: opus · Implementer: opus
 
 Steps:
+- P6.0 `onKept` in `StudioWorkspace` adds `withNotesOf` (else the next autosave deletes the copied notes); `sceneStates` replaces the matching in `createSceneRows`.
 - P6.1 Create: ticks and states; new and changed scenes ticked at first; *New and changed*, *All*, *None*; what is kept, the warning for approved scenes and for open notes.
 - P6.2 Review: scenes without key frames as dashed places, *Script changed* with *Show the change*, *Removed from the script*, "n scenes need key frames"; the ways into Create with scenes ticked.
-- P6.3 *Apply new look*: offered in Create and Review when the colours or font chosen differ from those of the shown storyboard version. A server action without a model call; its place in the version record is settled in P5's phase file. Tests: nothing but tones and font changes, approvals and notes kept, not offered when the look is the same, a base whose colours the model chose.
+- P6.3 *Apply new look*: offered in Create and Review when the colours or font chosen differ from those of the shown storyboard version. The page part; the server part is P5.8. Tests: nothing but tones and font changes, approvals and notes kept, not offered when the look is the same, a base whose colours the model chose.
 - P6.4 *Compare* and *Restore* with versions that hold different scenes. Tests: `create-step.test.ts`, `scene-list.test.ts`, `review-step.test.ts`, `storyboard-compare.test.ts`.
 
 ### P7 — Trial and close
@@ -219,3 +223,4 @@ None that block the start.
 - 2026-12-22: P0 done (714fafcc, 5973a960), checked by the lead; the places where older documents now contradict the plan are listed in P7.2. P1 to P4 being planned.
 - 2026-12-22: P2, P3 and P4 planned; their deviations accepted by the lead (default look before the pictures, P4.1 split in two). P2 being built.
 - 2026-12-22: P1.1 built (46a469d7); twelve drafts of pictures wait for the choice. P2.1, P2.2 and P2.4 built (39058f00, 4377d42b, 7f031baf), in review; P2.3 waits for the pictures. P3 being built. Data story: "/8" goes back to the smaller size of the mockup (with P1.4).
+- 2026-12-22: P5 planned, eight steps; its deviations accepted. P5.2 and P5.3 touch only the engine and start before PR 1, on `feat/studio-scene-runs` from `origin/dev`; the branch takes in `dev` again after PR 1.
