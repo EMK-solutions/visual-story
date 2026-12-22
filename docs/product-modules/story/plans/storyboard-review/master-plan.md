@@ -97,7 +97,7 @@ Steps:
 
 ### P4 — Approve, update and check
 
-- Status: in review · Phase file: `P4-approve-update.md`
+- Status: done · Phase file: `P4-approve-update.md`
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
@@ -110,7 +110,7 @@ Steps:
 
 ### P5 — Clean up and close
 
-- Status: todo · Phase file: `P5-close.md`
+- Status: in progress · Phase file: `P5-close.md`
 - Detail: needed · Review: opus (the whole branch against `origin/dev`) · Implementer: sonnet
 - Blocking questions: answered (user, 2026-12-22): no paid run. How the model answers change notes will change in a separate plan (only the changed frames come back), so AC-SR-003-4 stays open here.
 
@@ -152,3 +152,4 @@ none
 - 2026-12-22 P2 built: 28b66ff, 5d1bae7, 9572180, 985a014, 7a40bc1; review 1 blocking and 7 nits, preview 3, all fixed in ff8d3cd; `pnpm check` passes. P3 planned.
 - 2026-12-22 P2 done: re-review without blocking findings, nits fixed in be9d1ffc. P3 built: 824b4aa3, 240ad780, aa0243fc, 0bfebf7d, e68d5673; review 2 blocking and 7 nits, fixed in 832bf39f; re-review clean; `pnpm check` and CI pass. Stopped for the product owner's trial.
 - 2026-12-22 P3 done: trial by the product owner without findings. P4 planned; the marks in the band moved from P4.3 to P4.4, lost notes of all kinds are listed in P4.1.
+- 2026-12-22 P4 done: 1d43655a, 0bce5e2b, 1ad70199, d4566fca; review without blocking findings, 1 plan finding (a paid run that cannot be kept; now refused by the server) and 5 nits, fixed in 6c91c79f. P5 planned and started; P5.2 and P5.3 are one commit.
