@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '@visual-flow/story-core';
-import { newStoryboard, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, mergeUpdateAnswer } from '@visual-flow/story-core';
+import { newStoryboard, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type NewVersion, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { addNote, noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { runFromDoc, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
-import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, stoppedNotApplied, updateMessages, updatePromptRecord, updateRetryNote, updateText, type UpdatePlan } from '../storyboard-update';
+import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, stoppedNotApplied, updateMessages, updatePromptRecord, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '../storyboard-update';
 
 type Json = Record<string, unknown>;
 
@@ -12,6 +12,8 @@ const { parcel } = KEY_FRAMES_FIXTURES;
 const TEXTS = parcel.segments.map((segment) => segment.text);
 const PARCEL = JSON.stringify(parcel.answer);
 const UPDATE = JSON.stringify(KEY_FRAMES_UPDATE_FIXTURE.answer);
+/** The same update as its changes only, as the model answers (ADR-013). */
+const CHANGES = JSON.stringify(KEY_FRAMES_UPDATE_FIXTURE.changes);
 const PROMPT: StoryboardPrompt = { system: 'The guide.', user: 'The script.', version: 'g-1' };
 const N1 = { scope: 'frame', target: 'p3' } as const;
 const N2 = { scope: 'key-visual', target: 'parcel' } as const;
@@ -49,11 +51,26 @@ const runOf = (doc: StoryboardDoc): StoryboardRun => {
 };
 const BASE = { version: versionOf(), answer: PARCEL };
 
-function planOf(doc = parcelDoc()): UpdatePlan {
-  const planned = planUpdate(doc, runOf(doc), 'v1', BASE);
+function planOf(doc = parcelDoc(), base = BASE): UpdatePlan {
+  const planned = planUpdate(doc, runOf(doc), base.version.id, base);
   if (!planned.ok) throw new Error(planned.error);
   return planned.plan;
 }
+
+/** The version kept of a built update. */
+const versionFrom = (plan: UpdatePlan, value: UpdateResult, answer: string): NewVersion =>
+  newUpdateVersionOf({
+    plan,
+    prompt: PROMPT,
+    built: { value, round: 1, answer },
+    attempts: [{ seconds: 1, answerChars: answer.length, faults: [] }],
+    provider: 'openai',
+    model: 'gpt-6.2-sol',
+    isAgent: false,
+    costUsd: 0.01,
+    seconds: 1,
+    at: NOW.toISOString(),
+  });
 
 /** The parcel answer with one element changed. */
 const withElement = (id: string, change: Json): string =>
@@ -270,19 +287,8 @@ describe('newUpdateVersionOf', () => {
     const plan = planOf();
     const checked = checkUpdateAnswer(plan, UPDATE);
     if (checked.value === null) throw new Error('the fixture did not build');
-    const version = newUpdateVersionOf({
-      plan,
-      prompt: PROMPT,
-      built: { value: checked.value, round: 1, answer: UPDATE },
-      attempts: [{ seconds: 1, answerChars: UPDATE.length, faults: [] }],
-      provider: 'openai',
-      model: 'gpt-6.2-sol',
-      isAgent: false,
-      costUsd: 0.01,
-      seconds: 1,
-      at: NOW.toISOString(),
-    });
-    expect(version).toMatchObject({ mode: 'update', basedOn: 'v1', answer: UPDATE, input: { format: 'key-frames', note: 'Update of v1: 2 notes; fixed: 2 key frames, 1 key visual.' } });
+    const version = versionFrom(plan, checked.value, UPDATE);
+    expect(version).toMatchObject({ mode: 'update', basedOn: 'v1', answer: checked.value.answerText, input: { format: 'key-frames', note: 'Update of v1: 2 notes; fixed: 2 key frames, 1 key visual.' } });
     expect(version.update).toEqual({
       notes: plan.notes,
       fixed: plan.fixed,
@@ -302,19 +308,113 @@ describe('newUpdateVersionOf', () => {
     expect(faults).toEqual([]);
     if (value === null) throw new Error('the answer did not build');
     expect(value.toCheck).toEqual(['N2']);
-    const version = newUpdateVersionOf({
-      plan,
-      prompt: PROMPT,
-      built: { value, round: 1, answer },
-      attempts: [{ seconds: 1, answerChars: answer.length, faults: [] }],
-      provider: 'openai',
-      model: 'gpt-6.2-sol',
-      isAgent: false,
-      costUsd: 0.01,
-      seconds: 1,
-      at: NOW.toISOString(),
-    });
+    const version = versionFrom(plan, value, answer);
     expect(version.update).toEqual({ notes: plan.notes, fixed: plan.fixed, notApplied: [], toCheck: ['n-parcel'] });
+  });
+});
+
+describe('an answer that holds the changes only (ADR-013)', () => {
+  const NOTHING_CHANGED = 'Nothing changed. Carry out each note, or list it in "notApplied" with the reason.';
+  const LISTED = [
+    { note: 'N1', partly: false, reason: 'A truck does not fit.' },
+    { note: 'N2', partly: false, reason: 'Approved.' },
+  ];
+  const elementOf = (id: string): Json | undefined => (parcel.answer.elements as Json[]).find((element) => element.id === id);
+  const snapshotOf = (answer: Json, id: string): Json | undefined => (answer.snapshots as Json[]).find((snapshot) => snapshot.id === id);
+
+  it('builds the whole storyboard from the changes', () => {
+    const { value, faults } = checkUpdateAnswer(planOf(), CHANGES);
+    expect(faults).toEqual([]);
+    expect(value?.notApplied.map((entry) => entry.note)).toEqual(['N2']);
+    expect(value?.sheet?.rows.map((row) => row.snapshotId)).toEqual(['p1', 'p2', 'p3', 'p4']);
+    const { notApplied, ...changes } = KEY_FRAMES_UPDATE_FIXTURE.changes;
+    expect(notApplied).toBeDefined();
+    const kept = JSON.parse(value?.answerText ?? '') as Json;
+    expect(kept).toEqual(mergeUpdateAnswer(parcel.answer, changes).answer);
+    expect(Object.keys(kept)).not.toContain('notApplied');
+    expect(Object.keys(kept)).not.toContain('remove');
+  });
+
+  it('names a fixed frame that a shared element changes, though the frame was not sent', () => {
+    const { value, faults } = checkUpdateAnswer(planOf(), JSON.stringify({ elements: [{ ...elementOf('parcel'), tone: 'positive' }], notApplied: [] }));
+    expect(value).toBeNull();
+    expect(faults.some((fault) => fault.startsWith('Key frame "p2" (1.2) is fixed (approved) but changed: "parcel" looks different'))).toBe(true);
+  });
+
+  it('says that a number of a fixed frame is written as before when only another frame was sent', () => {
+    const churn: Json = { id: 'churn', tone: 'warning', content: { kind: 'figure', value: 7, suffix: '%', label: 'Churn' } };
+    const contentsOf: Record<string, Json> = {
+      p1: { header: { ids: ['title'] }, main: { arrange: 'row', ids: ['warehouse', 'churn'] } },
+      p3: { main: { arrange: 'row', ids: ['parcel', 'churn'] } },
+    };
+    const base: Json = {
+      ...parcel.answer,
+      elements: [...(parcel.answer.elements as Json[]), churn],
+      snapshots: (parcel.answer.snapshots as Json[]).map((snapshot) => ({ ...snapshot, contents: contentsOf[String(snapshot.id)] ?? snapshot.contents })),
+    };
+    // 7.5 in p3 gives the number one decimal everywhere, so the fixed p1 shows 7.0%.
+    const answer = JSON.stringify({ snapshots: [{ ...snapshotOf(base, 'p3'), states: { churn: { value: 7.5 } } }], notApplied: [LISTED[1]] });
+    const { value, faults } = checkUpdateAnswer(planOf(parcelDoc(), { version: versionOf(), answer: JSON.stringify(base) }), answer);
+    expect(value).toBeNull();
+    const fault = faults.find((one) => one.startsWith('Key frame "p1" (1.1) is fixed (approved) but changed'));
+    expect(fault).toContain('"churn" looks different though it is written as before');
+  });
+
+  it('stops when nothing is sent and every note is listed', () => {
+    const answer = JSON.stringify({ notApplied: LISTED });
+    expect(checkUpdateAnswer(planOf(), answer)).toEqual({ value: null, faults: [] });
+    expect(stoppedNotApplied(planOf(), answer)).toEqual([
+      { noteId: noteId('v1', N1), partly: false, reason: 'A truck does not fit.' },
+      { noteId: noteId('v1', N2), partly: false, reason: 'Approved.' },
+    ]);
+  });
+
+  it.each([
+    ['nothing at all', {}, [NOTHING_CHANGED]],
+    ['no entry and no note listed', { notApplied: [] }, [NOTHING_CHANGED]],
+    [
+      'no entry and some notes listed',
+      { notApplied: [LISTED[1]] },
+      ['Note N1 on key frame "p3" (2.1) is not carried out: the frame came back the same. Carry it out, or list N1 in "notApplied" with the reason.', NOTHING_TO_KEEP],
+    ],
+    [
+      'every note listed beside a fault of the merge',
+      { remove: { elements: ['gone'] }, notApplied: LISTED },
+      ['"remove" names the element "gone", which is not in the storyboard you are updating.', NOTHING_TO_KEEP],
+    ],
+  ])('sends back an answer with %s', (_, answer, faults) => {
+    const text = JSON.stringify(answer);
+    expect(checkUpdateAnswer(planOf(), text)).toEqual({ value: null, faults });
+    expect(stoppedNotApplied(planOf(), text)).toBeNull();
+  });
+
+  it('builds a good change beside a fault of the merge, and lists the fault', () => {
+    const { value, faults } = checkUpdateAnswer(planOf(), JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.changes, remove: { elements: ['house', 'gone'] } }));
+    expect(faults).toEqual(['"remove" names the element "gone", which is not in the storyboard you are updating.']);
+    expect(value?.sheet?.rows).toHaveLength(4);
+  });
+
+  it.each([['a list', '[]'], ['a string', '"A truck."']])('builds nothing from %s', (_, answer) => {
+    expect(checkUpdateAnswer(planOf(), answer)).toEqual({ value: null, faults: ['The answer is not one JSON object.'] });
+  });
+
+  it('keeps the whole storyboard, which a second update starts from', () => {
+    const plan = planOf();
+    const first = checkUpdateAnswer(plan, CHANGES).value;
+    if (first === null) throw new Error('the changes did not build');
+    const kept = versionFrom(plan, first, CHANGES);
+    expect(kept.answer).toBe(first.answerText);
+    expect(kept.answer).not.toBe(CHANGES);
+
+    const v2 = versionOf({ id: 'v2', mode: 'update', basedOn: 'v1' });
+    const doc = parcelDoc({ versions: [versionOf(), v2], currentVersionId: 'v2', approvals: [], notes: withNote([], 'v2', { scope: 'frame', target: 'p4' }, 'Show the figure alone.', NOW) });
+    const p4 = { ...snapshotOf(parcel.answer, 'p4'), contents: { main: { ids: ['on-time'] } }, hint: { moves: ['replace', 'count'], text: 'The share takes the place of the parcel and counts up to 98%.', keeps: [] } };
+    const second = checkUpdateAnswer(planOf(doc, { version: v2, answer: kept.answer }), JSON.stringify({ snapshots: [p4], notApplied: [] }));
+    expect(second.faults).toEqual([]);
+    const answer = JSON.parse(second.value?.answerText ?? '') as Json;
+    expect(snapshotOf(answer, 'p3')?.contents).toEqual({ main: { arrange: 'row', ids: ['parcel', 'truck'] } });
+    expect((answer.elements as Json[]).map((element) => element.id)).toContain('truck');
+    expect(snapshotOf(answer, 'p4')).toEqual(p4);
   });
 });
 

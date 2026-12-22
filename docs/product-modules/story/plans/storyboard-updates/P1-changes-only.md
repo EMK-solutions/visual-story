@@ -238,7 +238,7 @@ The server keeps no state: each round merges into `plan.base`.
 - Acceptance: `pnpm --filter @visual-flow/story test` and `typecheck` pass. `git diff` shows no change in `agent-fields.ts`, `v3-agent/route.ts` and `mixed-agent/route.ts`
 - Parallel: no
 
-### [ ] P1.4 The merged storyboard is checked, answered and stored
+### [x] P1.4 The merged storyboard is checked, answered and stored
 
 - Files:
   - `apps/story/src/lib/server/storyboard-update.ts` (change): `readUpdate` merges; `UpdateResult.answerText`; `newUpdateVersionOf` stores it; the comments of `readUpdate`, `checkUpdateAnswer` and `newUpdateVersionOf` name the merge

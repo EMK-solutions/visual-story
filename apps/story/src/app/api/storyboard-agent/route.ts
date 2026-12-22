@@ -77,7 +77,7 @@ interface RunSpec<T extends StoryboardResult> {
   /** The chat's first turns. */
   messages: ChatMessage[];
   /** Whose answer schema the provider gets. */
-  schema: StoryboardMode;
+  schema: AgentMode;
   check: (answer: string) => Checked<T>;
   /** The note after a faulty answer; omitted: `retryNote`. */
   retry?: RetryNote;
@@ -85,7 +85,7 @@ interface RunSpec<T extends StoryboardResult> {
   keep: Keeper<T> | null;
   /** The last answer ends the run with nothing kept, even when an earlier round built (an update that changed nothing and said why for every note). */
   isStop?: (answer: string) => boolean;
-  /** More fields of the response; `answer`: the last answer. */
+  /** More fields of the response, or others in place of the usual ones; `answer`: the last answer. */
   extra: (built: Built<T> | null, answer: string) => Record<string, unknown>;
 }
 
@@ -271,13 +271,19 @@ async function runUpdate(data: Body, storyboardId: string, basedOn: string) {
     prompt,
     model: plan.run.model,
     messages: updateMessages(plan, prompt),
-    schema: 'key-frames',
+    schema: 'update',
     check: (answer) => checkUpdateAnswer(plan, answer),
     retry: updateRetryNote,
     keep: { storyboardId, version: (built, attempts, call, at) => newUpdateVersionOf({ plan, prompt, built, attempts, ...call, at }) },
     isStop: (answer) => stoppedNotApplied(plan, answer) !== null,
+    // `projectAnswer`: the merged storyboard, as it is kept; `answer` stays the model's text.
     // Nothing built: the notes with their reasons when the last answer changed nothing and said why for every note.
-    extra: (built, answer) => ({ basedOn, fixed: plan.fixed, notApplied: built === null ? (stoppedNotApplied(plan, answer) ?? []) : notAppliedOf(plan, built.value.notApplied) }),
+    extra: (built, answer) => ({
+      projectAnswer: built?.value.answerText ?? '',
+      basedOn,
+      fixed: plan.fixed,
+      notApplied: built === null ? (stoppedNotApplied(plan, answer) ?? []) : notAppliedOf(plan, built.value.notApplied),
+    }),
   };
   return runRounds(data, spec);
 }

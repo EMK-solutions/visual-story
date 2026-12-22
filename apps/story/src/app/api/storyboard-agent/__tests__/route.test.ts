@@ -143,6 +143,7 @@ describe('POST /api/storyboard-agent, with a storyboard', () => {
     expect(id).toBe(ID);
     expect(version).toMatchObject({ mode: 'storyboard', answer: PARCEL, input: { format: 'key-frames', made: 'model' } });
     expect(version.project).not.toBeNull();
+    expect(data).toMatchObject({ projectAnswer: PARCEL, answer: PARCEL });
     expect(version.prompt.system).toBe(system);
     expect(data.saved).toEqual({ doc: { id: ID }, version: { id: 'v1' } });
   });

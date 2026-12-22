@@ -6,6 +6,7 @@ import {
   ignoredNotes,
   keyFramesChanged,
   keyFramesUpdateRequest,
+  mergeUpdateAnswer,
   noteOriginFaults,
   notesToCheck,
   parseAnswer,
@@ -33,8 +34,9 @@ import { newVersionOf, type NewVersionArgs, type StoryboardPrompt, type Storyboa
 
 /**
  * *Update storyboard* (SB P5, ADR-010 Decision 4): the notes of a version sent with its answer as the model's own
- * turn, what stays fixed, the check of an updated answer (a fixed frame changed → nothing built), and the version
- * kept. The route `/api/storyboard-agent` (mode `update`) stays thin; everything it decides is here.
+ * turn, what stays fixed, the model's changes merged into that answer (ADR-013), the check of the merged storyboard
+ * (a fixed frame changed → nothing built), and the version kept. The route `/api/storyboard-agent` (mode `update`)
+ * stays thin; everything it decides is here.
  */
 
 /** The story id of an updated project, as a created storyboard's. */
@@ -58,6 +60,8 @@ export interface UpdatePlan {
 export type PlanResult = { ok: true; plan: UpdatePlan } | { ok: false; status: 400 | 404; error: string };
 
 export interface UpdateResult extends StoryboardResult {
+  /** The whole storyboard as it is kept: the base with the model's changes merged in, without `notApplied`. */
+  answerText: string;
   notApplied: NotAppliedNote[];
   /** Handles of the notes whose part came back the same, though they are not in `notApplied`. */
   toCheck: string[];
@@ -144,12 +148,15 @@ function notAppliedWith(plan: UpdatePlan, listed: readonly NotAppliedNote[], ign
   return [...listed, ...made].sort((a, b) => order(a) - order(b));
 }
 
-/** An updated answer read, assembled and compared with the base; or the faults that kept it from being assembled. */
+/** An update answer read, merged into the base, assembled and compared with it; or the faults that kept it from being assembled. */
 type Reading =
   | { kind: 'unread'; faults: string[] }
   | {
       kind: 'read';
-      split: ReturnType<typeof splitUpdateAnswer>;
+      notApplied: NotAppliedNote[];
+      /** Of the field `notApplied`, then of the merge: sent back, but they do not stop the build. */
+      answerFaults: string[];
+      answerText: string;
       checked: { project: Project; sheet: KeyFramesSheet; faults: string[] };
       fixedFaults: string[];
       ignored: { faults: string[]; handles: string[] };
@@ -170,22 +177,29 @@ function withoutFreeChanges(comparison: KeyFramesComparison, fixedFrames: readon
   return { ...comparison, frames };
 }
 
+/** The model answers with its changes: they are merged into the base (never into an earlier answer of the run), and the checks see the whole storyboard. */
 function readUpdate(plan: UpdatePlan, answer: string): Reading {
   const parsed = parseAnswer(answer);
   if (parsed === null) return { kind: 'unread', faults: ['The answer is not valid JSON.'] };
   const split = splitUpdateAnswer(parsed, plan.request);
+  const base = parseAnswer(plan.base.answerText);
+  const merged = mergeUpdateAnswer(base, split.answer);
+  const answerFaults = [...split.faults, ...merged.faults];
+  if (merged.answer === null) return { kind: 'unread', faults: answerFaults };
   const { run } = plan;
-  const checked = checkKeyFramesValue(split.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme });
-  if (checked.project === null || checked.sheet === null) return { kind: 'unread', faults: [...split.faults, ...checked.faults] };
+  const checked = checkKeyFramesValue(merged.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme });
+  if (checked.project === null || checked.sheet === null) return { kind: 'unread', faults: [...answerFaults, ...checked.faults] };
   const after: KeyFramesSide = { project: checked.project, sheet: checked.sheet };
   const options = { palette: run.theme === null };
   const comparison = withoutFreeChanges(compareKeyFrames(plan.base, after, options), plan.fixed.frames);
   const ignored = ignoredNotes(plan.base, comparison, plan.request, split.notApplied);
   const notApplied = [...split.notApplied.map((entry) => entry.note), ...ignored.handles];
-  const isWrittenAlike = writtenAlike(parseAnswer(plan.base.answerText), split.answer);
+  const isWrittenAlike = writtenAlike(base, merged.answer);
   return {
     kind: 'read',
-    split,
+    notApplied: split.notApplied,
+    answerFaults,
+    answerText: JSON.stringify(merged.answer),
     checked: { project: checked.project, sheet: checked.sheet, faults: checked.faults },
     fixedFaults: fixedFrameFaults(plan.base, after, plan.fixed, { ...options, isWrittenAlike }),
     ignored,
@@ -198,17 +212,18 @@ function readUpdate(plan: UpdatePlan, answer: string): Reading {
 type Read = Extract<Reading, { kind: 'read' }>;
 const isStop = (plan: UpdatePlan, reading: Read): boolean =>
   !reading.isChanged &&
-  reading.split.faults.length === 0 &&
-  plan.request.notes.every((note) => reading.split.notApplied.some((entry) => entry.note === note.handle));
+  reading.answerFaults.length === 0 &&
+  plan.request.notes.every((note) => reading.notApplied.some((entry) => entry.note === note.handle));
 
 /** The notes, by doc id, with the model's reasons, when an answer changed nothing and said why for every note; null otherwise. */
 export function stoppedNotApplied(plan: UpdatePlan, answer: string): VersionNotApplied[] | null {
   const reading = readUpdate(plan, answer);
-  return reading.kind === 'read' && isStop(plan, reading) ? notAppliedOf(plan, reading.split.notApplied) : null;
+  return reading.kind === 'read' && isStop(plan, reading) ? notAppliedOf(plan, reading.notApplied) : null;
 }
 
 /**
- * One updated answer checked: `parseAnswer` → `splitUpdateAnswer` → the author's scenes (stops) and assembly
+ * One update answer checked: `parseAnswer` → `splitUpdateAnswer` → `mergeUpdateAnswer` into the base (its faults are
+ * sent back, but do not stop the build) → the author's scenes (stops) and assembly of the merged storyboard
  * (`checkKeyFramesValue`) → `fixedFrameFaults` (any: nothing built; the palette counts when the theme is the model's)
  * → `ignoredNotes`. Nothing is built either when nothing changed; when it also lists every note, there are no faults,
  * so the run stops (`stoppedNotApplied` gives the reasons). A note ignored without a reason is kept as not applied with
@@ -218,12 +233,12 @@ export function checkUpdateAnswer(plan: UpdatePlan, answer: string): Checked<Upd
   const reading = readUpdate(plan, answer);
   if (reading.kind === 'unread') return { value: null, faults: reading.faults };
   if (isStop(plan, reading)) return { value: null, faults: [] };
-  const { split, checked, fixedFaults, ignored, toCheck, isChanged } = reading;
-  const nothingToKeep = !isChanged && split.notApplied.length > 0 ? [NOTHING_TO_KEEP] : [];
-  const faults = [...split.faults, ...checked.faults, ...fixedFaults, ...ignored.faults, ...nothingToKeep];
+  const { answerFaults, answerText, checked, fixedFaults, ignored, toCheck, isChanged } = reading;
+  const nothingToKeep = !isChanged && reading.notApplied.length > 0 ? [NOTHING_TO_KEEP] : [];
+  const faults = [...answerFaults, ...checked.faults, ...fixedFaults, ...ignored.faults, ...nothingToKeep];
   if (fixedFaults.length > 0 || !isChanged) return { value: null, faults };
-  const notApplied = notAppliedWith(plan, split.notApplied, ignored.handles);
-  const value: UpdateResult = { project: withThemePreset(checked.project, plan.run.theme), sheet: checked.sheet, notApplied, toCheck };
+  const notApplied = notAppliedWith(plan, reading.notApplied, ignored.handles);
+  const value: UpdateResult = { project: withThemePreset(checked.project, plan.run.theme), sheet: checked.sheet, answerText, notApplied, toCheck };
   return { value, faults };
 }
 
@@ -253,7 +268,11 @@ export interface UpdateVersionArgs extends Omit<NewVersionArgs, 'built' | 'run'>
   built: Built<UpdateResult>;
 }
 
-/** The version to keep: as a created storyboard's (`newVersionOf`, format 'key-frames'), of mode `update`, with its note, prompt record and `update` record. */
+/**
+ * The version to keep: as a created storyboard's (`newVersionOf`, format 'key-frames'), of mode `update`, with its note,
+ * prompt record and `update` record. Its answer is the merged storyboard (`answerText`), not the model's changes: the
+ * next update starts from it.
+ */
 export function newUpdateVersionOf(args: UpdateVersionArgs): NewVersion {
   const { plan, built, ...rest } = args;
   const made = newVersionOf({ ...rest, run: plan.run, built });
@@ -262,6 +281,7 @@ export function newUpdateVersionOf(args: UpdateVersionArgs): NewVersion {
     ...made,
     mode: 'update',
     basedOn: plan.basedOn,
+    answer: built.value.answerText,
     input: { ...made.input, note: updateNote(plan) },
     prompt: updatePromptRecord(plan, args.prompt),
     update: { notes: plan.notes, fixed: plan.fixed, notApplied: notAppliedOf(plan, built.value.notApplied), ...(toCheck.length > 0 ? { toCheck } : {}) },
