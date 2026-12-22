@@ -116,7 +116,7 @@ Steps:
 
 ### P2 — Earlier notes go along
 
-- Status: todo · Phase file: `P2-earlier-notes.md`
+- Status: todo · Phase file: [P2-earlier-notes.md](./P2-earlier-notes.md)
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
@@ -127,7 +127,7 @@ Steps:
 
 ### P3 — Progress
 
-- Status: todo · Phase file: `P3-progress.md`
+- Status: todo · Phase file: [P3-progress.md](./P3-progress.md)
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -139,7 +139,7 @@ Steps:
 
 ### P4 — Trial and close
 
-- Status: todo · Phase file: `P4-trial.md`
+- Status: todo (P4.1 done early) · Phase file: [P4-trial.md](./P4-trial.md)
 - Detail: ready · Review: verify-only · Implementer: sonnet
 - Blocking questions: none. Answered (user, 2026-12-22): the trial may make paid model calls, at most USD 1.50
 
@@ -174,3 +174,4 @@ None that block the whole plan.
 <!-- one line per phase event -->
 - 2026-12-22: plan approved; merge automatically; paid trial up to USD 1.50. P0 started.
 - 2026-12-22: P0 done (73f9c349, 5db812be), checked by the lead. P1 being planned. P4.1 (cached input) built early, it shares no files with P1.
+- 2026-12-22: P4.1 done (a4ed36e8). P1.1 (8fdb8e9f) and P1.3 (6089850a) done. P2 and P3 planned; their clarifications confirmed by the lead.
