@@ -6,6 +6,7 @@ import { BriefStep } from './BriefStep';
 import { keptStoryboard } from './create-scenes';
 import { CreateStep } from './CreateStep';
 import { ReviewStep } from './ReviewStep';
+import type { TickChoice } from './scene-ticks';
 import { ScenesStep } from './ScenesStep';
 import { StudioHead } from './StudioHead';
 import { StudioStepPage } from './StudioStepPage';
@@ -26,10 +27,11 @@ export interface StudioWorkspaceProps {
   onClose: () => void;
 }
 
-/** A loaded storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version and the open scene live here, so they survive step changes. */
+/** A loaded storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes and the open scene live here, so they survive step changes. */
 export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWorkspaceProps) {
   const { save, change, retry, flush, adopt, hasUnsaved } = state;
   const [viewedVersionId, setViewedVersionId] = useState<string | null>(null);
+  const [tickChoice, setTickChoice] = useState<TickChoice | null>(null);
   const [entries, setEntries] = useState(0);
   const stepRef = useRef(step);
   stepRef.current = step;
@@ -109,6 +111,9 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
                   notes={doc.notes}
                   approvals={doc.approvals}
                   version={keptStoryboard(doc.versions, shownVersionId)}
+                  choice={tickChoice}
+                  onChoice={setTickChoice}
+                  flush={flush}
                   onScript={() => goTo(2)}
                   estimates={estimates}
                   run={run}

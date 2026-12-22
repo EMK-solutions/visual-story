@@ -391,7 +391,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 - Commit: `feat(story): the page can ask for chosen scenes (SS P6.1)`
 - Parallel: yes, with P6.0b and P6.4
 
-### [ ] P6.1b Create: ticks, states, what is kept
+### [x] P6.1b Create: ticks, states, what is kept
 
 - Files:
   - `create/scene-ticks.ts`, `create/outlook-words.ts` (create): section 2

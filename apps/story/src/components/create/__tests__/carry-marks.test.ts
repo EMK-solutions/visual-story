@@ -9,6 +9,7 @@ import { StoryboardStudio } from '../StoryboardStudio';
 import { carryMarks } from '../workspace-actions';
 import { DOC_ID, jsonResponse, type FakeCall } from './fake-api';
 import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1 } from './parcel-versions';
+import { tickAll } from './review-page';
 import { AGENT, GET, LATER, PUT, app, withNotes } from './update-host';
 
 /** The notes and approvals the server copied to a new version stay when the local edit is saved (SS P6.0). */
@@ -98,7 +99,8 @@ describe('a kept run of scenes on the page', () => {
 
   async function start() {
     const user = userEvent.setup();
-    const button = await screen.findByRole<HTMLButtonElement>('button', { name: /^Create key frames/ });
+    await tickAll(user);
+    const button = await screen.findByRole<HTMLButtonElement>('button', { name: /^Create key frames for/ });
     await waitFor(() => expect(button.disabled).toBe(false));
     await user.click(button);
     return user;

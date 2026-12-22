@@ -7,7 +7,7 @@ import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import { RUN_LOST } from '../read-run';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, jsonResponse, openRun, type FakeCall } from './fake-api';
-import { applyTo, noteField, openFrame, openUpdate, openVersions, startUpdate } from './review-page';
+import { applyTo, noteField, openFrame, openUpdate, openVersions, startUpdate, tickAll } from './review-page';
 import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_PROJECT, UPDATE_REASON, parcelDoc } from './parcel-versions';
 import { AGENT, GET, LATER, PUT, V2, app, keptDoc, withNotes } from './update-host';
 
@@ -249,6 +249,7 @@ describe('Update storyboard', () => {
     });
     render(createElement(StoryboardStudio, { initialId: DOC_ID, initialStep: 3 }));
     const user = userEvent.setup();
+    await tickAll(user);
     const button = await screen.findByRole<HTMLButtonElement>('button', { name: /^Create key frames for/ });
     await waitFor(() => expect(button.disabled).toBe(false));
     await user.click(button);
