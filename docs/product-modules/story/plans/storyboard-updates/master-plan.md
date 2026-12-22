@@ -104,7 +104,7 @@ Steps:
 
 ### P1 — Only the changes come back
 
-- Status: in progress · Phase file: [P1-changes-only.md](./P1-changes-only.md)
+- Status: in review · Phase file: [P1-changes-only.md](./P1-changes-only.md)
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -116,7 +116,7 @@ Steps:
 
 ### P2 — Earlier notes go along
 
-- Status: todo · Phase file: [P2-earlier-notes.md](./P2-earlier-notes.md)
+- Status: in progress · Phase file: [P2-earlier-notes.md](./P2-earlier-notes.md)
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
@@ -127,7 +127,7 @@ Steps:
 
 ### P3 — Progress
 
-- Status: todo · Phase file: [P3-progress.md](./P3-progress.md)
+- Status: in progress · Phase file: [P3-progress.md](./P3-progress.md)
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -175,3 +175,4 @@ None that block the whole plan.
 - 2026-12-22: plan approved; merge automatically; paid trial up to USD 1.50. P0 started.
 - 2026-12-22: P0 done (73f9c349, 5db812be), checked by the lead. P1 being planned. P4.1 (cached input) built early, it shares no files with P1.
 - 2026-12-22: P4.1 done (a4ed36e8). P1.1 (8fdb8e9f) and P1.3 (6089850a) done. P2 and P3 planned; their clarifications confirmed by the lead.
+- 2026-12-22: P1 built (8fdb8e9f, 03d7e024, 6089850a, bbf4a5b8), full check green, in review. P2.1 and P3.1 start beside the review.
