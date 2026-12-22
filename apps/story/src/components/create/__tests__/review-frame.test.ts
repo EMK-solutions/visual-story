@@ -2,7 +2,7 @@
 import type { Project } from '@visual-flow/story-core';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createElement, useState } from 'react';
+import { createElement, useState, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReviewFrame } from '../ReviewFrame';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
@@ -13,10 +13,10 @@ const PROJECT = PARCEL_PROJECT as Project;
 const FRAMES = storyboardView(PROJECT, sheetOfVersion(PROJECT, PARCEL_ANSWER)).scenes.flatMap((scene) => scene.frames);
 const [first, second] = FRAMES.map((frame) => `${frame.label} ${frame.title}`);
 
-function Host() {
+function Host({ popup }: { popup?: ReactNode }) {
   const [isEnlarged, setEnlarged] = useState(false);
   const playback = useReviewPlayback(PROJECT);
-  return createElement(ReviewFrame, { project: PROJECT, frames: FRAMES, playback, isEnlarged, onEnlarge: setEnlarged }, createElement('span', { 'data-testid': 'over' }));
+  return createElement(ReviewFrame, { project: PROJECT, frames: FRAMES, playback, isEnlarged, onEnlarge: setEnlarged, popup, headAction: popup && createElement('button', { type: 'button' }, 'Action') }, createElement('span', { 'data-testid': 'over' }));
 }
 
 beforeEach(() => {
@@ -27,8 +27,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function show() {
-  render(createElement(Host));
+function show(popup?: ReactNode) {
+  render(createElement(Host, { popup }));
   return userEvent.setup();
 }
 const button = (name: string) => screen.getByRole('button', { name });
@@ -80,6 +80,21 @@ describe('ReviewFrame', () => {
     expect(document.activeElement).toBe(button('Next frame'));
     await user.click(button('Close'));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('has the pop-up in the section but not in the room of the picture, with Tab kept inside', async () => {
+    const user = show(createElement('button', { type: 'button' }, 'In the pop-up'));
+    await user.click(button('Enlarge'));
+    const inPopup = button('In the pop-up');
+    expect(inPopup.closest('section')).toBe(screen.getByRole('dialog'));
+    expect(inPopup.closest('.review-room')).toBeNull();
+    button('Next frame').focus();
+    const reached: (string | null | undefined)[] = [];
+    for (let count = 0; count < 3; count += 1) {
+      await user.tab();
+      reached.push(document.activeElement?.textContent);
+    }
+    expect(reached).toEqual(['Action', '✕ Close', 'In the pop-up']);
   });
 
   it('makes the rest of the page inert while enlarged, and leaves what was inert before', async () => {

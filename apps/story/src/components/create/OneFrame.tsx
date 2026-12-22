@@ -5,7 +5,8 @@ import type { FramePart, FramePartRef, Project } from '@visual-flow/story-core';
 import type { BoardReview } from './board-review';
 import { notePins, type NoteGroup } from './note-list';
 import { NotePins } from './NotePins';
-import { ReviewFrame } from './ReviewFrame';
+import { NotePopup } from './NotePopup';
+import { ReviewFrame, type ReviewFrameProps } from './ReviewFrame';
 import { ReviewPanel } from './ReviewPanel';
 import type { ReviewTab } from './review-view';
 import { SelectionLayer } from './SelectionLayer';
@@ -38,31 +39,63 @@ export interface OneFrameProps {
   onOpen: (frameId: string) => void;
 }
 
-/** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
-export function OneFrame({ project, view, frames, scene, frame, parts, selection, note, groups, review, playback, isEnlarged, onEnlarge, tab, onTab, onOpen }: OneFrameProps) {
-  const { selection: selected, select } = selection;
-  const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
+/** Enlarged, the note is in a pop-up beside the part. Nothing selected shows none; the button in the head is for a note on the frame. */
+function enlargedNote({ view, scene, frame, selection, note, review, playback, isEnlarged }: OneFrameProps, onLeave: () => void): Pick<ReviewFrameProps, 'headAction' | 'popup'> {
+  if (!isEnlarged || playback.status !== 'still' || !review || !note) return {};
+  const { selection: selected, path, select } = selection;
+  const onFrameNote = () => {
+    select({ kind: 'frame' });
+    note.askField();
+  };
+  const onDone = () => {
+    select(null);
+    onLeave();
+  };
+  return {
+    headAction: (
+      <button type="button" onClick={onFrameNote} className="rounded-md border border-slate-300 px-3 py-1 text-sm text-slate-700 hover:bg-slate-50">
+        Note on this frame
+      </button>
+    ),
+    popup: selected.isChosen && (
+      <NotePopup view={view} scene={scene} frame={frame} selection={selection} note={note} review={review} onLeave={onLeave} box={path.at(-1)?.box ?? null} onDone={onDone} />
+    ),
+  };
+}
+
+/** The parts of the picture, and a way back to the one the Tab key reaches. */
+function useLayerFocus() {
   const layer = useRef<HTMLDivElement>(null);
   const onLeave = useCallback(() => {
     const part = layer.current?.querySelector<HTMLElement>('[data-part][tabindex="0"]');
     if (part) part.focus({ preventScroll: true });
     else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }, []);
+  return { layer, onLeave };
+}
+
+/** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
+export function OneFrame(props: OneFrameProps) {
+  const { frames, parts, playback, isEnlarged, onEnlarge, onTab, ...shown } = props;
+  const { project, frame, selection, note, groups, review } = shown;
+  const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
+  const { layer, onLeave } = useLayerFocus();
+  const { target } = selection.selection;
   const onWriteNote = () => {
     onTab('notes');
     note?.askField();
   };
-  const onSelect = (part: FramePartRef | null) => select(part && { kind: 'part', part });
+  const onSelect = (part: FramePartRef | null) => selection.select(part && { kind: 'part', part });
   return (
     <>
-      <ReviewFrame project={project} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge}>
+      <ReviewFrame project={project} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} {...enlargedNote(props, onLeave)}>
         {review && playback.status === 'still' && (
           <SelectionLayer
             ref={layer}
             frameId={frame.snapshotId}
             label={frame.label}
             parts={parts}
-            selected={selected.target.kind === 'part' ? selected.target.part : null}
+            selected={target.kind === 'part' ? target.part : null}
             onSelect={onSelect}
             onWriteNote={onWriteNote}
           >
@@ -70,22 +103,7 @@ export function OneFrame({ project, view, frames, scene, frame, parts, selection
           </SelectionLayer>
         )}
       </ReviewFrame>
-      <ReviewPanel
-        project={project}
-        view={view}
-        scene={scene}
-        frame={frame}
-        review={review}
-        selection={selection}
-        note={note}
-        groups={groups}
-        onLeave={onLeave}
-        status={playback.status}
-        tab={tab}
-        onTab={onTab}
-        onOpen={onOpen}
-        onPlayMove={playback.playMove}
-      />
+      <ReviewPanel {...shown} status={playback.status} onTab={onTab} onLeave={onLeave} hasEditor={!isEnlarged} onPlayMove={playback.playMove} />
     </>
   );
 }

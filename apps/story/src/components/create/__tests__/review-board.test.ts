@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { createElement, useState } from 'react';
+import { createElement, useMemo, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FramePartRef, Project } from '@visual-flow/story-core';
 import type { StoryboardApproval, StoryboardNote } from '@/lib/storyboard-doc';
-import { addNote, withNote } from '@/lib/storyboard-notes';
+import { addNote, withNote, writeNote } from '@/lib/storyboard-notes';
 import type { LoadedBoard } from '../loaded-board';
 import { ReviewBoard } from '../ReviewBoard';
 import type { ReviewActions } from '../review-actions';
@@ -38,18 +38,18 @@ const [p1, p2, p3] = STOPS;
 const NOTES = withNote([], 'v2', { scope: 'frame', target: 'p2' }, 'Bigger parcel', new Date('2026-12-19T10:00:00.000Z'));
 
 function Harness({ board = BOARD, isViewOnly = false, initialNotes = NOTES, approvals = [] }: { board?: LoadedBoard; isViewOnly?: boolean; initialNotes?: StoryboardNote[]; approvals?: StoryboardApproval[] }) {
-  const [notes] = useState<StoryboardNote[]>(initialNotes);
-  const [actions] = useState<ReviewActions>(() => ({
-    notes,
+  const [notes, setNotes] = useState<StoryboardNote[]>(initialNotes);
+  const [fixed] = useState<Omit<ReviewActions, 'notes'>>(() => ({
     approvals,
     scenes: PARCEL_SCENES,
     setNote: vi.fn(),
-    writeNote: vi.fn(),
+    writeNote: (note) => setNotes((list) => writeNote(list, note, new Date('2026-12-19T10:00:00.000Z'))),
     removeNote: vi.fn(),
     setApproved: vi.fn(),
     run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
   }));
+  const actions = useMemo(() => ({ ...fixed, notes }), [fixed, notes]);
   return createElement(
     'div',
     null,
@@ -391,6 +391,64 @@ describe('ReviewBoard selection', () => {
     key(approval, 'Escape');
     expect(document.activeElement).toBe(part);
     expect(pressed()).toEqual(['element:brief']);
+  });
+
+  describe('enlarged', () => {
+    const popup = () => screen.queryByRole('group', { name: 'Note' });
+    const field = () => screen.getByRole<HTMLTextAreaElement>('textbox');
+    beforeEach(() => click(/Enlarge/));
+
+    it('has the note in a pop-up beside the part, as the only field, and in the list after closing', () => {
+      expect(popup()).toBeNull();
+      expect(screen.queryByRole('textbox')).toBeNull();
+      clickPart(LABEL);
+      expect(within(popup() as HTMLElement).getByRole('textbox')).toBe(field());
+      fireEvent.change(field(), { target: { value: 'Orange border' } });
+      click(/Close/);
+      expect(popup()).toBeNull();
+      expect(within(screen.getByRole('tabpanel')).getByRole('textbox')).toBe(field());
+      expect(within(screen.getByRole('region', { name: 'This frame' })).getByText('Orange border')).toBeTruthy();
+      click(/Enlarge/);
+      expect(within(popup() as HTMLElement).getByRole('textbox')).toBe(field());
+      expect(field().value).toBe('Orange border');
+    });
+
+    it('writes on the frame from its button, with the cursor in the field, and closes with Done', () => {
+      click('Note on this frame');
+      expect(document.activeElement).toBe(field());
+      expect(field().getAttribute('aria-label')).toBe('Note on frame 1.2');
+      click('Done');
+      expect(popup()).toBeNull();
+      expect(document.activeElement?.getAttribute('data-part')).toBeTruthy();
+      expect(screen.getByRole('dialog')).toBeTruthy();
+    });
+
+    it('closes the pop-up with Esc, and Enlarge with the next', () => {
+      click('Note on this frame');
+      key(field(), 'Escape');
+      expect(popup()).not.toBeNull();
+      key(document.activeElement ?? document.body, 'Escape');
+      expect(popup()).toBeNull();
+      expect(screen.getByRole('dialog')).toBeTruthy();
+      key(document.activeElement ?? document.body, 'Escape');
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('closes on another frame, with the focus on a part of it, and shows none while it plays', async () => {
+      clickPart(LABEL);
+      const done = screen.getByRole('button', { name: 'Done' });
+      done.focus();
+      key(done, 'ArrowRight');
+      await act(async () => {});
+      expect(title().startsWith('1.3 ')).toBe(true);
+      expect(popup()).toBeNull();
+      expect(layer()?.contains(document.activeElement)).toBe(true);
+      key(window, 'ArrowLeft');
+      clickPart(LABEL);
+      click('Play');
+      expect(popup()).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Note on this frame' })).toBeNull();
+    });
   });
 
   it('selects nothing in a view without actions', () => {

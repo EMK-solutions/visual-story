@@ -28,6 +28,8 @@ export interface ReviewPanelProps {
   groups: readonly NoteGroup[];
   /** *Esc* in the note field. */
   onLeave: () => void;
+  /** False while the note is written elsewhere, so that there is one field at a time. */
+  hasEditor: boolean;
   status: ReviewPlayStatus;
   tab: ReviewTab;
   onTab: (tab: ReviewTab) => void;
@@ -76,11 +78,11 @@ function TabList({ tab, onTab, idOf, panelId }: { tab: ReviewTab; onTab: (tab: R
   );
 }
 
-function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, status, tab, onOpen, onPlayMove }: Omit<ReviewPanelProps, 'onTab'>) {
+function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, hasEditor, status, tab, onOpen, onPlayMove }: Omit<ReviewPanelProps, 'onTab'>) {
   const isStill = status === 'still';
   switch (tab) {
     case 'notes':
-      return <NotesTab view={view} scene={scene} frame={frame} review={review} selection={selection} note={note} groups={groups} onLeave={onLeave} isStill={isStill} />;
+      return <NotesTab view={view} scene={scene} frame={frame} review={review} selection={selection} note={note} groups={groups} onLeave={onLeave} hasEditor={hasEditor} isStill={isStill} />;
     case 'script':
       return <ScriptTab frames={view.scenes.flatMap((one) => one.frames)} frame={frame} />;
     case 'motion':

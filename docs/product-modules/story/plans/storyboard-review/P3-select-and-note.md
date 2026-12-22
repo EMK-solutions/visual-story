@@ -322,7 +322,7 @@ The *Notes* tab gets one editor instead of the three boxes. Until P3.3 an older 
 - Commit: `feat(story): the notes that reach a frame, with pins (SR P3.3)`
 - Parallel: no
 
-### [ ] P3.4 Notes in *Enlarge*
+### [x] P3.4 Notes in *Enlarge*
 
 - Files:
   - `create/popup-place.ts` (create), pure:
@@ -332,7 +332,7 @@ The *Notes* tab gets one editor instead of the three boxes. Until P3.3 an older 
     /** Beside the part, wholly inside the room: right, left, below, above, the first that fits, 12 px away; else, and without a part, at the top right of the room. Its other axis is centred on the part and pushed inside. */
     export function popupPlace(part: Rect | null, size: { width: number; height: number }, room: Rect): { left: number; top: number };
     ```
-  - `create/NotePopup.tsx` (create): `role="group"`, `aria-label="Note"`, `absolute z-10 w-80 max-w-full`, white, border, shadow, with `NoteEditor` and *Done* (nothing selected, focus to the layer). Props: those of `NoteEditor` and `box: FramePart['box'] | null`, `onDone`. In a `useLayoutEffect` it measures itself, `.review-room` and `.review-picture` (found in its `section`), sets the place relative to that section, and again from a `ResizeObserver` on itself and the room; state is set only when the place changes. Highest height: the room's, then it scrolls inside. The room ends above the caption, so the player's controls are never covered
+  - `create/NotePopup.tsx` (create): `role="group"`, `aria-label="Note"`, `absolute z-30 w-80 max-w-full` (above the pins), white, border, shadow, with `NoteEditor` and *Done* (nothing selected, focus to the layer). When a key closes it with the focus inside, the focus goes to the layer too. Props: those of `NoteEditor` and `box: FramePart['box'] | null`, `onDone`. In a `useLayoutEffect` it measures itself, `.review-room` and `.review-picture` (found in its `section`), sets the place relative to that section, and again from a `ResizeObserver` on itself and the room; state is set only when the place changes. Highest height: the room's, then it scrolls inside. The room ends above the caption, so the player's controls are never covered
   - `create/ReviewFrame.tsx` (change): `headAction?: ReactNode` before *Close*, `popup?: ReactNode` after `.review-room` and **outside** it: `container-type` would make `.review-room` the box of its placed children. The pop-up is `absolute` in the section, which is `fixed inset-0`
   - `create/OneFrame.tsx` (change): enlarged, still and with a review: `popup` when `selection.isChosen`; `headAction` the button *Note on this frame*, which selects the frame and asks for the field. The panel's *Notes* tab has no editor while enlarged (prop `hasEditor`), so there is one field at a time
   - Docs:
