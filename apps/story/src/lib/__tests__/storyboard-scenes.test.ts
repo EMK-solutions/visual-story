@@ -3,7 +3,7 @@ import path from 'node:path';
 import { scenePlan, splitSegments } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { SCENE_ID, type StoryboardScene } from '@/lib/storyboard-doc';
-import { newSceneId, sceneStats, scenesFromScript, scenesToScript, storyboardPlan, storyboardTotals } from '@/lib/storyboard-scenes';
+import { newSceneId, sceneProblems, sceneStats, scenesFromScript, scenesToScript, storyboardPlan, storyboardTotals } from '@/lib/storyboard-scenes';
 
 const STORY_ROOT = path.resolve(__dirname, '../../..');
 /** The plain narrations kept in git (not the files the lab writes beside them). */
@@ -108,6 +108,30 @@ describe('scenes and the script text', () => {
   it('reports a speech line that would be read as a scene line', () => {
     const plan = storyboardPlan([scene('scene-1', 'T', '', 'Fine.\n# not a heading\n> quoted')]);
     expect(plan.problems.filter((problem) => problem.includes('starts with # or >'))).toHaveLength(2);
+  });
+});
+
+describe('the problems of one scene', () => {
+  it('names a # line and a > line of the speech', () => {
+    const problems = sceneProblems(scene('scene-1', 'T', '', 'Fine.\n# not a heading\n> quoted'), 0);
+    expect(problems.join(' ')).toContain('"# not a heading"');
+    expect(problems.join(' ')).toContain('"> quoted"');
+  });
+
+  it('calls a scene without a title by its place', () => {
+    expect(sceneProblems(scene('scene-1', ' ', '', 'Fine.\n> quoted'), 2)[0]).toContain('"Scene 3"');
+  });
+
+  it('says nothing about a scene without words or without such lines', () => {
+    expect(sceneProblems(scene('scene-1', 'T', 'A chart.', ' \n'), 0)).toEqual([]);
+    expect(sceneProblems(scene('scene-1', 'T', '', 'Fine.'), 0)).toEqual([]);
+  });
+
+  it('gives together what the plan says, also for two scenes with the same title', () => {
+    const scenes = [scene('scene-1', 'Same', '', 'One.\n> a'), scene('scene-2', '', '', 'Fine.'), scene('scene-3', 'Same', '', 'Two.\n> b\nMore.\n> c'), scene('scene-4', '', '', 'Three.\n> d')];
+    const plan = storyboardPlan(scenes).problems;
+    expect(plan).toHaveLength(4);
+    expect(scenes.flatMap((item, index) => sceneProblems(item, index))).toEqual(plan);
   });
 });
 

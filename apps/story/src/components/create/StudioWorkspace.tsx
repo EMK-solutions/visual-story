@@ -15,6 +15,7 @@ import { STEP_SCROLL, type StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
 import { useCreateRun, type CreateRun } from './use-create-run';
 import { useEstimates } from './use-estimates';
+import { useScriptPlace } from './use-script-place';
 import { useUpdateTabs } from './use-update-tabs';
 
 export interface StudioWorkspaceProps {
@@ -58,7 +59,7 @@ function carryApprovals(doc: StoryboardDoc, server: StoryboardDoc, versionId: st
   change((edit) => ({ ...edit, approvals: withApprovalsOf(edit.approvals, server.approvals, versionId) }));
 }
 
-/** A loaded storyboard: one page for every step, with one top row and the current step under it. Create run, estimates and the viewed version live here, so they survive step changes. */
+/** A loaded storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version and the open scene live here, so they survive step changes. */
 export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWorkspaceProps) {
   const { save, change, retry, flush, adopt, hasUnsaved } = state;
   const [viewedVersionId, setViewedVersionId] = useState<string | null>(null);
@@ -66,6 +67,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
   const stepRef = useRef(step);
   stepRef.current = step;
   const updateTabs = useUpdateTabs();
+  const script = useScriptPlace();
 
   const go = useCallback(
     (next: StudioStep) => {
@@ -129,11 +131,11 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
       ) : (
         <StudioStepPage step={step} head={head} onStep={go}>
           {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
-          {(step === 2 || step === 3) && (
+          {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} place={script} />}
+          {step === 3 && (
             <div className={STEP_SCROLL}>
               <div className="mx-auto w-full max-w-5xl px-1 pb-6">
-                {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} />}
-                {step === 3 && <CreateStep estimates={estimates} run={run} />}
+                <CreateStep estimates={estimates} run={run} />
               </div>
             </div>
           )}

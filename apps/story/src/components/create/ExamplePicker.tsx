@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { DEFAULT_STORYBOARD_NAME, STORYBOARD_NAME_LIMIT, type StoryboardScene } from '@/lib/storyboard-doc';
 import type { StoryboardExample } from '@/lib/storyboard-examples';
 import { confirmReplace, importScenes } from './import-scenes';
-import type { ScenesUpdate } from './ScenesStep';
+import type { ScenesUpdate } from './scene-list';
 import { listExamples, readExample } from './studio-api';
 
 export interface ExamplePickerProps {

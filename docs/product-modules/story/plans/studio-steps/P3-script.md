@@ -110,7 +110,7 @@ The list is a list of buttons: Tab, Enter, Space. No other keys. *Esc* closes th
 
 ## Steps
 
-### [ ] P3.1 The scene list, one scene open
+### [x] P3.1 The scene list, one scene open
 
 - Files:
   - `create/use-script-place.ts` (create): as above

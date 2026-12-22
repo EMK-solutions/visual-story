@@ -136,6 +136,21 @@ describe('the Storyboard studio', () => {
     }
   });
 
+  it('keeps the open scene and the collapsed list of step 2 through a change of step', async () => {
+    const scenes = ['One', 'Two'].map((title, index) => ({ id: `scene-${index}`, title, shows: '', speech: 'Words.' }));
+    fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc({ scenes }) }), 'GET /api/storyboard-examples': () => jsonResponse({ examples: [] }) });
+    const user = userEvent.setup();
+    show(DOC_ID, 2);
+    await user.click(await screen.findByRole('button', { name: /^2 Two/ }));
+    await user.click(screen.getByRole('button', { name: 'Hide the scene list' }));
+    await user.click(screen.getByRole('button', { name: /^1 Brief/ }));
+    expect(screen.queryByRole('region', { name: 'Scene 2' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: /^2 Script/ }));
+    expect(screen.getByRole('region', { name: 'Scene 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Show the scene list' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Scene 2 Two' }).getAttribute('aria-current')).toBe('true');
+  });
+
   it('shows step 3 when step 4 is asked for and there is no version', async () => {
     const replace = vi.spyOn(window.history, 'replaceState');
     fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc({ versions: [], currentVersionId: null }) }), 'GET /api/storyboards/q3-review-1a2b3c/estimate': () => jsonResponse({ problem: null, segments: 0, estimates: null }) });

@@ -2,9 +2,10 @@
 
 import { useMemo, type KeyboardEvent } from 'react';
 import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
-import { sceneStats } from '@/lib/storyboard-scenes';
+import { sceneProblems, sceneStats } from '@/lib/storyboard-scenes';
 import { LimitedField } from './LimitedField';
-import { formatDuration, plural } from './scene-list';
+import { formatDuration, plural, sceneMoveOf } from './scene-list';
+import { WordsToCheck } from './WordsToCheck';
 
 export interface SceneCardProps {
   scene: StoryboardScene;
@@ -22,14 +23,16 @@ const FIELD = 'w-full rounded-md border border-slate-300 px-2 py-1 text-sm';
 
 export function SceneCard({ scene, position, count, canAdd, onChange, onMove, onDuplicate, onDelete }: SceneCardProps) {
   const stats = useMemo(() => sceneStats(scene), [scene]);
+  const problems = useMemo(() => sceneProblems(scene, position), [scene, position]);
   const n = position + 1;
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    const delta = sceneMoveOf(event);
+    if (delta === null) return;
     event.preventDefault();
-    onMove(event.key === 'ArrowUp' ? -1 : 1);
+    onMove(delta);
   };
   return (
-    <section aria-label={`Scene ${n}`} data-scene-id={scene.id} onKeyDown={onKeyDown} className="flex flex-col gap-2 rounded-md border border-slate-200 p-3">
+    <section aria-label={`Scene ${n}`} onKeyDown={onKeyDown} className="flex flex-col gap-2 rounded-md border border-slate-200 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-slate-900">{`Scene ${n}`}</h3>
         <div className="flex gap-1">
@@ -61,6 +64,7 @@ export function SceneCard({ scene, position, count, canAdd, onChange, onMove, on
         <LimitedField kind="textarea" label="Speech" className={FIELD} rows={6} limit={SCENE_LIMITS.speech} value={scene.speech} onChange={(speech) => onChange({ speech })} />
       </label>
       <p className="text-xs text-slate-500">{`${plural(stats.words, 'word')} · ${formatDuration(stats.seconds)} · ${stats.segments.length} ${stats.segments.length === 1 ? 'segment' : 'segments'}`}</p>
+      <WordsToCheck problems={problems} />
       <details className="text-xs text-slate-600">
         <summary className="cursor-pointer">Show the segments</summary>
         <ol className="list-decimal pl-5">

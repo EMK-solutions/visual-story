@@ -2,7 +2,7 @@
 
 import { useState, type ChangeEvent } from 'react';
 import { importScenes } from './import-scenes';
-import type { ScenesUpdate } from './ScenesStep';
+import type { ScenesUpdate } from './scene-list';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 
 export const SCRIPT_FILE_LIMIT = 200_000;
