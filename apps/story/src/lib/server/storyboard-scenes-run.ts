@@ -16,6 +16,7 @@ import type { PromptRecord } from '@/lib/generation-input';
 import type { NewVersion, StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { approvalsOf, storyNotesOf } from '@/lib/storyboard-notes';
 import { hasOwnPalette, lookOfVersion, themeFor } from '@/lib/version-look';
+import { sceneStats } from '@/lib/storyboard-scenes';
 import { fitsSegments, versionKeptSchema, type VersionKept, type VersionScene } from '@/lib/version-record';
 import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
 import type { Built } from './agent-rounds';
@@ -111,7 +112,7 @@ function runOfStory(doc: StoryboardDoc, settings: RunSettings, { version, side }
 }
 
 /** What a run took over, by the ids of the answer. */
-const keptOf = ({ scenes, fixed }: SceneRun): VersionKept => ({ scenes: scenes.flatMap((scene) => (scene.kind === 'keep' ? [scene.sceneId] : [])), frames: [...fixed.frames] });
+export const keptOf = ({ scenes, fixed }: SceneRun): VersionKept => ({ scenes: scenes.flatMap((scene) => (scene.kind === 'keep' ? [scene.sceneId] : [])), frames: [...fixed.frames] });
 
 /** The kept scenes only, assembled; null when they do not stand without the others. */
 function reducedSide(run: StoryboardRun, sceneRun: SceneRun, story: readonly StoryScene[]): KeyFramesSide | null {
@@ -126,16 +127,31 @@ function driftingScenes(run: SceneRun, reduced: KeyFramesSide | null): string[] 
   return keptSceneFits(run, reduced).flatMap(({ sceneId, drifting }) => (drifting.length > 0 ? [sceneId] : []));
 }
 
+const listed = (names: readonly string[]): string => (names.length === 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+/** What the author can do: tick the scenes too. One without words cannot be ticked, so it gets words or keeps the scene before it. */
+function waysOut(found: readonly { name: string; hasWords: boolean }[]): string[] {
+  const silent = found.filter(({ hasWords }) => !hasWords).map(({ name }) => name);
+  if (silent.length === 0) return [found.length === 1 ? 'Tick it too.' : 'Tick them too.'];
+  const isOne = silent.length === 1;
+  const way = isOne ? 'ive it words, or untick the scene before it.' : 'ive them words, or untick the scenes before them.';
+  if (silent.length === found.length) return [`G${way}`];
+  return ['Tick them too.', `Scene${isOne ? '' : 's'} ${listed(silent)} cannot be ticked without words: g${way}`];
+}
+
 /** Why the kept scenes cannot stay exactly, with their number and title in the script; null when they can. */
 function driftError(doc: StoryboardDoc, scenes: readonly VersionScene[], drifting: readonly string[]): string | null {
-  const named = titledScenes(doc.scenes).flatMap(({ id, title }, index) => {
-    const answerId = scenes.find(({ sceneId }) => sceneId === id)?.answerSceneId;
-    return answerId !== undefined && drifting.includes(answerId) ? [`${index + 1} "${title}"`] : [];
+  const found = titledScenes(doc.scenes).flatMap((scene, index) => {
+    const answerId = scenes.find(({ sceneId }) => sceneId === scene.id)?.answerSceneId;
+    return answerId !== undefined && drifting.includes(answerId) ? [{ name: `${index + 1} "${scene.title}"`, hasWords: sceneStats(scene).segments.length > 0 }] : [];
   });
-  const last = named.at(-1);
-  if (last === undefined) return null;
-  if (named.length === 1) return `Scene ${last} builds on a scene that is made again or removed. Tick it too.`;
-  return `Scenes ${named.slice(0, -1).join(', ')} and ${last} build on scenes that are made again or removed. Tick them too.`;
+  if (found.length === 0) return null;
+  const names = found.map(({ name }) => name);
+  const why =
+    names.length === 1
+      ? `Scene ${names[0]} takes parts of its picture from the scene before it, which is no longer the same.`
+      : `Scenes ${listed(names)} take parts of their pictures from the scenes before them, which are no longer the same.`;
+  return [why, ...waysOut(found)].join(' ');
 }
 
 /** The base's own faults under the settings of the run; null when it does not read with its scenes. */

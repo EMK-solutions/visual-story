@@ -1,5 +1,5 @@
 import { drawingContrast, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type LeftOutScene, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
-import { guideRequestOf, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode, type StoryboardScene } from '@/lib/storyboard-doc';
+import { guideRequestOf, MAX_VERSIONS, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode, type StoryboardScene } from '@/lib/storyboard-doc';
 import { oneLine, storyboardPlan } from '@/lib/storyboard-scenes';
 import { fitsSegments, type VersionScene } from '@/lib/version-record';
 import type { Built, Checked, RoundReport } from './agent-rounds';
@@ -144,6 +144,10 @@ export function runSettings({ settings }: Pick<StoryboardDoc, 'settings'>): { ok
   const model = chosen !== null && isProviderId(chosen.provider) ? { model: { provider: chosen.provider, model: chosen.model } } : {};
   return { ok: true, settings: { guide, font: settings.font, theme: guide.theme ?? null, ...model } };
 }
+
+/** Why no version can be added any more; null when one can. Asked before the model is paid: the store says it only when the version is kept. */
+export const versionsFullError = ({ versions }: Pick<StoryboardDoc, 'versions'>): string | null =>
+  versions.length < MAX_VERSIONS ? null : `This storyboard has ${MAX_VERSIONS} versions, the most it can keep, so no new one can be made. Start a new storyboard.`;
 
 /** Why a story of this size cannot be made; null when it can. */
 export function storySizeError(segments: number, scenes: number): string | null {

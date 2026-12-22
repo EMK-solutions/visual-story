@@ -197,6 +197,13 @@ export function withApprovalsOf(local: readonly StoryboardApproval[], server: re
   return missing.length === 0 ? (local as StoryboardApproval[]) : [...local, ...missing];
 }
 
+/** The local list plus the server's notes of `versionId` that it lacks; the same array when none (for `onKept`). */
+export function withNotesOf(local: readonly StoryboardNote[], server: readonly StoryboardNote[], versionId: string): StoryboardNote[] {
+  const known = new Set(local.map(({ id }) => id));
+  const missing = notesOf(server, versionId).filter(({ id }) => !known.has(id));
+  return missing.length === 0 ? (local as StoryboardNote[]) : [...local, ...missing];
+}
+
 /** Where each id of a scope stands in the sheet; an id not in it stands after all that are. */
 function sheetOrder(sheet: KeyFramesSheet): Record<StoryboardNote['scope'], (target: string | undefined) => number> {
   const sceneIds = [...new Set(sheet.rows.map((row) => row.sceneId))];

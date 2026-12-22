@@ -131,11 +131,16 @@ describe('what a run of scenes refuses', () => {
       return JSON.stringify({ ...parcel.answer, elements: [...entries(parcel.answer.elements), stat('few', 7), stat('wide', 123456789), stat('short', 12)], snapshots });
     };
     const base = { ...BASE, answer: numbers() };
-    const drift = { ok: false, status: 400, error: 'Scene 3 "On the road" builds on a scene that is made again or removed. Tick it too.' };
+    const drift = { ok: false, status: 400, error: 'Scene 3 "On the road" takes parts of its picture from the scene before it, which is no longer the same. Tick it too.' };
 
     it('is named with its number and title in the script', () => {
       expect(resultOf(docOf(), ['scene-a', 'scene-h'], 'v1', base)).toEqual(drift);
       expect(resultOf(docOf({ scenes: [HALL, { ...HALL, id: 'scene-i', speech: 'More words.' }, ROAD] }), ['scene-h', 'scene-i'], 'v1', base)).toEqual(drift);
+    });
+
+    it('names another way out when it has no words and cannot be ticked', () => {
+      const silent = docOf({ scenes: [WAREHOUSE, HALL, { ...ROAD, speech: '' }] });
+      expect(resultOf(silent, ['scene-a', 'scene-h'], 'v1', base)).toEqual({ ...drift, error: drift.error.replace('Tick it too.', 'Give it words, or untick the scene before it.') });
     });
 
     it('is no reason when it is ticked too, or when the scene it builds on stays', () => {
