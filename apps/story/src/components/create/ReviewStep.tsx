@@ -94,6 +94,7 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
   const board = useLoadedBoard(view);
   const scriptScenes = script?.scenes ?? null;
   const scenes = useMemo(() => (board === null ? null : reviewScenes(scriptScenes, board)), [scriptScenes, board]);
+  const toCreate = scenes?.toCreate ?? [];
   const base = useBaseVersion(storyboardId, board);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
   const compare = useCompare(versions, shown);
@@ -120,6 +121,7 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
         compare={{ isOn: isComparing, canCompare: compare.canCompare, onToggle: compare.toggle }}
         onView={selectVersion}
         actions={actions}
+        toCreate={script && toCreate.length > 0 ? { count: toCreate.length, onCreate: () => script.onCreate(toCreate) } : undefined}
         onShowUpdate={showUpdate}
       />
       <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />

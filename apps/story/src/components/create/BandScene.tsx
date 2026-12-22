@@ -30,6 +30,7 @@ export interface BandSceneProps {
   onScene?: (sceneId: string) => void;
   /** Absent: view only, no menu. */
   onApproveScene?: SceneMenuProps['onApprove'];
+  onMakeAgain?: SceneMenuProps['onMakeAgain'];
 }
 
 const NO_STATE = { isApproved: false, notes: 0 };
@@ -67,7 +68,7 @@ function SceneTitle({ scene, notes, isSelected, onScene }: Pick<BandSceneProps, 
 
 /** One scene of the band: its fold button, title and menu, then its tiles or, folded, one line about them. */
 export function BandScene(props: BandSceneProps) {
-  const { project, view, scene, mark, states, frameId, isFolded, isSelected, isMenuOpen, isLocked, onFold, onMenu, onOpen, onScene, onApproveScene } = props;
+  const { project, view, scene, mark, states, frameId, isFolded, isSelected, isMenuOpen, isLocked, onFold, onMenu, onOpen, onScene, onApproveScene, onMakeAgain } = props;
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeMenu = () => {
     onMenu(scene.sceneId);
@@ -95,7 +96,7 @@ export function BandScene(props: BandSceneProps) {
         )}
       </div>
       <SceneMarkLine mark={mark} />
-      {onApproveScene && isMenuOpen && <SceneMenu view={view} scene={scene} states={states} isLocked={isLocked} onApprove={onApproveScene} onClose={closeMenu} />}
+      {onApproveScene && isMenuOpen && <SceneMenu view={view} scene={scene} states={states} isLocked={isLocked} onApprove={onApproveScene} onMakeAgain={onMakeAgain} onClose={closeMenu} />}
       {isFolded ? (
         <p className="px-1 text-xs text-slate-500">{summaryWords(sceneSummary(scene, states))}</p>
       ) : (

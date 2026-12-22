@@ -12,6 +12,8 @@ export interface SceneMenuProps {
   /** A run is under way. */
   isLocked: boolean;
   onApprove: (sceneId: string, approved: boolean) => void;
+  /** To Create with only this scene ticked; absent: the script has no words for it. */
+  onMakeAgain?: () => void;
   /** *Esc* inside. */
   onClose: () => void;
 }
@@ -37,8 +39,8 @@ function useFocusPassedOn() {
   return { approve, takeBack, press };
 }
 
-/** The approvals of one scene, under its title in the band. */
-export function SceneMenu({ view, scene, states, isLocked, onApprove, onClose }: SceneMenuProps) {
+/** The approvals of one scene and the way to make it again, under its title in the band. */
+export function SceneMenu({ view, scene, states, isLocked, onApprove, onMakeAgain, onClose }: SceneMenuProps) {
   const focus = useFocusPassedOn();
   const approval = sceneApproval(scene, states);
   const onPress = (event: MouseEvent<HTMLButtonElement>, approved: boolean) => {
@@ -53,16 +55,23 @@ export function SceneMenu({ view, scene, states, isLocked, onApprove, onClose }:
     onClose();
   };
   return (
-    <div role="group" aria-label={`Approvals of scene ${scene.number}`} onKeyDown={onKeyDown} className="flex flex-col gap-1 rounded-md border border-slate-200 bg-slate-50 p-2 text-xs">
-      <button ref={focus.approve} type="button" disabled={isLocked || approval.open.length === 0} onClick={(event) => onPress(event, true)} className={BUTTON}>
-        Approve all frames
-      </button>
-      <button ref={focus.takeBack} type="button" disabled={isLocked || approval.approved.length === 0} onClick={(event) => onPress(event, false)} className={BUTTON}>
-        Take back approvals
-      </button>
-      <p role="status" className="text-slate-600">
-        {sceneApprovalLine(view, approval)}
-      </p>
+    <div role="group" aria-label={`Scene ${scene.number}`} onKeyDown={onKeyDown} className="flex flex-col gap-2 rounded-md border border-slate-200 bg-slate-50 p-2 text-xs">
+      <div role="group" aria-label={`Approvals of scene ${scene.number}`} className="flex flex-col gap-1">
+        <button ref={focus.approve} type="button" disabled={isLocked || approval.open.length === 0} onClick={(event) => onPress(event, true)} className={BUTTON}>
+          Approve all frames
+        </button>
+        <button ref={focus.takeBack} type="button" disabled={isLocked || approval.approved.length === 0} onClick={(event) => onPress(event, false)} className={BUTTON}>
+          Take back approvals
+        </button>
+        <p role="status" className="text-slate-600">
+          {sceneApprovalLine(view, approval)}
+        </p>
+      </div>
+      {onMakeAgain && (
+        <button type="button" onClick={onMakeAgain} className={BUTTON}>
+          Make this scene again
+        </button>
+      )}
     </div>
   );
 }

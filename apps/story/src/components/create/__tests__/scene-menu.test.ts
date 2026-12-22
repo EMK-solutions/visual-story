@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
+import type { Project } from '@visual-flow/story-core';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createElement } from 'react';
+import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardApproval, StoryboardNote } from '@/lib/storyboard-doc';
 import { withNote } from '@/lib/storyboard-notes';
+import { SceneMenu } from '../SceneMenu';
 import { ReviewStep } from '../ReviewStep';
+import type { BoardStates } from '../frame-states';
+import { sheetOfVersion, storyboardView, type SceneView } from '../storyboard-view';
 import type { CreateRunState } from '../use-create-run';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
 import { NOTED_NOW, useNoteState } from './note-state';
@@ -141,6 +145,31 @@ describe('the menu of a scene', () => {
     await user.click(menuButton(1));
     expect(approveAll().disabled).toBe(true);
     expect(takeBackAll().disabled).toBe(true);
+  });
+
+  it('has *Make this scene again* as a third button, which never gets the focus passed on', async () => {
+    const view = storyboardView(PARCEL_PROJECT as Project, sheetOfVersion(PARCEL_PROJECT as Project, PARCEL_ANSWER));
+    const scene = view.scenes[0] as SceneView;
+    const onMakeAgain = vi.fn();
+    const onClose = vi.fn();
+    function Host() {
+      const [isApproved, setApproved] = useState(false);
+      const states: BoardStates = { frames: new Map(scene.frames.map(({ snapshotId }) => [snapshotId, { isApproved, notes: 0 }])), sceneNotes: new Map() };
+      return createElement(SceneMenu, { view, scene, states, isLocked: false, onApprove: (_id, approved) => setApproved(approved), onMakeAgain, onClose });
+    }
+    render(createElement(Host));
+    const user = userEvent.setup();
+    const group = screen.getByRole('group', { name: 'Scene 1' });
+    expect(within(group).getAllByRole('button').map((one) => one.textContent)).toEqual(['Approve all frames', 'Take back approvals', 'Make this scene again']);
+    await user.click(approveAll());
+    expect(document.activeElement).toBe(takeBackAll());
+    await user.click(takeBackAll());
+    expect(document.activeElement).toBe(approveAll());
+    const again = within(group).getByRole('button', { name: 'Make this scene again' });
+    await user.click(again);
+    expect(onMakeAgain).toHaveBeenCalledOnce();
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('is not there without actions', async () => {

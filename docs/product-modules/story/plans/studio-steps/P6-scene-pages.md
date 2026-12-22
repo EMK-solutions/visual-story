@@ -433,7 +433,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 - Commit: `feat(story): review shows scenes without key frames (SS P6.2)`
 - Parallel: no (after P6.1b)
 
-### [ ] P6.2b Review: a changed script
+### [x] P6.2b Review: a changed script
 
 - Files:
   - `create/scene-change.ts`, `create/SceneChangePart.tsx`, `create/ScriptChangedBar.tsx` (create)

@@ -29,6 +29,8 @@ export interface FrameBandProps {
   isLocked?: boolean;
   /** Approves all frames of a scene, or takes their approvals back. Absent: view only, no menu. */
   onApproveScene?: BandSceneProps['onApproveScene'];
+  /** *Make this scene again* for a scene, by its id in the script; undefined: not for this one. */
+  makeAgain?: (scriptSceneId: string | null) => (() => void) | undefined;
 }
 
 const LAYOUTS: readonly { id: ReviewLayout; label: string }[] = [
@@ -114,7 +116,7 @@ function useSceneMenu() {
 
 /** The band at the left of step 4: one frame or all, and the scenes with their key frames. */
 export const FrameBand = memo(function FrameBand(props: FrameBandProps) {
-  const { project, view, entries, states, frameId, placeId, selectedSceneId, layout, onLayout, onOpen, onPlace, onScene, isLocked = false, onApproveScene } = props;
+  const { project, view, entries, states, frameId, placeId, selectedSceneId, layout, onLayout, onOpen, onPlace, onScene, isLocked = false, onApproveScene, makeAgain } = props;
   const list = useRef<HTMLDivElement>(null);
   const { folded, toggle } = useFoldedScenes(view, frameId, layout);
   // The stills are drawn after the large frame.
@@ -147,6 +149,7 @@ export const FrameBand = memo(function FrameBand(props: FrameBandProps) {
               onOpen={onOpen}
               onScene={onScene}
               onApproveScene={onApproveScene}
+              onMakeAgain={makeAgain?.(entry.scriptSceneId)}
             />
           ),
         )}

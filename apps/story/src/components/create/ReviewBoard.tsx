@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo } from 'react';
+import { sceneStats } from '@/lib/storyboard-scenes';
 import { AllFrames } from './AllFrames';
 import { boardReview, type BoardReview } from './board-review';
 import { FrameBand } from './FrameBand';
@@ -22,6 +23,7 @@ import { useOpenNote, type OpenNote } from './use-open-note';
 import { useReviewKeys, type ReviewKeys } from './use-review-keys';
 import { useReviewPlayback, type ReviewPlayback } from './use-review-playback';
 import { useScenePlace, type ScenePlaceState } from './use-scene-place';
+import { useScriptChange } from './use-script-change';
 import { useSelection, type SelectionState } from './use-selection';
 import type { UpdateTabs } from './use-update-tabs';
 
@@ -151,6 +153,17 @@ function useApproveScene(view: StoryboardView, review: BoardReview | undefined) 
   return review && approve;
 }
 
+/** *Make this scene again* for a scene of the script with words, by its id there; undefined for any other. */
+function useMakeAgain(script: ReviewScript | undefined) {
+  return useCallback(
+    (sceneId: string | null) => {
+      const scene = script?.scenes.find(({ id }) => id === sceneId);
+      return script && scene && sceneStats(scene).words > 0 ? () => script.onCreate([scene.id]) : undefined;
+    },
+    [script],
+  );
+}
+
 /** The *Update* tab of an update version while it is open; the same object while the time runs. */
 function useUpdateInfo({ version, view }: LoadedBoard, isOpen: boolean, { updateTabs, base = null }: ReviewBoardProps, partsOf: ReturnType<typeof useFrameParts>): UpdateTabInfo | null {
   const close = updateTabs?.close;
@@ -169,7 +182,7 @@ function useBoardStates(view: StoryboardView, review: BoardReview | undefined, b
 
 /** All that the page of a version holds: the player, the layout, the tab, the selection and the open note. */
 function useBoard(props: ReviewBoardProps) {
-  const { board, entries: given, actions, start, onPlace, updateTabs, base } = props;
+  const { board, entries: given, script, actions, start, onPlace, updateTabs, base } = props;
   const { project, view, version } = board;
   const playback = useReviewPlayback(project, start?.frameId);
   const asks = updateTabs?.asksOf(version.id) ?? 0;
@@ -187,6 +200,7 @@ function useBoard(props: ReviewBoardProps) {
   const update = useUpdateInfo(board, asks > 0, props, partsOf);
   const groups = useNoteGroups(review, view, shown, partsOf);
   const picks = useBandPicks(view, shown, layout.openFrame, selection);
+  const scriptChange = useScriptChange(board, entries, script, shown?.scene.sceneId);
   const approveScene = useApproveScene(view, review);
   const shownId = shown?.frame.snapshotId ?? null;
   const { hold, onBefore } = useBoardHold(playback, base, shownId ?? '');
@@ -194,7 +208,7 @@ function useBoard(props: ReviewBoardProps) {
   useEffect(() => {
     if (shownId !== null) onPlace?.(version.id, { frameId: shownId, tab, asks });
   }, [onPlace, version.id, shownId, tab, asks]);
-  return { playback, layout, entries, place, review, states, frames, shown, parts, selection, note, groups, picks, approveScene, update, hold };
+  return { playback, layout, entries, place, review, states, frames, shown, parts, selection, note, groups, picks, approveScene, update, hold, scriptChange };
 }
 
 /**
@@ -210,6 +224,7 @@ export function ReviewBoard(props: ReviewBoardProps) {
   const { review, selection } = open;
   // The band and the panel get single values: `playback` is new on every tick.
   const frameId = shown.frame.snapshotId;
+  const makeAgain = useMakeAgain(script);
   const { place } = scenePlace;
   // No selection shows while the story plays, nor under *All* or a place.
   const isSceneShown = place === null && selection.selection.target.kind === 'scene' && playback.status === 'still' && layout === 'one';
@@ -230,6 +245,7 @@ export function ReviewBoard(props: ReviewBoardProps) {
         onScene={review && picks.pickScene}
         isLocked={review?.isLocked}
         onApproveScene={approveScene}
+        makeAgain={makeAgain}
       />
       {layout === 'all' ? (
         <AllFrames project={project} entries={entries} states={states} frameId={frameId} onOpen={openFrame} onPlace={scenePlace.open} />

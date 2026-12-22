@@ -19,6 +19,8 @@ export interface ReviewFrameProps {
   onEnlarge: (isEnlarged: boolean) => void;
   /** Drawn over the picture, in a box that is exactly the picture. */
   children?: ReactNode;
+  /** One row between the title and the picture. */
+  bar?: ReactNode;
   /** Before *Close*. */
   headAction?: ReactNode;
   /** Placed in the section, over the room of the picture but not in it. */
@@ -61,7 +63,7 @@ function useEnlargedFocus(isEnlarged: boolean) {
  * The large frame of step 4, which is also the player. Enlarged it covers the page; the same
  * elements stay mounted, so the time, the focus and the picture are kept.
  */
-export function ReviewFrame({ project, frames, playback, isEnlarged, onEnlarge, children, headAction, popup }: ReviewFrameProps) {
+export function ReviewFrame({ project, frames, playback, isEnlarged, onEnlarge, children, bar, headAction, popup }: ReviewFrameProps) {
   const { timeSeconds, status, frameId } = playback;
   const { section, play, close } = useEnlargedFocus(isEnlarged);
   const labels = useMemo(() => new Map(frames.map((frame) => [frame.snapshotId, `${frame.label} ${frame.title}`])), [frames]);
@@ -77,6 +79,7 @@ export function ReviewFrame({ project, frames, playback, isEnlarged, onEnlarge, 
       className={isEnlarged ? `${FRAME} ${ENLARGED}` : FRAME}
     >
       <FrameHead title={title} isEnlarged={isEnlarged} onEnlarge={onEnlarge} button={close} action={headAction} />
+      {bar}
       <div className="review-room min-h-0 flex-1">
         <div className="review-picture">
           <div role="img" aria-label={`Frame ${title}`}>

@@ -16,6 +16,12 @@ interface CompareToggle {
   onToggle: () => void;
 }
 
+/** How many scenes of the script are new or changed, and the way to Create with them ticked. */
+export interface ScenesToCreate {
+  count: number;
+  onCreate: () => void;
+}
+
 export interface ReviewTopBarProps {
   /** Name, steps and save state. */
   head: ReactNode;
@@ -26,6 +32,8 @@ export interface ReviewTopBarProps {
   compare: CompareToggle;
   onView: (versionId: string) => void;
   actions?: ReviewActions;
+  /** To Create with the scenes that need key frames; absent: none does. */
+  toCreate?: ScenesToCreate;
   /** Opens the *Update* tab of a version; absent: no such button. */
   onShowUpdate?: (versionId: string) => void;
 }
@@ -40,7 +48,9 @@ function RunOrUpdate({ board, versions, actions, isComparing }: { board: LoadedB
 }
 
 /** The one row on top of step 4: the studio's head, then the version menu, *Compare* and *Update storyboard*. */
-export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, onShowUpdate }: ReviewTopBarProps) {
+export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, toCreate, onShowUpdate }: ReviewTopBarProps) {
+  const runs = actions?.run.state.kind;
+  const canCreate = board !== null && !compare.isOn && runs !== 'saving' && runs !== 'asking';
   return (
     <StudioTopBar head={head}>
       {shown !== null && (
@@ -49,6 +59,11 @@ export function ReviewTopBar({ head, versions, currentVersionId, shown, board, c
       {board !== null && (
         <button type="button" aria-pressed={compare.isOn} disabled={!compare.canCompare} onClick={compare.onToggle} className={`${BUTTON} ${compare.isOn ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}>
           Compare
+        </button>
+      )}
+      {canCreate && toCreate && (
+        <button type="button" onClick={toCreate.onCreate} className={`${BUTTON} text-slate-700 hover:bg-slate-50`}>
+          {toCreate.count === 1 ? '1 scene needs key frames' : `${toCreate.count} scenes need key frames`}
         </button>
       )}
       {actions && <RunOrUpdate board={board} versions={versions} actions={actions} isComparing={compare.isOn} />}
