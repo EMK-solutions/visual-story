@@ -165,7 +165,7 @@ Both:
 
 P3.1 and P3.2 share only `lib/run-lines.ts`. To run them in parallel, commit that file first, as designed above (it belongs to P3.1); then each works in its own worktree. One after the other is as good. P3.3 needs P3.2.
 
-### [ ] P3.1 The route sends the steps
+### [x] P3.1 The route sends the steps
 
 - Files:
   - `apps/story/src/lib/run-lines.ts` (create): as designed
