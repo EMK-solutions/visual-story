@@ -163,13 +163,19 @@ function reachOf(context: Context, elementIds: ReadonlySet<string>): { reaches: 
   return { reaches: framesOf(context, all), reachElementIds: context.elements.filter((element) => all.has(element.id)).map((element) => element.id) };
 }
 
+/** Words as a name: on one line, cut at 60 characters with "…". */
+export function shortWords(words: string): string {
+  const line = words.trim().replace(/\s+/g, ' ');
+  return line.length > NAME_LIMIT ? `${line.slice(0, NAME_LIMIT - 1)}…` : line;
+}
+
 /** The name of an element block (rule 10). */
 function elementName(context: Context, element: Element): string {
   const visual = context.visuals.find((one) => one.elementId === element.id);
   if (visual !== undefined) return visual.name;
   if (element.content.kind === 'text') {
-    const words = element.content.text.trim();
-    if (words !== '') return words.length > NAME_LIMIT ? `${words.slice(0, NAME_LIMIT - 1)}…` : words;
+    const words = shortWords(element.content.text);
+    if (words !== '') return words;
   }
   return element.id;
 }

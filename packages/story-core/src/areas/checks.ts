@@ -19,6 +19,8 @@ export const AREA_CHECK_LIMITS = {
 const PERCENT = 100;
 /** The ids the slots helper gives its placeholders (`placeholderId` of `free/moves.ts`: `<name>--slot-<n>`). */
 const PLACEHOLDER_ID = /--slot-\d+$/;
+/** Whether an id is one the slots helper gives a placeholder. */
+export const isPlaceholderId = (id: string): boolean => PLACEHOLDER_ID.test(id);
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -37,7 +39,7 @@ const isSeen = (state: ElementState | undefined): state is ElementState => state
 function holdsPlaceholders(area: SnapshotArea, world: Readonly<Record<string, ElementState>>, shapes: ReadonlySet<string>): boolean {
   const { box } = area;
   return Object.entries(world).some(([id, state]) => {
-    if (!shapes.has(id) || !PLACEHOLDER_ID.test(id) || !isSeen(state)) return false;
+    if (!shapes.has(id) || !isPlaceholderId(id) || !isSeen(state)) return false;
     const x = state.x + state.width / 2;
     const y = state.y + state.height / 2;
     return x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;

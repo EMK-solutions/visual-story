@@ -1,6 +1,6 @@
 # P0 — Docs and decisions
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -21,7 +21,7 @@ Puts the spec, the plan and the decisions on the branch before any code. No code
 - Acceptance: links resolve; no code changed
 - Parallel: no
 
-### [ ] P0.3 Draft pull request
+### [x] P0.3 Draft pull request
 - By `pr-runner`, as the Execution block says
 
 ## Deviations from the master plan

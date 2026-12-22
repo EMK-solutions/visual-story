@@ -370,6 +370,8 @@ export { keyFramesSheet, SEEN_OPACITY } from './key-frames/sheet';
 export type { KeyFrameRow, KeyFramesSheet, KeyVisualUse } from './key-frames/sheet';
 export { BLOCK_GROUPS, buildingBlocks, elementBlockId, insideOf, templateBlockId } from './key-frames/blocks';
 export type { BlockCopy, BlockGroup, BlockStill, BuildingBlock, ElementBlock, TemplateBlock } from './key-frames/blocks';
+export { clickedPart, FRAME_PART_KINDS, frameParts, isSamePart, outerPart, partInAnswer, partPath, partsAt } from './key-frames/parts';
+export type { FramePart, FramePartKind, FramePartRef, FramePartsSide, NoteOrigin } from './key-frames/parts';
 export { assembleKeyFrames } from './key-frames/assemble';
 export type { KeyFramesAssembly } from './key-frames/assemble';
 // `frameLabels` and `ChangeKind` are taken by frame-labels.ts and the variety report: the key-frame ones are exported under these names.

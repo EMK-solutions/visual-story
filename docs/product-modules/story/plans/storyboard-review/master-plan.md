@@ -45,7 +45,7 @@ All phases share the branch, the worktree and the pull request, so *Delivery* is
 
 ### P0 — Docs and decisions
 
-- Status: in progress · Phase file: `P0-decisions.md`
+- Status: done · Phase file: `P0-decisions.md`
 - Detail: ready · Review: verify-only · Implementer: sonnet
 - Blocking questions: none
 
@@ -56,7 +56,7 @@ Steps:
 
 ### P1 — Parts and notes
 
-- Status: todo · Phase file: `P1-parts-and-notes.md`
+- Status: in progress · Phase file: `P1-parts-and-notes.md`
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -146,3 +146,4 @@ none
 ## Progress log
 
 - 2026-12-22 plan approved; worktree `../VisualStory-storyboard-review` made from `origin/dev` f225412; P0 started.
+- 2026-12-22 P0 done: 5b18bd4, 66ec874; draft pull request https://github.com/EMK-solutions/visual-story/pull/98. Review: verify-only, by the lead. P1 planning started.
