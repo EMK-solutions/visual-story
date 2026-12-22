@@ -1,6 +1,6 @@
 # P3 — Select and write notes
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -115,7 +115,7 @@ A frame is approved or has notes of its own, never both. The approval is never t
 |---|---|
 | A new note is started on an approved frame or its part | The frame can be selected as any other. In place of the field: "✓ Approved. An update cannot change this frame." and the button *Take back approval* (then the field is there, with the cursor in it). Under it "For a note on other frames, choose This scene or Whole story." and *Applies to*, without its line on frames. *This scene* or *Whole story* brings the field. The approval stands once: the block at the bottom of the tab is left out then, and stays for a scene, a story note or a wider reach. After *Approve frame* the focus goes on to *Take back approval*. *N* puts the focus on that button, *Esc* there leaves it like the field (the lead, 2026-12-22) |
 | A scene or story note is moved to an approved frame | *This frame* is disabled, with the line "Frame 1.2 is approved, so the note cannot be on it alone." |
-| Old data with both | The approval can be taken back, the note can be changed and deleted |
+| Old data with both | The approval can be taken back, the note can be changed and deleted. Cleared in the field, it can be typed again |
 | The frame has own notes | *Approve* is disabled: "Remove the note to approve this frame." or "Remove the 2 notes to approve this frame." Notes with a wider reach do not block it |
 
 `boardReview.writeNote` refuses the same cases, so no control can make them.
@@ -154,10 +154,11 @@ In `StudioWorkspace` both go through `change((edit) => …)` with the pure funct
 | Anywhere but a field or button | Space | Plays, as today. A click by pointer does not focus the part, so Space still plays after it |
 | On a part | Enter, Space | Selects it; when it is selected, its first part inside; without one nothing |
 | On a part | ↑ ↓ | Selects the part before or after on the same level |
-| On a part | N | Puts the cursor into the note field, or on *Take back approval* when that stands in its place. A part that has the focus but is not selected is selected first, so that the note is on it (the lead, 2026-12-22) |
-| In a field | Esc | Leaves the field: the focus goes to the selected part, else to the first one |
+| Anywhere but a field or an open menu, on a still frame | N | Puts the cursor into the note field of the selection, or on *Take back approval* when that stands in its place. In *Enlarge* with nothing selected: the note on the frame. A part that has the focus but is not selected is selected first, so that the note is on it (the lead, 2026-12-22) |
+| In the note field | Esc | Leaves the field: the focus goes to the selected part, else to the first one |
+| In another field | Esc | Nothing on the page |
 | Menu open | Esc | Closes the menu |
-| Else | Esc | One level out; with nothing selected, closes *Enlarge* |
+| Else | Esc | One level out, the tab stays; with nothing selected, closes *Enlarge*. Held down, it counts once |
 
 The parts are real buttons, one Tab stop for all (roving `tabIndex`): screen readers list them, and the arrows ← → stay with the player.
 
@@ -384,3 +385,21 @@ Nothing in or out of scope changes. Choices the spec left open:
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1: review and the lead's preview
+
+Fixed in `fix(story): findings of the select-and-note review (SR P3.fix)`.
+
+| Finding | Done |
+|---|---|
+| B1 (blocking) `Map.groupBy` needs Node 21, CI has Node 20 | Grouped with a `reduce`. The tests of `create/` also pass with `Map.groupBy` and `Object.groupBy` deleted |
+| B2 (blocking) *Esc* in the name or in a block's note changed the selection; *Esc* on another tab opened *Notes* | The page's keys leave *Esc* to every field. The note field leaves itself, so the next *Esc* goes on, also in *Enlarge*. Going out is no choice of the author: the tab stays |
+| N1 Old data with an approval and a note: clearing the text took the field away | The field stays, and the same note can be typed again. Another note there starts with the approval |
+| N2 A frame note whose frame is not in the version showed nowhere, and blocked every update | On every frame, in a last group *Frames not in this version*, with *Delete* |
+| N3 *Add another note* at the limit led to a field that is off | Disabled, with the line about the limit |
+| N4 With the first letter the field of the pop-up moved under the cursor | *Add another note* and *Delete note* are always there, disabled for a new note, in the panel too |
+| N5 *Esc* held down ran through all levels | It counts once |
+| N6 Six behaviours without a test | Tests for: the line about a cut paste goes with its note, the cursor at the end, N from another tab with a selected part, no selected scene under *All*, Shift with a frame key, the groups not made again while the time runs. Each fails without its code |
+| N7 Three functions over 50 lines, a test file of 460 | Split: `useBoard`, `useBoardKeys`, `handleLayerKey`, `useClosing`; `review-selection.test.ts` and `board-host.ts` |
+| L1 N did nothing after a click by pointer, which does not focus the part | N works on the page while a still frame is shown, also in *Enlarge*; see *Keys* |
+| L2 The badge of the dev server covered the time in *Enlarge* | `devIndicators: false` in `apps/story/next.config.ts` |

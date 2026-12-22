@@ -28,6 +28,7 @@ function Host({ start }: { start: NoteStateStart }) {
     'div',
     null,
     createElement('button', { type: 'button', onClick: () => selection.select(partTarget(LABEL)) }, 'Select the label'),
+    createElement('button', { type: 'button', onClick: note.askField }, 'Ask for the field'),
     createElement(NoteEditor, { view: STEPS_VIEW, scene, frame, selection, note, review, onLeave }),
   );
 }
@@ -68,13 +69,14 @@ describe('NoteEditor', () => {
     const user = show();
     await user.type(noteField(), 'B');
     expect(held.notes.map(({ text }) => text)).toEqual(['B']);
-    expect(button('Delete note')).toBeTruthy();
+    expect(button('Delete note').disabled).toBe(false);
     await user.type(noteField(), 'ig');
     expect(held.notes.map(({ text }) => text)).toEqual(['Big']);
     await user.clear(noteField());
     await user.type(noteField(), '  ');
     expect(held.notes).toEqual([]);
-    expect(screen.queryByRole('button', { name: 'Delete note' })).toBeNull();
+    // The buttons keep their place, so that the field does not move.
+    expect([button('Add another note').disabled, button('Delete note').disabled]).toEqual([true, true]);
   });
 
   it('chooses the reach and says which frames may change', async () => {
@@ -154,6 +156,32 @@ describe('NoteEditor', () => {
     await user.paste('a'.repeat(2100));
     expect(held.notes[0]?.text).toHaveLength(2000);
     expect(screen.getByText(/^The paste was cut at the limit of 2,000 characters/)).toBeTruthy();
+  });
+
+  it('drops the line about a cut paste with the next note', async () => {
+    const user = show();
+    await user.click(noteField());
+    await user.paste('a'.repeat(2100));
+    await user.click(button('Add another note'));
+    expect(screen.queryByText(/^The paste was cut/)).toBeNull();
+  });
+
+  it('puts the cursor at the end of the text', async () => {
+    const user = show({ notes: sceneNote });
+    await user.click(button('Select the label'));
+    noteField().setSelectionRange(0, 0);
+    await user.click(button('Ask for the field'));
+    expect(document.activeElement).toBe(noteField());
+    expect([noteField().selectionStart, noteField().selectionEnd]).toEqual([6, 6]);
+  });
+
+  it('offers no other note at the limit, and says why', async () => {
+    const full = Array.from({ length: 199 }).reduce<StoryboardNote[]>((list, _, index) => addNote(list, { id: `m-${index}`, versionId: 'v1', reach: { scope: 'story' }, text: 'x' }, NOW), sceneNote);
+    const user = show({ notes: full });
+    await user.click(button('Select the label'));
+    expect(noteField().disabled).toBe(false);
+    expect([button('Add another note').disabled, button('Delete note').disabled]).toEqual([true, false]);
+    expect(screen.getByText(/^Version v1 has 200 notes/)).toBeTruthy();
   });
 
   it('leaves the field on Esc, but not while an input method composes', () => {

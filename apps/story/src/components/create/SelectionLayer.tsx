@@ -13,7 +13,7 @@ export interface SelectionLayerProps {
   selected: FramePartRef | null;
   /** Null: a place outside every part. */
   onSelect: (part: FramePartRef | null) => void;
-  /** N on a part, which is selected first. */
+  /** N on a part, which is selected first; elsewhere the page has that key. */
   onWriteNote: () => void;
   ref?: Ref<HTMLDivElement>;
   /** Drawn over the parts. */
@@ -69,6 +69,29 @@ function useFollowingFocus(root: RefObject<HTMLDivElement | null>, frameId: stri
   };
 }
 
+interface LayerKeys extends Pick<SelectionLayerProps, 'parts' | 'selected' | 'onSelect' | 'onWriteNote'> {
+  all: readonly FramePart[];
+  setLeaving: (leaving: boolean) => void;
+}
+
+/** The keys on a part that has the focus; what it leaves is the page's. */
+function handleLayerKey(event: KeyboardEvent<HTMLDivElement>, { parts, all, selected, onSelect, onWriteNote, setLeaving }: LayerKeys): void {
+  const key = event.target instanceof HTMLElement ? event.target.dataset.part : undefined;
+  const part = all.find((one) => partKey(one) === key);
+  if (!part || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (FRAME_KEYS.includes(event.key)) return setLeaving(!event.shiftKey);
+  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    const beside = siblingPart(parts, part, event.key === 'ArrowDown' ? 1 : -1);
+    if (beside) onSelect(beside);
+  } else if (event.key.toLowerCase() === 'n') {
+    if (!isSamePart(part, selected)) onSelect(part);
+    onWriteNote();
+  }
+  // Held down, Enter would run through the levels.
+  else if (event.key !== 'Enter' || !event.repeat) return;
+  event.preventDefault();
+}
+
 /** Lies exactly over the picture of a still frame: selects its parts by pointer and by keyboard. */
 export function SelectionLayer({ frameId, label, parts, selected, onSelect, onWriteNote, ref, children }: SelectionLayerProps) {
   const helpId = useId();
@@ -88,22 +111,6 @@ export function SelectionLayer({ frameId, label, parts, selected, onSelect, onWr
     const next = isSamePart(part, selected) ? part.children[0] : part;
     if (next) onSelect(next);
   };
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const key = event.target instanceof HTMLElement ? event.target.dataset.part : undefined;
-    const part = all.find((one) => partKey(one) === key);
-    if (!part || event.ctrlKey || event.altKey || event.metaKey) return;
-    if (FRAME_KEYS.includes(event.key)) return setLeaving(!event.shiftKey);
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      const beside = siblingPart(parts, part, event.key === 'ArrowDown' ? 1 : -1);
-      if (beside) onSelect(beside);
-    } else if (event.key.toLowerCase() === 'n') {
-      if (!isSamePart(part, selected)) onSelect(part);
-      onWriteNote();
-    }
-    // Held down, Enter would run through the levels.
-    else if (event.key !== 'Enter' || !event.repeat) return;
-    event.preventDefault();
-  };
 
   return (
     <div
@@ -114,7 +121,7 @@ export function SelectionLayer({ frameId, label, parts, selected, onSelect, onWr
       onMouseMove={(event) => hoverAt(pointOf(event))}
       onMouseLeave={() => hoverAt(null)}
       onClick={onClick}
-      onKeyDown={onKeyDown}
+      onKeyDown={(event) => handleLayerKey(event, { parts, all, selected, onSelect, onWriteNote, setLeaving })}
       onBlur={() => setLeaving(false)}
       className={`absolute inset-0 ${hovered ? 'cursor-pointer' : ''}`}
     >

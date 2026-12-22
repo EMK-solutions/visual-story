@@ -14,8 +14,11 @@ export interface BoardReview {
   noteCount(place: NotePlace): number;
   isApproved(frameId: string): boolean;
   setNote(place: NotePlace, text: string): void;
-  /** Nothing while a run is under way, for a new note past the limit, or for one that would start on or move to an approved frame alone. */
-  writeNote(note: Omit<NewNote, 'versionId'>): void;
+  /**
+   * Nothing while a run is under way, for a new note past the limit, or for one that would start on or move to an approved frame alone.
+   * `isKept`: its text was cleared in the field a moment ago, so on an approved frame it does not start there.
+   */
+  writeNote(note: Omit<NewNote, 'versionId'>, isKept?: boolean): void;
   /** Nothing while a run is under way. */
   removeNote(id: string): void;
   setApproved(frameId: string, approved: boolean): void;
@@ -26,10 +29,10 @@ export interface BoardReview {
 const targetOf = (place: NotePlace): string | undefined => (place.scope === 'story' ? undefined : place.target);
 
 /** Whether a note may be written as it is: its frame alone must not be approved, unless it was there before. */
-function mayWrite(review: Pick<BoardReview, 'notes' | 'limit' | 'isApproved'>, { id, reach }: Omit<NewNote, 'versionId'>): boolean {
+function mayWrite(review: Pick<BoardReview, 'notes' | 'limit' | 'isApproved'>, { id, reach }: Omit<NewNote, 'versionId'>, isKept: boolean): boolean {
   const before = review.notes.find((note) => note.id === id);
   if (before === undefined && review.limit !== null) return false;
-  if (reach.scope !== 'frame' || (before?.scope === 'frame' && before.target === reach.target)) return true;
+  if (reach.scope !== 'frame' || isKept || (before?.scope === 'frame' && before.target === reach.target)) return true;
   return !review.isApproved(reach.target);
 }
 
@@ -48,8 +51,8 @@ export function boardReview(actions: ReviewActions, versionId: string): BoardRev
     noteText: (place) => noteAt(actions.notes, versionId, place)?.text ?? '',
     noteCount: (place) => own.notes.filter((note) => note.scope === place.scope && note.target === targetOf(place) && note.text.trim() !== '').length,
     setNote: (place, text) => actions.setNote(versionId, place, text),
-    writeNote: (note) => {
-      if (!isLocked && mayWrite(own, note)) actions.writeNote({ ...note, versionId });
+    writeNote: (note, isKept = false) => {
+      if (!isLocked && mayWrite(own, note, isKept)) actions.writeNote({ ...note, versionId });
     },
     removeNote: (id) => {
       if (!isLocked) actions.removeNote(id);

@@ -7,6 +7,8 @@ export interface ReviewKeys {
   onToggle: () => void;
   /** True when it did something. */
   onEscape: () => boolean;
+  /** N; true when it did something. */
+  onNote: () => boolean;
 }
 
 /** Where the keys belong to what is typed or chosen. */
@@ -20,7 +22,7 @@ export const SPACE_PLAYS = { 'data-space-plays': '' } as const;
 const isIn = (target: EventTarget | null, selector: string): boolean => target instanceof Element && target.closest(selector) !== null;
 
 /** True when the key did something. */
-function handleKey(event: KeyboardEvent, { onStep, onToggle, onEscape }: ReviewKeys): boolean {
+function handleKey(event: KeyboardEvent, { onStep, onToggle, onEscape, onNote }: ReviewKeys): boolean {
   switch (event.key) {
     case 'ArrowRight':
     case 'PageDown':
@@ -36,13 +38,17 @@ function handleKey(event: KeyboardEvent, { onStep, onToggle, onEscape }: ReviewK
       if (!event.repeat) onToggle();
       return true;
     case 'Escape':
-      return onEscape();
+      // Held down, it goes out one level, not all of them.
+      return !event.repeat && onEscape();
+    case 'n':
+    case 'N':
+      return onNote();
     default:
       return false;
   }
 }
 
-/** Arrow keys, Space and Esc on the window, while `isOn`. */
+/** Arrow keys, Space, Esc and N on the window, while `isOn`; none from a field, which handles its own *Esc*. */
 export function useReviewKeys(keys: ReviewKeys, isOn: boolean): void {
   const keysRef = useRef(keys);
   keysRef.current = keys;
@@ -50,8 +56,8 @@ export function useReviewKeys(keys: ReviewKeys, isOn: boolean): void {
     if (!isOn) return;
     const onKeyDown = (event: KeyboardEvent) => {
       // With Ctrl, Alt or Meta the key is the browser's (Alt+Left is *Back*), with Shift it selects text.
-      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-      if (event.key !== 'Escape' && isIn(event.target, TYPING)) return;
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || (event.shiftKey && event.key !== 'N')) return;
+      if (isIn(event.target, TYPING)) return;
       if (handleKey(event, keysRef.current)) event.preventDefault();
     };
     window.addEventListener('keydown', onKeyDown);

@@ -69,8 +69,8 @@ export function NoteList({ groups, note, review }: NoteListProps) {
   }
   return (
     <div className="space-y-3">
-      {groups.map(({ scope, title, notes }) => (
-        <section key={scope} aria-label={title} className="space-y-1">
+      {groups.map(({ title, notes }) => (
+        <section key={title} aria-label={title} className="space-y-1">
           <h3 className="text-xs font-semibold text-slate-900">{title}</h3>
           <ol className="space-y-1">
             {notes.map((listed) => (

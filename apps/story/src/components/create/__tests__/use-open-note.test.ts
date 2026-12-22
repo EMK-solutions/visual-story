@@ -233,6 +233,33 @@ describe('a blocked note', () => {
   });
 });
 
+describe('old data with an approval and a note', () => {
+  const both = { notes: addNote([], onBrief('n-1', 'One'), NOW), approvals: withApproval([], 'v1', 'k2', true, NOW) };
+
+  it('keeps the field when the text is cleared, for the same note', () => {
+    const { note, notes, select, write } = start(both);
+    select(partTarget(BRIEF));
+    write('');
+    expect(notes()).toEqual([]);
+    expect(note()).toMatchObject({ isNew: true, blocked: null });
+    write('Two');
+    expect(notes()).toEqual([{ ...both.notes[0], text: 'Two' }]);
+  });
+
+  it('has the approval for the next note there, and after the approval was taken back and given again', () => {
+    const { now, note, select, write } = start(both);
+    select(partTarget(BRIEF));
+    write('');
+    act(() => now().review.setApproved('k2', false));
+    expect(note().blocked).toBeNull();
+    act(() => now().review.setApproved('k2', true));
+    expect(note().blocked).toBe('approved');
+    select(null);
+    select(partTarget(BRIEF));
+    expect(note().blocked).toBe('approved');
+  });
+});
+
 it('stays the same object while nothing of it changes', () => {
   const { note, rerender, select, write } = start();
   const before = note();

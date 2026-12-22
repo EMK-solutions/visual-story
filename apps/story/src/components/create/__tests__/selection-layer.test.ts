@@ -174,6 +174,14 @@ describe('SelectionLayer by keyboard', () => {
     expect(document.activeElement).toBe(part('Header, area, 1 part inside'));
   });
 
+  it('does not take Shift with an arrow for a key of the player', () => {
+    part('Pen').focus();
+    fireEvent.keyDown(part('Pen'), { key: 'ArrowLeft', shiftKey: true });
+    fireEvent.click(part('Next'));
+    expect(layer().getAttribute('aria-label')).toBe('Parts of frame 1.3');
+    expect(document.activeElement).not.toBe(part('Header, area, 1 part inside'));
+  });
+
   it('leaves the focus alone when the frame changes by a button', () => {
     const next = part('Next');
     fireEvent.keyDown(part('Pen'), { key: 'ArrowLeft' });

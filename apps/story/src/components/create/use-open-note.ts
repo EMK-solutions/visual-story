@@ -37,6 +37,8 @@ type PartsOf = (frameId: string) => readonly FramePart[];
 interface Held {
   key: string;
   draft: NoteDraft;
+  /** It was on an approved frame (old data) and its text was cleared in the field, which then stays. */
+  isKept?: boolean;
 }
 
 /** What the functions read when they are called. */
@@ -49,6 +51,8 @@ interface Now {
   text: string;
   isNew: boolean;
   blocked: OpenNote['blocked'];
+  isKept: boolean;
+  keep: () => void;
   hold: (selection: Selection, draft: NoteDraft) => void;
   ask: () => void;
 }
@@ -59,15 +63,19 @@ function heldFor(selection: Selection, notes: readonly StoryboardNote[]): Held {
   return { key: selectionKey(selection), draft: last ? draftOf(last) : newDraft(selection, newNoteId()) };
 }
 
-function blockedBy(review: BoardReview | undefined, { reach }: NoteDraft, isNew: boolean): OpenNote['blocked'] {
+const isOnApproved = (review: BoardReview | undefined, { reach }: NoteDraft): boolean => reach.scope === 'frame' && review?.isApproved(reach.target) === true;
+
+function blockedBy(review: BoardReview | undefined, draft: NoteDraft, isNew: boolean, isKept: boolean): OpenNote['blocked'] {
   if (!review || review.isLocked) return 'running';
   if (!isNew) return null;
-  if (reach.scope === 'frame' && review.isApproved(reach.target)) return 'approved';
+  if (isOnApproved(review, draft) && !isKept) return 'approved';
   return review.limit === null ? null : 'limit';
 }
 
-function writeText({ review, blocked, draft }: Now, text: string): void {
-  if (blocked === null) review?.writeNote({ ...draft, text });
+function writeText({ review, blocked, draft, isNew, isKept, keep }: Now, text: string): void {
+  if (blocked !== null) return;
+  if (!isNew && text.trim() === '' && isOnApproved(review, draft)) keep();
+  review?.writeNote({ ...draft, text }, isKept);
 }
 
 function changeReach({ selection: { selection, select }, review, draft, text, isNew, hold }: Now, scope: NoteReach['scope']): void {
@@ -120,15 +128,17 @@ export function useOpenNote(selection: SelectionState, review: BoardReview | und
   const [held, setHeld] = useState<Held>(() => heldFor(selected, notes));
   const [asksField, setAsksField] = useState(false);
   if (held.key !== selectionKey(selected)) setHeld(heldFor(selected, notes));
-  const { draft } = held;
+  else if (held.isKept && !isOnApproved(review, held.draft)) setHeld({ ...held, isKept: false });
+  const { draft, isKept = false } = held;
   const stored = notes.find(({ id }) => id === draft.id);
   const text = stored?.text ?? '';
   const isNew = stored === undefined;
-  const blocked = blockedBy(review, draft, isNew);
+  const blocked = blockedBy(review, draft, isNew, isKept);
 
   const hold = useCallback((on: Selection, next: NoteDraft) => setHeld({ key: selectionKey(on), draft: next }), []);
+  const keep = useCallback(() => setHeld((last) => ({ ...last, isKept: true })), []);
   const ask = useCallback(() => setAsksField(true), []);
-  const now: Now = { selection, review, view, partsOf, draft, text, isNew, blocked, hold, ask };
+  const now: Now = { selection, review, view, partsOf, draft, text, isNew, blocked, isKept, keep, hold, ask };
   const nowRef = useRef(now);
   nowRef.current = now;
   const acts = useMemo(

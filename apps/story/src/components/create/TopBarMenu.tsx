@@ -27,25 +27,20 @@ function useFocusKept(box: RefObject<HTMLDivElement | null>, isOpen: boolean) {
   }, [box, isOpen]);
 }
 
-/** A button of the top bar that opens a box under it. Closes on the button, on *Esc*, and on a click or a focus outside. */
-export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuProps) {
-  const [isOpen, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const box = useRef<HTMLDivElement>(null);
-  const boxId = useId();
-  useFocusKept(box, isOpen);
+/** While open, closes on *Esc* and on a click or a focus outside `root`. */
+function useClosing(root: RefObject<HTMLDivElement | null>, isOpen: boolean, onOutside: () => void, onEscape: () => void) {
+  const acts = useRef({ onOutside, onEscape });
+  acts.current = { onOutside, onEscape };
   useEffect(() => {
     if (!isOpen) return;
     const closeOutside = (event: Event) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+      if (event.target instanceof Node && !root.current?.contains(event.target)) acts.current.onOutside();
     };
     // On the document, before the page's keys on the window: wherever the focus is, an open menu closes first.
     const closeOnEscape = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       event.preventDefault();
-      setOpen(false);
-      button.current?.focus();
+      acts.current.onEscape();
     };
     document.addEventListener('pointerdown', closeOutside);
     document.addEventListener('focusin', closeOutside);
@@ -55,11 +50,22 @@ export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuPro
       document.removeEventListener('focusin', closeOutside);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [isOpen]);
+  }, [root, isOpen]);
+}
+
+/** A button of the top bar that opens a box under it. Closes on the button, on *Esc*, and on a click or a focus outside. */
+export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuProps) {
+  const [isOpen, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const boxId = useId();
+  useFocusKept(box, isOpen);
   const close = () => {
     setOpen(false);
     button.current?.focus();
   };
+  useClosing(root, isOpen, () => setOpen(false), close);
   const onKeyDown = (event: KeyboardEvent) => {
     // The page's keys (arrows, Page Up and Down, Space) act on the box, not on the frame behind it.
     if (isOpen && event.key !== 'Escape') event.stopPropagation();

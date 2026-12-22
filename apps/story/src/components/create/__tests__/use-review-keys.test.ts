@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 function start({ isOn = true, isEscaped = true } = {}) {
-  const keys = { onStep: vi.fn(), onToggle: vi.fn(), onEscape: vi.fn(() => isEscaped) };
+  const keys = { onStep: vi.fn(), onToggle: vi.fn(), onEscape: vi.fn(() => isEscaped), onNote: vi.fn(() => true) };
   renderHook(() => useReviewKeys(keys, isOn));
   return keys;
 }
@@ -67,10 +67,26 @@ describe('useReviewKeys', () => {
     expect(keys.onToggle).toHaveBeenCalledTimes(1);
   });
 
-  it('takes Esc in a text field too', () => {
+  it('leaves Esc and N to a field', () => {
     const keys = start();
-    press('Escape', add('textarea'));
+    for (const tag of ['input', 'textarea', 'select']) for (const key of ['Escape', 'n']) expect(press(key, add(tag))).toBe(true);
+    expect(keys.onEscape).not.toHaveBeenCalled();
+    expect(keys.onNote).not.toHaveBeenCalled();
+  });
+
+  it('goes out once while Esc is held down', () => {
+    const keys = start();
+    press('Escape');
+    press('Escape', document.body, { repeat: true });
     expect(keys.onEscape).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes N on the page and on a button, not with Ctrl', () => {
+    const keys = start();
+    expect(press('n')).toBe(false);
+    expect(press('N', add('button'), { shiftKey: true })).toBe(false);
+    expect(press('n', document.body, { ctrlKey: true })).toBe(true);
+    expect(keys.onNote).toHaveBeenCalledTimes(2);
   });
 
   it('plays on Space on a button that picks a frame', () => {

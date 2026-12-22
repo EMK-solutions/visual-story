@@ -63,10 +63,16 @@ export function useSelection(options: SelectionOptions): SelectionState {
 
   const nowRef = useRef({ ...options, target });
   nowRef.current = { ...options, target };
-  const hold = useCallback((on: string, next: SelectionTarget | null) => {
+  const put = useCallback((on: string, next: SelectionTarget | null) => {
     setHeld((last) => (last.frameId === on && isSameTarget(last.target, next) ? last : { frameId: on, target: plain(next) }));
-    if (next !== null) nowRef.current.onSelect();
   }, []);
+  const hold = useCallback(
+    (on: string, next: SelectionTarget | null) => {
+      put(on, next);
+      if (next !== null) nowRef.current.onSelect();
+    },
+    [put],
+  );
   const select = useCallback((next: SelectionTarget | null) => hold(nowRef.current.place.frameId, next), [hold]);
   const selectIn = useCallback(
     (on: FramePlace, next: SelectionTarget) => {
@@ -79,9 +85,10 @@ export function useSelection(options: SelectionOptions): SelectionState {
   const goOut = useCallback(() => {
     const now = nowRef.current;
     if (!now.isStill || now.target === null) return false;
-    hold(now.place.frameId, outerTarget(now.parts, now.target));
+    // Not a choice of the author: the tab stays.
+    put(now.place.frameId, outerTarget(now.parts, now.target));
     return true;
-  }, [hold]);
+  }, [put]);
 
   const selection = useMemo((): Selection => ({ frameId, sceneId, target: target ?? FRAME, isChosen: target !== null }), [frameId, sceneId, target]);
   const path = useMemo(() => (target?.kind === 'part' ? partPath(parts, target.part) : []), [parts, target]);

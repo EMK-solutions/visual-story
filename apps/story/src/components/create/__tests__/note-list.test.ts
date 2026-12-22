@@ -45,6 +45,18 @@ describe('noteGroups', () => {
     expect(groupsOf(notes)[0]?.notes.map(({ isLost }) => isLost)).toEqual([true, false, false]);
   });
 
+  it('has a note for a frame that is gone on every frame, last and only to delete', () => {
+    const notes = [note('gone', onFrame('k9')), note('gone-part', { ...onFrame('k9'), on: { frameId: 'k9', part: elementRef('brief') } }), note('old-version', { ...onFrame('k9'), versionId: 'v2' }), note('story', {})];
+    for (const id of ['k1', 'k2', 'k3']) {
+      const groups = groupsOf(notes, id);
+      expect(words(groups)).toEqual([
+        ['Whole story', '1 story: Whole story'],
+        ['Frames not in this version', '2 gone: frame not found', '3 gone-part: frame not found'],
+      ]);
+      expect(groups[1]?.notes.every(({ isLost }) => isLost)).toBe(true);
+    }
+  });
+
   it('leaves out empty groups, other frames and versions, and notes on blocks and key visuals', () => {
     const notes = [
       note('other-frame', onFrame('k3')),

@@ -11,7 +11,7 @@ export interface ListedNote {
   number: number;
   note: StoryboardNote;
   where: string;
-  /** The frame it was written on is not in this version: it can only be deleted. */
+  /** The frame it was written on, or the one it is for, is not in this version: it can only be deleted. */
   isLost: boolean;
 }
 
@@ -46,7 +46,10 @@ function originWords({ frameId, part }: NoteOrigin, shownId: string, view: Story
   return frameId === shownId ? name : `Frame ${label} · ${name}`;
 }
 
-/** *This frame*, *All of scene 1*, *Whole story*, without empty groups. */
+/** A note for one frame that the version does not have. It reaches no frame, but an update refuses it. */
+const isForLostFrame = ({ scope, target = '' }: StoryboardNote, view: StoryboardView): boolean => scope === 'frame' && labelOf(view, target) === undefined;
+
+/** *This frame*, *All of scene 1*, *Whole story*, without empty groups; last, on every frame, the notes for frames that are gone, so that they can be deleted. */
 export function noteGroups(
   notes: readonly StoryboardNote[],
   versionId: string,
@@ -56,18 +59,20 @@ export function noteGroups(
   partsOf: PartsOf,
 ): NoteGroup[] {
   const reaching = notesReaching(notes, versionId, { frameId: frame.snapshotId, sceneId: scene.sceneId });
+  const lost = notes.filter((note) => note.versionId === versionId && isForLostFrame(note, view));
   const kinds = [
-    { scope: 'frame', title: 'This frame', place: `Frame ${frame.label}` },
-    { scope: 'scene', title: `All of scene ${scene.number}`, place: `Scene ${scene.number}` },
-    { scope: 'story', title: 'Whole story', place: 'Whole story' },
+    { scope: 'frame', title: 'This frame', place: `Frame ${frame.label}`, found: reaching.frame },
+    { scope: 'scene', title: `All of scene ${scene.number}`, place: `Scene ${scene.number}`, found: reaching.scene },
+    { scope: 'story', title: 'Whole story', place: 'Whole story', found: reaching.story },
+    { scope: 'frame', title: 'Frames not in this version', place: 'frame not found', found: lost },
   ] as const;
-  return kinds.reduce<NoteGroup[]>((groups, { scope, title, place }) => {
+  return kinds.reduce<NoteGroup[]>((groups, { scope, title, place, found }) => {
     const before = groups.reduce((count, group) => count + group.notes.length, 0);
-    const listed = reaching[scope].map((note, index): ListedNote => ({
+    const listed = found.map((note, index): ListedNote => ({
       number: before + index + 1,
       note,
       where: note.on === undefined ? place : originWords(note.on, frame.snapshotId, view, partsOf),
-      isLost: note.on !== undefined && labelOf(view, note.on.frameId) === undefined,
+      isLost: isForLostFrame(note, view) || (note.on !== undefined && labelOf(view, note.on.frameId) === undefined),
     }));
     return listed.length === 0 ? groups : [...groups, { scope, title, notes: listed }];
   }, []);
@@ -77,7 +82,11 @@ const inside = (share: number): number => Math.min(1 - PIN_ROOM, Math.max(PIN_RO
 
 export function notePins(groups: readonly NoteGroup[], frameId: string, parts: readonly FramePart[]): NotePin[] {
   const here = groups.flatMap(({ notes }) => notes).filter(({ note }) => note.on?.frameId === frameId);
-  const byPart = Map.groupBy(here, ({ note }) => (note.on?.part === undefined ? '' : partKey(note.on.part)));
+  // Not `Map.groupBy`: Node 20 does not have it.
+  const byPart = here.reduce<ReadonlyMap<string, ListedNote[]>>((map, one) => {
+    const key = one.note.on?.part === undefined ? '' : partKey(one.note.on.part);
+    return new Map([...map, [key, [...(map.get(key) ?? []), one]]]);
+  }, new Map());
   const byKey = new Map(flatParts(parts).map((part) => [partKey(part), part]));
   return [...byPart].reduce<NotePin[]>((pins, [key, notes]) => {
     const part = byKey.get(key);

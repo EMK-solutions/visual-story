@@ -72,8 +72,8 @@ describe('useSelection', () => {
     expect(now()).toBe(before);
   });
 
-  it('goes out one level at a time', () => {
-    const { now, select, goOut } = start();
+  it('goes out one level at a time, which is no choice for the panel', () => {
+    const { now, select, goOut, onSelect } = start();
     select(part(elementRef('brief--label')));
     expect(goOut()).toBe(true);
     expect(now().selection.target).toEqual(part(elementRef('brief')));
@@ -82,6 +82,7 @@ describe('useSelection', () => {
     expect(goOut()).toBe(true);
     expect(now().selection.isChosen).toBe(false);
     expect(goOut()).toBe(false);
+    expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
   it.each([{ kind: 'frame' }, { kind: 'scene' }, { kind: 'story' }] as const)('goes from a chosen $kind to nothing', (target) => {

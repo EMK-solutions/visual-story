@@ -71,8 +71,8 @@ Keys, everywhere but in a field:
 | Space | Plays and pauses; on a part it selects |
 | Enter, on a part | Selects it; when it is selected, its first part inside |
 | ↑ ↓, on a part | The part before or after on the same level |
-| N, on a part | The cursor goes into the note field |
-| Esc | In the note field: back to the part. Else, in this order: closes an open menu, goes one level out, closes *Enlarge* |
+| N, on a still frame | The cursor goes into the note field of what is selected. A part that has the focus is selected first. In *Enlarge* with nothing selected it opens the note on the frame |
+| Esc | In the note field: back to the part. In another field: nothing. Else, in this order, one step for each press: closes an open menu, goes one level out, closes *Enlarge* |
 
 ### 4. Write notes
 
@@ -80,7 +80,7 @@ Keys, everywhere but in a field:
 2. *Applies to* says how far a note reaches: *This frame* (the default), *This scene* or *Whole story*. A line below names the frames that may change and the approved ones that stay.
 3. With a wider reach the selected part is the **example**: "add an orange border", written on the active step of frame 1.2 and applied to the scene, means the active step of every frame of the scene.
 4. A click on a scene's title in the band selects the scene, for a note about no part, such as "too many frames here". A click on the frame in the band goes back to a note on the frame.
-5. The panel lists the notes that reach the frame shown, in three groups: *This frame*, *All of this scene*, *Whole story*. A click on a note selects its frame and its part. Pins on the picture show the parts with notes, with the numbers of the list. A note whose frame is not in the version can only be deleted there.
+5. The panel lists the notes that reach the frame shown, in three groups: *This frame*, *All of this scene*, *Whole story*. A click on a note selects its frame and its part. Pins on the picture show the parts with notes, with the numbers of the list. A note whose frame is not in the version can only be deleted there; one for such a frame alone stands on every frame, in a last group *Frames not in this version*.
 6. A note on a building block is written in the *Blocks* tab, as today: it changes the block in every frame that uses it.
 
 ### 5. Approve

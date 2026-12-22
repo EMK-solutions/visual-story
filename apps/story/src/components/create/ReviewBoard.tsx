@@ -12,7 +12,7 @@ import type { ReviewActions } from './review-actions';
 import type { ReviewLayout, ReviewPlace, ReviewTab } from './review-view';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
 import { useFrameParts } from './use-frame-parts';
-import { useOpenNote } from './use-open-note';
+import { useOpenNote, type OpenNote } from './use-open-note';
 import { useReviewKeys } from './use-review-keys';
 import { useReviewPlayback, type ReviewPlayback } from './use-review-playback';
 import { useSelection, type SelectionState } from './use-selection';
@@ -65,20 +65,32 @@ function useBoardLayout({ pick, frameId }: ReviewPlayback) {
   return { layout, chooseLayout, openFrame, isEnlarged, setEnlarged };
 }
 
-/** What is selected on the frame shown, and the keys of the page: *Esc* goes out of the selection first, then out of *Enlarge*. */
+/** What is selected on the frame shown. */
 function useBoardSelection(board: LoadedBoard, shown: ShownFrame | undefined, playback: ReviewPlayback, layout: ReturnType<typeof useBoardLayout>, onSelect: () => void) {
-  const { openFrame, isEnlarged, setEnlarged } = layout;
   const partsOf = useFrameParts(board.project, board.sheet);
   const place = { frameId: shown?.frame.snapshotId ?? '', sceneId: shown?.scene.sceneId ?? '' };
   const parts = partsOf(place.frameId);
-  const selection = useSelection({ place, parts, isStill: playback.status === 'still', openFrame, onSelect });
+  const selection = useSelection({ place, parts, isStill: playback.status === 'still', openFrame: layout.openFrame, onSelect });
+  return { partsOf, parts, selection };
+}
+
+/** The keys of the page. *Esc* goes out of the selection first, then out of *Enlarge*; N goes to the note on what is selected. */
+function useBoardKeys(playback: ReviewPlayback, layout: ReturnType<typeof useBoardLayout>, selection: SelectionState, note: OpenNote | null, showNotes: () => void) {
+  const { isEnlarged, setEnlarged } = layout;
   const onEscape = () => {
     if (selection.goOut()) return true;
     if (isEnlarged) setEnlarged(false);
     return isEnlarged;
   };
-  useReviewKeys({ onStep: playback.step, onToggle: playback.toggle, onEscape }, layout.layout === 'one');
-  return { partsOf, parts, selection };
+  const onNote = () => {
+    if (!note || playback.status !== 'still') return false;
+    showNotes();
+    // Enlarged, the field is only there for something chosen.
+    if (isEnlarged && !selection.selection.isChosen) selection.select({ kind: 'frame' });
+    note.askField();
+    return true;
+  };
+  useReviewKeys({ onStep: playback.step, onToggle: playback.toggle, onEscape, onNote }, layout.layout === 'one');
 }
 
 const NO_GROUPS: readonly NoteGroup[] = [];
@@ -111,30 +123,39 @@ function useBandPicks(view: StoryboardView, shown: ShownFrame | undefined, openF
   return { pickFrame, pickScene };
 }
 
-/**
- * The page of one storyboard version: the band of frames, then the frame that plays with its panel,
- * or all frames. Mounted anew for another version.
- */
-export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps) {
+/** All that the page of a version holds: the player, the layout, the tab, the selection and the open note. */
+function useBoard({ board, actions, start, onPlace }: ReviewBoardProps) {
   const { project, view, version } = board;
   const playback = useReviewPlayback(project, start?.frameId);
-  const boardLayout = useBoardLayout(playback);
-  const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged } = boardLayout;
+  const layout = useBoardLayout(playback);
   const [tab, setTab] = useState<ReviewTab>(start?.tab ?? 'notes');
   const review = useMemo(() => (actions ? boardReview(actions, version.id) : undefined), [actions, version.id]);
   const states = useMemo(() => boardStates(view, review), [view, review]);
   const frames = useMemo(() => view.scenes.flatMap((scene) => scene.frames), [view]);
   const shown = shownFrame(view, playback.frameId);
   const showNotes = useCallback(() => setTab('notes'), []);
-  const { partsOf, parts, selection } = useBoardSelection(board, shown, playback, boardLayout, showNotes);
+  const { partsOf, parts, selection } = useBoardSelection(board, shown, playback, layout, showNotes);
   const note = useOpenNote(selection, review, view, partsOf);
   const groups = useNoteGroups(review, view, shown, partsOf);
-  const { pickFrame, pickScene } = useBandPicks(view, shown, openFrame, selection);
+  const picks = useBandPicks(view, shown, layout.openFrame, selection);
+  useBoardKeys(playback, layout, selection, note, showNotes);
   const shownId = shown?.frame.snapshotId ?? null;
   useEffect(() => {
     if (shownId !== null) onPlace?.(version.id, { frameId: shownId, tab });
   }, [onPlace, version.id, shownId, tab]);
+  return { playback, layout, tab, setTab, review, states, frames, shown, parts, selection, note, groups, picks };
+}
+
+/**
+ * The page of one storyboard version: the band of frames, then the frame that plays with its panel,
+ * or all frames. Mounted anew for another version.
+ */
+export function ReviewBoard(props: ReviewBoardProps) {
+  const { project, view } = props.board;
+  const { playback, layout: boardLayout, tab, setTab, states, shown, picks, ...open } = useBoard(props);
+  const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged } = boardLayout;
   if (!shown) return null;
+  const { review, selection } = open;
   // The band and the panel get single values: `playback` is new on every tick.
   const frameId = shown.frame.snapshotId;
   // No selection shows while the story plays, nor under *All*.
@@ -149,30 +170,13 @@ export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps
         selectedSceneId={isSceneShown ? shown.scene.sceneId : null}
         layout={layout}
         onLayout={chooseLayout}
-        onOpen={review ? pickFrame : openFrame}
-        onScene={review && pickScene}
+        onOpen={review ? picks.pickFrame : openFrame}
+        onScene={review && picks.pickScene}
       />
       {layout === 'all' ? (
         <AllFrames project={project} view={view} states={states} frameId={frameId} onOpen={openFrame} />
       ) : (
-        <OneFrame
-          project={project}
-          view={view}
-          frames={frames}
-          scene={shown.scene}
-          frame={shown.frame}
-          parts={parts}
-          selection={selection}
-          note={note}
-          groups={groups}
-          review={review}
-          playback={playback}
-          isEnlarged={isEnlarged}
-          onEnlarge={setEnlarged}
-          tab={tab}
-          onTab={setTab}
-          onOpen={openFrame}
-        />
+        <OneFrame {...open} {...shown} project={project} view={view} playback={playback} isEnlarged={isEnlarged} onEnlarge={setEnlarged} tab={tab} onTab={setTab} onOpen={openFrame} />
       )}
     </div>
   );

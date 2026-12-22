@@ -82,7 +82,7 @@ Steps (in `apps/story/src/components/create/`):
 
 ### P3 — Select and write notes
 
-- Status: todo · Phase file: `P3-select-and-note.md`
+- Status: in review · Phase file: `P3-select-and-note.md`
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
