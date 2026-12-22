@@ -86,7 +86,6 @@ describe('Compare', () => {
     expect(screen.queryByRole('navigation', { name: 'Frames' })).toBeNull();
     for (const name of ['Frame', 'Details']) expect(screen.queryByRole('region', { name })).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Notes of this update' })).toBeNull();
     await user.click(compareButton());
     expect(await screen.findByRole('navigation', { name: 'Frames' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();

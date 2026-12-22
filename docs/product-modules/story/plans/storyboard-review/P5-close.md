@@ -165,7 +165,7 @@ console.log(files.filter((f) => f.startsWith(join(src, 'components', 'create')) 
 
 Two implementer runs: P5.1, then P5.2 with P5.3 in one run and one commit. P5.4 is the lead's.
 
-### [ ] P5.1 Remove the old page
+### [x] P5.1 Remove the old page
 
 - Files:
   - The 11 files of *Remove* (delete)

@@ -21,7 +21,7 @@ function Side({ frame, project, versionId, prefix }: { frame: FrameView | null; 
 export function CompareRow({ row, left, right }: CompareRowProps) {
   const mark = CHANGE_MARKS[row.change];
   return (
-    <li data-snapshot-id={row.frameId} data-change={row.change} className="grid grid-cols-[2fr_2fr_1fr] gap-4 py-3 text-sm text-slate-800">
+    <li data-change={row.change} className="grid grid-cols-[2fr_2fr_1fr] gap-4 py-3 text-sm text-slate-800">
       <Side frame={row.left} project={left.project} versionId={left.id} prefix="Before" />
       <Side frame={row.right} project={right.project} versionId={right.id} prefix="After" />
       <div className="space-y-1">

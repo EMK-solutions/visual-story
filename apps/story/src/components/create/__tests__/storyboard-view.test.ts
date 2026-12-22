@@ -1,7 +1,7 @@
 import { KEY_FRAMES_BLOCKS_FIXTURE, KEY_FRAMES_FIXTURES, assembleKeyFrames, stopTime, storylineOutline, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
-import { contrastWarnings, hintWords, segmentRange, sheetOfVersion, storyboardView, versionMeta } from '../storyboard-view';
+import { contrastWarnings, hintWords, sheetOfVersion, storyboardView, versionMeta } from '../storyboard-view';
 import { storedDoc } from './fake-api';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
@@ -89,14 +89,6 @@ describe('storyboardView', () => {
     const story = { ...renamed.story, scenes: Object.fromEntries(Object.entries(renamed.story.scenes).map(([id, scene]) => [id, { ...scene, beats: scene.beats.map((beat) => ({ ...beat, speechSegmentId: `line-${beat.speechSegmentId}` })) }])) };
     const odd = storyboardView({ ...renamed, story }, sheetOfVersion({ ...renamed, story }, answerText));
     expect(odd.scenes[0]?.frames.map((frame) => frame.segments.map((segment) => segment.number))).toEqual([[1], [2]]);
-  });
-});
-
-describe('segmentRange', () => {
-  it('names none, one and several segments', () => {
-    expect(segmentRange([])).toBe('');
-    expect(segmentRange([{ number: 3, text: 'x' }])).toBe('s3');
-    expect(segmentRange([{ number: 3, text: 'x' }, { number: 4, text: 'y' }])).toBe('s3–s4');
   });
 });
 

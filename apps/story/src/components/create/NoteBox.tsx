@@ -4,7 +4,7 @@ import { NOTE_TEXT_LIMIT } from '@/lib/storyboard-doc';
 import { LimitedField } from './LimitedField';
 
 export interface NoteBoxProps {
-  /** The box's name: `Note on frame 1.2`, `Note on the story`, … */
+  /** The box's name: `Note on building block step`. */
   label: string;
   value: string;
   onChange: (text: string) => void;

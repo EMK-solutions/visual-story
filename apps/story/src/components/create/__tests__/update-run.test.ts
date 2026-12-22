@@ -70,7 +70,6 @@ describe('Update storyboard', () => {
     expect(updateBar().textContent).toContain('Approved, stay as they are: frames 1.1 and 1.2.');
     expect(updateBar().textContent).toContain('Starting it is a paid model run.');
     expect(startButton().disabled).toBe(false);
-    expect(screen.queryByRole('button', { name: 'Animate' })).toBeNull();
   });
 
   it('sends nothing when the menu is opened, also by a double click on its button', async () => {

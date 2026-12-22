@@ -6,7 +6,6 @@ import { NOTE_TARGET_LIMIT } from '@/lib/storyboard-doc';
 import { BlockLinks, LINK } from './BlockLinks';
 import { BlockNote } from './BlockNote';
 import type { BoardReview } from './board-review';
-import { scrollToFrame } from './block-links';
 import { FrameStill } from './FrameStill';
 import { keyVisualProject } from './key-visual-still';
 import type { BlockView } from './storyboard-view';
@@ -17,12 +16,12 @@ export interface BlockTileProps {
   /** Snapshot id to frame label ('1.2'). */
   labelOf: ReadonlyMap<string, string>;
   review?: BoardReview;
-  /** Used by the frame links instead of scrolling to the frame. */
-  onFrame?: (frameId: string) => void;
+  /** Opens a key frame from a link. */
+  onFrame: (frameId: string) => void;
 }
 
 /** One building block: its element or one copy drawn alone, its name and role, where it is used (each a link to its key frame), and a note. */
-export function BlockTile({ project, item, labelOf, review, onFrame = scrollToFrame }: BlockTileProps) {
+export function BlockTile({ project, item, labelOf, review, onFrame }: BlockTileProps) {
   const { block, stillSeconds } = item;
   const nameId = useId();
   const { still } = block;

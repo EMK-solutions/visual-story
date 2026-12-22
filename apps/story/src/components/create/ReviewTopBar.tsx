@@ -9,7 +9,7 @@ import { UpdateMenu } from './UpdateMenu';
 import { VersionMenu } from './VersionMenu';
 
 /** The *Compare* toggle: on, off, or disabled when there is no other storyboard or update version. */
-export interface CompareToggle {
+interface CompareToggle {
   isOn: boolean;
   canCompare: boolean;
   onToggle: () => void;

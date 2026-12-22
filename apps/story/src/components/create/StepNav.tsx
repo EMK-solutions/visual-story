@@ -3,7 +3,7 @@
 import type { StudioStep } from './studio-steps';
 
 export interface StepNavProps {
-  step: StudioStep;
+  step: Exclude<StudioStep, 4>;
   /** A version exists: step 3 may go on to step 4. */
   canReview: boolean;
   onStep: (step: StudioStep) => void;
@@ -16,11 +16,10 @@ interface NavButton {
   to: StudioStep;
 }
 
-function buttonsOf(step: StudioStep, canReview: boolean): NavButton[] {
+function buttonsOf(step: StepNavProps['step'], canReview: boolean): NavButton[] {
   if (step === 1) return [{ label: 'Next: Scenes and script', to: 2 }];
   if (step === 2) return [{ label: 'Back: Brief and look', to: 1 }, { label: 'Next: Create', to: 3 }];
-  if (step === 3) return [{ label: 'Back: Scenes and script', to: 2 }, ...(canReview ? [{ label: 'Next: Review', to: 4 as const }] : [])];
-  return [{ label: 'Back: Create', to: 3 }];
+  return [{ label: 'Back: Scenes and script', to: 2 }, ...(canReview ? [{ label: 'Next: Review', to: 4 as const }] : [])];
 }
 
 /** The Back and Next buttons under a step. */

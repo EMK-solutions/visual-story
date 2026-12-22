@@ -11,8 +11,8 @@ export interface BuildingBlocksPanelProps {
   project: Project;
   view: StoryboardView;
   review?: BoardReview;
-  /** Opens a key frame from a tile's link; absent: the link scrolls to it on the page. */
-  onFrame?: (frameId: string) => void;
+  /** Opens a key frame from a tile's link. */
+  onFrame: (frameId: string) => void;
   /** Said when there is no block to show. */
   emptyText?: string;
 }

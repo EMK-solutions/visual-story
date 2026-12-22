@@ -42,11 +42,11 @@ afterEach(() => {
 });
 
 describe('ReviewBoard', () => {
-  it('opens with the player on the first frame, without building blocks or the notes of the last update', () => {
+  it('opens with the player on the first frame, on the Notes tab, without building blocks', () => {
     expectFrame('1.1');
     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Building blocks' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Notes of this update' })).toBeNull();
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Notes');
   });
 
   it('shows the same frame everywhere from the band, a dot, the arrow buttons and the arrow keys', () => {
