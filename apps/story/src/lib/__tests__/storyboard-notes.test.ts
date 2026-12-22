@@ -313,6 +313,22 @@ describe('updateRequestOf', () => {
     ]);
   });
 
+  it('carries where a note was written, keeps the stored order on one frame, and has no `on` without one', () => {
+    const onHouse = { frameId: 'p3', part: { kind: 'element', id: 'house' } } as const;
+    const reach = { scope: 'frame', target: 'p3' } as const;
+    let notes = addNote([], { id: 'n-c', versionId: 'v1', reach, on: onHouse, text: 'A truck' }, NOW);
+    notes = write(notes, 'v1', reach, 'Wider');
+    notes = addNote(notes, { id: 'n-a', versionId: 'v1', reach, on: { frameId: 'p3' }, text: 'Calmer' }, NOW);
+    const { request, noteIds } = updateRequestOf(notes, [], 'v1', sheet);
+    expect(request.notes).toEqual([
+      { handle: 'N1', scope: 'frame', target: 'p3', on: onHouse, text: 'A truck' },
+      { handle: 'N2', scope: 'frame', target: 'p3', text: 'Wider' },
+      { handle: 'N3', scope: 'frame', target: 'p3', on: { frameId: 'p3' }, text: 'Calmer' },
+    ]);
+    expect(request.notes.map((note) => 'on' in note)).toEqual([true, false, true]);
+    expect(noteIds).toEqual(['n-c', noteId('v1', reach), 'n-a']);
+  });
+
   it('puts building blocks after frames and before key visuals, in sheet order, a target not in the sheet last', () => {
     let notes = write([], 'v1', { scope: 'key-visual', target: 'parcel' }, 'Green');
     notes = write(notes, 'v1', { scope: 'block', target: 'element:gone' }, 'Lost');

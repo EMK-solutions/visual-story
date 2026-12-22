@@ -6,6 +6,7 @@ import {
   ignoredNotes,
   keyFramesChanged,
   keyFramesUpdateRequest,
+  noteOriginFaults,
   parseAnswer,
   splitUpdateAnswer,
   updateRequestFaults,
@@ -91,7 +92,7 @@ export function planUpdate(
   if (request.notes.length > MAX_UPDATE_ITEMS) {
     return refuse(400, `Version ${basedOn} has ${request.notes.length} notes; one update takes at most ${MAX_UPDATE_ITEMS}. Delete some first.`);
   }
-  const fault = updateRequestFaults(side.sheet, request)[0];
+  const fault = updateRequestFaults(side.sheet, request)[0] ?? noteOriginFaults(side, request)[0];
   if (fault !== undefined) return refuse(400, fault);
   const notes = noteIds.map((id) => doc.notes.find((note) => note.id === id)).filter((note): note is StoryboardNote => note !== undefined);
   return { ok: true, plan: { run, basedOn, base: side, notes, request, fixed: fixedInputOf(side.sheet, request) } };

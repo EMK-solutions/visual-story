@@ -219,6 +219,7 @@ export function updateRequestOf(
     handle: `N${index + 1}`,
     scope: note.scope,
     ...(note.scope !== 'story' && note.target !== undefined ? { target: note.target } : {}),
+    ...(note.on !== undefined ? { on: note.on } : {}),
     text: note.text,
   }));
   const approved = approvalsOf(approvals, versionId)

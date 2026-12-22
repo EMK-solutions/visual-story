@@ -4,7 +4,8 @@ import { KEY_FRAMES_BLOCKS_FIXTURE } from '../fixtures/key-frames-blocks';
 import { assembleKeyFrames } from '../key-frames/assemble';
 import { buildingBlocks } from '../key-frames/blocks';
 import { compareKeyFrames, type KeyFramesSide } from '../key-frames/compare';
-import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
+import type { FramePartRef, NoteOrigin } from '../key-frames/parts';
+import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, noteOriginFaults, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
 
 type Json = Record<string, unknown>;
 
@@ -263,5 +264,74 @@ describe('notes on a building block', () => {
     expect(updateNoteFaults(BASE, compareKeyFrames(BASE, first), request, [{ note: 'N2', partly: false, reason: 'Approved.' }])).toEqual([]);
     const update = splitUpdateAnswer(FIXTURE_ANSWER, FIXTURE_REQUEST);
     expect(updateNoteFaults(BASE, compareKeyFrames(BASE, sideOf(update.answer)), requestOf([note('N2', 'block', 'element:parcel')]), [])).toEqual([]);
+  });
+});
+
+describe('notes with where they were written', () => {
+  const { project, sheet } = assembleKeyFrames(KEY_FRAMES_BLOCKS_FIXTURE.answer, KEY_FRAMES_BLOCKS_FIXTURE.segments, 'steps');
+  if (project === null || sheet === null) throw new Error('The answer did not assemble.');
+  const STEPS: KeyFramesSide = { project, sheet };
+  const LABEL: FramePartRef = { kind: 'element', id: 'brief--label' };
+  const BRIEF: FramePartRef = { kind: 'element', id: 'brief' };
+  const RAIL: FramePartRef = { kind: 'area', id: 'rail' };
+  const PART_LINE =
+    '- "on …" after a key frame names the part the note is about. Change that part, and the rest of the key frame only as far as the change needs, such as room for a larger part. To change the look of an element in this key frame only, let this key frame pick a variant.';
+  const EXAMPLE_LINE = '- "as an example" names where the author wrote the note: it is about everything like it in the key frames the note is on, not about that one alone.';
+  const LAST_LINE = HOW_TO_AND_ANSWER[7] as string;
+  const written = (scope: 'story' | 'scene' | 'frame', target: string | undefined, on: NoteOrigin, handle = 'N1', text?: string): UpdateNote => ({ ...note(handle, scope, target, text), on });
+  const textOf = (base: KeyFramesSide, ...notes: UpdateNote[]): string => keyFramesUpdateRequest(base, requestOf(notes), fixedInputOf(base.sheet, requestOf(notes)));
+
+  it.each<[string, UpdateNote, string]>([
+    ['a frame note on a part of a template copy', written('frame', 'k2', { frameId: 'k2', part: LABEL }), 'key frame "k2" (1.2 "The brief"), on part "label" of element "brief" (template "step")'],
+    ['a frame note on an area', written('frame', 'k2', { frameId: 'k2', part: RAIL }), 'key frame "k2" (1.2 "The brief"), on area "rail"'],
+    ['a frame note without a part', written('frame', 'k2', { frameId: 'k2' }), 'key frame "k2" (1.2 "The brief")'],
+    [
+      'a scene note with a part',
+      written('scene', 'steps', { frameId: 'k2', part: BRIEF }),
+      'scene 1 "Three steps" (key frames 1.1, 1.2, 1.3), written on element "brief" (a copy of the template "step") in key frame "k2" (1.2), as an example',
+    ],
+    ['a story note with a part', written('story', undefined, { frameId: 'k2', part: RAIL }), 'the whole story, written on area "rail" in key frame "k2" (1.2), as an example'],
+    ['a scene note without a part', written('scene', 'steps', { frameId: 'k2' }), 'scene 1 "Three steps" (key frames 1.1, 1.2, 1.3), written on key frame "k2" (1.2), as an example'],
+    ['a story note without a part', written('story', undefined, { frameId: 'k2' }), 'the whole story, written on key frame "k2" (1.2), as an example'],
+  ])('names the place of %s', (_what, one, place) => {
+    expect(textOf(STEPS, one).split('\n')).toContain(`- N1 · ${place}: Change it.`);
+  });
+
+  it('names a numbered text by the id the model wrote', () => {
+    const snapshots = (parcel.answer.snapshots as Json[]).map((snapshot) =>
+      snapshot.id === 'p3' ? { ...snapshot, contents: { header: { ids: ['title'] }, ...(snapshot.contents as Json) }, texts: { title: 'At the door' } } : snapshot,
+    );
+    const base = sideOf({ ...parcel.answer, snapshots });
+    const one = written('frame', 'p3', { frameId: 'p3', part: { kind: 'element', id: 'title--text-2' } });
+    expect(noteOriginFaults(base, requestOf([one]))).toEqual([]);
+    expect(textOf(base, one)).toContain(', on element "title": Change it.');
+  });
+
+  it('adds each line on carrying out notes only when a note needs it, at the end of the list', () => {
+    const onPart = written('frame', 'k2', { frameId: 'k2', part: LABEL }, 'N2');
+    const example = written('scene', 'steps', { frameId: 'k2' });
+    const without = textOf(STEPS, written('frame', 'k2', { frameId: 'k2' }));
+    expect(without).toContain(`${LAST_LINE}\n\nAnswer with`);
+    expect(textOf(STEPS, onPart)).toContain(`${LAST_LINE}\n${PART_LINE}\n\nAnswer with`);
+    expect(textOf(STEPS, example)).toContain(`${LAST_LINE}\n${EXAMPLE_LINE}\n\nAnswer with`);
+    expect(textOf(STEPS, example, onPart)).toContain(`${LAST_LINE}\n${PART_LINE}\n${EXAMPLE_LINE}\n\nAnswer with`);
+  });
+
+  it('gives two notes on one frame in their order', () => {
+    const text = textOf(STEPS, written('frame', 'k2', { frameId: 'k2', part: LABEL }, 'N1', 'Larger.'), written('frame', 'k2', { frameId: 'k2', part: RAIL }, 'N2', 'Lower.'));
+    expect(text).toContain(
+      '- N1 · key frame "k2" (1.2 "The brief"), on part "label" of element "brief" (template "step"): Larger.\n- N2 · key frame "k2" (1.2 "The brief"), on area "rail": Lower.\n',
+    );
+  });
+
+  it('faults an origin that is not in the storyboard, and none that is', () => {
+    const faultsOf = (on: NoteOrigin): string[] => noteOriginFaults(STEPS, requestOf([note('N1', 'story'), written('scene', 'steps', on, 'N2')]));
+    const unseen = (part: string, frameId: string): string => `A note was written on ${part} in key frame "${frameId}", which is not seen there. Select the part again or delete the note.`;
+    expect(faultsOf({ frameId: 'k9', part: BRIEF })).toEqual(['A note was written on key frame "k9", which is not in this storyboard.']);
+    expect(faultsOf({ frameId: 'k2', part: { kind: 'element', id: 'gone' } })).toEqual([unseen('element "gone"', 'k2')]);
+    expect(faultsOf({ frameId: 'k1', part: RAIL })).toEqual([unseen('area "rail"', 'k1')]);
+    expect(faultsOf({ frameId: 'k3', part: { kind: 'element', id: 'pen' } })).toEqual([unseen('element "pen"', 'k3')]);
+    expect(faultsOf({ frameId: 'k2', part: LABEL })).toEqual([]);
+    expect(faultsOf({ frameId: 'k2' })).toEqual([]);
   });
 });

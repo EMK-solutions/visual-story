@@ -203,7 +203,7 @@ An element laid over the part, or a neighbour that moved, leaves the part the sa
 - Commit: `feat(story): several notes per place, with where they were written (SR P1.2)`
 - Parallel: no
 
-### [ ] P1.3 The request names the part
+### [x] P1.3 The request names the part
 
 - Files:
   - `core/key-frames/update.ts` (change): `on?: NoteOrigin` in `UpdateNote`; today's `notePlace` becomes `reachPlace`, and `notePlace` adds the words of *A note's place in the request*; the two lines at the end of `HOW_TO`, built from the request; new
@@ -267,6 +267,7 @@ An element laid over the part, or a neighbour that moved, leaves the part the sa
 - **Old answers with today's engine.** `planUpdate` assembles the base version again, while the page selects on the stored project. When the engine has changed since and a part is no longer there, the update is refused before any model call, and the author is told to select again.
 - **Lines cannot be selected.** They have no box in the project. The area holds them, for selecting and for *Check*.
 - **A border laid over a card** carries out "add a border" and still gives *Check*, because the card itself is the same. The guide already asks for a variant instead, and the request now says so too.
+- **`withNote` and notes that can be moved.** P3 must not call `withNote` for frame, scene or story notes once such notes can be moved: its ids come from the place, and a moved note keeps its id, so two notes could get one id. Use `addNote` with `newNoteId`.
 - **Older checkouts** cannot open a document with `on` or `toCheck`: work on the worktree's own copy.
 
 ## Deviations from the master plan

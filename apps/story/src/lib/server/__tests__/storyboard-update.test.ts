@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from '@visual-flow/story-core';
 import { newStoryboard, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
-import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
+import { addNote, noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { runFromDoc, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
 import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, stoppedNotApplied, updateMessages, updatePromptRecord, updateText, type UpdatePlan } from '../storyboard-update';
 
@@ -120,6 +120,23 @@ describe('planUpdate', () => {
     expect(planOf(noted(200)).notes).toHaveLength(200);
     const doc = noted(201);
     expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has 201 notes; one update takes at most 200. Delete some first.' });
+  });
+
+  it('names the part a note is on in the request, and fixes the same as without it', () => {
+    const doc = parcelDoc({ notes: addNote([], { id: 'n-part', versionId: 'v1', reach: N1, on: { frameId: 'p3', part: { kind: 'element', id: 'house' } }, text: 'A truck' }, NOW) });
+    const plain = parcelDoc({ notes: withNote([], 'v1', N1, 'A truck', NOW) });
+    const plan = planOf(doc);
+    expect(updateText(plan)).toContain('- N1 · key frame "p3" (2.1 "To the door"), on element "house": A truck');
+    expect(plan.fixed).toEqual(planOf(plain).fixed);
+  });
+
+  it('refuses a note on a part that is not in its key frame', () => {
+    const doc = parcelDoc({ notes: addNote([], { id: 'n-part', versionId: 'v1', reach: N1, on: { frameId: 'p3', part: { kind: 'element', id: 'gone' } }, text: 'A truck' }, NOW) });
+    expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({
+      ok: false,
+      status: 400,
+      error: 'A note was written on element "gone" in key frame "p3", which is not seen there. Select the part again or delete the note.',
+    });
   });
 
   it('refuses an approved frame with a note', () => {
