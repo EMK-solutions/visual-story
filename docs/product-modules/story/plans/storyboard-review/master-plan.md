@@ -68,7 +68,7 @@ Steps:
 
 ### P2 — The page
 
-- Status: in progress · Phase file: `P2-page.md`
+- Status: in review · Phase file: `P2-page.md`
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
@@ -149,3 +149,4 @@ none
 - 2026-12-22 P0 done: 5b18bd4, 66ec874; draft pull request https://github.com/EMK-solutions/visual-story/pull/98. Review: verify-only, by the lead. P1 planning started.
 - 2026-12-22 P1 steps done: 9ba4cae, adc43bb, 3090383, 3ed7202, 266a5ac; `pnpm check` passes; in review. P2 planned.
 - 2026-12-22 P1 done: review found 2 blocking, fixed in 81327871; re-review 1 blocking, fixed in 57f8ea77 (checked with the reviewer's scripts and by the lead). Left: the numbered headings of finding 4, for a separate change. P2 in progress: 28b66ff.
+- 2026-12-22 P2 built: 28b66ff, 5d1bae7, 9572180, 985a014, 7a40bc1; review 1 blocking and 7 nits, preview 3, all fixed in ff8d3cd; `pnpm check` passes. P3 planned.
