@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, type ChatMessage } from '@visual-flow/story-core';
 import { retryNote } from '@/lib/server/agent-fields';
-import { newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { MAX_VERSIONS, newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { GET, POST } from '../route';
 
@@ -112,6 +112,29 @@ describe('POST /api/storyboard-agent, mode update', () => {
     expect((version.update.notes as Json[]).map((note) => note.id)).toEqual([noteId('v1', N1), noteId('v1', N2)]);
     expect(data.saved).toEqual({ doc: { id: ID }, version: { id: 'v2' } });
     expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+
+  it('refuses before any model call when every frame stays fixed', async () => {
+    const approvals = ['p1', 'p2', 'p3', 'p4'].reduce((list, frame) => withApproval(list, 'v1', frame, true, NOW), parcelDoc().approvals);
+    store.readStoryboard.mockResolvedValue(parcelDoc({ approvals, notes: withNote([], 'v1', { scope: 'story' }, 'Calmer', NOW) }));
+    const { status, data } = await json(UPDATE_BODY);
+    expect(status).toBe(400);
+    expect(data.error).toBe('No frame may change: every frame the notes reach is approved. Reload the page to see the approvals, then take one back.');
+    expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['an update', UPDATE_BODY],
+    ['a storyboard', { mode: 'key-frames', storyboardId: ID }],
+    ['an animated draft', { mode: 'animated', storyboardId: ID }],
+  ])('refuses %s on a full storyboard before any model call', async (_name, body) => {
+    const versions = Array.from({ length: MAX_VERSIONS }, (_, index) => versionOf({ id: `v${index + 1}` }));
+    store.readStoryboard.mockResolvedValue(parcelDoc({ versions }));
+    const { status, data } = await json(body);
+    expect(status).toBe(409);
+    expect(data.error).toBe('This storyboard has 200 versions, the most it can keep, so no new one can be made. Start a new storyboard.');
+    expect(mocks.createChat).not.toHaveBeenCalled();
+    expect(store.addVersion).not.toHaveBeenCalled();
   });
 
   it('keeps nothing when three answers break the fixed input', async () => {

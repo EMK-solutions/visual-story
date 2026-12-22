@@ -430,3 +430,17 @@ No code. Findings become one fix commit (`fix(story): … (SR P4.5)`).
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1: review
+
+Reviewed: 1d43655a, 0bce5e2b, 1ad70199, d4566fca. Fixed in `fix(story): findings of the approve-and-update review (SR P4.fix)`.
+
+| Finding | Done |
+|---|---|
+| P-1 (plan) A paid run could start whose answer could never be kept: every frame fixed (frames approved in another tab), or a storyboard with `MAX_VERSIONS` versions | Both refused before any model call; the lead lifted "no change under `lib/server/`" for this. One rule for the summary and the server (`leavesNoFrameFree`); the server's words ask to reload the page. The limit of versions is checked by the route for every run that asks a model: update, storyboard and animated draft |
+| N1 A fixed frame with a new title or hint stood in *Changed* and in *Stayed as they were* | Frames that *Compare* calls changed are left out of *Stayed* |
+| N2 *Esc* right after opening a scene's menu went to the selection | The button `⋯` handles *Esc* while its menu is open |
+| N3 A held key was released only when the letter matched | Matched by `event.code` of the key-down |
+| N4 A kept update sent to "the version menu" for the notes not applied | Sends to the *Update* tab |
+| N5 Five behaviours without a test | Tests for: the moment `BeforePicture` draws, B while playing, no *Update* tab for a new storyboard, the run chip during *Compare*, a block's approved frames reached through a shared icon |
+

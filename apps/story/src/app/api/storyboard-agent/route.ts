@@ -22,7 +22,7 @@ import {
   type StoryboardRun,
 } from '@/lib/server/storyboard-run';
 import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, stoppedNotApplied, updateMessages, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
-import { AGENT_MODES, STORYBOARD_ID, VERSION_ID, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
+import { AGENT_MODES, MAX_VERSIONS, STORYBOARD_ID, VERSION_ID, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
 
 /**
  * The actions of the Storyboard studio (SB P3.5, P5.4; ADR-010): `key-frames` (*Create storyboard*), `animated`
@@ -91,6 +91,7 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 const GUIDE_ERROR = 'The guide could not be loaded.';
 const READ_ERROR = 'The storyboard could not be read.';
 const UPDATE_SHAPE = 'Send the storyboardId and the version to update ("basedOn").';
+const FULL_ERROR = `This storyboard has ${MAX_VERSIONS} versions, the most it can keep, so no new one can be made. Start a new storyboard.`;
 
 /** GET: no model call; says only that the route is there. */
 export async function GET() {
@@ -123,6 +124,8 @@ async function docOf(storyboardId: string): Promise<StoryboardDoc | NextResponse
 
 /** The run of a document in a mode, the request's model winning; or the error response. */
 function docRun(doc: StoryboardDoc, mode: StoryboardMode, data: Body): StoryboardRun | NextResponse {
+  // Refused here: the store refuses the version only after the model was paid.
+  if (data.run === 'model' && doc.versions.length >= MAX_VERSIONS) return fail(FULL_ERROR, 409);
   const made = runFromDoc(doc, mode);
   if (!made.ok) return fail(made.error, 400);
   return data.model ? { ...made.run, model: data.model } : made.run;

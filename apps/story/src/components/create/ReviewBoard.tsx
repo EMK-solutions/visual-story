@@ -65,15 +65,15 @@ function useBoardSelection(board: LoadedBoard, shown: ShownFrame | undefined, pl
 function useBoardHold(playback: ReviewPlayback, base: BaseVersion | null | undefined, frameId: string) {
   const canHold = playback.status === 'still' && base?.status === 'ready';
   const hold = useHoldBefore(frameId, canHold);
-  const onBefore = (key: string) => {
-    if (canHold) hold.start({ kind: 'key', key });
+  const onBefore = (code: string) => {
+    if (canHold) hold.start({ kind: 'key', code });
     return canHold;
   };
   return { hold, onBefore };
 }
 
 /** The keys of the page. *Esc* goes out of the selection first, then out of *Enlarge*; N goes to the note on what is selected. */
-function useBoardKeys(playback: ReviewPlayback, layout: BoardView, selection: SelectionState, note: OpenNote | null, showNotes: () => void, onBefore: (key: string) => boolean) {
+function useBoardKeys(playback: ReviewPlayback, layout: BoardView, selection: SelectionState, note: OpenNote | null, showNotes: () => void, onBefore: (code: string) => boolean) {
   const { isEnlarged, setEnlarged } = layout;
   const onEscape = () => {
     if (selection.goOut()) return true;
@@ -136,10 +136,11 @@ function useApproveScene(view: StoryboardView, review: BoardReview | undefined) 
 /** The *Update* tab of an update version while it is open; the same object while the time runs. */
 function useUpdateInfo({ version, view }: LoadedBoard, isOpen: boolean, { updateTabs, base = null }: ReviewBoardProps, partsOf: ReturnType<typeof useFrameParts>): UpdateTabInfo | null {
   const close = updateTabs?.close;
-  return useMemo(
-    () => (isOpen && close ? { basedOn: version.basedOn ?? '?', report: updateReport(version, view, partsOf), base, onClose: () => close(version.id) } : null),
-    [isOpen, close, version, view, partsOf, base],
-  );
+  return useMemo(() => {
+    if (!isOpen || !close) return null;
+    const compared = base?.status === 'ready' ? base.comparison : undefined;
+    return { basedOn: version.basedOn ?? '?', report: updateReport(version, view, partsOf, compared), base, onClose: () => close(version.id) };
+  }, [isOpen, close, version, view, partsOf, base]);
 }
 
 /** The states of the band and of *All*; the changes are marked while the *Update* tab is there. */

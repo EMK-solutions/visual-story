@@ -81,7 +81,7 @@ function Result({ outcome, notes = [] }: { outcome: CreateOutcome; notes?: reado
       )}
       {outcome.unapplied.length > 0 && <Unapplied outcome={outcome} notes={notes} />}
       {outcome.versionId !== null && outcome.notApplied > 0 && (
-        <p className="text-amber-800">{plural(outcome.notApplied, 'note', 'notes')} not applied: see the notes of this update in the version menu.</p>
+        <p className="text-amber-800">{plural(outcome.notApplied, 'note', 'notes')} not applied: see the Update tab.</p>
       )}
       {faultsLeft.count > 0 && outcome.problem === null && (
         <div className="text-amber-800">

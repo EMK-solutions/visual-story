@@ -124,6 +124,9 @@ describe('Hold to see before', () => {
     const user = await ready();
     await user.click(within(screen.getByRole('region', { name: 'Frame' })).getByRole('button', { name: 'Play' }));
     expect([holdButton().disabled, holdButton().title]).toEqual([true, 'Pause to see the frame before.']);
+    // B is left to the browser and starts nothing.
+    expect(fireEvent.keyDown(document.body, { key: 'b', code: 'KeyB' })).toBe(true);
+    expect(before()).toBeNull();
   });
 
   it.each([

@@ -25,7 +25,7 @@ import {
 } from '@visual-flow/story-core';
 import type { PromptRecord } from '@/lib/generation-input';
 import { MAX_UPDATE_ITEMS, type NewVersion, type StoryboardDoc, type StoryboardNote, type StoryboardVersion, type VersionNotApplied } from '@/lib/storyboard-doc';
-import { updateRequestOf } from '@/lib/storyboard-notes';
+import { leavesNoFrameFree, updateRequestOf } from '@/lib/storyboard-notes';
 import type { Built, Checked } from './agent-rounds';
 import { isKnownIcon } from './icons';
 import { checkKeyFramesValue } from './key-frames-story';
@@ -40,6 +40,8 @@ import { newVersionOf, type NewVersionArgs, type StoryboardPrompt, type Storyboa
 /** The story id of an updated project, as a created storyboard's. */
 const STORY_ID = 'key-frames';
 const NO_NOTES: UpdateRequest = { notes: [], approved: [] };
+/** The page does not offer this run: it got here from a page with older approvals. */
+const NOTHING_FREE = 'No frame may change: every frame the notes reach is approved. Reload the page to see the approvals, then take one back.';
 
 export interface UpdatePlan {
   /** From `runFromDoc(doc, 'key-frames')`, model override applied by the route. */
@@ -98,7 +100,9 @@ export function planUpdate(
   const fault = updateRequestFaults(side.sheet, request)[0] ?? noteOriginFaults(side, request)[0];
   if (fault !== undefined) return refuse(400, fault);
   const notes = noteIds.map((id) => doc.notes.find((note) => note.id === id)).filter((note): note is StoryboardNote => note !== undefined);
-  return { ok: true, plan: { run, basedOn, base: side, notes, request, fixed: fixedInputOf(side.sheet, request) } };
+  const fixed = fixedInputOf(side.sheet, request);
+  if (leavesNoFrameFree(fixed, side.sheet)) return refuse(400, NOTHING_FREE);
+  return { ok: true, plan: { run, basedOn, base: side, notes, request, fixed } };
 }
 
 /** The user turn after the base answer. */

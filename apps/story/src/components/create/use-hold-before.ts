@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-export type HeldBy = { kind: 'pointer' } | { kind: 'key'; key: string } | { kind: 'press' };
+export type HeldBy = { kind: 'pointer' } | { kind: 'key'; code: string } | { kind: 'press' };
 
 /** Whether the version before is shown over the frame, and what holds it there. */
 export interface HoldBefore {
@@ -17,7 +17,8 @@ function useRelease(by: HeldBy | null, end: () => void): void {
   useEffect(() => {
     if (by === null || by.kind === 'press') return;
     const onKeyUp = (event: KeyboardEvent) => {
-      if (by.kind === 'key' && event.key.toLowerCase() === by.key.toLowerCase()) end();
+      // By the key itself: its letter can differ on the way up (Shift, another keyboard layout).
+      if (by.kind === 'key' && event.code === by.code) end();
     };
     const onHidden = () => {
       if (document.visibilityState === 'hidden') end();

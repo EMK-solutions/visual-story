@@ -7,8 +7,8 @@ import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, jsonResponse, type FakeCall } from './fake-api';
 import { applyTo, noteField, openFrame, openUpdate, openVersions, startUpdate } from './review-page';
-import { PARCEL_NOTES, PARCEL_SCENES, UPDATE_PROJECT, UPDATE_REASON, parcelDoc } from './parcel-versions';
-import { AGENT, PUT, V2, app, keptDoc, withNotes } from './update-host';
+import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_PROJECT, UPDATE_REASON, parcelDoc } from './parcel-versions';
+import { AGENT, GET, LATER, PUT, V2, app, keptDoc, withNotes } from './update-host';
 
 // The autosave waits 800 ms before it saves.
 configure({ asyncUtilTimeout: 5_000 });
@@ -173,6 +173,32 @@ describe('Update storyboard', () => {
     await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 });
     expect(screen.getByRole('status', { name: 'Progress' }).textContent).toContain('Something is left.');
   });
+
+  it('shows the run in the top bar during Compare too', async () => {
+    app(withNotes({ versions: [PARCEL_V1, V2] }), { [AGENT]: () => new Promise<Response>(() => undefined) });
+    const user = await showPage();
+    await startUpdate(user);
+    await screen.findByText('Updating the storyboard…');
+    await user.click(screen.getByRole('button', { name: 'Compare' }));
+    expect(await screen.findByRole('region', { name: 'Compare' }, { timeout: 5_000 })).toBeTruthy();
+    expect(screen.getByText('Updating the storyboard…')).toBeTruthy();
+  });
+
+  it('does not open the Update tab by itself for a new storyboard that is no update', async () => {
+    const version = { ...PARCEL_V1, id: 'v2', createdAt: LATER, answerFile: 'v2.answer.json', projectFile: 'v2.project.json' };
+    const saved = withNotes({ versions: [PARCEL_V1, version], currentVersionId: 'v2', updatedAt: LATER });
+    const created = { ...agentAnswer(saved), mode: 'key-frames', basedOn: undefined, notApplied: [], project: PARCEL_PROJECT, saved: { doc: saved, version } };
+    app(withNotes(), {
+      [AGENT]: () => jsonResponse(created),
+      [`${GET}/versions/v2`]: () => jsonResponse({ version, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
+    });
+    render(createElement(StoryboardStudio, { initialId: DOC_ID, initialStep: 3 }));
+    const user = userEvent.setup();
+    await user.click(within(await screen.findByRole('region', { name: 'Create storyboard' })).getByRole('button', { name: 'Create storyboard' }));
+    expect(await screen.findByText('Version 2 of 2', undefined, { timeout: 5_000 })).toBeTruthy();
+    await screen.findByRole('tab', { name: 'Notes' }, { timeout: 5_000 });
+    expect(screen.queryByRole('tab', { name: 'Update' })).toBeNull();
+  }, 15_000);
 
   it('keeps v1 and its notes when no answer kept the fixed frames', async () => {
     app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(null)) });

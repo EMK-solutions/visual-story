@@ -60,6 +60,18 @@ const approvedIds = () => held.approvals.map(({ frameId }) => frameId);
 const menus = () => screen.queryAllByRole('group', { name: /^Approvals of scene/ });
 
 describe('the menu of a scene', () => {
+  it('closes on Esc right after its button opened it, and leaves the selection', async () => {
+    const user = await show();
+    const scene = screen.getByRole('button', { name: /In the warehouse/ });
+    await user.click(scene);
+    await user.click(menuButton(1));
+    expect(document.activeElement).toBe(menuButton(1));
+    await user.keyboard('{Escape}');
+    expect(menus()).toEqual([]);
+    expect(document.activeElement).toBe(menuButton(1));
+    expect(scene.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('opens and closes by its button, one menu at a time', async () => {
     const user = await show();
     expect(menus()).toEqual([]);

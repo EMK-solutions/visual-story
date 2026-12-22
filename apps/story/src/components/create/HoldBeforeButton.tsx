@@ -29,7 +29,7 @@ export function HoldBeforeButton({ base, isStill, hold }: HoldBeforeButtonProps)
   const onKeyDown = (event: KeyboardEvent) => {
     if (!isPressKey(event.key)) return;
     event.preventDefault();
-    if (!event.repeat) hold.start({ kind: 'key', key: event.key });
+    if (!event.repeat) hold.start({ kind: 'key', code: event.code });
   };
   return (
     <button

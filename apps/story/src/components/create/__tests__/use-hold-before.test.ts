@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 const POINTER: HeldBy = { kind: 'pointer' };
-const KEY: HeldBy = { kind: 'key', key: 'B' };
+const KEY: HeldBy = { kind: 'key', code: 'KeyB' };
 
 function start(canHold = true) {
   return renderHook(({ frameId, can }) => useHoldBefore(frameId, can), { initialProps: { frameId: 'p1', can: canHold } });
@@ -31,7 +31,7 @@ describe('useHoldBefore', () => {
   it.each([
     ['pointerup', POINTER, () => fireEvent.pointerUp(window)],
     ['pointercancel', POINTER, () => fireEvent.pointerCancel(window)],
-    ['the key up, whatever its case', KEY, () => fireEvent.keyUp(window, { key: 'b' })],
+    ['the key up, whatever letter it gives', KEY, () => fireEvent.keyUp(window, { key: 'и', code: 'KeyB' })],
     ['the window losing the focus, by pointer', POINTER, () => fireEvent.blur(window)],
     ['the window losing the focus, by key', KEY, () => fireEvent.blur(window)],
     ['the page being hidden', KEY, hide],
@@ -43,7 +43,7 @@ describe('useHoldBefore', () => {
 
   it('is not ended by another key, nor a key hold by a pointer', () => {
     const { result } = held(KEY);
-    act(() => void fireEvent.keyUp(window, { key: 'a' }));
+    act(() => void fireEvent.keyUp(window, { key: 'b', code: 'KeyA' }));
     act(() => void fireEvent.pointerUp(window));
     expect(result.current.isOn).toBe(true);
   });

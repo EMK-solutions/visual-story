@@ -58,6 +58,15 @@ describe('the changed frames', () => {
     expect(await comparedChanges(user)).toEqual([...expected]);
   });
 
+  it('are not counted among the frames that stayed, also when the update kept them fixed', async () => {
+    const { update } = UPDATED.version;
+    if (!update) throw new Error('No update record');
+    const fixed = { ...update.fixed, frames: ['p1', 'p2', 'p3'] };
+    await showMarked({ ...UPDATED, version: { ...UPDATED.version, update: { ...update, fixed } } });
+    expect(await screen.findByText('Changed: frame 2.1.', undefined, { timeout: 5_000 })).toBeTruthy();
+    expect(screen.getByText('Stayed as they were: frames 1.1 and 1.2.')).toBeTruthy();
+  });
+
   it('are named in the tab: changed, new and gone', async () => {
     await showMarked(RENAMED);
     expect(await screen.findByText('New: frame 2.2.', undefined, { timeout: 5_000 })).toBeTruthy();

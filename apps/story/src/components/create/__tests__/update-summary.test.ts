@@ -1,4 +1,4 @@
-import { fixedInputOf, frameParts, type Project } from '@visual-flow/story-core';
+import { buildingBlocks, fixedInputOf, frameParts, KEY_FRAMES_BLOCKS_FIXTURE, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardApproval, StoryboardDoc, StoryboardNote } from '@/lib/storyboard-doc';
 import { updateRequestOf, withApproval, withNote, type NotePlace, type NoteReach } from '@/lib/storyboard-notes';
@@ -7,6 +7,7 @@ import { planUpdate } from '@/lib/server/storyboard-update';
 import { frameRanges, reachLine } from '../reach-words';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { updateSummary } from '../update-summary';
+import { STEPS_ANSWER, STEPS_PROJECT, STEPS_SHEET } from './steps-parts';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, parcelDoc } from './parcel-versions';
 
 const NOW = new Date('2026-12-22T10:00:00.000Z');
@@ -147,6 +148,24 @@ describe('the notes', () => {
   });
 });
 
+describe('a building block that draws an icon used elsewhere', () => {
+  const { answer, segments } = KEY_FRAMES_BLOCKS_FIXTURE;
+  /** The steps storyboard with a second use of the star icon, in frame 1.1 only; the star itself is in 1.3. */
+  const shared = structuredClone(STEPS_PROJECT);
+  shared.story.elements.push({ id: 'star-2', content: { kind: 'icon', icon: 'custom:star', shape: 'circle' } });
+  const first = shared.story.snapshots.find((snapshot) => snapshot.id === 'k1');
+  if (first) first.states['star-2'] = { x: 0, y: 0, width: 100, height: 100, opacity: 1 };
+  const stepsSheet = { ...STEPS_SHEET, blocks: buildingBlocks(answer, shared) };
+  const version = { ...PARCEL_V1, input: { ...PARCEL_V1.input, script: { segments: segments.map((segment) => segment.text) } } };
+  const board = { version, project: shared, answer: STEPS_ANSWER, sheet: stepsSheet, view: storyboardView(shared, stepsSheet) };
+
+  it('names the approved frames that see the icon through another element', () => {
+    const actions = { notes: noted({ scope: 'block', target: 'element:star' }), approvals: approvalsOn(['k1']), scenes: PARCEL_SCENES };
+    const [note] = updateSummary(board, actions, (frameId) => frameParts({ project: shared, sheet: stepsSheet }, frameId)).notes;
+    expect(note?.warning).toBe('It is in approved frame 1.1, so its look cannot change.');
+  });
+});
+
 describe('as the server', () => {
   const plan = ({ notes = [], approved = [], scenes = PARCEL_SCENES }: Start) => {
     const base = parcelDoc();
@@ -155,9 +174,8 @@ describe('as the server', () => {
     if (!run.ok) throw new Error(run.error);
     return planUpdate(doc, run.run, 'v1', { version: PARCEL_V1, answer: PARCEL_ANSWER });
   };
-  const STRICTER = 'No frame may change';
 
-  it.each(REASONS.filter(([, , reason]) => reason !== null && !reason.startsWith(STRICTER)))('refuses for %s', (_, start) => {
+  it.each(REASONS.filter(([, , reason]) => reason !== null))('refuses for %s', (_, start) => {
     expect(plan(start).ok).toBe(false);
   });
 

@@ -9,7 +9,7 @@ import {
   type UpdateRequest,
 } from '@visual-flow/story-core';
 import { MAX_UPDATE_ITEMS, type StoryboardNote } from '@/lib/storyboard-doc';
-import { updateRequestOf, wordsChanged } from '@/lib/storyboard-notes';
+import { leavesNoFrameFree, updateRequestOf, wordsChanged } from '@/lib/storyboard-notes';
 import type { LoadedBoard } from './loaded-board';
 import { lostPlace } from './note-list';
 import { notePlaceWords } from './note-places';
@@ -66,7 +66,7 @@ function approvedSeen({ board, fixed }: Sent, { scope, target = '' }: UpdateNote
 
 /** Whether the note alone would free some frame, but frees none because of the approvals. */
 function isStopped({ board: { sheet }, request }: Sent, note: UpdateNote): boolean {
-  const freesNone = (approved: readonly string[]) => fixedInputOf(sheet, { notes: [note], approved }).frames.length === sheet.rows.length;
+  const freesNone = (approved: readonly string[]) => leavesNoFrameFree(fixedInputOf(sheet, { notes: [note], approved }), sheet);
   return freesNone(request.approved) && !freesNone([]);
 }
 
@@ -90,7 +90,7 @@ function faultWords({ board, request, notes, partsOf }: Sent, fault: string): st
   return fault;
 }
 
-/** The first reason that holds, in the server's order; the last one the server does not have. */
+/** The first reason that holds, in the server's order. */
 function reasonOf(sent: Sent, actions: Pick<ReviewActions, 'scenes'>): string | null {
   const { board, request, fixed } = sent;
   const { version, sheet, project } = board;
@@ -101,7 +101,7 @@ function reasonOf(sent: Sent, actions: Pick<ReviewActions, 'scenes'>): string | 
   }
   const fault = updateRequestFaults(sheet, request)[0] ?? noteOriginFaults({ project, sheet }, request)[0];
   if (fault !== undefined) return faultWords(sent, fault);
-  return fixed.frames.length === sheet.rows.length ? NOTHING_FREE : null;
+  return leavesNoFrameFree(fixed, sheet) ? NOTHING_FREE : null;
 }
 
 /** The three lines about the frames; all null without notes. */

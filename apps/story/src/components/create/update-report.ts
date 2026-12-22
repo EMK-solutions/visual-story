@@ -80,14 +80,25 @@ export function changeLines({ rows }: VersionComparison, view: StoryboardView, b
   return lines.length === 0 ? ['No frame changed.'] : lines;
 }
 
-/** Null: the version has no record of its notes. */
-export function updateReport(version: StoryboardVersion, view: StoryboardView, partsOf: (frameId: string) => readonly FramePart[]): UpdateReport | null {
+/** The fixed frames without those *Compare* calls changed: a new title or hint passes the check of a fixed frame. */
+function stayedFrames(frameIds: readonly string[], compared: VersionComparison | undefined): string[] {
+  const changed = new Set(compared?.rows.filter((row) => row.change === 'changed').map((row) => row.frameId));
+  return frameIds.filter((id) => !changed.has(id));
+}
+
+/** Null: the version has no record of its notes. `compared`: against the version before, once it is read. */
+export function updateReport(
+  version: StoryboardVersion,
+  view: StoryboardView,
+  partsOf: (frameId: string) => readonly FramePart[],
+  compared?: VersionComparison,
+): UpdateReport | null {
   const { update } = version;
   if (!update) return null;
   const notes = update.notes.map((note): ReportNote => ({ id: note.id, text: note.text, ...notePlaceWords(note, view, partsOf), ...outcomeOf(update, note.id) }));
   return {
     notes: [...notes].sort((one, other) => LISTED.indexOf(one.outcome) - LISTED.indexOf(other.outcome)),
     counts: countWords(update),
-    stayed: stayedWords(update.fixed.frames, view),
+    stayed: stayedWords(stayedFrames(update.fixed.frames, compared), view),
   };
 }

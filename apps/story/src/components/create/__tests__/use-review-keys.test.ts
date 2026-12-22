@@ -111,11 +111,11 @@ describe('useReviewKeys', () => {
 });
 
 describe('B', () => {
-  it('asks for the frame before with the key as pressed, also with Shift', () => {
+  it('asks for the frame before with the code of the key, also with Shift', () => {
     const keys = start();
-    expect(press('b')).toBe(false);
-    expect(press('B', document.body, { shiftKey: true })).toBe(false);
-    expect(keys.onBefore.mock.calls).toEqual([['b'], ['B']]);
+    expect(press('b', document.body, { code: 'KeyB' })).toBe(false);
+    expect(press('B', document.body, { code: 'KeyB', shiftKey: true })).toBe(false);
+    expect(keys.onBefore.mock.calls).toEqual([['KeyB'], ['KeyB']]);
   });
 
   it('starts nothing anew for a held key, and leaves a field alone', () => {

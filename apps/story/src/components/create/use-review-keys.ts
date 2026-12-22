@@ -9,8 +9,8 @@ export interface ReviewKeys {
   onEscape: () => boolean;
   /** N; true when it did something. */
   onNote: () => boolean;
-  /** B, with the key as pressed: the frame before shows while it is held. True when it can. */
-  onBefore: (key: string) => boolean;
+  /** B, with the code of the key pressed: the frame before shows while it is held. True when it can. */
+  onBefore: (code: string) => boolean;
 }
 
 /** Where the keys belong to what is typed or chosen. */
@@ -48,7 +48,7 @@ function handleKey(event: KeyboardEvent, { onStep, onToggle, onEscape, onNote, o
     case 'b':
     case 'B':
       // The repeats of a held key start nothing anew.
-      return event.repeat || onBefore(event.key);
+      return event.repeat || onBefore(event.code);
     default:
       return false;
   }

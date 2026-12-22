@@ -29,4 +29,10 @@ describe('CreateProgress', () => {
     expect(screen.getByText('✓ Scene 1 · 2 key frames')).toBeTruthy();
     expect(screen.getByText('✓ Scene 2 · On the road · 1 key frame')).toBeTruthy();
   });
+
+  it('sends to the Update tab for the notes a kept update did not apply', () => {
+    const kept: CreateOutcome = { ...outcome, mode: 'update', notApplied: 2 };
+    render(createElement(CreateProgress, { state: { kind: 'done', mode: 'update', outcome: kept }, sceneTitles: [], estimateSeconds: null }));
+    expect(screen.getByText('2 notes not applied: see the Update tab.')).toBeTruthy();
+  });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type KeyboardEvent } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import { sceneLabel } from './create-outcome';
 import { FrameTile } from './FrameTile';
@@ -69,6 +69,14 @@ export function BandScene(props: BandSceneProps) {
     onMenu(scene.sceneId);
     menuButton.current?.focus();
   };
+  // The focus is still on the button right after it opened the menu.
+  const onMenuKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !isMenuOpen) return;
+    // Else the page's *Esc* would also go out of the selection.
+    event.preventDefault();
+    event.stopPropagation();
+    closeMenu();
+  };
   return (
     <section aria-label={sceneLabel(scene.number, scene.title)} className="w-min min-w-36 shrink-0 space-y-2 review-wide:w-auto review-wide:pb-3">
       <div className="flex items-center gap-1 text-xs font-semibold text-slate-900">
@@ -77,7 +85,7 @@ export function BandScene(props: BandSceneProps) {
         </button>
         <SceneTitle scene={scene} notes={states.sceneNotes.get(scene.sceneId) ?? 0} isSelected={isSelected} onScene={onScene} />
         {onApproveScene && (
-          <button ref={menuButton} type="button" aria-label={`Menu of scene ${scene.number}`} aria-expanded={isMenuOpen} onClick={() => onMenu(scene.sceneId)} className="ml-auto shrink-0 rounded px-1 hover:bg-slate-100">
+          <button ref={menuButton} type="button" aria-label={`Menu of scene ${scene.number}`} aria-expanded={isMenuOpen} onClick={() => onMenu(scene.sceneId)} onKeyDown={onMenuKeyDown} className="ml-auto shrink-0 rounded px-1 hover:bg-slate-100">
             <span aria-hidden>⋯</span>
           </button>
         )}

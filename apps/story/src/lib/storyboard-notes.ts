@@ -1,4 +1,4 @@
-import type { KeyFramesSheet, NoteOrigin, UpdateNote, UpdateRequest } from '@visual-flow/story-core';
+import type { FixedInput, KeyFramesSheet, NoteOrigin, UpdateNote, UpdateRequest } from '@visual-flow/story-core';
 import { MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
 
@@ -146,6 +146,11 @@ export function noteLimit(notes: readonly StoryboardNote[], versionId: string): 
   }
   if (notes.length >= MAX_NOTES) return `This storyboard has ${MAX_NOTES} notes in all its versions, the most it can keep. Delete some first.`;
   return null;
+}
+
+/** Whether an update would keep every frame as it is, so that no answer to it could be kept. For the page's summary and the server. */
+export function leavesNoFrameFree(fixed: FixedInput, sheet: KeyFramesSheet): boolean {
+  return fixed.frames.length === sheet.rows.length;
 }
 
 /** The approvals of one version, in stored order. */
