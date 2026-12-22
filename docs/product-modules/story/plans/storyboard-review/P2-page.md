@@ -24,7 +24,7 @@ Facts about stored storyboards (all 16 versions of round 1): no voice; every key
 | Open step, storyboard | `StoryboardStudio` (as today) |
 | Viewed version, run, actions | `StudioWorkspace` (as today) |
 | Loaded version, *Compare* | `ReviewStep` |
-| Playback, *One frame* or *All*, *Enlarge*, chosen tab | `ReviewBoard`, mounted with `key={version.id}`: another version starts again at its first frame |
+| Playback, *One frame* or *All*, *Enlarge*, chosen tab | `ReviewBoard`, mounted with `key={version.id}`: another version starts at its first frame. `ReviewStep` keeps the frame and the tab last shown in each version, so *Compare* and back, or a version seen before, opens there |
 | Folded scenes | `FrameBand` |
 | Menu open or closed | `TopBarMenu` |
 
@@ -41,9 +41,9 @@ ReviewBoard, One frame:  lg:grid-cols-[11rem_minmax(0,1fr)_20rem]   FrameBand | 
 ReviewBoard, All:        lg:grid-cols-[11rem_minmax(0,1fr)]         FrameBand | AllFrames
 ```
 
-At 1440 px: 1440 − 32 (padding) − 32 (gaps) − 176 − 320 = **880 px** for the frame. Below 1024 px wide or 600 px high the page is not locked: the columns stack and the page scrolls.
+At 1440 px: 1440 − 32 (padding) − 32 (gaps) − 176 − 320 = **880 px** for the frame. Below 1024 px wide or 600 px high the page is not locked: the columns stack and the page scrolls. One Tailwind variant, `review-wide` in `globals.css`, holds this condition for the CSS and the classes. Stacked, the band is a row of 9rem tiles that scrolls sideways, and the picture takes what is left of the first screen.
 
-The frame's size comes from CSS container units, so no height of a bar is written down anywhere:
+Side by side, the frame's size comes from CSS container units, so no height of a bar is written down (stacked, one number stands for all bars). As first built; see `globals.css` for today's rules:
 
 ```css
 /* Step 4 of the storyboard studio. The room is what the page leaves for the picture; the picture is the largest 16:9 box in it. */
@@ -222,7 +222,7 @@ New components with their own tests, not on the page before P2.5.
     export function useReviewKeys(keys: ReviewKeys, isOn: boolean): void;
     ```
 
-    `keydown` on `window`. Ignored: `defaultPrevented`; with Ctrl, Alt or Meta (Alt+← is the browser's *Back*); a target in `input, textarea, select, [contenteditable="true"]`; Space on `button, a, summary` (it presses them). `ArrowRight` / `PageDown`: `onStep(1)`, `ArrowLeft` / `PageUp`: `onStep(-1)`, Space: `onToggle`, *Esc*: `onEscape`. `preventDefault` when something was done
+    `keydown` on `window`. Ignored: `defaultPrevented`; with Ctrl, Alt or Meta (Alt+← is the browser's *Back*); a target in `input, textarea, select, [contenteditable="true"]`; with Shift (it selects text); Space on `button, a, summary` (it presses them), but on a tile of the band, a dot of the time line, `‹` and `›` Space plays or pauses and Enter presses; held down, it counts once. `ArrowRight` / `PageDown`: `onStep(1)`, `ArrowLeft` / `PageUp`: `onStep(-1)`, Space: `onToggle`, *Esc*: `onEscape`. `preventDefault` when something was done
   - `create/focus-trap.ts` (create): `keepTabInside(event: React.KeyboardEvent, root: HTMLElement): void`: Tab on the last focusable element goes to the first, Shift+Tab on the first to the last; other keys nothing. Focusable: enabled `button`, `input`, `select`, `textarea`, `a[href]`, `[tabindex="0"]`, without `tabindex="-1"`
   - `create/ReviewTimeline.tsx` (create): `{ stops, labels: ReadonlyMap<string, string>, frameId, timeSeconds, durationSeconds, onPick }`. `div.relative.h-6.flex-1` with `role="group"` and `aria-label="Time line"`: a grey line, its played part in `bg-blue-600`, one round button per stop at `startSeconds / durationSeconds` (`left` in %, `-translate-x-1/2`, `size-4`), current: filled blue with `aria-current="true"`, else white with a slate border. `aria-label="Go to frame 1.2 A parcel leaves the shelf"`, `title` with the same frame. `tabIndex={-1}`: by keyboard the arrows and the band do this
   - `create/ReviewFrame.tsx` (create):
@@ -368,7 +368,7 @@ New components with their own tests, not on the page before P2.5.
 - Commit: `feat(story): the storyboard review page (SR P2.5)`
 - Parallel: no
 
-### [ ] P2.6 Preview (the lead, in the browser)
+### [x] P2.6 Preview (the lead, in the browser)
 
 No code. Findings become one fix commit (`fix(story): … (SR P2.6)`).
 
@@ -407,3 +407,30 @@ Nothing in or out of scope changes. Moved between steps, for commits that each l
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1: review and the lead's preview
+
+Fixed in the commit of P2.6, `fix(story): findings of the review page's preview and review (SR P2.6)`.
+
+| Finding | Done |
+|---|---|
+| B1 (blocking) In a window of at least 1024 px but under 600 px high the classes were for the locked page and the CSS was not: the picture began below the fold | One variant, `review-wide`, for the CSS and the classes |
+| L1 Stacked, a tile of the band took the full width | The band is a row of 9rem tiles that scrolls sideways, with the current tile in view, also after a change of size. *One frame* and *All* stand beside it. The picture is sized by the height of the window, at least 20rem wide |
+| N1 *Enlarge*: Tab from the page's body reached a note behind the overlay | The rest of the page is `inert` while enlarged (`inert-rest.ts`). *Esc* also works in a text field |
+| N2 *Compare* and back lost the frame and the tab | `ReviewStep` keeps both per version |
+| N3 Version and update menu: keys after a click on text acted on the frame behind | The box can have the focus, and its keys stay inside |
+| N4 Shift with an arrow changed the frame; Space held down went on and off | Shift is left to the browser; Space counts once |
+| N5 Space on a tile, a dot, `‹` or `›` did not play | It plays and pauses there; Enter presses. *Enlarge* puts the focus on *Play* |
+| N6 A frame opened from *All* by keyboard lost the focus | The focus goes to its tile in the band |
+| N7 Old name of a test, and half a case dropped in P2.5 | Renamed; the case switches to *All* and back again |
+| L2 The button of an approved frame still read *Approve frame* | *Take back approval*, in the look of a plain button |
+| L3 The badge of the dev server covered *Play* and the band | At the bottom right, the only corner without a control under it, on the page and in *Enlarge*. In *Enlarge* it lies over the time |
+
+Measured in headless Chrome, the same for both storyboards (picture; bottom of the controls):
+
+| Window | Picture | Its top | Bottom of the controls |
+|---|---|---|---|
+| 1440 × 900 | 880 × 495 | 208 | 888 |
+| 1280 × 720 | 720 × 405 | 163 | 708 |
+| 1280 × 590, stacked | 320 × 180 | 288 | 584 |
+| 900 × 900, stacked | 789 × 444 | 326 | 885 |

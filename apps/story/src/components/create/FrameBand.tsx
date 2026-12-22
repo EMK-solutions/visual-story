@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useDeferredValue, useEffect, useRef, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import { sceneLabel } from './create-outcome';
 import { FrameTile } from './FrameTile';
@@ -25,11 +25,48 @@ const LAYOUTS: readonly { id: ReviewLayout; label: string }[] = [
 
 const NO_STATE = { isApproved: false, notes: 0 };
 
-/** Moves the list up or down just as far as the tile needs; `scrollIntoView` would also scroll the page. */
+const currentTile = (list: HTMLElement | null) => list?.querySelector<HTMLElement>('[aria-current="true"]');
+
+/** The ring of the current tile, which is drawn outside its box. */
+const RING_PX = 2;
+
+/** Where a list scrolled to `from`, `room` long, goes to show the tile from `start` to `end`: just as far as needed. */
+function scrolledTo(from: number, room: number, start: number, end: number): number {
+  if (start - RING_PX < from) return start - RING_PX;
+  return end + RING_PX > from + room ? end + RING_PX - room : from;
+}
+
+/** Shows the tile in the list, which runs down, or sideways when the page is stacked; `scrollIntoView` would also scroll the page. */
 function keepInView(list: HTMLElement, tile: HTMLElement): void {
-  const bottom = tile.offsetTop + tile.offsetHeight;
-  if (tile.offsetTop < list.scrollTop) list.scrollTop = tile.offsetTop;
-  else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+  list.scrollTop = scrolledTo(list.scrollTop, list.clientHeight, tile.offsetTop, tile.offsetTop + tile.offsetHeight);
+  list.scrollLeft = scrolledTo(list.scrollLeft, list.clientWidth, tile.offsetLeft, tile.offsetLeft + tile.offsetWidth);
+}
+
+/** Keeps the current tile in view, for a new frame and for a new size of the list. */
+function useCurrentInView(list: RefObject<HTMLElement | null>, frameId: string | null) {
+  useEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    const show = () => {
+      const tile = currentTile(element);
+      if (tile) keepInView(element, tile);
+    };
+    show();
+    const sizes = new ResizeObserver(show);
+    sizes.observe(element);
+    return () => sizes.disconnect();
+  }, [list, frameId]);
+}
+
+/** A tile pressed under *All* goes away with the grid; the focus then goes on to the current tile of the band. */
+function useFocusAfterAll(list: RefObject<HTMLElement | null>, layout: ReviewLayout) {
+  const before = useRef(layout);
+  useEffect(() => {
+    const isBack = before.current === 'all' && layout === 'one';
+    before.current = layout;
+    // On *One frame* the focus stays on that button.
+    if (isBack && document.activeElement === document.body) currentTile(list.current)?.focus({ preventScroll: true });
+  }, [list, layout]);
 }
 
 /** The folded scenes. All start unfolded; the scene of a new frame unfolds. */
@@ -54,7 +91,7 @@ function summaryWords({ frames, approved, notes }: SceneSummary): string {
 
 function LayoutToggle({ layout, onLayout }: Pick<FrameBandProps, 'layout' | 'onLayout'>) {
   return (
-    <div role="group" aria-label="View" className="inline-flex shrink-0 self-start overflow-hidden rounded-md border border-slate-300">
+    <div role="group" aria-label="View" className="inline-flex shrink-0 flex-col self-start overflow-hidden rounded-md border border-slate-300 review-wide:flex-row">
       {LAYOUTS.map(({ id, label }) => (
         <button key={id} type="button" aria-pressed={layout === id} onClick={() => onLayout(id)} className={`px-3 py-1 text-xs ${layout === id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}>
           {label}
@@ -75,7 +112,7 @@ interface BandSceneProps extends Pick<FrameBandProps, 'states' | 'frameId' | 'on
 function BandScene({ project, scene, states, frameId, isFolded, onFold, onOpen }: BandSceneProps) {
   const title = `${scene.number} ${scene.title}`;
   return (
-    <section aria-label={sceneLabel(scene.number, scene.title)} className="space-y-2 pb-3">
+    <section aria-label={sceneLabel(scene.number, scene.title)} className="w-min min-w-36 shrink-0 space-y-2 review-wide:w-auto review-wide:pb-3">
       <div className="flex items-center gap-1 text-xs font-semibold text-slate-900">
         <button type="button" aria-expanded={!isFolded} aria-label={`${isFolded ? 'Unfold' : 'Fold'} scene ${scene.number}`} onClick={() => onFold(scene.sceneId)} className="shrink-0 rounded px-1 hover:bg-slate-100">
           <span aria-hidden>{isFolded ? '▸' : '▾'}</span>
@@ -87,9 +124,9 @@ function BandScene({ project, scene, states, frameId, isFolded, onFold, onOpen }
       {isFolded ? (
         <p className="px-1 text-xs text-slate-500">{summaryWords(sceneSummary(scene, states))}</p>
       ) : (
-        <ol className="space-y-2">
+        <ol className="flex gap-2 review-wide:flex-col">
           {scene.frames.map((frame) => (
-            <li key={frame.snapshotId}>
+            <li key={frame.snapshotId} className="w-36 shrink-0 review-wide:w-auto">
               <FrameTile project={project} frame={frame} state={states.frames.get(frame.snapshotId) ?? NO_STATE} isCurrent={frame.snapshotId === frameId} hasTitle={false} onOpen={onOpen} />
             </li>
           ))}
@@ -105,14 +142,12 @@ export const FrameBand = memo(function FrameBand({ project, view, states, frameI
   const { folded, toggle } = useFoldedScenes(view, frameId);
   // The stills are drawn after the large frame.
   const stills = useDeferredValue<Project | null>(project, null);
-  useEffect(() => {
-    const tile = list.current?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (list.current && tile) keepInView(list.current, tile);
-  }, [frameId]);
+  useCurrentInView(list, frameId);
+  useFocusAfterAll(list, layout);
   return (
-    <nav aria-label="Frames" className="flex min-h-0 flex-col gap-2 max-lg:max-h-64">
+    <nav aria-label="Frames" className="flex min-h-0 min-w-0 gap-2 review-wide:flex-col">
       <LayoutToggle layout={layout} onLayout={onLayout} />
-      <div ref={list} className="relative min-h-0 flex-1 overflow-y-auto p-0.5">
+      <div ref={list} className="relative flex min-h-0 min-w-0 flex-1 gap-4 overflow-x-auto p-0.5 review-wide:block review-wide:overflow-x-hidden review-wide:overflow-y-auto">
         {view.scenes.map((scene) => (
           <BandScene key={scene.sceneId} project={stills} scene={scene} states={states} frameId={frameId} isFolded={folded.has(scene.sceneId)} onFold={toggle} onOpen={onOpen} />
         ))}

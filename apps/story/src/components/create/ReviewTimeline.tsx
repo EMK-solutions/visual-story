@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReviewStop } from './review-time';
+import { SPACE_PLAYS } from './use-review-keys';
 
 export interface ReviewTimelineProps {
   stops: readonly ReviewStop[];
@@ -27,6 +28,7 @@ export function ReviewTimeline({ stops, labels, frameId, timeSeconds, durationSe
           <button
             key={stop.frameId}
             type="button"
+            {...SPACE_PLAYS}
             tabIndex={-1}
             aria-label={`Go to frame ${label}`}
             aria-current={isCurrent ? 'true' : undefined}

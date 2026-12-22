@@ -84,12 +84,13 @@ function playMoveInto(now: Now): void {
 
 /**
  * The player of step 4: a story that plays, and that otherwise rests on the still of a key frame.
- * `pick`, `step`, `toggle` and `playMove` stay the same while the time runs.
+ * It opens on `startFrameId`, else on the first frame. `pick`, `step`, `toggle` and `playMove` stay the same while the time runs.
  */
-export function useReviewPlayback(project: Project): ReviewPlayback {
+export function useReviewPlayback(project: Project, startFrameId?: string): ReviewPlayback {
   const stops = useMemo(() => reviewStops(project), [project]);
   const durationSeconds = useMemo(() => projectDuration(project), [project]);
-  const clock = useStoryClock(null, durationSeconds, stops[0]?.stillSeconds ?? 0);
+  const start = stops.find((stop) => stop.frameId === startFrameId) ?? stops[0];
+  const clock = useStoryClock(null, durationSeconds, start?.stillSeconds ?? 0);
   const isReady = useMapOutlines(project).status === 'ready';
   /** The stop a move will rest on. */
   const [aim, setAim] = useState<number | null>(null);

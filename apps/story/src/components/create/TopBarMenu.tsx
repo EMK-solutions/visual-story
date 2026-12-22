@@ -31,7 +31,12 @@ export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuPro
     button.current?.focus();
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !isOpen) return;
+    if (!isOpen) return;
+    if (event.key !== 'Escape') {
+      // The page's keys (arrows, Page Up and Down, Space) act on the box, not on the frame behind it.
+      event.stopPropagation();
+      return;
+    }
     event.preventDefault();
     close();
   };
@@ -48,8 +53,9 @@ export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuPro
         {label}
         <span aria-hidden>▾</span>
       </button>
+      {/* Focusable, so that a click on its text keeps the keys inside. */}
       {isOpen && (
-        <div id={boxId} className="absolute top-full right-0 z-30 mt-1 max-h-[70dvh] w-[28rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-slate-300 bg-white p-3 shadow-lg">
+        <div id={boxId} tabIndex={-1} className="absolute top-full right-0 z-30 mt-1 max-h-[70dvh] w-[28rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-slate-300 bg-white p-3 shadow-lg outline-none">
           {children(close)}
         </div>
       )}

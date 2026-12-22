@@ -66,13 +66,13 @@ describe('ReviewFrame', () => {
     expect(screen.getByRole('img').parentElement).toBe(over.parentElement);
   });
 
-  it('enlarges with the same stage, the focus on Close and Tab kept inside', async () => {
+  it('enlarges with the same stage, the focus on Play and Tab kept inside', async () => {
     const user = show();
     const stage = screen.getByTestId('stage');
     await user.click(button('Enlarge'));
     expect(screen.getByRole('dialog', { name: 'Frame, enlarged' })).toBeDefined();
     expect(screen.getByTestId('stage')).toBe(stage);
-    expect(document.activeElement).toBe(button('Close'));
+    expect(document.activeElement).toBe(button('Play'));
     button('Next frame').focus();
     await user.tab();
     expect(document.activeElement).toBe(button('Close'));
@@ -80,5 +80,20 @@ describe('ReviewFrame', () => {
     expect(document.activeElement).toBe(button('Next frame'));
     await user.click(button('Close'));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('makes the rest of the page inert while enlarged, and leaves what was inert before', async () => {
+    const outside = document.body.appendChild(document.createElement('nav'));
+    const already = document.body.appendChild(document.createElement('div'));
+    already.setAttribute('inert', '');
+    const user = show();
+    await user.click(button('Enlarge'));
+    expect(outside.hasAttribute('inert')).toBe(true);
+    expect(screen.getByRole('dialog').closest('[inert]')).toBeNull();
+    await user.click(button('Close'));
+    expect(outside.hasAttribute('inert')).toBe(false);
+    expect(already.hasAttribute('inert')).toBe(true);
+    outside.remove();
+    already.remove();
   });
 });

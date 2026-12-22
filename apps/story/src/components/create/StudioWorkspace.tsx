@@ -102,7 +102,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
 
   if (step === 4 && shownVersionId !== null) {
     return (
-      <main className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 lg:min-h-0 lg:flex-1">
+      <main className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
         <ReviewStep
           storyboardId={doc.id}
           versions={doc.versions}

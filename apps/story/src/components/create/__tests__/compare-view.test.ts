@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,7 @@ import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { ReviewStep } from '../ReviewStep';
 import type { ReviewActions } from '../review-actions';
 import { DOC_ID, fakeApi, jsonResponse, type FakeCall } from './fake-api';
-import { openUpdate, openVersions, pickVersion } from './review-page';
+import { openFrame, openTab, openUpdate, openVersions, pickVersion } from './review-page';
 import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, updateVersion } from './parcel-versions';
 
 const V2 = updateVersion();
@@ -74,8 +74,10 @@ describe('Compare', () => {
     for (const row of rows) expect(within(row).getAllByRole('img')).toHaveLength(2);
   });
 
-  it('hides the band, frame, panel and Update while comparing, and brings them back', async () => {
+  it('hides the band, frame, panel and Update while comparing, and brings them back on the same frame and tab', async () => {
     const user = await show();
+    await openFrame(user, '2.1');
+    await openTab(user, 'Script');
     await user.click(compareButton());
     await comparedRows();
     expect(screen.queryByRole('button', { name: /^Update storyboard/ })).toBeNull();
@@ -87,6 +89,8 @@ describe('Compare', () => {
     expect(await screen.findByRole('navigation', { name: 'Frames' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
     for (const name of ['Frame', 'Details']) expect(screen.getByRole('region', { name })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2.1 To the door');
+    expect(screen.getByRole('tab', { name: 'Script' }).getAttribute('aria-selected')).toBe('true');
     await openUpdate(user);
     expect(screen.getByRole('button', { name: 'Update storyboard' })).toBeTruthy();
     await openVersions(user);
@@ -118,6 +122,18 @@ describe('Compare', () => {
     expect(await screen.findByRole('navigation', { name: 'Frames' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
     expect(compareButton().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('keeps the frame and the tab of each version', async () => {
+    const user = await show();
+    await openFrame(user, '2.1');
+    await openTab(user, 'Script');
+    await pickVersion(user, 'v1');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^1\.1 /));
+    expect(screen.getByRole('tab', { name: 'Notes' }).getAttribute('aria-selected')).toBe('true');
+    await pickVersion(user, 'v2');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2.1 To the door'));
+    expect(screen.getByRole('tab', { name: 'Script' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('only reads: every request is a GET', async () => {

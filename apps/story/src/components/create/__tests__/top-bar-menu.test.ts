@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TopBarMenu } from '../TopBarMenu';
 
 afterEach(cleanup);
@@ -61,6 +61,28 @@ describe('TopBarMenu', () => {
     await user.click(screen.getByText('Outside'));
     expect(content()).toBeNull();
     expect(document.activeElement).not.toBe(button());
+  });
+
+  it('has the focus after a click on its text, so that Esc closes it', async () => {
+    const user = show();
+    await user.click(button());
+    const text = document.getElementById(button().getAttribute('aria-controls') ?? '') as HTMLElement;
+    await user.click(text);
+    expect(document.activeElement).toBe(text);
+    await user.keyboard('{Escape}');
+    expect(content()).toBeNull();
+  });
+
+  it('keeps the keys of the page inside while open, without preventing what they do', async () => {
+    const user = show();
+    const onKey = vi.fn();
+    window.addEventListener('keydown', onKey);
+    fireEvent.keyDown(button(), { key: 'PageDown' });
+    expect(onKey).toHaveBeenCalledTimes(1);
+    await user.click(button());
+    for (const key of ['PageDown', 'PageUp', 'ArrowRight', 'ArrowLeft', ' ']) expect(fireEvent.keyDown(content() as HTMLElement, { key })).toBe(true);
+    expect(onKey).toHaveBeenCalledTimes(1);
+    window.removeEventListener('keydown', onKey);
   });
 
   it('closes when the content asks, with the focus on the button', async () => {

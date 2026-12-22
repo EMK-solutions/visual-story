@@ -11,8 +11,11 @@ export interface ReviewKeys {
 
 /** Where the keys belong to what is typed or chosen. */
 const TYPING = 'input, textarea, select, [contenteditable="true"]';
-/** What Space presses by itself. */
-const PRESSED_BY_SPACE = 'button, a, summary';
+/** What Space presses by itself. On a button that only picks a frame (`SPACE_PLAYS`) it plays; Enter presses that one. */
+const PRESSED_BY_SPACE = 'button:not([data-space-plays]), a, summary';
+
+/** For a button that picks a frame: a tile, a dot, ‹ and ›. */
+export const SPACE_PLAYS = { 'data-space-plays': '' } as const;
 
 const isIn = (target: EventTarget | null, selector: string): boolean => target instanceof Element && target.closest(selector) !== null;
 
@@ -29,7 +32,8 @@ function handleKey(event: KeyboardEvent, { onStep, onToggle, onEscape }: ReviewK
       return true;
     case ' ':
       if (isIn(event.target, PRESSED_BY_SPACE)) return false;
-      onToggle();
+      // Held down, it plays or pauses once.
+      if (!event.repeat) onToggle();
       return true;
     case 'Escape':
       return onEscape();
@@ -45,8 +49,9 @@ export function useReviewKeys(keys: ReviewKeys, isOn: boolean): void {
   useEffect(() => {
     if (!isOn) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      // With Ctrl, Alt or Meta the key is the browser's: Alt+Left is *Back*.
-      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || isIn(event.target, TYPING)) return;
+      // With Ctrl, Alt or Meta the key is the browser's (Alt+Left is *Back*), with Shift it selects text.
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== 'Escape' && isIn(event.target, TYPING)) return;
       if (handleKey(event, keysRef.current)) event.preventDefault();
     };
     window.addEventListener('keydown', onKeyDown);

@@ -80,6 +80,7 @@ async function open(user: User, label: string, tab: 'Notes' | 'Blocks' = 'Notes'
   await openTab(user, tab);
 }
 const approve = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Approve frame' });
+const takeBack = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Take back approval' });
 const box = (name: string) => screen.getByRole<HTMLTextAreaElement>('textbox', { name });
 const tileName = (label: string) =>
   within(screen.getByRole('navigation', { name: 'Frames' })).getByRole('button', { name: new RegExp(`^Frame ${label.replace('.', '\\.')} `) }).getAttribute('aria-label');
@@ -101,17 +102,16 @@ describe('notes and approvals of a frame', () => {
     expect(screen.queryByText('Remove the note to approve this frame.')).toBeNull();
   });
 
-  it('approves a frame, hides its note box, and unapproves it when pressed again', async () => {
+  it('approves a frame, hides its note box, and takes the approval back', async () => {
     const user = await show();
     await open(user, '1.1');
     await user.click(approve());
-    expect(approve().getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('✓ Approved. An update cannot change this frame.')).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Note on frame 1.1' })).toBeNull();
     expect(tileName('1.1')).toContain(', approved');
     expect(held.approvals).toEqual([{ versionId: 'v1', frameId: 'p1', at: NOW.toISOString() }]);
-    await user.click(approve());
-    expect(approve().getAttribute('aria-pressed')).toBe('false');
+    await user.click(takeBack());
+    expect(approve().disabled).toBe(false);
     expect(tileName('1.1')).not.toContain('approved');
     expect(box('Note on frame 1.1')).toBeTruthy();
     expect(held.approvals).toEqual([]);
@@ -122,9 +122,9 @@ describe('notes and approvals of a frame', () => {
     const approvals = withApproval([], 'v1', 'p2', true, NOW);
     const user = await show({ initialNotes: notes, initialApprovals: approvals });
     await open(user, '1.2');
-    expect(approve().disabled).toBe(false);
+    expect(takeBack().disabled).toBe(false);
     expect(screen.queryByText('Remove the note to approve this frame.')).toBeNull();
-    await user.click(approve());
+    await user.click(takeBack());
     expect(held.approvals).toEqual([]);
     expect(approve().disabled).toBe(true);
   });

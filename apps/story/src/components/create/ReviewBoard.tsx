@@ -1,13 +1,13 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AllFrames } from './AllFrames';
 import { boardReview } from './board-review';
 import { FrameBand } from './FrameBand';
 import { boardStates } from './frame-states';
 import type { LoadedBoard } from './loaded-board';
 import type { ReviewActions } from './review-actions';
-import type { ReviewLayout, ReviewTab } from './review-view';
+import type { ReviewLayout, ReviewPlace, ReviewTab } from './review-view';
 import { ReviewFrame } from './ReviewFrame';
 import { ReviewPanel } from './ReviewPanel';
 import type { StoryboardView } from './storyboard-view';
@@ -18,11 +18,15 @@ export interface ReviewBoardProps {
   board: LoadedBoard;
   /** Absent: view only. */
   actions?: ReviewActions;
+  /** Where it opens; absent: the first frame and the *Notes* tab. */
+  start?: ReviewPlace;
+  /** Called with each new frame and tab, so that the caller can open it there again. */
+  onPlace?: (versionId: string, place: ReviewPlace) => void;
 }
 
 const COLUMNS: Readonly<Record<ReviewLayout, string>> = {
-  one: 'lg:grid-cols-[11rem_minmax(0,1fr)_20rem]',
-  all: 'lg:grid-cols-[11rem_minmax(0,1fr)]',
+  one: 'review-wide:grid-cols-[11rem_minmax(0,1fr)_20rem]',
+  all: 'review-wide:grid-cols-[11rem_minmax(0,1fr)]',
 };
 
 /** The frame the player is on (else the first) and its scene. */
@@ -61,22 +65,26 @@ function useBoardLayout({ pick, step, toggle, frameId }: ReviewPlayback) {
 
 /**
  * The page of one storyboard version: the band of frames, then the frame that plays with its panel,
- * or all frames. Mounted anew for another version, so it starts at the first frame.
+ * or all frames. Mounted anew for another version.
  */
-export function ReviewBoard({ board, actions }: ReviewBoardProps) {
+export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps) {
   const { project, view, version } = board;
-  const playback = useReviewPlayback(project);
+  const playback = useReviewPlayback(project, start?.frameId);
   const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged } = useBoardLayout(playback);
-  const [tab, setTab] = useState<ReviewTab>('notes');
+  const [tab, setTab] = useState<ReviewTab>(start?.tab ?? 'notes');
   const review = useMemo(() => (actions ? boardReview(actions, version.id) : undefined), [actions, version.id]);
   const states = useMemo(() => boardStates(view, review), [view, review]);
   const frames = useMemo(() => view.scenes.flatMap((scene) => scene.frames), [view]);
   const shown = shownFrame(view, playback.frameId);
+  const shownId = shown?.frame.snapshotId ?? null;
+  useEffect(() => {
+    if (shownId !== null) onPlace?.(version.id, { frameId: shownId, tab });
+  }, [onPlace, version.id, shownId, tab]);
   if (!shown) return null;
   // The band and the panel get single values: `playback` is new on every tick.
   const frameId = shown.frame.snapshotId;
   return (
-    <div className={`grid min-h-0 flex-1 gap-4 lg:grid-rows-[minmax(0,1fr)] ${COLUMNS[layout]}`}>
+    <div className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 review-wide:grid-rows-[minmax(0,1fr)] ${COLUMNS[layout]}`}>
       <FrameBand project={project} view={view} states={states} frameId={frameId} layout={layout} onLayout={chooseLayout} onOpen={openFrame} />
       {layout === 'all' ? (
         <AllFrames project={project} view={view} states={states} frameId={frameId} onOpen={openFrame} />

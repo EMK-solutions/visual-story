@@ -33,7 +33,7 @@ function show(over: Partial<ReviewStepProps> = {}) {
 const storyboardRoute = { [VERSION_URL('v1')]: () => jsonResponse({ version: v1Made, answer: ANSWER, project: PROJECT }) };
 
 describe('step 4 for a storyboard', () => {
-  it('loads the version, then shows its bar, key visuals and sheet', async () => {
+  it('loads the version, then shows its data in the version menu', async () => {
     fakeApi(storyboardRoute);
     show();
     expect(screen.getByText('Loading the version…')).toBeTruthy();
@@ -78,13 +78,27 @@ describe('step 4 for a storyboard', () => {
     expect(tabPanel.textContent).toContain('Start of the story');
   });
 
-  it('shows the band with each scene and its frames', async () => {
+  it('shows the band with each scene and its frames, and switches to All and back', async () => {
     fakeApi(storyboardRoute);
     show();
+    const user = userEvent.setup();
     const band = await screen.findByRole('navigation', { name: 'Frames' }, { timeout: 5_000 });
     expect(within(band).getByRole('region', { name: 'Scene 1 · In the warehouse' })).toBeTruthy();
     expect(within(band).getByRole('region', { name: 'Scene 2 · On the road' })).toBeTruthy();
     expect(within(band).getAllByRole('button', { name: /^Frame / })).toHaveLength(4);
+    await openTab(user, 'Script');
+    const one = within(band).getByRole('button', { name: 'One frame' });
+    const all = within(band).getByRole('button', { name: 'All' });
+    expect(one.getAttribute('aria-pressed')).toBe('true');
+    await user.click(all);
+    expect(all.getAttribute('aria-pressed')).toBe('true');
+    expect(one.getAttribute('aria-pressed')).toBe('false');
+    expect(within(screen.getByRole('region', { name: 'All key frames' })).getAllByRole('listitem')).toHaveLength(4);
+    expect(document.body.textContent).not.toContain('On this frame');
+    await user.click(one);
+    expect(screen.queryByRole('region', { name: 'All key frames' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Frame' })).toBeTruthy();
+    expect(document.body.textContent).toContain('On this frame');
   });
 
   it('views another version without sending anything', async () => {

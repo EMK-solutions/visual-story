@@ -74,7 +74,7 @@ The page uses the full width of the window. Only on large screens is the width l
 
 ### 5. Approve
 
-1. *Approve frame* locks a frame: an update cannot change it. Code checks this after every answer of the model; an update that breaks it is not kept.
+1. *Approve frame* locks a frame: an update cannot change it. On an approved frame the button reads *Take back approval*. Code checks this after every answer of the model; an update that breaks it is not kept.
 2. *Approve all frames* in a scene's menu approves every frame of the scene that has no note of its own, and says which ones it left out.
 3. A frame is approved or has notes of its own, never both. Notes that reach it from the scene or the story do not block its approval, and do not change it.
 4. To keep one frame out of a scene note, the author approves that frame.

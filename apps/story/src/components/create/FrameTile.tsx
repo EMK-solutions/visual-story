@@ -5,6 +5,7 @@ import type { Project } from '@visual-flow/story-core';
 import { Stage } from '../Stage';
 import { stateWords, type FrameState } from './frame-states';
 import type { FrameView } from './storyboard-view';
+import { SPACE_PLAYS } from './use-review-keys';
 
 export interface FrameTileProps {
   /** Null: the still is drawn later. */
@@ -41,6 +42,7 @@ export const FrameTile = memo(function FrameTile({ project, frame, state, isCurr
   return (
     <button
       type="button"
+      {...SPACE_PLAYS}
       aria-label={`Frame ${frame.label} ${frame.title}${words === '' ? '' : `, ${words}`}`}
       aria-current={isCurrent ? 'true' : undefined}
       onClick={() => onOpen(frame.snapshotId)}

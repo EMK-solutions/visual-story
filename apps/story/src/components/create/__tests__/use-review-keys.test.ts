@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useReviewKeys } from '../use-review-keys';
+import { SPACE_PLAYS, useReviewKeys } from '../use-review-keys';
 
 afterEach(() => {
   cleanup();
@@ -52,6 +52,33 @@ describe('useReviewKeys', () => {
     own.addEventListener('keydown', (event) => event.preventDefault());
     press('ArrowRight', own);
     expect(keys.onStep).not.toHaveBeenCalled();
+  });
+
+  it('leaves Shift with an arrow to the selection of text', () => {
+    const keys = start();
+    expect(press('ArrowRight', document.body, { shiftKey: true })).toBe(true);
+    expect(keys.onStep).not.toHaveBeenCalled();
+  });
+
+  it('plays once while Space is held down', () => {
+    const keys = start();
+    press(' ');
+    expect(press(' ', document.body, { repeat: true })).toBe(false);
+    expect(keys.onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes Esc in a text field too', () => {
+    const keys = start();
+    press('Escape', add('textarea'));
+    expect(keys.onEscape).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays on Space on a button that picks a frame', () => {
+    const keys = start();
+    const tile = add('button');
+    for (const [name, value] of Object.entries(SPACE_PLAYS)) tile.setAttribute(name, value);
+    expect(press(' ', tile)).toBe(false);
+    expect(keys.onToggle).toHaveBeenCalledTimes(1);
   });
 
   it('lets Space press a button', () => {

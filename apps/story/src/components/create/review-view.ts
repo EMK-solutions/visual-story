@@ -10,3 +10,9 @@ export const REVIEW_TABS = [
 ] as const;
 
 export type ReviewTab = (typeof REVIEW_TABS)[number]['id'];
+
+/** Where the author is in a version. */
+export interface ReviewPlace {
+  frameId: string;
+  tab: ReviewTab;
+}

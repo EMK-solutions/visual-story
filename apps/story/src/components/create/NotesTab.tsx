@@ -38,12 +38,11 @@ function FramePart({ frame, review }: { frame: FrameView; review: BoardReview })
       )}
       <button
         type="button"
-        aria-pressed={isApproved}
         disabled={review.isLocked || isBlocked}
         onClick={() => review.setApproved(id, !isApproved)}
-        className={`rounded-md border border-slate-300 px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50 ${isApproved ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-slate-50'}`}
+        className="rounded-md border border-slate-300 px-3 py-1 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Approve frame
+        {isApproved ? 'Take back approval' : 'Approve frame'}
       </button>
       {isBlocked && <p className="text-xs text-slate-500">Remove the note to approve this frame.</p>}
     </div>

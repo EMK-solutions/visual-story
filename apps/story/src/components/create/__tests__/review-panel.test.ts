@@ -76,6 +76,7 @@ const show = (props: HostProps = {}) => {
 const tabOf = (name: string) => screen.getByRole('tab', { name });
 const box = (name: string) => screen.getByRole('textbox', { name }) as HTMLTextAreaElement;
 const approve = () => screen.getByRole('button', { name: 'Approve frame' }) as HTMLButtonElement;
+const takeBack = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Take back approval' });
 const panel = () => screen.getByRole('tabpanel');
 
 describe('tabs', () => {
@@ -138,11 +139,11 @@ describe('notes', () => {
   it('hides the box of an approved frame and brings it back', async () => {
     const { user } = show();
     await user.click(approve());
-    expect(approve().getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('✓ Approved. An update cannot change this frame.')).toBeDefined();
     expect(screen.queryByRole('textbox', { name: 'Note on frame 1.2' })).toBeNull();
     expect(held.approvals).toEqual([{ versionId: 'v1', frameId: 'p2', at: NOW.toISOString() }]);
-    await user.click(approve());
+    expect(screen.queryByRole('button', { name: 'Approve frame' })).toBeNull();
+    await user.click(takeBack());
     expect(box('Note on frame 1.2')).toBeDefined();
     expect(held.approvals).toEqual([]);
   });

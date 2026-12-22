@@ -32,6 +32,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -84,6 +85,23 @@ describe('FrameBand', () => {
     expect(fold(1).getAttribute('aria-expanded')).toBe('false');
     rerender(band('p2'));
     expect(fold(1).getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('scrolls the list sideways as far as the current tile needs, when it runs sideways', () => {
+    const place = (name: string, of: (element: HTMLElement) => number) =>
+      vi.spyOn(HTMLElement.prototype, name as 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
+        return of(this);
+      });
+    const order = [first, second, third];
+    place('offsetWidth', () => 100);
+    place('offsetLeft', (element) => 100 * order.findIndex((name) => name !== undefined && element.getAttribute('aria-label')?.startsWith(name)));
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(150);
+    const { rerender } = render(band('p1'));
+    const list = screen.getByRole('region', { name: 'Scene 1 · In the warehouse' }).parentElement as HTMLElement;
+    rerender(band('p3'));
+    expect(list.scrollLeft).toBe(152);
+    rerender(band('p2'));
+    expect(list.scrollLeft).toBe(98);
   });
 
   it('opens a clicked frame and asks for all frames', async () => {

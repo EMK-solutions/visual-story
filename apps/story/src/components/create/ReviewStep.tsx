@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { AnimatedDraftView } from './AnimatedDraftView';
 import type { CreateOutcome } from './create-outcome';
 import { CompareView } from './CompareView';
 import { useLoadedBoard, type LoadedBoard } from './loaded-board';
 import type { ReviewActions } from './review-actions';
+import type { ReviewPlace } from './review-view';
 import { ReviewBoard } from './ReviewBoard';
 import { ReviewTopBar } from './ReviewTopBar';
 import { RunProgress } from './RunProgress';
@@ -58,6 +59,15 @@ function useCompare(versions: readonly StoryboardVersion[], shown: StoryboardVer
   };
 }
 
+/** The frame and the tab last shown in each version, so that *Compare* and back, or another version and back, loses neither. */
+function usePlaces() {
+  const places = useRef<ReadonlyMap<string, ReviewPlace>>(new Map());
+  const keep = useCallback((versionId: string, place: ReviewPlace) => {
+    places.current = new Map([...places.current, [versionId, place]]);
+  }, []);
+  return { placeOf: (versionId: string) => places.current.get(versionId), keep };
+}
+
 function VersionFailed({ message, retry }: { message: string; retry: () => void }) {
   return (
     <div className="space-y-2">
@@ -77,6 +87,7 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
   const board = useLoadedBoard(view);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
   const compare = useCompare(versions, shown);
+  const { placeOf, keep } = usePlaces();
   const selectVersion = (id: string) => {
     compare.choose(null);
     onView(id);
@@ -96,8 +107,8 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
       />
       <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
       {board !== null && !isComparing ? (
-        // Mounted anew for another version: it starts at that version's first frame.
-        <ReviewBoard key={board.version.id} board={board} actions={actions} />
+        // Mounted anew for another version: it starts at that version's first frame, or where the author left it.
+        <ReviewBoard key={board.version.id} board={board} actions={actions} start={placeOf(board.version.id)} onPlace={keep} />
       ) : (
         <div className="relative min-h-0 flex-1 overflow-y-auto">
           {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}

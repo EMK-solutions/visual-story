@@ -143,6 +143,29 @@ describe('ReviewBoard', () => {
     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
   });
 
+  it('focuses the tile of a frame opened from All by keyboard', () => {
+    click('All');
+    const pressed = within(screen.getByRole('region', { name: 'All key frames' })).getByRole('button', { name: /^Frame 2\.1 / });
+    pressed.focus();
+    fireEvent.click(pressed);
+    expect(document.activeElement).toBe(tile('2.1'));
+    // Between the two layouts the focus stays on the button pressed.
+    click('All');
+    const one = screen.getByRole('button', { name: 'One frame' });
+    one.focus();
+    fireEvent.click(one);
+    expect(document.activeElement).toBe(one);
+  });
+
+  it('plays on Space on a tile, a dot and the arrow buttons', () => {
+    for (const button of [tile('1.2'), screen.getByRole('button', { name: /^Go to frame 1\.2 / }), screen.getByRole('button', { name: 'Next frame' }), screen.getByRole('button', { name: 'Previous frame' })]) {
+      expect(key(button, ' ')).toBe(false);
+      expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+      key(button, ' ');
+      expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+    }
+  });
+
   it('opens Enlarge and closes it with Esc, keeping the time and the frame', () => {
     fireEvent.click(tile('2.1'));
     const time = clock();
