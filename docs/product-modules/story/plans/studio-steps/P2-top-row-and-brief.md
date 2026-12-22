@@ -84,7 +84,7 @@ export interface BriefSectionProps extends SectionToggle {
 - `<section aria-labelledby>` with a row (heading, button), then `summary` or `children`. A white card: `rounded-lg border border-slate-300 bg-white px-5 pt-3.5 pb-4 min-w-0`.
 - **One button** for both states, the same element, so the focus is never lost: closed it is underlined text *Change*, open a bordered *Done*. `aria-expanded`; `aria-label` is `Change colours`, `Done with colours` (title in lower case), or `changeLabel` when given.
 - **Keys.** The options follow the button in the tab order; radios keep arrow keys. *Esc* inside an open section is *Done* and puts the focus on the button (`preventDefault`; ignored when already handled). Every choice is saved as it is made, so *Done* and *Esc* lose nothing.
-- **In sight.** Opening a section closes another one, which may move the page. An effect on `isOpen` turning true scrolls the heading row into view with `scrollIntoView?.({ block: 'nearest' })` (jsdom has none).
+- **In sight.** Opening a section closes another one, which may move the page. An effect on `isOpen` turning true scrolls the whole section and then its heading row into view with `scrollIntoView?.({ block: 'nearest' })` (jsdom has none).
 
 Order in the page and in the DOM: Goal; heading *Look*; Colours; a `flex flex-wrap gap-3.5` with Font, Style, Pace; Advanced. A closed section of the wrapping row is `flex-1 basis-[300px]`, an open one `basis-full lg:order-first`: at 1024 px and more it stands above the other two, as in the mockup; narrower it opens where it is. The order is CSS only, so nothing is mounted anew.
 

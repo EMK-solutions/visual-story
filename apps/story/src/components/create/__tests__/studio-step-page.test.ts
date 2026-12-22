@@ -46,6 +46,13 @@ describe('the page of steps 1 to 3', () => {
     expect(document.activeElement).toBe(straight);
   });
 
+  it('moves on one step only on a double click on Next', async () => {
+    const user = userEvent.setup();
+    show(1);
+    await user.dblClick(screen.getByRole('button', { name: 'Next: Script' }));
+    expect(onStep.mock.calls).toEqual([[2]]);
+  });
+
   it('moves on one step only when Enter is pressed twice on Next', async () => {
     const user = userEvent.setup();
     show(1);

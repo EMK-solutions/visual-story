@@ -184,6 +184,16 @@ describe('step 1, style and pace', () => {
     expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Style instructions' }).value).toBe('Style text of Business presentation and more');
   });
 
+  it('keeps the instructions open when another style is chosen, and shows its text', async () => {
+    const user = userEvent.setup();
+    show();
+    await press(user, 'Change style');
+    await press(user, 'Edit the style instructions');
+    await user.click(radio('Editorial'));
+    const box = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Style instructions' });
+    await waitFor(() => expect(box.value).toBe('Style text of Editorial'));
+  });
+
   it('edits the pace instructions in Pace', async () => {
     const user = userEvent.setup();
     show();
@@ -345,7 +355,7 @@ describe('step 1, Advanced', () => {
     expect(latest.model).toEqual({ provider: 'anthropic', model: 'claude-b' });
     await press(user, 'Use the default model');
     expect(latest.model).toBeNull();
-    await user.click(model);
+    expect(document.activeElement).toBe(button('Advanced'));
     await user.keyboard('{Escape}');
     expect(button('Advanced').getAttribute('aria-expanded')).toBe('false');
   });

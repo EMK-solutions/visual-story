@@ -16,7 +16,7 @@ export interface PresetInstructionsProps {
 
 const LABELS = { style: 'Style instructions', pace: 'Pace instructions' } as const;
 
-/** The way to a preset's instructions, for an author who wants to change them. Key it by preset id. */
+/** The way to a preset's instructions, for an author who wants to change them. It stays open when the preset changes, so an author can read them one after the other. */
 export function PresetInstructions({ kind, ...editor }: PresetInstructionsProps) {
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -24,7 +24,7 @@ export function PresetInstructions({ kind, ...editor }: PresetInstructionsProps)
       <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen((open) => !open)} className={TEXT_BUTTON}>
         {`Edit the ${kind} instructions`}
       </button>
-      {isOpen ? <PresetTextEditor label={LABELS[kind]} {...editor} /> : null}
+      {isOpen ? <PresetTextEditor key={editor.presetTitle} label={LABELS[kind]} {...editor} /> : null}
     </>
   );
 }

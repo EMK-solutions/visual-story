@@ -18,8 +18,8 @@ export const STUDIO_STEPS: readonly StudioStepInfo[] = [
   { step: 4, title: 'Review' },
 ];
 
-/** The root of a step that scrolls as a whole. In a smaller window the page scrolls. `relative` keeps its hidden radios inside, else the window scrolls to them. */
-export const STEP_SCROLL = 'relative review-wide:min-h-0 review-wide:flex-1 review-wide:overflow-y-auto';
+/** The root of a step that scrolls as a whole. In a smaller window the page scrolls. `relative` keeps its hidden radios inside, else the window scrolls to them; the gutter keeps the page still when the scrollbar comes and goes. */
+export const STEP_SCROLL = 'relative review-wide:min-h-0 review-wide:flex-1 review-wide:overflow-y-auto review-wide:[scrollbar-gutter:stable_both-edges]';
 
 /** The narrow column of the list and of the loading and error messages. */
 export const NARROW_PAGE = 'mx-auto max-w-5xl p-6';

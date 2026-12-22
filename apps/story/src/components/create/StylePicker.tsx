@@ -20,7 +20,6 @@ export function StylePicker({ style, presets, onChange }: StylePickerProps) {
     <>
       <PresetCards legend="Style" name="style" presets={STYLE_PRESETS} choice={style} columns="grid-cols-2 md:grid-cols-4" onChange={onChange} />
       <PresetInstructions
-        key={presetId}
         kind="style"
         presetTitle={titleOfPreset(STYLE_PRESETS, presetId)}
         presetText={presets.texts?.styles.find((preset) => preset.id === presetId)?.text ?? null}

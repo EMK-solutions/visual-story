@@ -20,7 +20,6 @@ export function PacePicker({ pace, presets, onChange }: PacePickerProps) {
     <>
       <PresetCards legend="Pace" name="pace" presets={PACE_PRESETS} choice={pace} columns="grid-cols-1 md:grid-cols-3" onChange={onChange} />
       <PresetInstructions
-        key={presetId}
         kind="pace"
         presetTitle={titleOfPreset(PACE_PRESETS, presetId)}
         presetText={presets.texts?.paces.find((preset) => preset.id === presetId)?.text ?? null}

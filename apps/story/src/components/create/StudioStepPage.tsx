@@ -32,8 +32,9 @@ export function StudioStepPage({ step, head, onStep, children }: StudioStepPageP
   return (
     <>
       <StudioTopBar head={head}>
+        {/* *Next* of the following step stands in the same place: the second click of a double click must not press it. */}
         {next && (
-          <button type="button" className={NEXT} onClick={() => goOn(next.to)}>
+          <button type="button" className={NEXT} onClick={(event) => event.detail < 2 && goOn(next.to)}>
             {next.label}
           </button>
         )}

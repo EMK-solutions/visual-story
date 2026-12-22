@@ -29,11 +29,11 @@ const DONE = 'rounded-md border border-slate-400 bg-white px-3 py-1 text-sm text
 /** One section of the Brief: what is chosen, and all its options in place after *Change*. */
 export function BriefSection({ title, value, hint, level, changeLabel, className = '', summary, children, isOpen, onToggle }: BriefSectionProps) {
   const headingId = useId();
-  const { row, button, onKeyDown } = useSectionToggle<HTMLDivElement>({ isOpen, onToggle });
+  const { section, row, button, onKeyDown } = useSectionToggle<HTMLElement>({ isOpen, onToggle });
   const Heading = level === 2 ? 'h2' : 'h3';
   const name = title.toLowerCase();
   return (
-    <section aria-labelledby={headingId} onKeyDown={onKeyDown} className={`${CARD} ${className}`}>
+    <section ref={section} aria-labelledby={headingId} onKeyDown={onKeyDown} className={`${CARD} ${className}`}>
       <div ref={row} className="flex min-h-[34px] items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
           <Heading id={headingId} className="text-base font-semibold text-slate-900">

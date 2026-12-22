@@ -83,15 +83,17 @@ describe('a section of the Brief', () => {
     expect(screen.getByRole('button', { name: 'Done with goal' })).toBe(button);
   });
 
-  it('brings its heading into sight when it opens', async () => {
+  it('brings itself into sight when it opens, and its heading last', async () => {
     const user = userEvent.setup();
-    const scrolled = vi.fn();
-    Element.prototype.scrollIntoView = scrolled;
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.tagName);
+    };
     try {
       show();
-      expect(scrolled).not.toHaveBeenCalled();
+      expect(scrolled).toEqual([]);
       await user.click(screen.getByRole('button', { name: 'Change colours' }));
-      expect(scrolled).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' });
+      expect(scrolled).toEqual(['SECTION', 'DIV']);
     } finally {
       Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
     }
