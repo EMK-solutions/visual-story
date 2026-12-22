@@ -88,13 +88,13 @@ function idLengthFaults(answer: Json): Faults {
   return { faults, stops: faults.length > 0 };
 }
 
-interface ShownBeat {
+export interface ShownBeat {
   id: string;
   snapshotId: string;
 }
 
 /** The beats of the answer that name a snapshot, scene by scene. */
-function shownBeats(answer: Json): ShownBeat[] {
+export function shownBeats(answer: Json): ShownBeat[] {
   return listOf(answer.scenes)
     .filter(isRecord)
     .flatMap((scene) => listOf(scene.beats).filter(isRecord))

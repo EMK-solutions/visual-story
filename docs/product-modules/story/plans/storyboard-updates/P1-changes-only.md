@@ -175,7 +175,7 @@ The server keeps no state: each round merges into `plan.base`.
 
 ## Steps
 
-### [ ] P1.1 The merge
+### [x] P1.1 The merge
 
 - Files:
   - `packages/story-core/src/key-frames/merge.ts` (create): `mergeUpdateAnswer`, `MergedUpdate`, as designed. Header comment as in the sibling files. Small helpers (one per row group of the table), functions under 50 lines, no `any`. Look fields up in arrays or with `Object.hasOwn`, so a field called `constructor` is no list field
