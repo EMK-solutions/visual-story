@@ -7,16 +7,16 @@ import { StudioStepPage } from '../StudioStepPage';
 import type { StudioStep } from '../studio-steps';
 
 const onStep = vi.fn();
-function Harness({ initial }: { initial: StudioStep }) {
+function Harness({ initial, takesFocus }: { initial: StudioStep; takesFocus?: boolean }) {
   const [step, setStep] = useState(initial);
   const go = (next: StudioStep) => {
     onStep(next);
     setStep(next);
   };
   const other = createElement('button', { type: 'button', onClick: () => go(3) }, 'Straight to 3');
-  return createElement(StudioStepPage, { step, head: other, onStep: go, children: `Step ${step}` });
+  return createElement(StudioStepPage, { step, head: other, onStep: go, takesFocus, children: `Step ${step}` });
 }
-const show = (initial: StudioStep) => render(createElement(Harness, { initial }));
+const show = (initial: StudioStep, takesFocus?: boolean) => render(createElement(Harness, { initial, takesFocus }));
 
 afterEach(() => {
   cleanup();
@@ -44,6 +44,17 @@ describe('the page of steps 1 to 3', () => {
     await user.click(straight);
     expect(screen.getByRole('region', { name: 'Create' })).toBeTruthy();
     expect(document.activeElement).toBe(straight);
+  });
+
+  it('takes the focus when it mounts, for a way from Review, and once only', async () => {
+    const user = userEvent.setup();
+    show(3, true);
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Create' }));
+    await user.click(screen.getByRole('button', { name: 'Straight to 3' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Straight to 3' }));
+    cleanup();
+    show(3);
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('moves on one step only on a double click on Next', async () => {

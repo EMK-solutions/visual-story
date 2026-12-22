@@ -1,13 +1,14 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { AnimatedDraftView } from './AnimatedDraftView';
 import type { CreateOutcome } from './create-outcome';
 import { CompareView } from './CompareView';
 import { useLoadedBoard, type LoadedBoard } from './loaded-board';
 import type { ReviewActions } from './review-actions';
-import type { ReviewPlace } from './review-view';
+import { reviewScenes, type ReviewScript } from './review-scenes';
+import { startPlace, type ReviewPlace } from './review-view';
 import { ReviewBoard } from './ReviewBoard';
 import { ReviewTopBar } from './ReviewTopBar';
 import { RunProgress } from './RunProgress';
@@ -30,6 +31,8 @@ export interface ReviewStepProps {
   actions?: ReviewActions;
   /** Which versions have the *Update* tab open; absent: none, and no way to open one. */
   updateTabs?: UpdateTabs;
+  /** The script as it is now; absent: the version stands alone. */
+  script?: ReviewScript;
   /** The studio's name, steps and save state, first in the top bar. */
   head: ReactNode;
 }
@@ -86,9 +89,11 @@ function VersionFailed({ message, retry }: { message: string; retry: () => void 
 }
 
 /** Step 4: the top bar, the run, then a kept version by its mode; a storyboard can be compared with another one (read-only). */
-export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions, updateTabs, head }: ReviewStepProps) {
+export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions, updateTabs, script, head }: ReviewStepProps) {
   const view = useStoryboardVersion(storyboardId, versionId);
   const board = useLoadedBoard(view);
+  const scriptScenes = script?.scenes ?? null;
+  const scenes = useMemo(() => (board === null ? null : reviewScenes(scriptScenes, board)), [scriptScenes, board]);
   const base = useBaseVersion(storyboardId, board);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
   const compare = useCompare(versions, shown);
@@ -119,8 +124,18 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
       />
       <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
       {board !== null && !isComparing ? (
-        // Mounted anew for another version: it starts at that version's first frame, or where the author left it.
-        <ReviewBoard key={board.version.id} board={board} actions={actions} start={placeOf(board.version.id)} onPlace={keep} updateTabs={updateTabs} base={base} />
+        // Mounted anew for another version: it starts at that version's first frame, or where `startPlace` says.
+        <ReviewBoard
+          key={board.version.id}
+          board={board}
+          entries={scenes?.entries}
+          script={script}
+          actions={actions}
+          start={startPlace(board.version, board.view, placeOf)}
+          onPlace={keep}
+          updateTabs={updateTabs}
+          base={base}
+        />
       ) : (
         <div className="relative min-h-0 flex-1 overflow-y-auto">
           {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}

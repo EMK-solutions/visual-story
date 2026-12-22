@@ -412,7 +412,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 - Commit: `feat(story): choose the scenes that get key frames (SS P6.1)`
 - Parallel: no (after P6.0a and P6.1a)
 
-### [ ] P6.2a Review: scenes without key frames
+### [x] P6.2a Review: scenes without key frames
 
 - Files:
   - `create/review-scenes.ts`, `create/use-scene-place.ts`, `create/ScenePlaceView.tsx` (middle and panel of an opened place), `create/BandPlace.tsx` (title and dashed tile, for the band and *All*) (create)

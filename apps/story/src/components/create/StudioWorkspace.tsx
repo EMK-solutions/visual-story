@@ -1,12 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type StoryboardDoc, type StoryboardScene, type StoryboardSettings } from '@/lib/storyboard-doc';
 import { BriefStep } from './BriefStep';
 import { keptStoryboard } from './create-scenes';
 import { CreateStep } from './CreateStep';
 import { ReviewStep } from './ReviewStep';
-import type { TickChoice } from './scene-ticks';
+import type { ReviewScript } from './review-scenes';
+import { withTicks, type TickChoice } from './scene-ticks';
 import { ScenesStep } from './ScenesStep';
 import { StudioHead } from './StudioHead';
 import { StudioStepPage } from './StudioStepPage';
@@ -27,6 +28,34 @@ export interface StudioWorkspaceProps {
   onClose: () => void;
 }
 
+/** The ways of Review into Create, with exactly the named scenes ticked, and into Script; the step there gets the focus. None starts a run. */
+function useReviewScript(
+  scenes: readonly StoryboardScene[],
+  baseId: string | null,
+  go: (step: StudioStep) => void,
+  setTickChoice: (choice: TickChoice) => void,
+  openScene: (sceneId: string) => void,
+  setTakesFocus: (takesFocus: boolean) => void,
+): ReviewScript {
+  return useMemo(() => {
+    const lead = (step: StudioStep) => {
+      go(step);
+      setTakesFocus(true);
+    };
+    return {
+      scenes,
+      onCreate: (sceneIds) => {
+        setTickChoice(withTicks(null, baseId, Object.fromEntries(scenes.map(({ id }) => [id, sceneIds.includes(id)]))));
+        lead(3);
+      },
+      onEdit: (sceneId) => {
+        openScene(sceneId);
+        lead(2);
+      },
+    };
+  }, [scenes, baseId, go, setTickChoice, openScene, setTakesFocus]);
+}
+
 /** A loaded storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes and the open scene live here, so they survive step changes. */
 export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWorkspaceProps) {
   const { save, change, retry, flush, adopt, hasUnsaved } = state;
@@ -36,11 +65,13 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
   const stepRef = useRef(step);
   stepRef.current = step;
   const updateTabs = useUpdateTabs();
-  const script = useScriptPlace();
+  const place = useScriptPlace();
+  const [takesFocus, setTakesFocus] = useState(false);
 
   const go = useCallback(
     (next: StudioStep) => {
       if (next === 3 && stepRef.current !== 3) setEntries((count) => count + 1);
+      setTakesFocus(false);
       onStep(next);
     },
     [onStep],
@@ -78,6 +109,8 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
   };
   const actions = reviewActions(doc, change, run, restore);
   const shownVersionId = viewedVersionId ?? doc.currentVersionId ?? doc.versions.at(-1)?.id ?? null;
+  const base = keptStoryboard(doc.versions, shownVersionId);
+  const script = useReviewScript(doc.scenes, base?.id ?? null, go, setTickChoice, place.select, setTakesFocus);
   const outcome = run.state.kind === 'done' ? run.state.outcome : null;
 
   const head = <StudioHead doc={doc} step={step} save={save} onRetry={retry} onRename={rename} onClose={() => void close()} onStep={go} />;
@@ -95,14 +128,15 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
           onHideOutcome={run.clear}
           actions={actions}
           updateTabs={updateTabs}
+          script={script}
           head={head}
         />
       ) : (
-        <StudioStepPage step={step} head={head} onStep={go}>
+        <StudioStepPage step={step} head={head} onStep={go} takesFocus={takesFocus}>
           {(goTo) => (
             <>
               {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
-              {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} place={script} />}
+              {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} place={place} />}
               {step === 3 && (
                 <CreateStep
                   storyboardId={doc.id}
@@ -110,7 +144,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
                   scenes={doc.scenes}
                   notes={doc.notes}
                   approvals={doc.approvals}
-                  version={keptStoryboard(doc.versions, shownVersionId)}
+                  version={base}
                   choice={tickChoice}
                   onChoice={setTickChoice}
                   flush={flush}

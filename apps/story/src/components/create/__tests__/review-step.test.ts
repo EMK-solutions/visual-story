@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { ReviewStep, type ReviewStepProps } from '../ReviewStep';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { SCENES_ANSWER, SCENES_PROJECT, scenesVersion } from './parcel-versions';
 import { openFrame, openTab, openVersions, pickVersion } from './review-page';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
@@ -140,6 +141,45 @@ describe('step 4 for a storyboard', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2.1 To the door');
     await pickVersion(user, 'v3');
     await waitFor(() => expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^1\.1 /));
+  });
+
+  /** v1, a run of scenes on it, and a new look of v1. */
+  function showBased() {
+    const scenes = scenesVersion();
+    const look: StoryboardVersion = { ...v3, mode: 'look', basedOn: 'v1' };
+    fakeApi({
+      ...storyboardRoute,
+      [VERSION_URL('v2')]: () => jsonResponse({ version: scenes, answer: SCENES_ANSWER, project: SCENES_PROJECT }),
+      [VERSION_URL('v3')]: () => jsonResponse({ version: look, answer: ANSWER, project: PROJECT }),
+    });
+    function Host() {
+      const [id, setId] = useState('v1');
+      return createElement(ReviewStep, { storyboardId: DOC_ID, versions: [v1Made, scenes, look], currentVersionId: 'v1', versionId: id, onView: setId, outcome: null, onHideOutcome: () => {}, head: null });
+    }
+    render(createElement(Host));
+    return { user: userEvent.setup(), heading: () => screen.getByRole('heading', { level: 2 }).textContent };
+  }
+
+  it('opens a run of scenes on its first new key frame, and later where the author left it', async () => {
+    const { user, heading } = showBased();
+    await openFrame(user, '1.2');
+    await pickVersion(user, 'v2');
+    await waitFor(() => expect(heading()).toMatch(/^2\.1 /));
+    await openFrame(user, '3.1');
+    await pickVersion(user, 'v1');
+    await waitFor(() => expect(heading()).toMatch(/^1\.2 /));
+    await pickVersion(user, 'v2');
+    await waitFor(() => expect(heading()).toMatch(/^3\.1 /));
+  });
+
+  it('opens a new look where its storyboard was left', async () => {
+    const { user, heading } = showBased();
+    await openFrame(user, '2.1');
+    await openTab(user, 'Motion');
+    await pickVersion(user, 'v3');
+    await screen.findByRole('button', { name: /^Version 3 of 3/ });
+    await waitFor(() => expect(heading()).toMatch(/^2\.1 /));
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Motion');
   });
 
   it('says "not current" beside an older version only', async () => {

@@ -8,6 +8,8 @@ export interface StudioStepPageProps {
   step: StudioStep;
   head: ReactNode;
   onStep: (step: StudioStep) => void;
+  /** The author came by a way of Review into this step: it gets the focus. Read when the page mounts. */
+  takesFocus?: boolean;
   /** A step with a way on or back of its own calls `goTo`, which moves the focus as *Next* does. */
   children: ReactNode | ((goTo: (step: StudioStep) => void) => ReactNode);
 }
@@ -15,9 +17,9 @@ export interface StudioStepPageProps {
 const NEXT = 'rounded-md border border-slate-900 bg-slate-900 px-3 py-1 text-sm font-medium text-white hover:bg-slate-700';
 
 /** Steps 1 to 3: the top row with the way on, and the step in the height that is left. After *Next*, or a step's own way, the focus goes to the new step. */
-export function StudioStepPage({ step, head, onStep, children }: StudioStepPageProps) {
+export function StudioStepPage({ step, head, onStep, takesFocus = false, children }: StudioStepPageProps) {
   const section = useRef<HTMLElement>(null);
-  const isFocusDue = useRef(false);
+  const isFocusDue = useRef(takesFocus);
   const next = nextStep(step);
 
   useEffect(() => {
