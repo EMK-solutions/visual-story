@@ -68,7 +68,7 @@ Steps:
 
 ### P2 — The page
 
-- Status: in review · Phase file: `P2-page.md`
+- Status: done · Phase file: `P2-page.md`
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
