@@ -47,6 +47,41 @@ main:has(.caption-band) .stage-frame {
   width: 100%;
 }
 
+/* Step 4 of the storyboard studio. The room is what the page leaves for the picture; the picture is the largest 16:9 box in it. */
+.review-room {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+}
+
+.review-picture {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+}
+
+/* After, and as specific as, `main:has(.caption-band) .stage-frame`, which would win otherwise. */
+main .review-picture .stage-frame {
+  width: 100%;
+}
+
+@media (min-width: 64rem) and (min-height: 37.5rem) {
+  /* The page has the window's height; only its parts scroll. */
+  body:has(.review-page) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .review-room {
+    container-type: size;
+  }
+}
+
+.review-enlarged .review-room {
+  container-type: size;
+}
+
 @media print {
   @page {
     size: A4 landscape;

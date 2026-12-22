@@ -94,4 +94,8 @@ describe('STUDIO_STEPS', () => {
   it('names the four steps', () => {
     expect(STUDIO_STEPS.map((info) => info.title)).toEqual(['Brief and look', 'Scenes and script', 'Create', 'Review']);
   });
+
+  it('has a short name for each step', () => {
+    expect(STUDIO_STEPS.map((info) => info.short)).toEqual(['Brief', 'Scenes', 'Create', 'Review']);
+  });
 });

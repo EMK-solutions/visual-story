@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { newStoryboard } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { pickVersion } from './review-page';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
 
 // The autosave waits 800 ms before it saves.
@@ -100,12 +101,33 @@ describe('the Storyboard studio', () => {
     const user = userEvent.setup();
     show(DOC_ID, 4);
     await screen.findByText('Version 2 of 2');
-    await user.selectOptions(screen.getByLabelText('Version'), 'v1');
+    await pickVersion(user, 'v1');
     await screen.findByText('Version 1 of 2');
     expect(api.calls.some((call) => call.path.endsWith('/versions/v1'))).toBe(true);
     expect(api.calls.filter((call) => call.method === 'PUT' || call.method === 'POST')).toHaveLength(0);
     const steps = screen.getByRole('navigation', { name: 'Steps' });
     expect(Array.from(steps.querySelectorAll('button'))[3]?.textContent).toContain('Version 2 of 2');
+  });
+
+  it('has the narrow page at step 3 and the full page at step 4, with no Back button and each step still named', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    fakeApi({
+      [GET]: () => jsonResponse({ doc: storedDoc() }),
+      [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+      [`${GET}/versions/v1`]: () => jsonResponse({ version: storedDoc().versions[0], answer: null, project: null }),
+    });
+    const user = userEvent.setup();
+    const { container } = show(DOC_ID, 3);
+    await screen.findByRole('heading', { name: 'Create' });
+    expect(container.querySelector('.max-w-5xl')).not.toBeNull();
+    expect(container.querySelector('.review-page')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Next: Review' }));
+    await screen.findByText('This version has no pictures.');
+    expect(container.querySelector('main.review-page')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back: Create' })).toBeNull();
+    const fourth = screen.getByRole('navigation', { name: 'Steps' }).querySelectorAll('button')[3];
+    expect(fourth?.textContent).toContain('4 Review');
+    expect(fourth?.textContent).toContain('Version 1 of 1 · Storyboard');
   });
 
   it('shows step 3 when step 4 is asked for and there is no version', async () => {

@@ -1,0 +1,49 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import type { LoadedBoard } from './loaded-board';
+import type { ReviewActions } from './review-actions';
+import { UpdateMenu } from './UpdateMenu';
+import { VersionMenu } from './VersionMenu';
+
+/** The *Compare* toggle: on, off, or disabled when there is no other storyboard or update version. */
+export interface CompareToggle {
+  isOn: boolean;
+  canCompare: boolean;
+  onToggle: () => void;
+}
+
+export interface ReviewTopBarProps {
+  /** Name, steps and save state. */
+  head: ReactNode;
+  versions: readonly StoryboardVersion[];
+  currentVersionId: string | null;
+  shown: StoryboardVersion | null;
+  board: LoadedBoard | null;
+  compare: CompareToggle;
+  onView: (versionId: string) => void;
+  actions?: ReviewActions;
+}
+
+const BUTTON = 'rounded-md border border-slate-300 px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50';
+
+/** The one row on top of step 4: the studio's head, then the version menu, *Compare* and *Update storyboard*. */
+export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions }: ReviewTopBarProps) {
+  return (
+    <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
+      {head}
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        {shown !== null && (
+          <VersionMenu versions={versions} currentVersionId={currentVersionId} version={shown} board={board} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined} />
+        )}
+        {board !== null && (
+          <button type="button" aria-pressed={compare.isOn} disabled={!compare.canCompare} onClick={compare.onToggle} className={`${BUTTON} ${compare.isOn ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}>
+            Compare
+          </button>
+        )}
+        {board !== null && actions && !compare.isOn && <UpdateMenu board={board} actions={actions} />}
+      </div>
+    </header>
+  );
+}

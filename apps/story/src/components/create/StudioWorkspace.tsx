@@ -1,18 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { STORYBOARD_NAME_LIMIT, type StoryboardDoc, type StoryboardScene, type StoryboardSettings } from '@/lib/storyboard-doc';
+import { type StoryboardDoc, type StoryboardScene, type StoryboardSettings } from '@/lib/storyboard-doc';
 import { withApproval, withApprovalsOf, withNote } from '@/lib/storyboard-notes';
 import { BriefStep } from './BriefStep';
 import { CreateStep } from './CreateStep';
 import { ReviewStep } from './ReviewStep';
 import type { ReviewActions } from './review-actions';
-import { SaveStatus } from './SaveStatus';
 import { ScenesStep } from './ScenesStep';
 import { StepNav } from './StepNav';
-import { StudioStepper } from './StudioStepper';
+import { StudioHead } from './StudioHead';
 import { restoreStoryboardVersion } from './studio-api';
-import type { StudioStep } from './studio-steps';
+import { NARROW_PAGE, type StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
 import { useCreateRun, type CreateRun } from './use-create-run';
 import { useEstimates } from './use-estimates';
@@ -50,9 +49,7 @@ function carryApprovals(doc: StoryboardDoc, server: StoryboardDoc, versionId: st
   change((edit) => ({ ...edit, approvals: withApprovalsOf(edit.approvals, server.approvals, versionId) }));
 }
 
-const BUTTON = 'rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50';
-
-/** A loaded storyboard: header, stepper and the current step. Create run, estimates and the viewed version live here, so they survive step changes. */
+/** A loaded storyboard: header, stepper and the current step; step 4 with a version has the full width and one top bar. Create run, estimates and the viewed version live here, so they survive step changes. */
 export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWorkspaceProps) {
   const { save, change, retry, flush, adopt, hasUnsaved } = state;
   const [viewedVersionId, setViewedVersionId] = useState<string | null>(null);
@@ -101,38 +98,32 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
   const shownVersionId = viewedVersionId ?? doc.currentVersionId ?? doc.versions.at(-1)?.id ?? null;
   const outcome = run.state.kind === 'done' ? run.state.outcome : null;
 
-  return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-center gap-3">
-        <button type="button" className={BUTTON} onClick={() => void close()}>
-          All storyboards
-        </button>
-        <input
-          aria-label="Storyboard name"
-          value={doc.name}
-          maxLength={STORYBOARD_NAME_LIMIT}
-          onChange={(event) => rename(event.target.value)}
-          className="min-w-64 flex-1 rounded-md border border-slate-300 px-2 py-1.5 text-base font-semibold text-slate-900"
+  const headProps = { doc, step, save, onRetry: retry, onRename: rename, onClose: () => void close(), onStep: go };
+
+  if (step === 4 && shownVersionId !== null) {
+    return (
+      <main className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 lg:min-h-0 lg:flex-1">
+        <ReviewStep
+          storyboardId={doc.id}
+          versions={doc.versions}
+          currentVersionId={doc.currentVersionId}
+          versionId={shownVersionId}
+          onView={setViewedVersionId}
+          outcome={outcome}
+          onHideOutcome={run.clear}
+          actions={actions}
+          head={<StudioHead {...headProps} isCompact />}
         />
-        <SaveStatus save={save} onRetry={retry} />
-      </header>
-      <StudioStepper step={step} doc={doc} onStep={go} />
+      </main>
+    );
+  }
+  return (
+    <div className={`${NARROW_PAGE} space-y-4`}>
+      <StudioHead {...headProps} />
       <main className="space-y-4">
         {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
         {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} />}
         {step === 3 && <CreateStep doc={doc} estimates={estimates} run={run} />}
-        {step === 4 && shownVersionId !== null && (
-          <ReviewStep
-            storyboardId={doc.id}
-            versions={doc.versions}
-            currentVersionId={doc.currentVersionId}
-            versionId={shownVersionId}
-            onView={setViewedVersionId}
-            outcome={outcome}
-            onHideOutcome={run.clear}
-            actions={actions}
-          />
-        )}
         <StepNav step={step} canReview={!hasNoVersions} onStep={go} />
       </main>
     </div>

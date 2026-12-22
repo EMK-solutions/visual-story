@@ -53,6 +53,7 @@ function Harness({ runState = { kind: 'idle' }, initialNotes = [], versionId = '
     outcome: null,
     onHideOutcome: () => {},
     actions,
+    head: null,
   });
 }
 
@@ -248,7 +249,7 @@ describe('while a run is under way and in other views', () => {
 describe('without actions', () => {
   it('shows the P4 view with no Approve, Note or note boxes', async () => {
     render(
-      createElement(ReviewStep, { storyboardId: DOC_ID, versions: [PARCEL_V1], currentVersionId: 'v1', versionId: 'v1', onView: () => {}, outcome: null, onHideOutcome: () => {} }),
+      createElement(ReviewStep, { storyboardId: DOC_ID, versions: [PARCEL_V1], currentVersionId: 'v1', versionId: 'v1', onView: () => {}, outcome: null, onHideOutcome: () => {}, head: null }),
     );
     await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' }, { timeout: 5000 });
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();

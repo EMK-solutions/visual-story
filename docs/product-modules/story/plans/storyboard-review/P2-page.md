@@ -1,6 +1,6 @@
 # P2 — The page
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in progress
 
 ## Context
 
@@ -125,7 +125,7 @@ Component tests: `.test.ts` with `// @vitest-environment jsdom` first, `createEl
 
 ## Steps
 
-### [ ] P2.1 Full width and one top bar
+### [x] P2.1 Full width and one top bar
 
 The new shell around today's board. The board itself (sheet, grid, rough play) stays until P2.5.
 

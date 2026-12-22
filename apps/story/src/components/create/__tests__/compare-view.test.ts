@@ -7,6 +7,7 @@ import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { ReviewStep } from '../ReviewStep';
 import type { ReviewActions } from '../review-actions';
 import { DOC_ID, fakeApi, jsonResponse, type FakeCall } from './fake-api';
+import { openUpdate, openVersions, pickVersion } from './review-page';
 import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, updateVersion } from './parcel-versions';
 
 const V2 = updateVersion();
@@ -31,7 +32,7 @@ const actions: ReviewActions = {
 
 function Harness({ versions, initial }: { versions: StoryboardVersion[]; initial: string }) {
   const [versionId, setVersionId] = useState(initial);
-  return createElement(ReviewStep, { storyboardId: DOC_ID, versions, currentVersionId: 'v2', versionId, onView: setVersionId, outcome: null, onHideOutcome: () => {}, actions });
+  return createElement(ReviewStep, { storyboardId: DOC_ID, versions, currentVersionId: 'v2', versionId, onView: setVersionId, outcome: null, onHideOutcome: () => {}, actions, head: null });
 }
 
 let calls: FakeCall[] = [];
@@ -77,13 +78,17 @@ describe('Compare', () => {
     const user = await show();
     await user.click(compareButton());
     await comparedRows();
+    expect(screen.queryByRole('button', { name: /^Update storyboard/ })).toBeNull();
     for (const name of ['Sheet', 'Grid', 'Rough play', 'Update storyboard', 'Note']) expect(screen.queryByRole('button', { name })).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Notes of this update' })).toBeNull();
     await user.click(compareButton());
     expect(await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
+    await openUpdate(user);
     expect(screen.getByRole('button', { name: 'Update storyboard' })).toBeTruthy();
+    await openVersions(user);
+    expect(screen.getByRole('region', { name: 'Notes of this update' })).toBeTruthy();
   });
 
   it('reloads when another version is chosen', async () => {
@@ -107,7 +112,7 @@ describe('Compare', () => {
     const user = await show();
     await user.click(compareButton());
     await comparedRows();
-    await user.selectOptions(screen.getByLabelText('Version'), 'v1');
+    await pickVersion(user, 'v1');
     expect(await screen.findByRole('region', { name: 'Scene 1 · In the warehouse' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Compare' })).toBeNull();
     expect(compareButton().getAttribute('aria-pressed')).toBe('false');

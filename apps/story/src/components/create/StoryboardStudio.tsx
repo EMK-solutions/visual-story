@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { StoryboardList } from './StoryboardList';
 import { StudioEditor } from './StudioEditor';
-import { studioUrl, type StudioStep } from './studio-steps';
+import { NARROW_PAGE, studioUrl, type StudioStep } from './studio-steps';
 
 export interface StoryboardStudioProps {
   initialId: string | null;
@@ -23,13 +23,12 @@ export function StoryboardStudio({ initialId, initialStep }: StoryboardStudioPro
     window.history.replaceState(null, '', studioUrl(view.id, view.step));
   }, [view]);
 
-  return (
-    <div className="mx-auto max-w-5xl p-6">
-      {view.id === null ? (
+  if (view.id === null) {
+    return (
+      <div className={NARROW_PAGE}>
         <StoryboardList onOpen={(id) => setView({ id, step: 1 })} onCreated={(doc) => setView({ id: doc.id, step: 1 })} />
-      ) : (
-        <StudioEditor key={view.id} id={view.id} step={view.step} onStep={(step) => setView((current) => ({ ...current, step }))} onClose={() => setView({ id: null, step: 1 })} />
-      )}
-    </div>
-  );
+      </div>
+    );
+  }
+  return <StudioEditor key={view.id} id={view.id} step={view.step} onStep={(step) => setView((current) => ({ ...current, step }))} onClose={() => setView({ id: null, step: 1 })} />;
 }

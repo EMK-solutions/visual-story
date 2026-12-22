@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { ReviewStep, type ReviewStepProps } from '../ReviewStep';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { openVersions, pickVersion } from './review-page';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
 const PROJECT = JSON.parse(JSON.stringify(assembleKeyFrames(parcel.answer, parcel.segments, 'parcel').project)) as unknown;
@@ -25,7 +26,7 @@ afterEach(() => {
 
 function show(over: Partial<ReviewStepProps> = {}) {
   const onView = vi.fn();
-  render(createElement(ReviewStep, { storyboardId: DOC_ID, versions: [v1Made, v2], currentVersionId: 'v1', versionId: 'v1', onView, outcome: null, onHideOutcome: () => {}, ...over }));
+  render(createElement(ReviewStep, { storyboardId: DOC_ID, versions: [v1Made, v2], currentVersionId: 'v1', versionId: 'v1', onView, outcome: null, onHideOutcome: () => {}, head: null, ...over }));
   return onView;
 }
 const storyboardRoute = { [VERSION_URL('v1')]: () => jsonResponse({ version: v1Made, answer: ANSWER, project: PROJECT }) };
@@ -36,6 +37,7 @@ describe('step 4 for a storyboard', () => {
     show();
     expect(screen.getByText('Loading the version…')).toBeTruthy();
     expect(await screen.findByText('Version 1 of 2')).toBeTruthy();
+    await openVersions(userEvent.setup());
     const options = within(screen.getByLabelText('Version')).getAllByRole('option').map((option) => option.textContent ?? '');
     expect(options[0]).toMatch(/^v2 · Animated draft · /);
     expect(options[1]).toMatch(/^v1 · Storyboard · .* \(current\)$/);
@@ -89,7 +91,7 @@ describe('step 4 for a storyboard', () => {
     const onView = show();
     const user = userEvent.setup();
     await screen.findByText('Version 1 of 2');
-    await user.selectOptions(screen.getByLabelText('Version'), 'v2');
+    await pickVersion(user, 'v2');
     expect(onView).toHaveBeenCalledWith('v2');
     expect(api.calls.every((call) => call.method === 'GET')).toBe(true);
   });
@@ -98,16 +100,26 @@ describe('step 4 for a storyboard', () => {
     fakeApi({ ...storyboardRoute, [VERSION_URL('v2')]: () => new Promise<Response>(() => undefined) });
     function Host() {
       const [id, setId] = useState('v1');
-      return createElement(ReviewStep, { storyboardId: DOC_ID, versions: [v1Made, v2], currentVersionId: 'v1', versionId: id, onView: setId, outcome: null, onHideOutcome: () => {} });
+      return createElement(ReviewStep, { storyboardId: DOC_ID, versions: [v1Made, v2], currentVersionId: 'v1', versionId: id, onView: setId, outcome: null, onHideOutcome: () => {}, head: null });
     }
     render(createElement(Host));
     const user = userEvent.setup();
     await screen.findByText('Version 1 of 2');
+    await openVersions(user);
     const select = screen.getByLabelText('Version');
     await user.selectOptions(select, 'v2');
     expect(await screen.findByText('Loading the version…')).toBeTruthy();
     expect(screen.getByLabelText('Version')).toBe(select);
     expect(document.body.contains(select)).toBe(true);
+  });
+
+  it('says "not current" beside an older version only', async () => {
+    fakeApi({ ...storyboardRoute, [VERSION_URL('v2')]: () => jsonResponse({ version: v2, answer: ANSWER, project: PROJECT }) });
+    show();
+    expect((await screen.findByRole('button', { name: /^Version 1 of 2/ })).textContent).not.toContain('not current');
+    cleanup();
+    show({ versionId: 'v2' });
+    expect((await screen.findByRole('button', { name: /^Version 2 of 2/ })).textContent).toContain('· not current');
   });
 
   it('says what went wrong and tries again', async () => {
