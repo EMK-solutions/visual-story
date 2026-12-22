@@ -1,4 +1,4 @@
-import { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESETS, THEME_PRESET_IDS, assembleKeyFrames, contrastRatio, drawingContrast, parseProject, type FontId } from '@visual-flow/story-core';
+import { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESETS, THEME_PRESET_IDS, assembleKeyFrames, contrastRatio, drawingToneColour, parseProject, type DrawingTone, type FontId } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { STYLE_PRESETS } from '@/lib/guide-presets';
 import { COLOUR_SAMPLES, SAMPLE_GROUPS, STYLE_SAMPLES, assembleSample, sampleProject, type SampleSource } from '..';
@@ -9,6 +9,7 @@ const SAMPLES = SAMPLE_GROUPS.flatMap(({ samples }) => samples);
 const FONTS: readonly FontId[] = ['inter', 'jetbrains-mono'];
 const HEX = /#[0-9a-f]{3,8}\b/i;
 
+const drawnParts = ({ elements }: SampleSource) => elements.flatMap(({ content }) => (content.kind === 'drawing' ? content.parts : []));
 const contents = ({ elements }: SampleSource) => elements.map(({ content }) => content);
 const toneWords = (value: unknown): string[] => JSON.stringify(value).match(/tone:[a-z]+/g) ?? [];
 
@@ -39,16 +40,25 @@ describe('the pictures of Style', () => {
     expect(drawings).not.toContain('tone:dark');
   });
 
-  it('keep the light words on the coloured tile readable in every theme', () => {
+  it('keep the words in the drawing readable on their tile in every theme', () => {
     // `drawingContrast` skips words that lie on a shape.
+    const [tile, ...parts] = drawnParts(STYLE_SAMPLES.business);
+    const fills = parts.filter(({ tag }) => tag === 'text').map(({ attrs }) => attrs?.fill);
+    expect(fills).toHaveLength(2);
     for (const theme of THEME_PRESET_IDS) {
-      const { surface, primary } = THEME_PRESETS[theme].palette;
-      expect(contrastRatio(surface, primary), theme).toBeGreaterThanOrEqual(3);
+      const { palette, background } = THEME_PRESETS[theme];
+      const colourOf = (fill: unknown) => drawingToneColour(String(fill).replace('tone:', '') as DrawingTone, palette, background);
+      for (const fill of fills) expect(contrastRatio(colourOf(fill), colourOf(tile?.attrs?.fill)), theme).toBeGreaterThanOrEqual(3);
     }
   });
 });
 
 describe('sample pictures', () => {
+  it('have their words outside of drawings, except on the coloured tile of Business presentation', () => {
+    const withWords = SAMPLES.filter((sample) => drawnParts(sample).some(({ tag }) => tag === 'text')).map(({ id }) => id);
+    expect(withWords).toEqual([STYLE_SAMPLES.business.id]);
+  });
+
   it('have ids of their own', () => {
     const ids = SAMPLES.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -83,9 +93,8 @@ describe.each(SAMPLES.map((sample) => [sample.id, sample] as const))('sample %s'
     expect(() => parseProject(JSON.parse(JSON.stringify(assembleSample(sample).project)))).not.toThrow();
   });
 
-  it('takes its colours from the theme, and has no words that hardly show on the stage', () => {
+  it('takes its colours from the theme, never as hex', () => {
     expect(JSON.stringify(sample.elements)).not.toMatch(HEX);
-    for (const theme of THEME_PRESET_IDS) expect(drawingContrast(sampleProject(sample, theme, 'inter')), theme).toEqual({ faults: [], warnings: [] });
   });
 
   it('is assembled once and never changed by a theme or font', () => {

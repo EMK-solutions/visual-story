@@ -1,6 +1,6 @@
 # P1 — Sample pictures
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -126,7 +126,7 @@ Each picture: one thing leads, a title of two to six words, all else readable or
 
 `/lab/samples` (a development page, not in the top bar, like `/lab/measure`): every sample in all six themes, one row per sample, themes as columns.
 
-- `?group=colours|business|explainer|other`, `?theme=<id>` (one column), `?font=<font id>`, `?size=640|420|180`. Defaults: all, all, `inter`, 420. An unknown value counts as not given.
+- `?group=colours|styles|spares`, `?theme=<id>` (one column), `?font=<font id>`, `?size=640|420|180`. Defaults: all, all, `inter`, 420. An unknown value counts as not given.
 - Each cell is a `StyleSample` in a box of that width, with `data-sample="<id>"` and `data-theme="<id>"`; the row's heading is the sample's title and id. No other controls.
 
 It stays after the choice, with the chosen six: it is how a new theme, font or change of the stage is checked.
@@ -555,7 +555,7 @@ For the lead to confirm; none changes the scope.
 3. **Three candidates each** (the plan said two or three), and Editorial and Data story are done in P1.1.
 4. **`DrawingFace` changes** (unique gradient ids). Without it, samples in several themes on one page all show the first theme's gradients.
 5. **Data story:** *In progress* is grey instead of the mockup's accent, because the style's instructions light one value per picture.
-6. **`/lab/samples` stays** after the choice, with the six chosen pictures.
+6. **`/lab/samples` stays** after the choice, with the six chosen pictures and three spare ones.
 7. **The choice (2026-12-22).** None of the three pairs for Colours was liked ("too cartoonish"), so P1.2 and P1.3 were drawn as drafts on the canvas and not committed. Round 2 gave: `words-and-tones.ts` and `money-flow.ts` for Colours (one of them shows how words look), `business.ts` (a dashboard) for Business presentation, `explainer.ts` (the tea flask). Kept in reserve, on `/lab/samples` only: `spares/day-rings.ts`, `big-number.ts`, `launch-plan.ts`.
 8. **Words may stand in a drawing** when they lie on a coloured tile (`business.ts`): a test holds the light words to a contrast of 3 on the tile in every theme (`drawingContrast` skips words on a shape).
 

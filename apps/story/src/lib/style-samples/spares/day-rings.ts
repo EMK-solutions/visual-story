@@ -25,8 +25,8 @@ export const DAY_RINGS_SAMPLE: SampleSource = {
     drawing(
       'rings',
       HOURS.flatMap(([, hours, tone], index) => [
-        line(ring(CENTRE, CENTRE, radius(index)), 'tone:neutral', 40, { strokeOpacity: 0.22, strokeLinecap: 'butt' }),
-        line(arc(CENTRE, CENTRE, radius(index), 0, hours / RING_HOURS), `tone:${tone}`, 40),
+        ring(CENTRE, CENTRE, radius(index), 'tone:neutral', 40, { strokeOpacity: 0.22 }),
+        line(arc(CENTRE, CENTRE, radius(index), hours / RING_HOURS), `tone:${tone}`, 40),
       ]),
       { width: SIZE, height: SIZE },
     ),

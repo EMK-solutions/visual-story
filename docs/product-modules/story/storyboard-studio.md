@@ -131,7 +131,7 @@ How scenes are made one by one: [ADR-014](../../technical-architecture/adr-014-k
 │ └──────────────────────────────────────────────────────────────────────────────────────────┘ │
 │ Look   Changed for this storyboard   Back to default                                         │
 │ ┌ Colours: Midnight ─────────────────────────────────────────────────────────────── Change ┐ │
-│ │ [the stage with its colours]                                                             │ │
+│ │ [words on the background, on a card]     [a chart in all six colours]                    │ │
 │ └──────────────────────────────────────────────────────────────────────────────────────────┘ │
 │ ┌ Font: Inter ────── Change ┐ ┌ Style: Editorial ── Change ┐ ┌ Pace: Balanced ──── Change ┐ │
 │ │ Large heading             │ │ Calm and led by type: …     │ │ Chosen scene by scene: …   │ │

@@ -276,10 +276,10 @@ describe('step 1, colours and font', () => {
 
   it('shows a sample per style in the chosen colours, only while Style is open', async () => {
     const user = userEvent.setup();
-    show({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'ocean' });
+    show({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'ocean', font: 'lora' });
     await press(user, 'Change style');
     const styles = within(screen.getByRole('region', { name: 'Style: Business presentation' })).getAllByTestId('sample');
-    expect(styles.map(({ dataset }) => `${dataset.sample} ${dataset.theme}`)).toEqual(['style-business ocean', 'style-explainer ocean', 'style-editorial ocean', 'style-data ocean']);
+    expect(styles.map(({ dataset }) => `${dataset.sample} ${dataset.theme} ${dataset.font}`)).toEqual(['style-business ocean lora', 'style-explainer ocean lora', 'style-editorial ocean lora', 'style-data ocean lora']);
     expect(text()).not.toContain('Shown in Midnight.');
     await press(user, 'Done with style');
     expect(samples()).toHaveLength(2);

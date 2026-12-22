@@ -22,8 +22,8 @@ const TILES: DrawingNode[] = [
   onTile('Revenue in October', 60, 92, 44, 500),
   onTile('€4.2M', 56, 262, 170, 700),
   quietTile(1080, 0, 620, 560),
-  line(ring(1390, 250, 150), 'tone:neutral', 44, { strokeOpacity: 0.45, strokeLinecap: 'butt' }),
-  line(arc(1390, 250, 150, 0, GOAL_SHARE), 'tone:accent', 44),
+  ring(1390, 250, 150, 'tone:neutral', 44, { strokeOpacity: 0.45 }),
+  line(arc(1390, 250, 150, GOAL_SHARE), 'tone:accent', 44),
   quietTile(0, 590, 510, 320),
   quietTile(540, 590, 510, 320),
   // The edge: on a light stage a white tile has none otherwise.

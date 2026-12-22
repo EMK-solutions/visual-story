@@ -3,7 +3,7 @@ import { at, drawing, fade, lettersAt, line, path, words } from '../shapes';
 import type { SampleSource } from '../types';
 
 const CURVE = 'M0 640 C260 620 330 520 560 520 S900 400 1120 380 S1500 200 1920 60';
-const AREA: DrawingGradient = fade('area', 'primary', 0.55, 0, 'down');
+const AREA: DrawingGradient = fade('area', 'primary', 0.55, 0);
 const FACTS = [
   ['customers', 'New customers', '1,240'],
   ['orders', 'Repeat orders', '64%'],

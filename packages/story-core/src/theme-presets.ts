@@ -12,7 +12,7 @@ export const COLOUR_TONES: readonly ColourTone[] = ['primary', 'accent', 'neutra
 export interface ThemePreset {
   id: ThemePresetId;
   title: string;
-  /** One line, shown under the swatch. */
+  /** One line, for screen readers: the studio shows a picture in the theme. */
   description: string;
   /** `#rrggbb`, lower case. */
   background: string;
