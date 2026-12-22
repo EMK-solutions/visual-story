@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SnapshotArea } from '../areas/types';
+import type { DrawingNode } from '../drawing';
 import { KEY_FRAMES_FIXTURES, type KeyFramesFixture } from '../fixtures/key-frames';
 import { KEY_FRAMES_BLOCKS_FIXTURE } from '../fixtures/key-frames-blocks';
 import { KEY_FRAMES_VARIANTS_FIXTURE } from '../fixtures/key-frames-variants';
@@ -154,6 +155,12 @@ describe('frameParts: what is a part, and where it hangs', () => {
     expect(idsOf(flat(parts))).toEqual(['a']);
   });
 
+  it('keeps a child and a part of a template copy that the model named "area"', () => {
+    const elements: Element[] = [group('card'), plate('card--area', 'card'), { ...plate('step--area'), template: { id: 'step', part: 'area' } }, plate('main--area')];
+    const states = { card: at(0, 0, 0.4, 0.4), 'card--area': within(0, 0, 0.5, 0.5), 'step--area': at(0.5, 0.5, 0.2, 0.2), 'main--area': at(0, 0, 1, 1) };
+    expect(outline(frameParts(sideWith(elements, { states }), 'k'))).toEqual([['card', ['card--area']], 'step--area']);
+  });
+
   it('cuts a box at the edge of the view, and leaves out one beside it', () => {
     const states = { half: at(0.4, 0.4, 0.2, 0.2), beside: at(0.8, 0.8, 0.1, 0.1) };
     const camera = { x: 960, y: 0, width: 480, height: 540 };
@@ -196,6 +203,23 @@ describe('frameParts: names', () => {
     expect(nameOfCard(words('one', '01', 'role-card'), words('two', 'By Monday', 'role-card'), words('three', 'Brief', 'role-card', 'title'))).toBe('Brief');
     expect(nameOfCard(words('one', '01', 'role-card'), words('two', 'By Monday', 'role-card'))).toBe('By Monday');
     expect(nameOfCard(words('one', '01', 'role-card'))).toBe('Role card');
+  });
+
+  const drawn = (id: string, ...parts: DrawingNode[]): Element => ({ id, content: { kind: 'drawing', width: 200, height: 100, parts }, parentId: 'role-card' });
+  const letters = (text: string): DrawingNode => ({ tag: 'text', attrs: { x: 0, y: 40, fontSize: 40 }, text });
+  const line: DrawingNode = { tag: 'line', attrs: { x1: 0, y1: 0, x2: 9, y2: 9, stroke: 'tone:ink' } };
+
+  it('calls a drawing by the words in it, in drawn order and in its groups too, and the card that holds it as well', () => {
+    const label = drawn('one', letters('Customer'), line, { tag: 'g', children: [letters('portal')] });
+    const parts = frameParts(sideWith([group('role-card'), label], { states: cardStates }), 'k');
+    expect(found(parts, element('one')).name).toBe('Customer portal');
+    expect(found(parts, element('role-card')).name).toBe('Customer portal');
+    expect(nameOfCard(label, words('two', 'Brief', 'role-card', 'title'))).toBe('Brief');
+  });
+
+  it('keeps the words of the id for a drawing without a letter in it', () => {
+    const parts = frameParts(sideWith([group('role-card'), drawn('one', line, letters('01')), drawn('two', line)], { states: cardStates }), 'k');
+    expect(['one', 'two', 'role-card'].map((id) => found(parts, element(id)).name)).toEqual(['One', 'Two', 'Role card']);
   });
 
   it('puts a name on one line and cuts it at 60 characters', () => {

@@ -53,7 +53,7 @@ export function partInAnswer(project: Project, part: FramePartRef): string;
 
 1. World boxes: `resolveWorldStates(elements, snapshot.states)`. In the view: `toView(state, cameraOrFrame(project.frame, snapshot.camera))` (`core/anchor.ts`, `core/camera.ts`), then cut to 0..1 on both axes.
 2. An element is a part when its opacity in the world is above `SEEN_OPACITY`, its cut box has a width and a height, and it is none of these:
-   - drawn by the engine: a backdrop (`isBackdropId`), a divider (`isDividerId`), a placeholder of slots (`isPlaceholderId`);
+   - drawn by the engine: a backdrop (`isBackdropId`, only at the top level: an element with a parent or a template copy's part named `area` is the model's), a divider (`isDividerId`), a placeholder of slots (`isPlaceholderId`);
    - a stroke (`isStrokeContent`: connector, path): it has no box. A note about a line is written on its area;
    - inside a map whose `tilt` in this still is above 0 (any depth, `insideOf`): a tilted map is one part.
 3. An area is a part when its cut box has a width and a height, also when it holds nothing.
@@ -66,8 +66,9 @@ Names, cut to 60 characters with "…" by `shortWords`, line breaks as spaces:
 |---|---|
 | Area | Its name in words: `aside-l` → "Aside l" |
 | Element of a key visual | The key visual's `name` (also for a numbered text: `isVersionOf(id, visual.elementId)`) |
-| Element with words of its own | `kindTitle(content)`, unless the kind is `icon` (that gives the icon's file name) |
-| Element that holds others | The words of the first seen text inside it (story order) with style `title`; else of the first one with a letter in it (`/\p{L}/u`), so a card is "Role brief", not "01" |
+| Drawing with a letter in its words | The words of its `text` parts, in groups too, joined with a space in drawn order: "Customer portal" |
+| Other element with words of its own | `kindTitle(content)`, unless the kind is `icon` (that gives the icon's file name) or `drawing` (always "Drawing") |
+| Element that holds others | The words of the first seen text inside it (story order) with style `title`; else of the first seen text or drawing with a letter in its words (`/\p{L}/u`), so a card is "Role brief", not "01" |
 | Anything else | The last part of its id in words: `customer-portal--label` → "Label", `brief-ring` → "Brief ring" |
 
 ### In and out

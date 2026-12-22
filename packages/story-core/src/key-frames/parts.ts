@@ -4,10 +4,11 @@ import { isBackdropId, isDividerId } from '../areas/drawn';
 import { isVersionOf } from '../areas/texts';
 import type { SnapshotArea } from '../areas/types';
 import { cameraOrFrame } from '../camera';
+import { itemsOf } from '../drawing-paint';
 import { templateCopyId } from '../free/templates';
 import { isStrokeContent, kindTitle } from '../kinds';
 import { insideOf, resolveWorldStates } from '../nesting';
-import type { Camera, Element, ElementState, Project, Snapshot } from '../types';
+import type { Camera, Element, ElementState, Project, SlotContent, Snapshot } from '../types';
 import { shortWords } from './blocks';
 import type { KeyFramesSheet } from './sheet';
 import { SEEN_OPACITY } from './types';
@@ -48,8 +49,7 @@ export type FramePartsSide = { project: Project; sheet: Pick<KeyFramesSheet, 'ke
 
 /** What the engine puts between an id and the name of something it makes for it: a panel's child, a copy's part. */
 const ID_MARK = '--';
-/** Kinds whose title says nothing of this element: an icon's file name, the word "Drawing". */
-const KINDS_WITHOUT_WORDS: ReadonlySet<string> = new Set(['icon', 'drawing']);
+const HAS_LETTER = /\p{L}/u;
 /** Box sizes are compared in 1/10 000 of the view. */
 const SIZE_STEPS = 10_000;
 
@@ -74,7 +74,10 @@ function viewBox(box: Box, camera: Camera): Box | null {
   return width > 0 && height > 0 ? { x: left, y: top, width, height } : null;
 }
 
-const isEngineDrawn = (id: string): boolean => isBackdropId(id) || isDividerId(id) || isPlaceholderId(id);
+/** A backdrop stands on its own: a child or a template's part that the model named `area` is no backdrop. */
+const isBackdrop = ({ id, parentId, template }: Element): boolean => isBackdropId(id) && parentId === undefined && template?.part === undefined;
+
+const isEngineDrawn = (element: Element): boolean => isBackdrop(element) || isDividerId(element.id) || isPlaceholderId(element.id);
 
 const isSeen = (state: ElementState | undefined): state is ElementState => state !== undefined && state.opacity > SEEN_OPACITY;
 
@@ -90,9 +93,10 @@ function stillOf({ project, sheet }: FramePartsSide, snapshot: Snapshot): Still 
   const world = resolveWorldStates(elements, snapshot.states);
   const hidden = onTiltedMaps(elements, snapshot);
   const boxes = new Map<string, Box>();
-  for (const { id, content } of elements) {
+  for (const element of elements) {
+    const { id, content } = element;
     const state = world[id];
-    if (!isSeen(state) || isEngineDrawn(id) || isStrokeContent(content) || hidden.has(id)) continue;
+    if (!isSeen(state) || isEngineDrawn(element) || isStrokeContent(content) || hidden.has(id)) continue;
     const box = viewBox(state, camera);
     if (box !== null) boxes.set(id, box);
   }
@@ -109,20 +113,34 @@ function idWords(id: string): string {
   return shortWords(words.charAt(0).toUpperCase() + words.slice(1));
 }
 
-/** The words that stand for an element that holds others: its first title, else its first text with a letter in it. */
+/** The words in a drawing, in drawn order; '' when none of them has a letter. */
+function drawnWords(content: Extract<SlotContent, { kind: 'drawing' }>): string {
+  const words = itemsOf(content.parts).flatMap(({ node }) => (node.tag === 'text' && node.text !== undefined ? [node.text] : [])).join(' ');
+  return HAS_LETTER.test(words) ? words : '';
+}
+
+/** The words an element shows itself. The titles of an icon (its file name) and a drawing ("Drawing") say nothing of it. */
+function ownWords(content: SlotContent): string {
+  if (content.kind === 'icon') return '';
+  return content.kind === 'drawing' ? drawnWords(content) : kindTitle(content);
+}
+
+/** The words that stand for an element that holds others: its first title, else its first text or drawing with a letter in it. */
 function wordsInside(still: Still, id: string): string {
   const inside = insideOf(still.elements, id);
-  const texts = still.elements.flatMap(({ id: each, content }) =>
-    content.kind === 'text' && content.text.trim() !== '' && inside.has(each) && isSeen(still.world[each]) ? [content] : [],
-  );
-  return (texts.find(({ style }) => style === 'title') ?? texts.find(({ text }) => /\p{L}/u.test(text)))?.text ?? '';
+  const shown = still.elements.flatMap(({ id: each, content }) => {
+    if ((content.kind !== 'text' && content.kind !== 'drawing') || !inside.has(each) || !isSeen(still.world[each])) return [];
+    const words = ownWords(content);
+    return words.trim() === '' ? [] : [{ words, isTitle: content.kind === 'text' && content.style === 'title' }];
+  });
+  return (shown.find(({ isTitle }) => isTitle) ?? shown.find(({ words }) => HAS_LETTER.test(words)))?.words ?? '';
 }
 
 function elementName(still: Still, element: Element): string {
   const { id, content } = element;
   const visual = still.keyVisuals.find(({ elementId }) => isVersionOf(id, elementId));
   if (visual !== undefined) return shortWords(visual.name);
-  const own = KINDS_WITHOUT_WORDS.has(content.kind) ? '' : shortWords(kindTitle(content));
+  const own = shortWords(ownWords(content));
   if (own !== '') return own;
   const held = shortWords(wordsInside(still, id));
   if (held !== '') return held;
