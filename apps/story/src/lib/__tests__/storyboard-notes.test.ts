@@ -13,12 +13,14 @@ import {
   noteLimit,
   notesOf,
   notesReaching,
+  originFor,
   removeNote,
   updateRequestOf,
   withApproval,
   withApprovalsOf,
   withNote,
   wordsChanged,
+  writeNote,
   type NewNote,
 } from '@/lib/storyboard-notes';
 
@@ -250,6 +252,54 @@ describe('several notes per place', () => {
     expect(added.slice(0, 2)).toEqual(notes);
     expect(added[2]).toMatchObject({ id: noteId('v1', P2), text: 'Whole frame' });
     expect(withNote(added, 'v1', P2, '', LATER)).toEqual(notes);
+  });
+});
+
+describe('originFor', () => {
+  const on = { frameId: 'p2', part: { kind: 'element', id: 'parcel' } } as const;
+  it('keeps the origin, except on another key frame than its own', () => {
+    expect(originFor(on, P2)).toBe(on);
+    expect(originFor(on, { scope: 'scene', target: 's1' })).toBe(on);
+    expect(originFor(on, { scope: 'story' })).toBe(on);
+    expect(originFor(on, { scope: 'frame', target: 'p3' })).toEqual({ frameId: 'p3' });
+    expect(originFor(undefined, P2)).toEqual({ frameId: 'p2' });
+    expect(originFor(undefined, { scope: 'scene', target: 's1' })).toBeUndefined();
+    expect(originFor(undefined, { scope: 'story' })).toBeUndefined();
+  });
+});
+
+describe('writeNote', () => {
+  const note: NewNote = { id: 'n-1', versionId: 'v1', reach: P2, on: { frameId: 'p2', part: { kind: 'element', id: 'parcel' } }, text: 'Green' };
+  const base = newStoryboard('sb-write-0001', 'Notes', NOW);
+  const isValid = (notes: StoryboardNote[]) =>
+    storyboardEditSchema.safeParse({ name: base.name, settings: base.settings, scenes: base.scenes, approvals: [], notes }).success;
+
+  it('adds a note, then changes its text and its reach', () => {
+    const added = writeNote([], note, NOW);
+    expect(added).toEqual([{ id: 'n-1', ...P2, versionId: 'v1', on: note.on, text: 'Green', at: NOW.toISOString() }]);
+    const changed = writeNote(added, { ...note, text: 'Blue', reach: { scope: 'story' } }, LATER);
+    expect(changed).toEqual([{ id: 'n-1', scope: 'story', versionId: 'v1', on: note.on, text: 'Blue', at: LATER.toISOString() }]);
+    expect(isValid(added)).toBe(true);
+    expect(isValid(changed)).toBe(true);
+  });
+
+  it('removes on blank text, and adds again under the same id with its origin', () => {
+    const cleared = writeNote(writeNote([], note, NOW), { ...note, text: ' ' }, NOW);
+    expect(cleared).toEqual([]);
+    expect(writeNote(cleared, note, NOW)[0]).toMatchObject({ id: 'n-1', on: note.on });
+  });
+
+  it('gives an old note no origin for a change of its text', () => {
+    const old = withNote([], 'v1', P2, 'Old', NOW);
+    const changed = writeNote(old, { ...note, id: old[0]?.id ?? '', text: 'New' }, LATER);
+    expect(changed).toEqual([{ ...old[0], text: 'New', at: LATER.toISOString() }]);
+    expect(isValid(changed)).toBe(true);
+  });
+
+  it('gives the same array when nothing changes', () => {
+    const notes = writeNote([], note, NOW);
+    expect(writeNote(notes, note, LATER)).toBe(notes);
+    expect(writeNote(notes, { ...note, id: 'n-2', text: '' }, LATER)).toBe(notes);
   });
 });
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useRef } from 'react';
 import type { FramePart, FramePartRef, Project } from '@visual-flow/story-core';
 import type { BoardReview } from './board-review';
 import { ReviewFrame } from './ReviewFrame';
@@ -7,6 +8,7 @@ import { ReviewPanel } from './ReviewPanel';
 import type { ReviewTab } from './review-view';
 import { SelectionLayer } from './SelectionLayer';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
+import type { OpenNote } from './use-open-note';
 import type { ReviewPlayback } from './use-review-playback';
 import type { SelectionState } from './use-selection';
 
@@ -20,6 +22,8 @@ export interface OneFrameProps {
   /** The parts of the frame shown. */
   parts: readonly FramePart[];
   selection: SelectionState;
+  /** The note in the field; null without a review. */
+  note: OpenNote | null;
   /** Absent: view only. */
   review?: BoardReview;
   playback: ReviewPlayback;
@@ -31,20 +35,31 @@ export interface OneFrameProps {
 }
 
 /** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
-export function OneFrame({ project, view, frames, scene, frame, parts, selection, review, playback, isEnlarged, onEnlarge, tab, onTab, onOpen }: OneFrameProps) {
+export function OneFrame({ project, view, frames, scene, frame, parts, selection, note, review, playback, isEnlarged, onEnlarge, tab, onTab, onOpen }: OneFrameProps) {
   const { selection: selected, select } = selection;
+  const layer = useRef<HTMLDivElement>(null);
+  const onLeave = useCallback(() => {
+    const part = layer.current?.querySelector<HTMLElement>('[data-part][tabindex="0"]');
+    if (part) part.focus({ preventScroll: true });
+    else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }, []);
+  const onWriteNote = () => {
+    onTab('notes');
+    note?.askField();
+  };
   const onSelect = (part: FramePartRef | null) => select(part && { kind: 'part', part });
   return (
     <>
       <ReviewFrame project={project} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge}>
         {review && playback.status === 'still' && (
           <SelectionLayer
+            ref={layer}
             frameId={frame.snapshotId}
             label={frame.label}
             parts={parts}
             selected={selected.target.kind === 'part' ? selected.target.part : null}
             onSelect={onSelect}
-            onWriteNote={() => onTab('notes')}
+            onWriteNote={onWriteNote}
           />
         )}
       </ReviewFrame>
@@ -54,6 +69,9 @@ export function OneFrame({ project, view, frames, scene, frame, parts, selection
         scene={scene}
         frame={frame}
         review={review}
+        selection={selection}
+        note={note}
+        onLeave={onLeave}
         status={playback.status}
         tab={tab}
         onTab={onTab}

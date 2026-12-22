@@ -44,6 +44,8 @@ function Harness({ board = BOARD, isViewOnly = false }: { board?: LoadedBoard; i
     approvals: [],
     scenes: PARCEL_SCENES,
     setNote: vi.fn(),
+    writeNote: vi.fn(),
+    removeNote: vi.fn(),
     setApproved: vi.fn(),
     run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
@@ -128,7 +130,7 @@ describe('ReviewBoard', () => {
   });
 
   it('types a space in a note without playing, and keeps the frame on an arrow in the tabs', () => {
-    const box = screen.getByRole('textbox', { name: 'Note on the story' });
+    const box = screen.getByRole('textbox', { name: 'Note on frame 1.1' });
     expect(key(box, ' ')).toBe(true);
     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
     key(screen.getByRole('tab', { name: 'Notes' }), 'ArrowLeft');
@@ -280,7 +282,7 @@ describe('ReviewBoard selection', () => {
     clickPart(LABEL);
     expect(pressed()).toEqual(['element:brief--label']);
     // One that a field took for itself does nothing more.
-    const field = screen.getByRole('textbox', { name: /^Note on frame / });
+    const field = screen.getByRole('textbox', { name: 'Note on Brief, frame 1.2' });
     const take = (event: Event) => event.preventDefault();
     field.addEventListener('keydown', take);
     key(field, 'Escape');
@@ -301,6 +303,18 @@ describe('ReviewBoard selection', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
     key(document.body, 'Escape');
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('goes from a part into the note with N, also from another tab, and back with Esc', () => {
+    fireEvent.click(screen.getByRole('tab', { name: 'Script' }));
+    const part = within(layer() as HTMLElement).getByRole('button', { name: /^The brief step/ });
+    part.focus();
+    key(part, 'n');
+    const field = screen.getByRole('textbox', { name: 'Note on The brief step, frame 1.2' });
+    expect(document.activeElement).toBe(field);
+    key(field, 'Escape');
+    expect(document.activeElement).toBe(part);
+    expect(pressed()).toEqual(['element:brief']);
   });
 
   it('selects nothing in a view without actions', () => {

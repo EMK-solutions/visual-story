@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, type FakeCall } from './fake-api';
-import { openFrame, openUpdate, openVersions, pickVersion } from './review-page';
+import { applyTo, noteField, openFrame, openUpdate, openVersions, pickVersion } from './review-page';
 import {
   PARCEL_ANSWER,
   PARCEL_APPROVALS,
@@ -113,7 +113,8 @@ describe('Update storyboard', () => {
     let release: (response: Response) => void = () => undefined;
     const api = app(withNotes(), { [AGENT]: () => new Promise<Response>((resolve) => (release = resolve)) });
     const user = await showPage();
-    await user.type(screen.getByRole('textbox', { name: 'Note on the story' }), 'Calmer');
+    await applyTo(user, 'Whole story');
+    await user.type(noteField(), 'Calmer');
     await openUpdate(user);
     await user.click(updateButton());
     expect(screen.queryByRole('region', { name: 'Update' })).toBeNull();
@@ -122,7 +123,7 @@ describe('Update storyboard', () => {
     expect(sent).toEqual([PUT, AGENT]);
     expect((sentTo(api.calls, PUT)[0]?.body as StoryboardDoc).notes.map((note) => note.text)).toContain('Calmer');
     expect(sentTo(api.calls, AGENT)[0]?.body).toEqual({ mode: 'update', storyboardId: DOC_ID, basedOn: 'v1' });
-    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on the story' }).disabled).toBe(true);
+    expect(noteField().disabled).toBe(true);
     await openFrame(user, '2.1');
     expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on frame 2.1' }).disabled).toBe(true);
     await user.click(within(screen.getByRole('region', { name: 'Frame' })).getByRole('button', { name: 'Play' }));
@@ -131,6 +132,29 @@ describe('Update storyboard', () => {
     expect(updateButton().disabled).toBe(true);
     release(jsonResponse(agentAnswer(null)));
     await screen.findByRole('alert');
+  });
+
+  it('saves a note on a part with the part, before it asks', async () => {
+    const api = app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(null)) });
+    const user = await showPage();
+    await openFrame(user, '2.1');
+    const parts = within(screen.getByRole('group', { name: 'Parts of frame 2.1' }));
+    const parcel = parts.getByRole('button', { name: /^The parcel/ });
+    parcel.focus();
+    await user.keyboard('{Enter}');
+    await user.type(noteField(), 'Green');
+    await applyTo(user, 'This scene');
+    await openUpdate(user);
+    await user.click(updateButton());
+    await screen.findByRole('alert');
+    const sent = api.calls.filter((call) => call.method !== 'GET').map((call) => `${call.method} ${call.path}`);
+    expect(sent).toEqual([PUT, AGENT]);
+    expect((sentTo(api.calls, PUT)[0]?.body as StoryboardDoc).notes.at(-1)).toMatchObject({
+      scope: 'scene',
+      target: 'delivery',
+      on: { frameId: 'p3', part: { kind: 'element', id: 'parcel' } },
+      text: 'Green',
+    });
   });
 
   it('shows the kept update with its notes, carries the approvals and saves them', async () => {
@@ -199,7 +223,8 @@ describe('Update storyboard', () => {
   it('asks nothing when the notes could not be saved', async () => {
     const api = app(withNotes(), { [PUT]: () => jsonResponse({ error: 'The storyboard could not be saved.' }, 500) });
     const user = await showPage();
-    await user.type(screen.getByRole('textbox', { name: 'Note on the story' }), 'Calmer');
+    await applyTo(user, 'Whole story');
+    await user.type(noteField(), 'Calmer');
     await openUpdate(user);
     await user.click(updateButton());
     const alerts = await screen.findAllByRole('alert');
@@ -258,7 +283,9 @@ describe('Restore this version', () => {
     const options = Array.from(screen.getByLabelText<HTMLSelectElement>('Version').options).map((option) => option.textContent ?? '');
     expect(options.find((text) => text.startsWith('v1'))).toContain('(current)');
     expect(options.find((text) => text.startsWith('v2'))).toContain('v2 · Update of v1 ·');
-    await user.type(await screen.findByRole('textbox', { name: 'Note on the story' }), 'Calmer');
+    await screen.findByRole('textbox', { name: /^Note on / });
+    await applyTo(user, 'Whole story');
+    await user.type(noteField(), 'Calmer');
     await waitFor(() => expect(sentTo(api.calls, PUT)).toHaveLength(1));
     expect('currentVersionId' in (sentTo(api.calls, PUT)[0]?.body as object)).toBe(false);
   }, 15_000);

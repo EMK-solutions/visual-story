@@ -84,11 +84,16 @@ export function addNote(notes: readonly StoryboardNote[], note: NewNote, now: Da
   return [...notes, { id, ...reach, ...(on !== undefined ? { on } : {}), versionId, text, at: now.toISOString() }];
 }
 
-/** The note with another reach; on another key frame than the one it was written on, `on` becomes that frame. */
+/** The origin of a note with this reach: on another key frame than the one it was written on, that frame. */
+export function originFor(on: NoteOrigin | undefined, reach: NoteReach): NoteOrigin | undefined {
+  return reach.scope !== 'frame' || on?.frameId === reach.target ? on : { frameId: reach.target };
+}
+
+/** The note with another reach, and the origin that goes with it. */
 function withReach(note: StoryboardNote, reach: NoteReach): StoryboardNote {
-  const { target: _target, ...rest } = note;
-  if (reach.scope !== 'frame' || note.on?.frameId === reach.target) return { ...rest, ...reach };
-  return { ...rest, ...reach, on: { frameId: reach.target } };
+  const { target: _target, on: _on, ...rest } = note;
+  const on = originFor(note.on, reach);
+  return { ...rest, ...reach, ...(on !== undefined ? { on } : {}) };
 }
 
 /**
@@ -109,6 +114,15 @@ export function changeNote(notes: readonly StoryboardNote[], id: string, change:
 /** The same array for an unknown id. */
 export function removeNote(notes: readonly StoryboardNote[], id: string): StoryboardNote[] {
   return notes.some((note) => note.id === id) ? notes.filter((note) => note.id !== id) : (notes as StoryboardNote[]);
+}
+
+/**
+ * The note as the author has it now: added when its id is new, else its text and reach changed; blank text removes it.
+ * The same array when nothing changes.
+ */
+export function writeNote(notes: readonly StoryboardNote[], note: NewNote, now: Date): StoryboardNote[] {
+  const { id, text, reach } = note;
+  return notes.some((one) => one.id === id) ? changeNote(notes, id, { text, reach }, now) : addNote(notes, note, now);
 }
 
 /** The notes of a version that reach a key frame, each list in stored order; block and key-visual notes are not among them. */

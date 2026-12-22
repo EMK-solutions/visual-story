@@ -25,6 +25,8 @@ const actions: ReviewActions = {
   approvals: PARCEL_APPROVALS,
   scenes: PARCEL_SCENES,
   setNote: vi.fn(),
+  writeNote: vi.fn(),
+  removeNote: vi.fn(),
   setApproved: vi.fn(),
   run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
   restore: vi.fn(),

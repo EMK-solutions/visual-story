@@ -1,18 +1,17 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createElement, useState } from 'react';
+import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardApproval, StoryboardNote, StoryboardVersion } from '@/lib/storyboard-doc';
 import { withApproval, withNote } from '@/lib/storyboard-notes';
 import { ReviewStep } from '../ReviewStep';
-import type { ReviewActions } from '../review-actions';
 import type { CreateRunState } from '../use-create-run';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
-import { openFrame, openTab } from './review-page';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1 } from './parcel-versions';
+import { NOTED_NOW as NOW, useNoteState } from './note-state';
+import { applyTo, noteField, openFrame, openTab } from './review-page';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1 } from './parcel-versions';
 
-const NOW = new Date('2026-12-19T10:00:00.000Z');
 const versionOf = (id: string, mode: StoryboardVersion['mode'], createdAt: string): StoryboardVersion => ({ ...PARCEL_V1, id, mode, createdAt, answerFile: `${id}.answer.json`, projectFile: `${id}.project.json` });
 const V2 = versionOf('v2', 'storyboard', '2026-12-02T11:00:00.000Z');
 const ANIMATED = versionOf('v3', 'animated', '2026-12-03T11:00:00.000Z');
@@ -32,20 +31,10 @@ interface HarnessProps {
   versionId?: string;
 }
 
-function Harness({ runState = { kind: 'idle' }, initialNotes = [], initialApprovals = [], versionId = 'v1' }: HarnessProps) {
-  const [notes, setNotes] = useState<StoryboardNote[]>(initialNotes);
-  const [approvals, setApprovals] = useState<StoryboardApproval[]>(initialApprovals);
-  held.notes = notes;
-  held.approvals = approvals;
-  const actions: ReviewActions = {
-    notes,
-    approvals,
-    scenes: PARCEL_SCENES,
-    setNote: (version, place, text) => setNotes((list) => withNote(list, version, place, text, NOW)),
-    setApproved: (version, frameId, approved) => setApprovals((list) => withApproval(list, version, frameId, approved, NOW)),
-    run: { state: runState, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
-    restore: vi.fn(),
-  };
+function Harness({ runState, initialNotes, initialApprovals, versionId = 'v1' }: HarnessProps) {
+  const actions = useNoteState({ notes: initialNotes, approvals: initialApprovals, runState });
+  held.notes = [...actions.notes];
+  held.approvals = [...actions.approvals];
   return createElement(ReviewStep, {
     storyboardId: DOC_ID,
     versions: [PARCEL_V1, V2, ANIMATED],
@@ -102,18 +91,18 @@ describe('notes and approvals of a frame', () => {
     expect(screen.queryByText('Remove the note to approve this frame.')).toBeNull();
   });
 
-  it('approves a frame, hides its note box, and takes the approval back', async () => {
+  it('approves a frame, turns its note box off, and takes the approval back', async () => {
     const user = await show();
     await open(user, '1.1');
     await user.click(approve());
     expect(screen.getByText('✓ Approved. An update cannot change this frame.')).toBeTruthy();
-    expect(screen.queryByRole('textbox', { name: 'Note on frame 1.1' })).toBeNull();
+    expect(box('Note on frame 1.1').disabled).toBe(true);
     expect(tileName('1.1')).toContain(', approved');
     expect(held.approvals).toEqual([{ versionId: 'v1', frameId: 'p1', at: NOW.toISOString() }]);
     await user.click(takeBack());
     expect(approve().disabled).toBe(false);
     expect(tileName('1.1')).not.toContain('approved');
-    expect(box('Note on frame 1.1')).toBeTruthy();
+    expect(box('Note on frame 1.1').disabled).toBe(false);
     expect(held.approvals).toEqual([]);
   });
 
@@ -176,7 +165,8 @@ describe('notes on a scene, a building block and the story', () => {
   it('writes a scene note on the project scene id', async () => {
     const user = await show();
     await open(user, '2.1');
-    await user.type(box('Note on scene 2 · On the road'), 'Faster');
+    await applyTo(user, 'This scene');
+    await user.type(noteField(), 'Faster');
     expect(held.notes).toHaveLength(1);
     expect(held.notes[0]).toMatchObject({ scope: 'scene', target: 'delivery', versionId: 'v1', text: 'Faster' });
   });
@@ -210,7 +200,8 @@ describe('notes on a scene, a building block and the story', () => {
 
   it('writes a story note without a target', async () => {
     const user = await show();
-    await user.type(box('Note on the story'), 'Calmer');
+    await applyTo(user, 'Whole story');
+    await user.type(noteField(), 'Calmer');
     expect(held.notes).toHaveLength(1);
     expect(held.notes[0]).toMatchObject({ scope: 'story', versionId: 'v1', text: 'Calmer' });
     expect(held.notes[0]?.target).toBeUndefined();
@@ -221,13 +212,15 @@ describe('notes on a scene, a building block and the story', () => {
     const user = await show({ initialNotes: other });
     await open(user, '1.2');
     expect(box('Note on frame 1.2').value).toBe('');
-    expect(box('Note on the story').value).toBe('');
+    await applyTo(user, 'Whole story');
+    expect(noteField().value).toBe('');
+    expect(held.notes).toEqual(other);
     expect(approve().disabled).toBe(false);
   });
 
   it('keeps a long paste at 2 000 characters and says it was cut', async () => {
     const user = await show();
-    const story = box('Note on the story');
+    const story = noteField();
     await user.click(story);
     await user.paste('a'.repeat(2100));
     expect(story.value).toHaveLength(2000);
@@ -243,7 +236,7 @@ describe('while a run is under way and in other views', () => {
     const user = await show({ runState: { kind: 'asking', mode: 'key-frames', startedAt: 0 }, initialNotes: notes });
     await open(user, '1.2');
     const boxes = screen.getAllByRole<HTMLTextAreaElement>('textbox');
-    expect(boxes).toHaveLength(3);
+    expect(boxes).toHaveLength(1);
     expect(boxes.every((one) => one.disabled)).toBe(true);
     expect(approve().disabled).toBe(true);
     await openTab(user, 'Blocks');

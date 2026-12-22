@@ -210,7 +210,7 @@ describe('notes and approvals at step 4', () => {
     });
     const user = userEvent.setup();
     show(DOC_ID, 4);
-    await user.type(await screen.findByRole('textbox', { name: 'Note on the story' }), '   ');
+    await user.type(await screen.findByRole('textbox', { name: 'Note on frame 1.1' }), '   ');
     await new Promise((resolve) => setTimeout(resolve, 1_200));
     expect(api.calls.filter((call) => call.method === 'PUT')).toHaveLength(0);
     expect(screen.queryByText('Saving…')).toBeNull();

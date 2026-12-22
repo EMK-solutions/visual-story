@@ -143,6 +143,16 @@ describe('SelectionLayer by keyboard', () => {
     expect(onWriteNote).toHaveBeenCalledTimes(1);
   });
 
+  it('selects a part that only has the focus on N, before it asks for the note', () => {
+    part('Pen').focus();
+    fireEvent.keyDown(part('Pen'), { key: 'n' });
+    expect(pressed()).toEqual(['Pen']);
+    expect(onSelect.mock.invocationCallOrder[0]).toBeLessThan(onWriteNote.mock.invocationCallOrder[0] ?? 0);
+    fireEvent.keyDown(part('Pen'), { key: 'N' });
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onWriteNote).toHaveBeenCalledTimes(2);
+  });
+
   it('does not run through the levels while Enter is held down', () => {
     expect(fireEvent.keyDown(part('Header, area, 1 part inside'), { key: 'Enter', repeat: true })).toBe(false);
   });

@@ -13,7 +13,7 @@ export interface SelectionLayerProps {
   selected: FramePartRef | null;
   /** Null: a place outside every part. */
   onSelect: (part: FramePartRef | null) => void;
-  /** N on a part. */
+  /** N on a part, which is selected first. */
   onWriteNote: () => void;
   ref?: Ref<HTMLDivElement>;
   /** Drawn over the parts. */
@@ -96,7 +96,10 @@ export function SelectionLayer({ frameId, label, parts, selected, onSelect, onWr
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       const beside = siblingPart(parts, part, event.key === 'ArrowDown' ? 1 : -1);
       if (beside) onSelect(beside);
-    } else if (event.key.toLowerCase() === 'n') onWriteNote();
+    } else if (event.key.toLowerCase() === 'n') {
+      if (!isSamePart(part, selected)) onSelect(part);
+      onWriteNote();
+    }
     // Held down, Enter would run through the levels.
     else if (event.key !== 'Enter' || !event.repeat) return;
     event.preventDefault();

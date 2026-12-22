@@ -153,7 +153,7 @@ In `StudioWorkspace` both go through `change((edit) => …)` with the pure funct
 | Anywhere but a field or button | Space | Plays, as today. A click by pointer does not focus the part, so Space still plays after it |
 | On a part | Enter, Space | Selects it; when it is selected, its first part inside; without one nothing |
 | On a part | ↑ ↓ | Selects the part before or after on the same level |
-| On a part | N | Puts the cursor into the note field |
+| On a part | N | Puts the cursor into the note field. A part that has the focus but is not selected is selected first, so that the note is on it (the lead, 2026-12-22) |
 | In a field | Esc | Leaves the field: the focus goes to the selected part, else to the first one |
 | Menu open | Esc | Closes the menu |
 | Else | Esc | One level out; with nothing selected, closes *Enlarge* |
@@ -231,7 +231,7 @@ Component tests follow `tests/review-notes.test.ts` (jsdom, `createElement`, `Re
 - Commit: `feat(story): select a part of the frame (SR P3.1)`
 - Parallel: no
 
-### [ ] P3.2 The note editor
+### [x] P3.2 The note editor
 
 The *Notes* tab gets one editor instead of the three boxes. Until P3.3 an older note on the story has no way to be opened; that is only between these two commits.
 

@@ -23,6 +23,14 @@ export async function openFrame(user: UserEvent, label: string): Promise<void> {
   await user.click(within(band).getByRole('button', { name: new RegExp(`^Frame ${label.replace('.', '\\.')} `) }));
 }
 
+/** The field of the open note. */
+export const noteField = (): HTMLTextAreaElement => screen.getByRole<HTMLTextAreaElement>('textbox', { name: /^Note on / });
+
+/** Chooses how far the open note reaches. */
+export async function applyTo(user: UserEvent, reach: 'This frame' | 'This scene' | 'Whole story'): Promise<void> {
+  await user.click(within(screen.getByRole('group', { name: 'Applies to' })).getByRole('button', { name: reach }));
+}
+
 export async function openTab(user: UserEvent, name: 'Notes' | 'Script' | 'Motion' | 'Blocks'): Promise<void> {
   await user.click(await screen.findByRole('tab', { name }, { timeout: 5_000 }));
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type StoryboardDoc, type StoryboardScene, type StoryboardSettings } from '@/lib/storyboard-doc';
-import { withApproval, withApprovalsOf, withNote } from '@/lib/storyboard-notes';
+import { removeNote, withApproval, withApprovalsOf, withNote, writeNote } from '@/lib/storyboard-notes';
 import { BriefStep } from './BriefStep';
 import { CreateStep } from './CreateStep';
 import { ReviewStep } from './ReviewStep';
@@ -33,6 +33,14 @@ function reviewActions(doc: StoryboardDoc, change: StoryboardState['change'], ru
     setNote: (versionId, place, text) => {
       if (withNote(doc.notes, versionId, place, text, new Date()) === doc.notes) return;
       change((edit) => ({ ...edit, notes: withNote(edit.notes, versionId, place, text, new Date()) }));
+    },
+    writeNote: (note) => {
+      if (writeNote(doc.notes, note, new Date()) === doc.notes) return;
+      change((edit) => ({ ...edit, notes: writeNote(edit.notes, note, new Date()) }));
+    },
+    removeNote: (id) => {
+      if (removeNote(doc.notes, id) === doc.notes) return;
+      change((edit) => ({ ...edit, notes: removeNote(edit.notes, id) }));
     },
     setApproved: (versionId, frameId, approved) => {
       if (withApproval(doc.approvals, versionId, frameId, approved, new Date()) === doc.approvals) return;

@@ -1,13 +1,22 @@
-import { isApproved, noteAt, notesOf, type NotePlace } from '@/lib/storyboard-notes';
+import type { StoryboardNote } from '@/lib/storyboard-doc';
+import { isApproved, noteAt, noteLimit, notesOf, type NewNote, type NotePlace } from '@/lib/storyboard-notes';
 import type { ReviewActions } from './review-actions';
 
 /** The notes and approvals of one shown version, as the board's controls use them. */
 export interface BoardReview {
+  /** The version's notes, in stored order. */
+  notes: readonly StoryboardNote[];
+  /** Why no more notes can be added, in words for the author; null when one can. */
+  limit: string | null;
   noteText(place: NotePlace): string;
   /** How many notes with text the place has, with or without `on`. */
   noteCount(place: NotePlace): number;
   isApproved(frameId: string): boolean;
   setNote(place: NotePlace, text: string): void;
+  /** Nothing while a run is under way, for a new note past the limit, or for one that would start on or move to an approved frame alone. */
+  writeNote(note: Omit<NewNote, 'versionId'>): void;
+  /** Nothing while a run is under way. */
+  removeNote(id: string): void;
   setApproved(frameId: string, approved: boolean): void;
   /** A run is under way: notes and approvals are read-only. */
   isLocked: boolean;
@@ -15,16 +24,35 @@ export interface BoardReview {
 
 const targetOf = (place: NotePlace): string | undefined => (place.scope === 'story' ? undefined : place.target);
 
+/** Whether a note may be written as it is: its frame alone must not be approved, unless it was there before. */
+function mayWrite(review: Pick<BoardReview, 'notes' | 'limit' | 'isApproved'>, { id, reach }: Omit<NewNote, 'versionId'>): boolean {
+  const before = review.notes.find((note) => note.id === id);
+  if (before === undefined && review.limit !== null) return false;
+  if (reach.scope !== 'frame' || (before?.scope === 'frame' && before.target === reach.target)) return true;
+  return !review.isApproved(reach.target);
+}
+
 /** The review of `versionId`: only its own notes and approvals are read or written. */
 export function boardReview(actions: ReviewActions, versionId: string): BoardReview {
   const kind = actions.run.state.kind;
+  const isLocked = kind === 'saving' || kind === 'asking';
+  const own = {
+    notes: notesOf(actions.notes, versionId),
+    limit: noteLimit(actions.notes, versionId),
+    isApproved: (frameId: string) => isApproved(actions.approvals, versionId, frameId),
+  };
   return {
+    ...own,
     noteText: (place) => noteAt(actions.notes, versionId, place)?.text ?? '',
-    noteCount: (place) =>
-      notesOf(actions.notes, versionId).filter((note) => note.scope === place.scope && note.target === targetOf(place) && note.text.trim() !== '').length,
-    isApproved: (frameId) => isApproved(actions.approvals, versionId, frameId),
+    noteCount: (place) => own.notes.filter((note) => note.scope === place.scope && note.target === targetOf(place) && note.text.trim() !== '').length,
     setNote: (place, text) => actions.setNote(versionId, place, text),
+    writeNote: (note) => {
+      if (!isLocked && mayWrite(own, note)) actions.writeNote({ ...note, versionId });
+    },
+    removeNote: (id) => {
+      if (!isLocked) actions.removeNote(id);
+    },
     setApproved: (frameId, approved) => actions.setApproved(versionId, frameId, approved),
-    isLocked: kind === 'saving' || kind === 'asking',
+    isLocked,
   };
 }

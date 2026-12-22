@@ -5,19 +5,23 @@ import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardApproval, StoryboardNote } from '@/lib/storyboard-doc';
-import { addNote, withApproval, withNote } from '@/lib/storyboard-notes';
+import { addNote, withNote } from '@/lib/storyboard-notes';
 import { boardReview } from '../board-review';
-import type { ReviewActions } from '../review-actions';
 import { ReviewPanel } from '../ReviewPanel';
 import type { ReviewTab } from '../review-view';
 import { sheetOfVersion, storyboardView, type FrameView, type StoryboardView } from '../storyboard-view';
 import type { CreateRunState } from '../use-create-run';
+import { useFrameParts } from '../use-frame-parts';
+import { useOpenNote } from '../use-open-note';
 import type { ReviewPlayStatus } from '../use-review-playback';
+import { useSelection } from '../use-selection';
+import { NOTED_NOW as NOW, useNoteState } from './note-state';
+import { applyTo, noteField } from './review-page';
 import { PARCEL_ANSWER, PARCEL_PROJECT } from './parcel-versions';
 
-const NOW = new Date('2026-12-22T10:00:00.000Z');
 const PARCEL = PARCEL_PROJECT as Project;
-const PARCEL_VIEW = storyboardView(PARCEL, sheetOfVersion(PARCEL, PARCEL_ANSWER));
+const PARCEL_SHEET = sheetOfVersion(PARCEL, PARCEL_ANSWER);
+const PARCEL_VIEW = storyboardView(PARCEL, PARCEL_SHEET);
 const BLOCKS = assembleKeyFrames(KEY_FRAMES_BLOCKS_FIXTURE.answer, KEY_FRAMES_BLOCKS_FIXTURE.segments, 'steps').project as Project;
 const BLOCKS_VIEW = storyboardView(BLOCKS, sheetOfVersion(BLOCKS, JSON.stringify(KEY_FRAMES_BLOCKS_FIXTURE.answer)));
 
@@ -38,26 +42,19 @@ interface HostProps {
   withReview?: boolean;
 }
 
-function Host({ project = PARCEL, view = PARCEL_VIEW, frameId = 'p2', change, status = 'still', tab: first = 'notes', runState = { kind: 'idle' }, initialNotes = [], withReview = true }: HostProps) {
-  const [notes, setNotes] = useState<StoryboardNote[]>(initialNotes);
-  const [approvals, setApprovals] = useState<StoryboardApproval[]>([]);
+function Host({ project = PARCEL, view = PARCEL_VIEW, frameId = 'p2', change, status = 'still', tab: first = 'notes', runState, initialNotes, withReview = true }: HostProps) {
+  const actions = useNoteState({ notes: initialNotes, runState });
+  held.notes = [...actions.notes];
+  held.approvals = [...actions.approvals];
   const [tab, setTab] = useState<ReviewTab>(first);
-  held.notes = notes;
-  held.approvals = approvals;
-  const actions: ReviewActions = {
-    notes,
-    approvals,
-    scenes: [],
-    setNote: (version, place, text) => setNotes((list) => withNote(list, version, place, text, NOW)),
-    setApproved: (version, id, approved) => setApprovals((list) => withApproval(list, version, id, approved, NOW)),
-    run: { state: runState, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
-    restore: vi.fn(),
-  };
   const scene = view.scenes.find((one) => one.frames.some((frame) => frame.snapshotId === frameId));
   const frame = scene?.frames.find((one) => one.snapshotId === frameId);
-  if (!scene || !frame) return null;
   const review = withReview ? boardReview(actions, 'v1') : undefined;
-  return createElement(ReviewPanel, { project, view, scene, frame: { ...frame, ...change }, review, status, tab, onTab: setTab, onOpen, onPlayMove });
+  const partsOf = useFrameParts(project, PARCEL_SHEET);
+  const selection = useSelection({ place: { frameId, sceneId: scene?.sceneId ?? '' }, parts: partsOf(frameId), isStill: status === 'still', openFrame: onOpen, onSelect: () => setTab('notes') });
+  const note = useOpenNote(selection, review, view, partsOf);
+  if (!scene || !frame) return null;
+  return createElement(ReviewPanel, { project, view, scene, frame: { ...frame, ...change }, review, selection, note, onLeave: () => {}, status, tab, onTab: setTab, onOpen, onPlayMove });
 }
 
 beforeEach(() => {
@@ -111,17 +108,18 @@ describe('tabs', () => {
 });
 
 describe('notes', () => {
-  it('writes and clears a note on the frame, the scene and the story, each at its place', async () => {
+  it('writes and clears a note for the frame, the scene and the story', async () => {
     const { user } = show();
     const places = [
-      ['Note on frame 1.2', { scope: 'frame', target: 'p2' }],
-      ['Note on scene 1 · In the warehouse', { scope: 'scene', target: PARCEL_VIEW.scenes[0]?.sceneId }],
-      ['Note on the story', { scope: 'story' }],
+      ['This frame', { scope: 'frame', target: 'p2' }],
+      ['This scene', { scope: 'scene', target: PARCEL_VIEW.scenes[0]?.sceneId }],
+      ['Whole story', { scope: 'story' }],
     ] as const;
-    for (const [name, place] of places) {
-      await user.type(box(name), 'Bigger');
+    for (const [reach, place] of places) {
+      await applyTo(user, reach);
+      await user.type(noteField(), 'Bigger');
       expect(held.notes).toEqual([expect.objectContaining({ ...place, versionId: 'v1', text: 'Bigger' })]);
-      await user.clear(box(name));
+      await user.clear(noteField());
       expect(held.notes).toEqual([]);
     }
   });
@@ -136,16 +134,27 @@ describe('notes', () => {
     expect(screen.queryByText('Remove the note to approve this frame.')).toBeNull();
   });
 
-  it('hides the box of an approved frame and brings it back', async () => {
+  it('turns the box of an approved frame off and on again', async () => {
     const { user } = show();
     await user.click(approve());
     expect(screen.getByText('✓ Approved. An update cannot change this frame.')).toBeDefined();
-    expect(screen.queryByRole('textbox', { name: 'Note on frame 1.2' })).toBeNull();
+    expect(box('Note on frame 1.2').disabled).toBe(true);
     expect(held.approvals).toEqual([{ versionId: 'v1', frameId: 'p2', at: NOW.toISOString() }]);
     expect(screen.queryByRole('button', { name: 'Approve frame' })).toBeNull();
     await user.click(takeBack());
-    expect(box('Note on frame 1.2')).toBeDefined();
+    expect(box('Note on frame 1.2').disabled).toBe(false);
     expect(held.approvals).toEqual([]);
+  });
+
+  it('counts the notes that keep a frame from being approved, not those with a wider reach', () => {
+    const on = { frameId: 'p2' };
+    const one = addNote([], { id: 'n-1', versionId: 'v1', reach: { scope: 'frame', target: 'p2' }, on, text: 'Green' }, NOW);
+    const two = addNote(one, { id: 'n-2', versionId: 'v1', reach: { scope: 'frame', target: 'p2' }, on, text: 'Large' }, NOW);
+    show({ initialNotes: addNote(two, { id: 'n-3', versionId: 'v1', reach: { scope: 'story' }, on, text: 'Calm' }, NOW) });
+    expect(screen.getByText('Remove the 2 notes to approve this frame.')).toBeDefined();
+    cleanup();
+    show({ initialNotes: addNote([], { id: 'n-3', versionId: 'v1', reach: { scope: 'story' }, on, text: 'Calm' }, NOW) });
+    expect(approve().disabled).toBe(false);
   });
 
   it('disables Approve frame for a note written on a part of the frame', () => {
@@ -164,7 +173,7 @@ describe('notes', () => {
 
   it('disables every field and button while a run asks', () => {
     show({ runState: { kind: 'asking', mode: 'key-frames', startedAt: 0 } });
-    expect(screen.getAllByRole('textbox').map((one) => (one as HTMLTextAreaElement).disabled)).toEqual([true, true, true]);
+    expect(screen.getAllByRole('textbox').map((one) => (one as HTMLTextAreaElement).disabled)).toEqual([true]);
     expect(approve().disabled).toBe(true);
   });
 

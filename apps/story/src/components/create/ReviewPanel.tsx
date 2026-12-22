@@ -9,7 +9,9 @@ import { NotesTab } from './NotesTab';
 import { REVIEW_TABS, type ReviewTab } from './review-view';
 import { ScriptTab } from './ScriptTab';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
+import type { OpenNote } from './use-open-note';
 import type { ReviewPlayStatus } from './use-review-playback';
+import type { SelectionState } from './use-selection';
 
 export interface ReviewPanelProps {
   project: Project;
@@ -18,6 +20,11 @@ export interface ReviewPanelProps {
   frame: FrameView;
   /** Absent: view only. */
   review?: BoardReview;
+  selection: SelectionState;
+  /** The note in the field; null without a review. */
+  note: OpenNote | null;
+  /** *Esc* in the note field. */
+  onLeave: () => void;
   status: ReviewPlayStatus;
   tab: ReviewTab;
   onTab: (tab: ReviewTab) => void;
@@ -66,11 +73,11 @@ function TabList({ tab, onTab, idOf, panelId }: { tab: ReviewTab; onTab: (tab: R
   );
 }
 
-function TabBody({ project, view, scene, frame, review, status, tab, onOpen, onPlayMove }: Omit<ReviewPanelProps, 'onTab'>) {
+function TabBody({ project, view, scene, frame, review, selection, note, onLeave, status, tab, onOpen, onPlayMove }: Omit<ReviewPanelProps, 'onTab'>) {
   const isStill = status === 'still';
   switch (tab) {
     case 'notes':
-      return <NotesTab scene={scene} frame={frame} review={review} isStill={isStill} />;
+      return <NotesTab view={view} scene={scene} frame={frame} review={review} selection={selection} note={note} onLeave={onLeave} isStill={isStill} />;
     case 'script':
       return <ScriptTab frames={view.scenes.flatMap((one) => one.frames)} frame={frame} />;
     case 'motion':
