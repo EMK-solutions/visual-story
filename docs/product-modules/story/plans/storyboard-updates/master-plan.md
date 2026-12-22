@@ -104,7 +104,7 @@ Steps:
 
 ### P1 — Only the changes come back
 
-- Status: in review · Phase file: [P1-changes-only.md](./P1-changes-only.md)
+- Status: done · Phase file: [P1-changes-only.md](./P1-changes-only.md)
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -116,7 +116,7 @@ Steps:
 
 ### P2 — Earlier notes go along
 
-- Status: in review · Phase file: [P2-earlier-notes.md](./P2-earlier-notes.md)
+- Status: done · Phase file: [P2-earlier-notes.md](./P2-earlier-notes.md)
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
@@ -127,7 +127,7 @@ Steps:
 
 ### P3 — Progress
 
-- Status: in review · Phase file: [P3-progress.md](./P3-progress.md)
+- Status: done · Phase file: [P3-progress.md](./P3-progress.md)
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -139,7 +139,7 @@ Steps:
 
 ### P4 — Trial and close
 
-- Status: todo (P4.1 done early) · Phase file: [P4-trial.md](./P4-trial.md)
+- Status: in review · Phase file: [P4-trial.md](./P4-trial.md)
 - Detail: ready · Review: verify-only · Implementer: sonnet
 - Blocking questions: none. Answered (user, 2026-12-22): the trial may make paid model calls, at most USD 1.50
 
@@ -177,3 +177,5 @@ None that block the whole plan.
 - 2026-12-22: P4.1 done (a4ed36e8). P1.1 (8fdb8e9f) and P1.3 (6089850a) done. P2 and P3 planned; their clarifications confirmed by the lead.
 - 2026-12-22: P1 built (8fdb8e9f, 03d7e024, 6089850a, bbf4a5b8), full check green, in review. P2.1 and P3.1 start beside the review.
 - 2026-12-22: P1 review: one blocking finding (a correction could drop earlier changes), fixed with the nits (dbb2a906). Its plan finding, no check notices a change lost between two answers, was accepted by the lead: documents corrected, the trial looks for it. P2 built (e3f2f830, ecdd7386, de16ac28), review: one blocking finding (renumbered header texts). P3 built (ef5b937e, 7fda1498 and this commit) and previewed at 1440 × 900 and 1280 × 720 with a fake local model: steps, folding, closed page, lost connection.
+- 2026-12-22: P3 review: no blocking findings, nits fixed. The second review rounds of P1 and P2 were clean.
+- 2026-12-22: P4.2 trial passed: seven updates kept, 38% fewer output tokens per answer in the repeats, USD 0.4533 of 1.50 ([report](../../test-plans/storyboard-updates-trial.md)). P4.3 done, P4 in review.

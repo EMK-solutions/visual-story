@@ -1,6 +1,6 @@
 # P3 — Progress
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 

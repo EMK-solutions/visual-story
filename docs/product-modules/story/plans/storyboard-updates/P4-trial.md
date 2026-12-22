@@ -1,6 +1,6 @@
 # P4 — Trial and close
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -34,7 +34,7 @@ Left out, and said in a comment: the surcharge for writing to the cache (1.25 ti
 - Acceptance: the usage of the stored run `weekly-warehouse-status` (15,515 input, 11,848 cached, 3,514 output, `gpt-6.2-sol`) costs USD 0.0437 instead of 0.0662
 - Parallel: yes, with P1 planning
 
-### [ ] P4.2 Trial
+### [x] P4.2 Trial
 
 - Files: none in the repository; a throwaway runner in the scratch folder, results in the git-ignored `apps/story/test-runs/`
 - Runs, through `POST /api/storyboard-agent` on the worktree's server, port 3011: `mode: update`, `basedOn: v1` for the five stored storyboards with notes on v1 (`hiring-steps`, `monthly-planning-board`, `project-status-erp`, `roadmap-update`, `weekly-warehouse-status`); then on the new version of `hiring-steps`, the note "Add an orange border to the active step", written on one card, for its scene (AC-SR-003-4)
@@ -44,7 +44,7 @@ Left out, and said in a comment: the surcharge for writing to the cache (1.25 ti
 - Acceptance: *The trial passes* in the master plan
 - Parallel: the runs may overlap, as they are on different storyboards; seconds are then read per answer
 
-### [ ] P4.3 Report and close
+### [x] P4.3 Report and close
 
 - Files: `docs/product-modules/story/test-plans/storyboard-updates-trial.md`, ADR-013, `storyboard-studio.md`, `storyboard-review.md`, `roadmap.md`, `AGENTS.md` (Feature map), statuses
 - Parallel: no
@@ -55,6 +55,7 @@ One run each: differences in answers needed are luck as much as wording. The rep
 
 ## Deviations from the master plan
 
-None.
+- P4.2: two runs of a note on one card instead of one. The new version of `hiring-steps` already had an orange border (an older note asked for it), so AC-SR-003-4 was run on v1, and a second run asked the new version for a green border instead (an update of an update).
+- P4.2: the raw answers were kept by a temporary, uncommitted log line on the server.
 
 ## Review

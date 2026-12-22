@@ -1,13 +1,13 @@
 # Feature: Storyboard review, one frame at a time
 
 > **Module:** Story playback, [Storyboard studio](./storyboard-studio.md) step 4
-> **Status:** `InProgress`
+> **Status:** `Done`
 > **Priority:** `P1-high`
 > **MVP:** Yes
 
 ## Overview
 
-Built in phases SR P1 to P5 (2026-12-22). Open: AC-SR-003-4.
+Built in phases SR P1 to P5 (2026-12-22). AC-SR-003-4 was tested with a real model the same day ([trial](./test-plans/storyboard-updates-trial.md)).
 
 Step 4 of the studio is a page for writing feedback. The author sees one large frame, plays the story in the same place, selects any part of the frame and writes a note on it. Everything else (script, motion, building blocks, the last update) is one click away and hidden until asked for.
 
@@ -138,14 +138,14 @@ The test files under *Tested by* are in `apps/story/src/components/create/__test
 | AC-SR-002-4 | The request to the model names the part a note is on, in ids of the answer it wrote | auto | `storyboard-update.test.ts`, `key-frames-update.test.ts`, `key-frames-parts.test.ts` |
 | AC-SR-002-5 | Notes written before this change still read, show and are sent | auto | `storyboard-doc.test.ts`, `note-list.test.ts`, `storyboard-notes.test.ts`, `key-frames-update.test.ts` |
 
-### US-SR-003: Write a note for a scene or the story — `InProgress`
+### US-SR-003: Write a note for a scene or the story — `Done`
 
 | ID | Criterion | Check | Tested by |
 |---|---|---|---|
 | AC-SR-003-1 | A note written on a part can apply to the frame, its scene or the story, and its reach can be changed later | auto | `note-editor.test.ts`, `use-open-note.test.ts` |
 | AC-SR-003-2 | A scene note shows on every frame of the scene, and only the frames it reaches may change in an update | auto | `note-list.test.ts`, `key-frames-update.test.ts`, `storyboard-update.test.ts` |
 | AC-SR-003-3 | The line under *Applies to* names the frames that may change and the approved ones that stay | auto | `note-editor.test.ts`, `reach-words.test.ts` |
-| AC-SR-003-4 | "Add an orange border to the active step", written on one card and applied to the scene, changes the active step of each frame that is not approved | eye, a paid run | **Open.** No model was run in this plan (product owner, 2026-12-22): how the model answers change notes changes in a separate plan, [Updates that send only what changed](./plans/storyboard-updates/master-plan.md), whose trial (P4) tests it. What code does for such a note is tested (AC-SR-002-4, AC-SR-003-2). |
+| AC-SR-003-4 | "Add an orange border to the active step", written on one card and applied to the scene, changes the active step of each frame that is not approved | eye, a paid run | [Trial of updates that send only changes](./test-plans/storyboard-updates-trial.md#notes-on-one-card) (2026-12-22): met; the approved frame stayed and the note was reported as partly applied. What code does for such a note is tested (AC-SR-002-4, AC-SR-003-2). |
 
 ### US-SR-004: Know what an update did — `Done`
 

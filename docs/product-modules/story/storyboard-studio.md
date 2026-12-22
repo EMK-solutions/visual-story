@@ -253,7 +253,7 @@ Stays `InProgress`: the [test round 1](test-plans/storyboard-studio-round1.md#cr
 | AC-SB-004-1 | *Rough play* plays the storyboard from start to end without a model call | auto: `components/create/__tests__/use-review-playback.test.ts`, `review-step.test.ts` |
 | AC-SB-004-2 | A key visual that stays moves from its place to its next one; one that is new fades in; one that leaves fades out | auto |
 
-### US-SB-005: Steer the storyboard with notes — `InProgress`
+### US-SB-005: Steer the storyboard with notes — `Done`
 
 | ID | Criterion | Check |
 |---|---|---|
@@ -265,7 +265,7 @@ Stays `InProgress`: the [test round 1](test-plans/storyboard-studio-round1.md#cr
 | AC-SB-005-6 | Earlier notes that were applied go along with a new update; those of an abandoned branch do not | auto: `lib/__tests__/storyboard-notes.test.ts`, `packages/story-core/src/__tests__/key-frames-update.test.ts`, `lib/server/__tests__/storyboard-update.test.ts`, `app/api/storyboard-agent/__tests__/update.test.ts` |
 | AC-SB-005-7 | While the model works on an update, the page shows each finished answer, the correction under way and the time | auto: `components/create/__tests__/run-view.test.ts`, `run-status.test.ts`, `update-run.test.ts`, `read-run.test.ts`, `use-create-run.test.ts`, `lib/server/__tests__/run-stream.test.ts`, `app/api/storyboard-agent/__tests__/stream.test.ts` |
 
-The open criteria belong to the [partial updates plan](./plans/storyboard-updates/master-plan.md).
+AC-SB-005-5 to 7 came with the [partial updates plan](./plans/storyboard-updates/master-plan.md) ([ADR-013](../../technical-architecture/adr-013-updates-answer-with-changes.md)); its [trial](./test-plans/storyboard-updates-trial.md) ran them on a real model.
 
 ### US-SB-006: Still get an animated draft in one go — `Done`
 
