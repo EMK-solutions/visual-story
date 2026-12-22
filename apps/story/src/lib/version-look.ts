@@ -31,3 +31,9 @@ export function themeFor({ themeId }: Pick<StoryboardSettings, 'themeId'>, curre
   if (themeId !== THEME_CHOICE_MODEL) return themeId;
   return hasPalette ? null : current.theme;
 }
+
+/** The look *Apply new look* gives; null when the storyboard has it already. */
+export function newLookOf(settings: StoryboardSettings, current: VersionLook, hasPalette: boolean): VersionLook | null {
+  const look: VersionLook = { theme: themeFor(settings, current, hasPalette), font: settings.font };
+  return look.theme === current.theme && look.font === current.font ? null : look;
+}

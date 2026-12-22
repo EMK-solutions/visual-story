@@ -86,7 +86,7 @@ export function baseSide(run: Pick<StoryboardRun, 'segments' | 'font'>, answer: 
 }
 
 /** The scenes of the base; for one from before versions stored them, matched with the document's. */
-function baseScenes(doc: StoryboardDoc, version: StoryboardVersion, project: Project): VersionScene[] {
+export function baseScenes(doc: StoryboardDoc, version: StoryboardVersion, project: Project): VersionScene[] {
   const scenes = scenesOfVersion(version, project) ?? [];
   if (version.scenes !== undefined) return scenes;
   const { bySceneId } = matchScenes(doc.scenes, scenes, version.input.script.segments);
