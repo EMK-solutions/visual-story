@@ -302,7 +302,7 @@ New components with their own tests, not on the page before P2.5.
 - Commit: `feat(story): the band of frames and the grid of all frames (SR P2.3)`
 - Parallel: no
 
-### [ ] P2.4 The panel with its tabs
+### [x] P2.4 The panel with its tabs
 
 - Files:
   - `create/ReviewPanel.tsx` (create, `memo`):
