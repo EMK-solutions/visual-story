@@ -97,7 +97,7 @@ Steps:
 
 ### P4 — Approve, update and check
 
-- Status: in progress · Phase file: `P4-approve-update.md`
+- Status: in review · Phase file: `P4-approve-update.md`
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
