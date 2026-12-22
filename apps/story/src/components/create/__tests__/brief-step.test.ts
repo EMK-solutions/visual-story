@@ -6,7 +6,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
 import { DEFAULT_STORYBOARD_SETTINGS, guideRequestOf, type StoryboardSettings } from '@/lib/storyboard-doc';
 import { BriefStep } from '../BriefStep';
+import type { StyleSampleProps } from '../StyleSample';
 import { fakeApi, jsonResponse, type FakeRoute } from './fake-api';
+
+/** Its drawing is tested in `style-sample.test.ts`. */
+vi.mock('../StyleSample', () => ({
+  StyleSample: ({ sample, theme, font }: StyleSampleProps) => createElement('div', { 'data-testid': 'sample', 'data-sample': sample.id, 'data-theme': theme, 'data-font': font }),
+}));
+const samples = () => screen.queryAllByTestId('sample').map(({ dataset }) => `${dataset.sample} ${dataset.theme} ${dataset.font}`);
 
 const presets = (): FakeRoute => () =>
   jsonResponse({
@@ -247,7 +254,7 @@ describe('step 1, colours and font', () => {
   it('picks the colours; for the choice of the model it shows no theme', async () => {
     const user = userEvent.setup();
     show();
-    expect(screen.getAllByTestId('swatch-stage')).toHaveLength(1);
+    expect(samples()).toEqual(['colours-words midnight inter', 'colours-flow midnight inter']);
     await press(user, 'Change colours');
     await user.click(radio('Ocean'));
     expect(latest.themeId).toBe('ocean');
@@ -256,11 +263,34 @@ describe('step 1, colours and font', () => {
     await press(user, 'Done with colours');
     const closed = screen.getByRole('region', { name: 'Colours: chosen by the model' });
     expect(closed.textContent).toContain('The model picks colours that suit the story. You see them with the first key frames.');
-    expect(screen.queryByTestId('swatch-stage')).toBeNull();
+    expect(samples()).toEqual([]);
     await press(user, 'Change colours');
     await user.click(radio('Forest'));
     await press(user, 'Done with colours');
     expect(screen.getByRole('region', { name: 'Colours: Forest' })).toBeTruthy();
+    expect(samples()).toEqual(['colours-words forest inter', 'colours-flow forest inter']);
+    await press(user, 'Change font');
+    await user.click(radio('Lora'));
+    expect(samples()).toEqual(['colours-words forest lora', 'colours-flow forest lora']);
+  });
+
+  it('shows a sample per style in the chosen colours, only while Style is open', async () => {
+    const user = userEvent.setup();
+    show({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'ocean' });
+    await press(user, 'Change style');
+    const styles = within(screen.getByRole('region', { name: 'Style: Business presentation' })).getAllByTestId('sample');
+    expect(styles.map(({ dataset }) => `${dataset.sample} ${dataset.theme}`)).toEqual(['style-business ocean', 'style-explainer ocean', 'style-editorial ocean', 'style-data ocean']);
+    expect(text()).not.toContain('Shown in Midnight.');
+    await press(user, 'Done with style');
+    expect(samples()).toHaveLength(2);
+  });
+
+  it('says which colours the style samples have when the model picks them', async () => {
+    const user = userEvent.setup();
+    show({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'model' });
+    await press(user, 'Change style');
+    expect(samples()).toHaveLength(4);
+    expect(text()).toContain('Shown in Midnight. The model picks the colours.');
   });
 
   it('shows seven fonts, all twelve, and fewer again', async () => {

@@ -223,7 +223,7 @@ Component tests are `.test.ts` with `// @vitest-environment jsdom` first and `cr
 - Parallel: no
 - Commit: `feat(story): Brief shows the choices, Change opens one section (SS P2.2)`
 
-### [ ] P2.3 The samples in Colours and Style
+### [x] P2.3 The samples in Colours and Style
 
 Starts when P1's `StyleSample` is in the branch with the chosen pictures. P2.4 does not need this step and goes first when P1 waits.
 
@@ -284,6 +284,7 @@ Starts when P1's `StyleSample` is in the branch with the chosen pictures. P2.4 d
 
 Small, none changes the scope:
 
+0. **P2.3 as built:** `sample-theme.ts` was not needed (`sampleProject` settles the model's choice), `StyleSample` has no size, and the theme cards show the second picture (`money-flow`), which says more about colours when small.
 1. **Default look moves from P2.3 to P2.4**, so that it does not wait for the pictures. The tests the master plan lists as P2.4 are written with the step they belong to.
 2. **In Brief the part under the top row scrolls, not the whole page**, in windows of at least 1024 × 600. The row with *Next* stays in sight, as on the other steps. Smaller windows scroll as a whole.
 3. **Step 3 has no *Next: Review***: the mockup has none, and the step *4 Review* is in the row.

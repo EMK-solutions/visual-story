@@ -63,9 +63,37 @@ export interface WordsOptions {
   lines?: 2;
   /** `dark`: words on the light card. Omitted: the player picks the ink for the stage. */
   tone?: 'dark';
+  /** Words in a colour with a meaning, on the stage only. */
+  colour?: ColourTone;
+  isBold?: true;
 }
 
-export const words = (id: string, text: string, style: 'title' | 'caption', options: WordsOptions = {}): Element => ({ id, content: { kind: 'text', text, style, ...options } });
+export const words = (id: string, text: string, style: 'title' | 'caption', { colour, isBold, ...options }: WordsOptions = {}): Element => ({
+  id,
+  ...(colour ? { tone: colour } : {}),
+  ...(isBold ? { look: { weight: 'bold' as const } } : {}),
+  content: { kind: 'text', text, style, ...options },
+});
+
+/** The letters of one line are this share of its box's height. */
+const LETTER_SHARE = 0.52;
+const TWO_LINES = 1.5;
+
+/** The box of words by the size of their letters: `x` and `y` are its left top corner. */
+export const lettersAt = (size: number, x: number, y: number, width: number, lines: 1 | 2 = 1): ElementState =>
+  at(x, y, width, Math.round((size / LETTER_SHARE) * (lines === 2 ? TWO_LINES : 1)));
+
+/** Words on a coloured label; the player picks a light or dark ink. */
+export const label = (id: string, text: string, tone: ColourTone): Element => ({ id, tone, content: { kind: 'chip', text, sizedBy: 'box' } });
+
+/** An arc of a circle, clockwise from the top; `from` and `to` are shares of the whole turn. */
+export function arc(cx: number, cy: number, r: number, from: number, to: number): string {
+  const point = (share: number) => [cx + r * Math.sin(share * 2 * Math.PI), cy - r * Math.cos(share * 2 * Math.PI)].map((value) => value.toFixed(1)).join(' ');
+  return `M${point(from)} A${r} ${r} 0 ${to - from > 0.5 ? 1 : 0} 1 ${point(to)}`;
+}
+
+/** A closed ring; an arc from a point to itself draws nothing. */
+export const ring = (cx: number, cy: number, r: number): string => arc(cx, cy, r, 0, 0.9999);
 
 /** Path data of a wavy surface at `y`, filled down to the bottom of the frame. */
 export const wave = (y: number): string => `M0 ${y} q60 -26 120 0 ${'t120 0 '.repeat(WAVE_ARCS - 1)}V${FRAME.height} H0 Z`;

@@ -1,6 +1,7 @@
-import { DEFAULT_THEME_PRESET, THEME_PRESETS, THEME_PRESET_IDS, assembleKeyFrames, drawingContrast, parseProject, type DrawingNode, type FontId } from '@visual-flow/story-core';
+import { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESETS, THEME_PRESET_IDS, assembleKeyFrames, contrastRatio, drawingContrast, parseProject, type FontId } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
-import { SAMPLE_GROUPS, assembleSample, sampleProject, type SampleSource } from '..';
+import { STYLE_PRESETS } from '@/lib/guide-presets';
+import { COLOUR_SAMPLES, SAMPLE_GROUPS, STYLE_SAMPLES, assembleSample, sampleProject, type SampleSource } from '..';
 import { sampleAnswer, sampleSegments } from '../assemble';
 import { at, drawing, rect } from '../shapes';
 
@@ -8,7 +9,44 @@ const SAMPLES = SAMPLE_GROUPS.flatMap(({ samples }) => samples);
 const FONTS: readonly FontId[] = ['inter', 'jetbrains-mono'];
 const HEX = /#[0-9a-f]{3,8}\b/i;
 
-const nodesOf = (nodes: readonly DrawingNode[]): DrawingNode[] => nodes.flatMap((node) => [node, ...nodesOf('children' in node ? (node.children ?? []) : [])]);
+const contents = ({ elements }: SampleSource) => elements.map(({ content }) => content);
+const toneWords = (value: unknown): string[] => JSON.stringify(value).match(/tone:[a-z]+/g) ?? [];
+
+describe('the pictures of Colours', () => {
+  it('show words in every tone with a meaning, on the stage and as labels, beside a card', () => {
+    const [first] = COLOUR_SAMPLES;
+    const tones = COLOUR_TONES.filter((tone) => tone !== 'neutral').sort();
+    const tonesOf = (kind: 'text' | 'chip') => first.elements.filter(({ content, tone }) => content.kind === kind && tone !== undefined).map(({ tone }) => tone).sort();
+    expect(tonesOf('text')).toEqual(tones);
+    expect(tonesOf('chip')).toEqual(tones);
+    expect(contents(first).filter(({ kind }) => kind === 'plate')).toHaveLength(1);
+  });
+
+  it('show all six tones in the second picture', () => {
+    expect(new Set(toneWords(COLOUR_SAMPLES[1].elements))).toEqual(new Set(COLOUR_TONES.map((tone) => `tone:${tone}`)));
+  });
+});
+
+describe('the pictures of Style', () => {
+  it('exist for every preset, with few things in each', () => {
+    expect(Object.keys(STYLE_SAMPLES).sort()).toEqual(STYLE_PRESETS.map(({ id }) => id).sort());
+    for (const sample of Object.values(STYLE_SAMPLES)) expect(sample.elements.length, sample.id).toBeLessThanOrEqual(12);
+  });
+
+  it('keep Business presentation flat: no gradient, no dark shade', () => {
+    const drawings = JSON.stringify(contents(STYLE_SAMPLES.business));
+    expect(drawings).not.toContain('gradients');
+    expect(drawings).not.toContain('tone:dark');
+  });
+
+  it('keep the light words on the coloured tile readable in every theme', () => {
+    // `drawingContrast` skips words that lie on a shape.
+    for (const theme of THEME_PRESET_IDS) {
+      const { surface, primary } = THEME_PRESETS[theme].palette;
+      expect(contrastRatio(surface, primary), theme).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
 
 describe('sample pictures', () => {
   it('have ids of their own', () => {
@@ -45,10 +83,8 @@ describe.each(SAMPLES.map((sample) => [sample.id, sample] as const))('sample %s'
     expect(() => parseProject(JSON.parse(JSON.stringify(assembleSample(sample).project)))).not.toThrow();
   });
 
-  it('takes its colours from the theme and keeps words out of drawings', () => {
+  it('takes its colours from the theme, and has no words that hardly show on the stage', () => {
     expect(JSON.stringify(sample.elements)).not.toMatch(HEX);
-    const nodes = sample.elements.flatMap(({ content }) => (content.kind === 'drawing' ? nodesOf(content.parts) : []));
-    expect(nodes.filter(({ tag }) => tag === 'text')).toEqual([]);
     for (const theme of THEME_PRESET_IDS) expect(drawingContrast(sampleProject(sample, theme, 'inter')), theme).toEqual({ faults: [], warnings: [] });
   });
 

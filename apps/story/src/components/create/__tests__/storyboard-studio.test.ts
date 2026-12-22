@@ -2,7 +2,7 @@
 import { cleanup, configure, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newStoryboard } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
@@ -17,6 +17,10 @@ const show = (initialId: string | null = null, initialStep: 1 | 2 | 3 | 4 = 1) =
 const GET = `GET /api/storyboards/${DOC_ID}`;
 const PUT = `PUT /api/storyboards/${DOC_ID}`;
 
+// The samples of the Brief are drawn on a stage that measures itself.
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+});
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();

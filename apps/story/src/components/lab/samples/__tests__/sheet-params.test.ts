@@ -11,6 +11,7 @@ describe('parseSheetParams', () => {
   });
 
   it('takes each value', () => {
+    expect(SAMPLE_GROUPS.map(({ id }) => id)).toEqual(['colours', 'styles', 'spares']);
     for (const group of SAMPLE_GROUPS) expect(parseSheetParams({ group: group.id }).groups).toEqual([group]);
     expect(parseSheetParams({ theme: 'daylight' }).themes).toEqual(['daylight']);
     expect(parseSheetParams({ font: 'jetbrains-mono' }).font).toBe('jetbrains-mono');
@@ -19,6 +20,6 @@ describe('parseSheetParams', () => {
 
   it('counts an unknown value or a list as not given', () => {
     expect(parseSheetParams({ group: 'none', theme: 'model', font: 'comic', size: '500' })).toEqual(DEFAULTS);
-    expect(parseSheetParams({ group: ['other'], theme: ['daylight'], font: ['lora'], size: ['640'] })).toEqual(DEFAULTS);
+    expect(parseSheetParams({ group: ['colours'], theme: ['daylight'], font: ['lora'], size: ['640'] })).toEqual(DEFAULTS);
   });
 });

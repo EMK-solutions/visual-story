@@ -119,7 +119,7 @@ New criteria:
 
 ### P1 — Sample pictures
 
-- Status: in progress · Phase file: [P1-sample-pictures.md](./P1-sample-pictures.md) · Detail: ready · Review: opus · Implementer: opus
+- Status: done · Phase file: [P1-sample-pictures.md](./P1-sample-pictures.md) · Detail: ready · Review: opus · Implementer: opus
 - Checkpoint: the product owner chooses the pictures (from drafts on the canvas, page *Sample pictures*; only the chosen ones are built)
 
 Steps:
@@ -129,7 +129,7 @@ Steps:
 
 ### P2 — Top row and Brief
 
-- Status: in progress · Phase file: [P2-top-row-and-brief.md](./P2-top-row-and-brief.md) · Detail: ready · Review: opus · Implementer: opus
+- Status: done · Phase file: [P2-top-row-and-brief.md](./P2-top-row-and-brief.md) · Detail: ready · Review: opus · Implementer: opus
 
 Steps:
 - P2.1 `studio-steps.ts` (names), `StudioHead`, `StudioStepper`, `StudioWorkspace`: one row and the height of Review on all steps; `StepNav` removed, its action in the row. Tests: `studio-steps.test.ts`, `storyboard-studio.test.ts`.
@@ -139,7 +139,7 @@ Steps:
 
 ### P3 — Script
 
-- Status: todo · Phase file: [P3-script.md](./P3-script.md) · Detail: ready · Review: opus · Implementer: sonnet
+- Status: done · Phase file: [P3-script.md](./P3-script.md) · Detail: ready · Review: opus · Implementer: sonnet
 
 Steps:
 - P3.1 Scene list on the left: titles, seconds, add, collapse, selection kept; reorder by menu and keyboard.
@@ -148,7 +148,7 @@ Steps:
 
 ### P4 — Create page
 
-- Status: todo · Phase file: [P4-create-page.md](./P4-create-page.md) · Detail: ready · Review: opus · Implementer: sonnet
+- Status: done · Phase file: [P4-create-page.md](./P4-create-page.md) · Detail: ready · Review: opus · Implementer: sonnet
 
 Steps:
 - P4.1 The scenes on the page (first words, still of the current storyboard), still the whole story, without ticks.
@@ -225,3 +225,4 @@ None that block the start.
 - 2026-12-22: P1.1 built (46a469d7); twelve drafts of pictures wait for the choice. P2.1, P2.2 and P2.4 built (39058f00, 4377d42b, 7f031baf), in review; P2.3 waits for the pictures. P3 being built. Data story: "/8" goes back to the smaller size of the mockup (with P1.4).
 - 2026-12-22: P5 planned, eight steps; its deviations accepted. P5.2 and P5.3 touch only the engine and start before PR 1, on `feat/studio-scene-runs` from `origin/dev`; the branch takes in `dev` again after PR 1.
 - 2026-12-22: P2 to P4 built and reviewed except P2.3. The product owner chose the tea flask for Explainer and asked for new pictures for Colours and Business presentation; round 2 is on the canvas. P5 built on `feat/studio-scene-runs`, last review running.
+- 2026-12-22: the product owner chose T1 (words) and P1 (money flow) for Colours and B2 (dashboard) for Business presentation; P3 (rings), B1 (big number) and B3 (plan) stay as spare pictures. P1 and P2.3 built.

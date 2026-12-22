@@ -158,7 +158,7 @@ It stays after the choice, with the chosen six: it is how a new theme, font or c
 - Commit: `feat(story): sample pictures drawn by the player, Editorial and Data story (SS P1.1)`
 - Parallel: no
 
-### [ ] P1.2 Candidates for Colours
+### [x] P1.2 Candidates for Colours
 
 - Files: `lib/style-samples/candidates/garden.ts`, `sea.ts`, `hike.ts` (create), two samples each; `index.ts` (change): the group `colours` with the six
 - Tests: `style-samples.test.ts`: `tonesOf(source)` in the test folder collects the tones of a sample (of elements, except of drawings and texts, and `toneOfColour` of every fill, stroke and gradient stop in drawings); each pair together has all six `COLOUR_TONES`, one `plate` (the light card), and a title on the stage in both pictures
@@ -166,7 +166,7 @@ It stays after the choice, with the chosen six: it is how a new theme, font or c
 - Commit: `feat(story): three pairs of colour samples to choose from (SS P1.2)`
 - Parallel: no
 
-### [ ] P1.3 Candidates for Business presentation and Explainer
+### [x] P1.3 Candidates for Business presentation and Explainer
 
 - Files: `lib/style-samples/candidates/business.ts`, `explainer.ts` (create), three samples each; `index.ts` (change): the groups `business` and `explainer`
 - Tests: `style-samples.test.ts`: no gradient and no `tone:dark` in the drawings of the business samples (flat, no shades); at most 12 elements in a style sample
@@ -174,13 +174,13 @@ It stays after the choice, with the chosen six: it is how a new theme, font or c
 - Commit: `feat(story): samples of Business and Explainer to choose from (SS P1.3)`
 - Parallel: no
 
-### [ ] P1.C Checkpoint: the product owner chooses (the lead, no commit)
+### [x] P1.C Checkpoint: the product owner chooses (the lead, no commit)
 
 - Run `pnpm check`, start the app from the worktree, and save one picture per group from `/lab/samples?size=640&group=<group>` with the columns *Midnight* and *Daylight* (two shots with `theme=midnight` and `theme=daylight`, or a crop). Put them on a page *Sample pictures* of the mockup canvas, each candidate with its title and the recommendation, and one row that shows the recommended pair in all six themes.
 - Ask for: one pair for Colours, one picture for Business, one for Explainer, and what to change. A mix of two pairs is possible as long as both pictures together show the six tones; the subjects should match.
 - One more round is planned: changes go into the candidate files, with a commit `feat(story): sample pictures, second round (SS P1.C)`. P2.1 and P2.2 go on in the meantime.
 
-### [ ] P1.4 The chosen pictures
+### [x] P1.4 The chosen pictures
 
 - Files:
   - `lib/style-samples/`: the chosen files move up beside `editorial.ts`; `candidates/` and the pictures not chosen are deleted
@@ -556,6 +556,8 @@ For the lead to confirm; none changes the scope.
 4. **`DrawingFace` changes** (unique gradient ids). Without it, samples in several themes on one page all show the first theme's gradients.
 5. **Data story:** *In progress* is grey instead of the mockup's accent, because the style's instructions light one value per picture.
 6. **`/lab/samples` stays** after the choice, with the six chosen pictures.
+7. **The choice (2026-12-22).** None of the three pairs for Colours was liked ("too cartoonish"), so P1.2 and P1.3 were drawn as drafts on the canvas and not committed. Round 2 gave: `words-and-tones.ts` and `money-flow.ts` for Colours (one of them shows how words look), `business.ts` (a dashboard) for Business presentation, `explainer.ts` (the tea flask). Kept in reserve, on `/lab/samples` only: `spares/day-rings.ts`, `big-number.ts`, `launch-plan.ts`.
+8. **Words may stand in a drawing** when they lie on a coloured tile (`business.ts`): a test holds the light words to a contrast of 3 on the tile in every theme (`drawingContrast` skips words on a shape).
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->

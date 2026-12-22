@@ -39,10 +39,10 @@ export function BriefStep({ settings, update }: BriefStepProps) {
         <h1 className="sr-only">Brief</h1>
         <GoalSection goal={settings.goal} onChange={(goal) => update((current) => ({ ...current, goal }))} {...toggle('goal')} />
         <LookHeading settings={settings} onReset={resetLook} />
-        <ColoursSection themeId={settings.themeId} onChange={(themeId) => update((current) => ({ ...current, themeId }))} {...toggle('colours')} />
+        <ColoursSection themeId={settings.themeId} font={settings.font} onChange={(themeId) => update((current) => ({ ...current, themeId }))} {...toggle('colours')} />
         <div className="flex flex-wrap gap-3.5">
           <FontSection font={settings.font} onChange={(font) => update((current) => ({ ...current, font }))} {...toggle('font')} />
-          <StyleSection style={settings.style} presets={presets} onChange={(style) => update((current) => ({ ...current, style }))} {...toggle('style')} />
+          <StyleSection style={settings.style} themeId={settings.themeId} font={settings.font} presets={presets} onChange={(style) => update((current) => ({ ...current, style }))} {...toggle('style')} />
           <PaceSection pace={settings.pace} presets={presets} onChange={(pace) => update((current) => ({ ...current, pace }))} {...toggle('pace')} />
         </div>
         <StudioAdvanced settings={settings} update={update} {...toggle('advanced')} />

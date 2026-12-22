@@ -42,8 +42,8 @@ export const DATA_STORY_SAMPLE: SampleSource = {
   title: 'October items done',
   elements: [words('figure', '5/8', 'title'), words('caption', 'October items done', 'caption'), ...BARS.flatMap(barElements)],
   states: {
-    figure: at(110, 210, 720, 560),
-    caption: at(110, 790, 720, 100),
+    figure: at(110, 240, 720, 500),
+    caption: at(110, 750, 720, 100),
     ...Object.fromEntries(BARS.flatMap(barStates)),
   },
 };

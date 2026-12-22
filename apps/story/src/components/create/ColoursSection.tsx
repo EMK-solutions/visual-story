@@ -1,32 +1,24 @@
 'use client';
 
-import { THEME_PRESETS } from '@visual-flow/story-core';
+import { THEME_PRESETS, type FontId } from '@visual-flow/story-core';
 import { THEME_CHOICE_MODEL, type ThemeChoice } from '@/lib/storyboard-doc';
 import { BriefSection } from './BriefSection';
+import { ColourSamples } from './ColourSamples';
 import { ThemePicker } from './ThemePicker';
-import { ThemeSwatch } from './ThemeSwatch';
 import type { SectionToggle } from './use-section-toggle';
 
 export interface ColoursSectionProps extends SectionToggle {
   themeId: ThemeChoice;
+  /** The font the samples are drawn in. */
+  font: FontId;
   onChange: (themeId: ThemeChoice) => void;
 }
 
-const MODEL_LINE = 'The model picks colours that suit the story. You see them with the first key frames.';
-
-export function ColoursSection({ themeId, onChange, ...toggle }: ColoursSectionProps) {
-  const preset = themeId === THEME_CHOICE_MODEL ? null : THEME_PRESETS[themeId];
-  const summary =
-    preset === null ? (
-      <p className="text-[15px] text-slate-700">{MODEL_LINE}</p>
-    ) : (
-      <div className="w-full max-w-80">
-        <ThemeSwatch preset={preset} />
-      </div>
-    );
+export function ColoursSection({ themeId, font, onChange, ...toggle }: ColoursSectionProps) {
+  const value = themeId === THEME_CHOICE_MODEL ? 'chosen by the model' : THEME_PRESETS[themeId].title;
   return (
-    <BriefSection title="Colours" value={preset?.title ?? 'chosen by the model'} level={3} summary={summary} {...toggle}>
-      <ThemePicker value={themeId} onChange={onChange} />
+    <BriefSection title="Colours" value={value} level={3} summary={<ColourSamples themeId={themeId} font={font} layout="row" />} {...toggle}>
+      <ThemePicker value={themeId} font={font} onChange={onChange} />
     </BriefSection>
   );
 }
