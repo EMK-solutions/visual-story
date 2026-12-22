@@ -23,7 +23,7 @@ Plan and decisions: [master plan](./plans/storyboard-studio/master-plan.md). Dec
                                              animated draft
 ```
 
-The steps are named **Brief, Script, Create, Review**. The page still shows the older names (*Brief and look*, *Scenes*, *Create*, *Review*) until the [studio steps plan](./plans/studio-steps/master-plan.md) builds them ([pages to come](#pages-to-come-ss)).
+The steps are named **Brief, Script, Create, Review**. Script and Create get new pages with the [studio steps plan](./plans/studio-steps/master-plan.md) ([pages to come](#pages-to-come-ss)).
 
 ## Words used
 
@@ -108,16 +108,15 @@ Lines and connectors never take part in that one-after-another: a line that come
 
 ## User experience
 
-A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.
+A page `/create`, *Storyboard studio* in the *Make* area of the top bar. One row on top of every step: back to the list, the storyboard's name, the steps (what each holds shows on hover), the save state, and on the right the step's action: *Next: Script*, *Next: Create*, in Review its own controls; in Create the actions are on the page. The page has the height of the window and the row stays in sight; in a small window (under 1024 × 600) the whole page scrolls. Every step saves itself; the author can go to any step from the row. The Script lab stays as the developer's tool.
 
 The page opens on the list of storyboards (newest first) with *New storyboard*. The URL keeps the storyboard and the step (`/create?id=…&step=2`), so a reload returns to the same place. The header shows the save state ("Saving…", "Saved", or "Not saved" with *Retry*). Step 4 opens once a version exists.
 
 ### Pages to come (SS)
 
-Not built yet. The product owner chose option B, revised (2026-12-22): the [studio steps plan](./plans/studio-steps/master-plan.md), with its [mockups](./plans/studio-steps/mockups/). The sections after this one describe the pages as they are today.
+Not built yet, except the top row and Brief. The product owner chose option B, revised (2026-12-22): the [studio steps plan](./plans/studio-steps/master-plan.md), with its [mockups](./plans/studio-steps/mockups/). The sections after this one describe the pages as they are today.
 
-- **All steps** have the top row of Review: back, name, steps, save state, and the step's action on the right (*Next: Script*, *Next: Create*; in Review its own controls). The stepper on the left goes. The page fills the window height; panels scroll, not the page, except in Brief.
-- **Brief** shows the chosen options only. *Goal* has Audience, What it is for, The one takeaway, in that order on the page (the request to the model keeps its order). *Look* has Colours (two sample pictures), then Font, Style and Pace. *Change* opens all options of one section in place, *Done* closes it. The samples are real stills drawn by the player in the chosen colours and font.
+- **Brief** gets two sample pictures in Colours and one per style: real stills drawn by the player in the chosen colours and font.
 - **Script** has the scenes in a list on the left and one scene on the page, "What is said" beside "What the picture shows". Duplicate, delete and move are in the scene's menu; import, copy and examples are behind *Import or copy the script*.
 - **Create** has the scenes in the middle, each with its state, to tick; one action with time and cost on the right; the animated draft under *Other options*. A run makes the ticked scenes new and keeps the other key frames, with their notes and approvals.
 - **Review** marks scenes without key frames and scenes with a changed script, and leads to Create with those scenes ticked. *Apply new look* gives new colours or a new font to a storyboard without a model call.
@@ -127,36 +126,43 @@ How scenes are made one by one: [ADR-014](../../technical-architecture/adr-014-k
 ### Step 1 · Brief
 
 ```
-┌ Storyboard studio ─────────────────────────────────────────────────────────┐
-│ ● 1 Brief and look │ Goal (optional)                                         │
-│ ○ 2 Scenes         │  Audience [Leadership team          ]                   │
-│ ○ 3 Create         │  The one takeaway [Payments first   ]                   │
-│ ○ 4 Review         │  What it is for [Quarterly update   ]                   │
-│                    │ Style   [■ Business] [□ Explainer] [□ Editorial] [□ Data]│
-│                    │         Customise ▸                                      │
-│                    │ Pace    ( Calm | Balanced | Lively )   Advanced ▸        │
-│                    │ Colours [Midnight][Daylight][Slate][Ocean][Forest]...    │
-│                    │ Font    [Inter            ▾]  The quick brown fox        │
-│                    │ Frame   16:9                                             │
-└────────────────────┴─────────────────────────────────────────────────────────┘
+┌ ← Q3 review   [1 Brief]  2 Script  3 Create  4 Review   Saved                 [Next: Script] ┐
+│ ┌ Goal ──────────────────────────────────────────────────────────────────────────── Change ┐ │
+│ │ Audience            What it is for        The one takeaway                               │ │
+│ │ Leadership team     Quarterly update      Payments first                                 │ │
+│ └──────────────────────────────────────────────────────────────────────────────────────────┘ │
+│ Look   Changed for this storyboard   Back to default                                         │
+│ ┌ Colours: Midnight ─────────────────────────────────────────────────────────────── Change ┐ │
+│ │ [the stage with its colours]                                                             │ │
+│ └──────────────────────────────────────────────────────────────────────────────────────────┘ │
+│ ┌ Font: Inter ────── Change ┐ ┌ Style: Editorial ── Change ┐ ┌ Pace: Balanced ──── Change ┐ │
+│ │ Large heading             │ │ Calm and led by type: …     │ │ Chosen scene by scene: …   │ │
+│ └───────────────────────────┘ └─────────────────────────────┘ └────────────────────────────┘ │
+│ Advanced                                                                                     │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-| Field | Control | Text the author can edit? | Default |
-|---|---|---|---|
-| **Goal** (optional) | *Audience*, *The one takeaway*, *What it is for* | yes | empty |
-| **Style** | cards: *Business presentation*, *Explainer* (friendly, drawn objects), *Editorial* (calm, type-led, few shapes), *Data story* (numbers and charts lead) | yes: *Customise* shows the preset's instructions in a text box; an edited one reads "Custom (from Business)"; *Reset* | Business |
-| **Pace** | *Calm*, *Balanced* (chosen per scene by its content), *Lively*, each with one line | yes, under *Advanced* | Balanced |
-| **Colours** | six themes as swatches (stage and the eight tone colours): *Midnight* (today's dark stage), *Daylight*, *Slate*, *Ocean*, *Forest*, *Sunset*; and *Let the model choose* | no | Midnight |
-| **Font** | the project fonts, with a sample line | no | Inter |
-| Frame | 16:9, shown only | no | 16:9 |
-| Model | under *Advanced* | — | GPT-6.2 Sol |
+The page shows what is chosen. *Change* opens all options of one section in place, *Done* or *Esc* closes it; opening a section closes the one that was open. Every choice is saved as it is made, so closing loses nothing.
 
-What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none. *Advanced* holds the pace instructions and the model; switching a style or pace preset that has the author's own text asks first, because the text is dropped.
+| Section | Closed | After *Change* | Text the author can edit? | Default |
+|---|---|---|---|---|
+| **Goal** (optional) | the fields that are filled in: *Audience*, *What it is for*, *The one takeaway*, in this order; none: one line with *Add a goal* | the three fields | yes | empty |
+| **Colours** | the chosen theme as a small stage with its tone colours | six themes: *Midnight*, *Daylight*, *Slate*, *Ocean*, *Forest*, *Sunset*; and *Let the model choose* (closed: "chosen by the model", and no theme is shown) | no | Midnight |
+| **Font** | a sample in the font: heading, text and numbers, small text, bold | seven fonts and the chosen one as cards, each in its own font; *Show all 12 fonts* | no | Inter |
+| **Style** | what the preset means | *Business presentation*, *Explainer*, *Editorial*, *Data story*, each with what it means | yes: *Edit the style instructions* shows the preset's instructions in a text box, with *Reset* | Business presentation |
+| **Pace** | what the preset means | *Calm*, *Balanced* (chosen per scene by its content), *Lively*, each with what it means | yes: *Edit the pace instructions* | Balanced |
+| *Advanced* | the button only | the model; the frame is 16:9, other shapes come later | no | GPT-6.2 Sol |
+
+- **Own instructions**: the heading ends with "(custom)" and the section says "Your own instructions, based on Editorial." in place of the preset's meaning; the chosen card reads "Custom (from Editorial)". Switching to another preset asks first, because the text is dropped.
+- **Default look**: the style, pace, colours and font of a new storyboard. Beside *Look* stands "Your default look", or "Changed for this storyboard" with *Back to default*, which asks first when own instructions would be dropped. Goal and model are not part of the look.
+- The order of the goal fields is for the page only; the request to the model keeps its order (audience, takeaway, what it is for).
+
+What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none.
 
 ### Step 2 · Script
 
 ```
-┌ 2 Scenes and script ───────────────────────── 3 scenes · 214 words · ~1:26 ┐
+┌ 2 Script ──────────────────────────────────── 3 scenes · 214 words · ~1:26 ┐
 │ ┌ Scene 1 ─────────────────────────────────────────── ⋮ duplicate, delete ┐ │
 │ │ Title          [October: planned against done                       ]  │ │
 │ │ What it shows  [A board with three columns: Planned, In progress, Done] │ │
@@ -236,7 +242,7 @@ Notes and approvals (the page's controls: [sections 4 and 5 of the review page](
 | AC-SB-001-2 | The instructions of a style or pace can be edited and reset; an edited one is marked as custom | auto |
 | AC-SB-001-3 | The chosen theme and font are those of every frame and draft made from it | auto |
 | AC-SB-001-4 | A light theme gives dark words on the stage, a dark theme light ones | auto |
-| AC-SB-001-5 | Brief shows the chosen goal, colours, font, style and pace without opening anything; all options of a section show only after *Change* | auto; not built yet (SS P2) |
+| AC-SB-001-5 | Brief shows the chosen goal, colours, font, style and pace without opening anything; all options of a section show only after *Change* | auto |
 | AC-SB-001-6 | The colour samples show all six meaning colours in the chosen theme and font; I find the samples attractive and true to what I get | auto, eye; not built yet (SS P1, P2) |
 | AC-SB-001-7 | New colours or a new font can be given to an existing storyboard without a model call; content, notes and approvals stay | auto; not built yet (SS P6) |
 

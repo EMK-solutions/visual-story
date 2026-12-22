@@ -289,6 +289,46 @@ describe('step 1, colours and font', () => {
   });
 });
 
+describe('step 1, default look', () => {
+  const OWN_BOTH: StoryboardSettings = { ...OWN_STYLE, goal: GOAL, pace: { presetId: 'calm', text: 'Slow' } };
+
+  it('is what a new storyboard has; a goal or a model changes nothing', () => {
+    show({ ...DEFAULT_STORYBOARD_SETTINGS, goal: GOAL, model: { provider: 'anthropic', model: 'claude-b' } });
+    expect(text()).toContain('Your default look');
+    expect(screen.queryByRole('button', { name: 'Back to default' })).toBeNull();
+  });
+
+  it('says when it was changed, and goes back without a question', async () => {
+    const user = userEvent.setup();
+    const confirm = vi.spyOn(window, 'confirm');
+    show();
+    await press(user, 'Change font');
+    await user.click(radio('Lora'));
+    expect(text()).toContain('Changed for this storyboard');
+    expect(text()).not.toContain('Your default look');
+    await press(user, 'Back to default');
+    expect(confirm).not.toHaveBeenCalled();
+    expect(latest).toEqual(DEFAULT_STORYBOARD_SETTINGS);
+    expect(text()).toContain('Your default look');
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Look' }));
+  });
+
+  it('asks before own instructions go: cancel keeps everything, yes drops them', async () => {
+    const user = userEvent.setup();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    show(OWN_BOTH);
+    await press(user, 'Change style');
+    await press(user, 'Back to default');
+    expect(confirm).toHaveBeenLastCalledWith('Your own style and pace instructions will be dropped. Go back to the default look?');
+    expect(latest).toEqual(OWN_BOTH);
+    expect(button('Done with style')).toBeTruthy();
+    await press(user, 'Back to default');
+    expect(latest).toEqual({ ...DEFAULT_STORYBOARD_SETTINGS, goal: GOAL });
+    expect(button('Change style')).toBeTruthy();
+  });
+});
+
 describe('step 1, Advanced', () => {
   it('asks for the models only when it opens, and picks one', async () => {
     const user = userEvent.setup();

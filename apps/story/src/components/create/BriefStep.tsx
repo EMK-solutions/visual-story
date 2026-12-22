@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import type { StoryboardSettings } from '@/lib/storyboard-doc';
+import { withDefaultLook } from './brief-look';
 import type { BriefSectionId } from './BriefSection';
 import { ColoursSection } from './ColoursSection';
 import { FontSection } from './FontSection';
 import { GoalSection } from './GoalSection';
+import { LookHeading } from './LookHeading';
 import { PaceSection } from './PaceSection';
 import { StudioAdvanced } from './StudioAdvanced';
 import { StyleSection } from './StyleSection';
@@ -25,13 +27,18 @@ export function BriefStep({ settings, update }: BriefStepProps) {
   const presets = usePresetTexts();
   const [open, setOpen] = useState<BriefSectionId | null>(null);
   const toggle = (id: BriefSectionId): SectionToggle => ({ isOpen: open === id, onToggle: () => setOpen((current) => (current === id ? null : id)) });
+  // An open text editor would keep showing the dropped text, so the open section closes.
+  const resetLook = () => {
+    update(withDefaultLook);
+    setOpen(null);
+  };
 
   return (
     <div className={STEP_SCROLL}>
       <div className="mx-auto flex w-full max-w-[70rem] flex-col gap-3.5 px-1 pb-7">
         <h1 className="sr-only">Brief</h1>
         <GoalSection goal={settings.goal} onChange={(goal) => update((current) => ({ ...current, goal }))} {...toggle('goal')} />
-        <h2 className="pt-1 text-xl font-bold text-slate-900">Look</h2>
+        <LookHeading settings={settings} onReset={resetLook} />
         <ColoursSection themeId={settings.themeId} onChange={(themeId) => update((current) => ({ ...current, themeId }))} {...toggle('colours')} />
         <div className="flex flex-wrap gap-3.5">
           <FontSection font={settings.font} onChange={(font) => update((current) => ({ ...current, font }))} {...toggle('font')} />

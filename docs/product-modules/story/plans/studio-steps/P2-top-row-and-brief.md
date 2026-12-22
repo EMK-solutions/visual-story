@@ -250,7 +250,7 @@ Starts when P1's `StyleSample` is in the branch with the chosen pictures. P2.4 d
 - Parallel: no
 - Commit: `feat(story): sample pictures in Colours and Style of the Brief (SS P2.3)`
 
-### [ ] P2.4 Default look, documentation, check of the page
+### [x] P2.4 Default look, documentation, check of the page
 
 - Files:
   - `create/brief-look.ts` (create): as in Design
