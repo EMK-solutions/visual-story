@@ -4,6 +4,7 @@ import type { ReviewActions } from './review-actions';
 
 /** The notes and approvals of one shown version, as the board's controls use them. */
 export interface BoardReview {
+  versionId: string;
   /** The version's notes, in stored order. */
   notes: readonly StoryboardNote[];
   /** Why no more notes can be added, in words for the author; null when one can. */
@@ -42,6 +43,7 @@ export function boardReview(actions: ReviewActions, versionId: string): BoardRev
     isApproved: (frameId: string) => isApproved(actions.approvals, versionId, frameId),
   };
   return {
+    versionId,
     ...own,
     noteText: (place) => noteAt(actions.notes, versionId, place)?.text ?? '',
     noteCount: (place) => own.notes.filter((note) => note.scope === place.scope && note.target === targetOf(place) && note.text.trim() !== '').length,

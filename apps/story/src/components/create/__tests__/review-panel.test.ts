@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardApproval, StoryboardNote } from '@/lib/storyboard-doc';
 import { addNote, withNote } from '@/lib/storyboard-notes';
 import { boardReview } from '../board-review';
+import { noteGroups } from '../note-list';
 import { ReviewPanel } from '../ReviewPanel';
 import type { ReviewTab } from '../review-view';
 import { sheetOfVersion, storyboardView, type FrameView, type StoryboardView } from '../storyboard-view';
@@ -54,7 +55,8 @@ function Host({ project = PARCEL, view = PARCEL_VIEW, frameId = 'p2', change, st
   const selection = useSelection({ place: { frameId, sceneId: scene?.sceneId ?? '' }, parts: partsOf(frameId), isStill: status === 'still', openFrame: onOpen, onSelect: () => setTab('notes') });
   const note = useOpenNote(selection, review, view, partsOf);
   if (!scene || !frame) return null;
-  return createElement(ReviewPanel, { project, view, scene, frame: { ...frame, ...change }, review, selection, note, onLeave: () => {}, status, tab, onTab: setTab, onOpen, onPlayMove });
+  const groups = review ? noteGroups(review.notes, 'v1', scene, frame, view, partsOf) : [];
+  return createElement(ReviewPanel, { project, view, scene, frame: { ...frame, ...change }, review, selection, note, groups, onLeave: () => {}, status, tab, onTab: setTab, onOpen, onPlayMove });
 }
 
 beforeEach(() => {

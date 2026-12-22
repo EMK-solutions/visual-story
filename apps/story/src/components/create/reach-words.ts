@@ -10,7 +10,7 @@ import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
 const RANGE_FROM = 3;
 
 /** 'a', 'a and b', 'a, b and c'. */
-function listed(words: readonly string[]): string {
+export function listed(words: readonly string[]): string {
   return words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
 }
 

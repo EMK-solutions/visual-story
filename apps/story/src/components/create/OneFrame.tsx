@@ -1,8 +1,10 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import type { FramePart, FramePartRef, Project } from '@visual-flow/story-core';
 import type { BoardReview } from './board-review';
+import { notePins, type NoteGroup } from './note-list';
+import { NotePins } from './NotePins';
 import { ReviewFrame } from './ReviewFrame';
 import { ReviewPanel } from './ReviewPanel';
 import type { ReviewTab } from './review-view';
@@ -24,6 +26,8 @@ export interface OneFrameProps {
   selection: SelectionState;
   /** The note in the field; null without a review. */
   note: OpenNote | null;
+  /** The notes that reach the frame shown. */
+  groups: readonly NoteGroup[];
   /** Absent: view only. */
   review?: BoardReview;
   playback: ReviewPlayback;
@@ -35,8 +39,9 @@ export interface OneFrameProps {
 }
 
 /** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
-export function OneFrame({ project, view, frames, scene, frame, parts, selection, note, review, playback, isEnlarged, onEnlarge, tab, onTab, onOpen }: OneFrameProps) {
+export function OneFrame({ project, view, frames, scene, frame, parts, selection, note, groups, review, playback, isEnlarged, onEnlarge, tab, onTab, onOpen }: OneFrameProps) {
   const { selection: selected, select } = selection;
+  const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
   const layer = useRef<HTMLDivElement>(null);
   const onLeave = useCallback(() => {
     const part = layer.current?.querySelector<HTMLElement>('[data-part][tabindex="0"]');
@@ -60,7 +65,9 @@ export function OneFrame({ project, view, frames, scene, frame, parts, selection
             selected={selected.target.kind === 'part' ? selected.target.part : null}
             onSelect={onSelect}
             onWriteNote={onWriteNote}
-          />
+          >
+            {note && <NotePins pins={pins} note={note} />}
+          </SelectionLayer>
         )}
       </ReviewFrame>
       <ReviewPanel
@@ -71,6 +78,7 @@ export function OneFrame({ project, view, frames, scene, frame, parts, selection
         review={review}
         selection={selection}
         note={note}
+        groups={groups}
         onLeave={onLeave}
         status={playback.status}
         tab={tab}

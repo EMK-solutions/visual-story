@@ -287,7 +287,7 @@ The *Notes* tab gets one editor instead of the three boxes. Until P3.3 an older 
 - Commit: `feat(story): write notes on a part, with their reach (SR P3.2)`
 - Parallel: no
 
-### [ ] P3.3 The list, the pins and the scene
+### [x] P3.3 The list, the pins and the scene
 
 - Files:
   - `create/note-list.ts` (create), pure:

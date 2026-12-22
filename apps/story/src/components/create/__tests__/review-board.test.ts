@@ -4,7 +4,7 @@ import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FramePartRef, Project } from '@visual-flow/story-core';
 import type { StoryboardNote } from '@/lib/storyboard-doc';
-import { withNote } from '@/lib/storyboard-notes';
+import { addNote, withNote } from '@/lib/storyboard-notes';
 import type { LoadedBoard } from '../loaded-board';
 import { ReviewBoard } from '../ReviewBoard';
 import type { ReviewActions } from '../review-actions';
@@ -37,8 +37,8 @@ const STOPS = reviewStops(PROJECT);
 const [p1, p2, p3] = STOPS;
 const NOTES = withNote([], 'v2', { scope: 'frame', target: 'p2' }, 'Bigger parcel', new Date('2026-12-19T10:00:00.000Z'));
 
-function Harness({ board = BOARD, isViewOnly = false }: { board?: LoadedBoard; isViewOnly?: boolean }) {
-  const [notes] = useState<StoryboardNote[]>(NOTES);
+function Harness({ board = BOARD, isViewOnly = false, initialNotes = NOTES }: { board?: LoadedBoard; isViewOnly?: boolean; initialNotes?: StoryboardNote[] }) {
+  const [notes] = useState<StoryboardNote[]>(initialNotes);
   const [actions] = useState<ReviewActions>(() => ({
     notes,
     approvals: [],
@@ -215,6 +215,56 @@ describe('ReviewBoard', () => {
     expect(title().startsWith('1.2 ')).toBe(true);
     expect(drawn.whole.length).toBeGreaterThan(5);
     expect(drawn.whole.filter(Boolean)).toEqual([]);
+  });
+});
+
+describe('ReviewBoard scenes and notes', () => {
+  const sceneTitle = (name: RegExp) => within(band()).getByRole('button', { name });
+  const ROAD = /^2 On the road/;
+  const sceneField = () => screen.queryByRole('textbox', { name: 'Note on scene 2 · On the road' });
+
+  it('selects a scene on its first frame, also from All and while it plays', () => {
+    fireEvent.click(sceneTitle(ROAD));
+    expect(title().startsWith('2.1 ')).toBe(true);
+    expect(sceneField()).toBeTruthy();
+    expect(sceneTitle(ROAD).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(tile('1.1'));
+    expect(sceneTitle(ROAD).getAttribute('aria-pressed')).toBe('false');
+    click('All');
+    fireEvent.click(sceneTitle(ROAD));
+    expect(screen.queryByRole('region', { name: 'All key frames' })).toBeNull();
+    expect(sceneField()).toBeTruthy();
+    fireEvent.click(tile('1.1'));
+    click('Play');
+    fireEvent.click(sceneTitle(ROAD));
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+    expect(sceneField()).toBeTruthy();
+  });
+
+  it('stays on the frame shown when it is in the scene', () => {
+    fireEvent.click(tile('2.2'));
+    fireEvent.click(sceneTitle(ROAD));
+    expect(title().startsWith('2.2 ')).toBe(true);
+    expect(sceneField()).toBeTruthy();
+  });
+
+  it('shows no pin, list, field or selected scene while it plays', () => {
+    const on = { frameId: 'p1', part: elementRef('warehouse') };
+    const initialNotes = addNote([], { id: 'n-1', versionId: 'v2', reach: { scope: 'story' }, on, text: 'Calmer' }, new Date('2026-12-19T10:00:00.000Z'));
+    cleanup();
+    render(createElement(Harness, { initialNotes }));
+    const shown = () => [
+      screen.queryAllByRole('button', { name: /^Note 1 on / }).length,
+      screen.queryAllByRole('heading', { name: 'Whole story' }).length,
+      screen.queryAllByRole('textbox').length,
+      within(band()).queryAllByRole('button', { name: /^1 In the warehouse/, pressed: true }).length,
+    ];
+    fireEvent.click(sceneTitle(/^1 In the warehouse/));
+    expect(shown()).toEqual([1, 1, 1, 1]);
+    click('Play');
+    expect(shown()).toEqual([0, 0, 0, 0]);
+    click('Pause');
+    expect(shown()).toEqual([1, 1, 1, 1]);
   });
 });
 

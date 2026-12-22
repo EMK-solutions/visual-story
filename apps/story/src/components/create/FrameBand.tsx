@@ -13,9 +13,12 @@ export interface FrameBandProps {
   view: StoryboardView;
   states: BoardStates;
   frameId: string | null;
+  selectedSceneId: string | null;
   layout: ReviewLayout;
   onLayout: (layout: ReviewLayout) => void;
   onOpen: (frameId: string) => void;
+  /** Selects a scene, for a note on it. Absent: view only. */
+  onScene?: (sceneId: string) => void;
 }
 
 const LAYOUTS: readonly { id: ReviewLayout; label: string }[] = [
@@ -102,25 +105,54 @@ function LayoutToggle({ layout, onLayout }: Pick<FrameBandProps, 'layout' | 'onL
   );
 }
 
-interface BandSceneProps extends Pick<FrameBandProps, 'states' | 'frameId' | 'onOpen'> {
+interface BandSceneProps extends Pick<FrameBandProps, 'states' | 'frameId' | 'onOpen' | 'onScene'> {
   project: Project | null;
   scene: SceneView;
   isFolded: boolean;
+  isSelected: boolean;
   onFold: (sceneId: string) => void;
 }
 
-/** One scene of the band: its fold button and title, then its tiles or, folded, one line about them. */
-function BandScene({ project, scene, states, frameId, isFolded, onFold, onOpen }: BandSceneProps) {
+/** The title of a scene, which selects the scene for a note about no part; with the scene's own notes. */
+function SceneTitle({ scene, notes, isSelected, onScene }: Pick<BandSceneProps, 'scene' | 'isSelected' | 'onScene'> & { notes: number }) {
   const title = `${scene.number} ${scene.title}`;
+  if (!onScene) {
+    return (
+      <span title={title} className="min-w-0 truncate">
+        {title}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      title="Write a note on this scene"
+      aria-pressed={isSelected}
+      onClick={() => onScene(scene.sceneId)}
+      className={`flex min-w-0 flex-1 items-center gap-1 rounded px-1 text-left ${isSelected ? 'bg-teal-400 text-slate-950 ring-2 ring-slate-900' : 'hover:bg-slate-100'}`}
+    >
+      <span className="min-w-0 truncate">{title}</span>
+      {notes > 0 && (
+        <>
+          <span aria-hidden className="ml-auto shrink-0 font-normal">
+            {notes} ✎
+          </span>
+          <span className="sr-only">, {notes === 1 ? '1 note' : `${notes} notes`}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
+/** One scene of the band: its fold button and title, then its tiles or, folded, one line about them. */
+function BandScene({ project, scene, states, frameId, isFolded, isSelected, onFold, onOpen, onScene }: BandSceneProps) {
   return (
     <section aria-label={sceneLabel(scene.number, scene.title)} className="w-min min-w-36 shrink-0 space-y-2 review-wide:w-auto review-wide:pb-3">
       <div className="flex items-center gap-1 text-xs font-semibold text-slate-900">
         <button type="button" aria-expanded={!isFolded} aria-label={`${isFolded ? 'Unfold' : 'Fold'} scene ${scene.number}`} onClick={() => onFold(scene.sceneId)} className="shrink-0 rounded px-1 hover:bg-slate-100">
           <span aria-hidden>{isFolded ? '▸' : '▾'}</span>
         </button>
-        <span title={title} className="min-w-0 truncate">
-          {title}
-        </span>
+        <SceneTitle scene={scene} notes={states.sceneNotes.get(scene.sceneId) ?? 0} isSelected={isSelected} onScene={onScene} />
       </div>
       {isFolded ? (
         <p className="px-1 text-xs text-slate-500">{summaryWords(sceneSummary(scene, states))}</p>
@@ -138,7 +170,7 @@ function BandScene({ project, scene, states, frameId, isFolded, onFold, onOpen }
 }
 
 /** The band at the left of step 4: one frame or all, and the scenes with their key frames. */
-export const FrameBand = memo(function FrameBand({ project, view, states, frameId, layout, onLayout, onOpen }: FrameBandProps) {
+export const FrameBand = memo(function FrameBand({ project, view, states, frameId, selectedSceneId, layout, onLayout, onOpen, onScene }: FrameBandProps) {
   const list = useRef<HTMLDivElement>(null);
   const { folded, toggle } = useFoldedScenes(view, frameId, layout);
   // The stills are drawn after the large frame.
@@ -150,7 +182,7 @@ export const FrameBand = memo(function FrameBand({ project, view, states, frameI
       <LayoutToggle layout={layout} onLayout={onLayout} />
       <div ref={list} className="relative flex min-h-0 min-w-0 flex-1 gap-4 overflow-x-auto p-0.5 review-wide:block review-wide:overflow-x-hidden review-wide:overflow-y-auto">
         {view.scenes.map((scene) => (
-          <BandScene key={scene.sceneId} project={stills} scene={scene} states={states} frameId={frameId} isFolded={folded.has(scene.sceneId)} onFold={toggle} onOpen={onOpen} />
+          <BandScene key={scene.sceneId} project={stills} scene={scene} states={states} frameId={frameId} isFolded={folded.has(scene.sceneId)} isSelected={scene.sceneId === selectedSceneId} onFold={toggle} onOpen={onOpen} onScene={onScene} />
         ))}
       </div>
     </nav>

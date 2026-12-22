@@ -4,7 +4,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FrameBand } from '../FrameBand';
+import { FrameBand, type FrameBandProps } from '../FrameBand';
 import type { BoardStates } from '../frame-states';
 import type { ReviewLayout } from '../review-view';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
@@ -20,12 +20,14 @@ const STATES: BoardStates = {
     ['p3', { isApproved: false, notes: 0 }],
     ['p4', { isApproved: false, notes: 0 }],
   ]),
-  sceneNotes: new Map(),
+  sceneNotes: new Map([[VIEW.scenes[0]?.sceneId ?? '', 1]]),
 };
 
 const onOpen = vi.fn();
 const onLayout = vi.fn();
-const band = (frameId: string, layout: ReviewLayout = 'one') => createElement(FrameBand, { project: PROJECT, view: VIEW, states: STATES, frameId, layout, onLayout, onOpen });
+const onScene = vi.fn();
+const band = (frameId: string, layout: ReviewLayout = 'one', over: Partial<FrameBandProps> = {}) =>
+  createElement(FrameBand, { project: PROJECT, view: VIEW, states: STATES, frameId, selectedSceneId: null, layout, onLayout, onOpen, onScene, ...over });
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
@@ -59,7 +61,7 @@ describe('FrameBand', () => {
     await user.click(fold(1));
     expect(fold(1).getAttribute('aria-expanded')).toBe('false');
     expect(fold(1).getAttribute('aria-label')).toBe('Unfold scene 1');
-    expect(screen.getByText('2 frames · 1 approved · 2 notes')).toBeDefined();
+    expect(screen.getByText('2 frames · 1 approved · 3 notes')).toBeDefined();
     expect(tiles()).toHaveLength(2);
     await user.click(fold(2));
     expect(screen.getByText('2 frames')).toBeDefined();
@@ -115,6 +117,27 @@ describe('FrameBand', () => {
     expect(list.scrollLeft).toBe(152);
     rerender(band('p2'));
     expect(list.scrollLeft).toBe(98);
+  });
+
+  it('selects a scene by its title, which the fold button does not', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(band('p1'));
+    const title = button('1 In the warehouse, 1 note');
+    expect(title.getAttribute('aria-pressed')).toBe('false');
+    await user.click(title);
+    expect(onScene).toHaveBeenCalledWith(VIEW.scenes[0]?.sceneId);
+    expect(fold(1).getAttribute('aria-expanded')).toBe('true');
+    await user.click(fold(1));
+    expect(fold(1).getAttribute('aria-expanded')).toBe('false');
+    expect(onScene).toHaveBeenCalledTimes(1);
+    rerender(band('p1', 'one', { selectedSceneId: VIEW.scenes[0]?.sceneId }));
+    expect(title.getAttribute('aria-pressed')).toBe('true');
+    expect(button('2 On the road').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('has a title that is only text without a way to select', () => {
+    render(band('p1', 'one', { onScene: undefined }));
+    expect(screen.getByText('1 In the warehouse').closest('button')).toBeNull();
   });
 
   it('opens a clicked frame and asks for all frames', async () => {

@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AllFrames } from './AllFrames';
-import { boardReview } from './board-review';
+import { boardReview, type BoardReview } from './board-review';
 import { FrameBand } from './FrameBand';
 import { boardStates } from './frame-states';
 import type { LoadedBoard } from './loaded-board';
+import { noteGroups, type NoteGroup } from './note-list';
 import { OneFrame } from './OneFrame';
 import type { ReviewActions } from './review-actions';
 import type { ReviewLayout, ReviewPlace, ReviewTab } from './review-view';
@@ -14,7 +15,7 @@ import { useFrameParts } from './use-frame-parts';
 import { useOpenNote } from './use-open-note';
 import { useReviewKeys } from './use-review-keys';
 import { useReviewPlayback, type ReviewPlayback } from './use-review-playback';
-import { useSelection } from './use-selection';
+import { useSelection, type SelectionState } from './use-selection';
 
 export interface ReviewBoardProps {
   board: LoadedBoard;
@@ -80,6 +81,27 @@ function useBoardSelection(board: LoadedBoard, shown: ShownFrame | undefined, pl
   return { partsOf, parts, selection };
 }
 
+const NO_GROUPS: readonly NoteGroup[] = [];
+
+/** The notes that reach the frame shown; the same list while the time runs. */
+function useNoteGroups(review: BoardReview | undefined, view: StoryboardView, shown: ShownFrame | undefined, partsOf: ReturnType<typeof useFrameParts>): readonly NoteGroup[] {
+  const { scene, frame } = shown ?? {};
+  return useMemo(() => (review && scene && frame ? noteGroups(review.notes, review.versionId, scene, frame, view, partsOf) : NO_GROUPS), [review, view, scene, frame, partsOf]);
+}
+
+/** Selects a scene on the frame shown when that is in it, else on the scene's first frame. */
+function useSceneSelect(view: StoryboardView, shown: ShownFrame | undefined, { selectIn }: SelectionState) {
+  const shownId = shown?.frame.snapshotId;
+  return useCallback(
+    (sceneId: string) => {
+      const frames = view.scenes.find((scene) => scene.sceneId === sceneId)?.frames ?? [];
+      const frame = frames.find(({ snapshotId }) => snapshotId === shownId) ?? frames[0];
+      if (frame) selectIn({ frameId: frame.snapshotId, sceneId }, { kind: 'scene' });
+    },
+    [view, shownId, selectIn],
+  );
+}
+
 /**
  * The page of one storyboard version: the band of frames, then the frame that plays with its panel,
  * or all frames. Mounted anew for another version.
@@ -97,6 +119,8 @@ export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps
   const showNotes = useCallback(() => setTab('notes'), []);
   const { partsOf, parts, selection } = useBoardSelection(board, shown, playback, boardLayout, showNotes);
   const note = useOpenNote(selection, review, view, partsOf);
+  const groups = useNoteGroups(review, view, shown, partsOf);
+  const selectScene = useSceneSelect(view, shown, selection);
   const shownId = shown?.frame.snapshotId ?? null;
   useEffect(() => {
     if (shownId !== null) onPlace?.(version.id, { frameId: shownId, tab });
@@ -104,9 +128,21 @@ export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps
   if (!shown) return null;
   // The band and the panel get single values: `playback` is new on every tick.
   const frameId = shown.frame.snapshotId;
+  // No selection shows while the story plays, nor under *All*.
+  const isSceneShown = selection.selection.target.kind === 'scene' && playback.status === 'still' && layout === 'one';
   return (
     <div className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 review-wide:grid-rows-[minmax(0,1fr)] ${COLUMNS[layout]}`}>
-      <FrameBand project={project} view={view} states={states} frameId={frameId} layout={layout} onLayout={chooseLayout} onOpen={openFrame} />
+      <FrameBand
+        project={project}
+        view={view}
+        states={states}
+        frameId={frameId}
+        selectedSceneId={isSceneShown ? shown.scene.sceneId : null}
+        layout={layout}
+        onLayout={chooseLayout}
+        onOpen={openFrame}
+        onScene={review && selectScene}
+      />
       {layout === 'all' ? (
         <AllFrames project={project} view={view} states={states} frameId={frameId} onOpen={openFrame} />
       ) : (
@@ -119,6 +155,7 @@ export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps
           parts={parts}
           selection={selection}
           note={note}
+          groups={groups}
           review={review}
           playback={playback}
           isEnlarged={isEnlarged}

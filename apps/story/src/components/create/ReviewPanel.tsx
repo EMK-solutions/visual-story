@@ -5,6 +5,7 @@ import type { Project } from '@visual-flow/story-core';
 import { BlocksTab } from './BlocksTab';
 import type { BoardReview } from './board-review';
 import { MotionTab } from './MotionTab';
+import type { NoteGroup } from './note-list';
 import { NotesTab } from './NotesTab';
 import { REVIEW_TABS, type ReviewTab } from './review-view';
 import { ScriptTab } from './ScriptTab';
@@ -23,6 +24,8 @@ export interface ReviewPanelProps {
   selection: SelectionState;
   /** The note in the field; null without a review. */
   note: OpenNote | null;
+  /** The notes that reach the frame shown. */
+  groups: readonly NoteGroup[];
   /** *Esc* in the note field. */
   onLeave: () => void;
   status: ReviewPlayStatus;
@@ -73,11 +76,11 @@ function TabList({ tab, onTab, idOf, panelId }: { tab: ReviewTab; onTab: (tab: R
   );
 }
 
-function TabBody({ project, view, scene, frame, review, selection, note, onLeave, status, tab, onOpen, onPlayMove }: Omit<ReviewPanelProps, 'onTab'>) {
+function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, status, tab, onOpen, onPlayMove }: Omit<ReviewPanelProps, 'onTab'>) {
   const isStill = status === 'still';
   switch (tab) {
     case 'notes':
-      return <NotesTab view={view} scene={scene} frame={frame} review={review} selection={selection} note={note} onLeave={onLeave} isStill={isStill} />;
+      return <NotesTab view={view} scene={scene} frame={frame} review={review} selection={selection} note={note} groups={groups} onLeave={onLeave} isStill={isStill} />;
     case 'script':
       return <ScriptTab frames={view.scenes.flatMap((one) => one.frames)} frame={frame} />;
     case 'motion':

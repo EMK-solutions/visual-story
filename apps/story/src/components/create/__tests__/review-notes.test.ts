@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardApproval, StoryboardNote, StoryboardVersion } from '@/lib/storyboard-doc';
-import { withApproval, withNote } from '@/lib/storyboard-notes';
+import { addNote, withApproval, withNote, type NoteReach } from '@/lib/storyboard-notes';
 import { ReviewStep } from '../ReviewStep';
 import type { CreateRunState } from '../use-create-run';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
@@ -226,6 +226,73 @@ describe('notes on a scene, a building block and the story', () => {
     expect(story.value).toHaveLength(2000);
     expect(held.notes[0]?.text).toHaveLength(2000);
     expect(screen.getByText('The paste was cut at the limit of 2,000 characters: 100 characters were left out.')).toBeTruthy();
+  });
+});
+
+describe('the notes that reach a frame', () => {
+  const PARCEL = { frameId: 'p3', part: { kind: 'element', id: 'parcel' } } as const;
+  const P3 = { scope: 'frame', target: 'p3' } as const;
+  const noted = (list: StoryboardNote[], id: string, reach: NoteReach, on?: typeof PARCEL) => addNote(list, { id, versionId: 'v1', reach, text: `Text of ${id}`, ...(on ? { on } : {}) }, NOW);
+  const items = () => screen.queryAllByRole('button', { name: /Text of / }).map((item) => item.textContent);
+  const item = (id: string) => screen.getByRole('button', { name: new RegExp(`Text of ${id}$`) });
+  const pinNames = () => screen.queryAllByRole('button', { name: /^Notes? \d/ }).map((pin) => pin.getAttribute('aria-label'));
+
+  it('opens a note on its frame and part, with the cursor in its text', async () => {
+    const user = await show({ initialNotes: noted([], 'story', { scope: 'story' }, PARCEL) });
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^1\.1 /);
+    await user.click(item('story'));
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^2\.1 /);
+    expect(screen.getByRole('button', { name: /^The parcel/, pressed: true })).toBeTruthy();
+    expect(noteField().value).toBe('Text of story');
+    expect(document.activeElement).toBe(noteField());
+    expect(item('story').getAttribute('aria-current')).toBe('true');
+  });
+
+  it.each([
+    ['frame', P3],
+    ['scene', { scope: 'scene', target: 'delivery' }],
+    ['story', { scope: 'story' }],
+  ] as const)('shows, changes, moves and deletes an old note on the %s, which keeps its id', async (_, place) => {
+    const old = withNote([], 'v1', place, 'Text of old', NOW);
+    const user = await show({ initialNotes: old });
+    await open(user, '2.1');
+    await user.click(item('old'));
+    await user.type(noteField(), 'er');
+    expect(held.notes).toEqual([{ ...old[0], text: 'Text of older' }]);
+    await applyTo(user, place.scope === 'story' ? 'This scene' : 'Whole story');
+    expect(held.notes).toEqual([expect.objectContaining({ id: old[0]?.id, scope: place.scope === 'story' ? 'scene' : 'story', text: 'Text of older' })]);
+    expect(noteField().value).toBe('Text of older');
+    await user.click(screen.getByRole('button', { name: 'Delete note' }));
+    expect(held.notes).toEqual([]);
+  });
+
+  it('gives a note one number in the list and on its pin, and closes the gap of a deleted one', async () => {
+    const first = noted(noted([], 'one', P3), 'two', P3, PARCEL);
+    const user = await show({ initialNotes: noted(first, 'three', { scope: 'story' }, PARCEL) });
+    await open(user, '2.1');
+    expect(items()).toEqual(['1Frame 2.1Text of one', '2The parcelText of two', '3The parcelText of three']);
+    expect(pinNames()).toEqual(['Notes 2 and 3 on The parcel']);
+    await user.click(item('one'));
+    await user.click(screen.getByRole('button', { name: 'Delete note' }));
+    expect(items()).toEqual(['1The parcelText of two', '2The parcelText of three']);
+    expect(pinNames()).toEqual(['Notes 1 and 2 on The parcel']);
+  });
+
+  it('says how to write one while there is none', async () => {
+    await show();
+    expect(screen.getByText(/^No notes on this frame yet\./)).toBeTruthy();
+  });
+
+  it('refuses a new note at the limit, and still changes the others', async () => {
+    const full = Array.from({ length: 199 }).reduce<StoryboardNote[]>((list, _, index) => noted(list, `n-${index}`, { scope: 'frame', target: 'p4' }), noted([], 'one', P3));
+    const user = await show({ initialNotes: full });
+    await open(user, '1.1');
+    expect(noteField().disabled).toBe(true);
+    expect(screen.getByText(/^Version v1 has 200 notes/)).toBeTruthy();
+    await open(user, '2.1');
+    await user.type(noteField(), '!');
+    expect(held.notes).toHaveLength(200);
+    expect(held.notes[0]?.text).toBe('Text of one!');
   });
 });
 
