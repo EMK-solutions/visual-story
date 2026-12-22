@@ -1,7 +1,7 @@
 import type { RunJoint, RunScene, SceneRun } from './scene-run';
 import { segmentRange } from './scene-run-merge';
 import { KEY_FRAME_LIMITS, type KeyVisual } from './types';
-import { changesAnswerLines, FIXED_LINE, fixedLines, oneLine } from './update';
+import { changesAnswerLines, FIXED_LINE, fixedLines, oneLine, type FixedHintWords } from './update';
 
 /**
  * The request of a run of scenes (SS P5): the user turn after the reduced storyboard (`scene-run.ts`). It names the
@@ -16,8 +16,6 @@ export interface LeftOutScene {
 }
 
 export interface SceneRunRequest {
-  /** From `sceneRunDrift`. */
-  drift: readonly string[];
   leftOut: readonly LeftOutScene[];
   /** Carried-out notes on the whole story, oldest first. */
   storyNotes: readonly string[];
@@ -28,11 +26,10 @@ const LEAD =
 const HOW =
   'The new scenes belong to the same story: the same look, the same kinds of areas, the same things drawn by the same elements. Reuse elements, templates and icons of the storyboard by their ids. New key frames and elements get ids that the JSON above does not have.';
 const REUSE_HOW = 'When you show one again, so that it is in at least two key frames, send it in "keyVisuals" with the same id, name, role and element.';
-const HINT_LINE = 'Its hint goes in "hints".';
-const DRIFT = 'Without the scenes that went, these kept key frames look different. Send them complete, with what keeps them looking the same written in them:';
 const HINTS = 'These kept key frames now come after another key frame. Give each a new hint in "hints", which fits what is seen before it:';
 const NOTES = 'Earlier notes of the author on the whole story. Follow them in the new scenes:';
-const HINTS_EXAMPLE = '"hints": { "<key frame id>": { "moves": ["move"], "text": "…", "keeps": [] } }';
+const HINTS_EXAMPLE = ', "hints": { "<key frame id>": { "moves": ["move"], "text": "…", "keeps": [] } }';
+const BEATS_LINE = '- Each scene to make needs its beats in "scenes", with every one of its segments exactly once.';
 
 /** The scenes to make, by their number in the story. */
 const makeLines = (scenes: readonly RunScene[]): string[] =>
@@ -73,6 +70,16 @@ function jointLine({ held, labels, scenes }: SceneRun, { frameId, before }: RunJ
 /** A heading with its lines; nothing without lines. */
 const listed = (heading: string, lines: readonly string[]): string[] => (lines.length === 0 ? [] : [heading, ...lines]);
 
+/** What is said about the hints of kept key frames: only the joints get a new one. */
+const hintWords = ({ joints }: SceneRun): FixedHintWords =>
+  joints.length > 0
+    ? { frames: 'Their hints stay, but for the key frames listed below.', takesOver: 'Leave its hint out; only the key frames listed below need one, in "hints".' }
+    : { frames: 'Their hints stay.', takesOver: 'Leave its hint out.' };
+
+/** The answer's fields; `hints` only when a kept key frame needs one. */
+const example = ({ joints }: SceneRun): string =>
+  `{ "elements": [ … ], "snapshots": [ … ], "keyVisuals": [ … ], "scenes": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }${joints.length > 0 ? HINTS_EXAMPLE : ''} }`;
+
 /** The user turn after the reduced storyboard. Parts without content are left out. */
 export function sceneRunRequest(run: SceneRun, request: SceneRunRequest): string {
   const parts: string[][] = [
@@ -80,11 +87,10 @@ export function sceneRunRequest(run: SceneRun, request: SceneRunRequest): string
     [leftOutLine(request.leftOut)].filter((line) => line !== ''),
     [HOW],
     visualLines(run),
-    [FIXED_LINE, ...fixedLines(run.fixed, run.labels, HINT_LINE)],
-    listed(DRIFT, request.drift.map((line) => `- ${line}`)),
+    [FIXED_LINE, ...fixedLines(run.fixed, run.labels, hintWords(run))],
     listed(HINTS, run.joints.map((joint) => jointLine(run, joint))),
     listed(NOTES, request.storyNotes.map((note) => `- ${oneLine(note)}`)),
-    changesAnswerLines(HINTS_EXAMPLE),
+    [...changesAnswerLines(example(run)), BEATS_LINE],
   ];
   return parts
     .filter((lines) => lines.length > 0)

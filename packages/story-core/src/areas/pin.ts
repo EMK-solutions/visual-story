@@ -1,9 +1,8 @@
 import type { Element } from '../types';
 import type { Box, Size } from '../verbs/arrange';
 import { idsOf } from './contents';
-import type { AreaTree } from './parse';
 import { readingOrder } from './roles';
-import { isDiagramContents, isFreeContents, type AreaContents } from './types';
+import { isDiagramContents, isFreeContents, type AreaContents, type AreaRole } from './types';
 
 /**
  * The `pin` preset (F9): elements go to a footer, an aside or a corner of the view and stay. A pin to a leaf adds
@@ -54,7 +53,7 @@ export function readPin(value: unknown, where: string, elements: readonly Elemen
 }
 
 /** The leaf, or the corner, of this picture's pin (F9); faults when the target is not a footer, aside or corner. */
-export function pinTarget(tree: AreaTree, pin: PinSpec, where: string): { leaf?: string; corner?: PinCorner; faults: string[] } {
+export function pinTarget(tree: { leaves: ReadonlyArray<{ name: string; role: AreaRole; parent?: string }> }, pin: PinSpec, where: string): { leaf?: string; corner?: PinCorner; faults: string[] } {
   const leaves = readingOrder(tree.leaves);
   if (pin.to === undefined) {
     const leaf = leaves.find((each) => each.role === 'footer') ?? leaves.find((each) => each.role === 'aside');

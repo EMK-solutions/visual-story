@@ -71,6 +71,37 @@ function withHints(run: SceneRun, answer: Json, hints: unknown): MergedUpdate {
   return { answer: { ...answer, snapshots }, faults };
 }
 
+/** An entry with one field as the reduced storyboard has it, or without it. */
+function restored(entry: Json, was: Json, field: string): Json {
+  const rest = Object.fromEntries(Object.entries(entry).filter(([name]) => name !== field));
+  return was[field] === undefined ? rest : { ...rest, [field]: was[field] };
+}
+
+/**
+ * What a run never changes, though no check sees it (`fixedFrameFaults` allows a new title and a new hint): the titles of
+ * kept scenes and key frames, and the hint of every kept frame that comes after the same frame as before.
+ */
+function withKeptWords(run: SceneRun, answer: Json): Json {
+  const joints = new Set(run.joints.map(({ frameId }) => frameId));
+  const restoredList = (field: 'scenes' | 'snapshots', change: (entry: Json, was: Json) => Json): Json => {
+    const kept = new Map(recordsOf(run.answer[field]).map((entry) => [idIn(entry), entry]));
+    return Array.isArray(answer[field])
+      ? { [field]: recordsOf(answer[field]).map((entry) => {
+          const was = kept.get(idIn(entry));
+          return was === undefined ? entry : change(entry, was);
+        }) }
+      : {};
+  };
+  return {
+    ...answer,
+    ...restoredList('scenes', (scene, was) => restored(scene, was, 'title')),
+    ...restoredList('snapshots', (frame, was) => {
+      const titled = restored(frame, was, 'title');
+      return joints.has(idIn(frame)) ? titled : restored(titled, was, 'hint');
+    }),
+  };
+}
+
 /** Scenes to make that are not there, and scenes that are neither kept nor to be made. */
 function sceneFaults(run: SceneRun, answer: Json): string[] {
   const ids = recordsOf(answer.scenes).map(idIn).filter((id) => id !== '');
@@ -101,17 +132,19 @@ export function mergeSceneRun(run: SceneRun, changes: unknown): MergedUpdate {
   if (merged.answer === null) return merged;
   const ordered = inRunOrder(run, merged.answer);
   const hinted = withHints(run, ordered, hints);
-  return { answer: hinted.answer, faults: [...sceneFaults(run, ordered), ...takenFrameFaults(run, rest, ordered), ...hinted.faults, ...merged.faults] };
+  return { answer: hinted.answer === null ? null : withKeptWords(run, hinted.answer), faults: [...sceneFaults(run, ordered), ...takenFrameFaults(run, rest, ordered), ...hinted.faults, ...merged.faults] };
 }
 
 /** The hint of a joint when nothing of its old one holds. */
 const FADE_HINT: KeyFrameHint = { moves: ['fade'], text: 'The picture changes to the next scene.', keeps: [] };
 
-/** What still holds of a joint's old hint after the frame that is before it now, else a fade. */
+/** What still holds of a joint's old hint after the frame that is before it now; a fade when nothing it moves or nothing it keeps is left, as its words then speak of what is gone. */
 function settledHint({ frameId, oldHint }: RunJoint, project: Project, before: Snapshot, after: Snapshot): KeyFrameHint {
   const moves = oldHint?.moves.filter((move) => moveHolds(project, move, before, after)) ?? [];
-  if (oldHint === null || moves.length === 0 || moveCombinationFaults(frameId, moves).length > 0) return { ...FADE_HINT, moves: [...FADE_HINT.moves], keeps: [] };
-  return { moves, text: oldHint.text, keeps: oldHint.keeps.filter((id) => keepsHold(before, after, id)) };
+  const keeps = oldHint?.keeps.filter((id) => keepsHold(before, after, id)) ?? [];
+  const isLost = oldHint !== null && oldHint.keeps.length > 0 && keeps.length === 0;
+  if (oldHint === null || isLost || moves.length === 0 || moveCombinationFaults(frameId, moves).length > 0) return { ...FADE_HINT, moves: [...FADE_HINT.moves], keeps: [] };
+  return { moves, text: oldHint.text, keeps };
 }
 
 /** Hints for joints that still have none, once the merged storyboard is assembled (`project`); the same object when nothing is missing. */

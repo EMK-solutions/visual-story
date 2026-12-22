@@ -149,3 +149,14 @@ export function stayingElements(elements: readonly unknown[], { snapshots, shown
   }
   return elements.filter((element) => staying.has(element));
 }
+
+/** An element without a `focusSnapshotId` that names a frame that goes, its parts too; the same object when none does. */
+export function withKeptFocus(element: unknown, kept: ReadonlySet<string>): unknown {
+  if (!isRecord(element)) return element;
+  const { focusSnapshotId, content } = element;
+  const isLost = typeof focusSnapshotId === 'string' && !kept.has(focusSnapshotId);
+  const own = isLost ? Object.fromEntries(Object.entries(element).filter(([field]) => field !== 'focusSnapshotId')) : element;
+  if (!isRecord(content) || !Array.isArray(content.children)) return own;
+  const children = content.children.map((child: unknown) => withKeptFocus(child, kept));
+  return children.every((child, index) => child === listOf(content.children)[index]) ? own : { ...own, content: { ...content, children } };
+}

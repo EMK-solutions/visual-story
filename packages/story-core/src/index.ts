@@ -384,8 +384,8 @@ export type { EarlierNote, NotAppliedNote, UpdateNote, UpdateNoteScope, UpdateRe
 export { mergeUpdateAnswer } from './key-frames/merge';
 export type { MergedUpdate } from './key-frames/merge';
 // Runs of scenes (SS P5): scenes out of a storyboard, new ones in
-export { newAnswerSceneId, sceneRunDrift, sceneRunOf } from './key-frames/scene-run';
-export type { RunJoint, RunScene, SceneRun } from './key-frames/scene-run';
+export { keptSceneFits, newAnswerSceneId, sceneRunDrift, sceneRunOf } from './key-frames/scene-run';
+export type { KeptSceneFit, RunJoint, RunScene, SceneRun } from './key-frames/scene-run';
 export { mergeSceneRun, settleJoints } from './key-frames/scene-run-merge';
 export { leftOutLine, sceneRunRequest, sceneRunRetryNote } from './key-frames/scene-run-request';
 export type { LeftOutScene, SceneRunRequest } from './key-frames/scene-run-request';

@@ -1,6 +1,7 @@
-import { fixedFrameFaults, type FixedInput, type KeyFramesSide } from './compare';
+import { fixedFrameFaults, frameDifferences, type FixedInput, type KeyFramesSide } from './compare';
 import { inBeatOrder } from './merge';
-import { stayingElements, withTakenOver, type BaseFrame } from './scene-run-elements';
+import { panelsOf, withCarriedPin, withCarriedTypes, type CarriedBase } from './scene-run-carried';
+import { stayingElements, withKeptFocus, withTakenOver, type BaseFrame } from './scene-run-elements';
 import type { KeyFrameHint, KeyVisual } from './types';
 
 /**
@@ -107,7 +108,7 @@ function movedFrames(rows: readonly Row[], scenes: readonly RunScene[]): Moved[]
   });
 }
 
-const withoutHint = (snapshot: Json): Json => Object.fromEntries(Object.entries(snapshot).filter(([field]) => field !== 'hint'));
+const without = (snapshot: Json, dropped: string): Json => Object.fromEntries(Object.entries(snapshot).filter(([field]) => field !== dropped));
 
 /** The base's key frames in story order, as written and as assembled. */
 function baseFrames({ project, sheet }: KeyFramesSide, answer: Json): BaseFrame[] {
@@ -119,14 +120,30 @@ function baseFrames({ project, sheet }: KeyFramesSide, answer: Json): BaseFrame[
   });
 }
 
-/** The kept snapshots: a moved one without its hint, with what it took over written in. */
-function keptSnapshots(side: KeyFramesSide, answer: Json, kept: ReadonlySet<string>, moved: readonly Moved[]): Json[] {
+interface KeptFrames {
+  ids: ReadonlySet<string>;
+  moved: readonly Moved[];
+  /** The elements they show. */
+  shown: ReadonlySet<string>;
+}
+
+/** The kept snapshots: a moved one without its hint, with what it took over written in; none names a parent frame that goes. */
+function keptSnapshots(side: KeyFramesSide, answer: Json, { ids: kept, moved, shown }: KeptFrames): Json[] {
   const frames = baseFrames(side, answer);
+  const base: CarriedBase = { frames, project: side.project, panels: panelsOf(answer) };
+  const isMoved = (index: number): boolean => moved.some(({ frameId }) => frameId === frames[index]?.still.id);
+  const movedIn = (index: number): Json => without(withCarriedTypes(withCarriedPin(withTakenOver(frames, index, side.project), base, index, index), base, index, shown), 'hint');
+  const next = (snapshot: Json, index: number): Json => {
+    if (index === -1) return snapshot;
+    if (isMoved(index)) return movedIn(index);
+    const since = frames.map((_, at) => at).filter((at) => at < index && isMoved(at)).at(-1);
+    return since === undefined ? snapshot : withCarriedPin(snapshot, base, index, since);
+  };
   return recordsOf(answer.snapshots).flatMap((snapshot) => {
     if (typeof snapshot.id !== 'string' || !kept.has(snapshot.id)) return [];
     const index = frames.findIndex((frame) => frame.written === snapshot);
-    const isMoved = index !== -1 && moved.some(({ frameId }) => frameId === snapshot.id);
-    return [isMoved ? withoutHint(withTakenOver(frames, index, side.project)) : snapshot];
+    const frame = next(snapshot, index);
+    return [typeof frame.parentSnapshotId === 'string' && !kept.has(frame.parentSnapshotId) ? without(frame, 'parentSnapshotId') : frame];
   });
 }
 
@@ -146,14 +163,14 @@ function isWhole(side: KeyFramesSide, scenes: readonly RunScene[]): boolean {
 /** The base answer cut to the kept scenes (the rules of the reduction, SS P5 section 4). */
 function reducedAnswer(base: { side: KeyFramesSide; answer: Json }, scenes: readonly Json[], kept: ReadonlySet<string>, moved: readonly Moved[], reuse: readonly KeyVisual[]): Json {
   const { side, answer } = base;
-  const snapshots = keptSnapshots(side, answer, kept, moved);
   const shown = side.project.story.snapshots.filter(({ id }) => kept.has(id)).flatMap(({ states }) => Object.keys(states).filter((id) => states[id].opacity > 0));
+  const snapshots = keptSnapshots(side, answer, { ids: kept, moved, shown: new Set(shown) });
   const lost = new Set(reuse.map(({ id }) => id));
   const keyVisualElements = side.sheet.keyVisuals.map(({ elementId }) => elementId);
   return inBeatOrder({
     ...answer,
     ...(Array.isArray(answer.keyVisuals) ? { keyVisuals: answer.keyVisuals.filter((visual: unknown) => !isRecord(visual) || typeof visual.id !== 'string' || !lost.has(visual.id)) } : {}),
-    ...(Array.isArray(answer.elements) ? { elements: stayingElements(answer.elements, { snapshots, shown, keyVisualElements }) } : {}),
+    ...(Array.isArray(answer.elements) ? { elements: stayingElements(answer.elements, { snapshots, shown, keyVisualElements }).map((element) => withKeptFocus(element, kept)) } : {}),
     snapshots,
     scenes: [...scenes],
   });
@@ -215,4 +232,23 @@ export function newAnswerSceneId(taken: ReadonlySet<string>): string {
  */
 export function sceneRunDrift(run: SceneRun, reduced: KeyFramesSide): string[] {
   return fixedFrameFaults(run.held, reduced, { ...run.fixed, keyVisuals: [] }, { labels: run.labels, fixedBy: 'scenes', isWrittenAlike: () => true });
+}
+
+/** Whether a kept scene can stay exactly as it is in a run. */
+export interface KeptSceneFit {
+  sceneId: string;
+  /** Its key frames that would look different before the model has answered, in story order; none: it can stay. */
+  drifting: string[];
+}
+
+/**
+ * Per kept scene, whether it can stay exactly (`reduced`: as for `sceneRunDrift`). A scene with drifting frames cannot be
+ * kept in this run: nothing the model may do makes them as they were, so the run is refused before it is paid for.
+ */
+export function keptSceneFits(run: SceneRun, reduced: KeyFramesSide): KeptSceneFit[] {
+  const isDrifting = (frameId: string): boolean => frameDifferences(run.held, reduced, frameId).some(({ kind }) => kind !== 'hint' && kind !== 'title');
+  return run.scenes.filter(isKept).map(({ sceneId }) => ({
+    sceneId,
+    drifting: run.held.sheet.rows.filter((row) => row.sceneId === sceneId && isDrifting(row.snapshotId)).map((row) => row.snapshotId),
+  }));
 }

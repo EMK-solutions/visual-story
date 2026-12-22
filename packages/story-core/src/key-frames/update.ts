@@ -211,24 +211,34 @@ export const NUMBERS_LINE =
 /** A header, footer, pin or changed text goes on from frame to frame, so a fixed frame can change though it was not sent. */
 export const TAKES_OVER_LINE =
   '- A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents".';
-/** What an update adds to `TAKES_OVER_LINE`. */
-const HINT_LINE = 'Send it too when its hint no longer fits the key frame before it.';
+
+/** What is said about the hints of fixed key frames. */
+export interface FixedHintWords {
+  /** After the list of the fixed key frames. */
+  frames: string;
+  /** After `TAKES_OVER_LINE`. */
+  takesOver: string;
+}
+const UPDATE_HINTS: FixedHintWords = {
+  frames: 'Their hints may change when the key frame before them changed.',
+  takesOver: 'Send it too when its hint no longer fits the key frame before it.',
+};
 
 /** The heading of the fixed input. */
 export const FIXED_LINE = 'Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.';
 
-/** The fixed input in words. `hintLine`: what the model does about a hint that no longer fits, after `TAKES_OVER_LINE`. */
-export function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>, hintLine: string = HINT_LINE): string[] {
+/** The fixed input in words. */
+export function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>, hints: FixedHintWords = UPDATE_HINTS): string[] {
   const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
   const frameLine =
     frames.length === 0
       ? '- Key frames: none.'
-      : `- Key frames: ${frames.join(', ')}. Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.`;
+      : `- Key frames: ${frames.join(', ')}. Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. ${hints.frames}`;
   const visualLine =
     fixed.keyVisuals.length === 0
       ? '- Key visuals: none.'
       : `- Key visuals: ${fixed.keyVisuals.join(', ')}. Same id, name, role and element, and the element looks the same.`;
-  return [frameLine, ...(frames.length === 0 ? [] : [`${TAKES_OVER_LINE} ${hintLine}`]), visualLine, SHARED_LINE, NUMBERS_LINE];
+  return [frameLine, ...(frames.length === 0 ? [] : [`${TAKES_OVER_LINE} ${hints.takesOver}`]), visualLine, SHARED_LINE, NUMBERS_LINE];
 }
 
 const HOW_TO = [
@@ -250,16 +260,16 @@ const EXAMPLE_LINE =
 /** `HOW_TO`, and what a note on a part or with an example needs, only when there is one. */
 const howTo = ({ notes }: UpdateRequest): string[] => [...HOW_TO, ...(notes.some(isPartNote) ? [PART_LINE] : []), ...(notes.some(isExampleNote) ? [EXAMPLE_LINE] : [])];
 
-/** How an answer of changes is written. `last`: the last field of the example. */
-export const changesAnswerLines = (last: string): string[] => [
+/** How an answer of changes is written. `example`: the JSON object with its fields. */
+export const changesAnswerLines = (example: string): string[] => [
   'Answer with your changes only: one JSON object with the fields of a storyboard, holding just the entries that are new or changed. Everything you leave out stays as it is in the storyboard you are updating. A correction is again all your changes to that storyboard, not only what you corrected, and never the whole JSON, whatever is said above.',
-  `{ "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, ${last} }`,
+  example,
   '- "elements", "snapshots", "keyVisuals" and "scenes" are lists of complete entries: send the whole entry even when one field changes, a panel with all its children, a scene with all its beats.',
   '- "templates", "icons" and "palette" are objects: send only the names that are new or changed, each complete. Send "title" only when it changes.',
   '- "remove" lists the ids to take out, such as elements that no key frame shows any more. Leaving an entry out does not take it out. Leave "remove" out when nothing goes.',
 ];
 const ANSWER_LINES = [
-  ...changesAnswerLines('"notApplied": [{ "note": "N2", "partly": false, "reason": "…" }]'),
+  ...changesAnswerLines('{ "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, "notApplied": [{ "note": "N2", "partly": false, "reason": "…" }] }'),
   '- "notApplied" is [] when every note was carried out.',
 ];
 

@@ -97,6 +97,19 @@ describe('mergeSceneRun', () => {
     expect(idsIn(answer, 'snapshots')).toEqual(['p1', 'p2', 'h1', 'h2', 'p3', 'p4']);
   });
 
+  it('keeps the titles of kept scenes and key frames', () => {
+    const [warehouse] = listIn(RUN.answer, 'scenes');
+    const { answer, faults } = mergeOf({ ...changes, scenes: [NEW_SCENE, { ...warehouse, title: 'Renamed' }], snapshots: [...listIn(changes, 'snapshots'), { ...frameIn(MERGED, 'p2'), title: 'Renamed' }] });
+    expect(faults).toEqual([]);
+    expect(answer).toEqual(MERGED);
+  });
+
+  it('keeps the hint of a kept frame that follows the same frame as before, sent otherwise or without one', () => {
+    const p4 = frameIn(MERGED, 'p4');
+    for (const sent of [without(p4, 'hint'), { ...p4, hint: P3_HINT }]) expect(wholeOf({ ...changes, snapshots: [...listIn(changes, 'snapshots'), sent] })).toEqual(MERGED);
+    expect(wholeOf({ ...changes, hints: { p3: P3_HINT, p4: P3_HINT } })).toEqual(MERGED);
+  });
+
   it('is no answer when the changes are not an object', () => {
     expect(mergeOf([])).toEqual({ answer: null, faults: ['The answer is not one JSON object.'] });
   });
@@ -116,6 +129,11 @@ describe('settleJoints', () => {
     const oldHint = { moves: ['move' as const, 'replace' as const], text: 'On it goes.', keeps: ['parcel', 'house', 'gone'] };
     const run = { ...RUN, joints: [{ frameId: 'p3', before: null, oldHint }] };
     expect(settledHint(run, wholeOf(without(changes, 'hints')), 'p3')).toEqual({ ...oldHint, keeps: ['parcel'] });
+  });
+
+  it('fades when nothing the old hint kept is left', () => {
+    const run = { ...RUN, joints: [{ frameId: 'p3', before: null, oldHint: { moves: ['move' as const], text: 'The house stays.', keeps: ['house', 'gone'] } }] };
+    expect(settledHint(run, wholeOf(without(changes, 'hints')), 'p3')).toMatchObject({ moves: ['fade'], keeps: [] });
   });
 
   it('drops count when nothing counts, and fades when no word is left', () => {

@@ -6,7 +6,7 @@ import { sceneRunOf, type RunScene, type SceneRun } from '../key-frames/scene-ru
 import { leftOutLine, sceneRunRequest, sceneRunRetryNote, type SceneRunRequest } from '../key-frames/scene-run-request';
 
 const { base, run: RUN_SCENES } = KEY_FRAMES_SCENES_FIXTURE;
-const NOTHING: SceneRunRequest = { drift: [], leftOut: [], storyNotes: [] };
+const NOTHING: SceneRunRequest = { leftOut: [], storyNotes: [] };
 
 function runOf(scenes: readonly RunScene[], approved: string[] = []): SceneRun {
   const { project, sheet } = assembleKeyFrames(base.answer, base.segments, 'request');
@@ -25,7 +25,7 @@ describe('sceneRunRequest', () => {
   });
 
   it('is the whole text for the fixture', () => {
-    expect(sceneRunRequest(runOf(RUN_SCENES, ['p1']), { drift: [], leftOut: [{ title: 'Returns', after: 3 }], storyNotes: ['Fewer words.'] })).toMatchInlineSnapshot(`
+    expect(sceneRunRequest(runOf(RUN_SCENES, ['p1']), { leftOut: [{ title: 'Returns', after: 3 }], storyNotes: ['Fewer words.'] })).toMatchInlineSnapshot(`
       "The JSON above is the storyboard so far: the scenes of the script that keep their key frames. The other scenes of the script have none yet. Make key frames for these, and for no others:
       - Scene 2 "At the sorting hall", segments s3 to s4. Its id in "scenes" is "scene-1".
 
@@ -37,8 +37,8 @@ describe('sceneRunRequest', () => {
       At most 12 key visuals in all, so 10 more.
 
       Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.
-      - Key frames: p1 (1.1, approved), p2 (1.2), p3 (3.1), p4 (3.2). Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.
-      - A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents". Its hint goes in "hints".
+      - Key frames: p1 (1.1, approved), p2 (1.2), p3 (3.1), p4 (3.2). Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints stay, but for the key frames listed below.
+      - A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents". Leave its hint out; only the key frames listed below need one, in "hints".
       - Key visuals: warehouse, parcel. Same id, name, role and element, and the element looks the same.
       - Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.
       - Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it and send that element.
@@ -50,10 +50,11 @@ describe('sceneRunRequest', () => {
       - Fewer words.
 
       Answer with your changes only: one JSON object with the fields of a storyboard, holding just the entries that are new or changed. Everything you leave out stays as it is in the storyboard you are updating. A correction is again all your changes to that storyboard, not only what you corrected, and never the whole JSON, whatever is said above.
-      { "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, "hints": { "<key frame id>": { "moves": ["move"], "text": "…", "keeps": [] } } }
+      { "elements": [ … ], "snapshots": [ … ], "keyVisuals": [ … ], "scenes": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, "hints": { "<key frame id>": { "moves": ["move"], "text": "…", "keeps": [] } } }
       - "elements", "snapshots", "keyVisuals" and "scenes" are lists of complete entries: send the whole entry even when one field changes, a panel with all its children, a scene with all its beats.
       - "templates", "icons" and "palette" are objects: send only the names that are new or changed, each complete. Send "title" only when it changes.
-      - "remove" lists the ids to take out, such as elements that no key frame shows any more. Leaving an entry out does not take it out. Leave "remove" out when nothing goes."
+      - "remove" lists the ids to take out, such as elements that no key frame shows any more. Leaving an entry out does not take it out. Leave "remove" out when nothing goes.
+      - Each scene to make needs its beats in "scenes", with every one of its segments exactly once."
     `);
   });
 
@@ -67,17 +68,15 @@ describe('sceneRunRequest', () => {
   it('leaves parts without content out', () => {
     const text = sceneRunRequest(runOf([keep('warehouse', 1), keep('delivery', 3), make('scene-1', 'Last', 5, 5)]), NOTHING);
     expect(text).not.toMatch(/\n{3}/);
-    expect(text).not.toMatch(/The author has more scenes|recurred before|look different\. Send|Give each a new hint|Earlier notes/);
+    expect(text).not.toMatch(/The author has more scenes|recurred before|"hints"|Give each a new hint|Earlier notes/);
     expect(text.split('\n\n')).toHaveLength(5);
   });
 
-  it('gives the key visuals to use again with their role, and the drift', () => {
-    const drift = 'Key frame "p4" (2.2) is fixed (its scene is kept) but changed: x.';
-    const text = sceneRunRequest(runOf([make('scene-1', 'New', 1, 2), keep('delivery', 3)]), { ...NOTHING, drift: [drift] });
+  it('gives the key visuals to use again with their role', () => {
+    const text = sceneRunRequest(runOf([make('scene-1', 'New', 1, 2), keep('delivery', 3)]), NOTHING);
     expect(text).toContain('Key visuals to go on with: "parcel" (The parcel, element "parcel").\n');
     expect(text).toContain('These recurred before and are no longer in "keyVisuals": "warehouse" (name "The warehouse", role "Where every order starts.", element "warehouse"). When you show one again');
     expect(text).toContain('At most 12 key visuals in all, so 11 more.');
-    expect(text).toContain(`written in them:\n- ${drift}\n\n`);
   });
 
   it('allows no more key visuals beside twelve', () => {
@@ -92,6 +91,21 @@ describe('sceneRunRequest', () => {
     expect(text).toContain('- Scene 2 "The "big" hall", segments s3 to s4.');
     expect(text).toContain('"Two lines" (before scene 1).');
     expect(text).toContain('- Calm. Quiet.');
+  });
+
+  it('asks for hints of the joints only, and shows the field only then', () => {
+    const joined = sceneRunRequest(runOf(RUN_SCENES), NOTHING);
+    expect(joined).toContain('Leave its hint out; only the key frames listed below need one, in "hints".');
+    expect(joined).toContain('"hints": { "<key frame id>"');
+    const last = sceneRunRequest(runOf([keep('warehouse', 1), keep('delivery', 3), make('scene-1', 'Last', 5, 5)]), NOTHING);
+    expect(last).toContain('Leave its hint out.\n');
+    expect(last).toContain('"remove": { "snapshots": [], "elements": [], "keyVisuals": [] } }\n');
+  });
+
+  it('shows the scenes and key visuals in the example, and asks for the beats', () => {
+    const text = sceneRunRequest(runOf(RUN_SCENES), NOTHING);
+    expect(text).toContain('{ "elements": [ … ], "snapshots": [ … ], "keyVisuals": [ … ], "scenes": [ … ], "remove"');
+    expect(text).toContain('with every one of its segments exactly once.');
   });
 
   it('never speaks of notApplied', () => {

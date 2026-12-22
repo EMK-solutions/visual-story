@@ -4,7 +4,7 @@ import { KEY_FRAMES_FIXTURES } from '../fixtures/key-frames';
 import type { FreeSegment } from '../free/faults';
 import { assembleKeyFrames } from '../key-frames/assemble';
 import { compareKeyFrames, fixedFrameFaults, type FrameDifference, type KeyFramesSide } from '../key-frames/compare';
-import { newAnswerSceneId, sceneRunDrift, sceneRunOf, type RunScene, type SceneRun } from '../key-frames/scene-run';
+import { keptSceneFits, newAnswerSceneId, sceneRunDrift, sceneRunOf, type RunScene, type SceneRun } from '../key-frames/scene-run';
 
 type Json = Record<string, unknown>;
 
@@ -182,6 +182,116 @@ describe('sceneRunOf: what a joint took over is written in', () => {
   });
 });
 
+const panel = (id: string): Json => ({
+  id,
+  tone: 'primary',
+  content: {
+    kind: 'panel',
+    type: 'card',
+    width: 300,
+    height: 300,
+    children: [
+      { id: `${id}-icon`, box: { x: 100, y: 40, width: 100, height: 100 }, content: { kind: 'icon', icon: 'lucide:truck', shape: 'plain' } },
+      { id: `${id}-name`, box: { x: 20, y: 180, width: 260, height: 60 }, content: { kind: 'text', text: 'Panel', style: 'title', align: 'center' } },
+    ],
+  },
+});
+/** The parcel's elements and panels `a`, `b`, `c`, with one scene of one key frame per entry. */
+function storyOf(frames: Json[]): Json {
+  const snapshots = frames.map((frame, index) => ({ title: `Frame ${index + 1}`, ...(index > 0 ? { hint: { moves: ['move'], text: 'It goes on.', keeps: [] } } : {}), ...frame, id: `f${index + 1}` }));
+  const scenes = snapshots.map(({ id }, index) => ({ id: `c${index + 1}`, title: `C${index + 1}`, beats: [beat(`b${index + 1}`, id, `s${index + 1}`)] }));
+  return { title: 'Panels', keyVisuals: parcel.answer.keyVisuals, elements: [...listIn(parcel.answer, 'elements'), panel('a'), panel('b'), panel('c')], snapshots, scenes };
+}
+const keepAll = (...ids: string[]): RunScene[] => ids.map((id, index) => keep(id, index + 1));
+const inRow = (ids: string[]): Json => ({ arrange: 'row', ids });
+
+describe('sceneRunOf: the types of panels are written in', () => {
+  const ALL = { main: inRow(['a', 'b', 'c']) };
+  const BARS = { a: 'bar', b: 'bar', c: 'bar' };
+  const areas = { template: 'header-main' };
+
+  it('from a scene that goes', () => {
+    const run = runOf(storyOf([{ areas, contents: ALL, types: BARS }, { areas, contents: ALL }]), keepAll('c2'));
+    expect(frameIn(run.answer, 'f2').types).toEqual(BARS);
+    expect(changesOf(run)).toEqual([]);
+    expect(changesOf(run, withFrame(run.answer, 'f2', (frame) => without(frame, 'types')))).not.toEqual([]);
+  });
+
+  it("the panel's own type into a frame that came before them and now comes after", () => {
+    const run = runOf(storyOf([{ areas, contents: ALL }, { areas, contents: ALL, types: { a: 'bar' } }]), keepAll('c2', 'c1'));
+    expect(frameIn(run.answer, 'f1').types).toEqual({ a: 'card' });
+    expect(changesOf(run)).toEqual([]);
+  });
+
+  it('across free pictures and into them, and only for panels the kept frames show', () => {
+    const free = { arrange: { area: { x: 100, y: 200, width: 1700, height: 600 }, layout: 'row', ids: ['a', 'b'] } };
+    const run = runOf(storyOf([{ areas, contents: ALL, types: BARS }, free, { areas, contents: { main: inRow(['a', 'b']) } }]), keepAll('c2', 'c3'));
+    expect(frameIn(run.answer, 'f2').types).toEqual({ a: 'bar', b: 'bar' });
+    expect(changesOf(run)).toEqual([]);
+  });
+});
+
+describe('sceneRunOf: pins and the compact look are written in', () => {
+  const main = { areas: { template: 'header-main' }, contents: { main: inRow(['a', 'b']) } };
+  const ASIDE = { template: ['header header', 'aside main'] };
+  const beside = { contents: { main: { ids: ['parcel'] }, aside: { arrange: 'column', ids: ['a', 'b'] } } };
+
+  it('an agenda that moved from main into an aside', () => {
+    const run = runOf(storyOf([main, { areas: ASIDE, ...beside }]), keepAll('c2'));
+    expect(frameIn(run.answer, 'f2').pin).toEqual({ ids: ['a', 'b'], to: 'aside' });
+    expect(changesOf(run)).toEqual([]);
+    expect(changesOf(run, withFrame(run.answer, 'f2', (frame) => without(frame, 'pin')))).not.toEqual([]);
+  });
+
+  it('a walkthrough into an aside that is taken over', () => {
+    const run = runOf(storyOf([main, { areas: ASIDE, walkthrough: { ids: ['a', 'b'] }, contents: { main: { ids: ['parcel'] } } }, { areas: ASIDE, contents: { main: { ids: ['house'] } } }]), keepAll('c3'));
+    expect(frameIn(run.answer, 'f3')).toMatchObject({ contents: { aside: { arrange: 'column', ids: ['a', 'b'] } }, pin: { ids: ['a', 'b'], to: 'aside' } });
+    expect(changesOf(run)).toEqual([]);
+  });
+
+  it('into a later frame, when only that one shows a panel from before', () => {
+    const run = runOf(storyOf([main, { areas: main.areas, contents: { main: { ids: ['parcel'] } } }, { areas: ASIDE, ...beside }]), keepAll('c2', 'c3'));
+    expect(frameIn(run.answer, 'f2')).not.toHaveProperty('pin');
+    expect(frameIn(run.answer, 'f3').pin).toEqual({ ids: ['a', 'b'], to: 'aside' });
+    expect(changesOf(run)).toEqual([]);
+  });
+
+  it('a panel pinned to a footer, and one pinned to a corner', () => {
+    const FOOTER = { template: ['main', 'footer'] };
+    const footer = runOf(storyOf([{ areas: FOOTER, contents: { main: { ids: ['parcel'] } }, pin: { ids: ['a'], to: 'footer' } }, { areas: FOOTER, contents: { main: { ids: ['house'] } } }]), keepAll('c2'));
+    expect(frameIn(footer.answer, 'f2')).toMatchObject({ contents: { footer: { ids: ['a'] } }, pin: { ids: ['a'], to: 'footer' } });
+    expect(changesOf(footer)).toEqual([]);
+    const small = { areas: { template: ['main'], margin: 200 }, contents: { main: { ids: ['parcel'] } } };
+    const corner = runOf(storyOf([{ ...small, pin: { ids: ['a'], to: 'top-left' } }, { ...small, contents: { main: { ids: ['house'] } } }]), keepAll('c2'));
+    expect(frameIn(corner.answer, 'f2').pin).toEqual({ ids: ['a'], to: 'top-left' });
+    expect(changesOf(corner)).toEqual([]);
+  });
+
+  it('not into a nav: the scene cannot stay exactly', () => {
+    const NAV = { template: ['nav main'] };
+    const run = runOf(storyOf([main, { areas: NAV, contents: { main: { ids: ['parcel'] }, nav: { arrange: 'column', ids: ['a', 'b'] } } }, { areas: main.areas, contents: { main: { ids: ['house'] } } }]), keepAll('c2', 'c3'));
+    expect(frameIn(run.answer, 'f2')).not.toHaveProperty('pin');
+    const reduced = sideOf(run.answer);
+    expect(keptSceneFits(run, reduced)).toEqual([{ sceneId: 'c2', drifting: ['f2'] }, { sceneId: 'c3', drifting: [] }]);
+    expect(sceneRunDrift(run, reduced)).toHaveLength(1);
+  });
+});
+
+describe('sceneRunOf: frames that go are named nowhere', () => {
+  it('drops the parent frame and the focus frame of what stays, and keeps those that stay', () => {
+    const focused = (id: string, frame: string): Json => ({ ...(listIn(parcel.answer, 'elements').find((one) => one.id === id) ?? {}), focusSnapshotId: frame });
+    const elements = listIn(parcel.answer, 'elements').map((one) => (one.id === 'house' ? focused('house', 'p1') : one.id === 'parcel' ? focused('parcel', 'p4') : one));
+    const answer = withFrame(withFrame({ ...parcel.answer, elements }, 'p3', (frame) => ({ ...frame, parentSnapshotId: 'p1' })), 'p4', (frame) => ({ ...frame, parentSnapshotId: 'p3' }));
+    const run = runOf(answer, [keep('delivery', 1)]);
+    expect(frameIn(run.answer, 'p3')).not.toHaveProperty('parentSnapshotId');
+    expect(frameIn(run.answer, 'p4').parentSnapshotId).toBe('p3');
+    const left = listIn(run.answer, 'elements');
+    expect(left.find(({ id }) => id === 'house')).not.toHaveProperty('focusSnapshotId');
+    expect(left.find(({ id }) => id === 'parcel')?.focusSnapshotId).toBe('p4');
+    expect(changesOf(run)).toEqual([]);
+  });
+});
+
 describe('sceneRunOf: elements and key visuals', () => {
   it('drops an element only a removed frame shows, and keeps a former key visual for reuse', () => {
     const run = runOf(parcel.answer, [keep('delivery', 1)]);
@@ -244,6 +354,7 @@ describe('sceneRunDrift', () => {
     expect(drift).toHaveLength(1);
     expect(drift[0]).toMatch(/^Key frame "p4" \(2\.2\) is fixed \(its scene is kept\) but changed: .*"few" looks different though it is written as before.*set "width": /);
     expect(drift[0]).not.toContain('notApplied');
+    expect(keptSceneFits(run, sideOf(run.answer))).toEqual([{ sceneId: 'delivery', drifting: ['p4'] }]);
   });
 });
 
