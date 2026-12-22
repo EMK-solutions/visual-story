@@ -98,7 +98,7 @@ The order of the goal fields changes on the page only, not in the request to the
 
 ### P0 — Decisions
 
-- Status: todo · Detail: ready · Review: verify-only · Implementer: sonnet
+- Status: done · Detail: ready · Review: verify-only · Implementer: sonnet
 
 Steps:
 - P0.1 This plan and its mockups committed. ADR-014 "Key frames scene by scene" (design 8 to 16, the alternatives), its line in `architecture-decisions.md`, a pointer in ADR-010 and ADR-013.
@@ -182,7 +182,11 @@ Steps:
 
 Steps:
 - P7.1 Trial on copies of stored storyboards: (a) create 1 of 3 scenes, then the other two; (b) add a scene between two approved ones; (c) change the words of one scene and make it again; (d) carry out a note while another scene is changed.
-- P7.2 Report in `test-plans/`, ADR-014 *Accepted*, criteria, statuses, roadmap, Feature map. **PR 2.**
+- P7.2 Texts that this plan makes wrong, corrected (found in P0):
+  - `storyboard-studio.md`: AC-SB-003-1 speaks of every scene *of the version*; new versions from *Create* carry notes and approvals of kept scenes; an update works after a script change; "approved work is locked" holds for updates and kept scenes, a ticked scene is made again after a warning; AC-SB-001-3 holds from the next run or *Apply new look*.
+  - `storyboard-review.md`: section 6 (updates after a script change); the notes on the page width and the header (these two already in P4.2).
+  - ADR-013: "Creates are unchanged" holds for the create of a whole storyboard.
+- P7.3 Report in `test-plans/`, ADR-014 *Accepted*, criteria, statuses, roadmap, Feature map. **PR 2.**
 
 **The trial passes** when all runs are kept, no kept frame changed, the order is the script's, and the product owner finds that new scenes look like the same story. If it fails, the wording is adjusted once within the budget; after that I stop and ask.
 
@@ -211,3 +215,4 @@ None that block the start.
 <!-- one line per phase event -->
 - 2026-12-22: plan written from the agreed mockups; proposed.
 - 2026-12-22: approved by the product owner with *Apply new look* added; merge automatically; trial up to USD 1.50. P0 started.
+- 2026-12-22: P0 done (714fafcc, 5973a960), checked by the lead; the places where older documents now contradict the plan are listed in P7.2. P1 to P4 being planned.
