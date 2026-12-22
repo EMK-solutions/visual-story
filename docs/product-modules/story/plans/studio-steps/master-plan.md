@@ -171,7 +171,7 @@ Steps:
 
 ### P6 — Scene by scene, pages
 
-- Status: todo · Detail: needed · Review: opus · Implementer: opus
+- Status: in progress · Phase file: [P6-scene-pages.md](./P6-scene-pages.md) · Detail: ready · Review: opus · Implementer: opus
 
 Steps:
 - P6.0 `onKept` in `StudioWorkspace` adds `withNotesOf` (else the next autosave deletes the copied notes); `sceneStates` replaces the matching in `createSceneRows`.
