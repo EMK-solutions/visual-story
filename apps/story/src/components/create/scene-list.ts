@@ -2,6 +2,36 @@ import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
 
 /** Pure changes of the scene list: every function returns a new array and never mutates its input. */
 
+export type ScenesUpdate = (change: (scenes: StoryboardScene[]) => StoryboardScene[]) => void;
+
+/** Said of a scene without words, in the list and on its page. */
+export const NO_WORDS = 'No words yet';
+
+/** The scene's title, or 'Scene n' while it has none. `position` from 0. */
+export const sceneLabel = (scene: StoryboardScene, position: number): string => (scene.title.trim() === '' ? `Scene ${position + 1}` : scene.title);
+
+/** The place of the open scene: that of `sceneId`, 0 when it is null or gone, -1 without scenes. */
+export function openIndex(scenes: readonly StoryboardScene[], sceneId: string | null): number {
+  if (scenes.length === 0) return -1;
+  return Math.max(0, scenes.findIndex((scene) => scene.id === sceneId));
+}
+
+export interface PressedKey {
+  key: string;
+  altKey: boolean;
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  nativeEvent: { isComposing: boolean };
+}
+
+/** Alt+↑ moves a scene up (-1), Alt+↓ down (1); null: another key, another modifier with it, or a word being composed. */
+export function sceneMoveOf(event: PressedKey): -1 | 1 | null {
+  if (!event.altKey || event.shiftKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return null;
+  if (event.key === 'ArrowUp') return -1;
+  return event.key === 'ArrowDown' ? 1 : null;
+}
+
 export function canAddScene(scenes: readonly StoryboardScene[]): boolean {
   return scenes.length < SCENE_LIMITS.scenes;
 }
@@ -14,8 +44,7 @@ export function addScene(scenes: readonly StoryboardScene[], id: string): Storyb
 export function duplicateScene(scenes: readonly StoryboardScene[], index: number, id: string): StoryboardScene[] {
   const source = scenes[index];
   if (!source) return [...scenes];
-  const base = source.title.trim() === '' ? `Scene ${index + 1}` : source.title;
-  const copy: StoryboardScene = { ...source, id, title: `${base} (copy)`.slice(0, SCENE_LIMITS.title) };
+  const copy: StoryboardScene = { ...source, id, title: `${sceneLabel(source, index)} (copy)`.slice(0, SCENE_LIMITS.title) };
   return [...scenes.slice(0, index + 1), copy, ...scenes.slice(index + 1)];
 }
 
@@ -40,12 +69,12 @@ export function updateScene(scenes: readonly StoryboardScene[], id: string, patc
 
 const SECONDS_PER_MINUTE = 60;
 
-/** '~0 s', '~38 s' (under 60, rounded), '~1:26' (m:ss). */
+/** '0 s', '38 s' (under 60, rounded), '1:26' (m:ss). */
 export function formatDuration(seconds: number): string {
   const rounded = Math.round(seconds);
-  if (rounded < SECONDS_PER_MINUTE) return `~${rounded} s`;
+  if (rounded < SECONDS_PER_MINUTE) return `${rounded} s`;
   const minutes = Math.floor(rounded / SECONDS_PER_MINUTE);
-  return `~${minutes}:${String(rounded % SECONDS_PER_MINUTE).padStart(2, '0')}`;
+  return `${minutes}:${String(rounded % SECONDS_PER_MINUTE).padStart(2, '0')}`;
 }
 
 export interface FittedScenes {

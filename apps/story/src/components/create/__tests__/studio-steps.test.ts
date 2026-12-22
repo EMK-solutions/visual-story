@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
 import { DOC_ID, storedDoc } from './fake-api';
-import { STUDIO_STEPS, isStepOpen, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
+import { STUDIO_STEPS, isStepOpen, lookNames, nextStep, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
 
 const ID = DOC_ID;
 const scene = (speech: string) => ({ id: 'scene-1', title: '', shows: '', speech });
@@ -45,6 +45,21 @@ describe('studioUrl', () => {
   });
 });
 
+describe('lookNames', () => {
+  it('names the presets and the font', () => {
+    expect(lookNames(DEFAULT_STORYBOARD_SETTINGS)).toEqual(['Business presentation', 'Balanced', 'Midnight', 'Inter']);
+  });
+
+  it('marks an own style and pace', () => {
+    const settings = { ...DEFAULT_STORYBOARD_SETTINGS, style: { presetId: 'business' as const, text: 'Mine' }, pace: { presetId: 'by-content' as const, text: 'Slow' } };
+    expect(lookNames(settings).slice(0, 2)).toEqual(['Business presentation (custom)', 'Balanced (custom)']);
+  });
+
+  it('says that the model chooses the colours', () => {
+    expect(lookNames({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'model' })[2]).toBe("Model's colours");
+  });
+});
+
 describe('stepMeta', () => {
   it('names style, pace and colours of step 1', () => {
     expect(stepMeta(1, doc())).toBe('Business presentation · Balanced · Midnight');
@@ -65,10 +80,10 @@ describe('stepMeta', () => {
     expect(stepMeta(2, doc(undefined, [scene('One two three'), scene('Four five six seven')]))).toBe('2 scenes · 7 words');
   });
 
-  it('asks for words before step 3 and names its two actions after', () => {
+  it('asks for words before step 3 and names its action after', () => {
     expect(stepMeta(3, doc())).toBe('Add words first');
     expect(stepMeta(3, doc(undefined, [scene('  ')]))).toBe('Add words first');
-    expect(stepMeta(3, doc(undefined, [scene('Words')]))).toBe('Storyboard or animated draft');
+    expect(stepMeta(3, doc(undefined, [scene('Words')]))).toBe('Key frames for your scenes');
   });
 
   it('names the current version in step 4', () => {
@@ -92,10 +107,15 @@ describe('isStepOpen', () => {
 
 describe('STUDIO_STEPS', () => {
   it('names the four steps', () => {
-    expect(STUDIO_STEPS.map((info) => info.title)).toEqual(['Brief and look', 'Scenes and script', 'Create', 'Review']);
+    expect(STUDIO_STEPS.map((info) => info.title)).toEqual(['Brief', 'Script', 'Create', 'Review']);
   });
+});
 
-  it('has a short name for each step', () => {
-    expect(STUDIO_STEPS.map((info) => info.short)).toEqual(['Brief', 'Scenes', 'Create', 'Review']);
+describe('nextStep', () => {
+  it('leads on from steps 1 and 2; steps 3 and 4 have their action elsewhere', () => {
+    expect(nextStep(1)).toEqual({ label: 'Next: Script', to: 2 });
+    expect(nextStep(2)).toEqual({ label: 'Next: Create', to: 3 });
+    expect(nextStep(3)).toBeNull();
+    expect(nextStep(4)).toBeNull();
   });
 });

@@ -97,6 +97,12 @@ export function storyboardTotals(scenes: readonly StoryboardScene[]): { scenes: 
   return { scenes: scenes.length, words, seconds, isOverVoiceLimit: words > MAX_SCRIPT_WORDS };
 }
 
+/** What `storyboardPlan` would say about this scene's lines; [] for a scene without words (the page says *No words yet*). `position` from 0, for a blank title. */
+export function sceneProblems(scene: StoryboardScene, position: number): string[] {
+  if (scene.speech.trim() === '') return [];
+  return storyboardPlan([{ ...scene, title: oneLine(scene.title) || `Scene ${position + 1}` }]).problems;
+}
+
 /** What a route needs: the plan of the script text, its problems plus one per speech line that would be read as a scene line. */
 export function storyboardPlan(scenes: readonly StoryboardScene[]): ScenePlan {
   const plan = scenePlan(scenesToScript(scenes), (spoken) => splitSegments(spoken).map(({ text }) => text));

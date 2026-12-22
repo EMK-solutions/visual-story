@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scenesFromScript } from '@/lib/storyboard-scenes';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
-import { addScene, canAddScene, duplicateScene, fitScenes, formatDuration, moveScene, removeScene, updateScene } from '../scene-list';
+import { addScene, canAddScene, duplicateScene, fitScenes, formatDuration, moveScene, openIndex, removeScene, sceneLabel, sceneMoveOf, updateScene, type PressedKey } from '../scene-list';
 
 const scene = (id: string, title = '', speech = ''): StoryboardScene => ({ id, title, shows: '', speech });
 const three = () => [scene('scene-a', 'One'), scene('scene-b', 'Two'), scene('scene-c', 'Three')];
@@ -58,10 +58,32 @@ describe('scene list changes', () => {
   });
 
   it('formats durations', () => {
-    expect(formatDuration(0)).toBe('~0 s');
-    expect(formatDuration(37.6)).toBe('~38 s');
-    expect(formatDuration(86)).toBe('~1:26');
-    expect(formatDuration(600)).toBe('~10:00');
+    expect(formatDuration(0)).toBe('0 s');
+    expect(formatDuration(37.6)).toBe('38 s');
+    expect(formatDuration(86)).toBe('1:26');
+    expect(formatDuration(600)).toBe('10:00');
+  });
+});
+
+describe('the open scene', () => {
+  it('is the chosen one, else the first; -1 without scenes', () => {
+    expect(openIndex(three(), 'scene-c')).toBe(2);
+    expect(openIndex(three(), 'scene-gone')).toBe(0);
+    expect(openIndex(three(), null)).toBe(0);
+    expect(openIndex([], 'scene-a')).toBe(-1);
+  });
+
+  it('is called by its number while it has no title', () => {
+    expect(sceneLabel(scene('scene-a', '  '), 2)).toBe('Scene 3');
+    expect(sceneLabel(scene('scene-a', 'One'), 2)).toBe('One');
+  });
+
+  it('moves with Alt and an arrow only', () => {
+    const press = (key: string, more: Partial<PressedKey> = {}) => sceneMoveOf({ key, altKey: true, shiftKey: false, ctrlKey: false, metaKey: false, nativeEvent: { isComposing: false }, ...more });
+    expect(press('ArrowUp')).toBe(-1);
+    expect(press('ArrowDown')).toBe(1);
+    expect(press('a')).toBeNull();
+    for (const more of [{ altKey: false }, { shiftKey: true }, { ctrlKey: true }, { metaKey: true }, { nativeEvent: { isComposing: true } }]) expect(press('ArrowDown', more)).toBeNull();
   });
 });
 

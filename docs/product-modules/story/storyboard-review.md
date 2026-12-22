@@ -25,7 +25,7 @@ The page before this one showed everything at once, with the details first. Meas
 ## The page
 
 ```
-┌ ← Hiring steps   1 Brief  2 Scenes  3 Create  4 Review     Version 3 of 3 ▾  Compare  [Update storyboard · 3 notes] ┐
+┌ ← Hiring steps   1 Brief  2 Script  3 Create  4 Review     Version 3 of 3 ▾  Compare  [Update storyboard · 3 notes] ┐
 ├──────────────┬────────────────────────────────────────────────────────────┬──────────────────────────────────────────┤
 │ One frame|All│ 1.2 Write the role brief                       [⤢ Enlarge] │ Notes   Script   Motion   Blocks         │
 │ ▾ 1 Five steps ┌──────────────────────────────────────────────────────┐   │ Note on: Scene 1 › Frame 1.2 › Card      │
@@ -39,7 +39,7 @@ The page before this one showed everything at once, with the details first. Meas
 └──────────────┴────────────────────────────────────────────────────────────┴──────────────────────────────────────────┘
 ```
 
-The page uses the full width of the window. Only on large screens is the width limited. Steps 1 to 3 keep their width.
+The page uses the full width of the window. Only on large screens is the width limited. The other steps have the same page and top row; their content is narrower.
 
 ## How it works for the author
 

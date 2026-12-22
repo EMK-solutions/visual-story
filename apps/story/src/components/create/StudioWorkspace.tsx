@@ -4,17 +4,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { type StoryboardDoc, type StoryboardScene, type StoryboardSettings } from '@/lib/storyboard-doc';
 import { removeNote, withApproval, withApprovalsOf, withNote, writeNote } from '@/lib/storyboard-notes';
 import { BriefStep } from './BriefStep';
+import { keptStoryboard } from './create-scenes';
 import { CreateStep } from './CreateStep';
 import { ReviewStep } from './ReviewStep';
 import type { ReviewActions } from './review-actions';
 import { ScenesStep } from './ScenesStep';
-import { StepNav } from './StepNav';
 import { StudioHead } from './StudioHead';
+import { StudioStepPage } from './StudioStepPage';
 import { restoreStoryboardVersion } from './studio-api';
-import { NARROW_PAGE, type StudioStep } from './studio-steps';
+import type { StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
 import { useCreateRun, type CreateRun } from './use-create-run';
 import { useEstimates } from './use-estimates';
+import { useScriptPlace } from './use-script-place';
 import { useUpdateTabs } from './use-update-tabs';
 
 export interface StudioWorkspaceProps {
@@ -58,7 +60,7 @@ function carryApprovals(doc: StoryboardDoc, server: StoryboardDoc, versionId: st
   change((edit) => ({ ...edit, approvals: withApprovalsOf(edit.approvals, server.approvals, versionId) }));
 }
 
-/** A loaded storyboard: header, stepper and the current step; step 4 with a version has the full width and one top bar. Create run, estimates and the viewed version live here, so they survive step changes. */
+/** A loaded storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version and the open scene live here, so they survive step changes. */
 export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWorkspaceProps) {
   const { save, change, retry, flush, adopt, hasUnsaved } = state;
   const [viewedVersionId, setViewedVersionId] = useState<string | null>(null);
@@ -66,6 +68,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
   const stepRef = useRef(step);
   stepRef.current = step;
   const updateTabs = useUpdateTabs();
+  const script = useScriptPlace();
 
   const go = useCallback(
     (next: StudioStep) => {
@@ -109,11 +112,11 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
   const shownVersionId = viewedVersionId ?? doc.currentVersionId ?? doc.versions.at(-1)?.id ?? null;
   const outcome = run.state.kind === 'done' ? run.state.outcome : null;
 
-  const headProps = { doc, step, save, onRetry: retry, onRename: rename, onClose: () => void close(), onStep: go };
+  const head = <StudioHead doc={doc} step={step} save={save} onRetry={retry} onRename={rename} onClose={() => void close()} onStep={go} />;
 
-  if (step === 4 && shownVersionId !== null) {
-    return (
-      <main className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
+  return (
+    <main className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">
+      {step === 4 && shownVersionId !== null ? (
         <ReviewStep
           storyboardId={doc.id}
           versions={doc.versions}
@@ -124,20 +127,21 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
           onHideOutcome={run.clear}
           actions={actions}
           updateTabs={updateTabs}
-          head={<StudioHead {...headProps} isCompact />}
+          head={head}
         />
-      </main>
-    );
-  }
-  return (
-    <div className={`${NARROW_PAGE} space-y-4`}>
-      <StudioHead {...headProps} />
-      <main className="space-y-4">
-        {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
-        {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} />}
-        {step === 3 && <CreateStep estimates={estimates} run={run} />}
-        {step !== 4 && <StepNav step={step} canReview={!hasNoVersions} onStep={go} />}
-      </main>
-    </div>
+      ) : (
+        <StudioStepPage step={step} head={head} onStep={go}>
+          {(goTo) => (
+            <>
+              {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
+              {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} place={script} />}
+              {step === 3 && (
+                <CreateStep storyboardId={doc.id} settings={doc.settings} scenes={doc.scenes} version={keptStoryboard(doc.versions, shownVersionId)} onScript={() => goTo(2)} estimates={estimates} run={run} />
+              )}
+            </>
+          )}
+        </StudioStepPage>
+      )}
+    </main>
   );
 }
