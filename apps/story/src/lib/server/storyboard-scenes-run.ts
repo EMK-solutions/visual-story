@@ -1,13 +1,15 @@
 import {
   assembleKeyFrames,
+  NO_KEY_VISUAL,
   keptSceneFits,
   newAnswerSceneId,
   parseAnswer,
   sceneRunOf,
   sceneRunRequest,
+  settleJoints,
   type ChatMessage,
-  type KeyFramesSheet,
   type KeyFramesSide,
+  type FreeSegment,
   type RunScene,
   type SceneRun,
   type SceneRunRequest,
@@ -15,7 +17,7 @@ import {
 import type { PromptRecord } from '@/lib/generation-input';
 import type { NewVersion, StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { approvalsOf, storyNotesOf } from '@/lib/storyboard-notes';
-import { hasOwnPalette, lookOfVersion, themeFor } from '@/lib/version-look';
+import { lookOfVersion, themeFor } from '@/lib/version-look';
 import { sceneStats } from '@/lib/storyboard-scenes';
 import { fitsSegments, versionKeptSchema, type VersionKept, type VersionScene } from '@/lib/version-record';
 import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
@@ -40,7 +42,7 @@ export interface ScenesPlan {
   scenes: VersionScene[];
   sceneRun: SceneRun;
   request: SceneRunRequest;
-  /** Faults the kept key frames have already. */
+  /** Faults the kept key frames have already, all of them, as the checks of the new story word them. */
   baseFaults: readonly string[];
 }
 
@@ -70,17 +72,21 @@ interface StoryScene {
   isKept: boolean;
 }
 
+/** A title made for a scene without one. */
+const NUMBERED = /^Scene \d+$/;
+
 /** The new story in the order of the document: a ticked scene from the script, another with the words and texts it was made from. */
 function newStory(doc: StoryboardDoc, words: WordsToMake, { version, made }: ReadBase): StoryScene[] {
   const { segments } = version.input.script;
   const { bySceneId } = matchScenes(doc.scenes, made, segments);
   const taken = new Set(made.map(({ answerSceneId }) => answerSceneId));
+  const titles = titledScenes(doc.scenes).map((scene) => scene.title);
   const story: StoryScene[] = [];
   const add = (scene: Omit<VersionScene, 'first' | 'last'>, spoken: string[], isKept: boolean): void => {
     const first = (story.at(-1)?.scene.last ?? 0) + 1;
     story.push({ scene: { ...scene, first, last: first + spoken.length - 1 }, words: spoken, isKept });
   };
-  for (const { id } of doc.scenes) {
+  for (const [index, { id, title }] of doc.scenes.entries()) {
     const note = words.scenes[words.sceneIds.indexOf(id)];
     const old = bySceneId.get(id);
     if (note !== undefined) {
@@ -88,7 +94,8 @@ function newStory(doc: StoryboardDoc, words: WordsToMake, { version, made }: Rea
       taken.add(answerSceneId);
       add({ sceneId: id, title: note.title, shows: note.description, answerSceneId }, words.segments.slice(note.first - 1, note.last), false);
     } else if (old !== undefined) {
-      add({ sceneId: id, title: old.title, shows: old.shows, answerSceneId: old.answerSceneId }, segments.slice(old.first - 1, old.last), true);
+      // Without a title it is numbered anew, or two scenes could be "Scene 2"; one made with a title keeps it.
+      add({ sceneId: id, title: title.trim() === '' && NUMBERED.test(old.title) ? (titles[index] ?? old.title) : old.title, shows: old.shows, answerSceneId: old.answerSceneId }, segments.slice(old.first - 1, old.last), true);
     }
   }
   return story;
@@ -99,7 +106,7 @@ const runSceneOf = ({ scene, isKept }: StoryScene): RunScene =>
 
 /** The settings' run for this story, in the theme that leaves the kept key frames their colours. */
 function runOfStory(doc: StoryboardDoc, settings: RunSettings, { version, side }: ReadBase, story: readonly StoryScene[]): StoryboardRun {
-  const theme = themeFor(doc.settings, lookOfVersion(version, side.project), hasOwnPalette(side.answerText));
+  const theme = themeFor(doc.settings, lookOfVersion(version, side.project));
   const { theme: _theme, ...guide } = settings.guide;
   return {
     mode: 'key-frames',
@@ -114,10 +121,13 @@ function runOfStory(doc: StoryboardDoc, settings: RunSettings, { version, side }
 /** What a run took over, by the ids of the answer. */
 export const keptOf = ({ scenes, fixed }: SceneRun): VersionKept => ({ scenes: scenes.flatMap((scene) => (scene.kind === 'keep' ? [scene.sceneId] : [])), frames: [...fixed.frames] });
 
+/** The segments of the kept scenes, with their ids in the new story. */
+const keptSegments = (run: StoryboardRun, story: readonly StoryScene[]): FreeSegment[] =>
+  segmentsOf(run).filter((_segment, index) => story.some(({ scene, isKept }) => isKept && scene.first <= index + 1 && index + 1 <= scene.last));
+
 /** The kept scenes only, assembled; null when they do not stand without the others. */
 function reducedSide(run: StoryboardRun, sceneRun: SceneRun, story: readonly StoryScene[]): KeyFramesSide | null {
-  const kept = segmentsOf(run).filter((_segment, index) => story.some(({ scene, isKept }) => isKept && scene.first <= index + 1 && index + 1 <= scene.last));
-  const { project, sheet } = assembleKeyFrames(sceneRun.answer, kept, STORY_ID, { font: run.font });
+  const { project, sheet } = assembleKeyFrames(sceneRun.answer, keptSegments(run, story), STORY_ID, { font: run.font });
   return project === null || sheet === null ? null : { project, sheet };
 }
 
@@ -154,39 +164,55 @@ function driftError(doc: StoryboardDoc, scenes: readonly VersionScene[], driftin
   return [why, ...waysOut(found)].join(' ');
 }
 
-/** The base's own faults under the settings of the run; null when it does not read with its scenes. */
-function faultsOfBase(run: StoryboardRun, { version, side, made }: ReadBase): string[] | null {
-  const scenes = made.map(({ title, shows, first, last }) => ({ title, description: shows, first, last }));
-  const { project, faults } = checkKeyFramesValue(parseAnswer(side.answerText), segmentsOf(version.input.script), STORY_ID, { scenes, isKnownIcon, font: run.font, theme: run.theme });
-  return project === null ? null : faults;
+/**
+ * The storyboard without the former key visuals nothing names any more: they are sent along for the model to show again,
+ * and one it did not is in no key frame.
+ */
+export function withoutUnusedVisuals({ reuse }: SceneRun, answer: Record<string, unknown>): Record<string, unknown> {
+  const { elements } = answer;
+  if (!Array.isArray(elements)) return answer;
+  const idOf = (element: unknown): unknown => (typeof element === 'object' && element !== null && 'id' in element ? element.id : undefined);
+  const isUnused = (element: unknown): boolean => {
+    const id = idOf(element);
+    if (!reuse.some(({ elementId }) => elementId === id)) return false;
+    return !JSON.stringify({ ...answer, elements: elements.filter((other) => idOf(other) !== id) }).includes(JSON.stringify(id));
+  };
+  const used = elements.filter((element) => !isUnused(element));
+  return used.length === elements.length ? answer : { ...answer, elements: used };
 }
 
-/** The base's faults that may still be there after the run: none of a key frame that goes, as a new one may have its name. */
-function lastingFaults(faults: readonly string[], sheet: KeyFramesSheet, kept: readonly string[]): string[] {
-  const namesOf = (isKept: boolean): string[] => sheet.rows.filter((row) => kept.includes(row.snapshotId) === isKept).flatMap((row) => [row.snapshotId, row.title]);
-  const staying = namesOf(true);
-  const gone = namesOf(false).filter((name) => !staying.includes(name));
-  return faults.filter((fault) => !gone.some((name) => fault.includes(`icture "${name}"`) || fault.startsWith(`Key frame "${name}"`)));
+/**
+ * The faults of the kept scenes alone, in the new story and under the settings of the run; null when they do not read
+ * with their scenes. What the model can put right is none of them: the hints of joints (settled here, as code does it
+ * for a model that gives none) and a storyboard left without key visuals.
+ */
+function faultsOfKept(run: StoryboardRun, sceneRun: SceneRun, reduced: KeyFramesSide, story: readonly StoryScene[]): string[] | null {
+  const scenes = run.scenes.filter((_scene, index) => story[index]?.isKept);
+  const settled = settleJoints(sceneRun, withoutUnusedVisuals(sceneRun, sceneRun.answer), reduced.project);
+  const { project, faults } = checkKeyFramesValue(settled, keptSegments(run, story), STORY_ID, { scenes, isKnownIcon, font: run.font, theme: run.theme, isUncapped: true });
+  return project === null ? null : faults.filter((fault) => fault !== NO_KEY_VISUAL);
 }
 
-/** The plan of a run that keeps scenes, or why they cannot be kept. */
-function keepingPlan(doc: StoryboardDoc, settings: RunSettings, base: ReadBase, story: readonly StoryScene[]): ScenesPlanResult {
+/** The plan of a run that keeps scenes, or why they cannot stay as they are; null when they cannot be read. */
+function keepingPlan(doc: StoryboardDoc, settings: RunSettings, base: ReadBase, story: readonly StoryScene[]): ScenesPlanResult | null {
   const { version, side } = base;
   const run = runOfStory(doc, settings, base, story);
   const approved = approvalsOf(doc.approvals, version.id).map(({ frameId }) => frameId);
   const sceneRun = sceneRunOf({ side, answer: parseAnswer(side.answerText) }, story.map(runSceneOf), approved);
   const scenes = story.map(({ scene }) => scene);
   const kept = keptOf(sceneRun);
-  const faults = faultsOfBase(run, base);
   // What the version will say of itself is known now: it must be fit to keep before anything is paid.
   const isWhole = kept.scenes.every((id) => side.sheet.rows.some((row) => row.sceneId === id));
-  if (faults === null || !isWhole || !fitsSegments(scenes, run.segments.length) || !versionKeptSchema.safeParse(kept).success) return unreadable(version.id);
-  const drift = driftError(doc, scenes, driftingScenes(sceneRun, reducedSide(run, sceneRun, story)));
+  if (!isWhole || !fitsSegments(scenes, run.segments.length) || !versionKeptSchema.safeParse(kept).success) return null;
+  const reduced = reducedSide(run, sceneRun, story);
+  const drift = driftError(doc, scenes, driftingScenes(sceneRun, reduced));
   if (drift !== null) return refuse(400, drift);
+  const baseFaults = reduced === null ? null : faultsOfKept(run, sceneRun, reduced, story);
+  if (baseFaults === null) return null;
   const inRun = new Set(scenes.map(({ sceneId }) => sceneId));
   const leftOut = leftOutOf(titledScenes(doc.scenes), ({ id }) => inRun.has(id));
   const request: SceneRunRequest = { leftOut, storyNotes: storyNotesOf(doc.versions, version.id) };
-  return { ok: true, kind: 'scenes', plan: { run, basedOn: version.id, scenes, sceneRun, request, baseFaults: lastingFaults(faults, side.sheet, kept.frames) } };
+  return { ok: true, kind: 'scenes', plan: { run, basedOn: version.id, scenes, sceneRun, request, baseFaults } };
 }
 
 /** The first run, or one that keeps nothing: an ordinary storyboard of the ticked scenes. */
@@ -211,14 +237,18 @@ export function planScenes(doc: StoryboardDoc, settings: RunSettings, sceneIds: 
   if (base === null) return refuse(404, 'No such version.');
   const { version } = base;
   if (version.mode === 'animated') return refuse(400, `Only a storyboard can be updated; version ${basedOn} is an animated draft.`);
+  if (doc.scenes.every(({ id }) => sceneIds.includes(id))) return createRun(doc, settings, sceneIds);
+  // Only scenes without words are left: they stay when they can be read, and never keep the others from being made.
+  const isAllWords = doc.scenes.every((scene) => sceneIds.includes(scene.id) || sceneStats(scene).segments.length === 0);
+  const cannotRead = (): ScenesPlanResult => (isAllWords ? createRun(doc, settings, sceneIds) : unreadable(basedOn));
   const side = baseSide({ segments: version.input.script.segments, font: settings.font }, base.answer);
   const scenes = side === null ? null : scenesOfVersion(version, side.project);
-  if (side === null || scenes === null) return unreadable(basedOn);
+  if (side === null || scenes === null) return cannotRead();
   const read: ReadBase = { version, side, made: scenes };
   const story = newStory(doc, made.words, read);
   if (!story.some(({ isKept }) => isKept)) return createRun(doc, settings, sceneIds);
   const tooLarge = storySizeError(story.at(-1)?.scene.last ?? 0, story.length);
-  return tooLarge === null ? keepingPlan(doc, settings, read, story) : refuse(400, tooLarge);
+  return tooLarge === null ? (keepingPlan(doc, settings, read, story) ?? cannotRead()) : refuse(400, tooLarge);
 }
 
 /** The user turn after the kept storyboard. */

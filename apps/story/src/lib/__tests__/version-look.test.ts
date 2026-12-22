@@ -67,12 +67,11 @@ describe('themeFor', () => {
   const drawn = (theme: 'ocean' | null) => ({ theme, font: 'inter' as const });
 
   it('is the preset the author chose, whatever the storyboard has', () => {
-    expect(themeFor({ themeId: 'forest' }, drawn('ocean'), true)).toBe('forest');
+    expect(themeFor({ themeId: 'forest' }, drawn('ocean'))).toBe('forest');
   });
 
-  it("is for the model's choice the palette there is, else the theme it was drawn in, else none", () => {
-    expect(themeFor({ themeId: 'model' }, drawn('ocean'), true)).toBeNull();
-    expect(themeFor({ themeId: 'model' }, drawn('ocean'), false)).toBe('ocean');
-    expect(themeFor({ themeId: 'model' }, drawn(null), false)).toBeNull();
+  it("is for the model's choice the theme it was drawn in, else none", () => {
+    expect(themeFor({ themeId: 'model' }, drawn('ocean'))).toBe('ocean');
+    expect(themeFor({ themeId: 'model' }, drawn(null))).toBeNull();
   });
 });

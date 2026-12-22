@@ -1,9 +1,9 @@
-import { fixedFrameFaults, mergeSceneRun, parseAnswer, settleJoints, withThemePreset, writtenAlike, type KeyFramesSide } from '@visual-flow/story-core';
+import { capFaults, fixedFrameFaults, mergeSceneRun, parseAnswer, settleJoints, withThemePreset, writtenAlike, type KeyFramesSide } from '@visual-flow/story-core';
 import type { Checked } from './agent-rounds';
 import { isKnownIcon } from './icons';
 import { checkKeyFramesValue, type KeyFramesCheck } from './key-frames-story';
 import type { StoryboardResult } from './storyboard-run';
-import type { ScenesPlan } from './storyboard-scenes-run';
+import { withoutUnusedVisuals, type ScenesPlan } from './storyboard-scenes-run';
 import { segmentsOf, STORY_ID } from './storyboard-update';
 
 /** One answer of a run of scenes (`storyboard-scenes-run.ts`): merged into the kept scenes, checked as a whole storyboard, and nothing built when a kept key frame changed. */
@@ -22,10 +22,16 @@ interface Whole {
 
 /** The merged storyboard checked, once more when code gave a kept key frame the hint the model left out. */
 function checkWhole({ run, sceneRun }: ScenesPlan, merged: Record<string, unknown>): Whole {
-  const check = (answer: Record<string, unknown>): KeyFramesCheck => checkKeyFramesValue(answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme });
+  const check = (answer: Record<string, unknown>): KeyFramesCheck => checkKeyFramesValue(answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, isUncapped: true });
   const first = check(merged);
   const settled = first.project === null ? merged : settleJoints(sceneRun, merged, first.project);
   return { answer: settled, check: settled === merged ? first : check(settled) };
+}
+
+/** A storyboard drawn in a preset has no colours of its own: they would show when the author gives the choice back to the model. */
+function withoutPalette(answer: Record<string, unknown>): Record<string, unknown> {
+  const { palette: _palette, ...rest } = answer;
+  return rest;
 }
 
 /** Whether the project has exactly the scenes the version will name, in their order. */
@@ -43,8 +49,9 @@ export function checkScenesAnswer(plan: ScenesPlan, answer: string): Checked<Sce
   if (parsed === null) return { value: null, faults: ['The answer is not valid JSON.'] };
   const merged = mergeSceneRun(sceneRun, parsed);
   if (merged.answer === null) return { value: null, faults: merged.faults };
-  const { answer: whole, check } = checkWhole(plan, merged.answer);
-  const faults = [...merged.faults, ...check.faults.filter((fault) => !baseFaults.includes(fault))];
+  const used = withoutUnusedVisuals(sceneRun, merged.answer);
+  const { answer: whole, check } = checkWhole(plan, run.theme === null ? used : withoutPalette(used));
+  const faults = [...merged.faults, ...capFaults(check.faults.filter((fault) => !baseFaults.includes(fault)))];
   if (check.project === null || check.sheet === null) return { value: null, faults };
   const after: KeyFramesSide = { project: check.project, sheet: check.sheet };
   const options = { palette: run.theme === null, labels: sceneRun.labels, fixedBy: 'scenes', isWrittenAlike: writtenAlike(sceneRun.answer, whole) } as const;

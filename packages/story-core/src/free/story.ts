@@ -2,7 +2,7 @@ import { withThemePreset, type ThemePresetId } from '../theme-presets';
 import { DEFAULT_FONT_ID, isFontId, withFont, type FontId } from '../fonts';
 import { estimateMeasurer, type Measuring, type TextMeasurer } from '../measure';
 import { answerShapeFaults, assembleFreeProject, type FreeSceneAssembly } from './assemble';
-import { freeFaults, type FaultScope, type FreeSegment } from './faults';
+import { allFreeFaults, freeFaults, type FaultScope, type FreeSegment } from './faults';
 import { compactPanels, expandFreeScene } from './helpers';
 import { panelRooms } from './design-faults';
 
@@ -22,6 +22,8 @@ export interface FreeStoryOptions {
   theme?: ThemePresetId | null;
   /** Which checks run (`freeFaults`); omitted: `story`, every check. */
   faults?: FaultScope;
+  /** Give every fault found, not the first ones only: to compare two lists. Cap what is sent to a model (`capFaults`). */
+  isUncapped?: boolean;
   /**
    * Whether every panel must name its `type` (TM P8.7); omitted: true (spec v3). The storyboard studio's answers
    * (`key-frames/assemble.ts`) pass false: a missing type is then `generic`, as in mixed mode.
@@ -134,5 +136,6 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   if (!assembled.ok) return { project: null, faults: assembled.faults };
   const project = font === undefined ? assembled.project : withFont(assembled.project, font);
   const seen = withThemePreset(project, options.theme ?? null);
-  return { project, faults: freeFaults(seen, segments, new Set(choreographed), compactPanels(compact), measuring.measurer, options.faults, new Set(panels), panelRooms(room)) };
+  const faultsOf = options.isUncapped === true ? allFreeFaults : freeFaults;
+  return { project, faults: faultsOf(seen, segments, new Set(choreographed), compactPanels(compact), measuring.measurer, options.faults, new Set(panels), panelRooms(room)) };
 }

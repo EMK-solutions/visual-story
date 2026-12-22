@@ -78,28 +78,35 @@ function restored(entry: Json, was: Json, field: string): Json {
 }
 
 /**
- * What a run never changes, though no check sees it (`fixedFrameFaults` allows a new title and a new hint): the titles of
- * kept scenes and key frames, and the hint of every kept frame that comes after the same frame as before.
+ * Kept scenes and fixed key visuals as they were, whatever is sent for them: a scene sent again may have more beats or
+ * another order, which no check of the key frames sees. Then the sent key frames that no beat shows go.
+ */
+function withKeptEntries(run: SceneRun, answer: Json): Json {
+  const restoredList = (field: 'scenes' | 'keyVisuals', isFixed: (id: string) => boolean): Json => {
+    const was = new Map(recordsOf(run.answer[field]).map((entry) => [idIn(entry), entry]));
+    return Array.isArray(answer[field]) ? { [field]: recordsOf(answer[field]).map((entry) => (isFixed(idIn(entry)) ? (was.get(idIn(entry)) ?? entry) : entry)) } : {};
+  };
+  const keptScenes = new Set(run.scenes.flatMap((scene) => (scene.kind === 'keep' ? [scene.sceneId] : [])));
+  const next: Json = { ...answer, ...restoredList('scenes', (id) => keptScenes.has(id)), ...restoredList('keyVisuals', (id) => run.fixed.keyVisuals.includes(id)) };
+  const needed = new Set([...shownBeats(next).map((beat) => beat.snapshotId), ...recordsOf(run.answer.snapshots).map(idIn)]);
+  return Array.isArray(next.snapshots) ? { ...next, snapshots: recordsOf(next.snapshots).filter((frame) => needed.has(idIn(frame))) } : next;
+}
+
+/**
+ * What a run never changes in a kept key frame, though no check sees it (`fixedFrameFaults` allows a new title and a new
+ * hint): its title, and its hint when it comes after the same frame as before.
  */
 function withKeptWords(run: SceneRun, answer: Json): Json {
+  if (!Array.isArray(answer.snapshots)) return answer;
   const joints = new Set(run.joints.map(({ frameId }) => frameId));
-  const restoredList = (field: 'scenes' | 'snapshots', change: (entry: Json, was: Json) => Json): Json => {
-    const kept = new Map(recordsOf(run.answer[field]).map((entry) => [idIn(entry), entry]));
-    return Array.isArray(answer[field])
-      ? { [field]: recordsOf(answer[field]).map((entry) => {
-          const was = kept.get(idIn(entry));
-          return was === undefined ? entry : change(entry, was);
-        }) }
-      : {};
-  };
-  return {
-    ...answer,
-    ...restoredList('scenes', (scene, was) => restored(scene, was, 'title')),
-    ...restoredList('snapshots', (frame, was) => {
-      const titled = restored(frame, was, 'title');
-      return joints.has(idIn(frame)) ? titled : restored(titled, was, 'hint');
-    }),
-  };
+  const kept = new Map(recordsOf(run.answer.snapshots).map((entry) => [idIn(entry), entry]));
+  const snapshots = recordsOf(answer.snapshots).map((frame) => {
+    const was = kept.get(idIn(frame));
+    if (was === undefined) return frame;
+    const titled = restored(frame, was, 'title');
+    return joints.has(idIn(frame)) ? titled : restored(titled, was, 'hint');
+  });
+  return { ...answer, snapshots };
 }
 
 /** Scenes to make that are not there, and scenes that are neither kept nor to be made. */
@@ -130,7 +137,7 @@ export function mergeSceneRun(run: SceneRun, changes: unknown): MergedUpdate {
   const rest = 'scenes' in sent ? { ...sent, scenes: withFreeBeatIds(run, sent.scenes) } : sent;
   const merged = mergeUpdateAnswer(run.answer, rest);
   if (merged.answer === null) return merged;
-  const ordered = inRunOrder(run, merged.answer);
+  const ordered = inRunOrder(run, withKeptEntries(run, merged.answer));
   const hinted = withHints(run, ordered, hints);
   return { answer: hinted.answer === null ? null : withKeptWords(run, hinted.answer), faults: [...sceneFaults(run, ordered), ...takenFrameFaults(run, rest, ordered), ...hinted.faults, ...merged.faults] };
 }

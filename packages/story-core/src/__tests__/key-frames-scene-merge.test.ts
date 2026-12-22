@@ -104,6 +104,26 @@ describe('mergeSceneRun', () => {
     expect(answer).toEqual(MERGED);
   });
 
+  it('keeps a kept scene as it was when it is sent with another beat, and drops the key frame of that beat', () => {
+    const [warehouse] = listIn(RUN.answer, 'scenes');
+    const extra = { ...frameIn(MERGED, 'p2'), id: 'extra', title: 'One more' };
+    const sent = { ...warehouse, beats: [...listIn(warehouse, 'beats'), { id: 'b9', snapshotId: 'extra', speechSegmentId: 's3' }] };
+    expect(mergeOf({ ...changes, scenes: [sent, NEW_SCENE], snapshots: [...listIn(changes, 'snapshots'), extra] })).toEqual({ answer: MERGED, faults: [] });
+  });
+
+  it('keeps the order of the beats of a kept scene, and of its key frames', () => {
+    const [, delivery] = listIn(RUN.answer, 'scenes');
+    const [first, second] = listIn(delivery, 'beats');
+    const beats = [{ ...second, speechSegmentId: first.speechSegmentId }, { ...first, speechSegmentId: second.speechSegmentId }];
+    expect(mergeOf({ ...changes, scenes: [NEW_SCENE, { ...delivery, beats }] })).toEqual({ answer: MERGED, faults: [] });
+  });
+
+  it('keeps the entry of a fixed key visual that is sent in other words', () => {
+    const [parcel] = listIn(RUN.answer, 'keyVisuals');
+    expect(RUN.fixed.keyVisuals).toContain(parcel.id);
+    expect(mergeOf({ ...changes, keyVisuals: [{ ...parcel, name: 'A small box', role: 'It goes along.' }] })).toEqual({ answer: MERGED, faults: [] });
+  });
+
   it('keeps the hint of a kept frame that follows the same frame as before, sent otherwise or without one', () => {
     const p4 = frameIn(MERGED, 'p4');
     for (const sent of [without(p4, 'hint'), { ...p4, hint: P3_HINT }]) expect(wholeOf({ ...changes, snapshots: [...listIn(changes, 'snapshots'), sent] })).toEqual(MERGED);

@@ -103,7 +103,7 @@ describe('what a run of scenes refuses', () => {
     ['a version that is not there', {}, ['scene-h'], 'v9', null, 404, 'No such version.'],
     ['an animated draft', {}, ['scene-h'], 'v1', { ...BASE, version: versionOf({ mode: 'animated' }) }, 400, 'Only a storyboard can be updated; version v1 is an animated draft.'],
     ['an answer that does not read', {}, ['scene-h'], 'v1', { ...BASE, answer: 'Sorry.' }, 400, UNREADABLE],
-    ['a base without an answer, also when nothing of it is kept', {}, ALL, 'v1', { ...BASE, answer: null }, 400, UNREADABLE],
+    ['a base without an answer', {}, ['scene-h'], 'v1', { ...BASE, answer: null }, 400, UNREADABLE],
     ['scenes that are not in the answer', {}, ['scene-h'], 'v1', { ...BASE, version: versionOf({ scenes: renamed }) }, 400, UNREADABLE],
   ])('refuses %s', (_, over, sceneIds, basedOn, base, status, error) => {
     const planned = resultOf(docOf(over), sceneIds, basedOn, base);
@@ -202,6 +202,21 @@ describe('what is made, kept and left out', () => {
   it('is an ordinary run when nothing is kept', () => {
     const run = createOf(docOf(), ['scene-a', 'scene-b'], 'v1');
     expect(run).toMatchObject({ mode: 'key-frames', theme: 'daylight', leftOut: [{ title: 'At the sorting hall', after: 1 }], sceneIds: ['scene-a', 'scene-b'] });
+  });
+
+  it('is an ordinary run also on a base that does not read, when every scene with words is ticked', () => {
+    const broken = { ...BASE, answer: null };
+    expect(resultOf(docOf(), ALL, 'v1', broken)).toMatchObject({ ok: true, kind: 'create' });
+    const silent = docOf({ scenes: [WAREHOUSE, HALL, { ...ROAD, speech: '' }] });
+    expect(resultOf(silent, ['scene-a', 'scene-h'], 'v1', broken)).toMatchObject({ ok: true, kind: 'create' });
+    expect(resultOf(silent, ['scene-a', 'scene-h'], 'v1')).toMatchObject({ ok: true, kind: 'scenes' });
+  });
+
+  it('numbers a kept scene without a title by its new place', () => {
+    const version = versionOf({ scenes: versionOf().scenes?.map((scene, index) => (index === 1 ? { ...scene, title: 'Scene 2' } : scene)) });
+    const plan = planOf(docOf({ scenes: [WAREHOUSE, { ...HALL, title: '' }, { ...ROAD, title: '' }] }), ['scene-h'], { version, answer: PARCEL });
+    expect(plan.scenes.map(({ title }) => title)).toEqual(['In the warehouse', 'Scene 2', 'Scene 3']);
+    expect(plan.run.scenes.map(({ title }) => title)).toEqual(['In the warehouse', 'Scene 2', 'Scene 3']);
   });
 
   it('works on an old base that does not name its scenes', () => {
@@ -316,6 +331,53 @@ describe('checkScenesAnswer', () => {
       expect(versionFrom(plan, value as ScenesResult, ['A fault of the last answer.']).input.run?.faults).toBe(2);
     });
 
+    it('are known by their segments in the new story, not in the base', () => {
+      const scenes = entries(parcel.answer.scenes).map((scene) => {
+        const [first, last] = entries(scene.beats);
+        return scene.id === 'delivery' ? { ...scene, beats: [first, { ...last, speechSegmentId: 's5' }] } : scene;
+      });
+      const version = versionOf({
+        input: { ...versionOf().input, script: { segments: [...TEXTS.slice(0, 3), 'Nobody shows this.', TEXTS[3] as string] } },
+        scenes: versionOf().scenes?.map((scene) => (scene.first === 3 ? { ...scene, last: 5 } : scene)),
+      });
+      const plan = planOf(docOf({ versions: [version] }), ['scene-h'], { version, answer: JSON.stringify({ ...parcel.answer, scenes }) });
+      expect(plan.baseFaults).toEqual([expect.stringMatching(/no beat speaks: s6/)]);
+      const { value, faults } = checkScenesAnswer(plan, CHANGES);
+      expect(faults).toEqual([]);
+      expect(value?.keptFaults).toEqual(plan.baseFaults);
+    });
+
+    it('of an element that went do not hide the same fault of the model', () => {
+      const gone = { ...BASE, answer: JSON.stringify({ ...parcel.answer, elements: withEntry(parcel.answer.elements, 'warehouse', icon('no-such-icon')) }) };
+      const doc = docOf({ scenes: [{ ...WAREHOUSE, speech: 'Other words now.' }, ROAD] });
+      const plan = planOf(doc, ['scene-a'], gone);
+      expect(plan.baseFaults).toEqual([]);
+      const made = {
+        elements: [{ id: 'warehouse', tone: 'primary', ...icon('no-such-icon') }],
+        snapshots: [{ id: 'n1', title: 'The warehouse', areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { arrange: 'row', ids: ['parcel', 'warehouse'] } } }],
+        scenes: [{ id: 'scene-1', title: 'In the warehouse', beats: [{ id: 'n1', snapshotId: 'n1', speechSegmentId: 's1' }] }],
+        hints: { p3: { moves: ['move'], text: 'On it goes.', keeps: ['parcel'] } },
+      };
+      const { value, faults } = checkScenesAnswer(plan, JSON.stringify(made));
+      expect(faults).toEqual([expect.stringContaining('Element "warehouse": "lucide:no-such-icon"')]);
+      expect(value?.keptFaults).toEqual([]);
+    });
+
+    /** Lines of one fault list sent to a model. */
+    const MAX_SENT = 30;
+    it('never fill the list of what is sent: more of them than fit hide nothing', () => {
+      const many = Array.from({ length: 40 }, (_, index) => ({ id: `text-${index}`, content: { kind: 'text', text: `Words number ${index} are here`, style: 'body' } }));
+      const box = (index: number): Json => ({ x: 20 + index, y: 20, width: 700, height: 60, opacity: 1 });
+      const snapshots = entries(parcel.answer.snapshots).map((frame) => (frame.id === 'p4' ? { ...frame, states: { ...(frame.states as Json), ...Object.fromEntries(many.map(({ id }, index) => [id, box(index)])) } } : frame));
+      const crowded = { ...BASE, answer: JSON.stringify({ ...parcel.answer, elements: [...entries(parcel.answer.elements), ...many], snapshots }) };
+      const plan = planOf(docOf(), ['scene-h'], crowded);
+      expect(plan.baseFaults.length).toBeGreaterThan(MAX_SENT);
+      expect(plan.baseFaults.join()).not.toContain('more faults');
+      expect(checkScenesAnswer(plan, CHANGES).faults).toEqual([]);
+      const worse = { ...changes, elements: withEntry(changes.elements, 'van', icon('nothing-like-it')) };
+      expect(checkScenesAnswer(plan, JSON.stringify(worse)).faults).toEqual([expect.stringContaining('nothing-like-it')]);
+    });
+
     it('do not hide a fault the model makes', () => {
       const worse = { ...changes, elements: withEntry(changes.elements, 'van', icon('nothing-like-it')) };
       expect(checkScenesAnswer(planOf(docOf(), ['scene-h'], base), JSON.stringify(worse)).faults.join()).toContain('nothing-like-it');
@@ -327,12 +389,19 @@ describe('the theme', () => {
   const own = { ...BASE, answer: JSON.stringify({ ...parcel.answer, palette: { primary: '#114488' } }) };
   const drawnIn = (preset: string): StoryboardVersion => versionOf({ input: { ...versionOf().input, guide: { core: 'c', version: 'g', params: [{ name: 'theme', preset }], notes: [] } } });
 
-  it('is the preset, else the palette of the base, else the theme it was drawn in', () => {
+  it('is the preset, else the one the base was drawn in, also when its answer has a palette, else none', () => {
     expect(planOf(docOf({}, 'forest'), ['scene-h'], own).run).toMatchObject({ theme: 'forest', guide: { theme: 'forest' } });
-    const kept = planOf(docOf({}, 'model'), ['scene-h'], { ...own, version: drawnIn('ocean') }).run;
+    expect(planOf(docOf({}, 'model'), ['scene-h'], { ...own, version: drawnIn('ocean') }).run.theme).toBe('ocean');
+    const kept = planOf(docOf({}, 'model'), ['scene-h'], own).run;
     expect(kept.theme).toBeNull();
     expect('theme' in kept.guide).toBe(false);
     expect(planOf(docOf({}, 'model'), ['scene-h'], { ...BASE, version: drawnIn('ocean') }).run).toMatchObject({ theme: 'ocean', guide: { theme: 'ocean' } });
+  });
+
+  it('leaves no palette in a storyboard drawn in a preset, and keeps it otherwise', () => {
+    const paletteOf = (themeId: 'forest' | 'model') => (JSON.parse(valueOf(planOf(docOf({}, themeId), ['scene-h'], own)).answerText) as Json).palette;
+    expect(paletteOf('forest')).toBeUndefined();
+    expect(paletteOf('model')).toEqual({ primary: '#114488' });
   });
 
   it("holds the kept key frames to the palette when it is the model's", () => {

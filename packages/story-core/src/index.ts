@@ -346,7 +346,7 @@ export { templateCopyId } from './free/templates';
 export { readRenamedField } from './free/aliases';
 export type { FieldRead, RenamedField } from './free/aliases';
 export type { ExpandedScene } from './free/helpers';
-export { freeFaults } from './free/faults';
+export { capFaults, freeFaults } from './free/faults';
 export { ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS } from './free/fields';
 export { answerTextFields, withTextEdits } from './free/text-fields';
 export type { AnswerTextField, TextEdits, TextFieldScope } from './free/text-fields';
@@ -375,6 +375,7 @@ export { clickedPart, FRAME_PART_KINDS, frameParts, isSamePart, outerPart, partI
 export type { FramePart, FramePartKind, FramePartRef, FramePartsSide, NoteOrigin } from './key-frames/parts';
 export { partIsSame } from './key-frames/part-change';
 export { assembleKeyFrames } from './key-frames/assemble';
+export { NO_KEY_VISUAL } from './key-frames/read';
 export type { KeyFramesAssembly } from './key-frames/assemble';
 // `frameLabels` and `ChangeKind` are taken by frame-labels.ts and the variety report: the key-frame ones are exported under these names.
 export { BOX_TOLERANCE, compareKeyFrames, FRACTION_TOLERANCE, fixedFrameFaults, frameDifferences, frameLabels as keyFrameLabels, matchedElementId, STATE_TOLERANCE, writtenAlike } from './key-frames/compare';

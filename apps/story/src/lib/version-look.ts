@@ -24,16 +24,16 @@ export function hasOwnPalette(answer: string | null): boolean {
 }
 
 /**
- * The theme for a storyboard that exists: the preset; for the model's choice the palette it has (null), or without one
- * the theme it was drawn in, as a new palette would colour the kept key frames anew.
+ * The theme for a run that keeps key frames: the preset; for the model's choice the one they were drawn in (null: the
+ * model's colours), also when the answer has a palette, which nobody has seen then. So they are never coloured anew.
  */
-export function themeFor({ themeId }: Pick<StoryboardSettings, 'themeId'>, current: VersionLook, hasPalette: boolean): ThemePresetId | null {
-  if (themeId !== THEME_CHOICE_MODEL) return themeId;
-  return hasPalette ? null : current.theme;
+export function themeFor({ themeId }: Pick<StoryboardSettings, 'themeId'>, current: VersionLook): ThemePresetId | null {
+  return themeId === THEME_CHOICE_MODEL ? current.theme : themeId;
 }
 
-/** The look *Apply new look* gives; null when the storyboard has it already. */
+/** The look *Apply new look* gives; null when the storyboard has it already. The model's choice is the palette of the answer, where it has one. */
 export function newLookOf(settings: StoryboardSettings, current: VersionLook, hasPalette: boolean): VersionLook | null {
-  const look: VersionLook = { theme: themeFor(settings, current, hasPalette), font: settings.font };
+  const isOwn = settings.themeId === THEME_CHOICE_MODEL && hasPalette;
+  const look: VersionLook = { theme: isOwn ? null : themeFor(settings, current), font: settings.font };
   return look.theme === current.theme && look.font === current.font ? null : look;
 }
