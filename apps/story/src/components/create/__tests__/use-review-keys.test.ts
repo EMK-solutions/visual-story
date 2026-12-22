@@ -118,6 +118,16 @@ describe('B', () => {
     expect(keys.onBefore.mock.calls).toEqual([['KeyB'], ['KeyB']]);
   });
 
+  it('is at its place on a keyboard with another alphabet, and at its letter on a Latin one', () => {
+    const keys = start();
+    expect(press('\u0438', document.body, { code: 'KeyB' })).toBe(false);
+    expect(press('\u0422', document.body, { code: 'KeyN', shiftKey: true })).toBe(false);
+    expect([keys.onBefore.mock.calls.length, keys.onNote.mock.calls.length]).toEqual([1, 1]);
+    // Dvorak prints x at the place of B.
+    expect(press('x', document.body, { code: 'KeyB' })).toBe(true);
+    expect(keys.onBefore).toHaveBeenCalledTimes(1);
+  });
+
   it('starts nothing anew for a held key, and leaves a field alone', () => {
     const keys = start();
     expect(press('b', document.body, { repeat: true })).toBe(false);

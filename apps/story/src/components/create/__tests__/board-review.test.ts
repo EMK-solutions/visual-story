@@ -59,3 +59,17 @@ describe('setAllApproved', () => {
     expect(sent()).toEqual([]);
   });
 });
+
+describe('setNote at the limit', () => {
+  const full = Array.from({ length: 200 }, (_, index) => ({ id: `n-${index}`, scope: 'block' as const, target: `element:e${index}`, versionId: 'v1', text: 'Larger', at: '2026-12-22T10:00:00.000Z' }));
+
+  it('starts no new note, and changes one that is there', () => {
+    const setNote = vi.fn();
+    const run = { state: { kind: 'idle' as const }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() };
+    const review = boardReview({ notes: full, approvals: [], scenes: [], setNote, writeNote: vi.fn(), removeNote: vi.fn(), setApproved: vi.fn(), restore: vi.fn(), run }, 'v1');
+    review.setNote({ scope: 'block', target: 'element:new' }, 'Smaller');
+    expect(setNote).not.toHaveBeenCalled();
+    review.setNote({ scope: 'block', target: 'element:e0' }, '');
+    expect(setNote).toHaveBeenCalledWith('v1', { scope: 'block', target: 'element:e0' }, '');
+  });
+});

@@ -51,6 +51,28 @@ const tile = (name: string): HTMLElement => {
 };
 
 describe('BuildingBlocksPanel', () => {
+  const block = (index: number): StoryboardNote => ({ id: `n-${index}`, scope: 'block', target: `element:other-${index}`, versionId: 'v1', text: 'Larger', at: NOW.toISOString() });
+  const full = Array.from({ length: 200 }, (_, index) => block(index));
+
+  it('takes no new note on a block at the limit, and says why', async () => {
+    const user = userEvent.setup();
+    render(createElement(Harness, { initialNotes: full }));
+    await user.click(within(tile('pen')).getByRole('button', { name: 'Note' }));
+    const field = within(tile('pen')).getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on building block pen' });
+    expect(field.disabled).toBe(true);
+    expect(tile('pen').textContent).toContain('Version v1 has 200 notes, the most one update can take.');
+  });
+
+  it('still changes and clears a note of a block at the limit', async () => {
+    const user = userEvent.setup();
+    render(createElement(Harness, { initialNotes: [...full.slice(1), { ...block(0), target: 'element:pen' }] }));
+    const field = () => within(tile('pen')).getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on building block pen' });
+    await user.type(field(), '!');
+    expect(held.notes.find((note) => note.target === 'element:pen')?.text).toBe('Larger!');
+    await user.clear(field());
+    expect(held.notes).toHaveLength(199);
+  });
+
   it('shows the groups in order, each tile with a close-up', () => {
     render(createElement(Harness));
     const panel = screen.getByRole('region', { name: 'Building blocks' });

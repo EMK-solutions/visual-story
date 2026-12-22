@@ -13,6 +13,7 @@ export interface BoardReview {
   /** How many notes with text the place has, with or without `on`. */
   noteCount(place: NotePlace): number;
   isApproved(frameId: string): boolean;
+  /** Past the limit no note starts. */
   setNote(place: NotePlace, text: string): void;
   /**
    * Nothing while a run is under way, for a new note past the limit, or for one that would start on or move to an approved frame alone.
@@ -58,7 +59,10 @@ export function boardReview(actions: ReviewActions, versionId: string): BoardRev
     ...own,
     noteText: (place) => noteAt(actions.notes, versionId, place)?.text ?? '',
     noteCount,
-    setNote: (place, text) => actions.setNote(versionId, place, text),
+    setNote: (place, text) => {
+      // At the limit a note that is there can still be changed or cleared.
+      if (own.limit === null || noteAt(actions.notes, versionId, place) !== undefined) actions.setNote(versionId, place, text);
+    },
     writeNote: (note, isKept = false) => {
       if (!isLocked && mayWrite(own, note, isKept)) actions.writeNote({ ...note, versionId });
     },

@@ -74,6 +74,7 @@ Keys, everywhere but in a field:
 | Enter, on a part | Selects it; when it is selected, its first part inside |
 | ↑ ↓, on a part | The part before or after on the same level |
 | B, held, on a still frame of an update | The same frame in the version before, as *Hold to see before* |
+| N and B on a keyboard with another alphabet | The keys at the places of N and B on a US keyboard. A Latin layout, such as Dvorak or AZERTY, keeps the printed letter |
 | N, on a still frame | The cursor goes into the note field of what is selected. A part that has the focus is selected first. In *Enlarge* with nothing selected it opens the note on the frame |
 | Esc | In the note field: back to the part. In another field: nothing. Else, in this order, one step for each press: closes an open menu, goes one level out, closes *Enlarge* |
 
@@ -97,8 +98,8 @@ Keys, everywhere but in a field:
 
 1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, the frames that may change, the frames that stay. It starts nothing: *Start update* inside is the one confirm, and starting it is a paid model run. It is off, with one reason, when the words changed since the version, when there is no note or more than 200, when a note is for something that is not in the version, when an approved frame has a note of its own, when a note's part is not found, or when no frame may change because every frame the notes reach is approved. The server refuses such a run too, before the model is asked: a page with older approvals is told to reload. It also refuses a new version of a storyboard that already has 200, the most it can keep. A note whose block or key visual is seen in an approved frame, or whose frames are all approved, says so.
 2. While the update runs, notes and approvals are read-only, and the progress shows in the top bar, in the place of *Update storyboard*: saving, then the model's time counting. The author can go on looking at the frames. The row under the bar shows only a failure, or faults left in a kept version.
-3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied*, *Not applied* and the reason, or *Check: this part looks the same*. What needs attention is first: *Not applied*, *Partly applied*, *Check*, then *Applied*. *Check* means that the part the note was written on came back exactly as before, and the model did not say that it left the note out. It is no error, because a note can be carried out by moving a neighbour: the author looks and decides. A click on a note shows its frame; it does not select the part, so the list stays. Below the list: the frames that stayed as they were. While the tab is there, the band and *All* mark the frames that changed (*Changed*) or are new (*New*), as *Compare* finds them, and the tab names them, with the frames that are gone.
-4. *Hold to see before*, on every version made by an update, shows the same frame in the version before, for as long as the button or the key B is held; a screen reader's press turns it on and off. It says when the frame did not change, and a frame that is new says so.
+3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied*, *Not applied* and the reason, or *Check: this part looks the same*. What needs attention is first: *Not applied*, *Partly applied*, *Check*, then *Applied*. *Check* means that the part the note was written on came back exactly as before, and the model did not say that it left the note out. It is no error, because a note can be carried out by moving a neighbour: the author looks and decides. A click on a note shows its frame; it does not select the part, so the list stays. Below the list: the frames that stayed as they were. While the tab is there, the band and *All* mark the frames that changed (*Changed*) or are new (*New*), as *Compare* finds them, and the tab names them, with the frames that are gone. One difference: for a frame the update kept fixed, only another title, hint or words count, because the check of the update saw that the rest came back as it was. A version laid out by an earlier engine differs in places and looks, which *Compare* still shows; so after an engine change a frame that was free to change can be marked though the model left it as it was.
+4. *Hold to see before*, on every version made by an update, shows the same frame in the version before, for as long as the button or the key B is held; a screen reader's press turns it on and off. It says when the frame did not change, and a frame that is new says so. It goes by *Compare*, so after an engine change it can show a difference on a frame that stayed fixed.
 5. *Got it* closes the tab. The version menu keeps how many notes were applied, and *Show this update* opens the tab again. The tab is remembered until the page is reloaded; after that it is found there too.
 
 ### Tabs of the panel
@@ -121,7 +122,7 @@ The test files under *Tested by* are in `apps/story/src/components/create/__test
 
 | ID | Criterion | Check | Tested by |
 |---|---|---|---|
-| AC-SR-001-1 | In a 1440 × 900 window the frame is at least 850 px wide, and the frame, its controls and the note box show without scrolling | eye, measured | By eye, measured in headless Chrome (SR P2): picture 880 × 495, bottom of the controls at 888, at 1440 × 900. P4 added controls; measured again in SR P5.4: **[to be measured]** |
+| AC-SR-001-1 | In a 1440 × 900 window the frame is at least 850 px wide, and the frame, its controls and the note box show without scrolling | eye, measured | By eye, measured in headless Chrome (SR P2): picture 880 × 495, bottom of the controls at 888, at 1440 × 900. Measured again after P4, on a storyboard and an update version: the same picture, controls end at 888, note field at 263, no page scroll; at 1280 × 720 the picture is 720 × 405 and the controls end at 708 |
 | AC-SR-001-2 | Step 4 opens with the player on the first frame; building blocks and the last update are not shown until asked for | auto | `review-board.test.ts`, `update-tab.test.ts` |
 | AC-SR-001-3 | Pausing during a move ends on the frame the move leads to | auto | `use-review-playback.test.ts`, `review-board.test.ts` |
 | AC-SR-001-4 | *Enlarge* shows the frame over the whole window, and *Esc* with nothing selected closes it | auto | `review-board.test.ts`, `review-selection.test.ts` |
@@ -152,7 +153,7 @@ The test files under *Tested by* are in `apps/story/src/components/create/__test
 |---|---|---|---|
 | AC-SR-004-1 | Before an update the author sees what is sent, what may change and what stays | auto | `update-run.test.ts`, `update-summary.test.ts` |
 | AC-SR-004-2 | After an update the *Update* tab is open once; after *Got it* it is found in the version menu | auto | `update-run.test.ts`, `update-tab.test.ts` |
-| AC-SR-004-3 | The band marks exactly the frames *Compare* calls changed or new | auto | `changed-frames.test.ts` |
+| AC-SR-004-3 | The band marks exactly the frames *Compare* calls changed or new; of a frame the update kept fixed, only a changed title, hint or words | auto | `changed-frames.test.ts` |
 | AC-SR-004-4 | *Approve all frames* never approves a frame that has a note of its own | auto | `board-review.test.ts`, `scene-menu.test.ts` |
 
 ## What the code did before

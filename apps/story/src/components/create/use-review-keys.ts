@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { shortcutKey } from './shortcut-key';
 
 export interface ReviewKeys {
   onStep: (by: 1 | -1) => void;
@@ -25,7 +26,7 @@ const isIn = (target: EventTarget | null, selector: string): boolean => target i
 
 /** True when the key did something. */
 function handleKey(event: KeyboardEvent, { onStep, onToggle, onEscape, onNote, onBefore }: ReviewKeys): boolean {
-  switch (event.key) {
+  switch (shortcutKey(event)) {
     case 'ArrowRight':
     case 'PageDown':
       onStep(1);
@@ -43,10 +44,8 @@ function handleKey(event: KeyboardEvent, { onStep, onToggle, onEscape, onNote, o
       // Held down, it goes out one level, not all of them.
       return !event.repeat && onEscape();
     case 'n':
-    case 'N':
       return onNote();
     case 'b':
-    case 'B':
       // The repeats of a held key start nothing anew.
       return event.repeat || onBefore(event.code);
     default:
@@ -62,7 +61,8 @@ export function useReviewKeys(keys: ReviewKeys, isOn: boolean): void {
     if (!isOn) return;
     const onKeyDown = (event: KeyboardEvent) => {
       // With Ctrl, Alt or Meta the key is the browser's (Alt+Left is *Back*), with Shift it selects text.
-      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || (event.shiftKey && event.key !== 'N' && event.key !== 'B')) return;
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.shiftKey && !['n', 'b'].includes(shortcutKey(event))) return;
       if (isIn(event.target, TYPING)) return;
       if (handleKey(event, keysRef.current)) event.preventDefault();
     };

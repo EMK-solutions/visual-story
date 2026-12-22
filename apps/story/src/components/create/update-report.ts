@@ -1,4 +1,4 @@
-import type { FramePart } from '@visual-flow/story-core';
+import type { FrameDifference, FramePart } from '@visual-flow/story-core';
 import type { StoryboardVersion, VersionUpdate } from '@/lib/storyboard-doc';
 import { notePlaceWords, type NotePlaceWords } from './note-places';
 import { frameRanges, listed } from './reach-words';
@@ -72,7 +72,7 @@ function framesLine(name: string, view: StoryboardView, ids: readonly string[]):
   return ids.length === 0 ? [] : [`${name}: ${ids.length === 1 ? 'frame' : 'frames'} ${frameRanges(view, ids)}.`];
 }
 
-/** 'Changed: frames 1.3 to 1.5.', 'New: frame 1.2.', 'Gone: 1.4 The offer (in v1).', as *Compare* finds them. */
+/** 'Changed: frames 1.3 to 1.5.', 'New: frame 1.2.', 'Gone: 1.4 The offer (in v1).', of the rows `sinceUpdate` gives. */
 export function changeLines({ rows }: VersionComparison, view: StoryboardView, basedOn: string): string[] {
   const idsOf = (kind: 'changed' | 'new') => rows.filter((row) => row.change === kind).map((row) => row.frameId);
   const gone = rows.filter((row) => row.change === 'gone').map((row) => `${row.label} ${row.title}`);
@@ -80,13 +80,28 @@ export function changeLines({ rows }: VersionComparison, view: StoryboardView, b
   return lines.length === 0 ? ['No frame changed.'] : lines;
 }
 
-/** The fixed frames without those *Compare* calls changed: a new title or hint passes the check of a fixed frame. */
+/** What the check of an update lets a fixed frame change (title, hint), and its words. */
+const CHECKED_KINDS: ReadonlySet<FrameDifference['kind']> = new Set(['title', 'hint', 'segments']);
+
+/**
+ * *Compare* as the *Update* tab and the marks read it. The server checked that a fixed frame came back as it was, but a
+ * version laid out by an earlier engine differs in boxes and looks: such a frame counts only its title, hint and words.
+ */
+export function sinceUpdate(comparison: VersionComparison, fixedFrames: readonly string[]): VersionComparison {
+  const fixed = new Set(fixedFrames);
+  const rows = comparison.rows.map((row) =>
+    row.change === 'changed' && fixed.has(row.frameId) && !row.kinds.some((kind) => CHECKED_KINDS.has(kind)) ? { ...row, change: 'same' as const } : row,
+  );
+  return { ...comparison, rows };
+}
+
+/** The fixed frames without those that changed all the same, in title, hint or words. */
 function stayedFrames(frameIds: readonly string[], compared: VersionComparison | undefined): string[] {
   const changed = new Set(compared?.rows.filter((row) => row.change === 'changed').map((row) => row.frameId));
   return frameIds.filter((id) => !changed.has(id));
 }
 
-/** Null: the version has no record of its notes. `compared`: against the version before, once it is read. */
+/** Null: the version has no record of its notes. `compared`: `sinceUpdate` of the two versions, once the one before is read. */
 export function updateReport(
   version: StoryboardVersion,
   view: StoryboardView,

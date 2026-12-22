@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { assembleKeyFrames, KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, splitUpdateAnswer, type Project } from '@visual-flow/story-core';
 import { cleanup, screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,6 +23,23 @@ const marked = () =>
     const found = /^Frame (\S+) .*, (changed|new)(,|$)/.exec(name);
     return found ? [`${found[1]} ${found[2]}`] : [];
   });
+
+/** The project with everything seen in one frame 10 px further right, as another version of the engine would lay it out. */
+function laidOutAnew(project: unknown, frameId: string): unknown {
+  const copy = structuredClone(project) as Project;
+  const still = copy.story.snapshots.find((snapshot) => snapshot.id === frameId);
+  for (const state of Object.values(still?.states ?? {})) state.x += 10;
+  return copy;
+}
+
+/** The fixture's update with another title on one frame. */
+function retitled(frameId: string): Shown {
+  const { request, answer } = KEY_FRAMES_UPDATE_FIXTURE;
+  const rest = structuredClone(splitUpdateAnswer(answer, request).answer) as { snapshots: { id: string; title: string }[] };
+  for (const snapshot of rest.snapshots) if (snapshot.id === frameId) snapshot.title = 'Another title';
+  const assembled = assembleKeyFrames(rest, KEY_FRAMES_FIXTURES.parcel.segments, 'parcel');
+  return { version: UPDATED.version, answer: JSON.stringify(rest), project: JSON.parse(JSON.stringify(assembled.project)) as unknown };
+}
 
 async function showUpdate(user: UserEvent): Promise<void> {
   await openVersions(user);
@@ -58,13 +76,19 @@ describe('the changed frames', () => {
     expect(await comparedChanges(user)).toEqual([...expected]);
   });
 
-  it('are not counted among the frames that stayed, also when the update kept them fixed', async () => {
-    const { update } = UPDATED.version;
-    if (!update) throw new Error('No update record');
-    const fixed = { ...update.fixed, frames: ['p1', 'p2', 'p3'] };
-    await showMarked({ ...UPDATED, version: { ...UPDATED.version, update: { ...update, fixed } } });
+  it('leave a fixed frame that only another engine laid out differently as stayed, and Compare still shows it', async () => {
+    const user = await showMarked({ ...UPDATED, project: laidOutAnew(UPDATED.project, 'p1') });
     expect(await screen.findByText('Changed: frame 2.1.', undefined, { timeout: 5_000 })).toBeTruthy();
     expect(screen.getByText('Stayed as they were: frames 1.1 and 1.2.')).toBeTruthy();
+    expect(marked()).toEqual(['2.1 changed']);
+    expect(await comparedChanges(user)).toEqual(['1.1 changed', '2.1 changed']);
+  });
+
+  it('count a fixed frame with another title as changed, not as stayed', async () => {
+    await showMarked(retitled('p1'));
+    expect(await screen.findByText('Changed: frames 1.1 and 2.1.', undefined, { timeout: 5_000 })).toBeTruthy();
+    expect(screen.getByText('Stayed as it was: frame 1.2.')).toBeTruthy();
+    expect(marked()).toEqual(['1.1 changed', '2.1 changed']);
   });
 
   it('are named in the tab: changed, new and gone', async () => {

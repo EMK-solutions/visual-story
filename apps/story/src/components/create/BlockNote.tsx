@@ -25,6 +25,8 @@ export function BlockNote({ block, labelOf, review, nameId }: BlockNoteProps) {
     setOpen(true);
     review.setNote(place, text);
   };
+  // At the limit only a note that is there can be written in.
+  const isFull = note === '' && review.limit !== null;
   const approved = block.reaches.filter((id) => review.isApproved(id)).map((id) => labelOf.get(id) ?? id);
   return (
     <div className="space-y-1">
@@ -38,7 +40,8 @@ export function BlockNote({ block, labelOf, review, nameId }: BlockNoteProps) {
       >
         Note
       </button>
-      {isBoxOpen && <NoteBox label={`Note on building block ${block.name}`} value={note} onChange={writeNote} disabled={review.isLocked} />}
+      {isBoxOpen && <NoteBox label={`Note on building block ${block.name}`} value={note} onChange={writeNote} disabled={review.isLocked || isFull} />}
+      {isBoxOpen && isFull && <p className="text-xs text-amber-800">{review.limit}</p>}
       {/* Product owner, 2026-12-19: the warning only with a note (or its box open), where it explains why an update will refuse it. */}
       {isBoxOpen && approved.length > 0 && (
         <p className="text-xs text-amber-800">{`It is in the approved frame(s) ${approved.join(', ')}, so an update cannot change its look. Take back approval to let it change.`}</p>

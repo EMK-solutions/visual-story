@@ -4,6 +4,7 @@ import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef
 import { clickedPart, isSamePart, type FramePart, type FramePartRef } from '@visual-flow/story-core';
 import { PartBox } from './PartBox';
 import { flatParts, partKey, siblingPart } from './selection';
+import { shortcutKey } from './shortcut-key';
 
 export interface SelectionLayerProps {
   frameId: string;
@@ -83,7 +84,7 @@ function handleLayerKey(event: KeyboardEvent<HTMLDivElement>, { parts, all, sele
   if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
     const beside = siblingPart(parts, part, event.key === 'ArrowDown' ? 1 : -1);
     if (beside) onSelect(beside);
-  } else if (event.key.toLowerCase() === 'n') {
+  } else if (shortcutKey(event) === 'n') {
     if (!isSamePart(part, selected)) onSelect(part);
     onWriteNote();
   }

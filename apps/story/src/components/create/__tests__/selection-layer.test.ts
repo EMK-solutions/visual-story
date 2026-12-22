@@ -134,6 +134,11 @@ describe('SelectionLayer by keyboard', () => {
     expect(pressed()).toEqual(['Header, area, 1 part inside']);
   });
 
+  it('takes N at its place on a keyboard with another alphabet', () => {
+    expect(fireEvent.keyDown(part('Pen'), { key: '\u0442', code: 'KeyN' })).toBe(false);
+    expect(pressed()).toEqual(['Pen']);
+  });
+
   it('handles Up, Down and N, and leaves the keys of the player, also with Ctrl', () => {
     const header = part('Header, area, 1 part inside');
     for (const key of ['ArrowUp', 'ArrowDown', 'n']) expect(fireEvent.keyDown(header, { key })).toBe(false);

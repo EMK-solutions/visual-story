@@ -138,14 +138,14 @@ function useUpdateInfo({ version, view }: LoadedBoard, isOpen: boolean, { update
   const close = updateTabs?.close;
   return useMemo(() => {
     if (!isOpen || !close) return null;
-    const compared = base?.status === 'ready' ? base.comparison : undefined;
+    const compared = base?.status === 'ready' ? base.marked : undefined;
     return { basedOn: version.basedOn ?? '?', report: updateReport(version, view, partsOf, compared), base, onClose: () => close(version.id) };
   }, [isOpen, close, version, view, partsOf, base]);
 }
 
 /** The states of the band and of *All*; the changes are marked while the *Update* tab is there. */
 function useBoardStates(view: StoryboardView, review: BoardReview | undefined, base: BaseVersion | null | undefined, isMarked: boolean) {
-  const compared = isMarked && base?.status === 'ready' ? base.comparison : null;
+  const compared = isMarked && base?.status === 'ready' ? base.marked : null;
   return useMemo(() => boardStates(view, review, compared ? frameChanges(compared) : undefined), [view, review, compared]);
 }
 

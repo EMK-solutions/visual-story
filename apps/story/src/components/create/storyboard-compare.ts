@@ -21,6 +21,8 @@ export interface CompareRow {
   left: FrameView | null;
   right: FrameView | null;
   lines: string[];
+  /** The kinds of the differences. */
+  kinds: FrameDifference['kind'][];
 }
 
 export interface VersionComparison {
@@ -127,7 +129,7 @@ export function compareVersions(left: CompareSide, right: CompareSide): VersionC
     const leftFrame = before.frames.get(frameId) ?? null;
     const rightFrame = after.frames.get(frameId) ?? null;
     const named = rightFrame ?? leftFrame;
-    return { frameId, label: named?.label ?? '?', title: named?.title ?? '', change, left: leftFrame, right: rightFrame, lines: differences.map((difference) => differenceText(difference, names)) };
+    return { frameId, label: named?.label ?? '?', title: named?.title ?? '', change, left: leftFrame, right: rightFrame, lines: differences.map((difference) => differenceText(difference, names)), kinds: differences.map(({ kind }) => kind) };
   });
   return { rows, summary: compareSummary(comparison), keyVisualLines: keyVisualLines(comparison, before.view, after.view) };
 }

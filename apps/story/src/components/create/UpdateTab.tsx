@@ -59,7 +59,7 @@ function Changes({ base, view }: { base: BaseVersion; view: StoryboardView }) {
   }
   return (
     <div className="text-slate-800">
-      {changeLines(base.comparison, view, base.versionId).map((line) => (
+      {changeLines(base.marked, view, base.versionId).map((line) => (
         <p key={line}>{line}</p>
       ))}
     </div>
