@@ -107,7 +107,7 @@ The stepper's line for step 1 uses `lookNames` too. Own instructions are marked 
 
 ## Steps
 
-### [ ] P4.1 The scenes
+### [x] P4.1 The scenes
 
 - Files:
   - `create/create-scenes.ts` (create): as above

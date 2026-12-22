@@ -155,7 +155,7 @@ describe('the Storyboard studio', () => {
     const replace = vi.spyOn(window.history, 'replaceState');
     fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc({ versions: [], currentVersionId: null }) }), 'GET /api/storyboards/q3-review-1a2b3c/estimate': () => jsonResponse({ problem: null, segments: 0, estimates: null }) });
     show(DOC_ID, 4);
-    expect(await screen.findByRole('heading', { name: 'Create' })).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'Create' })).toBeTruthy();
     await waitFor(() => expect(replace).toHaveBeenLastCalledWith(null, '', `/create?id=${DOC_ID}&step=3`));
   });
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { type StoryboardDoc, type StoryboardScene, type StoryboardSettings } from '@/lib/storyboard-doc';
 import { removeNote, withApproval, withApprovalsOf, withNote, writeNote } from '@/lib/storyboard-notes';
 import { BriefStep } from './BriefStep';
+import { keptStoryboard } from './create-scenes';
 import { CreateStep } from './CreateStep';
 import { ReviewStep } from './ReviewStep';
 import type { ReviewActions } from './review-actions';
@@ -11,7 +12,7 @@ import { ScenesStep } from './ScenesStep';
 import { StudioHead } from './StudioHead';
 import { StudioStepPage } from './StudioStepPage';
 import { restoreStoryboardVersion } from './studio-api';
-import { STEP_SCROLL, type StudioStep } from './studio-steps';
+import type { StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
 import { useCreateRun, type CreateRun } from './use-create-run';
 import { useEstimates } from './use-estimates';
@@ -133,11 +134,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
           {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
           {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} place={script} />}
           {step === 3 && (
-            <div className={STEP_SCROLL}>
-              <div className="mx-auto w-full max-w-5xl px-1 pb-6">
-                <CreateStep estimates={estimates} run={run} />
-              </div>
-            </div>
+            <CreateStep storyboardId={doc.id} scenes={doc.scenes} version={keptStoryboard(doc.versions, shownVersionId)} onScript={() => go(2)} estimates={estimates} run={run} />
           )}
         </StudioStepPage>
       )}

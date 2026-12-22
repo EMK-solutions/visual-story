@@ -3,11 +3,12 @@ import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core'
 import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardDoc, StoryboardMode } from '@/lib/storyboard-doc';
 import type { EstimateAnswer, ModeEstimate } from '@/lib/storyboard-estimate';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, openRun, storedDoc } from './fake-api';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
 
 type FakeApi = ReturnType<typeof fakeApi>;
 
@@ -23,6 +24,7 @@ const GET = `GET /api/storyboards/${DOC_ID}`;
 const PUT = `PUT /api/storyboards/${DOC_ID}`;
 const ESTIMATE = `GET /api/storyboards/${DOC_ID}/estimate`;
 const POST = 'POST /api/storyboard-agent';
+const VERSION = `${GET}/versions/v1`;
 
 const readyDoc = (): StoryboardDoc => storedDoc({ scenes: SCENES, versions: [], currentVersionId: null });
 const keptDoc = (): StoryboardDoc => storedDoc({ scenes: SCENES });
@@ -72,15 +74,84 @@ const defer = () => {
 const baseRoutes = (over: Record<string, Parameters<typeof fakeApi>[0][string]> = {}) => ({
   [GET]: () => jsonResponse({ doc: readyDoc() }),
   [ESTIMATE]: () => jsonResponse(answer()),
+  [VERSION]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
   ...over,
 });
 const posts = (api: FakeApi) => api.calls.filter((call) => call.method === 'POST');
 
+beforeEach(() => vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} }));
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+describe('step 3: the scenes', () => {
+  const listed = () => Array.from(screen.getByRole('list', { name: 'Scenes' }).children as HTMLCollectionOf<HTMLElement>);
+  const rows = async () => (await screen.findByRole('list', { name: 'Scenes' })) && listed();
+  const versionCalls = (api: FakeApi) => api.calls.filter((call) => call.path.includes('/versions/'));
+  const stills = (row: HTMLElement | undefined) => row?.querySelectorAll('.stage-frame').length;
+
+  it('says that no scene has key frames before the first version, and asks for none', async () => {
+    const api = fakeApi(baseRoutes());
+    show();
+    const [first, second] = await rows();
+    expect(screen.getByRole('heading', { name: 'Every scene gets key frames' })).toBeTruthy();
+    expect(first?.textContent).toBe('1 In the warehouseEvery order starts in our warehouse. Within an hour, a parcel leaves the shelf.No key frames yet');
+    expect(second?.textContent).toContain('No key frames yet');
+    expect(stills(first)).toBe(0);
+    expect(versionCalls(api)).toHaveLength(0);
+  });
+
+  it('says No words yet for a scene without words', async () => {
+    fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: { ...readyDoc(), scenes: [{ id: 'scene-1', title: '', shows: '', speech: '' }] } }) }));
+    show();
+    expect((await rows())[0]?.textContent).toBe('Scene 1No words yet');
+  });
+
+  it('shows the first key frame and the number of key frames of each scene', async () => {
+    fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: parcelDoc() }) }));
+    show();
+    await waitFor(() => expect(listed().map((row) => row.textContent?.endsWith('2 key frames'))).toEqual([true, true]));
+    await waitFor(() => expect(listed().map(stills)).toEqual([1, 1]));
+  });
+
+  it('shows the storyboard before an animated draft that is the current version', async () => {
+    const draft = { ...PARCEL_V1, id: 'v2', mode: 'animated' as const, answerFile: 'v2.answer.json', projectFile: 'v2.project.json' };
+    const api = fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: parcelDoc({ versions: [PARCEL_V1, draft], currentVersionId: 'v2' }) }) }));
+    show();
+    await waitFor(() => expect(listed()[0]?.textContent).toContain('2 key frames'));
+    expect(versionCalls(api).map((call) => call.path)).toEqual([VERSION.replace('GET ', '')]);
+  });
+
+  it('says why a version cannot be read and reads it again; creating works meanwhile', async () => {
+    let isBroken = true;
+    fakeApi(
+      baseRoutes({
+        [GET]: () => jsonResponse({ doc: parcelDoc() }),
+        [VERSION]: () => (isBroken ? jsonResponse({ error: 'The version could not be read.' }, 500) : jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT })),
+      }),
+    );
+    const user = userEvent.setup();
+    show();
+    expect((await screen.findByRole('alert')).textContent).toBe('The version could not be read.');
+    expect((await rows())[0]?.textContent).not.toMatch(/key frame|No words/);
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create storyboard' }).disabled).toBe(false));
+    isBroken = false;
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(listed()[0]?.textContent).toContain('2 key frames'));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('leads to the script without scenes', async () => {
+    fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: { ...readyDoc(), scenes: [] } }), 'GET /api/storyboard-examples': () => jsonResponse({ examples: [] }) }));
+    const user = userEvent.setup();
+    show();
+    expect(await screen.findByText('No scenes yet.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Go to Script' }));
+    expect(current()).toBe(2);
+  });
 });
 
 describe('step 3: the create actions', () => {
@@ -203,10 +274,9 @@ describe('step 3: the run', () => {
     const api = fakeApi(
       baseRoutes({
         [POST]: () => jsonResponse(savedResponse('animated')),
-        [`GET /api/storyboards/${DOC_ID}/versions/v1`]: () => jsonResponse({ version: { ...(keptDoc().versions[0] as object), mode: 'animated' }, answer: JSON.stringify(parcel.answer), project: project() }),
+        [VERSION]: () => jsonResponse({ version: { ...(keptDoc().versions[0] as object), mode: 'animated' }, answer: JSON.stringify(parcel.answer), project: project() }),
       }),
     );
-    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
     const user = userEvent.setup();
     show();
     await create(user, 'Create animated draft');
