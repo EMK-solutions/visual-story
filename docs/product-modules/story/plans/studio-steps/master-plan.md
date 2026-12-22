@@ -224,3 +224,4 @@ None that block the start.
 - 2026-12-22: P2, P3 and P4 planned; their deviations accepted by the lead (default look before the pictures, P4.1 split in two). P2 being built.
 - 2026-12-22: P1.1 built (46a469d7); twelve drafts of pictures wait for the choice. P2.1, P2.2 and P2.4 built (39058f00, 4377d42b, 7f031baf), in review; P2.3 waits for the pictures. P3 being built. Data story: "/8" goes back to the smaller size of the mockup (with P1.4).
 - 2026-12-22: P5 planned, eight steps; its deviations accepted. P5.2 and P5.3 touch only the engine and start before PR 1, on `feat/studio-scene-runs` from `origin/dev`; the branch takes in `dev` again after PR 1.
+- 2026-12-22: P2 to P4 built and reviewed except P2.3. The product owner chose the tea flask for Explainer and asked for new pictures for Colours and Business presentation; round 2 is on the canvas. P5 built on `feat/studio-scene-runs`, last review running.

@@ -376,7 +376,7 @@ Refused: 404 no such version; 400 an animated draft, an answer that cannot be re
 
 ## Steps
 
-### [ ] P5.1 A version knows its scenes
+### [x] P5.1 A version knows its scenes
 
 - Files:
   - `lib/version-record.ts` (create): section 1, with `versionScenesSchema`, `versionKeptSchema` and `checkVersionFields` (instead of `checkUpdateFields`). To avoid a circle, `VERSION_MODES`, `VersionMode`, `VERSION_ID`, `SCENE_ID`, `SCENE_LIMITS`, `FIXED_ID_LIMIT` and `MAX_UPDATE_ITEMS` move here; `storyboard-doc.ts` exports them again, so no import changes elsewhere
@@ -396,7 +396,7 @@ Refused: 404 no such version; 400 an animated draft, an answer that cannot be re
 - Commit: `feat(story): versions know their scenes (SS P5.1)`
 - Parallel: yes, with P5.2
 
-### [ ] P5.2 Engine: scenes out of a storyboard, new ones in
+### [x] P5.2 Engine: scenes out of a storyboard, new ones in
 
 - Files:
   - `kf/scene-run.ts` (create): `RunScene`, `SceneRun`, `sceneRunOf`, `newAnswerSceneId`, `sceneRunDrift` (section 4)
@@ -423,7 +423,7 @@ Refused: 404 no such version; 400 an animated draft, an answer that cannot be re
 - Commit: `feat(story): scenes taken out of a storyboard and merged in (SS P5.2)`
 - Parallel: yes, with P5.1
 
-### [ ] P5.3 Engine: the request for new scenes
+### [x] P5.3 Engine: the request for new scenes
 
 - Files:
   - `kf/scene-run-request.ts` (create): section 6
@@ -435,7 +435,7 @@ Refused: 404 no such version; 400 an animated draft, an answer that cannot be re
 - Commit: `feat(story): the request for new scenes (SS P5.3)`
 - Parallel: no (after P5.2)
 
-### [ ] P5.4 Updates take their words from the version
+### [x] P5.4 Updates take their words from the version
 
 - Files:
   - `server/storyboard-run.ts` (change): `RunSettings`, `runSettings` (used by `runFromDoc`), `STORY_LIMITS`
@@ -452,7 +452,7 @@ Refused: 404 no such version; 400 an animated draft, an answer that cannot be re
 - Commit: `feat(story): updates keep the words of their version (SS P5.4)`
 - Parallel: no (after P5.1)
 
-### [ ] P5.5 The run of scenes on the server
+### [x] P5.5 The run of scenes on the server
 
 - Files:
   - `lib/version-look.ts` (create): `VersionLook`, `lookOfVersion`, `hasOwnPalette`, `themeFor` (section 11)
@@ -476,7 +476,7 @@ Refused: 404 no such version; 400 an animated draft, an answer that cannot be re
 - Commit: `feat(story): key frames for chosen scenes, the server run (SS P5.5)`
 - Parallel: no (after P5.3 and P5.4)
 
-### [ ] P5.6 Route, notes and approvals
+### [x] P5.6 Route, notes and approvals
 
 - Files:
   - `lib/carried-marks.ts` (create), `lib/storyboard-notes.ts` (change: `withNotesOf`): section 8
@@ -492,7 +492,7 @@ Refused: 404 no such version; 400 an animated draft, an answer that cannot be re
 - Commit: `feat(story): key frames for chosen scenes, notes and approvals kept (SS P5.6)`
 - Parallel: no
 
-### [ ] P5.7 The estimate for ticked scenes
+### [x] P5.7 The estimate for ticked scenes
 
 - Files: `lib/storyboard-estimate.ts`, `server/storyboard-estimate.ts` (`estimateScenes(doc, sceneIds, base, env)`), `api/storyboards/[id]/estimate/route.ts` (change): section 10. An empty or malformed `scenes` or `base`: 400; an unknown base: 404
 - Tests: `server/__tests__/storyboard-estimate.test.ts`: a scene of 2 segments from a last version of mode `scenes` that made 4 of 10; an update or look in between is passed over; measured numbers grow with the kept storyboard in the prompt; each kind of refusal is a `problem`; a first run; all scenes ticked gives the numbers of today. `api/storyboards/__tests__/estimate.test.ts`: the parameters; without them the answer of today
@@ -501,7 +501,7 @@ Refused: 404 no such version; 400 an animated draft, an answer that cannot be re
 - Commit: `feat(story): time and cost for ticked scenes (SS P5.7)`
 - Parallel: yes, with P5.8
 
-### [ ] P5.8 Apply new look, docs
+### [x] P5.8 Apply new look, docs
 
 - Files:
   - `lib/version-look.ts` (change): `newLookOf`; `server/storyboard-look.ts` (create); `api/storyboards/[id]/look/route.ts` (create): section 11, saved with `carry`
@@ -559,3 +559,28 @@ These steps start after PR 1 is merged, so there is nothing to merge by hand if 
 ## Review
 
 <!-- filled by the reviewer -->
+
+Built on `feat/studio-scene-runs` (P5.1 5cafdbc3, 403aceeb; P5.2 9e159bcf; P5.3 0d95bee2; P5.4 8dda67b4; P5.5 5f8c55ea; P5.6 57b88da1; P5.7 3f918e36; P5.8 a196f036; fixes 0aa7eea0, 4faba05c). Decided on the way: a kept scene that cannot stay exactly is refused before the paid call, and no drift lines go to the model. The product owner is looking at a rule for changes to nearby frames.
+
+## Docs to write once the pages are merged into this branch
+
+**ADR-014, *Settled in P5***
+1. A version has one of five modes: `storyboard`, `animated`, `update`, `scenes`, `look`. The last three name their base in `basedOn`; `scenes` also says in `kept` which scenes and key frames it took over.
+2. New hints for kept key frames come in a field of their own, `hints`. Code writes a hint the model leaves out.
+3. Kept key frames are held to the base as it was assembled, not to the reduced storyboard. Kept scenes and fixed key visuals are restored by code.
+4. Areas, pins and panel types that a kept key frame took over from a scene that goes are written into it at the joint.
+5. With *Let the model choose*, a run that keeps scenes stays in the theme the base was drawn in. A run of scenes made in a preset stores no palette.
+6. A kept scene that cannot stay exactly is refused before the model is asked, with the scene to tick.
+7. Faults the kept key frames already had are counted in the version and never sent to the model.
+8. Notes and approvals of what was kept are copied to the new version with new note ids, in the save queue. The base keeps its own.
+9. The request field is `sceneIds`, as `scenes` has another meaning in the route.
+
+**`storyboard-studio.md`**: the version record (`scenes`, `basedOn`, `kept`); routes `/api/storyboard-agent` with `sceneIds` and `basedOn`, `/estimate?scenes=&base=`, `POST /api/storyboards/<id>/look`; limits (12 scenes and 80 segments per run, 40 scenes and 200 segments per storyboard, 200 versions); an estimate learns from versions of the modes `storyboard` and `scenes` only; *Apply new look* asks no model and copies all notes and approvals; an update keeps the words and scenes of its version, whatever the script says now (P5.4: also lines that say it is refused).
+
+**`storyboard-review.md`**: earlier notes also go through runs of scenes and new looks; section 6 without the refusal for changed words.
+
+**Root `AGENTS.md`**, row *Story storyboard studio*: `lib/version-record.ts`, `version-scenes.ts`, `version-look.ts`, `carried-marks.ts`; `lib/server/storyboard-scenes-run.ts`, `storyboard-scenes-check.ts`, `storyboard-look.ts`; `app/api/storyboard-agent/body.ts`; `app/api/storyboards/[id]/look/`; tests `carried-marks`, `version-look`, `storyboard-scenes-run`, `storyboard-look`, `look`, `scenes`.
+
+**`packages/story-core/AGENTS.md`**, row `key-frames/`: `scene-run.ts`, `scene-run-merge.ts`, `scene-run-request.ts`, `scene-run-carried.ts`, `scene-run-elements.ts`; `labels` and `fixedBy` of `CompareOptions`; `isUncapped`; the fixture `KEY_FRAMES_SCENES_FIXTURE`.
+
+**Page work left for P6**: `onKept` adds `withNotesOf` beside `carryApprovals` for the modes `scenes` and `look`; `ReviewActions.scenes` has no reader left; the page saves before *Apply new look*, which uses the saved settings.
