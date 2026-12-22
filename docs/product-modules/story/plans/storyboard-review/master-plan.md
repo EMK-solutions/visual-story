@@ -56,7 +56,7 @@ Steps:
 
 ### P1 — Parts and notes
 
-- Status: in review · Phase file: `P1-parts-and-notes.md`
+- Status: done · Phase file: `P1-parts-and-notes.md`
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -68,7 +68,7 @@ Steps:
 
 ### P2 — The page
 
-- Status: todo · Phase file: `P2-page.md`
+- Status: in progress · Phase file: `P2-page.md`
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
@@ -148,3 +148,4 @@ none
 - 2026-12-22 plan approved; worktree `../VisualStory-storyboard-review` made from `origin/dev` f225412; P0 started.
 - 2026-12-22 P0 done: 5b18bd4, 66ec874; draft pull request https://github.com/EMK-solutions/visual-story/pull/98. Review: verify-only, by the lead. P1 planning started.
 - 2026-12-22 P1 steps done: 9ba4cae, adc43bb, 3090383, 3ed7202, 266a5ac; `pnpm check` passes; in review. P2 planned.
+- 2026-12-22 P1 done: review found 2 blocking, fixed in 81327871; re-review 1 blocking, fixed in 57f8ea77 (checked with the reviewer's scripts and by the lead). Left: the numbered headings of finding 4, for a separate change. P2 in progress: 28b66ff.
