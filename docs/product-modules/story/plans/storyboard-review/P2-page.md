@@ -182,7 +182,7 @@ The new shell around today's board. The board itself (sheet, grid, rough play) s
 - Commit: `feat(story): full width and one top bar for the storyboard review (SR P2.1)`
 - Parallel: no
 
-### [ ] P2.2 The frame that plays
+### [x] P2.2 The frame that plays
 
 New components with their own tests, not on the page before P2.5.
 

@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+import type { Project } from '@visual-flow/story-core';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createElement, useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ReviewFrame } from '../ReviewFrame';
+import { sheetOfVersion, storyboardView } from '../storyboard-view';
+import { useReviewPlayback } from '../use-review-playback';
+import { PARCEL_ANSWER, PARCEL_PROJECT } from './parcel-versions';
+
+const PROJECT = PARCEL_PROJECT as Project;
+const FRAMES = storyboardView(PROJECT, sheetOfVersion(PROJECT, PARCEL_ANSWER)).scenes.flatMap((scene) => scene.frames);
+const [first, second] = FRAMES.map((frame) => `${frame.label} ${frame.title}`);
+
+function Host() {
+  const [isEnlarged, setEnlarged] = useState(false);
+  const playback = useReviewPlayback(PROJECT);
+  return createElement(ReviewFrame, { project: PROJECT, frames: FRAMES, playback, isEnlarged, onEnlarge: setEnlarged }, createElement('span', { 'data-testid': 'over' }));
+}
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+function show() {
+  render(createElement(Host));
+  return userEvent.setup();
+}
+const button = (name: string) => screen.getByRole('button', { name });
+const title = () => screen.getByRole('heading').textContent;
+
+describe('ReviewFrame', () => {
+  it('shows the first frame with its title, caption and stage', () => {
+    show();
+    expect(screen.getByRole('region', { name: 'Frame' })).toBeDefined();
+    expect(title()).toBe(first);
+    expect(screen.getByTestId('speech').textContent).not.toBe('');
+    expect(within(screen.getByRole('img', { name: `Frame ${first}` })).getByTestId('stage')).toBeDefined();
+  });
+
+  it('reads Pause while it plays, and Play again after', async () => {
+    const user = show();
+    await user.click(button('Play'));
+    await user.click(button('Pause'));
+    expect(button('Play')).toBeDefined();
+  });
+
+  it('names the frames on the dots of the time line, marks the current one and picks', async () => {
+    const user = show();
+    expect(button(`Go to frame ${first}`).getAttribute('aria-current')).toBe('true');
+    await user.click(button(`Go to frame ${second}`));
+    expect(title()).toBe(second);
+    expect(button(`Go to frame ${second}`).getAttribute('aria-current')).toBe('true');
+    expect(button(`Go to frame ${first}`).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('draws its children over the picture, beside the image', () => {
+    show();
+    const over = screen.getByTestId('over');
+    expect(over.parentElement?.className).toBe('review-picture');
+    expect(screen.getByRole('img').parentElement).toBe(over.parentElement);
+  });
+
+  it('enlarges with the same stage, the focus on Close and Tab kept inside', async () => {
+    const user = show();
+    const stage = screen.getByTestId('stage');
+    await user.click(button('Enlarge'));
+    expect(screen.getByRole('dialog', { name: 'Frame, enlarged' })).toBeDefined();
+    expect(screen.getByTestId('stage')).toBe(stage);
+    expect(document.activeElement).toBe(button('Close'));
+    button('Next frame').focus();
+    await user.tab();
+    expect(document.activeElement).toBe(button('Close'));
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(button('Next frame'));
+    await user.click(button('Close'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
