@@ -45,12 +45,15 @@ const wordsOf = ({ first, last }: VersionScene, segments: readonly string[]): st
 type Rule = (scene: StoryboardScene, words: readonly string[], made: VersionScene, madeWords: readonly string[]) => boolean;
 const hasSameWords: Rule = (_scene, words, _made, madeWords) => words.length > 0 && isSameWords(words, madeWords);
 const hasSameId: Rule = (scene, _words, made) => made.sceneId === scene.id;
-/** One after the other over all scenes. */
+/** Only for a version from before scenes had ids there. A blank title is no title. */
+const hasOldTitle: Rule = (scene, _words, made) => made.sceneId === null && oneLine(scene.title) !== '' && oneLine(scene.title) === made.title;
+/** One after the other over all scenes. The second: without ids, a copy above its original must not take the original's key frames. */
 const RULES: readonly Rule[] = [
   (...args) => hasSameId(...args) && hasSameWords(...args),
+  (...args) => hasOldTitle(...args) && hasSameWords(...args),
   hasSameWords,
   hasSameId,
-  (scene, _words, made) => made.sceneId === null && oneLine(scene.title) !== '' && oneLine(scene.title) === made.title,
+  hasOldTitle,
 ];
 
 /** For each scene of the document its scene in the version, each given once, and the scenes that are left. `segments`: the version's. */

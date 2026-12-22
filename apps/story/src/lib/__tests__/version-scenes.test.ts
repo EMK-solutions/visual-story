@@ -88,6 +88,13 @@ describe('matchScenes', () => {
     expect(pairs(twice, [made(null, 1), made(null, 2)], ['Same.', 'Same.']).matched).toEqual({ 'scene-b': 1, 'scene-a': 2 });
   });
 
+  it('does not give a copy above its original the scene of the original, in a version without ids', () => {
+    const original = doc('scene-a', 'One.', { title: 'Made 1' });
+    const copy = doc('scene-copy', 'One.', { title: 'Made 1 (copy)' });
+    expect(pairs([copy, original], [made(null, 1)])).toEqual({ matched: { 'scene-a': 1 }, removed: [] });
+    expect(pairs([copy, { ...original, title: 'Renamed' }], [made(null, 1)]).matched).toEqual({ 'scene-copy': 1 });
+  });
+
   it('follows scenes in another order, a deleted one and one added between', () => {
     expect(pairs([C, A, B], MADE)).toEqual({ matched: { 'scene-a': 1, 'scene-b': 2, 'scene-c': 3 }, removed: [] });
     expect(pairs([A, C], MADE)).toEqual({ matched: { 'scene-a': 1, 'scene-c': 3 }, removed: [2] });
