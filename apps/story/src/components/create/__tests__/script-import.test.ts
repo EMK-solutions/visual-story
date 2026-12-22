@@ -13,8 +13,11 @@ let notices: string[] = [];
 function Harness({ initial }: { initial: StoryboardScene[] }) {
   const [scenes, setScenes] = useState(initial);
   latest = scenes;
+  const [text, setText] = useState('');
   return createElement(ScriptImport, {
     scenes,
+    text,
+    onText: setText,
     update: (change: (current: StoryboardScene[]) => StoryboardScene[]) => setScenes((current) => (latest = change(current))),
     onImported: (next: string[]) => (notices = next),
   });
@@ -54,6 +57,7 @@ describe('Paste or open a script', () => {
     expect(latest[0].title).toBe('October: planned against done');
     expect(latest[0].shows).toContain('A Kanban board');
     expect(latest[1].title).not.toBe('');
+    expect(box().value).toBe('');
   });
 
   it('asks before replacing, keeps ids by position, and cancel changes nothing', async () => {

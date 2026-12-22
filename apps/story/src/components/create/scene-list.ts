@@ -16,9 +16,18 @@ export function openIndex(scenes: readonly StoryboardScene[], sceneId: string | 
   return Math.max(0, scenes.findIndex((scene) => scene.id === sceneId));
 }
 
-/** Alt+↑ moves a scene up (-1), Alt+↓ down (1); null: another key. */
-export function sceneMoveOf(event: { altKey: boolean; key: string }): -1 | 1 | null {
-  if (!event.altKey) return null;
+export interface PressedKey {
+  key: string;
+  altKey: boolean;
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  nativeEvent: { isComposing: boolean };
+}
+
+/** Alt+↑ moves a scene up (-1), Alt+↓ down (1); null: another key, another modifier with it, or a word being composed. */
+export function sceneMoveOf(event: PressedKey): -1 | 1 | null {
+  if (!event.altKey || event.shiftKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return null;
   if (event.key === 'ArrowUp') return -1;
   return event.key === 'ArrowDown' ? 1 : null;
 }

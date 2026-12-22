@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
+import type { KeyboardEvent } from 'react';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { NO_WORDS, sceneLabel, sceneMoveOf } from './scene-list';
 
@@ -22,14 +22,8 @@ const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-slate-500 fo
 
 /** One scene of the list: opens it, and Alt+↑ / Alt+↓ move it. */
 export function SceneListItem({ scene, position, time, hasProblems, isCurrent, isCollapsed, onSelect, onMove }: SceneListItemProps) {
-  const button = useRef<HTMLButtonElement>(null);
   const n = position + 1;
   const isBlank = scene.title.trim() === '';
-
-  // In a long list the open scene stays in sight. Before the focus is set, which has the last word. jsdom has no scrollIntoView.
-  useLayoutEffect(() => {
-    if (isCurrent) button.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [isCurrent, position]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const delta = sceneMoveOf(event);
@@ -37,7 +31,7 @@ export function SceneListItem({ scene, position, time, hasProblems, isCurrent, i
     event.preventDefault();
     onMove(delta);
   };
-  const shared = { ref: button, type: 'button' as const, 'aria-current': isCurrent ? ('true' as const) : undefined, onClick: onSelect, onKeyDown };
+  const shared = { type: 'button' as const, 'aria-current': isCurrent ? ('true' as const) : undefined, onClick: onSelect, onKeyDown };
   const border = `rounded-md border-2 bg-white text-slate-900 ${FOCUS} ${isCurrent ? 'border-slate-900' : 'border-slate-300 hover:border-slate-500'}`;
 
   if (isCollapsed) {

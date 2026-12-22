@@ -58,7 +58,7 @@ Paths: `create/` is `apps/story/src/components/create/`, `tests/` is `create/__t
 
 - From 900 px (`min-[56.25rem]:`): list on the left, 13 rem, collapsed 2.75 rem; the scene's page takes the rest: white, `rounded-lg border border-slate-300`, its content at most 70 rem wide and centred.
 - In `review-wide` both have the window's height. The list scrolls. The two text fields fill the page and **each scrolls inside**, so the description stays beside a long speech.
-- 900 px and wider but not `review-wide` (a low window): side by side, the page scrolls.
+- 900 px and wider but not `review-wide` (a low window): side by side, the page scrolls. The list stays in sight at the top and is at most as high as the window: its scenes scroll inside, *Add scene* stays in reach, so a click on scene 30 shows its page.
 - Under 900 px: list on top (at most 16 rem high, it scrolls), then the page with its two columns one under the other. The fields are at least 15 rem high and grow with the text (`field-sizing-content`; where the browser lacks it they scroll).
 
 ### Which scene is open
@@ -214,7 +214,7 @@ The list is a list of buttons: Tab, Enter, Space. No other keys. *Esc* closes th
   - `create/ScriptImport.tsx` (change): no button that opens it, always open; the placeholder of the box shows the format in three lines (`# Title of a scene`, `> what the picture shows`, `The words to say.`); `onNotices` becomes `onImported`. Messages, limits and the question unchanged
   - `create/ExamplePicker.tsx` (change): the same; the list loads on mount (stale answers dropped after unmount); when it fails, its message and *Try again*
   - `create/CopyScript.tsx` (change): only the look of the button
-  - `create/ImportNotices.tsx` (create): the notices above the scene, `role="status"`, *Hide*. They stay until *Hide* or the next import
+  - `create/ImportNotices.tsx` (create): the notices above the scene, in a live region (`aria-live="polite"`) that is always mounted, *Hide*. They stay until *Hide*, the next import or the delete of the last scene, also through a change of step (`ScriptPlace`)
   - `create/ScenesStep.tsx` (change): state `isImporting` and `notices`. The link *Import or copy the script* in the list's slot (`aria-expanded`). Choosing or adding a scene closes the page. While it shows, no scene of the list is current. After an import: close, `openFirst()`. Without scenes: only `ScriptTools`, no list
 - Tests:
   - `tests/scenes-step.test.ts`: the empty storyboard shows the three ways at once, no list and no *Done*; *Write the first scene* opens scene 1 with the focus on its title; the link opens the page, *Done* brings the scene and the focus on the link; a scene chosen in the list closes it; after an import the first scene is open, focus on its title, a notice shows and *Hide* removes it; *Copy as text* only with scenes; deleting the last scene puts the focus on *Write the first scene*

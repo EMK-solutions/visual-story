@@ -15,13 +15,15 @@ function Harness({ initial }: { initial: StoryboardScene[] }) {
   const [scenes, setScenes] = useState(initial);
   latest = scenes;
   const place = useScriptPlace();
-  return createElement(ScenesStep, {
+  const [isHere, setHere] = useState(true);
+  const step = createElement(ScenesStep, {
     scenes,
     update: (change: (current: StoryboardScene[]) => StoryboardScene[]) => setScenes((current) => (latest = change(current))),
     name: 'Q3',
     rename: () => undefined,
     place,
   });
+  return createElement('div', null, createElement('button', { type: 'button', onClick: () => setHere(!isHere) }, 'Other step'), isHere ? step : null);
 }
 const show = (initial: StoryboardScene[] = []) => {
   latest = initial;
@@ -37,6 +39,12 @@ const list = () => screen.getByRole('navigation', { name: 'Scenes' });
 const items = () => within(within(list()).getByRole('list')).getAllByRole('button');
 const isOpen = (n: number) => items().map((item) => item.getAttribute('aria-current')).every((current, index) => (current === 'true') === (index === n - 1));
 const open = (user: ReturnType<typeof userEvent.setup>, n: number) => user.click(items()[n - 1] as HTMLElement);
+/** To another step and back. */
+const leaveAndReturn = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('button', { name: 'Other step' }));
+  expect(screen.queryByRole('button', { name: 'Import or copy the script' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Other step' }));
+};
 const words = (count: number) => Array.from({ length: count }, () => 'word').join(' ');
 
 const menu = () => screen.getByRole('button', { name: 'Move, duplicate or delete this scene' });
@@ -251,6 +259,25 @@ describe('step 2, the scene list', () => {
     expect(document.activeElement).toBe(items()[1]);
   });
 
+  it('duplicates the first of three right after it, and typing changes the copy only', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One', 'Old.'), scene('scene-b', 'Two', 'Old.'), scene('scene-c', 'Three', 'Old.')]);
+    await press(user, 'Duplicate');
+    expect(latest.map((item) => item.title)).toEqual(['One', 'One (copy)', 'Two', 'Three']);
+    expect(isOpen(2)).toBe(true);
+    await user.type(screen.getByLabelText('What is said'), ' New.');
+    expect(latest.map((item) => item.speech)).toEqual(['Old.', 'Old. New.', 'Old.', 'Old.']);
+  });
+
+  it('typing after Alt+ArrowDown changes the moved scene only', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One', 'Old.'), scene('scene-b', 'Two', 'Old.'), scene('scene-c', 'Three', 'Old.')]);
+    await user.click(screen.getByLabelText('What is said'));
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    await user.keyboard(' New.');
+    expect(latest.map((item) => [item.title, item.speech])).toEqual([['Two', 'Old.'], ['One', 'Old. New.'], ['Three', 'Old.']]);
+  });
+
   it('collapses to numbers, keeps the open scene and the focus on the button', async () => {
     const user = userEvent.setup();
     show(two());
@@ -364,6 +391,57 @@ describe('step 2, import and copy', () => {
     await user.click(screen.getByRole('button', { name: 'Hide' }));
     expect(screen.queryByText(notice)).toBeNull();
     expect(document.activeElement).toBe(title(2));
+  });
+
+  it('keeps a pasted text through a scene, Done, Add scene and a change of step, until it is read', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    show([scene('scene-a', 'One'), scene('scene-b', 'Two')]);
+    const box = () => screen.getByLabelText<HTMLTextAreaElement>('Script text');
+    await user.click(link());
+    await user.click(box());
+    await user.paste('# Mine\nWords.');
+    const ways = [
+      () => open(user, 2),
+      () => user.click(screen.getByRole('button', { name: 'Done' })),
+      () => user.click(link()),
+      () => user.click(screen.getByRole('button', { name: 'Add scene' })),
+      () => leaveAndReturn(user),
+    ];
+    for (const leave of ways) {
+      await leave();
+      await user.click(link());
+      expect(box().value).toBe('# Mine\nWords.');
+    }
+    await user.click(screen.getByRole('button', { name: 'Read into scenes' }));
+    expect(title(1).value).toBe('Mine');
+    await user.click(link());
+    expect(box().value).toBe('');
+  });
+
+  it('keeps a pasted text after Write the first scene', async () => {
+    const user = userEvent.setup();
+    show();
+    await user.click(screen.getByLabelText('Script text'));
+    await user.paste('Mine.');
+    await user.click(screen.getByRole('button', { name: 'Write the first scene' }));
+    await user.click(link());
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Script text').value).toBe('Mine.');
+  });
+
+  it('keeps the notice through a change of step and drops it with the last scene; its box is always there', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    show();
+    const live = document.querySelector('[aria-live="polite"]');
+    await readIn(user, `# ${'t'.repeat(250)}\nWords.`);
+    expect(live?.isConnected).toBe(true);
+    expect(live?.textContent).toContain('was shortened to 200 characters');
+    await leaveAndReturn(user);
+    expect(screen.getByRole('button', { name: 'Hide' })).toBeTruthy();
+    await press(user, 'Delete');
+    await user.click(screen.getByRole('button', { name: 'Write the first scene' }));
+    expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull();
   });
 
   it('drops the notice of the import before', async () => {

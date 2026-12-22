@@ -7,6 +7,7 @@ import { PAGE_BUTTON } from './page-field';
 import { canAddScene, formatDuration } from './scene-list';
 import { SceneListItem } from './SceneListItem';
 import { SceneTotals } from './SceneTotals';
+import { useItemInSight } from './use-item-in-sight';
 
 export interface SceneListProps {
   scenes: StoryboardScene[];
@@ -22,8 +23,13 @@ export interface SceneListProps {
 }
 
 const FLIP = 'min-h-[34px] min-w-[34px] rounded-md text-slate-700 hover:bg-white';
-/** `relative` keeps hidden elements inside the part that scrolls; the padding leaves room for the focus ring. */
-const LIST = 'relative flex gap-2 overflow-y-auto p-1 max-h-64 min-[56.25rem]:max-h-none review-wide:min-h-0';
+/** Beside the scene. In a low window, where the page scrolls, it stays in sight and is at most as high as the window. */
+const SIDE = 'min-[56.25rem]:sticky min-[56.25rem]:top-3 min-[56.25rem]:max-h-[calc(100dvh-1.5rem)]';
+/** The part that scrolls. `relative`: the items' places count from it; the padding leaves room for the focus ring. */
+const LIST = 'relative flex max-h-64 gap-2 overflow-y-auto p-1 min-[56.25rem]:max-h-none min-[56.25rem]:min-h-0';
+const OPEN = 'flex-col';
+/** Numbers only: a scrollbar would cover them. */
+const COLLAPSED = 'flex-row flex-wrap [scrollbar-width:none] min-[56.25rem]:flex-col min-[56.25rem]:flex-nowrap';
 
 /** The scenes of the script beside the open one; collapsed, only their numbers. */
 export function SceneList({ scenes, current, isOpen, onOpen, onSelect, onMove, onAdd, children }: SceneListProps) {
@@ -35,8 +41,9 @@ export function SceneList({ scenes, current, isOpen, onOpen, onSelect, onMove, o
     [scenes],
   );
   const canAdd = canAddScene(scenes);
+  const list = useItemInSight(current, `${isOpen} ${scenes.map((scene) => scene.id).join(' ')}`);
   return (
-    <nav aria-label="Scenes" className={`flex shrink-0 flex-col gap-2 review-wide:min-h-0 ${isOpen ? 'min-[56.25rem]:w-52' : 'min-[56.25rem]:w-[3.25rem]'}`}>
+    <nav aria-label="Scenes" className={`flex shrink-0 flex-col gap-2 ${SIDE} review-wide:min-h-0 ${isOpen ? 'min-[56.25rem]:w-52' : 'min-[56.25rem]:w-[3.25rem]'}`}>
       <div className="flex min-h-[34px] shrink-0 items-center justify-between px-1">
         {isOpen ? <h2 className="text-base font-bold text-slate-900">Scenes</h2> : null}
         {/* One button for both, so the focus stays on it. */}
@@ -44,7 +51,7 @@ export function SceneList({ scenes, current, isOpen, onOpen, onSelect, onMove, o
           <span aria-hidden>{isOpen ? '«' : '»'}</span>
         </button>
       </div>
-      <ol className={`${LIST} ${isOpen ? 'flex-col' : 'flex-row flex-wrap min-[56.25rem]:flex-col min-[56.25rem]:flex-nowrap'}`}>
+      <ol ref={list} className={`${LIST} ${isOpen ? OPEN : COLLAPSED}`}>
         {scenes.map((scene, index) => (
           <li key={scene.id}>
             <SceneListItem scene={scene} position={index} {...rows[index]} isCurrent={index === current} isCollapsed={!isOpen} onSelect={() => onSelect(scene.id)} onMove={(delta) => onMove(index, delta)} />

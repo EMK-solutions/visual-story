@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scenesFromScript } from '@/lib/storyboard-scenes';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
-import { addScene, canAddScene, duplicateScene, fitScenes, formatDuration, moveScene, openIndex, removeScene, sceneLabel, sceneMoveOf, updateScene } from '../scene-list';
+import { addScene, canAddScene, duplicateScene, fitScenes, formatDuration, moveScene, openIndex, removeScene, sceneLabel, sceneMoveOf, updateScene, type PressedKey } from '../scene-list';
 
 const scene = (id: string, title = '', speech = ''): StoryboardScene => ({ id, title, shows: '', speech });
 const three = () => [scene('scene-a', 'One'), scene('scene-b', 'Two'), scene('scene-c', 'Three')];
@@ -79,10 +79,11 @@ describe('the open scene', () => {
   });
 
   it('moves with Alt and an arrow only', () => {
-    expect(sceneMoveOf({ altKey: true, key: 'ArrowUp' })).toBe(-1);
-    expect(sceneMoveOf({ altKey: true, key: 'ArrowDown' })).toBe(1);
-    expect(sceneMoveOf({ altKey: true, key: 'a' })).toBeNull();
-    expect(sceneMoveOf({ altKey: false, key: 'ArrowDown' })).toBeNull();
+    const press = (key: string, more: Partial<PressedKey> = {}) => sceneMoveOf({ key, altKey: true, shiftKey: false, ctrlKey: false, metaKey: false, nativeEvent: { isComposing: false }, ...more });
+    expect(press('ArrowUp')).toBe(-1);
+    expect(press('ArrowDown')).toBe(1);
+    expect(press('a')).toBeNull();
+    for (const more of [{ altKey: false }, { shiftKey: true }, { ctrlKey: true }, { metaKey: true }, { nativeEvent: { isComposing: true } }]) expect(press('ArrowDown', more)).toBeNull();
   });
 });
 

@@ -1,15 +1,15 @@
 'use client';
 
-import { useRef, useState } from 'react';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { ImportNotices } from './ImportNotices';
+import { OpenScene } from './OpenScene';
 import { TEXT_BUTTON } from './option-card';
 import { SceneList } from './SceneList';
-import { ScenePage } from './ScenePage';
 import { ScriptTools } from './ScriptTools';
-import { canAddScene, openIndex, updateScene, type ScenesUpdate } from './scene-list';
+import { openIndex, type ScenesUpdate } from './scene-list';
 import { useSceneActions } from './use-scene-actions';
 import type { ScriptPlace } from './use-script-place';
+import { useScriptTools } from './use-script-tools';
 
 export interface ScenesStepProps {
   scenes: StoryboardScene[];
@@ -25,67 +25,34 @@ const PANEL = 'relative min-w-0 flex-1 rounded-lg border border-slate-300 bg-whi
 /** Step 2: the scenes in a list, one of them open beside it; in its place the page to import or copy the script. */
 export function ScenesStep({ scenes, update, name, rename, place }: ScenesStepProps) {
   const actions = useSceneActions(scenes, update, place);
-  const [isImporting, setImporting] = useState(false);
-  const [notices, setNotices] = useState<string[]>([]);
-  const link = useRef<HTMLButtonElement>(null);
+  const tools = useScriptTools(actions, place, scenes.length === 0);
   const index = openIndex(scenes, place.sceneId);
-  const scene = scenes[index];
-
-  const toScene = (act: () => void) => {
-    setImporting(false);
-    act();
-  };
-  const onImported = (next: string[]) => {
-    setNotices(next);
-    toScene(actions.openFirst);
-  };
-  const onClose = () => {
-    setImporting(false);
-    // A collapsed list has no link.
-    if (link.current) link.current.focus();
-    else actions.focusTitle();
-  };
-  const hideNotices = () => {
-    setNotices([]);
-    actions.focusTitle();
-  };
+  const scene = tools.isOpen ? undefined : scenes[index];
 
   return (
     <div ref={actions.root} className="relative flex flex-col gap-3.5 pb-1 min-[56.25rem]:flex-row review-wide:h-full review-wide:min-h-0">
-      {scene === undefined ? null : (
+      {scenes.length === 0 ? null : (
         <SceneList
           scenes={scenes}
-          current={isImporting ? -1 : index}
+          current={tools.isOpen ? -1 : index}
           isOpen={place.isListOpen}
           onOpen={place.setListOpen}
-          onSelect={(id) => toScene(() => place.select(id))}
+          onSelect={(id) => tools.toScene(() => place.select(id))}
           onMove={actions.move}
-          onAdd={() => toScene(actions.add)}
+          onAdd={() => tools.toScene(actions.add)}
         >
-          <button ref={link} type="button" aria-expanded={isImporting} onClick={() => setImporting(!isImporting)} className={`${TEXT_BUTTON} text-left`}>
+          <button ref={tools.link} type="button" aria-expanded={tools.isOpen} onClick={tools.toggle} className={`${TEXT_BUTTON} text-left`}>
             Import or copy the script
           </button>
         </SceneList>
       )}
       <div className={PANEL}>
         <div className="mx-auto flex max-w-[70rem] flex-col review-wide:h-full">
-          {scene === undefined || isImporting ? (
-            <ScriptTools scenes={scenes} update={update} name={name} rename={rename} onImported={onImported} onFirstScene={actions.add} onClose={onClose} />
+          <ImportNotices notices={scene === undefined ? [] : place.notices} onHide={tools.hideNotices} />
+          {scene === undefined ? (
+            <ScriptTools scenes={scenes} update={update} name={name} rename={rename} text={place.importText} onText={place.setImportText} onImported={tools.onImported} onFirstScene={actions.add} onClose={tools.close} />
           ) : (
-            <>
-              <ImportNotices notices={notices} onHide={hideNotices} />
-              <ScenePage
-                key={scene.id}
-                scene={scene}
-                position={index}
-                count={scenes.length}
-                canAdd={canAddScene(scenes)}
-                onChange={(patch) => update((current) => updateScene(current, scene.id, patch))}
-                onMove={(delta) => actions.move(index, delta)}
-                onDuplicate={() => actions.duplicate(index)}
-                onDelete={() => actions.remove(index)}
-              />
-            </>
+            <OpenScene key={scene.id} scene={scene} position={index} scenes={scenes} update={update} actions={actions} />
           )}
         </div>
       </div>

@@ -14,6 +14,9 @@ export interface ScriptToolsProps {
   update: ScenesUpdate;
   name: string;
   rename: (name: string) => void;
+  /** The script in the box, and a change of it. */
+  text: string;
+  onText: (text: string) => void;
   /** After an import or an example, with what to say about it. */
   onImported: (notices: string[]) => void;
   /** *Write the first scene*: only for an empty storyboard. */
@@ -25,7 +28,7 @@ export interface ScriptToolsProps {
 const PRIMARY = 'min-h-10 w-fit rounded-md border border-slate-900 bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-700';
 
 /** In the place of the scene: reads a whole script in, or copies it out. For an empty storyboard, the three ways to start. */
-export function ScriptTools({ scenes, update, name, rename, onImported, onFirstScene, onClose }: ScriptToolsProps) {
+export function ScriptTools({ scenes, update, name, rename, text, onText, onImported, onFirstScene, onClose }: ScriptToolsProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const isEmpty = scenes.length === 0;
 
@@ -53,7 +56,7 @@ export function ScriptTools({ scenes, update, name, rename, onImported, onFirstS
         </button>
       ) : null}
       <ToolSection title="Paste or open a script">
-        <ScriptImport scenes={scenes} update={update} onImported={onImported} />
+        <ScriptImport scenes={scenes} update={update} text={text} onText={onText} onImported={onImported} />
       </ToolSection>
       <ToolSection title="Start from an example">
         <ExamplePicker scenes={scenes} update={update} name={name} rename={rename} onImported={onImported} />
