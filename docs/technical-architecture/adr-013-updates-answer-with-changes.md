@@ -53,5 +53,5 @@ Option B, for every update.
 
 - Estimate per answer: 40% to 80% less waiting and about 30% to 40% less cost. Retries shrink too, and large storyboards can still be updated. A paid trial checks this (phase P4 of the plan).
 - story-core gains `key-frames/merge.ts`; the update request asks for changed entries only, and so does the retry of an update. Creates are unchanged.
-- The model can forget a changed element or beat. The existing checks name it, and the retry is short.
+- The model can forget a changed element or beat. A change that a correction drops is caught only when it leaves a fault or a noted key frame untouched; no check compares two answers. The retry note therefore asks for all changes again, and the trial (P4.2 of the plan) compares the answers of a run for such losses.
 - Creating a long storyboard still has to fit one answer of 16,000 tokens.

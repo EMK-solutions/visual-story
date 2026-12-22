@@ -51,6 +51,10 @@ export interface StoryboardResult {
 /** Story ids of the projects, per mode. */
 const STORY_IDS: Readonly<Record<StoryboardMode, string>> = { 'key-frames': 'key-frames', animated: 'v3-story' };
 
+/** Entries by name. Open, as any name may stand in them. */
+const OPEN_MAP = { type: 'object', additionalProperties: true } as const;
+const ID_LIST = { type: 'array', items: { type: 'string' } } as const;
+
 /** The answer's JSON schema for the provider: loose and open, so providers fall back to JSON mode. An update answers with its changes only (ADR-013), so no list is required of it: Gemini and Ollama are held to the schema. */
 export const ANSWER_SCHEMAS: Readonly<Record<AgentMode, Record<string, unknown>>> = {
   'key-frames': {
@@ -69,14 +73,14 @@ export const ANSWER_SCHEMAS: Readonly<Record<AgentMode, Record<string, unknown>>
     type: 'object',
     properties: {
       title: { type: 'string' },
-      templates: { type: 'object' },
-      icons: { type: 'object' },
-      palette: { type: 'object' },
+      templates: OPEN_MAP,
+      icons: OPEN_MAP,
+      palette: OPEN_MAP,
       keyVisuals: { type: 'array' },
       elements: { type: 'array' },
       snapshots: { type: 'array' },
       scenes: { type: 'array' },
-      remove: { type: 'object' },
+      remove: { type: 'object', properties: { snapshots: ID_LIST, elements: ID_LIST, keyVisuals: ID_LIST } },
       notApplied: { type: 'array' },
     },
     required: ['notApplied'],

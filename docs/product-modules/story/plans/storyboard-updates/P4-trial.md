@@ -40,6 +40,7 @@ Left out, and said in a comment: the surcharge for writing to the cache (1.25 ti
 - Runs, through `POST /api/storyboard-agent` on the worktree's server, port 3011: `mode: update`, `basedOn: v1` for the five stored storyboards with notes on v1 (`hiring-steps`, `monthly-planning-board`, `project-status-erp`, `roadmap-update`, `weekly-warehouse-status`); then on the new version of `hiring-steps`, the note "Add an orange border to the active step", written on one card, for its scene (AC-SR-003-4)
 - Budget: the runner adds up the cost and stops before a run that could pass USD 1.50
 - Compared with the stored runs, costs of both computed with P4.1: output tokens per answer, seconds, answers, notes applied, fixed frames kept. The stored `hiring-steps` updates have no token counts, only cost and characters: say so
+- Lost changes: for each run with more than one answer, look at `attempts[].answerChars` (or the answers themselves when kept) for a sharp drop between answers, and check that no change of an earlier answer was lost. No code check notices this
 - Acceptance: *The trial passes* in the master plan
 - Parallel: the runs may overlap, as they are on different storyboards; seconds are then read per answer
 

@@ -176,6 +176,17 @@ describe('mergeUpdateAnswer: faults', () => {
     expect(mergeUpdateAnswer(BASE, { remove: { [field]: ['x'] } })).toEqual({ answer: BASE, faults: [`"remove" names the ${name} "x", which is not in the storyboard you are updating.`] });
   });
 
+  it('says how a part of a panel goes, only for an element inside one of the base', () => {
+    const panel = (id: string, children: Json[]): Json => ({ id, content: { kind: 'panel', type: 'card', children } });
+    const base = { ...BASE, elements: [...listIn(BASE, 'elements'), panel('card', [icon('card-icon'), panel('inner', [icon('deep-icon')])])] };
+    const unknown = (name: string, id: string): string => `"remove" names the ${name} "${id}", which is not in the storyboard you are updating.`;
+    const hint = ' A part of a panel goes when you send the panel without it.';
+    const { answer, faults } = mergeUpdateAnswer(base, { remove: { elements: ['card-icon', 'deep-icon', 'x'], keyVisuals: ['card-icon'] } });
+    expect(answer).toEqual(base);
+    expect(faults).toHaveLength(4);
+    expect(faults).toEqual(expect.arrayContaining([`${unknown('element', 'card-icon')}${hint}`, `${unknown('element', 'deep-icon')}${hint}`, unknown('element', 'x'), unknown('key visual', 'card-icon')]));
+  });
+
   it.each([
     ['elements', 'parcel', 'Element'],
     ['snapshots', 'p2', 'Key frame'],

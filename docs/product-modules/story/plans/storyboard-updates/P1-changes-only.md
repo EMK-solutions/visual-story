@@ -65,12 +65,12 @@ Faults, each worded exactly so (`<Name>` is `Element`, `Key frame`, `Key visual`
 | An id sent twice | `<Name> "p2" is sent twice: send one complete entry.` (once per id) | The last one |
 | `templates`, `icons` or `palette` that is no object | `"icons" is an object with one complete entry per name.` | The base's |
 | `remove` that is no object; in it, an unknown field that is not empty, a value that is no list, or an entry that is no string | `"remove" is { "snapshots": [], "elements": [], "keyVisuals": [] }: lists of the ids to take out.` (once) | The lists that read |
-| An id to remove that the base does not have | `"remove" names the <name> "x", which is not in the storyboard you are updating.` | Nothing removed |
+| An id to remove that the base does not have | `"remove" names the <name> "x", which is not in the storyboard you are updating.` For an element that is a part inside an element of the base (a child of a panel), also ` A part of a panel goes when you send the panel without it.` | Nothing removed |
 | An id sent and removed | `<Name> "x" is sent and also in "remove": do one of the two.` | The one sent |
 
 `null` and `[]` inside `remove` are fine under any name. An id listed twice in one list of `remove` counts once.
 
-**A merge fault does not stop the build.** It is treated like a fault of `notApplied` today: sent back to the model with all other faults, and an answer that still has one after the third round can be kept. Reason: the usual case is harmless (a retry that "removes" an element of its own faulty answer), and a change that got lost shows up as a note not carried out.
+**A merge fault does not stop the build.** It is treated like a fault of `notApplied` today: sent back to the model with all other faults, and an answer that still has one after the third round can be kept. Reason: the usual case is harmless (a retry that "removes" an element of its own faulty answer). A change that a correction drops is caught only when it leaves a fault or a noted key frame untouched; no check compares two answers. The retry note therefore asks for all changes again, and the trial (P4.2) compares the answers of a run for such losses.
 
 ### What the model reads (`key-frames/update.ts`)
 
@@ -90,7 +90,7 @@ Whole request for the fixture `KEY_FRAMES_UPDATE_FIXTURE`; ★ marks new or chan
 ★ - Numbers side by side … set those values on it and send that element.
 
   How to carry out the notes:
-★ - A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed. The beats say which key frames are shown and in which order, so send the scene too when you add or remove one.
+★ - A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed. The beats say which key frames are shown and in which order, so send the scene too when you add one. To remove one, put its id in "remove" and send its scene without its beat.
   - A note on a scene … (unchanged)
   - A note on a key visual … (unchanged)
   - A note on a building block … (unchanged)
@@ -99,7 +99,7 @@ Whole request for the fixture `KEY_FRAMES_UPDATE_FIXTURE`; ★ marks new or chan
   - Never make a different change … (unchanged)
   (PART_LINE and EXAMPLE_LINE as today)
 
-★ Answer with your changes only: one JSON object with the fields of a storyboard, holding just the entries that are new or changed. Everything you leave out stays as it is in your answer above. This holds for corrections too, whatever is said above about the whole JSON.
+★ Answer with your changes only: one JSON object with the fields of a storyboard, holding just the entries that are new or changed. Everything you leave out stays as it is in the storyboard you are updating. A correction is again all your changes to that storyboard, not only what you corrected, and never the whole JSON, whatever is said above.
 ★ { "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, "notApplied": [{ "note": "N2", "partly": false, "reason": "…" }] }
 ★ - "elements", "snapshots", "keyVisuals" and "scenes" are lists of complete entries: send the whole entry even when one field changes, a panel with all its children, a scene with all its beats.
 ★ - "templates", "icons" and "palette" are objects: send only the names that are new or changed, each complete. Send "title" only when it changes.
@@ -266,6 +266,7 @@ The server keeps no state: each round merges into `plan.base`.
 - **Between P1.2 and P1.4** the request asks for changes that nothing merges yet. The commits are local and go out together; do not run a real update in between.
 - **A new element is drawn above** an older one of the same kind and level where they overlap, because it stands last in the list. The model cannot put it in between. Stated here, not in the request: in the stored updates it made no difference to any check. A backdrop comes from `show` or a drawing, which lies lower anyway.
 - **A whole answer that drops an entry** does not remove it: a dropped element stays unused, a dropped key frame gives "is shown by no beat" and a retry. The request says that leaving out does not take out.
+- **A new element with an id already in use** replaces the old one without a fault, unless a fixed key frame shows it. The request asks for new ids.
 - **New scenes** go to the end. An update never needs one: every segment stays in its scene.
 - **Unused templates and icons** of the base stay (`remove` does not take them). They are not checked or shown.
 - **Leftover faults of the base** (a version kept after three answers can have some) come back in every update, as today.
@@ -282,3 +283,14 @@ None in the steps. Four small additions inside them, confirmed by the lead (2026
 4. P1.2: `writtenAlike` (`compare.ts`) counts a copy as written alike only when its template is too, so the fault no longer blames another key frame. With a test: only the template changes, a fixed frame shows a copy, the fault does not say "written as before".
 
 ## Review
+
+### Round 1 (2026-12-22)
+
+| Finding | What was done |
+|---|---|
+| **B1, blocking.** The request said that what is left out stays as in "your answer above", also in a correction. There the nearest answer is the faulty one, so the model could send only the repaired entry and lose its other changes without a fault | The request names the storyboard being updated, as the retry note does, and says that a correction is again all changes. Fixed in this commit |
+| **N1.** The request did not say how a key frame is removed | Id in "remove", scene sent without its beat. Fixed in this commit |
+| **N2.** "remove" with a child of a panel was only called unknown | The fault says how such a part goes. Fixed in this commit |
+| **N3.** A new element with an id in use replaces the old one without a fault | Accepted, named under Risks. Fixed in this commit |
+| **N4.** The answer schema of an update left `remove` and the maps without a shape | `remove` holds three lists of ids; templates, icons and palette are open. Fixed in this commit |
+| **Plan.** Three documents said a check notices a change lost between two answers. None does | Corrected here, in the master plan (Risks) and in ADR-013; P4.2 compares the answers of a run. Fixed in this commit |

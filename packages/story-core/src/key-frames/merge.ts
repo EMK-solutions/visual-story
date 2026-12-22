@@ -1,3 +1,4 @@
+import { withInner } from '../free/fields';
 import { shownBeats } from './read';
 
 /**
@@ -87,12 +88,16 @@ function readRemove(remove: unknown): { ids: RemovedIds; faults: string[] } {
   };
 }
 
+/** Whether an id is a part written inside an entry (`content.children`, deep), such as a child of a panel. */
+const isInnerPart = (id: string, entries: readonly Entry[]): boolean => entries.some(({ value }) => withInner(value).slice(1).some((part) => entryOf(part)?.id === id));
+
 /** Why an id of `remove` takes nothing out; null when it does. */
 function removeFault(field: RemovableField, id: string, base: readonly Entry[], sent: readonly Entry[]): string | null {
   const name = ENTRY_NAMES[field];
   if (sent.some((entry) => entry.id === id)) return `${name} "${id}" is sent and also in "remove": do one of the two.`;
   if (base.some((entry) => entry.id === id)) return null;
-  return `"remove" names the ${name.toLowerCase()} "${id}", which is not in the storyboard you are updating.`;
+  const hint = field === 'elements' && isInnerPart(id, base) ? ' A part of a panel goes when you send the panel without it.' : '';
+  return `"remove" names the ${name.toLowerCase()} "${id}", which is not in the storyboard you are updating.${hint}`;
 }
 
 /** The base's entries with the sent ones in their places (the first place when an id stands twice), then the new ones in the order sent. */

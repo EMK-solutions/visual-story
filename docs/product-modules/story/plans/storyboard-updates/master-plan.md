@@ -160,7 +160,7 @@ Steps:
 
 | Risk | Answer |
 |---|---|
-| The model forgets a changed element or beat | The existing checks name it, and the retry is short |
+| The model forgets a changed element or beat | A change that a correction drops is caught only when it leaves a fault or a noted key frame untouched; no check compares two answers. The retry note therefore asks for all changes again, and the trial (P4.2) compares the answers of a run for such losses |
 | A fault gives a position ("elements.5") that the model did not send | P1 names the entry by its id where it can |
 | The guide still says "the whole corrected JSON" | The update request comes later and says otherwise; a whole answer still works |
 | An earlier note contradicts a new one | The newer one wins, and the request says so |
