@@ -25,7 +25,7 @@ describe('RunStatus', () => {
     ['animated', 'Creating an animated draft…'],
   ] as const)('counts while it asks for %s, with the clock outside the live region', (mode, words) => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
-    show({ kind: 'asking', mode, startedAt: Date.now() });
+    show({ kind: 'asking', mode, startedAt: Date.now(), answers: [] });
     expect(screen.getByText('0:00')).toBeTruthy();
     act(() => void vi.advanceTimersByTime(12_000));
     expect(screen.getByText('0:12')).toBeTruthy();

@@ -126,7 +126,7 @@ describe('step 3: the create actions', () => {
     const relevant = api.calls.filter((call) => call.method === 'PUT' || call.method === 'POST');
     expect(relevant.map((call) => call.method)).toEqual(['PUT', 'POST']);
     expect((relevant[0]?.body as { name: string }).name).toBe('Q3 reviewX');
-    expect(relevant[1]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID });
+    expect(relevant[1]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, stream: true });
   });
 
   it('does not start while the last change is not saved', async () => {
@@ -194,7 +194,7 @@ describe('step 3: the run', () => {
     await waitFor(() => expect(current()).toBe(4));
     const draft = await screen.findByRole('region', { name: 'Animated draft' });
     expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
-    expect(posts(api)[0]?.body).toEqual({ mode: 'animated', storyboardId: DOC_ID });
+    expect(posts(api)[0]?.body).toEqual({ mode: 'animated', storyboardId: DOC_ID, stream: true });
   });
 
   it('stays on step 3 with an alert when nothing passed the checks, and the buttons work again', async () => {

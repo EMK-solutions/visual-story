@@ -188,7 +188,7 @@ P3.1 and P3.2 share only `lib/run-lines.ts`. To run them in parallel, commit tha
 - Acceptance: `pnpm --filter @visual-flow/story test`, `typecheck` and `lint` pass; the existing cases of `route.test.ts` and `update.test.ts` are unchanged
 - Parallel: yes, with P3.2 (see above)
 
-### [ ] P3.2 The page reads the steps
+### [x] P3.2 The page reads the steps
 
 - Files:
   - `apps/story/src/components/create/read-run.ts` (create): as designed

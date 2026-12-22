@@ -137,7 +137,7 @@ describe('the menu of a scene', () => {
   });
 
   it('has both buttons off while a run asks', async () => {
-    const user = await show({ runState: { kind: 'asking', mode: 'update', startedAt: 0 } });
+    const user = await show({ runState: { kind: 'asking', mode: 'update', startedAt: 0, answers: [] } });
     await user.click(menuButton(1));
     expect(approveAll().disabled).toBe(true);
     expect(takeBackAll().disabled).toBe(true);

@@ -313,7 +313,7 @@ describe('while a run is under way and in other views', () => {
   it('disables every note box and review button while the run asks', async () => {
     const framed = withNote([], 'v1', { scope: 'frame', target: 'p2' }, 'Bigger parcel', NOW);
     const notes = withNote(framed, 'v1', { scope: 'key-visual', target: 'parcel' }, 'Green', NOW);
-    const user = await show({ runState: { kind: 'asking', mode: 'key-frames', startedAt: 0 }, initialNotes: notes });
+    const user = await show({ runState: { kind: 'asking', mode: 'key-frames', startedAt: 0, answers: [] }, initialNotes: notes });
     await open(user, '1.2');
     const boxes = screen.getAllByRole<HTMLTextAreaElement>('textbox');
     expect(boxes).toHaveLength(1);

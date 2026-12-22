@@ -96,7 +96,7 @@ describe('Update storyboard', () => {
     const sent = api.calls.filter((call) => call.method !== 'GET').map((call) => `${call.method} ${call.path}`);
     expect(sent).toEqual([PUT, AGENT]);
     expect((sentTo(api.calls, PUT)[0]?.body as StoryboardDoc).notes.map((note) => note.text)).toContain('Calmer');
-    expect(sentTo(api.calls, AGENT)[0]?.body).toEqual({ mode: 'update', storyboardId: DOC_ID, basedOn: 'v1' });
+    expect(sentTo(api.calls, AGENT)[0]?.body).toEqual({ mode: 'update', storyboardId: DOC_ID, basedOn: 'v1', stream: true });
     expect(noteField().disabled).toBe(true);
     await openFrame(user, '2.1');
     expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Note on frame 2.1' }).disabled).toBe(true);

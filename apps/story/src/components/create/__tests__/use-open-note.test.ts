@@ -11,7 +11,7 @@ import { elementRef } from './steps-parts';
 const BRIEF = elementRef('brief');
 const FRAME = { scope: 'frame', target: 'k2' } as const;
 const SCENE = { scope: 'scene', target: STEPS_SCENE_ID } as const;
-const RUNNING = { kind: 'asking', mode: 'key-frames', startedAt: 0 } as const;
+const RUNNING = { kind: 'asking', mode: 'key-frames', startedAt: 0, answers: [] } as const;
 const onBrief = (id: string, text: string, reach: NoteReach = FRAME) => ({ id, versionId: 'v1', reach, on: { frameId: 'k2', part: BRIEF }, text });
 
 afterEach(cleanup);

@@ -2,7 +2,7 @@ import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
 import { createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, readStoryboard, readVersion, restoreStoryboardVersion, saveStoryboard, updateVersion } from '../studio-api';
-import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { DOC_ID, fakeApi, jsonResponse, runResponse, storedDoc } from './fake-api';
 
 const edit: StoryboardEdit = { name: 'Q3 review', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], approvals: [] };
 const PUT = `PUT /api/storyboards/${DOC_ID}`;
@@ -136,7 +136,7 @@ describe('createVersion', () => {
     const api = fakeApi({ [POST]: () => jsonResponse(created({ doc, version })) });
     const response = await createVersion(DOC_ID, 'key-frames');
     expect(api.calls[0]?.init?.method).toBe('POST');
-    expect(api.calls[0]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID });
+    expect(api.calls[0]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, stream: true });
     expect(response.saved?.version.id).toBe('v1');
   });
 
@@ -148,6 +148,29 @@ describe('createVersion', () => {
   it('throws the route sentence on 409', async () => {
     fakeApi({ [POST]: () => jsonResponse({ error: 'This storyboard has the most versions it can keep.' }, 409) });
     await expect(createVersion(DOC_ID, 'key-frames')).rejects.toThrow('This storyboard has the most versions it can keep.');
+  });
+
+  it('reads a run in lines and reports each answer', async () => {
+    const doc = storedDoc();
+    fakeApi({
+      [POST]: () =>
+        runResponse([
+          { type: 'start' },
+          { type: 'answer', number: 1, most: 3, faults: 2 },
+          { type: 'answer', number: 2, most: 3, faults: 0 },
+          { type: 'result', result: created({ doc, version: doc.versions[0] }) },
+        ]),
+    });
+    const onAnswer = vi.fn();
+    const response = await createVersion(DOC_ID, 'key-frames', onAnswer);
+    expect(response.saved?.version.id).toBe('v1');
+    expect(response.notApplied).toEqual([]);
+    expect(onAnswer.mock.calls).toEqual([[{ number: 1, most: 3, faults: 2 }], [{ number: 2, most: 3, faults: 0 }]]);
+  });
+
+  it('refuses a result line that is not a response', async () => {
+    fakeApi({ [POST]: () => runResponse([{ type: 'start' }, { type: 'result', result: { nope: true } }]) });
+    await expect(createVersion(DOC_ID, 'key-frames')).rejects.toThrow('The answer of the run could not be read.');
   });
 
   it('refuses a saved doc that is not one', async () => {
@@ -169,10 +192,17 @@ describe('updateVersion', () => {
     const api = fakeApi({ [POST]: () => jsonResponse(updated) });
     const response = await updateVersion(DOC_ID, 'v1');
     expect(api.calls[0]?.init?.method).toBe('POST');
-    expect(api.calls[0]?.body).toEqual({ mode: 'update', storyboardId: DOC_ID, basedOn: 'v1' });
+    expect(api.calls[0]?.body).toEqual({ mode: 'update', storyboardId: DOC_ID, basedOn: 'v1', stream: true });
     expect(response.mode).toBe('update');
     expect(response.basedOn).toBe('v1');
     expect(response.notApplied).toEqual([{ noteId: 'n-v1-story', partly: true, reason: 'Only half.' }]);
+  });
+
+  it('reports the answers of a run in lines', async () => {
+    fakeApi({ [POST]: () => runResponse([{ type: 'start' }, { type: 'answer', number: 1, most: 3, faults: 0 }, { type: 'result', result: updated }]) });
+    const onAnswer = vi.fn();
+    expect((await updateVersion(DOC_ID, 'v1', onAnswer)).basedOn).toBe('v1');
+    expect(onAnswer.mock.calls).toEqual([[{ number: 1, most: 3, faults: 0 }]]);
   });
 
   it('throws the route sentence on 400', async () => {

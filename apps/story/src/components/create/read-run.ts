@@ -1,0 +1,52 @@
+import { runLineSchema, type RunAnswer, type RunLine } from '@/lib/run-lines';
+
+/** Reads a run of the Storyboard studio that comes as lines (`lib/run-lines.ts`). */
+
+export const RUN_LOST =
+  'The connection to the app was lost during the run. A new version may still come. Wait a few minutes, then reload the page to see it, before you change anything or start again.';
+export const RUN_NOT_READ = 'The answer of the run could not be read.';
+
+/** The complete lines of the stream, without the empty ones. Throws RUN_LOST when reading fails; half a line at the end is dropped. */
+async function* textLines(reader: ReadableStreamDefaultReader<Uint8Array>): AsyncGenerator<string, void, undefined> {
+  const decoder = new TextDecoder();
+  let rest = '';
+  for (;;) {
+    const chunk = await reader.read().catch(() => {
+      throw new Error(RUN_LOST);
+    });
+    if (chunk.done) return;
+    // A character may be split over two chunks.
+    const parts = (rest + decoder.decode(chunk.value, { stream: true })).split('\n');
+    rest = parts.pop() ?? '';
+    yield* parts.filter((part) => part.trim() !== '');
+  }
+}
+
+function lineOf(text: string): RunLine {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new Error(RUN_NOT_READ);
+  }
+  const line = runLineSchema.safeParse(value);
+  if (!line.success) throw new Error(RUN_NOT_READ);
+  return line.data;
+}
+
+/** The result of a run's lines, unchecked. Throws the text of an `error` line, RUN_LOST when the lines stop before the result. */
+export async function readRun(body: ReadableStream<Uint8Array>, onAnswer: (answer: RunAnswer) => void): Promise<unknown> {
+  const reader = body.getReader();
+  try {
+    for await (const text of textLines(reader)) {
+      const line = lineOf(text);
+      if (line.type === 'result') return line.result;
+      if (line.type === 'error') throw new Error(line.error);
+      if (line.type === 'answer') onAnswer({ number: line.number, most: line.most, faults: line.faults });
+    }
+    throw new Error(RUN_LOST);
+  } finally {
+    // Nothing more is read; a failing cancel changes nothing.
+    void reader.cancel().catch(() => undefined);
+  }
+}
