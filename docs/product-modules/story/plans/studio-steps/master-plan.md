@@ -119,8 +119,8 @@ New criteria:
 
 ### P1 — Sample pictures
 
-- Status: todo · Detail: needed · Review: opus · Implementer: opus
-- Checkpoint: the product owner chooses the pictures (P1.2)
+- Status: in progress · Phase file: [P1-sample-pictures.md](./P1-sample-pictures.md) · Detail: ready · Review: opus · Implementer: opus
+- Checkpoint: the product owner chooses the pictures (from drafts on the canvas, page *Sample pictures*; only the chosen ones are built)
 
 Steps:
 - P1.1 `packages/story-core/src/fixtures/style-samples/` (or `apps/story`, the phase file decides): the format of a sample (one still, theme tones only), Editorial and Data story rebuilt from the mockup. Tests: every sample assembles without faults; the two colour samples together use all six tones; no hex colours; words pass `drawingContrast` in all six themes.
@@ -218,3 +218,4 @@ None that block the start.
 - 2026-12-22: approved by the product owner with *Apply new look* added; merge automatically; trial up to USD 1.50. P0 started.
 - 2026-12-22: P0 done (714fafcc, 5973a960), checked by the lead; the places where older documents now contradict the plan are listed in P7.2. P1 to P4 being planned.
 - 2026-12-22: P2, P3 and P4 planned; their deviations accepted by the lead (default look before the pictures, P4.1 split in two). P2 being built.
+- 2026-12-22: P1.1 built (46a469d7); twelve drafts of pictures wait for the choice. P2.1, P2.2 and P2.4 built (39058f00, 4377d42b, 7f031baf), in review; P2.3 waits for the pictures. P3 being built. Data story: "/8" goes back to the smaller size of the mockup (with P1.4).
