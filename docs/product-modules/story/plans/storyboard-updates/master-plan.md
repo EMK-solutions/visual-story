@@ -116,7 +116,7 @@ Steps:
 
 ### P2 — Earlier notes go along
 
-- Status: in progress · Phase file: [P2-earlier-notes.md](./P2-earlier-notes.md)
+- Status: in review · Phase file: [P2-earlier-notes.md](./P2-earlier-notes.md)
 - Detail: needed · Review: opus · Implementer: sonnet
 - Blocking questions: none
 
@@ -127,7 +127,7 @@ Steps:
 
 ### P3 — Progress
 
-- Status: in progress · Phase file: [P3-progress.md](./P3-progress.md)
+- Status: in review · Phase file: [P3-progress.md](./P3-progress.md)
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -176,3 +176,4 @@ None that block the whole plan.
 - 2026-12-22: P0 done (73f9c349, 5db812be), checked by the lead. P1 being planned. P4.1 (cached input) built early, it shares no files with P1.
 - 2026-12-22: P4.1 done (a4ed36e8). P1.1 (8fdb8e9f) and P1.3 (6089850a) done. P2 and P3 planned; their clarifications confirmed by the lead.
 - 2026-12-22: P1 built (8fdb8e9f, 03d7e024, 6089850a, bbf4a5b8), full check green, in review. P2.1 and P3.1 start beside the review.
+- 2026-12-22: P1 review: one blocking finding (a correction could drop earlier changes), fixed with the nits (dbb2a906). Its plan finding, no check notices a change lost between two answers, was accepted by the lead: documents corrected, the trial looks for it. P2 built (e3f2f830, ecdd7386, de16ac28), review: one blocking finding (renumbered header texts). P3 built (ef5b937e, 7fda1498 and this commit) and previewed at 1440 × 900 and 1280 × 720 with a fake local model: steps, folding, closed page, lost connection.

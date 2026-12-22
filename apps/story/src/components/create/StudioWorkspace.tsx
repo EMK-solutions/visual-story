@@ -135,7 +135,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
       <main className="space-y-4">
         {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
         {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} />}
-        {step === 3 && <CreateStep doc={doc} estimates={estimates} run={run} />}
+        {step === 3 && <CreateStep estimates={estimates} run={run} />}
         {step !== 4 && <StepNav step={step} canReview={!hasNoVersions} onStep={go} />}
       </main>
     </div>

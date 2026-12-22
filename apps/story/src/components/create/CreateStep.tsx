@@ -1,15 +1,13 @@
 'use client';
 
-import type { StoryboardDoc, StoryboardMode } from '@/lib/storyboard-doc';
+import type { StoryboardMode } from '@/lib/storyboard-doc';
 import { estimateLines } from '@/lib/storyboard-estimate';
 import { CreateAction } from './CreateAction';
 import { CreateProgress } from './CreateProgress';
-import { sceneLabel } from './create-outcome';
 import type { CreateRun } from './use-create-run';
 import type { EstimatesState } from './use-estimates';
 
 export interface CreateStepProps {
-  doc: StoryboardDoc;
   estimates: EstimatesState;
   run: CreateRun;
 }
@@ -22,7 +20,7 @@ function linesOf(estimates: EstimatesState, mode: StoryboardMode): string[] {
 
 
 /** Step 3: the two create actions with what each will cost and take, and the run as it goes. */
-export function CreateStep({ doc, estimates, run }: CreateStepProps) {
+export function CreateStep({ estimates, run }: CreateStepProps) {
   const { state } = run;
   const problem = estimates.status === 'ready' ? estimates.answer.problem : null;
   const isBusy = state.kind === 'saving' || state.kind === 'asking';
@@ -56,7 +54,7 @@ export function CreateStep({ doc, estimates, run }: CreateStepProps) {
           onCreate={() => void run.start('animated')}
         />
       </div>
-      <CreateProgress state={state} sceneTitles={doc.scenes.map((scene, index) => sceneLabel(index + 1, scene.title))} estimateSeconds={seconds} onHide={run.clear} />
+      <CreateProgress state={state} estimateSeconds={seconds} onHide={run.clear} />
     </div>
   );
 }

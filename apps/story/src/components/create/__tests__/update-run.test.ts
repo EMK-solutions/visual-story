@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
+import { RUN_LOST } from '../read-run';
 import { StoryboardStudio } from '../StoryboardStudio';
-import { DOC_ID, jsonResponse, type FakeCall } from './fake-api';
+import { DOC_ID, jsonResponse, openRun, type FakeCall } from './fake-api';
 import { applyTo, noteField, openFrame, openUpdate, openVersions, startUpdate } from './review-page';
 import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_PROJECT, UPDATE_REASON, parcelDoc } from './parcel-versions';
 import { AGENT, GET, LATER, PUT, V2, app, keptDoc, withNotes } from './update-host';
@@ -106,7 +107,7 @@ describe('Update storyboard', () => {
     await user.type(noteField(), 'Calmer');
     await startUpdate(user);
     expect(screen.queryByRole('region', { name: 'Update' })).toBeNull();
-    await screen.findByText('Updating the storyboard…');
+    await screen.findByText('Writing the changes');
     expect(screen.getByText('0:00')).toBeTruthy();
     expect(menuButton()).toBeNull();
     expect(screen.queryByRole('status', { name: 'Progress' })).toBeNull();
@@ -123,7 +124,7 @@ describe('Update storyboard', () => {
     await screen.findByRole('alert');
     expect(screen.queryByRole('tab', { name: 'Update' })).toBeNull();
     expect(menuButton()).toBeTruthy();
-    expect(screen.queryByText('Updating the storyboard…')).toBeNull();
+    expect(screen.queryByText('Writing the changes')).toBeNull();
   });
 
   it('saves a note on a part with the part, before it asks', async () => {
@@ -190,14 +191,52 @@ describe('Update storyboard', () => {
     expect(screen.getByRole('status', { name: 'Progress' }).textContent).toContain('Something is left.');
   });
 
+  it('shows each finished answer of a run in lines in the bar and the box, with the notes locked, then keeps the version', async () => {
+    const run = openRun();
+    app(withNotes(), { [AGENT]: () => run.response });
+    const user = await showPage();
+    await openFrame(user, '2.1');
+    await startUpdate(user);
+    await screen.findByText('Writing the changes');
+    act(() => {
+      run.send({ type: 'start' });
+      run.send({ type: 'answer', number: 1, most: 3, faults: 3 });
+    });
+    expect((await screen.findByText('Fixing 3 problems · pass 1 of 2')).getAttribute('role')).toBe('status');
+    const steps = screen.getByRole('list', { name: 'Finished steps' });
+    expect(steps.textContent).toContain('Changes written');
+    act(() => run.send({ type: 'answer', number: 2, most: 3, faults: 0 }));
+    expect(await screen.findByText('Finishing')).toBeTruthy();
+    expect(within(steps).getAllByRole('listitem')).toHaveLength(2);
+    expect(steps.textContent).toContain('Problems fixed');
+    expect(noteField().disabled).toBe(true);
+    act(() => run.send({ type: 'result', result: agentAnswer(keptDoc()) }));
+    expect(await screen.findByText('Version 2 of 2', undefined, { timeout: 5_000 })).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Finished steps' })).toBeNull();
+  }, 15_000);
+
+  it('says so when the connection breaks during the run, and stays on v1', async () => {
+    const run = openRun();
+    app(withNotes(), { [AGENT]: () => run.response });
+    const user = await showPage();
+    await startUpdate(user);
+    await screen.findByText('Writing the changes');
+    act(() => run.send({ type: 'answer', number: 1, most: 3, faults: 1 }));
+    await screen.findByText('Fixing 1 problem · pass 1 of 2');
+    act(() => run.lose());
+    expect((await screen.findByRole('alert')).textContent).toBe(RUN_LOST);
+    expect(screen.getByText('Version 1 of 1')).toBeTruthy();
+    expect(menuButton()).toBeTruthy();
+  });
+
   it('shows the run in the top bar during Compare too', async () => {
     app(withNotes({ versions: [PARCEL_V1, V2] }), { [AGENT]: () => new Promise<Response>(() => undefined) });
     const user = await showPage();
     await startUpdate(user);
-    await screen.findByText('Updating the storyboard…');
+    await screen.findByText('Writing the changes');
     await user.click(screen.getByRole('button', { name: 'Compare' }));
     expect(await screen.findByRole('region', { name: 'Compare' }, { timeout: 5_000 })).toBeTruthy();
-    expect(screen.getByText('Updating the storyboard…')).toBeTruthy();
+    expect(screen.getByText('Writing the changes')).toBeTruthy();
   });
 
   it('does not open the Update tab by itself for a new storyboard that is no update', async () => {

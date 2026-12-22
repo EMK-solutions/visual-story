@@ -1,6 +1,6 @@
 # P3 — Progress
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -204,7 +204,7 @@ P3.1 and P3.2 share only `lib/run-lines.ts`. To run them in parallel, commit tha
 - Acceptance: tests, typecheck and lint of the story app pass. The page looks as before. It needs P3.1 to run: the route of today refuses `stream`
 - Parallel: yes, with P3.1 (see above)
 
-### [ ] P3.3 The steps on the page
+### [x] P3.3 The steps on the page
 
 - Files, all in `apps/story/src/components/create/`:
   - `run-view.ts` (create): as designed
@@ -226,7 +226,7 @@ P3.1 and P3.2 share only `lib/run-lines.ts`. To run them in parallel, commit tha
 - Acceptance: `pnpm check` passes. Not committed yet: P3.4 comes first
 - Parallel: no
 
-### [ ] P3.4 Preview, then the commit of P3.3
+### [x] P3.4 Preview, then the commit of P3.3
 
 No paid call and no code in the repository: a small server outside it plays the local model (Ollama), so the real route, the stream and the store are used.
 
