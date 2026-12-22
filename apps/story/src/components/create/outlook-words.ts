@@ -1,5 +1,6 @@
 import { ADVISED_SEGMENTS } from '@/lib/storyboard-estimate';
 import type { CreateSceneRow } from './create-scenes';
+import type { KeptLookChange } from './new-look';
 import { listed } from './reach-words';
 import { canTick, type RunOutlook } from './scene-ticks';
 
@@ -27,25 +28,46 @@ function warningsOf({ approved, segments }: RunOutlook): string[] {
   ];
 }
 
-function linesOf({ kept }: RunOutlook, baseId: string | null): string[] {
-  if (kept > 0) return [either(kept, '1 scene keeps its key frames, notes and approvals.', `${kept} scenes keep their key frames, notes and approvals.`)];
-  return baseId === null ? [] : [`This makes a whole new storyboard. Version ${baseId} stays as it is.`];
+/** What the run starts from, and what the Brief changes in it. */
+export interface OutlookBase {
+  id: string;
+  /** The newest version that has key frames. */
+  newestId: string;
+  isStyleOrPaceNew: boolean;
+  /** What of the look the kept scenes get too. */
+  newLook: KeptLookChange;
 }
 
-function detailsOf({ kept, keptOld, noted, removed }: RunOutlook, baseId: string, isStyleNew: boolean): string[] {
-  const gone = either(removed, '1 scene is no longer in the script. Its', `${removed} scenes are no longer in the script. Their`);
+function linesOf({ kept }: RunOutlook, base: OutlookBase | null): string[] {
+  if (base === null) return [];
+  if (kept === 0) return [`This makes a whole new storyboard. Version ${base.id} stays as it is.`];
   return [
-    ...(keptOld.length > 0 ? [`${capital(scenesNamed(keptOld))} ${either(keptOld.length, 'keeps the words it was', 'keep the words they were')} made with.`] : []),
-    ...(noted.length > 0 ? [`The notes on ${scenesNamed(noted)} stay in version ${baseId} and are not sent.`] : []),
-    ...(removed > 0 ? [`${gone} key frames stay in version ${baseId}.`] : []),
-    ...(isStyleNew && kept > 0 ? ['Style or pace changed. Only the ticked scenes get it.'] : []),
+    ...(base.newestId === base.id ? [] : [`Starts from version ${base.id}, not from the newest one (${base.newestId}).`]),
+    either(kept, '1 scene keeps its key frames, notes and approvals.', `${kept} scenes keep their key frames, notes and approvals.`),
   ];
 }
 
-/** Each line only with its reason, and none while nothing is ticked. `baseId`: the storyboard the run starts from; null: there is none, or it cannot be read. */
-export function outlookLines(outlook: RunOutlook, baseId: string | null, isStyleNew: boolean): OutlookLines {
+/** 'The kept scenes get the new colours too.'; nothing without a change. */
+function newLookLines(kept: number, { colours, font }: KeptLookChange): string[] {
+  const parts = [...(colours ? ['colours'] : []), ...(font ? ['font'] : [])];
+  return kept === 0 || parts.length === 0 ? [] : [`The kept ${either(kept, 'scene gets', 'scenes get')} the new ${listed(parts)} too.`];
+}
+
+function detailsOf({ kept, keptOld, noted, removed }: RunOutlook, { id, isStyleOrPaceNew, newLook }: OutlookBase): string[] {
+  const gone = either(removed, '1 scene is no longer in the script. Its', `${removed} scenes are no longer in the script. Their`);
+  return [
+    ...(keptOld.length > 0 ? [`${capital(scenesNamed(keptOld))} ${either(keptOld.length, 'keeps the words it was', 'keep the words they were')} made with.`] : []),
+    ...(noted.length > 0 ? [`The notes on ${scenesNamed(noted)} stay in version ${id} and are not sent.`] : []),
+    ...(removed > 0 ? [`${gone} key frames stay in version ${id}.`] : []),
+    ...(isStyleOrPaceNew && kept > 0 ? ['Style or pace changed. Only the ticked scenes get it.'] : []),
+    ...newLookLines(kept, newLook),
+  ];
+}
+
+/** Each line only with its reason, and none while nothing is ticked. `base` null: there is none, or it cannot be read. */
+export function outlookLines(outlook: RunOutlook, base: OutlookBase | null): OutlookLines {
   if (outlook.sceneIds.length === 0) return { warnings: [], lines: [], details: [] };
-  return { warnings: warningsOf(outlook), lines: linesOf(outlook, baseId), details: baseId === null ? [] : detailsOf(outlook, baseId, isStyleNew) };
+  return { warnings: warningsOf(outlook), lines: linesOf(outlook, base), details: base === null ? [] : detailsOf(outlook, base) };
 }
 
 /** What stands under the button while nothing is ticked; null without scenes. */

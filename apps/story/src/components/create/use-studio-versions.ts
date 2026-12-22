@@ -25,6 +25,8 @@ export interface StudioVersions {
   shownVersionId: string | null;
   /** The storyboard whose stills Create shows and its runs start from; null: there is none. */
   base: StoryboardVersion | null;
+  /** The newest version that has key frames. */
+  newestId: string | null;
   view: (versionId: string) => void;
   /** Makes an earlier version the current one. */
   restore: (versionId: string) => Promise<void>;
@@ -91,5 +93,5 @@ export function useStudioVersions({ doc, state, step, onMade }: StudioVersionsOp
     },
     [adopt, doc.id],
   );
-  return { shownVersionId, base, view: setViewedVersionId, restore, run, newLook, tickChoice, setTickChoice };
+  return { shownVersionId, base, newestId: keptStoryboard(doc.versions, null)?.id ?? null, view: setViewedVersionId, restore, run, newLook, tickChoice, setTickChoice };
 }

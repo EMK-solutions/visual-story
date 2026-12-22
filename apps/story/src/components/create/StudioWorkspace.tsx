@@ -96,7 +96,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
 
   const rename = (name: string): void => change((edit) => ({ ...edit, name }));
   const close = (): void => void flush().then(onClose);
-  const head = <StudioHead doc={doc} step={step} save={save} onRetry={retry} onRename={rename} onClose={close} onStep={go} />;
+  const head = <StudioHead doc={doc} shownVersionId={shownVersionId} step={step} save={save} onRetry={retry} onRename={rename} onClose={close} onStep={go} />;
 
   return (
     <main className="review-page mx-auto flex w-full max-w-[120rem] flex-col gap-3 px-4 py-3 review-wide:min-h-0 review-wide:flex-1">

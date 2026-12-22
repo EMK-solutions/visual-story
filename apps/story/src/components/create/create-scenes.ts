@@ -1,4 +1,5 @@
 import type { StoryboardDoc, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
+import { firstSpokenLine } from '@/lib/storyboard-scenes';
 import { sceneStates, scenesOfVersion, type SceneStatus } from '@/lib/version-scenes';
 import type { LoadedBoard } from './loaded-board';
 import { sceneLabel } from './scene-list';
@@ -21,7 +22,7 @@ export interface CreateSceneRow {
   number: number;
   /** 'Scene 3' for a blank title. */
   title: string;
-  /** The first line of its words; '' without words. */
+  /** The first line that is spoken; '' without words. */
   first: string;
   /** Its scene in the storyboard; null: none was made from this scene, or it is not known. */
   made: SceneView | null;
@@ -50,7 +51,7 @@ export function createSceneRows(
       sceneId: scene.id,
       number: index + 1,
       title: sceneLabel(scene, index),
-      first: scene.speech.trim().split(/[\r\n]/, 1)[0]?.trimEnd() ?? '',
+      first: firstSpokenLine(scene),
       made: views.find(({ sceneId }) => sceneId === status?.made?.answerSceneId) ?? null,
       status,
     };

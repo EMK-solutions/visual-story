@@ -59,6 +59,12 @@ describe('reviewScenes', () => {
     expect(toCreate).toEqual([]);
   });
 
+  it('has no words in a scene of titles and descriptions only', () => {
+    const { entries, toCreate } = reviewScenes([WAREHOUSE, ROAD, sceneOf(1, { speech: '# Risks\n> Two boxes' })], BOARD);
+    expect(entries.at(-1)).toMatchObject({ kind: 'place', place: { first: '' } });
+    expect(toCreate).toEqual([]);
+  });
+
   it('lists the new and the changed scenes in the order of the script', () => {
     const scenes = [sceneOf(1), { ...ROAD, speech: 'Other words.' }, sceneOf(2), WAREHOUSE];
     expect(reviewScenes(scenes, boardOf({ scenes: storedScenes() })).toCreate).toEqual(['scene-new1', ROAD.id, 'scene-new2']);

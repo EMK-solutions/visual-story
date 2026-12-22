@@ -106,6 +106,31 @@ describe('the ticks of Create', () => {
   }, 15_000);
 });
 
+describe('the version shown', () => {
+  it('is named by the step Review, and by Create when a run does not start from the newest one', async () => {
+    const user = show(4, keptDoc());
+    const review = () => within(screen.getByRole('navigation', { name: 'Steps' })).getByRole('button', { name: /^4 Review/ }).textContent;
+    await screen.findByText('Version 2 of 2');
+    await goTo(user, /^3 Create/);
+    await tick(user, 1);
+    await screen.findByText('1 scene keeps its key frames, notes and approvals.');
+    expect(screen.queryByText(/^Starts from version/)).toBeNull();
+    await goTo(user, /^4 Review/);
+    await pickVersion(user, 'v1');
+    expect(review()).toContain('Version 1 of 2 · Storyboard');
+    await toCreate(user);
+    await tick(user, 1);
+    expect(await screen.findByText('Starts from version v1, not from the newest one (v2).')).toBeTruthy();
+    expect(review()).toContain('Version 1 of 2 · Storyboard');
+  }, 15_000);
+
+  it('says that kept scenes get the colours chosen since', async () => {
+    const user = showLook(3);
+    await tick(user, 1);
+    expect(await screen.findByText('The kept scene gets the new colours too.')).toBeTruthy();
+  });
+});
+
 describe('"New look applied."', () => {
   it('is gone after a visit to another step', async () => {
     const user = showLook(3);

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { scenePlan, splitSegments } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { SCENE_ID, type StoryboardScene } from '@/lib/storyboard-doc';
-import { newSceneId, sceneProblems, sceneStats, scenesFromScript, scenesToScript, storyboardPlan, storyboardTotals } from '@/lib/storyboard-scenes';
+import { firstSpokenLine, newSceneId, sceneProblems, sceneStats, scenesFromScript, scenesToScript, storyboardPlan, storyboardTotals } from '@/lib/storyboard-scenes';
 
 const STORY_ROOT = path.resolve(__dirname, '../../..');
 /** The plain narrations kept in git (not the files the lab writes beside them). */
@@ -138,6 +138,15 @@ describe('the problems of one scene', () => {
 describe('scene statistics', () => {
   it('counts nothing for no speech', () => {
     expect(sceneStats(scene('scene-1', 'T', '', ''))).toEqual({ words: 0, seconds: 0, segments: [] });
+  });
+
+  it('has a first spoken line exactly when the scene has segments', () => {
+    const first: [string, string][] = [['', ''], [' \n', ''], ['# Risks\n> Two boxes', ''], ['> A van\r\n\r\n It travels. Fast.\nOn.', 'It travels. Fast.'], ['One.\u2028# Two', 'One.']];
+    for (const [speech, line] of first) {
+      const item = scene('scene-1', 'T', '', speech);
+      expect(firstSpokenLine(item)).toBe(line);
+      expect(sceneStats(item).segments.length > 0).toBe(line !== '');
+    }
   });
 
   it('gives 60 seconds for 150 words and the engine segments', () => {

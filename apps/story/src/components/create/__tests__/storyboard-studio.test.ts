@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newStoryboard } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, savedIn, storedDoc } from './fake-api';
-import { openFrame, pickVersion } from './review-page';
+import { openFrame, openVersions, pickVersion } from './review-page';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
 
 // The autosave waits 800 ms before it saves.
@@ -110,7 +110,10 @@ describe('the Storyboard studio', () => {
     expect(api.calls.some((call) => call.path.endsWith('/versions/v1'))).toBe(true);
     expect(api.calls.filter((call) => call.method === 'PUT' || call.method === 'POST')).toHaveLength(0);
     const steps = screen.getByRole('navigation', { name: 'Steps' });
-    expect(Array.from(steps.querySelectorAll('button'))[3]?.textContent).toContain('Version 2 of 2');
+    expect(Array.from(steps.querySelectorAll('button'))[3]?.textContent).toContain('Version 1 of 2');
+    await openVersions(user);
+    const options = Array.from(screen.getByLabelText<HTMLSelectElement>('Version').options).map((option) => option.textContent ?? '');
+    expect(options.find((text) => text.startsWith('v2'))).toContain('(current)');
   });
 
   it('has one page and the same head at each step, and opens step 4 from the row', async () => {

@@ -5,7 +5,7 @@ import type { StoryboardSettings } from '@/lib/storyboard-doc';
 import { ApplyNewLook } from './ApplyNewLook';
 import { CreatePanel } from './CreatePanel';
 import { CreateScenes } from './CreateScenes';
-import { newLookOffer } from './new-look';
+import { keptLookChange, newLookOffer } from './new-look';
 import { nothingTickedLine, outlookLines } from './outlook-words';
 import { isStyleOrPaceNew, runOutlook } from './scene-ticks';
 import type { ScenesAsk } from './studio-api';
@@ -18,6 +18,8 @@ import { useScenesEstimate } from './use-scenes-estimate';
 
 export interface CreateStepProps extends CreateScenesInput {
   settings: StoryboardSettings;
+  /** The newest version that has key frames; null: there is none. */
+  newestId: string | null;
   onScript: () => void;
   /** Saves the last changes: the server estimates what is stored. */
   flush: () => Promise<void>;
@@ -28,7 +30,7 @@ export interface CreateStepProps extends CreateScenesInput {
 }
 
 /** Step 3: the scenes with what there is of each, and beside them the create action for the ticked ones and the run as it goes. */
-export function CreateStep({ settings, onScript, flush, estimates, run, newLook, ...input }: CreateStepProps) {
+export function CreateStep({ settings, newestId, onScript, flush, estimates, run, newLook, ...input }: CreateStepProps) {
   const { storyboardId, version } = input;
   const list = useCreateScenes(input);
   const { rows, ticked, removed, isKnown } = list;
@@ -37,6 +39,10 @@ export function CreateStep({ settings, onScript, flush, estimates, run, newLook,
   const ask: ScenesAsk | null = ticked.length === 0 ? null : { sceneIds: outlook.sceneIds, basedOn: baseId };
   const estimate = useScenesEstimate(storyboardId, ask, flush);
   const { board } = list;
+  const base = useMemo(
+    () => (version === null || board === null || !isKnown ? null : { id: version.id, newestId: newestId ?? version.id, isStyleOrPaceNew: isStyleOrPaceNew(settings, version), newLook: keptLookChange(settings, board) }),
+    [version, board, isKnown, newestId, settings],
+  );
   const offer = useMemo(() => (board === null ? null : newLookOffer(settings, board)), [settings, board]);
   const create = () => {
     if (ask !== null) void run.startScenes(ask, estimate.status === 'ready' ? estimate.answer.estimate?.seconds?.one : undefined);
@@ -55,7 +61,7 @@ export function CreateStep({ settings, onScript, flush, estimates, run, newLook,
         hasScenes={rows.length > 0}
         tickedCount={ticked.length}
         nothingTicked={list.status === 'loading' ? null : nothingTickedLine(rows)}
-        outlook={outlookLines(outlook, isKnown ? baseId : null, version !== null && isStyleOrPaceNew(settings, version))}
+        outlook={outlookLines(outlook, base)}
         estimate={estimate}
         estimates={estimates}
         run={run}

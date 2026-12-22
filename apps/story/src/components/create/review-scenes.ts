@@ -1,4 +1,5 @@
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import { firstSpokenLine } from '@/lib/storyboard-scenes';
 import { sceneStates, scenesOfVersion, type SceneStatus } from '@/lib/version-scenes';
 import type { LoadedBoard } from './loaded-board';
 import type { SceneView, StoryboardView } from './storyboard-view';
@@ -14,7 +15,7 @@ export interface ReviewScript {
   onEdit: (sceneId: string) => void;
 }
 
-/** A scene of the script without key frames: a dashed place. `first`: the first line of its words, '' without words. */
+/** A scene of the script without key frames: a dashed place. `first`: the first line that is spoken, '' without words. */
 export interface ScenePlace {
   sceneId: string;
   /** 'Untitled scene' for a blank title. */
@@ -45,8 +46,8 @@ export function plainEntries({ scenes }: StoryboardView): BandEntry[] {
   return scenes.map((scene) => ({ kind: 'scene', scene, mark: null, scriptSceneId: null }));
 }
 
-function placeOf({ id, title, speech }: StoryboardScene): ScenePlace {
-  return { sceneId: id, title: title.trim() || UNTITLED, first: speech.trim().split(/[\r\n]/, 1)[0]?.trimEnd() ?? '' };
+function placeOf(scene: StoryboardScene): ScenePlace {
+  return { sceneId: scene.id, title: scene.title.trim() || UNTITLED, first: firstSpokenLine(scene) };
 }
 
 const scriptIdOf = (entry: BandEntry): string | null => (entry.kind === 'place' ? entry.place.sceneId : entry.scriptSceneId);

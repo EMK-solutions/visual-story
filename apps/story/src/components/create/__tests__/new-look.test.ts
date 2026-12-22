@@ -2,7 +2,7 @@ import { withFont, withThemePreset, type Project } from '@visual-flow/story-core
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardSettings, type StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from '../loaded-board';
-import { newLookOffer } from '../new-look';
+import { keptLookChange, newLookOffer } from '../new-look';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1 } from './parcel-versions';
 
@@ -44,7 +44,31 @@ describe('newLookOffer', () => {
     expect(newLookOffer(settings('model', 'lora'), boardOf('no guide'))).toEqual({ versionId: 'v1', from: "Model's colours, Inter", to: "Model's colours, Lora" });
   });
 
+  it('is null when the answer file is gone, which the server cannot redraw', () => {
+    expect(newLookOffer(settings('daylight', 'lora'), { ...boardOf('midnight'), answer: null })).toBeNull();
+  });
+
   it('is null for an animated draft', () => {
     expect(newLookOffer(settings('daylight'), boardOf('midnight', PARCEL_ANSWER, { mode: 'animated' }))).toBeNull();
+  });
+});
+
+describe('keptLookChange', () => {
+  it('has the colours and the font of the Brief that the storyboard does not have', () => {
+    expect(keptLookChange(settings('midnight'), boardOf('midnight'))).toEqual({ colours: false, font: false });
+    expect(keptLookChange(settings('daylight'), boardOf('midnight'))).toEqual({ colours: true, font: false });
+    expect(keptLookChange(settings('midnight', 'lora'), boardOf('midnight'))).toEqual({ colours: false, font: true });
+  });
+
+  it("leaves the colours for the model's choice, also where the answer has a palette", () => {
+    expect(keptLookChange(settings('model'), boardOf('midnight', OWN)).colours).toBe(false);
+    expect(keptLookChange(settings('model'), boardOf(null)).colours).toBe(false);
+  });
+
+  it("goes by the colours seen: those without a palette are Midnight's", () => {
+    expect(keptLookChange(settings('midnight'), boardOf(null)).colours).toBe(false);
+    expect(keptLookChange(settings('daylight'), boardOf(null)).colours).toBe(true);
+    const own = { ...boardOf(null), project: { ...boardOf(null).project, theme: { palette: { primary: '#112233' } } } };
+    expect(keptLookChange(settings('midnight'), own).colours).toBe(true);
   });
 });

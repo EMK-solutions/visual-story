@@ -39,6 +39,7 @@ export function StudioStepBody({ step, doc, change, flush, place, versions, esti
       notes={doc.notes}
       approvals={doc.approvals}
       version={versions.base}
+      newestId={versions.newestId}
       choice={versions.tickChoice}
       onChoice={versions.setTickChoice}
       flush={flush}

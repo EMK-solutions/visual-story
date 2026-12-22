@@ -69,38 +69,40 @@ describe('lookWords', () => {
 
 describe('stepMeta', () => {
   it('names style, pace and colours of step 1', () => {
-    expect(stepMeta(1, doc())).toBe('Business presentation · Balanced · Midnight');
+    expect(stepMeta(1, doc(), null)).toBe('Business presentation · Balanced · Midnight');
   });
 
   it('marks a style with own text', () => {
     const settings = { ...DEFAULT_STORYBOARD_SETTINGS, style: { presetId: 'business' as const, text: 'Mine' } };
-    expect(stepMeta(1, doc(settings))).toBe('Business presentation (custom) · Balanced · Midnight');
+    expect(stepMeta(1, doc(settings), null)).toBe('Business presentation (custom) · Balanced · Midnight');
   });
 
   it("says Model's colours when the model chooses", () => {
-    expect(stepMeta(1, doc({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'model' })).endsWith("Model's colours")).toBe(true);
+    expect(stepMeta(1, doc({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'model' }), null).endsWith("Model's colours")).toBe(true);
   });
 
   it('counts the scenes and words of step 2', () => {
-    expect(stepMeta(2, doc())).toBe('No scenes yet');
-    expect(stepMeta(2, doc(undefined, [scene('One two three')]))).toBe('1 scene · 3 words');
-    expect(stepMeta(2, doc(undefined, [scene('One two three'), scene('Four five six seven')]))).toBe('2 scenes · 7 words');
+    expect(stepMeta(2, doc(), null)).toBe('No scenes yet');
+    expect(stepMeta(2, doc(undefined, [scene('One two three')]), null)).toBe('1 scene · 3 words');
+    expect(stepMeta(2, doc(undefined, [scene('One two three'), scene('Four five six seven')]), null)).toBe('2 scenes · 7 words');
   });
 
   it('asks for words before step 3 and names its action after', () => {
-    expect(stepMeta(3, doc())).toBe('Add words first');
-    expect(stepMeta(3, doc(undefined, [scene('  ')]))).toBe('Add words first');
-    expect(stepMeta(3, doc(undefined, [scene('Words')]))).toBe('Key frames for your scenes');
+    expect(stepMeta(3, doc(), null)).toBe('Add words first');
+    expect(stepMeta(3, doc(undefined, [scene('  ')]), null)).toBe('Add words first');
+    expect(stepMeta(3, doc(undefined, [scene('# Risks\n> Two boxes')]), null)).toBe('Add words first');
+    expect(stepMeta(3, doc(undefined, [scene('Words')]), null)).toBe('Key frames for your scenes');
   });
 
-  it('names the current version in step 4', () => {
-    expect(stepMeta(4, doc())).toBe('No versions yet');
-    expect(stepMeta(4, storedDoc())).toBe('Version 1 of 1 · Storyboard');
+  it('names the version shown in step 4, also when another one is current', () => {
+    expect(stepMeta(4, doc(), null)).toBe('No versions yet');
+    expect(stepMeta(4, storedDoc(), 'v1')).toBe('Version 1 of 1 · Storyboard');
     const base = storedDoc();
     const v1 = base.versions[0] as NonNullable<(typeof base.versions)[0]>;
     const two = storedDoc({ versions: [v1, { ...v1, id: 'v2', mode: 'animated' }] });
-    expect(stepMeta(4, two)).toBe('Version 1 of 2 · Storyboard');
-    expect(stepMeta(4, { ...two, currentVersionId: null })).toBe('2 versions');
+    expect(stepMeta(4, two, 'v1')).toBe('Version 1 of 2 · Storyboard');
+    expect(stepMeta(4, two, 'v2')).toBe('Version 2 of 2 · Animated draft');
+    expect(stepMeta(4, two, null)).toBe('2 versions');
   });
 });
 

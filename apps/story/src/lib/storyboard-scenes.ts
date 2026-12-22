@@ -81,6 +81,13 @@ export function scenesFromScript(
   });
 }
 
+/** The first line that is spoken, trimmed; '' for a scene without words: lines that start with # or > are none. */
+export const firstSpokenLine = ({ speech }: Pick<StoryboardScene, 'speech'>): string =>
+  speech
+    .split(/\r\n|[\r\n\u2028\u2029]/)
+    .map((line) => line.trim())
+    .find((line) => line !== '' && !isSceneLine(line)) ?? '';
+
 /** Words, seconds and the speech segments as the engine cuts them. */
 export function sceneStats(scene: StoryboardScene): { words: number; seconds: number; segments: string[] } {
   return {

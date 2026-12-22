@@ -20,6 +20,6 @@ describe('the words of a version mode', () => {
     const version: StoryboardVersion = { ...v1, id: 'v2', mode, ...(words.endsWith('v1') ? { basedOn: 'v1' } : {}) };
     expect(versionModeText(version)).toBe(words);
     expect(versionOptionText(version, 'v2')).toMatch(new RegExp(`^v2 · ${words} · .+ \\(current\\)$`));
-    expect(stepMeta(4, { ...base, versions: [v1, version], currentVersionId: 'v2' })).toBe(`Version 2 of 2 · ${label}`);
+    expect(stepMeta(4, { ...base, versions: [v1, version] }, 'v2')).toBe(`Version 2 of 2 · ${label}`);
   });
 });

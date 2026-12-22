@@ -36,7 +36,8 @@ describe('Restore this version', () => {
     expect(screen.queryByRole('button', { name: 'Restore this version' })).toBeNull();
     await pickVersion(user, 'v1');
     await user.click(await screen.findByRole('button', { name: 'Restore this version' }));
-    await waitFor(() => expect(reviewMeta()).toContain('Version 1 of 2 · Storyboard'));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Restore this version' })).toBeNull());
+    expect(reviewMeta()).toContain('Version 1 of 2 · Storyboard');
     expect(sentTo(api.calls, RESTORE).map((call) => call.body)).toEqual([{ versionId: 'v1' }]);
     expect(screen.queryByRole('button', { name: 'Restore this version' })).toBeNull();
     const options = Array.from(screen.getByLabelText<HTMLSelectElement>('Version').options).map((option) => option.textContent ?? '');
@@ -68,7 +69,7 @@ describe('Restore this version', () => {
     expect(screen.queryByRole('button', { name: /no key frames yet$/ })).toBeNull();
     await pickVersion(user, 'v1');
     await user.click(await screen.findByRole('button', { name: 'Restore this version' }));
-    await waitFor(() => expect(reviewMeta()).toContain('Version 1 of 2'));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Restore this version' })).toBeNull());
     expect(await screen.findByRole('button', { name: 'Scene At the sorting hall, no key frames yet' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /^3 Create/ }));
     expect(await screen.findByRole('button', { name: 'Create key frames for 1 scene' })).toBeTruthy();
@@ -88,7 +89,8 @@ describe('Restore this version', () => {
     await pickVersion(user, 'v1');
     await user.click(await screen.findByRole('button', { name: 'Restore this version' }));
     expect((await screen.findByRole('alert')).textContent).toBe('The version could not be restored.');
-    expect(reviewMeta()).toContain('Version 2 of 2 · Update');
+    const options = Array.from(screen.getByLabelText<HTMLSelectElement>('Version').options).map((option) => option.textContent ?? '');
+    expect(options.find((text) => text.startsWith('v2'))).toContain('(current)');
     expect(screen.getByRole('button', { name: 'Restore this version' })).toBeTruthy();
   });
 });

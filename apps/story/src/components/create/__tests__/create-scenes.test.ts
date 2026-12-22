@@ -2,6 +2,7 @@ import type { Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import { createSceneRows, keptStoryboard, type SceneBase } from '../create-scenes';
+import { canTick } from '../scene-ticks';
 import type { LoadedBoard } from '../loaded-board';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_SEGMENTS, PARCEL_V1, updateVersion } from './parcel-versions';
@@ -90,6 +91,12 @@ describe('createSceneRows', () => {
       ['Scene 2', '', null, 'no-words'],
     ]);
     expect(removed).toBe(0);
+  });
+
+  it('has no words in a scene of titles and descriptions only, and passes them over for the first line', () => {
+    const rows = rowsOf([{ ...WAREHOUSE, speech: '# Risks\n> Two boxes' }, { ...ROAD, speech: '> A van\n\n It travels.\nFast.' }], 'none');
+    expect(rows.map(({ first, status }) => [first, status?.state])).toEqual([['', 'no-words'], ['It travels.', 'no-key-frames']]);
+    expect(rows.map(canTick)).toEqual([false, true]);
   });
 
   it('knows no state while the storyboard is unknown, and for one that does not say which scenes it has', () => {
