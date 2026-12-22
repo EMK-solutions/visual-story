@@ -180,7 +180,7 @@ describe('mergeUpdateAnswer: faults', () => {
     const panel = (id: string, children: Json[]): Json => ({ id, content: { kind: 'panel', type: 'card', children } });
     const base = { ...BASE, elements: [...listIn(BASE, 'elements'), panel('card', [icon('card-icon'), panel('inner', [icon('deep-icon')])])] };
     const unknown = (name: string, id: string): string => `"remove" names the ${name} "${id}", which is not in the storyboard you are updating.`;
-    const hint = ' A part of a panel goes when you send the panel without it.';
+    const hint = ' Take it out of "remove": a part of a panel goes when you send the panel without it.';
     const { answer, faults } = mergeUpdateAnswer(base, { remove: { elements: ['card-icon', 'deep-icon', 'x'], keyVisuals: ['card-icon'] } });
     expect(answer).toEqual(base);
     expect(faults).toHaveLength(4);

@@ -96,7 +96,7 @@ function removeFault(field: RemovableField, id: string, base: readonly Entry[], 
   const name = ENTRY_NAMES[field];
   if (sent.some((entry) => entry.id === id)) return `${name} "${id}" is sent and also in "remove": do one of the two.`;
   if (base.some((entry) => entry.id === id)) return null;
-  const hint = field === 'elements' && isInnerPart(id, base) ? ' A part of a panel goes when you send the panel without it.' : '';
+  const hint = field === 'elements' && isInnerPart(id, base) ? ' Take it out of "remove": a part of a panel goes when you send the panel without it.' : '';
   return `"remove" names the ${name.toLowerCase()} "${id}", which is not in the storyboard you are updating.${hint}`;
 }
 

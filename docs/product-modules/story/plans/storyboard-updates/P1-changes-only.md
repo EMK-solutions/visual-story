@@ -65,7 +65,7 @@ Faults, each worded exactly so (`<Name>` is `Element`, `Key frame`, `Key visual`
 | An id sent twice | `<Name> "p2" is sent twice: send one complete entry.` (once per id) | The last one |
 | `templates`, `icons` or `palette` that is no object | `"icons" is an object with one complete entry per name.` | The base's |
 | `remove` that is no object; in it, an unknown field that is not empty, a value that is no list, or an entry that is no string | `"remove" is { "snapshots": [], "elements": [], "keyVisuals": [] }: lists of the ids to take out.` (once) | The lists that read |
-| An id to remove that the base does not have | `"remove" names the <name> "x", which is not in the storyboard you are updating.` For an element that is a part inside an element of the base (a child of a panel), also ` A part of a panel goes when you send the panel without it.` | Nothing removed |
+| An id to remove that the base does not have | `"remove" names the <name> "x", which is not in the storyboard you are updating.` For an element that is a part inside an element of the base (a child of a panel), also ` Take it out of "remove": a part of a panel goes when you send the panel without it.` | Nothing removed |
 | An id sent and removed | `<Name> "x" is sent and also in "remove": do one of the two.` | The one sent |
 
 `null` and `[]` inside `remove` are fine under any name. An id listed twice in one list of `remove` counts once.
@@ -294,3 +294,13 @@ None in the steps. Four small additions inside them, confirmed by the lead (2026
 | **N3.** A new element with an id in use replaces the old one without a fault | Accepted, named under Risks. Fixed in this commit |
 | **N4.** The answer schema of an update left `remove` and the maps without a shape | `remove` holds three lists of ids; templates, icons and palette are open. Fixed in this commit |
 | **Plan.** Three documents said a check notices a change lost between two answers. None does | Corrected here, in the master plan (Risks) and in ADR-013; P4.2 compares the answers of a run. Fixed in this commit |
+
+### Round 2 (2026-12-22), the fix commit only
+
+No blocking finding. Nits:
+
+| Finding | What was done |
+|---|---|
+| The hint about a part of a panel told a model to do what it had just done, when it sent the panel without the part and also named the part in "remove" | The hint says to take the part out of "remove". Fixed |
+| The hint is missing when the model uses the engine's id of the part (`card--pic`) | Left: the fault still names the id |
+| The route returns only the last answer, so the trial could not see what a correction lost | The trial keeps every answer with a temporary log on the server, not committed |

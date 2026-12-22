@@ -1,6 +1,6 @@
 # P2 — Earlier notes go along
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -179,3 +179,7 @@ None in the steps. Design 7 leaves open what these three rules settle: a note ma
 | **B1, blocking.** An earlier note on a header text whose words change (`title--text-2`) said "that part is no longer there" when a later version numbered the wording differently or went back to `title` | The part is looked for by its kind and its words for the model, not by its stored id. Tests: back to `title`, renumbered to `title--text-3`, really gone. Fixed in this commit |
 | **N1.** The same note on `title--text-2` and later on `title--text-3` was not seen as a repeat | Text parts are compared without `--text-<n>` (`textVersionBase`). The side effect is named under Risks. Fixed in this commit |
 | **N2.** "Fixed: …" and the line of the earlier notes said "in your answer above". In a correction the nearest answer is the faulty one (as B1 of P1) | Both name "the storyboard you are updating". The opening sentence stays: it says which storyboard that is. Fixed in this commit |
+
+### Round 2 (2026-12-22), the fix commit only
+
+No blocking finding. One nit, left: when the text itself has left the storyboard, the earlier note names it with the engine's number (`title--text-2`). The line still says that the part is gone.
