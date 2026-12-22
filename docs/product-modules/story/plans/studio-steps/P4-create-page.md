@@ -1,6 +1,6 @@
 # P4 — Create page
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -144,7 +144,7 @@ The stepper's line for step 1 uses `lookNames` too. Own instructions are marked 
 - Commit: `feat(story): one create action with its cost and look (SS P4.2)`
 - Parallel: no
 
-### [ ] P4.3 Browser check, documents, PR 1
+### [x] P4.3 Browser check, documents, PR 1
 
 - Check (`/create`, port 3001, storyboards copied into the worktree's `apps/story/storyboards/`), at **1440 × 900 and 1280 × 720**, once at 880 px wide, with no console errors:
 
@@ -191,3 +191,24 @@ The stepper's line for step 1 uses `lookNames` too. Own instructions are marked 
 - The step P4.1 of the master plan is split in two (scenes; panel and progress), so its P4.2 (P2.4 still says P4.2) is **P4.3** here. Nothing added or left out.
 
 ## Review
+
+Review of P4.1 and P4.2, fixed in a2d8d8df.
+
+- After a failed run the focus went to the paid button, so a second *Enter* would start a run: it goes to the result box. *Hide* puts it on the panel, *Try again* on the heading of the scenes.
+- A failure did not say which run failed: it does now, and *Other options* stays open after a failed animated draft.
+- The estimate in the progress was lost after a change of step: it is kept in the run's state.
+- Without scenes the button said "for 0 scenes": it reads *Create key frames* and is off, as is the animated draft.
+- A copy of a scene moved above its original took the original's key frames: words and title are matched first.
+- In a low window the panel left the screen: it is sticky.
+- *Go to Script* did not move the focus as *Next* does.
+- The stepper still named two actions for step 3.
+
+Browser check (P4.3, 2026-12-22, port 3012, copies of round 1 storyboards, no model call), at 1440 × 900, 1280 × 720 and 880 × 800:
+
+- All steps: one top row; back, name and steps stand in the same place on every step; the page does not scroll at steps 2 to 4 at the two larger sizes; no sideways scrolling; no console errors. At 880 the page scrolls, and in Review the row's controls wrap to a second line.
+- Step 1: as P2 says, without the sample pictures (P2.3). *Daylight* and *Sunset* stages have hardly any edge on white until then.
+- Step 2: choose, add, move, duplicate, delete, a 60-line speech, collapsed list, to step 3 and back, import and copy, the empty page: as described.
+- Step 3: stills of the current version; with the animated draft shown, the stills of its storyboard; *Other options*; no scenes; 12 scenes scroll and the button stays.
+- Step 4: one frame, *All*, a note (kept after a reload), *Compare*.
+- Keyboard: steps 1 to 4 were walked with key presses. Found: the headings *Look* and *Import or copy the script* and the example box took the focus without showing it: fixed, with tests. The step's section after *Next* shows no ring, as P2 describes.
+- Not checked in the browser: the look of a run (covered by `create-step.test.ts`), a screen reader, and all eye criteria.

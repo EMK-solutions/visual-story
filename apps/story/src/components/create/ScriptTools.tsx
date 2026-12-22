@@ -41,7 +41,7 @@ export function ScriptTools({ scenes, update, name, rename, text, onText, onImpo
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       <div className="flex min-h-11 items-center gap-3">
-        <h2 ref={heading} tabIndex={-1} className="flex-1 text-2xl font-semibold text-slate-900 outline-none">
+        <h2 ref={heading} tabIndex={-1} className="flex-1 rounded text-2xl font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
           {isEmpty ? 'Start the script' : 'Import or copy the script'}
         </h2>
         {isEmpty ? null : (

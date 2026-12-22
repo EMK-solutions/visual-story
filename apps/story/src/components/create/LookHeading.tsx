@@ -23,7 +23,7 @@ export function LookHeading({ settings, onReset }: LookHeadingProps) {
   };
   return (
     <div className="flex min-h-9 flex-wrap items-baseline gap-x-3 pt-1">
-      <h2 ref={heading} tabIndex={-1} className="text-xl font-bold text-slate-900 outline-none">
+      <h2 ref={heading} tabIndex={-1} className="rounded text-xl font-bold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
         Look
       </h2>
       <span className="text-sm text-slate-600">{isDefault ? 'Your default look' : 'Changed for this storyboard'}</span>

@@ -23,7 +23,7 @@ Plan and decisions: [master plan](./plans/storyboard-studio/master-plan.md). Dec
                                              animated draft
 ```
 
-The steps are named **Brief, Script, Create, Review**. Script and Create get new pages with the [studio steps plan](./plans/studio-steps/master-plan.md) ([pages to come](#pages-to-come-ss)).
+The steps are named **Brief, Script, Create, Review**, each with a page of its own ([studio steps plan](./plans/studio-steps/master-plan.md)). What that plan has still to build is under [pages to come](#pages-to-come-ss).
 
 ## Words used
 
@@ -114,10 +114,10 @@ The page opens on the list of storyboards (newest first) with *New storyboard*. 
 
 ### Pages to come (SS)
 
-Not built yet, except the top row, Brief and Script. The product owner chose option B, revised (2026-12-22): the [studio steps plan](./plans/studio-steps/master-plan.md), with its [mockups](./plans/studio-steps/mockups/). The sections after this one describe the pages as they are today.
+The top row, Brief, Script and Create are built, as the sections below describe them. The product owner chose option B, revised (2026-12-22): the [studio steps plan](./plans/studio-steps/master-plan.md), with its [mockups](./plans/studio-steps/mockups/). Still to come:
 
-- **Brief** gets two sample pictures in Colours and one per style: real stills drawn by the player in the chosen colours and font.
-- **Create** has the scenes in the middle, each with its state, to tick; one action with time and cost on the right; the animated draft under *Other options*. A run makes the ticked scenes new and keeps the other key frames, with their notes and approvals.
+- **Brief** gets two sample pictures in Colours and one per style: real stills drawn by the player in the chosen colours and font. Not built yet: Colours shows a small stage with the tone colours and Style shows text only (SS P1.2 to P1.4, P2.3; the format and the Editorial and Data story samples exist, P1.1).
+- **Create** gets a tick on each scene and its state. A run makes the ticked scenes new and keeps the other key frames, with their notes and approvals.
 - **Review** marks scenes without key frames and scenes with a changed script, and leads to Create with those scenes ticked. *Apply new look* gives new colours or a new font to a storyboard without a model call.
 
 How scenes are made one by one: [ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md) (Proposed).
@@ -190,23 +190,27 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 ### Step 3 · Create
 
 ```
-┌ 3 Create ───────────────────────────────────────────────────────────────────┐
-│  [ Create storyboard ]                    [ Create animated draft ]          │
-│  key frames, key visuals, hints           every picture and every move       │
-│  about 40 s · about $0.02                 about 2 min · about $0.10          │
-│                                                                              │
-│  ✓ Storyboard written                 0:41                                   │
-│  ⟳ Fixing 3 problems · pass 1 of 2    0:12 (about 0:30)                      │
-│  Total                                0:53                                   │
-└──────────────────────────────────────────────────────────────────────────────┘
+┌ ←  Monthly review   1 Brief  2 Script [3 Create] 4 Review   Saved ──────────────────┐
+│ Every scene gets key frames                         ┌ Create key frames for 2 scenes ┐
+│ ┌───────┬────────────────────────────┬───────────┐  │ About 30 s, about $0.04        │
+│ │ still │ 1 October: planned …       │6 key      │  │ ▸ About this estimate          │
+│ │       │ Here is our team's board … │frames     │  │ This makes a new version of …  │
+│ ├───────┼────────────────────────────┼───────────┤  │ Look                           │
+│ │ ┆   ┆ │ 2 November: the plan       │No key     │  │ Business presentation,         │
+│ │       │ For November, we plan …    │frames yet │  │ Balanced, Midnight, Inter      │
+│ └───────┴────────────────────────────┴───────────┘  │ Other options                  │
+│                                                     └────────────────────────────────┘
+└─────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Create storyboard**: the model answers with the key visuals, the key frames of every scene and a transition hint into every frame after the first. Code checks the answer and asks again, at most twice, when it has faults.
-- **Create animated draft**: the one-pass mode, in spec v3 with the same settings; it opens in the player.
-- Before the press: about how long and how much. The autosave is sent before a run, and a run does not start while the last change is not saved.
-- During: the model answers the whole story at once, so the studio shows the steps of the run, not the scenes: the current one with its time and about how long one answer takes (*Writing the storyboard*, then *Fixing 3 problems · pass 1 of 2* while the model corrects its answer, *Finishing* while the version is saved), above it each finished step with its time, and from the first finished answer on the total. The times of the steps add up to the total. When the connection to the app breaks during the run, the page says that a new version may still come and to reload before changing anything. After the run: the answers with their faults (`Answer 1: 4 faults, asked again`), the key frames of each scene and the kept version; errors are shown as the route says them. A kept run opens step 4 when the author is still on step 3; an author who went back to edit stays where they are, and step 4 shows the new version.
+- **The scenes**, in the order of the script: the first key frame, number and title, the first line of the words, and "6 key frames", *No key frames yet* or *No words yet*. A run makes key frames for **every** scene; ticks come later ([pages to come](#pages-to-come-ss)). The stills are those of the storyboard or update shown in Review, or of the newest one when an animated draft is shown there. A version does not record its scenes yet, so they are matched by words and title; a scene that matches none reads *No key frames yet*. When the version cannot be read, its message and *Try again* stand above the list. Without scenes: "No scenes yet." and *Go to Script*.
+- **The main action**, *Create key frames for 2 scenes*, on the right: the model answers with the key visuals, the key frames of every scene and a transition hint into every frame after the first. Code checks the answer and asks again, at most twice, when it has faults. When a storyboard exists, a line says that the run makes a new version of the whole story and that the old one stays. What stops a run (no words, too long, a provider without key) stands above the button, which is then off.
+- Under it the **Look** of the run in words: style, pace, colours and font.
+- ***Other options*** holds *Create animated draft*, the one-pass mode in spec v3 with the same settings, with its own estimate; it opens in the player.
+- Before a run the autosave is sent, and a run does not start while the last change is not saved. In a window of at least 1024 × 600 the scenes and the panel each scroll by themselves; in a lower window the page scrolls and the panel stays in sight; under 900 px the panel stands under the scenes.
+- **During a run** the panel shows its title (*Creating the key frames*, *Creating the animated draft*, or *Updating the storyboard* for an update started in Review) and "You can go on with the script. This run uses the words as they were when it started."; no create button is on the page, and the scenes and the look stay. The model answers the whole story at once, so the panel shows the steps of the run, not the scenes: the current one with its time and about how long one answer takes (*Writing the storyboard*, then *Fixing 3 problems · pass 1 of 2* while the model corrects its answer, *Finishing* while the version is saved), above it each finished step with its time, and from the first finished answer on the total. The times of the steps add up to the total. When the connection to the app breaks during the run, the page says that a new version may still come and to reload before changing anything. After the run: the answers with their faults (`Answer 1: 4 faults, asked again`), the key frames of each scene and the kept version; errors are shown as the route says them. A failure says which run failed and is shown under the button, with *Hide*. A kept run opens step 4 when the author is still on step 3; an author who went back to edit stays where they are, and step 4 shows the new version.
 
-**Estimates.** The numbers under each button come from three sources, in this order, and the studio says which: (1) this storyboard's own last run of the same mode with the model that would answer now, scaled by the number of speech segments; (2) measured runs: the real prompt's length of this storyboard, a measured answer length per segment, and the price list of the chosen model, with the time only for the model that was measured; (3) else "Time and cost not measured yet: the first run shows them." A line says what one answer takes and what up to three answers (the most the route asks) could take. Key frames are measured on five GPT-6.2 Sol storyboard runs of the P6 test round (2026-12-19): 809 output tokens and 9.23 s per answer and segment ([round 1](test-plans/storyboard-studio-round1.md#estimates)); the animated draft is measured on five GPT-6.2 Sol runs (2026-12-17), a basis the round found too low (two of three drafts cost more than its "most").
+**Estimates.** Under each button stands one line, such as "About 30 s, about $0.04", and *About this estimate*, closed, with what up to three answers could take and where the numbers come from. They come from three sources, in this order: (1) this storyboard's own last run of the same mode with the model that would answer now, scaled by the number of speech segments; (2) measured runs: the real prompt's length of this storyboard, a measured answer length per segment, and the price list of the chosen model, with the time only for the model that was measured; (3) else "Time and cost not measured yet: the first run shows them." Three is the most answers the route asks for. Key frames are measured on five GPT-6.2 Sol storyboard runs of the P6 test round (2026-12-19): 809 output tokens and 9.23 s per answer and segment ([round 1](test-plans/storyboard-studio-round1.md#estimates)); the animated draft is measured on five GPT-6.2 Sol runs (2026-12-17), a basis the round found too low (two of three drafts cost more than its "most").
 
 ### Step 4 · Review
 
@@ -248,8 +252,8 @@ Notes and approvals (the page's controls: [sections 4 and 5 of the review page](
 | AC-SB-001-2 | The instructions of a style or pace can be edited and reset; an edited one is marked as custom | auto |
 | AC-SB-001-3 | The chosen theme and font are those of every frame and draft made from it | auto |
 | AC-SB-001-4 | A light theme gives dark words on the stage, a dark theme light ones | auto |
-| AC-SB-001-5 | Brief shows the chosen goal, colours, font, style and pace without opening anything; all options of a section show only after *Change* | auto |
-| AC-SB-001-6 | The colour samples show all six meaning colours in the chosen theme and font; I find the samples attractive and true to what I get | auto, eye; not built yet (SS P1, P2) |
+| AC-SB-001-5 | Brief shows the chosen goal, colours, font, style and pace without opening anything; all options of a section show only after *Change* | auto: `components/create/__tests__/brief-step.test.ts`, `brief-section.test.ts` |
+| AC-SB-001-6 | The colour samples show all six meaning colours in the chosen theme and font; I find the samples attractive and true to what I get | auto, eye (open); not built yet (SS P1.4, P2.3). The drawing of a sample: `components/create/__tests__/style-sample.test.ts`, `lib/style-samples/__tests__/` |
 | AC-SB-001-7 | New colours or a new font can be given to an existing storyboard without a model call; content, notes and approvals stay | auto; not built yet (SS P6) |
 
 ### US-SB-002: Write my story as scenes — `InProgress`
@@ -260,7 +264,7 @@ Notes and approvals (the page's controls: [sections 4 and 5 of the review page](
 | AC-SB-002-2 | A script in today's format (`# title`, `> what it shows`, words) reads into scenes and writes back to the same text | auto: `storyboard-scenes.test.ts`, `script-import.test.ts`, `copy-script.test.ts` |
 | AC-SB-002-3 | Each scene shows its words, its length and its speech segments as the engine cuts them | auto: `scenes-step.test.ts` (*shows words, time, segments and totals*), `storyboard-scenes.test.ts` |
 | AC-SB-002-4 | Leaving and coming back keeps everything, without a *Save* | auto: `use-storyboard.test.ts`, `autosave.test.ts` |
-| AC-SB-002-5 | A scene shows its words and its description side by side | eye; both on the page at once: `scenes-step.test.ts` |
+| AC-SB-002-5 | A scene shows its words and its description side by side | eye (open until the product owner looks); both on the page at once: `scenes-step.test.ts` |
 
 ### US-SB-003: Get a storyboard of key frames — `InProgress`
 
@@ -329,11 +333,14 @@ Filled in as the phases land.
 | Route / URL | `apps/story/src/app/create/`, `apps/story/src/components/create/` → `http://localhost:3001/create` |
 | Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
-| Page parts | `apps/story/src/components/create/` (`StoryboardStudio`, `StudioEditor`, `BriefStep`, `ScenesStep`, `SceneList`, `SceneListItem`, `SceneTotals`, `OpenScene`, `ScenePage`, `ScenePageMenu`, `SceneColumn`, `WordsToCheck`, `ScriptTools`, `ToolSection`, `ScriptImport`, `CopyScript`, `ExamplePicker`, `ImportNotices`; `scene-list.ts`, `use-script-place.ts` (which scene is open, the script in the import box, the notices), `use-script-tools.ts`, `use-script-reader.ts`, `use-example-import.ts`, `use-item-in-sight.ts` with `list-scroll.ts`, `use-scene-actions.ts` (add, duplicate, delete, move, the focus after them), `page-field.ts`; `autosave.ts`, `use-storyboard.ts`, `studio-api.ts`; tests in `__tests__/`) (P2, SS P3) |
+| Page parts | `apps/story/src/components/create/` (`StoryboardStudio`, `StudioEditor`, `ScenesStep`, `SceneList`, `SceneListItem`, `SceneTotals`, `OpenScene`, `ScenePage`, `ScenePageMenu`, `SceneColumn`, `WordsToCheck`, `ScriptTools`, `ToolSection`, `ScriptImport`, `CopyScript`, `ExamplePicker`, `ImportNotices`; `scene-list.ts`, `use-script-place.ts` (which scene is open, the script in the import box, the notices), `use-script-tools.ts`, `use-script-reader.ts`, `use-example-import.ts`, `use-item-in-sight.ts` with `list-scroll.ts`, `use-scene-actions.ts` (add, duplicate, delete, move, the focus after them), `page-field.ts`; `autosave.ts`, `use-storyboard.ts`, `studio-api.ts`; tests in `__tests__/`) (P2, SS P3) |
+| Top row and Brief (SS P2) | `apps/story/src/components/create/` (`StudioWorkspace`, `StudioHead`, `StudioStepper`, `StudioTopBar`, `StudioStepPage`, `studio-steps.ts`; `BriefStep`, `BriefSection`, `GoalSection`, `GoalFields`, `ColoursSection`, `ThemePicker`, `ThemeSwatch`, `FontSection`, `FontSample`, `FontOptions`, `StyleSection`, `StylePicker`, `PaceSection`, `PacePicker`, `PresetCards`, `PresetInstructions`, `PresetTextEditor`, `LookHeading`, `StudioAdvanced`; `preset-words.ts`, `brief-look.ts`, `use-section-toggle.ts`) |
+| Create (SS P4) | `apps/story/src/components/create/` (`CreateStep`, `CreateScenes`, `CreateSceneItem`, `CreatePanel`, `EstimateNote`, `OtherOptions`, `CreateRunning`, `CreateProgress`; `create-scenes.ts`) |
+| Sample pictures (SS P1.1, not yet in Brief) | `apps/story/src/lib/style-samples/`, `components/create/StyleSample.tsx`, `components/lab/samples/SampleSheet.tsx`, `app/lab/samples/` |
 | Examples | `apps/story/src/lib/storyboard-examples.ts`, `lib/server/storyboard-examples.ts`, `app/api/storyboard-examples/` (P2) |
 | Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `blocks.ts` the building blocks (TT P4), `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; the guide `apps/story/mixed/v3/key-frames.md` (an overlay of `mixed/v3/core.md`), `apps/story/src/lib/server/guide-overlay.ts`, `key-frames-guide.ts`, `key-frames-story.ts` (the answer check), `agent-rounds.ts` (up to three answers in one chat), `storyboard-run.ts`, `apps/story/src/app/api/storyboard-agent/` (modes `key-frames`, `animated` and `update`) (P3, `update` P5) |
 | Runner | `pnpm --filter @visual-flow/story mixed-run <fa id> --format v3 --mode key-frames` (also `--prompt <dir>`, `--answers <dir> --model <id>`, `--set`): a storyboard of a frame-area story through `/api/storyboard-agent`; run file `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json` with the sheet (`apps/story/scripts/v3-run.ts`, `lib/server/v3-run.ts`) (P3) |
-| Create and review (P4) | `apps/story/src/components/create/` (`CreateStep`, `CreateProgress`, `ReviewStep`, `BuildingBlocksPanel`, `BlockTile`, `BlockNote`, `KeyVisualNotes`, `AnimatedDraftView`; `create-outcome.ts`, `storyboard-view.ts`, `key-visual-still.ts`, `use-create-run.ts`, `use-estimates.ts`, `use-storyboard-version.ts`; `LimitedField`, `paste-fit.ts` for long pastes in step 2), `lib/storyboard-estimate.ts`, `lib/server/storyboard-estimate.ts`, `app/api/storyboards/[id]/estimate/` |
+| Create and review (P4) | `apps/story/src/components/create/` (`ReviewStep`, `BuildingBlocksPanel`, `BlockTile`, `BlockNote`, `KeyVisualNotes`, `AnimatedDraftView`; `create-outcome.ts`, `storyboard-view.ts`, `key-visual-still.ts`, `use-create-run.ts`, `use-estimates.ts`, `use-storyboard-version.ts`; `LimitedField`, `paste-fit.ts` for long pastes in step 2), `lib/storyboard-estimate.ts`, `lib/server/storyboard-estimate.ts`, `app/api/storyboards/[id]/estimate/` |
 | Steps of a run (SU P3) | `apps/story/src/lib/run-lines.ts` (the lines, shared by the route and the page), `lib/server/run-stream.ts` (`streamRun`), `apps/story/src/components/create/` (`read-run.ts` reads the lines, `run-view.ts` the words and times, `RunNow` the current step, `RunSteps` the finished ones and the total, shown by `CreateProgress` in step 3 and `RunStatus` in step 4) |
 | Notes, update, versions (P5) | `apps/story/src/lib/storyboard-notes.ts`, `lib/server/storyboard-update.ts`, `packages/story-core/src/key-frames/compare.ts`, `update.ts`, `merge.ts` (`mergeUpdateAnswer`, SU P1), `apps/story/src/components/create/` (`NoteBox`, `CompareView`, `CompareRow`; `board-review.ts`, `review-actions.ts`, `storyboard-compare.ts`) |
 | The page of step 4 (SR) | see [Storyboard review](./storyboard-review.md#code) |

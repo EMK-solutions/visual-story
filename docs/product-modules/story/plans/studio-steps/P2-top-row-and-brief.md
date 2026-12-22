@@ -291,4 +291,13 @@ Small, none changes the scope:
 5. **The frame (16:9)** is no longer a field but a line under *Advanced*; the mockup leaves it out.
 
 ## Review
-<!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+Review of P2.1, P2.2 and P2.4, fixed in bdcfd2fa. P2.3 is not built yet and was not reviewed.
+
+- Opening a section brought only its heading into sight: now the whole section and then the heading.
+- The preset instructions closed when another preset was chosen: they stay open and show its text.
+- The focus was lost after *Reset* of an instructions text and after *Use the default model*: it goes to the text box and to *Advanced*.
+- A double click on *Next* could press the *Next* of the following step: only the first click counts.
+- The page moved sideways when the scrollbar came or went: the gutter is stable.
+- A long storyboard name was cut: from a wide window the field grows with it, and hover shows it.
+- Comments still said *Customise*.

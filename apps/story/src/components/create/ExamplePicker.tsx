@@ -21,7 +21,7 @@ export function ExamplePicker(props: ExamplePickerProps) {
   };
 
   return (
-    <div ref={box} tabIndex={-1} className="flex flex-col items-start gap-2 outline-none">
+    <div ref={box} tabIndex={-1} className="flex flex-col items-start gap-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
       {examples !== null ? (
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label="Example" value={chosen} onChange={(event) => setPicked(event.target.value)} className="min-h-[34px] rounded-md border border-slate-400 bg-white px-2 text-sm">

@@ -211,8 +211,8 @@ Doc: [Storyboard studio](./storyboard-studio.md). Decision: [ADR-010](../../tech
 | Part | Delivers | Testable via | Status |
 |---|---|---|---|
 | P0 | Plan, ADR-014, product doc, this section | review | `Done` |
-| P1 | New sample pictures for Colours and Style | engine tests, canvas | `ToDo` |
-| P2 to P4 | The top row of Review on all steps, the steps **Brief, Script, Create, Review**, new Brief, Script and Create pages | `/create` | `ToDo` |
+| P1 | New sample pictures for Colours and Style (built: the format and the Editorial and Data story samples; to come: the other four, chosen by the product owner) | engine tests, canvas | `InProgress` |
+| P2 to P4 | The top row of Review on all steps, the steps **Brief, Script, Create, Review**, new Brief, Script and Create pages (built, except the sample pictures in Colours and Style of Brief) | `/create` | `InProgress` |
 | P5 to P6 | Key frames for ticked scenes with the rest kept, scene states, *Apply new look* | `/create` | `ToDo` |
 | P7 | Paid trial and close | report | `ToDo` |
 

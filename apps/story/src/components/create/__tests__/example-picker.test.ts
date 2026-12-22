@@ -106,6 +106,7 @@ describe('Start from an example', () => {
     expect(await screen.findByRole('combobox', { name: 'Example' })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(document.activeElement).not.toBe(document.body);
+    expect((document.activeElement as HTMLElement).className).toContain('focus-visible:ring-2');
   });
 
   it('replaces nothing when the page closed before the example came', async () => {

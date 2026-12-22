@@ -248,3 +248,12 @@ The list is a list of buttons: Tab, Enter, Space. No other keys. *Esc* closes th
 None.
 
 ## Review
+
+Review of P3, fixed in 1f2816d1.
+
+- A pasted script that was not read yet was lost on the way to a scene or another step: the text stays with `ScriptPlace`.
+- The import notice sat in a box that was not always there: one live region stays for the step, and the notice survives a change of step.
+- Alt+↑ / Alt+↓ moved a scene also with Shift, Ctrl or Meta, and while a word was being composed: now only Alt.
+- The list scrolled the page to show the open scene, and in a low window left the screen: the list scrolls by itself and stays in sight.
+- Tests added for typing after a duplicate and after a move (only the right scene changes).
+- Long hooks and components split (`OpenScene`, `use-script-tools.ts`, `use-script-reader.ts`, `use-example-import.ts`).

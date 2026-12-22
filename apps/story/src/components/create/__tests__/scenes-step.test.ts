@@ -342,6 +342,7 @@ describe('step 2, import and copy', () => {
     await open(user, 2);
     await user.click(link());
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Import or copy the script' }));
+    expect(screen.getByRole('heading', { name: 'Import or copy the script' }).className).toContain('focus-visible:ring-2');
     expect(link().getAttribute('aria-expanded')).toBe('true');
     expect(items().some((item) => item.hasAttribute('aria-current'))).toBe(false);
     expect(screen.queryByLabelText('Title')).toBeNull();

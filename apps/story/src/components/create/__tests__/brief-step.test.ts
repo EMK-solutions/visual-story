@@ -322,6 +322,8 @@ describe('step 1, default look', () => {
     expect(text()).toContain('Your default look');
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Look' }));
+    // The button went away: the heading that took the focus shows it.
+    expect(screen.getByRole('heading', { name: 'Look' }).className).toContain('focus-visible:ring-2');
   });
 
   it('asks before own instructions go: cancel keeps everything, yes drops them', async () => {

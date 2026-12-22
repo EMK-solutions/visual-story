@@ -25,7 +25,7 @@ Slide tools ask for the visuals first, so the message is discovered while pushin
 | 6 | **Delivery mode and voice** | Chooses how the story is driven (modes below): presenter clicks, narrated by TTS, or the user's own voice or video | — | `Speech`, player mode |
 | 7 | **Review and present** | Full run in auto-play and step mode; share or embed. Video later | the whole story | player |
 
-The [Storyboard studio](./storyboard-studio.md) (planned, [ADR-010](../../technical-architecture/adr-010-key-frames-first.md)) is these steps as an author's page rather than the Script lab: steps 1 and 4 become *Brief* (goal, colours, font, style, pace), step 2 becomes *Script* (the scenes, each with the words the author wrote beside a description of the picture), step 3 becomes *Create* and *Review* (the storyboard of key frames with key visuals and a transition hint into each frame, then steered by notes and approvals); step 5 is the next plan.
+The [Storyboard studio](./storyboard-studio.md) (built, [ADR-010](../../technical-architecture/adr-010-key-frames-first.md)) is these steps as an author's page rather than the Script lab: steps 1 and 4 become *Brief* (goal, colours, font, style, pace), step 2 becomes *Script* (the scenes, each with the words the author wrote beside a description of the picture), step 3 becomes *Create* (every scene with its first key frame, one action with its time and cost) and *Review* (the storyboard of key frames with key visuals and a transition hint into each frame, then steered by notes and approvals); step 5 is the next plan.
 
 ### Step 2: the outline
 
