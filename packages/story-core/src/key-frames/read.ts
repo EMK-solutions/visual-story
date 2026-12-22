@@ -124,10 +124,13 @@ function beatFaults(beats: readonly ShownBeat[], frameIds: readonly string[]): F
   return { faults, stops: faults.length > 0 };
 }
 
+/** How a fault names a key visual entry: by its id, or by its place in the list when it has none. */
+const keyVisualName = (entry: unknown, index: number): string => (isRecord(entry) && typeof entry.id === 'string' && entry.id !== '' ? `"${entry.id}"` : String(index + 1));
+
 /** One key visual entry: its fault, or the entry when it reads and is new. */
 function keyVisualEntry(entry: unknown, index: number, kept: readonly KeyVisual[], elementIds: ReadonlySet<string>): KeyVisual | string {
   const parsed = keyVisualSchema.safeParse(entry);
-  if (!parsed.success) return `Key visual ${index + 1}: ${issueText(parsed.error.issues[0])}`;
+  if (!parsed.success) return `Key visual ${keyVisualName(entry, index)}: ${issueText(parsed.error.issues[0])}`;
   const visual = parsed.data;
   if (kept.some((other) => other.id === visual.id)) return `Key visual "${visual.id}" is named twice.`;
   const same = kept.find((other) => other.elementId === visual.elementId);

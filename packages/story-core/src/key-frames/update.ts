@@ -6,8 +6,8 @@ import type { KeyFramesSheet } from './sheet';
 
 /**
  * An update of a storyboard from the author's notes (ADR-010 Decision 4, SB P5): what stays fixed,
- * why a request cannot be sent, the request the model gets after its own earlier answer, the
- * `notApplied` field of its answer, the notes it neither carried out nor listed, and the notes whose part came back the same. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
+ * why a request cannot be sent, the request the model gets after its own earlier answer (it
+ * answers with its changes only, ADR-013; `merge.ts` puts them into the base), the `notApplied` field of its answer, the notes it neither carried out nor listed, and the notes whose part came back the same. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
  * stay in `apps/story`. Pure and deterministic.
  */
 
@@ -168,7 +168,11 @@ const SHARED_LINE = '- Your own icons ("icons") and the palette ("palette") are 
 
 /** Stat widths and decimals are shared across the story (`areas/stat-widths.ts`, `withStatDecimals`). */
 const NUMBERS_LINE =
-  '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it.';
+  '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it and send that element.';
+
+/** A header, footer, pin or changed text goes on from frame to frame, so a fixed frame can change though it was not sent. */
+const TAKES_OVER_LINE =
+  '- A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents". Send it too when its hint no longer fits the key frame before it.';
 
 function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): string[] {
   const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
@@ -180,16 +184,16 @@ function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): str
     fixed.keyVisuals.length === 0
       ? '- Key visuals: none.'
       : `- Key visuals: ${fixed.keyVisuals.join(', ')}. Same id, name, role and element, and the element looks the same.`;
-  return [frameLine, visualLine, SHARED_LINE, NUMBERS_LINE];
+  return [frameLine, ...(frames.length === 0 ? [] : [TAKES_OVER_LINE]), visualLine, SHARED_LINE, NUMBERS_LINE];
 }
 
 const HOW_TO = [
   'How to carry out the notes:',
-  '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed.',
+  '- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed. The beats say which key frames are shown and in which order, so send the scene too when you add or remove one.',
   '- A note on a scene may change the key frames of that scene that are not fixed. A note on the whole story may change every key frame that is not fixed.',
   '- A note on a key visual changes its element, and so every key frame it is in. An element looks the same in every key frame, so an element seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
   '- A note on a building block changes that element ("element:<id>"), or that template in "templates" ("template:<name>") and so every copy made from it, and so every key frame they are in. A building block seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.',
-  '- Keep the ids of the key frames, elements and key visuals you keep; a new key frame gets a new id.',
+  '- An entry you send takes the place of the one with the same id, so keep the ids; a new key frame, element or key visual gets a new id.',
   '- The words are the author\'s: every segment stays, exactly once, in order, in its scene.',
   '- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.',
 ];
@@ -203,9 +207,12 @@ const EXAMPLE_LINE =
 const howTo = ({ notes }: UpdateRequest): string[] => [...HOW_TO, ...(notes.some(isPartNote) ? [PART_LINE] : []), ...(notes.some(isExampleNote) ? [EXAMPLE_LINE] : [])];
 
 const ANSWER_LINES = [
-  'Answer with the whole storyboard as JSON, in the same shape as before, with one more field:',
-  '"notApplied": [{ "note": "N2", "partly": false, "reason": "…" }]',
-  'Use [] when every note was carried out.',
+  'Answer with your changes only: one JSON object with the fields of a storyboard, holding just the entries that are new or changed. Everything you leave out stays as it is in your answer above. This holds for corrections too, whatever is said above about the whole JSON.',
+  '{ "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, "notApplied": [{ "note": "N2", "partly": false, "reason": "…" }] }',
+  '- "elements", "snapshots", "keyVisuals" and "scenes" are lists of complete entries: send the whole entry even when one field changes, a panel with all its children, a scene with all its beats.',
+  '- "templates", "icons" and "palette" are objects: send only the names that are new or changed, each complete. Send "title" only when it changes.',
+  '- "remove" lists the ids to take out, such as elements that no key frame shows any more. Leaving an entry out does not take it out. Leave "remove" out when nothing goes.',
+  '- "notApplied" is [] when every note was carried out.',
 ];
 
 /** The user turn after the base answer. */
@@ -218,7 +225,7 @@ export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateReque
     'Notes of the author:',
     ...notes,
     '',
-    'Fixed: return these exactly as in your answer above.',
+    'Fixed: these must look exactly as in your answer above. Leave them out of your answer, unless a line below says to send one.',
     ...fixedLines(fixed, labels),
     '',
     ...howTo(request),

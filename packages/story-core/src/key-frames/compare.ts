@@ -59,7 +59,7 @@ export interface KeyFramesComparison {
   keyVisuals: KeyVisualChange[];
 }
 
-/** What an update must return as it was: key frames (approved ones also in `approved`) and key visuals, by id. */
+/** What an update must keep as it was: key frames (approved ones also in `approved`) and key visuals, by id. */
 export interface FixedInput {
   frames: string[];
   approved: string[];
@@ -91,11 +91,19 @@ export interface CompareOptions {
   isWrittenAlike?: (elementId: string) => boolean;
 }
 
-/** Whether an element is written the same in two answers (the values `parseAnswer` gives), by its id; false when either lacks it. */
+/** The templates a written value is made from, by name: those it uses at any depth, and those they use. */
+function usedTemplates(value: unknown, templates: Json, found: ReadonlyMap<string, unknown> = new Map()): ReadonlyMap<string, unknown> {
+  const names = entriesDeep(value).flatMap(([key, inner]) => (key === 'use' && typeof inner === 'string' && Object.hasOwn(templates, inner) ? [inner] : []));
+  return names.reduce((known, name) => (known.has(name) ? known : usedTemplates(templates[name], templates, new Map([...known, [name, templates[name]]]))), found);
+}
+
+/** Whether an element is written the same in two answers (the values `parseAnswer` gives), by its id, with the templates it is made from; false when either lacks it. */
 export function writtenAlike(before: unknown, after: unknown): (elementId: string) => boolean {
   const written = (answer: unknown): Map<string, string> => {
     const elements = isJson(answer) && Array.isArray(answer.elements) ? answer.elements.filter(isJson) : [];
-    return new Map(elements.filter((element) => typeof element.id === 'string').map((element) => [element.id as string, stableJson(element)]));
+    const templates = isJson(answer) && isJson(answer.templates) ? answer.templates : {};
+    const textOf = (element: Json): string => stableJson({ element, templates: Object.fromEntries(usedTemplates(element, templates)) });
+    return new Map(elements.filter((element) => typeof element.id === 'string').map((element) => [element.id as string, textOf(element)]));
   };
   const was = written(before);
   const is = written(after);
@@ -445,8 +453,8 @@ function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, frameId: s
   if (differences.length === 0) return null;
   const why = fixed.approved.includes(frameId) ? 'approved' : 'no note is about it';
   const head = `Key frame "${frameId}" (${labels.get(frameId) ?? '?'}) is fixed (${why})`;
-  if (differences.some((difference) => difference.kind === 'missing')) return `${head} but is missing. Return it exactly as it was.`;
-  return `${head} but changed: ${differences.map((difference) => differencePart(difference, before, context.options)).join('; ')}. Return it exactly as it was.`;
+  if (differences.some((difference) => difference.kind === 'missing')) return `${head} but is missing. Keep it, and the beat that shows it.`;
+  return `${head} but changed: ${differences.map((difference) => differencePart(difference, before, context.options)).join('; ')}. It must look exactly as it was.`;
 }
 
 function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: string, options: CompareOptions): string | null {
@@ -455,10 +463,10 @@ function fixedKeyVisualFault(before: KeyFramesSide, after: KeyFramesSide, id: st
   if (was === undefined) return null;
   if (is === undefined) return `Key visual "${id}" is fixed (no note names it) but is missing. Keep it in "keyVisuals" with the same element.`;
   if (was.name !== is.name || was.role !== is.role || was.elementId !== is.elementId) {
-    return `Key visual "${id}" is fixed (no note names it) but changed: its name, role or element changed. Return it as it was.`;
+    return `Key visual "${id}" is fixed (no note names it) but changed: its name, role or element changed. Keep it as it was.`;
   }
   if (sameRecord(before.project, after.project, was.elementId, options)) return null;
-  return `Key visual "${id}" is fixed (no note names it) but changed: its element "${was.elementId}" looks different. Return it as it was.`;
+  return `Key visual "${id}" is fixed (no note names it) but changed: its element "${was.elementId}" looks different. It must look as it was.`;
 }
 
 /** The faults of an answer that changed fixed input, in words for the model; [] when it kept it. `options.palette`: the run's theme is the model's. */

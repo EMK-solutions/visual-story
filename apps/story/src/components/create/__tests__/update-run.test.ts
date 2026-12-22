@@ -13,7 +13,7 @@ import { AGENT, GET, LATER, PUT, V2, app, keptDoc, withNotes } from './update-ho
 // The autosave waits 800 ms before it saves.
 configure({ asyncUtilTimeout: 5_000 });
 
-const P2_FAULT = 'Key frame "p2" (1.2) is fixed (approved) but changed: "parcel" looks different. Return it exactly as it was.';
+const P2_FAULT = 'Key frame "p2" (1.2) is fixed (approved) but changed: "parcel" looks different. It must look exactly as it was.';
 
 const attempt = (faults: string[]) => ({ seconds: 10, answerChars: 100, faults });
 const agentAnswer = (saved: StoryboardDoc | null) => ({

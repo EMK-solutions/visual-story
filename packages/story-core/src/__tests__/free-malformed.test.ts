@@ -51,29 +51,29 @@ const firstFault = (scene: Json): string => {
 
 describe('malformed answers fault instead of throwing', () => {
   it('a via that is a string', () => {
-    expect(firstFault(viaScene('p1b'))).toBe('Invalid project: story.transitions.0.via: Invalid input: expected array, received string');
+    expect(firstFault(viaScene('p1b'))).toBe('Invalid project: story.transitions["t1"].via: Invalid input: expected array, received string');
   });
 
   it('a via entry that is null', () => {
-    expect(firstFault(viaScene([null]))).toBe('Invalid project: story.transitions.0.via.0: Invalid input: expected object, received null');
+    expect(firstFault(viaScene([null]))).toBe('Invalid project: story.transitions["t1"].via.0: Invalid input: expected object, received null');
   });
 
   it('a via that is a number', () => {
-    expect(firstFault(viaScene(42))).toBe('Invalid project: story.transitions.0.via: Invalid input: expected array, received number');
+    expect(firstFault(viaScene(42))).toBe('Invalid project: story.transitions["t1"].via: Invalid input: expected array, received number');
   });
 
   it('a reveal (build) over a picture with a null state', () => {
     const scene = onePicture({ states: { a: box(100), b: box(400), c: null }, build: { steps: [['a'], ['b']] } });
-    expect(firstFault(scene)).toBe('Invalid project: story.snapshots.0.states.c: Invalid input: expected object, received null');
+    expect(firstFault(scene)).toBe('Invalid project: story.snapshots["p1--step-1"].states.c: Invalid input: expected object, received null');
   });
 
   it('a dim of a null state', () => {
     const scene = onePicture({ states: { a: box(100), b: null }, dim: { ids: ['b'] } });
-    expect(firstFault(scene)).toBe('Invalid project: story.snapshots.0.states.b: Invalid input: expected object, received null');
+    expect(firstFault(scene)).toBe('Invalid project: story.snapshots["p1"].states.b: Invalid input: expected object, received null');
   });
 
   it('areas and a reveal beside a null state', () => {
     const scene = onePicture({ states: { c: null }, areas: { template: 'main' }, contents: { main: { ids: ['a', 'b'] } }, reveal: 'one by one' });
-    expect(firstFault(scene)).toBe('Invalid project: story.snapshots.0.states.c: Invalid input: expected object, received null');
+    expect(firstFault(scene)).toBe('Invalid project: story.snapshots["p1--step-1"].states.c: Invalid input: expected object, received null');
   });
 });

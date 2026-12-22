@@ -205,7 +205,7 @@ The server keeps no state: each round merges into `plan.base`.
   5. Expected for all **seven** (hiring v2 and v3, planning board v3, project status v3, roadmap v2, warehouse v3 and v4): no merge faults, the same entries per id, the same assembly faults, and `keyFramesChanged(compareKeyFrames(after, merged, { palette: true }))` false for both merges. Print the share of characters sent; the prototype gave 17% to 62%. Takes about 2 seconds. Delete the script afterwards.
 - Parallel: no
 
-### [ ] P1.2 The request asks for changes
+### [x] P1.2 The request asks for changes
 
 - Files:
   - `packages/story-core/src/key-frames/update.ts` (change): `ANSWER_LINES`, the "Fixed" heading, `TAKES_OVER_LINE` in `fixedLines`, the end of `NUMBERS_LINE`, lines 1 and 5 of `HOW_TO`; texts exactly as in the design. Header comment: the answer holds changes

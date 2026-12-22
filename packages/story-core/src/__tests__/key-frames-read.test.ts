@@ -300,8 +300,9 @@ describe('readKeyFramesAnswer: the key visuals', () => {
   });
 
   it.each<[string, unknown[], string | RegExp]>([
-    ['a bad id', [visual('Parcel!')], /^Key visual 1: id: /],
-    ['a blank name', [{ ...visual('parcel'), name: ' ' }], /^Key visual 1: name: /],
+    ['a bad id', [visual('Parcel!')], /^Key visual "Parcel!": id: /],
+    ['no id', [{ name: 'The parcel', role: 'One order.', elementId: 'parcel' }], /^Key visual 1: id: /],
+    ['a blank name', [{ ...visual('parcel'), name: ' ' }], /^Key visual "parcel": name: /],
     ['an id twice', [visual('parcel'), visual('parcel', 'house')], 'Key visual "parcel" is named twice.'],
     ['two on one element', [visual('parcel'), visual('box')], 'Key visuals "parcel" and "box" are one element, "parcel".'],
     [
