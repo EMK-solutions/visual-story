@@ -1,11 +1,14 @@
-import type { Element } from '../types';
-import { insideOf } from '../nesting';
-import { BOX_TOLERANCE, elementsAlike, matchedElementId, type CompareOptions, type KeyFramesSide } from './compare';
+import { isCentreIn, isPlaceholderId } from '../areas/checks';
+import { isDividerId } from '../areas/drawn';
+import type { Element, ElementState } from '../types';
+import { insideOf, resolveWorldStates } from '../nesting';
+import { BOX_TOLERANCE, STATE_TOLERANCE, elementsAlike, matchedElementId, type CompareOptions, type KeyFramesSide } from './compare';
 import { frameParts, isBackdrop, partPath, type FramePart, type FramePartRef } from './parts';
+import { SEEN_OPACITY } from './types';
 
 /**
- * Whether a part of a key frame came back the same from an update (ADR-012 Decision 5): its box in the view and the
- * elements it is made of, by the rules of `frameDifferences`. What lies over the part, or beside it, does not count. Pure.
+ * Whether a part of a key frame came back the same from an update (ADR-012 Decision 5): its box in the view, how
+ * strongly it shows and the elements it is made of, by the rules of `frameDifferences`. What lies over the part, or beside it, does not count. Pure.
  */
 
 const partOf = (side: KeyFramesSide, frameId: string, ref: FramePartRef): FramePart | undefined => partPath(frameParts(side, frameId), ref).at(-1);
@@ -36,25 +39,45 @@ function areasWithin(areas: ReadonlyArray<{ name: string; parent?: string }>, na
 
 /** The area an engine-drawn backdrop is behind. */
 const areaOfBackdrop = (id: string): string => id.slice(0, id.lastIndexOf('--area'));
+/** The area whose grid an engine-drawn divider is a line of. */
+const areaOfDivider = (id: string): string => id.slice(0, id.lastIndexOf('--divider-'));
+
+const worldOf = ({ project }: KeyFramesSide, frameId: string): Record<string, ElementState> =>
+  resolveWorldStates(project.story.elements, project.story.snapshots.find(({ id }) => id === frameId)?.states ?? {});
 
 const withInside = (elements: readonly Element[], ids: readonly string[]): string[] => ids.flatMap((id) => [id, ...insideOf(elements, id)]);
 
-/** The elements a part is made of, seen or not: an element with everything inside it; an area with what it and the areas inside it hold, their backdrops, and the connectors between those elements. */
-function elementIdsOf({ project }: KeyFramesSide, frameId: string, part: FramePartRef): string[] {
-  const { elements, snapshots } = project.story;
+/** The elements a part is made of, seen or not: an element with everything inside it; an area with what it and the areas inside it hold and what is drawn in them: backdrops, dividers, placeholders, paths, and connectors with an end in them. */
+function elementIdsOf(side: KeyFramesSide, frameId: string, part: FramePartRef): string[] {
+  const { elements, snapshots } = side.project.story;
   if (part.kind === 'element') return withInside(elements, [part.id]);
   const areas = snapshots.find(({ id }) => id === frameId)?.areas ?? [];
   const names = areasWithin(areas, part.id);
+  const box = areas.find(({ name }) => name === part.id)?.box;
+  const world = worldOf(side, frameId);
   const held = new Set(withInside(elements, areas.filter(({ name }) => names.includes(name)).flatMap(({ ids }) => ids ?? [])));
   const drawn = elements.filter((element) => {
     const { id, content } = element;
-    if (content.kind === 'connector') return held.has(content.fromId) && held.has(content.toId);
+    const state = world[id];
+    if (content.kind === 'connector') return held.has(content.fromId) || held.has(content.toId);
+    if (isDividerId(id)) return names.includes(areaOfDivider(id));
+    if (isPlaceholderId(id) || content.kind === 'path') return box !== undefined && state !== undefined && isCentreIn(state, box);
     return isBackdrop(element) && names.includes(areaOfBackdrop(id));
   });
-  return [...held, ...drawn.map(({ id }) => id)];
+  return [...new Set([...held, ...drawn.map(({ id }) => id)])];
 }
 
-/** Whether a part of a key frame is the same in both storyboards: in the same place of the view, and nothing in it changed. False when it is not in the frame before or after. */
+/** Whether elements show as strongly as before. An element's own state does not tell: one in a card that is dimmed, or no longer, keeps it. */
+function sameStrength(before: KeyFramesSide, after: KeyFramesSide, frameId: string, ids: readonly string[]): boolean {
+  const [was, is] = [worldOf(before, frameId), worldOf(after, frameId)];
+  return ids.every((id) => {
+    const a = was[id]?.opacity ?? 0;
+    const b = is[matchedElementId(before, after, frameId, id) ?? id]?.opacity ?? 0;
+    return Math.max(a, b) <= SEEN_OPACITY || Math.abs(a - b) <= STATE_TOLERANCE;
+  });
+}
+
+/** Whether a part of a key frame is the same in both storyboards: in the same place of the view, as strong as before, and nothing in it changed. False when it is not in the frame before or after. */
 export function partIsSame(before: KeyFramesSide, after: KeyFramesSide, frameId: string, part: FramePartRef, options: CompareOptions = {}): boolean {
   const was = partOf(before, frameId, part);
   // The engine may have given a text another number.
@@ -63,5 +86,6 @@ export function partIsSame(before: KeyFramesSide, after: KeyFramesSide, frameId:
   const now: FramePartRef = { kind: part.kind, id };
   const is = partOf(after, frameId, now);
   if (is === undefined || !sameBoxes(before, was, is)) return false;
-  return elementsAlike(before, after, frameId, { was: elementIdsOf(before, frameId, part), is: elementIdsOf(after, frameId, now) }, options);
+  const ids = { was: elementIdsOf(before, frameId, part), is: elementIdsOf(after, frameId, now) };
+  return elementsAlike(before, after, frameId, ids, options) && sameStrength(before, after, frameId, ids.was);
 }

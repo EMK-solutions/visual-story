@@ -121,6 +121,20 @@ describe('partIsSame', () => {
     expect(sameIn(after, element('brief--label'), element('call--label'))).toEqual([false, true]);
   });
 
+  it('sees a card that is no longer dimmed, in it, in its texts and in its area', () => {
+    const dimmed = sideOf(blocks, withFrame(blocks.answer, 'k2', () => ({ dim: { keep: ['brief', 'pen', 'heading', 'brief-ring'] } })));
+    const same = (...parts: FramePartRef[]): boolean[] => parts.map((part) => partIsSame(dimmed, BLOCKS, 'k2', part));
+    expect(same(element('call'), element('call--label'), area('rail'))).toEqual([false, false, false]);
+    expect(same(element('brief'), element('brief--label'), area('main'))).toEqual([true, true, true]);
+  });
+
+  it('sees in an area that the group around its elements is no longer dimmed', () => {
+    const wrap: Element = { id: 'wrap', content: { kind: 'group' } };
+    const wrapped = (opacity: number): KeyFramesSide => withElement(withAdded(BLOCKS, 'k2', wrap, { x: 0, y: 0, width: 1, height: 1, opacity }), 'pen', { parentId: 'wrap' });
+    expect(partIsSame(wrapped(0.5), wrapped(0.5), 'k2', area('main'))).toBe(true);
+    expect(partIsSame(wrapped(0.5), wrapped(1), 'k2', area('main'))).toBe(false);
+  });
+
   it('sees a camera that moved', () => {
     const after = sideOf(shops, withFrame(shops.answer, 'p2', ({ camera }) => ({ camera: { ...(camera as Json), x: ((camera as Json).x as number) + 40 } })));
     expect(partIsSame(sideOf(shops), after, 'p2', element('shop-old'))).toBe(false);
@@ -139,6 +153,38 @@ describe('partIsSame', () => {
     const [before, after] = [flow('arrows'), flow('line')];
     expect(partIsSame(before, flow('arrows'), 'p2', area('main'))).toBe(true);
     expect([area('main'), element('warehouse'), element('parcel')].map((part) => partIsSame(before, after, 'p2', part))).toEqual([false, true, true]);
+  });
+
+  it('sees a divider that went, in the area it divides and the one around', () => {
+    const split = (divider: boolean): KeyFramesSide =>
+      sideOf(blocks, withFrame(blocks.answer, 'k2', () => ({
+        areas: { template: 'header-main', split: { main: { template: 'left right', ...(divider ? { divider: true } : {}) } } },
+        contents: { header: { ids: ['heading'] }, left: { ids: ['brief'] }, right: { ids: ['pen'] } },
+      })));
+    const [before, after] = [split(true), split(false)];
+    expect(before.project.story.elements.some(({ id }) => id === 'main--divider-1')).toBe(true);
+    expect([area('main'), area('left'), area('header')].map((part) => partIsSame(before, after, 'k2', part))).toEqual([false, true, true]);
+    expect(partIsSame(after, before, 'k2', area('main'))).toBe(false);
+  });
+
+  it('sees placeholders that went, in their area only', () => {
+    const slots = (placeholders: boolean): KeyFramesSide =>
+      sideOf(blocks, withFrame(blocks.answer, 'k2', () => ({ areas: { template: 'header-main' }, contents: { header: { ids: ['heading'] }, main: { arrange: 'slots', ids: ['brief', 'call'], count: 5, placeholders } } })));
+    const [before, after] = [slots(true), slots(false)];
+    expect([area('main'), area('header'), element('brief')].map((part) => partIsSame(before, after, 'k2', part))).toEqual([false, true, true]);
+  });
+
+  it('sees a connector to another area that went, in both areas and in neither element', () => {
+    const link: Element = { id: 'link', content: { kind: 'connector', fromId: 'brief', toId: 'pen', arrow: 'end' } };
+    const before = withAdded(BLOCKS, 'k2', link, { x: 0, y: 0, width: 0, height: 0, opacity: 1, draw: 1 });
+    expect([area('rail'), area('main'), area('header'), element('brief'), element('pen')].map((part) => partIsSame(before, BLOCKS, 'k2', part))).toEqual([false, false, true, true, true]);
+  });
+
+  it('sees a path with another tone, in the area its centre is in', () => {
+    const curve = (tone: 'primary' | 'warning'): KeyFramesSide =>
+      withAdded(BLOCKS, 'k2', { id: 'curve', tone, content: { kind: 'path', points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] } }, { x: 300, y: 300, width: 400, height: 200, opacity: 1, draw: 1 });
+    expect([area('main'), area('rail'), area('header')].map((part) => partIsSame(curve('primary'), curve('warning'), 'k2', part))).toEqual([false, true, true]);
+    expect(partIsSame(curve('primary'), curve('primary'), 'k2', area('main'))).toBe(true);
   });
 
   it('knows a text the engine gave another number', () => {

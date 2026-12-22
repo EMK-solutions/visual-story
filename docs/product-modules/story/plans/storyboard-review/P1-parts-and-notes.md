@@ -1,6 +1,6 @@
 # P1 — Parts and notes
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -65,7 +65,7 @@ Names, cut to 60 characters with "…" by `shortWords`, line breaks as spaces:
 | Part | Name |
 |---|---|
 | Area | Its name in words: `aside-l` → "Aside l" |
-| Element of a key visual | The key visual's `name` (also for a numbered text: `isVersionOf(id, visual.elementId)`) |
+| Element of a key visual | The key visual's `name` (when that element is a text, also for a new wording of it, `isVersionOf(id, visual.elementId)`; a child `brief--text-2` of a card `brief` keeps its own name) |
 | Drawing with a letter in its words | The words of its `text` parts, in groups too, joined with a space in drawn order: "Customer portal" |
 | Other element with words of its own | `kindTitle(content)`, unless the kind is `icon` (that gives the icon's file name) or `drawing` (always "Drawing") |
 | Element that holds others | The words of the first seen text inside it (story order) with style `title`; else of the first seen text or drawing with a letter in its words (`/\p{L}/u`), so a card is "Role brief", not "01" |
@@ -82,13 +82,14 @@ P3 uses `children` for going in by keyboard; nothing more is needed here.
 
 ### Words for the model (`partInAnswer`)
 
-Only ids the model wrote. First, a numbered text is replaced by its base: the element `e` with `e.id !== id && isVersionOf(id, e.id)`. Then the first rule that fits:
+Only ids the model wrote (one exception, finding 5 of the review: a part inside a copy inside a copy names the inner copy by its engine-made id). First, a numbered text is replaced by its base: the text element `e` with `e.id !== id && isVersionOf(id, e.id)`; an element of another kind is no base. Then the first rule that fits:
 
 | Part | In the request |
 |---|---|
 | Area | `area "rail"` |
 | Inside a template copy (`element.template.part` is set) | `part "label" of element "brief" (template "step")`, copy id from `templateCopyId` |
-| A template copy (`element.template` without `part`) | `element "brief" (a copy of the template "step")` |
+| A template copy inside another copy: `element.template` without `part`, and its id starts with `<id of an ancestor>--` | `part "tag" of element "brief"` |
+| Any other template copy (`element.template` without `part`) | `element "brief" (a copy of the template "step")` |
 | Child whose id starts with `<id of an ancestor>--` (made by a panel preset) | `part "title" of element "head"`, the nearest such ancestor |
 | Other child | `element "x" inside element "card"` |
 | Any other element, or an id not in the project | `element "parcel"` |
@@ -116,7 +117,8 @@ Lines added at the end of *How to carry out the notes*, each only when a note ne
 1. The part is in the tree of the frame after: an area by name, an element by `matchedElementId` (the engine may have renumbered a text).
 2. Its box in the view is the same within `BOX_TOLERANCE` design pixels (shares × `designWidth` / `designHeight`). This also sees a camera that moved and a card that grew with the text in it.
 3. For an area: the areas inside it have the same names and boxes.
-4. Its elements are the same by the rules of `frameDifferences`: `elementsAlike` on the ids of both sides. The ids of an element part: itself and `insideOf`, seen or not. The ids of an area part, for the area and the areas inside it: `ids` with everything inside them, their backdrops (`isBackdropId` with the area's name before `--area`), and connectors whose `fromId` and `toId` are both among those ids.
+4. Its elements are the same by the rules of `frameDifferences`: `elementsAlike` on the ids of both sides. The ids of an element part: itself and `insideOf`, seen or not. The ids of an area part, for the area and the areas inside it: `ids` with everything inside them, their backdrops (`isBackdropId` with the area's name before `--area`), the dividers of their grids (`isDividerId` with the area's name before `--divider-`), placeholders and paths whose centre is in the area, and connectors whose `fromId` or `toId` is among those ids.
+5. Those elements show as strongly as before: the same world opacity (`resolveWorldStates`) within `STATE_TOLERANCE`. A text in a card that was dimmed keeps its own state when the card is no longer dimmed.
 
 An element laid over the part, or a neighbour that moved, leaves the part the same. *Check* then says so, which is true and no fault (ADR-012, decision 5).
 
@@ -280,3 +282,14 @@ None in scope. Additions the steps need:
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+### Round 1 (66ec874..266a5ac)
+
+Fixed in the commit `fix(story): findings of the parts-and-notes review (SR P1.fix)`, except finding 4.
+
+1. **Blocking, fixed.** A child such as `call--text-2` of a card `call` was taken for a text the engine numbered: the request named the whole card, and the texts of a key visual's card got the key visual's name. Only a text is now a base (`partInAnswer`, `elementName`).
+2. **Blocking, fixed.** A part of a card that was dimmed and is not any more counted as the same, so its note got *Check* although it was carried out. `partIsSame` now also compares the opacity in the world, for an area that of everything in it.
+3. **Nit, fixed.** The *Check* of an area did not see its dividers, placeholders, paths, or a connector to another area.
+4. **Nit, not fixed, left for a separate change.** A heading that goes from a numbered id (`heading--text-2`) back to its first id never gets *Check*, because `matchKey` in `compare.ts` matches the first wording only by id. The same older cause makes `fixedFrameFaults` refuse a fixed frame there, which costs a paid resend.
+5. **Nit, fixed.** A template used inside a template was named by an id the model did not write (`element "brief--tag" (a copy of …)`); it is now `part "tag" of element "brief"`. Still open: a part inside that inner copy reads `part "word" of element "brief--tag" (template "badge")`.
+6. **Nit, fixed.** The status line of this file.

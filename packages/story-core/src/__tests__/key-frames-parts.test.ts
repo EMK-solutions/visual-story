@@ -22,6 +22,23 @@ function sideOf(fixture: KeyFramesFixture): FramePartsSide {
 const BLOCKS = sideOf(KEY_FRAMES_BLOCKS_FIXTURE);
 const SHOPS = sideOf(shops);
 
+type Json = Record<string, unknown>;
+/** The blocks fixture with other templates; `change` gets the children of the card template `step`. */
+function blocksWith(change: (children: Json[]) => Json[], more: Json = {}): FramePartsSide {
+  const answer = KEY_FRAMES_BLOCKS_FIXTURE.answer as Json;
+  const templates = answer.templates as Record<string, Json>;
+  const step = templates.step as Json;
+  const content = step.content as Json;
+  const changed = { ...step, content: { ...content, children: change(content.children as Json[]) } };
+  return sideOf({ ...KEY_FRAMES_BLOCKS_FIXTURE, answer: { ...answer, templates: { ...templates, ...more, step: changed } } as KeyFramesFixture['answer'] });
+}
+/** Cards whose children the model called as the engine calls new words of a text. */
+const NUMBERED = blocksWith((children) => children.map((child, index) => ({ ...child, id: `text-${index + 1}` })));
+/** Cards that hold a copy of another template. */
+const NESTED = blocksWith(([number, label]) => [number as Json, { id: 'tag', use: 'badge', with: { word: '{{label}}' }, box: label?.box }], {
+  badge: { content: { kind: 'panel', type: 'card', width: 100, height: 60, paper: 'dark', children: [{ id: 'word', content: { kind: 'text', text: '{{word}}', style: 'title' }, box: { x: 5, y: 5, width: 90, height: 50 } }] } },
+});
+
 const area = (id: string): FramePartRef => ({ kind: 'area', id });
 const element = (id: string): FramePartRef => ({ kind: 'element', id });
 const flat = (parts: readonly FramePart[]): FramePart[] => parts.flatMap((part) => [part, ...flat(part.children)]);
@@ -228,8 +245,13 @@ describe('frameParts: names', () => {
     expect(parts.map(({ name }) => name)).toEqual([`${'x'.repeat(59)}…`, 'Two lines']);
   });
 
+  it('keeps the names of the texts in a key visual that is a card, also when their ids look numbered', () => {
+    const parts = frameParts(NUMBERED, 'k2');
+    expect(['brief', 'brief--text-1', 'brief--text-2'].map((id) => found(parts, element(id)).name)).toEqual(['The brief step', '01', 'Brief']);
+  });
+
   it('gives a numbered text the name of its key visual, and an icon the words of its id', () => {
-    const elements: Element[] = [words('claim--text-2', 'New words'), { id: 'old_shop', content: { kind: 'icon', icon: 'lucide:store' } }];
+    const elements: Element[] = [words('claim', 'Old words'), words('claim--text-2', 'New words'), { id: 'old_shop', content: { kind: 'icon', icon: 'lucide:store' } }];
     const visual = { id: 'claim', name: 'The claim', role: 'Said twice.', elementId: 'claim', frames: ['k'] };
     const parts = frameParts(sideWith(elements, { states: { 'claim--text-2': at(0, 0, 1, 0.2), old_shop: at(0, 0.3, 0.2, 0.2) } }, [visual]), 'k');
     expect(parts.map(({ name }) => name)).toEqual(['The claim', 'Old shop']);
@@ -320,6 +342,9 @@ describe('partInAnswer', () => {
     ['an area', BLOCKS.project, area('rail'), 'area "rail"'],
     ['a part of a template copy', BLOCKS.project, element('brief--label'), 'part "label" of element "brief" (template "step")'],
     ['a template copy', BLOCKS.project, element('brief'), 'element "brief" (a copy of the template "step")'],
+    ['a part of a template copy whose id looks numbered', NUMBERED.project, element('call--text-2'), 'part "text-2" of element "call" (template "step")'],
+    ['a copy inside a copy', NESTED.project, element('brief--tag'), 'part "tag" of element "brief"'],
+    ['a child of a group whose id looks numbered', sideWith([group('card'), words('card--text-2', 'Two', 'card')], { states: {} }).project, element('card--text-2'), 'part "text-2" of element "card"'],
     ['a child a panel preset made', project, element('head--title'), 'part "title" of element "head"'],
     ['another child', project, element('note'), 'element "note" inside element "card"'],
     ['any other element', project, element('card'), 'element "card"'],

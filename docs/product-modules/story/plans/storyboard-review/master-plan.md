@@ -56,7 +56,7 @@ Steps:
 
 ### P1 — Parts and notes
 
-- Status: in progress · Phase file: `P1-parts-and-notes.md`
+- Status: in review · Phase file: `P1-parts-and-notes.md`
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -74,10 +74,10 @@ Steps:
 
 Steps (in `apps/story/src/components/create/`):
 - P2.1 Full width for step 4 with a limit on large screens; one top bar with name, steps, version menu, *Compare* and *Update storyboard*. The frame's size follows the window's height too, so nothing scrolls at 1440 × 900 or 1280 × 720.
-- P2.2 `use-review-playback.ts` and `ReviewFrame`: play, step, time line, caption; *Pause* finishes the move; the shown frame can be read and set. Tests for pausing in a hold, in a move, in the first and in the last move.
-- P2.3 `FrameBand`: scenes that fold, states per frame and per folded scene, follows the player. *All*: the grid with the same states, a click opens the frame.
-- P2.4 `ReviewPanel` with tabs *Notes*, *Script*, *Motion*, *Blocks*. *Notes* holds today's note box for now; *Blocks* shows those of the frame, and *Show all* today's `BuildingBlocksPanel`.
-- P2.5 *Enlarge* over the whole window. Animated drafts, *Compare*, loading and failed versions and the progress of a run work in the new page.
+- P2.2 `use-review-playback.ts`, `ReviewFrame` and its *Enlarge*: play, step, time line, caption; *Pause* finishes the move; the shown frame can be read and set. Tests for pausing in a hold, in a move, in the first and in the last move.
+- P2.3 `FrameBand`: scenes that fold, states per frame and per folded scene, follows the player. *All* (`AllFrames`): the grid with the same states, a click opens the frame.
+- P2.4 `ReviewPanel` with tabs *Notes*, *Script*, *Motion*, *Blocks*. *Notes* holds today's note boxes (frame, scene, story) for now; *Blocks* shows those of the frame, and *Show all* today's `BuildingBlocksPanel`.
+- P2.5 `ReviewBoard` puts the page together (P2.2 to P2.4 add parts that are not on the page yet). Animated drafts, *Compare*, loading and failed versions and the progress of a run work in the new page.
 - P2.6 Preview: checked in the browser with hiring-steps and planning-board, at both window sizes; screenshots to the user.
 
 ### P3 — Select and write notes
@@ -115,7 +115,7 @@ Steps:
 - Blocking questions: answered (user, 2026-12-22): no paid run. How the model answers change notes will change in a separate plan (only the changed frames come back), so AC-SR-003-4 stays open here.
 
 Steps:
-- P5.1 Remove what nothing uses any more (`SceneRows`, `FrameRow`, `FrameReview`, `FrameGrid`, `RoughPlay`, `ViewToggle`, `BoardControls`, `UpdateBar`, `UpdateNotesPanel`), each after a search for its users; move their tests' cases that still hold.
+- P5.1 Remove what nothing uses any more (`SceneRows`, `FrameRow`, `FrameReview`, `FrameGrid`, `RoughPlay`, `ViewToggle`, `BoardControls`, `UpdateBar`, `UpdateNotesPanel`, `StoryboardBoard`, `scrollToFrame` in `block-links.ts` with its fallback in `BlockTile`, step 4 in `StepNav`), each after a search for its users; move their tests' cases that still hold.
 - P5.2 AC-SR-003-4 marked open in the spec, with the reason and the plan that will test it (no model call here).
 - P5.3 Docs: criteria with their tests and statuses in the spec, the *Step 4* part of `storyboard-studio.md`, the story `README.md`, `packages/story-core/AGENTS.md`, the feature map in the root `AGENTS.md`.
 - P5.4 Review of the whole branch, fixes, sync, pull request marked ready.
@@ -147,3 +147,4 @@ none
 
 - 2026-12-22 plan approved; worktree `../VisualStory-storyboard-review` made from `origin/dev` f225412; P0 started.
 - 2026-12-22 P0 done: 5b18bd4, 66ec874; draft pull request https://github.com/EMK-solutions/visual-story/pull/98. Review: verify-only, by the lead. P1 planning started.
+- 2026-12-22 P1 steps done: 9ba4cae, adc43bb, 3090383, 3ed7202, 266a5ac; `pnpm check` passes; in review. P2 planned.

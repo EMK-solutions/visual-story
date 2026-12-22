@@ -136,9 +136,12 @@ function wordsInside(still: Still, id: string): string {
   return (shown.find(({ isTitle }) => isTitle) ?? shown.find(({ words }) => HAS_LETTER.test(words)))?.words ?? '';
 }
 
+/** Whether an element is another one, or a new wording of it: the engine numbers only the words of a text, so `card--text-2` in a group `card` is the model's own child. */
+const showsElement = (id: string, base: Element | undefined): boolean => base !== undefined && (id === base.id || (base.content.kind === 'text' && isVersionOf(id, base.id)));
+
 function elementName(still: Still, element: Element): string {
   const { id, content } = element;
-  const visual = still.keyVisuals.find(({ elementId }) => isVersionOf(id, elementId));
+  const visual = still.keyVisuals.find(({ elementId }) => showsElement(id, still.byId.get(elementId)));
   if (visual !== undefined) return shortWords(visual.name);
   const own = shortWords(ownWords(content));
   if (own !== '') return own;
@@ -277,17 +280,18 @@ export function partInAnswer(project: Project, part: FramePartRef): string {
   if (part.kind === 'area') return `area "${part.id}"`;
   const { elements } = project.story;
   // The engine numbers a text whose words change between pictures; the model knows the first one.
-  const base = elements.find(({ id }) => id !== part.id && isVersionOf(part.id, id));
+  const base = elements.find((each) => each.id !== part.id && showsElement(part.id, each));
   const element = base ?? elements.find(({ id }) => id === part.id);
   if (element === undefined) return `element "${part.id}"`;
   const { id, template } = element;
-  if (template !== undefined) {
-    if (template.part === undefined) return `element "${id}" (a copy of the template "${template.id}")`;
-    const copyId = templateCopyId(element);
-    if (copyId !== undefined) return `part "${template.part}" of element "${copyId}" (template "${template.id}")`;
-  }
   const outer = ancestorIds(elements, element);
   const maker = outer.find((each) => id.startsWith(`${each}${ID_MARK}`));
+  if (template !== undefined) {
+    // A copy inside another copy got its id from that one: it is called by its place in it, below.
+    if (template.part === undefined && maker === undefined) return `element "${id}" (a copy of the template "${template.id}")`;
+    const copyId = templateCopyId(element);
+    if (template.part !== undefined && copyId !== undefined) return `part "${template.part}" of element "${copyId}" (template "${template.id}")`;
+  }
   if (maker !== undefined) return `part "${id.slice(maker.length + ID_MARK.length)}" of element "${maker}"`;
   return outer[0] === undefined ? `element "${id}"` : `element "${id}" inside element "${outer[0]}"`;
 }
