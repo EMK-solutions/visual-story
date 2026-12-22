@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react';
 import type { StoryboardView } from './storyboard-view';
-import { changeLines, type NoteOutcome, type ReportNote, type UpdateReport } from './update-report';
+import type { NoteOutcome } from '@/lib/storyboard-notes';
+import { changeLines, type ReportNote, type UpdateReport } from './update-report';
 import type { BaseVersion } from './use-base-version';
 
 export interface UpdateTabProps {

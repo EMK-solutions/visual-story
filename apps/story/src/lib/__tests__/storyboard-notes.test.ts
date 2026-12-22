@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { assembleKeyFrames, KEY_FRAMES_FIXTURES, type KeyFramesSheet } from '@visual-flow/story-core';
-import { newStoryboard, storyboardEditSchema, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { assembleKeyFrames, fixedInputOf, KEY_FRAMES_FIXTURES, type EarlierNote, type FixedInput, type KeyFramesSheet, type UpdateNote } from '@visual-flow/story-core';
+import { newStoryboard, storyboardEditSchema, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
 import {
   addNote,
   approvalsOf,
   carriedApprovals,
   changeNote,
+  earlierNotes,
   isApproved,
+  MAX_EARLIER_NOTES,
   newNoteId,
   noteAt,
   noteId,
   noteLimit,
+  noteOutcome,
   notesOf,
   notesReaching,
   originFor,
@@ -409,5 +412,198 @@ describe('updateRequestOf', () => {
     notes = write(notes, 'v1', { scope: 'frame', target: 'p1' }, 'First');
     const { request } = updateRequestOf(notes, [], 'v1', sheet);
     expect(request.notes.map((note) => `${note.handle} ${note.target}`)).toEqual(['N1 p1', 'N2 p4', 'N3 gone', 'N4 parcel']);
+  });
+});
+
+/** Freezes all the way down, so that a change of an input throws. */
+function deepFreeze<T>(value: T): T {
+  if (typeof value === 'object' && value !== null) Object.values(value).forEach(deepFreeze);
+  return Object.freeze(value);
+}
+
+const updateOf = (notes: StoryboardNote[], over: Partial<VersionUpdate> = {}): VersionUpdate => ({
+  notes,
+  fixed: { frames: [], approved: [], keyVisuals: [] },
+  notApplied: [],
+  ...over,
+});
+
+const made = (id: string, basedOn?: string, update?: VersionUpdate): StoryboardVersion => ({
+  ...parcelVersion,
+  id,
+  ...(basedOn === undefined ? {} : { mode: 'update', basedOn }),
+  ...(update === undefined ? {} : { update }),
+});
+
+const sentNote = (text: string, over: Partial<StoryboardNote> = {}): StoryboardNote => ({
+  id: `n-${text.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+  scope: 'frame',
+  target: 'p3',
+  versionId: 'v1',
+  text,
+  at: NOW.toISOString(),
+  ...over,
+});
+
+describe('noteOutcome', () => {
+  it('tells the four outcomes apart, and not applied wins over to check', () => {
+    const update = updateOf([], {
+      notApplied: [
+        { noteId: 'none', partly: false, reason: 'No.' },
+        { noteId: 'half', partly: true, reason: 'Half.' },
+      ],
+      toCheck: ['look', 'none'],
+    });
+    expect(['none', 'half', 'look', 'done'].map((id) => noteOutcome(update, id))).toEqual(['not-applied', 'partly', 'check', 'applied']);
+  });
+});
+
+describe('earlierNotes', () => {
+  const { parcel } = KEY_FRAMES_FIXTURES;
+  const sheet = assembleKeyFrames(parcel.answer, parcel.segments, 'parcel').sheet as KeyFramesSheet;
+  const FREE: FixedInput = { frames: [], approved: [], keyVisuals: [] };
+  const fixing = (...frames: string[]): FixedInput => ({ ...FREE, frames });
+
+  function earlier(
+    versions: StoryboardVersion[],
+    versionId: string,
+    { fixed = FREE, notes = [], on = sheet }: { fixed?: FixedInput; notes?: UpdateNote[]; on?: KeyFramesSheet } = {},
+  ): EarlierNote[] {
+    return earlierNotes(deepFreeze(structuredClone(versions)), versionId, deepFreeze(structuredClone(on)), deepFreeze({ request: { notes, approved: [] }, fixed }));
+  }
+  /** v1, and an update of it with these notes. */
+  const one = (notes: StoryboardNote[], over: Partial<VersionUpdate> = {}) => [made('v1'), made('v2', 'v1', updateOf(notes, over))];
+  const texts = (notes: EarlierNote[]) => notes.map((note) => note.text);
+
+  it('takes the notes of the whole chain, the oldest version first, with the fields of an earlier note only', () => {
+    const versions = [made('v1'), made('v2', 'v1', updateOf([sentNote('First', { at: LATER.toISOString() })])), made('v3', 'v2', updateOf([sentNote('Second')]))];
+    expect(earlier(versions, 'v3')).toEqual([
+      { scope: 'frame', target: 'p3', text: 'First', partly: false },
+      { scope: 'frame', target: 'p3', text: 'Second', partly: false },
+    ]);
+    expect(texts(earlier(versions, 'v2'))).toEqual(['First']);
+  });
+
+  it('leaves out an abandoned branch', () => {
+    const versions = [
+      made('v1'),
+      made('v2', 'v1', updateOf([sentNote('Abandoned')])),
+      made('v3', 'v1', updateOf([sentNote('Kept')])),
+      made('v4', 'v3', updateOf([sentNote('Newest')])),
+    ];
+    expect(texts(earlier(versions, 'v4'))).toEqual(['Kept', 'Newest']);
+  });
+
+  it('gives nothing for a version that is no update, and for an unknown one', () => {
+    const versions = one([sentNote('First')]);
+    expect(earlier(versions, 'v1')).toEqual([]);
+    expect(earlier(versions, 'v9')).toEqual([]);
+  });
+
+  it('goes on past a version without a record, and ends at a base that is not in the list', () => {
+    const chain = [made('v1'), made('v2', 'v1'), made('v3', 'v2', updateOf([sentNote('Third')]))];
+    expect(texts(earlier(chain, 'v3'))).toEqual(['Third']);
+    const deeper = [made('v1'), made('v2', 'v1', updateOf([sentNote('Second')])), made('v3', 'v2'), made('v4', 'v3', updateOf([sentNote('Fourth')]))];
+    expect(texts(earlier(deeper, 'v4'))).toEqual(['Second', 'Fourth']);
+    const broken = [made('v1'), made('v3', 'v2', updateOf([sentNote('Third')])), made('v4', 'v3', updateOf([sentNote('Fourth')]))];
+    expect(texts(earlier(broken, 'v4'))).toEqual(['Third', 'Fourth']);
+  });
+
+  it('takes applied and partly applied notes only', () => {
+    const notes = ['Done', 'Half', 'No', 'Look', 'Both'].map((text) => sentNote(text));
+    const versions = one(notes, {
+      notApplied: [
+        { noteId: 'n-half', partly: true, reason: 'Half.' },
+        { noteId: 'n-no', partly: false, reason: 'No.' },
+        { noteId: 'n-both', partly: false, reason: 'No.' },
+      ],
+      toCheck: ['n-look', 'n-both'],
+    });
+    expect(earlier(versions, 'v2').map(({ text, partly }) => [text, partly])).toEqual([
+      ['Done', false],
+      ['Half', true],
+    ]);
+  });
+
+  it('orders the notes of one update by time, not as stored', () => {
+    const versions = one([sentNote('Written second', { at: LATER.toISOString() }), sentNote('Written first'), sentNote('Written with the first')]);
+    expect(texts(earlier(versions, 'v2'))).toEqual(['Written first', 'Written with the first', 'Written second']);
+  });
+
+  it('leaves out a note whose frame, scene, block or key visual is gone', () => {
+    const notes = [
+      sentNote('Frame', { target: 'p9' }),
+      sentNote('Scene', { scope: 'scene', target: 'gone' }),
+      sentNote('Block', { scope: 'block', target: 'element:gone' }),
+      sentNote('Visual', { scope: 'key-visual', target: 'gone' }),
+    ];
+    expect(earlier(one(notes), 'v2')).toEqual([]);
+  });
+
+  it('leaves out a note on a block or key visual that no key frame shows', () => {
+    const unseen: KeyFramesSheet = {
+      ...sheet,
+      blocks: sheet.blocks.map((block) => ({ ...block, frames: [], reaches: [] })),
+      keyVisuals: sheet.keyVisuals.map((visual) => ({ ...visual, frames: [] })),
+    };
+    const notes = [sentNote('Block', { scope: 'block', target: 'element:parcel' }), sentNote('Visual', { scope: 'key-visual', target: 'parcel' })];
+    expect(texts(earlier(one(notes), 'v2'))).toEqual(['Block', 'Visual']);
+    expect(earlier(one(notes), 'v2', { on: unseen })).toEqual([]);
+  });
+
+  it('keeps a note whose part or example frame is gone, with its `on`', () => {
+    const goneOnPart = { frameId: 'p3', part: { kind: 'element', id: 'gone' } } as const;
+    const goneExample = { frameId: 'p9' };
+    const notes = [sentNote('Remove this', { on: goneOnPart }), sentNote('Larger', { scope: 'scene', target: 'delivery', on: goneExample })];
+    expect(earlier(one(notes), 'v2').map((note) => note.on)).toEqual([goneOnPart, goneExample]);
+  });
+
+  it.each([
+    ['story', { scope: 'story', target: undefined }, ['p1', 'p2', 'p3', 'p4']],
+    ['scene', { scope: 'scene', target: 'delivery' }, ['p3', 'p4']],
+    ['frame', { scope: 'frame', target: 'p3' }, ['p3']],
+    ['block', { scope: 'block', target: 'element:warehouse' }, ['p1', 'p2']],
+    ['key visual', { scope: 'key-visual', target: 'parcel' }, ['p2', 'p3', 'p4']],
+  ] as const)('takes a %s note along while one frame it reaches may change', (_scope, place, reached) => {
+    const versions = one([sentNote('Note', place)]);
+    const others = ['p1', 'p2', 'p3', 'p4'].filter((id) => !(reached as readonly string[]).includes(id));
+    for (const free of reached) {
+      expect(earlier(versions, 'v2', { fixed: fixing(...others, ...reached.filter((id) => id !== free)) })).toHaveLength(1);
+    }
+    expect(earlier(versions, 'v2', { fixed: fixing(...reached) })).toEqual([]);
+  });
+
+  it('counts an approved frame as fixed', () => {
+    const request = { notes: [{ handle: 'N1', scope: 'story', text: 'Calmer' } as const], approved: ['p3'] };
+    const fixed = fixedInputOf(sheet, request);
+    expect(earlier(one([sentNote('A truck')]), 'v2', { fixed, notes: [...request.notes] })).toEqual([]);
+  });
+
+  it('leaves out a note that a new note repeats', () => {
+    const notes: UpdateNote[] = [{ handle: 'N1', scope: 'frame', target: 'p3', on: { frameId: 'p3' }, text: '  A truck \n' }];
+    expect(texts(earlier(one([sentNote('A truck'), sentNote('Wider')]), 'v2', { notes }))).toEqual(['Wider']);
+  });
+
+  it('keeps only the later of two same notes', () => {
+    const versions = [
+      made('v1'),
+      made('v2', 'v1', updateOf([sentNote('A truck'), sentNote('Wider')])),
+      made('v3', 'v2', updateOf([sentNote('A truck ')])),
+    ];
+    expect(texts(earlier(versions, 'v3'))).toEqual(['Wider', 'A truck ']);
+  });
+
+  it('keeps the same text on another part and on another frame', () => {
+    const on = (id: string) => ({ frameId: 'p3', part: { kind: 'element', id } }) as const;
+    const notes = [sentNote('Larger', { on: on('house') }), sentNote('Larger', { on: on('parcel') }), sentNote('Larger', { target: 'p4' })];
+    expect(earlier(one(notes), 'v2')).toHaveLength(3);
+  });
+
+  it('takes the newest 20 of those left after the other rules, oldest first', () => {
+    const numbered = Array.from({ length: MAX_EARLIER_NOTES + 1 }, (_, index) => sentNote(`Note ${index}`));
+    const expected = numbered.slice(1).map((note) => note.text);
+    expect(texts(earlier(one(numbered), 'v2'))).toEqual(expected);
+    const dropped = one(numbered, { notApplied: [{ noteId: 'n-note-20', partly: false, reason: 'No.' }] });
+    expect(texts(earlier(dropped, 'v2'))).toEqual(numbered.slice(0, MAX_EARLIER_NOTES).map((note) => note.text));
   });
 });

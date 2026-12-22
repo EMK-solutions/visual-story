@@ -1,5 +1,5 @@
-import type { FixedInput, KeyFramesSheet, NoteOrigin, UpdateNote, UpdateRequest } from '@visual-flow/story-core';
-import { MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { fixedInputOf, type EarlierNote, type FixedInput, type KeyFramesSheet, type NoteOrigin, type UpdateNote, type UpdateRequest } from '@visual-flow/story-core';
+import { MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
 
 /**
@@ -245,4 +245,69 @@ export function updateRequestOf(
     .map((approval) => approval.frameId)
     .sort((a, b) => order.frame(a) - order.frame(b));
   return { request: { notes: requestNotes, approved }, noteIds: sorted.map((note) => note.id) };
+}
+
+/** What became of a note of an update. */
+export type NoteOutcome = 'not-applied' | 'partly' | 'check' | 'applied';
+
+/** A note both not applied and to check is not applied. */
+export function noteOutcome({ notApplied, toCheck = [] }: VersionUpdate, noteId: string): NoteOutcome {
+  const entry = notApplied.find((one) => one.noteId === noteId);
+  if (entry) return entry.partly ? 'partly' : 'not-applied';
+  return toCheck.includes(noteId) ? 'check' : 'applied';
+}
+
+export const MAX_EARLIER_NOTES = 20;
+
+/** The update records from `versionId` back along `basedOn`, oldest first. A `basedOn` is looked for only before its version, so the walk ends. */
+function updateChain(versions: readonly StoryboardVersion[], versionId: string): VersionUpdate[] {
+  const chain: VersionUpdate[] = [];
+  let index = versions.findIndex((version) => version.id === versionId);
+  while (index !== -1) {
+    const { update, basedOn } = versions[index] as StoryboardVersion;
+    if (update) chain.unshift(update);
+    index = versions.slice(0, index).findIndex((version) => version.id === basedOn);
+  }
+  return chain;
+}
+
+/** The notes of one update that were carried out, in the order written. */
+function carriedOut(update: VersionUpdate): EarlierNote[] {
+  // Stored in handle order; the sort is stable, so notes of the same time keep it.
+  return [...update.notes]
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+    .flatMap((note) => {
+      const outcome = noteOutcome(update, note.id);
+      if (outcome !== 'applied' && outcome !== 'partly') return [];
+      const { scope, target, on, text } = note;
+      return [{ scope, ...(target !== undefined ? { target } : {}), ...(on !== undefined ? { on } : {}), text, partly: outcome === 'partly' }];
+    });
+}
+
+/** Whether a key frame that the note reaches may change. A place that is gone reaches none. */
+function reachesFreeFrame(sheet: KeyFramesSheet, note: EarlierNote, fixed: FixedInput): boolean {
+  const unreached = new Set(fixedInputOf(sheet, { notes: [{ ...note, handle: 'N1' }], approved: [] }).frames);
+  return sheet.rows.some(({ snapshotId }) => !unreached.has(snapshotId) && !fixed.frames.includes(snapshotId));
+}
+
+/** The same for two notes that ask the same of the same place. */
+const repeatKey = ({ scope, target, on, text }: Omit<UpdateNote, 'handle'>): string =>
+  JSON.stringify([scope, target ?? null, on?.part?.kind ?? null, on?.part?.id ?? null, text.trim()]);
+
+/** The notes carried out on the way to `versionId` that a new update should keep in mind, oldest first. */
+export function earlierNotes(
+  versions: readonly StoryboardVersion[],
+  versionId: string,
+  sheet: KeyFramesSheet,
+  sent: { request: UpdateRequest; fixed: FixedInput },
+): EarlierNote[] {
+  const reaching = updateChain(versions, versionId)
+    .flatMap(carriedOut)
+    .filter((note) => reachesFreeFrame(sheet, note, sent.fixed));
+  const asked = new Set(sent.request.notes.map(repeatKey));
+  const kept = reaching.filter((note, index) => {
+    const key = repeatKey(note);
+    return !asked.has(key) && !reaching.slice(index + 1).some((later) => repeatKey(later) === key);
+  });
+  return kept.slice(-MAX_EARLIER_NOTES);
 }

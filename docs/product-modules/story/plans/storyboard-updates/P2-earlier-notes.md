@@ -106,7 +106,7 @@ It stands directly under the list of notes, before "May change: …". The button
 
 ## Steps
 
-### [ ] P2.1 Which earlier notes go along
+### [x] P2.1 Which earlier notes go along
 
 - Files:
   - `packages/story-core/src/key-frames/update.ts` (change): `EarlierNote`; `packages/story-core/src/index.ts` (change): export the type

@@ -25,6 +25,12 @@ export interface UpdateNote {
   text: string;
 }
 
+/** A note of an earlier update that was carried out. It has no handle, so the model cannot report on it. */
+export interface EarlierNote extends Omit<UpdateNote, 'handle'> {
+  /** Only a part of it was carried out. */
+  partly: boolean;
+}
+
 export interface UpdateRequest {
   notes: readonly UpdateNote[];
   /** Approved key frames, by snapshot id. */
