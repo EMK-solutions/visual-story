@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createElement } from 'react';
+import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TopBarMenu } from '../TopBarMenu';
 
@@ -48,15 +48,40 @@ describe('TopBarMenu', () => {
     expect(document.activeElement).toBe(button());
   });
 
-  it('closes on Esc wherever the focus is, and leaves a focus elsewhere', async () => {
+  it('closes on Esc with the focus outside', async () => {
+    const user = show();
+    await user.click(button());
+    button().blur();
+    expect(fireEvent.keyDown(document.body, { key: 'Escape' })).toBe(false);
+    expect(content()).toBeNull();
+    expect(document.activeElement).toBe(button());
+  });
+
+  it('closes when Tab leaves it, and leaves the focus where it went', async () => {
     const user = show();
     const outside = document.body.appendChild(document.createElement('button'));
     await user.click(button());
-    outside.focus();
-    expect(fireEvent.keyDown(outside, { key: 'Escape' })).toBe(false);
-    expect(content()).toBeNull();
+    await user.tab();
+    expect(document.activeElement).toBe(content());
+    await user.tab();
     expect(document.activeElement).toBe(outside);
+    expect(content()).toBeNull();
     outside.remove();
+  });
+
+  it.each(['removed', 'disabled'])('takes the focus when the control that had it is %s', async (change) => {
+    function Restore() {
+      const [isPressed, setPressed] = useState(false);
+      if (isPressed && change === 'removed') return createElement('p', null, 'Restored');
+      return createElement('button', { type: 'button', disabled: isPressed, onClick: () => setPressed(true) }, 'Restore');
+    }
+    render(createElement(TopBarMenu, { label: 'Menu', children: () => createElement(Restore) }));
+    const user = userEvent.setup();
+    const menu = screen.getByRole('button', { name: 'Menu' });
+    await user.click(menu);
+    await user.click(screen.getByRole('button', { name: 'Restore' }));
+    await waitFor(() => expect(document.activeElement?.id).toBe(menu.getAttribute('aria-controls')));
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('stays open on an Esc that something else handled', async () => {

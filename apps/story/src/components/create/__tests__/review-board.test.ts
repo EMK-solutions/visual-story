@@ -158,6 +158,13 @@ describe('ReviewBoard', () => {
     pressed.focus();
     fireEvent.click(pressed);
     expect(document.activeElement).toBe(tile('2.1'));
+    // Also when its scene was folded.
+    click('Fold scene 2');
+    click('All');
+    const again = within(screen.getByRole('region', { name: 'All key frames' })).getByRole('button', { name: /^Frame 2\.1 / });
+    again.focus();
+    fireEvent.click(again);
+    expect(document.activeElement).toBe(tile('2.1'));
     // Between the two layouts the focus stays on the button pressed.
     click('All');
     const one = screen.getByRole('button', { name: 'One frame' });

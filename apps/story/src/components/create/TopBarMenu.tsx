@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 
 export interface TopBarMenuProps {
   label: ReactNode;
@@ -12,15 +12,32 @@ export interface TopBarMenuProps {
 const PLAIN = 'border-slate-300 text-slate-700 hover:bg-slate-50';
 const PRIMARY = 'border-slate-900 bg-slate-900 font-medium text-white hover:bg-slate-700';
 
-/** A button of the top bar that opens a box under it. Closes on the button, on *Esc* and on a click outside. */
+/** While open, keeps the focus in the box when the control that had it goes away or is switched off: from the page's body the keys would act on the frame behind. */
+function useFocusKept(box: RefObject<HTMLDivElement | null>, isOpen: boolean) {
+  useEffect(() => {
+    const element = box.current;
+    if (!isOpen || !element) return;
+    const keep = () => {
+      const active = document.activeElement;
+      if (active === null || active === document.body || (element.contains(active) && active.matches(':disabled'))) element.focus({ preventScroll: true });
+    };
+    const changes = new MutationObserver(keep);
+    changes.observe(element, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+    return () => changes.disconnect();
+  }, [box, isOpen]);
+}
+
+/** A button of the top bar that opens a box under it. Closes on the button, on *Esc*, and on a click or a focus outside. */
 export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuProps) {
   const [isOpen, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const boxId = useId();
+  useFocusKept(box, isOpen);
   useEffect(() => {
     if (!isOpen) return;
-    const closeOutside = (event: PointerEvent) => {
+    const closeOutside = (event: Event) => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
     };
     // On the document, before the page's keys on the window: wherever the focus is, an open menu closes first.
@@ -28,13 +45,14 @@ export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuPro
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       event.preventDefault();
       setOpen(false);
-      // A focus that is elsewhere on the page stays there.
-      if (document.activeElement === document.body || root.current?.contains(document.activeElement)) button.current?.focus();
+      button.current?.focus();
     };
     document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
     document.addEventListener('keydown', closeOnEscape);
     return () => {
       document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
       document.removeEventListener('keydown', closeOnEscape);
     };
   }, [isOpen]);
@@ -61,7 +79,7 @@ export function TopBarMenu({ label, isPrimary = false, children }: TopBarMenuPro
       </button>
       {/* Focusable, so that a click on its text keeps the keys inside. */}
       {isOpen && (
-        <div id={boxId} tabIndex={-1} className="absolute top-full right-0 z-30 mt-1 max-h-[70dvh] w-[28rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-slate-300 bg-white p-3 shadow-lg outline-none">
+        <div ref={box} id={boxId} tabIndex={-1} className="absolute top-full right-0 z-30 mt-1 max-h-[70dvh] w-[28rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-slate-300 bg-white p-3 shadow-lg outline-none">
           {children(close)}
         </div>
       )}

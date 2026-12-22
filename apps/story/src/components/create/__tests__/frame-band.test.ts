@@ -6,6 +6,7 @@ import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FrameBand } from '../FrameBand';
 import type { BoardStates } from '../frame-states';
+import type { ReviewLayout } from '../review-view';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { PARCEL_ANSWER, PARCEL_PROJECT } from './parcel-versions';
 
@@ -24,7 +25,7 @@ const STATES: BoardStates = {
 
 const onOpen = vi.fn();
 const onLayout = vi.fn();
-const band = (frameId: string) => createElement(FrameBand, { project: PROJECT, view: VIEW, states: STATES, frameId, layout: 'one', onLayout, onOpen });
+const band = (frameId: string, layout: ReviewLayout = 'one') => createElement(FrameBand, { project: PROJECT, view: VIEW, states: STATES, frameId, layout, onLayout, onOpen });
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
@@ -85,6 +86,18 @@ describe('FrameBand', () => {
     expect(fold(1).getAttribute('aria-expanded')).toBe('false');
     rerender(band('p2'));
     expect(fold(1).getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('unfolds the scene of the frame shown when All closes, not when it opens', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(band('p1'));
+    await user.click(fold(1));
+    await user.click(fold(2));
+    rerender(band('p1', 'all'));
+    expect(fold(1).getAttribute('aria-expanded')).toBe('false');
+    rerender(band('p1', 'one'));
+    expect(fold(1).getAttribute('aria-expanded')).toBe('true');
+    expect(fold(2).getAttribute('aria-expanded')).toBe('false');
   });
 
   it('scrolls the list sideways as far as the current tile needs, when it runs sideways', () => {

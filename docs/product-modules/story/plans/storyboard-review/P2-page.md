@@ -1,6 +1,6 @@
 # P2 — The page
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -434,3 +434,14 @@ Measured in headless Chrome, the same for both storyboards (picture; bottom of t
 | 1280 × 720 | 720 × 405 | 163 | 708 |
 | 1280 × 590, stacked | 320 × 180 | 288 | 584 |
 | 900 × 900, stacked | 789 × 444 | 326 | 885 |
+
+### Round 2: the fixes
+
+No blocking findings. Two nits, fixed in `fix(story): focus in menus and folded scenes (SR P2.6)`:
+
+| Finding | Done |
+|---|---|
+| N8 After *Restore this version* the focus fell to the page's body with the menu open; a menu left by Tab stayed open. The player's keys then acted behind it | The box takes the focus when the control that had it goes away or is switched off. The menu closes when the focus moves outside |
+| N9 A frame of a folded scene, opened from *All* by keyboard, lost the focus | The scene of the frame shown unfolds when *All* closes |
+
+Known limit: in low windows such as 1024 × 576 the *Play* row ends about 45 to 100 px below the first screen. The picture is fully visible.

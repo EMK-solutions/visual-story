@@ -69,12 +69,13 @@ function useFocusAfterAll(list: RefObject<HTMLElement | null>, layout: ReviewLay
   }, [list, layout]);
 }
 
-/** The folded scenes. All start unfolded; the scene of a new frame unfolds. */
-function useFoldedScenes(view: StoryboardView, frameId: string | null) {
-  const [fold, setFold] = useState<{ frameId: string | null; folded: ReadonlySet<string> }>({ frameId, folded: new Set() });
-  if (fold.frameId !== frameId) {
+/** The folded scenes. All start unfolded; the scene of a new frame unfolds, and that of the frame shown when *All* closes. */
+function useFoldedScenes(view: StoryboardView, frameId: string | null, layout: ReviewLayout) {
+  const [fold, setFold] = useState<{ frameId: string | null; layout: ReviewLayout; folded: ReadonlySet<string> }>({ frameId, layout, folded: new Set() });
+  if (fold.frameId !== frameId || fold.layout !== layout) {
+    const isOpened = fold.frameId !== frameId || layout === 'one';
     const shown = view.scenes.find((scene) => scene.frames.some((frame) => frame.snapshotId === frameId));
-    setFold({ frameId, folded: new Set([...fold.folded].filter((id) => id !== shown?.sceneId)) });
+    setFold({ frameId, layout, folded: isOpened ? new Set([...fold.folded].filter((id) => id !== shown?.sceneId)) : fold.folded });
   }
   const toggle = (sceneId: string) =>
     setFold((now) => ({ ...now, folded: now.folded.has(sceneId) ? new Set([...now.folded].filter((id) => id !== sceneId)) : new Set([...now.folded, sceneId]) }));
@@ -139,7 +140,7 @@ function BandScene({ project, scene, states, frameId, isFolded, onFold, onOpen }
 /** The band at the left of step 4: one frame or all, and the scenes with their key frames. */
 export const FrameBand = memo(function FrameBand({ project, view, states, frameId, layout, onLayout, onOpen }: FrameBandProps) {
   const list = useRef<HTMLDivElement>(null);
-  const { folded, toggle } = useFoldedScenes(view, frameId);
+  const { folded, toggle } = useFoldedScenes(view, frameId, layout);
   // The stills are drawn after the large frame.
   const stills = useDeferredValue<Project | null>(project, null);
   useCurrentInView(list, frameId);
