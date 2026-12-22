@@ -110,7 +110,7 @@ Lines and connectors never take part in that one-after-another: a line that come
 
 A page `/create`, *Storyboard studio* in the *Make* area of the top bar. A stepper on the left, one view per step. Every step saves itself; the author can go back to any step. The Script lab stays as the developer's tool.
 
-The page opens on the list of storyboards (newest first) with *New storyboard*. The URL keeps the storyboard and the step (`/create?id=…&step=2`), so a reload returns to the same place. The header shows the save state ("Saving…", "All changes saved", or "Not saved" with *Retry*). Step 4 opens once a version exists.
+The page opens on the list of storyboards (newest first) with *New storyboard*. The URL keeps the storyboard and the step (`/create?id=…&step=2`), so a reload returns to the same place. The header shows the save state ("Saving…", "Saved", or "Not saved" with *Retry*). Step 4 opens once a version exists.
 
 ### Pages to come (SS)
 

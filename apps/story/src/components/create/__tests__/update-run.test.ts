@@ -173,7 +173,7 @@ describe('Update storyboard', () => {
     const user = await showPage();
     await startUpdate(user);
     await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 });
-    await user.click(screen.getByRole('button', { name: /Scenes/ }));
+    await user.click(screen.getByRole('button', { name: /^2 Script/ }));
     await user.click(screen.getByRole('button', { name: /Storyboard$|Review/ }));
     expect((await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 })).getAttribute('aria-selected')).toBe('true');
     await user.click(await screen.findByRole('button', { name: 'Got it' }));

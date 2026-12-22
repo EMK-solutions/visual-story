@@ -1,0 +1,47 @@
+'use client';
+
+import { useEffect, useRef, type ReactNode } from 'react';
+import { StudioTopBar } from './StudioTopBar';
+import { STUDIO_STEPS, nextStep, type StudioStep } from './studio-steps';
+
+export interface StudioStepPageProps {
+  step: StudioStep;
+  head: ReactNode;
+  onStep: (step: StudioStep) => void;
+  children: ReactNode;
+}
+
+const NEXT = 'rounded-md border border-slate-900 bg-slate-900 px-3 py-1 text-sm font-medium text-white hover:bg-slate-700';
+
+/** Steps 1 to 3: the top row with the way on, and the step in the height that is left. After *Next* the focus goes to the new step. */
+export function StudioStepPage({ step, head, onStep, children }: StudioStepPageProps) {
+  const section = useRef<HTMLElement>(null);
+  const wasNextPressed = useRef(false);
+  const next = nextStep(step);
+
+  useEffect(() => {
+    if (wasNextPressed.current) section.current?.focus();
+    wasNextPressed.current = false;
+  }, [step]);
+
+  const goOn = (to: StudioStep) => {
+    wasNextPressed.current = true;
+    onStep(to);
+  };
+
+  return (
+    <>
+      <StudioTopBar head={head}>
+        {next && (
+          <button type="button" className={NEXT} onClick={() => goOn(next.to)}>
+            {next.label}
+          </button>
+        )}
+      </StudioTopBar>
+      {/* The key makes each step start at its top. */}
+      <section key={step} ref={section} aria-label={STUDIO_STEPS.find((info) => info.step === step)?.title} tabIndex={-1} className="flex flex-col outline-none review-wide:min-h-0 review-wide:flex-1">
+        {children}
+      </section>
+    </>
+  );
+}

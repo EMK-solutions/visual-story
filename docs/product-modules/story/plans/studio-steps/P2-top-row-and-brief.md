@@ -148,7 +148,7 @@ Component tests are `.test.ts` with `// @vitest-environment jsdom` first and `cr
 
 ## Steps
 
-### [ ] P2.1 One top row and one page for all steps
+### [x] P2.1 One top row and one page for all steps
 
 - Files:
   - `create/studio-steps.ts` (change): as in Design; `nextStep` builds its label from `STUDIO_STEPS`. Comment of `NARROW_PAGE`: the list, the loading and the error messages. `stepMeta` unchanged

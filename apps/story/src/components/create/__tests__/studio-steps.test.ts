@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
 import { DOC_ID, storedDoc } from './fake-api';
-import { STUDIO_STEPS, isStepOpen, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
+import { STUDIO_STEPS, isStepOpen, nextStep, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
 
 const ID = DOC_ID;
 const scene = (speech: string) => ({ id: 'scene-1', title: '', shows: '', speech });
@@ -92,10 +92,15 @@ describe('isStepOpen', () => {
 
 describe('STUDIO_STEPS', () => {
   it('names the four steps', () => {
-    expect(STUDIO_STEPS.map((info) => info.title)).toEqual(['Brief and look', 'Scenes and script', 'Create', 'Review']);
+    expect(STUDIO_STEPS.map((info) => info.title)).toEqual(['Brief', 'Script', 'Create', 'Review']);
   });
+});
 
-  it('has a short name for each step', () => {
-    expect(STUDIO_STEPS.map((info) => info.short)).toEqual(['Brief', 'Scenes', 'Create', 'Review']);
+describe('nextStep', () => {
+  it('leads on from steps 1 and 2; steps 3 and 4 have their action elsewhere', () => {
+    expect(nextStep(1)).toEqual({ label: 'Next: Script', to: 2 });
+    expect(nextStep(2)).toEqual({ label: 'Next: Create', to: 3 });
+    expect(nextStep(3)).toBeNull();
+    expect(nextStep(4)).toBeNull();
   });
 });

@@ -105,7 +105,7 @@ describe('step 3: the create actions', () => {
     expect((await screen.findByRole('note')).textContent).toBe('The storyboard has no words yet.');
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create storyboard' }).disabled).toBe(true);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create animated draft' }).disabled).toBe(true);
-    await user.click(screen.getByRole('button', { name: 'Back: Scenes and script' }));
+    await user.click(screen.getByRole('button', { name: /^2 Script/ }));
     expect(current()).toBe(2);
   });
 
@@ -246,7 +246,7 @@ describe('step 3: the run', () => {
     const user = userEvent.setup();
     show();
     await create(user);
-    await user.click(await screen.findByRole('button', { name: 'Back: Scenes and script' }));
+    await user.click(await screen.findByRole('button', { name: /^2 Script/ }));
     expect(current()).toBe(2);
     held.resolve(jsonResponse(savedResponse()));
     await waitFor(() => expect(stepButtons()[3]?.disabled).toBe(false));

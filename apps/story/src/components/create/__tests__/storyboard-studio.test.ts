@@ -109,7 +109,7 @@ describe('the Storyboard studio', () => {
     expect(Array.from(steps.querySelectorAll('button'))[3]?.textContent).toContain('Version 2 of 2');
   });
 
-  it('has the narrow page at step 3 and the full page at step 4, with no Back button and each step still named', async () => {
+  it('has one page and the same head at each step, and opens step 4 from the row', async () => {
     vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
     fakeApi({
       [GET]: () => jsonResponse({ doc: storedDoc() }),
@@ -117,17 +117,23 @@ describe('the Storyboard studio', () => {
       [`${GET}/versions/v1`]: () => jsonResponse({ version: storedDoc().versions[0], answer: null, project: null }),
     });
     const user = userEvent.setup();
-    const { container } = show(DOC_ID, 3);
-    await screen.findByRole('heading', { name: 'Create' });
-    expect(container.querySelector('.max-w-5xl')).not.toBeNull();
-    expect(container.querySelector('.review-page')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Next: Review' }));
-    await screen.findByText('This version has no pictures.');
-    expect(container.querySelector('main.review-page')).not.toBeNull();
-    expect(screen.queryByRole('button', { name: 'Back: Create' })).toBeNull();
-    const fourth = screen.getByRole('navigation', { name: 'Steps' }).querySelectorAll('button')[3];
-    expect(fourth?.textContent).toContain('4 Review');
-    expect(fourth?.textContent).toContain('Version 1 of 1 · Storyboard');
+    const { container } = show(DOC_ID, 1);
+    const titles = ['Brief', 'Script', 'Create', 'Review'];
+    for (const [index, title] of titles.entries()) {
+      await user.click(await screen.findByRole('button', { name: new RegExp(`^${index + 1} ${title}`) }));
+      if (index === 3) await screen.findByText('This version has no pictures.');
+      else expect(screen.getByRole('region', { name: title })).toBeTruthy();
+      expect(container.querySelectorAll('main.review-page')).toHaveLength(1);
+      expect(container.querySelectorAll('main header')).toHaveLength(1);
+      expect(screen.getByRole('button', { name: 'All storyboards' })).toBeTruthy();
+      expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Storyboard name' }).value).toBe('Q3 review');
+      expect(screen.getByRole('status').textContent).toBe('Saved');
+      const steps = [...screen.getByRole('navigation', { name: 'Steps' }).querySelectorAll('button')];
+      expect(steps.map((step) => step.querySelector('span')?.textContent)).toEqual(titles.map((name, at) => `${at + 1} ${name}`));
+      expect(steps.findIndex((step) => step.getAttribute('aria-current') === 'step')).toBe(index);
+      expect(steps[3]?.textContent).toContain('Version 1 of 1 · Storyboard');
+      expect(screen.queryByRole('button', { name: /^Back: / })).toBeNull();
+    }
   });
 
   it('shows step 3 when step 4 is asked for and there is no version', async () => {
@@ -149,13 +155,13 @@ describe('the Storyboard studio', () => {
     expect(replace).toHaveBeenLastCalledWith(null, '', '/create');
   });
 
-  it('saves a rename: Saving…, then All changes saved, and PUTs the name', async () => {
+  it('saves a rename: Saving…, then Saved, and PUTs the name', async () => {
     const api = fakeApi({ [GET]: () => jsonResponse({ doc: storedDoc() }), [PUT]: () => jsonResponse({ doc: storedDoc({ name: 'Q3 reviewX' }) }) });
     const user = userEvent.setup();
     show(DOC_ID);
     await user.type(await screen.findByRole('textbox', { name: 'Storyboard name' }), 'X');
     expect(screen.getByRole('status').textContent).toBe('Saving…');
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('All changes saved'));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Saved'));
     expect((api.calls.find((call) => call.method === 'PUT')?.body as { name: string }).name).toBe('Q3 reviewX');
   });
 
@@ -170,7 +176,7 @@ describe('the Storyboard studio', () => {
     await user.type(await screen.findByRole('textbox', { name: 'Storyboard name' }), 'X');
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Not saved: The storyboard could not be saved.'));
     await user.click(screen.getByRole('button', { name: 'Retry' }));
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('All changes saved'));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Saved'));
     expect(api.calls.filter((call) => call.method === 'PUT')).toHaveLength(2);
   });
 });
@@ -191,7 +197,7 @@ describe('notes and approvals at step 4', () => {
     await openFrame(user, '1.2');
     await user.type(screen.getByRole('textbox', { name: 'Note on frame 1.2' }), 'Bigger');
     await waitFor(() => expect(api.calls.some((call) => call.method === 'PUT')).toBe(true));
-    await waitFor(() => expect(screen.getByText('All changes saved')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Saved')).toBeTruthy());
     const puts = api.calls.filter((call) => call.method === 'PUT');
     expect(puts).toHaveLength(1);
     const body = puts[0]?.body as Record<string, unknown>;

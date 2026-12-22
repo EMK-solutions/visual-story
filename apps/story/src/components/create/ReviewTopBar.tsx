@@ -5,6 +5,7 @@ import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from './loaded-board';
 import type { ReviewActions } from './review-actions';
 import { RunStatus } from './RunStatus';
+import { StudioTopBar } from './StudioTopBar';
 import { UpdateMenu } from './UpdateMenu';
 import { VersionMenu } from './VersionMenu';
 
@@ -41,19 +42,16 @@ function RunOrUpdate({ board, versions, actions, isComparing }: { board: LoadedB
 /** The one row on top of step 4: the studio's head, then the version menu, *Compare* and *Update storyboard*. */
 export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, onShowUpdate }: ReviewTopBarProps) {
   return (
-    <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
-      {head}
-      <div className="ml-auto flex flex-wrap items-center gap-2">
-        {shown !== null && (
-          <VersionMenu versions={versions} currentVersionId={currentVersionId} version={shown} board={board} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined} onShowUpdate={onShowUpdate && (() => onShowUpdate(shown.id))} />
-        )}
-        {board !== null && (
-          <button type="button" aria-pressed={compare.isOn} disabled={!compare.canCompare} onClick={compare.onToggle} className={`${BUTTON} ${compare.isOn ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}>
-            Compare
-          </button>
-        )}
-        {actions && <RunOrUpdate board={board} versions={versions} actions={actions} isComparing={compare.isOn} />}
-      </div>
-    </header>
+    <StudioTopBar head={head}>
+      {shown !== null && (
+        <VersionMenu versions={versions} currentVersionId={currentVersionId} version={shown} board={board} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined} onShowUpdate={onShowUpdate && (() => onShowUpdate(shown.id))} />
+      )}
+      {board !== null && (
+        <button type="button" aria-pressed={compare.isOn} disabled={!compare.canCompare} onClick={compare.onToggle} className={`${BUTTON} ${compare.isOn ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}>
+          Compare
+        </button>
+      )}
+      {actions && <RunOrUpdate board={board} versions={versions} actions={actions} isComparing={compare.isOn} />}
+    </StudioTopBar>
   );
 }

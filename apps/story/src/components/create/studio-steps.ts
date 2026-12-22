@@ -8,18 +8,19 @@ export type StudioStep = 1 | 2 | 3 | 4;
 export interface StudioStepInfo {
   step: StudioStep;
   title: string;
-  /** The title in the one-row stepper of step 4. */
-  short: string;
 }
 
 export const STUDIO_STEPS: readonly StudioStepInfo[] = [
-  { step: 1, title: 'Brief and look', short: 'Brief' },
-  { step: 2, title: 'Scenes and script', short: 'Scenes' },
-  { step: 3, title: 'Create', short: 'Create' },
-  { step: 4, title: 'Review', short: 'Review' },
+  { step: 1, title: 'Brief' },
+  { step: 2, title: 'Script' },
+  { step: 3, title: 'Create' },
+  { step: 4, title: 'Review' },
 ];
 
-/** The narrow column of the list, of steps 1 to 3 and of the loading and error messages. */
+/** The root of a step that scrolls as a whole. In a smaller window the page scrolls. `relative` keeps its hidden radios inside, else the window scrolls to them. */
+export const STEP_SCROLL = 'relative review-wide:min-h-0 review-wide:flex-1 review-wide:overflow-y-auto';
+
+/** The narrow column of the list and of the loading and error messages. */
 export const NARROW_PAGE = 'mx-auto max-w-5xl p-6';
 
 export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update' };
@@ -27,6 +28,12 @@ export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'S
 /** Steps 1 to 3 are always open; step 4 once a version exists. */
 export function isStepOpen(step: StudioStep, doc: Pick<StoryboardDoc, 'versions'>): boolean {
   return step !== 4 || doc.versions.length > 0;
+}
+
+/** The way on from steps 1 and 2, in the top row; null: the step has its action on its page. */
+export function nextStep(step: StudioStep): { label: string; to: StudioStep } | null {
+  const next = step <= 2 ? STUDIO_STEPS.find((info) => info.step === step + 1) : undefined;
+  return next === undefined ? null : { label: `Next: ${next.title}`, to: next.step };
 }
 
 const first = (value: string | string[] | undefined): string | undefined => (Array.isArray(value) ? value[0] : value);
