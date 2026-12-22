@@ -129,7 +129,7 @@ Steps:
 
 ### P2 — Top row and Brief
 
-- Status: todo · Detail: needed · Review: opus · Implementer: opus
+- Status: in progress · Phase file: [P2-top-row-and-brief.md](./P2-top-row-and-brief.md) · Detail: ready · Review: opus · Implementer: opus
 
 Steps:
 - P2.1 `studio-steps.ts` (names), `StudioHead`, `StudioStepper`, `StudioWorkspace`: one row and the height of Review on all steps; `StepNav` removed, its action in the row. Tests: `studio-steps.test.ts`, `storyboard-studio.test.ts`.
@@ -139,7 +139,7 @@ Steps:
 
 ### P3 — Script
 
-- Status: todo · Detail: needed · Review: opus · Implementer: sonnet
+- Status: todo · Phase file: [P3-script.md](./P3-script.md) · Detail: ready · Review: opus · Implementer: sonnet
 
 Steps:
 - P3.1 Scene list on the left: titles, seconds, add, collapse, selection kept; reorder by menu and keyboard.
@@ -148,11 +148,12 @@ Steps:
 
 ### P4 — Create page
 
-- Status: todo · Detail: needed · Review: opus · Implementer: sonnet
+- Status: todo · Phase file: [P4-create-page.md](./P4-create-page.md) · Detail: ready · Review: opus · Implementer: sonnet
 
 Steps:
-- P4.1 `CreateStep`: the scenes (first words, still of the current version), the action panel with estimate, look and *Other options*; still the whole story, without ticks. `CreateProgress` takes the place of the panel during a run.
-- P4.2 Browser check of steps 1 to 4 at 1440 × 900 and 1280 × 720; module docs, status, Feature map. **PR 1.**
+- P4.1 The scenes on the page (first words, still of the current storyboard), still the whole story, without ticks.
+- P4.2 The action panel with estimate, look and *Other options*; progress takes its place during a run.
+- P4.3 Browser check of steps 1 to 4 at 1440 × 900 and 1280 × 720; module docs, status, Feature map. **PR 1.**
 
 ### P5 — Scene by scene, engine and server
 
@@ -184,7 +185,7 @@ Steps:
 - P7.1 Trial on copies of stored storyboards: (a) create 1 of 3 scenes, then the other two; (b) add a scene between two approved ones; (c) change the words of one scene and make it again; (d) carry out a note while another scene is changed.
 - P7.2 Texts that this plan makes wrong, corrected (found in P0):
   - `storyboard-studio.md`: AC-SB-003-1 speaks of every scene *of the version*; new versions from *Create* carry notes and approvals of kept scenes; an update works after a script change; "approved work is locked" holds for updates and kept scenes, a ticked scene is made again after a warning; AC-SB-001-3 holds from the next run or *Apply new look*.
-  - `storyboard-review.md`: section 6 (updates after a script change); the notes on the page width and the header (these two already in P4.2).
+  - `storyboard-review.md`: section 6 (updates after a script change); the notes on the page width and the header (these two already in P4.3).
   - ADR-013: "Creates are unchanged" holds for the create of a whole storyboard.
 - P7.3 Report in `test-plans/`, ADR-014 *Accepted*, criteria, statuses, roadmap, Feature map. **PR 2.**
 
@@ -216,3 +217,4 @@ None that block the start.
 - 2026-12-22: plan written from the agreed mockups; proposed.
 - 2026-12-22: approved by the product owner with *Apply new look* added; merge automatically; trial up to USD 1.50. P0 started.
 - 2026-12-22: P0 done (714fafcc, 5973a960), checked by the lead; the places where older documents now contradict the plan are listed in P7.2. P1 to P4 being planned.
+- 2026-12-22: P2, P3 and P4 planned; their deviations accepted by the lead (default look before the pictures, P4.1 split in two). P2 being built.
