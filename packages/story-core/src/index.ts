@@ -387,6 +387,8 @@ export type { MergedUpdate } from './key-frames/merge';
 export { newAnswerSceneId, sceneRunDrift, sceneRunOf } from './key-frames/scene-run';
 export type { RunJoint, RunScene, SceneRun } from './key-frames/scene-run';
 export { mergeSceneRun, settleJoints } from './key-frames/scene-run-merge';
+export { leftOutLine, sceneRunRequest, sceneRunRetryNote } from './key-frames/scene-run-request';
+export type { LeftOutScene, SceneRunRequest } from './key-frames/scene-run-request';
 export { withElementTones } from './key-frames/tones';
 export { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from './fixtures/key-frames';
 export type { KeyFramesFixture, KeyFramesUpdateFixture } from './fixtures/key-frames';

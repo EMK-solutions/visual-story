@@ -122,7 +122,7 @@ export function noteOriginFaults(base: KeyFramesSide, request: UpdateRequest): s
 }
 
 /** A note's text on one line: trimmed, inner line breaks as spaces. */
-const oneLine = (text: string): string => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
+export const oneLine = (text: string): string => text.trim().replace(/\s*[\r\n]+\s*/g, ' ');
 
 const sceneNumber = (base: KeyFramesSide, sceneId: string): number => base.project.story.sceneIds.indexOf(sceneId) + 1;
 const sceneTitle = (base: KeyFramesSide, sceneId: string): string => base.project.story.scenes[sceneId]?.title ?? sceneId;
@@ -202,17 +202,23 @@ function earlierLines(base: KeyFramesSide, earlier: readonly EarlierNote[], labe
 }
 
 /** Your own icons and the palette are drawn once for the whole storyboard. */
-const SHARED_LINE = '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.';
+export const SHARED_LINE = '- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.';
 
 /** Stat widths and decimals are shared across the story (`areas/stat-widths.ts`, `withStatDecimals`). */
-const NUMBERS_LINE =
+export const NUMBERS_LINE =
   '- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it and send that element.';
 
 /** A header, footer, pin or changed text goes on from frame to frame, so a fixed frame can change though it was not sent. */
-const TAKES_OVER_LINE =
-  '- A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents". Send it too when its hint no longer fits the key frame before it.';
+export const TAKES_OVER_LINE =
+  '- A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents".';
+/** What an update adds to `TAKES_OVER_LINE`. */
+const HINT_LINE = 'Send it too when its hint no longer fits the key frame before it.';
 
-function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): string[] {
+/** The heading of the fixed input. */
+export const FIXED_LINE = 'Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.';
+
+/** The fixed input in words. `hintLine`: what the model does about a hint that no longer fits, after `TAKES_OVER_LINE`. */
+export function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>, hintLine: string = HINT_LINE): string[] {
   const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
   const frameLine =
     frames.length === 0
@@ -222,7 +228,7 @@ function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>): str
     fixed.keyVisuals.length === 0
       ? '- Key visuals: none.'
       : `- Key visuals: ${fixed.keyVisuals.join(', ')}. Same id, name, role and element, and the element looks the same.`;
-  return [frameLine, ...(frames.length === 0 ? [] : [TAKES_OVER_LINE]), visualLine, SHARED_LINE, NUMBERS_LINE];
+  return [frameLine, ...(frames.length === 0 ? [] : [`${TAKES_OVER_LINE} ${hintLine}`]), visualLine, SHARED_LINE, NUMBERS_LINE];
 }
 
 const HOW_TO = [
@@ -244,12 +250,16 @@ const EXAMPLE_LINE =
 /** `HOW_TO`, and what a note on a part or with an example needs, only when there is one. */
 const howTo = ({ notes }: UpdateRequest): string[] => [...HOW_TO, ...(notes.some(isPartNote) ? [PART_LINE] : []), ...(notes.some(isExampleNote) ? [EXAMPLE_LINE] : [])];
 
-const ANSWER_LINES = [
+/** How an answer of changes is written. `last`: the last field of the example. */
+export const changesAnswerLines = (last: string): string[] => [
   'Answer with your changes only: one JSON object with the fields of a storyboard, holding just the entries that are new or changed. Everything you leave out stays as it is in the storyboard you are updating. A correction is again all your changes to that storyboard, not only what you corrected, and never the whole JSON, whatever is said above.',
-  '{ "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, "notApplied": [{ "note": "N2", "partly": false, "reason": "…" }] }',
+  `{ "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, ${last} }`,
   '- "elements", "snapshots", "keyVisuals" and "scenes" are lists of complete entries: send the whole entry even when one field changes, a panel with all its children, a scene with all its beats.',
   '- "templates", "icons" and "palette" are objects: send only the names that are new or changed, each complete. Send "title" only when it changes.',
   '- "remove" lists the ids to take out, such as elements that no key frame shows any more. Leaving an entry out does not take it out. Leave "remove" out when nothing goes.',
+];
+const ANSWER_LINES = [
+  ...changesAnswerLines('"notApplied": [{ "note": "N2", "partly": false, "reason": "…" }]'),
   '- "notApplied" is [] when every note was carried out.',
 ];
 
@@ -264,7 +274,7 @@ export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateReque
     ...notes,
     '',
     ...earlierLines(base, request.earlier ?? [], labels),
-    'Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.',
+    FIXED_LINE,
     ...fixedLines(fixed, labels),
     '',
     ...howTo(request),
