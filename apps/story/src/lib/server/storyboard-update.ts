@@ -22,7 +22,7 @@ import {
   type UpdateRequest,
 } from '@visual-flow/story-core';
 import type { PromptRecord } from '@/lib/generation-input';
-import type { NewVersion, StoryboardDoc, StoryboardNote, StoryboardVersion, VersionNotApplied } from '@/lib/storyboard-doc';
+import { MAX_UPDATE_ITEMS, type NewVersion, type StoryboardDoc, type StoryboardNote, type StoryboardVersion, type VersionNotApplied } from '@/lib/storyboard-doc';
 import { updateRequestOf } from '@/lib/storyboard-notes';
 import type { Built, Checked } from './agent-rounds';
 import { isKnownIcon } from './icons';
@@ -87,6 +87,10 @@ export function planUpdate(
   if (side === null) return refuse(400, `Version ${basedOn} can no longer be read as a storyboard, so it cannot be updated.`);
   const { request, noteIds } = updateRequestOf(doc.notes, doc.approvals, basedOn, side.sheet);
   if (request.notes.length === 0) return refuse(400, `Version ${basedOn} has no notes: write a note first.`);
+  // The record of an update keeps at most this many: refused here, before the paid run, not when its version is kept.
+  if (request.notes.length > MAX_UPDATE_ITEMS) {
+    return refuse(400, `Version ${basedOn} has ${request.notes.length} notes; one update takes at most ${MAX_UPDATE_ITEMS}. Delete some first.`);
+  }
   const fault = updateRequestFaults(side.sheet, request)[0];
   if (fault !== undefined) return refuse(400, fault);
   const notes = noteIds.map((id) => doc.notes.find((note) => note.id === id)).filter((note): note is StoryboardNote => note !== undefined);

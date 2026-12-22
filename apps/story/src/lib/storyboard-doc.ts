@@ -1,4 +1,4 @@
-import { FONT_IDS, THEME_PRESET_IDS, DEFAULT_FONT_ID, type FontId, type ThemePresetId } from '@visual-flow/story-core';
+import { DEFAULT_FONT_ID, FONT_IDS, FRAME_PART_KINDS, THEME_PRESET_IDS, type FontId, type NoteOrigin, type ThemePresetId } from '@visual-flow/story-core';
 import { z } from 'zod';
 import { generationInputSchema, promptRecordSchema, type GenerationInput, type PromptRecord } from '@/lib/generation-input';
 import {
@@ -45,10 +45,10 @@ export const MAX_VERSIONS = 200;
 /** The longest note text. */
 export const NOTE_TEXT_LIMIT = 2000;
 /** Notes and approvals belong to a version, so they accumulate over versions. */
-const MAX_NOTES = 2000;
+export const MAX_NOTES = 2000;
 const MAX_APPROVALS = 4000;
-/** Limits of an update record. */
-const MAX_UPDATE_ITEMS = 200;
+/** Limits of an update record; the first is also the most notes one update takes. */
+export const MAX_UPDATE_ITEMS = 200;
 const FIXED_ID_LIMIT = 120;
 const NOT_APPLIED_REASON_LIMIT = 300;
 const MAX_ANSWER_CHARS = 4_000_000;
@@ -104,6 +104,8 @@ export interface StoryboardNote {
   scope: StoryboardNoteScope;
   /** Scene id, frame (snapshot) id, key-visual id or building-block id (`template:<name>`, `element:<id>`); omitted for 'story'. */
   target?: string;
+  /** Where it was written: a key frame, and a part of it. Only on 'story', 'scene' and 'frame' notes; on a 'frame' note its frame is the target. */
+  on?: NoteOrigin;
   /** The version it was written on. */
   versionId?: string;
   text: string;
@@ -211,14 +213,26 @@ const sceneSchema = z.strictObject({
 /** The longest note target. */
 export const NOTE_TARGET_LIMIT = 200;
 
-export const storyboardNoteSchema = z.strictObject({
-  id: z.string().regex(/^[a-z0-9-]{1,64}$/),
-  scope: z.enum(STORYBOARD_NOTE_SCOPES),
-  target: z.string().min(1).max(NOTE_TARGET_LIMIT).optional(),
-  versionId: z.string().regex(VERSION_ID).optional(),
-  text: z.string().min(1).max(NOTE_TEXT_LIMIT),
-  at: isoTime,
+const noteOriginSchema = z.strictObject({
+  frameId: z.string().min(1).max(FIXED_ID_LIMIT),
+  part: z.strictObject({ kind: z.enum(FRAME_PART_KINDS), id: z.string().min(1).max(NOTE_TARGET_LIMIT) }).optional(),
 });
+
+export const storyboardNoteSchema = z
+  .strictObject({
+    id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+    scope: z.enum(STORYBOARD_NOTE_SCOPES),
+    target: z.string().min(1).max(NOTE_TARGET_LIMIT).optional(),
+    on: noteOriginSchema.optional(),
+    versionId: z.string().regex(VERSION_ID).optional(),
+    text: z.string().min(1).max(NOTE_TEXT_LIMIT),
+    at: isoTime,
+  })
+  .superRefine((note, ctx) => {
+    if (note.on === undefined) return;
+    if (note.scope === 'block' || note.scope === 'key-visual') ctx.addIssue({ code: 'custom', path: ['on'], message: 'Only a note on the story, a scene or a key frame says where it was written' });
+    if (note.scope === 'frame' && note.on.frameId !== note.target) ctx.addIssue({ code: 'custom', path: ['on', 'frameId'], message: 'A note on a key frame was written on that key frame' });
+  });
 
 export const storyboardApprovalSchema = z.strictObject({
   versionId: z.string().regex(VERSION_ID),

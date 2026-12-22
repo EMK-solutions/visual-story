@@ -163,7 +163,7 @@ An element laid over the part, or a neighbour that moved, leaves the part the sa
 - Commit: `feat(story): the parts of a key frame (SR P1.1)`
 - Parallel: no
 
-### [ ] P1.2 Several notes per place, each with where it was written
+### [x] P1.2 Several notes per place, each with where it was written
 
 - Files:
   - `app/lib/storyboard-doc.ts` (change): `on?: NoteOrigin` in `StoryboardNote`, with its comment; the strict schema of `on` (`frameId` 1 to `FIXED_ID_LIMIT`; `part.kind` from `FRAME_PART_KINDS`; `part.id` 1 to `NOTE_TARGET_LIMIT`); a `superRefine` on `storyboardNoteSchema` with the two rules of *The document*; export `MAX_NOTES` and `MAX_UPDATE_ITEMS`

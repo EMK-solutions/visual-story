@@ -174,6 +174,44 @@ describe('approvals, update records and limits', () => {
   });
 });
 
+describe('where a note was written', () => {
+  const at = NOW.toISOString();
+  const part = { kind: 'element', id: 'brief--label' };
+  const note = (extra: object = {}) => ({ id: 'n-1', scope: 'frame', target: 'p3', versionId: 'v1', text: 'Bigger.', at, ...extra });
+  const updated = (one: object) => ({
+    ...base(),
+    versions: [version('v1'), { ...version('v2'), mode: 'update', basedOn: 'v1', update: { notes: [one], fixed: { frames: [], approved: [], keyVisuals: [] }, notApplied: [] } }],
+    currentVersionId: 'v2',
+    notes: [one],
+  });
+
+  it.each([
+    ['without on', note()],
+    ['with a key frame', note({ on: { frameId: 'p3' } })],
+    ['with an element', note({ on: { frameId: 'p3', part } })],
+    ['with an area', note({ on: { frameId: 'p3', part: { kind: 'area', id: 'rail' } } })],
+    ['on a scene, written on a key frame', note({ scope: 'scene', target: 'delivery', on: { frameId: 'p3', part } })],
+    ['on the story, written on a key frame', { id: 'n-1', scope: 'story', versionId: 'v1', text: 'Calmer.', at, on: { frameId: 'p3', part } }],
+  ])('reads a note %s, in the notes and in an update record, and gives it back equal', (_, one) => {
+    const doc = updated(one);
+    expect(storyboardDocSchema.parse(doc)).toEqual(doc);
+  });
+
+  it.each([
+    ['an unknown key in on', note({ on: { frameId: 'p3', extra: 1 } })],
+    ['an unknown key in the part', note({ on: { frameId: 'p3', part: { ...part, extra: 1 } } })],
+    ['an unknown kind of part', note({ on: { frameId: 'p3', part: { kind: 'line', id: 'x' } } })],
+    ['an empty frame id', note({ on: { frameId: '' } })],
+    ['an empty part id', note({ on: { frameId: 'p3', part: { kind: 'element', id: '' } } })],
+    ['on with a building block', note({ scope: 'block', target: 'element:parcel', on: { frameId: 'p3' } })],
+    ['on with a key visual', note({ scope: 'key-visual', target: 'parcel', on: { frameId: 'p3' } })],
+    ['a frame note written on another frame', note({ on: { frameId: 'p2' } })],
+  ])('refuses %s', (_, one) => {
+    expect(refuses({ ...base(), notes: [one] })).toBe(true);
+    expect(refuses({ ...updated(one), notes: [] })).toBe(true);
+  });
+});
+
 describe('guideRequestOf', () => {
   it('gives the default request with the theme', () => {
     expect(guideRequestOf(DEFAULT_STORYBOARD_SETTINGS)).toEqual({ style: 'business', pace: 'by-content', theme: 'midnight' });

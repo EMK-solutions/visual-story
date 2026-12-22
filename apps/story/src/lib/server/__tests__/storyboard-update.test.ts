@@ -111,6 +111,17 @@ describe('planUpdate', () => {
     expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has no notes: write a note first.' });
   });
 
+  it('plans 200 notes and refuses 201, before any run', () => {
+    const noted = (count: number): StoryboardDoc =>
+      parcelDoc({
+        approvals: [],
+        notes: Array.from({ length: count }, (_, index) => ({ id: `n-${index}`, scope: 'frame', target: 'p3', on: { frameId: 'p3' }, versionId: 'v1', text: 'Larger', at: NOW.toISOString() })),
+      });
+    expect(planOf(noted(200)).notes).toHaveLength(200);
+    const doc = noted(201);
+    expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has 201 notes; one update takes at most 200. Delete some first.' });
+  });
+
   it('refuses an approved frame with a note', () => {
     const doc = parcelDoc();
     const noted = { ...doc, notes: withNote(doc.notes, 'v1', { scope: 'frame', target: 'p1' }, 'Smaller', NOW) };
