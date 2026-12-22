@@ -129,7 +129,7 @@ It stands directly under the list of notes, before "May change: …". The button
 - Acceptance: `pnpm --filter @visual-flow/story test`, `typecheck` and `lint` pass, and `typecheck` of story-core
 - Parallel: no
 
-### [ ] P2.2 They stand in the request
+### [x] P2.2 They stand in the request
 
 - Files:
   - `packages/story-core/src/key-frames/update.ts` (change): `UpdateRequest.earlier`, the section in `keyFramesUpdateRequest`, texts exactly as in the design. The header comment names it

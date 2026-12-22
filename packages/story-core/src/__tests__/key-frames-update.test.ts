@@ -5,7 +5,7 @@ import { assembleKeyFrames } from '../key-frames/assemble';
 import { buildingBlocks } from '../key-frames/blocks';
 import { compareKeyFrames, type KeyFramesSide } from '../key-frames/compare';
 import type { FramePartRef, NoteOrigin } from '../key-frames/parts';
-import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, noteOriginFaults, notesToCheck, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
+import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, noteOriginFaults, notesToCheck, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type EarlierNote, type UpdateNote, type UpdateRequest } from '../key-frames/update';
 
 type Json = Record<string, unknown>;
 
@@ -330,6 +330,60 @@ describe('notes with where they were written', () => {
     expect(textOf(STEPS, onPart)).toContain(`${LAST_LINE}\n${PART_LINE}\n\nAnswer with your changes only: one JSON object`);
     expect(textOf(STEPS, example)).toContain(`${LAST_LINE}\n${EXAMPLE_LINE}\n\nAnswer with your changes only: one JSON object`);
     expect(textOf(STEPS, example, onPart)).toContain(`${LAST_LINE}\n${PART_LINE}\n${EXAMPLE_LINE}\n\nAnswer with your changes only: one JSON object`);
+  });
+
+  it('writes the earlier notes between the notes and what is fixed, each with what became of it', () => {
+    const earlierOf = (scope: EarlierNote['scope'], target: string | undefined, text: string, over: Partial<EarlierNote> = {}): EarlierNote => ({
+      scope,
+      ...(target ? { target } : {}),
+      text,
+      partly: false,
+      ...over,
+    });
+    const gone: FramePartRef = { kind: 'element', id: 'gone' };
+    const earlier = [
+      earlierOf('frame', 'k2', 'Plain.'),
+      earlierOf('scene', 'steps', 'Partly.', { partly: true }),
+      earlierOf('frame', 'k2', 'Gone.', { on: { frameId: 'k2', part: gone } }),
+      earlierOf('frame', 'k2', 'Both.', { on: { frameId: 'k2', part: gone }, partly: true }),
+      earlierOf('frame', 'k2', 'There.', { on: { frameId: 'k2', part: LABEL } }),
+      earlierOf('story', undefined, 'Example.', { on: { frameId: 'k2', part: RAIL } }),
+      earlierOf('story', undefined, 'Frame gone.', { on: { frameId: 'k9', part: BRIEF } }),
+      earlierOf('block', 'template:step', 'Block.'),
+      earlierOf('key-visual', 'brief-step', 'Visual.'),
+      earlierOf('story', undefined, '  Calmer,\n  please. '),
+    ];
+    const request = requestOf([note('N1', 'story')]);
+    const fixed = fixedInputOf(STEPS.sheet, request);
+    const without = keyFramesUpdateRequest(STEPS, request, fixed);
+    const text = keyFramesUpdateRequest(STEPS, { ...request, earlier }, fixed);
+    const [head, rest] = text.split('\n\nEarlier notes of the author, ');
+    const [section, tail] = (rest ?? '').split('\n\nFixed: ');
+    expect(`${head}\n\nFixed: ${tail}`).toBe(without);
+    const lines = (section ?? '').split('\n');
+    expect(lines[0]).toBe(
+      'oldest first. They are already carried out in your answer above: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".',
+    );
+    const frame = 'key frame "k2" (1.2 "The brief")';
+    expect(lines.slice(1, 8)).toEqual([
+      `- ${frame}: Plain.`,
+      '- scene 1 "Three steps" (key frames 1.1, 1.2, 1.3); carried out only in part, leave the rest as it is: Partly.',
+      `- ${frame}, on element "gone"; that part is no longer there: Gone.`,
+      `- ${frame}, on element "gone"; that part is no longer there; carried out only in part, leave the rest as it is: Both.`,
+      `- ${frame}, on part "label" of element "brief" (template "step"): There.`,
+      '- the whole story, written on area "rail" in key frame "k2" (1.2), as an example: Example.',
+      '- the whole story: Frame gone.',
+    ]);
+    expect(lines[8]).toMatch(/^- building block "template:step" \(template "step", copies [^;]+; in key frames [^)]+\): Block\.$/);
+    expect(lines[9]).toMatch(/^- key visual "brief-step" \(The brief step, element "brief", in key frames [^)]+\): Visual\.$/);
+    expect(lines.slice(10)).toEqual(['- the whole story: Calmer, please.']);
+  });
+
+  it('writes the same request with an empty list of earlier notes, and fixes the same with and without them', () => {
+    const request = requestOf([written('frame', 'k2', { frameId: 'k2' })]);
+    const fixed = fixedInputOf(STEPS.sheet, request);
+    expect(keyFramesUpdateRequest(STEPS, { ...request, earlier: [] }, fixed)).toBe(keyFramesUpdateRequest(STEPS, request, fixed));
+    expect(fixedInputOf(STEPS.sheet, { ...request, earlier: [{ scope: 'story', text: 'All.', partly: false }] })).toEqual(fixed);
   });
 
   it('gives two notes on one frame in their order', () => {

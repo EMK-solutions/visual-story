@@ -287,6 +287,17 @@ describe('POST /api/storyboard-agent, mode update', () => {
     expect(mocks.createChat).not.toHaveBeenCalled();
     expect(store.addVersion).not.toHaveBeenCalled();
   });
+
+  it('lists the earlier notes that were carried out in the update text', async () => {
+    const carried = { id: 'n-earlier', scope: 'frame' as const, target: 'p3', on: { frameId: 'p3' }, versionId: 'v1', text: 'Show a truck instead of the house.', at: NOW.toISOString() };
+    const update = { notes: [carried], fixed: { frames: ['p1', 'p2'], approved: ['p1', 'p2'], keyVisuals: ['warehouse'] }, notApplied: [] };
+    const v2 = versionOf({ id: 'v2', mode: 'update', basedOn: 'v1', update });
+    store.readStoryboard.mockResolvedValue(parcelDoc({ versions: [versionOf(), v2], currentVersionId: 'v2', approvals: [], notes: withNote([], 'v2', { scope: 'story' }, 'Calmer.', NOW) }));
+    store.readVersion.mockResolvedValue({ version: v2, answer: PARCEL, project: null, prompt: null });
+    const { status, data } = await json({ ...UPDATE_BODY, basedOn: 'v2', run: 'prompt' });
+    expect(status).toBe(200);
+    expect(String(data.update)).toContain('Never list them in "notApplied".\n- key frame "p3" (2.1 "To the door"): Show a truck instead of the house.\n\nFixed: ');
+  });
 });
 
 describe('POST /api/storyboard-agent, mode update, errors', () => {

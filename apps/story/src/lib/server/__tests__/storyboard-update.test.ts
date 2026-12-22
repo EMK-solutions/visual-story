@@ -418,6 +418,53 @@ describe('an answer that holds the changes only (ADR-013)', () => {
   });
 });
 
+describe('earlier notes (SU P2)', () => {
+  const HEAD = 'Earlier notes of the author, oldest first.';
+  const N1_LINE = '- key frame "p3" (2.1 "To the door"): Show a truck instead of the house.';
+
+  /** v2 as the fixture update of v1 keeps it: N1 applied, N2 not. `notes` are written on v2. */
+  function secondPlan(target: Parameters<typeof withNote>[2], text: string): UpdatePlan {
+    const plan = planOf();
+    const value = checkUpdateAnswer(plan, CHANGES).value;
+    if (value === null) throw new Error('the changes did not build');
+    const { update, answer } = versionFrom(plan, value, CHANGES);
+    const v2 = versionOf({ id: 'v2', mode: 'update', basedOn: 'v1', update });
+    const doc = parcelDoc({ versions: [versionOf(), v2], currentVersionId: 'v2', approvals: [], notes: withNote([], 'v2', target, text, NOW) });
+    return planOf(doc, { version: v2, answer: answer ?? '' });
+  }
+
+  it('sends the applied note along, not the one that was not applied, and records the new note only', () => {
+    const plan = secondPlan({ scope: 'story' }, 'Calmer.');
+    const [before, after] = updateText(plan).split(HEAD);
+    expect(before).toContain('- N1 · the whole story: Calmer.');
+    expect(after).toContain(N1_LINE);
+    expect(updateText(plan)).not.toContain('Make the parcel green.');
+    expect(plan.notes.map((note) => note.text)).toEqual(['Calmer.']);
+    expect(plan.request.notes.map((note) => note.text)).toEqual(['Calmer.']);
+
+    const p4 = { ...(parcel.answer.snapshots as Json[]).find((snapshot) => snapshot.id === 'p4'), contents: { main: { ids: ['on-time'] } } };
+    const hint = { moves: ['replace', 'count'], text: 'The share takes the place of the parcel and counts up to 98%.', keeps: [] };
+    const answer = JSON.stringify({ snapshots: [{ ...p4, hint }], notApplied: [] });
+    const value = checkUpdateAnswer(plan, answer).value;
+    if (value === null) throw new Error('the second update did not build');
+    const version = versionFrom(plan, value, answer);
+    expect(version.update?.notes.map((note) => note.text)).toEqual(['Calmer.']);
+    expect(version.prompt?.user).toContain(HEAD);
+    expect(version.prompt?.user).toContain(N1_LINE);
+  });
+
+  it('has no section when the only frame an earlier note reaches is fixed', () => {
+    const plan = secondPlan({ scope: 'frame', target: 'p4' }, 'Show the figure alone.');
+    expect(plan.fixed.frames).toContain('p3');
+    expect(updateText(plan)).not.toContain(HEAD);
+    expect('earlier' in plan.request).toBe(false);
+  });
+
+  it('has none for an update of the first version', () => {
+    expect('earlier' in planOf().request).toBe(false);
+  });
+});
+
 describe('updateRetryNote', () => {
   it('lists the faults and asks for all changes again, not for the whole storyboard', () => {
     expect(updateRetryNote(['Fault one.', 'Fault two.'])).toBe(

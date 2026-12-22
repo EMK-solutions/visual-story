@@ -7,7 +7,8 @@ import type { KeyFramesSheet } from './sheet';
 /**
  * An update of a storyboard from the author's notes (ADR-010 Decision 4, SB P5): what stays fixed,
  * why a request cannot be sent, the request the model gets after its own earlier answer (it
- * answers with its changes only, ADR-013; `merge.ts` puts them into the base), the `notApplied` field of its answer, the notes it neither carried out nor listed, and the notes whose part came back the same. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
+ * answers with its changes only, ADR-013; `merge.ts` puts them into the base), the earlier notes that
+ * go along with it (SU P2), the `notApplied` field of its answer, the notes it neither carried out nor listed, and the notes whose part came back the same. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
  * stay in `apps/story`. Pure and deterministic.
  */
 
@@ -35,6 +36,8 @@ export interface UpdateRequest {
   notes: readonly UpdateNote[];
   /** Approved key frames, by snapshot id. */
   approved: readonly string[];
+  /** Notes of earlier updates to keep in mind, oldest first. */
+  earlier?: readonly EarlierNote[];
 }
 
 export interface NotAppliedNote {
@@ -134,8 +137,11 @@ function blockPlace(base: KeyFramesSide, target: string, labels: ReadonlyMap<str
   return `building block "${target}" (template "${block.templateId}", copies ${block.copies.map((copy) => copy.elementId).join(', ')}; ${seen})`;
 }
 
+/** A note as its place is written: an earlier one has no handle. */
+type PlacedNote = Omit<UpdateNote, 'handle'>;
+
 /** What a note is on, in the words of the request. */
-function reachPlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<string, string>): string {
+function reachPlace(base: KeyFramesSide, note: PlacedNote, labels: ReadonlyMap<string, string>): string {
   const target = note.target ?? '';
   if (note.scope === 'story') return 'the whole story';
   if (note.scope === 'scene') {
@@ -153,20 +159,39 @@ function reachPlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<s
   return `key visual "${target}" (${visual.name}, element "${visual.elementId}", ${seen})`;
 }
 
-type PartNote = UpdateNote & { on: NoteOrigin & { part: FramePartRef } };
+type PartNote = PlacedNote & { on: NoteOrigin & { part: FramePartRef } };
 /** A note about one part of its key frame. */
-const isPartNote = (note: UpdateNote): note is PartNote => note.scope === 'frame' && note.on?.part !== undefined;
+const isPartNote = (note: PlacedNote): note is PartNote => note.scope === 'frame' && note.on?.part !== undefined;
 /** A note on a scene or the story that says where the author wrote it. */
-const isExampleNote = (note: UpdateNote): note is UpdateNote & { on: NoteOrigin } => (note.scope === 'scene' || note.scope === 'story') && note.on !== undefined;
+const isExampleNote = (note: PlacedNote): note is PlacedNote & { on: NoteOrigin } => (note.scope === 'scene' || note.scope === 'story') && note.on !== undefined;
 
 /** Where a note is: what it is on, then the part it is about, or the example it was written on. */
-function notePlace(base: KeyFramesSide, note: UpdateNote, labels: ReadonlyMap<string, string>): string {
+function notePlace(base: KeyFramesSide, note: PlacedNote, labels: ReadonlyMap<string, string>): string {
   const place = reachPlace(base, note, labels);
   if (isPartNote(note)) return `${place}, on ${partInAnswer(base.project, note.on.part)}`;
   if (!isExampleNote(note)) return place;
   const { frameId, part } = note.on;
   const partWords = part === undefined ? '' : `${partInAnswer(base.project, part)} in `;
   return `${place}, written on ${partWords}key frame "${frameId}" (${labels.get(frameId) ?? '?'}), as an example`;
+}
+
+const EARLIER_LINE =
+  'Earlier notes of the author, oldest first. They are already carried out in your answer above: do nothing new for them, only keep what they asked for in what you change now. A note with a number wins over them, and a later one of them over an earlier one. Never list them in "notApplied".';
+
+/** An earlier note's place, as a new note's, and what has become of it since. Its key frame may be gone. */
+function earlierLine(base: KeyFramesSide, note: EarlierNote, labels: ReadonlyMap<string, string>): string {
+  const { on, ...plain } = note;
+  const written: PlacedNote = on !== undefined && base.sheet.rows.some((row) => row.snapshotId === on.frameId) ? note : plain;
+  const namesPart = isPartNote(written) || isExampleNote(written);
+  const part = namesPart ? written.on?.part : undefined;
+  const isGone = part !== undefined && partPath(frameParts(base, written.on?.frameId ?? ''), part).length === 0;
+  const state = `${isGone ? '; that part is no longer there' : ''}${note.partly ? '; carried out only in part, leave the rest as it is' : ''}`;
+  return `- ${notePlace(base, written, labels)}${state}: ${oneLine(note.text)}`;
+}
+
+/** The section of the earlier notes with the empty line after it; nothing without them. */
+function earlierLines(base: KeyFramesSide, earlier: readonly EarlierNote[], labels: ReadonlyMap<string, string>): string[] {
+  return earlier.length === 0 ? [] : [EARLIER_LINE, ...earlier.map((note) => earlierLine(base, note, labels)), ''];
 }
 
 /** Your own icons and the palette are drawn once for the whole storyboard. */
@@ -231,6 +256,7 @@ export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateReque
     'Notes of the author:',
     ...notes,
     '',
+    ...earlierLines(base, request.earlier ?? [], labels),
     'Fixed: these must look exactly as in your answer above. Leave them out of your answer, unless a line below says to send one.',
     ...fixedLines(fixed, labels),
     '',

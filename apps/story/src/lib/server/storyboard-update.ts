@@ -26,7 +26,7 @@ import {
 } from '@visual-flow/story-core';
 import type { PromptRecord } from '@/lib/generation-input';
 import { MAX_UPDATE_ITEMS, type NewVersion, type StoryboardDoc, type StoryboardNote, type StoryboardVersion, type VersionNotApplied } from '@/lib/storyboard-doc';
-import { leavesNoFrameFree, updateRequestOf } from '@/lib/storyboard-notes';
+import { earlierNotes, leavesNoFrameFree, updateRequestOf } from '@/lib/storyboard-notes';
 import type { Built, Checked } from './agent-rounds';
 import { isKnownIcon } from './icons';
 import { checkKeyFramesValue } from './key-frames-story';
@@ -106,7 +106,9 @@ export function planUpdate(
   const notes = noteIds.map((id) => doc.notes.find((note) => note.id === id)).filter((note): note is StoryboardNote => note !== undefined);
   const fixed = fixedInputOf(side.sheet, request);
   if (leavesNoFrameFree(fixed, side.sheet)) return refuse(400, NOTHING_FREE);
-  return { ok: true, plan: { run, basedOn, base: side, notes, request, fixed } };
+  const earlier = earlierNotes(doc.versions, basedOn, side.sheet, { request, fixed });
+  const sent = earlier.length > 0 ? { ...request, earlier } : request;
+  return { ok: true, plan: { run, basedOn, base: side, notes, request: sent, fixed } };
 }
 
 /** The user turn after the base answer. */
