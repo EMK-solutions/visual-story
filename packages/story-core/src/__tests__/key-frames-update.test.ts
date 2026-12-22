@@ -5,7 +5,7 @@ import { assembleKeyFrames } from '../key-frames/assemble';
 import { buildingBlocks } from '../key-frames/blocks';
 import { compareKeyFrames, type KeyFramesSide } from '../key-frames/compare';
 import type { FramePartRef, NoteOrigin } from '../key-frames/parts';
-import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, noteOriginFaults, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
+import { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, noteOriginFaults, notesToCheck, splitUpdateAnswer, updateNoteFaults, updateRequestFaults, type UpdateNote, type UpdateRequest } from '../key-frames/update';
 
 type Json = Record<string, unknown>;
 
@@ -333,5 +333,43 @@ describe('notes with where they were written', () => {
     expect(faultsOf({ frameId: 'k3', part: { kind: 'element', id: 'pen' } })).toEqual([unseen('element "pen"', 'k3')]);
     expect(faultsOf({ frameId: 'k2', part: LABEL })).toEqual([]);
     expect(faultsOf({ frameId: 'k2' })).toEqual([]);
+  });
+});
+
+describe('notesToCheck', () => {
+  const stepsWith = (penSize: number, starSize = 0.6): KeyFramesSide => {
+    const answer = KEY_FRAMES_BLOCKS_FIXTURE.answer as Json;
+    const sizes: Record<string, Json> = { k2: { arrange: 'center', ids: ['pen'], size: penSize }, k3: { arrange: 'center', ids: ['star'], size: starSize } };
+    const snapshots = (answer.snapshots as Json[]).map((snapshot) => {
+      const main = sizes[snapshot.id as string];
+      return main === undefined ? snapshot : { ...snapshot, contents: { ...(snapshot.contents as Json), main } };
+    });
+    const { project, sheet } = assembleKeyFrames({ ...answer, snapshots }, KEY_FRAMES_BLOCKS_FIXTURE.segments, 'steps');
+    if (project === null || sheet === null) throw new Error('The answer did not assemble.');
+    return { project, sheet };
+  };
+  const STEPS = stepsWith(0.8);
+  const PEN: FramePartRef = { kind: 'element', id: 'pen' };
+  const LABEL: FramePartRef = { kind: 'element', id: 'brief--label' };
+  const onFrame = (handle: string, part?: FramePartRef): UpdateNote => ({ ...note(handle, 'frame', 'k2'), on: { frameId: 'k2', ...(part ? { part } : {}) } });
+  const onScene = (handle: string): UpdateNote => ({ ...note(handle, 'scene', 'steps'), on: { frameId: 'k2', part: LABEL } });
+  const checked = (after: KeyFramesSide, request: UpdateRequest, notApplied: string[] = []): string[] => notesToCheck(STEPS, after, { request, fixed: fixedInputOf(STEPS.sheet, request), notApplied });
+
+  it('names the note whose part came back the same, not the one carried out', () => {
+    expect(checked(stepsWith(0.5), requestOf([onFrame('N1', PEN), onFrame('N2', LABEL)]))).toEqual(['N2']);
+  });
+
+  it('leaves out a note that is listed, by the model or by code', () => {
+    expect(checked(stepsWith(0.5), requestOf([onFrame('N1', PEN), onFrame('N2', LABEL)]), ['N2'])).toEqual([]);
+  });
+
+  it('names a scene note whose example stayed while another key frame changed, unless that example is approved', () => {
+    const after = stepsWith(0.8, 0.4);
+    expect(checked(after, requestOf([onScene('N1')]))).toEqual(['N1']);
+    expect(checked(after, requestOf([onScene('N1')], ['k2']))).toEqual([]);
+  });
+
+  it('leaves out notes without a part', () => {
+    expect(checked(stepsWith(0.8, 0.4), requestOf([onFrame('N1'), note('N2', 'scene', 'steps'), note('N3', 'story')]))).toEqual([]);
   });
 });

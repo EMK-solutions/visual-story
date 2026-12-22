@@ -372,12 +372,13 @@ export { BLOCK_GROUPS, buildingBlocks, elementBlockId, insideOf, templateBlockId
 export type { BlockCopy, BlockGroup, BlockStill, BuildingBlock, ElementBlock, TemplateBlock } from './key-frames/blocks';
 export { clickedPart, FRAME_PART_KINDS, frameParts, isSamePart, outerPart, partInAnswer, partPath, partsAt } from './key-frames/parts';
 export type { FramePart, FramePartKind, FramePartRef, FramePartsSide, NoteOrigin } from './key-frames/parts';
+export { partIsSame } from './key-frames/part-change';
 export { assembleKeyFrames } from './key-frames/assemble';
 export type { KeyFramesAssembly } from './key-frames/assemble';
 // `frameLabels` and `ChangeKind` are taken by frame-labels.ts and the variety report: the key-frame ones are exported under these names.
 export { BOX_TOLERANCE, compareKeyFrames, FRACTION_TOLERANCE, fixedFrameFaults, frameDifferences, frameLabels as keyFrameLabels, STATE_TOLERANCE, writtenAlike } from './key-frames/compare';
 export type { ChangeKind as KeyFrameChangeKind, CompareOptions as KeyFramesCompareOptions, FixedInput, FrameChange, FrameDifference, KeyFramesComparison, KeyFramesSide, KeyVisualChange } from './key-frames/compare';
-export { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, notAppliedEntrySchema, noteOriginFaults, splitUpdateAnswer, UPDATE_NOTE_SCOPES, updateNoteFaults, updateRequestFaults } from './key-frames/update';
+export { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, notAppliedEntrySchema, noteOriginFaults, notesToCheck, splitUpdateAnswer, UPDATE_NOTE_SCOPES, updateNoteFaults, updateRequestFaults } from './key-frames/update';
 export type { NotAppliedNote, UpdateNote, UpdateNoteScope, UpdateRequest } from './key-frames/update';
 export { withElementTones } from './key-frames/tones';
 export { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from './fixtures/key-frames';

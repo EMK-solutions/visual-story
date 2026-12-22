@@ -173,6 +173,7 @@ describe('checkUpdateAnswer', () => {
   it('builds the fixture answer in the doc theme, with N2 not applied', () => {
     const { value, faults } = checkUpdateAnswer(planOf(), UPDATE);
     expect(faults).toEqual([]);
+    expect(value?.toCheck).toEqual([]);
     expect(value?.project.theme?.background).toBe('#f8fafc');
     expect(value?.notApplied).toEqual([{ note: 'N2', partly: false, reason: 'The parcel is in the approved key frame 1.2, so its colour stays as it is.' }]);
     expect(value?.sheet?.rows.map((row) => row.snapshotId)).toEqual(['p1', 'p2', 'p3', 'p4']);
@@ -290,5 +291,29 @@ describe('newUpdateVersionOf', () => {
     expect(version.update?.notes.map((note) => note.text)).toEqual(['Show a truck instead of the house.', 'Make the parcel green.']);
     expect(version.prompt).toEqual(updatePromptRecord(plan, PROMPT));
     expect(version.project).toBe(checked.value.project);
+  });
+
+  it('keeps an answer that carries out one of two notes on a frame, and names the other to check', () => {
+    const onPart = (notes: StoryboardDoc['notes'], id: string, part: string): StoryboardDoc['notes'] =>
+      addNote(notes, { id, versionId: 'v1', reach: N1, on: { frameId: 'p3', part: { kind: 'element', id: part } }, text: 'Another one' }, NOW);
+    const plan = planOf(parcelDoc({ notes: onPart(onPart([], 'n-house', 'house'), 'n-parcel', 'parcel') }));
+    const answer = JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.answer, notApplied: [] });
+    const { value, faults } = checkUpdateAnswer(plan, answer);
+    expect(faults).toEqual([]);
+    if (value === null) throw new Error('the answer did not build');
+    expect(value.toCheck).toEqual(['N2']);
+    const version = newUpdateVersionOf({
+      plan,
+      prompt: PROMPT,
+      built: { value, round: 1, answer },
+      attempts: [{ seconds: 1, answerChars: answer.length, faults: [] }],
+      provider: 'openai',
+      model: 'gpt-6.2-sol',
+      isAgent: false,
+      costUsd: 0.01,
+      seconds: 1,
+      at: NOW.toISOString(),
+    });
+    expect(version.update).toEqual({ notes: plan.notes, fixed: plan.fixed, notApplied: [], toCheck: ['n-parcel'] });
   });
 });

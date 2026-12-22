@@ -226,7 +226,7 @@ An element laid over the part, or a neighbour that moved, leaves the part the sa
 - Commit: `feat(story): the update request names the part of a note (SR P1.3)`
 - Parallel: no
 
-### [ ] P1.4 *Check*: the part came back the same
+### [x] P1.4 *Check*: the part came back the same
 
 - Files:
   - `core/key-frames/compare.ts` (change), two exports on what is there (`keyedIds`, `elementDifferences`):

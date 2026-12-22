@@ -75,7 +75,7 @@ function viewBox(box: Box, camera: Camera): Box | null {
 }
 
 /** A backdrop stands on its own: a child or a template's part that the model named `area` is no backdrop. */
-const isBackdrop = ({ id, parentId, template }: Element): boolean => isBackdropId(id) && parentId === undefined && template?.part === undefined;
+export const isBackdrop = ({ id, parentId, template }: Element): boolean => isBackdropId(id) && parentId === undefined && template?.part === undefined;
 
 const isEngineDrawn = (element: Element): boolean => isBackdrop(element) || isDividerId(element.id) || isPlaceholderId(element.id);
 

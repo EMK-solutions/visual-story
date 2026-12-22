@@ -133,6 +133,8 @@ export interface VersionUpdate {
   /** What was fixed: key frames (approved ones also in `approved`) and key visuals, by id. */
   fixed: { frames: string[]; approved: string[]; keyVisuals: string[] };
   notApplied: VersionNotApplied[];
+  /** The ids of the notes whose part came back the same, though the model did not list them; omitted when there are none. */
+  toCheck?: string[];
 }
 
 export interface StoryboardDoc {
@@ -249,10 +251,15 @@ const versionUpdateSchema = z
     notApplied: z
       .array(z.strictObject({ noteId: z.string().min(1), partly: z.boolean(), reason: z.string().min(1).max(NOT_APPLIED_REASON_LIMIT) }))
       .max(MAX_UPDATE_ITEMS),
+    toCheck: z.array(z.string().min(1)).max(MAX_UPDATE_ITEMS).optional(),
   })
   .refine((update) => update.notApplied.every((entry) => update.notes.some((note) => note.id === entry.noteId)), {
     message: 'A note not applied must be one of the notes sent',
     path: ['notApplied'],
+  })
+  .refine((update) => (update.toCheck ?? []).every((id) => update.notes.some((note) => note.id === id) && !update.notApplied.some((entry) => entry.noteId === id)), {
+    message: 'A note to check must be one of the notes sent, and not one that was not applied',
+    path: ['toCheck'],
   });
 
 /** Issues shared by both version schemas: `basedOn` and `update` only and (for `basedOn`) always on an update. */

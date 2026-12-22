@@ -163,6 +163,14 @@ describe('approvals, update records and limits', () => {
     expect(newVersionSchema.safeParse({ ...body, mode: 'update', basedOn: 'v1', update: update() }).success).toBe(true);
   });
 
+  it('reads notes to check that were sent, and refuses an unknown one and one that was not applied', () => {
+    const id = 'n-v1-frame-abc';
+    const docWith = (record: object): StoryboardDoc => withVersions(version('v1'), version('v2', { mode: 'update', basedOn: 'v1', update: { ...update(), ...record } }));
+    for (const record of [{}, { toCheck: [id] }]) expect(storyboardDocSchema.parse(docWith(record))).toEqual(docWith(record));
+    expect(refuses(docWith({ toCheck: ['n-other'] }))).toBe(true);
+    expect(refuses(docWith({ toCheck: [id], notApplied: [{ noteId: id, partly: true, reason: 'Half.' }] }))).toBe(true);
+  });
+
   it('takes 2000 notes and refuses 2001', () => {
     const notes = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `n-${index}`, scope: 'story' as const, versionId: 'v1', text: 'T', at }));
     expect(storyboardDocSchema.safeParse({ ...base(), notes: notes(2000) }).success).toBe(true);

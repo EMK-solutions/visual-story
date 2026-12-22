@@ -1,12 +1,13 @@
 import { z } from 'zod';
-import { frameLabels, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
+import { frameLabels, type CompareOptions, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
 import { frameParts, partInAnswer, partPath, type FramePartRef, type NoteOrigin } from './parts';
+import { partIsSame } from './part-change';
 import type { KeyFramesSheet } from './sheet';
 
 /**
  * An update of a storyboard from the author's notes (ADR-010 Decision 4, SB P5): what stays fixed,
  * why a request cannot be sent, the request the model gets after its own earlier answer, the
- * `notApplied` field of its answer, and the notes it neither carried out nor listed. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
+ * `notApplied` field of its answer, the notes it neither carried out nor listed, and the notes whose part came back the same. A note is on the story, a scene, a key frame, a building block (TT P4) or, as before, a key visual. The model calls
  * stay in `apps/story`. Pure and deterministic.
  */
 
@@ -312,4 +313,21 @@ export function ignoredNotes(base: KeyFramesSide, comparison: KeyFramesCompariso
 /** Notes neither carried out nor listed, and "nothing changed" (Decision 6): the faults of `ignoredNotes`. */
 export function updateNoteFaults(base: KeyFramesSide, comparison: KeyFramesComparison, request: UpdateRequest, notApplied: readonly NotAppliedNote[]): string[] {
   return ignoredNotes(base, comparison, request, notApplied).faults;
+}
+
+/** An update as sent, and the handles of its notes that are listed in `notApplied`, by the model or by code. */
+interface SentUpdate {
+  request: UpdateRequest;
+  fixed: FixedInput;
+  notApplied: readonly string[];
+}
+
+/** The handles of the notes written on a part that came back the same, though nobody listed them (ADR-012 Decision 5), in note order. A part of a fixed key frame had to stay, so its notes are left out. */
+export function notesToCheck(base: KeyFramesSide, after: KeyFramesSide, { request, fixed, notApplied }: SentUpdate, options: CompareOptions = {}): string[] {
+  return request.notes
+    .filter(({ handle, on }) => {
+      if (on?.part === undefined || notApplied.includes(handle) || fixed.frames.includes(on.frameId)) return false;
+      return partIsSame(base, after, on.frameId, on.part, options);
+    })
+    .map(({ handle }) => handle);
 }
