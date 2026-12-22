@@ -16,8 +16,8 @@ export interface CreateSceneItemProps {
 
 const NO_FRAMES = 'No key frames yet';
 
-function stateOf({ row, status }: Pick<CreateSceneItemProps, 'row' | 'status'>): string | null {
-  if (status === 'loading' || status === 'failed') return null;
+function stateOf(row: CreateSceneRow): string | null {
+  if (row.status === null) return null;
   if (row.made !== null) return plural(row.made.frames.length, 'key frame');
   return row.first === '' ? NO_WORDS : NO_FRAMES;
 }
@@ -28,7 +28,7 @@ export const CreateSceneItem = memo(function CreateSceneItem({ row, still, statu
   // Kept when only the words change: a save that brings new scenes draws no still again.
   const picture = useMemo(() => (still === null || seconds === null ? null : <Stage project={still} timeSeconds={seconds} wholeText />), [still, seconds]);
   const isEmpty = status === 'none' || (status === 'ready' && row.made === null);
-  const state = stateOf({ row, status });
+  const state = stateOf(row);
   return (
     <li className="grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-4 px-5 py-3 sm:grid-cols-[7rem_minmax(0,1fr)_12.5rem]">
       <div

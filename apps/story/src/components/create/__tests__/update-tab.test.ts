@@ -9,7 +9,7 @@ import { ReviewStep } from '../ReviewStep';
 import { useUpdateTabs } from '../use-update-tabs';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
 import { openTab, openVersions } from './review-page';
-import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, UPDATE_REASON, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, UPDATE_REASON, updateVersion } from './parcel-versions';
 
 const [FRAME_NOTE, VISUAL_NOTE] = PARCEL_NOTES as [StoryboardNote, StoryboardNote];
 const GONE_NOTE: StoryboardNote = { ...FRAME_NOTE, id: 'n-gone', target: 'k9', text: 'Lost' };
@@ -27,7 +27,6 @@ const V2 = updateVersion({
 const actions: ReviewActions = {
   notes: [],
   approvals: [],
-  scenes: PARCEL_SCENES,
   setNote: vi.fn(),
   writeNote: vi.fn(),
   removeNote: vi.fn(),

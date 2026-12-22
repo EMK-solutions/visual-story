@@ -1,16 +1,16 @@
 import type { Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
-import { createSceneRows, keptStoryboard } from '../create-scenes';
-import { sheetOfVersion, storyboardView, type StoryboardView } from '../storyboard-view';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_SEGMENTS, PARCEL_V1, updateVersion } from './parcel-versions';
+import { createSceneRows, keptStoryboard, type SceneBase } from '../create-scenes';
+import type { LoadedBoard } from '../loaded-board';
+import { sheetOfVersion, storyboardView } from '../storyboard-view';
+import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_SEGMENTS, PARCEL_V1, updateVersion } from './parcel-versions';
 
 const project = PARCEL_PROJECT as Project;
-const VIEW = storyboardView(project, sheetOfVersion(project, PARCEL_ANSWER));
+const SHEET = sheetOfVersion(project, PARCEL_ANSWER);
+const VIEW = storyboardView(project, SHEET);
 const [WAREHOUSE, ROAD] = PARCEL_SCENES as [StoryboardScene, StoryboardScene];
 const NEW_SCENE: StoryboardScene = { id: 'scene-cccc3333', title: 'At the door', shows: '', speech: 'The customer opens the door.\nShe is happy.' };
-
-const made = (scenes: readonly StoryboardScene[], view: StoryboardView | null = VIEW) => createSceneRows(scenes, view).map((row) => row.made?.title ?? null);
 
 describe('keptStoryboard', () => {
   const v2 = updateVersion();
@@ -38,68 +38,77 @@ describe('keptStoryboard', () => {
 });
 
 describe('createSceneRows', () => {
-  it('numbers the scenes and gives each its first line and its scene in the storyboard', () => {
-    const rows = createSceneRows(PARCEL_SCENES, VIEW);
-    expect(rows.map(({ sceneId, number, title, first }) => ({ sceneId, number, title, first }))).toEqual([
-      { sceneId: WAREHOUSE.id, number: 1, title: 'In the warehouse', first: PARCEL_SEGMENTS[0] },
-      { sceneId: ROAD.id, number: 2, title: 'On the road', first: PARCEL_SEGMENTS[2] },
+  const NONE = { notes: [], approvals: [] };
+  const STORED = [
+    { sceneId: WAREHOUSE.id, title: 'In the warehouse', shows: '', first: 1, last: 2, answerSceneId: 'warehouse' },
+    { sceneId: ROAD.id, title: 'On the road', shows: '', first: 3, last: 4, answerSceneId: 'delivery' },
+  ];
+  const boardOf = (over: Partial<StoryboardVersion> = {}): LoadedBoard => ({ version: { ...PARCEL_V1, ...over }, project, answer: PARCEL_ANSWER, sheet: SHEET, view: VIEW });
+  /** A version with its scenes stored, and one from before versions stored them. */
+  const NEW = boardOf({ scenes: STORED });
+  const OLD = boardOf();
+  const rowsOf = (scenes: readonly StoryboardScene[], base: SceneBase) => createSceneRows(scenes, base, NONE).rows;
+  const made = (scenes: readonly StoryboardScene[], base: SceneBase) => rowsOf(scenes, base).map((row) => row.made?.title ?? null);
+
+  it.each([['stored', NEW], ['old', OLD]])('numbers the scenes and gives each its first line and its scene in the storyboard (%s)', (_, board) => {
+    const { rows, removed } = createSceneRows(PARCEL_SCENES, board, NONE);
+    expect(rows.map(({ sceneId, number, title, first, status }) => ({ sceneId, number, title, first, state: status?.state }))).toEqual([
+      { sceneId: WAREHOUSE.id, number: 1, title: 'In the warehouse', first: PARCEL_SEGMENTS[0], state: 'needs-review' },
+      { sceneId: ROAD.id, number: 2, title: 'On the road', first: PARCEL_SEGMENTS[2], state: 'needs-review' },
     ]);
     expect(rows.map((row) => row.made)).toEqual(VIEW.scenes);
+    expect(removed).toBe(0);
   });
 
-  it('matches by words under other titles and in another order', () => {
-    expect(made([{ ...ROAD, title: 'Second' }, { ...WAREHOUSE, title: 'First' }])).toEqual(['On the road', 'In the warehouse']);
+  it.each([['stored', NEW], ['old', OLD]])('finds the scene by its id in the answer, in another order and with a new scene between (%s)', (_, board) => {
+    expect(made([ROAD, NEW_SCENE, WAREHOUSE], board)).toEqual(['On the road', null, 'In the warehouse']);
+    expect(rowsOf([ROAD, NEW_SCENE, WAREHOUSE], board)[1]?.status?.state).toBe('no-key-frames');
   });
 
-  it('prefers the words to the title', () => {
-    expect(made([{ ...WAREHOUSE, title: ROAD.title }, { ...ROAD, title: WAREHOUSE.title }])).toEqual(['In the warehouse', 'On the road']);
+  it('keeps the key frames of a scene with other words and another title, as changed', () => {
+    const [row] = rowsOf([{ ...WAREHOUSE, title: 'Other', speech: 'Other words.' }, ROAD], NEW);
+    expect([row?.made?.title, row?.status?.state]).toEqual(['In the warehouse', 'script-changed']);
   });
 
-  it('gives a new scene between them none', () => {
-    expect(made([WAREHOUSE, NEW_SCENE, ROAD])).toEqual(['In the warehouse', null, 'On the road']);
+  it('counts the scenes of the storyboard that the script no longer has', () => {
+    expect(createSceneRows([ROAD], NEW, NONE).removed).toBe(1);
+    expect(createSceneRows([NEW_SCENE], OLD, NONE).removed).toBe(2);
   });
 
-  it('matches changed words by the title, and none when the title changed too', () => {
-    expect(made([{ ...WAREHOUSE, speech: 'Other words.' }, ROAD])).toEqual(['In the warehouse', 'On the road']);
-    expect(made([{ ...WAREHOUSE, title: 'Other', speech: 'Other words.' }, ROAD])).toEqual([null, 'On the road']);
+  it('reads the approvals and notes of the version', () => {
+    const { rows } = createSceneRows(PARCEL_SCENES, NEW, { notes: PARCEL_NOTES, approvals: PARCEL_APPROVALS });
+    expect(rows.map(({ status }) => [status?.state, status?.notes])).toEqual([
+      ['approved', 0],
+      ['needs-review', 1],
+    ]);
   });
 
-  it('matches the same words with other line breaks', () => {
-    const speech = `${PARCEL_SEGMENTS[0]}\n\n  ${PARCEL_SEGMENTS[1]}\n`;
-    expect(made([{ ...WAREHOUSE, title: 'Other', speech }])).toEqual(['In the warehouse']);
+  it('has no key frames without a storyboard, also for a blank title and no words', () => {
+    const { rows, removed } = createSceneRows([WAREHOUSE, { id: 'scene-x', title: ' ', shows: '', speech: ' \n' }], 'none', NONE);
+    expect(rows.map(({ title, first, made: one, status }) => [title, first, one, status?.state])).toEqual([
+      ['In the warehouse', PARCEL_SEGMENTS[0], null, 'no-key-frames'],
+      ['Scene 2', '', null, 'no-words'],
+    ]);
+    expect(removed).toBe(0);
   });
 
-  it('gives a copy above its original none: the original keeps its key frames', () => {
-    const copy = { ...WAREHOUSE, id: 'scene-copy', title: 'In the warehouse (copy)' };
-    expect(made([copy, WAREHOUSE, ROAD])).toEqual([null, 'In the warehouse', 'On the road']);
-  });
-
-  it('takes one scene each, in order, for two scenes with the same words and title', () => {
-    const [first, second] = VIEW.scenes;
-    if (!first || !second) throw new Error('The parcel storyboard has two scenes');
-    const twice: StoryboardView = { ...VIEW, scenes: [first, { ...first, sceneId: 'again', number: 2 }] };
-    const copies = [WAREHOUSE, { ...WAREHOUSE, id: 'scene-copy' }, { ...WAREHOUSE, id: 'scene-third' }];
-    expect(createSceneRows(copies, twice).map((row) => row.made?.sceneId ?? null)).toEqual([first.sceneId, 'again', null]);
-  });
-
-  it('gives rows without a storyboard, also for a blank title and no words', () => {
-    const rows = createSceneRows([WAREHOUSE, { id: 'scene-x', title: ' ', shows: '', speech: ' \n' }], null);
-    expect(rows.map((row) => row.made)).toEqual([null, null]);
-    expect(rows[1]).toEqual({ sceneId: 'scene-x', number: 2, title: 'Scene 2', first: '', made: null });
-  });
-
-  it('never matches a blank title or missing words', () => {
-    const [first] = VIEW.scenes;
-    if (!first) throw new Error('No scene');
-    const blank: StoryboardView = { ...VIEW, scenes: [{ ...first, title: '', frames: [] }] };
-    expect(made([{ id: 'scene-x', title: '', shows: '', speech: '' }], blank)).toEqual([null]);
+  it('knows no state while the storyboard is unknown, and for one that does not say which scenes it has', () => {
+    const silent = boardOf({ input: { ...PARCEL_V1.input, script: { segments: PARCEL_SEGMENTS.slice(1) } } });
+    for (const base of ['unknown', silent] as const) {
+      const { rows, removed } = createSceneRows(PARCEL_SCENES, base, NONE);
+      expect(rows.map(({ number, made: one, status }) => [number, one, status])).toEqual([
+        [1, null, null],
+        [2, null, null],
+      ]);
+      expect(removed).toBe(0);
+    }
   });
 
   it('never changes its inputs', () => {
     const scenes = structuredClone(PARCEL_SCENES);
-    const view = structuredClone(VIEW);
-    createSceneRows(scenes, view);
+    const board = structuredClone(NEW);
+    createSceneRows(scenes, board, NONE);
     expect(scenes).toEqual(PARCEL_SCENES);
-    expect(view).toEqual(VIEW);
+    expect(board).toEqual(NEW);
   });
 });

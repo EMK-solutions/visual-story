@@ -2,22 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type StoryboardDoc, type StoryboardScene, type StoryboardSettings } from '@/lib/storyboard-doc';
-import { removeNote, withApproval, withApprovalsOf, withNote, writeNote } from '@/lib/storyboard-notes';
 import { BriefStep } from './BriefStep';
 import { keptStoryboard } from './create-scenes';
 import { CreateStep } from './CreateStep';
 import { ReviewStep } from './ReviewStep';
-import type { ReviewActions } from './review-actions';
 import { ScenesStep } from './ScenesStep';
 import { StudioHead } from './StudioHead';
 import { StudioStepPage } from './StudioStepPage';
 import { restoreStoryboardVersion } from './studio-api';
 import type { StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
-import { useCreateRun, type CreateRun } from './use-create-run';
+import { useCreateRun } from './use-create-run';
 import { useEstimates } from './use-estimates';
 import { useScriptPlace } from './use-script-place';
 import { useUpdateTabs } from './use-update-tabs';
+import { carryMarks, reviewActions } from './workspace-actions';
 
 export interface StudioWorkspaceProps {
   doc: StoryboardDoc;
@@ -25,39 +24,6 @@ export interface StudioWorkspaceProps {
   step: StudioStep;
   onStep: (step: StudioStep) => void;
   onClose: () => void;
-}
-
-/** Step 4's actions: notes and approvals go into the local edit (saved by the autosave), *Restore* through its route. Nothing that changes nothing is sent. */
-function reviewActions(doc: StoryboardDoc, change: StoryboardState['change'], run: CreateRun, restore: ReviewActions['restore']): ReviewActions {
-  return {
-    notes: doc.notes,
-    approvals: doc.approvals,
-    scenes: doc.scenes,
-    setNote: (versionId, place, text) => {
-      if (withNote(doc.notes, versionId, place, text, new Date()) === doc.notes) return;
-      change((edit) => ({ ...edit, notes: withNote(edit.notes, versionId, place, text, new Date()) }));
-    },
-    writeNote: (note) => {
-      if (writeNote(doc.notes, note, new Date()) === doc.notes) return;
-      change((edit) => ({ ...edit, notes: writeNote(edit.notes, note, new Date()) }));
-    },
-    removeNote: (id) => {
-      if (removeNote(doc.notes, id) === doc.notes) return;
-      change((edit) => ({ ...edit, notes: removeNote(edit.notes, id) }));
-    },
-    setApproved: (versionId, frameId, approved) => {
-      if (withApproval(doc.approvals, versionId, frameId, approved, new Date()) === doc.approvals) return;
-      change((edit) => ({ ...edit, approvals: withApproval(edit.approvals, versionId, frameId, approved, new Date()) }));
-    },
-    run,
-    restore,
-  };
-}
-
-/** An update starts with the approvals of the frames that stayed fixed: the server wrote them, the local edit lacks them. */
-function carryApprovals(doc: StoryboardDoc, server: StoryboardDoc, versionId: string, change: StoryboardState['change']): void {
-  if (withApprovalsOf(doc.approvals, server.approvals, versionId) === doc.approvals) return;
-  change((edit) => ({ ...edit, approvals: withApprovalsOf(edit.approvals, server.approvals, versionId) }));
 }
 
 /** A loaded storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version and the open scene live here, so they survive step changes. */
@@ -83,7 +49,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
     hasUnsaved,
     onKept: (server, versionId) => {
       adopt(server);
-      carryApprovals(doc, server, versionId, change);
+      carryMarks(doc, server, versionId, change);
       setViewedVersionId(versionId);
       if (server.versions.find((version) => version.id === versionId)?.mode === 'update') updateTabs.open(versionId);
       if (stepRef.current === 3) go(4);
@@ -136,7 +102,17 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
               {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
               {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} place={script} />}
               {step === 3 && (
-                <CreateStep storyboardId={doc.id} settings={doc.settings} scenes={doc.scenes} version={keptStoryboard(doc.versions, shownVersionId)} onScript={() => goTo(2)} estimates={estimates} run={run} />
+                <CreateStep
+                  storyboardId={doc.id}
+                  settings={doc.settings}
+                  scenes={doc.scenes}
+                  notes={doc.notes}
+                  approvals={doc.approvals}
+                  version={keptStoryboard(doc.versions, shownVersionId)}
+                  onScript={() => goTo(2)}
+                  estimates={estimates}
+                  run={run}
+                />
               )}
             </>
           )}

@@ -25,7 +25,6 @@ function Harness({ shown = view, withReview = true, initialNotes = [], approved 
   const actions: ReviewActions = {
     notes,
     approvals,
-    scenes: [],
     setNote: (version, place, text) => setNotes((list) => withNote(list, version, place, text, NOW)),
     writeNote: vi.fn(),
     removeNote: vi.fn(),

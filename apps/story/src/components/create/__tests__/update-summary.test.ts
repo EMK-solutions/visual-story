@@ -151,7 +151,7 @@ const manyApplied = updateVersion({
 
 const summaryOnV2 = (version: StoryboardVersion, notes: StoryboardNote[]) => {
   const board = v2Board(version);
-  const actions = { notes, approvals: [], scenes: PARCEL_SCENES };
+  const actions = { notes, approvals: [] };
   return updateSummary(board, [PARCEL_V1, version], actions, (frameId) => frameParts(board, frameId));
 };
 
@@ -198,7 +198,7 @@ describe('a building block that draws an icon used elsewhere', () => {
   const board = { version, project: shared, answer: STEPS_ANSWER, sheet: stepsSheet, view: storyboardView(shared, stepsSheet) };
 
   it('names the approved frames that see the icon through another element', () => {
-    const actions = { notes: noted({ scope: 'block', target: 'element:star' }), approvals: approvalsOn(['k1']), scenes: PARCEL_SCENES };
+    const actions = { notes: noted({ scope: 'block', target: 'element:star' }), approvals: approvalsOn(['k1']) };
     const [note] = updateSummary(board, [version], actions, (frameId) => frameParts({ project: shared, sheet: stepsSheet }, frameId)).notes;
     expect(note?.warning).toBe('It is in approved frame 1.1, so its look cannot change.');
   });

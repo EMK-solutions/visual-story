@@ -26,7 +26,6 @@ function reviewOf() {
   const actions: ReviewActions = {
     notes: notesFixture(),
     approvals: withApproval(withApproval([], 'v1', 'p1', true, NOW), 'v2', 'p4', true, NOW),
-    scenes: [],
     setNote: vi.fn(),
     writeNote: vi.fn(),
     removeNote: vi.fn(),

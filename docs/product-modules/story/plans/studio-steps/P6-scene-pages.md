@@ -340,7 +340,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 
 ## Steps
 
-### [ ] P6.0a Merge, copied notes, states
+### [x] P6.0a Merge, copied notes, states
 
 - Files:
   - merge `dev` (with PR 1) into the branch; `create/studio-steps.ts` as section 1 says. The merge is a commit of its own (`chore(story): merge dev into the scene runs (SS P6.0)`), the rest is the commit below

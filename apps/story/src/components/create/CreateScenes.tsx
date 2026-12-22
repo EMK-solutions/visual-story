@@ -2,14 +2,14 @@
 
 import { useDeferredValue, useMemo, useRef } from 'react';
 import type { Project } from '@visual-flow/story-core';
-import type { StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
+import type { StoryboardDoc, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import { createSceneRows } from './create-scenes';
 import { CreateSceneItem } from './CreateSceneItem';
 import { useLoadedBoard } from './loaded-board';
 import { PAGE_BUTTON } from './page-field';
 import { useStoryboardVersion } from './use-storyboard-version';
 
-export interface CreateScenesProps {
+export interface CreateScenesProps extends Pick<StoryboardDoc, 'notes' | 'approvals'> {
   storyboardId: string;
   scenes: StoryboardScene[];
   /** The storyboard whose pictures are shown; null: there is none. */
@@ -18,11 +18,11 @@ export interface CreateScenesProps {
 }
 
 /** The scenes of the script in order, each with what the storyboard has of it. */
-export function CreateScenes({ storyboardId, scenes, version, onScript }: CreateScenesProps) {
+export function CreateScenes({ storyboardId, scenes, notes, approvals, version, onScript }: CreateScenesProps) {
   const loaded = useStoryboardVersion(storyboardId, version?.id ?? null);
   const board = useLoadedBoard(loaded);
-  const view = board?.view ?? null;
-  const rows = useMemo(() => createSceneRows(scenes, view), [scenes, view]);
+  const base = version === null ? 'none' : (board ?? 'unknown');
+  const { rows } = useMemo(() => createSceneRows(scenes, base, { notes, approvals }), [scenes, base, notes, approvals]);
   // The stills are drawn after the page.
   const still = useDeferredValue<Project | null>(board?.project ?? null, null);
   const heading = useRef<HTMLHeadingElement>(null);

@@ -10,7 +10,7 @@ import type { ReviewActions } from '../review-actions';
 import { reviewStops } from '../review-time';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { TopBarMenu } from '../TopBarMenu';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_PROJECT, updateVersion } from './parcel-versions';
 import { STEPS_ANSWER, STEPS_PROJECT, STEPS_SHEET } from './steps-parts';
 
 /** The board of step 4 with a menu beside it, and what its tests ask of the page. */
@@ -28,7 +28,6 @@ export function Harness({ board = BOARD, isViewOnly = false, initialNotes = NOTE
   const [notes, setNotes] = useState<StoryboardNote[]>(initialNotes);
   const [fixed] = useState<Omit<ReviewActions, 'notes'>>(() => ({
     approvals,
-    scenes: PARCEL_SCENES,
     setNote: vi.fn(),
     writeNote: (note) => setNotes((list) => writeNote(list, note, new Date('2026-12-19T10:00:00.000Z'))),
     removeNote: vi.fn(),

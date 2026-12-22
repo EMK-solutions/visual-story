@@ -25,7 +25,6 @@ export function useNoteState({ notes: firstNotes = [], approvals: firstApprovals
     () => ({
       notes,
       approvals,
-      scenes: PARCEL_SCENES,
       setNote: (version, place, text) => setNotes((list) => withNote(list, version, place, text, NOTED_NOW)),
       writeNote: (note) => setNotes((list) => writeNote(list, note, NOTED_NOW)),
       removeNote: (id) => setNotes((list) => removeNote(list, id)),
