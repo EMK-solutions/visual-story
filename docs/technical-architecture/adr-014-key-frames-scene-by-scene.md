@@ -50,6 +50,24 @@ Colours and font are applied by code, so the next run gives them to the whole ne
 
 Style and pace only affect new scenes. Create says so when they changed, and *All scenes* can be ticked.
 
+### Settled in P5
+
+1. A version has one of five modes: `storyboard`, `animated`, `update`, `scenes`, `look`. The last three name their base in `basedOn`; `scenes` also says in `kept` which scenes and key frames it took over.
+2. New hints for kept key frames come in a field of their own, `hints`. Code writes a hint the model leaves out.
+3. Kept key frames are held to the base as it was assembled, not to the reduced storyboard. Kept scenes and fixed key visuals are restored by code.
+4. Areas, pins and panel types that a kept key frame took over from a scene that goes are written into it at the joint.
+5. With *Let the model choose*, a run that keeps scenes stays in the theme the base was drawn in, and so does an update. A run of scenes keeps the base's palette in its answer.
+6. A kept scene that cannot stay exactly is refused before the model is asked, with the scene to tick.
+7. Faults the kept key frames already had are counted in the version and never sent to the model.
+8. Notes and approvals of what was kept are copied to the new version with new note ids, in the save queue. The base keeps its own. An approval is copied only when the key frame looks as in the stored project.
+9. The request field is `sceneIds`, as `scenes` has another meaning in the route.
+10. A new look is **the stored project drawn in the new theme and font**, not assembled again. When the colours change, it is refused for a version without a guide record; the font of such a version can change.
+
+### Settled in P6
+
+1. A save names the newest version the page knows (`knownVersionId`). The server keeps the stored notes and approvals of later versions. Without this, a page reopened during a run deleted the copies with its next autosave.
+2. **Nearby frames** (product owner, 2026-12-22): approved and other fixed frames never change, also next to a changed one. The transition adapts, and in an update the model gives its reason in `notApplied`. There are no jump warnings and no extra buttons.
+
 ## Consequences
 
 - The version schema gains an optional `scenes`, so stored versions still read. Every new version writes it.

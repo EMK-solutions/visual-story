@@ -10,7 +10,7 @@ The server can make key frames for chosen scenes, keep the rest, estimate such a
 - Mockups: `node mockups/view.mjs mockups` in this folder, then `R-create`, `R-more`, `R-review`. They decide layout and wording. Leave out the *Key frames / Animation* switch.
 - Branch `feat/studio-scene-runs`. It has the server of P5. `dev` with PR 1 (P1 to P4) is merged in first (P6.0a).
 - Rules: root `AGENTS.md`. Files under 400 lines, functions under 50, no `any`, immutable updates, plain English on the page.
-- Not touched: the engine, the guide, the routes. One server fix: the theme of an update (P6.0b).
+- Not touched: the engine, the guide, the routes. Two server fixes: the theme of an update (P6.0b), and, added after the review, the save route (`knownVersionId`, section 1).
 - **No paid model call** in this phase, not in the checks either. The trial is P7.
 
 Paths: `create/` is `apps/story/src/components/create/`, `tests/` is `create/__tests__/`, `lib/` is `apps/story/src/lib/`.
@@ -34,7 +34,12 @@ Paths: `create/` is `apps/story/src/components/create/`, `tests/` is `create/__t
 
 **The one conflict**, `create/studio-steps.ts` (checked with `git merge-file`; the other shared files merge by themselves): keep PR 1's file whole, with its imports of `StoryboardSettings`, `FONT_CATALOGUE`, `THEME_PRESETS`, `presetHeading` and `titleOfPreset`, and take from the branch: the type import `StoryboardVersion`, `scenes: 'New scenes'` and `look: 'New look'` in `VERSION_MODE_LABELS`, `BASED_WORDS` and `versionModeText`. `VersionBar` and `CompareView` import `versionModeText` from there; `storyboard-compare.ts` has none any more. `lib/storyboard-estimate.ts` keeps `estimateWords` (PR 1) and `ScenesEstimate`, `scenesEstimateSchema`, `ADVISED_SEGMENTS` (branch); `estimateLines` is gone.
 
-**Marks of a kept version.** The autosave sends the whole edit, and a PUT replaces notes and approvals. So the page adds the copies the server made:
+**Marks of a kept version.** The autosave sends the whole edit, and a PUT replaces notes and approvals. As first built, `carryMarks` added the copies to the edit after a run. The review found that a page reopened during a run still deleted them. **As built now** (`carryMarks` is gone):
+
+- A PUT carries `knownVersionId`, the newest version the page knew when the edit was made. `updateStoryboard` keeps the stored notes and approvals of later versions (`withLaterMarks` in `lib/storyboard-notes.ts`). Without the field it replaces them, as before.
+- `adopt` in `use-storyboard.ts` takes those marks from **every** answer of the server into the local edit, without a PUT of its own. Marks deleted on a known version stay deleted, and none is doubled.
+
+The first design:
 
 ```ts
 // create/workspace-actions.ts
@@ -169,6 +174,8 @@ export function isStyleOrPaceNew({ style, pace }: StoryboardSettings, version: S
 | 10 | `noted` | "The notes on scene 1 stay in version v3 and are not sent." / "The notes on scenes 1 and 3 stay …" |
 | 11 | `removed`, ticked | "1 scene is no longer in the script. Its key frames stay in version v3." / "2 scenes are … Their key frames …" |
 | 12 | `isStyleOrPaceNew`, something is kept, ticked | "Style or pace changed. Only the ticked scenes get it." |
+| 7a | the base is not the newest version with key frames, something is kept, ticked | "Starts from version v1, not from the newest one (v5).", before line 7 |
+| 12a | the colours or font of the Brief differ from those seen in the base, something is kept, ticked | "The kept scenes get the new colours too." / "… the new font too." / "… the new colours and font too." |
 | 13 | after a run | the failure or the outcome with *Hide*, as today |
 
 Then *Look* and *Other options*, as today. Lines 7 and 8 are `text-sm`, 9 to 12 are `text-[13px] text-slate-600`. The words are made by one pure function, `outlookLines(outlook, baseId, isStyleNew): { warnings: string[]; lines: string[]; details: string[] }` in `create/outlook-words.ts`.
@@ -328,15 +335,9 @@ lookLine: string | null;
 
 **Restore** needs no new code: states, places, ticks and the look offer follow the version shown and the script does not change. Tests hold it to that.
 
-### 6. Nearby frames (waiting for a decision)
+### 6. Nearby frames
 
-Open with the product owner: may a run of scenes, or an update, also change the key frame directly before or after a changed scene, with its reason shown in Review? **Not planned here, and no code is prepared for it.** If yes, the pages part would touch:
-
-- what a version says: a list of frames with reasons beside `kept` (`lib/version-record.ts`), and which approvals are copied (`lib/carried-marks.ts`);
-- the answer on the page: `createResponseSchema` (`create/studio-api.ts`), `create-outcome.ts`, `CreateProgress`;
-- the promise before a run: lines 5 and 7 of the panel (`outlook-words.ts`);
-- the marks in Review: `use-base-version.ts` (today for updates only), `frame-states.ts`, `FrameTile`, `HoldBeforeButton`, and a list with the reasons like `UpdateTab`;
-- `storyboard-compare.ts`, for the reason in a row.
+Decided by the product owner on 2026-12-22: **leave as is.** Approved and other fixed frames never change in an update, also when the frame beside them does. The transition between them adapts. What a note cannot get without changing a fixed frame, the model reports in `notApplied` with its reason, which the *Update* tab shows. No jump warnings, no extra buttons, no code.
 
 ## Steps
 
@@ -508,7 +509,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 
 ## Risks and edge cases
 
-- **Copied notes deleted by the autosave.** A PUT that leaves between the save of the run and its answer replaces the notes on the server without the copies. The run's answer still holds them, and `carryMarks` sends them again. Tested in P6.0a.
+- **Copied notes deleted by the autosave.** A PUT from a page that does not know the new version yet, also one reopened during the run, would replace the notes without the copies. `knownVersionId` prevents it (section 1). Tested in `carry-marks.test.ts` and `storyboards.test.ts`.
 - **Two ways of numbering.** Create numbers by the script, Review by the version. With a missing scene in the middle, scene 3 in Create is scene 2 in Review. Sentences on both pages use titles where they could be confused; places have no number.
 - **Ticks against the server.** The server can refuse what looks fine (a kept scene that takes parts from the scene before it). The estimate asks the same plan, so the sentence is there before the press; the main button is off with it.
 - **The script changes during a run.** The run uses the saved words of its start. The new version then reads *Script changed* for that scene, which is right.
@@ -539,8 +540,26 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 - **P6.0 has one server fix**, the theme of an update. It was found in P5 and belongs to no page.
 - **P6.4 fixes an error of *Compare*** that runs of scenes make visible: a kept frame after a new scene would read *Covers other words*.
 - **Two additions in Review**: *Make this scene again* in the scene's menu (else a scene that is neither new nor changed has no way into Create from there), and a `scenes` version opens on its first new key frame.
+- **The save route changed** (`knownVersionId`), after the review: the pages alone could not keep the copied notes.
 - **`scene-list.test.ts`** gets no new cases: the new helpers have files of their own.
 
 ## Review
 
-(empty)
+All findings are fixed, each with a test that fails without the fix, except the last one, which only moves code.
+
+| Finding | What was done |
+|---|---|
+| A page reopened during a run deleted the copied notes and approvals of the new version (blocking) | `knownVersionId` on the PUT, `withLaterMarks` on the server and in `adopt`; `carryMarks` removed |
+| Create did not say that it starts from an older version; the stepper named the current version, not the one shown | Line 7a; `stepMeta` takes the version shown |
+| *Apply new look* lost the author's ticks | The choice moves along to the new version |
+| Old ticks came back with an old base | Reset when the base changes and after a run |
+| An update could start while a new look was made | *Start update* is off, with the reason |
+| A hook after an early return in `ReviewBoard` | Moved before it |
+| Focus lost when a place closed over a folded scene | The scene of the frame unfolds |
+| "New look applied." never went away | Forgotten with another step or version, or when a run starts |
+| *Apply new look* offered without an answer file | No offer |
+| A scene of only `#` or `>` lines counted as having words | `firstSpokenLine` in `lib/storyboard-scenes.ts` decides |
+| Kept scenes also get new colours and a new font, and the panel did not say so (checked in `settingsOn` and `checkScenesAnswer`) | Line 12a, by the colours really seen |
+| `StudioWorkspace` and `ReviewStep` too long | `use-studio-versions.ts`, `StudioStepBody`, `ReviewStepBar`, `use-compare.ts` |
+
+The browser check of P6.5 is still open.

@@ -213,7 +213,7 @@ Doc: [Storyboard studio](./storyboard-studio.md). Decision: [ADR-010](../../tech
 | P0 | Plan, ADR-014, product doc, this section | review | `Done` |
 | P1 | New sample pictures for Colours and Style (built; the product owner chose them) | engine tests, canvas | `Done` |
 | P2 to P4 | The top row of Review on all steps, the steps **Brief, Script, Create, Review**, new Brief, Script and Create pages (built) | `/create` | `Done` |
-| P5 to P6 | Key frames for ticked scenes with the rest kept, scene states, *Apply new look* | `/create` | `ToDo` |
+| P5 to P6 | Key frames for ticked scenes with the rest kept, scene states, *Apply new look* (built, in review) | `/create` | `InProgress` |
 | P7 | Paid trial and close | report | `ToDo` |
 
 ### Storyboard studio, later
