@@ -94,7 +94,7 @@ All phases share the branch, the worktree and the pull request, so *Delivery* is
 
 ### P0 — Decisions
 
-- Status: in progress · Phase file: [P0-decisions.md](./P0-decisions.md)
+- Status: done · Phase file: [P0-decisions.md](./P0-decisions.md)
 - Detail: ready · Review: verify-only · Implementer: sonnet
 - Blocking questions: none
 
@@ -104,7 +104,7 @@ Steps:
 
 ### P1 — Only the changes come back
 
-- Status: todo · Phase file: `P1-changes-only.md`
+- Status: in progress · Phase file: [P1-changes-only.md](./P1-changes-only.md)
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -173,3 +173,4 @@ None that block the whole plan.
 
 <!-- one line per phase event -->
 - 2026-12-22: plan approved; merge automatically; paid trial up to USD 1.50. P0 started.
+- 2026-12-22: P0 done (73f9c349, 5db812be), checked by the lead. P1 being planned. P4.1 (cached input) built early, it shares no files with P1.
