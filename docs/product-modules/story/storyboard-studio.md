@@ -23,7 +23,7 @@ Plan and decisions: [master plan](./plans/storyboard-studio/master-plan.md). Dec
                                              animated draft
 ```
 
-The steps are named **Brief, Script, Create, Review**, each with a page of its own ([studio steps plan](./plans/studio-steps/master-plan.md)). How key frames are made scene by scene: [ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md) (Proposed); its trial with a real model is still to come.
+The steps are named **Brief, Script, Create, Review**, each with a page of its own ([studio steps plan](./plans/studio-steps/master-plan.md)). How key frames are made scene by scene: [ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md); [trial](./test-plans/studio-steps-trial.md) with a real model.
 
 ## Words used
 
@@ -237,7 +237,7 @@ Notes and approvals (the page's controls: [sections 4 and 5 of the review page](
 1. **The words lead.** Frames are tied to speech segments; the words are never rewritten by the model.
 2. **Cheap before expensive.** Look and words cost nothing; a storyboard was planned at about a fifth of an animated draft (measured in round 1: 1.14 times an animated draft, so the claim does not hold yet; see [round 1](test-plans/storyboard-studio-round1.md#storyboard-against-animated-draft) and the roadmap's follow-up); animation comes only for approved scenes.
 3. **Presets first, edits one click away.** Nobody has to write a style guide to start.
-4. **Change only what is named.** A frame, a scene or a key visual can be redone; approved work is locked.
+4. **Change only what is named.** A frame, a scene or a key visual can be redone; approved work is locked in an update and in a scene that is kept. A ticked scene is made again, after a warning.
 5. **Nothing is lost.** Autosave, versions, compare, restore.
 
 ## User stories
@@ -248,10 +248,10 @@ Notes and approvals (the page's controls: [sections 4 and 5 of the review page](
 |---|---|---|
 | AC-SB-001-1 | A style, a pace, a colour theme and a font can be chosen; each preset has a name and one line that says what it does | eye |
 | AC-SB-001-2 | The instructions of a style or pace can be edited and reset; an edited one is marked as custom | auto |
-| AC-SB-001-3 | The chosen theme and font are those of every frame and draft made from it | auto |
+| AC-SB-001-3 | The chosen theme and font are those of every frame and draft made from it, from the next run or *Apply new look* on | auto |
 | AC-SB-001-4 | A light theme gives dark words on the stage, a dark theme light ones | auto |
 | AC-SB-001-5 | Brief shows the chosen goal, colours, font, style and pace without opening anything; all options of a section show only after *Change* | auto: `components/create/__tests__/brief-step.test.ts`, `brief-section.test.ts` |
-| AC-SB-001-6 | The colour samples show all six meaning colours in the chosen theme and font; I find the samples attractive and true to what I get | auto: `lib/style-samples/__tests__/`, `components/create/__tests__/style-sample.test.ts`, `theme-picker.test.ts`, `brief-step.test.ts`; eye: the product owner chose the pictures (2026-12-22) |
+| AC-SB-001-6 | The colour samples show all six meaning colours in the chosen theme and font; I find the samples attractive and true to what I get | auto: `lib/style-samples/__tests__/`, `components/create/__tests__/style-sample.test.ts`, `theme-picker.test.ts`, `brief-step.test.ts`; eye: met ("I find"), the product owner chose the pictures (2026-12-22) |
 | AC-SB-001-7 | New colours or a new font can be given to an existing storyboard without a model call; content, notes and approvals stay | auto: `components/create/__tests__/apply-new-look.test.ts`, `new-look.test.ts`, `lib/server/__tests__/storyboard-look.test.ts`, `app/api/storyboards/__tests__/look.test.ts` |
 
 ### US-SB-002: Write my story as scenes — `InProgress`
@@ -268,18 +268,18 @@ Notes and approvals (the page's controls: [sections 4 and 5 of the review page](
 
 | ID | Criterion | Check |
 |---|---|---|
-| AC-SB-003-1 | Every scene has at least one key frame; every segment is in exactly one frame, in order | auto |
+| AC-SB-003-1 | Every scene of the version has at least one key frame; every segment of those scenes is in exactly one frame, in order | auto |
 | AC-SB-003-2 | Every key frame after the first has a hint: one or more move words, one sentence, the key visuals that stay, which are in both frames | auto |
 | AC-SB-003-3 | Every key visual has a name and a role and is in at least two frames | auto |
 | AC-SB-003-4 | Nothing overlaps or is cut off in a key frame (AC-COMMON-1 and 2) | auto |
 | AC-SB-003-5 | The storyboard costs at most a third of an animated draft of the same script | auto (test round); **failed in round 1** (R2: 1.14 in total, 0 of 3 stories at or under a third) |
 | AC-SB-003-6 | The hints read as a plan for the motion I would want | eye; round 1 (R4): pass for 5 of 5 kept storyboards, confirmed by the lead |
 | AC-SB-003-7 | While the model works, the page shows each finished answer, the correction under way and the time | auto: `components/create/__tests__/run-view.test.ts`, `create-progress.test.ts`, `create-step.test.ts`, `read-run.test.ts`, `use-create-run.test.ts`, `lib/server/__tests__/run-stream.test.ts`, `app/api/storyboard-agent/__tests__/stream.test.ts` |
-| AC-SB-003-8 | I can create key frames for the scenes I tick; every other key frame, its approvals and its notes stay | auto: `lib/server/__tests__/storyboard-scenes-run.test.ts`, `app/api/storyboard-agent/__tests__/scenes.test.ts`, `components/create/__tests__/create-ticks.test.ts`, `carry-marks.test.ts`; trial: SS P7 |
+| AC-SB-003-8 | I can create key frames for the scenes I tick; every other key frame, its approvals and its notes stay | auto: `lib/server/__tests__/storyboard-scenes-run.test.ts`, `app/api/storyboard-agent/__tests__/scenes.test.ts`, `components/create/__tests__/create-ticks.test.ts`, `carry-marks.test.ts`; [trial](./test-plans/studio-steps-trial.md) |
 | AC-SB-003-9 | Create and Review show which scenes have no key frames and which have a changed script | auto: `components/create/__tests__/create-ticks.test.ts`, `create-scenes.test.ts`, `review-scenes.test.ts`, `scene-place.test.ts`, `script-changed.test.ts` |
-| AC-SB-003-10 | A scene added between two others gets key frames, in the order of the script | auto: `packages/story-core/src/__tests__/key-frames-scene-run.test.ts`, `key-frames-scene-merge.test.ts`, `lib/server/__tests__/storyboard-scenes-run.test.ts`; trial: SS P7 |
+| AC-SB-003-10 | A scene added between two others gets key frames, in the order of the script | auto: `packages/story-core/src/__tests__/key-frames-scene-run.test.ts`, `key-frames-scene-merge.test.ts`, `lib/server/__tests__/storyboard-scenes-run.test.ts`; [trial](./test-plans/studio-steps-trial.md) |
 
-Stays `InProgress`: the [test round 1](test-plans/storyboard-studio-round1.md#criteria) (2026-12-19) failed the cost criterion (R2, AC-SB-003-5: a storyboard cost 1.14 times an animated draft) and the time criterion (R3: median *Create storyboard* run 182 s against about a minute); R1, R4 to R6 have no formal verdict, as only 3 of 6 stories completed within the budget. AC-SB-003-8 to 10 came with the [studio steps plan](./plans/studio-steps/master-plan.md); they are built, and the trial with a real model (SS P7) is still to come.
+Stays `InProgress`: the [test round 1](test-plans/storyboard-studio-round1.md#criteria) (2026-12-19) failed the cost criterion (R2, AC-SB-003-5: a storyboard cost 1.14 times an animated draft) and the time criterion (R3: median *Create storyboard* run 182 s against about a minute); R1, R4 to R6 have no formal verdict, as only 3 of 6 stories completed within the budget. AC-SB-003-8 to 10 came with the [studio steps plan](./plans/studio-steps/master-plan.md); they are built, and the [trial](./test-plans/studio-steps-trial.md) with a real model kept every run and changed no kept frame; the product owner's own look at the new scenes is still open.
 
 ### US-SB-004: See the storyboard move before it is animated — `Done`
 

@@ -1,6 +1,6 @@
 # P6 — Scene by scene, pages
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -485,7 +485,7 @@ Decided by the product owner on 2026-12-22: **leave as is.** Approved and other 
 - Commit: `feat(story): compare versions with different scenes (SS P6.4)`
 - Parallel: yes, with P6.0b, P6.1a, P6.1b and P6.2a. The case of `restore-version.test.ts` needs P6.2a: when P6.4 comes first, that case goes into P6.2a
 
-### [ ] P6.5 Documents, browser check
+### [x] P6.5 Documents, browser check
 
 - Docs:
   - `docs/product-modules/story/storyboard-studio.md`: the version record (`scenes`, `basedOn`, `kept`) and the five modes; the routes with `sceneIds` and `basedOn`, `/estimate?scenes=&base=`, `/look`; the limits (12 scenes and 80 segments per run, 40 scenes and 200 segments per storyboard, 200 versions); *Pages to come (SS)* goes, with the links to it; *Step 3* with the sketch of section 2, ticks, states, what is kept; *Step 4*, *Update storyboard*, *Restore*, *Compare* as built, without the lines that an update is refused when the words changed; an estimate learns from versions of the modes `storyboard` and `scenes`; *Code*; AC-SB-001-7, 003-8, 003-9, 003-10 and 005-8 name their tests instead of "not built yet" (003-8 and 003-10 keep "trial: SS P7")
@@ -563,3 +563,8 @@ All findings are fixed, each with a test that fails without the fix, except the 
 | `StudioWorkspace` and `ReviewStep` too long | `use-studio-versions.ts`, `StudioStepBody`, `ReviewStepBar`, `use-compare.ts` |
 
 The browser check of P6.5 is still open.
+
+Browser check (P6.5, 2026-12-22, by the lead), at 1440 × 900 and 880 × 800:
+
+- Seen: ticks and states; dashed places with *Esc* and focus; the yellow bar and *Show the change*; *Apply new look* (Midnight to Daylight, approvals kept, own ticks kept); *Compare* with the line of colours.
+- Not checked in a browser: reopening a page during a run (covered by tests), the update menu on a slow network, *Restore*, playing across a changed scene, a pass with the keyboard alone.
