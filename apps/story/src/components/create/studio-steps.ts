@@ -1,7 +1,7 @@
-import { THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
+import { FONT_CATALOGUE, THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
-import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type VersionMode } from '@/lib/storyboard-doc';
-import { presetHeading } from './preset-words';
+import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardSettings, type VersionMode } from '@/lib/storyboard-doc';
+import { presetHeading, titleOfPreset } from './preset-words';
 
 /** The steps of the Storyboard studio, the page's address and the grey line under each step. No React: tests read it. */
 
@@ -53,12 +53,18 @@ export function studioUrl(id: string | null, step: StudioStep): string {
   return id === null ? '/create' : `/create?id=${encodeURIComponent(id)}&step=${step}`;
 }
 
-function briefMeta(settings: StoryboardDoc['settings']): string {
-  const style = STYLE_PRESETS.find((preset) => preset.id === settings.style.presetId)?.title ?? settings.style.presetId;
-  const pace = PACE_PRESETS.find((preset) => preset.id === settings.pace.presetId)?.title ?? settings.pace.presetId;
-  const theme = settings.themeId === THEME_CHOICE_MODEL ? "Model's colours" : THEME_PRESETS[settings.themeId as ThemePresetId].title;
-  return [presetHeading(style, settings.style.text), presetHeading(pace, settings.pace.text), theme].join(' · ');
+/** Style, pace, colours and font in words; own instructions as '(custom)', colours by the model as "Model's colours". */
+export function lookNames({ style, pace, themeId, font }: StoryboardSettings): string[] {
+  return [
+    presetHeading(titleOfPreset(STYLE_PRESETS, style.presetId), style.text),
+    presetHeading(titleOfPreset(PACE_PRESETS, pace.presetId), pace.text),
+    themeId === THEME_CHOICE_MODEL ? "Model's colours" : THEME_PRESETS[themeId as ThemePresetId].title,
+    FONT_CATALOGUE[font].label,
+  ];
 }
+
+/** The look without its font: the line is narrow. */
+const briefMeta = (settings: StoryboardSettings): string => lookNames(settings).slice(0, 3).join(' · ');
 
 function scenesMeta(scenes: StoryboardDoc['scenes']): string {
   if (scenes.length === 0) return 'No scenes yet';

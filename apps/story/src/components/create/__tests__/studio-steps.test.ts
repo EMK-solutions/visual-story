@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
 import { DOC_ID, storedDoc } from './fake-api';
-import { STUDIO_STEPS, isStepOpen, nextStep, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
+import { STUDIO_STEPS, isStepOpen, lookNames, nextStep, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
 
 const ID = DOC_ID;
 const scene = (speech: string) => ({ id: 'scene-1', title: '', shows: '', speech });
@@ -42,6 +42,21 @@ describe('studioUrl', () => {
   it('keeps the id and step', () => {
     expect(studioUrl(ID, 2)).toBe(`/create?id=${ID}&step=2`);
     expect(studioUrl(ID, 4).endsWith('&step=4')).toBe(true);
+  });
+});
+
+describe('lookNames', () => {
+  it('names the presets and the font', () => {
+    expect(lookNames(DEFAULT_STORYBOARD_SETTINGS)).toEqual(['Business presentation', 'Balanced', 'Midnight', 'Inter']);
+  });
+
+  it('marks an own style and pace', () => {
+    const settings = { ...DEFAULT_STORYBOARD_SETTINGS, style: { presetId: 'business' as const, text: 'Mine' }, pace: { presetId: 'by-content' as const, text: 'Slow' } };
+    expect(lookNames(settings).slice(0, 2)).toEqual(['Business presentation (custom)', 'Balanced (custom)']);
+  });
+
+  it('says that the model chooses the colours', () => {
+    expect(lookNames({ ...DEFAULT_STORYBOARD_SETTINGS, themeId: 'model' })[2]).toBe("Model's colours");
   });
 });
 

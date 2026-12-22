@@ -8,7 +8,8 @@ import type { StoryboardDoc, StoryboardMode } from '@/lib/storyboard-doc';
 import type { EstimateAnswer, ModeEstimate } from '@/lib/storyboard-estimate';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, openRun, storedDoc } from './fake-api';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
+import { startUpdate } from './review-page';
 
 type FakeApi = ReturnType<typeof fakeApi>;
 
@@ -59,10 +60,17 @@ const savedResponse = (mode: StoryboardMode = 'key-frames') => ({
 const failedResponse = () => ({ ...savedResponse(), ok: false, done: false, attempts: [attempt(['f1']), attempt(['f2']), attempt(['f3', 'f4', 'f5', 'f6'])], project: null, projectAttempt: null, saved: null });
 
 const show = () => render(createElement(StoryboardStudio, { initialId: DOC_ID, initialStep: 3 }));
-const create = async (user: ReturnType<typeof userEvent.setup>, name: 'Create storyboard' | 'Create animated draft' = 'Create storyboard') => {
-  const button = await screen.findByRole<HTMLButtonElement>('button', { name });
-  await waitFor(() => expect(button.disabled).toBe(false));
-  await user.click(button);
+const CREATE = 'Create key frames for 2 scenes';
+const ANIMATED = 'Create animated draft';
+const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+const waitForCreate = async () => {
+  const main = await screen.findByRole<HTMLButtonElement>('button', { name: CREATE });
+  await waitFor(() => expect(main.disabled).toBe(false));
+};
+const create = async (user: ReturnType<typeof userEvent.setup>, name: typeof CREATE | typeof ANIMATED = CREATE) => {
+  await waitForCreate();
+  if (name === ANIMATED) await user.click(button('Other options'));
+  await user.click(button(name));
 };
 const stepButtons = () => Array.from(screen.getByRole('navigation', { name: 'Steps' }).querySelectorAll('button'));
 const current = () => stepButtons().findIndex((button) => button.getAttribute('aria-current') === 'step') + 1;
@@ -137,7 +145,7 @@ describe('step 3: the scenes', () => {
     show();
     expect((await screen.findByRole('alert')).textContent).toBe('The version could not be read.');
     expect((await rows())[0]?.textContent).not.toMatch(/key frame|No words/);
-    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create storyboard' }).disabled).toBe(false));
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: CREATE }).disabled).toBe(false));
     isBroken = false;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(listed()[0]?.textContent).toContain('2 key frames'));
@@ -155,18 +163,53 @@ describe('step 3: the scenes', () => {
 });
 
 describe('step 3: the create actions', () => {
-  it('shows both cards with their estimates; step 3 is current and step 4 is disabled', async () => {
+  it('shows one action with its estimate; step 3 is current and step 4 is disabled', async () => {
     fakeApi(baseRoutes());
     show();
-    const storyboard = await screen.findByRole('region', { name: 'Create storyboard' });
-    const animated = screen.getByRole('region', { name: 'Create animated draft' });
-    expect(within(storyboard).getByRole('button', { name: 'Create storyboard' })).toBeTruthy();
-    expect(within(storyboard).getByText('Key frames, key visuals and a hint into each frame.')).toBeTruthy();
-    expect(within(animated).getByText('Every picture and every move, in one go. Opens in the player.')).toBeTruthy();
-    await waitFor(() => expect(within(storyboard).getByText('about 30 s · about $0.04')).toBeTruthy());
-    expect(within(animated).getByText('up to 85 s · $0.14 if the model must answer again')).toBeTruthy();
+    await waitForCreate();
+    const panel = within(screen.getByRole('region', { name: 'Key frames' }));
+    expect(panel.getByText('About 30 s, about $0.04')).toBeTruthy();
+    const about = panel.getByText('About this estimate').closest('details');
+    expect(about?.open).toBe(false);
+    expect(Array.from(about?.querySelectorAll('p') ?? [], (line) => line.textContent)).toEqual([
+      'Up to 85 s, $0.14 if the model must answer again.',
+      'From measured runs of GPT-6.2 Sol, for 4 segments (key-frames).',
+    ]);
+    expect(panel.getByText('Business presentation, Balanced, Midnight, Inter')).toBeTruthy();
     expect(current()).toBe(3);
     expect(stepButtons()[3]?.disabled).toBe(true);
+  });
+
+  it('has the animated draft with its own estimate under Other options', async () => {
+    fakeApi(baseRoutes());
+    const user = userEvent.setup();
+    show();
+    await waitForCreate();
+    expect(screen.queryByRole('button', { name: ANIMATED })).toBeNull();
+    expect(button('Other options').getAttribute('aria-expanded')).toBe('false');
+    await user.click(button('Other options'));
+    expect(button('Other options').getAttribute('aria-expanded')).toBe('true');
+    expect(button(ANIMATED).disabled).toBe(false);
+    expect(screen.getByText('Every picture and every move of the whole story in one go.')).toBeTruthy();
+    expect(screen.getByText('From measured runs of GPT-6.2 Sol, for 4 segments (animated).')).toBeTruthy();
+  });
+
+  it('counts one scene as one', async () => {
+    fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: { ...readyDoc(), scenes: SCENES.slice(0, 1) } }) }));
+    show();
+    expect(await screen.findByRole('button', { name: 'Create key frames for 1 scene' })).toBeTruthy();
+  });
+
+  it('says that a run makes a new version only when a storyboard exists', async () => {
+    const line = 'This makes a new version of the whole story. The version you have stays.';
+    fakeApi(baseRoutes());
+    show();
+    await waitForCreate();
+    expect(screen.queryByText(line)).toBeNull();
+    cleanup();
+    fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: parcelDoc() }) }));
+    show();
+    expect(await screen.findByText(line)).toBeTruthy();
   });
 
   it('shows a plan problem as a note, disables both buttons and goes back to step 2', async () => {
@@ -174,17 +217,22 @@ describe('step 3: the create actions', () => {
     const user = userEvent.setup();
     show();
     expect((await screen.findByRole('note')).textContent).toBe('The storyboard has no words yet.');
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create storyboard' }).disabled).toBe(true);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create animated draft' }).disabled).toBe(true);
+    expect(button(CREATE).disabled).toBe(true);
+    await user.click(button('Other options'));
+    expect(button(ANIMATED).disabled).toBe(true);
     await user.click(screen.getByRole('button', { name: /^2 Script/ }));
     expect(current()).toBe(2);
   });
 
-  it("shows the route's message in each card when the estimate fails, and keeps the buttons usable", async () => {
+  it("shows the route's message in the place of each estimate when it fails, and keeps the buttons usable", async () => {
     fakeApi(baseRoutes({ [ESTIMATE]: () => jsonResponse({ error: 'The guide could not be loaded.' }, 500) }));
+    const user = userEvent.setup();
     show();
-    expect(await screen.findAllByText('The guide could not be loaded.')).toHaveLength(2);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create storyboard' }).disabled).toBe(false);
+    expect(await screen.findAllByText('The guide could not be loaded.')).toHaveLength(1);
+    expect(button(CREATE).disabled).toBe(false);
+    await user.click(button('Other options'));
+    expect(screen.getAllByText('The guide could not be loaded.')).toHaveLength(2);
+    expect(button(ANIMATED).disabled).toBe(false);
   });
 
   it('sends a typed change first and then the run, with exactly the mode and the id', async () => {
@@ -212,7 +260,7 @@ describe('step 3: the create actions', () => {
 });
 
 describe('step 3: the run', () => {
-  it('counts the wait beside its estimate and locks both buttons', async () => {
+  it('counts the wait beside its estimate, with no create button on the page', async () => {
     const held = defer();
     fakeApi(baseRoutes({ [POST]: () => held.promise }));
     const user = userEvent.setup();
@@ -224,8 +272,7 @@ describe('step 3: the run', () => {
     act(() => void vi.advanceTimersByTime(23_000));
     await waitFor(() => expect(progress.textContent).toMatch(/^Writing the storyboard0:2\d \(about 0:30\)$/));
     expect(progress.textContent).not.toContain('Scene');
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create storyboard' }).disabled).toBe(true);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create animated draft' }).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Create |^Other options/ })).toBeNull();
     vi.useRealTimers();
     held.resolve(jsonResponse(savedResponse()));
     await waitFor(() => expect(current()).toBe(4));
@@ -279,7 +326,7 @@ describe('step 3: the run', () => {
     );
     const user = userEvent.setup();
     show();
-    await create(user, 'Create animated draft');
+    await create(user, ANIMATED);
     await waitFor(() => expect(current()).toBe(4));
     const draft = await screen.findByRole('region', { name: 'Animated draft' });
     expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
@@ -295,7 +342,7 @@ describe('step 3: the run', () => {
     expect(alert.textContent).toBe('No answer passed the checks in 3 answers:\nf3\nf4\nf5');
     expect(screen.getByText('Answer 3: 4 faults (12 s)')).toBeTruthy();
     expect(current()).toBe(3);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Create storyboard' }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: CREATE }).disabled).toBe(false);
   });
 
   it("shows the route's sentence for a full storyboard and for a model error", async () => {
@@ -324,6 +371,65 @@ describe('step 3: the run', () => {
     expect(stepButtons()[3]?.textContent).toContain('Version 1 of 1 · Storyboard');
     await user.click(stepButtons()[2] as HTMLElement);
     expect(await screen.findByText('Kept as version v1 · 22 s · $0.04')).toBeTruthy();
+  });
+});
+
+describe('step 3: the place of a run', () => {
+  it('gives its title the focus and keeps the look', async () => {
+    fakeApi(baseRoutes({ [POST]: () => defer().promise }));
+    const user = userEvent.setup();
+    show();
+    await create(user);
+    const title = await screen.findByRole('heading', { name: 'Creating the key frames' });
+    expect(document.activeElement).toBe(title);
+    expect(screen.getByText('You can go on with the script. This run uses the words as they were when it started.')).toBeTruthy();
+    expect(screen.getByText('Business presentation, Balanced, Midnight, Inter')).toBeTruthy();
+  });
+
+  it('names an animated draft', async () => {
+    fakeApi(baseRoutes({ [POST]: () => defer().promise }));
+    const user = userEvent.setup();
+    show();
+    await create(user, ANIMATED);
+    expect(await screen.findByRole('heading', { name: 'Creating the animated draft' })).toBeTruthy();
+  });
+
+  it('names an update started in Review, and takes no focus on the way in', async () => {
+    const doc = parcelDoc({ notes: PARCEL_NOTES });
+    fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc }), [PUT]: () => jsonResponse({ doc }), [POST]: () => defer().promise }));
+    const user = userEvent.setup();
+    render(createElement(StoryboardStudio, { initialId: DOC_ID, initialStep: 4 }));
+    await screen.findByRole('tab', { name: 'Notes' });
+    await startUpdate(user);
+    await screen.findByText('Writing the changes');
+    await user.click(stepButtons()[2] as HTMLElement);
+    const title = await screen.findByRole('heading', { name: 'Updating the storyboard' });
+    expect(document.activeElement).not.toBe(title);
+  });
+
+  it('puts a failure under the button, which gets the focus; Hide removes it', async () => {
+    fakeApi(baseRoutes({ [POST]: () => jsonResponse(failedResponse()) }));
+    const user = userEvent.setup();
+    show();
+    await create(user);
+    const alert = await screen.findByRole('alert');
+    expect(document.activeElement).toBe(button(CREATE));
+    expect(button(CREATE).compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(button('Hide'));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('leaves the focus where the author went during the run', async () => {
+    const held = defer();
+    fakeApi(baseRoutes({ [POST]: () => held.promise }));
+    const user = userEvent.setup();
+    show();
+    await create(user);
+    const name = screen.getByRole('textbox', { name: 'Storyboard name' });
+    await user.click(name);
+    held.resolve(jsonResponse(failedResponse()));
+    await screen.findByRole('alert');
+    expect(document.activeElement).toBe(name);
   });
 });
 

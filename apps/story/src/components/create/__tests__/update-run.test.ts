@@ -249,7 +249,9 @@ describe('Update storyboard', () => {
     });
     render(createElement(StoryboardStudio, { initialId: DOC_ID, initialStep: 3 }));
     const user = userEvent.setup();
-    await user.click(within(await screen.findByRole('region', { name: 'Create storyboard' })).getByRole('button', { name: 'Create storyboard' }));
+    const button = await screen.findByRole<HTMLButtonElement>('button', { name: /^Create key frames for/ });
+    await waitFor(() => expect(button.disabled).toBe(false));
+    await user.click(button);
     expect(await screen.findByText('Version 2 of 2', undefined, { timeout: 5_000 })).toBeTruthy();
     await screen.findByRole('tab', { name: 'Notes' }, { timeout: 5_000 });
     expect(screen.queryByRole('tab', { name: 'Update' })).toBeNull();

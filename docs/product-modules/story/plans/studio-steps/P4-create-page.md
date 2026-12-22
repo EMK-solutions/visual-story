@@ -124,7 +124,7 @@ The stepper's line for step 1 uses `lookNames` too. Own instructions are marked 
 - Commit: `feat(story): the scenes on the create page (SS P4.1)`
 - Parallel: no
 
-### [ ] P4.2 One action, look, other options, progress
+### [x] P4.2 One action, look, other options, progress
 
 - Files:
   - `lib/storyboard-estimate.ts` (change): `estimateWords` for `estimateLines`

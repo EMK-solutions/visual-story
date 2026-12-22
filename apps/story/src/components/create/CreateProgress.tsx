@@ -3,7 +3,7 @@
 import type { StoryboardNote } from '@/lib/storyboard-doc';
 import { attemptLines, sceneLabel, type CreateOutcome } from './create-outcome';
 import { RunNow } from './RunNow';
-import { RunSteps, STEP_ROW } from './RunSteps';
+import { RunSteps } from './RunSteps';
 import { SAVING_VIEW, isAnswering, runView } from './run-view';
 import type { CreateRunState } from './use-create-run';
 import { useElapsed } from './use-elapsed';
@@ -17,6 +17,9 @@ export interface CreateProgressProps {
   notes?: readonly StoryboardNote[];
 }
 
+/** The columns of `STEP_ROW`; the last one grows with the estimate beside the clock, so it stays inside a narrow panel. */
+const NOW_ROW = 'grid grid-cols-[0.75rem_1fr_minmax(2.5rem,auto)] items-center gap-x-2';
+
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
 /** Saving and asking, one part for both: the live region stays the same element while its words change. */
@@ -27,7 +30,7 @@ function Running({ state, estimateSeconds }: { state: Extract<CreateRunState, { 
   return (
     <div className="max-w-md space-y-0.5">
       <RunSteps view={view}>
-        <p className={STEP_ROW}>
+        <p className={NOW_ROW}>
           <RunNow words={view.now.words} seconds={asking && view.now.seconds} estimateSeconds={asking && isAnswering(asking) ? estimateSeconds : null} />
         </p>
       </RunSteps>
