@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent } from 'react';
 import { importScenes } from './import-scenes';
+import { PAGE_BUTTON } from './page-field';
 import type { ScenesUpdate } from './scene-list';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 
@@ -18,14 +19,15 @@ const readFile = (file: File): Promise<string> =>
 export interface ScriptImportProps {
   scenes: StoryboardScene[];
   update: ScenesUpdate;
-  /** Said under the toolbar after an import. */
-  onNotices: (notices: string[]) => void;
+  /** After the script was read in, with what to say about it. */
+  onImported: (notices: string[]) => void;
 }
 
-const BUTTON = 'rounded-md border border-slate-300 px-3 py-1 text-sm';
+/** Shown in the empty box. */
+const FORMAT = '# Title of a scene\n> what the picture shows\nThe words to say.';
 
-export function ScriptImport({ scenes, update, onNotices }: ScriptImportProps) {
-  const [isOpen, setIsOpen] = useState(false);
+/** Reads a whole script, pasted or from a file, into scenes. */
+export function ScriptImport({ scenes, update, onImported }: ScriptImportProps) {
   const [text, setText] = useState('');
   const [problems, setProblems] = useState<string[]>([]);
 
@@ -35,10 +37,9 @@ export function ScriptImport({ scenes, update, onNotices }: ScriptImportProps) {
     if (answer.kind === 'cancelled') return;
     if (answer.kind === 'refused') return setProblems(answer.problems);
     update(() => answer.scenes);
-    onNotices(answer.notices);
     setProblems([]);
     setText('');
-    setIsOpen(false);
+    onImported(answer.notices);
   };
 
   const open = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -55,30 +56,23 @@ export function ScriptImport({ scenes, update, onNotices }: ScriptImportProps) {
   };
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen((value) => !value)} className={BUTTON}>
-        Paste a whole script
-      </button>
-      {isOpen ? (
-        <div className="flex flex-col gap-2 self-stretch rounded-md border border-slate-200 p-3">
-          <textarea aria-label="Script text" rows={8} value={text} onChange={(event) => setText(event.target.value)} className="w-full rounded-md border border-slate-300 px-2 py-1 font-mono text-xs" />
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="text-xs text-slate-600">
-              Open a file
-              <input type="file" accept=".md,.txt,text/markdown,text/plain" onChange={open} className="ml-2 text-xs" />
-            </label>
-            <button type="button" onClick={read} className={BUTTON}>
-              Read into scenes
-            </button>
-          </div>
-          {problems.length > 0 ? (
-            <ul role="alert" className="list-disc pl-5 text-xs text-red-700">
-              {problems.map((problem) => (
-                <li key={problem}>{problem}</li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+    <div className="flex flex-col gap-2">
+      <textarea aria-label="Script text" rows={8} placeholder={FORMAT} value={text} onChange={(event) => setText(event.target.value)} className="w-full rounded-md border border-slate-400 bg-white px-3 py-2 font-mono text-[13px] placeholder:text-slate-500" />
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={read} className={PAGE_BUTTON}>
+          Read into scenes
+        </button>
+        <label className="text-sm text-slate-700">
+          Open a file
+          <input type="file" accept=".md,.txt,text/markdown,text/plain" onChange={open} className="ml-2 text-sm" />
+        </label>
+      </div>
+      {problems.length > 0 ? (
+        <ul role="alert" className="list-disc pl-5 text-sm text-red-700">
+          {problems.map((problem) => (
+            <li key={problem}>{problem}</li>
+          ))}
+        </ul>
       ) : null}
     </div>
   );

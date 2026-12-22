@@ -114,10 +114,9 @@ The page opens on the list of storyboards (newest first) with *New storyboard*. 
 
 ### Pages to come (SS)
 
-Not built yet, except the top row and Brief. The product owner chose option B, revised (2026-12-22): the [studio steps plan](./plans/studio-steps/master-plan.md), with its [mockups](./plans/studio-steps/mockups/). The sections after this one describe the pages as they are today.
+Not built yet, except the top row, Brief and Script. The product owner chose option B, revised (2026-12-22): the [studio steps plan](./plans/studio-steps/master-plan.md), with its [mockups](./plans/studio-steps/mockups/). The sections after this one describe the pages as they are today.
 
 - **Brief** gets two sample pictures in Colours and one per style: real stills drawn by the player in the chosen colours and font.
-- **Script** has the scenes in a list on the left and one scene on the page, "What is said" beside "What the picture shows". Duplicate, delete and move are in the scene's menu; import, copy and examples are behind *Import or copy the script*.
 - **Create** has the scenes in the middle, each with its state, to tick; one action with time and cost on the right; the animated draft under *Other options*. A run makes the ticked scenes new and keeps the other key frames, with their notes and approvals.
 - **Review** marks scenes without key frames and scenes with a changed script, and leads to Create with those scenes ticked. *Apply new look* gives new colours or a new font to a storyboard without a model call.
 
@@ -162,24 +161,31 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 ### Step 2 · Script
 
 ```
-┌ 2 Script ──────────────────────────────────── 3 scenes · 214 words · ~1:26 ┐
-│ ┌ Scene 1 ─────────────────────────────────────────── ⋮ duplicate, delete ┐ │
-│ │ Title          [October: planned against done                       ]  │ │
-│ │ What it shows  [A board with three columns: Planned, In progress, Done] │ │
-│ │ Speech         [Here is our team's board for the November planning.  ] │ │
-│ │                [In October we planned eight items. …                 ] │ │
-│ │ 96 words · ~38 s · 7 segments                                          │ │
-│ └────────────────────────────────────────────────────────────────────────┘ │
-│ ┌ Scene 2 … ┐                                                              │
-│ [+ Add scene]   Paste a whole script · Copy as text · Start from an example │
-└────────────────────────────────────────────────────────────────────────────┘
+┌ ←  Monthly review   1 Brief [2 Script] 3 Create 4 Review   Saved      [Next: Create] ┐
+│ Scenes          «  ┌──────────────────────────────────────────────────────────────┐ │
+│ ┌────────────────┐ │ October: planned against done                      38 s   ⋯  │ │
+│ │ 1 October: …   │ │ What is said                What the picture shows           │ │
+│ │ 38 s           │ │                              optional, never spoken          │ │
+│ └────────────────┘ │ ──────────────────────────  ──────────────────────────────── │ │
+│ ┌────────────────┐ │ Here is our team's board    A board with three columns:      │ │
+│ │ 2 November: …  │ │ for the November planning.  Planned, In progress, Done.      │ │
+│ │ No words yet   │ │ In October we planned …                                      │ │
+│ └────────────────┘ │                                                              │ │
+│ [   Add scene    ] │                                                              │ │
+│ Import or copy     │                                                              │ │
+│ the script         │                                                              │ │
+│ 2 scenes · 96      │ ▸ 96 words · 7 segments                                      │ │
+│ words · about 38 s └──────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Scene cards: title, *What it shows* (optional, never spoken), *Speech*. Add, duplicate, delete, and move up or down (buttons, or Alt+↑ / Alt+↓ in a card). Typing stops at the limits: 40 scenes; title 200, what it shows 3000, speech 20 000 characters. A counter shows when a field is near its limit. Words are never cut silently: a paste longer than the room left is cut at the limit, and a note says how many characters were left out.
-- Each card shows its words, about how long it takes (150 words a minute) and its speech segments as the engine cuts them.
-- *Paste a whole script* reads the script format of today (`# title`, `> what it shows`, then the words) into cards; *Copy as text* writes it back. A saved `*.narration.md` opens the same way (*Open a file*). A pasted or opened script, or an example, that breaks a limit is refused with the reason: nothing is cut, except a title that is too long, which is shortened with a notice.
+- **The scene list**: number, title and time of every scene (150 words a minute), or *No words yet*; *Check the words* when a line of the speech starts with `#` or `>` and would be read as a scene line. A click opens a scene. « collapses the list to numbers. The open scene and the collapsed list stay through a change of step; a reload opens the first scene. Under the list: *Add scene*, *Import or copy the script*, the totals, and above 360 words a note that a generated voice takes at most that much.
+- **The open scene**: its title, and "What is said" beside "What the picture shows" (optional, never spoken). In a window of at least 1024 × 600 each text scrolls in its own field, so the description stays beside a long speech; under 900 px the two stand one under the other. "96 words · 7 segments" opens the speech segments as the engine cuts them. What is wrong with a line stands under "What is said".
+- **The menu ⋯** moves the scene up or down (it stays open for the next press), duplicates it or deletes it (asks first when it has words). Alt+↑ / Alt+↓ move the scene too, in its texts and in the list. After an add, a duplicate, a delete or an import the focus is on the title of the scene that is open then.
+- Typing stops at the limits: 40 scenes; title 200, what the picture shows 3000, speech 20 000 characters. A counter shows when a field is near its limit. Words are never cut silently: a paste longer than the room left is cut at the limit, and a note says how many characters were left out.
+- **Import or copy the script** takes the place of the scene until *Done*, or until a scene is chosen. *Paste or open a script* reads the script format of today (`# title`, `> what the picture shows`, then the words) into scenes, pasted or from a file such as a saved `*.narration.md`; it asks before it replaces scenes. *Copy as text* writes the script back. A script or an example that breaks a limit is refused with the reason: nothing is cut, except a title that is too long, which is shortened with a notice above the scene (*Hide*).
 - *Start from an example* fills the step from a story of the business set. Only *Monthly review and planning board* comes with scenes; the others open as one scene. An untitled storyboard takes the example's title as its name.
-- Above 360 words a note says that a generated voice takes at most that much.
+- **An empty storyboard** shows the three ways to start at once: *Write the first scene*, a script, an example.
 
 ### Step 3 · Create
 
@@ -250,11 +256,11 @@ Notes and approvals (the page's controls: [sections 4 and 5 of the review page](
 
 | ID | Criterion | Check |
 |---|---|---|
-| AC-SB-002-1 | Scenes can be added, duplicated, deleted and reordered | auto |
-| AC-SB-002-2 | A script in today's format (`# title`, `> what it shows`, words) reads into scenes and writes back to the same text | auto |
-| AC-SB-002-3 | Each scene shows its words, its length and its speech segments as the engine cuts them | auto |
-| AC-SB-002-4 | Leaving and coming back keeps everything, without a *Save* | auto |
-| AC-SB-002-5 | A scene shows its words and its description side by side | eye; not built yet (SS P3) |
+| AC-SB-002-1 | Scenes can be added, duplicated, deleted and reordered | auto: `scenes-step.test.ts`, `scene-list.test.ts` |
+| AC-SB-002-2 | A script in today's format (`# title`, `> what it shows`, words) reads into scenes and writes back to the same text | auto: `storyboard-scenes.test.ts`, `script-import.test.ts`, `copy-script.test.ts` |
+| AC-SB-002-3 | Each scene shows its words, its length and its speech segments as the engine cuts them | auto: `scenes-step.test.ts` (*shows words, time, segments and totals*), `storyboard-scenes.test.ts` |
+| AC-SB-002-4 | Leaving and coming back keeps everything, without a *Save* | auto: `use-storyboard.test.ts`, `autosave.test.ts` |
+| AC-SB-002-5 | A scene shows its words and its description side by side | eye; both on the page at once: `scenes-step.test.ts` |
 
 ### US-SB-003: Get a storyboard of key frames — `InProgress`
 
@@ -308,7 +314,7 @@ AC-SB-005-5 to 7 came with the [partial updates plan](./plans/storyboard-updates
 |----|-------------|----------|--------|
 | FR-SB-001 | Style, pace, colour and font presets; editable style and pace text | Must | `Done` |
 | FR-SB-002 | A storyboard document with settings, scenes, versions and notes, kept as files through an API | Must | `Done` |
-| FR-SB-003 | Scene cards with import and export of the script format | Must | `Done` |
+| FR-SB-003 | A scene list and the page of one scene, with import and export of the script format | Must | `Done` |
 | FR-SB-004 | The key-frames answer: key visuals, key frames, hints; checks; assembly with rough motion | Must | `Done` |
 | FR-SB-005 | The storyboard in step 4: frames, building blocks, rough play | Must | `Done` |
 | FR-SB-006 | Notes, approvals, update with fixed input, versions, compare, restore | Must | `Done` |
@@ -323,7 +329,7 @@ Filled in as the phases land.
 | Route / URL | `apps/story/src/app/create/`, `apps/story/src/components/create/` → `http://localhost:3001/create` |
 | Settings, presets | `packages/story-core/src/theme-presets.ts`, `apps/story/src/lib/guide-presets.ts`, `apps/story/src/lib/server/guide-theme.ts`, `apps/story/mixed/l0/parts/` (the style files `business`, `explainer`, `editorial`, `data-story`), `apps/story/src/lib/server/mixed-guide.ts` (P1) |
 | Storyboard document | `apps/story/src/lib/storyboard-doc.ts`, `storyboard-scenes.ts` (the scene list as script text and back), `lib/server/storyboards.ts`, `app/api/storyboards/`, `app/api/storyboard-presets/` (P1) |
-| Page parts | `apps/story/src/components/create/` (`StoryboardStudio`, `StudioEditor`, `BriefStep`, `ScenesStep`, `SceneCard`, `ScriptImport`, `CopyScript`, `ExamplePicker`; `autosave.ts`, `use-storyboard.ts`, `studio-api.ts`; tests in `__tests__/`) (P2) |
+| Page parts | `apps/story/src/components/create/` (`StoryboardStudio`, `StudioEditor`, `BriefStep`, `ScenesStep`, `SceneList`, `SceneListItem`, `SceneTotals`, `ScenePage`, `ScenePageMenu`, `SceneColumn`, `WordsToCheck`, `ScriptTools`, `ToolSection`, `ScriptImport`, `CopyScript`, `ExamplePicker`, `ImportNotices`; `scene-list.ts`, `use-script-place.ts` (which scene is open), `use-scene-actions.ts` (add, duplicate, delete, move, the focus after them), `page-field.ts`; `autosave.ts`, `use-storyboard.ts`, `studio-api.ts`; tests in `__tests__/`) (P2, SS P3) |
 | Examples | `apps/story/src/lib/storyboard-examples.ts`, `lib/server/storyboard-examples.ts`, `app/api/storyboard-examples/` (P2) |
 | Key-frames mode | `packages/story-core/src/key-frames/` (`types.ts` vocabulary and schemas, `read.ts` the reader, `checks.ts` the frame checks, `assemble.ts` `assembleKeyFrames`, `sheet.ts` the sheet, `blocks.ts` the building blocks (TT P4), `rough.ts` rough play), `packages/story-core/src/fixtures/key-frames.ts` (`parcel`, `shops`), the fault scope in `free/faults.ts`; the guide `apps/story/mixed/v3/key-frames.md` (an overlay of `mixed/v3/core.md`), `apps/story/src/lib/server/guide-overlay.ts`, `key-frames-guide.ts`, `key-frames-story.ts` (the answer check), `agent-rounds.ts` (up to three answers in one chat), `storyboard-run.ts`, `apps/story/src/app/api/storyboard-agent/` (modes `key-frames`, `animated` and `update`) (P3, `update` P5) |
 | Runner | `pnpm --filter @visual-flow/story mixed-run <fa id> --format v3 --mode key-frames` (also `--prompt <dir>`, `--answers <dir> --model <id>`, `--set`): a storyboard of a frame-area story through `/api/storyboard-agent`; run file `test-runs/v3/<id>-<pace>-<model>[-agent]-key-frames-<time>.json` with the sheet (`apps/story/scripts/v3-run.ts`, `lib/server/v3-run.ts`) (P3) |

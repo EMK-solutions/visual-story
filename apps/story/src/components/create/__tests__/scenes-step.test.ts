@@ -6,8 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { ScenesStep } from '../ScenesStep';
 import { useScriptPlace } from '../use-script-place';
+import { fakeApi, jsonResponse } from './fake-api';
 
 const scene = (id: string, title: string, speech = ''): StoryboardScene => ({ id, title, shows: '', speech });
+const EXAMPLE = { id: 'board', title: 'Planning board', hasScenes: true };
 let latest: StoryboardScene[] = [];
 function Harness({ initial }: { initial: StoryboardScene[] }) {
   const [scenes, setScenes] = useState(initial);
@@ -23,6 +25,10 @@ function Harness({ initial }: { initial: StoryboardScene[] }) {
 }
 const show = (initial: StoryboardScene[] = []) => {
   latest = initial;
+  fakeApi({
+    'GET /api/storyboard-examples': () => jsonResponse({ examples: [EXAMPLE] }),
+    'GET /api/storyboard-examples/board': () => jsonResponse({ example: { ...EXAMPLE, text: '# First\nWords.\n\n# Second\nMore.' } }),
+  });
   return render(createElement(Harness, { initial }));
 };
 const card = (n: number) => screen.getByRole('region', { name: `Scene ${n}` });
@@ -44,14 +50,14 @@ const press = async (user: ReturnType<typeof userEvent.setup>, name: string) => 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('step 2, the open scene', () => {
-  it('shows the empty state and adds a scene with focus on its title', async () => {
+  it('writes the first scene with the focus on its title', async () => {
     const user = userEvent.setup();
     show();
-    expect(screen.getByText(/No scenes yet\./)).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'Add scene' }));
+    await user.click(screen.getByRole('button', { name: 'Write the first scene' }));
     expect(title(1).placeholder).toBe('Scene 1');
     expect(document.activeElement).toBe(title(1));
   });
@@ -131,7 +137,7 @@ describe('step 2, the open scene', () => {
     await press(user, 'Delete');
     expect(confirm).not.toHaveBeenCalled();
     expect(latest).toHaveLength(0);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add scene' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Write the first scene' }));
   });
 
   it('stops adding at 40 scenes', async () => {
@@ -281,6 +287,105 @@ describe('step 2, the scene list', () => {
   it('counts the words of all scenes for the voice note', () => {
     show([scene('scene-a', 'One', words(200)), scene('scene-b', 'Two', words(161))]);
     expect(screen.getByText(/361 words: a generated voice takes at most 360/)).toBeTruthy();
+  });
+});
+
+describe('step 2, import and copy', () => {
+  const link = () => screen.getByRole('button', { name: 'Import or copy the script' });
+  const readIn = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
+    await user.click(screen.getByLabelText('Script text'));
+    await user.paste(text);
+    await user.click(screen.getByRole('button', { name: 'Read into scenes' }));
+  };
+
+  it('offers the three ways to start for an empty storyboard, and takes no focus', async () => {
+    show();
+    expect(screen.getByRole('heading', { name: 'Start the script' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Write the first scene' })).toBeTruthy();
+    expect(screen.getByLabelText('Script text')).toBeTruthy();
+    expect(await screen.findByRole('combobox', { name: 'Example' })).toBeTruthy();
+    for (const name of ['Done', 'Copy as text', 'Import or copy the script']) expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Scenes' })).toBeNull();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('opens from the link with the focus on its heading, and Done goes back', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One'), scene('scene-b', 'Two')]);
+    await open(user, 2);
+    await user.click(link());
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Import or copy the script' }));
+    expect(link().getAttribute('aria-expanded')).toBe('true');
+    expect(items().some((item) => item.hasAttribute('aria-current'))).toBe(false);
+    expect(screen.queryByLabelText('Title')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Copy as text' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Write the first scene' })).toBeNull();
+    await user.keyboard('{Escape}');
+    expect(link().getAttribute('aria-expanded')).toBe('true');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(title(2).value).toBe('Two');
+    expect(document.activeElement).toBe(link());
+  });
+
+  it('puts the focus on the title after Done when the list is collapsed', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One')]);
+    await user.click(link());
+    await user.click(screen.getByRole('button', { name: 'Hide the scene list' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(document.activeElement).toBe(title(1));
+  });
+
+  it('closes when a scene is chosen or added', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One'), scene('scene-b', 'Two')]);
+    await user.click(link());
+    await open(user, 2);
+    expect(title(2).value).toBe('Two');
+    await user.click(link());
+    await user.click(screen.getByRole('button', { name: 'Add scene' }));
+    expect(document.activeElement).toBe(title(3));
+  });
+
+  it('opens the first scene after an import, with a notice until Hide', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    show([scene('scene-a', 'One'), scene('scene-b', 'Two')]);
+    await open(user, 2);
+    await user.click(link());
+    await readIn(user, `# ${'t'.repeat(250)}\nWords.\n\n# New two\nMore.`);
+    expect(isOpen(1)).toBe(true);
+    expect(latest.map((item) => item.id)).toEqual(['scene-a', 'scene-b']);
+    expect(document.activeElement).toBe(title(1));
+    const notice = 'The title of scene 1 was shortened to 200 characters.';
+    expect(screen.getByText(notice)).toBeTruthy();
+    await open(user, 2);
+    expect(screen.getByText(notice)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Hide' }));
+    expect(screen.queryByText(notice)).toBeNull();
+    expect(document.activeElement).toBe(title(2));
+  });
+
+  it('drops the notice of the import before', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    show();
+    await readIn(user, `# ${'t'.repeat(250)}\nWords.`);
+    expect(screen.getByRole('button', { name: 'Hide' })).toBeTruthy();
+    await user.click(link());
+    await readIn(user, '# Short\nWords.');
+    expect(title(1).value).toBe('Short');
+    expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull();
+  });
+
+  it('starts an empty storyboard from an example', async () => {
+    const user = userEvent.setup();
+    show();
+    await screen.findByRole('combobox', { name: 'Example' });
+    await user.click(screen.getByRole('button', { name: 'Use this example' }));
+    await waitFor(() => expect(items()).toHaveLength(2));
+    expect(title(1).value).toBe('First');
+    expect(document.activeElement).toBe(title(1));
   });
 });
 

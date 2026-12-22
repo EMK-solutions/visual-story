@@ -16,7 +16,7 @@ function Harness({ initial }: { initial: StoryboardScene[] }) {
   return createElement(ScriptImport, {
     scenes,
     update: (change: (current: StoryboardScene[]) => StoryboardScene[]) => setScenes((current) => (latest = change(current))),
-    onNotices: (next: string[]) => (notices = next),
+    onImported: (next: string[]) => (notices = next),
   });
 }
 const show = async (initial: StoryboardScene[] = []) => {
@@ -24,7 +24,6 @@ const show = async (initial: StoryboardScene[] = []) => {
   notices = [];
   const user = userEvent.setup();
   render(createElement(Harness, { initial }));
-  await user.click(screen.getByRole('button', { name: 'Paste a whole script' }));
   return user;
 };
 const box = () => screen.getByLabelText<HTMLTextAreaElement>('Script text');
@@ -41,7 +40,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Paste a whole script', () => {
+describe('Paste or open a script', () => {
+  it('shows the format in the empty box', async () => {
+    await show();
+    expect(box().placeholder.split('\n')).toEqual(['# Title of a scene', '> what the picture shows', 'The words to say.']);
+  });
+
   it('reads scene lines into scenes with titles and what they show', async () => {
     const user = await show();
     await paste(user, BOARD);
@@ -102,6 +106,23 @@ describe('Paste a whole script', () => {
     const input = document.querySelector<HTMLInputElement>('input[type="file"]');
     await user.upload(input as HTMLInputElement, new File(['# One\r\nHello.'], 'script.md', { type: 'text/markdown' }));
     await waitFor(() => expect(box().value).toBe('# One\nHello.'));
+    expect(latest).toEqual([]);
+  });
+
+  it('says so when a file cannot be read', async () => {
+    const user = await show();
+    vi.spyOn(FileReader.prototype, 'readAsText').mockImplementation(function (this: FileReader) {
+      this.onerror?.(new ProgressEvent('error') as ProgressEvent<FileReader>);
+    });
+    await user.upload(document.querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement, new File(['x'], 'script.md', { type: 'text/markdown' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('This file could not be read.');
+  });
+
+  it('refuses a speech that is too long, and imports nothing', async () => {
+    const user = await show();
+    await paste(user, `# One\n${'a'.repeat(20_001)}`);
+    await read(user);
+    expect(screen.getByRole('alert').textContent).toContain('20001 characters of speech');
     expect(latest).toEqual([]);
   });
 

@@ -31,7 +31,7 @@ function Harness({ initial, name }: { initial: StoryboardScene[]; name: string }
     name,
     rename: (next: string) => renamed.push(next),
     update: (change: (current: StoryboardScene[]) => StoryboardScene[]) => setScenes((current) => (latest = change(current))),
-    onNotices: () => undefined,
+    onImported: () => undefined,
   });
 }
 const open = async (name = 'Untitled storyboard', initial: StoryboardScene[] = []) => {
@@ -39,7 +39,6 @@ const open = async (name = 'Untitled storyboard', initial: StoryboardScene[] = [
   renamed = [];
   const user = userEvent.setup();
   render(createElement(Harness, { initial, name }));
-  await user.click(screen.getByRole('button', { name: 'Start from an example' }));
   await screen.findByRole('combobox', { name: 'Example' });
   return user;
 };
@@ -95,9 +94,32 @@ describe('Start from an example', () => {
 
   it('shows the error of a failing route', async () => {
     fakeApi({ 'GET /api/storyboard-examples': () => jsonResponse({ error: 'The examples could not be read.' }, 500) });
-    const user = userEvent.setup();
     render(createElement(Harness, { initial: [], name: 'Q3' }));
-    await user.click(screen.getByRole('button', { name: 'Start from an example' }));
     expect((await screen.findByRole('alert')).textContent).toContain('The examples could not be read.');
+  });
+
+  it('loads the examples again after a failure', async () => {
+    let asked = 0;
+    fakeApi({ 'GET /api/storyboard-examples': () => (++asked === 1 ? jsonResponse({ error: 'The examples could not be read.' }, 500) : jsonResponse({ examples })) });
+    render(createElement(Harness, { initial: [], name: 'Q3' }));
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('combobox', { name: 'Example' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it('replaces nothing when the page closed before the example came', async () => {
+    let send: (response: Response) => void = () => undefined;
+    fakeApi({
+      'GET /api/storyboard-examples': () => jsonResponse({ examples }),
+      'GET /api/storyboard-examples/monthly-planning-board': () => new Promise<Response>((resolve) => (send = resolve)),
+    });
+    const user = await open();
+    await use(user);
+    cleanup();
+    send(jsonResponse({ example: { ...examples[0], text: BOARD } }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(latest).toEqual([]);
+    expect(renamed).toEqual([]);
   });
 });

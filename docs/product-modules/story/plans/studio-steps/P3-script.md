@@ -1,6 +1,6 @@
 # P3 — Script
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -26,31 +26,31 @@ Paths: `create/` is `apps/story/src/components/create/`, `tests/` is `create/__t
 
 ## What step 2 does today, and where it goes
 
-| # | Today | After P3 |
-|---|---|---|
-| 1 | *Add scene*, focus on its title | *Add scene* under the list; the new scene opens, focus on its title |
-| 2 | *Duplicate*: copy right after, title "… (copy)", focus on it | Scene menu `⋯`; the copy opens |
-| 3 | *Delete*: asks when there are words; focus on the next scene, else the one before | Scene menu; the next scene opens, else the one before; after the last one the empty page |
-| 4 | *Up*, *Down*, off at the ends | *Move up*, *Move down* in the scene menu, which stays open for the next press |
-| 5 | Alt+↑ / Alt+↓ in a card; the focus stays | The same in the scene's page **and** on a scene of the list |
-| 6 | "Scene 2 moved to position 1." read out, also twice in a row | The same, for screen readers |
-| 7 | 40 scenes at most, with a sentence; *Add* and *Duplicate* off | The same, sentence under *Add scene* |
-| 8 | Number and title; placeholder "Scene n" | Number and title in the list; the title is the large field on top of the page |
-| 9 | Limits of the three fields, counter near the limit | The same (`LimitedField`) |
-| 10 | A paste that does not fit is cut, with a note | The same (`LimitedField`) |
-| 11 | "Never spoken." | In the column's head: "optional, never spoken" |
-| 12 | Words, time and number of segments of a scene | Time in the list and beside the title; words and segments in one line under "What is said" |
-| 13 | *Show the segments* | That line opens them |
-| 14 | Totals of the story | Last line of the list |
-| 15 | Note above 360 words (generated voice) | Under the totals |
-| 16 | *Check the words*: speech lines read as scene lines | On the page of that scene; the list marks the scene, also when it is collapsed |
-| 17 | *Check the words*: "The scene … has no words to speak" | *No words yet* in the list and beside the title. The full sentence is on Create, where it matters |
-| 18 | "No scenes yet. …" | The empty page offers all three ways to start |
-| 19 | *Paste a whole script*, *Open a file*, refusals (blank, too long, too many scenes, file too large or unreadable), question before replacing, ids kept by position | *Import or copy the script* under the list |
-| 20 | Notices after an import (shortened title) | Above the scene, with *Hide* |
-| 21 | *Start from an example*; an untitled storyboard takes its title | *Import or copy the script*, and the empty page |
-| 22 | *Copy as text*, with a box to copy from when the browser refuses | *Import or copy the script* |
-| 23 | Saved without a button | Unchanged (workspace) |
+| # | Today | After P3 | Test |
+|---|---|---|---|
+| 1 | *Add scene*, focus on its title | *Add scene* under the list; the new scene opens, focus on its title | scenes-step: *opens an added scene* |
+| 2 | *Duplicate*: copy right after, title "… (copy)", focus on it | Scene menu `⋯`; the copy opens | scenes-step: *duplicates, and moves with buttons and the live line* |
+| 3 | *Delete*: asks when there are words; focus on the next scene, else the one before | Scene menu; the next scene opens, else the one before; after the last one the empty page | scenes-step: *asks before deleting a scene with words …*, *opens the next scene after a delete …*, *deletes an empty scene without asking* |
+| 4 | *Up*, *Down*, off at the ends | *Move up*, *Move down* in the scene menu, which stays open for the next press | scenes-step: *moves two places with the menu open …*, *duplicates, and moves …* |
+| 5 | Alt+↑ / Alt+↓ in a card; the focus stays | The same in the scene's page **and** on a scene of the list | scenes-step: *moves with Alt+ArrowDown and keeps focus in the speech box*, *moves a scene with Alt+ArrowDown in the list …* |
+| 6 | "Scene 2 moved to position 1." read out, also twice in a row | The same, for screen readers | scenes-step: *duplicates, and moves … the live line*, *says a move again when the same one is made twice in a row* |
+| 7 | 40 scenes at most, with a sentence; *Add* and *Duplicate* off | The same, sentence under *Add scene* | scenes-step: *stops adding at 40 scenes* |
+| 8 | Number and title; placeholder "Scene n" | Number and title in the list; the title is the large field on top of the page | scenes-step: *writes the first scene …* (placeholder), *shows one scene at a time …*, *opens an added scene* |
+| 9 | Limits of the three fields, counter near the limit | The same (`LimitedField`) | scenes-step: *limits the three fields*, *shows a counter only near the limit* |
+| 10 | A paste that does not fit is cut, with a note | The same (`LimitedField`) | scenes-step: *cuts a speech at the limit …*; limited-field |
+| 11 | "Never spoken." | In the column's head: "optional, never spoken" | scenes-step: *shows the words and the description of the open scene at once* |
+| 12 | Words, time and number of segments of a scene | Time in the list and beside the title; words and segments in one line under "What is said" | scenes-step: *shows words, time, segments and totals* |
+| 13 | *Show the segments* | That line opens them | scenes-step: *shows words, time, segments and totals* |
+| 14 | Totals of the story | Last line of the list | scenes-step: *shows words, time, segments and totals* |
+| 15 | Note above 360 words (generated voice) | Under the totals | scenes-step: *shows the voice note above 360 words only*, *counts the words of all scenes …* |
+| 16 | *Check the words*: speech lines read as scene lines | On the page of that scene; the list marks the scene, also when it is collapsed | scenes-step: *lists speech lines …*, *marks a scene with words to check …* |
+| 17 | *Check the words*: "The scene … has no words to speak" | *No words yet* in the list and beside the title. The full sentence is on Create, where it matters | scenes-step: *says No words yet for a scene without words*, *says No words yet beside the title …* |
+| 18 | "No scenes yet. …" | The empty page offers all three ways to start | scenes-step: *offers the three ways to start …* |
+| 19 | *Paste a whole script*, *Open a file*, refusals (blank, too long, too many scenes, file too large or unreadable), question before replacing, ids kept by position | *Import or copy the script* under the list | script-import (all); scenes-step: *opens from the link …*, *opens the first scene after an import …* |
+| 20 | Notices after an import (shortened title) | Above the scene, with *Hide* | scenes-step: *opens the first scene after an import, with a notice until Hide*, *drops the notice of the import before* |
+| 21 | *Start from an example*; an untitled storyboard takes its title | *Import or copy the script*, and the empty page | example-picker (all); scenes-step: *starts an empty storyboard from an example* |
+| 22 | *Copy as text*, with a box to copy from when the browser refuses | *Import or copy the script* | copy-script (all); scenes-step: *opens from the link …* |
+| 23 | Saved without a button | Unchanged (workspace) | autosave, use-storyboard (unchanged) |
 
 ## Design
 
@@ -192,7 +192,7 @@ The list is a list of buttons: Tab, Enter, Space. No other keys. *Esc* closes th
 - Commit: `feat(story): words and description of a scene side by side (SS P3.2)`
 - Parallel: no
 
-### [ ] P3.3 Import, copy, examples and the empty storyboard
+### [x] P3.3 Import, copy, examples and the empty storyboard
 
 - Files:
   - `create/ScriptTools.tsx` (create): a page in the place of the scene:

@@ -17,6 +17,8 @@ export interface SceneActions {
   move(index: number, delta: -1 | 1): void;
   /** After an import: opens the first scene, focus on its title. */
   openFirst(): void;
+  /** The focus on the title of the open scene. */
+  focusTitle(): void;
 }
 
 /** What gets the focus after the next render: the title of the open scene (without scenes, the way to the first one), or the element that had it. */
@@ -89,5 +91,6 @@ export function useSceneActions(scenes: StoryboardScene[], update: ScenesUpdate,
       setAnnouncement((previous) => (previous === text ? `${text}\u00a0` : text));
     },
     openFirst: () => open(null),
+    focusTitle: () => focusAfterRender({ kind: 'open-scene' }),
   };
 }

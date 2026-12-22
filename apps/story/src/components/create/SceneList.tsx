@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneProblems, sceneStats } from '@/lib/storyboard-scenes';
+import { PAGE_BUTTON } from './page-field';
 import { canAddScene, formatDuration } from './scene-list';
 import { SceneListItem } from './SceneListItem';
 import { SceneTotals } from './SceneTotals';
@@ -21,7 +22,6 @@ export interface SceneListProps {
 }
 
 const FLIP = 'min-h-[34px] min-w-[34px] rounded-md text-slate-700 hover:bg-white';
-const ADD = 'min-h-[34px] rounded-md border border-slate-400 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-40';
 /** `relative` keeps hidden elements inside the part that scrolls; the padding leaves room for the focus ring. */
 const LIST = 'relative flex gap-2 overflow-y-auto p-1 max-h-64 min-[56.25rem]:max-h-none review-wide:min-h-0';
 
@@ -53,7 +53,7 @@ export function SceneList({ scenes, current, isOpen, onOpen, onSelect, onMove, o
       </ol>
       {isOpen ? (
         <div className="flex shrink-0 flex-col gap-2 px-1 pb-1">
-          <button type="button" data-first-scene disabled={!canAdd} onClick={onAdd} className={ADD}>
+          <button type="button" disabled={!canAdd} onClick={onAdd} className={PAGE_BUTTON}>
             Add scene
           </button>
           {canAdd ? null : <p className="text-xs text-slate-600">{`A storyboard holds at most ${SCENE_LIMITS.scenes} scenes.`}</p>}

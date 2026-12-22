@@ -33,7 +33,7 @@ export function ScenePage({ scene, position, count, canAdd, onChange, onMove, on
     onMove(delta);
   };
   return (
-    <section aria-label={`Scene ${n}`} onKeyDown={onKeyDown} className="flex flex-col gap-3 review-wide:h-full">
+    <section aria-label={`Scene ${n}`} onKeyDown={onKeyDown} className="flex flex-col gap-3 review-wide:min-h-0 review-wide:flex-1">
       <div className="flex shrink-0 items-start gap-3">
         <div className="relative flex min-w-0 flex-1 flex-col">
           <LimitedField kind="input" label="Title" data-field="title" className={`${PAGE_FIELD} -ml-2 min-h-11 w-full text-2xl font-semibold`} limit={SCENE_LIMITS.title} placeholder={`Scene ${n}`} value={scene.title} onChange={(title) => onChange({ title })} />
