@@ -1,7 +1,7 @@
 # Storyboard review, one frame at a time (SR): master plan
 
 Plan folder: `docs/product-modules/story/plans/storyboard-review/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: automatically (user, 2026-12-22): the one pull request merges at the end, after syncing `origin/dev`, `pnpm check` and green CI
 
 ## Context
@@ -110,7 +110,7 @@ Steps:
 
 ### P5 — Clean up and close
 
-- Status: in progress · Phase file: `P5-close.md`
+- Status: done · Phase file: `P5-close.md`
 - Detail: needed · Review: opus (the whole branch against `origin/dev`) · Implementer: sonnet
 - Blocking questions: answered (user, 2026-12-22): no paid run. How the model answers change notes will change in a separate plan (only the changed frames come back), so AC-SR-003-4 stays open here.
 
@@ -153,3 +153,4 @@ none
 - 2026-12-22 P2 done: re-review without blocking findings, nits fixed in be9d1ffc. P3 built: 824b4aa3, 240ad780, aa0243fc, 0bfebf7d, e68d5673; review 2 blocking and 7 nits, fixed in 832bf39f; re-review clean; `pnpm check` and CI pass. Stopped for the product owner's trial.
 - 2026-12-22 P3 done: trial by the product owner without findings. P4 planned; the marks in the band moved from P4.3 to P4.4, lost notes of all kinds are listed in P4.1.
 - 2026-12-22 P4 done: 1d43655a, 0bce5e2b, 1ad70199, d4566fca; review without blocking findings, 1 plan finding (a paid run that cannot be kept; now refused by the server) and 5 nits, fixed in 6c91c79f. P5 planned and started; P5.2 and P5.3 are one commit.
+- 2026-12-22 P5 done: 61c06cf2, 9fc4a6e2; review of the whole branch without blocking findings, nits fixed in 2fa7672c. Pull request 98 ready, merged into `dev` after green CI. Open: AC-SR-003-4 (needs a model run; a separate plan).

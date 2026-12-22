@@ -1,6 +1,6 @@
 # P4 — Approve, update and check
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -384,7 +384,7 @@ Order: P4.1 to P4.4, one after the other. One agent may do P4.1 and P4.2 in a ro
 - Commit: `feat(story): changed frames and the version before (SR P4.4)`
 - Parallel: no
 
-### [ ] P4.5 Preview (the lead, in the browser)
+### [x] P4.5 Preview (the lead, in the browser)
 
 No code. Findings become one fix commit (`fix(story): … (SR P4.5)`).
 
@@ -444,3 +444,4 @@ Reviewed: 1d43655a, 0bce5e2b, 1ad70199, d4566fca. Fixed in `fix(story): findings
 | N4 A kept update sent to "the version menu" for the notes not applied | Sends to the *Update* tab |
 | N5 Five behaviours without a test | Tests for: the moment `BeforePicture` draws, B while playing, no *Update* tab for a new storyboard, the run chip during *Compare*, a block's approved frames reached through a shared icon |
 
+Preview by the lead: scene menu, summary, marks, *Update* tab with and without *Check* and *Hold to see before* in screenshots of the implementers' runs; the *Update* tab, *Blocks* links and *Compare* by hand on the stored warehouse version 4.

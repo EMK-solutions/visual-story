@@ -1,6 +1,6 @@
 # P5 — Clean up and close
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -232,7 +232,7 @@ Two implementer runs: P5.1, then P5.2 with P5.3 in one run and one commit. P5.4 
 - Commit: `docs(story): the review page in the documents, criteria with their tests (SR P5.3)`
 - Parallel: no
 
-### [ ] P5.4 Close (the lead)
+### [x] P5.4 Close (the lead)
 
 1. **Check by eye**, in the worktree's app, without *Start update*: at 1440 × 900 measure `.review-picture` (at least 850 wide), the bottom of the controls and of the note field against the window, on a storyboard and on an update version (*Hold to see before* is there); the same at 1280 × 720. Write the numbers into the row AC-SR-001-1. A link in *Blocks*; *Back* and *Next* in steps 1 to 3; *Compare*; an animated draft
 2. **Review of the whole branch** against `origin/dev`, by `phase-reviewer` (opus). The phases were reviewed one by one, so it looks at what lies between them:
@@ -268,3 +268,11 @@ Two implementer runs: P5.1, then P5.2 with P5.3 in one run and one commit. P5.4 
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+## Review
+
+### Round 1: the whole branch against origin/dev, at 9fc4a6e2
+
+No blocking findings. Nits: approved frames marked *Changed* when the base was laid out by an earlier engine; block notes past the note limits; N and B on a non-Latin keyboard (all fixed in `fix(story): findings of the branch review (SR P5.fix)`); status lines and the measurement of AC-SR-001-1 (done with the close).
+
+Left as it is: the *Play* button of an animated draft lies at or below the edge of the first screen; the spec claims nothing there.
