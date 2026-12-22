@@ -16,6 +16,8 @@ export interface NewLook {
   state: NewLookState;
   /** Saves, then keeps version `versionId` in the look of the settings as a new version. Nothing while one is applied. */
   apply(versionId: string): Promise<void>;
+  /** Takes away that a look was applied; a failure and one under way stay. */
+  forget(): void;
 }
 
 /** The faults the new look has above those of its base; 0 when the base does not say how many it has. */
@@ -62,5 +64,6 @@ export function useNewLook(options: CreateRunOptions): NewLook {
     },
     [ask],
   );
-  return useMemo(() => ({ state, apply }), [state, apply]);
+  const forget = useCallback(() => setState((now) => (now.kind === 'done' ? { kind: 'idle' } : now)), []);
+  return useMemo(() => ({ state, apply, forget }), [state, apply, forget]);
 }
