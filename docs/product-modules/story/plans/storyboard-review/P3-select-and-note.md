@@ -104,7 +104,8 @@ export interface OpenNote {
 - A new note reaches *This frame*; on a scene *This scene*. `on` is `{ frameId, part? }` for a frame or a part, also with nothing selected, and absent for a scene.
 - The draft keeps its id while the text is cleared and typed again: `write('')` removes the note, the next letter adds it again with the same id, origin and reach.
 - `setReach`: *This frame* is the frame of the selection, *This scene* its scene. `on` follows `originFor` (below). A note without `on` changes its selection with its reach (scene, story; on *This frame* it gets `on` and the frame is selected).
-- `open`: the frame is `on.frameId`, else a frame note's `target`, else the frame shown. A part that is not in the frame's tree selects the frame, `on` stays. A frame that is not in the version: nothing happens.
+- `open`: the frame is `on.frameId`, else a frame note's `target`, else the frame shown. A part that is not in the frame's tree selects the frame, `on` stays. A frame that is not in the version: nothing happens; the list has *Delete* in the row of such a note, instead of opening it.
+- A click on the tile of the frame shown selects that frame, so a selected scene or part ends (the lead, 2026-12-22). The tile of another frame only opens it.
 
 ### Approved frames
 
@@ -112,7 +113,7 @@ A frame is approved or has notes of its own, never both. The approval is never t
 
 | Case | What happens |
 |---|---|
-| A new note is started on an approved frame or its part | The frame can be selected as any other. The field is off, with: "Frame 1.2 is approved: an update cannot change it. Take the approval back to write a note on it, or apply the note to the scene or the story: it is then an example for the other frames." and the button *Take approval back* (then asks for the field). *This scene* or *Whole story* turns the field on |
+| A new note is started on an approved frame or its part | The frame can be selected as any other. In place of the field: "✓ Approved. An update cannot change this frame." and the button *Take back approval* (then the field is there, with the cursor in it). Under it "For a note on other frames, choose This scene or Whole story." and *Applies to*, without its line on frames. *This scene* or *Whole story* brings the field. The approval stands once: the block at the bottom of the tab is left out then, and stays for a scene, a story note or a wider reach. After *Approve frame* the focus goes on to *Take back approval*. *N* puts the focus on that button, *Esc* there leaves it like the field (the lead, 2026-12-22) |
 | A scene or story note is moved to an approved frame | *This frame* is disabled, with the line "Frame 1.2 is approved, so the note cannot be on it alone." |
 | Old data with both | The approval can be taken back, the note can be changed and deleted |
 | The frame has own notes | *Approve* is disabled: "Remove the note to approve this frame." or "Remove the 2 notes to approve this frame." Notes with a wider reach do not block it |
@@ -153,7 +154,7 @@ In `StudioWorkspace` both go through `change((edit) => …)` with the pure funct
 | Anywhere but a field or button | Space | Plays, as today. A click by pointer does not focus the part, so Space still plays after it |
 | On a part | Enter, Space | Selects it; when it is selected, its first part inside; without one nothing |
 | On a part | ↑ ↓ | Selects the part before or after on the same level |
-| On a part | N | Puts the cursor into the note field. A part that has the focus but is not selected is selected first, so that the note is on it (the lead, 2026-12-22) |
+| On a part | N | Puts the cursor into the note field, or on *Take back approval* when that stands in its place. A part that has the focus but is not selected is selected first, so that the note is on it (the lead, 2026-12-22) |
 | In a field | Esc | Leaves the field: the focus goes to the selected part, else to the first one |
 | Menu open | Esc | Closes the menu |
 | Else | Esc | One level out; with nothing selected, closes *Enlarge* |
@@ -270,7 +271,7 @@ The *Notes* tab gets one editor instead of the three boxes. Until P3.3 an older 
     export interface NoteEditorProps { view: StoryboardView; scene: SceneView; frame: FrameView; selection: SelectionState; note: OpenNote; review: BoardReview; /** *Esc* in the field. */ onLeave: () => void }
     ```
 
-    `NotePath`; the field (`LimitedField`, `textarea`, 4 rows, `NOTE_TEXT_LIMIT`, placeholder "What should change?", name `noteLabel`, `key={draft.id}`); `AppliesTo`; for a note that exists *Add another note* and *Delete note*. *Esc* in the field, not while an input method composes: `preventDefault`, `onLeave`. Focus on `asksField`: in an effect, cursor at the end, then `fieldReady`. When blocked the field is disabled with its reason: `running` "Notes cannot be changed while the update runs.", `approved` as above with *Take approval back* (`review.setApproved(frameId, false)`), `limit` the text of `review.limit`. While running every button of the editor but the path is disabled
+    `NotePath`; the field (`LimitedField`, `textarea`, 4 rows, `NOTE_TEXT_LIMIT`, placeholder "What should change?", name `noteLabel`, `key={draft.id}`); `AppliesTo`; for a note that exists *Add another note* and *Delete note*. *Esc* in the field, not while an input method composes: `preventDefault`, `onLeave`. Focus on `asksField`: in an effect, cursor at the end, then `fieldReady`. When blocked the field is disabled with its reason: `running` "Notes cannot be changed while the update runs.", `approved` as under *Approved frames* (`ApproveFrame` in place of the field), `limit` the text of `review.limit`. While running every button of the editor but the path is disabled
   - `create/ApproveFrame.tsx` (create): the approval out of `NotesTab`, with the line for several notes; at the bottom of the tab, as in the mock-up
   - `create/NotesTab.tsx`, `create/ReviewPanel.tsx`, `create/OneFrame.tsx`, `create/ReviewBoard.tsx` (change): pass `selection`, `note`, `onLeave`; the three `PlaceNote` boxes go. `onLeave` focuses the layer's Tab stop (`button[tabindex="0"]` in its ref), or takes the focus off the field when there is none. N on a part is `askField`
 - Tests:
@@ -280,7 +281,7 @@ The *Notes* tab gets one editor instead of the three boxes. Until P3.3 an older 
   - `tests/note-draft.test.ts` (create): `notesOn` for each kind of selection, with a scene note written on the part, an old frame, scene and story note, a note of another frame; the drafts; `targetOf`
   - `tests/reach-words.test.ts` (create): ranges (one, two, three in a row, across scenes, a gap); each line; **for every reach and several approvals the frames named are those of `fixedInputOf`** with one note of that reach (parcel sheet)
   - `tests/use-open-note.test.ts` (create): each new note has another id, and `on` with the frame, with the part, none for a scene; **two notes on one part** by *Add another note*; selecting the part again opens the last; clear and type again keeps the id; the reach goes frame → scene → story → frame and keeps `on`; an old frame, scene and story note opens, is changed and moved; a note on another frame opens there; an unknown part, an unknown frame; blocked by a run, by the limit (a new note only), by an approval; nothing is written in any of them, also when called directly
-  - `tests/note-editor.test.ts` (create): path steps select; typed text is in the document at once; blank only is not kept; the three reaches with their lines; approved frame: field off, *Take approval back* turns it on with the focus in it, *This scene* turns it on too; a scene note on an approved frame cannot become *This frame*; delete; paste over the limit says it was cut; *Esc* in the field focuses the selected part, and while composing does nothing
+  - `tests/note-editor.test.ts` (create): path steps select; typed text is in the document at once; blank only is not kept; the three reaches with their lines; approved frame: no field, *Take back approval* brings it with the focus in it, *This scene* brings it too; a scene note on an approved frame cannot become *This frame*; delete; paste over the limit says it was cut; *Esc* in the field focuses the selected part, and while composing does nothing
   - `tests/review-panel.test.ts`, `review-notes.test.ts`, `review-board.test.ts`, `update-run.test.ts`, `storyboard-studio.test.ts` (change): cases with the scene box and the story box now choose the reach; every other expectation stays. New in `update-run.test.ts`: a note written on a part is saved with `on` and the request is sent after it
 - Docs: none yet
 - Acceptance: tests, typecheck and lint pass. `withNote` is called only through `setNote`; `NotesTab` does not use `setNote`
@@ -369,7 +370,7 @@ No code. Findings become one fix commit (`fix(story): … (SR P3.5)`).
 - **Memo.** `selection`, the open note and the groups must stay the same objects while the time runs; the P2 test on drawn stills guards the band only, so check the panel with the profiler or a counter once.
 - **Focus on a part that goes away** (frame change, *Play*): handled for ← → and Page keys; *Play* is pressed on its own button or on the page.
 - **A scene whose frames are all approved** can still get a note; the line says that no frame may change. The summary of P4.2 will say it again before a paid run.
-- **A part that is not found** can only come from an older engine. The update refuses such a note before any model call; the list says "part not found", and the author deletes it.
+- **A part that is not found** can only come from an older engine. The update refuses such a note before any model call; the list says "part not found", and the author opens and deletes it. For a frame that is not found the row itself has *Delete*.
 
 ## Deviations from the master plan
 

@@ -89,10 +89,18 @@ function useNoteGroups(review: BoardReview | undefined, view: StoryboardView, sh
   return useMemo(() => (review && scene && frame ? noteGroups(review.notes, review.versionId, scene, frame, view, partsOf) : NO_GROUPS), [review, view, scene, frame, partsOf]);
 }
 
-/** Selects a scene on the frame shown when that is in it, else on the scene's first frame. */
-function useSceneSelect(view: StoryboardView, shown: ShownFrame | undefined, { selectIn }: SelectionState) {
+/** What the band picks. A frame opens, and the one shown already is selected; a scene is selected on the frame shown when that is in it, else on its first frame. */
+function useBandPicks(view: StoryboardView, shown: ShownFrame | undefined, openFrame: (frameId: string) => void, { selectIn }: SelectionState) {
   const shownId = shown?.frame.snapshotId;
-  return useCallback(
+  const shownScene = shown?.scene.sceneId;
+  const pickFrame = useCallback(
+    (frameId: string) => {
+      if (frameId === shownId && shownScene !== undefined) selectIn({ frameId, sceneId: shownScene }, { kind: 'frame' });
+      else openFrame(frameId);
+    },
+    [shownId, shownScene, openFrame, selectIn],
+  );
+  const pickScene = useCallback(
     (sceneId: string) => {
       const frames = view.scenes.find((scene) => scene.sceneId === sceneId)?.frames ?? [];
       const frame = frames.find(({ snapshotId }) => snapshotId === shownId) ?? frames[0];
@@ -100,6 +108,7 @@ function useSceneSelect(view: StoryboardView, shown: ShownFrame | undefined, { s
     },
     [view, shownId, selectIn],
   );
+  return { pickFrame, pickScene };
 }
 
 /**
@@ -120,7 +129,7 @@ export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps
   const { partsOf, parts, selection } = useBoardSelection(board, shown, playback, boardLayout, showNotes);
   const note = useOpenNote(selection, review, view, partsOf);
   const groups = useNoteGroups(review, view, shown, partsOf);
-  const selectScene = useSceneSelect(view, shown, selection);
+  const { pickFrame, pickScene } = useBandPicks(view, shown, openFrame, selection);
   const shownId = shown?.frame.snapshotId ?? null;
   useEffect(() => {
     if (shownId !== null) onPlace?.(version.id, { frameId: shownId, tab });
@@ -140,8 +149,8 @@ export function ReviewBoard({ board, actions, start, onPlace }: ReviewBoardProps
         selectedSceneId={isSceneShown ? shown.scene.sceneId : null}
         layout={layout}
         onLayout={chooseLayout}
-        onOpen={openFrame}
-        onScene={review && selectScene}
+        onOpen={review ? pickFrame : openFrame}
+        onScene={review && pickScene}
       />
       {layout === 'all' ? (
         <AllFrames project={project} view={view} states={states} frameId={frameId} onOpen={openFrame} />

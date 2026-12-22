@@ -136,11 +136,11 @@ describe('notes', () => {
     expect(screen.queryByText('Remove the note to approve this frame.')).toBeNull();
   });
 
-  it('turns the box of an approved frame off and on again', async () => {
+  it('has the approval in place of the box of an approved frame, until it is taken back', async () => {
     const { user } = show();
     await user.click(approve());
     expect(screen.getByText('✓ Approved. An update cannot change this frame.')).toBeDefined();
-    expect(box('Note on frame 1.2').disabled).toBe(true);
+    expect(screen.queryByRole('textbox')).toBeNull();
     expect(held.approvals).toEqual([{ versionId: 'v1', frameId: 'p2', at: NOW.toISOString() }]);
     expect(screen.queryByRole('button', { name: 'Approve frame' })).toBeNull();
     await user.click(takeBack());

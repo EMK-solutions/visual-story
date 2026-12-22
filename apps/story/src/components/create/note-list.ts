@@ -11,6 +11,8 @@ export interface ListedNote {
   number: number;
   note: StoryboardNote;
   where: string;
+  /** The frame it was written on is not in this version: it can only be deleted. */
+  isLost: boolean;
 }
 
 export interface NoteGroup {
@@ -33,9 +35,11 @@ type PartsOf = (frameId: string) => readonly FramePart[];
 /** How far a pin stays from the edges, and how near two pins stand at one place (shares of the picture). */
 const PIN_ROOM = 0.02;
 
+const labelOf = (view: StoryboardView, frameId: string): string | undefined => view.scenes.flatMap(({ frames }) => frames).find(({ snapshotId }) => snapshotId === frameId)?.label;
+
 /** Where a note with an origin was written, seen from the frame shown. */
 function originWords({ frameId, part }: NoteOrigin, shownId: string, view: StoryboardView, partsOf: PartsOf): string {
-  const label = view.scenes.flatMap(({ frames }) => frames).find(({ snapshotId }) => snapshotId === frameId)?.label;
+  const label = labelOf(view, frameId);
   if (label === undefined) return 'frame not found';
   if (part === undefined) return `Frame ${label}`;
   const name = partPath(partsOf(frameId), part).at(-1)?.name ?? 'part not found';
@@ -63,6 +67,7 @@ export function noteGroups(
       number: before + index + 1,
       note,
       where: note.on === undefined ? place : originWords(note.on, frame.snapshotId, view, partsOf),
+      isLost: note.on !== undefined && labelOf(view, note.on.frameId) === undefined,
     }));
     return listed.length === 0 ? groups : [...groups, { scope, title, notes: listed }];
   }, []);

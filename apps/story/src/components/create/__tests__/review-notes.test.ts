@@ -91,12 +91,14 @@ describe('notes and approvals of a frame', () => {
     expect(screen.queryByText('Remove the note to approve this frame.')).toBeNull();
   });
 
-  it('approves a frame, turns its note box off, and takes the approval back', async () => {
+  it('approves a frame, says so once in place of its note box, and takes the approval back', async () => {
     const user = await show();
     await open(user, '1.1');
     await user.click(approve());
-    expect(screen.getByText('✓ Approved. An update cannot change this frame.')).toBeTruthy();
-    expect(box('Note on frame 1.1').disabled).toBe(true);
+    expect(screen.getAllByText('✓ Approved. An update cannot change this frame.')).toHaveLength(1);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    // The button pressed is gone.
+    expect(document.activeElement).toBe(takeBack());
     expect(tileName('1.1')).toContain(', approved');
     expect(held.approvals).toEqual([{ versionId: 'v1', frameId: 'p1', at: NOW.toISOString() }]);
     await user.click(takeBack());
@@ -104,6 +106,17 @@ describe('notes and approvals of a frame', () => {
     expect(tileName('1.1')).not.toContain('approved');
     expect(box('Note on frame 1.1').disabled).toBe(false);
     expect(held.approvals).toEqual([]);
+  });
+
+  it('keeps the approval at the bottom while the note reaches further', async () => {
+    const user = await show({ initialApprovals: withApproval([], 'v1', 'p2', true, NOW) });
+    await open(user, '1.2');
+    await applyTo(user, 'This scene');
+    expect(noteField().disabled).toBe(false);
+    expect(screen.getAllByText('✓ Approved. An update cannot change this frame.')).toHaveLength(1);
+    await user.click(takeBack());
+    expect(held.approvals).toEqual([]);
+    expect(document.activeElement).toBe(approve());
   });
 
   it('lets an approval be taken back on a frame that also has a note', async () => {
@@ -181,7 +194,7 @@ describe('notes on a scene, a building block and the story', () => {
     await openTab(user, 'Notes');
     await user.click(approve());
     await openTab(user, 'Blocks');
-    expect(within(parcelCard()).getByText('It is in the approved frame(s) 1.2, so an update cannot change its look. Unapprove them to let it change.')).toBeTruthy();
+    expect(within(parcelCard()).getByText('It is in the approved frame(s) 1.2, so an update cannot change its look. Take back approval to let it change.')).toBeTruthy();
   });
 
   it('warns on a building-block tile in an approved frame only when the card has a note or its box is open', async () => {
@@ -276,6 +289,17 @@ describe('the notes that reach a frame', () => {
     await user.click(screen.getByRole('button', { name: 'Delete note' }));
     expect(items()).toEqual(['1The parcelText of two', '2The parcelText of three']);
     expect(pinNames()).toEqual(['Notes 1 and 2 on The parcel']);
+  });
+
+  it('deletes a note whose frame is not in the version from the list, with the focus in the field', async () => {
+    const lost = addNote([], { id: 'lost', versionId: 'v1', reach: { scope: 'story' }, on: { frameId: 'p9' }, text: 'Text of lost' }, NOW);
+    const user = await show({ initialNotes: noted(lost, 'one', { scope: 'story' }, PARCEL) });
+    expect(screen.getByText('frame not found')).toBeTruthy();
+    expect(items()).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Delete note 1' }));
+    expect(held.notes.map(({ id }) => id)).toEqual(['one']);
+    expect(document.activeElement).toBe(noteField());
+    expect(screen.queryByRole('button', { name: /^Delete note \d/ })).toBeNull();
   });
 
   it('says how to write one while there is none', async () => {

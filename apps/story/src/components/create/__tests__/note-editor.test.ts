@@ -89,13 +89,23 @@ describe('NoteEditor', () => {
     expect([pressed(), line()]).toEqual(['Whole story', 'May change frames 1.2 and 1.3. 1.1 is approved and stays.']);
   });
 
-  it('is off on an approved frame until the approval is taken back, with the cursor in it then', async () => {
+  it('has the approval in place of the field on an approved frame, and the cursor in the field once it is taken back', async () => {
     const user = show({ approvals: K2_APPROVED });
-    expect(noteField().disabled).toBe(true);
-    expect(screen.getByText(/^Frame 1\.2 is approved: an update cannot change it\./)).toBeTruthy();
-    await user.click(button('Take approval back'));
-    expect(noteField().disabled).toBe(false);
+    const group = screen.getByRole('group', { name: 'Applies to' });
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.getByText('✓ Approved. An update cannot change this frame.')).toBeTruthy();
+    expect(document.getElementById(group.getAttribute('aria-describedby') ?? '')?.textContent).toBe('For a note on other frames, choose This scene or Whole story.');
+    expect(screen.queryByText(/^No frame may change/)).toBeNull();
+    await user.click(button('Take back approval'));
     expect(document.activeElement).toBe(noteField());
+    expect(screen.queryByText(/^✓ Approved/)).toBeNull();
+    expect(screen.getByText('Only frame 1.2 may change.')).toBeTruthy();
+  });
+
+  it('leaves the approval on Esc as it leaves the field', () => {
+    show({ approvals: K2_APPROVED });
+    expect(fireEvent.keyDown(button('Take back approval'), { key: 'Escape' })).toBe(false);
+    expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
   it('is on for an approved frame once the note reaches the scene, which cannot go back to the frame', async () => {
@@ -122,11 +132,11 @@ describe('NoteEditor', () => {
     expect(document.activeElement).toBe(noteField());
   });
 
-  it('gives the focus to the way out when the field is off after a delete', async () => {
+  it('gives the focus to the approval when a delete leaves no field', async () => {
     const both = addNote([], { id: 'n-2', versionId: 'v1', reach: { scope: 'frame', target: 'k2' }, on: { frameId: 'k2' }, text: 'Both' }, NOW);
     const user = show({ notes: both, approvals: K2_APPROVED });
     await user.click(button('Delete note'));
-    expect(document.activeElement).toBe(button('Take approval back'));
+    expect(document.activeElement).toBe(button('Take back approval'));
   });
 
   it('locks everything but the path while a run is under way', async () => {

@@ -40,6 +40,11 @@ describe('noteGroups', () => {
     ]);
   });
 
+  it('marks only a note whose frame is not in the version as lost', () => {
+    const notes = [note('nowhere', { on: { frameId: 'k9' } }), note('no-part', { on: { frameId: 'k2', part: elementRef('gone') } }), note('old', {})];
+    expect(groupsOf(notes)[0]?.notes.map(({ isLost }) => isLost)).toEqual([true, false, false]);
+  });
+
   it('leaves out empty groups, other frames and versions, and notes on blocks and key visuals', () => {
     const notes = [
       note('other-frame', onFrame('k3')),

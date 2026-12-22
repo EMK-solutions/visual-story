@@ -283,7 +283,7 @@ describe('Restore this version', () => {
     const options = Array.from(screen.getByLabelText<HTMLSelectElement>('Version').options).map((option) => option.textContent ?? '');
     expect(options.find((text) => text.startsWith('v1'))).toContain('(current)');
     expect(options.find((text) => text.startsWith('v2'))).toContain('v2 · Update of v1 ·');
-    await screen.findByRole('textbox', { name: /^Note on / });
+    await screen.findByRole('group', { name: 'Applies to' });
     await applyTo(user, 'Whole story');
     await user.type(noteField(), 'Calmer');
     await waitFor(() => expect(sentTo(api.calls, PUT)).toHaveLength(1));

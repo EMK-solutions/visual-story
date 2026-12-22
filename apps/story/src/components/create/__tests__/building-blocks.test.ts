@@ -104,7 +104,7 @@ describe('BuildingBlocksPanel', () => {
     const user = userEvent.setup();
     render(createElement(Harness, { approved: ['k2'] }));
     await user.click(within(tile('ring')).getByRole('button', { name: 'Note' }));
-    expect(within(tile('ring')).getByText('It is in the approved frame(s) 1.2, so an update cannot change its look. Unapprove them to let it change.')).toBeTruthy();
+    expect(within(tile('ring')).getByText('It is in the approved frame(s) 1.2, so an update cannot change its look. Take back approval to let it change.')).toBeTruthy();
     await user.click(within(tile('star')).getByRole('button', { name: 'Note' }));
     expect(tile('star').textContent).not.toContain('approved frame');
   });

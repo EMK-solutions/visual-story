@@ -41,7 +41,7 @@ export function BlockNote({ block, labelOf, review, nameId }: BlockNoteProps) {
       {isBoxOpen && <NoteBox label={`Note on building block ${block.name}`} value={note} onChange={writeNote} disabled={review.isLocked} />}
       {/* Product owner, 2026-12-19: the warning only with a note (or its box open), where it explains why an update will refuse it. */}
       {isBoxOpen && approved.length > 0 && (
-        <p className="text-xs text-amber-800">{`It is in the approved frame(s) ${approved.join(', ')}, so an update cannot change its look. Unapprove them to let it change.`}</p>
+        <p className="text-xs text-amber-800">{`It is in the approved frame(s) ${approved.join(', ')}, so an update cannot change its look. Take back approval to let it change.`}</p>
       )}
     </div>
   );

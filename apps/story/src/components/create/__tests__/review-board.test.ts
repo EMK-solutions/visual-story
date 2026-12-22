@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FramePartRef, Project } from '@visual-flow/story-core';
-import type { StoryboardNote } from '@/lib/storyboard-doc';
+import type { StoryboardApproval, StoryboardNote } from '@/lib/storyboard-doc';
 import { addNote, withNote } from '@/lib/storyboard-notes';
 import type { LoadedBoard } from '../loaded-board';
 import { ReviewBoard } from '../ReviewBoard';
@@ -37,11 +37,11 @@ const STOPS = reviewStops(PROJECT);
 const [p1, p2, p3] = STOPS;
 const NOTES = withNote([], 'v2', { scope: 'frame', target: 'p2' }, 'Bigger parcel', new Date('2026-12-19T10:00:00.000Z'));
 
-function Harness({ board = BOARD, isViewOnly = false, initialNotes = NOTES }: { board?: LoadedBoard; isViewOnly?: boolean; initialNotes?: StoryboardNote[] }) {
+function Harness({ board = BOARD, isViewOnly = false, initialNotes = NOTES, approvals = [] }: { board?: LoadedBoard; isViewOnly?: boolean; initialNotes?: StoryboardNote[]; approvals?: StoryboardApproval[] }) {
   const [notes] = useState<StoryboardNote[]>(initialNotes);
   const [actions] = useState<ReviewActions>(() => ({
     notes,
-    approvals: [],
+    approvals,
     scenes: PARCEL_SCENES,
     setNote: vi.fn(),
     writeNote: vi.fn(),
@@ -248,6 +248,18 @@ describe('ReviewBoard scenes and notes', () => {
     expect(sceneField()).toBeTruthy();
   });
 
+  it('selects the frame shown on a click on its tile, which ends the selection of its scene', () => {
+    fireEvent.click(sceneTitle(ROAD));
+    fireEvent.click(tile('2.1'));
+    expect(sceneTitle(ROAD).getAttribute('aria-pressed')).toBe('false');
+    expectFrame('2.1');
+    expect(screen.getByRole('button', { name: /^Frame 2\.1$/ }).getAttribute('aria-current')).toBe('true');
+    // Another frame only opens.
+    fireEvent.click(screen.getByRole('tab', { name: 'Script' }));
+    fireEvent.click(tile('1.1'));
+    expect(screen.getByRole('tab', { name: 'Script' }).getAttribute('aria-selected')).toBe('true');
+  });
+
   it('shows no pin, list, field or selected scene while it plays', () => {
     const on = { frameId: 'p1', part: elementRef('warehouse') };
     const initialNotes = addNote([], { id: 'n-1', versionId: 'v2', reach: { scope: 'story' }, on, text: 'Calmer' }, new Date('2026-12-19T10:00:00.000Z'));
@@ -363,6 +375,20 @@ describe('ReviewBoard selection', () => {
     const field = screen.getByRole('textbox', { name: 'Note on The brief step, frame 1.2' });
     expect(document.activeElement).toBe(field);
     key(field, 'Escape');
+    expect(document.activeElement).toBe(part);
+    expect(pressed()).toEqual(['element:brief']);
+  });
+
+  it('goes to the approval of an approved frame with N, and back with Esc', () => {
+    cleanup();
+    render(createElement(Harness, { board: STEPS_BOARD, approvals: [{ versionId: 'v2', frameId: 'k2', at: '2026-12-19T10:00:00.000Z' }] }));
+    fireEvent.click(tile('1.2'));
+    const part = within(layer() as HTMLElement).getByRole('button', { name: /^The brief step/ });
+    part.focus();
+    key(part, 'n');
+    const approval = screen.getByRole('button', { name: 'Take back approval' });
+    expect(document.activeElement).toBe(approval);
+    key(approval, 'Escape');
     expect(document.activeElement).toBe(part);
     expect(pressed()).toEqual(['element:brief']);
   });
