@@ -2,7 +2,6 @@ import { compareKeyFrames } from '@visual-flow/story-core';
 import type { FrameDifference, KeyFrameChangeKind, KeyFramesComparison, Project } from '@visual-flow/story-core';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { sheetOfVersion, storyboardView, type FrameView, type StoryboardView } from './storyboard-view';
-import { VERSION_MODE_LABELS } from './studio-steps';
 
 /** *Compare* in words: two kept storyboards, frame by frame, as stored (read-only). Pure. */
 
@@ -29,11 +28,6 @@ export interface VersionComparison {
   rows: CompareRow[];
   summary: string;
   keyVisualLines: string[];
-}
-
-/** `Storyboard`, `Animated draft`, `Update of v1`. */
-export function versionModeText(version: StoryboardVersion): string {
-  return version.mode === 'update' && version.basedOn !== undefined ? `Update of ${version.basedOn}` : VERSION_MODE_LABELS[version.mode];
 }
 
 /** A look difference (TT P5) in the author's words: the variant a frame shows now, or that its look changed. */

@@ -4,7 +4,8 @@ import { useMemo } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { CompareRow } from './CompareRow';
-import { compareCandidates, compareVersions, versionModeText, type CompareSide } from './storyboard-compare';
+import { compareCandidates, compareVersions, type CompareSide } from './storyboard-compare';
+import { versionModeText } from './studio-steps';
 import { useStoryboardVersion } from './use-storyboard-version';
 import { versionOptionText } from './VersionBar';
 

@@ -1,6 +1,6 @@
 import { THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
-import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type VersionMode } from '@/lib/storyboard-doc';
+import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardVersion, type VersionMode } from '@/lib/storyboard-doc';
 
 /** The steps of the Storyboard studio, the page's address and the grey line under each step. No React: tests read it. */
 
@@ -22,7 +22,14 @@ export const STUDIO_STEPS: readonly StudioStepInfo[] = [
 /** The narrow column of the list, of steps 1 to 3 and of the loading and error messages. */
 export const NARROW_PAGE = 'mx-auto max-w-5xl p-6';
 
-export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update' };
+export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update', scenes: 'New scenes', look: 'New look' };
+const BASED_WORDS: Partial<Record<VersionMode, string>> = { update: 'Update of', scenes: 'New scenes on', look: 'New look of' };
+
+/** `Storyboard`, `Animated draft`, `Update of v1`, `New scenes on v1`, `New look of v1`. */
+export function versionModeText({ mode, basedOn }: Pick<StoryboardVersion, 'mode' | 'basedOn'>): string {
+  const words = BASED_WORDS[mode];
+  return words !== undefined && basedOn !== undefined ? `${words} ${basedOn}` : VERSION_MODE_LABELS[mode];
+}
 
 /** Steps 1 to 3 are always open; step 4 once a version exists. */
 export function isStepOpen(step: StudioStep, doc: Pick<StoryboardDoc, 'versions'>): boolean {

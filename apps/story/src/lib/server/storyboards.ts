@@ -247,6 +247,8 @@ export function addVersion(
       costUsd: version.costUsd,
       seconds: version.seconds,
       ...(version.update !== undefined ? { update: version.update } : {}),
+      ...(version.scenes !== undefined ? { scenes: version.scenes } : {}),
+      ...(version.kept !== undefined ? { kept: version.kept } : {}),
     };
     const approvals = approvalsAfter(doc, version, versionId, now);
     const next: StoryboardDoc = { ...doc, versions: [...doc.versions, record], currentVersionId: versionId, approvals, updatedAt: now.toISOString() };

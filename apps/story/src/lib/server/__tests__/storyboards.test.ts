@@ -307,6 +307,16 @@ describe('addVersion and readVersion', () => {
     expect((await store.readVersion(doc.id, 'v2'))?.version.update).toEqual(update);
   });
 
+  it('keeps the scenes of a version and what a run of scenes kept', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const scenes = [{ sceneId: 'scene-a', title: 'One', shows: '', first: 1, last: 1, answerSceneId: 'one' }];
+    const kept = { scenes: ['one'], frames: ['p1'] };
+    await store.addVersion(doc.id, newVersion({ scenes }), NOW);
+    await store.addVersion(doc.id, newVersion({ mode: 'scenes', basedOn: 'v1', scenes, kept }), LATER);
+    expect((await store.readStoryboard(doc.id))?.versions).toMatchObject([{ id: 'v1', scenes }, { id: 'v2', mode: 'scenes', basedOn: 'v1', scenes, kept }]);
+    expect('kept' in ((await store.readVersion(doc.id, 'v1'))?.version ?? {})).toBe(false);
+  });
+
   it('carries no approvals to a version that is no update', async () => {
     const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
     await store.addVersion(doc.id, newVersion(), NOW);

@@ -1,6 +1,7 @@
 import { drawingContrast, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
 import { guideRequestOf, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode } from '@/lib/storyboard-doc';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
+import { fitsSegments, type VersionScene } from '@/lib/version-record';
 import type { Built, Checked, RoundReport } from './agent-rounds';
 import { v3Input } from './generation-input';
 import { guideVersion } from './guide';
@@ -27,6 +28,8 @@ export interface StoryboardRun {
   mode: StoryboardMode;
   segments: string[];
   scenes: SceneNote[];
+  /** The document's scene of each of `scenes`, for the version record; omitted for a run given inline. */
+  sceneIds?: string[];
   /** The author's expected style, in a few words. */
   style?: string;
   /** `{ ...DEFAULT_GUIDE_SETTINGS, ...request }`. */
@@ -127,6 +130,7 @@ export function runFromDoc(doc: StoryboardDoc, mode: StoryboardMode): { ok: true
     mode,
     segments: plan.segments,
     scenes: plan.scenes,
+    sceneIds: doc.scenes.map(({ id }) => id),
     guide,
     font: doc.settings.font,
     theme: guide.theme ?? null,
@@ -148,7 +152,22 @@ export interface NewVersionArgs {
   at: string;
 }
 
-/** The version to keep: mode `storyboard` for key-frames, `animated` for animated; `v3Input({ …, format })`; the answer and project of the round that built the project; the prompt record. */
+/** The scenes with their ids in this project, by position. Undefined when they do not fit it: a version that was paid for is kept without them. */
+export function scenesInProject(scenes: readonly Omit<VersionScene, 'answerSceneId'>[], project: Project, segments: number): VersionScene[] | undefined {
+  const { sceneIds } = project.story;
+  if (sceneIds.length !== scenes.length) return undefined;
+  const placed = scenes.map(({ sceneId, title, shows, first, last }, index) => ({ sceneId, title, shows, first, last, answerSceneId: sceneIds[index] as string }));
+  return fitsSegments(placed, segments) ? placed : undefined;
+}
+
+/** The scenes of a run of a document as its version keeps them; undefined for a run given inline. */
+function versionScenesOf({ scenes, sceneIds, segments }: StoryboardRun, project: Project): VersionScene[] | undefined {
+  if (sceneIds === undefined || sceneIds.length !== scenes.length) return undefined;
+  const made = scenes.map(({ title, description, first, last }, index) => ({ sceneId: sceneIds[index] as string, title, shows: description, first, last }));
+  return scenesInProject(made, project, segments.length);
+}
+
+/** The version to keep: mode `storyboard` for key-frames, `animated` for animated; `v3Input({ …, format })`; the answer and project of the round that built the project; the prompt record; the scenes of a document's run. */
 export function newVersionOf(args: NewVersionArgs): NewVersion {
   const { run, prompt, built, attempts } = args;
   const input = v3Input({
@@ -168,6 +187,7 @@ export function newVersionOf(args: NewVersionArgs): NewVersion {
     at: args.at,
     format: run.mode === 'key-frames' ? 'key-frames' : 'v3',
   });
+  const scenes = versionScenesOf(run, built.value.project);
   return {
     mode: run.mode === 'key-frames' ? 'storyboard' : 'animated',
     input,
@@ -176,5 +196,6 @@ export function newVersionOf(args: NewVersionArgs): NewVersion {
     prompt: { guideVersion: prompt.version, system: prompt.system, user: prompt.user },
     costUsd: args.costUsd,
     seconds: args.seconds,
+    ...(scenes !== undefined ? { scenes } : {}),
   };
 }

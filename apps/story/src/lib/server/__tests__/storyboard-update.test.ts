@@ -297,6 +297,10 @@ describe('newUpdateVersionOf', () => {
     expect(version.update?.notes.map((note) => note.text)).toEqual(['Show a truck instead of the house.', 'Make the parcel green.']);
     expect(version.prompt).toEqual(updatePromptRecord(plan, PROMPT));
     expect(version.project).toBe(checked.value.project);
+    expect(version.scenes?.map(({ sceneId, answerSceneId, first, last }) => [sceneId, answerSceneId, first, last])).toEqual([
+      ['scene-aaaa1111', 'warehouse', 1, 2],
+      ['scene-bbbb2222', 'delivery', 3, 4],
+    ]);
   });
 
   it('keeps an answer that carries out one of two notes on a frame, and names the other to check', () => {
