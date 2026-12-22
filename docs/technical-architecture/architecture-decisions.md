@@ -23,3 +23,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-009 | 2026-12-18 | [Text measurement and project fonts](./adr-009-text-measure-and-fonts.md) | Proposed |
 | ADR-010 | 2026-12-19 | [Key frames first: a storyboard before the animation](./adr-010-key-frames-first.md) | Proposed |
 | ADR-011 | 2026-12-20 | [Element templates, variants and text fit](./adr-011-templates-variants-text-fit.md) | Proposed |
+| ADR-012 | 2026-12-22 | [Notes on parts of a frame](./adr-012-notes-on-parts-of-a-frame.md) | Proposed |

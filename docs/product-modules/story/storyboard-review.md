@@ -83,7 +83,7 @@ The page uses the full width of the window. Only on large screens is the width l
 
 1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, the frames that may change, the frames that stay. The author confirms there.
 2. While the update runs, notes and approvals are read-only, and the progress shows in the top bar. The author can go on looking at the frames.
-3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied* or *Not applied* and the reason. A click on a note shows its frame. The band marks the frames that changed.
+3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied*, *Not applied* and the reason, or *Check: this part looks the same*. *Check* means that the part the note was written on came back exactly as before, and the model did not say that it left the note out. It is no error, because a note can be carried out by moving a neighbour: the author looks and decides. A click on a note shows its frame. The band marks the frames that changed.
 4. *Hold to see before* shows the same frame in the version before, for as long as it is held.
 5. *Got it* closes the tab. The summary stays available in the version menu.
 
@@ -183,3 +183,4 @@ Product owner, 2026-12-22:
 - [Master plan](./plans/storyboard-review/master-plan.md): how it is built, phase by phase.
 - [Storyboard studio](./storyboard-studio.md): the workflow, the update route and the version rules this page keeps.
 - [ADR-010](../../technical-architecture/adr-010-key-frames-first.md): key frames first, and what an update may change.
+- [ADR-012](../../technical-architecture/adr-012-notes-on-parts-of-a-frame.md): notes on parts of a frame, and *Check*.

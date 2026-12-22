@@ -12,7 +12,7 @@ Puts the spec, the plan and the decisions on the branch before any code. No code
 - Files: `docs/product-modules/story/storyboard-review.md`, `storyboard-studio.md`, `README.md` (from the main checkout), `plans/storyboard-review/master-plan.md`, this file
 - Acceptance: the four choices in the spec are under *Decisions* with no "to be confirmed" left
 
-### [ ] P0.2 ADR-012 and the lines that point to it
+### [x] P0.2 ADR-012 and the lines that point to it
 - Files:
   - `docs/technical-architecture/adr-012-notes-on-parts-of-a-frame.md` (create): the shape of ADR-010 and ADR-011 (status, context, decisions, options considered, consequences). Decisions 1 to 5 of the master plan. Options to weigh: a new note scope `part` (refused: it would mix a note's reach with its example), asking the model for the parts (refused: the stored project has them), a fault instead of *Check* for an ignored note (refused: false faults and paid resends)
   - `docs/technical-architecture/architecture-decisions.md` (change): its index line, as the lines before it
