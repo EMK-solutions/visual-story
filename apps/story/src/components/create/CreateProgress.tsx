@@ -1,6 +1,7 @@
 'use client';
 
-import type { StoryboardNote } from '@/lib/storyboard-doc';
+import type { Ref } from 'react';
+import type { AgentMode, StoryboardNote } from '@/lib/storyboard-doc';
 import { attemptLines, sceneLabel, type CreateOutcome } from './create-outcome';
 import { RunNow } from './RunNow';
 import { RunSteps } from './RunSteps';
@@ -13,6 +14,8 @@ export interface CreateProgressProps {
   /** About how long one answer takes, when known. */
   estimateSeconds: number | null;
   onHide?: () => void;
+  /** The box, which can take the focus once the run is over. */
+  boxRef?: Ref<HTMLDivElement>;
   /** The doc's notes: a stopped update names each note it lists by its text. */
   notes?: readonly StoryboardNote[];
 }
@@ -95,9 +98,17 @@ function Result({ outcome, notes = [] }: { outcome: CreateOutcome; notes?: reado
   );
 }
 
-function Failure({ message, outcome, notes }: { message: string; outcome: CreateOutcome | null; notes?: readonly StoryboardNote[] }) {
+/** Which run failed; an update says so itself. */
+const NOT_CREATED: Record<AgentMode, string | null> = {
+  'key-frames': 'The key frames were not created.',
+  animated: 'The animated draft was not created.',
+  update: null,
+};
+
+function Failure({ mode, message, outcome, notes }: { mode: AgentMode; message: string; outcome: CreateOutcome | null; notes?: readonly StoryboardNote[] }) {
   return (
     <>
+      {NOT_CREATED[mode] !== null && <p className="font-medium text-slate-900">{NOT_CREATED[mode]}</p>}
       {outcome !== null && <Result outcome={outcome} notes={notes} />}
       <p role="alert" className="whitespace-pre-line text-amber-800">
         {message}
@@ -110,18 +121,24 @@ function body(props: CreateProgressProps): React.ReactNode {
   const { state, estimateSeconds, notes } = props;
   if (state.kind === 'saving' || state.kind === 'asking') return <Running state={state} estimateSeconds={estimateSeconds} />;
   if (state.kind === 'done') return <Result outcome={state.outcome} notes={notes} />;
-  if (state.kind === 'failed') return <Failure message={state.message} outcome={state.outcome} notes={notes} />;
+  if (state.kind === 'failed') return <Failure mode={state.mode} message={state.message} outcome={state.outcome} notes={notes} />;
   return null;
 }
 
 /** The run as it goes: saving, each step with its time, then the answers and what was kept. */
 export function CreateProgress(props: CreateProgressProps) {
-  const { state, onHide } = props;
+  const { state, onHide, boxRef } = props;
   if (state.kind === 'idle') return null;
   const isOver = state.kind === 'done' || state.kind === 'failed';
   return (
     // A live region only for the result: during the run its clocks would be read out each second.
-    <div role={isOver ? 'status' : 'group'} aria-label="Progress" className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
+    <div
+      ref={boxRef}
+      tabIndex={isOver ? -1 : undefined}
+      role={isOver ? 'status' : 'group'}
+      aria-label="Progress"
+      className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
+    >
       {isOver && onHide && (
         <button type="button" onClick={onHide} className="sticky top-0 float-right rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs text-slate-700 hover:bg-white">
           Hide

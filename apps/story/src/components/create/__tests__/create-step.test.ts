@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, assembleKeyFrames, type Project } from '@visual-flow/story-core';
 import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardDoc, StoryboardMode } from '@/lib/storyboard-doc';
 import type { EstimateAnswer, ModeEstimate } from '@/lib/storyboard-estimate';
+import { Stage } from '../../Stage';
+import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, fakeApi, jsonResponse, openRun, storedDoc } from './fake-api';
 import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
@@ -123,6 +125,13 @@ describe('step 3: the scenes', () => {
     show();
     await waitFor(() => expect(listed().map((row) => row.textContent?.endsWith('2 key frames'))).toEqual([true, true]));
     await waitFor(() => expect(listed().map(stills)).toEqual([1, 1]));
+    const parcelProject = PARCEL_PROJECT as Project;
+    const drawnAt = (seconds: number | undefined) => render(createElement(Stage, { project: parcelProject, timeSeconds: seconds ?? -1, wholeText: true })).container.innerHTML;
+    storyboardView(parcelProject, sheetOfVersion(parcelProject, PARCEL_ANSWER)).scenes.forEach((scene, index) => {
+      const shown = listed()[index]?.querySelector('.storyboard-still')?.innerHTML;
+      expect(shown).toBe(drawnAt(scene.frames[0]?.seconds));
+      expect(shown).not.toBe(drawnAt(scene.frames[1]?.seconds));
+    });
   });
 
   it('shows the storyboard before an animated draft that is the current version', async () => {
@@ -148,6 +157,7 @@ describe('step 3: the scenes', () => {
     await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: CREATE }).disabled).toBe(false));
     isBroken = false;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Every scene gets key frames' }));
     await waitFor(() => expect(listed()[0]?.textContent).toContain('2 key frames'));
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -159,6 +169,7 @@ describe('step 3: the scenes', () => {
     expect(await screen.findByText('No scenes yet.')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Go to Script' }));
     expect(current()).toBe(2);
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Script' }));
   });
 });
 
@@ -198,6 +209,16 @@ describe('step 3: the create actions', () => {
     fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: { ...readyDoc(), scenes: SCENES.slice(0, 1) } }) }));
     show();
     expect(await screen.findByRole('button', { name: 'Create key frames for 1 scene' })).toBeTruthy();
+  });
+
+  it.each([200, 500])('has no number and cannot start without scenes (estimate %i)', async (status) => {
+    fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: { ...readyDoc(), scenes: [] } }), [ESTIMATE]: () => (status === 200 ? jsonResponse(answer()) : jsonResponse({ error: 'No guide.' }, 500)) }));
+    const user = userEvent.setup();
+    show();
+    await screen.findByText(status === 200 ? 'About 30 s, about $0.04' : 'No guide.');
+    expect(button('Create key frames').disabled).toBe(true);
+    await user.click(button('Other options'));
+    expect(button(ANIMATED).disabled).toBe(true);
   });
 
   it('says that a run makes a new version only when a storyboard exists', async () => {
@@ -407,16 +428,48 @@ describe('step 3: the place of a run', () => {
     expect(document.activeElement).not.toBe(title);
   });
 
-  it('puts a failure under the button, which gets the focus; Hide removes it', async () => {
+  it('puts a failure under the button and gives it the focus; Hide leaves the focus on the panel', async () => {
     fakeApi(baseRoutes({ [POST]: () => jsonResponse(failedResponse()) }));
     const user = userEvent.setup();
     show();
     await create(user);
     const alert = await screen.findByRole('alert');
-    expect(document.activeElement).toBe(button(CREATE));
+    expect(document.activeElement).toBe(screen.getByRole('status', { name: 'Progress' }));
+    expect(screen.getByText('The key frames were not created.')).toBeTruthy();
+    expect(button('Other options').getAttribute('aria-expanded')).toBe('false');
     expect(button(CREATE).compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await user.click(button('Hide'));
     expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Key frames' }));
+  });
+
+  it('starts nothing on Enter after a failed animated draft, and keeps Other options open', async () => {
+    const api = fakeApi(baseRoutes({ [POST]: () => jsonResponse({ ...failedResponse(), mode: 'animated' }) }));
+    const user = userEvent.setup();
+    show();
+    await create(user, ANIMATED);
+    await screen.findByRole('alert');
+    expect(screen.getByText('The animated draft was not created.')).toBeTruthy();
+    expect(button(ANIMATED).disabled).toBe(false);
+    expect(document.activeElement).toBe(screen.getByRole('status', { name: 'Progress' }));
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(posts(api)).toHaveLength(1);
+  });
+
+  it('keeps the estimate of its start after a change of step', async () => {
+    let isStarted = false;
+    const api = fakeApi(baseRoutes({ [ESTIMATE]: () => (isStarted ? jsonResponse({ error: 'No guide.' }, 500) : jsonResponse(answer())), [POST]: () => defer().promise }));
+    const user = userEvent.setup();
+    show();
+    await create(user);
+    isStarted = true;
+    const estimates = () => api.calls.filter((call) => call.path.endsWith('/estimate')).length;
+    const before = estimates();
+    await user.click(stepButtons()[1] as HTMLElement);
+    await user.click(stepButtons()[2] as HTMLElement);
+    await waitFor(() => expect(estimates()).toBeGreaterThan(before));
+    expect((await screen.findByRole('group', { name: 'Progress' })).textContent).toContain('(about 0:30)');
   });
 
   it('leaves the focus where the author went during the run', async () => {

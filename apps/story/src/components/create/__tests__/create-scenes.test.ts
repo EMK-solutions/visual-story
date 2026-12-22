@@ -69,6 +69,11 @@ describe('createSceneRows', () => {
     expect(made([{ ...WAREHOUSE, title: 'Other', speech }])).toEqual(['In the warehouse']);
   });
 
+  it('gives a copy above its original none: the original keeps its key frames', () => {
+    const copy = { ...WAREHOUSE, id: 'scene-copy', title: 'In the warehouse (copy)' };
+    expect(made([copy, WAREHOUSE, ROAD])).toEqual([null, 'In the warehouse', 'On the road']);
+  });
+
   it('takes one scene each, in order, for two scenes with the same words and title', () => {
     const [first, second] = VIEW.scenes;
     if (!first || !second) throw new Error('The parcel storyboard has two scenes');

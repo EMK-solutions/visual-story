@@ -85,6 +85,6 @@ function reviewMeta({ versions, currentVersionId }: Pick<StoryboardDoc, 'version
 export function stepMeta(step: StudioStep, doc: Pick<StoryboardDoc, 'settings' | 'scenes' | 'versions' | 'currentVersionId'>): string {
   if (step === 1) return briefMeta(doc.settings);
   if (step === 2) return scenesMeta(doc.scenes);
-  if (step === 3) return doc.scenes.some((scene) => scene.speech.trim() !== '') ? 'Storyboard or animated draft' : 'Add words first';
+  if (step === 3) return doc.scenes.some((scene) => scene.speech.trim() !== '') ? 'Key frames for your scenes' : 'Add words first';
   return reviewMeta(doc);
 }

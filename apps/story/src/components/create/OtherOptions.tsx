@@ -7,14 +7,16 @@ import { PAGE_BUTTON } from './page-field';
 import type { EstimatesState } from './use-estimates';
 
 export interface OtherOptionsProps {
+  /** Open from the start: after an animated draft that failed. */
+  startsOpen: boolean;
   estimates: EstimatesState;
   isDisabled: boolean;
   onAnimated: () => void;
 }
 
 /** *Other options*: the animated draft with its own estimate, since it costs more. */
-export function OtherOptions({ estimates, isDisabled, onAnimated }: OtherOptionsProps) {
-  const [isOpen, setOpen] = useState(false);
+export function OtherOptions({ startsOpen, estimates, isDisabled, onAnimated }: OtherOptionsProps) {
+  const [isOpen, setOpen] = useState(startsOpen);
   return (
     <div className="flex flex-col items-start gap-1.5">
       <button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)} className={TEXT_BUTTON}>

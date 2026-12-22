@@ -25,8 +25,10 @@ export interface CreateSceneRow {
 
 const wordsOf = (scene: StoryboardScene): string => sceneStats(scene).segments.join(' ');
 const wordsMade = (scene: SceneView): string => scene.frames.flatMap((frame) => frame.segments.map((segment) => segment.text)).join(' ');
+/** Words and title as one text; '' without words. */
+const bothOf = (words: string, title: string): string => (words === '' ? '' : `${title.trim()}\n${words}`);
 
-/** Scene id to its scene in the storyboard: first all with the same words, then among those left the same title. Each scene of the storyboard at most once, in order. */
+/** Scene id to its scene in the storyboard: first all with the same words and title, then among those left the same words, then the same title. Each scene of the storyboard at most once, in order. */
 function matchScenes(scenes: readonly StoryboardScene[], view: StoryboardView): ReadonlyMap<string, SceneView> {
   const matched = new Map<string, SceneView>();
   const taken = new Set<string>();
@@ -40,6 +42,10 @@ function matchScenes(scenes: readonly StoryboardScene[], view: StoryboardView): 
       taken.add(found.made.sceneId);
     }
   };
+  match(
+    (scene) => bothOf(wordsOf(scene), scene.title),
+    (made) => bothOf(wordsMade(made), made.title),
+  );
   match(wordsOf, wordsMade);
   match(
     (scene) => scene.title.trim(),

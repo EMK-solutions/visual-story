@@ -33,7 +33,7 @@ Paths: `create/` is `apps/story/src/components/create/`, `tests/` is `create/__t
 
 ### Layout
 
-From 900 px (`min-[56.25rem]:`): the scenes take the rest, at most 56 rem wide and centred; the panel is 20 rem wide, white, `rounded-lg border border-slate-300`. In `review-wide` both have the window's height and scroll by themselves. Under 900 px the panel stands under the scenes.
+From 900 px (`min-[56.25rem]:`): the scenes take the rest, at most 56 rem wide and centred; the panel is 20 rem wide, white, `rounded-lg border border-slate-300`. In `review-wide` both have the window's height and scroll by themselves. From 900 px without `review-wide` the page scrolls and the panel is sticky, at most as high as the window. Under 900 px the panel stands under the scenes.
 
 ### The storyboard whose pictures are shown
 
@@ -58,10 +58,11 @@ export function createSceneRows(scenes: readonly StoryboardScene[], view: Storyb
 
 This is the base of design 10, so P5 and P6 use `keptStoryboard` too. A version does not know its scenes before P5, so `createSceneRows` matches them itself, each scene of the storyboard at most once:
 
-1. first all scenes with the same words: the segments of its frames, joined with a space, against `sceneStats(scene).segments` joined the same way;
-2. then, among those left, the same title that is not blank.
+1. first all scenes with the same words **and** the same title. Words: the segments of its frames, joined with a space, against `sceneStats(scene).segments` joined the same way;
+2. then, among those left, the same words;
+3. then the same title that is not blank.
 
-Two scenes with the same words are matched in order. P5 replaces this rule by `scenesOfVersion`; keep it in one function.
+So a copy moved above its original gets none, and the original keeps its key frames. Two scenes with the same words and title are matched in order. P5 replaces this rule by `scenesOfVersion`; keep it in one function.
 
 The version is read with `useStoryboardVersion` and `useLoadedBoard`, as Review does.
 
@@ -82,7 +83,7 @@ Heading (`h2`): **Every scene gets key frames**. The mockup's *Which scenes need
 Top to bottom:
 
 1. The problem, when there is one (`role="note"`).
-2. **Create key frames for 2 scenes** (all scenes of the script; "1 scene").
+2. **Create key frames for 2 scenes** (all scenes of the script; "1 scene"). Without scenes: *Create key frames*, disabled.
 3. The estimate, *About this estimate*.
 4. When a storyboard exists: "This makes a new version of the whole story. The version you have stays." P6 replaces this line.
 5. The last failure or outcome (`CreateProgress` with *Hide*).
@@ -103,7 +104,7 @@ export function lookNames(settings: StoryboardSettings): string[];
 
 The stepper's line for step 1 uses `lookNames` too. Own instructions are marked by `presetHeading` of P2.2 (`create/preset-words.ts`).
 
-**Focus.** The pressed button goes away when the run starts: the focus goes to the run's title. When the run ends here without a version, it goes to the main button if it is still nowhere (on `body`) or on that title. It is never taken from another place.
+**Focus.** The pressed button goes away when the run starts: the focus goes to the run's title. When the run ends here without a version, it goes to the result box if it is still nowhere (on `body`) or on that title; it is never taken from another place, and **never put on a button that costs money**: a second *Enter* must not start a run. *Hide* puts it on the panel, *Try again* on the heading of the scenes, *Go to Script* on the Script section, as *Next* does. After a failed animated draft *Other options* is open.
 
 ## Steps
 
@@ -114,7 +115,7 @@ The stepper's line for step 1 uses `lookNames` too. Own instructions are marked 
   - `create/CreateSceneItem.tsx` (create): one row; `{ row: CreateSceneRow; still: Project | null; status: 'none' | 'loading' | 'failed' | 'ready' }`. `none`: there is no storyboard
   - `create/CreateScenes.tsx` (create): `{ storyboardId: string; scenes: StoryboardScene[]; version: StoryboardVersion | null; onScript: () => void }`. Heading, an `ol aria-label="Scenes"`. When the version cannot be read: its message and *Try again* above the list. Without scenes: "No scenes yet." and the button *Go to Script*
   - `create/CreateStep.tsx` (change): the layout; `CreateScenes` on the left; the two `CreateAction` and `CreateProgress` stacked in the panel until P4.2. New props `storyboardId`, `scenes`, `version`, `onScript`; the `h2` goes
-  - `create/StudioWorkspace.tsx` (change): passes them; `version` is `keptStoryboard(doc.versions, shownVersionId)`, `onScript` is `() => go(2)`; step 3 leaves its box, its root is `review-wide:h-full`
+  - `create/StudioWorkspace.tsx` (change): passes them; `version` is `keptStoryboard(doc.versions, shownVersionId)`, `onScript` goes to step 2 the way *Next* goes on; step 3 leaves its box, its root is `review-wide:h-full`
 - Tests:
   - `tests/create-scenes.test.ts` (create): `keptStoryboard`: a storyboard shown; an update shown; an animated draft shown gives the newest storyboard or update; only animated drafts, and no versions: null; an unknown id: the newest. `createSceneRows` on the parcel storyboard (`parcel-versions.ts`): both matched by words; the scenes in the other order; a new scene between them has none; changed words with the same title still match; changed words and title: none; two scenes with the same words and title take one each, in order; the same words with other line breaks match; no view gives rows without `made`; blank title; no words; inputs never changed
   - `tests/create-step.test.ts`: before the first version both rows say *No key frames yet*, with no request for a version; with the parcel version `2 key frames` in each row and a still; an animated draft as the current version shows the storyboard before it; the version route fails: message, *Try again* loads it, the main button works meanwhile; no scenes: *Go to Script* opens step 2. Add the version route to `baseRoutes` where a stored version is there. The tests of today stay
@@ -132,12 +133,12 @@ The stepper's line for step 1 uses `lookNames` too. Own instructions are marked 
   - `create/CreatePanel.tsx` (create): `section aria-label="Key frames"` (the page's section is already named "Create"); `{ settings: StoryboardSettings; sceneCount: number; hasStoryboard: boolean; estimates: EstimatesState; run: CreateRun }`. Order and focus as in the design. `isDisabled` as today: while estimating, with a problem, during a run
   - `create/EstimateNote.tsx` (create): `{ estimates: EstimatesState; mode: StoryboardMode }`: *Estimating…*, the failure's message, or the short words with `<details>` *About this estimate*. Nothing when `estimates` in the answer is null
   - `create/OtherOptions.tsx` (create): the button with `aria-expanded`, then *Create animated draft*, its line and its `EstimateNote`; `{ estimates; isDisabled; onAnimated: () => void }`
-  - `create/CreateRunning.tsx` (create): title (`tabIndex={-1}`), `CreateProgress`, the line about the script; `{ state; estimateSeconds }`
+  - `create/CreateRunning.tsx` (create): title (`tabIndex={-1}`), `CreateProgress`, the line about the script; `{ state; titleRef }`, the estimate of the run's start is in `state`
   - `create/CreateStep.tsx` (change): `CreatePanel` on the right; `create/CreateAction.tsx` (delete)
 - Tests:
   - `lib/__tests__/storyboard-estimate.test.ts`: the cases of `estimateLines` for `estimateWords`: measured, no seconds (`Time not measured for Claude Opus 5.5, about $0.04`), no cost (`About 20 s, cost not known`), a local model, nothing known, not measured (`more` is `[]`)
   - `tests/studio-steps.test.ts`: `lookNames`: presets, own style and pace, colours by the model; the stepper's line as it was
-  - `tests/create-step.test.ts`: the button names change (*Create key frames for 2 scenes*; the animated draft after *Other options*); all tests of today stay. New: the animated draft is not on the page before *Other options*; *About this estimate* holds the two other lines; a failed estimate shows once, and again under *Other options*; the look of the settings; the line about a new version only when a storyboard exists; "for 1 scene"; during a run no create button is on the page, the title has the focus, look stays; the title of an animated draft and of an update; after a failure the alert is under the button, the focus is on the button, *Hide* removes it; the focus stays in the name field when the author went there during the run
+  - `tests/create-step.test.ts`: the button names change (*Create key frames for 2 scenes*; the animated draft after *Other options*); all tests of today stay. New: the animated draft is not on the page before *Other options*; *About this estimate* holds the two other lines; a failed estimate shows once, and again under *Other options*; the look of the settings; the line about a new version only when a storyboard exists; "for 1 scene"; during a run no create button is on the page, the title has the focus, look stays; the title of an animated draft and of an update; after a failure the alert is under the button, the focus is on the result, *Hide* removes it; the focus stays in the name field when the author went there during the run
 - Docs: none yet
 - Acceptance: as P4.1. By hand with a copied storyboard, **starting nothing**: like the mockups `R-create` and `R-more` at 1440 × 900, without the parts left out. For the look of a run, use the tests' fake API or delay the route in the browser's tools; do not call a model
 - Commit: `feat(story): one create action with its cost and look (SS P4.2)`

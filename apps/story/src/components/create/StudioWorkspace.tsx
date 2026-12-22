@@ -131,10 +131,14 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
         />
       ) : (
         <StudioStepPage step={step} head={head} onStep={go}>
-          {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
-          {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} place={script} />}
-          {step === 3 && (
-            <CreateStep storyboardId={doc.id} settings={doc.settings} scenes={doc.scenes} version={keptStoryboard(doc.versions, shownVersionId)} onScript={() => go(2)} estimates={estimates} run={run} />
+          {(goTo) => (
+            <>
+              {step === 1 && <BriefStep settings={doc.settings} update={updateSettings} />}
+              {step === 2 && <ScenesStep scenes={doc.scenes} update={updateScenes} name={doc.name} rename={rename} place={script} />}
+              {step === 3 && (
+                <CreateStep storyboardId={doc.id} settings={doc.settings} scenes={doc.scenes} version={keptStoryboard(doc.versions, shownVersionId)} onScript={() => goTo(2)} estimates={estimates} run={run} />
+              )}
+            </>
           )}
         </StudioStepPage>
       )}

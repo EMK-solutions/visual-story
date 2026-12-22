@@ -80,10 +80,10 @@ describe('stepMeta', () => {
     expect(stepMeta(2, doc(undefined, [scene('One two three'), scene('Four five six seven')]))).toBe('2 scenes · 7 words');
   });
 
-  it('asks for words before step 3 and names its two actions after', () => {
+  it('asks for words before step 3 and names its action after', () => {
     expect(stepMeta(3, doc())).toBe('Add words first');
     expect(stepMeta(3, doc(undefined, [scene('  ')]))).toBe('Add words first');
-    expect(stepMeta(3, doc(undefined, [scene('Words')]))).toBe('Storyboard or animated draft');
+    expect(stepMeta(3, doc(undefined, [scene('Words')]))).toBe('Key frames for your scenes');
   });
 
   it('names the current version in step 4', () => {

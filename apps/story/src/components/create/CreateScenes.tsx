@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useMemo } from 'react';
+import { useDeferredValue, useMemo, useRef } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import type { StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import { createSceneRows } from './create-scenes';
@@ -25,17 +25,23 @@ export function CreateScenes({ storyboardId, scenes, version, onScript }: Create
   const rows = useMemo(() => createSceneRows(scenes, view), [scenes, view]);
   // The stills are drawn after the page.
   const still = useDeferredValue<Project | null>(board?.project ?? null, null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // The button goes away while the version is read again.
+  const tryAgain = () => {
+    heading.current?.focus();
+    loaded.retry();
+  };
   const status = version === null ? 'none' : loaded.status;
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-[22px] leading-tight font-semibold text-slate-900">Every scene gets key frames</h2>
+      <h2 ref={heading} tabIndex={-1} className="rounded outline-none focus-visible:ring-2 focus-visible:ring-slate-500 text-[22px] leading-tight font-semibold text-slate-900">Every scene gets key frames</h2>
       {version !== null && loaded.status === 'failed' ? (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert" className="text-sm text-amber-800">
             {loaded.message}
           </p>
-          <button type="button" onClick={loaded.retry} className={PAGE_BUTTON}>
+          <button type="button" onClick={tryAgain} className={PAGE_BUTTON}>
             Try again
           </button>
         </div>
