@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from './loaded-board';
 import { TopBarMenu } from './TopBarMenu';
@@ -16,12 +17,14 @@ export interface VersionMenuProps {
   onView: (versionId: string) => void;
   /** Absent: no *Restore*. */
   onRestore?: () => Promise<void>;
+  /** *Apply new look*, under the version's data. */
+  newLook?: ReactNode;
   /** Opens the *Update* tab of the version shown. */
   onShowUpdate?: () => void;
 }
 
 /** "Version 3 of 3": the picker, the version's data and *Restore*; for an update version also what came of its notes. */
-export function VersionMenu({ versions, currentVersionId, version, board, onView, onRestore, onShowUpdate }: VersionMenuProps) {
+export function VersionMenu({ versions, currentVersionId, version, board, onView, onRestore, newLook, onShowUpdate }: VersionMenuProps) {
   const position = versions.findIndex((one) => one.id === version.id) + 1;
   const label = (
     <>
@@ -36,6 +39,7 @@ export function VersionMenu({ versions, currentVersionId, version, board, onView
       {(close) => (
         <div className="space-y-3">
           <VersionBar versions={versions} currentVersionId={currentVersionId} version={version} onView={onView} onRestore={onRestore} />
+          {newLook}
           {board !== null && board.version.mode === 'update' && (
             <div className="space-y-1 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
               <p className="font-semibold text-slate-900">Update of {board.version.basedOn ?? '?'}</p>

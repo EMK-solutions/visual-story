@@ -449,7 +449,7 @@ Open with the product owner: may a run of scenes, or an update, also change the 
 - Commit: `feat(story): review shows a changed script (SS P6.2)`
 - Parallel: no
 
-### [ ] P6.3 Apply new look
+### [x] P6.3 Apply new look
 
 - Files:
   - `create/new-look.ts`, `create/use-new-look.ts`, `create/ApplyNewLook.tsx` (create)

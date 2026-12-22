@@ -2,15 +2,18 @@
 
 import { useMemo } from 'react';
 import type { StoryboardSettings } from '@/lib/storyboard-doc';
+import { ApplyNewLook } from './ApplyNewLook';
 import { CreatePanel } from './CreatePanel';
 import { CreateScenes } from './CreateScenes';
+import { newLookOffer } from './new-look';
 import { nothingTickedLine, outlookLines } from './outlook-words';
 import { isStyleOrPaceNew, runOutlook } from './scene-ticks';
 import type { ScenesAsk } from './studio-api';
 import { STEP_SCROLL } from './studio-steps';
-import type { CreateRun } from './use-create-run';
+import { isRunning, type CreateRun } from './use-create-run';
 import { useCreateScenes, type CreateScenesInput } from './use-create-scenes';
 import type { EstimatesState } from './use-estimates';
+import type { NewLook } from './use-new-look';
 import { useScenesEstimate } from './use-scenes-estimate';
 
 export interface CreateStepProps extends CreateScenesInput {
@@ -21,10 +24,11 @@ export interface CreateStepProps extends CreateScenesInput {
   /** Of the whole story, for the animated draft. */
   estimates: EstimatesState;
   run: CreateRun;
+  newLook: NewLook;
 }
 
 /** Step 3: the scenes with what there is of each, and beside them the create action for the ticked ones and the run as it goes. */
-export function CreateStep({ settings, onScript, flush, estimates, run, ...input }: CreateStepProps) {
+export function CreateStep({ settings, onScript, flush, estimates, run, newLook, ...input }: CreateStepProps) {
   const { storyboardId, version } = input;
   const list = useCreateScenes(input);
   const { rows, ticked, removed, isKnown } = list;
@@ -32,6 +36,8 @@ export function CreateStep({ settings, onScript, flush, estimates, run, ...input
   const outlook = useMemo(() => runOutlook(rows, ticked, removed), [rows, ticked, removed]);
   const ask: ScenesAsk | null = ticked.length === 0 ? null : { sceneIds: outlook.sceneIds, basedOn: baseId };
   const estimate = useScenesEstimate(storyboardId, ask, flush);
+  const { board } = list;
+  const offer = useMemo(() => (board === null ? null : newLookOffer(settings, board)), [settings, board]);
   const create = () => {
     if (ask !== null) void run.startScenes(ask, estimate.status === 'ready' ? estimate.answer.estimate?.seconds?.one : undefined);
   };
@@ -44,6 +50,8 @@ export function CreateStep({ settings, onScript, flush, estimates, run, ...input
       </div>
       <CreatePanel
         settings={settings}
+        newLook={<ApplyNewLook offer={offer} newLook={newLook} shownId={baseId} isOff={isRunning(run)} />}
+        isApplyingLook={newLook.state.kind === 'applying'}
         hasScenes={rows.length > 0}
         tickedCount={ticked.length}
         nothingTicked={list.status === 'loading' ? null : nothingTickedLine(rows)}

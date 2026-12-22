@@ -15,6 +15,7 @@ import { restoreStoryboardVersion } from './studio-api';
 import type { StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
 import { useCreateRun } from './use-create-run';
+import { useNewLook } from './use-new-look';
 import { useEstimates } from './use-estimates';
 import { useScriptPlace } from './use-script-place';
 import { useUpdateTabs } from './use-update-tabs';
@@ -88,6 +89,16 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
       if (stepRef.current === 3) go(4);
     },
   });
+  const newLook = useNewLook({
+    storyboardId: doc.id,
+    flush,
+    hasUnsaved,
+    onKept: (server, versionId) => {
+      adopt(server);
+      carryMarks(doc, server, versionId, change);
+      setViewedVersionId(versionId);
+    },
+  });
   const estimates = useEstimates(doc.id, flush, run.kept + entries);
 
   const hasNoVersions = doc.versions.length === 0;
@@ -129,6 +140,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
           actions={actions}
           updateTabs={updateTabs}
           script={script}
+          look={{ settings: doc.settings, newLook }}
           head={head}
         />
       ) : (
@@ -151,6 +163,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
                   onScript={() => goTo(2)}
                   estimates={estimates}
                   run={run}
+                  newLook={newLook}
                 />
               )}
             </>

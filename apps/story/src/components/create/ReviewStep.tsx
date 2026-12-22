@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import type { StoryboardSettings, StoryboardVersion } from '@/lib/storyboard-doc';
 import { AnimatedDraftView } from './AnimatedDraftView';
+import { ApplyNewLook } from './ApplyNewLook';
 import type { CreateOutcome } from './create-outcome';
 import { CompareView } from './CompareView';
 import { useLoadedBoard, type LoadedBoard } from './loaded-board';
+import { newLookOffer } from './new-look';
 import type { ReviewActions } from './review-actions';
 import { reviewScenes, type ReviewScript } from './review-scenes';
 import { startPlace, type ReviewPlace } from './review-view';
@@ -14,6 +16,8 @@ import { ReviewTopBar } from './ReviewTopBar';
 import { RunProgress } from './RunProgress';
 import { compareCandidates, defaultCompareWith } from './storyboard-compare';
 import { useBaseVersion } from './use-base-version';
+import type { NewLook } from './use-new-look';
+import { isRunning } from './use-create-run';
 import { useStoryboardVersion, type VersionView } from './use-storyboard-version';
 import type { UpdateTabs } from './use-update-tabs';
 
@@ -33,6 +37,8 @@ export interface ReviewStepProps {
   updateTabs?: UpdateTabs;
   /** The script as it is now; absent: the version stands alone. */
   script?: ReviewScript;
+  /** *Apply new look* in the version menu, with the settings now; shown with `actions` only. */
+  look?: { settings: StoryboardSettings; newLook: NewLook };
   /** The studio's name, steps and save state, first in the top bar. */
   head: ReactNode;
 }
@@ -89,11 +95,13 @@ function VersionFailed({ message, retry }: { message: string; retry: () => void 
 }
 
 /** Step 4: the top bar, the run, then a kept version by its mode; a storyboard can be compared with another one (read-only). */
-export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions, updateTabs, script, head }: ReviewStepProps) {
+export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions, updateTabs, script, look, head }: ReviewStepProps) {
   const view = useStoryboardVersion(storyboardId, versionId);
   const board = useLoadedBoard(view);
   const scriptScenes = script?.scenes ?? null;
   const scenes = useMemo(() => (board === null ? null : reviewScenes(scriptScenes, board)), [scriptScenes, board]);
+  const settings = look?.settings ?? null;
+  const offer = useMemo(() => (settings === null || board === null ? null : newLookOffer(settings, board)), [settings, board]);
   const toCreate = scenes?.toCreate ?? [];
   const base = useBaseVersion(storyboardId, board);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
@@ -121,6 +129,7 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
         compare={{ isOn: isComparing, canCompare: compare.canCompare, onToggle: compare.toggle }}
         onView={selectVersion}
         actions={actions}
+        newLook={look && actions && <ApplyNewLook offer={offer} newLook={look.newLook} shownId={versionId} isOff={isRunning(actions.run)} />}
         toCreate={script && toCreate.length > 0 ? { count: toCreate.length, onCreate: () => script.onCreate(toCreate) } : undefined}
         onShowUpdate={showUpdate}
       />

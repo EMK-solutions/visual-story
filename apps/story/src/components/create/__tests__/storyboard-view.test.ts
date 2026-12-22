@@ -109,6 +109,13 @@ describe('versionMeta', () => {
     expect(versionMeta(one)).toBe('GPT-6.2 Sol · 1 answer · 41 s · 1 fault left');
   });
 
+  it('says that a new look was made without a model, not that it took no time', () => {
+    const look = made({ mode: 'look', basedOn: 'v1', seconds: 0, costUsd: 0 }, { run: { at: 'x', attempts: 0, faults: 0, costUsd: 0, seconds: 0 } });
+    expect(versionMeta(look)).toBe('GPT-6.2 Sol · new look without a model · no faults left');
+    const faulty = made({ mode: 'look', basedOn: 'v1', seconds: 0, costUsd: 0 }, { run: { at: 'x', attempts: 0, faults: 2, costUsd: 0, seconds: 0 } });
+    expect(versionMeta(faulty)).toBe('GPT-6.2 Sol · new look without a model · 2 faults left');
+  });
+
   it('marks an agent', () => {
     expect(versionMeta(made({ seconds: 41, costUsd: 0.04 }, { made: 'agent' }))).toMatch(/^GPT-6\.2 Sol \(agent\) · /);
   });

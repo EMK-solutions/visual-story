@@ -1,0 +1,50 @@
+import { withFont, withThemePreset, type Project } from '@visual-flow/story-core';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardSettings, type StoryboardVersion } from '@/lib/storyboard-doc';
+import type { LoadedBoard } from '../loaded-board';
+import { newLookOffer } from '../new-look';
+import { sheetOfVersion, storyboardView } from '../storyboard-view';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1 } from './parcel-versions';
+
+const OWN = JSON.stringify({ ...(JSON.parse(PARCEL_ANSWER) as object), palette: { primary: '#112233' } });
+const settings = (themeId: StoryboardSettings['themeId'], font: StoryboardSettings['font'] = 'inter'): StoryboardSettings => ({ ...DEFAULT_STORYBOARD_SETTINGS, themeId, font });
+
+/** `theme`: the preset the version was drawn in, null for the model's colours, 'no guide' for a version without that record. */
+function boardOf(theme: 'midnight' | null | 'no guide', answer = PARCEL_ANSWER, over: Partial<StoryboardVersion> = {}): LoadedBoard {
+  const plain = withFont(PARCEL_PROJECT as Project, 'inter');
+  const project = theme === 'midnight' ? withThemePreset(plain, theme) : plain;
+  const params = theme === 'midnight' ? [{ name: 'theme', preset: theme }] : [];
+  const input = theme === 'no guide' ? PARCEL_V1.input : { ...PARCEL_V1.input, guide: { core: 'c', version: 'g', params, notes: [] } };
+  const sheet = sheetOfVersion(project, answer);
+  return { version: { ...PARCEL_V1, input, ...over }, project, answer, sheet, view: storyboardView(project, sheet) };
+}
+
+describe('newLookOffer', () => {
+  it('is null for the look the version has', () => {
+    expect(newLookOffer(settings('midnight'), boardOf('midnight'))).toBeNull();
+  });
+
+  it('names both looks, for other colours and for another font', () => {
+    expect(newLookOffer(settings('daylight'), boardOf('midnight'))).toEqual({ versionId: 'v1', from: 'Midnight, Inter', to: 'Daylight, Inter' });
+    expect(newLookOffer(settings('midnight', 'lora'), boardOf('midnight'))).toEqual({ versionId: 'v1', from: 'Midnight, Inter', to: 'Midnight, Lora' });
+  });
+
+  it("has nothing to offer for the model's choice on the model's own palette", () => {
+    expect(newLookOffer(settings('model'), boardOf(null, OWN))).toBeNull();
+  });
+
+  it("goes back to the model's palette from a preset, where the answer has one", () => {
+    expect(newLookOffer(settings('model'), boardOf('midnight', OWN))).toEqual({ versionId: 'v1', from: 'Midnight, Inter', to: "Model's colours, Inter" });
+    expect(newLookOffer(settings('model'), boardOf('midnight'))).toBeNull();
+  });
+
+  it('offers no other colours for a version without a guide record, as the server refuses them, but another font', () => {
+    expect(newLookOffer(settings('daylight'), boardOf('no guide'))).toBeNull();
+    expect(newLookOffer(settings('daylight', 'lora'), boardOf('no guide'))).toBeNull();
+    expect(newLookOffer(settings('model', 'lora'), boardOf('no guide'))).toEqual({ versionId: 'v1', from: "Model's colours, Inter", to: "Model's colours, Lora" });
+  });
+
+  it('is null for an animated draft', () => {
+    expect(newLookOffer(settings('daylight'), boardOf('midnight', PARCEL_ANSWER, { mode: 'animated' }))).toBeNull();
+  });
+});

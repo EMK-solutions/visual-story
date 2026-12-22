@@ -46,6 +46,9 @@ export interface CreateRun {
   clear(): void;
 }
 
+/** It saves or asks. */
+export const isRunning = ({ state }: Pick<CreateRun, 'state'>): boolean => state.kind === 'saving' || state.kind === 'asking';
+
 /** Why nothing was asked: the server would work with an older storyboard. */
 export const NOT_SAVED = 'Your last changes are not saved, so nothing was made. Save them first (see the top of the page).';
 

@@ -7,6 +7,7 @@ import type { ReviewActions } from './review-actions';
 import { RunStatus } from './RunStatus';
 import { StudioTopBar } from './StudioTopBar';
 import { UpdateMenu } from './UpdateMenu';
+import { isRunning } from './use-create-run';
 import { VersionMenu } from './VersionMenu';
 
 /** The *Compare* toggle: on, off, or disabled when there is no other storyboard or update version. */
@@ -32,6 +33,8 @@ export interface ReviewTopBarProps {
   compare: CompareToggle;
   onView: (versionId: string) => void;
   actions?: ReviewActions;
+  /** *Apply new look* of the version shown, for its menu. */
+  newLook?: ReactNode;
   /** To Create with the scenes that need key frames; absent: none does. */
   toCreate?: ScenesToCreate;
   /** Opens the *Update* tab of a version; absent: no such button. */
@@ -48,13 +51,12 @@ function RunOrUpdate({ board, versions, actions, isComparing }: { board: LoadedB
 }
 
 /** The one row on top of step 4: the studio's head, then the version menu, *Compare* and *Update storyboard*. */
-export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, toCreate, onShowUpdate }: ReviewTopBarProps) {
-  const runs = actions?.run.state.kind;
-  const canCreate = board !== null && !compare.isOn && runs !== 'saving' && runs !== 'asking';
+export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, newLook, toCreate, onShowUpdate }: ReviewTopBarProps) {
+  const canCreate = board !== null && !compare.isOn && !(actions && isRunning(actions.run));
   return (
     <StudioTopBar head={head}>
       {shown !== null && (
-        <VersionMenu versions={versions} currentVersionId={currentVersionId} version={shown} board={board} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined} onShowUpdate={onShowUpdate && (() => onShowUpdate(shown.id))} />
+        <VersionMenu versions={versions} currentVersionId={currentVersionId} version={shown} board={board} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined} newLook={newLook} onShowUpdate={onShowUpdate && (() => onShowUpdate(shown.id))} />
       )}
       {board !== null && (
         <button type="button" aria-pressed={compare.isOn} disabled={!compare.canCompare} onClick={compare.onToggle} className={`${BUTTON} ${compare.isOn ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}>

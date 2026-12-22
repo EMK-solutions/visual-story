@@ -38,6 +38,7 @@ const ESTIMATE_NOT_READ = 'The estimate could not be read.';
 const summarySchema = z.object({ id: z.string(), name: z.string(), updatedAt: z.string(), scenes: z.number(), versions: z.number() });
 const listSchema = z.object({ storyboards: z.array(summarySchema) });
 const docAnswerSchema = z.object({ doc: z.unknown() });
+const lookAnswerSchema = z.object({ doc: storyboardDocSchema, version: storyboardVersionSchema });
 
 export interface PresetWithText<Id extends string> extends GuidePreset<Id> {
   text: string;
@@ -108,6 +109,24 @@ export async function restoreStoryboardVersion(id: string, versionId: string): P
     throw new Error(NO_CONNECTION_READ);
   }
   return docOf(await json<unknown>(response), NOT_READ);
+}
+
+/** *Apply new look*: POST /api/storyboards/<id>/look with exactly `{ versionId }`: the server's document and the new version. No model is asked. Throws the route's sentence. */
+export async function applyLook(id: string, versionId: string): Promise<{ doc: StoryboardDoc; version: StoryboardVersion }> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/storyboards/${encodeURIComponent(id)}/look`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ versionId }),
+      cache: 'no-store',
+    });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  const answer = lookAnswerSchema.safeParse(await json<unknown>(response));
+  if (!answer.success) throw new Error('The answer could not be read. Reload the page to see whether the new look was made.');
+  return answer.data;
 }
 
 /** Never throws. */

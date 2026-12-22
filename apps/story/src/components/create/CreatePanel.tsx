@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { StoryboardSettings } from '@/lib/storyboard-doc';
 import { CreateProgress } from './CreateProgress';
 import { CreateRunning } from './CreateRunning';
@@ -16,6 +16,10 @@ import type { ScenesEstimateState } from './use-scenes-estimate';
 
 export interface CreatePanelProps {
   settings: StoryboardSettings;
+  /** *Apply new look*, under the names of the look. */
+  newLook: ReactNode;
+  /** A new look is being made: no run starts. */
+  isApplyingLook: boolean;
   /** Without scenes nothing can be made. */
   hasScenes: boolean;
   /** How many scenes are ticked. */
@@ -51,12 +55,12 @@ function useRunFocus(isRunning: boolean) {
   return { title, result };
 }
 
-type MainActionProps = Pick<CreatePanelProps, 'tickedCount' | 'nothingTicked' | 'outlook' | 'estimate' | 'onCreate'>;
+type MainActionProps = Pick<CreatePanelProps, 'isApplyingLook' | 'tickedCount' | 'nothingTicked' | 'outlook' | 'estimate' | 'onCreate'>;
 
 /** *Create key frames for 2 scenes*: why it cannot run, its time and cost, and what it does to the storyboard. */
-function MainAction({ tickedCount, nothingTicked, outlook, estimate, onCreate }: MainActionProps) {
+function MainAction({ isApplyingLook, tickedCount, nothingTicked, outlook, estimate, onCreate }: MainActionProps) {
   const problem = estimate.status === 'ready' ? estimate.answer.problem : null;
-  const isDisabled = tickedCount === 0 || estimate.status === 'loading' || problem !== null;
+  const isDisabled = isApplyingLook || tickedCount === 0 || estimate.status === 'loading' || problem !== null;
   return (
     <>
       {problem === null ? null : (
@@ -75,7 +79,7 @@ function MainAction({ tickedCount, nothingTicked, outlook, estimate, onCreate }:
 }
 
 /** The right side of *Create*: one action with its time and cost, the look, and the animated draft under *Other options*; during a run its steps. */
-export function CreatePanel({ settings, hasScenes, estimates, run, ...main }: CreatePanelProps) {
+export function CreatePanel({ settings, newLook, hasScenes, estimates, run, ...main }: CreatePanelProps) {
   const { state } = run;
   const running = state.kind === 'saving' || state.kind === 'asking' ? state : null;
   const panel = useRef<HTMLElement>(null);
@@ -96,11 +100,14 @@ export function CreatePanel({ settings, hasScenes, estimates, run, ...main }: Cr
           <CreateProgress state={state} estimateSeconds={null} onHide={hide} boxRef={result} />
         </>
       )}
-      <div className="border-t border-slate-200 pt-3 text-sm text-slate-900">
-        <p className="text-[13px] text-slate-600">Look</p>
-        <p>{lookNames(settings).join(', ')}</p>
+      <div className="space-y-2 border-t border-slate-200 pt-3 text-sm text-slate-900">
+        <div>
+          <p className="text-[13px] text-slate-600">Look</p>
+          <p>{lookNames(settings).join(', ')}</p>
+        </div>
+        {newLook}
       </div>
-      {running === null ? <OtherOptions startsOpen={state.kind === 'failed' && state.mode === 'animated'} estimates={estimates} isDisabled={!hasScenes} onAnimated={startAnimated} /> : null}
+      {running === null ? <OtherOptions startsOpen={state.kind === 'failed' && state.mode === 'animated'} estimates={estimates} isDisabled={!hasScenes || main.isApplyingLook} onAnimated={startAnimated} /> : null}
     </section>
   );
 }
