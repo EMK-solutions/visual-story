@@ -1,6 +1,6 @@
 # P3 — Select and write notes
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done, open for findings of the trial
 
 ## Context
 
@@ -139,7 +139,7 @@ notes: readonly StoryboardNote[];
 /** `noteLimit`. */
 limit: string | null;
 /** Nothing while a run is under way, for a new note past the limit, or for one that would start on or move to an approved frame alone. */
-writeNote(note: Omit<NewNote, 'versionId'>): void;
+writeNote(note: Omit<NewNote, 'versionId'>, isKept?: boolean): void;
 /** Nothing while a run is under way. */
 removeNote(id: string): void;
 ```
@@ -347,7 +347,7 @@ The *Notes* tab gets one editor instead of the three boxes. Until P3.3 an older 
 - Commit: `feat(story): notes in the enlarged frame (SR P3.4)`
 - Parallel: no
 
-### [ ] P3.5 Preview (the lead, in the browser)
+### [x] P3.5 Preview (the lead, in the browser)
 
 No code. Findings become one fix commit (`fix(story): … (SR P3.5)`).
 
@@ -403,3 +403,9 @@ Fixed in `fix(story): findings of the select-and-note review (SR P3.fix)`.
 | N7 Three functions over 50 lines, a test file of 460 | Split: `useBoard`, `useBoardKeys`, `handleLayerKey`, `useClosing`; `review-selection.test.ts` and `board-host.ts` |
 | L1 N did nothing after a click by pointer, which does not focus the part | N works on the page while a still frame is shown, also in *Enlarge*; see *Keys* |
 | L2 The badge of the dev server covered the time in *Enlarge* | `devIndicators: false` in `apps/story/next.config.ts` |
+
+### Round 2: re-review of 832bf39f
+
+No blocking findings. Left for P4: a scene note whose scene is not in the version blocks every update and is listed nowhere (old data or changed ids only; the page cannot write one). It goes into the group of lost notes, with *Delete*.
+
+Preview by the lead at 1440 × 900: notes on a card and on its text, for a frame and a scene, *Enlarge*, N and *Esc* on hiring-steps; selecting a part on the planning board. The older notes of version 1 and the other window sizes were checked by the reviewer and the implementers in headless Chrome. Not checked by eye: the selection on a light theme.

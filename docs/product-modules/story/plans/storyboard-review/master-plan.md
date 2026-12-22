@@ -82,7 +82,7 @@ Steps (in `apps/story/src/components/create/`):
 
 ### P3 — Select and write notes
 
-- Status: in review · Phase file: `P3-select-and-note.md`
+- Status: done, open for findings of the trial · Phase file: `P3-select-and-note.md`
 - Detail: needed · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -150,3 +150,4 @@ none
 - 2026-12-22 P1 steps done: 9ba4cae, adc43bb, 3090383, 3ed7202, 266a5ac; `pnpm check` passes; in review. P2 planned.
 - 2026-12-22 P1 done: review found 2 blocking, fixed in 81327871; re-review 1 blocking, fixed in 57f8ea77 (checked with the reviewer's scripts and by the lead). Left: the numbered headings of finding 4, for a separate change. P2 in progress: 28b66ff.
 - 2026-12-22 P2 built: 28b66ff, 5d1bae7, 9572180, 985a014, 7a40bc1; review 1 blocking and 7 nits, preview 3, all fixed in ff8d3cd; `pnpm check` passes. P3 planned.
+- 2026-12-22 P2 done: re-review without blocking findings, nits fixed in be9d1ffc. P3 built: 824b4aa3, 240ad780, aa0243fc, 0bfebf7d, e68d5673; review 2 blocking and 7 nits, fixed in 832bf39f; re-review clean; `pnpm check` and CI pass. Stopped for the product owner's trial.
