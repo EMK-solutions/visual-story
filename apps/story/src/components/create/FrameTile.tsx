@@ -1,0 +1,57 @@
+'use client';
+
+import { memo, useMemo } from 'react';
+import type { Project } from '@visual-flow/story-core';
+import { Stage } from '../Stage';
+import { stateWords, type FrameState } from './frame-states';
+import type { FrameView } from './storyboard-view';
+
+export interface FrameTileProps {
+  /** Null: the still is drawn later. */
+  project: Project | null;
+  frame: FrameView;
+  state: FrameState;
+  isCurrent: boolean;
+  hasTitle: boolean;
+  onOpen: (frameId: string) => void;
+}
+
+/** The frame's state at the right of its label: approved, or its number of notes. */
+function StateMark({ state }: { state: FrameState }) {
+  if (state.isApproved) {
+    return (
+      <span aria-hidden className="ml-auto shrink-0 text-emerald-700">
+        ✓
+      </span>
+    );
+  }
+  if (state.notes === 0) return null;
+  return (
+    <span aria-hidden className="ml-auto shrink-0">
+      {state.notes} ✎
+    </span>
+  );
+}
+
+/** One key frame as a small still that opens it, in the band and in the grid of all frames. */
+export const FrameTile = memo(function FrameTile({ project, frame, state, isCurrent, hasTitle, onOpen }: FrameTileProps) {
+  const words = stateWords(state);
+  // Kept when only the state changes: a note typed elsewhere draws no still again.
+  const still = useMemo(() => (project === null ? null : <Stage project={project} timeSeconds={frame.seconds} wholeText />), [project, frame.seconds]);
+  return (
+    <button
+      type="button"
+      aria-label={`Frame ${frame.label} ${frame.title}${words === '' ? '' : `, ${words}`}`}
+      aria-current={isCurrent ? 'true' : undefined}
+      onClick={() => onOpen(frame.snapshotId)}
+      className={`flex w-full flex-col gap-1 rounded-md bg-white p-1 text-left focus-visible:outline-2 ${isCurrent ? 'ring-2 ring-slate-900' : 'ring-1 ring-slate-200 hover:ring-slate-400'}`}
+    >
+      <span className="storyboard-still pointer-events-none block aspect-video w-full overflow-hidden rounded bg-slate-200 [&_.stage-frame]:!w-full">{still}</span>
+      <span className="flex w-full items-center gap-1 px-1 text-xs text-slate-700">
+        <span className="shrink-0 font-medium">{frame.label}</span>
+        {hasTitle && <span className="min-w-0 truncate">{frame.title}</span>}
+        <StateMark state={state} />
+      </span>
+    </button>
+  );
+});

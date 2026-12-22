@@ -257,7 +257,7 @@ New components with their own tests, not on the page before P2.5.
 - Commit: `feat(story): the frame that plays and rests on its stills (SR P2.2)`
 - Parallel: no
 
-### [ ] P2.3 The band and *All*
+### [x] P2.3 The band and *All*
 
 - Files:
   - `create/review-view.ts` (create): `ReviewLayout`, `REVIEW_TABS`, `ReviewTab`
