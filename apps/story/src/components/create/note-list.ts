@@ -6,12 +6,12 @@ import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
 
 /** The notes that reach the frame shown, in groups, and the pins of those written on its parts. Pure. */
 
-/** `number`: 1, 2, … through all groups of the frame shown; the pins use it too. `where`: 'Role brief', 'Frame 1.3 · Offer', 'Scene 1'. */
+/** `number`: 1, 2, … through all groups of the frame shown; the pins use it too. `where`: 'Role brief', 'Frame 1.3 · Offer', 'Scene 1', 'scene not found'. */
 export interface ListedNote {
   number: number;
   note: StoryboardNote;
   where: string;
-  /** The frame it was written on, or the one it is for, is not in this version: it can only be deleted. */
+  /** The frame it was written on, or the place it is for, is not in this version: it can only be deleted. */
   isLost: boolean;
 }
 
@@ -46,10 +46,16 @@ function originWords({ frameId, part }: NoteOrigin, shownId: string, view: Story
   return frameId === shownId ? name : `Frame ${label} · ${name}`;
 }
 
-/** A note for one frame that the version does not have. It reaches no frame, but an update refuses it. */
-const isForLostFrame = ({ scope, target = '' }: StoryboardNote, view: StoryboardView): boolean => scope === 'frame' && labelOf(view, target) === undefined;
+/** Why a note's place is not in the version, in words; null when it is there. The place it was written on (`on`) does not count. */
+export function lostPlace({ scope, target = '' }: StoryboardNote, view: StoryboardView): string | null {
+  if (scope === 'frame') return labelOf(view, target) === undefined ? 'frame not found' : null;
+  if (scope === 'scene') return view.scenes.some(({ sceneId }) => sceneId === target) ? null : 'scene not found';
+  if (scope === 'block') return view.blocks.some(({ block }) => block.id === target) ? null : 'building block not found';
+  if (scope === 'key-visual') return view.keyVisuals.some(({ id }) => id === target) ? null : 'key visual not found';
+  return null;
+}
 
-/** *This frame*, *All of scene 1*, *Whole story*, without empty groups; last, on every frame, the notes for frames that are gone, so that they can be deleted. */
+/** *This frame*, *All of scene 1*, *Whole story*, without empty groups; last, on every frame, the notes for what is not in the version, so that they can be deleted. */
 export function noteGroups(
   notes: readonly StoryboardNote[],
   versionId: string,
@@ -59,21 +65,25 @@ export function noteGroups(
   partsOf: PartsOf,
 ): NoteGroup[] {
   const reaching = notesReaching(notes, versionId, { frameId: frame.snapshotId, sceneId: scene.sceneId });
-  const lost = notes.filter((note) => note.versionId === versionId && isForLostFrame(note, view));
+  // An update refuses these, and they reach no frame.
+  const lost = notes.filter((note) => note.versionId === versionId && lostPlace(note, view) !== null);
   const kinds = [
     { scope: 'frame', title: 'This frame', place: `Frame ${frame.label}`, found: reaching.frame },
     { scope: 'scene', title: `All of scene ${scene.number}`, place: `Scene ${scene.number}`, found: reaching.scene },
     { scope: 'story', title: 'Whole story', place: 'Whole story', found: reaching.story },
-    { scope: 'frame', title: 'Frames not in this version', place: 'frame not found', found: lost },
+    { scope: 'frame', title: 'Not in this version', place: '', found: lost },
   ] as const;
   return kinds.reduce<NoteGroup[]>((groups, { scope, title, place, found }) => {
     const before = groups.reduce((count, group) => count + group.notes.length, 0);
-    const listed = found.map((note, index): ListedNote => ({
-      number: before + index + 1,
-      note,
-      where: note.on === undefined ? place : originWords(note.on, frame.snapshotId, view, partsOf),
-      isLost: isForLostFrame(note, view) || (note.on !== undefined && labelOf(view, note.on.frameId) === undefined),
-    }));
+    const listed = found.map((note, index): ListedNote => {
+      const gone = lostPlace(note, view);
+      return {
+        number: before + index + 1,
+        note,
+        where: gone ?? (note.on === undefined ? place : originWords(note.on, frame.snapshotId, view, partsOf)),
+        isLost: gone !== null || (note.on !== undefined && labelOf(view, note.on.frameId) === undefined),
+      };
+    });
     return listed.length === 0 ? groups : [...groups, { scope, title, notes: listed }];
   }, []);
 }

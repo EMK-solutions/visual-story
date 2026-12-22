@@ -2,11 +2,10 @@
 
 import { memo, useDeferredValue, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Project } from '@visual-flow/story-core';
-import { sceneLabel } from './create-outcome';
-import { FrameTile } from './FrameTile';
-import { sceneSummary, type BoardStates, type SceneSummary } from './frame-states';
+import { BandScene, type BandSceneProps } from './BandScene';
+import type { BoardStates } from './frame-states';
 import type { ReviewLayout } from './review-view';
-import type { SceneView, StoryboardView } from './storyboard-view';
+import type { StoryboardView } from './storyboard-view';
 
 export interface FrameBandProps {
   project: Project;
@@ -19,14 +18,16 @@ export interface FrameBandProps {
   onOpen: (frameId: string) => void;
   /** Selects a scene, for a note on it. Absent: view only. */
   onScene?: (sceneId: string) => void;
+  /** A run is under way: approvals are read-only. */
+  isLocked?: boolean;
+  /** Approves all frames of a scene, or takes their approvals back. Absent: view only, no menu. */
+  onApproveScene?: BandSceneProps['onApproveScene'];
 }
 
 const LAYOUTS: readonly { id: ReviewLayout; label: string }[] = [
   { id: 'one', label: 'One frame' },
   { id: 'all', label: 'All' },
 ];
-
-const NO_STATE = { isApproved: false, notes: 0 };
 
 const currentTile = (list: HTMLElement | null) => list?.querySelector<HTMLElement>('[aria-current="true"]');
 
@@ -85,14 +86,6 @@ function useFoldedScenes(view: StoryboardView, frameId: string | null, layout: R
   return { folded: fold.folded, toggle };
 }
 
-/** '5 frames · 2 approved · 1 note'; zero parts left out. */
-function summaryWords({ frames, approved, notes }: SceneSummary): string {
-  const parts = [`${frames} ${frames === 1 ? 'frame' : 'frames'}`];
-  if (approved > 0) parts.push(`${approved} approved`);
-  if (notes > 0) parts.push(`${notes} ${notes === 1 ? 'note' : 'notes'}`);
-  return parts.join(' · ');
-}
-
 function LayoutToggle({ layout, onLayout }: Pick<FrameBandProps, 'layout' | 'onLayout'>) {
   return (
     <div role="group" aria-label="View" className="inline-flex shrink-0 flex-col self-start overflow-hidden rounded-md border border-slate-300 review-wide:flex-row">
@@ -105,84 +98,45 @@ function LayoutToggle({ layout, onLayout }: Pick<FrameBandProps, 'layout' | 'onL
   );
 }
 
-interface BandSceneProps extends Pick<FrameBandProps, 'states' | 'frameId' | 'onOpen' | 'onScene'> {
-  project: Project | null;
-  scene: SceneView;
-  isFolded: boolean;
-  isSelected: boolean;
-  onFold: (sceneId: string) => void;
-}
-
-/** The title of a scene, which selects the scene for a note about no part; with the scene's own notes. */
-function SceneTitle({ scene, notes, isSelected, onScene }: Pick<BandSceneProps, 'scene' | 'isSelected' | 'onScene'> & { notes: number }) {
-  const title = `${scene.number} ${scene.title}`;
-  if (!onScene) {
-    return (
-      <span title={title} className="min-w-0 truncate">
-        {title}
-      </span>
-    );
-  }
-  return (
-    <button
-      type="button"
-      title="Write a note on this scene"
-      aria-pressed={isSelected}
-      onClick={() => onScene(scene.sceneId)}
-      className={`flex min-w-0 flex-1 items-center gap-1 rounded px-1 text-left ${isSelected ? 'bg-teal-400 text-slate-950 ring-2 ring-slate-900' : 'hover:bg-slate-100'}`}
-    >
-      <span className="min-w-0 truncate">{title}</span>
-      {notes > 0 && (
-        <>
-          <span aria-hidden className="ml-auto shrink-0 font-normal">
-            {notes} ✎
-          </span>
-          <span className="sr-only">, {notes === 1 ? '1 note' : `${notes} notes`}</span>
-        </>
-      )}
-    </button>
-  );
-}
-
-/** One scene of the band: its fold button and title, then its tiles or, folded, one line about them. */
-function BandScene({ project, scene, states, frameId, isFolded, isSelected, onFold, onOpen, onScene }: BandSceneProps) {
-  return (
-    <section aria-label={sceneLabel(scene.number, scene.title)} className="w-min min-w-36 shrink-0 space-y-2 review-wide:w-auto review-wide:pb-3">
-      <div className="flex items-center gap-1 text-xs font-semibold text-slate-900">
-        <button type="button" aria-expanded={!isFolded} aria-label={`${isFolded ? 'Unfold' : 'Fold'} scene ${scene.number}`} onClick={() => onFold(scene.sceneId)} className="shrink-0 rounded px-1 hover:bg-slate-100">
-          <span aria-hidden>{isFolded ? '▸' : '▾'}</span>
-        </button>
-        <SceneTitle scene={scene} notes={states.sceneNotes.get(scene.sceneId) ?? 0} isSelected={isSelected} onScene={onScene} />
-      </div>
-      {isFolded ? (
-        <p className="px-1 text-xs text-slate-500">{summaryWords(sceneSummary(scene, states))}</p>
-      ) : (
-        <ol className="flex gap-2 review-wide:flex-col">
-          {scene.frames.map((frame) => (
-            <li key={frame.snapshotId} className="w-36 shrink-0 review-wide:w-auto">
-              <FrameTile project={project} frame={frame} state={states.frames.get(frame.snapshotId) ?? NO_STATE} isCurrent={frame.snapshotId === frameId} hasTitle={false} onOpen={onOpen} />
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
-  );
+/** Which scene's menu is open, one at a time. */
+function useSceneMenu() {
+  const [openSceneId, setOpenSceneId] = useState<string | null>(null);
+  const toggle = (sceneId: string) => setOpenSceneId((now) => (now === sceneId ? null : sceneId));
+  return { openSceneId, toggle };
 }
 
 /** The band at the left of step 4: one frame or all, and the scenes with their key frames. */
-export const FrameBand = memo(function FrameBand({ project, view, states, frameId, selectedSceneId, layout, onLayout, onOpen, onScene }: FrameBandProps) {
+export const FrameBand = memo(function FrameBand(props: FrameBandProps) {
+  const { project, view, states, frameId, selectedSceneId, layout, onLayout, onOpen, onScene, isLocked = false, onApproveScene } = props;
   const list = useRef<HTMLDivElement>(null);
   const { folded, toggle } = useFoldedScenes(view, frameId, layout);
   // The stills are drawn after the large frame.
   const stills = useDeferredValue<Project | null>(project, null);
   useCurrentInView(list, frameId);
   useFocusAfterAll(list, layout);
+  const menu = useSceneMenu();
   return (
     <nav aria-label="Frames" className="flex min-h-0 min-w-0 gap-2 review-wide:flex-col">
       <LayoutToggle layout={layout} onLayout={onLayout} />
       <div ref={list} className="relative flex min-h-0 min-w-0 flex-1 gap-4 overflow-x-auto p-0.5 review-wide:block review-wide:overflow-x-hidden review-wide:overflow-y-auto">
         {view.scenes.map((scene) => (
-          <BandScene key={scene.sceneId} project={stills} scene={scene} states={states} frameId={frameId} isFolded={folded.has(scene.sceneId)} isSelected={scene.sceneId === selectedSceneId} onFold={toggle} onOpen={onOpen} onScene={onScene} />
+          <BandScene
+            key={scene.sceneId}
+            project={stills}
+            view={view}
+            scene={scene}
+            states={states}
+            frameId={frameId}
+            isFolded={folded.has(scene.sceneId)}
+            isSelected={scene.sceneId === selectedSceneId}
+            isMenuOpen={scene.sceneId === menu.openSceneId}
+            isLocked={isLocked}
+            onFold={toggle}
+            onMenu={menu.toggle}
+            onOpen={onOpen}
+            onScene={onScene}
+            onApproveScene={onApproveScene}
+          />
         ))}
       </div>
     </nav>

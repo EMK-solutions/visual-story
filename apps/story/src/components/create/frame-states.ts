@@ -43,6 +43,14 @@ export function sceneSummary(scene: SceneView, states: BoardStates): SceneSummar
   };
 }
 
+/** '5 frames · 2 approved · 1 note'; zero parts left out. */
+export function summaryWords({ frames, approved, notes }: SceneSummary): string {
+  const parts = [`${frames} ${frames === 1 ? 'frame' : 'frames'}`];
+  if (approved > 0) parts.push(`${approved} approved`);
+  if (notes > 0) parts.push(`${notes} ${notes === 1 ? 'note' : 'notes'}`);
+  return parts.join(' · ');
+}
+
 /** '', 'approved', '1 note', '2 notes'. */
 export function stateWords({ isApproved, notes }: FrameState): string {
   if (isApproved) return 'approved';

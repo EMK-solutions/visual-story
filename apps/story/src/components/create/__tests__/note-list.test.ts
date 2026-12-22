@@ -51,7 +51,7 @@ describe('noteGroups', () => {
       const groups = groupsOf(notes, id);
       expect(words(groups)).toEqual([
         ['Whole story', '1 story: Whole story'],
-        ['Frames not in this version', '2 gone: frame not found', '3 gone-part: frame not found'],
+        ['Not in this version', '2 gone: frame not found', '3 gone-part: frame not found'],
       ]);
       expect(groups[1]?.notes.every(({ isLost }) => isLost)).toBe(true);
     }
@@ -61,11 +61,28 @@ describe('noteGroups', () => {
     const notes = [
       note('other-frame', onFrame('k3')),
       note('other-version', { ...onFrame('k2'), versionId: 'v2' }),
-      note('block', { scope: 'block', target: 'element:brief' }),
+      note('block', { scope: 'block', target: 'element:heading' }),
       note('visual', { scope: 'key-visual', target: 'brief-step' }),
     ];
     expect(groupsOf(notes)).toEqual([]);
     expect(groupsOf([...notes, note('story', {})]).map(({ scope }) => scope)).toEqual(['story']);
+  });
+
+  it('lists a lost scene, building-block and key-visual note in the last group, also one written on a frame that is there', () => {
+    const notes = [
+      note('scene', { scope: 'scene', target: 'gone' }),
+      note('scene-on', { scope: 'scene', target: 'gone', on: { frameId: 'k2', part: elementRef('brief') } }),
+      note('block', { scope: 'block', target: 'template:gone' }),
+      note('visual', { scope: 'key-visual', target: 'gone' }),
+      note('other-version', { scope: 'block', target: 'template:gone', versionId: 'v2' }),
+    ];
+    for (const id of ['k1', 'k2', 'k3']) {
+      const groups = groupsOf(notes, id);
+      expect(words(groups)).toEqual([
+        ['Not in this version', '1 scene: scene not found', '2 scene-on: scene not found', '3 block: building block not found', '4 visual: key visual not found'],
+      ]);
+      expect(groups[0]?.notes.every(({ isLost }) => isLost)).toBe(true);
+    }
   });
 
   it('has a scene note on every frame of the scene, with the frame it was written on', () => {

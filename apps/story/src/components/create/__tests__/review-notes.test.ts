@@ -291,17 +291,6 @@ describe('the notes that reach a frame', () => {
     expect(pinNames()).toEqual(['Notes 1 and 2 on The parcel']);
   });
 
-  it('deletes a note whose frame is not in the version from the list, with the focus in the field', async () => {
-    const lost = addNote([], { id: 'lost', versionId: 'v1', reach: { scope: 'story' }, on: { frameId: 'p9' }, text: 'Text of lost' }, NOW);
-    const user = await show({ initialNotes: noted(lost, 'one', { scope: 'story' }, PARCEL) });
-    expect(screen.getByText('frame not found')).toBeTruthy();
-    expect(items()).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: 'Delete note 1' }));
-    expect(held.notes.map(({ id }) => id)).toEqual(['one']);
-    expect(document.activeElement).toBe(noteField());
-    expect(screen.queryByRole('button', { name: /^Delete note \d/ })).toBeNull();
-  });
-
   it('says how to write one while there is none', async () => {
     await show();
     expect(screen.getByText(/^No notes on this frame yet\./)).toBeTruthy();

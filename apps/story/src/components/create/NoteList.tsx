@@ -25,7 +25,7 @@ function NoteWords({ number, note, where }: ListedNote) {
   );
 }
 
-/** A note whose frame is not in this version: there is nowhere to open it. */
+/** A note whose place, or the frame it was written on, is not in this version: there is nowhere to open it. */
 function LostNote({ listed, note, review }: { listed: ListedNote } & Pick<NoteListProps, 'note' | 'review'>) {
   const onDelete = () => {
     review.removeNote(listed.note.id);

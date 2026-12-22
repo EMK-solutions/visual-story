@@ -80,13 +80,13 @@ Keys, everywhere but in a field:
 2. *Applies to* says how far a note reaches: *This frame* (the default), *This scene* or *Whole story*. A line below names the frames that may change and the approved ones that stay.
 3. With a wider reach the selected part is the **example**: "add an orange border", written on the active step of frame 1.2 and applied to the scene, means the active step of every frame of the scene.
 4. A click on a scene's title in the band selects the scene, for a note about no part, such as "too many frames here". A click on the frame in the band goes back to a note on the frame.
-5. The panel lists the notes that reach the frame shown, in three groups: *This frame*, *All of this scene*, *Whole story*. A click on a note selects its frame and its part. Pins on the picture show the parts with notes, with the numbers of the list. A note whose frame is not in the version can only be deleted there; one for such a frame alone stands on every frame, in a last group *Frames not in this version*.
+5. The panel lists the notes that reach the frame shown, in three groups: *This frame*, *All of this scene*, *Whole story*. A click on a note selects its frame and its part. Pins on the picture show the parts with notes, with the numbers of the list. A note whose frame is not in the version can only be deleted there. A note for a frame, a scene, a building block or a key visual that the version does not have stands on every frame, in a last group *Not in this version*, to be deleted.
 6. A note on a building block is written in the *Blocks* tab, as today: it changes the block in every frame that uses it.
 
 ### 5. Approve
 
 1. *Approve frame* locks a frame: an update cannot change it. On an approved frame *Take back approval* stands in place of the note field; a note for the scene or the story can still be written there. A note for the scene or the story cannot be moved to an approved frame alone. The approval is never taken back without a press. Code checks this after every answer of the model; an update that breaks it is not kept.
-2. *Approve all frames* in a scene's menu approves every frame of the scene that has no note of its own, and says which ones it left out.
+2. *Approve all frames* in a scene's menu (`⋯` beside the scene's title in the band) approves every frame of the scene that has no note of its own, and says which ones it left out. *Take back approvals* in the same menu takes back every approval of the scene.
 3. A frame is approved or has notes of its own, never both. Notes that reach it from the scene or the story do not block its approval, and do not change it.
 4. To keep one frame out of a scene note, the author approves that frame.
 
@@ -141,7 +141,7 @@ The chosen tab stays when the frame changes.
 | AC-SR-003-3 | The line under *Applies to* names the frames that may change and the approved ones that stay | auto |
 | AC-SR-003-4 | "Add an orange border to the active step", written on one card and applied to the scene, changes the active step of each frame that is not approved | eye, a paid run |
 
-### US-SR-004: Know what an update did — `ToDo`
+### US-SR-004: Know what an update did — `InProgress`
 
 | ID | Criterion | Check |
 |---|---|---|

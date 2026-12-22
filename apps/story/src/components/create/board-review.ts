@@ -22,6 +22,8 @@ export interface BoardReview {
   /** Nothing while a run is under way. */
   removeNote(id: string): void;
   setApproved(frameId: string, approved: boolean): void;
+  /** Nothing while a run is under way. Approving leaves out frames with a note of their own. */
+  setAllApproved(frameIds: readonly string[], approved: boolean): void;
   /** A run is under way: notes and approvals are read-only. */
   isLocked: boolean;
 }
@@ -36,6 +38,11 @@ function mayWrite(review: Pick<BoardReview, 'notes' | 'limit' | 'isApproved'>, {
   return !review.isApproved(reach.target);
 }
 
+/** The frames that *Approve all* or *Take back approvals* changes. */
+function changedBy(review: Pick<BoardReview, 'noteCount' | 'isApproved'>, frameIds: readonly string[], approved: boolean): string[] {
+  return frameIds.filter((id) => review.isApproved(id) !== approved && (!approved || review.noteCount({ scope: 'frame', target: id }) === 0));
+}
+
 /** The review of `versionId`: only its own notes and approvals are read or written. */
 export function boardReview(actions: ReviewActions, versionId: string): BoardReview {
   const kind = actions.run.state.kind;
@@ -45,11 +52,12 @@ export function boardReview(actions: ReviewActions, versionId: string): BoardRev
     limit: noteLimit(actions.notes, versionId),
     isApproved: (frameId: string) => isApproved(actions.approvals, versionId, frameId),
   };
+  const noteCount = (place: NotePlace) => own.notes.filter((note) => note.scope === place.scope && note.target === targetOf(place) && note.text.trim() !== '').length;
   return {
     versionId,
     ...own,
     noteText: (place) => noteAt(actions.notes, versionId, place)?.text ?? '',
-    noteCount: (place) => own.notes.filter((note) => note.scope === place.scope && note.target === targetOf(place) && note.text.trim() !== '').length,
+    noteCount,
     setNote: (place, text) => actions.setNote(versionId, place, text),
     writeNote: (note, isKept = false) => {
       if (!isLocked && mayWrite(own, note, isKept)) actions.writeNote({ ...note, versionId });
@@ -58,6 +66,10 @@ export function boardReview(actions: ReviewActions, versionId: string): BoardRev
       if (!isLocked) actions.removeNote(id);
     },
     setApproved: (frameId, approved) => actions.setApproved(versionId, frameId, approved),
+    setAllApproved: (frameIds, approved) => {
+      if (isLocked) return;
+      for (const id of changedBy({ noteCount, isApproved: own.isApproved }, frameIds, approved)) actions.setApproved(versionId, id, approved);
+    },
     isLocked,
   };
 }

@@ -139,7 +139,7 @@ Order: P4.1 to P4.4, one after the other. One agent may do P4.1 and P4.2 in a ro
 
 ## Steps
 
-### [ ] P4.1 Approve all frames of a scene; notes that are not in this version
+### [x] P4.1 Approve all frames of a scene; notes that are not in this version
 
 - Files:
   - `create/scene-approval.ts` (create), pure:

@@ -123,6 +123,18 @@ function useBandPicks(view: StoryboardView, shown: ShownFrame | undefined, openF
   return { pickFrame, pickScene };
 }
 
+/** *Approve all frames* and *Take back approvals* of a scene; none without a review. */
+function useApproveScene(view: StoryboardView, review: BoardReview | undefined) {
+  const approve = useCallback(
+    (sceneId: string, approved: boolean) => {
+      const frames = view.scenes.find((scene) => scene.sceneId === sceneId)?.frames ?? [];
+      review?.setAllApproved(frames.map(({ snapshotId }) => snapshotId), approved);
+    },
+    [view, review],
+  );
+  return review && approve;
+}
+
 /** All that the page of a version holds: the player, the layout, the tab, the selection and the open note. */
 function useBoard({ board, actions, start, onPlace }: ReviewBoardProps) {
   const { project, view, version } = board;
@@ -138,12 +150,13 @@ function useBoard({ board, actions, start, onPlace }: ReviewBoardProps) {
   const note = useOpenNote(selection, review, view, partsOf);
   const groups = useNoteGroups(review, view, shown, partsOf);
   const picks = useBandPicks(view, shown, layout.openFrame, selection);
+  const approveScene = useApproveScene(view, review);
   useBoardKeys(playback, layout, selection, note, showNotes);
   const shownId = shown?.frame.snapshotId ?? null;
   useEffect(() => {
     if (shownId !== null) onPlace?.(version.id, { frameId: shownId, tab });
   }, [onPlace, version.id, shownId, tab]);
-  return { playback, layout, tab, setTab, review, states, frames, shown, parts, selection, note, groups, picks };
+  return { playback, layout, tab, setTab, review, states, frames, shown, parts, selection, note, groups, picks, approveScene };
 }
 
 /**
@@ -152,7 +165,7 @@ function useBoard({ board, actions, start, onPlace }: ReviewBoardProps) {
  */
 export function ReviewBoard(props: ReviewBoardProps) {
   const { project, view } = props.board;
-  const { playback, layout: boardLayout, tab, setTab, states, shown, picks, ...open } = useBoard(props);
+  const { playback, layout: boardLayout, tab, setTab, states, shown, picks, approveScene, ...open } = useBoard(props);
   const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged } = boardLayout;
   if (!shown) return null;
   const { review, selection } = open;
@@ -172,6 +185,8 @@ export function ReviewBoard(props: ReviewBoardProps) {
         onLayout={chooseLayout}
         onOpen={review ? picks.pickFrame : openFrame}
         onScene={review && picks.pickScene}
+        isLocked={review?.isLocked}
+        onApproveScene={approveScene}
       />
       {layout === 'all' ? (
         <AllFrames project={project} view={view} states={states} frameId={frameId} onOpen={openFrame} />
