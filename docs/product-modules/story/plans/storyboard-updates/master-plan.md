@@ -1,7 +1,7 @@
 # Storyboard updates that send only what changed (SU): master plan
 
 Plan folder: `docs/product-modules/story/plans/storyboard-updates/` (this file is `master-plan.md`)
-Status: in progress
+Status: done
 Auto-merge: automatically (user, 2026-12-22): the one pull request merges at the end, after syncing `origin/dev`, `pnpm check` and green CI
 
 ## Context
@@ -139,7 +139,7 @@ Steps:
 
 ### P4 — Trial and close
 
-- Status: in review · Phase file: [P4-trial.md](./P4-trial.md)
+- Status: done · Phase file: [P4-trial.md](./P4-trial.md)
 - Detail: ready · Review: verify-only · Implementer: sonnet
 - Blocking questions: none. Answered (user, 2026-12-22): the trial may make paid model calls, at most USD 1.50
 
@@ -179,3 +179,4 @@ None that block the whole plan.
 - 2026-12-22: P1 review: one blocking finding (a correction could drop earlier changes), fixed with the nits (dbb2a906). Its plan finding, no check notices a change lost between two answers, was accepted by the lead: documents corrected, the trial looks for it. P2 built (e3f2f830, ecdd7386, de16ac28), review: one blocking finding (renumbered header texts). P3 built (ef5b937e, 7fda1498 and this commit) and previewed at 1440 × 900 and 1280 × 720 with a fake local model: steps, folding, closed page, lost connection.
 - 2026-12-22: P3 review: no blocking findings, nits fixed. The second review rounds of P1 and P2 were clean.
 - 2026-12-22: P4.2 trial passed: seven updates kept, 38% fewer output tokens per answer in the repeats, USD 0.4533 of 1.50 ([report](../../test-plans/storyboard-updates-trial.md)). P4.3 done, P4 in review.
+- 2026-12-22: P4 done, checked by the lead. One pull request for the whole plan, merged after green CI.
