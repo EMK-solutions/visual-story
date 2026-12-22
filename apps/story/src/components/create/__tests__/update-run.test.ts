@@ -72,6 +72,23 @@ describe('Update storyboard', () => {
     expect(startButton().disabled).toBe(false);
   });
 
+  it('says how many earlier notes go along on a version made by an update, and counts only the new ones', async () => {
+    const notes = [{ id: 'n-story', scope: 'story', versionId: 'v2', text: 'Calmer', at: LATER } as const];
+    app({ ...keptDoc(), notes });
+    const user = await showPage();
+    expect(await screen.findByRole('button', { name: 'Update storyboard · 1 note' })).toBeTruthy();
+    await openUpdate(user);
+    expect(updateBar().textContent).toContain('1 earlier note goes along, so that what you asked for before is kept.');
+    expect(menuButton()?.textContent).toContain('1 note');
+  });
+
+  it('says nothing of earlier notes on a version that is no update', async () => {
+    app(withNotes());
+    const user = await showPage();
+    await openUpdate(user);
+    expect(updateBar().textContent).not.toContain('earlier note');
+  });
+
   it('sends nothing when the menu is opened, also by a double click on its button', async () => {
     const api = app(withNotes());
     const user = await showPage();

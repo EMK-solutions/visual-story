@@ -144,7 +144,7 @@ It stands directly under the list of notes, before "May change: …". The button
 - Acceptance: tests, typecheck and lint of both packages pass. By hand, no model call: copy the folder `sb-round-1-weekly-warehouse-status-62692d` in `apps/story/storyboards/` under a new id (also `id` in its `storyboard.json`), add a story note on `v4` to `notes`, and `POST /api/storyboard-agent` with `mode: 'update'`, `basedOn: 'v4'`, `run: 'prompt'`. `update` lists five earlier notes: those on `p3` and the threshold chart (from v3), then those on scene `this-week` (only in part), `p2` and `p6` (from v4), in this order. Read the request once as a whole. Delete the copy
 - Parallel: no
 
-### [ ] P2.3 The summary says so
+### [x] P2.3 The summary says so
 
 - Files:
   - `apps/story/src/components/create/update-summary.ts` (change): `UpdateSummary.earlier: string | null`; `updateSummary(board, versions, actions, partsOf)` with `versions: readonly StoryboardVersion[]`, calling `earlierNotes` with the request and fixed input it already has
