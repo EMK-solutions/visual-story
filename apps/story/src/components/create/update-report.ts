@@ -1,0 +1,77 @@
+import type { FramePart } from '@visual-flow/story-core';
+import type { StoryboardVersion, VersionUpdate } from '@/lib/storyboard-doc';
+import { notePlaceWords, type NotePlaceWords } from './note-places';
+import { frameRanges } from './reach-words';
+import type { StoryboardView } from './storyboard-view';
+
+/** What became of each note of an update, in words for the *Update* tab. Pure. */
+
+export type NoteOutcome = 'not-applied' | 'partly' | 'check' | 'applied';
+
+export interface ReportNote extends NotePlaceWords {
+  id: string;
+  text: string;
+  outcome: NoteOutcome;
+  /** 'Applied', 'Not applied: …', 'Check: this part looks the same'. */
+  words: string;
+}
+
+export interface UpdateReport {
+  /** What needs attention first; within one outcome in the order sent. */
+  notes: ReportNote[];
+  /** '4 notes sent: 2 applied, 1 not applied, 1 to check'. */
+  counts: string;
+  /** 'Stayed as they were: frames 1.1 and 1.2.' */
+  stayed: string | null;
+}
+
+/** What the panel's *Update* tab shows and does. */
+export interface UpdateTabInfo {
+  basedOn: string;
+  report: UpdateReport | null;
+  onClose: () => void;
+}
+
+/** The order of the list. */
+const LISTED: readonly NoteOutcome[] = ['not-applied', 'partly', 'check', 'applied'];
+const COUNTED: readonly [NoteOutcome, string][] = [
+  ['applied', 'applied'],
+  ['partly', 'partly applied'],
+  ['not-applied', 'not applied'],
+  ['check', 'to check'],
+];
+
+/** A note both not applied and to check is not applied. */
+function outcomeOf({ notApplied, toCheck = [] }: VersionUpdate, noteId: string): { outcome: NoteOutcome; words: string } {
+  const entry = notApplied.find((one) => one.noteId === noteId);
+  if (entry) return entry.partly ? { outcome: 'partly', words: `Partly applied: ${entry.reason}` } : { outcome: 'not-applied', words: `Not applied: ${entry.reason}` };
+  return toCheck.includes(noteId) ? { outcome: 'check', words: 'Check: this part looks the same' } : { outcome: 'applied', words: 'Applied' };
+}
+
+export function countWords(update: VersionUpdate): string {
+  const outcomes = update.notes.map(({ id }) => outcomeOf(update, id).outcome);
+  const parts = COUNTED.flatMap(([outcome, word]) => {
+    const count = outcomes.filter((one) => one === outcome).length;
+    return count === 0 ? [] : [`${count} ${word}`];
+  });
+  const sent = `${outcomes.length} ${outcomes.length === 1 ? 'note' : 'notes'} sent`;
+  return parts.length === 0 ? sent : `${sent}: ${parts.join(', ')}`;
+}
+
+function stayedWords(frameIds: readonly string[], view: StoryboardView): string | null {
+  if (frameIds.length === 0) return null;
+  const [stayed, noun] = frameIds.length === 1 ? ['Stayed as it was', 'frame'] : ['Stayed as they were', 'frames'];
+  return `${stayed}: ${noun} ${frameRanges(view, frameIds)}.`;
+}
+
+/** Null: the version has no record of its notes. */
+export function updateReport(version: StoryboardVersion, view: StoryboardView, partsOf: (frameId: string) => readonly FramePart[]): UpdateReport | null {
+  const { update } = version;
+  if (!update) return null;
+  const notes = update.notes.map((note): ReportNote => ({ id: note.id, text: note.text, ...notePlaceWords(note, view, partsOf), ...outcomeOf(update, note.id) }));
+  return {
+    notes: [...notes].sort((one, other) => LISTED.indexOf(one.outcome) - LISTED.indexOf(other.outcome)),
+    counts: countWords(update),
+    stayed: stayedWords(update.fixed.frames, view),
+  };
+}

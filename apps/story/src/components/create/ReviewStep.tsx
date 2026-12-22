@@ -13,6 +13,7 @@ import { ReviewTopBar } from './ReviewTopBar';
 import { RunProgress } from './RunProgress';
 import { compareCandidates, defaultCompareWith } from './storyboard-compare';
 import { useStoryboardVersion, type VersionView } from './use-storyboard-version';
+import type { UpdateTabs } from './use-update-tabs';
 
 export interface ReviewStepProps {
   storyboardId: string;
@@ -26,6 +27,8 @@ export interface ReviewStepProps {
   onHideOutcome: () => void;
   /** Notes, approvals and the run; absent: step 4 is view only. */
   actions?: ReviewActions;
+  /** Which versions have the *Update* tab open; absent: none, and no way to open one. */
+  updateTabs?: UpdateTabs;
   /** The studio's name, steps and save state, first in the top bar. */
   head: ReactNode;
 }
@@ -82,7 +85,7 @@ function VersionFailed({ message, retry }: { message: string; retry: () => void 
 }
 
 /** Step 4: the top bar, the run, then a kept version by its mode; a storyboard can be compared with another one (read-only). */
-export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions, head }: ReviewStepProps) {
+export function ReviewStep({ storyboardId, versions, currentVersionId, versionId, onView, outcome, onHideOutcome, actions, updateTabs, head }: ReviewStepProps) {
   const view = useStoryboardVersion(storyboardId, versionId);
   const board = useLoadedBoard(view);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
@@ -93,6 +96,12 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
     onView(id);
   };
   const isComparing = board !== null && compare.compareWith !== null;
+  const showUpdate =
+    updateTabs &&
+    ((id: string) => {
+      compare.choose(null);
+      updateTabs.open(id);
+    });
   return (
     <>
       <ReviewTopBar
@@ -104,11 +113,12 @@ export function ReviewStep({ storyboardId, versions, currentVersionId, versionId
         compare={{ isOn: isComparing, canCompare: compare.canCompare, onToggle: compare.toggle }}
         onView={selectVersion}
         actions={actions}
+        onShowUpdate={showUpdate}
       />
       <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
       {board !== null && !isComparing ? (
         // Mounted anew for another version: it starts at that version's first frame, or where the author left it.
-        <ReviewBoard key={board.version.id} board={board} actions={actions} start={placeOf(board.version.id)} onPlace={keep} />
+        <ReviewBoard key={board.version.id} board={board} actions={actions} start={placeOf(board.version.id)} onPlace={keep} updateTabs={updateTabs} />
       ) : (
         <div className="relative min-h-0 flex-1 overflow-y-auto">
           {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}

@@ -96,7 +96,7 @@ describe('Compare', () => {
     await openUpdate(user);
     expect(screen.getByRole('button', { name: 'Start update' })).toBeTruthy();
     await openVersions(user);
-    expect(screen.getByRole('region', { name: 'Notes of this update' })).toBeTruthy();
+    expect(screen.getByText('2 notes sent: 1 applied, 1 not applied')).toBeTruthy();
   });
 
   it('reloads when another version is chosen', async () => {

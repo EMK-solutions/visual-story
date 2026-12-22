@@ -94,9 +94,9 @@ Keys, everywhere but in a field:
 
 1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, the frames that may change, the frames that stay. It starts nothing: *Start update* inside is the one confirm, and starting it is a paid model run. It is off, with one reason, when the words changed since the version, when there is no note or more than 200, when a note is for something that is not in the version, when an approved frame has a note of its own, when a note's part is not found, or when no frame may change because every frame the notes reach is approved. A note whose block or key visual is seen in an approved frame, or whose frames are all approved, says so.
 2. While the update runs, notes and approvals are read-only, and the progress shows in the top bar, in the place of *Update storyboard*: saving, then the model's time counting. The author can go on looking at the frames. The row under the bar shows only a failure, or faults left in a kept version.
-3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied*, *Not applied* and the reason, or *Check: this part looks the same*. *Check* means that the part the note was written on came back exactly as before, and the model did not say that it left the note out. It is no error, because a note can be carried out by moving a neighbour: the author looks and decides. A click on a note shows its frame. The band marks the frames that changed.
+3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied*, *Not applied* and the reason, or *Check: this part looks the same*. What needs attention is first: *Not applied*, *Partly applied*, *Check*, then *Applied*. *Check* means that the part the note was written on came back exactly as before, and the model did not say that it left the note out. It is no error, because a note can be carried out by moving a neighbour: the author looks and decides. A click on a note shows its frame; it does not select the part, so the list stays. Below the list: the frames that stayed as they were. The band marks the frames that changed.
 4. *Hold to see before* shows the same frame in the version before, for as long as it is held.
-5. *Got it* closes the tab. The summary stays available in the version menu.
+5. *Got it* closes the tab. The version menu keeps how many notes were applied, and *Show this update* opens the tab again. The tab is remembered until the page is reloaded; after that it is found there too.
 
 ### Tabs of the panel
 
@@ -106,7 +106,7 @@ Keys, everywhere but in a field:
 | *Script* | The words spoken on this frame, with the words before and after in grey |
 | *Motion* | How the frame arrives (the hint) and what stays; plays that one move |
 | *Blocks* | The building blocks seen in this frame; *Show all* lists templates, recurring elements, drawings and icons |
-| *Update* | Only after an update, until *Got it* |
+| *Update* | What the update did: after an update until *Got it*, or from *Show this update* |
 
 The chosen tab stays when the frame changes.
 

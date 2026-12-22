@@ -277,7 +277,7 @@ Order: P4.1 to P4.4, one after the other. One agent may do P4.1 and P4.2 in a ro
 - Commit: `feat(story): a summary before an update (SR P4.2)`
 - Parallel: no
 
-### [ ] P4.3 The *Update* tab
+### [x] P4.3 The *Update* tab
 
 - Files:
   - `create/use-update-tabs.ts` (create): `useUpdateTabs(): UpdateTabs` as in *Design*. State `{ count: number; asks: ReadonlyMap<string, number> }`; `open` sets the version to `count + 1`, `close` deletes it. The object is memoised, `open` and `close` keep their identity

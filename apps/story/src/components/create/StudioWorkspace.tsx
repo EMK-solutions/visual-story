@@ -15,6 +15,7 @@ import { NARROW_PAGE, type StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
 import { useCreateRun, type CreateRun } from './use-create-run';
 import { useEstimates } from './use-estimates';
+import { useUpdateTabs } from './use-update-tabs';
 
 export interface StudioWorkspaceProps {
   doc: StoryboardDoc;
@@ -64,6 +65,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
   const [entries, setEntries] = useState(0);
   const stepRef = useRef(step);
   stepRef.current = step;
+  const updateTabs = useUpdateTabs();
 
   const go = useCallback(
     (next: StudioStep) => {
@@ -80,6 +82,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
       adopt(server);
       carryApprovals(doc, server, versionId, change);
       setViewedVersionId(versionId);
+      if (server.versions.find((version) => version.id === versionId)?.mode === 'update') updateTabs.open(versionId);
       if (stepRef.current === 3) go(4);
     },
   });
@@ -120,6 +123,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
           outcome={outcome}
           onHideOutcome={run.clear}
           actions={actions}
+          updateTabs={updateTabs}
           head={<StudioHead {...headProps} isCompact />}
         />
       </main>

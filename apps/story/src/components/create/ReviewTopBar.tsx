@@ -25,6 +25,8 @@ export interface ReviewTopBarProps {
   compare: CompareToggle;
   onView: (versionId: string) => void;
   actions?: ReviewActions;
+  /** Opens the *Update* tab of a version; absent: no such button. */
+  onShowUpdate?: (versionId: string) => void;
 }
 
 const BUTTON = 'rounded-md border border-slate-300 px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50';
@@ -37,13 +39,13 @@ function RunOrUpdate({ board, actions, isComparing }: { board: LoadedBoard | nul
 }
 
 /** The one row on top of step 4: the studio's head, then the version menu, *Compare* and *Update storyboard*. */
-export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions }: ReviewTopBarProps) {
+export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, onShowUpdate }: ReviewTopBarProps) {
   return (
     <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
       {head}
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {shown !== null && (
-          <VersionMenu versions={versions} currentVersionId={currentVersionId} version={shown} board={board} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined} />
+          <VersionMenu versions={versions} currentVersionId={currentVersionId} version={shown} board={board} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined} onShowUpdate={onShowUpdate && (() => onShowUpdate(shown.id))} />
         )}
         {board !== null && (
           <button type="button" aria-pressed={compare.isOn} disabled={!compare.canCompare} onClick={compare.onToggle} className={`${BUTTON} ${compare.isOn ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}>

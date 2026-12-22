@@ -9,6 +9,8 @@ import type { NoteGroup } from './note-list';
 import { NotesTab } from './NotesTab';
 import { REVIEW_TABS, type ReviewTab } from './review-view';
 import { ScriptTab } from './ScriptTab';
+import type { UpdateTabInfo } from './update-report';
+import { UpdateTab } from './UpdateTab';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
 import type { OpenNote } from './use-open-note';
 import type { ReviewPlayStatus } from './use-review-playback';
@@ -35,11 +37,12 @@ export interface ReviewPanelProps {
   onTab: (tab: ReviewTab) => void;
   onOpen: (frameId: string) => void;
   onPlayMove: () => void;
+  /** The *Update* tab; null: the version shows none. */
+  update: UpdateTabInfo | null;
 }
 
 /** The position an arrow key, Home or End leads to; null for any other key. */
-function tabAt(key: string, index: number): number | null {
-  const count = REVIEW_TABS.length;
+function tabAt(key: string, index: number, count: number): number | null {
   if (key === 'ArrowRight') return (index + 1) % count;
   if (key === 'ArrowLeft') return (index + count - 1) % count;
   if (key === 'Home') return 0;
@@ -47,9 +50,9 @@ function tabAt(key: string, index: number): number | null {
 }
 
 /** The tab row: only the chosen tab is in the Tab order, the arrow keys choose another. */
-function TabList({ tab, onTab, idOf, panelId }: { tab: ReviewTab; onTab: (tab: ReviewTab) => void; idOf: (tab: ReviewTab) => string; panelId: string }) {
+function TabList({ tabs, tab, onTab, idOf, panelId }: { tabs: readonly (typeof REVIEW_TABS)[number][]; tab: ReviewTab; onTab: (tab: ReviewTab) => void; idOf: (tab: ReviewTab) => string; panelId: string }) {
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const next = REVIEW_TABS[tabAt(event.key, index) ?? -1];
+    const next = tabs[tabAt(event.key, index, tabs.length) ?? -1];
     if (!next) return;
     // Handled here, so that the player does not step.
     event.preventDefault();
@@ -57,8 +60,8 @@ function TabList({ tab, onTab, idOf, panelId }: { tab: ReviewTab; onTab: (tab: R
     document.getElementById(idOf(next.id))?.focus();
   };
   return (
-    <div role="tablist" aria-label="Review" className="flex shrink-0 gap-1 border-b border-slate-200 px-2 pt-2">
-      {REVIEW_TABS.map(({ id, label }, index) => (
+    <div role="tablist" aria-label="Review" className="flex shrink-0 gap-0.5 border-b border-slate-200 px-2 pt-2">
+      {tabs.map(({ id, label }, index) => (
         <button
           key={id}
           id={idOf(id)}
@@ -69,7 +72,7 @@ function TabList({ tab, onTab, idOf, panelId }: { tab: ReviewTab; onTab: (tab: R
           tabIndex={tab === id ? 0 : -1}
           onClick={() => onTab(id)}
           onKeyDown={(event) => onKeyDown(event, index)}
-          className={`rounded-t-md px-3 py-1 text-sm ${tab === id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}
+          className={`rounded-t-md px-2 py-1 text-sm ${tab === id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}
         >
           {label}
         </button>
@@ -78,7 +81,7 @@ function TabList({ tab, onTab, idOf, panelId }: { tab: ReviewTab; onTab: (tab: R
   );
 }
 
-function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, hasEditor, status, tab, onOpen, onPlayMove }: Omit<ReviewPanelProps, 'onTab'>) {
+function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, hasEditor, status, tab, onOpen, onPlayMove, update, onGotIt }: Omit<ReviewPanelProps, 'onTab'> & { onGotIt: () => void }) {
   const isStill = status === 'still';
   switch (tab) {
     case 'notes':
@@ -90,19 +93,27 @@ function TabBody({ project, view, scene, frame, review, selection, note, groups,
     case 'blocks':
       // No note shows while the story plays.
       return <BlocksTab project={project} view={view} frame={frame} review={isStill ? review : undefined} onOpen={onOpen} />;
+    case 'update':
+      return update && <UpdateTab basedOn={update.basedOn} report={update.report} isStill={isStill} onOpen={onOpen} onClose={onGotIt} />;
   }
 }
 
-/** The panel at the right of step 4: notes, script, motion and building blocks of the frame shown. */
+/** The panel at the right of step 4: notes, script, motion and building blocks of the frame shown, and what an update did. */
 export const ReviewPanel = memo(function ReviewPanel({ onTab, ...props }: ReviewPanelProps) {
   const id = useId();
   const idOf = (tab: ReviewTab) => `${id}-tab-${tab}`;
   const panelId = `${id}-panel`;
+  const tabs = props.update ? REVIEW_TABS : REVIEW_TABS.filter((one) => one.id !== 'update');
+  const onGotIt = () => {
+    // Its button goes with the tab.
+    document.getElementById(idOf('notes'))?.focus();
+    props.update?.onClose();
+  };
   return (
     <section aria-label="Details" className="flex min-h-0 flex-col rounded-md border border-slate-200 bg-white">
-      <TabList tab={props.tab} onTab={onTab} idOf={idOf} panelId={panelId} />
+      <TabList tabs={tabs} tab={props.tab} onTab={onTab} idOf={idOf} panelId={panelId} />
       <div role="tabpanel" id={panelId} aria-labelledby={idOf(props.tab)} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-3">
-        <TabBody {...props} />
+        <TabBody {...props} onGotIt={onGotIt} />
       </div>
     </section>
   );

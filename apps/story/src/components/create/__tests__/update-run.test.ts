@@ -105,6 +105,7 @@ describe('Update storyboard', () => {
     expect(await screen.findByRole('button', { name: 'Pause' })).toBeTruthy();
     release(jsonResponse(agentAnswer(null)));
     await screen.findByRole('alert');
+    expect(screen.queryByRole('tab', { name: 'Update' })).toBeNull();
     expect(menuButton()).toBeTruthy();
     expect(screen.queryByText('Updating the storyboard…')).toBeNull();
   });
@@ -131,21 +132,17 @@ describe('Update storyboard', () => {
     });
   });
 
-  it('shows the kept update with its notes, carries the approvals and saves them', async () => {
+  it('opens the Update tab of the kept update, carries the approvals and saves them', async () => {
     const api = app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(keptDoc())) });
     const user = await showPage();
     await startUpdate(user);
     expect(await screen.findByText('Version 2 of 2', undefined, { timeout: 5_000 })).toBeTruthy();
-    await openVersions(user);
-    const panel = await screen.findByRole('region', { name: 'Notes of this update' }, { timeout: 5_000 });
-    expect(within(panel).getByRole('heading', { name: 'Update of v1' })).toBeTruthy();
-    expect(panel.textContent).toContain('2 notes sent · 1 not applied');
-    const items = within(panel).getAllByRole('listitem').map((item) => item.textContent);
-    expect(items[0]).toContain('Frame 2.1 To the door: “Show a truck instead of the house.”');
-    expect(items[0]).toContain('Applied');
-    expect(items[1]).toContain('Key visual The parcel: “Make the parcel green.”');
-    expect(items[1]).toContain(`Not applied: ${UPDATE_REASON}`);
-    expect(panel.textContent).toContain('Stayed as they were: frames 1.1, 1.2 · key visuals The warehouse');
+    const notes = await screen.findByRole('list', { name: 'Notes of this update' }, { timeout: 5_000 });
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Update');
+    expect(within(notes).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      `Key visual The parcelMake the parcel green.Not applied: ${UPDATE_REASON}`,
+      'Frame 2.1Show a truck instead of the house.Applied',
+    ]);
     expect(screen.queryByRole('status', { name: 'Progress' })).toBeNull();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^1\.1 /);
     await waitFor(() => expect(tileNames().map((name) => name.endsWith(', approved'))).toEqual([true, true, false, false]));
@@ -153,6 +150,29 @@ describe('Update storyboard', () => {
     const approvals = (sentTo(api.calls, PUT)[0]?.body as StoryboardDoc).approvals;
     expect(approvals.filter((approval) => approval.versionId === 'v2').map((approval) => approval.frameId)).toEqual(['p1', 'p2']);
   }, 15_000);
+
+  it('keeps the tab of a kept update open until Got it, over a change of step, and brings it back from the menu (AC-SR-004-2)', async () => {
+    app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(keptDoc())) });
+    const user = await showPage();
+    await startUpdate(user);
+    await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 });
+    await user.click(screen.getByRole('button', { name: /Scenes/ }));
+    await user.click(screen.getByRole('button', { name: /Storyboard$|Review/ }));
+    expect((await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 })).getAttribute('aria-selected')).toBe('true');
+    await user.click(await screen.findByRole('button', { name: 'Got it' }));
+    expect(screen.queryByRole('tab', { name: 'Update' })).toBeNull();
+    await openVersions(user);
+    await user.click(screen.getByRole('button', { name: 'Show this update' }));
+    expect(screen.getByRole('tab', { name: 'Update' }).getAttribute('aria-selected')).toBe('true');
+  }, 15_000);
+
+  it('shows the faults left in a kept update in the row under the bar', async () => {
+    app(withNotes(), { [AGENT]: () => jsonResponse({ ...agentAnswer(keptDoc()), attempts: [attempt(['Something is left.'])] }) });
+    const user = await showPage();
+    await startUpdate(user);
+    await screen.findByRole('tab', { name: 'Update' }, { timeout: 5_000 });
+    expect(screen.getByRole('status', { name: 'Progress' }).textContent).toContain('Something is left.');
+  });
 
   it('keeps v1 and its notes when no answer kept the fixed frames', async () => {
     app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(null)) });

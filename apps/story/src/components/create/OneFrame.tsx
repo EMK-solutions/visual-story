@@ -11,6 +11,7 @@ import { ReviewPanel } from './ReviewPanel';
 import type { ReviewTab } from './review-view';
 import { SelectionLayer } from './SelectionLayer';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
+import type { UpdateTabInfo } from './update-report';
 import type { OpenNote } from './use-open-note';
 import type { ReviewPlayback } from './use-review-playback';
 import type { SelectionState } from './use-selection';
@@ -37,6 +38,8 @@ export interface OneFrameProps {
   tab: ReviewTab;
   onTab: (tab: ReviewTab) => void;
   onOpen: (frameId: string) => void;
+  /** The *Update* tab of the panel; null: none. */
+  update: UpdateTabInfo | null;
 }
 
 /** Enlarged, the note is in a pop-up beside the part. Nothing selected shows none; the button in the head is for a note on the frame. */

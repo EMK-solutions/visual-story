@@ -7,6 +7,8 @@ export const REVIEW_TABS = [
   { id: 'script', label: 'Script' },
   { id: 'motion', label: 'Motion' },
   { id: 'blocks', label: 'Blocks' },
+  // Only on a version whose update is open to read.
+  { id: 'update', label: 'Update' },
 ] as const;
 
 export type ReviewTab = (typeof REVIEW_TABS)[number]['id'];
@@ -15,4 +17,6 @@ export type ReviewTab = (typeof REVIEW_TABS)[number]['id'];
 export interface ReviewPlace {
   frameId: string;
   tab: ReviewTab;
+  /** What `asksOf` of the *Update* tab gave when it was left. */
+  asks: number;
 }

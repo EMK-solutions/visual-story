@@ -37,6 +37,6 @@ export async function applyTo(user: UserEvent, reach: 'This frame' | 'This scene
   await user.click(within(screen.getByRole('group', { name: 'Applies to' })).getByRole('button', { name: reach }));
 }
 
-export async function openTab(user: UserEvent, name: 'Notes' | 'Script' | 'Motion' | 'Blocks'): Promise<void> {
+export async function openTab(user: UserEvent, name: 'Notes' | 'Script' | 'Motion' | 'Blocks' | 'Update'): Promise<void> {
   await user.click(await screen.findByRole('tab', { name }, { timeout: 5_000 }));
 }

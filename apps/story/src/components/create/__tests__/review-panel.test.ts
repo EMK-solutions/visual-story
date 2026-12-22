@@ -56,7 +56,7 @@ function Host({ project = PARCEL, view = PARCEL_VIEW, frameId = 'p2', change, st
   const note = useOpenNote(selection, review, view, partsOf);
   if (!scene || !frame) return null;
   const groups = review ? noteGroups(review.notes, 'v1', scene, frame, view, partsOf) : [];
-  return createElement(ReviewPanel, { project, view, scene, frame: { ...frame, ...change }, review, selection, note, groups, onLeave: () => {}, hasEditor: true, status, tab, onTab: setTab, onOpen, onPlayMove });
+  return createElement(ReviewPanel, { project, view, scene, frame: { ...frame, ...change }, review, selection, note, groups, onLeave: () => {}, hasEditor: true, status, tab, onTab: setTab, onOpen, onPlayMove, update: null });
 }
 
 beforeEach(() => {
