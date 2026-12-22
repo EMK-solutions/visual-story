@@ -14,6 +14,7 @@ import {
   noteId,
   noteLimit,
   noteOutcome,
+  storyNotesOf,
   notesOf,
   notesReaching,
   originFor,
@@ -469,6 +470,45 @@ describe('earlierNotes', () => {
       { scope: 'frame', target: 'p3', text: 'Second', partly: false },
     ]);
     expect(texts(earlier(versions, 'v2'))).toEqual(['First']);
+  });
+
+  describe('through runs of scenes and new looks', () => {
+    const run = (id: string, basedOn: string, scenes: string[], frames: string[]): StoryboardVersion => ({ ...made(id), mode: 'scenes', basedOn, kept: { scenes, frames } });
+    const place = (text: string, scope: StoryboardNote['scope'], target?: string): StoryboardNote => {
+      const { target: _target, ...rest } = sentNote(text, { scope });
+      return target === undefined ? rest : { ...rest, target };
+    };
+    const NOTES = [
+      place('Kept frame', 'frame', 'p3'),
+      place('Frame made again', 'frame', 'p1'),
+      place('Kept scene', 'scene', 'delivery'),
+      place('Scene made again', 'scene', 'warehouse'),
+      place('Whole story', 'story'),
+      place('Visual', 'key-visual', 'parcel'),
+      { ...place('From a frame made again', 'story'), on: { frameId: 'p1' } },
+    ];
+    const chain = (...later: StoryboardVersion[]) => [made('v1'), made('v2', 'v1', updateOf(NOTES)), run('v3', 'v2', ['delivery'], ['p3', 'p4']), ...later];
+
+    it('keeps the notes on what stayed, on the story and on key visuals', () => {
+      const found = earlier(chain(made('v4', 'v3', updateOf([sentNote('Newest', { target: 'p1' })]))), 'v4');
+      expect(texts(found)).toEqual(['Kept frame', 'Kept scene', 'Whole story', 'Visual', 'From a frame made again', 'Newest']);
+      expect(found.some((note) => 'on' in note)).toBe(false);
+    });
+
+    it('goes through every run of scenes on the way, and through a look', () => {
+      expect(texts(earlier(chain(run('v4', 'v3', ['warehouse'], ['p1'])), 'v4'))).toEqual(['Whole story', 'Visual', 'From a frame made again']);
+      const look: StoryboardVersion = { ...made('v4'), mode: 'look', basedOn: 'v3' };
+      expect(texts(earlier(chain(look), 'v4'))).toEqual(texts(earlier(chain(), 'v3')));
+    });
+
+    it('gives the notes on the story for new scenes, each once, the last ones', () => {
+      expect(storyNotesOf(deepFreeze(chain()), 'v3')).toEqual(['Whole story', 'From a frame made again']);
+      const again = made('v4', 'v3', updateOf([place('Whole story', 'story'), place('Ignored', 'story')], { notApplied: [{ noteId: 'n-ignored', partly: false, reason: 'No.' }] }));
+      expect(storyNotesOf(chain(again), 'v4')).toEqual(['From a frame made again', 'Whole story']);
+      const many = Array.from({ length: 25 }, (_, index) => place(`Note ${index}`, 'story'));
+      expect(storyNotesOf([made('v1'), made('v2', 'v1', updateOf(many))], 'v2')).toEqual(many.slice(-20).map(({ text }) => text));
+      expect(storyNotesOf(chain(), 'v1')).toEqual([]);
+    });
   });
 
   it('leaves out an abandoned branch', () => {

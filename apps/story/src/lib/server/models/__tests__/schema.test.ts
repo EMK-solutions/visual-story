@@ -43,6 +43,14 @@ describe('the schema of an update answer', () => {
     expect(toAnthropicSchema(ANSWER_SCHEMAS.update)).toBeNull();
   });
 
+  it('is for new scenes the same, with hints in place of notApplied', () => {
+    const { notApplied: _notApplied, ...shared } = ANSWER_SCHEMAS.update.properties as Record<string, unknown>;
+    expect(ANSWER_SCHEMAS.scenes).toMatchObject({ required: ['snapshots', 'scenes'], additionalProperties: true });
+    expect(ANSWER_SCHEMAS.scenes.properties).toEqual({ ...shared, hints: { type: 'object', additionalProperties: true } });
+    expect(toOpenAiSchema(ANSWER_SCHEMAS.scenes)).toBeNull();
+    expect(toGeminiSchema(ANSWER_SCHEMAS.scenes)).toEqual(ANSWER_SCHEMAS.scenes);
+  });
+
   it('reaches Gemini whole: open maps, and the lists of remove', () => {
     const schema = toGeminiSchema(ANSWER_SCHEMAS.update);
     const ids = { type: 'array', items: { type: 'string' } };

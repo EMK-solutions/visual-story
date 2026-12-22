@@ -42,8 +42,8 @@ import { newVersionOf, scenesInProject, storySizeError, type NewVersionArgs, typ
  * stays thin; everything it decides is here.
  */
 
-/** The story id of an updated project, as a created storyboard's. */
-const STORY_ID = 'key-frames';
+/** The story id of a project based on another version, as a created storyboard's. */
+export const STORY_ID = 'key-frames';
 const NO_NOTES: UpdateRequest = { notes: [], approved: [] };
 /** The page does not offer this run: it got here from a page with older approvals. */
 const NOTHING_FREE = 'No frame may change: every frame the notes reach is approved. Reload the page to see the approvals, then take one back.';
@@ -72,11 +72,11 @@ export interface UpdateResult extends StoryboardResult {
   toCheck: string[];
 }
 
-const segmentsOf = (run: Pick<StoryboardRun, 'segments'>): FreeSegment[] => run.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
+export const segmentsOf = (run: Pick<StoryboardRun, 'segments'>): FreeSegment[] => run.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
 const refuse = (status: 400 | 404, error: string): PlanResult => ({ ok: false, status, error });
 
 /** The base answer without `notApplied`, assembled again with the run's segments and font; null when it cannot be. */
-function baseSide(run: Pick<StoryboardRun, 'segments' | 'font'>, answer: string | null): (KeyFramesSide & { answerText: string }) | null {
+export function baseSide(run: Pick<StoryboardRun, 'segments' | 'font'>, answer: string | null): (KeyFramesSide & { answerText: string }) | null {
   const parsed = answer === null ? null : parseAnswer(answer);
   if (parsed === null) return null;
   const { answer: rest } = splitUpdateAnswer(parsed, NO_NOTES);

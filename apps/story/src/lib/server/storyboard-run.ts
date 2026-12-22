@@ -1,6 +1,6 @@
-import { drawingContrast, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
-import { guideRequestOf, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode } from '@/lib/storyboard-doc';
-import { storyboardPlan } from '@/lib/storyboard-scenes';
+import { drawingContrast, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type LeftOutScene, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
+import { guideRequestOf, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode, type StoryboardScene } from '@/lib/storyboard-doc';
+import { oneLine, storyboardPlan } from '@/lib/storyboard-scenes';
 import { fitsSegments, type VersionScene } from '@/lib/version-record';
 import type { Built, Checked, RoundReport } from './agent-rounds';
 import { v3Input } from './generation-input';
@@ -33,6 +33,8 @@ export interface StoryboardRun {
   scenes: SceneNote[];
   /** The document's scene of each of `scenes`, for the version record; omitted for a run given inline. */
   sceneIds?: string[];
+  /** The scenes of the document this first run leaves out; the model is told not to draw them. */
+  leftOut?: LeftOutScene[];
   /** The author's expected style, in a few words. */
   style?: string;
   /** `{ ...DEFAULT_GUIDE_SETTINGS, ...request }`. */
@@ -64,8 +66,24 @@ const STORY_IDS: Readonly<Record<StoryboardMode, string>> = { 'key-frames': 'key
 const OPEN_MAP = { type: 'object', additionalProperties: true } as const;
 const ID_LIST = { type: 'array', items: { type: 'string' } } as const;
 
+/** `scenes`: the answer of a run that keeps scenes (SS P5). */
+export type AnswerSchemaId = AgentMode | 'scenes';
+
+/** What both answers that hold changes only may have. */
+const CHANGES_PROPERTIES = {
+  title: { type: 'string' },
+  templates: OPEN_MAP,
+  icons: OPEN_MAP,
+  palette: OPEN_MAP,
+  keyVisuals: { type: 'array' },
+  elements: { type: 'array' },
+  snapshots: { type: 'array' },
+  scenes: { type: 'array' },
+  remove: { type: 'object', properties: { snapshots: ID_LIST, elements: ID_LIST, keyVisuals: ID_LIST } },
+} as const;
+
 /** The answer's JSON schema for the provider: loose and open, so providers fall back to JSON mode. An update answers with its changes only (ADR-013), so no list is required of it: Gemini and Ollama are held to the schema. */
-export const ANSWER_SCHEMAS: Readonly<Record<AgentMode, Record<string, unknown>>> = {
+export const ANSWER_SCHEMAS: Readonly<Record<AnswerSchemaId, Record<string, unknown>>> = {
   'key-frames': {
     type: 'object',
     properties: { title: { type: 'string' }, keyVisuals: { type: 'array' }, elements: { type: 'array' }, snapshots: { type: 'array' }, scenes: { type: 'array' } },
@@ -80,19 +98,14 @@ export const ANSWER_SCHEMAS: Readonly<Record<AgentMode, Record<string, unknown>>
   },
   update: {
     type: 'object',
-    properties: {
-      title: { type: 'string' },
-      templates: OPEN_MAP,
-      icons: OPEN_MAP,
-      palette: OPEN_MAP,
-      keyVisuals: { type: 'array' },
-      elements: { type: 'array' },
-      snapshots: { type: 'array' },
-      scenes: { type: 'array' },
-      remove: { type: 'object', properties: { snapshots: ID_LIST, elements: ID_LIST, keyVisuals: ID_LIST } },
-      notApplied: { type: 'array' },
-    },
+    properties: { ...CHANGES_PROPERTIES, notApplied: { type: 'array' } },
     required: ['notApplied'],
+    additionalProperties: true,
+  },
+  scenes: {
+    type: 'object',
+    properties: { ...CHANGES_PROPERTIES, hints: OPEN_MAP },
+    required: ['snapshots', 'scenes'],
     additionalProperties: true,
   },
 };
@@ -101,7 +114,7 @@ export const ANSWER_SCHEMAS: Readonly<Record<AgentMode, Record<string, unknown>>
 export async function storyboardPrompt(run: StoryboardRun): Promise<StoryboardPrompt> {
   const isKeyFrames = run.mode === 'key-frames';
   const system = isKeyFrames ? await loadKeyFramesGuide(run.guide) : await loadV3Guide(run.guide);
-  const user = isKeyFrames ? keyFramesRequest(run.segments, run.style, run.scenes) : v3ScriptRequest(run.segments, run.style, run.scenes);
+  const user = isKeyFrames ? keyFramesRequest(run.segments, run.style, run.scenes, run.leftOut) : v3ScriptRequest(run.segments, run.style, run.scenes);
   return { system, user, version: guideVersion(system) };
 }
 
@@ -120,6 +133,8 @@ export function checkStoryboardAnswer(run: StoryboardRun, answer: string): Check
 }
 
 const TOO_LONG = `The storyboard is too long for one run: at most ${RUN_LIMITS.segments} speech segments of up to ${RUN_LIMITS.segmentChars} characters, and ${RUN_LIMITS.scenes} scenes.`;
+const TOO_MUCH = `Too much for one run: at most ${RUN_LIMITS.scenes} scenes and ${RUN_LIMITS.segments} speech segments of up to ${RUN_LIMITS.segmentChars} characters. Tick fewer scenes.`;
+const UNKNOWN_SCENE = 'One of the scenes is not in the script any more. Reload the page.';
 
 /** The guide, font, theme and model of a document; an error for a model that is not known. */
 export function runSettings({ settings }: Pick<StoryboardDoc, 'settings'>): { ok: true; settings: RunSettings } | { ok: false; error: string } {
@@ -137,17 +152,42 @@ export function storySizeError(segments: number, scenes: number): string | null 
   return null;
 }
 
-/** The run of a document: `storyboardPlan(doc.scenes)`, `runSettings(doc)`. */
-export function runFromDoc(doc: StoryboardDoc, mode: StoryboardMode): { ok: true; run: StoryboardRun } | { ok: false; error: string } {
-  const plan = storyboardPlan(doc.scenes);
-  const problem = plan.problems[0];
-  if (problem !== undefined) return { ok: false, error: problem };
-  if (plan.segments.length === 0) return { ok: false, error: 'The storyboard has no words yet.' };
-  const isTooLong = plan.segments.length > RUN_LIMITS.segments || plan.scenes.length > RUN_LIMITS.scenes || plan.segments.some((text) => text.length > RUN_LIMITS.segmentChars);
-  if (isTooLong) return { ok: false, error: TOO_LONG };
-  const made = runSettings(doc);
+/** The scenes of a document with a title each: a blank one is named by its place in the document, also when only some scenes are made. */
+export const titledScenes = (scenes: readonly StoryboardScene[]): StoryboardScene[] => scenes.map((scene, index) => ({ ...scene, title: oneLine(scene.title) || `Scene ${index + 1}` }));
+
+/** The scenes a run leaves out, each with the number of scenes of the run before it. */
+export function leftOutOf(scenes: readonly StoryboardScene[], isInRun: (scene: StoryboardScene) => boolean): LeftOutScene[] {
+  return scenes.flatMap((scene, index) => (isInRun(scene) ? [] : [{ title: scene.title, after: scenes.slice(0, index).filter(isInRun).length }]));
+}
+
+/** What a run makes from the script. */
+export interface WordsToMake {
+  segments: string[];
+  scenes: SceneNote[];
+  /** The document's scene of each of `scenes`. */
+  sceneIds: string[];
+}
+
+/** The words and scenes to make: all of a document, or those of `sceneIds`; or why they cannot be made in one run. */
+export function wordsToMake(doc: Pick<StoryboardDoc, 'scenes'>, sceneIds?: readonly string[]): { ok: true; words: WordsToMake } | { ok: false; error: string } {
+  if (sceneIds?.some((id) => !doc.scenes.some((scene) => scene.id === id))) return { ok: false, error: UNKNOWN_SCENE };
+  const chosen = titledScenes(doc.scenes).filter(({ id }) => sceneIds === undefined || sceneIds.includes(id));
+  const { problems, segments, scenes } = storyboardPlan(chosen);
+  if (problems[0] !== undefined) return { ok: false, error: problems[0] };
+  if (segments.length === 0) return { ok: false, error: 'The storyboard has no words yet.' };
+  const isTooLong = segments.length > RUN_LIMITS.segments || scenes.length > RUN_LIMITS.scenes || segments.some((text) => text.length > RUN_LIMITS.segmentChars);
+  if (isTooLong) return { ok: false, error: sceneIds === undefined ? TOO_LONG : TOO_MUCH };
+  return { ok: true, words: { segments, scenes, sceneIds: chosen.map(({ id }) => id) } };
+}
+
+/** The run of a document: `storyboardPlan(doc.scenes)`, `runSettings(doc)`. `sceneIds`: only these scenes, the others are named to the model; omitted: all of them. */
+export function runFromDoc(doc: StoryboardDoc, mode: StoryboardMode, sceneIds?: readonly string[]): { ok: true; run: StoryboardRun } | { ok: false; error: string } {
+  const made = wordsToMake(doc, sceneIds);
   if (!made.ok) return made;
-  return { ok: true, run: { mode, segments: plan.segments, scenes: plan.scenes, sceneIds: doc.scenes.map(({ id }) => id), ...made.settings } };
+  const chosen = runSettings(doc);
+  if (!chosen.ok) return chosen;
+  const leftOut = leftOutOf(titledScenes(doc.scenes), ({ id }) => made.words.sceneIds.includes(id));
+  return { ok: true, run: { mode, ...made.words, ...(leftOut.length > 0 ? { leftOut } : {}), ...chosen.settings } };
 }
 
 export interface NewVersionArgs {

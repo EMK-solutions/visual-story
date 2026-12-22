@@ -1,5 +1,6 @@
 import { fixedInputOf, textVersionBase, type EarlierNote, type FixedInput, type FramePartRef, type KeyFramesSheet, type NoteOrigin, type UpdateNote, type UpdateRequest } from '@visual-flow/story-core';
 import { MAX_NOTES, MAX_UPDATE_ITEMS, type StoryboardApproval, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
+import type { VersionKept } from '@/lib/version-record';
 
 /**
  * Notes and approvals of a storyboard. Each belongs to the version it was written on, and its target is an id of
@@ -251,13 +252,24 @@ export function noteOutcome({ notApplied, toCheck = [] }: VersionUpdate, noteId:
 
 export const MAX_EARLIER_NOTES = 20;
 
-/** The update records from `versionId` back along `basedOn`, oldest first. A `basedOn` is looked for only before its version, so the walk ends. */
-function updateChain(versions: readonly StoryboardVersion[], versionId: string): VersionUpdate[] {
-  const chain: VersionUpdate[] = [];
+interface EarlierUpdate {
+  update: VersionUpdate;
+  /** What each later run of scenes on the way kept. */
+  kept: readonly VersionKept[];
+}
+
+/**
+ * The update records from `versionId` back along `basedOn`, oldest first, through runs of scenes and new looks. A
+ * `basedOn` is looked for only before its version, so the walk ends.
+ */
+function updateChain(versions: readonly StoryboardVersion[], versionId: string): EarlierUpdate[] {
+  const chain: EarlierUpdate[] = [];
+  const passed: VersionKept[] = [];
   let index = versions.findIndex((version) => version.id === versionId);
   while (index !== -1) {
-    const { update, basedOn } = versions[index] as StoryboardVersion;
-    if (update) chain.unshift(update);
+    const { update, basedOn, kept } = versions[index] as StoryboardVersion;
+    if (update) chain.unshift({ update, kept: [...passed] });
+    if (kept) passed.push(kept);
     index = versions.slice(0, index).findIndex((version) => version.id === basedOn);
   }
   return chain;
@@ -274,6 +286,25 @@ function carriedOut(update: VersionUpdate): EarlierNote[] {
       const { scope, target, on, text } = note;
       return [{ scope, ...(target !== undefined ? { target } : {}), ...(on !== undefined ? { on } : {}), text, partly: outcome === 'partly' }];
     });
+}
+
+/** A note after a run of scenes: gone with its scene or key frame (a new one may have its id), without `on` when that key frame went. */
+function afterRun(note: EarlierNote, { scenes, frames }: VersionKept): EarlierNote[] {
+  const { scope, target = '', on } = note;
+  if ((scope === 'scene' && !scenes.includes(target)) || (scope === 'frame' && !frames.includes(target))) return [];
+  if (on === undefined || frames.includes(on.frameId)) return [note];
+  const { on: _on, ...rest } = note;
+  return [rest];
+}
+
+/** The notes carried out on the way to `versionId` that are still about something of it, oldest first. */
+const carriedOutBefore = (versions: readonly StoryboardVersion[], versionId: string): EarlierNote[] =>
+  updateChain(versions, versionId).flatMap(({ update, kept }) => kept.reduce((notes, one) => notes.flatMap((note) => afterRun(note, one)), carriedOut(update)));
+
+/** The carried-out notes on the whole story, oldest first, each text once; for new scenes (SS P5). */
+export function storyNotesOf(versions: readonly StoryboardVersion[], versionId: string): string[] {
+  const texts = carriedOutBefore(versions, versionId).flatMap(({ scope, text }) => (scope === 'story' ? [text.trim()] : []));
+  return texts.filter((text, index) => !texts.includes(text, index + 1)).slice(-MAX_EARLIER_NOTES);
 }
 
 /** Whether a key frame that the note reaches may change. A place that is gone reaches none. */
@@ -296,9 +327,7 @@ export function earlierNotes(
   sheet: KeyFramesSheet,
   sent: { request: UpdateRequest; fixed: FixedInput },
 ): EarlierNote[] {
-  const reaching = updateChain(versions, versionId)
-    .flatMap(carriedOut)
-    .filter((note) => reachesFreeFrame(sheet, note, sent.fixed));
+  const reaching = carriedOutBefore(versions, versionId).filter((note) => reachesFreeFrame(sheet, note, sent.fixed));
   const asked = new Set(sent.request.notes.map(repeatKey));
   const kept = reaching.filter((note, index) => {
     const key = repeatKey(note);
