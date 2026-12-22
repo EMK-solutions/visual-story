@@ -1,0 +1,185 @@
+# Feature: Storyboard review, one frame at a time
+
+> **Module:** Story playback, [Storyboard studio](./storyboard-studio.md) step 4
+> **Status:** `ToDo`
+> **Priority:** `P1-high`
+> **MVP:** Yes
+
+## Overview
+
+Step 4 of the studio becomes a page for writing feedback. The author sees one large frame, plays the story in the same place, selects any part of the frame and writes a note on it. Everything else (script, motion, building blocks, the last update) is one click away and hidden until asked for.
+
+Mock-up: [Storyboard review: UX alternatives](https://claude.ai/artifact/1bqcfNWQnwpkPEmsUf7juo) (private). The product owner chose alternative A on 2026-12-22.
+
+## Problem statement
+
+Today's page shows everything at once, with the details first. Measured on 2026-12-22 with `sb-round-1-hiring-steps` v3 in a 1440 × 900 window:
+
+- the first key frame starts about 1450 px down the page, below the update summary and the building blocks;
+- a key frame is 378 px wide, although the window has room for more than twice that;
+- the note box sits in the narrowest of three columns, 189 px wide;
+- a frame takes one note only, and a note cannot say which part of the frame it means.
+
+## The page
+
+```
+┌ ← Hiring steps   1 Brief  2 Scenes  3 Create  4 Review     Version 3 of 3 ▾  Compare  [Update storyboard · 3 notes] ┐
+├──────────────┬────────────────────────────────────────────────────────────┬──────────────────────────────────────────┤
+│ One frame|All│ 1.2 Write the role brief                       [⤢ Enlarge] │ Notes   Script   Motion   Blocks         │
+│ ▾ 1 Five steps ┌──────────────────────────────────────────────────────┐   │ Note on: Scene 1 › Frame 1.2 › Card      │
+│   ┌────┐     │ │                                                      │   │ [ What should change?                  ] │
+│   │1.1 │ ✓   │ │            the frame, which is also the player       │   │ Applies to: [This frame|Scene 1|Story]   │
+│   └────┘     │ │            click a part to select it                 │   │ May change frames 1.2 to 1.6.            │
+│   ┌────┐     │ │                                                      │   │ ── This frame ──                         │
+│   │1.2 │ 1   │ └──────────────────────────────────────────────────────┘   │ Caption: "Make this text larger"         │
+│   └────┘     │   It starts when a manager writes down what the role needs.│ ── All of scene 1 ──                     │
+│ ▸ 2 How long │ [▶ Play] ‹ › ──●────●────○────○────○──── 0:09 / 0:41       │ [✓ Approve frame]                        │
+└──────────────┴────────────────────────────────────────────────────────────┴──────────────────────────────────────────┘
+```
+
+The page uses the full width of the window. Only on large screens is the width limited. Steps 1 to 3 keep their width.
+
+## How it works for the author
+
+### 1. Open and watch
+
+1. Step 4 opens on the rough play, paused on the first frame. There is no *Rough play* button any more: the frame is the player.
+2. *Play* plays the story. While it plays there are no pins, no selection and no notes, only the picture, its caption and the time line.
+3. *Pause* always ends on a frame. Pressed in the middle of a move, the player finishes the move and stops on the frame it leads to.
+
+### 2. Move between frames
+
+1. The left band lists the scenes with their frames. Each frame shows its state: approved, or its number of notes.
+2. A scene folds and unfolds. Folded, it still shows its number of frames, approvals and notes.
+3. The band, the time line, the arrows and the arrow keys all pick a frame. The band follows the player, and unfolds the scene of the frame shown.
+4. *All* shows every frame as a grid with the same states. A click on a frame opens it.
+5. *Enlarge* shows the frame over the whole window. Selecting parts and writing notes work there too, with the note in a pop-up beside the part.
+
+### 3. Select a part of the frame
+
+1. On a still frame, a click selects what is under the pointer: a group such as a card, or an element that stands alone.
+2. A click on what is already selected goes one level in: from the card to the text in it. *Esc* goes one level out.
+3. A click on the empty space of a layout area (header, main, row of steps) selects the area. An element that is in no area belongs to the frame directly.
+4. The path above the note shows where the selection is, such as *Scene 1 › Frame 1.2 › Row of steps › Role brief card*. Every step of the path can be clicked.
+5. With nothing selected, a note is on the frame.
+
+### 4. Write notes
+
+1. The author types; the note is saved as they type. There can be several notes on one frame, one scene and the story, and more than one on the same part.
+2. *Applies to* says how far a note reaches: *This frame* (the default), *This scene* or *Whole story*. A line below names the frames that may change and the approved ones that stay.
+3. With a wider reach the selected part is the **example**: "add an orange border", written on the active step of frame 1.2 and applied to the scene, means the active step of every frame of the scene.
+4. A click on a scene's title in the band selects the scene, for a note about no part, such as "too many frames here".
+5. The panel lists the notes that reach the frame shown, in three groups: *This frame*, *All of this scene*, *Whole story*. A click on a note selects its frame and its part. Pins on the picture show the parts with notes.
+6. A note on a building block is written in the *Blocks* tab, as today: it changes the block in every frame that uses it.
+
+### 5. Approve
+
+1. *Approve frame* locks a frame: an update cannot change it. Code checks this after every answer of the model; an update that breaks it is not kept.
+2. *Approve all frames* in a scene's menu approves every frame of the scene that has no note of its own, and says which ones it left out.
+3. A frame is approved or has notes of its own, never both. Notes that reach it from the scene or the story do not block its approval, and do not change it.
+4. To keep one frame out of a scene note, the author approves that frame.
+
+### 6. Update and check
+
+1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, the frames that may change, the frames that stay. The author confirms there.
+2. While the update runs, notes and approvals are read-only, and the progress shows in the top bar. The author can go on looking at the frames.
+3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied* or *Not applied* and the reason. A click on a note shows its frame. The band marks the frames that changed.
+4. *Hold to see before* shows the same frame in the version before, for as long as it is held.
+5. *Got it* closes the tab. The summary stays available in the version menu.
+
+### Tabs of the panel
+
+| Tab | Shows |
+|---|---|
+| *Notes* | The note on the selection, and the notes that reach this frame. Open by default |
+| *Script* | The words spoken on this frame, with the words before and after in grey |
+| *Motion* | How the frame arrives (the hint) and what stays; plays that one move |
+| *Blocks* | The building blocks seen in this frame; *Show all* lists templates, recurring elements, drawings and icons |
+| *Update* | Only after an update, until *Got it* |
+
+The chosen tab stays when the frame changes.
+
+## User stories
+
+### US-SR-001: See the story and its frames large — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SR-001-1 | In a 1440 × 900 window the frame is at least 850 px wide, and the frame, its controls and the note box show without scrolling | eye, measured |
+| AC-SR-001-2 | Step 4 opens with the player on the first frame; building blocks and the last update are not shown until asked for | auto |
+| AC-SR-001-3 | Pausing during a move ends on the frame the move leads to | auto |
+| AC-SR-001-4 | *Enlarge* shows the frame over the whole window, and *Esc* with nothing selected closes it | auto |
+| AC-SR-001-5 | Scenes in the band fold and unfold; the scene of the frame shown unfolds by itself | auto |
+
+### US-SR-002: Write a note on a part — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SR-002-1 | An area, a group and a single element can each be selected by pointer and by keyboard | auto |
+| AC-SR-002-2 | A frame can have several notes, also two on the same part | auto |
+| AC-SR-002-3 | No pin, selection or note shows while the story plays | auto |
+| AC-SR-002-4 | The request to the model names the part a note is on, in ids of the answer it wrote | auto |
+| AC-SR-002-5 | Notes written before this change still read, show and are sent | auto |
+
+### US-SR-003: Write a note for a scene or the story — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SR-003-1 | A note written on a part can apply to the frame, its scene or the story, and its reach can be changed later | auto |
+| AC-SR-003-2 | A scene note shows on every frame of the scene, and only the frames it reaches may change in an update | auto |
+| AC-SR-003-3 | The line under *Applies to* names the frames that may change and the approved ones that stay | auto |
+| AC-SR-003-4 | "Add an orange border to the active step", written on one card and applied to the scene, changes the active step of each frame that is not approved | eye, a paid run |
+
+### US-SR-004: Know what an update did — `ToDo`
+
+| ID | Criterion | Check |
+|---|---|---|
+| AC-SR-004-1 | Before an update the author sees what is sent, what may change and what stays | auto |
+| AC-SR-004-2 | After an update the *Update* tab is open once; after *Got it* it is found in the version menu | auto |
+| AC-SR-004-3 | The band marks exactly the frames *Compare* calls changed or new | auto |
+| AC-SR-004-4 | *Approve all frames* never approves a frame that has a note of its own | auto |
+
+## What the code does today
+
+Facts the implementation has to deal with, checked on 2026-12-22 (`dev`, f225412).
+
+| Area | Today | What it means |
+|---|---|---|
+| Notes | One note per place and version; the note id is made from the version, scope and target (`apps/story/src/lib/storyboard-notes.ts`) | Several notes per place need ids that do not come from the place |
+| Note shape | A strict schema: `scope`, `target`, `versionId`, `text`, `at` (`storyboard-doc.ts`); an update keeps a copy of the notes it sent | A part needs new optional fields; old documents and old update records must still read |
+| Limits | 2000 notes per document, 200 notes in one update | The author must hear about a limit before it is reached |
+| What may change | `fixedInputOf` (`packages/story-core/src/key-frames/update.ts`) frees whole frames, by note scope | A note on a part still frees its **whole frame**; the model is told the part, code does not check it |
+| A note not carried out | `untouchedNote` in the same file sees whether the frame changed at all | With several notes on a frame, one ignored note can hide behind another that was carried out |
+| Parts of a frame | Every kept version stores its layout areas (`Snapshot.areas`) and nested elements (`parentId`). Some elements are in no area (up to 36 in one planning-board version) | Area → group → element can be read from the project, with no change to what the model writes |
+| Selecting | `Stage` lets a click reach only the items of a last-frame menu | Selecting parts needs its own layer over the stage |
+| Player | `StoryViewer` owns the time, and listens to arrow keys and Space on the whole window; the lab, the gallery and the player use it too | The studio needs to read and set the frame shown; keys must not clash with selecting |
+| Page width | `StoryboardStudio` limits every step to `max-w-5xl` (1024 px) | Only step 4 widens |
+
+## Decisions
+
+Product owner, 2026-12-22:
+
+- Alternative A: one frame at a time, a frame band on the left, one panel with tabs on the right.
+- Scenes in the band fold. There are no groups of scenes, and none are added.
+- Notes show only on a still frame, never during play.
+- Several notes per frame and per scene, each linked to a part when the author selects one.
+- Scene notes stay, with *Applies to* on each note.
+- *Approve all frames* for a scene, and *Pause* finishes the move.
+- A summary with a confirm before an update (6.1). Today the button starts the paid run at once.
+- *Approve all frames* skips frames with notes of their own, instead of removing the notes.
+- *Compare* stays as it is. *Hold to see before* is the quick check beside it.
+- The old *Sheet* view goes; *All* takes the place of *Grid*.
+
+## Out of scope
+
+- **Direct edits** on the selected part (text, alignment, place in the layout, look), with no model run. This is the next step after this page, and the selection is built so that it can carry them.
+- A check by code that only the selected part changed. Changing one part often moves its neighbours.
+- Groups of scenes, replies to notes, several reviewers.
+- Notes on an animated draft: it opens in the same player, view only.
+- Phones and narrow windows beyond keeping the page usable.
+
+## Related
+
+- [Master plan](./plans/storyboard-review/master-plan.md): how it is built, phase by phase.
+- [Storyboard studio](./storyboard-studio.md): the workflow, the update route and the version rules this page keeps.
+- [ADR-010](../../technical-architecture/adr-010-key-frames-first.md): key frames first, and what an update may change.

@@ -182,6 +182,8 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 
 ### Step 4 · Review and update
 
+> A new page for this step is described in [Storyboard review, one frame at a time](./storyboard-review.md) (`ToDo`). Below is what is built today.
+
 ```
 ┌ 4 Review ─────────── Version 2 of 2 ▾ · Compare · Rough play ▶ · Sheet | Grid ┐
 │ Building blocks: [milestone ×5] [step-border ×2] [heading] [drawings…]       │
