@@ -94,7 +94,7 @@ describe('Compare', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2.1 To the door');
     expect(screen.getByRole('tab', { name: 'Script' }).getAttribute('aria-selected')).toBe('true');
     await openUpdate(user);
-    expect(screen.getByRole('button', { name: 'Update storyboard' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start update' })).toBeTruthy();
     await openVersions(user);
     expect(screen.getByRole('region', { name: 'Notes of this update' })).toBeTruthy();
   });

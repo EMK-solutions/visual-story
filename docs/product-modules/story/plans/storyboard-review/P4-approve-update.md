@@ -204,7 +204,7 @@ Order: P4.1 to P4.4, one after the other. One agent may do P4.1 and P4.2 in a ro
 - Commit: `feat(story): approve all frames of a scene (SR P4.1)`
 - Parallel: no
 
-### [ ] P4.2 A summary before an update
+### [x] P4.2 A summary before an update
 
 - Files:
   - `create/note-places.ts` (create), pure; P4.3 uses it too:

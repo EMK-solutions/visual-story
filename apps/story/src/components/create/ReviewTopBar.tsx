@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from './loaded-board';
 import type { ReviewActions } from './review-actions';
+import { RunStatus } from './RunStatus';
 import { UpdateMenu } from './UpdateMenu';
 import { VersionMenu } from './VersionMenu';
 
@@ -28,6 +29,13 @@ export interface ReviewTopBarProps {
 
 const BUTTON = 'rounded-md border border-slate-300 px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50';
 
+/** The run while it saves or asks, also during *Compare* and while a version loads; else *Update storyboard*. */
+function RunOrUpdate({ board, actions, isComparing }: { board: LoadedBoard | null; actions: ReviewActions; isComparing: boolean }) {
+  const { state } = actions.run;
+  if (state.kind === 'saving' || state.kind === 'asking') return <RunStatus state={state} />;
+  return board !== null && !isComparing ? <UpdateMenu board={board} actions={actions} /> : null;
+}
+
 /** The one row on top of step 4: the studio's head, then the version menu, *Compare* and *Update storyboard*. */
 export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions }: ReviewTopBarProps) {
   return (
@@ -42,7 +50,7 @@ export function ReviewTopBar({ head, versions, currentVersionId, shown, board, c
             Compare
           </button>
         )}
-        {board !== null && actions && !compare.isOn && <UpdateMenu board={board} actions={actions} />}
+        {actions && <RunOrUpdate board={board} actions={actions} isComparing={compare.isOn} />}
       </div>
     </header>
   );

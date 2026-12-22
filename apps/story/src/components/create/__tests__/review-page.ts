@@ -12,6 +12,12 @@ export const openVersions = (user: UserEvent): Promise<void> => openMenu(user, /
 
 export const openUpdate = (user: UserEvent): Promise<void> => openMenu(user, /^Update storyboard · /);
 
+/** Opens the update menu and presses *Start update*; the model call of the tests is a fake route. */
+export async function startUpdate(user: UserEvent): Promise<void> {
+  await openUpdate(user);
+  await user.click(screen.getByRole('button', { name: 'Start update' }));
+}
+
 export async function pickVersion(user: UserEvent, versionId: string): Promise<void> {
   await openVersions(user);
   await user.selectOptions(screen.getByLabelText('Version'), versionId);

@@ -1,7 +1,7 @@
 'use client';
 
 import { CreateProgress } from './CreateProgress';
-import { sceneLabel, type CreateOutcome } from './create-outcome';
+import type { CreateOutcome } from './create-outcome';
 import type { ReviewActions } from './review-actions';
 
 export interface RunProgressProps {
@@ -11,14 +11,17 @@ export interface RunProgressProps {
   actions?: ReviewActions;
 }
 
-/** The run as it goes (create or update) with `actions`, else the last outcome; a low box that scrolls inside. Nothing when there is nothing to show. */
+/**
+ * What a run brought: a failure, the faults left in a kept version, a finished create run; a low box that scrolls inside.
+ * Nothing while a run is under way (the top bar shows it), nor after a kept update without faults.
+ */
 export function RunProgress({ outcome, onHideOutcome, actions }: RunProgressProps) {
   const state = actions ? actions.run.state : outcome && { kind: 'done' as const, mode: outcome.mode, outcome };
-  if (state === null || state.kind === 'idle') return null;
-  const sceneTitles = actions?.scenes.map((scene, index) => sceneLabel(index + 1, scene.title)) ?? [];
+  if (state === null || (state.kind !== 'done' && state.kind !== 'failed')) return null;
+  if (state.kind === 'done' && state.mode === 'update' && state.outcome.faultsLeft.count === 0) return null;
   return (
     <div className="max-h-24 shrink-0 overflow-y-auto">
-      <CreateProgress state={state} sceneTitles={sceneTitles} estimateSeconds={null} onHide={actions ? actions.run.clear : onHideOutcome} notes={actions?.notes} />
+      <CreateProgress state={state} sceneTitles={[]} estimateSeconds={null} onHide={actions ? actions.run.clear : onHideOutcome} notes={actions?.notes} />
     </div>
   );
 }
