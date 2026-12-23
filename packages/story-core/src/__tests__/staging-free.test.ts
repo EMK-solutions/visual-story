@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AREA_MOVE_WINDOWS, BACKDROP_SWAP_WINDOWS } from '../areas/move-timing';
+import { AREA_MOVE_WINDOWS, BACKDROP_SWAP_WINDOWS, FIRST_BACKDROP_WINDOW } from '../areas/move-timing';
 import { assembleFreeProject, assembleFreeScene } from '../free/assemble';
 import { expandFreeScene } from '../free/helpers';
 import { assembleFreeStory } from '../free/story';
@@ -209,6 +209,13 @@ describe('a stagger in a move into another layout', () => {
     expect(swapped.title).toBeUndefined();
     const fresh = windowsOf({}, shown('warning'));
     expect(fresh['main--area']?.start).toBeLessThan(fresh.b?.start ?? 0);
+    // Nothing leaves unnamed: the first card comes at once, so its ground does too.
+    const kept = (more: Json): Json => ({ ...more, contents: { header: { ids: ['title'] }, main: { ids: ['b'] } } });
+    const staying = windowsOf(kept({}), shown('warning'));
+    expect([staying['main--area'], staying.b?.start]).toEqual([FIRST_BACKDROP_WINDOW, 0]);
+    expect(staying.b?.end).toBeGreaterThan(FIRST_BACKDROP_WINDOW.end);
+    const changed = windowsOf(kept(shown('primary')), shown('warning'));
+    expect([changed['main--area'], changed['main--area-2']]).toEqual([BACKDROP_SWAP_WINDOWS.leaving, FIRST_BACKDROP_WINDOW]);
   });
 
   it('keeps its windows when it names what leaves, when the model times that, and in a move of one layout', () => {

@@ -110,6 +110,30 @@ describe('contents the layout can not measure', () => {
     expect(ASSEMBLERS.story(answerWith({ use: 'bare' }, 'a main area', templates)).faults[0]).toMatch(/^Element "x": a figure needs a "label"/);
   });
 
+  const LEGEND = { id: 'x', content: { kind: 'legend', mapId: 'map' } };
+  const withMap = (...maps: Json[]): Json => {
+    const answer = answerWith(LEGEND, 'a main area');
+    return { ...answer, elements: [...(answer.elements as Json[]), ...maps] };
+  };
+
+  it.each([
+    ['no map', [], 'the "mapId" of a legend is "map", which is no map; write the id of the map it explains'],
+    ['an element that is no map', [{ id: 'map', content: { kind: 'text', text: 'Map', style: 'body' } }], 'is "map", which is no map'],
+    ['a map without a scale', [{ id: 'map', content: { kind: 'map', map: 'western-europe' } }], 'the map "map" has no colour scale to explain; give the map "scale"'],
+    ['a scale without its steps', [{ id: 'map', content: { kind: 'map', map: 'western-europe', scale: { min: 0, max: 9 } } }], 'the map "map" has no colour scale to explain'],
+  ])('names a legend with %s', (_name, maps, fault) => {
+    for (const assemble of Object.values(ASSEMBLERS)) {
+      const { project, faults } = assemble(withMap(...maps));
+      expect(project).toBeNull();
+      expect(faults.filter((each) => each.startsWith('Element "x"')).join()).toContain(fault);
+    }
+  });
+
+  it('measures the legend of a map with a colour scale', () => {
+    const map = { id: 'map', content: { kind: 'map', map: 'western-europe', scale: { min: 0, max: 9, breaks: [3, 6] } } };
+    expect(ASSEMBLERS.story(withMap(map)).faults.filter((fault) => fault.includes('legend') || fault.includes('scale'))).toEqual([]);
+  });
+
   it('lists every element at once', () => {
     const faults = faultsOf({ ...panelWith({ kind: 'text' }), children: [{ id: 'a', content: { kind: 'text' } }, { id: 'b', content: { kind: 'figure', value: 1 } }] });
     expect(faults.map((fault) => fault.split(':')[0])).toEqual(['Element "a"', 'Element "b"']);

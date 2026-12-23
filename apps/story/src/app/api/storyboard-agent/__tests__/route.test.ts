@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KEY_FRAMES_FIXTURES, VERTICAL_FRAME, stagingOf, type ChatMessage, type Project } from '@visual-flow/story-core';
 import { ModelError } from '@/lib/server/models/types';
 import { retryNote } from '@/lib/server/agent-fields';
+import { UNCHECKED_ANSWER } from '@/lib/server/agent-rounds';
 import { KEY_FRAMES_REQUEST_LEAD } from '@/lib/server/key-frames-guide';
 import { NOTHING_TO_DRAW } from '@/lib/server/storyboard-run';
 import { newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene } from '@/lib/storyboard-doc';
@@ -73,6 +74,8 @@ const json = async (body: unknown) => {
   const response = await post(body);
   return { status: response.status, data: (await response.json()) as Json };
 };
+/** What an error response says of the answers paid for before it. */
+const PAID = { costUsd: 0.01, seconds: expect.any(Number) as number };
 const savedOk = () => store.addVersion.mockResolvedValue({ kind: 'ok', value: { doc: { id: ID }, version: { id: 'v1' } } });
 
 beforeEach(() => {
@@ -210,20 +213,20 @@ describe('POST /api/storyboard-agent, with a storyboard', () => {
   ])('answers the store saying %s', async (kind, status, error) => {
     store.addVersion.mockResolvedValue({ kind });
     mocks.chat.mockResolvedValueOnce(PARCEL);
-    expect(await json({ mode: 'key-frames', storyboardId: ID })).toEqual({ status, data: { error } });
+    expect(await json({ mode: 'key-frames', storyboardId: ID })).toEqual({ status, data: { error, ...PAID } });
   });
 
   it('answers 500 with a fixed sentence when the store throws', async () => {
     store.addVersion.mockRejectedValue(new Error('EPERM: C:/secret'));
     mocks.chat.mockResolvedValueOnce(PARCEL);
-    expect(await json({ mode: 'key-frames', storyboardId: ID })).toEqual({ status: 500, data: { error: 'The storyboard version could not be saved.' } });
+    expect(await json({ mode: 'key-frames', storyboardId: ID })).toEqual({ status: 500, data: { error: 'The storyboard version could not be saved.', ...PAID } });
   });
 
   it('answers 500 with a fixed sentence when the version cannot be made', async () => {
     savedOk();
     throws.version = true;
     mocks.chat.mockResolvedValueOnce(PARCEL);
-    expect(await json({ mode: 'key-frames', storyboardId: ID })).toEqual({ status: 500, data: { error: 'The storyboard version could not be saved.' } });
+    expect(await json({ mode: 'key-frames', storyboardId: ID })).toEqual({ status: 500, data: { error: 'The storyboard version could not be saved.', ...PAID } });
     expect(store.addVersion).not.toHaveBeenCalled();
   });
 
@@ -314,16 +317,25 @@ describe('POST /api/storyboard-agent, errors', () => {
     expect(mocks.createChat).not.toHaveBeenCalled();
   });
 
-  it('answers 500 with a fixed sentence when the check of an answer throws', async () => {
+  it('counts a check that throws as a faulty answer, asks again and reports the cost, without the reason', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     throws.check = true;
-    mocks.chat.mockResolvedValueOnce(PARCEL);
-    expect(await json(INLINE)).toEqual({ status: 500, data: { error: 'The storyboard could not be made.' } });
+    mocks.chat.mockResolvedValue(PARCEL);
+    const { status, data } = await json(INLINE);
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ ok: false, done: true, project: null, saved: null, costUsd: 0.01 });
+    expect((data.attempts as Json[]).map(({ faults }) => faults)).toEqual([[UNCHECKED_ANSWER], [UNCHECKED_ANSWER], [UNCHECKED_ANSWER]]);
+    expect(JSON.stringify(data)).not.toContain('secret');
+    log.mockRestore();
   });
 
-  it('answers 500 with a fixed sentence when the check of an agent answer throws', async () => {
+  it('counts a check of an agent answer that throws as a faulty answer', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     throws.check = true;
-    expect(await json({ ...INLINE, run: 'answers', answers: [PARCEL], source: 'claude-opus-5-5' })).toEqual({ status: 500, data: { error: 'The storyboard could not be made.' } });
+    const { status, data } = await json({ ...INLINE, run: 'answers', answers: [PARCEL], source: 'claude-opus-5-5' });
+    expect([status, data.done, data.next]).toEqual([200, false, retryNote([UNCHECKED_ANSWER])]);
     expect(mocks.createChat).not.toHaveBeenCalled();
+    log.mockRestore();
   });
 
   it('answers 500 without details when the guide fails to load', async () => {
@@ -334,7 +346,7 @@ describe('POST /api/storyboard-agent, errors', () => {
 
   it('answers a model error with its status and kind', async () => {
     mocks.chat.mockRejectedValueOnce(new ModelError('rate-limit', 'The model is busy.'));
-    expect(await json(INLINE)).toEqual({ status: 429, data: { error: 'The model is busy.', kind: 'rate-limit' } });
+    expect(await json(INLINE)).toEqual({ status: 429, data: { error: 'The model is busy.', kind: 'rate-limit', ...PAID } });
   });
 
   it('is not there in production', async () => {

@@ -5,7 +5,7 @@ import { chooseModel, modelErrorResponse, modelReport } from '@/lib/server/agent
 import { answerRounds, chatRoundsFrom, type Built, type Checked, type OnRound, type RetryNote, type RoundReport, type Rounds } from '@/lib/server/agent-rounds';
 import { devOnly } from '@/lib/server/dev-only';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
-import { ModelError, createChat, type ModelChoice } from '@/lib/server/models';
+import { ModelError, createChat, type ModelChoice, type ModelUsage } from '@/lib/server/models';
 import { streamRun } from '@/lib/server/run-stream';
 import { addVersion, readStoryboard, readVersion, type CarryMarks } from '@/lib/server/storyboards';
 import {
@@ -38,6 +38,7 @@ import { UPDATE_SHAPE, body, shapeError, type Body } from './body';
  * frames fixed). The settings and scenes come from a storyboard (`storyboardId`; a finished run is kept as a version)
  * or, for a create, are given inline (the runner, tests; nothing is kept). Runs as `/api/v3-agent`: `model`, `prompt`, `answers`.
  * `key-frames` with `sceneIds` makes only these scenes and keeps the others of version `basedOn` (SS P5, ADR-014).
+ * An answer whose check breaks is a faulty answer, and an error after a paid answer comes with `costUsd` and `seconds`.
  * With `stream`, a run `model` answers in lines (`lib/run-lines.ts`): each checked answer as it comes, then the result.
  */
 
@@ -190,18 +191,21 @@ async function respond<T extends StoryboardResult>(spec: RunSpec<T>, rounds: Fin
 
 /** Run `answers`: no model call; each answer in order, and the note for the next round when not done. */
 function checkAnswers<T extends StoryboardResult>(spec: RunSpec<T>, answers: readonly string[], source: string) {
-  let rounds: Finished<T>;
-  try {
-    rounds = answerRounds(answers, spec.check, { retry: spec.retry });
-  } catch {
-    return fail(RUN_ERROR, 500);
-  }
+  const rounds: Finished<T> = answerRounds(answers, spec.check, { retry: spec.retry });
   return respond(spec, rounds, { provider: 'agent', model: source, usage: null, costUsd: null, seconds: 0, isAgent: true });
 }
 
 /** The error response of a run whose model call or check failed. */
 function runError(error: unknown, choice: ModelChoice) {
   return error instanceof ModelError ? modelErrorResponse(error, choice) : fail(RUN_ERROR, 500);
+}
+
+/** An error response with what the run has cost so far, when an answer was paid for. */
+async function withCost(response: NextResponse, choice: ModelChoice, usage: ModelUsage, started: number): Promise<NextResponse> {
+  if (response.ok || usage.calls === 0) return response;
+  const { costUsd, seconds } = modelReport(choice, usage, started);
+  const data = (await response.json()) as Record<string, unknown>;
+  return NextResponse.json({ ...data, costUsd, seconds }, { status: response.status });
 }
 
 /** Run `model`: up to three answers in one chat, a retry note after each faulty one; streamed, the response comes as lines. */
@@ -216,17 +220,15 @@ async function askModel<T extends StoryboardResult>(spec: RunSpec<T>, isStreamed
     return runError(error, choice);
   }
   const { chat, usage } = model;
-  const ask = async (onRound?: OnRound): Promise<Response> => {
-    let rounds: Rounds<T>;
-    let report: ReturnType<typeof modelReport>;
+  const finish = async (onRound?: OnRound): Promise<NextResponse> => {
     try {
-      rounds = await chatRoundsFrom(chat, spec.messages, spec.check, { retry: spec.retry, onRound });
-      report = modelReport(choice, usage, started);
+      const rounds = await chatRoundsFrom(chat, spec.messages, spec.check, { retry: spec.retry, onRound });
+      return await respond(spec, { ...rounds, done: true }, { ...modelReport(choice, usage, started), isAgent: false });
     } catch (error) {
       return runError(error, choice);
     }
-    return respond(spec, { ...rounds, done: true }, { ...report, isAgent: false });
   };
+  const ask = async (onRound?: OnRound): Promise<Response> => withCost(await finish(onRound), choice, usage, started);
   return isStreamed ? streamRun(ask) : ask();
 }
 

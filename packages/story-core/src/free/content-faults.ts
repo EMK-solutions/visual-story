@@ -1,7 +1,8 @@
 /**
  * The contents of a free answer the layout can not measure: a figure without its label, words that are a number, a kind
  * that does not exist. The layout runs before the project is validated (`parseProject`), so without this check such an
- * element threw there and the model never heard what was wrong. Only what the project's schema refuses too, or what
+ * element threw there and the model never heard what was wrong. A legend is measured by the colour scale of its map, so
+ * that is checked here too. Only what the project's schema refuses too, or what
  * threw, is a fault.
  */
 
@@ -119,7 +120,24 @@ function faultsOf(element: unknown, index: number): string[] {
   return [...wordFaults(at, kind, content), ...numberFaults(at, kind, content), ...compositeFaults(at, kind, content)];
 }
 
+const isFinite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const isScale = (scale: unknown): boolean => isRecord(scale) && isFinite(scale.min) && isFinite(scale.max) && Array.isArray(scale.breaks) && scale.breaks.every(isFinite);
+const SCALE_FORM = '"scale": { "min": …, "max": …, "breaks": [ … ] }';
+
+/** A legend whose map is not there, or has no colour scale the legend could show. */
+function legendFaults(elements: readonly unknown[]): string[] {
+  const maps = new Map(elements.flatMap((element) => (isRecord(element) && isRecord(element.content) && element.content.kind === 'map' ? [[element.id, element.content] as const] : [])));
+  return elements.flatMap((element) => {
+    if (!isRecord(element) || !isRecord(element.content) || element.content.kind !== 'legend') return [];
+    const { mapId } = element.content;
+    const at = `Element "${String(element.id)}"`;
+    const map = maps.get(mapId);
+    if (map === undefined) return [`${at}: the "mapId" of a legend is ${mapId === undefined ? 'missing' : `${shown(mapId)}, which is no map`}; write the id of the map it explains, or leave the legend out.`];
+    return isScale(map.scale) ? [] : [`${at}: the map ${shown(mapId)} has no colour scale to explain; give the map ${SCALE_FORM}, with numbers only, or leave the legend out.`];
+  });
+}
+
 /** The faults of the contents of `elements` (templates already filled in) and of everything inside them. */
 export function contentFaults(elements: readonly unknown[]): string[] {
-  return elements.flatMap((element, index) => withInner(element).flatMap((inner) => faultsOf(inner, index)));
+  return [...elements.flatMap((element, index) => withInner(element).flatMap((inner) => faultsOf(inner, index))), ...legendFaults(elements.flatMap(withInner))];
 }

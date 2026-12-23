@@ -265,10 +265,15 @@ const isStop = (plan: UpdatePlan, reading: Read): boolean =>
   reading.answerFaults.length === 0 &&
   plan.request.notes.every((note) => reading.notApplied.some((entry) => entry.note === note.handle));
 
-/** The notes, by doc id, with the model's reasons, when an answer changed nothing and said why for every note; null otherwise. */
+/** The notes, by doc id, with the model's reasons, when an answer changed nothing and said why for every note; null otherwise, also for an answer that cannot be checked. */
 export function stoppedNotApplied(plan: UpdatePlan, answer: string): VersionNotApplied[] | null {
-  const reading = readUpdate(plan, answer);
-  return reading.kind === 'read' && isStop(plan, reading) ? notAppliedOf(plan, reading.notApplied) : null;
+  try {
+    const reading = readUpdate(plan, answer);
+    return reading.kind === 'read' && isStop(plan, reading) ? notAppliedOf(plan, reading.notApplied) : null;
+  } catch {
+    // The round of this answer has the fault already.
+    return null;
+  }
 }
 
 /**

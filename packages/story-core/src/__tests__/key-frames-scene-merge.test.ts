@@ -163,6 +163,16 @@ describe('settleJoints', () => {
     expect(settledHint(run, wholeOf(without(changes, 'hints')), 'p3')).toMatchObject({ moves: ['fade'], keeps: [] });
   });
 
+  it('keeps a changed title whose new words are on both sides', () => {
+    const { project } = sideOf(wholeOf(without(changes, 'hints')));
+    const parcel = project.story.elements.find(({ id }) => id === 'parcel');
+    const renamed = JSON.parse(JSON.stringify(project).replaceAll('"parcel"', '"parcel--text-2"')) as typeof project;
+    const both = { ...renamed, story: { ...renamed.story, elements: [...renamed.story.elements, ...(parcel ? [parcel] : [])] } };
+    const oldHint = { moves: ['move' as const], text: 'On it goes.', keeps: ['parcel'] };
+    const settled = settleJoints({ ...RUN, joints: [{ frameId: 'p3', before: null, oldHint }] }, wholeOf(without(changes, 'hints')), both);
+    expect(frameIn(settled, 'p3').hint).toEqual(oldHint);
+  });
+
   it('drops count when nothing counts, and fades when no word is left', () => {
     const FADE = { moves: ['fade'], text: 'The picture changes to the next scene.', keeps: [] };
     const answer = wholeOf(without(changes, 'hints'));

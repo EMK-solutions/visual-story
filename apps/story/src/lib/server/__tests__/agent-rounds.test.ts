@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '@visual-flow/story-core';
 import { retryNote } from '../agent-fields';
-import { answerRounds, chatRounds, chatRoundsFrom, type Checked, type RoundReport } from '../agent-rounds';
+import { answerRounds, chatRounds, chatRoundsFrom, UNCHECKED_ANSWER, type Checked, type RoundReport } from '../agent-rounds';
 
 /** An answer is "clean", "faulty" or "builds": faulty with a value. */
 const check = (answer: string): Checked<string> => {
@@ -55,13 +55,27 @@ describe('chatRounds', () => {
     expect(rounds.answer).toBe('third');
   });
 
-  it('does not catch a check that throws', async () => {
-    const chat = chatOf('first');
-    await expect(
-      chatRounds(chat, 'S', 'U', () => {
-        throw new Error('broken check');
-      }),
-    ).rejects.toThrow('broken check');
+  /** `check`, which breaks at the answer "odd". */
+  const breaking = (answer: string): Checked<string> => {
+    if (answer === 'odd') throw new Error('broken check');
+    return check(answer);
+  };
+
+  it('goes on after an answer whose check breaks, and keeps what was built before', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const chat = chatOf('odd', 'builds', 'odd');
+    const rounds = await chatRounds(chat, 'S', 'U', breaking);
+    expect(rounds.attempts.map(({ faults }) => faults)).toEqual([[UNCHECKED_ANSWER], ['fault of builds'], [UNCHECKED_ANSWER]]);
+    expect(rounds).toMatchObject({ ok: false, built: { value: 'built value', round: 2 } });
+    expect(chat.mock.calls[1]?.[0].at(-1)?.content).toBe(retryNote([UNCHECKED_ANSWER]));
+    expect(JSON.stringify(rounds)).not.toContain('broken check');
+    expect(log).toHaveBeenCalledTimes(2);
+    expect(answerRounds(['odd'], breaking)).toMatchObject({ done: false, next: retryNote([UNCHECKED_ANSWER]) });
+    log.mockRestore();
+  });
+
+  it('does not catch a chat that throws', async () => {
+    await expect(chatRounds(vi.fn().mockRejectedValue(new Error('no model')), 'S', 'U', check)).rejects.toThrow('no model');
   });
 });
 

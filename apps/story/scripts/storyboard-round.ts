@@ -108,6 +108,8 @@ function parseOptions(argv: readonly string[]): Options {
 
 // ——— Requests ———
 
+/** What an error response says the run cost; null when it does not. */
+const errorCostOf = (data: unknown): number | null => (typeof data === 'object' && data !== null && 'costUsd' in data && typeof data.costUsd === 'number' ? data.costUsd : null);
 const errorOf = (data: unknown): string => (typeof data === 'object' && data !== null && 'error' in data ? String(data.error) : NO_DETAIL);
 
 /** GET and PUT (short calls) with fetch. */
@@ -323,7 +325,7 @@ async function finishAgentCall(round: Round, story: string, step: 'key-frames' |
   if (call.status !== 200) {
     const file = `${story}/${step}.error.json`;
     await writeJson(join(round.dir, file), call.data);
-    return record(round, story, step, { outcome: 'error', costUsd: null, seconds: call.seconds, answers: 0, file, detail: `${call.status}: ${errorOf(call.data)}` }, patch);
+    return record(round, story, step, { outcome: 'error', costUsd: errorCostOf(call.data), seconds: call.seconds, answers: 0, file, detail: `${call.status}: ${errorOf(call.data)}` }, patch);
   }
   const file = `${story}/${step}.json`;
   await writeJson(join(round.dir, file), call.data);

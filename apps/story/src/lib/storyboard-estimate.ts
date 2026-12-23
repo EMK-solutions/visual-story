@@ -97,7 +97,8 @@ export function aboutUsd(usd: number): string {
   return `about $${usd.toFixed(2)}`;
 }
 
-const dollars = (usd: number): string => (usd < CENT ? 'under $0.01' : `$${usd.toFixed(2)}`);
+/** `under $0.01`, else `$0.04`. */
+export const dollars = (usd: number): string => (usd < CENT ? 'under $0.01' : `$${usd.toFixed(2)}`);
 
 const capitalized = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 

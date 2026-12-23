@@ -56,7 +56,7 @@ The last three hold only for stories with a speaker or in 9:16 (the last one onl
 - In a staggered change of layout the ground of an area came after the cards on it, or was missing for a moment: grounds now have their own windows, before the cards.
 - A changed title that stays is kept; what stays in a staggered change of layout gets no late window; the check for labels at an edge measures other parts without padding; a drawing in a panel still ends at its edge.
 
-**Round 2** (06528d8b): 0 blocking, 3 nits, left open:
+**Round 2** (06528d8b): 0 blocking, 3 nits, left open then and fixed afterwards on the branch `fix/run-survives-answers`:
 
 - When nothing leaves unnamed in a staggered change of layout, a new ground still fades in over the whole move, so a first card can be ahead of it (`areas/move-timing.ts`, `staggerAfterLeaving`). As before the trial.
 - A scene run does not count a changed title that stays (`key-frames/scene-run-merge.ts`, `settledHint`), so a hint that keeps only that title becomes a plain sentence.

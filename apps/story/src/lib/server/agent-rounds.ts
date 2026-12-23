@@ -51,6 +51,20 @@ export interface Rounds<T> {
   ok: boolean;
 }
 
+/** The fault of an answer whose check broke: the reason is for the log, not for the model or the page. */
+export const UNCHECKED_ANSWER =
+  'The answer could not be checked: a part of it has a form that cannot be laid out. Compare every element, key frame and scene with the forms in the guide, and write each with all the fields it needs.';
+
+/** `check(answer)`; a check that throws makes one faulty answer, so that the run goes on and what it cost is reported. */
+function checkedAnswer<T>(check: (answer: string) => Checked<T>, answer: string): Checked<T> {
+  try {
+    return check(answer);
+  } catch (error) {
+    console.error('The check of a model answer broke.', error);
+    return { value: null, faults: [UNCHECKED_ANSWER] };
+  }
+}
+
 const secondsSince = (started: number): number => Math.round((Date.now() - started) / 100) / 10;
 
 /** Adds one checked answer to the rounds so far; never changes them. */
@@ -62,7 +76,7 @@ function withRound<T>(rounds: Rounds<T>, answer: string, checked: Checked<T>, se
 
 const NO_ROUNDS = { attempts: [], built: null, answer: '', ok: false } as const;
 
-/** Up to three answers in one chat that starts with `messages`; after a faulty one, the answer and the retry note (`options.retry`) are added and the model asked again. `options.onRound` is told of each checked answer, the last one too. `built`: the last round whose answer built a value. */
+/** Up to three answers in one chat that starts with `messages`; after a faulty one, the answer and the retry note (`options.retry`) are added and the model asked again. `options.onRound` is told of each checked answer, the last one too. `built`: the last round whose answer built a value. A check that throws counts as a fault (`UNCHECKED_ANSWER`); a chat that throws ends the rounds. */
 export async function chatRoundsFrom<T>(
   chat: ChatFn,
   messages: readonly ChatMessage[],
@@ -75,7 +89,7 @@ export async function chatRoundsFrom<T>(
   for (let round = 1; round <= MAX_ROUNDS; round += 1) {
     const started = Date.now();
     const answer = await chat([...turns]);
-    const checked = check(answer);
+    const checked = checkedAnswer(check, answer);
     const seconds = secondsSince(started);
     rounds = withRound(rounds, answer, checked, seconds);
     onRound?.({ seconds, answerChars: answer.length, faults: checked.faults }, round);
@@ -104,7 +118,7 @@ export function answerRounds<T>(
   options: RoundOptions = {},
 ): Rounds<T> & { done: boolean; next?: string } {
   const { retry = retryNote } = options;
-  const rounds = answers.reduce<Rounds<T>>((so, answer) => withRound(so, answer, check(answer), 0), { ...NO_ROUNDS, attempts: [] });
+  const rounds = answers.reduce<Rounds<T>>((so, answer) => withRound(so, answer, checkedAnswer(check, answer), 0), { ...NO_ROUNDS, attempts: [] });
   const done = rounds.ok || rounds.attempts.length >= MAX_ROUNDS;
   return done ? { ...rounds, done } : { ...rounds, done, next: retry(rounds.attempts.at(-1)?.faults ?? []) };
 }

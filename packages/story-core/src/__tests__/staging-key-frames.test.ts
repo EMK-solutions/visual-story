@@ -140,6 +140,14 @@ describe('what a hint keeps', () => {
   });
 });
 
+describe('what a hint keeps, by a name that is no element', () => {
+  it('is a fault, and is not on the sheet', () => {
+    const answer = storyboard([{}, {}], ['move'], ['shop', 'ghost']);
+    expect(faultsOf(answer)).toContain('Key frame "p2": its hint keeps "ghost", which is no element.');
+    expect(sideOf(answer).sheet.rows.map(({ hint }) => hint?.keeps)).toEqual([undefined, ['shop']]);
+  });
+});
+
 describe('a fixed frame that the speaker fills, when its neighbour changes', () => {
   const AREAS: Json = { areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['shop'] } } };
   const beside: Json = { id: 'p1', staging: BESIDE, ...AREAS };
