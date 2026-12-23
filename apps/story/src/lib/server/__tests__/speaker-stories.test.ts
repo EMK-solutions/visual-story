@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { resolveTimeline, projectDuration, resolveWorldStates, sameStaging, speakerOf, stagingOf, themePresetOf, type Project, type Snapshot, type Staging, type ViewBox } from '@visual-flow/story-core';
+import { resolveTimeline, projectDuration, resolveWorldStates, sameStaging, speakerAt, speakerOf, stagingOf, stateAt, themePresetOf, type Project, type Snapshot, type Staging, type ViewBox } from '@visual-flow/story-core';
 import { isFrameAreaId } from '@/components/frame-area-demos';
 import { SPEAKER_IDS, SPEAKER_STORIES, isHandAnswerId, isSpeakerId, speakerStory, type SpeakerId } from '@/components/speaker-demos';
 import { compileHandStory, compileSpeakerStory, frameAreasDir, handStoryDir } from '../frame-areas';
@@ -8,6 +8,7 @@ import { isKnownIcon } from '../icons';
 
 const LEFT: Staging = { kind: 'beside', side: 'left', share: 60 };
 const CONTENT: Staging = { kind: 'content' };
+const SPEAKER: Staging = { kind: 'speaker' };
 const CORNER: Staging = { kind: 'over', corner: 'bottom-left' };
 
 interface Expected {
@@ -48,6 +49,34 @@ const EXPECTED: Record<SpeakerId, Expected> = {
     ],
     layouts: [['p1', LEFT], ['p2', LEFT], ['p3', CORNER], ['p4', LEFT]],
     stays: { title: ['p1', 'p2', 'p3', 'p4'], office: ['p1', 'p2', 'p3', 'p4'] },
+  },
+  'speaker-open-close': {
+    words: [
+      'Good morning.',
+      'I have one number for you today.',
+      'Our forty shops cut their power bill by eighteen percent.',
+      'New fridge doors saved the most.',
+      'LED lights came second.',
+      'Heating that follows the opening hours did the rest.',
+      'That was forty shops.',
+      'This year the plan goes to all two hundred.',
+      'I will show you the first results in May.',
+      'Thank you.',
+    ],
+    layouts: [['p1', SPEAKER], ['p2', { kind: 'beside', side: 'right', share: 70 }], ['p3', CONTENT], ['p4', CONTENT], ['p5', CONTENT], ['p6', SPEAKER]],
+    stays: { title: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'], saving: ['p1', 'p2', 'p3'], 'shop-1': ['p4', 'p5', 'p6'], 'shop-20': ['p5', 'p6'] },
+  },
+  'speaker-over-camera': {
+    words: [
+      'This is our stand at the spring trade fair.',
+      'Visitors come in here, past the new machine.',
+      'Two people at this desk answer the first questions.',
+      'Serious buyers sit down in the quiet room at the back.',
+      'From the door to that room it is twenty steps.',
+    ],
+    layouts: [['p1', CORNER], ['p2', CORNER], ['p3', CORNER], ['p4', CORNER], ['p5', CORNER]],
+    stays: Object.fromEntries(['floor', 'door', 'machine', 'desk', 'room'].map((thing) => [thing, ['p1', 'p2', 'p3', 'p4', 'p5']])),
+    underSpeaker: ['floor'],
   },
 };
 
@@ -141,5 +170,38 @@ describe.each(SPEAKER_IDS)('%s', (id) => {
   it('has only icons the player knows', () => {
     const icons = project.story.elements.flatMap(({ content }) => (content.kind === 'icon' ? [content.icon] : []));
     expect(icons.filter((icon) => !isKnownIcon(icon))).toEqual([]);
+  });
+});
+
+describe('what each story is there to show', () => {
+  it('keeps the last picture still while the speaker comes back over it', () => {
+    const project = speakerStory('speaker-open-close');
+    const move = resolveTimeline(project).segments.find((segment) => segment.kind === 'transition' && segment.toSnapshotId === 'p6') ?? expect.fail('no move');
+    const boxesAt = (share: number) => {
+      const seen = stateAt(project, move.startSeconds + move.durationSeconds * share).elements.filter(({ opacity }) => opacity > 0.01);
+      return seen.map(({ elementId, x, y, width, height }) => [elementId, x, y, width, height]);
+    };
+    expect(boxesAt(0).length).toBeGreaterThan(20);
+    expect([boxesAt(0.5), boxesAt(1)]).toEqual([boxesAt(0), boxesAt(0)]);
+  });
+
+  it('does not tell the number before its line', () => {
+    const project = speakerStory('speaker-open-close');
+    const start = resolveTimeline(project).segments.find((segment) => segment.kind === 'hold' && segment.snapshotId === 'p2')?.startSeconds ?? expect.fail('no hold');
+    const numberAt = (time: number): number => {
+      const saving = stateAt(project, time).elements.find(({ elementId }) => elementId === 'saving') ?? expect.fail('no number');
+      return (saving.value ?? 18) * (saving.counted ?? 1);
+    };
+    for (const time of [0, start / 2, start - 1.1, start - 0.6, start - 0.1]) expect(numberAt(time), `${time} s`).toBe(0);
+    expect(numberAt(start + 3)).toBe(18);
+  });
+
+  it('holds the speaker still while the camera moves', () => {
+    const project = speakerStory('speaker-over-camera');
+    const times = Array.from({ length: 60 }, (_, index) => (projectDuration(project) * index) / 59);
+    const slots = new Set(times.map((time) => JSON.stringify(speakerAt(project, time)?.slot)));
+    expect(slots.size).toBe(1);
+    const cameras = new Set(times.map((time) => JSON.stringify(stateAt(project, time).camera)));
+    expect(cameras.size).toBeGreaterThan(4);
   });
 });

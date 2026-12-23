@@ -396,7 +396,7 @@ Before any change to the stage.
 - Acceptance: `pnpm --silent --filter @visual-flow/story exec tsx scripts/frame-areas.ts` prints `ok` for all and changes no `fa-*` file. By hand in the player: both stories, auto-play and step mode; no word is cut, nothing jumps.
 - Parallel: no
 
-### [ ] P2.7 Test projects: open and close, camera under a corner
+### [x] P2.7 Test projects: open and close, camera under a corner
 - Files: `frame-areas/speaker/speaker-open-close.*`, `speaker-over-camera.*` (D10); `speaker-demos.ts`, `demo-stories.ts`, `story-sections.ts`.
 - Tests: the tables of P2.6 get both ids (114 rows, 120 versions). Also: in `speaker-open-close`, for p5 → p6 every element's seen box is the same at 0, 0.5 and 1; `saving` shows 0 until its line starts. In `speaker-over-camera` the slot is the same at every time, also while the camera moves.
 - Docs: the table of P2.6.

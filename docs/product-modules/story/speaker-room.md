@@ -43,6 +43,8 @@ Stories written by hand that show the layouts and their changes. In the player: 
 |---|---|---|
 | `speaker-split-content` | Speaker beside, then content only | Speaker left with a number → the content takes the whole picture → speaker left again |
 | `speaker-split-corner` | Speaker moves into a corner | Speaker left → the speaker shrinks into the bottom left corner while a plan fills the picture → speaker left again |
+| `speaker-open-close` | Opens and closes with the speaker | The speaker alone → speaker right with a number → content only → the speaker fades in over the last picture |
+| `speaker-over-camera` | Speaker in a corner, camera moves | The speaker stays in the bottom left corner while the camera goes through the picture under them |
 
 ## User stories
 
