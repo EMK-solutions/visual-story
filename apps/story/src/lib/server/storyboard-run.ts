@@ -9,7 +9,7 @@ import { guideVersion } from './guide';
 import { isKnownIcon } from './icons';
 import { keyFramesRequest, loadKeyFramesGuide } from './key-frames-guide';
 import { checkKeyFramesAnswer } from './key-frames-story';
-import { layoutRequest } from './layout-request';
+import { drawnScenes, layoutRequest } from './layout-request';
 import { DEFAULT_GUIDE_SETTINGS, type GuideSettings } from './mixed-guide';
 import { isProviderId, type ProviderId } from './models';
 import { loadV3Guide, v3ScriptRequest } from './v3-guide';
@@ -118,7 +118,8 @@ export const ANSWER_SCHEMAS: Readonly<Record<AnswerSchemaId, Record<string, unkn
 export async function storyboardPrompt(run: StoryboardRun): Promise<StoryboardPrompt> {
   const isKeyFrames = run.mode === 'key-frames';
   const system = isKeyFrames ? await loadKeyFramesGuide(run.guide, run.layout) : await loadV3Guide(run.guide, run.layout);
-  const script = isKeyFrames ? keyFramesRequest(run.segments, run.style, run.scenes, run.leftOut) : v3ScriptRequest(run.segments, run.style, run.scenes);
+  const scenes = drawnScenes(run.scenes, run.layout);
+  const script = isKeyFrames ? keyFramesRequest(run.segments, run.style, scenes, run.leftOut) : v3ScriptRequest(run.segments, run.style, scenes);
   const user = run.layout === undefined ? script : `${script}\n\n${layoutRequest(run.layout, run.scenes, run.mode)}`;
   return { system, user, version: guideVersion(system) };
 }
@@ -260,7 +261,8 @@ export function newVersionOf(args: NewVersionArgs): NewVersion {
   const { run, prompt, built, attempts } = args;
   const input = v3Input({
     segments: run.segments,
-    scenes: run.scenes,
+    // What the model was told; the version's own scenes keep the author's words.
+    scenes: drawnScenes(run.scenes, run.layout),
     ...(run.style !== undefined ? { style: run.style } : {}),
     guide: run.guide,
     guideVersion: prompt.version,

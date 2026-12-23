@@ -12,6 +12,7 @@ import {
   splitUpdateAnswer,
   updateRequestFaults,
   withoutStagings,
+  withStagings,
   withThemePreset,
   writtenAlike,
   type ChatMessage,
@@ -83,11 +84,11 @@ type SideInput = Pick<StoryboardRun, 'segments' | 'font' | 'layout'>;
 /** The words and layouts a version was made with, in this font. */
 export const baseInput = ({ input: { script, layout } }: Pick<StoryboardVersion, 'input'>, font: FontId): SideInput => ({ segments: script.segments, font, ...(layout === undefined ? {} : { layout }) });
 
-/** The base answer without `notApplied` and without any layout in it, assembled again with these segments, font and layouts; null when it cannot be. */
+/** The base answer without `notApplied` and without any layout in it, nor what a model wrote on a frame that the speaker fills (it would count for the frames after it), assembled again with these segments, font and layouts; null when it cannot be. */
 export function baseSide(run: SideInput, answer: string | null): (KeyFramesSide & { answerText: string }) | null {
   const parsed = answer === null ? null : parseAnswer(answer);
   if (parsed === null) return null;
-  const rest = withoutStagings(splitUpdateAnswer(parsed, NO_NOTES).answer);
+  const rest = withoutStagings(withStagings(splitUpdateAnswer(parsed, NO_NOTES).answer, run.layout?.scenes ?? []).answer);
   const { project, sheet } = assembleStoryboard(rest, segmentsOf(run), STORY_ID, { font: run.font, ...(run.layout === undefined ? {} : { layout: run.layout }) });
   if (project === null || sheet === null) return null;
   return { project, sheet, answerText: JSON.stringify(rest) };

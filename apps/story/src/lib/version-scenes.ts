@@ -119,15 +119,18 @@ function framesOf({ story }: Project, answerSceneId: string): string[] {
 
 const CHANGE_KINDS: readonly SceneChangeKind[] = ['shape', 'words', 'shows', 'layout'];
 
-/** What changed in a scene since its key frames were made. A new title is no change, and a layout counts as it is used, not as it is written. */
+/** What changed in a scene since its key frames were made. A new title is no change, and a layout counts as it is used, not as it is written. The description of a scene that the speaker fills does not count. */
 function changesOf(scene: StoryboardScene, words: readonly string[], made: VersionScene, { input }: StoryboardVersion, format: StoryFormat): SceneChangeKind[] {
   const layout = layoutOfVersion({ input });
   const isNewShape = layout.shape !== format.shape;
+  const [now, then] = [stagingOfScene(scene, format), stagingAt(layout, made.first)];
+  // Nothing is drawn where the speaker fills the picture, so the description is not used.
+  const isNeverDrawn = now.kind === 'speaker' && then.kind === 'speaker';
   const found: Readonly<Record<SceneChangeKind, boolean>> = {
     shape: isNewShape,
     words: !isSameWords(words, wordsOf(made, input.script.segments)),
-    shows: sceneShows(scene.shows) !== sceneShows(made.shows),
-    layout: !isNewShape && !sameStaging(stagingOfScene(scene, format), stagingAt(layout, made.first)),
+    shows: !isNeverDrawn && sceneShows(scene.shows) !== sceneShows(made.shows),
+    layout: !isNewShape && !sameStaging(now, then),
   };
   return CHANGE_KINDS.filter((kind) => found[kind]);
 }

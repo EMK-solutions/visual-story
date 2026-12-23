@@ -526,6 +526,19 @@ describe('layouts', () => {
     if (place === 'after') expect(hintOf(value, 'p3')).toEqual({ moves: ['fade'], text: 'The picture changes to the next scene.', keeps: [] });
   });
 
+  it.each<[string, Json]>([
+    ['types', { types: { parcel: 'badge' } }],
+    ['areas', { areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['parcel'] } } }],
+    ['a pin', { areas: { template: 'header-main' }, contents: { main: { ids: ['parcel'] } }, pin: { ids: ['parcel'], to: 'top-right' } }],
+  ])('take %s off a frame that the speaker fills: they are never drawn and hold no kept scene up', (_, stray) => {
+    const written = { ...parcel.answer, snapshots: entries(parcel.answer.snapshots).map((frame) => (frame.id === 'p3' ? withHeader(frame) : frame.id === 'p2' ? { id: 'p2', title: frame.title, hint: frame.hint } : frame)) };
+    const strayed = { ...written, snapshots: entries(written.snapshots).map((frame) => (frame.id === 'p2' ? { ...frame, ...stray } : frame)) };
+    const base = stagedBase(SPEAKER, CONTENT);
+    const clean = planOf(docOf(), ['scene-h'], { ...base, answer: JSON.stringify(written) });
+    const plan = planOf(docOf(), ['scene-h'], { ...base, answer: JSON.stringify(strayed) });
+    expect(plan).toEqual(clean);
+  });
+
   it('allow one new scene that the speaker fills beside kept pictures', () => {
     const plan = planOf(docOf({ scenes: [WAREHOUSE, { ...HALL, staging: SPEAKER }, ROAD] }));
     const answer = {

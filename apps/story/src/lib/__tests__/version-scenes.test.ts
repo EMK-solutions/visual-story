@@ -218,6 +218,16 @@ describe('sceneStates', () => {
       expect(found(own, wide({ ...LEFT, share: 70 }), made)).toEqual([LAYOUT, LAYOUT]);
     });
 
+    it('leaves out the description of a scene that the speaker fills, now and in the version', () => {
+      const [first, ...others] = layout.scenes;
+      const speaking = { ...layout, scenes: [{ first: 1, last: 2, staging: { kind: 'speaker' as const } }, ...others] };
+      const made = { ...BOARD, version: { ...BOARD.version, input: { ...BOARD.version.input, layout: speaking } } };
+      expect(first?.last).toBe(2);
+      expect(found(changed({ staging: { kind: 'speaker' }, shows: 'A photo of me.' }), wide(LEFT), made)).toEqual([SAME, SAME]);
+      expect(found(changed({ shows: 'A shelf.' }), wide(LEFT), made)).toEqual([['script-changed', 'shows', 'layout'], SAME]);
+      expect(found(changed({ staging: { kind: 'speaker' }, speech: 'Other words.' }), wide(LEFT), made)).toEqual([['script-changed', 'words'], SAME]);
+    });
+
     it('compares the layout as it is used in the shape', () => {
       expect(found(SCENES, wide({ kind: 'stacked', speaker: 'bottom' }), STAGED)).toEqual([SAME, SAME]);
     });

@@ -40,7 +40,7 @@ export function SceneList({ scenes, format, current, isOpen, onOpen, onSelect, o
     () => scenes.map((scene, index) => {
       const stats = sceneStats(scene);
       const layout = sceneLayoutView(scene, format);
-      return { time: stats.words === 0 ? null : formatDuration(stats.seconds), hasProblems: sceneProblems(scene, index).length > 0, ownLayout: layout.isAsStory ? null : layout.words };
+      return { time: stats.words === 0 ? null : formatDuration(stats.seconds), hasProblems: sceneProblems(scene, index).length > 0, ownLayout: layout.isUsual ? null : layout.words };
     }),
     [scenes, format],
   );

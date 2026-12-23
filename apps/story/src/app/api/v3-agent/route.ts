@@ -7,7 +7,7 @@ import { devOnly } from '@/lib/server/dev-only';
 import { guideVersion } from '@/lib/server/guide';
 import { isKnownIcon } from '@/lib/server/icons';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
-import { layoutRequest } from '@/lib/server/layout-request';
+import { drawnScenes, layoutRequest } from '@/lib/server/layout-request';
 import { createChat } from '@/lib/server/models';
 import { givenLayoutError } from '@/lib/server/storyboard-run';
 import { loadV3Guide, v3ScriptRequest } from '@/lib/server/v3-guide';
@@ -74,7 +74,7 @@ export async function GET() {
 async function prompt(data: Body): Promise<{ system: string; user: string; version: string }> {
   const system = await loadV3Guide({ ...DEFAULT_GUIDE_SETTINGS, ...data.guide }, data.layout);
   const scenes = data.scenes ?? [];
-  const script = v3ScriptRequest(data.segments, data.style, scenes);
+  const script = v3ScriptRequest(data.segments, data.style, drawnScenes(scenes, data.layout));
   const user = data.layout === undefined ? script : `${script}\n\n${layoutRequest(data.layout, scenes, 'animated')}`;
   return { system, user, version: guideVersion(system) };
 }

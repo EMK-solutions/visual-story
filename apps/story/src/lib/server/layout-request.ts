@@ -69,6 +69,12 @@ function stagingWords(staging: Staging, frame: Frame, { still, speakerFields }: 
   return `${placeWords(staging)}.${picture}${staging.kind === 'over' && slot !== null ? keepClearWords(slot) : ''}`;
 }
 
+/** The author's scenes as a request names them: one that the speaker fills without its description, as nothing is drawn there. The same list without layouts. */
+export function drawnScenes(scenes: readonly SceneNote[], layout: StoryLayout | undefined): readonly SceneNote[] {
+  if (layout === undefined) return scenes;
+  return scenes.map((scene) => (stagingAt(layout, scene.first).kind === 'speaker' ? { ...scene, description: '' } : scene));
+}
+
 /** The section *Layouts* of a request. `scenes`: those of the story, in order; none: a line for each range of the layout, by its segments. */
 export function layoutRequest(layout: StoryLayout, scenes: readonly SceneNote[], mode: StoryboardMode): string {
   const wording = WORDINGS[mode];

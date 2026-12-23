@@ -267,6 +267,18 @@ describe('the layouts of a run', () => {
     expect('layout' in keep(runOf(docWith(PARCEL_SCENES)), PARCEL_TEXT).input).toBe(false);
   });
 
+  it('leave the description of a scene that the speaker fills out of the request; the version keeps it with the scene', async () => {
+    const shows = 'A photo of me in the hall.';
+    for (const staging of [{ kind: 'speaker' }, CONTENT] as const) {
+      const run = runOf(docWith([WAREHOUSE, { ...ROAD, shows, staging }]));
+      const isDrawn = staging.kind === 'content';
+      expect((await storyboardPrompt(run)).user.includes(shows)).toBe(isDrawn);
+      const { input, scenes } = keep(run, PARCEL_TEXT);
+      expect(JSON.stringify(input.guide).includes(shows)).toBe(isDrawn);
+      expect(scenes?.[1]?.shows).toBe(shows);
+    }
+  });
+
   it('refuse a run with nothing to draw, also of ticked scenes only', () => {
     const speaker: Staging = { kind: 'speaker' };
     const refused = { ok: false, error: NOTHING_TO_DRAW };

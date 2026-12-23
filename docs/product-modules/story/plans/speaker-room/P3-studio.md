@@ -1,6 +1,6 @@
 # P3 — Studio
 
-Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Player: [P2-player.md](./P2-player.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Player: [P2-player.md](./P2-player.md) · Status: done
 
 ## Context
 
@@ -76,7 +76,7 @@ export function stagingAt(layout: StoryLayout, segment: number): Staging;
 
 Trying the other shape and going back loses nothing. Versions always hold the fitted staging.
 
-**What else touches it.** *Back to default look* keeps the format (it is no part of the look). *Duplicate* copies a scene's layout; *Add scene* has none. Pasted script keeps the layout of a scene together with its id, by position; an example is another story, so its scenes have none. *Copy as text* does not name layouts.
+**What else touches it.** *Back to default look* keeps the format (it is no part of the look). *Duplicate* copies a scene's layout; *Add scene* has none. A pasted script gives a layout back to the scene with the same words, then to the one with the same title (not `Scene 2`, which only names a place), then by position, but only when there are as many scenes as before; ids stay by position. The question before the paste says so when a scene has a layout of its own. An example is another story, so its scenes have none. *Copy as text* does not name layouts.
 
 ### D2. Writing the layout onto the answer
 
@@ -232,8 +232,8 @@ Patterns to follow: `fieldset` with `legend` (`sr-only` for *Speaker*, seen for 
 `SceneLayout.tsx` under the title row of `ScenePage`, above the two columns:
 
 - **Closed:** one line: a small picture (2.5rem high), `Layout: speaker left` and grey `as the story` when it has no own choice, and `Change` (`aria-label="Change layout"`). For a scene that the speaker fills also: `Nothing is drawn, so "What the picture shows" is not used.`
-- **Open:** in its place the cards of `LayoutOptions` with *Speaker only*, first the card `As the story (speaker left)`. A card that is the same as the usual layout is left out, since the first one means it. No row for the room: a scene takes the share of the story. `Done` or *Esc* closes (`useSectionToggle`); a choice is kept at once and does not close it.
-- *As the story* removes the field (`staging: undefined` is written as no field). An own choice that equals the usual layout shows as *As the story*.
+- **Open:** in its place the cards of `LayoutOptions` with *Speaker only*, first the card `As the story (speaker left)`. A card that is the same as the usual layout is left out, since the first one means it, unless it is the scene's own choice. No row for the room: a scene takes the share of the story. `Done` or *Esc* closes (`useSectionToggle`); a choice is kept at once and does not close it.
+- *As the story* removes the field (`staging: undefined` is written as no field). An own choice that equals the usual layout stays one: it is named without `as the story`, its card is the chosen one, and *As the story* clears it. Else it would come back unseen when the usual layout changes.
 - Open or closed is state of `SceneLayout`; `OpenScene` is mounted anew per scene, so it closes with the scene.
 
 **Scene list:** a scene whose layout differs from the usual one gets a third line `Speaker only` (`speakerWords`, first letter large). Collapsed: added to its name, `Scene 3 On the road, speaker only`.
@@ -402,7 +402,18 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 7. **Part of P4.3 is built here:** each scene's layout in the request. Without it no run could answer. P4 adds the advice and may reword the block.
 8. ***Hold to see before* needs nothing new**: only updates have it, and they keep shape and layouts.
 9. ***Speaker only* is not offered as the usual layout** of a story, only for a scene.
+10. **A layout goes with the words, not with the place,** when a script is pasted (review round 1). By position alone, a scene added at the top moved every layout by one and ticked all scenes for a paid run.
+11. **The description of a scene that the speaker fills does not count** (review round 1): it is not sent to the model, and editing it is no change while the speaker fills the scene now and in the version. The version keeps the text with its scene.
 
 ## Review
 
 To do after P3.10, by `phase-reviewer` (opus). Look closely at: the golden of P3.0 unchanged; every caller of `assembleKeyFrames`, `assembleFreeStory` and `baseSide` in `apps/story/src/lib/server/` passes the layout; kept scenes exact in staged stories; what is sent and stored for an old document.
+
+### Round 1 (`phase-reviewer`)
+
+Nothing blocking. Four points, corrected in RS P3.fix:
+
+1. A pasted script gave layouts back by position only: now by words, title, then position (`import-scenes.ts`, D1).
+2. A scene's own layout that equals the usual one was shown as *as the story* and could not be cleared: now it is named and can be (`scene-layout.ts`, D9). The scene list still names only layouts that differ from the usual one.
+3. What a model wrote on a frame that the speaker fills (`types`, `areas`, `pin`) held up later runs of scenes: `baseSide` takes it off with `withStagings`, so updates, runs of scenes and new looks all start from the clean answer. The engine needed no change.
+4. Editing *What the picture shows* of a scene that the speaker fills ticked it for a paid run: ignored now, and left out of the request (`version-scenes.ts`, `drawnScenes` in `layout-request.ts`).

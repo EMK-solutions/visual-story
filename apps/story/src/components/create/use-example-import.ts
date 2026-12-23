@@ -57,7 +57,7 @@ export function useExampleImport({ scenes, update, name, rename, onImported }: E
   }, []);
 
   const use = async (id: string) => {
-    if (id === '' || !confirmReplace(scenes)) return;
+    if (id === '' || !confirmReplace(scenes, { isNewStory: true })) return;
     setIsBusy(true);
     try {
       const example = await readExample(id);

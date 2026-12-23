@@ -14,19 +14,23 @@ export interface SceneLayoutView {
   staging: Staging;
   /** 'speaker left' */
   words: string;
-  /** It has no choice of its own, or one that is the same as the usual layout. */
+  /** It has no choice of its own. One that is the same as the usual layout is still its own: it stays when the usual one changes. */
   isAsStory: boolean;
+  /** It is the usual layout, chosen for the scene or not. */
+  isUsual: boolean;
 }
 
 export function sceneLayoutView(scene: { staging?: Staging }, format: StoryFormat): SceneLayoutView {
-  const [staging, usual] = [stagingOfScene(scene, format), stagingOfScene({}, format)];
-  return { shape: format.shape, staging, words: speakerWords(staging), isAsStory: sameStaging(staging, usual) };
+  const staging = stagingOfScene(scene, format);
+  return { shape: format.shape, staging, words: speakerWords(staging), isAsStory: scene.staging === undefined, isUsual: sameStaging(staging, stagingOfScene({}, format)) };
 }
 
-/** The cards of a scene: as the story first, then every layout that is another one, *Speaker only* last. */
+/** The cards of a scene: as the story first, then every layout that is another one or the scene's own choice, *Speaker only* last. */
 export function sceneLayoutCards(scene: { staging?: Staging }, format: StoryFormat): LayoutCard<SceneLayoutId>[] {
   const usual = stagingOfScene({}, format);
-  const others = layoutOptions(format.shape, stagingOfScene(scene, format), { hasSpeakerOnly: true, shareOf: usual }).filter(({ staging }) => !sameStaging(staging, usual));
+  const { staging: current, isAsStory } = sceneLayoutView(scene, format);
+  const isOffered = (staging: Staging): boolean => !sameStaging(staging, usual) || (!isAsStory && sameStaging(staging, current));
+  const others = layoutOptions(format.shape, current, { hasSpeakerOnly: true, shareOf: usual }).filter(({ staging }) => isOffered(staging));
   return [{ id: 'story', title: 'As the story', note: `(${speakerWords(usual)})`, staging: usual }, ...others];
 }
 

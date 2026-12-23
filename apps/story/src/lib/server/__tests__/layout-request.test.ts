@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SceneNote, Staging } from '@visual-flow/story-core';
 import type { StoryLayout, StoryShape } from '@/lib/story-format';
-import { layoutRequest } from '../layout-request';
+import { drawnScenes, layoutRequest } from '../layout-request';
 
 /** One scene per layout, with these numbers of segments. */
 function story(shape: StoryShape, ...scenes: Array<[Staging, number]>): { layout: StoryLayout; notes: SceneNote[] } {
@@ -19,6 +19,20 @@ const SPEAKER: Staging = { kind: 'speaker' };
 
 const TALL = story('9:16', [{ kind: 'stacked', speaker: 'bottom' }, 3], [CONTENT, 1], [{ kind: 'over', corner: 'bottom-right' }, 2], [SPEAKER, 1], [{ kind: 'stacked', speaker: 'top', share: 60 }, 1]);
 const WIDE = story('16:9', [{ kind: 'beside', side: 'left' }, 2], [CONTENT, 1], [{ kind: 'over', corner: 'bottom-left' }, 1], [SPEAKER, 2], [{ kind: 'beside', side: 'right', share: 70 }, 1]);
+
+describe('drawnScenes', () => {
+  const told = (notes: readonly SceneNote[]): SceneNote[] => notes.map((note) => ({ ...note, description: 'A shelf.' }));
+
+  it('leaves out only the description of a scene that the speaker fills', () => {
+    const scenes = told(TALL.notes);
+    expect(drawnScenes(scenes, TALL.layout)).toEqual(scenes.map((scene, index) => (index === 3 ? { ...scene, description: '' } : scene)));
+  });
+
+  it('is the same list without layouts', () => {
+    const scenes = told(TALL.notes);
+    expect(drawnScenes(scenes, undefined)).toBe(scenes);
+  });
+});
 
 describe('layoutRequest', () => {
   it('is the whole section for a 9:16 storyboard with every layout', () => {

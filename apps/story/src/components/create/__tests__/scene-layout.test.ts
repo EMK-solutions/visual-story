@@ -64,10 +64,16 @@ describe('the layout of a scene', () => {
     expect(text()).toContain('Nothing is drawn, so "What the picture shows" is not used.');
   });
 
-  it('reads as the story when its own choice is the same', async () => {
+  it('names its own choice also when it is the usual layout, and *As the story* clears it', async () => {
+    const user = userEvent.setup();
     show(LEFT_70, { kind: 'beside', side: 'left', share: 60 });
-    expect(text()).toContain('speaker leftas the story');
-    await userEvent.setup().click(change());
+    expect(text()).toBe('Layout: speaker leftChange');
+    await user.click(change());
+    expect(titles().slice(0, 3)).toEqual(['As the story(speaker left)', 'No speaker', 'Speaker left']);
+    expect(chosen()).toEqual(['Speaker left']);
+    await user.click(screen.getByRole('radio', { name: /^As the story/ }));
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+    expect(titles()).not.toContain('Speaker left');
     expect(chosen()).toEqual(['As the story(speaker left)']);
   });
 
