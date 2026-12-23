@@ -1,6 +1,8 @@
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import type { Project } from '@visual-flow/story-core';
 
 /** What the golden tests share (`estimate-golden.ts`, `timeline-golden.ts`): the stored files they read, and digests. */
@@ -53,11 +55,20 @@ export const steadyDigest = (results: unknown): string =>
 /** The lines of a golden file: sorted, each ending in a newline. */
 export const goldenText = (lines: readonly string[]): string => `${[...lines].sort().join('\n')}\n`;
 
-/** Paths from `storyDir`, with forward slashes, of the files under `dir` whose names end in `suffix`. */
+const run = promisify(execFile);
+const GIT_OUTPUT_LIMIT = 16 * 1024 * 1024;
+
+/** The files under `dir` that are in git (`git add` is enough), as paths from `storyDir`. */
+async function filesInGit(storyDir: string, dir: string): Promise<ReadonlySet<string>> {
+  const { stdout } = await run('git', ['ls-files', '-z', '--', dir], { cwd: storyDir, maxBuffer: GIT_OUTPUT_LIMIT });
+  return new Set(stdout.split('\0').filter(Boolean));
+}
+
+/** Paths from `storyDir`, with forward slashes, of the files under `dir` whose names end in `suffix`. Files that are not in git are left out: the author's own stories, which the Script lab saves in the same folder, are in no golden. */
 async function filesIn(storyDir: string, dir: string, suffix: string, recursive: boolean): Promise<string[]> {
-  const names = await readdir(path.join(storyDir, dir), { recursive });
+  const [names, inGit] = await Promise.all([readdir(path.join(storyDir, dir), { recursive }), filesInGit(storyDir, dir)]);
   const files = names.filter((name) => name.endsWith(suffix)).map((name) => `${dir}/${name.split(path.sep).join('/')}`);
-  return files.filter((file) => !SKIPPED_DIRS.some((skipped) => file.startsWith(skipped)));
+  return files.filter((file) => inGit.has(file) && !SKIPPED_DIRS.some((skipped) => file.startsWith(skipped)));
 }
 
 async function readJson(storyDir: string, file: string): Promise<unknown> {
