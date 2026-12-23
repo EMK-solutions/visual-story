@@ -276,7 +276,7 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: green, committed before any other change of this phase. P3 never updates this file; P4 uses it for its byte-identical proof.
 - Parallel: no
 
-### [ ] P3.1 Format and layouts in the document
+### [x] P3.1 Format and layouts in the document
 - Files:
   - `lib/story-format.ts` (create): D1.
   - `packages/story-core/src/index.ts`: export `stagingSchema`.

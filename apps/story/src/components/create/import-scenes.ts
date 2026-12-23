@@ -9,9 +9,25 @@ export function confirmReplace(current: readonly StoryboardScene[]): boolean {
   return current.length === 0 || window.confirm(`This replaces the ${plural(current.length, 'scene')}. Scene ids are kept by position.`);
 }
 
-/** Reads script text into scenes that keep the ids of the current ones by position; asks first when scenes would be replaced. */
-export function importScenes(text: string, current: readonly StoryboardScene[], options: { isConfirmed?: boolean } = {}): ImportAnswer {
+export interface ImportOptions {
+  isConfirmed?: boolean;
+  /** Another story: its scenes have no layout of their own. */
+  isNewStory?: boolean;
+}
+
+/** The scenes with the layouts of the current ones, by position. */
+function withLayouts(scenes: readonly StoryboardScene[], current: readonly StoryboardScene[]): StoryboardScene[] {
+  return scenes.map((scene, index) => {
+    const staging = current[index]?.staging;
+    return staging === undefined ? scene : { ...scene, staging };
+  });
+}
+
+/** Reads script text into scenes that keep the ids and layouts of the current ones by position; asks first when scenes would be replaced. */
+export function importScenes(text: string, current: readonly StoryboardScene[], options: ImportOptions = {}): ImportAnswer {
   if (options.isConfirmed !== true && !confirmReplace(current)) return { kind: 'cancelled' };
   const fitted: FittedScenes = fitScenes(scenesFromScript(text, current.map((scene) => scene.id)));
-  return fitted.problems.length > 0 ? { kind: 'refused', problems: fitted.problems } : { kind: 'ok', scenes: fitted.scenes, notices: fitted.notices };
+  if (fitted.problems.length > 0) return { kind: 'refused', problems: fitted.problems };
+  const scenes = options.isNewStory === true ? fitted.scenes : withLayouts(fitted.scenes, current);
+  return { kind: 'ok', scenes, notices: fitted.notices };
 }

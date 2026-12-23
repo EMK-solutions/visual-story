@@ -146,6 +146,7 @@ export {
 export { DEFAULT_SHARE, STAGING_KINDS, isSpeakerOnly, sameStaging, stagingOf } from './staging/types';
 export type { Staging, StagingBoxes } from './staging/types';
 export { isLandscape, stagingBoxes } from './staging/boxes';
+export { stagingSchema } from './staging/schema';
 export { outputLayers, speakerAt, speakerBetween, speakerOf } from './staging/speaker';
 export type { OutputLayer, SpeakerView } from './staging/speaker';
 export { frameOfViewport, viewFrame, viewOf, viewportOf, windowShift, zoomWidth } from './staging/viewport';

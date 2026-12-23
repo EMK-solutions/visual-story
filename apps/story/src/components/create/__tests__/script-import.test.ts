@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import { importScenes } from '../import-scenes';
 import { ScriptImport } from '../ScriptImport';
 
 let latest: StoryboardScene[] = [];
@@ -70,6 +71,23 @@ describe('Paste or open a script', () => {
     await read(user);
     expect(latest.map((item) => item.id)).toEqual(['scene-a', 'scene-b']);
     expect(latest[0].title).toBe('October: planned against done');
+  });
+
+  it('keeps the layouts by position; a scene more than before has none', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const speaker = { kind: 'speaker' } as const;
+    const user = await show([old('scene-a'), { ...old('scene-b'), staging: speaker }]);
+    await paste(user, '# One\nWords.\n\n# Two\nMore words.\n\n# Three\nLast words.');
+    await read(user);
+    expect(latest.map(({ staging }) => staging)).toEqual([undefined, speaker, undefined]);
+    expect(latest.map((item) => 'staging' in item)).toEqual([false, true, false]);
+  });
+
+  it('gives the scenes of another story no layout', () => {
+    const current = [{ ...old('scene-a'), staging: { kind: 'speaker' } as const }];
+    const answer = importScenes('# One\nWords.', current, { isConfirmed: true, isNewStory: true });
+    expect(answer).toMatchObject({ kind: 'ok', scenes: [{ id: 'scene-a', title: 'One' }] });
+    expect(answer.kind === 'ok' && 'staging' in (answer.scenes[0] ?? {})).toBe(false);
   });
 
   it('turns a narration without headings into one scene', async () => {
