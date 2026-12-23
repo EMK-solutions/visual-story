@@ -121,6 +121,17 @@ describe('POST /api/storyboard-agent, inline', () => {
     expect(store.addVersion).not.toHaveBeenCalled();
   });
 
+  it('asks again after an element the layout can not measure, instead of failing the run', async () => {
+    const figure = { id: 'wait', content: { kind: 'figure', value: 4, suffix: ' h' } };
+    const unread = JSON.stringify({ ...parcel.answer, elements: [...(parcel.answer.elements as Json[]), figure] });
+    mocks.chat.mockResolvedValueOnce(unread).mockResolvedValueOnce(PARCEL);
+    const { status, data } = await json(INLINE);
+    expect(status).toBe(200);
+    expect(data.ok).toBe(true);
+    expect(data.attempts).toHaveLength(2);
+    expect((mocks.chat.mock.calls[1]?.[0] as ChatMessage[]).at(-1)?.content).toContain('Element "wait": a figure needs a "label"');
+  });
+
   it('draws an animated draft in the theme and font given', async () => {
     mocks.chat.mockResolvedValueOnce(GOOD_V3);
     const { data } = await json({ mode: 'animated', segments: ['The room has twenty seats.'], guide: { theme: 'daylight' }, font: 'lora' });

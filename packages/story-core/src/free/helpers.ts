@@ -21,6 +21,7 @@ import { helperElements, readHelpers, withHelpers } from './moves';
 import { countOnce, stepPictures } from './steps';
 import { hasHelpers, timedStepMoves, timedTransitions, type ExpandedSnapshot } from './timing';
 import { expandTemplates } from './templates';
+import { contentFaults } from './content-faults';
 import { unknownFieldFaults } from './fields';
 import { pickedLooks, readVariants, unshownPicks, variantDefinitionFaults, withLooks, withoutWrittenLooks, type Variants } from './variants';
 import { TEXT_VERSION_MARK, isVersionOf, textVersions, type TextVersions } from '../areas/texts';
@@ -79,7 +80,9 @@ interface Expanded {
  */
 function expandedElements(scene: Json, measuring: Measuring, requirePanelTypes: boolean, variantsFaulted = false): Expanded {
   const templated = expandTemplates(list(scene.elements), scene.templates);
-  if (templated.faults.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: templated.faults };
+  // What the layout could not measure stops here: it runs before the project is validated.
+  const unread = templated.faults.length > 0 ? templated.faults : contentFaults(templated.elements);
+  if (unread.length > 0) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: unread };
   const read = readVariants(templated.elements);
   if (read.faults.length > 0 && !variantsFaulted) return { elements: [], places: new Map(), sizes: new Map(), plans: new Map(), planOf: () => undefined, variants: new Map(), faults: read.faults };
   const { variants } = read;
