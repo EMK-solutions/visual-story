@@ -371,7 +371,7 @@ Before any change to the stage.
 - Acceptance: check green, all goldens unchanged.
 - Parallel: no
 
-### [ ] P2.5 Maps in a viewport
+### [x] P2.5 Maps in a viewport
 - Files: `src/components/map-view.ts`: `stillZoom(project, still, mapId)` uses `viewOf` and `zoomWidth`; `SeenStill.snapshot` is `Pick<Snapshot, 'id' | 'camera' | 'staging'>` or `Snapshot`; its other uses of `cameraOrFrame` go through `viewOf`. `marker-ink.ts`: the same, and `viewFrame` for `tiltPlane`. `TiltedMapFace.tsx`: prop `frame`. `Stage.tsx`: passes `shown` to both tilted faces. `tilt/tilted-path.ts` and `use-tilted-paths.ts` get their frame as a parameter; change them only if a caller still passes `project.frame`.
 - Tests: `map-viewport.test.ts`: the project of `uc-map-001`, and of a tilted one, with `staging` beside left 60 put on one picture in the test: the map's paths are drawn, the tilted map's viewBox is 1152×1080, a zoom of beside and of content without cameras counts as the same zoom for names and flags.
 - Docs: none.

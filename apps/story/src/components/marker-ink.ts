@@ -1,4 +1,4 @@
-import { cameraOrFrame, getMap, lettersBox, regionInk, splitRegionRef, stageLook, tiltPlane, type Element, type ElementState, type Project, type RegionInk } from '@visual-flow/story-core';
+import { frameOfViewport, getMap, lettersBox, regionInk, splitRegionRef, stageLook, tiltPlane, viewOf, type Element, type ElementState, type Project, type RegionInk } from '@visual-flow/story-core';
 import { isOnRegion, outlinesOf } from '@visual-flow/story-maps';
 import { outlineDetail } from './use-map-outlines';
 import { stillZoom, viewShare, type MapSeen, type SeenStill } from './map-view';
@@ -31,7 +31,8 @@ function coveredBox(project: Project, label: Element, still: SeenStill, whole: E
   const tilt = whole?.tilt ?? 0;
   if (!box || !dot || tilt === 0) return box;
   const at = { x: dot.x + dot.width / 2, y: dot.y + dot.height / 2 };
-  const { scale } = tiltPlane(cameraOrFrame(project.frame, still.snapshot.camera), project.frame, tilt).toFrame(at);
+  const { viewport, camera } = viewOf(project, still.snapshot);
+  const { scale } = tiltPlane(camera, frameOfViewport(viewport, project.frame), tilt).toFrame(at);
   const [across, down] = [1 / scale, 1 / (scale * Math.cos((tilt * Math.PI) / 180))];
   return { ...box, x: at.x + (box.x - at.x) * across, y: at.y + (box.y - at.y) * down, width: box.width * across, height: box.height * down };
 }
@@ -62,7 +63,7 @@ export function markerInk(project: Project, label: Element, map: Element, stills
   const regionId = under.at(-1) ?? under[0];
   if (regionId === undefined) return undefined;
   const [from = { zoom: 1, tilt: 0 }, to = from] = stills.flatMap((still): MapSeen[] => {
-    const zoom = stillZoom(project.frame, still, map.id);
+    const zoom = stillZoom(project, still, map.id);
     return zoom === undefined ? [] : [{ zoom, tilt: still.world[map.id]?.tilt ?? 0 }];
   });
   const [before, after] = [under[0], under.at(-1)].map((id) => (id === regionId ? 1 : 0)) as [number, number];
