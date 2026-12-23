@@ -34,7 +34,7 @@ The steps are named **Brief, Script, Create, Review**, each with a page of its o
 | **Key visual** | An element that recurs across frames ("the warehouse", "a parcel", "the price tag"): made once, with a name and a role, and used by id in every frame it is in, so it looks the same everywhere and can move later. Since TT P4 the key visuals only name and order the building blocks; the Review step no longer shows them as a strip |
 | **Building block** | A thing the storyboard is built from, worked out by code: a template with its copies, an element in two or more key frames, a drawing or an icon. The Review step shows each alone; a note on it changes it in every frame it reaches |
 | **Transition hint** | How the story gets into a key frame from the one before: one or more move words (`cut`, `fade`, `move`, `build`, `zoom-in`, `zoom-out`, `pan`, `count`, `morph`, `replace`; up to three that together say the move: `cut` alone, at most one camera word, `fade` only with a camera word), one sentence, and the key visuals that stay |
-| **Rough play** | The storyboard played with moves code makes from the hints, at no model cost; step 4 plays it in the large frame |
+| **Rough play** | The storyboard played with moves code makes from the hints, at no model cost; step 4 plays it in the large frame (*Play as*) |
 | **Animated draft** | Every picture and every move from one model call: the mode of the Script lab's *Draft animation*, in spec v3 |
 | **Version** | What one *Create*, *Update* or *Apply new look* made. Earlier versions can be compared and restored |
 | **Speech segment** | The smallest piece of the script with its own time (as in [script to draft](./script-to-draft.md#words-used)) |
@@ -213,7 +213,7 @@ What changes the meaning or the tone (goal, style, pace) is text the model reads
 One large frame that is also the player, a band of frames on the left, one panel with tabs on the right. How the page works, its keys and its criteria: [Storyboard review, one frame at a time](./storyboard-review.md). Below: the rules of notes, updates and versions.
 
 - Frames are watched and noted on one by one; *All* shows them as a grid.
-- The frame plays the kept project with the moves code made from the hints (*rough play*), with no model call. An animated draft opens in the app's player as soon as its version is shown.
+- The frame plays the kept project with the moves code made from the hints (*rough play*), or as stills, by what *Play as* says; neither needs a model call. An animated draft opens in the app's player as soon as its version is shown.
 - *Approve frame* locks a frame. A note says what should change, on a frame or a part of it, a scene, the story or a building block.
 - *Update storyboard* sends the notes of the version shown. Approved frames, and key visuals no note names, are fixed: code refuses an answer that changes them.
 - Scenes of the script without key frames stand in the band as dashed places, and changed scenes are marked. *Create this scene*, *Create again* and *3 scenes need key frames* lead to Create with those scenes ticked; none of them starts a run.

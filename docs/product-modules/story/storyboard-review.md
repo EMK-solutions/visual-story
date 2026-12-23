@@ -35,7 +35,10 @@ The page before this one showed everything at once, with the details first. Meas
 │   ┌────┐     │ │                                                      │   │ ── This frame ──                         │
 │   │1.2 │ 1   │ └──────────────────────────────────────────────────────┘   │ Caption: "Make this text larger"         │
 │   └────┘     │   It starts when a manager writes down what the role needs.│ ── All of scene 1 ──                     │
-│ ▸ 2 How long │ [▶ Play] ‹ › ──●────●────○────○────○──── 0:09 / 0:41       │ [✓ Approve frame]                        │
+│ ▸ 2 How long │ ▒ Five steps ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ How long ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ │ [✓ Approve frame]                        │
+│              │ ──●────●────○────○────○─────────────────────────────────── │                                          │
+│              │ (Play all) ← [Play] → Restart  9.0s / 41.0s  ☑ Captions    │                                          │
+│              │ Play as [Stills|With speech timing|Motion only] [All|This] │                                          │
 └──────────────┴────────────────────────────────────────────────────────────┴──────────────────────────────────────────┘
 ```
 
@@ -45,9 +48,13 @@ The page uses the full width of the window. Only on large screens is the width l
 
 ### 1. Open and watch
 
-1. Step 4 opens paused on the first frame. The frame is the player: it plays the storyboard with the moves made from the hints (*rough play*).
+1. Step 4 opens paused on the first frame. The frame is the player, with the same controls as the [player's page](./storyline-playback.md) (`PlayerControls`).
 2. *Play* plays the story. While it plays there are no pins, no selection and no notes, only the picture, its caption and the time line.
-3. *Pause* always ends on a frame. Pressed in the middle of a move, the player finishes the move and stops on the frame it leads to.
+3. A storyboard has no animation yet. *Play as* says how it plays: *Stills* shows one frame after another, each for as long as its words take; *With speech timing* adds the moves made from the hints (*rough play*); *Motion only* plays those moves without the waits for the speech. It is on *Stills* at first, and *Play* or *Restart* turns it to *Motion only*, until the author chooses one; that choice stays until the page is reloaded. *Play this move* in the *Motion* tab shows its one move either way.
+4. *Pause* always ends on a frame. Pressed in the middle of a simulated move, the player finishes the move and stops on the frame it leads to. The slider can be dragged anywhere; let go, it settles on the frame shown.
+5. With *Play all* off, *Play* goes one frame on; from the last one it goes back to the first. *Captions* off gives the picture their room; *Motion only* has no captions. In *Motion only* each key frame stays 2 seconds longer than its motion needs, so that it can be looked at (`KEY_FRAME_STAY_SECONDS` in `review-config.ts`; no control on the page). It is not the *Motion only* of the player: neither switches the other.
+6. *All scenes*, *This scene* and *With neighbours* choose which scenes the strip and the slider cover, and where *Play* ends. *This scene* is that of the frame last chosen in the band, on the strip or with the arrows; playing does not change it. *With neighbours* adds the scene before and the one after. ← and → can leave these scenes, and the strip follows. The band always shows the whole story.
+7. These choices last until the page is reloaded, also in another version.
 
 ### 2. Move between frames
 
@@ -73,8 +80,8 @@ Keys, everywhere but in a field:
 | Key | Does |
 |---|---|
 | All keys but Esc, while a place without key frames is open | Nothing; *Esc* closes the place |
-| ← → PageUp PageDown | The frame before or after; the focus stays in the picture |
-| Space | Plays and pauses; on a part it selects |
+| ← → PageUp PageDown | The frame before or after; the focus stays in the picture. Except with *Stills*, → plays the move. They also work from a checkbox and the slider |
+| Space | Plays and pauses; on a part it selects, on a checkbox it switches it |
 | Enter, on a part | Selects it; when it is selected, its first part inside |
 | ↑ ↓, on a part | The part before or after on the same level |
 | B, held, on a still frame of an update | The same frame in the version before, as *Hold to see before* |
@@ -126,11 +133,13 @@ The test files under *Tested by* are in `apps/story/src/components/create/__test
 
 | ID | Criterion | Check | Tested by |
 |---|---|---|---|
-| AC-SR-001-1 | In a 1440 × 900 window the frame is at least 850 px wide, and the frame, its controls and the note box show without scrolling | eye, measured | By eye, measured in headless Chrome (SR P2): picture 880 × 495, bottom of the controls at 888, at 1440 × 900. Measured again after P4, on a storyboard and an update version: the same picture, controls end at 888, note field at 263, no page scroll; at 1280 × 720 the picture is 720 × 405 and the controls end at 708 |
+| AC-SR-001-1 | In a 1440 × 900 window the frame is at least 850 px wide, and the frame, its controls and the note box show without scrolling | eye, measured | By eye, measured in headless Chrome (SR P2): picture 880 × 495, bottom of the controls at 888, at 1440 × 900. Measured again after P4, on a storyboard and an update version: the same picture, controls end at 888, note field at 263, no page scroll; at 1280 × 720 the picture is 720 × 405 and the controls end at 708. With the player's controls (2026-12-23): 880 × 495 and 888 at 1440 × 900; 716 × 403 at 1440 × 780, or 844 × 475 without captions |
 | AC-SR-001-2 | Step 4 opens with the player on the first frame; building blocks and the last update are not shown until asked for | auto | `review-board.test.ts`, `update-tab.test.ts` |
-| AC-SR-001-3 | Pausing during a move ends on the frame the move leads to | auto | `use-review-playback.test.ts`, `review-board.test.ts` |
+| AC-SR-001-3 | Pausing during a simulated move ends on the frame the move leads to | auto | `use-review-playback.test.ts`, `review-board.test.ts` |
 | AC-SR-001-4 | *Enlarge* shows the frame over the whole window, and *Esc* with nothing selected closes it | auto | `review-board.test.ts`, `review-selection.test.ts` |
 | AC-SR-001-5 | Scenes in the band fold and unfold; the scene of the frame shown unfolds by itself | auto | `frame-band.test.ts`, `review-board.test.ts` |
+| AC-SR-001-6 | *Play* turns *Play as* to *Motion only*, unless the author chose one; with *Stills* no move shows | auto | `use-review-playback.test.ts`, `review-board.test.ts` |
+| AC-SR-001-7 | The strip, the slider and *Play* cover the scenes chosen: all, the selected one, or it and its neighbours | auto | `scene-range.test.ts`, `use-review-playback.test.ts`, `review-frame.test.ts` |
 
 ### US-SR-002: Write a note on a part — `Done`
 
@@ -191,6 +200,13 @@ Product owner, 2026-12-22:
 - *Compare* stays as it is. *Hold to see before* is the quick check beside it.
 - The old *Sheet* view goes; *All* takes the place of *Grid*.
 
+Product owner, 2026-12-23:
+
+- One set of play controls for the player and step 4. Two things stay different, because notes belong to a finished frame: step 4 never rests between two frames, and its keys leave selecting and typing alone.
+- *Play as* is one choice in place of two checkboxes (*Simulate animation*, *Motion only*), because the second did nothing without the first.
+- Steps show stills. *Play* simulates the moves without the waits for the speech, with 2 more seconds on each key frame.
+- The band stays as it is, and there is no row of frames under the controls. Other views (scenes at the left, frames at the bottom) come later.
+
 ## Out of scope
 
 - **Direct edits** on the selected part (text, alignment, place in the layout, look), with no model run. This is the next step after this page, and the selection is built so that it can carry them.
@@ -208,7 +224,7 @@ Paths without a folder are in `apps/story/src/components/create/`.
 | Page | `ReviewStep`, `ReviewStepBar`, `ReviewBoard`, `ReviewTopBar`, `use-compare.ts` |
 | Scenes of the script (SS P6) | `review-scenes.ts`, `use-scene-place.ts`, `ScenePlaceView`, `BandPlace`, `SceneMarkLine`, `ScriptChangedBar`, `scene-change.ts`, `SceneChangePart`, `use-script-change.ts` |
 | *Apply new look* (SS P6) | `ApplyNewLook`, `new-look.ts`, `use-new-look.ts` |
-| Player | `OneFrame`, `ReviewFrame`, `use-review-playback.ts`, `review-time.ts` |
+| Player | `OneFrame`, `ReviewFrame`, `use-review-playback.ts`, `use-review-choices.ts`, `review-config.ts`, `review-time.ts`; shared, in `apps/story/src/components/`: `PlayerControls`, `scene-range.ts`, `SegmentedSwitch` |
 | Band and *All* | `FrameBand`, `BandScene`, `FrameTile`, `AllFrames`, `SceneMenu`, `frame-states.ts`, `scene-approval.ts` |
 | Selection | `SelectionLayer`, `use-selection.ts`, `use-frame-parts.ts`, `packages/story-core/src/key-frames/parts.ts` |
 | Notes | `NoteEditor`, `NoteList`, `NotePins`, `NotePopup`, `use-open-note.ts`, `note-list.ts`, `note-places.ts`, `reach-words.ts`, `apps/story/src/lib/storyboard-notes.ts` |

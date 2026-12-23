@@ -101,6 +101,10 @@ Switching pauses, and shows the same picture in the other timing. With *Play all
 
 When the first picture of a story has several segments, the story still opens at the start of it on estimated time, so that *Play* shows all its captions. The first step does not wait for them: it moves on at once. **←** goes from the end of that picture to its start.
 
+## Controls
+
+The strip, the slider and the row of buttons and switches are one component, `PlayerControls`. Step 4 of the [studio](./storyboard-review.md) uses it too, with frame names, *Play as* (stills or simulated moves) and a choice of the scenes that the strip and the slider cover (`sceneRange`). The player's page always covers the whole story.
+
 ## Motion only
 
 The checkbox **Motion only**, in the row of controls, plays the story without the waits for its speech, to look at the animation alone. `motionOnly(project)` returns the project that is played:
@@ -108,6 +112,7 @@ The checkbox **Motion only**, in the row of controls, plays the story without th
 - Every move keeps its authored speed. A picture in which nothing moves then stands for 0.4 s (`MOTION_REST_SECONDS`), interim snapshots too, and never longer than it does with its speech.
 - A picture stays for the motion inside it. A count runs at its usual speed and ends before the picture leaves; the hold is at most 1.67 s. A typed text keeps its typing speed, so its picture stands for its first speech segment. Further segments are left out, because nothing moves in them. A picture that shows again only rests.
 - A story with a voice plays silently on estimated time, where its moves are not stretched to the words. The timing and sound switches are hidden meanwhile, and come back as they were.
+- `keyStaySeconds` keeps every key snapshot longer, after its motion and without slowing it; interim snapshots and the player's *Motion only* are not changed. Step 4 of the studio uses it.
 - No captions show, and their checkbox is disabled. Their band stays, empty, so the controls keep their place.
 - With *Play all* off, a step rests at the start of every picture, as it does on estimated time for a picture with one speech segment. A count or a typed text then shows at once, whole.
 
