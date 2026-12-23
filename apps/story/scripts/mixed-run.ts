@@ -82,6 +82,8 @@ function summary(data: MixedAnswer): string {
 }
 
 type Flags = ReturnType<typeof parseFlags>;
+/** The flags with a value, those of `--format v3` (`v3-run.ts`) included. */
+const VALUED = ['about', 'answers', 'format', 'group', 'host', 'layout', 'mode', 'model', 'notes', 'pace', 'prompt', 'provider', 'revise', 'set', 'shape', 'tag', 'variant'];
 
 /** The ids of a named set of a gallery group (`scripts/briefs/<group>.json`). */
 async function setIds(group: string, set: string): Promise<string[]> {
@@ -93,7 +95,7 @@ async function setIds(group: string, set: string): Promise<string[]> {
 }
 
 async function main(): Promise<number> {
-  const flags = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery', 'ask-helpers']);
+  const flags = parseFlags(process.argv.slice(2), ['save', 'keep-faults', 'gallery', 'ask-helpers'], VALUED);
   const set = flags.values.get('set');
   const format = flags.values.get('format');
   if (format !== undefined) return runFormat(format, set, flags);

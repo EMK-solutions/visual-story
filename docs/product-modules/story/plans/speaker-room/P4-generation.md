@@ -488,3 +488,13 @@ By `phase-reviewer` (opus). To look at closely: `plain-requests.txt` unchanged i
 | N9 | A `share` on a scene of a brief was read and ignored | Fixed: refused |
 | N10 | `mixed-run` ignored `--shape` and `--layout` without `--format v3`, and found a wrong list of layouts in the middle of a set | Fixed: both stop before the first request |
 | N11 | The status of this file | Fixed |
+
+**Round 2 (2026-12-23): 1 blocking, 3 smaller points.** Fixed in one commit, `fix(story): … (RS P4.fix2)`.
+
+| # | Finding | Result |
+|---|---|---|
+| B1 | Blocking. `stacked.md`: `3 hours`, `4 weeks`, `1 week` and `5 steps` are under the 180 at 40% beside a list, `2 days` too with a long label; a longer figure alone across the width can leave the bottom empty | Fixed: beside a list a short value without a word and a label of at most 18 letters (one of 20 came out at 162 to 179); a longer one in one `column` with one or two flat panels under it (two rows of equal height are too low for two panels at 50%). Tested at both shares |
+| B1 | The same promise in the other texts | `beside.md` changed: alone only with a short value, `250 orders` leaves the bottom empty at 60%. `vertical.md` is true (two or three facts under a figure), now tested. `over.md` is not changed: its cell holds usual figures (`4 weeks`, `19 days`), but not `1200 orders`, and in 9:16 not `12 weeks` |
+| N1 | `storyboard-round` ignored an unknown flag and `--spent=1.9` | Fixed: both are refused, in `mixed-run` too (`parseFlags` in `run-http.ts`) |
+| N2 | The help of `--spent` said the total of all summaries | Fixed: the total of the last round's summary, which includes the rounds before; after a killed run, make its summary first |
+| N3 | `vertical.md`: the grids that suit left out the `compare` on panels of 320 × 360 | Fixed: named as the second exception |

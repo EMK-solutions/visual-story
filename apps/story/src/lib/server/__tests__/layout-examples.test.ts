@@ -251,12 +251,31 @@ function compared(design: CardDesign, each: number): Json {
   return { ...cards({ design, names, main: row }), snapshots: [{ id: 'p1', title: 'Compare', areas: { template: 'compare' }, contents }] };
 }
 
-/** A figure in the column beside two flat panels. */
-function figureBeside(width: string, value: number, suffix: string): Json {
-  const part = cards({ design: FLAT, names: LONG_NAMES.slice(0, 2), main: column, areas: { ...BESIDE_PICTURE, columns: [width, '1fr'] } });
-  const figure: Json = { id: 'parcel', look: { surface: 'none' }, content: { kind: 'figure', value, suffix, label: 'for a credit check' } };
-  return { ...part, elements: recordsOf(part.elements).map((element) => (element.id === 'parcel' ? figure : element)) };
+interface Figure {
+  value: number;
+  suffix?: string;
+  label?: string;
 }
+const figureElement = (id: string, { value, suffix, label = 'for a credit check' }: Figure): Json => ({
+  id,
+  look: { surface: 'none' },
+  content: { kind: 'figure', value, ...(suffix === undefined ? {} : { suffix }), label },
+});
+
+/** A figure in the column beside two flat panels. */
+function figureBeside(width: string, written: Figure): Json {
+  const part = cards({ design: FLAT, names: LONG_NAMES.slice(0, 2), main: column, areas: { ...BESIDE_PICTURE, columns: [width, '1fr'] } });
+  return { ...part, elements: recordsOf(part.elements).map((element) => (element.id === 'parcel' ? figureElement('parcel', written) : element)) };
+}
+
+/** A figure across the whole width, in one column with `under` flat panels under it. */
+function figureOver(design: CardDesign, written: Figure, under: number): Json {
+  const part = cards({ design, names: LONG_NAMES.slice(0, under), main: (ids) => column(['number', ...ids]) });
+  return { ...part, elements: [...recordsOf(part.elements), figureElement('number', written)] };
+}
+
+/** Figures of a longer value: with words, with four digits, with a long label. */
+const LONGER: Figure[] = [{ value: 4, suffix: ' weeks' }, { value: 19, suffix: ' days' }, { value: 1200, suffix: ' orders' }, { value: 4, suffix: ' h', label: 'until the first answer comes' }];
 
 describe('what the texts promise', () => {
   it.each(PROMISES.flatMap(({ pictures, ...promise }) => pictures.map((picture) => ({ ...promise, picture, where: picture.name }))))('$what passes in $where', ({ picture, ...promise }) => {
@@ -264,11 +283,34 @@ describe('what the texts promise', () => {
   });
 
   it.each(STACKED)('has room for a short figure beside a list only in a column of 40%, in $name', (picture) => {
-    for (const [value, suffix] of [[4, ' h'], [12, ' %'], [2, ' days']] as const) {
-      expect(assembled(figureBeside('40%', value, suffix), picture).faults).toEqual([]);
-      expect(assembled(figureBeside('35%', value, suffix), picture).faults.join('\n')).toContain('numbers too small');
+    const short: Figure[] = [{ value: 4, suffix: ' h' }, { value: 12, suffix: ' %' }, { value: 4, label: 'weeks to the offer' }];
+    for (const figure of short) {
+      expect(assembled(figureBeside('40%', figure), picture).faults).toEqual([]);
+      expect(assembled(figureBeside('35%', figure), picture).faults.join('\n')).toContain('numbers too small');
     }
-    expect(assembled(figureBeside('40%', 19, ' days'), picture).faults.join('\n')).toContain('numbers too small');
+    for (const figure of LONGER) expect(assembled(figureBeside('40%', figure), picture).faults.join('\n')).toContain('numbers too small');
+  });
+
+  it('stands a longer figure over one or two flat panels, as alone it leaves the bottom of a stacked picture empty', () => {
+    const [, large] = STACKED as [Picture, Picture];
+    for (const figure of LONGER) {
+      expect(assembled(figureOver(FLAT, figure, 0), large).faults.join('\n')).toMatch(/the bottom \d+% of the place the animation has is empty/);
+      for (const picture of STACKED) for (const under of [1, 2]) expect(assembled(figureOver(FLAT, figure, under), picture).faults).toEqual([]);
+    }
+  });
+
+  it.each(BESIDE)('has room for a short figure alone and a longer one over facts in $name', (picture) => {
+    expect(assembled(figureOver(FLAT_BESIDE, { value: 19, suffix: ' days' }, 0), picture).faults).toEqual([]);
+    for (const under of [1, 2]) expect(assembled(figureOver(FLAT_BESIDE, { value: 250, suffix: ' orders' }, under), picture).faults).toEqual([]);
+  });
+
+  it('leaves the bottom empty under a longer figure alone in the narrow picture beside a speaker', () => {
+    const [narrow] = BESIDE as [Picture, Picture];
+    expect(assembled(figureOver(FLAT_BESIDE, { value: 250, suffix: ' orders' }, 0), narrow).faults.join('\n')).toContain('is empty');
+  });
+
+  it.each(TALL)('has room for a figure with two or three facts under it in $name', (picture) => {
+    for (const figure of LONGER) for (const under of [2, 3]) expect(assembled(figureOver(FLAT, figure, under), picture).faults).toEqual([]);
   });
 
   it.each([...BESIDE, ...STACKED, ...TALL])('compares with panels about as wide as high in $name', (picture) => {

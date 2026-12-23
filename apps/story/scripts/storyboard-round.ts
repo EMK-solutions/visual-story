@@ -22,8 +22,9 @@
  *
  * The guard: every paid call is one ledger entry. It is written as `reserved` before the call starts and replaced by its
  * outcome after, so a call that was killed still counts its reserve. The cap is that of one folder: when it must hold for
- * several rounds together, give `--dry-run` what the earlier ones spent (`--spent 1.25`, the total of their summaries), and
- * make a dry run only when the round before is finished. Before each call, the runner checks
+ * several rounds together, give `--dry-run` what the earlier ones spent: `--spent 1.25`, the total of the last
+ * round's summary, which already includes the rounds before it. Make a dry run only when that round is finished; after a
+ * killed run, make its summary first (`--summary <stamp>`). Before each call, the runner checks
  * spent + reserve(step) ≤ cap (the brief's cap, USD 3); when not, the step is `skipped-budget`. Reserves (USD):
  * key-frames 0.60, animated 0.60, update 0.35, judge-key-frames 0.12, judge-animated 0.12 (`STEP_RESERVE_USD`). Any
  * non-200 answer of a paid call is an `error` entry and stops the run (exit 1). One run at a time: `round.lock`.
@@ -84,13 +85,13 @@ const ROUNDS_DIR = join(STORY_DIR, 'test-runs', 'storyboard-round');
 const DEFAULT_BRIEF = 'scripts/briefs/storyboard-round1.json';
 const DEFAULT_HOST = 'http://localhost:3001';
 const STAMP = /^[0-9TZ.-]+$/;
-const USAGE = 'Usage: storyboard-round --dry-run [--brief <file>] [--spent <usd>] [--host <url>]  |  --run <stamp> [--host <url>]  |  --summary <stamp>';
+const USAGE = 'Usage: storyboard-round --dry-run [--brief <file>] [--spent <usd>] [--host <url>]  |  --run <stamp> [--host <url>]  |  --summary <stamp>. <usd> is the total of the last round\'s summary.';
 const NO_DETAIL = 'no message';
 
 type Options = { kind: 'dry-run'; brief: string; host: string; spent: number } | { kind: 'run'; stamp: string; host: string | null } | { kind: 'summary'; stamp: string };
 
 function parseOptions(argv: readonly string[]): Options {
-  const { values, on } = parseFlags(argv, ['dry-run']);
+  const { values, on } = parseFlags(argv, ['dry-run'], ['run', 'summary', 'brief', 'spent', 'host']);
   const run = values.get('run');
   const summary = values.get('summary');
   const chosen = [on.has('dry-run'), run !== undefined, summary !== undefined].filter(Boolean).length;
