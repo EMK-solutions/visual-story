@@ -192,15 +192,21 @@ Steps:
 ### P3 — Studio
 
 - Status: todo · Phase file: `P3-studio.md`
-- Detail: needed · Review: opus · Implementer: opus
+- Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
 Steps:
-- P3.1 `settings.format` (shape, usual layout) and an optional `staging` per scene in `storyboard-doc.ts`; documents without them are 16:9 `content`. *Back to default look* keeps them
-- P3.2 `FormatSection.tsx` in Brief, above *Look*: small pictures of the layouts. Preview before the commit
-- P3.3 *Layout* of the open scene in Script: "As the story" or another one; shown in the scene list when it differs. Preview before the commit
-- P3.4 Layouts through `runSettings`, `StoryboardRun` and the answer checks onto the snapshots; kept in `VersionScene` and the version's input record
-- P3.5 Scene states, scene runs, updates, *Apply new look* and estimates as in section 6; *Compare* and *Hold to see before* between versions of different shapes
+- P3.0 Golden record of today's requests and version records
+- P3.1 `settings.format` (shape, usual layout) and an optional `staging` per scene in the document; the layouts in a version's input record (`input.layout`)
+- P3.2 Engine: write layouts onto an answer, comparison across shapes, two small findings from the P1 review
+- P3.3 Create and animated draft with layouts, and a *Layouts* block in the request
+- P3.4 Updates, scene runs, *Apply new look*, estimates, a change of shape
+- P3.5 Scene states: a changed layout ticks its scene
+- P3.6 *Format* in Brief. Preview before the commit
+- P3.7 *Layout* in Script and in the scene list. Preview before the commit
+- P3.8 A changed layout or shape in *Create* and *Review*. Preview before the commit
+- P3.9 *Compare* between shapes and layouts. Preview before the commit
+- P3.10 Browser check with hand-written answers, docs
 
 ### P4 — Generation for beside and stacked
 
@@ -266,3 +272,4 @@ None that block the plan.
 - 2026-12-23: P1 planned; its deviations accepted by the lead (golden record first, P1.5 in three commits, `content` ↔ `speaker` added, elements move in step with a viewport that changes size). P1 started.
 - 2026-12-23: P1.0 to P1.6 built (51baed43 to 89ee1458), stored stories unchanged; in review. P2 planned, its deviations accepted by the lead (test projects before notes and thumbnails, files in `frame-areas/speaker/`). P2 started.
 - 2026-12-23: P1 done. Review: two blocking findings fixed in 65e77137, the second round clean with two nits (one to P3, one to look at in P6). P2.1 to P2.4 built (bb36f9b7 to e39f12d9).
+- 2026-12-23: P3 planned; its deviations accepted by the lead (golden record first, eleven steps, layouts of a version only in its input record, no paid run with a speaker or in 9:16 before P4). It starts after P2.
