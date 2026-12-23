@@ -155,8 +155,16 @@ const WIDE_PICTURE = DEMO_FRAME.designWidth;
 const TALL_PICTURE = 1.5;
 
 const narrowAdvice = ({ width }: ViewBox): string => (width < WIDE_PICTURE ? ` This picture is only ${width} wide: stand fewer panels side by side, or one under another.` : '');
-const tallAdvice = ({ width, height }: ViewBox): string =>
-  width < WIDE_PICTURE && height > TALL_PICTURE * width ? ' In a tall picture, stand things one under another and give each a row of its own; a flow or a timeline goes down with "direction": "down".' : '';
+const TALL_ADVICE = ' In a tall picture, stand things one under another and give each a row of its own; a flow or a timeline goes down with "direction": "down".';
+/** For a picture whose diagram goes down already: more than its direction must fill the height. */
+const TALL_DOWN_ADVICE = ' Its diagram goes down already: write it with "size": "large", and if that is not enough, put a picture above it.';
+const tallAdvice = ({ width, height }: ViewBox, isDown: boolean): string => (width < WIDE_PICTURE && height > TALL_PICTURE * width ? (isDown ? TALL_DOWN_ADVICE : TALL_ADVICE) : '');
+
+/** Whether the panels a diagram places stand one under another: their centres share one line down. */
+function goesDown(seen: readonly Seen[], { diagram }: PanelRoom): boolean {
+  const centres = seen.filter(({ element }) => diagram.has(element.id)).map(({ box }) => box.x + box.width / 2);
+  return centres.length > 1 && Math.max(...centres) - Math.min(...centres) < 1;
+}
 
 /** What a picture's size check knows of its panels: those drawn small, every panel, and their room in this picture (B2). */
 interface PicturePanels {
@@ -249,10 +257,10 @@ const ROOM_BESIDE = 0.6;
 const isBottomUsed = (bottom: number, width: number, keepClear: readonly ViewBox[]): boolean =>
   keepClear.some((kept) => bottom > kept.y || Math.max(kept.x, width - kept.x - kept.width) < width * ROOM_BESIDE);
 
-/** `place`: what the picture fills, in words: the frame, or the place the animation has in it. `keepClear`: the places under a speaker over it, where nothing can stand (RS P5). */
-function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: string, keepClear: readonly ViewBox[]): string[] {
+/** `place`: what the picture fills, in words: the frame, or the place the animation has in it. `keepClear`: the places under a speaker over it, where nothing can stand (RS P5). `isDown`: its diagram goes down. */
+function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: string, keepClear: readonly ViewBox[], isDown: boolean): string[] {
   const { width, height } = viewport;
-  const tall = tallAdvice(viewport);
+  const tall = tallAdvice(viewport, isDown);
   const content = seen.filter((item) => !isBackdrop(item, width * height));
   if (content.length === 0) return [];
   const left = Math.max(0, Math.min(...content.map(({ box }) => box.x)));
@@ -310,8 +318,9 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     const neighbour = viewportBefore !== null && isSameSize(viewportBefore, viewport) ? before : [];
     const compactNow = compact.get(snapshot.id) ?? NONE;
     const shapeExempt = new Set([...compactBefore, ...compactNow, ...panels]);
+    const roomHere = room.get(snapshot.id) ?? NO_ROOM;
     const place = isSameSize(viewport, outputBox(project.frame)) ? 'the frame' : 'the place the animation has';
-    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: room.get(snapshot.id) ?? NO_ROOM }, viewport), ...spaceFaults(name, seen, viewport, place, keepClearIn(project, snapshot)), ...shapeFaults(name, neighbour, seen, shapeExempt)];
+    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: roomHere }, viewport), ...spaceFaults(name, seen, viewport, place, keepClearIn(project, snapshot), goesDown(seen, roomHere)), ...shapeFaults(name, neighbour, seen, shapeExempt)];
     before = seen;
     viewportBefore = viewport;
     compactBefore = compactNow;

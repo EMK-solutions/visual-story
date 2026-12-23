@@ -121,6 +121,39 @@ describe('the advice of the design faults in a narrow or tall picture', () => {
     expect(tall(920)).toEqual([`Picture "P1": the top 48% of the frame is empty.${DOWN}`]);
   });
 
+  it('does not ask a diagram that goes down already to go down', () => {
+    const names = ['Order', 'Pack', 'Ship'];
+    const flat = {
+      content: { kind: 'panel', type: 'card', width: 700, height: 230, children: [{ id: 'icon', content: { kind: 'icon', icon: 'lucide:star', shape: 'rounded' }, box: { x: 40, y: 45, width: 140, height: 140 } }, { id: 'name', content: { kind: 'text', text: '{{name}}', style: 'title', align: 'left' }, box: { x: 212, y: 65, width: 460, height: 100 } }] },
+    };
+    const faultsOf = (count: number, fields: Record<string, unknown>): string[] => {
+      const ids = names.slice(0, count).map((name) => name.toLowerCase());
+      const { faults } = assembleFreeScene(
+        {
+          templates: { flat },
+          elements: [{ id: 'title', content: { kind: 'text', text: 'The way', style: 'title', align: 'left' } }, ...ids.map((id, index) => ({ id, use: 'flat', with: { name: names[index] } }))],
+          snapshots: [{ id: 'p1', title: 'P1', areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { diagram: 'flow', ids, ...fields } } }],
+          beats: [{ id: 'b1', snapshotId: 'p1', speechSegmentId: 's1' }],
+          transitions: [],
+        },
+        [{ id: 's1', text: 'Words.' }],
+        'tall',
+        { frame: VERTICAL_FRAME },
+      );
+      return faults.filter((fault) => fault.includes('is empty'));
+    };
+    const ALREADY = ' Its diagram goes down already: write it with "size": "large", and if that is not enough, put a picture above it.';
+    for (const count of [2, 3]) {
+      const [line, ...more] = faultsOf(count, { direction: 'down' });
+      expect(more).toEqual([]);
+      expect(line).toMatch(/the bottom \d+% of the frame is empty\. Move things down or make them larger\./);
+      expect(line?.endsWith(ALREADY)).toBe(true);
+    }
+    expect(faultsOf(3, { direction: 'down', size: 'large' })).toEqual([]);
+    expect(faultsOf(2, { direction: 'down', size: 'large' }).join()).toContain(ALREADY);
+    expect(faultsOf(3, {}).join()).toContain(DOWN);
+  });
+
   it.each<[string, Staging | undefined, Frame, number]>([
     ['beside', BESIDE, DEMO_FRAME, 1080],
     ['stacked 50%', STACKED, VERTICAL_FRAME, 960],
