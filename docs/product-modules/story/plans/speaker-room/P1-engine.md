@@ -266,7 +266,7 @@ It is exactly today's value at 1920×1080, and constant between `beside` and `co
 
 ## Steps
 
-### [ ] P1.0 A golden record of today's playback and faults
+### [x] P1.0 A golden record of today's playback and faults
 Added step (see Deviations). It must be committed **before** any engine change.
 - Files:
   - `apps/story/src/lib/__tests__/timeline-golden.ts` (create): `timelineGolden(storyDir): Promise<string>`, one line per source with digests. Follow `estimate-golden.ts` beside it (folders, sorting, `digest`, `attempt`); move what both need into `golden-files.ts` in the same folder.
