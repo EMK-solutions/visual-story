@@ -211,15 +211,17 @@ Steps:
 ### P4 — Generation for beside and stacked
 
 - Status: todo · Phase file: `P4-generation.md`
-- Detail: needed · Review: opus · Implementer: opus
+- Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
 Steps:
-- P4.1 Slots in `mixed/v3/core.md` and `key-frames.md`, filled in `composeL0Guide`; the byte-identical test
-- P4.2 `mixed/v3/layouts/beside.md`, `stacked.md`, `vertical.md`: things per picture, suited templates, a short example checked by the engine
-- P4.3 `mixed/v3/layouts/changes.md` for stories with several layouts: what stays through a change, and that the next picture is laid out for its own size; each scene's layout in the request
-- P4.4 Timeline diagram with `"direction": "down"` (`areas/diagram.ts`), as `flow` has. For org charts the guide limits the width; a new form is not built
-- P4.5 Shape and layouts in `mixed-run` and `storyboard-round`, so that trials can name them
+- P4.1 Timeline diagram with `"direction": "down"`, as `flow` has
+- P4.2 Slots in `mixed/v3/core.md` and `key-frames.md` for frame, camera and layouts, filled in `composeL0Guide`; byte-identical for 16:9 without a speaker
+- P4.3 `mixed/v3/layouts/`: `intro.md`, `beside.md`, `stacked.md`, `vertical.md`; every example checked by the engine
+- P4.4 `changes*.md` for stories with several layouts, and a shorter *Layouts* block in the request
+- P4.5 Faults for narrow and tall pictures say one thing more, so that a model can repair them
+- P4.6 An optional `layout` in the bodies of `storyboard-agent` and `v3-agent`; `--shape` and `--layout` in `mixed-run`
+- P4.7 `storyboard-round` with layouts, the brief of the P6 trial (free dry run), docs
 
 ### P5 — Speaker over the animation
 
@@ -275,3 +277,4 @@ None that block the plan.
 - 2026-12-23: P3 planned; its deviations accepted by the lead (golden record first, eleven steps, layouts of a version only in its input record, no paid run with a speaker or in 9:16 before P4). It starts after P2.
 - 2026-12-23: P2.5 to P2.8 built (81046c0f to e09e29d1). The product owner watched the five test projects: "Looks good", no changes asked for. P2.9 to P2.13 in progress.
 - 2026-12-23: P2 done. Review: 0 blocking, 4 nits fixed in 21152950. `pnpm check` green; existing stories compared in the browser with a4a41b84: 1,240 boxes, 0 px difference. P3 started.
+- 2026-12-23: P4 planned; its deviations accepted by the lead (seven steps, timeline first, `layout` in two routes for the runners). Expected cost of the P6 runs: USD 1.5 to 2.4. It starts after P3.
