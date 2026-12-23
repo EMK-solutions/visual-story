@@ -279,7 +279,7 @@ Added step (see Deviations). It must be committed **before** any engine change.
 - Acceptance: the test passes twice in a row without `-u`; changing `SCALE_LAG` locally makes it fail (then undo). The stored projects take about 1 s.
 - Parallel: no
 
-### [ ] P1.1 `Staging`, its boxes and its validation
+### [x] P1.1 `Staging`, its boxes and its validation
 - Files:
   - `staging/types.ts`, `staging/boxes.ts` (create): D1.
   - `types.ts`: `ViewBox`, `VERTICAL_FRAME`, `Snapshot.staging`.

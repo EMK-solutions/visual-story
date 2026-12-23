@@ -1,6 +1,7 @@
 export {
   SCHEMA_VERSION,
   DEMO_FRAME,
+  VERTICAL_FRAME,
   NAME_SIZES,
   LINE_HEIGHT_KEYWORDS,
   TEXT_FITS,
@@ -61,6 +62,7 @@ export type {
   VoicePart,
   VoiceWord,
   Camera,
+  ViewBox,
   LineHeightKeyword,
   TemplateLink,
   TextFit,
@@ -141,6 +143,9 @@ export {
   panStripStory,
   zoomViewStory,
 } from './fixtures/camera-path';
+export { STAGING_KINDS, sameStaging, stagingOf } from './staging/types';
+export type { Staging, StagingBoxes } from './staging/types';
+export { stagingBoxes } from './staging/boxes';
 export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
 export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, connectorRoute, elbowPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';

@@ -6,6 +6,7 @@ import { PHOTO_FILE, PHOTO_FILE_ISSUE } from './maps/photo';
 import { RAISE } from './maps/raise';
 import { TILT } from './maps/tilt';
 import { segmentIdsOf } from './speech';
+import { stagingIssues, stagingSchema } from './staging/schema';
 import { resolveTimeline } from './timeline';
 import { canHaveChildren, isStrokeContent, withCurrentKind } from './kinds';
 import { parentOrder } from './nesting';
@@ -230,6 +231,7 @@ const snapshot = z.object({
   layout: frameLayout.optional(),
   states: z.record(z.string(), elementState),
   camera: box.optional(),
+  staging: stagingSchema.optional(),
   areas: z.array(snapshotAreaSchema).optional(),
 });
 
@@ -377,7 +379,7 @@ function referenceIssues(project: Project): string[] {
       issues.push(`element "${item.id}": unknown focus snapshot "${item.focusSnapshotId}"`);
     }
   }
-  issues.push(...nestingIssues(story.elements, story.snapshots), ...storedAreaIssues(story.snapshots, elementIds), ...mapIssues(project));
+  issues.push(...nestingIssues(story.elements, story.snapshots), ...storedAreaIssues(story.snapshots, elementIds), ...mapIssues(project), ...stagingIssues(project));
   for (const still of story.snapshots) {
     for (const key of Object.keys(still.states)) {
       if (!elementIds.has(key)) issues.push(`snapshot "${still.id}": state for unknown element "${key}"`);
