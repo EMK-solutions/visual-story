@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_PALETTE,
   type ElementLook,
@@ -22,6 +22,9 @@ import {
   underIcon,
   fontOf,
   fontStack,
+  outputLayers,
+  speakerAt,
+  speakerBetween,
   stateAt,
   mapColors,
   mixColors,
@@ -55,6 +58,7 @@ import { PhotoTimeProvider } from './PhotoFill';
 import { readyPhoto } from './photos';
 import { MapRegionFace, type ShownFlag } from './MapRegionFace';
 import { SlotFace, type Plate } from './SlotFace';
+import { SpeakerPlaceholder } from './SpeakerPlaceholder';
 import { colorAt, inLook, paperLookAt, type KindPaper } from './paper-look';
 import { stageVars } from './stage-shape';
 import { boxStyle, overFrame, restingBoxes, stageView, worldStatesOf } from './stage-view';
@@ -185,12 +189,8 @@ function StageView({
     return () => observer.disconnect();
   }, [project.frame.designWidth]);
 
-  return (
-    <CustomIconsProvider icons={project.assets?.icons}>
-    <PhotoTimeProvider seconds={timeSeconds}>
-    <div ref={frameRef} className="stage-frame" data-testid="stage" data-menu-choice={menu && menuChoiceId ? menuChoiceId : undefined} style={stageStyle(project)}>
-      <div className="stage-canvas" style={{ transform: `scale(${scale})` }}>
-        <div className="stage-viewport" data-testid="viewport" style={boxStyle(flat.viewport)}>
+  const animation = (
+        <div key="animation" className="stage-viewport" data-testid="viewport" style={boxStyle(flat.viewport)}>
         <div data-testid="camera" style={{ position: 'absolute', inset: 0, transform: view.transform, transformOrigin: '0 0' }}>
         <Strokes project={project} state={frame} frame={shown} />
         {project.story.elements.map((element, index) => {
@@ -403,7 +403,17 @@ function StageView({
         })}
         </div>
         </div>
-      </div>
+  );
+  const layers = outputLayers(project);
+  const speaker = !layers.includes('speaker') ? null : pose ? speakerBetween(project, pose.fromSnapshotId, pose.toSnapshotId, pose.progress) : speakerAt(project, timeSeconds);
+  const drawnLayers = layers.map((layer) => (layer === 'animation' ? animation : speaker && <SpeakerPlaceholder key={layer} speaker={speaker} project={project} />));
+
+  return (
+    <CustomIconsProvider icons={project.assets?.icons}>
+    <PhotoTimeProvider seconds={timeSeconds}>
+    <div ref={frameRef} className="stage-frame" data-testid="stage" data-menu-choice={menu && menuChoiceId ? menuChoiceId : undefined} style={stageStyle(project)}>
+      {/* Spread, not a list: a list of one layer would change the ids (`useId`) in every story without a speaker. */}
+      {createElement('div', { className: 'stage-canvas', style: { transform: `scale(${scale})` } }, ...drawnLayers)}
     </div>
     </PhotoTimeProvider>
     </CustomIconsProvider>

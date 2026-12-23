@@ -364,7 +364,7 @@ Before any change to the stage.
 - Acceptance: check green, all goldens unchanged.
 - Parallel: no
 
-### [ ] P2.4 The speaker placeholder
+### [x] P2.4 The speaker placeholder
 - Files: `src/components/SpeakerPlaceholder.tsx` (create, D5; exports `SpeakerPlaceholder`, `slotRadius`). `Stage.tsx`: layers by `outputLayers`, the speaker from the time or the pose (D1).
 - Tests: `speaker-placeholder.test.ts`: place, size and opacity; name "Speaker" and no text; the viewBox of each shape; `slotRadius` is 0 beside, stacked, full and past the edge, 28 in a corner, between in a move; contrast of person to backdrop at least 3 in all six theme presets. `stage-speaker.test.ts`: the speaker comes after the viewport in the DOM; none for a story without staging nor at rest in `content`; the same markup at one time reached forwards and backwards; a pose equals the time with the same progress.
 - Docs: `docs/product-modules/story/storyline-playback.md`: output, viewport and speaker in a short paragraph.
