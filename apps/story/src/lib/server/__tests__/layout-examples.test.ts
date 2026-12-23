@@ -1,0 +1,258 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import {
+  AREA_TEMPLATE_NAMES,
+  ARRANGEMENTS,
+  DESIGN_LIMITS,
+  DIAGRAMS,
+  ELEMENT_FIELDS,
+  PANEL_TYPE_NAMES,
+  SNAPSHOT_FIELDS,
+  assembleFreeStory,
+  assembleKeyFrames,
+  resolveWorldStates,
+  type ElementState,
+  type Staging,
+} from '@visual-flow/story-core';
+import { describe, expect, it } from 'vitest';
+import { frameOfShape, type StoryShape } from '@/lib/story-format';
+import { LAYOUTS_DIR, type LayoutPart } from '../guide-layouts';
+import { isKnownIcon } from '../icons';
+
+/**
+ * The advice per layout (RS P4.3) against the engine: every example assembles without faults in the sizes it is
+ * for, and what the texts promise of numbers of things, sizes and letters is true.
+ */
+
+type Json = Record<string, unknown>;
+const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+const recordsOf = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(isRecord) : []);
+
+interface Picture {
+  name: string;
+  shape: StoryShape;
+  staging: Staging;
+}
+
+const BESIDE: Picture[] = [
+  { name: 'beside 60%', shape: '16:9', staging: { kind: 'beside', side: 'left', share: 60 } },
+  { name: 'beside 70%', shape: '16:9', staging: { kind: 'beside', side: 'right', share: 70 } },
+];
+const STACKED: Picture[] = [
+  { name: 'stacked 50%', shape: '9:16', staging: { kind: 'stacked', speaker: 'bottom', share: 50 } },
+  { name: 'stacked 60%', shape: '9:16', staging: { kind: 'stacked', speaker: 'top', share: 60 } },
+];
+const TALL: Picture[] = [{ name: 'a whole tall picture', shape: '9:16', staging: { kind: 'content' } }];
+const [STACKED_50] = STACKED as [Picture, Picture];
+
+const PICTURES: Readonly<Record<LayoutPart, Picture[]>> = { beside: BESIDE, stacked: STACKED, vertical: TALL };
+const PARTS = Object.keys(PICTURES) as LayoutPart[];
+
+const textOf = async (name: string): Promise<string> => (await readFile(path.join(LAYOUTS_DIR, `${name}.md`), 'utf8')).replace(/\r\n?/g, '\n');
+
+async function exampleOf(part: LayoutPart): Promise<Json> {
+  const fences = [...(await textOf(part)).matchAll(/```json\n([\s\S]*?)```/g)].map((match) => match[1] ?? '');
+  expect(fences).toHaveLength(1);
+  const example: unknown = JSON.parse(fences[0] ?? '');
+  if (!isRecord(example)) throw new Error(`The example of ${part} is no object.`);
+  return example;
+}
+
+/** A part of an answer as a whole one: a scene with one beat per snapshot, each in the layout of `picture`. */
+const answerOf = (part: Json, { staging }: Picture): Json => {
+  const snapshots = recordsOf(part.snapshots).map((snapshot) => ({ ...snapshot, staging }));
+  return { title: 'Example', ...part, snapshots, scenes: [{ id: 'one', title: 'One', beats: snapshots.map((snapshot, index) => ({ id: `b${index + 1}`, snapshotId: (snapshot as Json).id, speechSegmentId: `s${index + 1}` })) }] };
+};
+const segmentsOf = (part: Json) => recordsOf(part.snapshots).map((_, index) => ({ id: `s${index + 1}`, text: 'A line of the script that is spoken here.' }));
+
+/** The faults of an answer as an animated story, and its elements in the world of the first picture. */
+function assembled(part: Json, picture: Picture): { faults: string[]; states: Record<string, ElementState> } {
+  const { project, faults } = assembleFreeStory({ ...answerOf(part, picture), transitions: [] }, segmentsOf(part), 'example', { requirePanelTypes: true, frame: frameOfShape(picture.shape) });
+  return { faults, states: project === null ? {} : resolveWorldStates(project.story.elements, project.story.snapshots[0]?.states ?? {}) };
+}
+
+describe.each(PARTS)('the example of %s.md', (part) => {
+  it.each(PICTURES[part])('has no faults in $name, as a story and as a storyboard', async (picture) => {
+    const example = await exampleOf(part);
+    expect(assembled(example, picture).faults).toEqual([]);
+    const storyboard = assembleKeyFrames({ ...answerOf(example, picture), keyVisuals: [] }, segmentsOf(example), 'example', { frame: frameOfShape(picture.shape) });
+    expect(storyboard.faults).toEqual([]);
+    expect(storyboard.project).not.toBeNull();
+  });
+
+  it('is written with known fields, templates, diagrams, panel types and icons', async () => {
+    const example = await exampleOf(part);
+    const text = JSON.stringify(example);
+    for (const element of recordsOf(example.elements)) expect(Object.keys(element).filter((key) => !(ELEMENT_FIELDS as readonly string[]).includes(key))).toEqual([]);
+    for (const snapshot of recordsOf(example.snapshots)) {
+      expect(Object.keys(snapshot).filter((key) => !(SNAPSHOT_FIELDS as readonly string[]).includes(key))).toEqual([]);
+      const template = isRecord(snapshot.areas) ? snapshot.areas.template : undefined;
+      if (typeof template === 'string') expect(AREA_TEMPLATE_NAMES).toContain(template);
+      for (const entry of isRecord(snapshot.contents) ? Object.values(snapshot.contents).filter(isRecord) : []) {
+        if ('diagram' in entry) expect(DIAGRAMS).toContain(entry.diagram);
+        if ('arrange' in entry) expect(ARRANGEMENTS).toContain(entry.arrange);
+      }
+    }
+    for (const [, type] of text.matchAll(/"kind":"panel"(?:,"type":"(\w+)")?/g)) expect(PANEL_TYPE_NAMES).toContain(type);
+    const icons = [...text.matchAll(/"(lucide:[a-z0-9-]+)"/g)].map((match) => match[1] ?? '');
+    expect(icons.length).toBeGreaterThan(0);
+    expect(icons.filter((icon) => !isKnownIcon(icon))).toEqual([]);
+  });
+});
+
+describe('the texts of the layouts', () => {
+  it.each(['intro', ...PARTS])('%s.md keeps out what the guide does not teach', async (name) => {
+    const text = (await textOf(name)).toLowerCase();
+    for (const word of ['walkthrough', '"lit"', 'nav-main', '"nav"', 'compact']) expect(text).not.toContain(word);
+  });
+});
+
+// ---- The numbers the texts promise --------------------------------------------------
+
+interface CardDesign {
+  width: number;
+  height: number;
+  icon: { x: number; y: number; size: number };
+  name: { x: number; y: number; width: number; height: number; lines?: 2; align: 'left' | 'center' };
+}
+
+/** The panels as the texts give them. */
+const UPRIGHT: CardDesign = { width: 340, height: 570, icon: { x: 70, y: 60, size: 200 }, name: { x: 16, y: 320, width: 308, height: 190, lines: 2, align: 'center' } };
+const FLAT_BESIDE: CardDesign = { width: 900, height: 150, icon: { x: 25, y: 20, size: 110 }, name: { x: 165, y: 30, width: 700, height: 90, align: 'left' } };
+const FLAT: CardDesign = { width: 700, height: 230, icon: { x: 40, y: 45, size: 140 }, name: { x: 212, y: 30, width: 460, height: 170, lines: 2, align: 'left' } };
+const SQUARE: CardDesign = { width: 320, height: 360, icon: { x: 80, y: 40, size: 160 }, name: { x: 16, y: 230, width: 288, height: 90, align: 'center' } };
+const withIcon = (design: CardDesign, size: number): CardDesign => ({ ...design, icon: { ...design.icon, size } });
+
+const LONG_NAMES = ['Credit check', 'Pick and pack', 'Customer pays', 'Right team', 'Ready draft', 'Role brief'];
+const SHORT_NAMES = ['Papers', 'Invoice', 'Payment', 'Review', 'Training', 'Delivery'];
+
+const templateOf = ({ width, height, icon, name }: CardDesign, type: string): Json => ({
+  tone: 'primary',
+  content: {
+    kind: 'panel',
+    type,
+    width,
+    height,
+    paper: 'dark',
+    children: [
+      { id: 'icon', content: { kind: 'icon', icon: 'lucide:user', shape: 'rounded' }, box: { x: icon.x, y: icon.y, width: icon.size, height: icon.size } },
+      { id: 'name', content: { kind: 'text', text: '{{name}}', style: 'title', align: name.align, ...(name.lines === undefined ? {} : { lines: name.lines, lineHeight: 'tight' }) }, box: { x: name.x, y: name.y, width: name.width, height: name.height } },
+    ],
+  },
+});
+
+const TITLE: Json = { id: 'title', content: { kind: 'text', text: 'Where orders wait', style: 'title', align: 'left' } };
+const PICTURE: Json = { id: 'parcel', content: { kind: 'icon', icon: 'lucide:package', shape: 'circle' } };
+
+interface Cards {
+  design: CardDesign;
+  names: string[];
+  main: (ids: string[]) => Json;
+  type?: string;
+  /** With a picture in an area `picture` of its own. */
+  areas?: Json;
+}
+
+const idsOf = (names: readonly string[]): string[] => names.map((_, index) => `c${index + 1}`);
+
+/** Cards of an icon and a name under a title. */
+function cards({ design, names, main, type = 'card', areas }: Cards): Json {
+  const ids = idsOf(names);
+  return {
+    templates: { card: templateOf(design, type) },
+    elements: [TITLE, ...(areas === undefined ? [] : [PICTURE]), ...ids.map((id, index) => ({ id, use: 'card', with: { name: names[index] } }))],
+    snapshots: [
+      { id: 'p1', title: 'Cards', areas: areas ?? { template: 'header-main' }, contents: { header: { ids: ['title'] }, ...(areas === undefined ? {} : { picture: { ids: ['parcel'] } }), main: main(ids) } },
+    ],
+  };
+}
+
+const row = (ids: string[]): Json => ({ arrange: 'row', ids });
+const column = (ids: string[]): Json => ({ arrange: 'column', ids });
+const diagram = (name: string, fields: Json = {}) => (ids: string[]): Json => ({ diagram: name, ids, ...fields });
+const down = (name: string) => diagram(name, { direction: 'down' });
+const withMain = (name: string) => (ids: string[]): Json => ({ diagram: name, main: ids[0], ids: ids.slice(1) });
+const LINES = ['flow', 'timeline'];
+
+interface Promised extends Cards {
+  what: string;
+  pictures: Picture[];
+}
+
+const BESIDE_PICTURE: Json = { template: ['header header', 'picture main'], columns: ['35%', '1fr'] };
+const UNDER_PICTURE: Json = { template: ['header', 'picture', 'main'], rows: ['auto', '28%', '1fr'] };
+
+const PROMISES: Promised[] = [
+  { what: 'three side by side', pictures: BESIDE, design: UPRIGHT, names: LONG_NAMES.slice(0, 3), main: row },
+  ...LINES.map((name) => ({ what: `a ${name} of three across`, pictures: BESIDE, design: UPRIGHT, names: LONG_NAMES.slice(0, 3), main: diagram(name) })),
+  ...LINES.map((name) => ({ what: `a ${name} of four down`, pictures: BESIDE, design: FLAT_BESIDE, names: LONG_NAMES.slice(0, 4), main: down(name) })),
+  { what: 'a hub of five', pictures: BESIDE, design: SQUARE, names: SHORT_NAMES.slice(0, 5), main: withMain('hub') },
+  { what: 'three side by side with one short word', pictures: STACKED, design: SQUARE, names: SHORT_NAMES.slice(0, 3), main: row },
+  { what: 'two under one another beside a picture', pictures: STACKED, design: FLAT, names: LONG_NAMES.slice(0, 2), main: column, areas: BESIDE_PICTURE },
+  { what: 'three under one another across the width', pictures: STACKED, design: FLAT, names: LONG_NAMES.slice(0, 3), main: column },
+  ...LINES.flatMap((name) => [2, 3].map((count) => ({ what: `a ${name} of ${count} down`, pictures: STACKED, design: FLAT, names: LONG_NAMES.slice(0, count), main: down(name) }))),
+  { what: 'a cycle of four', pictures: [...BESIDE, ...STACKED], design: SQUARE, names: SHORT_NAMES.slice(0, 4), main: diagram('cycle') },
+  { what: 'a tree with three below', pictures: [...BESIDE, ...STACKED, ...TALL], design: SQUARE, names: SHORT_NAMES.slice(0, 4), main: withMain('tree') },
+  ...[3, 4, 5].map((count) => ({ what: `a column of ${count}`, pictures: TALL, design: FLAT, names: LONG_NAMES.slice(0, count), main: column })),
+  ...LINES.flatMap((name) => [4, 5].map((count) => ({ what: `a ${name} of ${count} down`, pictures: TALL, design: FLAT, names: LONG_NAMES.slice(0, count), main: down(name) }))),
+  ...LINES.map((name) => ({ what: `a ${name} of three down under a picture`, pictures: TALL, design: FLAT, names: LONG_NAMES.slice(0, 3), main: down(name), areas: UNDER_PICTURE })),
+  {
+    what: 'a row of two in an area of its own, something under it',
+    pictures: TALL,
+    design: SQUARE,
+    names: SHORT_NAMES.slice(0, 2),
+    main: row,
+    areas: { template: ['header', 'main', 'picture'], rows: ['auto', '30%', '1fr'] },
+  },
+];
+
+describe('what the texts promise', () => {
+  it.each(PROMISES.flatMap(({ pictures, ...promise }) => pictures.map((picture) => ({ ...promise, picture, where: picture.name }))))('$what passes in $where', ({ picture, ...promise }) => {
+    expect(assembled(cards(promise), picture).faults).toEqual([]);
+  });
+
+  it('draws three flat panels down at 80% in the smaller stacked picture, so an icon needs 121 of its units', () => {
+    for (const name of LINES) {
+      const three = (icon: number) => assembled(cards({ design: withIcon(FLAT, icon), names: LONG_NAMES.slice(0, 3), main: down(name) }), STACKED_50);
+      expect((three(140).states.c1?.width ?? 0) / FLAT.width).toBeCloseTo(0.8, 2);
+      expect(three(110).states['c1--icon']?.width).toBeCloseTo(88, 0);
+      expect(three(121).states['c1--icon']?.width).toBeGreaterThan(DESIGN_LIMITS.iconSize);
+      expect(three(121).faults).toEqual([]);
+      for (const small of [110, 120]) expect(three(small).faults.join('\n')).toContain('too small for their icons');
+    }
+  });
+
+  it('gives a cell beside a speaker 300 to 370 of width', () => {
+    const widths = BESIDE.map((picture) => assembled(cards({ design: UPRIGHT, names: LONG_NAMES.slice(0, 3), main: row }), picture).states.c1?.width ?? 0);
+    expect(widths.map(Math.round)).toEqual([304, 368]);
+  });
+
+  it('draws a bar 1500 wide at about two thirds, and one 900 wide at its size or larger', () => {
+    const bar = (width: number): CardDesign => ({ width, height: 160, icon: { x: 30, y: 20, size: 120 }, name: { x: 180, y: 30, width: width - 210, height: 100, align: 'left' } });
+    for (const picture of [BESIDE[0] as Picture, ...STACKED, ...TALL]) {
+      const drawn = (width: number) => assembled(cards({ design: bar(width), names: LONG_NAMES.slice(0, 3), main: column, type: 'bar' }), picture);
+      const share = (drawn(1500).states.c1?.width ?? 0) / 1500;
+      expect(share).toBeGreaterThan(0.6);
+      expect(share).toBeLessThan(0.67);
+      expect((drawn(900).states.c1?.width ?? 0) / 900).toBeGreaterThanOrEqual(1);
+      expect(drawn(900).faults).toEqual([]);
+    }
+  });
+
+  it.each([...BESIDE.map((picture) => ({ picture, text: 'Customer teams answer sooner', letters: 28 })), ...[...STACKED, ...TALL].map((picture) => ({ picture, text: 'Hiring takes nineteen days', letters: 26 }))])(
+    'has room for a title of $letters letters at full size in $picture.name',
+    ({ picture, text, letters }) => {
+      expect(text).toHaveLength(letters);
+      const part: Json = { elements: [{ ...TITLE, content: { kind: 'text', text, style: 'title', align: 'left' } }, PICTURE], snapshots: [{ id: 'p1', title: 'Title', areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['parcel'] } } }] };
+      const { faults, states } = assembled(part, picture);
+      expect(faults).toEqual([]);
+      expect(Math.round(states.title?.height ?? 0)).toBe(110);
+    },
+  );
+
+  it('shows the names of a tall picture 170 to 220 high', async () => {
+    const [tall] = TALL as [Picture];
+    const names = [assembled(cards({ design: FLAT, names: LONG_NAMES.slice(0, 5), main: down('flow') }), tall).states['c1--name'], assembled(await exampleOf('vertical'), tall).states['check--name']];
+    expect(names.map((name) => Math.round((name?.height ?? 0) / 10) * 10)).toEqual([170, 220]);
+  });
+});

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { assembleFreeStory, type Staging } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { frameOfShape, type StoryLayout, type StoryShape } from '@/lib/story-format';
-import { PLAIN_LAYOUT_TEXTS, pictureSizes, readLayoutTexts } from '../guide-layouts';
+import { layoutParts, PLAIN_LAYOUT_TEXTS, pictureSizes, readLayoutTexts, type LayoutPart } from '../guide-layouts';
 import { overlayGuide } from '../guide-overlay';
 import { KEY_FRAMES_GUIDE_PATH, loadKeyFramesGuide } from '../key-frames-guide';
 import { DEFAULT_GUIDE_SETTINGS } from '../mixed-guide';
@@ -89,6 +89,47 @@ describe('readLayoutTexts', () => {
 
   it('leaves the sentence per size out when no picture is drawn', async () => {
     expect((await readLayoutTexts(layoutOf('9:16', SPEAKER))).room).toBe(ROOM);
+  });
+});
+
+describe('the section of a story', () => {
+  const OVER: Staging = { kind: 'over', corner: 'bottom-left' };
+  const HEADINGS: Readonly<Record<LayoutPart, string>> = { beside: '### Beside a speaker', stacked: '### Above or below a speaker', vertical: '### A whole tall picture' };
+  const CASES: Array<[string, StoryLayout, LayoutPart[]]> = [
+    ['beside in 16:9', layoutOf('16:9', besideOf()), ['beside']],
+    ['beside and whole pictures in 16:9', WIDE, ['beside']],
+    ['over in 16:9', layoutOf('16:9', OVER, CONTENT), []],
+    ['a speaker and beside', layoutOf('16:9', SPEAKER, besideOf()), ['beside']],
+    ['stacked in 9:16', TALL, ['stacked']],
+    ['stacked and a speaker', layoutOf('9:16', stackedOf(), SPEAKER), ['stacked']],
+    ['whole pictures in 9:16', layoutOf('9:16', CONTENT), ['vertical']],
+    ['over in 9:16', layoutOf('9:16', OVER), ['vertical']],
+    ['whole pictures, then stacked, in 9:16', layoutOf('9:16', CONTENT, stackedOf()), ['stacked', 'vertical']],
+    ['9:16 without scenes', { shape: '9:16', scenes: [] }, ['vertical']],
+  ];
+
+  it.each(CASES)('of %s has its parts, in order', async (_name, layout, parts) => {
+    expect(layoutParts(layout)).toEqual(parts);
+    const { layouts } = await readLayoutTexts(layout);
+    if (parts.length === 0) {
+      expect(layouts).toBe('');
+      return;
+    }
+    expect(layouts.startsWith('## The layouts of this story\n\nThe request names the layout of each scene')).toBe(true);
+    expect(layouts).toMatch(/[^\n]\n\n$/);
+    expect(layouts).not.toMatch(/\r|\n{3}/);
+    expect([...layouts.matchAll(/^### .+$/gm)].map(([heading]) => heading)).toEqual(parts.map((part) => HEADINGS[part]));
+  });
+
+  it.each(LOADERS)('stands in %s after the advice, before the author, who stands before the checks', async (_name, load) => {
+    const { layouts } = await readLayoutTexts(TALL);
+    const text = await load({ ...DEFAULT_GUIDE_SETTINGS, author: 'Our logo is never animated.' }, TALL);
+    const at = ['## What makes it good', layouts, '## From the author', '## Checks'].map((part) => text.lastIndexOf(part));
+    expect(at[0]).toBeGreaterThan(0);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(text).toContain(`${layouts}## From the author`);
+    expect(await load(DEFAULT_GUIDE_SETTINGS, TALL)).toContain(`${layouts}## Checks`);
+    expect(await load(DEFAULT_GUIDE_SETTINGS)).not.toContain('## The layouts of this story');
   });
 });
 

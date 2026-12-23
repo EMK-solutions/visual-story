@@ -1,10 +1,13 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { stagingBoxes, type Staging } from '@visual-flow/story-core';
 import { frameOfShape, type StoryLayout } from '@/lib/story-format';
 
 /**
  * What the v3 guides say of the picture's size (RS P4, ADR-015). The guides (`mixed/v3/core.md`, `key-frames.md`)
  * carry slots where a sentence holds only for 1920 × 1080. A story without a layout gets the words that stood there
- * before the slots, byte for byte; a story with one gets words that are true for its pictures.
+ * before the slots, byte for byte; a story with one gets words that are true for its pictures, and a section of its
+ * own with advice for each layout it has (`mixed/v3/layouts/`).
  */
 
 /** The texts of the layout slots of the v3 guides. */
@@ -51,6 +54,30 @@ export function pictureSizes({ shape, scenes }: StoryLayout): Size[] {
   }, []);
 }
 
+/** `apps/story/mixed/v3/layouts`. */
+export const LAYOUTS_DIR = path.resolve(process.cwd(), 'mixed', 'v3', 'layouts');
+
+/** The advice a story may get, each a file of `LAYOUTS_DIR`. */
+export type LayoutPart = 'beside' | 'stacked' | 'vertical';
+
+/** The parts of the section, in the order of the type; [] when none applies. A layout without scenes shows whole pictures. */
+export function layoutParts({ shape, scenes }: StoryLayout): LayoutPart[] {
+  const kinds = new Set(scenes.length === 0 ? [WHOLE.kind] : scenes.map(({ staging }) => staging.kind));
+  const isTall = shape === '9:16' && (kinds.has('content') || kinds.has('over'));
+  return [...(kinds.has('beside') ? (['beside'] as const) : []), ...(kinds.has('stacked') ? (['stacked'] as const) : []), ...(isTall ? (['vertical'] as const) : [])];
+}
+
+/** One file of `LAYOUTS_DIR`, with LF line ends, trimmed. */
+const layoutFile = async (name: string): Promise<string> => (await readFile(path.join(LAYOUTS_DIR, `${name}.md`), 'utf8')).replace(/\r\n?/g, '\n').trim();
+
+/** The section *The layouts of this story*, an empty line at its end; '' when no part applies. */
+async function layoutsSection(layout: StoryLayout): Promise<string> {
+  const parts = layoutParts(layout);
+  if (parts.length === 0) return '';
+  const texts = await Promise.all(['intro', ...parts].map(layoutFile));
+  return `${['## The layouts of this story', ...texts].join('\n\n')}\n\n`;
+}
+
 /** The room under a title in a picture of this size, and its cells in a row. */
 function roomWords({ width, height }: Size): string {
   const cells = width >= WIDE ? 4 : 3;
@@ -72,6 +99,6 @@ export async function readLayoutTexts(layout: StoryLayout | undefined): Promise<
       "A snapshot may have a `camera` `{ \"x\", \"y\", \"width\", \"height\" }` in world units, in the shape of its own picture; without one it shows the picture's size from `0 0`. A camera as wide as the picture shows things at full size; one half as wide shows them twice as large.",
     room: [ROOM, ...pictureSizes(layout).map(roomWords)].join(' '),
     cameraShape: "its picture's",
-    layouts: '',
+    layouts: await layoutsSection(layout),
   };
 }

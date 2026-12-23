@@ -109,7 +109,7 @@ Folder `mixed/v3/layouts/`. Take them word for word. Every example was assembled
 ````markdown
 The request names the layout of each scene and the size of its pictures. What this section says of a layout holds for its pictures, also where the rest of this guide says otherwise. A place that the request keeps free stays free in every layout. The checks' least sizes stay the same: they are measured in the picture as seen, without the speaker.
 
-The examples in the other sections are made for 1920 × 1080: take their form, not their numbers. A `bar` drawn 1500 wide is shown at two thirds of its size in a picture 1152 or 1080 wide, its words too: draw it 900 wide.
+The examples in the other sections are made for 1920 × 1080: take their form, not their numbers. A `bar` drawn 1500 wide is shown at about two thirds of its size in a picture 1152 or 1080 wide, its words too: draw it 900 wide.
 ````
 
 **`beside.md`**
@@ -117,12 +117,12 @@ The examples in the other sections are made for 1920 × 1080: take their form, n
 ````markdown
 ### Beside a speaker
 
-The picture is about as wide as it is high; the speaker stands next to it, never in it.
+The picture is a little wider than it is high; the speaker stands next to it, never in it.
 
 - **One to three things under the title, four at most.** One large figure or drawing is a good picture here. So are a leading thing over two facts, and three steps.
-- **At most three side by side.** Each is then about 300 wide: draw the panel upright (340 × 570), an icon over a name on two lines. What needs more words goes one under another.
+- **At most three side by side.** Each is then 300 to 370 wide: draw the panel upright (340 × 570), a large icon (200) over a name on two lines. What needs more words goes one under another.
 - **The leading thing stands over the rest**, as in the example. `header-main` and `compare` suit too. Asides, `holy-grail` and four columns do not: their columns are too narrow to read.
-- **Diagrams:** a `flow` or `timeline` across has at most three items. For four, draw flat panels (900 × 150) and write `"direction": "down"`. A `tree` has at most three items below `main`, a `cycle` at most four in all, a `hub` at most five.
+- **Diagrams:** a `flow` or `timeline` across has at most three items. For four, draw flat panels (900 × 150, the icon 110) and write `"direction": "down"`. A `tree` has at most three items below `main`, a `cycle` at most four in all, a `hub` at most five.
 - **A title has room for about 28 letters** at full size; a longer one is drawn smaller.
 
 ```json
@@ -145,13 +145,13 @@ The picture is about as wide as it is high; the speaker stands next to it, never
 ````markdown
 ### Above or below a speaker
 
-The picture is small: a little wider than it is high, seen on a phone, with the speaker over or under it. Its `main` has less than half the room of a wide picture.
+The picture is small: about as wide as it is high, seen on a phone, with the speaker over or under it. Its `main` has about half the room of a wide picture.
 
 - **One to three things under the title**, in at most two parts: a drawing or a figure with a short list beside it, one large figure, or before and after.
 - **At most two under one another beside a picture, three across the whole width.** Side by side at most three, each with a name of one short word.
 - **Two rows of areas: the header and one more.** `header-main`, `compare` and the grid of the example suit. A footer, an aside or a third row takes height that the content needs.
-- **Diagrams:** a `flow` or `timeline` has at most three items; write `"direction": "down"` and draw flat panels (700 × 230). A `tree` has at most three items below `main`, on panels about as wide as high (320 × 360); a `cycle` has at most four. Leave out `hub` and `in-out`.
-- **A name of two or three words stands on two lines** in a box twice as high, so its letters stay large. A title has room for about 28 letters.
+- **Diagrams:** a `flow` or `timeline` has at most three items; write `"direction": "down"` and draw flat panels (700 × 230) with an icon of 140. Three of them may be shown at 80% of their size, so an icon under 121 comes out too small. A `tree` has at most three items below `main`, on panels about as wide as high (320 × 360) with an icon of 160; a `cycle` has at most four. Leave out `hub` and `in-out`.
+- **A name of two or three words stands on two lines** in a box twice as high, so its letters stay large. A title has room for about 26 letters.
 
 ```json
 { "templates": { "stop": { "tone": "{{tone}}", "content": { "kind": "panel", "type": "card", "width": 700, "height": 230, "paper": "dark", "children": [
@@ -179,8 +179,8 @@ The picture is narrow and very high, seen on a phone, and read from top to botto
 - **At most two side by side**, and never as the only thing under the title: a `row` in a `main` this high stretches its cards into tall strips. Give a row an area of its own (`"rows": ["auto", "30%", "1fr"]`) and put something under it.
 - **Use the whole height.** One thing alone is a large drawing or figure with its two or three facts under it.
 - `header-main` with a column, and grids of one column, suit. `columns`, `header-columns`, `compare` and asides do not, unless their columns hold tall drawings, such as two bars.
-- **Diagrams go down:** a `flow` or `timeline` with `"direction": "down"`, on flat panels (700 × 230): four or five items, or three with a picture above them. A `tree` has at most three items below `main`; leave out `in-out`.
-- **Larger words than on a wide screen:** a name of two or three words on two lines, in a box about 200 high as seen. A title has room for about 28 letters.
+- **Diagrams go down:** a `flow` or `timeline` with `"direction": "down"`, on flat panels (700 × 230, the icon 140): four or five items, or three with a picture above them. A `tree` has at most three items below `main`; leave out `in-out`.
+- **Larger words than on a wide screen:** a name of two or three words on two lines, in a box 170 to 220 high as seen. A title has room for about 26 letters.
 
 ```json
 { "templates": { "stop": { "tone": "{{tone}}", "content": { "kind": "panel", "type": "card", "width": 700, "height": 230, "paper": "dark", "children": [
@@ -396,7 +396,7 @@ Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Eve
 - Acceptance: `git diff` of the two guides shows only the slots of D1 and D2.
 - Parallel: yes (with P4.1)
 
-### [ ] P4.3 Advice for beside, stacked and a tall picture
+### [x] P4.3 Advice for beside, stacked and a tall picture
 - Files: `mixed/v3/layouts/intro.md`, `beside.md`, `stacked.md`, `vertical.md` (create, D4), `.gitattributes` (`apps/story/mixed/v3/layouts/*.md text eol=lf`), `lib/server/guide-layouts.ts` (`LayoutPart`, `layoutParts` without `changes`, the section of D3).
 - Tests:
   - `guide-layouts.test.ts`: the parts of every row of D3, also a 9:16 layout without scenes, `over` in both shapes, `speaker` beside another layout; the order; the section stands before the author's notes, and they before the checks, in both guides.
@@ -462,7 +462,8 @@ Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Eve
 4. **Added: P4.5**, one more sentence in two kinds of faults, only for pictures that are not 1920 wide.
 5. **Added: an inline `layout` in both routes.** The runners cannot name layouts without it.
 6. **Added: the brief of the trial**, checked by a free dry run. P6 may change it.
-7. **`over` has no advice until P5**, so its two trial runs must wait for P5. The plan already has them in P6.
+7. **Numbers in the texts of D4 changed in P4.3**, each checked with the engine: the shape of the pictures and the room of `main` (true at both shares), the width of a cell beside a speaker, 26 letters for a title 920 wide (28 only fit beside), and the size of the icon on each panel. Three panels of 700 × 230 going down in a picture of 1080 × 960 are shown at 80%, so an icon written 110 comes out at 88, under the 96 of the checks.
+8. **`over` has no advice until P5**, so its two trial runs must wait for P5. The plan already has them in P6.
 
 ## Review
 
