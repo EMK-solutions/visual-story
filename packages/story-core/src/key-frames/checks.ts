@@ -7,7 +7,7 @@ import { CAMERA_MOVES, type HintMove, type KeyFrameHint } from './types';
 
 /**
  * The checks of a storyboard (ADR-010) that only the assembled frames show: key visuals that recur,
- * `keeps` seen on both sides of a move, camera words that fit the cameras and `count` that has a
+ * `keeps` that name elements, camera words that fit the cameras and `count` that has a
  * figure to count. Pure; reads the project, never changes it.
  */
 
@@ -32,18 +32,9 @@ function keyVisualFaults(frames: readonly Snapshot[], read: FramesRead): string[
 /** Whether an element stays through a move: seen before it and after it. */
 export const keepsHold = (before: Snapshot, after: Snapshot, id: string): boolean => isSeenIn(before, id) && isSeenIn(after, id);
 
-/** Each id of a hint's `keeps` that is no element, or not seen on both sides of the move. */
-function keepsFaults(before: Snapshot, after: Snapshot, hint: KeyFrameHint, elementIds: ReadonlySet<string>): string[] {
-  return hint.keeps.flatMap((id) => {
-    const lead = `Key frame "${after.id}": its hint keeps "${id}"`;
-    if (!elementIds.has(id)) return [`${lead}, which is no element.`];
-    if (keepsHold(before, after, id)) return [];
-    const faults: string[] = [];
-    if (!isSeenIn(before, id)) faults.push(`${lead}, which is not seen in "${before.id}".`);
-    if (!isSeenIn(after, id)) faults.push(`${lead}, which is not seen in "${after.id}".`);
-    return faults;
-  });
-}
+/** Each id of a hint's `keeps` that is no element. One that does not stay is no fault: `withHeldKeeps` takes it out. */
+const keepsFaults = ({ after, hint }: HintedMove, elementIds: ReadonlySet<string>): string[] =>
+  hint.keeps.filter((id) => !elementIds.has(id)).map((id) => `Key frame "${after.id}": its hint keeps "${id}", which is no element.`);
 
 /** Whether the two views show a camera word; true for every other word. A change of layout alone is no camera move, and under a speaker there is none. */
 function cameraHolds(project: Project, move: HintMove, before: Snapshot, after: Snapshot): boolean {
@@ -125,6 +116,17 @@ function hintedMoves(project: Project, read: FramesRead): HintedMove[] {
   });
 }
 
+/**
+ * The hints with only what really stays in `keeps`: an element that is not seen on both sides of the move is taken out,
+ * such as a title that gets new words, which is another element. What the move shows is not in question, so the model is
+ * not asked again. An id that is no element stays, for `keyFrameFaults` to name.
+ */
+export function withHeldKeeps<Read extends FramesRead>(project: Project, read: Read): Read {
+  const elementIds = new Set(project.story.elements.map((element) => element.id));
+  const held = hintedMoves(project, read).map(({ before, after, hint }) => [after.id, { ...hint, keeps: hint.keeps.filter((id) => !elementIds.has(id) || keepsHold(before, after, id)) }] as const);
+  return { ...read, hints: { ...read.hints, ...Object.fromEntries(held) } };
+}
+
 function countFault(project: Project, { before, after, hint }: HintedMove): string[] {
   if (!hint.moves.includes('count') || moveHolds(project, 'count', before, after)) return [];
   return [`Key frame "${after.id}": "count" needs a figure that changes its "value" from "${before.id}", or one with "counting": true.`];
@@ -132,7 +134,7 @@ function countFault(project: Project, { before, after, hint }: HintedMove): stri
 
 /**
  * The faults of a storyboard that only the assembled frames show, kind by kind: key visuals seen in fewer than two
- * frames, `keeps` not seen on both sides, camera words the cameras do not show, `count` without a figure to count.
+ * frames, `keeps` that are no elements, camera words the cameras do not show, `count` without a figure to count.
  * `read`: what `readKeyFramesAnswer` gave.
  */
 export function keyFrameFaults(project: Project, read: FramesRead): string[] {
@@ -142,7 +144,7 @@ export function keyFrameFaults(project: Project, read: FramesRead): string[] {
   const moves = hintedMoves(project, read);
   return [
     ...keyVisualFaults(frames, read),
-    ...moves.flatMap(({ before, after, hint }) => keepsFaults(before, after, hint, elementIds)),
+    ...moves.flatMap((move) => keepsFaults(move, elementIds)),
     ...moves.flatMap(({ before, after, hint }) => hint.moves.map((move) => cameraFault(project, move, before, after)).filter((fault): fault is string => fault !== null)),
     ...moves.flatMap((move) => countFault(project, move)),
   ];

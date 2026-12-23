@@ -1,7 +1,7 @@
 import { capFaults, type FreeSegment } from '../free/faults';
 import { assembleFreeStory, type FreeStoryOptions } from '../free/story';
 import type { Project } from '../types';
-import { keyFrameFaults } from './checks';
+import { keyFrameFaults, withHeldKeeps } from './checks';
 import { readKeyFramesAnswer } from './read';
 import { withRoughTiming } from './rough';
 import { keyFramesSheet, type KeyFramesSheet } from './sheet';
@@ -33,6 +33,7 @@ export function assembleKeyFrames(answer: unknown, segments: readonly FreeSegmen
   if (assembled.project === null) return { project: null, sheet: null, faults: capped([...read.faults, ...assembled.faults]) };
   // Every coloured element gets a tone, so its colour never depends on its position in the element list.
   const project = withRoughTiming(withElementTones(assembled.project), read);
-  const faults = capped([...read.faults, ...assembled.faults, ...keyFrameFaults(project, read)]);
-  return { project, sheet: keyFramesSheet(project, read), faults };
+  const held = withHeldKeeps(project, read);
+  const faults = capped([...held.faults, ...assembled.faults, ...keyFrameFaults(project, held)]);
+  return { project, sheet: keyFramesSheet(project, held), faults };
 }

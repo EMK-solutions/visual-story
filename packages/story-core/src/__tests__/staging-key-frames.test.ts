@@ -122,8 +122,9 @@ describe('a key frame that the speaker fills shows nothing', () => {
 
   it('keeps nothing', () => {
     const answer = storyboard([{}, { staging: SPEAKER }, {}], ['move'], ['shop']);
-    expect(faultsOf(answer)).toEqual(['Key frame "p2": its hint keeps "shop", which is not seen in "p2".', 'Key frame "p3": its hint keeps "shop", which is not seen in "p2".']);
+    expect(faultsOf(answer)).toEqual([]);
     const side = sideOf(answer);
+    expect(side.sheet.rows.map(({ hint }) => hint?.keeps)).toEqual([undefined, [], []]);
     expect(keepsHold(stillOf(side, 'p1'), stillOf(side, 'p2'), 'shop')).toBe(false);
     expect(keepsHold(stillOf(side, 'p1'), stillOf(side, 'p3'), 'shop')).toBe(true);
   });

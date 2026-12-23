@@ -124,9 +124,10 @@ describe('the examples of a change', () => {
     const storyboard = assembleKeyFrames({ ...answer, keyVisuals, snapshots: [first, { ...changed[1], hint }] }, segmentsOf(example), 'change', { frame });
     expect(storyboard.faults).toEqual([]);
     expect(storyboard.project).not.toBeNull();
-    // As the text says: a title that gets new words is not kept.
+    // A title that gets new words is another element: code takes it out of what stays.
     const keepsTitle = assembleKeyFrames({ ...answer, keyVisuals, snapshots: [first, { ...changed[1], hint: { ...hint, keeps: ['title', 'hours'] } }] }, segmentsOf(example), 'change', { frame });
-    expect(keepsTitle.faults).toEqual(['Key frame "p2": its hint keeps "title", which is not seen in "p2".']);
+    expect(keepsTitle.faults).toEqual([]);
+    expect(keepsTitle.sheet?.rows[1]?.hint?.keeps).toEqual(['hours']);
   });
 
   it.each(['changes-16x9', 'changes-9x16'] as const)('%s has panel types and icons that are known', async (file) => {
