@@ -24,6 +24,7 @@ This is the master plan from the motion engine to a product a business user can 
 | TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
 | LM | Local model | Stories drafted by a local model (Ollama, Qwen 3.5 9B). One round on 8 business stories: none came out without faults, while the cloud model passed all 8 ([report](./plans/mixed-mode/local-model-qwen.md)). Runnable, no further work: the focus is on capable cloud APIs | `mixed-run --provider ollama` | `Parked` |
 | SB | Storyboard studio | [Storyboard studio](#storyboard-studio): a page where the author sets the goal and the look (style, pace, colours, font), writes the story as scenes with their speech, gets a **storyboard** (key frames, key visuals, a transition hint into each frame; rough play made by code) or an animated draft, and steers the storyboard with notes, approvals and versions on the [review page](./storyboard-review.md) ([doc](./storyboard-studio.md), [ADR-010](../../technical-architecture/adr-010-key-frames-first.md), Proposed, [plan](./plans/storyboard-studio/master-plan.md)) | `/create` | `InProgress` |
+| RS | Room for a speaker | [Room for a speaker](./speaker-room.md): 16:9 and 9:16 stories with a layout per picture for a talking head (a placeholder until video is supported), and animated changes between layouts ([ADR-015](../../technical-architecture/adr-015-speaker-layouts.md), Proposed, [plan](./plans/speaker-room/master-plan.md)) | player, `/create` | `InProgress` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
 
 ## Main scenarios
@@ -32,7 +33,7 @@ The product will support three scenarios. All three need the same base: a voice 
 
 | # | Scenario | Voice comes from |
 |---|---|---|
-| **S1** | **Bring your video**, typically a talking head. The product animates around it: beside the video, video in a corner, other modes | Sound extracted from the video |
+| **S1** | **Bring your video**, typically a talking head. The product animates around it: beside the video, video in a corner, other modes. The room for it is being built first ([room for a speaker](./speaker-room.md)) | Sound extracted from the video |
 | **S2** | **Bring your audio** with its script; like S1 without a video, or using only the video's voice | An uploaded file |
 | **S3** | **Bring your text: the main focus.** The product animates a text script, possibly with AI help. The voice is generated while the content is tuned. At the end the user keeps it, or records the same script: the scenes stay, the timing follows the new voice | Text to speech, then optionally the user's recording |
 
@@ -158,7 +159,7 @@ Not planned yet. All `ToDo`.
 |---|---|---|---|
 | **Your recording replaces a generated voice** | The scenes stay, the timing follows the new voice | S3 | Mostly built by VS2 |
 | **Bring your audio** | Upload a file with its script | S2 | |
-| **Bring your video** | Video as an element, with placement modes | S1 | |
+| **Bring your video** | Video as an element, with placement modes | S1 | Placement: [room for a speaker](./speaker-room.md) |
 | **A story from a transcript** | A story drafted from what was said | S1, S2 | |
 | **The speaker leaves the script** | Matching when the words differ a lot from the lines | all | |
 | **Choose what plays during which words** | The author says which part of the animation plays during which phrase or words, and what stays on screen afterwards. Example: the photo, video and question icons all appear during line 1 and stay while line 2 is spoken | all | Asked by the product manager on 2026-12-13. A script can already write the example (tried 2026-12-13): a `place` step with `reveal: "together"` brings all three icons in line 1, and a second `place` step with the same picture keeps them during line 2. They follow their words when the line names two of them. What is missing is **choosing the words**: the question icon, which line 1 does not name, comes together with the video, and the photo comes as the line starts, because the stage would be empty until its word. [ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md) says how the author's choice would fit in |
@@ -332,7 +333,7 @@ Not in the [text measure plan](./plans/text-measure/master-plan.md):
 | Item | What | Status |
 |---|---|---|
 | Server measurer | The `TextMeasurer` in Node on the same `@fontsource` files (fontkit or HarfBuzz as WASM): real sizes in the model's checks, the batch runners and video export; calibrated by the browser's drift check | `ToDo` |
-| Other aspect ratios | 9:16, 1:1 and 4:5: a story per ratio drafted by the model, checked per ratio (dropped from TM P9, the product owner, 2026-12-19: only 16:9 is needed for now, and another ratio mostly needs its own animation, generated for that ratio, not a reflow of the 16:9 one; measurements of a rule-based reflow in [P9-reflow.md](./plans/text-measure/P9-reflow.md)) | `ToDo` |
+| Other aspect ratios | 9:16, 1:1 and 4:5: a story per ratio drafted by the model, checked per ratio (dropped from TM P9, the product owner, 2026-12-19: only 16:9 is needed for now, and another ratio mostly needs its own animation, generated for that ratio, not a reflow of the 16:9 one; measurements of a rule-based reflow in [P9-reflow.md](./plans/text-measure/P9-reflow.md)). 9:16 is part of [room for a speaker](./speaker-room.md); 1:1 and 4:5 stay open | `InProgress` |
 | Font pairs and uploads | A heading font and a body font per project; fonts a user uploads (R2, licence check) | `ToDo` |
 | Older verbs on the measurer | `place`, spec v2 and mixed mode measure text with the measurer instead of the estimate; also `groupWidthFor`, `groupCell`, `stopNeed`, `chipWidth`, `entrySize`, map labels and legends (moved out of TM P6, 2026-12-19) | `ToDo` |
 

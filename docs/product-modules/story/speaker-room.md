@@ -1,0 +1,74 @@
+# Feature: Room for a speaker
+
+> **Module:** Story playback
+> **Status:** `InProgress`
+> **Priority:** `P1-high`
+> **MVP:** No
+
+## Overview
+
+A story can share its picture with a talking head. Video itself is not supported yet: the player shows a placeholder where the speaker will be, and the animation is made for the room that is left.
+
+Decision: [ADR-015](../../technical-architecture/adr-015-speaker-layouts.md). Plan: [speaker room](./plans/speaker-room/master-plan.md). It prepares scenario S1, *Bring your video*, of the [roadmap](./roadmap.md#main-scenarios).
+
+## Layouts
+
+A story has one shape, 16:9 or 9:16. Each picture has a layout.
+
+| Layout | Shape | The animation has | The speaker has |
+|---|---|---|---|
+| Content only | both | the whole picture | nothing |
+| Speaker only | both | nothing | the whole picture |
+| Beside | 16:9 | 60% of the width (or 70%) | the rest, left or right |
+| Stacked | 9:16 | 50% of the height (or 60%) | the rest, below or above |
+| Over | both | the whole picture | a bottom corner, which the content keeps clear |
+
+60 / 40 is a starting point to test, not an established standard.
+
+## Changes of layout
+
+The layout can change from one picture to the next, and the change is animated together with the content:
+
+- the speaker slides out over its edge and the content takes the whole picture, or the other way round;
+- the speaker grows over the content until it fills the picture;
+- a speaker at the side shrinks into a bottom corner while the content widens.
+
+A speaker is never stretched, only cropped. The content is laid out again for its new room, so it is not a scaled copy.
+
+## User stories
+
+#### US-SR-101: See a story with room for a speaker — `ToDo`
+
+As an author I play a story whose animation leaves room for a speaker, so that I can judge it before I have the video.
+
+- [ ] AC-1: In each layout the placeholder and the animation are where the table says, in 16:9 and 9:16.
+- [ ] AC-2: The animation never shows outside its room, also while the camera moves.
+- [ ] AC-3: Stories made before look and play as they did.
+
+#### US-SR-102: Change the layout during a story — `ToDo`
+
+- [ ] AC-1: Every change between two layouts of one shape plays without a jump, a gap or a stretched speaker, forwards and backwards.
+- [ ] AC-2: It works in auto-play and in step mode.
+- [ ] AC-3: Five test projects in the player show the changes.
+
+#### US-SR-103: Choose shape and layout in the studio — `ToDo`
+
+- [ ] AC-1: *Brief* has the shape and the usual layout of the story. A new storyboard is 16:9, content only.
+- [ ] AC-2: A scene can have another layout, set in *Script*.
+- [ ] AC-3: A scene with a new layout is offered to be made again; the other scenes are kept.
+- [ ] AC-4: After a change of shape, *Create* says that all scenes have to be made again.
+
+#### US-SR-104: Get pictures made for their layout — `ToDo`
+
+- [ ] AC-1: The model is told the layout of each scene and its size, and gets advice for it.
+- [ ] AC-2: Checks measure each picture in its own room and are sent back to the model.
+- [ ] AC-3: Content does not lie under a speaker in a corner while a picture rests. Backdrops may.
+- [ ] AC-4: The instructions for a 16:9 story without a speaker are unchanged.
+
+## Not covered
+
+- Uploading or playing video, transparent video, video export.
+- Elements that follow the speaker's hands ([prepared in ADR-015](../../technical-architecture/adr-015-speaker-layouts.md#later-elements-at-the-speakers-hands)).
+- Fitting a finished 16:9 story to 9:16. It is generated for that shape.
+- Room for the buttons of vertical video apps. Decided after the trial of the plan.
+- Layouts in the Script lab and in storyboard specs (spec v2).
