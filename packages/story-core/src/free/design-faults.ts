@@ -160,10 +160,23 @@ const TALL_ADVICE = ' In a tall picture, stand things one under another and give
 const TALL_DOWN_ADVICE = ' Its diagram goes down already: write it with "size": "large", and if that is not enough, put a picture above it.';
 const tallAdvice = ({ width, height }: ViewBox, isDown: boolean): string => (width < WIDE_PICTURE && height > TALL_PICTURE * width ? (isDown ? TALL_DOWN_ADVICE : TALL_ADVICE) : '');
 
+/** Whether numbers are the same but for float error. */
+const isOneLine = (centres: readonly number[]): boolean => centres.length > 1 && Math.max(...centres) - Math.min(...centres) < 1;
+
 /** Whether the panels a diagram places stand one under another: their centres share one line down. */
-function goesDown(seen: readonly Seen[], { diagram }: PanelRoom): boolean {
-  const centres = seen.filter(({ element }) => diagram.has(element.id)).map(({ box }) => box.x + box.width / 2);
-  return centres.length > 1 && Math.max(...centres) - Math.min(...centres) < 1;
+const goesDown = (seen: readonly Seen[], { diagram }: PanelRoom): boolean => isOneLine(seen.filter(({ element }) => diagram.has(element.id)).map(({ box }) => box.x + box.width / 2));
+
+/** A diagram across this much of the room beside a speaker fills it: only taller cards fill the height. */
+const ACROSS = 0.8;
+const TALLER_CARDS = ' Its diagram fills the width already: make its cards taller, 340 × 570 for three or 280 × 540 for four.';
+
+/** The advice for a flow or a timeline that fills the width beside a speaker over the picture, else ''. */
+function acrossAdvice(seen: readonly Seen[], { diagram }: PanelRoom, { width }: ViewBox, keepClear: readonly ViewBox[]): string {
+  const boxes = seen.filter(({ element }) => diagram.has(element.id)).map(({ box }) => box);
+  if (keepClear.length === 0 || boxes.length < 3 || !isOneLine(boxes.map((box) => box.y + box.height / 2))) return '';
+  const span = Math.max(...boxes.map((box) => box.x + box.width)) - Math.min(...boxes.map((box) => box.x));
+  const beside = Math.max(...keepClear.map((kept) => Math.max(kept.x, width - kept.x - kept.width)));
+  return span >= beside * ACROSS ? TALLER_CARDS : '';
 }
 
 /** What a picture's size check knows of its panels: those drawn small, every panel, and their room in this picture (B2). */
@@ -257,10 +270,10 @@ const ROOM_BESIDE = 0.6;
 const floorOf = ({ width, height }: ViewBox, keepClear: readonly ViewBox[]): number =>
   Math.min(height, ...keepClear.filter((kept) => Math.max(kept.x, width - kept.x - kept.width) < width * ROOM_BESIDE).map((kept) => kept.y));
 
-/** `place`: what the picture fills, in words: the frame, or the place the animation has in it. `keepClear`: the places under a speaker over it, where nothing can stand (RS P5). `isDown`: its diagram goes down. */
-function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: string, keepClear: readonly ViewBox[], isDown: boolean): string[] {
+/** `place`: what the picture fills, in words: the frame, or the place the animation has in it. `keepClear`: the places under a speaker over it, where nothing can stand (RS P5). `room`: what its diagram places. */
+function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: string, keepClear: readonly ViewBox[], room: PanelRoom): string[] {
   const { width, height } = viewport;
-  const tall = tallAdvice(viewport, isDown);
+  const tall = tallAdvice(viewport, goesDown(seen, room));
   const content = seen.filter((item) => !isBackdrop(item, width * height));
   if (content.length === 0) return [];
   const left = Math.max(0, Math.min(...content.map(({ box }) => box.x)));
@@ -278,7 +291,7 @@ function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: strin
   const band = `${Math.round(unfilled * 100)}% of ${place}`;
   const empty = floor < height ? `${band} above the speaker is empty` : `the bottom ${band} is empty${keepClear.length > 0 ? ' beside the speaker' : ''}`;
   const above = top / height;
-  if (unfilled > DESIGN_LIMITS.emptyBand && unfilled > above * 2) faults.push(`${name}: ${empty}. Move things down or make them larger.${tall}`);
+  if (unfilled > DESIGN_LIMITS.emptyBand && unfilled > above * 2) faults.push(`${name}: ${empty}. Move things down or make them larger.${tall}${acrossAdvice(seen, room, viewport, keepClear)}`);
   if (above > DESIGN_LIMITS.emptyBand && above > below * 2) faults.push(`${name}: the top ${Math.round(above * 100)}% of ${place} is empty.${tall}`);
   return faults;
 }
@@ -324,7 +337,7 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     const shapeExempt = new Set([...compactBefore, ...compactNow, ...panels]);
     const roomHere = room.get(snapshot.id) ?? NO_ROOM;
     const place = isSameSize(viewport, outputBox(project.frame)) ? 'the frame' : 'the place the animation has';
-    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: roomHere }, viewport), ...spaceFaults(name, seen, viewport, place, keepClearIn(project, snapshot), goesDown(seen, roomHere)), ...shapeFaults(name, neighbour, seen, shapeExempt)];
+    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: roomHere }, viewport), ...spaceFaults(name, seen, viewport, place, keepClearIn(project, snapshot), roomHere), ...shapeFaults(name, neighbour, seen, shapeExempt)];
     before = seen;
     viewportBefore = viewport;
     compactBefore = compactNow;

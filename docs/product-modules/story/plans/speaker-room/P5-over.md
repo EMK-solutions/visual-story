@@ -43,6 +43,10 @@ export const KEEP_CLEAR_LIMITS = {
   /** Thinner or fainter shapes are lines, shadows and texture. */
   thinnest: 24,
   faintest: 0.3,
+  /** A part that runs through the place and this far past it on both sides is a floor or a wall, when it is filled … */
+  past: 44,
+  /** … or a line at most this high. */
+  flat: 100,
   /** Room the advice leaves beside the place. */
   gap: 24,
 } as const;
@@ -78,7 +82,9 @@ export function keepClearFaults(project: Project, measurer?: TextMeasurer, panel
 A drawing is one element, so its box says little on what is lost under the speaker. `drawing-paint.ts` gives a box per part (`itemsOf`, `boxOf`), which is only ever too large. A large drawing **has a ground** in the place when one filled part covers more than half of the place.
 
 - **With a ground**, the place must hold no words (a `text` part whose letters box lies in it by more than 2%) and no shape that is mostly hidden: a painted part of which more than half lies in the place, itself smaller than the place, at least 24 px both ways as seen.
-- **Without one**, the drawing is content as soon as a word lies there or any painted part reaches in by more than 24 px both ways. It is then named like any other element. A drawing that paints nothing there passes.
+- **Without one**, the drawing is content as soon as a word lies there or any painted part reaches in by more than 24 px both ways. It is then named like any other element. A drawing that paints nothing there passes. A part that runs through the place and at least 44 px past it on both sides does not count when it is filled or a line at most 100 px high: a strip of floor, bands of a wall, a ground line. A curve is higher than that.
+
+**A shape that another picture at rest shows free is no fault** (at least 90% of it in view, and not under a speaker): a camera that goes from station to station leaves the last one in the corner. This holds for a drawing with a ground, and for one without that runs out of the view. A drawing without a ground that is seen whole, such as a chart, is content whatever another picture shows of it. Words are always checked.
 
 Never counted: parts fainter than 0.3, parts whose place cannot be told (`boxOf` gives `EVERYWHERE`, as for a `transform`), and the outline of a rectangle around the whole place.
 
@@ -89,7 +95,7 @@ Counted on the stored 16:9 projects with the corner laid over them: 55 different
 | every large drawing is a ground (P5.1) | 25 | points of a chart, faces, tools, marks on a track; misses the lines of a chart and a helix without a filled ground |
 | **a ground needs a filled part (now)** | **39** | 14 more: nine are right (a data line, a helix, figures on a sheet, tracks), five doubtful (a portrait with its own backdrop in both corners, the end of the lines of a family tree in both, the edge of a sheet) |
 
-The floor of `speaker-over-camera` passes at every camera.
+The rules of round 2 (floors, shapes shown free) leave the 39 as they are. The floor of `speaker-over-camera` passes at every camera.
 
 40% for drawings, not half as for the others: the two floor plans among the hand-written stories fill 45 and 48% of the picture.
 
@@ -110,7 +116,7 @@ At most five elements, then ` and <n> more`; a share below 1% reads 1%.
 | When | Text |
 |---|---|
 | a covered element, or the panel it lies on, is in an area; or it is a slots leaf | `Give that corner an empty cell, ".", so that every area, a footer too, ends beside it or above it, such as <grid>.` |
-| the picture has areas, and a small element is in none (a corner pin, a box by hand) | `"<id>", …: no pin to a corner and no box by hand, but a place in an area that ends beside or above the speaker<, such as …>.` For one or two things in a picture with a header, 16:9: `the header row: "header": { "arrange": "row", "ids": ["title", "<id>"] }`; 9:16, where the row leaves the title too small: a cell beside the speaker, with its grid |
+| the picture has areas, and a small element is in none (a corner pin, a box by hand) | `"<id>", …: no pin to a corner and no box by hand, but a place in an area that ends beside or above the speaker<, such as …>.` For one thing in a picture with a header, 16:9: `the header row: "header": { "arrange": "row", "ids": ["title", "<id>"] }`; 9:16, where the row leaves the title too small: a cell beside the speaker, with its grid |
 | the same for a large one | `"<id>": write a box <beside> or above y <top> (world units).` |
 | the picture has no areas | `Write their boxes <beside> or above y <top> (world units), or aim the camera so that they stand there.` With a large drawing among them, the camera comes first |
 | a part of a panel that itself may stay | `"<id>" lies on "<panel>": move it inside "<panel>" to a box <beside> or above y <top> (in the units of "<panel>"), or move "<panel>".` Only edges with room for the part are named; without any, only the panel is to move. The units come from the assembly (`ExpandedScene.units`), through the thirds of a stretched panel (`unitEdge`) |
@@ -128,10 +134,10 @@ At most five elements, then ` and <n> more`; a share below 1% reads 1%.
 **Drawing with a ground:**
 
 ```
-Picture "<title or id>": the speaker in the bottom <side> corner covers the words "<a>", "<b>" and <n> shapes of the drawing "<id>": in its units the place is x <x0> to <x1> and y <y0> to <y1>. Aim the camera so that they stand beside or above the speaker<end>
+Picture "<title or id>": the speaker in the bottom <side> corner covers the words "<a>", "<b>" and <n> shapes of the drawing "<id>": in its units the place is x <x0> to <x1> and y <y0> to <y1>. Aim the camera so that they stand beside or above the speaker, or out of the view, and keep what this picture is about in view.<end>
 ```
 
-`<end>` is `, or draw only its ground there (floor, wall, sky).` when every picture that shows the drawing has the same camera and the same box for it. Else `. Keep them in the drawing: other pictures show it from elsewhere.`, as the model would take the subject of another picture away. In an area the empty cell takes the place of the camera; beside areas, its box.
+`<end>` is ` Or draw only its ground there (floor, wall, sky).` when every picture that shows the drawing has the same camera and the same box for it. Else ` Keep them in the drawing: other pictures show it from elsewhere.`, as the model would take the subject of another picture away. In an area the empty cell takes the place of the camera; beside areas, its box.
 
 Either half alone when only it applies (`1 shape` for one); at most three words, then ` and <n> more`.
 
@@ -142,7 +148,7 @@ In `allFreeFaults` the lines stand right after `pictureFaults`, so the cap of 30
 In `spaceFaults` (`free/design-faults.ts`), with the boxes of `keepClearIn`. Without them the arithmetic stays as it is.
 
 - **Coverage:** the place counts on neither side: (the area of the content's bounds less the place) / (the picture less the place). Counted as covered, the place alone would be 14% of a 16:9 picture and 15% of a 9:16 one, above the least coverage of 12%, so the fault could never fire.
-- **Empty bottom:** where the widest room beside the place is under 60% of the picture's width (9:16), the picture ends at the top of the place: the band from the content's bottom to there is measured, with the usual limit of 24% of the height. In 16:9, 1,200 of 1,760 px are left beside the speaker, so the limit is that of any picture. Texts: `<name>: <n>% of <place> above the speaker is empty. …` and `<name>: the bottom <n>% of <place> is empty beside the speaker. Move things down or make them larger.`, each with the sentence for tall pictures of P4 where it applies.
+- **Empty bottom:** where the widest room beside the place is under 60% of the picture's width (9:16), the picture ends at the top of the place: the band from the content's bottom to there is measured, with the usual limit of 24% of the height. In 16:9, 1,200 of 1,760 px are left beside the speaker, so the limit is that of any picture. Texts: `<name>: <n>% of <place> above the speaker is empty. …` and `<name>: the bottom <n>% of <place> is empty beside the speaker. Move things down or make them larger.`, each with the sentence for tall pictures of P4 where it applies. For three or more items of a `flow` or `timeline` across that fill 80% of the room beside the speaker, moving them down does not help: ` Its diagram fills the width already: make its cards taller, 340 × 570 for three or 280 × 540 for four.`
 - **Empty top:** unchanged, compared with the content's own bottom. With the place counted there, a thing in the middle of the picture would get a new, false fault.
 
 ### D5. Grids with an empty cell, not areas that know the corner
@@ -207,7 +213,7 @@ The speaker stands over a bottom corner of your picture. The picture also shows 
 - **Fill the rest.** What stands beside the speaker reaches down as far as they do. The cell above or beside them holds one small thing: a drawing, an icon, or a figure of at most seven characters like `4 weeks`. For a longer one write the number alone, with the word in its label.
 - **No footer under them:** end it beside the speaker or leave it out. **No pins to a corner** either: the title stands at the top, the speaker and your things at the bottom. Give a logo a place in an area.
 - **The corner stays where it is while the camera moves.** An empty cell goes with the camera. In a free picture, aim the camera so that the thing you go to stands beside or above the speaker, not in the middle.
-- **A drawing that fills the picture** has only its ground in that corner, one filled floor or wall: no labels there, no furniture, no people.
+- **A drawing that fills the picture** has only its ground in that corner, one filled floor or wall: no labels there, no furniture, no people. In a tour with the camera, a thing that another picture shows free may lie there.
 - **In a move, things may pass under the speaker.** Only a picture at rest is checked.
 ````
 
@@ -235,7 +241,7 @@ The room beside the speaker is about 1200 × 770 under a title: three panels sid
 **`over-9x16.md`**
 
 ````markdown
-The room above the speaker is about 920 × 930 under a title, as wide as it is high: two to four flat panels (700 × 230) one under another, two tall things side by side, or one large drawing. Beside the speaker is a cell 440 wide and 640 high for one thing: a short figure, a drawing, an icon, a logo. With nothing for it, leave the whole row empty: write `". ."` for `"total ."` and leave out `total`. Here the speaker is in the bottom right corner; for the left one write `". total"`:
+The room above the speaker is about 920 × 930 under a title, as wide as it is high: two to four flat panels (700 × 230) one under another, two tall things side by side, or one large drawing. Beside the speaker is a cell 440 wide and 640 high for one thing: a short figure, a drawing, an icon, or a logo (`{ "arrange": "center", "ids": ["logo"], "size": 0.4 }`). With nothing for it, leave the whole row empty: write `". ."` for `"total ."` and leave out `total`. Here the speaker is in the bottom right corner; for the left one write `". total"`:
 
 ```json
 { "templates": { "stop": { "tone": "{{tone}}", "content": { "kind": "panel", "type": "card", "width": 700, "height": 230, "paper": "dark", "children": [
@@ -323,6 +329,8 @@ Commits: `feat(story): … (RS P5.n)`. In order. Every step ends with a green `p
 9. **The empty bottom** (D4, after the review): 9:16 is measured to the top of the place, 16:9 like any picture. Before, the fault could never fire in 9:16, and one pixel below the top of the place was enough in 16:9.
 10. **A pin to a top corner is no way out** (D3, D8, after the review): it covers the title. The logo goes into the header row, in 9:16 into the cell beside the speaker, as half of a narrow row leaves the title 50 high.
 11. **The four slim panels of `over-16x9.md` are 280 × 540, not 280 × 420:** with the stricter empty bottom, a `flow` or `timeline` of the low ones is at fault.
+12. **A shape that another picture shows free may lie under the speaker** (D2, second review): otherwise every camera tour is at fault for the station it comes from.
+13. **Floors, bands and ground lines pass without a full wall** (D2, second review).
 
 ## Review
 
@@ -346,3 +354,14 @@ By `phase-reviewer` (opus). P5.3 is still to be looked at.
 | N7 | The status and this section | Fixed |
 
 Added at the same time: the small cell holds a figure of at most seven characters (`over.md`). `4 weeks` and `19 days` pass in both shapes, `1200 orders` in none, `12 weeks` not in 9:16.
+
+**Round 2 (2026-12-23), of `213a9df3`: the fixes hold; 2 blocking false alarms, 4 smaller points.** Fixed in one commit, `fix(story): … (RS P5.fix3)`.
+
+| # | Finding | Result |
+|---|---|---|
+| B1 | Blocking. A drawing with a strip of floor or a ground line and no full wall counted as covered | Fixed: what runs through the place and past it on both sides does not count, when it is filled or a flat line. The line chart and the large panel are still found |
+| B2 | Blocking. A normal camera tour was at fault for the neighbour station, and the text pushed the subject out of the view | Fixed: a shape that another picture shows free passes; the text says to keep what the picture is about in view. Tested 500, 800 and 1150 apart in both corners |
+| N1 | Empty bottom of a `flow` or `timeline` that already fills its width: "move things down" does not help | Fixed: the fault names taller cards, only with a speaker over the picture. The sizes also fit a whole 16:9 picture |
+| N2 | The header row was offered for two things | Fixed: for one only |
+| N3 | A floor of several tiles is no ground | Left: with the tiles added up, each tile would be a hidden shape on that ground and still a fault |
+| N4 | Parts under a `transform` are not checked | Left, see D2 |

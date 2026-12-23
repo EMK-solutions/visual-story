@@ -53,6 +53,9 @@ export function cornerGrid(corner: Corner, frame: Frame): string {
 export const cellAdvice = ({ corner, project }: Place): string =>
   ` Give that corner an empty cell, ".", so that every area, a footer too, ends beside it or above it, such as ${cornerGrid(corner, project.frame)}.`;
 
+/** What to do with a scene a camera looks around in. */
+export const CAMERA_ADVICE = 'Aim the camera so that they stand beside or above the speaker, or out of the view, and keep what this picture is about in view';
+
 const besideWords = (corner: Corner, at: number): string => `${corner === 'bottom-left' ? 'right' : 'left'} of x ${at}`;
 
 /** The edges to stay beyond, in pixels as seen. */
@@ -100,15 +103,15 @@ function partAdvice(place: Place, covered: Covered, panels: PanelUnits): string 
 }
 
 /**
- * Where one or two loose things may stand in a picture with a header: beside the title, or in a tall picture, where that
+ * Where one loose thing may stand in a picture with a header: beside the title, or in a tall picture, where that
  * leaves the title half of a narrow row, in a cell beside the speaker.
  */
 function roomFor({ snapshot, project, corner }: Place, ids: readonly string[]): string {
   const header = (snapshot.areas ?? []).find(({ role, level }) => role === 'header' && level === 1);
-  if (header === undefined || ids.length > 2) return '';
+  if (header === undefined || ids.length !== 1) return '';
   if (isLandscape(project.frame)) return `, such as the header row: "${header.name}": { "arrange": "row", "ids": [${quoted([...(header.ids ?? []), ...ids]).join(', ')}] }`;
   const last = corner === 'bottom-left' ? '. extra' : 'extra .';
-  return `, such as a cell beside the speaker: "template": ["header header", "main main", "${last}"], "columns": ["1fr", "1fr"], "rows": ["auto", "1fr", "38%"], with "extra": { "ids": [${quoted(ids).join(', ')}] }`;
+  return `, such as a cell beside the speaker: "template": ["header header", "main main", "${last}"], "columns": ["1fr", "1fr"], "rows": ["auto", "1fr", "38%"], with "extra": { "arrange": "center", "ids": [${quoted(ids).join(', ')}], "size": 0.4 }`;
 }
 
 /** How to leave the place free: an empty cell for what stands in an area, another place in its panel for a part, an area or a box for the rest. */
@@ -123,7 +126,7 @@ export function advice(place: Place, covered: readonly Covered[], panels: PanelU
     const boxes = `their boxes ${worldEdges(place)} (world units)`;
     // A drawing is a scene to look around in: moving its box moves all of it.
     const isScene = loose.some(({ element, isLarge }) => isLarge && element.content.kind === 'drawing');
-    return [isScene ? ` Aim the camera so that they stand beside or above the speaker, or write ${boxes}.` : ` Write ${boxes}, or aim the camera so that they stand there.`, ...partLines].join('');
+    return [isScene ? ` ${CAMERA_ADVICE}. Or write ${boxes}.` : ` Write ${boxes}, or aim the camera so that they stand there.`, ...partLines].join('');
   }
   const idsOf = (list: readonly Covered[]): string[] => list.map(({ element }) => element.id);
   const [large, small] = [idsOf(loose.filter(({ isLarge }) => isLarge)), idsOf(loose.filter(({ isLarge }) => !isLarge))];

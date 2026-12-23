@@ -103,6 +103,14 @@ describe('the texts of the faults', () => {
     ]);
   });
 
+  it('offer the header row for one thing only', () => {
+    const areas = [{ name: 'header', role: 'header' as const, level: 1 as const, box: box(80, 80, 1760, 110), ids: ['t'] }];
+    const states = { t: box(80, 80, 600, 110), a: box(100, 600, 150, 150), b: box(300, 600, 150, 150) };
+    const line = (ids: string[]): string | undefined => keepClearFaults(story([text('t'), ...ids.map((id) => icon(id))], [{ staging: LEFT, areas, states }]))[0];
+    expect(line(['a'])).toContain('such as the header row');
+    expect(line(['a', 'b'])).toMatch(/"a", "b": no pin to a corner and no box by hand, but a place in an area that ends beside or above the speaker\.$/);
+  });
+
   it('give both sentences where an area and a box by hand reach under the speaker', () => {
     const areas = [{ name: 'main', role: 'main' as const, level: 1 as const, box: box(0, 230, 100, 100), ids: ['c'] }];
     const states = { c: box(0, 600, 500, 300), b: box(100, 910, 100, 100) };
@@ -120,7 +128,7 @@ describe('the texts of the faults', () => {
   const word = (words: string, x: number, y: number): DrawingNode => ({ tag: 'text', attrs: { x, y, fontSize: 40 }, text: words });
   const square = (x: number, y: number, size: number, attrs = {}): DrawingNode => ({ tag: 'rect', attrs: { x, y, width: size, height: size, ...attrs } });
   const FLOOR = square(0, 0, 960);
-  const END = 'in its units the place is x 24 to 293 and y 247 to 516. Aim the camera so that they stand beside or above the speaker, or draw only its ground there (floor, wall, sky).';
+  const END = 'in its units the place is x 24 to 293 and y 247 to 516. Aim the camera so that they stand beside or above the speaker, or out of the view, and keep what this picture is about in view. Or draw only its ground there (floor, wall, sky).';
   it.each<[string, DrawingNode[], string]>([
     ['one shape', [square(60, 300, 60)], '1 shape'],
     ['words and shapes', [word('Desk', 60, 300), square(60, 340, 40), square(160, 340, 40), word('Door', 60, 460)], 'the words "Desk", "Door" and 2 shapes'],
@@ -384,7 +392,7 @@ describe('a drawing that fills the picture', () => {
 
   it('has no ground there without a filled part over most of the place: then all it paints there counts', () => {
     const whole = (...parts: DrawingNode[]): string[] => faultsOf([drawing('room', 1920, 1080, parts)], { room: box(0, 0, 1920, 1080) });
-    const covered = /covers "room" \(14% of it\)\. .+ Aim the camera so that they stand beside or above the speaker, or write their boxes/;
+    const covered = /covers "room" \(14% of it\)\. .+ Aim the camera so that they stand beside or above the speaker, or out of the view, and keep what this picture is about in view\. Or write their boxes/;
     const line: DrawingNode = { tag: 'polyline', attrs: { points: '100,900 600,700 1800,300', stroke: '#38bdf8', strokeWidth: 8, fill: 'none' } };
     expect(whole(line)[0]).toMatch(covered);
     // 25 and 20 px in from the right edge of the place, x 586 (a part's box is 2 px larger on every side).
@@ -396,6 +404,34 @@ describe('a drawing that fills the picture', () => {
     // A filled part over 45% of the place is no ground, one over 55% is.
     expect(whole(rect(0, 0, 290, 1080))[0]).toMatch(covered);
     expect(whole(rect(0, 0, 344, 1080))).toEqual([]);
+  });
+
+  describe('with a floor or a ground line and no wall', () => {
+    const subject = rect(760, 300, 460, 500);
+    const whole = (parts: DrawingNode[], staging: Staging = LEFT): string[] => faultsOf([drawing('room', 1920, 1080, parts)], { room: box(0, 0, 1920, 1080) }, staging);
+
+    it.each([770, 850, 900, 1000])('passes with a floor from y %i', (y) => {
+      expect(whole([rect(0, y, 1920, 1080 - y), subject])).toEqual([]);
+      expect(whole([rect(0, y, 1920, 1080 - y), subject], RIGHT)).toEqual([]);
+    });
+
+    it.each([6, 20, 40])('passes with a ground line of %i', (strokeWidth) => {
+      const line = (attrs: DrawingNode['attrs']): DrawingNode => ({ tag: 'line', attrs: { stroke: '#94a3b8', strokeWidth, ...attrs } });
+      expect(whole([line({ x1: 0, y1: 880, x2: 1920, y2: 880 }), subject])).toEqual([]);
+      // One that ends under the speaker, or is as high as a curve, is content.
+      if (strokeWidth === 20) expect(whole([line({ x1: 300, y1: 880, x2: 1920, y2: 880 }), subject])).toHaveLength(1);
+      if (strokeWidth === 20) expect(whole([line({ x1: 0, y1: 880, x2: 1920, y2: 780 }), subject])).toHaveLength(1);
+    });
+
+    it('passes with bands of a wall and a floor that meet in the place, in both shapes', () => {
+      expect(whole([rect(0, 0, 1920, 740), rect(0, 740, 1920, 40), rect(0, 780, 1920, 300), subject])).toEqual([]);
+      const tall = drawing('room', 1080, 1920, [rect(0, 0, 1080, 1500), rect(0, 1500, 1080, 60), rect(0, 1560, 1080, 360), rect(300, 400, 460, 500)]);
+      for (const staging of [LEFT, RIGHT]) expect(keepClearFaults(story([tall], [{ staging, states: { room: box(0, 0, 1080, 1920) } }], VERTICAL_FRAME))).toEqual([]);
+    });
+
+    it('still finds a thing that stands on the floor there', () => {
+      expect(whole([rect(0, 900, 1920, 180), subject, rect(200, 700, 200, 200)])[0]).toContain('covers "room" (14% of it)');
+    });
   });
 
   it('is content in an area that reaches under the speaker, however large', () => {
@@ -410,11 +446,35 @@ describe('a drawing that fills the picture', () => {
     const house = (x: number): DrawingNode => rect(x, 640, 300, 300);
     const land = drawing('land', 4000, 1080, [rect(0, 0, 4000, 1080), house(1200), house(2100)]);
     const picture = (x: number): Partial<Snapshot> => ({ staging: LEFT, camera: { x, y: 0, width: 1920, height: 1080 }, states: { land: box(0, 0, 4000, 1080) } });
-    const [line, ...more] = keepClearFaults(story([land], [picture(0), picture(1000)]));
+    // The house at x 1200 is free in the first picture: nothing is lost under the speaker of the second.
+    expect(keepClearFaults(story([land], [picture(0), picture(1000)]))).toEqual([]);
+    // No picture shows it free: under the speaker, then out of the view.
+    const [line, ...more] = keepClearFaults(story([land], [picture(1000), picture(1500)]));
     expect(more).toEqual([]);
-    expect(line).toBe('Picture "P2": the speaker in the bottom left corner covers 1 shape of the drawing "land": in its units the place is x 1048 to 1586 and y 494 to 1032. Aim the camera so that they stand beside or above the speaker. Keep them in the drawing: other pictures show it from elsewhere.');
-    // Followed: the camera is aimed so that the house at x 1200 stands beside the speaker.
-    expect(keepClearFaults(story([land], [picture(0), picture(580)]))).toEqual([]);
+    expect(line).toBe('Picture "P1": the speaker in the bottom left corner covers 1 shape of the drawing "land": in its units the place is x 1048 to 1586 and y 494 to 1032. Aim the camera so that they stand beside or above the speaker, or out of the view, and keep what this picture is about in view. Keep them in the drawing: other pictures show it from elsewhere.');
+    // Followed: the camera is aimed so that the house stands beside the speaker.
+    expect(keepClearFaults(story([land], [picture(580), picture(1500)]))).toEqual([]);
+  });
+
+  it.each<{ spacing: number; staging: Staging & { kind: 'over' } }>([500, 800, 1150].flatMap((spacing) => [LEFT, RIGHT].map((staging) => ({ spacing, staging }))))('may leave its neighbours under the speaker when a camera goes from station to station, $spacing apart, $staging.corner', ({ spacing, staging }) => {
+    const middle = staging === LEFT ? 1265 : 655;
+    const stations = [0, 1, 2, 3].map((index) => 2000 + index * spacing);
+    const parts = (ground: DrawingNode): DrawingNode[] => [ground, ...stations.map((x) => rect(x - 150, 560, 300, 300))];
+    const tour = stations.map((x): Partial<Snapshot> => ({ staging, camera: { x: x - middle, y: 0, width: 1920, height: 1080 }, states: { land: box(0, 0, 8000, 1080) } }));
+    for (const ground of [rect(0, 0, 8000, 1080), rect(0, 900, 8000, 180)]) expect(keepClearFaults(story([drawing('land', 8000, 1080, parts(ground))], tour))).toEqual([]);
+    // Without the first picture its station is shown nowhere free, and it lies under the speaker of the second, 800 or 1150 on.
+    const isLost = spacing > 500 && staging === LEFT;
+    expect(keepClearFaults(story([drawing('land', 8000, 1080, parts(rect(0, 0, 8000, 1080)))], tour.slice(1)))).toHaveLength(isLost ? 1 : 0);
+  });
+
+  it('checks words in a drawing whatever other pictures show, and a chart seen whole', () => {
+    const shown = { states: { room: box(0, 0, 1920, 1080) } };
+    const words = drawing('room', 1920, 1080, [rect(0, 0, 1920, 1080), { tag: 'text', attrs: { x: 100, y: 700, fontSize: 40 }, text: 'Door' }]);
+    expect(keepClearFaults(story([words], [shown, { ...shown, staging: LEFT }]))).toHaveLength(1);
+    const chart = drawing('room', 1920, 1080, [{ tag: 'polyline', attrs: { points: '100,900 600,700 1800,300', stroke: '#38bdf8', strokeWidth: 8, fill: 'none' } }]);
+    expect(keepClearFaults(story([chart], [shown, { ...shown, staging: LEFT }]))).toHaveLength(1);
+    const desk = drawing('room', 1920, 1080, [rect(0, 0, 1920, 1080), rect(100, 600, 200, 200)]);
+    expect(keepClearFaults(story([desk], [shown, { ...shown, staging: LEFT }]))).toEqual([]);
   });
 
   it('has one line for the pictures that hide the same', () => {
@@ -424,7 +484,7 @@ describe('a drawing that fills the picture', () => {
     const lines = keepClearFaults(project);
     expect(lines).toHaveLength(2);
     expect(lines[0]).toMatch(/^Pictures "P1", "P2", "P3" and 2 more: the speaker in the bottom left corner covers 1 shape of the drawing "room"/);
-    expect(lines[0]).toContain('or draw only its ground there');
+    expect(lines[0]).toContain('Or draw only its ground there');
     expect(lines[1]).toMatch(/^Picture "P2": .+ covers "a"/);
   });
 

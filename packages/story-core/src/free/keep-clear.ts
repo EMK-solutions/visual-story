@@ -10,7 +10,7 @@ import { BOX_LINE_HEIGHT, STATEMENT_FONT, TEXT_STYLES, textFont, textKindOf } fr
 import type { Element, Project, SlotContent, Snapshot, ViewBox } from '../types';
 import { textAlignOf } from '../verbs/element-parts';
 import { seenElements } from './design-faults';
-import { MAX_IDS, NO_PANEL_UNITS, advice, cellAdvice, listed, quoted, type Covered, type PanelUnits, type Place } from './keep-clear-advice';
+import { CAMERA_ADVICE, MAX_IDS, NO_PANEL_UNITS, advice, cellAdvice, listed, quoted, type Covered, type PanelUnits, type Place } from './keep-clear-advice';
 import { KEEP_CLEAR_LIMITS, areaOf, drawnIn, drawnUnder, inDrawing, isDeep, shareIn, sharedBox, type DrawnUnder, type PlainBox } from './keep-clear-parts';
 
 export { cornerGrid, type PanelUnits } from './keep-clear-advice';
@@ -29,6 +29,8 @@ const MAX_PICTURES = 3;
 const EDGE = 1;
 /** A thing more than this share outside the view is a neighbour a zoom left behind, as in `pictureFaults`. */
 const MAX_OUTSIDE = 0.5;
+/** Share of a shape that must be in view where another picture shows it free. */
+const SHOWN = 0.9;
 /** Font of the label of a shape: a share of its height, at most this size (world units; `Stage.tsx`). */
 const SHAPE_LABEL = { share: 0.36, most: 56 } as const;
 
@@ -104,10 +106,25 @@ interface GroundHit {
   isInArea: boolean;
 }
 
-const pictureOf = ({ project, snapshot }: Place): PlainBox => {
+const pictureOf = ({ project, snapshot }: Pick<Place, 'project' | 'snapshot'>): PlainBox => {
   const { width, height } = viewOf(project, snapshot).viewport;
   return { x: 0, y: 0, width, height };
 };
+
+/**
+ * Whether another picture at rest shows a shape of a drawing free: in view and not under a speaker. A camera that goes from
+ * station to station leaves the last one in the corner, and nothing is lost by it. `shape`: in the drawing's units.
+ */
+function isShownFree({ project, snapshot }: Place, id: string, shape: PlainBox): boolean {
+  return restingPictures(project).some((other) => {
+    if (other.id === snapshot.id || isSpeakerOnly(other)) return false;
+    const item = seenElements(project, other).find(({ element }) => element.id === id);
+    if (item === undefined || item.element.content.kind !== 'drawing') return false;
+    const { box: drawn, scale } = drawnIn(item.element.content, item.box);
+    const seen = { x: drawn.x + shape.x * scale, y: drawn.y + shape.y * scale, width: shape.width * scale, height: shape.height * scale };
+    return shareIn(seen, pictureOf({ project, snapshot: other })) >= SHOWN && keepClearIn(project, other).every((kept) => !isCovered(seen, kept));
+  });
+}
 
 /** What a picture hides in the place: whole elements, and parts of drawings whose ground runs on there. */
 function hitsIn(place: Place, measuring: Measuring): { hits: Hit[]; grounds: GroundHit[]; seen: Seen[] } {
@@ -128,8 +145,11 @@ function hitsIn(place: Place, measuring: Measuring): { hits: Hit[]; grounds: Gro
     const drawn = { element, box };
     if (element.content.kind === 'drawing' && isLargeDrawing(drawn, picture)) {
       const { units, scale: perUnit } = inDrawing(element.content, item.box, kept);
-      const under = drawnUnder(element.content, units, perUnit);
-      if (under.words.length === 0 && under.shapes === 0) continue;
+      const all = drawnUnder(element.content, units, perUnit);
+      // A drawing seen whole and without a ground, such as a chart, is content here whatever another picture shows of it.
+      const isScene = all.hasGround || shareIn(box, picture) < SHOWN;
+      const under = { ...all, shapes: isScene ? all.shapes.filter((shape) => !isShownFree(place, element.id, shape)) : all.shapes };
+      if (under.words.length === 0 && under.shapes.length === 0) continue;
       if (under.hasGround) grounds.push({ id: element.id, content: element.content, units, under, isInArea });
       else hits.push({ item, box, isInArea, isLabel: false, isLarge: true });
       continue;
@@ -181,11 +201,11 @@ function viewsOf(project: Project, id: string): Set<string> {
 function groundLine(place: Place, { id, units, under: { words, shapes }, isInArea }: GroundHit): string {
   const hidden = [
     ...(words.length > 0 ? [`the words ${listed(quoted(words), MAX_WORDS)}`] : []),
-    ...(shapes > 0 ? [`${shapes} shape${shapes === 1 ? '' : 's'}`] : []),
+    ...(shapes.length > 0 ? [`${shapes.length} shape${shapes.length === 1 ? '' : 's'}`] : []),
   ];
   const hasAreas = (place.snapshot.areas ?? []).length > 0;
-  const move = isInArea ? cellAdvice(place).slice(1, -1) : `${hasAreas ? 'Write its box' : 'Aim the camera'} so that they stand beside or above the speaker`;
-  const end = viewsOf(place.project, id).size <= 1 ? ', or draw only its ground there (floor, wall, sky).' : '. Keep them in the drawing: other pictures show it from elsewhere.';
+  const move = isInArea ? cellAdvice(place).slice(1) : hasAreas ? 'Write its box so that they stand beside or above the speaker.' : `${CAMERA_ADVICE}.`;
+  const end = viewsOf(place.project, id).size <= 1 ? ' Or draw only its ground there (floor, wall, sky).' : ' Keep them in the drawing: other pictures show it from elsewhere.';
   return `${coversWords(place)} ${hidden.join(' and ')} of the drawing "${id}": in its units the place is ${placeWords(units)}. ${move}${end}`;
 }
 

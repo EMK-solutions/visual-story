@@ -20,6 +20,10 @@ export const KEEP_CLEAR_LIMITS = {
   /** Thinner or fainter shapes are lines, shadows and texture. */
   thinnest: 24,
   faintest: 0.3,
+  /** A part that runs through the place and this far past it on both sides is a floor or a wall, when it is filled … */
+  past: 44,
+  /** … or a line at most this high. */
+  flat: 100,
   /** Room the advice leaves beside the place. */
   gap: 24,
 } as const;
@@ -83,17 +87,30 @@ function paintedParts({ parts }: DrawingContent): Painted[] {
   });
 }
 
+/** Whether a part covers what lies behind it: a line has no inside to fill. */
+const isFilled = ({ item }: Painted): boolean => item.fill !== 'none' && item.node.tag !== 'line';
+
 /** The outline of a rectangle around the whole place paints nothing in it. */
 const isFrameAround = ({ item, box }: Painted, place: PlainBox): boolean =>
   item.node.tag === 'rect' && item.fill === 'none' && box.x <= place.x && box.y <= place.y && box.x + box.width >= place.x + place.width && box.y + box.height >= place.y + place.height;
+
+/** A strip of floor, a band of the wall or a ground line: it runs through the place and past it on both sides. */
+function runsThrough(part: Painted, place: PlainBox, scale: number): boolean {
+  const { item, box } = part;
+  // `boxOf` leaves room for a mitred corner, twice the stroke on each side: a line is only as high as its way and its stroke.
+  const height = item.stroke === undefined ? box.height : box.height - 3 * item.strokeWidth;
+  const past = KEEP_CLEAR_LIMITS.past / scale;
+  const isThrough = box.x <= place.x - past && box.x + box.width >= place.x + place.width + past;
+  return isThrough && (isFilled(part) || height * scale <= KEEP_CLEAR_LIMITS.flat);
+}
 
 export interface DrawnUnder {
   /** A filled part covers most of the place: the drawing's ground runs on under the speaker. */
   hasGround: boolean;
   /** The words that lie in the place. */
   words: string[];
-  /** With a ground, the shapes mostly hidden in the place; without one, every painted part that reaches into it. */
-  shapes: number;
+  /** The boxes, in the drawing's units, of the shapes mostly hidden in the place with a ground; without one, of every painted part that reaches into it, floors and ground lines left out. */
+  shapes: PlainBox[];
 }
 
 /** What a drawing paints in the place. `place`: in the drawing's units; `scale`: pixels per unit. */
@@ -101,10 +118,10 @@ export function drawnUnder(content: DrawingContent, place: PlainBox, scale: numb
   const painted = paintedParts(content);
   const isWord = ({ item }: Painted): boolean => item.node.tag === 'text';
   const shapes = painted.filter((part) => !isWord(part));
-  const hasGround = shapes.some(({ item, box }) => item.fill !== 'none' && shareIn(place, box) > KEEP_CLEAR_LIMITS.groundPart);
+  const hasGround = shapes.some((part) => isFilled(part) && shareIn(place, part.box) > KEEP_CLEAR_LIMITS.groundPart);
   const isHidden = ({ box }: Painted): boolean =>
     Math.min(box.width, box.height) * scale >= KEEP_CLEAR_LIMITS.thinnest && areaOf(box) < areaOf(place) && shareIn(box, place) > KEEP_CLEAR_LIMITS.shape;
-  const reachesIn = (part: Painted): boolean => !isFrameAround(part, place) && isDeep(part.box, place, scale);
+  const reachesIn = (part: Painted): boolean => !isFrameAround(part, place) && !runsThrough(part, place, scale) && isDeep(part.box, place, scale);
   const words = painted.filter((part) => isWord(part) && shareIn(part.box, place) > KEEP_CLEAR_LIMITS.covered).map(({ item }) => (item.node.text ?? '').trim());
-  return { hasGround, words: [...new Set(words.filter((text) => text !== ''))], shapes: shapes.filter(hasGround ? isHidden : reachesIn).length };
+  return { hasGround, words: [...new Set(words.filter((text) => text !== ''))], shapes: shapes.filter(hasGround ? isHidden : reachesIn).map(({ box }) => box) };
 }

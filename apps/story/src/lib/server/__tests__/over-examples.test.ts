@@ -116,7 +116,7 @@ describe('the examples of a speaker over the picture', () => {
     const isWide = corner.shape === '16:9';
     const long = { ...title, content: { ...(title.content as Json), text: 'What winter orders tell us'.slice(0, 25) } };
     const written = /A logo stands beside a title of at most 25 letters: `(.+?)`\. The example/.exec(await textOf('over-16x9'))?.[1] ?? '';
-    const contents: Json = isWide ? (JSON.parse(`{${written}}`) as Json) : { total: { ids: ['logo'] } };
+    const contents: Json = isWide ? (JSON.parse(`{${written}}`) as Json) : { total: JSON.parse(/a logo \(`(.+?)`\)/.exec(await textOf('over-9x16'))?.[1] ?? '{}') };
     const snapshots = recordsOf(example.snapshots).map((snapshot) => ({ ...snapshot, contents: { ...(snapshot.contents as Json), ...contents } }));
     const elements = [isWide ? long : title, ...others.filter(({ id }) => isWide || id !== 'days'), logo];
     expect(storyOf({ ...example, elements, snapshots }, corner).faults).toEqual([]);
@@ -302,6 +302,25 @@ const PROMISES: Readonly<Record<StoryShape, Promised[]>> = {
 describe('what the texts promise', () => {
   it.each(CORNERS.flatMap((corner) => PROMISES[corner.shape].map((promise) => ({ ...promise, corner, name: corner.name }))))('$what fits in $name, with a figure in the other cell', ({ corner, ...promise }) => {
     expect(storyOf(cards(promise, corner), corner).faults).toEqual([]);
+  });
+
+  it('has taller cards in the advice for a flow or a timeline that leaves the bottom empty', () => {
+    const low: CardDesign = { ...SLIM, height: 420, icon: { ...SLIM.icon, y: 50 }, name: { ...SLIM.name, y: 260 } };
+    const wide = CORNERS.filter(({ shape }) => shape === '16:9');
+    const advice = 'make its cards taller, 340 × 570 for three or 280 × 540 for four.';
+    for (const corner of wide) {
+      for (const name of ['flow', 'timeline']) expect(storyOf(cards({ design: low, names: SHORT_NAMES.slice(0, 4), main: diagram(name) }, corner), corner).faults).toEqual([expect.stringContaining(advice)]);
+      expect(storyOf(cards({ design: UPRIGHT, names: SHORT_NAMES.slice(0, 4), main: diagram('flow') }, corner), corner).faults).not.toEqual([]);
+    }
+    // The same cards fill a whole picture too; its faults keep their words.
+    const whole = (design: CardDesign, count: number, name: string): string[] => {
+      const part = cards({ design, names: SHORT_NAMES.slice(0, count), main: diagram(name) }, wide[0] as Corner);
+      const [snapshot] = recordsOf(part.snapshots) as [Json];
+      const { lead: _lead, ...contents } = snapshot.contents as Json;
+      const picture = { ...snapshot, areas: { template: 'header-main' }, contents };
+      return assembleFreeStory({ ...answerOf({ ...part, elements: recordsOf(part.elements).filter(({ id }) => id !== 'days') }, [picture]), transitions: [] }, segmentsOf(1), 'whole', { requirePanelTypes: true, frame: frameOfShape('16:9') }).faults;
+    };
+    for (const name of ['flow', 'timeline']) expect([whole(UPRIGHT, 3, name), whole(SLIM, 4, name)]).toEqual([[], []]);
   });
 
   it('is the room beside, above and under the title that they give', () => {
