@@ -27,12 +27,12 @@ describe('Stage, a drawing whose box changes shape', () => {
   const BESIDE: Staging = { kind: 'beside', side: 'left' };
   const TRACK: DrawingContent = { kind: 'drawing', width: 1760, height: 100, parts: [{ tag: 'circle', attrs: { cx: 160, cy: 50, r: 20 } }] };
 
-  /** Two pictures: a track of steps in a box 952 wide, then in one 1760 wide, both about as high. */
-  function trackStory(staging?: Staging): Project {
+  /** Two pictures: a drawing, a track of steps, in a box 952 wide, then in one 1760 wide, both about as high. */
+  function trackStory(staging?: Staging, content: DrawingContent = TRACK): Project {
     const project = stagedStory([{ ...(staging ? { staging } : {}) }, {}]);
     const boxes = [{ x: 100, y: 760, width: 952, height: 108, opacity: 1 }, { x: 80, y: 720, width: 1760, height: 112, opacity: 1 }];
     const snapshots = project.story.snapshots.map((snapshot, index) => ({ ...snapshot, states: { ...snapshot.states, track: boxes[index] ?? { x: 0, y: 0, width: 1, height: 1, opacity: 0 } } }));
-    return { ...project, story: { ...project.story, elements: [...project.story.elements, { id: 'track', content: TRACK }], snapshots } };
+    return { ...project, story: { ...project.story, elements: [...project.story.elements, { id: 'track', content }], snapshots } };
   }
   const scaleAt = (project: Project, timeSeconds: number): number[] => {
     const style = styleOf(renderToStaticMarkup(createElement(Stage, { project, timeSeconds })), 'track');
@@ -45,6 +45,14 @@ describe('Stage, a drawing whose box changes shape', () => {
       const [across = 0, down = 1] = scaleAt(project, time);
       expect(across).toBeCloseTo(down, 5);
     }
+  });
+
+  it('shows words that start just outside it, only in a story with a speaker', () => {
+    const labelled: DrawingContent = { ...TRACK, parts: [...TRACK.parts, { tag: 'text', attrs: { x: 80, y: 60, fontSize: 41, textAnchor: 'end' }, text: '95%' }] };
+    const overflowOf = (project: Project): string | undefined => /overflow:(\w+)/.exec(styleOf(renderToStaticMarkup(createElement(Stage, { project, timeSeconds: 0 })), 'track'))?.[1];
+    expect(overflowOf(trackStory(BESIDE, labelled))).toBe('visible');
+    expect(overflowOf(trackStory(BESIDE))).toBe('hidden');
+    expect(overflowOf(trackStory(undefined, labelled))).toBe('hidden');
   });
 
   it('is drawn as before in a wide story without a speaker', () => {

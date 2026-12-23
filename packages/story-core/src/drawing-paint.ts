@@ -1,4 +1,4 @@
-import type { DrawingNode } from './drawing';
+import type { DrawingContent, DrawingNode } from './drawing';
 import { DEFAULT_FONT_ID } from './fonts';
 import { estimateMeasurer, measureStyle } from './measure';
 
@@ -235,3 +235,23 @@ export function boxOf(item: Item): Box {
   }
 }
 
+/** How far words may reach out of their drawing, and any other part, as shares of the drawing's sides. */
+const WORDS_OUT = 0.1;
+const OTHERS_OUT = 0.02;
+const reachingOut = new WeakMap<DrawingContent, boolean>();
+
+/**
+ * Whether only words reach out of a drawing, and only a little: a label set too close to its edge. The stage then shows
+ * them whole. With another part outside, or one whose place cannot be told, the edge cuts as it always did.
+ */
+export function wordsReachOut(content: DrawingContent): boolean {
+  const known = reachingOut.get(content);
+  if (known !== undefined) return known;
+  const isWithin = ({ x0, y0, x1, y1 }: Box, share: number): boolean => Math.max(-x0, x1 - content.width) <= share * content.width && Math.max(-y0, y1 - content.height) <= share * content.height;
+  const items = itemsOf(content.parts);
+  const words = items.filter(({ node, isMoved }) => node.tag === 'text' && !isMoved).map(lettersBox);
+  const others = items.filter(({ node, isMoved }) => node.tag !== 'text' || isMoved).map(boxOf);
+  const result = words.some((box) => !isWithin(box, 0)) && words.every((box) => isWithin(box, WORDS_OUT)) && others.every((box) => isWithin(box, OTHERS_OUT));
+  reachingOut.set(content, result);
+  return result;
+}

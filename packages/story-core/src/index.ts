@@ -343,6 +343,7 @@ export { splitSegments, segmentTimes } from './voice/narration';
 export type { ScriptSegment, TimedSegment } from './voice/narration';
 export { isSceneLine, maskSceneLines, sceneBlocks, scenePlan, sceneRequest, spokenScript } from './voice/scene-notes';
 export type { SceneBlock, SceneNote, ScenePlan } from './voice/scene-notes';
+export { wordsReachOut } from './drawing-paint';
 export { DRAWING_CONTRAST, drawingContrast } from './drawing-contrast';
 export type { DrawingContrast, DrawingContrastLine } from './drawing-contrast';
 export { DRAWING_LIMITS, DRAWING_TAGS, drawingContentSchema, drawingIssues, drawingReveal, gradientLink, scopedGradientId, toneOfColour } from './drawing';

@@ -43,6 +43,7 @@ import {
   type StoryMenu,
   type TextAlign,
   type TransitionEase,
+  wordsReachOut,
 } from '@visual-flow/story-core';
 import { DrawingFace } from './DrawingFace';
 import { CustomIconsProvider } from './IconGlyph';
@@ -177,7 +178,7 @@ function StageView({
   };
 
   const layers = outputLayers(project);
-  // Only these stories: a 16:9 story without a speaker keeps the whole pixels it was always drawn with, and drawings that stretch with their box.
+  // Only these stories: a 16:9 story without a speaker keeps the whole pixels it was always drawn with, and drawings that stretch with their box and end at its edge.
   const isFilled = layers.includes('speaker') || !isWidescreen(project.frame);
 
   useEffect(() => {
@@ -323,7 +324,7 @@ function StageView({
                 ...((bare && kind !== 'group' && kind !== 'plate') || lane || chip ? {} : paperLookAt(project, element, box, index, kindPaper)),
                 ...(isTiltedMap || isLeavingTilted ? overFrame(shown, frame.camera) : {}),
                 ...(kind === 'map' || hasLeft || isOnTiltedMap ? {} : halfMask(box, frame.camera, half)),
-                overflow: under?.label || kind === 'map-region' || isMapLabel ? 'visible' : 'hidden',
+                overflow: under?.label || (isFilled && element.content.kind === 'drawing' && wordsReachOut(element.content)) || kind === 'map-region' || isMapLabel ? 'visible' : 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems:
