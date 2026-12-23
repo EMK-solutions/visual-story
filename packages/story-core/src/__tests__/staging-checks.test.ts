@@ -87,6 +87,52 @@ describe('the design checks measure a picture in its viewport', () => {
   });
 });
 
+describe('the advice of the design faults in a narrow or tall picture', () => {
+  const panel = [card('c'), { ...icon('mark'), parentId: 'c' } as Element, text('name', 'Plan', { parentId: 'c' })];
+  /** A panel over most of the picture, with an icon of 80 and a label 50 high on it. */
+  const low = (width: number, height: number, scale = 1) => {
+    const [w, h] = [width - 160, height - 160];
+    return { c: box(80 * scale, 80 * scale, w * scale, h * scale), mark: box(0.1, 0.1, 80 / w, 80 / h), name: box(0.1, 0.5, 600 / w, 50 / h) };
+  };
+  const LABELS = "Picture \"P1\": labels in panels too small to read: \"name\" (50). A text in a panel must be at least 56 high as seen. A panel's \"width\" and \"height\" are its units, not its size on screen: give it a larger cell (a larger area, fewer panels beside it, a closer camera), or give the text a taller box in the panel's units.";
+  const ICONS = "Picture \"P1\": panels or cards too small for their icons: \"c\" (80) (the icon's size as seen). Their icon grows with them: give each a larger cell (a larger area, fewer panels beside it, a closer camera), or the icon a larger box in the panel's units, so it is at least 96 across.";
+  const DOWN = ' In a tall picture, stand things one under another and give each a row of its own; a flow or a timeline goes down with "direction": "down".';
+
+  it.each<[string, Staging | undefined, Frame, number, number]>([
+    ['beside 60%', BESIDE, DEMO_FRAME, 1152, 1080],
+    ['beside 70%', BESIDE_70, DEMO_FRAME, 1344, 1080],
+    ['stacked 50%', STACKED, VERTICAL_FRAME, 1080, 960],
+    ['stacked 60%', STACKED_60, VERTICAL_FRAME, 1080, 1152],
+    ['a whole 9:16 picture', undefined, VERTICAL_FRAME, 1080, 1920],
+  ])('says how wide the picture is when a panel is too small in %s', (_name, staging, frame, width, height) => {
+    const narrow = ` This picture is only ${width} wide: stand fewer panels side by side, or one under another.`;
+    expect(designFaults(story(panel, [{ ...(staging ? { staging } : {}), states: low(width, height) }], frame))).toEqual([LABELS + narrow, ICONS + narrow]);
+  });
+
+  it('leaves the words of a picture 1920 wide as they were, also with a closer camera', () => {
+    expect(designFaults(story(panel, [{ states: low(1920, 1080) }]))).toEqual([LABELS, ICONS]);
+    expect(designFaults(story(panel, [{ staging: OVER, states: low(1920, 1080) }]))).toEqual([LABELS, ICONS]);
+    expect(designFaults(story(panel, [{ camera: { x: 0, y: 0, width: 960, height: 540 }, states: low(1920, 1080, 0.5) }]))).toEqual([LABELS, ICONS]);
+  });
+
+  it('says how to fill a tall picture whose bottom or top is empty', () => {
+    const tall = (y: number): string[] => designFaults(story([icon('a')], [{ states: { a: box(80, y, 920, 920) } }], VERTICAL_FRAME));
+    expect(tall(80)).toEqual([`Picture "P1": the bottom 48% of the frame is empty. Move things down or make them larger.${DOWN}`]);
+    expect(tall(920)).toEqual([`Picture "P1": the top 48% of the frame is empty.${DOWN}`]);
+  });
+
+  it.each<[string, Staging | undefined, Frame, number]>([
+    ['beside', BESIDE, DEMO_FRAME, 1080],
+    ['stacked 50%', STACKED, VERTICAL_FRAME, 960],
+    ['stacked 60%', STACKED_60, VERTICAL_FRAME, 1152],
+    ['a whole wide picture', undefined, DEMO_FRAME, 1080],
+  ])('does not say it in %s', (_name, staging, frame, height) => {
+    const faults = (y: number): string => designFaults(story([icon('a')], [{ ...(staging ? { staging } : {}), states: { a: box(80, y, 600, 600) } }], frame)).join('\n');
+    expect(faults(0)).toMatch(/the bottom \d+% of .+ is empty\. Move things down or make them larger\.$/);
+    expect(faults(height - 600)).toMatch(/the top \d+% of .+ is empty\.$/);
+  });
+});
+
 describe('cameraShapeFaults', () => {
   it.each<[string, Staging | undefined, Frame, string]>([
     ['content', undefined, DEMO_FRAME, "a camera keeps the frame's shape (height = width × 9/16)"],

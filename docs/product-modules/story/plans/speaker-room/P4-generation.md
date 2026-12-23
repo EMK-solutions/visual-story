@@ -417,7 +417,7 @@ Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Eve
 - Acceptance: with `pnpm dev:story` and the run `prompt`, look at the requests of a story in each of the five kinds of layouts and of one with a change.
 - Parallel: no
 
-### [ ] P4.5 Faults for narrow and tall pictures
+### [x] P4.5 Faults for narrow and tall pictures
 - Files: `packages/story-core/src/free/design-faults.ts` (D7: the viewport goes to `sizeFaults`, `sizeLines` and `spaceFaults`).
 - Tests: `packages/story-core/src/__tests__/staging-checks.test.ts`: the first sentence word for word in beside, stacked and a whole 9:16 picture; the second word for word in a whole 9:16 picture, for an empty bottom and an empty top, and not in beside or stacked, also not at 60% (1080 × 1152). `free-design-faults.test.ts` and `panel-faults.test.ts` unchanged: a 1920 wide picture has the texts of today, also with a closer camera.
 - Docs: none.

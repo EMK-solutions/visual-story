@@ -9,7 +9,7 @@ import { readableHeight, textKindOf } from '../text-styles';
 import { isSpeakerOnly } from '../staging/types';
 import { outputBox } from '../staging/boxes';
 import { isSameSize, viewOf } from '../staging/viewport';
-import type { Element, ElementState, Project, Snapshot, ViewBox } from '../types';
+import { DEMO_FRAME, type Element, type ElementState, type Project, type Snapshot, type ViewBox } from '../types';
 import { NO_ROOM, readRoom, type PanelRoom, type StoredRoom } from './panel-room';
 import { growingTypes } from './panel-types';
 
@@ -148,6 +148,15 @@ const CUT_IN_DIAGRAM = " Its panel is placed by its diagram, which sets its box 
 const CUT_IN_OWN_BOX = " Its panel is placed by its own box, and a larger box scales its letters with it: in the panel's units, lower the text's box or widen it, give the panel a box wider for its height, or say it in fewer words.";
 const CUT_IN_COMPACT = ' A panel drawn small is one row in its area: shorten its first text to 1–3 words, or give the area more room.';
 
+/** A picture as wide as this has the advice of the faults as it always was; a narrower one gets one more sentence (RS P4.5). */
+const WIDE_PICTURE = DEMO_FRAME.designWidth;
+/** A picture this many times as high as wide is a tall one: what is empty in it is filled from top to bottom. */
+const TALL_PICTURE = 1.5;
+
+const narrowAdvice = ({ width }: ViewBox): string => (width < WIDE_PICTURE ? ` This picture is only ${width} wide: stand fewer panels side by side, or one under another.` : '');
+const tallAdvice = ({ width, height }: ViewBox): string =>
+  width < WIDE_PICTURE && height > TALL_PICTURE * width ? ' In a tall picture, stand things one under another and give each a row of its own; a flow or a timeline goes down with "direction": "down".' : '';
+
 /** What a picture's size check knows of its panels: those drawn small, every panel, and their room in this picture (B2). */
 interface PicturePanels {
   compact: ReadonlySet<string>;
@@ -155,7 +164,7 @@ interface PicturePanels {
   room: PanelRoom;
 }
 
-function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText: ReadonlySet<string>, panelsHere: PicturePanels): string[] {
+function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText: ReadonlySet<string>, panelsHere: PicturePanels, viewport: ViewBox): string[] {
   const { compact, panels } = panelsHere;
   const kinds = new Map<string, number>();
   for (const { element } of seen) kinds.set(kindOf(element.id), (kinds.get(kindOf(element.id)) ?? 0) + 1);
@@ -195,7 +204,7 @@ function sizeFaults(name: string, seen: Seen[], measuring: Measuring, smallText:
       if (Number.isFinite(smallest) && smallest * fit < DESIGN_LIMITS.drawingFont) small.text.push([`${element.id}: its words`, smallest * fit * 2]);
     }
   }
-  return sizeLines(name, small);
+  return sizeLines(name, small, viewport);
 }
 
 /** A cut text, and whether it lies on a panel drawn small, on a panel that could grow wider, or on one that cannot (and why). */
@@ -212,15 +221,16 @@ function noteCut(small: SmallItems, element: Element, needed: number, { compact,
 }
 
 /** The size faults of one picture, one line per kind, with the advice that says how (TM P8.10, D9). */
-function sizeLines(name: string, small: SmallItems): string[] {
+function sizeLines(name: string, small: SmallItems, viewport: ViewBox): string[] {
+  const narrow = narrowAdvice(viewport);
   const list = (items: Array<[string, number]>): string => items.map(([id, size]) => `"${id}" (${Math.round(size)})`).join(', ');
   const cutAdvice = [[small.cutOutsidePanel, CUT_OUTSIDE_PANEL], [small.cutInPanel, CUT_IN_PANEL], [small.cutInFullPanel, CUT_IN_FULL_PANEL], [small.cutInWideCell, CUT_IN_WIDE_CELL], [small.cutInDiagram, CUT_IN_DIAGRAM], [small.cutInOwnBox, CUT_IN_OWN_BOX], [small.cutInCompact, CUT_IN_COMPACT]].map(([is, text]) => (is ? text : '')).join('');
   return [
     ...(small.text.length ? [`${name}: text too small to read: ${list(small.text)}. A text box must be at least ${DESIGN_LIMITS.textHeight} high as seen, camera included; its letters are about half of it.`] : []),
     ...(small.footer.length ? [`${name}: footer text too small to read: ${list(small.footer)}. A text box in a footer must be at least ${DESIGN_LIMITS.smallTextHeight} high as seen.`] : []),
-    ...(small.panel.length ? [`${name}: labels in panels too small to read: ${list(small.panel)}. A text in a panel must be at least ${DESIGN_LIMITS.panelTextHeight} high as seen. A panel's "width" and "height" are its units, not its size on screen: give it ${LARGER_CELL}, or give the text a taller box in the panel's units.`] : []),
+    ...(small.panel.length ? [`${name}: labels in panels too small to read: ${list(small.panel)}. A text in a panel must be at least ${DESIGN_LIMITS.panelTextHeight} high as seen. A panel's "width" and "height" are its units, not its size on screen: give it ${LARGER_CELL}, or give the text a taller box in the panel's units.${narrow}`] : []),
     ...(small.icon.length ? [`${name}: icons too small: ${list(small.icon)}. Make each at least ${DESIGN_LIMITS.iconSize} across as seen.`] : []),
-    ...(small.cardIcon.length ? [`${name}: panels or cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). Their icon grows with them: give each ${LARGER_CELL}, or the icon a larger box in the panel's units, so it is at least ${DESIGN_LIMITS.iconSize} across.`] : []),
+    ...(small.cardIcon.length ? [`${name}: panels or cards too small for their icons: ${list(small.cardIcon)} (the icon's size as seen). Their icon grows with them: give each ${LARGER_CELL}, or the icon a larger box in the panel's units, so it is at least ${DESIGN_LIMITS.iconSize} across.${narrow}`] : []),
     ...(small.compactIcon.length ? [`${name}: panels drawn small too small for their icons: ${list(small.compactIcon)} (the icon's size as seen). A panel drawn small is one row, ${COMPACT_HEIGHT} high, in its area: give the area more room (taller or wider, fewer panels in it), so each icon is at least ${DESIGN_LIMITS.compactIcon} across.`] : []),
     ...(small.cut.length ? [`${name}: text cut off with "…": ${list(small.cut)} (the width it needs at its height).${cutAdvice}`] : []),
     ...(small.stat.length ? [`${name}: numbers too small: ${list(small.stat)}. Make each at least ${DESIGN_LIMITS.statHeight} high as seen.`] : []),
@@ -228,7 +238,9 @@ function sizeLines(name: string, small: SmallItems): string[] {
 }
 
 /** `place`: what the picture fills, in words: the frame, or the place the animation has in it. */
-function spaceFaults(name: string, seen: Seen[], { width, height }: ViewBox, place: string): string[] {
+function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: string): string[] {
+  const { width, height } = viewport;
+  const tall = tallAdvice(viewport);
   const content = seen.filter((item) => !isBackdrop(item, width * height));
   if (content.length === 0) return [];
   const left = Math.max(0, Math.min(...content.map(({ box }) => box.x)));
@@ -240,8 +252,8 @@ function spaceFaults(name: string, seen: Seen[], { width, height }: ViewBox, pla
   if (coverage < DESIGN_LIMITS.coverage) faults.push(`${name}: what is seen covers only ${Math.round(coverage * 100)}% of ${place}. Unless the emptiness is the point, make the leading thing larger or bring the camera closer.`);
   const below = (height - bottom) / height;
   const above = top / height;
-  if (below > DESIGN_LIMITS.emptyBand && below > above * 2) faults.push(`${name}: the bottom ${Math.round(below * 100)}% of ${place} is empty. Move things down or make them larger.`);
-  if (above > DESIGN_LIMITS.emptyBand && above > below * 2) faults.push(`${name}: the top ${Math.round(above * 100)}% of ${place} is empty.`);
+  if (below > DESIGN_LIMITS.emptyBand && below > above * 2) faults.push(`${name}: the bottom ${Math.round(below * 100)}% of ${place} is empty. Move things down or make them larger.${tall}`);
+  if (above > DESIGN_LIMITS.emptyBand && above > below * 2) faults.push(`${name}: the top ${Math.round(above * 100)}% of ${place} is empty.${tall}`);
   return faults;
 }
 
@@ -285,7 +297,7 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     const compactNow = compact.get(snapshot.id) ?? NONE;
     const shapeExempt = new Set([...compactBefore, ...compactNow, ...panels]);
     const place = isSameSize(viewport, outputBox(project.frame)) ? 'the frame' : 'the place the animation has';
-    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: room.get(snapshot.id) ?? NO_ROOM }), ...spaceFaults(name, seen, viewport, place), ...shapeFaults(name, neighbour, seen, shapeExempt)];
+    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: room.get(snapshot.id) ?? NO_ROOM }, viewport), ...spaceFaults(name, seen, viewport, place), ...shapeFaults(name, neighbour, seen, shapeExempt)];
     before = seen;
     viewportBefore = viewport;
     compactBefore = compactNow;
