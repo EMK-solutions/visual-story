@@ -39,6 +39,17 @@ describe('the time slider under the storyline', () => {
     expect(onSeek).toHaveBeenCalledWith(2.5);
   });
 
+  it('covers a part of the story, and says when it is let go', () => {
+    const [onSeek, onSettle] = [vi.fn(), vi.fn()];
+    render(createElement(TimeSlider, { timeSeconds: 3, durationSeconds: 10, range: { startSeconds: 2, endSeconds: 6 }, isDisabled: false, onSeek, onSettle }));
+    const slider = screen.getByRole<HTMLInputElement>('slider', { name: 'Time' });
+    expect([slider.min, slider.max]).toEqual(['2', '6']);
+    fireEvent.change(slider, { target: { value: '4' } });
+    expect(onSettle).not.toHaveBeenCalled();
+    fireEvent.pointerUp(slider);
+    expect(onSettle).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves the strip alone when there is no slider', () => {
     render(createElement(StorylineStrip, { outline, timeSeconds: 0, onJump: vi.fn() }));
     expect(screen.queryByRole('slider')).toBeNull();

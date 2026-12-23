@@ -123,7 +123,7 @@ function useLayerFocus() {
 /** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
 export function OneFrame(props: OneFrameProps) {
   const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, scriptChange, versionId, ...shown } = props;
-  const { project, frame, selection, note, groups, review } = shown;
+  const { frame, selection, note, groups, review } = shown;
   const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
   const { layer, onLeave } = useLayerFocus();
   const { target } = selection.selection;
@@ -134,7 +134,7 @@ export function OneFrame(props: OneFrameProps) {
   const onSelect = (part: FramePartRef | null) => selection.select(part && { kind: 'part', part });
   return (
     <>
-      <ReviewFrame project={project} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} bar={changedBar(props)} {...frameExtras(props, onLeave)}>
+      <ReviewFrame frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} bar={changedBar(props)} {...frameExtras(props, onLeave)}>
         {review && playback.status === 'still' && (
           <SelectionLayer
             ref={layer}

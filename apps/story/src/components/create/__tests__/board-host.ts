@@ -9,6 +9,7 @@ import { ReviewBoard } from '../ReviewBoard';
 import type { ReviewActions } from '../review-actions';
 import { reviewStops } from '../review-time';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
+import { resetReviewChoices } from '../use-review-choices';
 import { TopBarMenu } from '../TopBarMenu';
 import { PARCEL_ANSWER, PARCEL_PROJECT, updateVersion } from './parcel-versions';
 import { STEPS_ANSWER, STEPS_PROJECT, STEPS_SHEET } from './steps-parts';
@@ -53,7 +54,7 @@ export const band = () => screen.getByRole('navigation', { name: 'Frames' });
 export const tile = (label: string) => within(band()).getByRole('button', { name: new RegExp(`^Frame ${label.replace('.', '\\.')} `) });
 export const current = () => within(band()).getAllByRole('button').find((one) => one.getAttribute('aria-current') === 'true')?.getAttribute('aria-label') ?? '';
 export const frameNote = () => screen.queryByRole<HTMLTextAreaElement>('textbox', { name: /^Note on frame / });
-export const clock = () => screen.getByText(/^\d:\d\d \/ \d:\d\d$/).textContent;
+export const clock = () => screen.getByTestId('time').textContent;
 
 /** Title, band and panel all show the frame with this label. */
 export function expectFrame(label: string): void {
@@ -62,8 +63,9 @@ export function expectFrame(label: string): void {
   expect(frameNote()?.labels?.[0]?.textContent ?? frameNote()?.getAttribute('aria-label')).toContain(label);
 }
 
-/** For `beforeEach`: the clock of the player, and no real sizes. */
+/** For `beforeEach`: the clock of the player, the controls as after a reload, and no real sizes. */
 export function stubPage(): void {
+  resetReviewChoices();
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 }

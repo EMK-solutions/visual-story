@@ -82,7 +82,8 @@ describe('ReviewBoard', () => {
     expect(screen.queryByRole('textbox', { name: /^Note on / })).toBeNull();
   });
 
-  it('ends a pause in a move on the next frame, with its notes', () => {
+  it('ends a pause in a simulated move on the next frame, with its notes', () => {
+    click('With speech timing');
     click('Play');
     pass(((p1?.endSeconds ?? 0) + (p2?.startSeconds ?? 0)) / 2);
     click('Pause');
@@ -170,6 +171,7 @@ describe('ReviewBoard', () => {
   });
 
   it("does not draw the band's stills again while the story plays", () => {
+    click('With speech timing');
     click('Play');
     pass(0.1);
     drawn.whole.length = 0;
@@ -178,6 +180,41 @@ describe('ReviewBoard', () => {
     expect(title().startsWith('1.2 ')).toBe(true);
     expect(drawn.whole.length).toBeGreaterThan(5);
     expect(drawn.whole.filter(Boolean)).toEqual([]);
+  });
+
+  it('plays from still to still once the author has chosen Stills', () => {
+    click('Stills');
+    click('Play');
+    drawn.whole.length = 0;
+    for (let at = 0; at < (p2?.startSeconds ?? 0) + 0.2; at += 0.2) pass(0.2);
+    expect(title().startsWith('1.2 ')).toBe(true);
+    expect(drawn.whole.every(Boolean)).toBe(true);
+  });
+
+  it('turns to Motion only with Play', () => {
+    const chosen = () => within(screen.getByRole('group', { name: 'Play as' })).getByRole('button', { pressed: true }).textContent;
+    expect(chosen()).toBe('Stills');
+    click('Play');
+    expect(chosen()).toBe('Motion only');
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Captions' }).disabled).toBe(true);
+  });
+
+  it('keeps the keys after a click on a checkbox or the slider, and lets Space press the checkbox', () => {
+    const captions = screen.getByRole('checkbox', { name: 'Captions' });
+    expect(key(captions, ' ')).toBe(true);
+    key(captions, 'ArrowRight');
+    expectFrame('1.2');
+    key(screen.getByRole('slider', { name: 'Time' }), 'ArrowRight');
+    expectFrame('2.1');
+  });
+
+  it('has no notes while the slider is held, and settles on the frame it is let go on', () => {
+    const slider = screen.getByRole('slider', { name: 'Time' });
+    fireEvent.change(slider, { target: { value: String((p3?.startSeconds ?? 0) + 0.5) } });
+    expect(title().startsWith('2.1 ')).toBe(true);
+    expect(frameNote()).toBeNull();
+    fireEvent.pointerUp(slider);
+    expectFrame('2.1');
   });
 
   it('makes the list of notes once per frame, not on every tick', () => {

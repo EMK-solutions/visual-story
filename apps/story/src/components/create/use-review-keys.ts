@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { SPACE_PLAYS } from '../space-plays';
 import { shortcutKey } from './shortcut-key';
 
 export interface ReviewKeys {
@@ -14,13 +15,12 @@ export interface ReviewKeys {
   onBefore: (code: string) => boolean;
 }
 
-/** Where the keys belong to what is typed or chosen. */
-const TYPING = 'input, textarea, select, [contenteditable="true"]';
+/** Where the keys belong to what is typed or chosen. A checkbox and the time slider of the player leave them to the page. */
+const TYPING = 'input:not([type="checkbox"], [type="range"]), textarea, select, [contenteditable="true"]';
 /** What Space presses by itself. On a button that only picks a frame (`SPACE_PLAYS`) it plays; Enter presses that one. */
-const PRESSED_BY_SPACE = 'button:not([data-space-plays]), a, summary';
+const PRESSED_BY_SPACE = 'button:not([data-space-plays]), input[type="checkbox"], a, summary';
 
-/** For a button that picks a frame: a tile, a dot, ‹ and ›. */
-export const SPACE_PLAYS = { 'data-space-plays': '' } as const;
+export { SPACE_PLAYS };
 
 const isIn = (target: EventTarget | null, selector: string): boolean => target instanceof Element && target.closest(selector) !== null;
 

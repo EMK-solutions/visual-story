@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FramePartRef } from '@visual-flow/story-core';
 import { reviewStops } from '../review-time';
-import { click, Harness, key, pass, STEPS_BOARD, tile, title, stubPage } from './board-host';
+import { click, Harness, key, pass, STEPS_BOARD, stubPage, tile, title } from './board-host';
 import { areaRef, elementRef, partOf, STEPS_PROJECT, stepsParts } from './steps-parts';
 
 describe('ReviewBoard selection', () => {
@@ -47,7 +47,8 @@ describe('ReviewBoard selection', () => {
     expect(pressed()).toEqual(['element:brief']);
   });
 
-  it('has no parts to select while a move ends and in All', () => {
+  it('has no parts to select while a simulated move ends and in All', () => {
+    click('With speech timing');
     click('Previous frame');
     click('Play');
     const [first, second] = reviewStops(STEPS_PROJECT);

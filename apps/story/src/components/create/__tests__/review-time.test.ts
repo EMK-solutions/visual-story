@@ -65,8 +65,8 @@ describe('moveStart', () => {
 
   it('never starts before that frame\'s still', () => {
     const short: ReviewStop[] = [
-      { frameId: 'a', startSeconds: 0, endSeconds: 0.2, stillSeconds: 0.05 },
-      { frameId: 'b', startSeconds: 1, endSeconds: 2, stillSeconds: 1.05 },
+      { frameId: 'a', sceneId: 's', startSeconds: 0, endSeconds: 0.2, stillSeconds: 0.05 },
+      { frameId: 'b', sceneId: 's', startSeconds: 1, endSeconds: 2, stillSeconds: 1.05 },
     ];
     expect(moveStart(short, 1)).toBe(0.05);
   });

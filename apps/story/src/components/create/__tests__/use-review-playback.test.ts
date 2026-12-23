@@ -2,7 +2,9 @@
 import type { Project } from '@visual-flow/story-core';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { KEY_FRAME_STAY_SECONDS } from '../review-config';
 import { moveStart, reviewStops } from '../review-time';
+import { resetReviewChoices } from '../use-review-choices';
 import { useReviewPlayback } from '../use-review-playback';
 import { PARCEL_PROJECT } from './parcel-versions';
 
@@ -15,6 +17,7 @@ const [p1, p2, p3, p4] = STOPS as [(typeof STOPS)[number], (typeof STOPS)[number
 const between = (from: typeof p1, to: typeof p1) => (from.endSeconds + to.startSeconds) / 2;
 
 beforeEach(() => {
+  resetReviewChoices();
   maps.status = 'ready';
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
 });
@@ -23,13 +26,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function start() {
+/** With `isAutomatic`, *Play* turns to *Motion only*; else the author chose *Stills* before. */
+function start({ isAutomatic = false } = {}) {
   const hook = renderHook(() => useReviewPlayback(PROJECT));
   const now = () => hook.result.current;
   const pass = (seconds: number) => act(() => void vi.advanceTimersByTime(Math.round(seconds * 1000)));
   /** Lets the story play until the given time. */
   const passTo = (seconds: number) => pass(seconds - now().timeSeconds);
   const call = (run: () => void) => act(run);
+  if (!isAutomatic) call(() => now().setPlayAs('stills'));
   return { now, pass, passTo, call };
 }
 
@@ -63,8 +68,9 @@ describe('useReviewPlayback', () => {
   it.each([
     ['first', p1, p2],
     ['last', p3, p4],
-  ])('finishes the %s move on a pause, showing the frame it leads to', (_, from, to) => {
+  ])('finishes the %s simulated move on a pause, showing the frame it leads to', (_, from, to) => {
     const { now, pass, passTo, call } = start();
+    call(() => now().setPlayAs('speech'));
     call(() => now().pick(from.frameId));
     call(() => now().toggle());
     passTo(between(from, to));
@@ -110,15 +116,16 @@ describe('useReviewPlayback', () => {
   });
 
   it.each([
-    [1, 'p3'],
-    [-1, 'p1'],
-  ] as const)('steps by %i while moving, from the frame the move leads to', (by, frameId) => {
+    [1, 'p3', 'moving'],
+    [-1, 'p1', 'still'],
+  ] as const)('steps by %i while moving, from the frame the move leads to', (by, frameId, status) => {
     const { now, passTo, call } = start();
+    call(() => now().setPlayAs('speech'));
     call(() => now().toggle());
     passTo(between(p1, p2));
     call(() => now().toggle());
     call(() => now().step(by));
-    expect(now()).toMatchObject({ status: 'still', frameId });
+    expect(now()).toMatchObject({ status, frameId });
   });
 
   it('picks a frame while playing, and ignores an unknown id', () => {
@@ -166,5 +173,151 @@ describe('useReviewPlayback', () => {
     pass(1);
     expect(now().timeSeconds).toBeGreaterThan(p1.stillSeconds);
     expect([now().pick, now().step, now().toggle, now().playMove]).toEqual([pick, step, toggle, playMove]);
+  });
+});
+
+describe('useReviewPlayback without simulated moves', () => {
+  it('draws the still of the frame shown in the time of the story, also between two frames', () => {
+    const { now, passTo, call } = start();
+    call(() => now().toggle());
+    passTo(between(p1, p2));
+    expect(now()).toMatchObject({ status: 'playing', frameId: 'p1', stageSeconds: p1.stillSeconds, isWhole: true });
+    call(() => now().toggle());
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p1', timeSeconds: p1.stillSeconds });
+  });
+
+  it('still simulates the one move that is asked for', () => {
+    const { now, pass, call } = start();
+    call(() => now().pick('p3'));
+    call(() => now().playMove());
+    pass(0.6);
+    expect(now()).toMatchObject({ status: 'moving', isWhole: false });
+    expect(now().stageSeconds).toBe(now().timeSeconds);
+  });
+});
+
+describe('the controls of useReviewPlayback', () => {
+  it('plays the move on a step forward once moves are simulated', () => {
+    const { now, pass, call } = start();
+    call(() => now().setPlayAs('speech'));
+    call(() => now().step(1));
+    expect(now()).toMatchObject({ status: 'moving', frameId: 'p2' });
+    pass(5);
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p2', timeSeconds: p2.stillSeconds });
+  });
+
+  it('goes one frame on with Play all off, and from the last one back to the first', () => {
+    const { now, call } = start();
+    call(() => now().setPlayAll(false));
+    call(() => now().toggle());
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p2' });
+    call(() => now().pick('p4'));
+    call(() => now().toggle());
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p1' });
+  });
+
+  it('settles on the frame shown when the slider is let go, and does nothing without a slider held', () => {
+    const { now, call } = start();
+    call(() => now().scrub(p3.startSeconds + 1));
+    expect(now()).toMatchObject({ status: 'scrubbing', frameId: 'p3', timeSeconds: p3.startSeconds + 1 });
+    call(() => now().settle());
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p3', timeSeconds: p3.stillSeconds });
+    call(() => now().toggle());
+    call(() => now().settle());
+    expect(now().status).toBe('playing');
+  });
+
+  it('plays only the scene covered, again from its start, and a step can leave it', () => {
+    const { now, pass, call } = start();
+    call(() => now().setScope('scene'));
+    call(() => now().toggle());
+    pass(60);
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p2', timeSeconds: p2.endSeconds });
+    call(() => now().toggle());
+    expect(now()).toMatchObject({ status: 'playing', frameId: 'p1', timeSeconds: 0 });
+    call(() => now().pick('p2'));
+    call(() => now().step(1));
+    expect(now()).toMatchObject({ frameId: 'p3', range: { startSeconds: p3.startSeconds, firstStop: 2, lastStop: 3 } });
+    call(() => now().restart());
+    expect(now()).toMatchObject({ status: 'playing', frameId: 'p3', timeSeconds: p3.startSeconds });
+  });
+
+  it('covers the scene of the frame shown, also after playback went on to it', () => {
+    const { now, passTo, call } = start();
+    call(() => now().toggle());
+    passTo(p3.startSeconds + 0.5);
+    call(() => now().setScope('scene'));
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p3', range: { firstStop: 2, lastStop: 3 } });
+  });
+
+  it('keeps the frame when another way to play changes its time', () => {
+    const { now, call } = start();
+    call(() => now().setPlayAs('speech'));
+    call(() => now().pick('p3'));
+    call(() => now().setPlayAs('motion'));
+    expect(now().durationSeconds).toBeLessThan(STOPS.at(-1)!.endSeconds);
+    const short = now().stops[2]!;
+    expect(short.stillSeconds).toBeLessThan(p3.stillSeconds);
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p3', timeSeconds: short.stillSeconds });
+    call(() => now().setPlayAs('stills'));
+    expect(now()).toMatchObject({ frameId: 'p3', timeSeconds: p3.stillSeconds });
+    call(() => now().setPlayAs('speech'));
+    expect(now()).toMatchObject({ frameId: 'p3', timeSeconds: p3.stillSeconds });
+  });
+
+  it('opens the next version with the same choices', () => {
+    const { now, call } = start();
+    call(() => now().setScope('near'));
+    call(() => now().setCaptions(false));
+    cleanup();
+    expect(start({ isAutomatic: true }).now().choices).toEqual({ playAs: 'stills', isPlayAsChosen: true, isPlayAll: true, hasCaptions: false, scope: 'near' });
+  });
+});
+
+describe('Play on a storyboard without an animation', () => {
+  const MOTION = { playAs: 'motion', isPlayAsChosen: false };
+
+  it('turns to Motion only, from the frame shown', () => {
+    const { now, pass, call } = start({ isAutomatic: true });
+    call(() => now().pick('p2'));
+    call(() => now().toggle());
+    expect(now()).toMatchObject({ status: 'playing', frameId: 'p2', choices: MOTION });
+    pass(60);
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p4', timeSeconds: now().durationSeconds });
+  });
+
+  it('keeps each frame for the seconds set', () => {
+    const { now, call } = start({ isAutomatic: true });
+    call(() => now().toggle());
+    for (const { startSeconds, endSeconds } of now().stops) expect(endSeconds - startSeconds).toBeGreaterThanOrEqual(KEY_FRAME_STAY_SECONDS);
+  });
+
+  it('does so on Restart too, and in the scene covered', () => {
+    const { now, pass, call } = start({ isAutomatic: true });
+    call(() => now().pick('p4'));
+    call(() => now().setScope('scene'));
+    call(() => now().restart());
+    expect(now()).toMatchObject({ status: 'playing', frameId: 'p3', choices: MOTION });
+    pass(60);
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p4' });
+  });
+
+  it('plays one move with Play all off', () => {
+    const { now, pass, call } = start({ isAutomatic: true });
+    call(() => now().setPlayAll(false));
+    call(() => now().toggle());
+    expect(now()).toMatchObject({ status: 'moving', frameId: 'p2', choices: MOTION });
+    pass(5);
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p2' });
+  });
+
+  it('leaves alone what the author chose, and does nothing on a pause or a step', () => {
+    const { now, call } = start({ isAutomatic: true });
+    call(() => now().step(1));
+    expect(now().choices.playAs).toBe('stills');
+    call(() => now().toggle());
+    call(() => now().setPlayAs('speech'));
+    call(() => now().toggle());
+    expect(now()).toMatchObject({ status: 'playing', choices: { playAs: 'speech' } });
   });
 });

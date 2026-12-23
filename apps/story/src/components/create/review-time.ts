@@ -1,4 +1,4 @@
-import { stillTime, storylineOutline, type Project } from '@visual-flow/story-core';
+import { stillTime, storylineOutline, type Project, type StorylineOutline } from '@visual-flow/story-core';
 
 /** The time line of step 4: when each key frame is held and where the page rests on it. Pure. */
 
@@ -9,15 +9,19 @@ const TOLERANCE = 1e-6;
 /** One key frame on the time line: its hold, and the moment the page rests on it (`stillTime`). */
 export interface ReviewStop {
   frameId: string;
+  sceneId: string;
   startSeconds: number;
   endSeconds: number;
   stillSeconds: number;
 }
 
 /** Every stop of the outline, in order. */
-export function reviewStops(project: Project): ReviewStop[] {
-  return storylineOutline(project).stops.map((stop) => ({
+export const reviewStops = (project: Project): ReviewStop[] => stopsOfOutline(storylineOutline(project));
+
+export function stopsOfOutline(outline: StorylineOutline): ReviewStop[] {
+  return outline.stops.map((stop) => ({
     frameId: stop.snapshotId,
+    sceneId: stop.sceneId,
     startSeconds: stop.startSeconds,
     endSeconds: stop.startSeconds + stop.durationSeconds,
     stillSeconds: stillTime(stop),

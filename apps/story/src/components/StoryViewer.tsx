@@ -29,14 +29,12 @@ import { FrameInspector } from './FrameInspector';
 import { KeyFrameRail } from './KeyFrameRail';
 import { LayoutSwitch } from './LayoutSwitch';
 import { MotionOnlySwitch } from './MotionOnlySwitch';
+import { PlayerControls } from './PlayerControls';
 import { SoundSwitch } from './SoundSwitch';
 import { StageMeasuringProvider } from './stage-measuring';
 import { Stage } from './Stage';
-import { StorylineStrip } from './StorylineStrip';
 import { textEditView } from './TextEditPart';
 import { TimingSwitch, type TimingSource } from './TimingSwitch';
-import { TimeSlider } from './TimeSlider';
-import { ViewerControls } from './ViewerControls';
 import { useLayoutChoice, type LayoutChoice } from './use-layout-choice';
 import { useMapOutlines } from './use-map-outlines';
 import { useMotionOnly } from './use-motion-only';
@@ -280,10 +278,10 @@ export function StoryViewer({
       </div>
       {/* With "Motion only" there are no words: the band stays empty, so the controls below keep their place. */}
       {captions ? <Captions caption={captionAt(played, timeSeconds)} /> : null}
-      <StorylineStrip outline={outline} timeSeconds={timeSeconds} onJump={(stop) => pauseAt(jumpTime(stop, playAll))} onSeek={pauseAt}>
-        <TimeSlider timeSeconds={timeSeconds} durationSeconds={duration} isDisabled={isWaiting} onSeek={pauseAt} />
-      </StorylineStrip>
-      <ViewerControls
+      <PlayerControls
+        outline={outline}
+        onJump={(stop) => pauseAt(jumpTime(stop, playAll))}
+        onSeek={pauseAt}
         timeSeconds={timeSeconds}
         durationSeconds={duration}
         isPlaying={playing}
@@ -305,7 +303,7 @@ export function StoryViewer({
         {project.voice && !isMotionOnly ? <TimingSwitch source={source} hasSound={sound !== null} onChange={changeTiming} voiceLabel={voiceLabel} /> : null}
         {sound !== null && isOnVoice ? <SoundSwitch isOn={isSoundOn} onChange={setSoundOn} /> : null}
         {layout.hasSource ? <LayoutSwitch choice={layout.choice} measured={layout.measured} onChange={changeLayout} edits={edits.count} isRefreshing={layout.isRefreshing} /> : null}
-      </ViewerControls>
+      </PlayerControls>
       {sound !== null ? <audio ref={setMedia} src={sound} preload="auto" muted={!isSoundOn} hidden data-testid="story-sound" /> : null}
       <p data-testid="frame" className="text-sm text-slate-600">
         {frameLabel}
