@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render } from '@testing-library/react';
-import { projectDuration, type Project, type Staging } from '@visual-flow/story-core';
+import { VERTICAL_FRAME, projectDuration, type Project, type Staging } from '@visual-flow/story-core';
 import { createElement, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Stage } from '../Stage';
@@ -62,5 +62,22 @@ describe('the speaker on the stage', () => {
     const [now, then] = [boxes(posed), boxes(played)];
     expect(now).toHaveLength(10);
     now.forEach((value, index) => expect(value).toBeCloseTo(then[index]!, 6));
+  });
+});
+
+describe('the scale of the stage', () => {
+  const scaleOf = (project: Project): string => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(334);
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => (element.className === 'stage-frame' ? ({ width: '334.4px' } as CSSStyleDeclaration) : real(element)));
+    const { container } = render(createElement(Stage, { project, timeSeconds: 0 }));
+    vi.restoreAllMocks();
+    return container.querySelector<HTMLElement>('.stage-canvas')!.style.transform;
+  };
+
+  it('fills the stage with a speaker or in another shape, and in whole pixels for the stories made before', () => {
+    expect(scaleOf(stagedStory([{ staging: BESIDE }]))).toBe(`scale(${335.4 / 1920})`);
+    expect(scaleOf({ ...stagedStory([{}]), frame: VERTICAL_FRAME })).toBe(`scale(${335.4 / 1080})`);
+    expect(scaleOf(stagedStory([{}]))).toBe(`scale(${334 / 1920})`);
   });
 });

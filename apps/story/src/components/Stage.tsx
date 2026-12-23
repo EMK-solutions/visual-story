@@ -60,7 +60,7 @@ import { MapRegionFace, type ShownFlag } from './MapRegionFace';
 import { SlotFace, type Plate } from './SlotFace';
 import { SpeakerPlaceholder } from './SpeakerPlaceholder';
 import { colorAt, inLook, paperLookAt, type KindPaper } from './paper-look';
-import { stageVars } from './stage-shape';
+import { canvasWidth, isWidescreen, stageVars } from './stage-shape';
 import { boxStyle, overFrame, restingBoxes, stageView, worldStatesOf } from './stage-view';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';
@@ -176,18 +176,22 @@ function StageView({
     return strength > 0 ? { color: stageBackground(project), strength } : undefined;
   };
 
+  const layers = outputLayers(project);
+  // Only these stories: a 16:9 story without a speaker keeps the whole pixels it was always drawn with.
+  const isFilled = layers.includes('speaker') || !isWidescreen(project.frame);
+
   useEffect(() => {
     const element = frameRef.current;
     if (!element) return;
     const measure = () => {
-      const width = element.clientWidth;
+      const width = canvasWidth(element, isFilled);
       if (width > 0) setScale(width / project.frame.designWidth);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [project.frame.designWidth]);
+  }, [project.frame.designWidth, isFilled]);
 
   const animation = (
         <div key="animation" className="stage-viewport" data-testid="viewport" style={boxStyle(flat.viewport)}>
@@ -404,7 +408,6 @@ function StageView({
         </div>
         </div>
   );
-  const layers = outputLayers(project);
   const speaker = !layers.includes('speaker') ? null : pose ? speakerBetween(project, pose.fromSnapshotId, pose.toSnapshotId, pose.progress) : speakerAt(project, timeSeconds);
   const drawnLayers = layers.map((layer) => (layer === 'animation' ? animation : speaker && <SpeakerPlaceholder key={layer} speaker={speaker} project={project} />));
 

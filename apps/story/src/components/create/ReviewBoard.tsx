@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo } from 'react';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
-import { stageVars } from '../stage-shape';
+import { isPortrait, stageVars } from '../stage-shape';
 import { AllFrames } from './AllFrames';
 import { boardReview, type BoardReview } from './board-review';
 import { FrameBand } from './FrameBand';
@@ -251,7 +251,7 @@ export function ReviewBoard(props: ReviewBoardProps) {
       {layout === 'all' ? (
         <AllFrames project={project} entries={entries} states={states} frameId={frameId} onOpen={openFrame} onPlace={scenePlace.open} />
       ) : place !== null && script ? (
-        <ScenePlaceView place={place} onCreate={script.onCreate} onEdit={script.onEdit} />
+        <ScenePlaceView place={place} isPortrait={isPortrait(project.frame)} onCreate={script.onCreate} onEdit={script.onEdit} />
       ) : (
         <OneFrame {...open} {...shown} base={base} versionId={version.id} project={project} view={view} playback={playback} isEnlarged={isEnlarged} onEnlarge={setEnlarged} tab={tab} onTab={setTab} onOpen={openFrame} />
       )}

@@ -1,6 +1,6 @@
 # P2 — Player and test projects
 
-Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Status: built, reviewed
 
 ## Context
 
@@ -182,7 +182,7 @@ export const isHandAnswerId: (id: string) => id is HandAnswerId;
 | `speaker-split-corner` | Speaker moves into a corner | `daylight` |
 | `speaker-open-close` | Opens and closes with the speaker | `ocean` |
 | `speaker-over-camera` | Speaker in a corner, camera moves | `slate` |
-| `speaker-vertical` | Vertical, speaker below | `sunset` |
+| `speaker-vertical` | Vertical, with a speaker | `sunset` |
 
 Two light and three dark stages, so the placeholder is seen on both.
 
@@ -496,4 +496,13 @@ Before any change to the stage.
 
 ## Review
 
-To do after P2.14, by `phase-reviewer` (opus). Look closely at: goldens unchanged since P2.1; every remaining `project.frame`, `1920`, `1080`, `16 / 9` and `aspect-video` in `src/`; the corner in all key pictures; notes on a picture with a speaker.
+By `phase-reviewer` (opus). To look at closely: goldens unchanged since P2.1; every remaining `project.frame`, `1920`, `1080`, `16 / 9` and `aspect-video` in `src/`; the corner in all key pictures; notes on a picture with a speaker.
+
+**Round 1 (2026-12-23): 0 blocking, 4 nits, fixed in P2.fix; 1 remark.**
+
+1. A pale line at the right edge of a stage whose width has a fraction. The canvas took its scale from whole pixels. A story with a speaker, or in another shape than 16:9, now takes the exact width, and one pixel more when that has a fraction: the exact width alone left a fainter line, because the browser draws the stage up to the next whole pixel. Other stories keep their scale.
+2. *No key frames yet* in a vertical story was 101 px wide in a small window. It is now at least 18rem wide, and not higher than its room.
+3. The test of the time of layout changes also passed without any change. It now expects their number for each story.
+4. The status and one title in this file.
+
+Remark for the product owner, left as it is: in step 4 a vertical picture is small in a low window, for example 82×145 px at 1024×600. *Enlarge* is offered there.

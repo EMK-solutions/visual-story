@@ -94,9 +94,13 @@ describe('all frames of the review', () => {
   });
 });
 
-it('gives the place of a scene without key frames the shape of the story', () => {
-  const root = draw(createElement(ScenePlaceView, { place: { sceneId: 'later', title: 'Later', first: '' }, onCreate: NOTHING, onEdit: NOTHING }));
-  expect(root.querySelector('.review-picture > .still-shape')).not.toBeNull();
+it('gives the place of a scene without key frames the shape of the story, with room for its words when that is narrow', () => {
+  const boxOf = (isPortrait: boolean) => {
+    const root = draw(createElement(ScenePlaceView, { place: { sceneId: 'later', title: 'Later', first: '' }, isPortrait, onCreate: NOTHING, onEdit: NOTHING }));
+    return root.querySelector('.review-picture:has(> .still-shape)')?.className;
+  };
+  expect(boxOf(false)?.trim()).toBe('review-picture');
+  expect(boxOf(true)).toContain('min-w-[min(100cqw,18rem)]');
 });
 
 describe('the scenes of Create', () => {

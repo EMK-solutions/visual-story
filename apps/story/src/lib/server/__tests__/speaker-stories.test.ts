@@ -17,6 +17,8 @@ interface Expected {
   words: string[];
   /** The key pictures in order, each with its layout. */
   layouts: Array<[string, Staging]>;
+  /** How often the layout changes. */
+  layoutChanges: number;
   /** The elements that stay, and the pictures in which each is seen. */
   stays: Record<string, string[]>;
   /** Elements that may lie under a speaker in a corner. */
@@ -35,6 +37,7 @@ const EXPECTED: Record<SpeakerId, Expected> = {
       'Next, we bring the same to phone calls.',
     ],
     layouts: [['p1', LEFT], ['p2', LEFT], ['p3', CONTENT], ['p4', LEFT]],
+    layoutChanges: 2,
     stays: { title: ['p1', 'p2', 'p3', 'p4'], hours: ['p1', 'p2', 'p3'], sort: ['p3', 'p4'], team: ['p3', 'p4'] },
   },
   'speaker-split-corner': {
@@ -49,6 +52,7 @@ const EXPECTED: Record<SpeakerId, Expected> = {
       'One thing is still open: who runs the front desk.',
     ],
     layouts: [['p1', LEFT], ['p2', LEFT], ['p3', CORNER], ['p4', LEFT]],
+    layoutChanges: 2,
     stays: { title: ['p1', 'p2', 'p3', 'p4'], office: ['p1', 'p2', 'p3', 'p4'] },
   },
   'speaker-open-close': {
@@ -65,6 +69,7 @@ const EXPECTED: Record<SpeakerId, Expected> = {
       'Thank you.',
     ],
     layouts: [['p1', SPEAKER], ['p2', { kind: 'beside', side: 'right', share: 70 }], ['p3', CONTENT], ['p4', CONTENT], ['p5', CONTENT], ['p6', SPEAKER]],
+    layoutChanges: 3,
     stays: { title: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'], saving: ['p1', 'p2', 'p3'], 'shop-1': ['p4', 'p5', 'p6'], 'shop-20': ['p5', 'p6'] },
   },
   'speaker-over-camera': {
@@ -76,6 +81,7 @@ const EXPECTED: Record<SpeakerId, Expected> = {
       'From the door to that room it is twenty steps.',
     ],
     layouts: [['p1', CORNER], ['p2', CORNER], ['p3', CORNER], ['p4', CORNER], ['p5', CORNER]],
+    layoutChanges: 0,
     stays: Object.fromEntries(['floor', 'door', 'machine', 'desk', 'room'].map((thing) => [thing, ['p1', 'p2', 'p3', 'p4', 'p5']])),
     underSpeaker: ['floor'],
   },
@@ -90,6 +96,7 @@ const EXPECTED: Record<SpeakerId, Expected> = {
       'Try it with your next invoice.',
     ],
     layouts: [['p1', BELOW], ['p2', CONTENT], ['p3', BELOW], ['p4', { kind: 'over', corner: 'bottom-right' }]],
+    layoutChanges: 3,
     stays: { title: ['p1', 'p2', 'p3', 'p4'], invoice: ['p1', 'p2', 'p3', 'p4'], approval: ['p2', 'p3'] },
   },
 };
@@ -136,7 +143,7 @@ describe('the stories with a speaker', () => {
 
 describe.each(SPEAKER_IDS)('%s', (id) => {
   const project = speakerStory(id);
-  const { words, layouts, stays, underSpeaker = [] } = EXPECTED[id];
+  const { words, layouts, layoutChanges, stays, underSpeaker = [] } = EXPECTED[id];
 
   it('has no faults, and the stored project is the compiled one', async () => {
     const { project: compiled, faults } = await compileSpeakerStory(id, ROOT);
@@ -169,6 +176,7 @@ describe.each(SPEAKER_IDS)('%s', (id) => {
   it('takes its time for every change of layout', () => {
     const moves = resolveTimeline(project).segments.flatMap((segment) => (segment.kind === 'transition' ? [segment] : []));
     const changes = moves.filter(({ fromSnapshotId, toSnapshotId }) => !sameStaging(stagingOf(snapshotOf(project, fromSnapshotId)), stagingOf(snapshotOf(project, toSnapshotId))));
+    expect(changes).toHaveLength(layoutChanges);
     for (const { toSnapshotId, durationSeconds } of changes) expect(durationSeconds, toSnapshotId).toBeGreaterThanOrEqual(0.8);
   });
 
