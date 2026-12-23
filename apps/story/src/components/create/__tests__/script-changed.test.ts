@@ -94,6 +94,60 @@ describe('the bar of a changed scene', () => {
   });
 });
 
+describe('a changed layout', () => {
+  const BESIDE = { ...ROAD, staging: { kind: 'beside', side: 'left' } } satisfies StoryboardScene;
+
+  it('has its mark in the band and its own bar, whose change is the layout alone', async () => {
+    const { user } = await show([WAREHOUSE, BESIDE]);
+    expect(within(screen.getByRole('navigation', { name: 'Frames' })).getAllByText('Layout changed')).toHaveLength(1);
+    expect(isSeen()).toBe(false);
+    await openFrame(user, '2.1');
+    expect(bar()?.textContent).toContain('The layout of this scene changed after these key frames were made.');
+    await user.click(inBar('Show the change'));
+    const lines = within(screen.getByRole('region', { name: 'Layout' })).getAllByRole('listitem');
+    expect(lines.map((line) => line.textContent)).toEqual(['Before Content only', 'Now Speaker left, animation 60%']);
+    expect(screen.queryByRole('region', { name: 'Words' })).toBeNull();
+    await user.click(inBar('Create again'));
+    await screen.findByRole('button', { name: 'Create key frames for 1 scene' });
+    expect(ticks()).toEqual([false, true]);
+  });
+
+  it('stands below the words when both changed', async () => {
+    const { user } = await show([WAREHOUSE, { ...BESIDE, speech: CHANGED.speech }]);
+    await openFrame(user, '2.1');
+    expect(bar()?.textContent).toContain('The script of this scene changed');
+    await user.click(inBar('Show the change'));
+    const names = screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent);
+    expect(names).toEqual(['Words', 'Layout']);
+  });
+});
+
+describe('another shape', () => {
+  const tall = () => ({ settings: { ...withNotes().settings, format: { shape: '9:16' as const, staging: { kind: 'content' as const } } } });
+  const SILENT: StoryboardScene = { id: 'scene-dddd4444', title: 'The end', shows: '', speech: '' };
+
+  it('has one bar on every scene, with no change to show and no mark in the band', async () => {
+    const { user } = await show([WAREHOUSE, CHANGED], tall());
+    const words = 'The story is 9:16 now. These key frames are 16:9, so all scenes have to be made again.';
+    for (const label of ['1.1', '2.1']) {
+      await openFrame(user, label);
+      expect(isSeen()).toBe(true);
+      expect(bar()?.textContent).toBe(`${words}Create again`);
+    }
+    await openTab(user, 'Script');
+    expect(screen.queryByRole('heading', { name: 'What changed in this scene' })).toBeNull();
+    expect(screen.queryByText(/^(Shape|Layout|Script) changed$/)).toBeNull();
+  });
+
+  it('leads to Create with every scene that has words', async () => {
+    const { api, user } = await show([WAREHOUSE, HALL_SCENE, ROAD, SILENT], tall());
+    await user.click(inBar('Create again'));
+    await screen.findByRole('button', { name: 'Create key frames for 3 scenes' });
+    expect(ticks()).toEqual([true, true, true, false]);
+    expect(api.calls.filter((call) => call.method !== 'GET')).toEqual([]);
+  });
+});
+
 describe('Make this scene again', () => {
   it('leads to Create with only that scene ticked, also for a scene that did not change', async () => {
     const { api, user } = await show();

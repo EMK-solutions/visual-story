@@ -1,8 +1,10 @@
+import type { Staging } from '@visual-flow/story-core';
+import { layoutWords } from '@/lib/layout-words';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneShows, sceneStats } from '@/lib/storyboard-scenes';
 import type { VersionScene } from '@/lib/version-record';
 
-/** What the script of a scene says now against what its key frames were made from. Pure. */
+/** What the script and the layout of a scene are now against what its key frames were made from. Pure. */
 
 export interface ChangeLine {
   kind: 'same' | 'before' | 'now';
@@ -14,6 +16,8 @@ export interface SceneChange {
   words: ChangeLine[];
   /** Lines of the description; [] when it is the same. */
   shows: ChangeLine[];
+  /** Where the speaker was and is; [] when it is the same. */
+  layout: ChangeLine[];
 }
 
 /** For each pair of places the length of the longest common subsequence of what follows. */
@@ -51,10 +55,17 @@ function changeOf(before: readonly string[], now: readonly string[]): ChangeLine
 
 const linesOf = (shows: string): string[] => sceneShows(shows).split('\n').filter((line) => line !== '');
 
+/** The layout a scene was made with, and the one it has now. */
+export interface SceneLayouts {
+  before: Staging;
+  now: Staging;
+}
+
 /** `made`: the scene in the version; `segments`: all speech segments of the version. */
-export function sceneChange(scene: StoryboardScene, made: VersionScene, segments: readonly string[]): SceneChange {
+export function sceneChange(scene: StoryboardScene, made: VersionScene, segments: readonly string[], layouts: SceneLayouts): SceneChange {
   return {
     words: changeOf(segments.slice(made.first - 1, made.last), sceneStats(scene).segments),
     shows: changeOf(linesOf(made.shows), linesOf(scene.shows)),
+    layout: changeOf([layoutWords(layouts.before)], [layoutWords(layouts.now)]),
   };
 }

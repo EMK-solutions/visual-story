@@ -72,12 +72,22 @@ describe('reviewScenes', () => {
     expect(reviewScenes(now(scenes), boardOf({ scenes: storedScenes() })).toCreate).toEqual(['scene-new1', ROAD.id, 'scene-new2']);
   });
 
-  it('marks a scene with another layout and lists it, and every scene for another shape', () => {
+  it('marks a scene with another layout and lists it; other words come first', () => {
     const board = boardOf({ scenes: storedScenes() });
     const own = reviewScenes(now([WAREHOUSE, { ...ROAD, staging: { kind: 'beside', side: 'left' } }]), board);
-    expect(own.entries.map(shortOf)).toEqual([W, `${R} (script-changed)`]);
+    expect(own.entries.map(shortOf)).toEqual([W, `${R} (layout-changed)`]);
     expect(own.toCreate).toEqual([ROAD.id]);
-    expect(reviewScenes(now(PARCEL_SCENES, { shape: '9:16', staging: { kind: 'content' } }), board).toCreate).toEqual([WAREHOUSE.id, ROAD.id]);
+    const both = reviewScenes(now([WAREHOUSE, { ...ROAD, speech: 'Other words.', staging: { kind: 'beside', side: 'left' } }]), board);
+    expect(both.entries.map(shortOf)).toEqual([W, `${R} (script-changed)`]);
+  });
+
+  it('lists every scene for another shape and marks none for it, whatever else changed; a scene that is gone keeps its mark', () => {
+    const board = boardOf({ scenes: storedScenes() });
+    const TALL: StoryFormat = { shape: '9:16', staging: { kind: 'content' } };
+    const all = reviewScenes(now([WAREHOUSE, { ...ROAD, speech: 'Other words.' }], TALL), board);
+    expect(all.entries.map(shortOf)).toEqual([W, R]);
+    expect(all.toCreate).toEqual([WAREHOUSE.id, ROAD.id]);
+    expect(reviewScenes(now([ROAD], TALL), board).entries.map(shortOf)).toEqual([`${W} (removed)`, R]);
   });
 
   it('has the version alone without a script, and when the version does not say its scenes', () => {

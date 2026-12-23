@@ -1,6 +1,7 @@
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
 import { sceneStates, scenesOfVersion, type SceneStatus, type ScriptNow } from '@/lib/version-scenes';
+import { isLayoutOnly } from './change-words';
 import type { LoadedBoard } from './loaded-board';
 import type { SceneView, StoryboardView } from './storyboard-view';
 
@@ -22,7 +23,7 @@ export interface ScenePlace {
   first: string;
 }
 
-export type SceneMark = 'script-changed' | 'removed';
+export type SceneMark = 'script-changed' | 'layout-changed' | 'removed';
 
 /** A scene of the version, or a scene of the script that it does not have. `scriptSceneId`: its scene in the script; null: none, or not known. */
 export type BandEntry = { kind: 'scene'; scene: SceneView; mark: SceneMark | null; scriptSceneId: string | null } | { kind: 'place'; place: ScenePlace };
@@ -35,7 +36,7 @@ export interface ReviewScenes {
 
 export const UNTITLED = 'Untitled scene';
 /** What a mark says under the title of its scene. */
-export const MARK_WORDS: Readonly<Record<SceneMark, string>> = { 'script-changed': 'Script changed', removed: 'Removed from the script' };
+export const MARK_WORDS: Readonly<Record<SceneMark, string>> = { 'script-changed': 'Script changed', 'layout-changed': 'Layout changed', removed: 'Removed from the script' };
 
 /** 'No key frames yet'; 'No words yet' for a scene without words. */
 export const placeWords = ({ first }: ScenePlace): string => (first === '' ? 'No words yet' : 'No key frames yet');
@@ -61,6 +62,12 @@ function withPlaces(made: BandEntry[], scenes: readonly StoryboardScene[], state
   }, made);
 }
 
+/** What changed in a scene of the version. Nothing for another shape: that would stand on every scene. */
+function changeMark({ changes }: SceneStatus): SceneMark | null {
+  if (changes.length === 0 || changes.includes('shape')) return null;
+  return isLayoutOnly(changes) ? 'layout-changed' : 'script-changed';
+}
+
 const NEEDS_FRAMES: readonly SceneStatus['state'][] = ['no-key-frames', 'script-changed'];
 
 /**
@@ -74,7 +81,7 @@ export function reviewScenes(script: ScriptNow | null, { version, project, view 
   const removed = new Set(states.removed.map(({ answerSceneId }) => answerSceneId));
   const made = view.scenes.map((scene): BandEntry => {
     const status = states.scenes.find((one) => one.made?.answerSceneId === scene.sceneId);
-    const mark = status?.state === 'script-changed' ? 'script-changed' : removed.has(scene.sceneId) ? 'removed' : null;
+    const mark = status !== undefined ? changeMark(status) : removed.has(scene.sceneId) ? 'removed' : null;
     return { kind: 'scene', scene, mark, scriptSceneId: status?.sceneId ?? null };
   });
   return {

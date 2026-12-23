@@ -99,7 +99,7 @@ function frameExtras(props: OneFrameProps, onLeave: () => void): Pick<ReviewFram
   };
 }
 
-/** The bar of a changed scene; on the other scenes of the version only its room. None enlarged. */
+/** The bar of a changed scene, or of a story in another shape; on the other scenes of the version only its room. None enlarged. */
 function changedBar({ scriptChange, isEnlarged, onTab }: OneFrameProps) {
   if (scriptChange === null || isEnlarged) return undefined;
   const onShowChange = () => {
@@ -107,7 +107,7 @@ function changedBar({ scriptChange, isEnlarged, onTab }: OneFrameProps) {
     flushSync(() => onTab('script'));
     document.getElementById(SCENE_CHANGE_HEADING)?.focus();
   };
-  return <ScriptChangedBar isShown={scriptChange.change !== null} onShowChange={onShowChange} onCreateAgain={scriptChange.onCreateAgain} />;
+  return <ScriptChangedBar isShown={scriptChange.isShown} words={scriptChange.words} onShowChange={scriptChange.isNewShape ? undefined : onShowChange} onCreateAgain={scriptChange.onCreateAgain} />;
 }
 
 /** The parts of the picture, and a way back to the one the Tab key reaches. */

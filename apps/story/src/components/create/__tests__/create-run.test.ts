@@ -70,6 +70,17 @@ describe('step 3: the run', () => {
     await waitFor(() => expect(api.calls.filter((call) => call.path.endsWith('/estimate')).length).toBeGreaterThan(1));
   });
 
+  it('asks for every scene after a change of shape, on the version whose shape is another', async () => {
+    const doc = parcelDoc();
+    const tall = { ...doc, settings: { ...doc.settings, format: { shape: '9:16', staging: { kind: 'content' } } } };
+    const api = fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: tall }), [POST]: () => jsonResponse(failedResponse()) }));
+    const user = userEvent.setup();
+    show();
+    await create(user);
+    await screen.findByRole('alert');
+    expect(posts(api)[0]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, sceneIds: doc.scenes.map(({ id }) => id), basedOn: 'v1', stream: true });
+  });
+
   it('opens step 4 after the animated draft is kept, posting the animated mode', async () => {
     const api = fakeApi(
       baseRoutes({

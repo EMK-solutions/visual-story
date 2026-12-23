@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Stage } from '../../Stage';
+import type { StoryFormat } from '@/lib/story-format';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { ANIMATED, answer, baseRoutes, button, clearPage, CREATE, create, current, ESTIMATE, estimateRoute, failedResponse, GET, POST, posts, PUT, readyDoc, SCENES, scenesAnswer, show, stepButtons, stubPage, VERSION, waitForCreate } from './create-host';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
@@ -156,6 +157,29 @@ describe('step 3: the create actions', () => {
     show();
     await tickAll(userEvent.setup());
     expect(await screen.findByText(line)).toBeTruthy();
+  });
+
+  it('ticks all scenes after a change of shape and says why; back in the old shape nothing is left of it', async () => {
+    const WARNING = 'The story is 9:16 now, and the key frames of v1 are 16:9. Key frames cannot change their shape, so all scenes have to be made again.';
+    const doc = parcelDoc();
+    const tall: StoryFormat = { shape: '9:16', staging: { kind: 'stacked', speaker: 'bottom' } };
+    fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: { ...doc, settings: { ...doc.settings, format: tall } } }) }));
+    const user = userEvent.setup();
+    show();
+    await waitForCreate();
+    const panel = within(screen.getByRole('region', { name: 'Key frames' }));
+    expect(screen.getAllByText('Shape changed')).toHaveLength(2);
+    const warning = panel.getByText(WARNING);
+    const line = panel.getByText('This makes a whole new storyboard. Version v1 stays as it is.');
+    expect(warning.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(panel.getByText('9:16, speaker below')).toBeTruthy();
+    await user.click(screen.getByRole('checkbox', { name: 'Include scene 2' }));
+    expect(panel.getByText('Scene 2 is not ticked: it has no key frames in 9:16 until you make it.')).toBeTruthy();
+    cleanup();
+    fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc }) }));
+    show();
+    await screen.findByText('Every scene has key frames that fit the script. Tick a scene to make it again.');
+    expect(screen.queryByText(/^(Shape|Layout|Script) changed$|9:16|^Format$/)).toBeNull();
   });
 
   it('shows the problem of the ticked scenes above the button, and that of the whole story with the animated draft', async () => {

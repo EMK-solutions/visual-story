@@ -358,7 +358,7 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: by hand: a plain story has one quiet line more and nothing else; with the options open both text columns stay usable at 1366×768.
 - Parallel: no
 
-### [ ] P3.8 Changed layout and shape in *Create* and *Review* · Preview
+### [x] P3.8 Changed layout and shape in *Create* and *Review* · Preview
 - Files: `components/create/`: `change-words.ts` (create: `changeWords(changes: readonly SceneChangeKind[]): string`), `CreateSceneItem.tsx`, `scene-ticks.ts` (`RunOutlook.shape: { from: StoryShape; to: StoryShape } | null`, `notMade: number[]`, `keptLayout: number[]`; with another shape `kept` is 0 and its lists are empty), `outlook-words.ts`, `CreateStep.tsx`, `CreatePanel.tsx`, `review-scenes.ts` (mark `layout-changed`; `isShapeChanged`), `SceneMarkLine.tsx`, `scene-change.ts` (`layout: ChangeLine[]`), `SceneChangePart.tsx`, `use-script-change.ts`, `ScriptChangedBar.tsx` (`words`, optional `onShowChange`), `OneFrame.tsx`.
 - Tests: `outlook-words.test.ts`: the lines of D10 with one and several scenes, all ticked, some not ticked, approved ones; none for a plain story. `create-step.test.ts`: after a change of shape all scenes are ticked and the warning stands. `scene-change.test.ts`, `script-changed.test.ts`, `review-scenes.test.ts`: every column of the table of D10; *Create again* on a changed shape ticks all scenes with words. `create-run.test.ts`: the request after a change of shape.
 - Docs: `storyboard-studio.md`, *Step 3* and *Step 4*.
