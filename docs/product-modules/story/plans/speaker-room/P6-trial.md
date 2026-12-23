@@ -61,3 +61,5 @@ The last three hold only for stories with a speaker or in 9:16 (the last one onl
 - When nothing leaves unnamed in a staggered change of layout, a new ground still fades in over the whole move, so a first card can be ahead of it (`areas/move-timing.ts`, `staggerAfterLeaving`). As before the trial.
 - A scene run does not count a changed title that stays (`key-frames/scene-run-merge.ts`, `settledHint`), so a hint that keeps only that title becomes a plain sentence.
 - An id that is no element still shows under *Stays* in a version stored with that fault.
+
+**CI:** the timeline and stage goldens failed on GitHub (Node 20) and passed here (Node 24): they compared numbers to the last digit, which the two versions round differently in `Math.pow` and the like. They now compare to eight decimals (`steadyDigest`). The old records passed on the same code just before they were written anew; with noise in the last digit the old ones break and the new ones hold.

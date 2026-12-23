@@ -7,7 +7,7 @@ import { loadOutlines } from '@visual-flow/story-maps';
 import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { digest, goldenText, storedProjects, storedScripts } from '@/lib/__tests__/golden-files';
+import { goldenText, steadyDigest, storedProjects, storedScripts } from '@/lib/__tests__/golden-files';
 import { arePhotosLoading, projectPhotos, requestPhotos } from '../photos';
 import { Stage } from '../Stage';
 import { fakeImages } from './photo-helpers';
@@ -73,7 +73,7 @@ async function loadPictures(project: Project): Promise<void> {
 
 async function lineOf(file: string, project: Project): Promise<string> {
   await loadPictures(project);
-  return `${file} play=${digest(playMarkups(project))} pose=${digest(poseMarkups(project))}`;
+  return `${file} play=${steadyDigest(playMarkups(project))} pose=${steadyDigest(poseMarkups(project))}`;
 }
 
 async function stageGolden(): Promise<string> {

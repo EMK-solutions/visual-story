@@ -24,7 +24,7 @@ import {
 } from '@visual-flow/story-core';
 import { FRAME_AREA_STORIES, type FrameAreaId } from '@/components/frame-area-demos';
 import { compileFrameAreaStory } from '@/lib/server/frame-areas';
-import { attempt, digest, goldenText, storedProjects, storedScripts } from './golden-files';
+import { attempt, goldenText, steadyDigest, storedProjects, storedScripts } from './golden-files';
 
 /** Where each hold and each move is sampled, as a share of its length. */
 const PLAY_SHARES = [0, 0.25, 0.5, 0.75] as const;
@@ -40,7 +40,7 @@ type Assembly = ReturnType<typeof assembleKeyFrames>;
 
 /** One golden line: the source, then `<name>=<digest>` per result. */
 const lineOf = (source: string, results: Record<string, unknown>): string =>
-  [source, ...Object.entries(results).map(([name, result]) => `${name}=${digest(result)}`)].join(' ');
+  [source, ...Object.entries(results).map(([name, result]) => `${name}=${steadyDigest(result)}`)].join(' ');
 
 /** The fields that playback has today, by name: a field added to `FrameState` later does not change a digest. */
 const drawn = ({ timeSeconds, elements, camera }: FrameState): Pick<FrameState, 'timeSeconds' | 'elements' | 'camera'> => ({ timeSeconds, elements, camera });

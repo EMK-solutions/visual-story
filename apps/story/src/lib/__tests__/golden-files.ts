@@ -33,6 +33,23 @@ export function digest(results: unknown): string {
   return createHash('sha256').update(JSON.stringify(results)).digest('hex').slice(0, DIGEST_LENGTH);
 }
 
+/** Decimals that a steady digest reads: Node versions differ in the last digits of `Math.pow` and `Math.cos`. */
+const STEADY_DECIMALS = 8;
+const LONG_NUMBER = /-?\d+\.\d+(?:e[-+]?\d+)?/g;
+/** A number to `STEADY_DECIMALS`, never `-0`. */
+const steady = (value: number): number => Number(value.toFixed(STEADY_DECIMALS)) + 0;
+
+/** The digest of positions and markup, the same on every Node version: each number, also inside a text, to eight decimals. */
+export const steadyDigest = (results: unknown): string =>
+  digest(
+    JSON.parse(
+      JSON.stringify(results, (_, value: unknown) => {
+        if (typeof value === 'number') return steady(value);
+        return typeof value === 'string' ? value.replace(LONG_NUMBER, (text) => String(steady(Number(text)))) : value;
+      }) ?? 'null',
+    ),
+  );
+
 /** The lines of a golden file: sorted, each ending in a newline. */
 export const goldenText = (lines: readonly string[]): string => `${[...lines].sort().join('\n')}\n`;
 
