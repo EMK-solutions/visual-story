@@ -35,6 +35,8 @@ The layout can change from one picture to the next, and the change is animated t
 
 A speaker is never stretched, only cropped. The content is laid out again for its new room, so it is not a scaled copy.
 
+A change takes 1.2 s or more in the test projects. The engine lengthens a shorter one to 0.8 s; a cut stays a cut.
+
 ## Test projects
 
 Stories written by hand that show the layouts and their changes. In the player: *Patterns*, group **With a speaker**. Their answers, words and compiled projects are in `apps/story/frame-areas/speaker/`; `scripts/frame-areas.ts` compiles them.
@@ -49,18 +51,18 @@ Stories written by hand that show the layouts and their changes. In the player: 
 
 ## User stories
 
-#### US-SR-101: See a story with room for a speaker — `ToDo`
+#### US-SR-101: See a story with room for a speaker — `Done`
 
 As an author I play a story whose animation leaves room for a speaker, so that I can judge it before I have the video.
 
-- [ ] AC-1: In each layout the placeholder and the animation are where the table says, in 16:9 and 9:16.
-- [ ] AC-2: The animation never shows outside its room, also while the camera moves.
-- [ ] AC-3: Stories made before look and play as they did.
+- [x] AC-1: In each layout the placeholder and the animation are where the table says, in 16:9 and 9:16.
+- [x] AC-2: The animation never shows outside its room, also while the camera moves.
+- [x] AC-3: Stories made before look and play as they did.
 
-#### US-SR-102: Change the layout during a story — `ToDo`
+#### US-SR-102: Change the layout during a story — `Done`
 
-- [ ] AC-1: Every change between two layouts of one shape plays without a jump, a gap or a stretched speaker, forwards and backwards.
-- [ ] AC-2: It works in auto-play and in step mode.
+- [x] AC-1: Every change between two layouts of one shape plays without a jump, a gap or a stretched speaker, forwards and backwards.
+- [x] AC-2: It works in auto-play and in step mode.
 - [x] AC-3: Five test projects in the player show the changes.
 
 #### US-SR-103: Choose shape and layout in the studio — `ToDo`

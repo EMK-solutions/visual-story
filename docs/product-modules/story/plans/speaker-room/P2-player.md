@@ -447,7 +447,7 @@ Before any change to the stage.
 - Acceptance: by hand on `/lab/drift`: the twelve reference stories have the numbers of before; the five have no cut and no new drift. A cut is mended in the answer, then compiled again.
 - Parallel: yes
 
-### [ ] P2.14 In the browser, and tuning
+### [x] P2.14 In the browser, and tuning
 - Files: whatever the look shows. Expected: `MIN_LAYOUT_CHANGE_SECONDS` in `packages/story-core/src/staging/pace.ts`, durations in the five answers, the placeholder's colours. Corner sizes stay for P5.
 - Do:
   1. **Before and after in 16:9** (D3.3): `fa-launch-review`, `beyond-slides`, `uc-map-009`, `boxes-open`, `verb-travel`; three stills and one moment inside a move each; at 1440×900 and 1920×1080. "Before" is a second worktree at the base commit of P2, on another port, removed afterwards. Stop only servers started for this.
@@ -456,6 +456,20 @@ Before any change to the stage.
   4. `/create` with a stored storyboard, the key-frames page and the gallery: as before.
 - Tests: only for what is mended.
 - Docs: `speaker-room.md`: US-SR-101 and US-SR-102 ticked as far as seen, status `InProgress`. `AGENTS.md`: a feature-map row *Room for a speaker* with docs, `packages/story-core/src/staging/`, the new files of this phase and tests. `docs/product-modules/story/README.md`: status line.
+- **Done (2026-12-23), in Chrome:**
+  - *Before and after:* the five 16:9 stories against a4a41b84 at both window sizes, three stills and two moments in a move each. 1,240 boxes, the largest difference 0 px. Screenshots are equal but for two colour values of `boxes-open`, off by 1 of 255. `/create`, the key-frames page and the gallery: all boxes equal at 1440×900 and 1000×700.
+  - *Test projects:* the ten changes of layout, read every 0.02 s: no gap between viewport and speaker where both fill the output, no stretched person, no text that changes its lines. Auto-play, step mode forward and back, *Motion only* and one text edit work in all five.
+  - *Drift:* the reference stories have the numbers of the base commit (414.8 / 413.9 px mean slack in both), so the difference to the 411.0 / 410.1 of plan TM is older than this plan.
+  - *Not from this plan:* a rare warning about an id on the first load of the player (React hydration; also at the base commit), and the 404 of `/favicon.ico`, which the app never had. A step rests a few hundredths of a second after its stop, as before.
+- **Time of a change: 1.2 s stays, and 0.8 s stays the least.** Peak speed over the picture, in output px per second:
+
+  | Change | 0.8 s | 1.0 s | 1.2 s |
+  |---|---|---|---|
+  | beside ↔ content, the title | 2,425 | 1,940 | 1,616 |
+  | beside ↔ content, the speaker | 2,726 | 2,181 | 1,817 |
+  | stacked ↔ content, the speaker | 3,414 | 2,731 | 2,276 |
+
+  At 0.8 s the title jumps 40 px from one frame to the next (60 a second), at 1.2 s 27 px. The product owner approved 1.2 s. In 9:16, where elements travel further, `speaker-vertical` takes 1.4 s and 1.6 s. The 0.8 s only lengthens an answer that asks for less, so it does not need to be the best value. P4 advises 1.2 s.
 - Acceptance: no difference in point 1. Screenshots of the five projects, one per layout, kept outside the repository for the lead's report. `pnpm check` green.
 - Parallel: no
 

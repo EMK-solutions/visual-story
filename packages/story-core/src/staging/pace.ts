@@ -1,7 +1,10 @@
 import { stagingSchema } from './schema';
 import { CONTENT_STAGING, sameStaging, type Staging } from './types';
 
-/** The least duration of a move that changes the layout. To tune in the player (plan RS, P2). */
+/**
+ * The least duration of a move that changes the layout. It is a floor, not advice: at 0.8 s words that cross the picture
+ * are too fast to follow. The stories with a speaker take 1.2 s or more (compared in plan RS, P2.14).
+ */
 export const MIN_LAYOUT_CHANGE_SECONDS = 0.8;
 
 type Json = Record<string, unknown>;
