@@ -25,7 +25,7 @@ export function GoalSection({ goal, onChange, ...toggle }: GoalSectionProps) {
     </dl>
   );
   return (
-    <BriefSection title="Goal" level={2} hint={isBlank ? 'optional' : undefined} changeLabel={isBlank ? 'Add a goal' : undefined} summary={summary} {...toggle}>
+    <BriefSection title="Goal" scope="all" level={2} hint={isBlank ? 'optional' : undefined} changeLabel={isBlank ? 'Add a goal' : undefined} summary={summary} {...toggle}>
       <GoalFields goal={goal} onChange={onChange} />
     </BriefSection>
   );

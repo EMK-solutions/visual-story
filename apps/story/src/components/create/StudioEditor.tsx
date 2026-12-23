@@ -2,26 +2,32 @@
 
 import { StudioWorkspace } from './StudioWorkspace';
 import { NARROW_PAGE, type StudioStep } from './studio-steps';
+import type { EditionsOptions } from './use-editions';
 import { useStoryboard } from './use-storyboard';
 
 export interface StudioEditorProps {
   id: string;
+  /** Null: the first variant. */
+  editionId: string | null;
+  /** Opened from another variant: the focus goes to the menu of variants. */
+  isSwitched?: boolean;
   step: StudioStep;
   onStep: (step: StudioStep) => void;
+  onEdition: EditionsOptions['onOpen'];
   onClose: () => void;
 }
 
 const BUTTON = 'rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50';
 
 /** One open storyboard: loads it, then shows the workspace; says so when it is missing or cannot be read. */
-export function StudioEditor({ id, step, onStep, onClose }: StudioEditorProps) {
-  const state = useStoryboard(id);
-  const { doc, loadError, retry } = state;
+export function StudioEditor({ id, editionId: wanted, isSwitched = false, step, onStep, onEdition, onClose }: StudioEditorProps) {
+  const state = useStoryboard(id, wanted);
+  const { doc, editionId, loadError, retry } = state;
 
   if (loadError !== null) {
     return (
       <div className={`${NARROW_PAGE} space-y-3`}>
-        <p className="text-sm text-slate-700">{loadError === 'missing' ? 'No such storyboard.' : loadError}</p>
+        <p className="text-sm text-slate-700">{loadError === 'missing' ? (wanted === null ? 'No such storyboard.' : 'No such storyboard or variant.') : loadError}</p>
         <div className="flex gap-2">
           {loadError !== 'missing' && (
             <button type="button" className={BUTTON} onClick={retry}>
@@ -35,12 +41,12 @@ export function StudioEditor({ id, step, onStep, onClose }: StudioEditorProps) {
       </div>
     );
   }
-  if (doc === null) {
+  if (doc === null || editionId === null) {
     return (
       <div className={NARROW_PAGE}>
         <p className="text-sm text-slate-500">Loading the storyboard…</p>
       </div>
     );
   }
-  return <StudioWorkspace doc={doc} state={state} step={step} onStep={onStep} onClose={onClose} />;
+  return <StudioWorkspace doc={doc} editionId={editionId} isSwitched={isSwitched} state={state} step={step} onStep={onStep} onEdition={onEdition} onClose={onClose} />;
 }

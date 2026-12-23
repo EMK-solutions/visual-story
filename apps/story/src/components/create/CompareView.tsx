@@ -3,10 +3,12 @@
 import { useMemo } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import type { ComparedEdition } from './compare-variants';
 import { CompareRow } from './CompareRow';
 import { compareCandidates, compareVersions, type CompareGroup, type CompareSide } from './storyboard-compare';
 import { versionModeText } from './studio-steps';
 import { useStoryboardVersion } from './use-storyboard-version';
+import { VariantComparison } from './VariantComparison';
 import { versionOptionText } from './VersionBar';
 
 export interface CompareViewProps {
@@ -17,6 +19,9 @@ export interface CompareViewProps {
   shown: { version: StoryboardVersion; project: Project; answer: string | null };
   /** The other version ("before"). */
   compareWith: string;
+  /** The other variants with key frames, and the name of this one. */
+  others: readonly ComparedEdition[];
+  ownName: string;
   onCompareWith: (versionId: string) => void;
 }
 
@@ -74,7 +79,7 @@ function Comparison({ left, right }: { left: CompareSide; right: CompareSide }) 
 }
 
 /** The other version as it loads: loading, its failure with *Try again*, no pictures, or the comparison. */
-function OtherSide({ storyboardId, compareWith, shown }: Pick<CompareViewProps, 'storyboardId' | 'compareWith' | 'shown'>) {
+function OtherSide({ storyboardId, compareWith, versions, shown, others, ownName }: Omit<CompareViewProps, 'currentVersionId' | 'onCompareWith'>) {
   const other = useStoryboardVersion(storyboardId, compareWith);
   if (other.status === 'loading') return <p className="text-sm text-slate-600">Loading the version…</p>;
   if (other.status === 'failed') {
@@ -90,11 +95,15 @@ function OtherSide({ storyboardId, compareWith, shown }: Pick<CompareViewProps, 
     );
   }
   if (other.project === null) return <p className="text-sm text-slate-600">This version has no pictures.</p>;
-  return <Comparison left={{ version: other.version, project: other.project, answer: other.answer }} right={shown} />;
+  const left = { version: other.version, project: other.project, answer: other.answer };
+  if (versions.some(({ id }) => id === compareWith)) return <Comparison left={left} right={shown} />;
+  // Another tab may have made newer key frames there meanwhile: this version is still one of another variant.
+  const name = others.find(({ keyFramesId }) => keyFramesId === compareWith)?.name ?? 'Another variant';
+  return <VariantComparison left={{ ...left, name }} right={{ ...shown, name: ownName }} />;
 }
 
-/** *Compare*: the shown version beside another storyboard or update version, frame by frame. Read-only: it only reads versions. */
-export function CompareView({ storyboardId, versions, currentVersionId, shown, compareWith, onCompareWith }: CompareViewProps) {
+/** *Compare*: the shown version beside another storyboard or update version, frame by frame, or beside another variant, scene by scene. Read-only: it only reads versions. */
+export function CompareView({ storyboardId, versions, currentVersionId, shown, compareWith, others, ownName, onCompareWith }: CompareViewProps) {
   const candidates = compareCandidates(versions, shown.version.id);
   return (
     <section aria-label="Compare" className="space-y-3">
@@ -106,9 +115,17 @@ export function CompareView({ storyboardId, versions, currentVersionId, shown, c
               {versionOptionText(one, currentVersionId)}
             </option>
           ))}
+          {[...candidates.map(({ id }) => id), ...others.map(({ keyFramesId }) => keyFramesId)].includes(compareWith) ? null : <option value={compareWith}>{compareWith}</option>}
+          {others.length === 0 ? null : (
+            <optgroup label="Other variants">
+              {others.map(({ id, name, keyFramesId }) => (
+                <option key={id} value={keyFramesId}>{`${name} · ${keyFramesId}`}</option>
+              ))}
+            </optgroup>
+          )}
         </select>
       </label>
-      <OtherSide storyboardId={storyboardId} compareWith={compareWith} shown={shown} />
+      <OtherSide storyboardId={storyboardId} compareWith={compareWith} versions={versions} shown={shown} others={others} ownName={ownName} />
     </section>
   );
 }

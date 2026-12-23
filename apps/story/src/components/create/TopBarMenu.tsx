@@ -7,6 +7,10 @@ export interface TopBarMenuProps {
   isPrimary?: boolean;
   /** The button's accessible name; the label is then only a sign: no ▾ and no border. */
   name?: string;
+  /** Where the button stands in the row: the box goes the other way. Default `right`. */
+  side?: 'left' | 'right';
+  /** Takes the focus when it comes on the page. */
+  takesFocus?: boolean;
   /** A small box for a few short actions. */
   isNarrow?: boolean;
   /** The content of the box; `close` shuts it and puts the focus back on the button. */
@@ -59,14 +63,22 @@ function useClosing(root: RefObject<HTMLDivElement | null>, isOpen: boolean, onO
   }, [root, isOpen]);
 }
 
+/** From the button to the right; in a small window as wide as the window, as there is no room beside the button. */
+const LEFT = 'left-0 max-md:fixed max-md:inset-x-4 max-md:top-auto max-md:w-auto max-md:max-w-none';
+
 /** A button of the top bar that opens a box under it. Closes on the button, on *Esc*, and on a click or a focus outside. */
-export function TopBarMenu({ label, isPrimary = false, name, isNarrow = false, children }: TopBarMenuProps) {
+export function TopBarMenu({ label, isPrimary = false, name, isNarrow = false, side = 'right', takesFocus = false, children }: TopBarMenuProps) {
   const [isOpen, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const boxId = useId();
   useFocusKept(box, isOpen);
+  const tookFocus = useRef(!takesFocus);
+  useEffect(() => {
+    if (!tookFocus.current) button.current?.focus();
+    tookFocus.current = true;
+  }, []);
   const close = () => {
     setOpen(false);
     button.current?.focus();
@@ -93,7 +105,7 @@ export function TopBarMenu({ label, isPrimary = false, name, isNarrow = false, c
       </button>
       {/* Focusable, so that a click on its text keeps the keys inside. */}
       {isOpen && (
-        <div ref={box} id={boxId} tabIndex={-1} className={`absolute top-full right-0 z-30 mt-1 max-h-[70dvh] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-slate-300 bg-white shadow-lg outline-none ${isNarrow ? 'w-44 p-1.5' : 'w-[28rem] p-3'}`}>
+        <div ref={box} id={boxId} tabIndex={-1} className={`absolute top-full ${side === 'left' ? LEFT : 'right-0'} z-30 mt-1 max-h-[70dvh] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-slate-300 bg-white shadow-lg outline-none ${isNarrow ? 'w-44 p-1.5' : 'w-[28rem] p-3'}`}>
           {children(close)}
         </div>
       )}

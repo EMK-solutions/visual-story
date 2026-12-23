@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { EditionSummary } from '@/lib/story-editions';
 import type { StoryboardDoc, StoryboardEdit } from '@/lib/storyboard-doc';
 import { newestVersionId, withLaterMarks } from '@/lib/storyboard-notes';
 import { createAutosave, editOf, type Autosave, type SaveState } from './autosave';
@@ -9,6 +10,11 @@ import { readStoryboard, saveStoryboard } from './studio-api';
 export interface StoryboardState {
   /** Server fields plus the local edit. */
   doc: StoryboardDoc | null;
+  /** The variant that is open; null while there is no document. */
+  editionId: string | null;
+  /** All variants of the storyboard. */
+  editions: readonly EditionSummary[];
+  setEditions(editions: readonly EditionSummary[]): void;
   /** 'missing' means there is no such storyboard. */
   loadError: 'missing' | string | null;
   save: SaveState;
@@ -22,9 +28,14 @@ export interface StoryboardState {
   hasUnsaved(): boolean;
 }
 
-/** The open storyboard and its autosave. The screen never waits for the server. */
-export function useStoryboard(id: string): StoryboardState {
+const NOT_LOADED = 'The storyboard is not loaded.';
+
+/** The open variant of a storyboard and its autosave. `wanted` null: the first one. The screen never waits for the server. */
+export function useStoryboard(id: string, wanted: string | null = null): StoryboardState {
   const [doc, setDoc] = useState<StoryboardDoc | null>(null);
+  const [editionId, setEditionId] = useState<string | null>(null);
+  const [editions, setEditions] = useState<readonly EditionSummary[]>([]);
+  const editionRef = useRef<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [save, setSave] = useState<SaveState>({ kind: 'saved' });
   const [attempt, setAttempt] = useState(0);
@@ -52,11 +63,16 @@ export function useStoryboard(id: string): StoryboardState {
     commit(null);
     setLoadError(null);
     setSave({ kind: 'saved' });
-    readStoryboard(id)
+    readStoryboard(id, wanted)
       .then((loaded) => {
         if (!isCurrent) return;
         if (loaded === null) setLoadError('missing');
-        else commit(loaded);
+        else {
+          editionRef.current = loaded.editionId;
+          setEditionId(loaded.editionId);
+          setEditions(loaded.editions);
+          commit(loaded.doc);
+        }
       })
       .catch((error: unknown) => {
         if (isCurrent) setLoadError(error instanceof Error ? error.message : 'The storyboard could not be read.');
@@ -64,11 +80,12 @@ export function useStoryboard(id: string): StoryboardState {
     return () => {
       isCurrent = false;
     };
-  }, [id, attempt, commit]);
+  }, [id, wanted, attempt, commit]);
 
   useEffect(() => {
     const autosave = createAutosave({
-      save: (edit, options) => saveStoryboard(id, edit, options),
+      // An edit needs a document, and the variant is known with it.
+      save: (edit, options) => (editionRef.current === null ? Promise.resolve({ kind: 'failed', message: NOT_LOADED }) : saveStoryboard(id, editionRef.current, edit, options)),
       onState: setSave,
       onSaved: (server) => adopt(server),
     });
@@ -112,5 +129,5 @@ export function useStoryboard(id: string): StoryboardState {
 
   const hasUnsaved = useCallback(() => autosaveRef.current?.hasUnsaved() ?? false, []);
 
-  return { doc, loadError, save, change, retry, flush, adopt, hasUnsaved };
+  return { doc, editionId, editions, setEditions, loadError, save, change, retry, flush, adopt, hasUnsaved };
 }

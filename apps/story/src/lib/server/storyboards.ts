@@ -229,6 +229,13 @@ export async function openEdition(id: string, editionId?: string): Promise<Editi
   return viewOf(stored, editionId === undefined ? (stored.editions.find(isActive) ?? editionOf(stored)).id : editionOf(stored, editionId).id);
 }
 
+/** Every variant with its document, in the order they were made; null for a bad id or none. */
+export async function readEditions(id: string): Promise<{ doc: StoryboardDoc; summary: EditionSummary }[] | null> {
+  if (!STORYBOARD_ID.test(id)) return null;
+  const stored = (await readDoc(id))?.stored;
+  return stored ? editionSummaries(stored).map((summary) => ({ doc: editionDoc(stored, summary.id), summary })) : null;
+}
+
 /** The versions of all variants, oldest first: what earlier runs of the storyboard cost. */
 export async function readAllVersions(id: string): Promise<StoryboardVersion[]> {
   return STORYBOARD_ID.test(id) ? ((await readDoc(id))?.stored.versions.map(plainVersion) ?? []) : [];

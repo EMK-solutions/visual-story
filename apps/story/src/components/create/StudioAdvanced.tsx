@@ -4,6 +4,7 @@ import { ModelPicker } from '@/components/lab/ModelPicker';
 import type { StoryboardSettings } from '@/lib/storyboard-doc';
 import type { SettingsUpdate } from './BriefStep';
 import { TEXT_BUTTON } from './option-card';
+import { ScopeMark } from './ScopeMark';
 import { useSectionToggle, type SectionToggle } from './use-section-toggle';
 import { useStudioModel } from './use-studio-model';
 
@@ -21,7 +22,9 @@ function ModelChoice({ settings, update, onReset }: Pick<StudioAdvancedProps, 's
   };
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-xs font-medium text-slate-700">Model</span>
+      <span className="flex items-baseline gap-2 text-xs font-medium text-slate-700">
+        Model <ScopeMark of="this" />
+      </span>
       <ModelPicker models={model} />
       {model.isDefault && model.choice ? <p className="text-xs text-slate-500">{`Default: ${model.choice.provider} · ${model.choice.model}`}</p> : null}
       {model.unavailable ? <p className="text-xs text-amber-800">{`${model.unavailable} is not available; the default is used.`}</p> : null}

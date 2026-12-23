@@ -9,7 +9,7 @@ async function openMenu(user: UserEvent, name: RegExp): Promise<void> {
   if (button.getAttribute('aria-expanded') !== 'true') await user.click(button);
 }
 
-export const openVersions = (user: UserEvent): Promise<void> => openMenu(user, /^Version \d+ of \d+/);
+export const openVersions = (user: UserEvent): Promise<void> => openMenu(user, /^(Version |v\d+ · )\d+ of \d+/);
 
 export const openUpdate = (user: UserEvent): Promise<void> => openMenu(user, /^Update storyboard · /);
 

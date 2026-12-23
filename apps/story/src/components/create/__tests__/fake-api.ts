@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import { RUN_LINES_TYPE, type RunLine } from '@/lib/run-lines';
+import type { EditionSummary } from '@/lib/story-editions';
 import { newStoryboard, type StoryboardDoc, type StoryboardSave } from '@/lib/storyboard-doc';
 import { withLaterMarks } from '@/lib/storyboard-notes';
 
@@ -37,6 +38,16 @@ export function openRun(): { response: Response; send: (line: RunLine) => void; 
   };
 }
 
+/** The one variant of a storyboard whose test names none. */
+export const ORIGINAL: EditionSummary = { id: 'e1', name: 'Original', isArchived: false, shape: '16:9', style: 'business', versions: 1, keyFramesId: 'v1', keyFramesShape: '16:9' };
+
+/** The answer of the read route, with one variant when the test gives a document only. */
+async function withEditions(response: Response): Promise<Response> {
+  if (!response.ok) return response;
+  const body = (await response.json()) as Record<string, unknown>;
+  return jsonResponse('doc' in body && !('editions' in body) ? { ...body, editionId: 'e1', editions: [ORIGINAL] } : body, response.status);
+}
+
 export function fakeApi(routes: Record<string, FakeRoute>): { calls: FakeCall[]; fetch: ReturnType<typeof vi.fn> } {
   const calls: FakeCall[] = [];
   const fetchFake = vi.fn(async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -53,7 +64,9 @@ export function fakeApi(routes: Record<string, FakeRoute>): { calls: FakeCall[];
     }
     calls.push({ method, path, url, init, body });
     const route = routes[`${method} ${path}`];
-    return route ? route(init, url) : jsonResponse({ error: 'Not found.' }, 404);
+    if (!route) return jsonResponse({ error: 'Not found.' }, 404);
+    const response = await route(init, url);
+    return method === 'GET' && /^\/api\/storyboards\/[^/]+$/.test(path) ? withEditions(response) : response;
   });
   vi.stubGlobal('fetch', fetchFake);
   return { calls, fetch: fetchFake };

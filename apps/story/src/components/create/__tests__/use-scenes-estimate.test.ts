@@ -21,7 +21,7 @@ afterEach(() => {
 function show(first: ScenesAsk | null, flush: () => Promise<void> = async () => undefined) {
   const answers: ((response: Response) => void)[] = [];
   const api = fakeApi({ [ROUTE]: () => new Promise<Response>((resolve) => void answers.push(resolve)) });
-  const hook = renderHook(({ asked }: { asked: ScenesAsk | null }) => useScenesEstimate(DOC_ID, asked, flush), { initialProps: { asked: first } });
+  const hook = renderHook(({ asked }: { asked: ScenesAsk | null }) => useScenesEstimate(DOC_ID, 'e1', asked, flush), { initialProps: { asked: first } });
   return {
     api,
     state: () => hook.result.current,
@@ -52,7 +52,7 @@ describe('useScenesEstimate', () => {
     await rest(ESTIMATE_DELAY_MS - 1);
     expect(api.calls).toHaveLength(0);
     await rest(1);
-    expect(api.calls.map((call) => call.url)).toEqual([`/api/storyboards/${DOC_ID}/estimate?scenes=a,b,c&base=v1`]);
+    expect(api.calls.map((call) => call.url)).toEqual([`/api/storyboards/${DOC_ID}/estimate?scenes=a,b,c&base=v1&edition=e1`]);
     await answer(0, jsonResponse(answerOf(3)));
     expect(state()).toEqual({ status: 'ready', answer: answerOf(3) });
   });
@@ -99,7 +99,7 @@ describe('useScenesEstimate', () => {
     expect(api.calls).toHaveLength(0);
     saved[1]?.();
     await rest(0);
-    expect(api.calls.map((call) => call.url)).toEqual([`/api/storyboards/${DOC_ID}/estimate?scenes=b&base=v1`]);
+    expect(api.calls.map((call) => call.url)).toEqual([`/api/storyboards/${DOC_ID}/estimate?scenes=b&base=v1&edition=e1`]);
   });
 
   it('gives the sentence of a failure', async () => {

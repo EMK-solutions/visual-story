@@ -1,5 +1,6 @@
 import { FONT_CATALOGUE, THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
+import { EDITION_ID } from '@/lib/story-editions';
 import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardSettings, type StoryboardVersion, type VersionMode } from '@/lib/storyboard-doc';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
 import type { VersionLook } from '@/lib/version-look';
@@ -51,16 +52,18 @@ const first = (value: string | string[] | undefined): string | undefined => (Arr
 
 const STEP_PARAMS: Record<string, StudioStep> = { '2': 2, '3': 3, '4': 4 };
 
-/** `?id=` that matches STORYBOARD_ID (first value of an array), else null; `?step=` '2', '3' or '4' gives that step, anything else 1. */
-export function parseStudioParams(params: Record<string, string | string[] | undefined>): { id: string | null; step: StudioStep } {
+/** `?id=` that matches STORYBOARD_ID (first value of an array), else null; `?edition=` likewise; `?step=` '2', '3' or '4' gives that step, anything else 1. */
+export function parseStudioParams(params: Record<string, string | string[] | undefined>): { id: string | null; editionId: string | null; step: StudioStep } {
   const id = first(params.id);
+  const edition = first(params.edition);
   const step = first(params.step);
-  return { id: id !== undefined && STORYBOARD_ID.test(id) ? id : null, step: (step !== undefined && Object.hasOwn(STEP_PARAMS, step) ? STEP_PARAMS[step] : undefined) ?? 1 };
+  return { id: id !== undefined && STORYBOARD_ID.test(id) ? id : null, editionId: edition !== undefined && EDITION_ID.test(edition) ? edition : null, step: (step !== undefined && Object.hasOwn(STEP_PARAMS, step) ? STEP_PARAMS[step] : undefined) ?? 1 };
 }
 
-/** '/create' without an id; '/create?id=<id>&step=<n>' with one. */
-export function studioUrl(id: string | null, step: StudioStep): string {
-  return id === null ? '/create' : `/create?id=${encodeURIComponent(id)}&step=${step}`;
+/** '/create' without an id; '/create?id=<id>&step=<n>' with one, and '&edition=<e>' for a variant that was chosen. */
+export function studioUrl(id: string | null, step: StudioStep, editionId: string | null = null): string {
+  if (id === null) return '/create';
+  return `/create?id=${encodeURIComponent(id)}${editionId === null ? '' : `&edition=${encodeURIComponent(editionId)}`}&step=${step}`;
 }
 
 /** The title of a preset of colours; null: the model chose them. */
@@ -90,13 +93,19 @@ function scenesMeta(scenes: StoryboardDoc['scenes']): string {
   return `${scenes.length} ${scenes.length === 1 ? 'scene' : 'scenes'} · ${words} ${words === 1 ? 'word' : 'words'}`;
 }
 
+/** `Version 2 of 3`; `v5 · 1 of 1` when the versions of other variants stand between, so that the numbers do not match the ids. */
+export function versionPlace(versions: readonly Pick<StoryboardVersion, 'id'>[], id: string): string {
+  const position = versions.findIndex((version) => version.id === id) + 1;
+  const isCounted = versions.every((version, index) => version.id === `v${index + 1}`);
+  return `${isCounted ? 'Version ' : `${id} · `}${position} of ${versions.length}`;
+}
+
 function reviewMeta(versions: readonly StoryboardVersion[], shownVersionId: string | null): string {
   const total = versions.length;
   if (total === 0) return 'No versions yet';
-  const index = versions.findIndex((version) => version.id === shownVersionId);
-  const shown = versions[index];
+  const shown = versions.find((version) => version.id === shownVersionId);
   if (shown === undefined) return `${total} ${total === 1 ? 'version' : 'versions'}`;
-  return `Version ${index + 1} of ${total} · ${VERSION_MODE_LABELS[shown.mode]}`;
+  return `${versionPlace(versions, shown.id)} · ${VERSION_MODE_LABELS[shown.mode]}`;
 }
 
 /** The grey line under a step's title. `shownVersionId`: the version Review shows, which can be another than the current one. */

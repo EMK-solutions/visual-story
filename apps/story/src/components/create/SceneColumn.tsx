@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { LimitedField } from './LimitedField';
 import { PAGE_FIELD } from './page-field';
+import { ScopeMark } from './ScopeMark';
 
 export interface SceneColumnProps {
   /** The head and the field's name. */
@@ -29,6 +30,7 @@ export function SceneColumn({ title, hint, placeholder, value, limit, onChange, 
       <div className="flex shrink-0 flex-wrap items-baseline gap-x-2 border-b border-slate-400 pb-2">
         <h2 className="text-[15px] font-bold text-slate-900">{title}</h2>
         {hint === undefined ? null : <span className="text-[13px] text-slate-600">{hint}</span>}
+        <ScopeMark of="all" />
       </div>
       {note}
       <LimitedField kind="textarea" label={title} className={FIELD} limit={limit} placeholder={placeholder} value={value} onChange={onChange} />

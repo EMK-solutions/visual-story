@@ -86,6 +86,7 @@ export function StoryboardList({ onOpen, onCreated }: StoryboardListProps) {
                 <span className="block text-xs text-slate-500">
                   {plural(item.scenes, 'scene')} · {plural(item.versions, 'version')} · updated {dateFormat.format(new Date(item.updatedAt))}
                 </span>
+                {item.editions.length > 1 ? <span className="block text-xs wrap-anywhere text-slate-600">{`Variants: ${item.editions.join(', ')}`}</span> : null}
               </button>
             </li>
           ))}

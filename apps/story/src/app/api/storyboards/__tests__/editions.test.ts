@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import { GET as getOne, PUT as putOne } from '../[id]/route';
 import { GET as getEstimate } from '../[id]/estimate/route';
-import { POST as postEdition } from '../[id]/editions/route';
+import { GET as getEditions, POST as postEdition } from '../[id]/editions/route';
 import { PATCH as patchEdition } from '../[id]/editions/[editionId]/route';
 import { POST as postVersion } from '../[id]/versions/route';
 import { POST as postStoryboard } from '../route';
@@ -41,6 +41,14 @@ describe('the variants of a storyboard', () => {
     const first = await read(await getOne(request(`/${id}`), ctx({ id })));
     expect(first.data).toMatchObject({ editionId: 'e1', editions: [{ name: 'Original' }, { name: 'Vertical' }], doc: { settings: { format: { shape: '16:9' } } } });
     expect((await read(await getOne(request(`/${id}?edition=e2`), ctx({ id })))).data.editionId).toBe('e2');
+  });
+
+  it('are listed with how many scenes are out of date', async () => {
+    await make(VERTICAL);
+    const listed = await read(await getEditions(request(`/${id}/editions`), ctx({ id })));
+    expect(listed).toMatchObject({ status: 200, data: { editions: [{ id: 'e1', outdated: null }, { id: 'e2', outdated: null }] } });
+    expect((await getEditions(request('/X/editions'), ctx({ id: 'X' }))).status).toBe(400);
+    expect((await getEditions(request('/none-1a2b3c/editions'), ctx({ id: 'none-1a2b3c' }))).status).toBe(404);
   });
 
   it('take a save only when it is said which one', async () => {

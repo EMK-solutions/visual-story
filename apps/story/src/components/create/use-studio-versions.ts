@@ -12,6 +12,7 @@ import type { StoryboardState } from './use-storyboard';
 
 export interface StudioVersionsOptions {
   doc: StoryboardDoc;
+  editionId: string;
   state: Pick<StoryboardState, 'flush' | 'hasUnsaved' | 'adopt'>;
   step: StudioStep;
   /** A run kept this version, which is shown now. */
@@ -55,7 +56,7 @@ function useLookForgotten({ state, forget }: NewLook, step: StudioStep, shownVer
 }
 
 /** Which version the studio shows and works on, and what makes a new one: a run, *Apply new look*, *Restore*. */
-export function useStudioVersions({ doc, state, step, onMade }: StudioVersionsOptions): StudioVersions {
+export function useStudioVersions({ doc, editionId, state, step, onMade }: StudioVersionsOptions): StudioVersions {
   const { flush, hasUnsaved, adopt } = state;
   const [viewedVersionId, setViewedVersionId] = useState<string | null>(null);
   const shownVersionId = viewedVersionId ?? doc.currentVersionId ?? doc.versions.at(-1)?.id ?? null;
@@ -63,6 +64,7 @@ export function useStudioVersions({ doc, state, step, onMade }: StudioVersionsOp
   const [tickChoice, setTickChoice] = useTickChoice(base?.id ?? null);
   const run = useCreateRun({
     storyboardId: doc.id,
+    editionId,
     flush,
     hasUnsaved,
     onKept: (server, versionId) => {

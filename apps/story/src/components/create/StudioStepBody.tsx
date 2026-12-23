@@ -13,6 +13,7 @@ import type { StudioVersions } from './use-studio-versions';
 export interface StudioStepBodyProps extends Pick<StoryboardState, 'change' | 'flush'> {
   step: StudioStep;
   doc: StoryboardDoc;
+  editionId: string;
   place: ScriptPlace;
   versions: StudioVersions;
   /** Of the whole story. */
@@ -21,7 +22,7 @@ export interface StudioStepBodyProps extends Pick<StoryboardState, 'change' | 'f
 }
 
 /** The content of steps 1 to 3; their edits go into the local document. */
-export function StudioStepBody({ step, doc, change, flush, place, versions, estimates, onStep }: StudioStepBodyProps) {
+export function StudioStepBody({ step, doc, editionId, change, flush, place, versions, estimates, onStep }: StudioStepBodyProps) {
   if (step === 1) {
     const update = (next: (settings: StoryboardSettings) => StoryboardSettings): void => change((edit) => ({ ...edit, settings: next(edit.settings) }));
     return <BriefStep settings={doc.settings} update={update} />;
@@ -34,6 +35,7 @@ export function StudioStepBody({ step, doc, change, flush, place, versions, esti
   return (
     <CreateStep
       storyboardId={doc.id}
+      editionId={editionId}
       settings={doc.settings}
       scenes={doc.scenes}
       notes={doc.notes}

@@ -78,7 +78,7 @@ describe('step 3: the run', () => {
     show();
     await create(user);
     await screen.findByRole('alert');
-    expect(posts(api)[0]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, sceneIds: doc.scenes.map(({ id }) => id), basedOn: 'v1', stream: true });
+    expect(posts(api)[0]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, editionId: 'e1', sceneIds: doc.scenes.map(({ id }) => id), basedOn: 'v1', stream: true });
   });
 
   it('opens step 4 after the animated draft is kept, posting the animated mode', async () => {
@@ -94,7 +94,7 @@ describe('step 3: the run', () => {
     await waitFor(() => expect(current()).toBe(4));
     const draft = await screen.findByRole('region', { name: 'Animated draft' });
     expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
-    expect(posts(api)[0]?.body).toEqual({ mode: 'animated', storyboardId: DOC_ID, stream: true });
+    expect(posts(api)[0]?.body).toEqual({ mode: 'animated', storyboardId: DOC_ID, editionId: 'e1', stream: true });
   });
 
   it('stays on step 3 with an alert when nothing passed the checks, and the buttons work again', async () => {

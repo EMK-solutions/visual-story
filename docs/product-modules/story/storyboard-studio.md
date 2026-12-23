@@ -388,4 +388,4 @@ Filled in as the phases land.
 
 ## Out of scope
 
-In the [roadmap](./roadmap.md#storyboard-studio-later): animating approved scenes (the next plan), a scene breakdown proposed by the AI, variants, direct edits on a frame, a brand kit, the voice in the studio, storage in Supabase (M5), other aspect ratios.
+In the [roadmap](./roadmap.md#storyboard-studio-later): animating approved scenes (the next plan), a scene breakdown proposed by the AI, alternatives of a frame, direct edits on a frame, a brand kit, the voice in the studio, storage in Supabase (M5), other aspect ratios.

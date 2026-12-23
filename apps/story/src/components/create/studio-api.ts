@@ -1,6 +1,7 @@
 import { validateProject, type Project } from '@visual-flow/story-core';
 import { z } from 'zod';
 import { json } from '@/components/lab/lab-api';
+import { STORY_SHAPES } from '@/lib/story-format';
 import { PACE_IDS, STYLE_IDS, type GuidePreset, type PacePresetId, type StylePresetId } from '@/lib/guide-presets';
 import { EXAMPLE_ID, type StoryboardExample, type StoryboardExampleText } from '@/lib/storyboard-examples';
 import { RUN_LINES_TYPE, type RunAnswer } from '@/lib/run-lines';
@@ -17,6 +18,7 @@ import {
   type StoryboardVersion,
   type VersionNotApplied,
 } from '@/lib/storyboard-doc';
+import type { EditionChange, EditionState, EditionSummary, NewEdition } from '@/lib/story-editions';
 import { RUN_LOST, RUN_NOT_READ, readRun } from './read-run';
 
 /** Browser calls of the Storyboard studio to `/api/storyboards`. */
@@ -38,6 +40,9 @@ const ESTIMATE_NOT_READ = 'The estimate could not be read.';
 const summarySchema = z.object({ id: z.string(), name: z.string(), updatedAt: z.string(), scenes: z.number(), versions: z.number(), editions: z.array(z.string()) });
 const listSchema = z.object({ storyboards: z.array(summarySchema) });
 const docAnswerSchema = z.object({ doc: z.unknown() });
+const editionSchema = z.object({ id: z.string(), name: z.string(), isArchived: z.boolean(), shape: z.enum(STORY_SHAPES), style: z.enum(STYLE_IDS), versions: z.number(), keyFramesId: z.string().nullable(), keyFramesShape: z.enum(STORY_SHAPES).nullable() });
+const editionsSchema = z.object({ editionId: z.string(), editions: z.array(editionSchema) });
+const editionStatesSchema = z.object({ editions: z.array(editionSchema.extend({ outdated: z.number().nullable() })) });
 const lookAnswerSchema = z.object({ doc: storyboardDocSchema, version: storyboardVersionSchema });
 
 export interface PresetWithText<Id extends string> extends GuidePreset<Id> {
@@ -83,11 +88,51 @@ export async function createStoryboard(name?: string): Promise<StoryboardDoc> {
   return docOf(await json<unknown>(response), 'The storyboard could not be created.');
 }
 
-/** Null when there is none. */
-export async function readStoryboard(id: string): Promise<StoryboardDoc | null> {
-  const response = await fetch(`/api/storyboards/${encodeURIComponent(id)}`, { cache: 'no-store' });
+/** One variant of a storyboard, and the list of all. */
+export interface OpenStoryboard {
+  doc: StoryboardDoc;
+  editionId: string;
+  editions: EditionSummary[];
+}
+
+const pathOf = (id: string): string => `/api/storyboards/${encodeURIComponent(id)}`;
+const inEdition = (editionId: string): string => `edition=${encodeURIComponent(editionId)}`;
+
+function openOf(answer: unknown, message: string): OpenStoryboard {
+  const doc = docOf(answer, message);
+  const parsed = editionsSchema.safeParse(answer);
+  if (!parsed.success) throw new Error(message);
+  return { doc, ...parsed.data };
+}
+
+/** The variant, or without an id the first that is not archived; null when there is none. */
+export async function readStoryboard(id: string, editionId: string | null): Promise<OpenStoryboard | null> {
+  const response = await fetch(`${pathOf(id)}${editionId === null ? '' : `?${inEdition(editionId)}`}`, { cache: 'no-store' });
   if (response.status === 404) return null;
-  return docOf(await json<unknown>(response), NOT_READ);
+  return openOf(await json<unknown>(response), NOT_READ);
+}
+
+async function sendEdition(url: string, method: 'POST' | 'PATCH', body: NewEdition | EditionChange): Promise<OpenStoryboard> {
+  let response: Response;
+  try {
+    response = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  return openOf(await json<unknown>(response), NOT_READ);
+}
+
+/** *New variant*: the answer has the new one open. No model is asked. Throws the route's sentence. */
+export const createEdition = (id: string, edition: NewEdition): Promise<OpenStoryboard> => sendEdition(`${pathOf(id)}/editions`, 'POST', edition);
+
+/** Renames a variant, archives it or brings it back. Throws the route's sentence. */
+export const changeEdition = (id: string, editionId: string, change: EditionChange): Promise<OpenStoryboard> => sendEdition(`${pathOf(id)}/editions/${encodeURIComponent(editionId)}`, 'PATCH', change);
+
+/** Every variant with how many of its scenes are out of date. */
+export async function fetchEditionStates(id: string): Promise<EditionState[]> {
+  const answer = editionStatesSchema.safeParse(await json<unknown>(await getOrThrow(`${pathOf(id)}/editions`)));
+  if (!answer.success) throw new Error('The variants could not be read.');
+  return answer.data.editions;
 }
 
 async function errorText(response: Response, fallback: string): Promise<string> {
@@ -130,11 +175,11 @@ export async function applyLook(id: string, versionId: string): Promise<{ doc: S
 }
 
 /** Never throws. */
-export async function saveStoryboard(id: string, edit: StoryboardSave, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
+export async function saveStoryboard(id: string, editionId: string, edit: StoryboardSave, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
   const body = JSON.stringify(edit);
   let response: Response;
   try {
-    response = await fetch(`/api/storyboards/${encodeURIComponent(id)}`, {
+    response = await fetch(`${pathOf(id)}?${inEdition(editionId)}`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body,
@@ -228,9 +273,9 @@ async function getOrThrow(url: string): Promise<Response> {
   }
 }
 
-/** GET /api/storyboards/<id>/estimate; throws the route's error text, or 'The estimate could not be read.' for a bad answer. */
-export async function fetchEstimates(id: string): Promise<EstimateAnswer> {
-  const response = await getOrThrow(`/api/storyboards/${encodeURIComponent(id)}/estimate`);
+/** GET /api/storyboards/<id>/estimate?edition=<e>; throws the route's error text, or 'The estimate could not be read.' for a bad answer. */
+export async function fetchEstimates(id: string, editionId: string): Promise<EstimateAnswer> {
+  const response = await getOrThrow(`${pathOf(id)}/estimate?${inEdition(editionId)}`);
   const answer = estimateAnswerSchema.safeParse(await json<unknown>(response));
   if (!answer.success) throw new Error(ESTIMATE_NOT_READ);
   return answer.data;
@@ -242,10 +287,10 @@ export interface ScenesAsk {
   basedOn: string | null;
 }
 
-/** GET /api/storyboards/<id>/estimate?scenes=<ids>&base=<v>; `base` is left out for null. Throws as `fetchEstimates`. */
-export async function fetchScenesEstimate(id: string, sceneIds: readonly string[], basedOn: string | null): Promise<ScenesEstimate> {
+/** GET /api/storyboards/<id>/estimate?scenes=<ids>&base=<v>&edition=<e>; `base` is left out for null. Throws as `fetchEstimates`. */
+export async function fetchScenesEstimate(id: string, editionId: string, sceneIds: readonly string[], basedOn: string | null): Promise<ScenesEstimate> {
   const base = basedOn === null ? '' : `&base=${encodeURIComponent(basedOn)}`;
-  const response = await getOrThrow(`/api/storyboards/${encodeURIComponent(id)}/estimate?scenes=${sceneIds.map(encodeURIComponent).join(',')}${base}`);
+  const response = await getOrThrow(`${pathOf(id)}/estimate?scenes=${sceneIds.map(encodeURIComponent).join(',')}${base}&${inEdition(editionId)}`);
   const answer = scenesEstimateSchema.safeParse(await json<unknown>(response));
   if (!answer.success) throw new Error(ESTIMATE_NOT_READ);
   return answer.data;
@@ -276,19 +321,19 @@ async function askAgent(body: Record<string, unknown>, onAnswer: OnAnswer = () =
   return answer.data;
 }
 
-/** POST /api/storyboard-agent with exactly `{ mode, storyboardId: id, stream: true }`; `onAnswer` gets each checked answer as it comes. */
-export function createVersion(id: string, mode: StoryboardMode, onAnswer?: OnAnswer): Promise<CreateResponse> {
-  return askAgent({ mode, storyboardId: id }, onAnswer);
+/** POST /api/storyboard-agent with exactly `{ mode, storyboardId: id, editionId, stream: true }`; `onAnswer` gets each checked answer as it comes. */
+export function createVersion(id: string, editionId: string, mode: StoryboardMode, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode, storyboardId: id, editionId }, onAnswer);
 }
 
-/** Key frames for chosen scenes: POST /api/storyboard-agent with exactly `{ mode: 'key-frames', storyboardId: id, sceneIds, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
-export function createScenes(id: string, { sceneIds, basedOn }: ScenesAsk, onAnswer?: OnAnswer): Promise<CreateResponse> {
-  return askAgent({ mode: 'key-frames', storyboardId: id, sceneIds, basedOn }, onAnswer);
+/** Key frames for chosen scenes: POST /api/storyboard-agent with exactly `{ mode: 'key-frames', storyboardId: id, editionId, sceneIds, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
+export function createScenes(id: string, editionId: string, { sceneIds, basedOn }: ScenesAsk, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode: 'key-frames', storyboardId: id, editionId, sceneIds, basedOn }, onAnswer);
 }
 
-/** *Update storyboard*: POST /api/storyboard-agent with exactly `{ mode: 'update', storyboardId: id, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
-export function updateVersion(id: string, basedOn: string, onAnswer?: OnAnswer): Promise<CreateResponse> {
-  return askAgent({ mode: 'update', storyboardId: id, basedOn }, onAnswer);
+/** *Update storyboard*: POST /api/storyboard-agent with exactly `{ mode: 'update', storyboardId: id, editionId, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
+export function updateVersion(id: string, editionId: string, basedOn: string, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode: 'update', storyboardId: id, editionId, basedOn }, onAnswer);
 }
 
 /** GET /api/storyboards/<id>/versions/<v>; the project is checked with `validateProject`. */
