@@ -21,7 +21,8 @@ export interface FrameBandProps {
   placeId: string | null;
   selectedSceneId: string | null;
   layout: ReviewLayout;
-  onLayout: (layout: ReviewLayout) => void;
+  /** Absent: one frame only, no switch to all. */
+  onLayout?: (layout: ReviewLayout) => void;
   onOpen: (frameId: string) => void;
   onPlace: (sceneId: string) => void;
   /** Selects a scene, for a note on it. Absent: view only. */
@@ -107,7 +108,7 @@ function useFoldedScenes(view: StoryboardView, now: Shown) {
   return { folded: fold.folded, toggle };
 }
 
-function LayoutToggle({ layout, onLayout }: Pick<FrameBandProps, 'layout' | 'onLayout'>) {
+function LayoutToggle({ layout, onLayout }: Required<Pick<FrameBandProps, 'layout' | 'onLayout'>>) {
   return (
     <div role="group" aria-label="View" className="inline-flex shrink-0 flex-col self-start overflow-hidden rounded-md border border-slate-300 review-wide:flex-row">
       {LAYOUTS.map(({ id, label }) => (
@@ -139,7 +140,7 @@ export const FrameBand = memo(function FrameBand(props: FrameBandProps) {
   const menu = useSceneMenu();
   return (
     <nav aria-label="Frames" className="flex min-h-0 min-w-0 gap-2 review-wide:flex-col">
-      <LayoutToggle layout={layout} onLayout={onLayout} />
+      {onLayout && <LayoutToggle layout={layout} onLayout={onLayout} />}
       <div ref={list} className="relative flex min-h-0 min-w-0 flex-1 gap-4 overflow-x-auto p-0.5 review-wide:block review-wide:overflow-x-hidden review-wide:overflow-y-auto">
         {entries.map((entry) =>
           entry.kind === 'place' ? (
