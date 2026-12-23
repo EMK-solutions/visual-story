@@ -1,7 +1,7 @@
 import { fullFrameCamera, interpolateCamera, interpolateView } from '../camera';
 import type { Camera, Frame, Project, Snapshot, TransitionEase, ViewBox } from '../types';
 import { outputBox, stagingBoxes } from './boxes';
-import { stagingOf } from './types';
+import { isSpeakerOnly, stagingOf } from './types';
 
 /**
  * What a picture's camera fills (ADR-015): the viewport of its staging, and the camera in it. Never imports the
@@ -29,8 +29,6 @@ export const projectViews = ({ frame, story }: Project): ViewSource => ({
   playback: () => story.sceneIds.flatMap((sceneId) => (story.scenes[sceneId]?.beats ?? []).map(({ snapshotId }) => snapshotId)),
 });
 
-const isSpeaker = (still: Still): boolean => stagingOf(still).kind === 'speaker';
-
 /** The view of a picture by its own staging and camera. For `speaker`, which has neither: the whole output. */
 function ownView(frame: Frame, still: Still): StillView {
   const viewport = stagingBoxes(stagingOf(still), frame).viewport ?? outputBox(frame);
@@ -50,13 +48,13 @@ function neighbourOf({ stills, playback }: ViewSource, still: Still): Still | un
   const isPlayed = played.some(({ id }) => id === still.id);
   const order = isPlayed ? played : stills;
   const at = order.findIndex(({ id }) => id === still.id);
-  const hasView = (each: Still): boolean => !isSpeaker(each);
+  const hasView = (each: Still): boolean => !isSpeakerOnly(each);
   return order.slice(0, Math.max(at, 0)).reverse().find(hasView) ?? order.slice(at + 1).find(hasView);
 }
 
 /** The view of a picture at rest. */
 export function stillView(source: ViewSource, still: Still): StillView {
-  if (!isSpeaker(still)) return ownView(source.frame, still);
+  if (!isSpeakerOnly(still)) return ownView(source.frame, still);
   const neighbour = neighbourOf(source, still);
   return neighbour ? ownView(source.frame, neighbour) : outputView(source.frame);
 }
@@ -91,8 +89,8 @@ export interface MoveView {
  * the speaker who grows over it; a move between two `speaker` pictures stands still in the view of the first.
  */
 export function moveView(source: ViewSource, from: Still, to: Still, progress: number, ease: TransitionEase): MoveView {
-  const start = stillView(source, isSpeaker(from) && !isSpeaker(to) ? to : from);
-  const end = isSpeaker(to) ? start : stillView(source, to);
+  const start = stillView(source, isSpeakerOnly(from) && !isSpeakerOnly(to) ? to : from);
+  const end = isSpeakerOnly(to) ? start : stillView(source, to);
   const isResized = !isSameSize(start.viewport, end.viewport);
   const now = isResized
     ? interpolateView(start, end, progress, ease)

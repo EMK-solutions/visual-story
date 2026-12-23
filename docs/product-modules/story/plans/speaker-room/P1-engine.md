@@ -330,7 +330,7 @@ Added step (see Deviations). It must be committed **before** any engine change.
 - Acceptance: `pnpm check`; golden unchanged.
 - Parallel: no
 
-### [ ] P1.5a Still and motion checks in the viewport
+### [x] P1.5a Still and motion checks in the viewport
 - Files: `free/design-faults.ts`, `free/still-faults.ts`, `free/faults.ts`, `lint.ts`, `motion-lint.ts`, `drawing-contrast.ts`, `areas/checks.ts`: D8. `pictureIssues` keeps its signature. Put "is a speaker picture" in `staging/types.ts` as `isSpeakerOnly(snapshot)`.
 - Tests: `staging-checks.test.ts`: a picture that fills 1152×1080 has no space fault, the same boxes as `content` have the empty-band fault; a text at the least height seen at scale 1 passes in beside, and fails with a camera twice as wide; camera shape texts for 15/16, 45/56 (beside 70), 8/9 (stacked 50), 16/15 (stacked 60) and 16/9 (9:16), and today's text unchanged; one card in beside and in content of another shape is no shape fault, in two beside pictures it is; an element outside the viewport is not seen; `speaker` with leftovers that would overlap has no fault; a drawing on the bare stage judged at the viewport's edge; motion: content → speaker has no `empty` issue; two columns side by side do not cross in beside ↔ content; an anchored header over scrolling content across a layout change is no crossing.
 - Docs: `packages/story-core/AGENTS.md`: rows of the changed files.

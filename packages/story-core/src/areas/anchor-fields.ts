@@ -1,4 +1,4 @@
-import { stagingOf } from '../staging/types';
+import { isSpeakerOnly } from '../staging/types';
 import { isSameSize, type StillView } from '../staging/viewport';
 import type { Camera, Element, Snapshot, Transition } from '../types';
 import { isDividerId } from './drawn';
@@ -22,8 +22,6 @@ const sameSight = (a: StillView, b: StillView): boolean =>
   isSameSize(a.viewport, b.viewport)
     ? sameCamera(a.camera, b.camera)
     : a.camera.x === b.camera.x && a.camera.y === b.camera.y && a.camera.width * b.viewport.width === b.camera.width * a.viewport.width;
-
-const isSpeaker = (snapshot: Snapshot): boolean => stagingOf(snapshot).kind === 'speaker';
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -61,7 +59,7 @@ export function viewAnchors(input: {
   const moves = input.transitions.flatMap(movesOf).flatMap(([fromId, toId]) => {
     const from = byId.get(fromId);
     const to = byId.get(toId);
-    if (from === undefined || to === undefined || isSpeaker(from) || isSpeaker(to)) return [];
+    if (from === undefined || to === undefined || isSpeakerOnly(from) || isSpeakerOnly(to)) return [];
     return sameSight(input.viewOf(from), input.viewOf(to)) ? [] : [[from, to] as const];
   });
   if (moves.length === 0) return [...input.elements];

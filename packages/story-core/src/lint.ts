@@ -4,6 +4,8 @@ import { lettersBox } from './maps/label-size';
 import { viewOfMap } from './maps/half';
 import { seenBoxes } from './maps/tilt';
 import { isAttached, resolveWorldStates } from './nesting';
+import { isSpeakerOnly } from './staging/types';
+import { frameOfViewport, viewFrame, viewOf } from './staging/viewport';
 import type { Camera, Element, ElementState, Frame, Project, Snapshot } from './types';
 import { displayName } from './verbs/children';
 
@@ -18,6 +20,7 @@ function centreInside(box: ElementState, camera: Camera): boolean {
  * Design rule: a still never shows a line that leads off screen. A connector
  * drawn on a still must have both ends inside the camera window, or neither.
  * The script builder never draws such a line; this checks hand-made projects.
+ * A picture that the speaker fills is left out.
  * Returns one message per still and connector that breaks the rule.
  */
 export function offFrameConnectors(project: Project): string[] {
@@ -26,8 +29,9 @@ export function offFrameConnectors(project: Project): string[] {
   if (connectors.length === 0) return [];
   const issues: string[] = [];
   for (const snapshot of snapshots) {
-    const camera = cameraOrFrame(project.frame, snapshot.camera);
-    const world = seenBoxes(elements, resolveWorldStates(elements, snapshot.states), camera, project.frame);
+    if (isSpeakerOnly(snapshot)) continue;
+    const { camera, viewport } = viewOf(project, snapshot);
+    const world = seenBoxes(elements, resolveWorldStates(elements, snapshot.states), camera, frameOfViewport(viewport, project.frame));
     for (const connector of connectors) {
       if (connector.content.kind !== 'connector' || (snapshot.states[connector.id]?.draw ?? 0) <= 0) continue;
       const from = world[connector.content.fromId];
@@ -66,7 +70,7 @@ export const BACKDROPS: ReadonlySet<string> = new Set(['plate', 'lane', 'shape',
  * column of a board), and one that covers the whole view (the camera zoomed into it). The boxes of a map's
  * regions overlap by nature and do not count, but their labels do, and so do markers and
  * theirs, at their places on a tilted map. Of a label on a map only the letters count: names of neighbours may share air.
- * `only`: report an issue only when it involves one of these ids.
+ * `frame`: what the camera fills (`viewFrame` of a picture). `only`: report an issue only when it involves one of these ids.
  */
 export function pictureIssues(
   elements: readonly Element[],
@@ -107,13 +111,14 @@ export function describeIssue(elements: readonly Element[], issue: PictureIssue)
 /**
  * The issues of the key snapshots of a whole project. A box with less than half of it
  * in view is a neighbour left behind by a zoom or a travel, so it does not count as cut off.
+ * Each picture is judged in its own viewport; one that the speaker fills is left out.
  */
 export function keySnapshotIssues(project: Project): Array<{ snapshot: Snapshot; issue: PictureIssue }> {
   const { elements, snapshots } = project.story;
   return snapshots
-    .filter((snapshot) => snapshot.kind !== 'interim')
+    .filter((snapshot) => snapshot.kind !== 'interim' && !isSpeakerOnly(snapshot))
     .flatMap((snapshot) =>
-      pictureIssues(elements, snapshot, project.frame)
+      pictureIssues(elements, snapshot, viewFrame(project, snapshot))
         .filter((issue) => issue.kind === 'overlap' || issue.share <= 0.5)
         .map((issue) => ({ snapshot, issue })),
     );

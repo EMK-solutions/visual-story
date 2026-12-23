@@ -3,6 +3,8 @@ import type { Project } from '../types';
 import { pictureIssues } from '../lint';
 import { describeMotionIssue, motionIssues, silences } from '../motion-lint';
 import { areaFaults } from '../areas/checks';
+import { isSpeakerOnly } from '../staging/types';
+import { viewFrame } from '../staging/viewport';
 import { designFaults, type CompactPanels, type PanelRooms } from './design-faults';
 import { stillFaults } from './still-faults';
 
@@ -43,13 +45,13 @@ function segmentFaults(project: Project, segments: readonly FreeSegment[]): stri
   ];
 }
 
-/** Overlaps and cut-offs of the key snapshots, as `run-briefs measure` counts them. */
+/** Overlaps and cut-offs of the key snapshots, each in its own viewport, as `run-briefs measure` counts them. */
 function pictureFaults(project: Project): string[] {
-  const { story, frame } = project;
+  const { story } = project;
   return story.snapshots
-    .filter((snapshot) => (snapshot.kind ?? 'key') === 'key')
+    .filter((snapshot) => (snapshot.kind ?? 'key') === 'key' && !isSpeakerOnly(snapshot))
     .flatMap((snapshot) =>
-      pictureIssues(story.elements, snapshot, frame)
+      pictureIssues(story.elements, snapshot, viewFrame(project, snapshot))
         .filter((issue) => issue.kind === 'overlap' || issue.share <= MAX_CUT_OFF_SHARE)
         .map((issue) => {
           const names = issue.ids.map((id) => `"${id}"`).join(' and ');

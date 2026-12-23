@@ -29,6 +29,9 @@ export interface StagingBoxes {
 
 export const stagingOf = ({ staging }: Pick<Snapshot, 'staging'>): Staging => staging ?? CONTENT_STAGING;
 
+/** Whether the speaker fills the picture. Its elements are covered, so the checks of a picture leave it out. */
+export const isSpeakerOnly = (snapshot: Pick<Snapshot, 'staging'>): boolean => stagingOf(snapshot).kind === 'speaker';
+
 /** Everything a staging says, with its share written out. */
 function stagingKey(staging: Staging): string {
   switch (staging.kind) {

@@ -6,7 +6,9 @@ import { resolveWorldStates } from '../nesting';
 import { estimateMeasurer, measuringFor, type Measuring, type TextMeasurer } from '../measure';
 import { cutTolerance, oneLineNeed } from '../text-lines';
 import { readableHeight, textKindOf } from '../text-styles';
-import type { Element, ElementState, Project, Snapshot } from '../types';
+import { isSpeakerOnly } from '../staging/types';
+import { isSameSize, viewOf } from '../staging/viewport';
+import type { Element, ElementState, Project, Snapshot, ViewBox } from '../types';
 import { NO_ROOM, readRoom, type PanelRoom, type StoredRoom } from './panel-room';
 import { growingTypes } from './panel-types';
 
@@ -14,7 +16,8 @@ import { growingTypes } from './panel-types';
  * Picture checks that the author's G1 marks asked for (C3 to C5, C7), as faults a model gets back:
  * text and icons too small on screen, a large empty part of the frame, a card that changes its
  * shape between neighbouring pictures. There is no count of words: a picture may show as many as it needs.
- * All sizes are as seen, through the snapshot's camera, in design pixels of the 1920 × 1080 frame.
+ * All sizes are as seen, through the snapshot's camera, in design pixels of the picture's viewport (1920 × 1080 for a story of
+ * `content` pictures); a picture that the speaker fills is not judged.
  */
 export const DESIGN_LIMITS = {
   /** Smallest box of a text as seen; its letters are about half of it. */
@@ -43,17 +46,17 @@ export const DESIGN_LIMITS = {
 
 interface Seen {
   element: Element;
-  /** The box as seen on the frame. */
+  /** The box as seen, in pixels from the top left of the viewport. */
   box: { x: number; y: number; width: number; height: number };
 }
 
 const SEEN_OPACITY = 0.5;
 
-/** The seen elements of a snapshot with their boxes on the frame. Strokes have no box. */
+/** The seen elements of a snapshot with their boxes in its viewport. Strokes have no box. */
 export function seenElements(project: Project, snapshot: Snapshot): Seen[] {
-  const { frame, story } = project;
-  const camera = snapshot.camera ?? { x: 0, y: 0, width: frame.designWidth, height: frame.designHeight };
-  const scale = frame.designWidth / camera.width;
+  const { story } = project;
+  const { viewport, camera } = viewOf(project, snapshot);
+  const scale = viewport.width / camera.width;
   const world: Record<string, ElementState> = resolveWorldStates(story.elements, snapshot.states);
   return story.elements.flatMap((element) => {
     const state = world[element.id];
@@ -266,18 +269,22 @@ function shapeFaults(name: string, before: Seen[], now: Seen[], compact: Readonl
  * a drawing a key picture shows that hardly show on what is behind them, where that is sure (`drawingContrast`, the project's theme as it is).
  */
 export function designFaults(project: Project, compact: CompactPanels = new Map(), measurer: TextMeasurer = estimateMeasurer, panels: ReadonlySet<string> = NONE, room: PanelRooms = new Map()): string[] {
-  const { frame } = project;
   const measuring = measuringFor(project.theme, measurer);
-  const keys = project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
+  const keys = project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key' && !isSpeakerOnly(snapshot));
   let before: Seen[] = [];
+  let viewportBefore: ViewBox | null = null;
   let compactBefore: ReadonlySet<string> = NONE;
   const picture = keys.flatMap((snapshot) => {
     const name = `Picture "${snapshot.title || snapshot.id}"`;
     const seen = seenElements(project, snapshot);
+    const { viewport } = viewOf(project, snapshot);
+    // A viewport of another size lays a card out again: only pictures of one size are neighbours for its shape.
+    const neighbour = viewportBefore !== null && isSameSize(viewportBefore, viewport) ? before : [];
     const compactNow = compact.get(snapshot.id) ?? NONE;
     const shapeExempt = new Set([...compactBefore, ...compactNow, ...panels]);
-    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: room.get(snapshot.id) ?? NO_ROOM }), ...spaceFaults(name, seen, frame.designWidth, frame.designHeight), ...shapeFaults(name, before, seen, shapeExempt)];
+    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: room.get(snapshot.id) ?? NO_ROOM }), ...spaceFaults(name, seen, viewport.width, viewport.height), ...shapeFaults(name, neighbour, seen, shapeExempt)];
     before = seen;
+    viewportBefore = viewport;
     compactBefore = compactNow;
     return faults;
   });
