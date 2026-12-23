@@ -274,7 +274,7 @@ Commits: `feat(story): … (RS P5.n)`. In order. Every step ends with a green `p
 - Acceptance: the five test projects compile without faults and byte-equal; the goldens of stored stories are unchanged.
 - Parallel: no
 
-### [ ] P5.2 Guide: a speaker over the picture
+### [x] P5.2 Guide: a speaker over the picture
 - Files: `mixed/v3/layouts/over.md`, `over-16x9.md`, `over-9x16.md` (create, D8), `lib/server/guide-layouts.ts` (D7).
 - Tests:
   - `guide-layouts.test.ts`: each row of the table in D7, and `over` in both shapes beside each other layout; the rows that expect `vertical` or nothing for `over` change; the example of the shape; `changes` without its example when no scene is `content`, with the bullet of the mode as its last line; a 9:16 guide holds `16:9` nowhere.
@@ -311,7 +311,8 @@ Commits: `feat(story): … (RS P5.n)`. In order. Every step ends with a green `p
 3. **The kept-clear place does not always count as used:** in 16:9 a picture with nothing beside the speaker keeps the fault of an empty bottom.
 4. **P5.3 changes no size.** The sizes fit the grids, and the product owner has approved the looks. It is the look in the browser and the docs; no preview is needed unless something changes.
 5. **Coverage leaves the place out on both sides** (D4). The master plan counts it as used, but then the least coverage could never be missed. Decided while P5.1 was built (2026-12-23).
-6. **Two rules of P4 change:** `vertical` no longer goes to `over`, and `changes` loses its example in stories without a whole picture.
+6. **P5.2:** the tests of the examples and numbers are in a file of their own, `over-examples.test.ts`. The text for `storyboard-studio.md` waits until the work of P3.8 and P3.9 there is committed.
+7. **Two rules of P4 change:** `vertical` no longer goes to `over`, and `changes` loses its example in stories without a whole picture.
 
 ## Review
 

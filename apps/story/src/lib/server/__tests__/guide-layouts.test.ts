@@ -94,20 +94,27 @@ describe('readLayoutTexts', () => {
 
 describe('the section of a story', () => {
   const OVER: Staging = { kind: 'over', corner: 'bottom-left' };
-  const HEADINGS: Readonly<Record<LayoutPart, string>> = { beside: '### Beside a speaker', stacked: '### Above or below a speaker', vertical: '### A whole tall picture', changes: '### When the layout changes' };
+  const HEADINGS: Readonly<Record<LayoutPart, string>> = { beside: '### Beside a speaker', stacked: '### Above or below a speaker', vertical: '### A whole tall picture', over: '### A speaker over the picture', changes: '### When the layout changes' };
   const CASES: Array<[string, StoryLayout, LayoutPart[]]> = [
     ['beside in 16:9', layoutOf('16:9', besideOf()), ['beside']],
     ['beside and whole pictures in 16:9', WIDE, ['beside', 'changes']],
     ['beside left and right with one share', layoutOf('16:9', besideOf(60, 'left'), besideOf(undefined, 'right')), ['beside']],
     ['beside with two shares', layoutOf('16:9', besideOf(60), besideOf(70)), ['beside', 'changes']],
     ['stacked and a speaker, then stacked', layoutOf('9:16', stackedOf(), SPEAKER, stackedOf(50, 'top')), ['stacked']],
-    ['whole pictures and over in 9:16', layoutOf('9:16', CONTENT, OVER), ['vertical']],
-    ['over in 16:9', layoutOf('16:9', OVER, CONTENT), []],
+    ['whole pictures and over in 9:16', layoutOf('9:16', CONTENT, OVER), ['vertical', 'over']],
+    ['over and whole pictures in 16:9', layoutOf('16:9', OVER, CONTENT), ['over']],
+    ['over in 16:9', layoutOf('16:9', OVER), ['over']],
+    ['over and a speaker in 16:9', layoutOf('16:9', OVER, SPEAKER), ['over']],
+    ['beside and over', layoutOf('16:9', besideOf(), OVER), ['beside', 'over', 'changes']],
+    ['beside, whole pictures and over', layoutOf('16:9', besideOf(), CONTENT, OVER), ['beside', 'over', 'changes']],
+    ['stacked and over', layoutOf('9:16', stackedOf(), OVER), ['stacked', 'over', 'changes']],
+    ['stacked, whole pictures and over', layoutOf('9:16', stackedOf(), CONTENT, OVER), ['stacked', 'vertical', 'over', 'changes']],
+    ['whole pictures in 16:9', layoutOf('16:9', CONTENT), []],
     ['a speaker and beside', layoutOf('16:9', SPEAKER, besideOf()), ['beside']],
     ['stacked in 9:16', TALL, ['stacked']],
     ['stacked and a speaker', layoutOf('9:16', stackedOf(), SPEAKER), ['stacked']],
     ['whole pictures in 9:16', layoutOf('9:16', CONTENT), ['vertical']],
-    ['over in 9:16', layoutOf('9:16', OVER), ['vertical']],
+    ['over in 9:16', layoutOf('9:16', OVER), ['over']],
     ['whole pictures, then stacked, in 9:16', layoutOf('9:16', CONTENT, stackedOf()), ['stacked', 'vertical', 'changes']],
     ['9:16 without scenes', { shape: '9:16', scenes: [] }, ['vertical']],
   ];
@@ -139,6 +146,33 @@ describe('the section of a story', () => {
     expect(changes).toMatch(/\n- \*\*A change of layout is no camera move\.\*\* [^\n]+\n- \*\*[^\n]+\n\nHere a figure leads/);
     expect(changes).toContain(example);
     expect(changes.match(/```json/g)).toHaveLength(1);
+  });
+
+  it('has the room and the example of the shape for a speaker over the picture', async () => {
+    const wide = (await readLayoutTexts(layoutOf('16:9', OVER), 'key-frames')).layouts;
+    const tall = (await readLayoutTexts(layoutOf('9:16', OVER), 'key-frames')).layouts;
+    expect(wide).toMatch(/Only a picture at rest is checked\.\n\nThe room beside the speaker is about 1200 × 770/);
+    expect(tall).toMatch(/Only a picture at rest is checked\.\n\nThe room above the speaker is about 920 × 930/);
+    for (const [text, other] of [[wide, 'The room above the speaker'], [tall, 'The room beside the speaker is']] as const) {
+      expect(text).not.toContain(other);
+      expect(text.match(/```json/g)).toHaveLength(1);
+    }
+  });
+
+  it.each([
+    ['16:9', 'key-frames', besideOf()],
+    ['16:9', 'animated', besideOf()],
+    ['9:16', 'key-frames', stackedOf()],
+    ['9:16', 'animated', stackedOf()],
+  ] as const)('has no example of a whole picture on changes when no scene is one: %s, %s', async (shape, mode, staging) => {
+    const changesOf = async (...stagings: Staging[]): Promise<string> => {
+      const { layouts } = await readLayoutTexts(layoutOf(shape, ...stagings), mode);
+      return layouts.slice(layouts.indexOf('### When the layout changes')).trimEnd();
+    };
+    const [without, withWhole] = [await changesOf(staging, OVER), await changesOf(staging, CONTENT, OVER)];
+    expect(without).not.toContain('```json');
+    expect(without.split('\n').at(-1)).toContain(mode === 'key-frames' ? '**The hint into the new layout says what your elements do**' : '**Give the move into the new layout 1.2 s or more:**');
+    expect(withWhole.startsWith(`${without}\n\nHere a figure leads`)).toBe(true);
   });
 
   it.each(LOADERS)('stands in %s after the advice, before the author, who stands before the checks', async (_name, load, mode) => {
@@ -213,7 +247,7 @@ describe('the guides with a layout', () => {
   });
 
   it.each(LOADERS)('%s of a 9:16 story has 16:9 nowhere', async (_name, load) => {
-    expect(await load(DEFAULT_GUIDE_SETTINGS, TALL)).not.toContain('16:9');
+    for (const layout of [TALL, layoutOf('9:16', { kind: 'over', corner: 'bottom-right' }), layoutOf('9:16', stackedOf(), CONTENT, { kind: 'over', corner: 'bottom-left' })]) expect(await load(DEFAULT_GUIDE_SETTINGS, layout)).not.toContain('16:9');
   });
 
   it.each(LOADERS)('%s is the same with undefined as without a layout', async (_name, load) => {

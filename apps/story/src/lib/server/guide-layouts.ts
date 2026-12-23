@@ -61,28 +61,41 @@ export function pictureSizes({ shape, scenes }: StoryLayout): Size[] {
 /** `apps/story/mixed/v3/layouts`. */
 export const LAYOUTS_DIR = path.resolve(process.cwd(), 'mixed', 'v3', 'layouts');
 
-/** The advice a story may get: a file of `LAYOUTS_DIR` each; `changes` of three. */
-export type LayoutPart = 'beside' | 'stacked' | 'vertical' | 'changes';
+/** The advice a story may get: a file of `LAYOUTS_DIR` each; `over` of two, `changes` of three. */
+export type LayoutPart = 'beside' | 'stacked' | 'vertical' | 'over' | 'changes';
 
-const LAYOUT_PARTS: readonly LayoutPart[] = ['beside', 'stacked', 'vertical', 'changes'];
+const LAYOUT_PARTS: readonly LayoutPart[] = ['beside', 'stacked', 'vertical', 'over', 'changes'];
 
-/** The parts of the section, in the order of the type; [] when none applies. A layout without scenes shows whole pictures. */
+/** The kinds of the layouts of a story. One without scenes shows whole pictures. */
+const layoutKinds = ({ scenes }: StoryLayout): ReadonlySet<Staging['kind']> => new Set(scenes.length === 0 ? [WHOLE.kind] : scenes.map(({ staging }) => staging.kind));
+
+/** The parts of the section, in the order of the type; [] when none applies. */
 export function layoutParts(layout: StoryLayout): LayoutPart[] {
-  const { shape, scenes } = layout;
-  const kinds = new Set(scenes.length === 0 ? [WHOLE.kind] : scenes.map(({ staging }) => staging.kind));
-  const isTall = shape === '9:16' && (kinds.has('content') || kinds.has('over'));
-  const applies: Readonly<Record<LayoutPart, boolean>> = { beside: kinds.has('beside'), stacked: kinds.has('stacked'), vertical: isTall, changes: pictureSizes(layout).length > 1 };
+  const kinds = layoutKinds(layout);
+  const applies: Readonly<Record<LayoutPart, boolean>> = {
+    beside: kinds.has('beside'),
+    stacked: kinds.has('stacked'),
+    vertical: layout.shape === '9:16' && kinds.has('content'),
+    over: kinds.has('over'),
+    changes: pictureSizes(layout).length > 1,
+  };
   return LAYOUT_PARTS.filter((part) => applies[part]);
 }
 
 /** One file of `LAYOUTS_DIR`, with LF line ends, trimmed. */
 const layoutFile = async (name: string): Promise<string> => (await readFile(path.join(LAYOUTS_DIR, `${name}.md`), 'utf8')).replace(/\r\n?/g, '\n').trim();
 
-/** The text of a part. `changes`: its rules, the one of the mode last, and the example of the shape. */
-async function partText(part: LayoutPart, { shape }: StoryLayout, mode: StoryboardMode): Promise<string> {
+/**
+ * The text of a part. `over`: its rules, and the numbers and the example of the shape. `changes`: its rules, the one of
+ * the mode last, and the example of the shape, which goes to a whole picture: a story without one would copy a picture
+ * that fills the speaker's corner.
+ */
+async function partText(part: LayoutPart, layout: StoryLayout, mode: StoryboardMode): Promise<string> {
+  const shape = layout.shape === '16:9' ? '16x9' : '9x16';
+  if (part === 'over') return (await Promise.all(['over', `over-${shape}`].map(layoutFile))).join('\n\n');
   if (part !== 'changes') return layoutFile(part);
-  const [rules, rule, example] = await Promise.all(['changes', `changes-${mode}`, shape === '16:9' ? 'changes-16x9' : 'changes-9x16'].map(layoutFile));
-  return `${rules}\n${rule}\n\n${example}`;
+  const rules = (await Promise.all(['changes', `changes-${mode}`].map(layoutFile))).join('\n');
+  return layoutKinds(layout).has('content') ? `${rules}\n\n${await layoutFile(`changes-${shape}`)}` : rules;
 }
 
 /** The section *The layouts of this story*, an empty line at its end; '' when no part applies. */

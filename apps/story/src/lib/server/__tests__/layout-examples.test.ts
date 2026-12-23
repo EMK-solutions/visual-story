@@ -24,8 +24,8 @@ import { isKnownIcon } from '../icons';
  * for, and what the texts promise of numbers of things, sizes and letters is true.
  */
 
-/** The parts with a picture of one size; `changes` has examples of its own. */
-type LayoutPart = Exclude<AnyPart, 'changes'>;
+/** The parts with a picture of one size; `over` (`over-examples.test.ts`) and `changes` have examples of their own. */
+type LayoutPart = Exclude<AnyPart, 'over' | 'changes'>;
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
