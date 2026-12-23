@@ -3,7 +3,8 @@ import { DEFAULT_SHARE, type Staging, type StagingBoxes } from './types';
 
 /**
  * The corner box of a speaker over the animation: its width as a share of the output's width, its height as a
- * multiple of its width, and its distance from the side edge and the bottom edge in output pixels.
+ * multiple of its width, and its distance from the side edge and the bottom edge in output pixels. The grids of the guide leave this place free
+ * (`apps/story/mixed/v3/layouts/over-*.md`, tested in `over-examples.test.ts`): change both together.
  */
 export const OVER_SLOT = {
   landscape: { widthShare: 0.28, heightRatio: 1 },

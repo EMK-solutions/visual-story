@@ -86,6 +86,8 @@ Staged texts (a story with a `layout`):
 
 The section is `## The layouts of this story`, an empty line, `intro.md`, then the parts, each after an empty line. `changes` is made of `changes.md` with the bullet of the mode (`changes-key-frames.md` or `changes-animated.md`) as its last bullet, an empty line, and the example of the shape (`changes-16x9.md` or `changes-9x16.md`). Files are read with LF line ends and trimmed. No part applies: `layouts` is `''`.
 
+**Since P5 `over` has its own part** (`over.md`, [P5 D8](./P5-over.md)), and `vertical` no longer goes to it. What follows was true before.
+
 **`over` until P5.** The request already names the place to keep free. In 16:9 such a story gets the staged slots and no section of its own; in 9:16 also `vertical.md`, whose example fills the whole width, so the intro says that a place kept free stays free. Nothing checks the place before P5. Therefore no trial with `over` runs before P5.
 
 **Length and cache.** Measured on the texts of D4, at 4 characters per token:

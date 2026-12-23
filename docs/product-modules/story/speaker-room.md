@@ -72,12 +72,16 @@ As an author I play a story whose animation leaves room for a speaker, so that I
 - [x] AC-3: A scene with a new layout is offered to be made again; the other scenes are kept.
 - [x] AC-4: After a change of shape, *Create* says that all scenes have to be made again.
 
-#### US-SR-104: Get pictures made for their layout — `ToDo`
+#### US-SR-104: Get pictures made for their layout — `InProgress`
 
-- [ ] AC-1: The model is told the layout of each scene and its size, and gets advice for it.
-- [ ] AC-2: Checks measure each picture in its own room and are sent back to the model.
-- [ ] AC-3: Content does not lie under a speaker in a corner while a picture rests. Backdrops may.
-- [ ] AC-4: The instructions for a 16:9 story without a speaker are unchanged.
+Built and tested without a model; the trial with a model is to come.
+
+- [x] AC-1: The model is told the layout of each scene and its size, and gets advice for it.
+- [x] AC-2: Checks measure each picture in its own room and are sent back to the model.
+- [x] AC-3: Content does not lie under a speaker in a corner while a picture rests. Backdrops may.
+- [x] AC-4: The instructions for a 16:9 story without a speaker are unchanged.
+
+**Under a speaker in a corner** every picture at rest is checked; in a move, things may pass there. A backdrop, a floor, a wall or a ground line may run on under the speaker, and so may a thing in a large drawing that another picture shows free, as in a tour with the camera. Words, panels, figures and other things may not: the model gets a fault that says where there is room.
 
 ## Not covered
 

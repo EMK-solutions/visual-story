@@ -1,6 +1,6 @@
 # P5 — Speaker over the animation
 
-Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Generation: [P4-generation.md](./P4-generation.md) · Status: in progress (P5.1 and P5.2 done and reviewed; P5.3, the look in the browser, is to do)
+Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Generation: [P4-generation.md](./P4-generation.md) · Status: done (P5.1 to P5.3, two rounds of review)
 
 ## Context
 
@@ -297,7 +297,7 @@ Commits: `feat(story): … (RS P5.n)`. In order. Every step ends with a green `p
 - Acceptance: read the composed guide of a 16:9 `over` story and a 9:16 one once from start to end; no sentence contradicts the section without the intro saying which holds.
 - Parallel: no
 
-### [ ] P5.3 Look at the corner, and docs
+### [x] P5.3 Look at the corner, and docs
 - Files: `docs/product-modules/story/speaker-room.md` (AC-3 of US-SR-104 ticked; what is checked and what may lie under the speaker, in three sentences), `docs/product-modules/story/generation-input.md` only if it lists the parts, the feature map in `AGENTS.md` (`free/keep-clear.ts`, the three files, `keep-clear.test.ts`), the comment of `OVER_SLOT` (sizes checked against the grids of the guide, D6), `P4-generation.md` D3 (one line: `over` has its own part since P5).
 - Tests: none new.
 - Acceptance, with `pnpm dev:story`:
@@ -331,10 +331,17 @@ Commits: `feat(story): … (RS P5.n)`. In order. Every step ends with a green `p
 11. **The four slim panels of `over-16x9.md` are 280 × 540, not 280 × 420:** with the stricter empty bottom, a `flow` or `timeline` of the low ones is at fault.
 12. **A shape that another picture shows free may lie under the speaker** (D2, second review): otherwise every camera tour is at fault for the station it comes from.
 13. **Floors, bands and ground lines pass without a full wall** (D2, second review).
+14. **P5.3:** the logo in the cell beside the speaker in 9:16 was drawn 440 px large. The guide and the fault now give it a `size` of 0.4 (with P5.fix3); no slot and no track changed. All four criteria of US-SR-104 are ticked, not only AC-3: P4 had built the others.
+
+## What the look showed (P5.3)
+
+- **Test projects in step mode:** nothing that matters touches the speaker in any key picture of `speaker-split-corner`, `speaker-over-camera` and `speaker-vertical`.
+- **Examples of D8:** in both shapes and corners, plain, with a margin of 160, with a logo and with `19 days` in the small cell: no faults, and the distances of 37 and 26 px do not look cramped.
+- **Dry run of the trial's brief:** eight storyboards, no paid call. The guide has the section of `over` in both shapes, and none of it for 16:9 content. The storyboards are deleted.
 
 ## Review
 
-By `phase-reviewer` (opus). P5.3 is still to be looked at.
+By `phase-reviewer` (opus), P5.1 and P5.2. P5.3 is a look and docs.
 
 **Round 1 (2026-12-23): 5 blocking, 7 smaller points.** Fixed in one commit, `fix(story): … (RS P5.fix2)`.
 
