@@ -4,11 +4,13 @@ import userEvent from '@testing-library/user-event';
 import type { FramePart, FramePartRef } from '@visual-flow/story-core';
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { picturePlace, type PicturePlace } from '../picture-place';
 import { SelectionLayer } from '../SelectionLayer';
-import { areaRef, elementRef, partOf, stepsParts } from './steps-parts';
+import { areaRef, elementRef, partOf, STEPS_PROJECT, stepsParts } from './steps-parts';
 
 type FrameId = 'k2' | 'k3';
 const PARTS = { k2: stepsParts('k2'), k3: stepsParts('k3') };
+const WHOLE = picturePlace(STEPS_PROJECT, 'k2');
 const SIZE = { width: 1000, height: 562.5 };
 const onSelect = vi.fn<(part: FramePartRef | null) => void>();
 const onWriteNote = vi.fn();
@@ -28,7 +30,7 @@ function Host() {
   return createElement(
     'div',
     { onKeyDown: (event: React.KeyboardEvent) => event.key === 'ArrowRight' && next() },
-    createElement(SelectionLayer, { frameId, label: frameId === 'k2' ? '1.2' : '1.3', parts: PARTS[frameId], selected, onSelect: select, onWriteNote }),
+    createElement(SelectionLayer, { frameId, label: frameId === 'k2' ? '1.2' : '1.3', parts: PARTS[frameId], place: WHOLE, selected, onSelect: select, onWriteNote }),
     createElement('button', { type: 'button', onClick: () => setSelected(areaRef('rail')) }, 'Select the rail'),
     createElement('button', { type: 'button', onClick: next }, 'Next'),
   );
@@ -194,5 +196,62 @@ describe('SelectionLayer by keyboard', () => {
     next.focus();
     fireEvent.click(next);
     expect(document.activeElement).toBe(next);
+  });
+});
+
+describe('SelectionLayer on a picture with a speaker', () => {
+  const BESIDE: PicturePlace = { viewport: { x: 0.4, y: 0, width: 0.6, height: 1 }, slot: { x: 0, y: 0, width: 0.4, height: 1 } };
+  const OVER: PicturePlace = { viewport: { x: 0, y: 0, width: 1, height: 1 }, slot: { x: 0, y: 0.5, width: 0.3, height: 0.5 } };
+  const FULL: PicturePlace = { viewport: { x: 0, y: 0, width: 1, height: 1 }, slot: { x: 0, y: 0, width: 1, height: 1 } };
+  /** The left three quarters, as shares of the animation. */
+  const WIDE: FramePart = { ...BRIEF, box: { x: 0, y: 0, width: 0.75, height: 1 }, children: [] };
+
+  function show(place: PicturePlace, parts: readonly FramePart[] = [WIDE]) {
+    cleanup();
+    const { viewport } = place;
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
+      const isView = this.dataset.testid === 'parts-view';
+      return isView
+        ? new DOMRect(viewport.x * SIZE.width, viewport.y * SIZE.height, viewport.width * SIZE.width, viewport.height * SIZE.height)
+        : new DOMRect(0, 0, SIZE.width, SIZE.height);
+    });
+    render(createElement(SelectionLayer, { frameId: 'k2', label: '1.2', parts, place, selected: null, onSelect, onWriteNote }));
+  }
+  /** Points at a place of the picture and clicks it: the part hovered, and the one selected. */
+  function clickAt(x: number, y: number) {
+    fireEvent.mouseMove(layer(), at(x, y));
+    fireEvent.click(layer(), at(x, y));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    return { hovered: hovered(), selected: lastSelected() };
+  }
+
+  it('finds the part at its place in the animation', () => {
+    show(BESIDE);
+    const view = screen.getByTestId('parts-view');
+    expect([view.style.left, view.style.top, view.style.width, view.style.height]).toEqual(['40%', '0%', '60%', '100%']);
+    expect(view.contains(part(WIDE.name))).toBe(true);
+    expect(clickAt(0.7, 0.5)).toEqual({ hovered: WIDE.name, selected: WIDE.id });
+  });
+
+  it.each([
+    ['past the part', BESIDE, 0.95, 0.5],
+    ['beside the animation', BESIDE, 0.2, 0.5],
+    ['on the speaker over the animation', OVER, 0.1, 0.8],
+  ])('reaches no part %s', (_, place, x, y) => {
+    show(place);
+    expect(clickAt(x, y)).toEqual({ hovered: null, selected: null });
+    expect(onSelect).toHaveBeenLastCalledWith(null);
+  });
+
+  it('reaches the part above the corner of the speaker', () => {
+    show(OVER);
+    expect(clickAt(0.1, 0.3).selected).toBe(WIDE.id);
+  });
+
+  it('selects the frame on a picture of the speaker alone, which has no Tab stop', () => {
+    show(FULL, []);
+    expect(clickAt(0.5, 0.5)).toEqual({ hovered: null, selected: null });
+    expect(onSelect).toHaveBeenLastCalledWith(null);
+    expect(layer().querySelector('[tabindex="0"]')).toBeNull();
   });
 });

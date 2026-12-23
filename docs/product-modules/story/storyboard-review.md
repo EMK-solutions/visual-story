@@ -74,6 +74,7 @@ The page uses the full width of the window. Only on large screens is the width l
 3. A click on the empty space of a layout area (header, main, row of steps) selects the area. An element that is in no area belongs to the frame directly.
 4. The path above the note shows where the selection is, such as *Scene 1 › Frame 1.2 › Row of steps › Role brief card*. Every step of the path can be clicked.
 5. With nothing selected, a note is on the frame.
+6. The place of a [speaker](./speaker-room.md) is no part: a click on it is a click on the frame. A frame that shows only the speaker has no parts, and takes notes on the frame, its scene or the story.
 
 Keys, everywhere but in a field:
 

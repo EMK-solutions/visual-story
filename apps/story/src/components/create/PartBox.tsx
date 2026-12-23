@@ -2,6 +2,7 @@
 
 import type { MouseEvent } from 'react';
 import type { FramePart } from '@visual-flow/story-core';
+import { placeStyle } from './picture-place';
 import { partKey } from './selection';
 
 export interface PartBoxProps {
@@ -18,8 +19,6 @@ export interface PartBoxProps {
 const TAG_INSIDE_BELOW = 0.06;
 /** Further right than this, the name tag starts at the right edge of the box. */
 const TAG_RIGHT_ABOVE = 0.7;
-
-const percent = (share: number): string => `${share * 100}%`;
 
 /** 'The brief step, 2 parts inside', 'Rail, area, 4 parts inside', 'Brief'. */
 function partLabel({ name, kind, children }: FramePart): string {
@@ -55,7 +54,7 @@ export function PartBox({ part, isSelected, isHovered, isTabStop, onPress, onFoc
       tabIndex={isTabStop ? 0 : -1}
       onClick={onClick}
       onFocus={() => onFocus(part)}
-      style={{ left: percent(box.x), top: percent(box.y), width: percent(box.width), height: percent(box.height) }}
+      style={placeStyle(box)}
       className={`group pointer-events-none absolute border-2 outline-none ${isSelected || isHovered ? 'z-10' : 'focus-visible:z-10'} ${borderOf(isSelected, isHovered)}`}
     >
       <span aria-hidden className={`absolute w-max max-w-60 truncate rounded-sm bg-teal-400 px-1.5 text-xs font-medium text-slate-950 ${tagPlace} ${isSelected || isHovered ? 'block' : 'hidden group-focus-visible:block'}`}>

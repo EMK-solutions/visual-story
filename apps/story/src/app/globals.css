@@ -104,6 +104,17 @@ body:has(.review-page) {
   }
 }
 
+/* The version before, held over the picture: its shape may be another one. */
+.before-room {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.before-picture {
+  width: min(100cqw, calc(100cqh * var(--stage-ratio)));
+}
+
 .review-enlarged .review-room {
   container-type: size;
 }

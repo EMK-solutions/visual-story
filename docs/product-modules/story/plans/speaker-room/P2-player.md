@@ -412,7 +412,7 @@ Before any change to the stage.
 
 **After P2.8: a look by the product owner.** The lead gives the links of the five stories and asks what to change. Work goes on with P2.9 meanwhile; what is asked for becomes a step before P2.14.
 
-### [ ] P2.9 Notes on the part that was meant
+### [x] P2.9 Notes on the part that was meant
 - Files: `src/components/create/picture-place.ts` (create, D6); `SelectionLayer.tsx` (prop `place`), `OneFrame.tsx` (gets `project`, passes the place), `ReviewBoard.tsx`, `NotePopup.tsx`, `BeforePicture.tsx`; `key-visual-still.ts` (D7).
 - Tests: `picture-place.test.ts`: each row of the numbers as shares; a story without staging gives the whole output. `selection-layer.test.ts`: with a viewport at x 0.4, a click at 0.7 of the layer reaches the part at share 0.5; clicks outside the viewport and inside the slot give `null` and no hover; no parts: a click gives `null`, no tab stop; without staging today's cases pass unchanged. `note-places.test.ts`: the pop-up's part is measured in the inner box. `note-pins.test.ts`: pins are inside it. `before-picture.test.ts`: a base of the other shape keeps its own variables. `key-visual-still.test.ts`: a close-up of a beside picture is `content` with a 16:9 camera.
 - Docs: `docs/product-modules/story/storyboard-review.md`: one sentence on the speaker's place.
