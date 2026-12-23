@@ -172,7 +172,7 @@ The header is written once, in `p1`, and keeps the title after that. The parcel 
 {{COLOURS}}
 - **Nothing overlaps** unless it is meant to lie on top. Nothing important is cut off by the camera.
 
-{{AUTHOR}}## Checks
+{{LAYOUTS}}{{AUTHOR}}## Checks
 
 Your answer is checked; if it fails, you get the faults back and answer again with the whole corrected JSON. The checks: it is valid; every segment is used once, in order; no two seen elements overlap in a key frame; nothing seen is cut off; text, icons and figures are large enough; the frame is not mostly empty; a panel keeps its shape between neighbouring frames; not too many words at once. Drawings, shapes and backdrops may lie behind other elements. For a storyboard:
 
@@ -188,5 +188,5 @@ And for areas:
 - an element more than 2% outside its leaf;
 - a field the engine does not know (the fault says where it belongs or what was meant);
 - texts that overlap, in any frame;
-- a camera of another shape than 16:9;
+- a camera of another shape than {{CAMERA_SHAPE}};
 - a Lucide icon the player does not know.

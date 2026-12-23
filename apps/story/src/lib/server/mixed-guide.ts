@@ -3,6 +3,7 @@ import path from 'node:path';
 import { estimateSpeechSeconds, sceneRequest, type SceneNote } from '@visual-flow/story-core';
 import { goalLines, PACE_IDS, STYLE_IDS, type GuideRequest, type PacePresetId, type StoryGoal, type StylePresetId } from '@/lib/guide-presets';
 import { loadScriptSpecGuide } from './guide';
+import { PLAIN_LAYOUT_TEXTS, type LayoutTexts } from './guide-layouts';
 import { coloursText, stageText } from './guide-theme';
 
 /**
@@ -70,6 +71,8 @@ export interface GuideTexts {
   pace: string;
   colours: string;
   stage?: string;
+  /** The layout slots of the v3 guides; omitted: 16:9 without a speaker. */
+  layout?: LayoutTexts;
 }
 
 const GOAL_INTRO = "The author's goal. Every picture serves it: show what this audience needs in order to take this away.";
@@ -87,14 +90,20 @@ function authorSection(author: string | undefined, goal: StoryGoal | undefined):
  * Pure, so tests can check that every slot is filled once.
  */
 export function composeL0Guide(core: string, parts: GuideTexts, author?: string, goal?: StoryGoal): string {
+  const layout = parts.layout ?? PLAIN_LAYOUT_TEXTS;
   const filled: Record<string, string> = {
     STYLE: parts.style.trim(),
     PACE: parts.pace.trim(),
     COLOURS: parts.colours.trim(),
     STAGE: (parts.stage ?? stageText()).trim(),
     AUTHOR: authorSection(author, goal),
+    FRAME: layout.frame,
+    CAMERA: layout.camera,
+    ROOM: layout.room,
+    CAMERA_SHAPE: layout.cameraShape,
+    LAYOUTS: layout.layouts,
   };
-  return core.replace(/\{\{(STYLE|PACE|COLOURS|STAGE|AUTHOR)\}\}/g, (_match, slot: string) => filled[slot] ?? '');
+  return core.replace(/\{\{(STYLE|PACE|COLOURS|STAGE|AUTHOR|FRAME|CAMERA|ROOM|CAMERA_SHAPE|LAYOUTS)\}\}/g, (_match, slot: string) => filled[slot] ?? '');
 }
 
 const partFile = (slot: keyof typeof GUIDE_PARTS, name: string): Promise<string> => readFile(path.join(L0_DIR, 'parts', slot, `${name}.md`), 'utf8');
@@ -110,7 +119,7 @@ async function ownOrFile(own: string | undefined, slot: 'style' | 'pace', id: st
 }
 
 /** The texts a run chose; the l0 and the v3 guides fill their slots with them. */
-export async function readGuideParts(settings: GuideSettings): Promise<Required<GuideTexts>> {
+export async function readGuideParts(settings: GuideSettings): Promise<Required<Omit<GuideTexts, 'layout'>>> {
   const [style, pace, colours] = await Promise.all([
     ownOrFile(settings.styleText, 'style', settings.style),
     ownOrFile(settings.paceText, 'pace', settings.pace),

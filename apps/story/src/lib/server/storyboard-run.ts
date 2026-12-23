@@ -114,10 +114,10 @@ export const ANSWER_SCHEMAS: Readonly<Record<AnswerSchemaId, Record<string, unkn
   },
 };
 
-/** key-frames: `loadKeyFramesGuide` + `keyFramesRequest`; animated: `loadV3Guide` + `v3ScriptRequest`; a run with layouts gets `layoutRequest` at the end; version = `guideVersion(system)`. */
+/** key-frames: `loadKeyFramesGuide` + `keyFramesRequest`; animated: `loadV3Guide` + `v3ScriptRequest`; a run with layouts gets the guide for them and `layoutRequest` at the end; version = `guideVersion(system)`. */
 export async function storyboardPrompt(run: StoryboardRun): Promise<StoryboardPrompt> {
   const isKeyFrames = run.mode === 'key-frames';
-  const system = isKeyFrames ? await loadKeyFramesGuide(run.guide) : await loadV3Guide(run.guide);
+  const system = isKeyFrames ? await loadKeyFramesGuide(run.guide, run.layout) : await loadV3Guide(run.guide, run.layout);
   const script = isKeyFrames ? keyFramesRequest(run.segments, run.style, run.scenes, run.leftOut) : v3ScriptRequest(run.segments, run.style, run.scenes);
   const user = run.layout === undefined ? script : `${script}\n\n${layoutRequest(run.layout, run.scenes, run.mode)}`;
   return { system, user, version: guideVersion(system) };

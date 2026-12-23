@@ -1,7 +1,9 @@
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { composeL0Guide, DEFAULT_GUIDE_SETTINGS, GUIDE_PARTS, loadMixedGuide, readGuideParts, scriptRequest } from '../mixed-guide';
+import { PLAIN_LAYOUT_TEXTS } from '../guide-layouts';
 import { stageText } from '../guide-theme';
 
 const PARTS_DIR = path.join(__dirname, '..', '..', '..', '..', 'mixed', 'l0', 'parts');
@@ -37,6 +39,18 @@ describe('composeL0Guide slots', () => {
   it('fills {{STAGE}} from the parts, or with the legacy sentence when it is left out', () => {
     expect(composeL0Guide('a {{STAGE}} b', { ...parts, stage: 'The stage.' })).toBe('a The stage. b');
     expect(composeL0Guide('a {{STAGE}} b', parts)).toBe(`a ${stageText()} b`);
+  });
+
+  it('fills the layout slots from the parts, or with the plain texts when they are left out', () => {
+    const slots = '{{FRAME}}|{{CAMERA}}|{{ROOM}}|{{CAMERA_SHAPE}}|{{LAYOUTS}}';
+    const { frame, camera, room, cameraShape } = PLAIN_LAYOUT_TEXTS;
+    expect(composeL0Guide(slots, parts)).toBe(`${frame}|${camera}|${room}|${cameraShape}|`);
+    expect(composeL0Guide(slots, { ...parts, layout: { frame: 'F', camera: 'C', room: 'R', cameraShape: 'S', layouts: 'L' } })).toBe('F|C|R|S|L');
+  });
+
+  it('has none of the layout slots in the l0 core', async () => {
+    const core = await readFile(path.join(PARTS_DIR, '..', 'core.md'), 'utf8');
+    for (const slot of ['FRAME', 'CAMERA', 'ROOM', 'CAMERA_SHAPE', 'LAYOUTS']) expect(core).not.toContain(`{{${slot}}}`);
   });
 
   it('keeps `$` patterns and slot tokens of inserted text verbatim', () => {

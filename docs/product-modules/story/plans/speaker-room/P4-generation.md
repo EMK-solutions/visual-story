@@ -384,7 +384,7 @@ Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Eve
 - Acceptance: spec v2 tests of `timeline` unchanged.
 - Parallel: yes (with P4.2)
 
-### [ ] P4.2 Slots for frame, camera and layouts
+### [x] P4.2 Slots for frame, camera and layouts
 - Files: `lib/server/guide-layouts.ts` (create, D2; `readLayoutTexts` gives `layouts: ''` for now, `layoutParts` comes in P4.3), `mixed-guide.ts`, `v3-guide.ts`, `key-frames-guide.ts`, `storyboard-run.ts` (`storyboardPrompt`), `mixed/v3/core.md`, `mixed/v3/key-frames.md` (slots only).
 - Tests:
   - `plain-requests.test.ts` unchanged and green.

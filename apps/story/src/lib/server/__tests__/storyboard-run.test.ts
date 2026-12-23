@@ -240,10 +240,12 @@ describe('the layouts of a run', () => {
     expect((await storyboardPrompt(run)).user).not.toContain('## Layouts');
   });
 
-  it.each(['key-frames', 'animated'] as const)('stand at the end of the request of a %s run, and the guide stays', async (mode) => {
+  it.each(['key-frames', 'animated'] as const)('stand at the end of the request of a %s run, and the guide is written for them', async (mode) => {
     const plain = await storyboardPrompt(runOf(docWith(PARCEL_SCENES), mode));
-    const { system, user } = await storyboardPrompt(runOf(staged(), mode));
-    expect(system).toBe(plain.system);
+    const { system, user, version } = await storyboardPrompt(runOf(staged(), mode));
+    expect(system).toContain('- The output of this story is **16:9, 1920 × 1080 units**. **Each picture has its own size**');
+    expect(plain.system).toContain('- The frame is **16:9, 1920 × 1080 units**.');
+    expect(version).not.toBe(plain.version);
     expect(user.startsWith(`${plain.user}\n\n## Layouts\n\n`)).toBe(true);
     expect(user).toContain('- Scene 1, segments 1 to 2: the speaker is on the left. Your picture is 1152 × 1080');
   });
