@@ -133,6 +133,9 @@ The page opens on the list of storyboards (newest first) with *New storyboard*. 
 │ │ Audience            What it is for        The one takeaway                               │ │
 │ │ Leadership team     Quarterly update      Payments first                                 │ │
 │ └──────────────────────────────────────────────────────────────────────────────────────────┘ │
+│ ┌ Format: 16:9, speaker left ────────────────────────────────────────────────────── Change ┐ │
+│ │ [speaker | animation]    The speaker is on the left. The animation has 60% of the width. │ │
+│ └──────────────────────────────────────────────────────────────────────────────────────────┘ │
 │ Look   Changed for this storyboard   Back to default                                         │
 │ ┌ Colours: Midnight ─────────────────────────────────────────────────────────────── Change ┐ │
 │ │ [words on the background, on a card]     [a chart in all six colours]                    │ │
@@ -149,16 +152,18 @@ The page shows what is chosen. *Change* opens all options of one section in plac
 | Section | Closed | After *Change* | Text the author can edit? | Default |
 |---|---|---|---|---|
 | **Goal** (optional) | the fields that are filled in: *Audience*, *What it is for*, *The one takeaway*, in this order; none: one line with *Add a goal* | the three fields | yes | empty |
+| **Format** | the usual layout as a picture, with a sentence; the heading names the shape and the speaker: "Format: 16:9, speaker left" | *Shape*: *Wide 16:9*, *Tall 9:16*; a card with a picture per layout: *No speaker*, *Speaker left*, *Speaker right* (9:16: *below*, *above*), *in the left corner*, *in the right corner*; where they share the picture, *Room for the animation*: 60% or 70% (9:16: 50% or 60%) | no | 16:9, no speaker |
 | **Colours** | two sample pictures in the chosen theme and font | both pictures large, beside a card with a picture for each of the six themes: *Midnight*, *Daylight*, *Slate*, *Ocean*, *Forest*, *Sunset*; and *Let the model choose* (closed: "chosen by the model", and no theme is shown) | no | Midnight |
 | **Font** | a sample in the font: heading, text and numbers, small text, bold | seven fonts and the chosen one as cards, each in its own font; *Show all 12 fonts* | no | Inter |
 | **Style** | what the preset means | *Business presentation*, *Explainer*, *Editorial*, *Data story*, each with a sample picture in the chosen theme and font and what it means | yes: *Edit the style instructions* shows the preset's instructions in a text box, with *Reset* | Business presentation |
 | **Pace** | what the preset means | *Calm*, *Balanced* (chosen per scene by its content), *Lively*, each with what it means | yes: *Edit the pace instructions* | Balanced |
-| *Advanced* | the button only | the model; the frame is 16:9, other shapes come later | no | GPT-6.2 Sol |
+| *Advanced* | the button only | the model | no | GPT-6.2 Sol |
 
 **Sample pictures** are small stories of one still, written by hand and drawn by the player, so they show what the chosen theme and font really look like. *Colours* has two: words on the background and on a card with the five colours that mean something, and the six colours at work in one chart. *Style* has one per preset: a dashboard (Business presentation), a tea flask cut open (Explainer), one large statement (Editorial), a figure beside bars (Data story). When the model chooses the colours, *Colours* shows a sentence instead and *Style* is drawn in Midnight, with a line that says so. The sources are in `apps/story/src/lib/style-samples/`; their colours are theme tones only, never hex. `/lab/samples` shows all of them in all themes, also three spare pictures kept in reserve (`spares/`).
 
 - **Own instructions**: the heading ends with "(custom)" and the section says "Your own instructions, based on Editorial." in place of the preset's meaning; the chosen card reads "Custom (from Editorial)". Switching to another preset asks first, because the text is dropped.
-- **Default look**: the style, pace, colours and font of a new storyboard. Beside *Look* stands "Your default look", or "Changed for this storyboard" with *Back to default*, which asks first when own instructions would be dropped. Goal and model are not part of the look.
+- **Default look**: the style, pace, colours and font of a new storyboard. Beside *Look* stands "Your default look", or "Changed for this storyboard" with *Back to default*, which asks first when own instructions would be dropped. Goal, format and model are not part of the look.
+- **Format**: the layout is the usual one; a scene can have another (step 2). Another shape keeps the choice as it was made: a speaker on the left is shown below in 9:16, and stands on the left again after going back.
 - The order of the goal fields is for the page only; the request to the model keeps its order (audience, takeaway, what it is for).
 
 What changes the meaning or the tone (goal, style, pace) is text the model reads, so the author may edit it. What makes the look (colours, font) is applied by code, so it is a choice that can't come out wrong. The voice is not asked here: key frames need none.

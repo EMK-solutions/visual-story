@@ -338,7 +338,7 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: a plain storyboard has the same states as before.
 - Parallel: no
 
-### [ ] P3.6 *Format* in Brief · Preview
+### [x] P3.6 *Format* in Brief · Preview
 - Files: `components/create/`: `FormatSection.tsx`, `LayoutOptions.tsx`, `LayoutPicture.tsx`, `layout-options.ts` (create), `BriefSection.tsx` (id), `BriefStep.tsx`; `lib/layout-words.ts` (D7).
 - Tests:
   - `layout-options.test.ts`: options per shape and order; the current staging in its own card; share kept from left to right; ids of every kind.

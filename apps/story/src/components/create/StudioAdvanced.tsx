@@ -34,7 +34,7 @@ function ModelChoice({ settings, update, onReset }: Pick<StudioAdvancedProps, 's
   );
 }
 
-/** What few authors need: the model, and the shape of the frame. */
+/** What few authors need: the model. */
 export function StudioAdvanced({ settings, update, ...toggle }: StudioAdvancedProps) {
   const { section, button, onKeyDown } = useSectionToggle<HTMLDivElement>(toggle);
   return (
@@ -43,11 +43,8 @@ export function StudioAdvanced({ settings, update, ...toggle }: StudioAdvancedPr
         Advanced
       </button>
       {toggle.isOpen ? (
-        <>
-          {/* The button that goes back to the default disappears: the focus stays in this section. */}
-          <ModelChoice settings={settings} update={update} onReset={() => button.current?.focus()} />
-          <p className="text-xs text-slate-600">Frame: 16:9. Other shapes come later.</p>
-        </>
+        /* The button that goes back to the default disappears: the focus stays in this section. */
+        <ModelChoice settings={settings} update={update} onReset={() => button.current?.focus()} />
       ) : null}
     </div>
   );

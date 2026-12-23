@@ -5,6 +5,7 @@ import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
 import { DEFAULT_STORYBOARD_SETTINGS, guideRequestOf, type StoryboardSettings } from '@/lib/storyboard-doc';
+import type { StoryFormat } from '@/lib/story-format';
 import { BriefStep } from '../BriefStep';
 import type { StyleSampleProps } from '../StyleSample';
 import { fakeApi, jsonResponse, type FakeRoute } from './fake-api';
@@ -65,9 +66,21 @@ describe('step 1, the page', () => {
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Brief');
     for (const value of Object.values(GOAL)) expect(text()).toContain(value);
-    for (const name of ['Goal', 'Colours: Midnight', 'Font: Inter', 'Style: Business presentation', 'Pace: Balanced']) expect(screen.getByRole('region', { name })).toBeTruthy();
+    for (const name of ['Goal', 'Format: 16:9', 'Colours: Midnight', 'Font: Inter', 'Style: Business presentation', 'Pace: Balanced']) expect(screen.getByRole('region', { name })).toBeTruthy();
     expect(text()).toContain(STYLE_PRESETS[0]?.description);
     expect(text()).toContain(PACE_PRESETS[1]?.description);
+  });
+
+  it('changes only the format in Format, and closes it for another section', async () => {
+    const user = userEvent.setup();
+    show({ ...DEFAULT_STORYBOARD_SETTINGS, goal: GOAL });
+    await press(user, 'Change format');
+    await user.click(radio('Speaker right'));
+    expect(latest).toEqual({ ...DEFAULT_STORYBOARD_SETTINGS, goal: GOAL, format: { shape: '16:9', staging: { kind: 'beside', side: 'right' } } });
+    expect(text()).toContain('Your default look');
+    await press(user, 'Change font');
+    expect(button('Change format').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByRole('region', { name: 'Format: 16:9, speaker right' })).toBeTruthy();
   });
 
   it('has one section open at a time, and shows the new choice after Done', async () => {
@@ -359,14 +372,16 @@ describe('step 1, default look', () => {
   it('asks before own instructions go: cancel keeps everything, yes drops them', async () => {
     const user = userEvent.setup();
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
-    show(OWN_BOTH);
+    const format: StoryFormat = { shape: '9:16', staging: { kind: 'over', corner: 'bottom-left' } };
+    const own = { ...OWN_BOTH, format };
+    show(own);
     await press(user, 'Change style');
     await press(user, 'Back to default');
     expect(confirm).toHaveBeenLastCalledWith('Your own style and pace instructions will be dropped. Go back to the default look?');
-    expect(latest).toEqual(OWN_BOTH);
+    expect(latest).toEqual(own);
     expect(button('Done with style')).toBeTruthy();
     await press(user, 'Back to default');
-    expect(latest).toEqual({ ...DEFAULT_STORYBOARD_SETTINGS, goal: GOAL });
+    expect(latest).toEqual({ ...DEFAULT_STORYBOARD_SETTINGS, goal: GOAL, format });
     expect(button('Change style')).toBeTruthy();
   });
 });
@@ -379,7 +394,6 @@ describe('step 1, Advanced', () => {
     expect(api.calls.some((call) => call.path === '/api/models')).toBe(false);
     expect(button('Advanced').getAttribute('aria-expanded')).toBe('false');
     await press(user, 'Advanced');
-    expect(text()).toContain('Frame: 16:9. Other shapes come later.');
     const model = await screen.findByRole<HTMLSelectElement>('combobox', { name: 'Model' });
     await waitFor(() => expect(model.value).toBe('claude-a'));
     expect(text()).toContain('Default: anthropic · claude-a');
