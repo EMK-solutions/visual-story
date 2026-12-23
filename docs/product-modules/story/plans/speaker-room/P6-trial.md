@@ -49,3 +49,9 @@ The last three hold only for stories with a speaker or in 9:16 (the last one onl
 - The `keeps` rule also changes ordinary 16:9 storyboards (fewer paid answers). It was the top item left open by the studio's test round 1; decided by the lead, told to the product owner.
 
 ## Review
+
+**Round 1** (d6c8903f, 388964e9, 39214054, ee8b5c76): 2 blocking, 4 nits, all fixed in one commit.
+
+- *Review* and *Apply new look* build the sheet again from the stored answer and still named what does not stay: the sheet itself now cuts `keeps`, also for versions stored before.
+- In a staggered change of layout the ground of an area came after the cards on it, or was missing for a moment: grounds now have their own windows, before the cards.
+- A changed title that stays is kept; what stays in a staggered change of layout gets no late window; the check for labels at an edge measures other parts without padding; a drawing in a panel still ends at its edge.

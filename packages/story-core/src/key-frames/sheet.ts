@@ -1,6 +1,7 @@
 import { segmentIdsOf } from '../speech';
 import type { Project } from '../types';
 import { buildingBlocks, type BuildingBlock } from './blocks';
+import { withHeldKeeps } from './checks';
 import type { KeyFramesRead } from './read';
 import { isSeenIn } from './seen';
 import type { KeyFrameHint, KeyVisual } from './types';
@@ -54,9 +55,10 @@ function sheetRows(project: Project, hints: KeyFramesRead['hints']): KeyFrameRow
   );
 }
 
-/** The sheet of an assembled storyboard. `read`: what `readKeyFramesAnswer` gave. Pure. */
+/** The sheet of an assembled storyboard; its hints keep only what really stays (`withHeldKeeps`), also in a version stored before. `read`: what `readKeyFramesAnswer` gave. Pure. */
 export function keyFramesSheet(project: Project, read: Pick<KeyFramesRead, 'hints' | 'keyVisuals' | 'v3'>): KeyFramesSheet {
-  const rows = sheetRows(project, read.hints);
+  const frameIds = sheetRows(project, {}).map((row) => row.snapshotId);
+  const rows = sheetRows(project, withHeldKeeps(project, { frameIds, hints: read.hints, keyVisuals: read.keyVisuals }).hints);
   const keyVisuals = read.keyVisuals.map((visual) => ({
     ...visual,
     frames: rows

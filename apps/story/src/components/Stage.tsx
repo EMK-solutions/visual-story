@@ -324,7 +324,7 @@ function StageView({
                 ...((bare && kind !== 'group' && kind !== 'plate') || lane || chip ? {} : paperLookAt(project, element, box, index, kindPaper)),
                 ...(isTiltedMap || isLeavingTilted ? overFrame(shown, frame.camera) : {}),
                 ...(kind === 'map' || hasLeft || isOnTiltedMap ? {} : halfMask(box, frame.camera, half)),
-                overflow: under?.label || (isFilled && element.content.kind === 'drawing' && wordsReachOut(element.content)) || kind === 'map-region' || isMapLabel ? 'visible' : 'hidden',
+                overflow: under?.label || (isFilled && element.parentId === undefined && element.content.kind === 'drawing' && wordsReachOut(element.content)) || kind === 'map-region' || isMapLabel ? 'visible' : 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems:

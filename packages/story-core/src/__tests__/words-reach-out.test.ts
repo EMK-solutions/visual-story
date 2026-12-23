@@ -12,9 +12,16 @@ describe('wordsReachOut', () => {
     expect(wordsReachOut(drawing(rect(110), word(140)))).toBe(false);
   });
 
+  it('finds it beside a ground and a frame that end at the edge of the drawing', () => {
+    const full = (attrs: Record<string, unknown>): DrawingNode => ({ tag: 'rect', attrs: { x: 0, y: 0, width: 900, height: 1040, ...attrs } }) as DrawingNode;
+    expect(wordsReachOut(drawing(full({ fill: '#94a3b8' }), word(87)))).toBe(true);
+    expect(wordsReachOut(drawing(full({ fill: 'none', stroke: '#94a3b8', strokeWidth: 4 }), word(87)))).toBe(true);
+  });
+
   it('leaves the edge as it is for words far outside, and with another part outside or of unknown place', () => {
     expect(wordsReachOut(drawing(rect(110), word(87, 'On-time delivery')))).toBe(false);
     expect(wordsReachOut(drawing(rect(-60), word(87)))).toBe(false);
+    expect(wordsReachOut(drawing(rect(-12), word(87)))).toBe(false);
     expect(wordsReachOut(drawing({ ...rect(110), attrs: { ...rect(110).attrs, transform: 'rotate(4)' } }, word(87)))).toBe(false);
   });
 });

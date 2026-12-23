@@ -75,6 +75,14 @@ describe('storyboardView', () => {
     expect(sheetOfVersion(project, answerText)).toEqual(assembled.sheet);
   });
 
+  it('names only what really stays, also for an answer stored with more', () => {
+    const [, into] = view.scenes.flatMap((scene) => scene.frames);
+    const answer = structuredClone(parcel.answer) as { snapshots: Array<{ hint?: { keeps: string[] } }> };
+    for (const { hint } of answer.snapshots) hint?.keeps.push('house');
+    const row = sheetOfVersion(project, JSON.stringify(answer)).rows.find((one) => one.snapshotId === into?.snapshotId);
+    expect(row?.hint?.keeps).toEqual(assembled.sheet?.rows.find((one) => one.snapshotId === into?.snapshotId)?.hint?.keeps);
+  });
+
   it('gives rows without hints and no key visuals for a missing or unreadable answer', () => {
     for (const answer of [null, 'not json']) {
       const sheet = sheetOfVersion(project, answer);

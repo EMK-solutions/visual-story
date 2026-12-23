@@ -54,7 +54,8 @@ export function timedTransitions(
     const own = isRecord(transition.timing) ? transition.timing : {};
     const helped = into && hasHelpers(into.helpers) ? helperTiming(into.helpers, before, after) : {};
     const path = spec ? (spec.path ?? (typeof transition.path === 'string' ? transition.path : 'arc')) : transition.path;
-    const swapped = derived ? backdropSwapTiming(from?.picture?.drawn.backdrops ?? {}, into?.picture?.drawn.backdrops ?? {}) : {};
+    const grounds = { before: from?.picture?.drawn.backdrops ?? {}, after: into?.picture?.drawn.backdrops ?? {} };
+    const swapped = derived ? backdropSwapTiming(grounds.before, grounds.after) : {};
     const lines = { ...(from?.picture?.drawn.lines ?? {}), ...(into?.picture?.drawn.lines ?? {}) };
     const lined = derived ? lineTiming(before, after, Object.keys(lines)) : {};
     // F10: the title morph crossfades in place between two pictures with areas, with or without a stagger.
@@ -65,7 +66,7 @@ export function timedTransitions(
     const inStep = isInStep(lastStart, String(transition.toSnapshotId));
     const groupWindows = spec ? staggerTiming(spec, before, after) : {};
     const skipped = new Set([...Object.keys(lines), ...Object.keys(texts), ...Object.keys(helped), ...Object.keys(own)]);
-    const staggerWindows = spec && inStep && hasAreas(from) && hasAreas(into) ? staggerAfterLeaving(groupWindows, { before, after, named: new Set(spec.groups.flat()), skipped, parentOf }) : groupWindows;
+    const staggerWindows = spec && inStep && hasAreas(from) && hasAreas(into) ? staggerAfterLeaving(groupWindows, { before, after, named: new Set(spec.groups.flat()), skipped, grounds, parentOf }) : groupWindows;
     // Nit 2 of the P5 review: a stagger does not name the lines; each draws with the later of its two ends.
     const staggeredLines = spec ? staggeredLineTiming(before, after, lines, staggerWindows) : {};
     const moved = derived ? areaMoveTiming(before, after, { isInStep: inStep }) : {};

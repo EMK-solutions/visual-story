@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AREA_MOVE_WINDOWS } from '../areas/move-timing';
+import { AREA_MOVE_WINDOWS, BACKDROP_SWAP_WINDOWS } from '../areas/move-timing';
 import { assembleFreeProject, assembleFreeScene } from '../free/assemble';
 import { expandFreeScene } from '../free/helpers';
 import { assembleFreeStory } from '../free/story';
@@ -196,6 +196,19 @@ describe('a stagger in a move into another layout', () => {
     expect(timing.c?.end).toBeLessThanOrEqual(1);
     expect(timing.sign).toEqual(timing.b);
     expect(timing.d).toEqual(AREA_MOVE_WINDOWS.entering);
+  });
+
+  it('brings a ground before the cards on it, and gives what stays no window', () => {
+    const shown = (tone: string): Json => ({ areas: { template: 'header-main', show: { main: { fill: tone } } } });
+    const titled: Json = { ...after, contents: { header: { ids: ['title'] }, main: { arrange: 'row', ids: ['b', 'c'] } } };
+    const transitions = [{ id: 't1', fromSnapshotId: 'p1', toSnapshotId: 'p2', durationSeconds: 1.6, ease: 'settle', stagger: { groups: ['b', 'c'], overlap: 0.3 } }];
+    const windowsOf = (before: Json, into: Json): Record<string, { start: number; end: number }> =>
+      expanded([{ ...first, ...before, staging: BESIDE }, { ...titled, ...into }], undefined, { elements: [...elements.slice(0, 2), panel, ...more], transitions }).transitions[0]?.timing as Record<string, { start: number; end: number }>;
+    const swapped = windowsOf(shown('primary'), shown('warning'));
+    expect([swapped['main--area'], swapped['main--area-2']]).toEqual([BACKDROP_SWAP_WINDOWS.leaving, BACKDROP_SWAP_WINDOWS.entering]);
+    expect(swapped.title).toBeUndefined();
+    const fresh = windowsOf({}, shown('warning'));
+    expect(fresh['main--area']?.start).toBeLessThan(fresh.b?.start ?? 0);
   });
 
   it('keeps its windows when it names what leaves, when the model times that, and in a move of one layout', () => {

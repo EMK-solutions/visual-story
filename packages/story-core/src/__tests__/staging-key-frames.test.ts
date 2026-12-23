@@ -130,6 +130,16 @@ describe('a key frame that the speaker fills shows nothing', () => {
   });
 });
 
+describe('what a hint keeps', () => {
+  it('is a title only where the same words are on both sides', () => {
+    const areas: Json = { areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['shop'] } }, states: undefined };
+    const title: Json = { id: 'title', content: { kind: 'text', text: 'One', style: 'title', align: 'left' } };
+    const pictures = [areas, { ...areas, texts: { title: 'Two' } }, { ...areas, texts: { title: 'Two' } }] as Picture[];
+    const answer = JSON.parse(JSON.stringify({ ...storyboard(pictures, ['move'], ['title', 'shop']), elements: [title, icon('shop')] })) as Json;
+    expect(sideOf(answer).sheet.rows.map(({ hint }) => hint?.keeps)).toEqual([undefined, ['shop'], ['title', 'shop']]);
+  });
+});
+
 describe('a fixed frame that the speaker fills, when its neighbour changes', () => {
   const AREAS: Json = { areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['shop'] } } };
   const beside: Json = { id: 'p1', staging: BESIDE, ...AREAS };

@@ -1,5 +1,6 @@
 import { isSpeakerOnly } from '../staging/types';
 import { isSameSize, viewOf, windowShift, zoomWidth, type StillView } from '../staging/viewport';
+import { isVersionOf } from '../areas/texts';
 import type { Frame, Project, Snapshot } from '../types';
 import type { KeyFramesRead } from './read';
 import { isSeenIn } from './seen';
@@ -119,11 +120,13 @@ function hintedMoves(project: Project, read: FramesRead): HintedMove[] {
 /**
  * The hints with only what really stays in `keeps`: an element that is not seen on both sides of the move is taken out,
  * such as a title that gets new words, which is another element. What the move shows is not in question, so the model is
- * not asked again. An id that is no element stays, for `keyFrameFaults` to name.
+ * not asked again. A changed title whose new words are on both sides does stay (`title--text-2`, which the model can only
+ * call `title`). An id that is no element stays too, for `keyFrameFaults` to name.
  */
 export function withHeldKeeps<Read extends FramesRead>(project: Project, read: Read): Read {
-  const elementIds = new Set(project.story.elements.map((element) => element.id));
-  const held = hintedMoves(project, read).map(({ before, after, hint }) => [after.id, { ...hint, keeps: hint.keeps.filter((id) => !elementIds.has(id) || keepsHold(before, after, id)) }] as const);
+  const elementIds = project.story.elements.map((element) => element.id);
+  const isHeld = ({ before, after }: HintedMove, id: string): boolean => !elementIds.includes(id) || elementIds.some((one) => isVersionOf(one, id) && keepsHold(before, after, one));
+  const held = hintedMoves(project, read).map((move) => [move.after.id, { ...move.hint, keeps: move.hint.keeps.filter((id) => isHeld(move, id)) }] as const);
   return { ...read, hints: { ...read.hints, ...Object.fromEntries(held) } };
 }
 
