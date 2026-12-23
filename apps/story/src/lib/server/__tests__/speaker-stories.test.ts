@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { resolveTimeline, projectDuration, resolveWorldStates, sameStaging, speakerAt, speakerOf, stagingOf, stateAt, themePresetOf, type Project, type Snapshot, type Staging, type ViewBox } from '@visual-flow/story-core';
+import { VERTICAL_FRAME, resolveTimeline, projectDuration, resolveWorldStates, sameStaging, speakerAt, speakerOf, stagingOf, stateAt, themePresetOf, type Project, type Snapshot, type Staging, type ViewBox } from '@visual-flow/story-core';
 import { isFrameAreaId } from '@/components/frame-area-demos';
 import { SPEAKER_IDS, SPEAKER_STORIES, isHandAnswerId, isSpeakerId, speakerStory, type SpeakerId } from '@/components/speaker-demos';
 import { compileHandStory, compileSpeakerStory, frameAreasDir, handStoryDir } from '../frame-areas';
@@ -9,6 +9,7 @@ import { isKnownIcon } from '../icons';
 const LEFT: Staging = { kind: 'beside', side: 'left', share: 60 };
 const CONTENT: Staging = { kind: 'content' };
 const SPEAKER: Staging = { kind: 'speaker' };
+const BELOW: Staging = { kind: 'stacked', speaker: 'bottom', share: 50 };
 const CORNER: Staging = { kind: 'over', corner: 'bottom-left' };
 
 interface Expected {
@@ -77,6 +78,19 @@ const EXPECTED: Record<SpeakerId, Expected> = {
     layouts: [['p1', CORNER], ['p2', CORNER], ['p3', CORNER], ['p4', CORNER], ['p5', CORNER]],
     stays: Object.fromEntries(['floor', 'door', 'machine', 'desk', 'room'].map((thing) => [thing, ['p1', 'p2', 'p3', 'p4', 'p5']])),
     underSpeaker: ['floor'],
+  },
+  'speaker-vertical': {
+    words: [
+      'Half of our invoices were paid late.',
+      'An invoice lands in an inbox.',
+      'Then it waits for someone to approve it.',
+      'Only then does it get paid.',
+      'So we now name the approver on every invoice.',
+      'Late payments fell from fifty to twelve percent.',
+      'Try it with your next invoice.',
+    ],
+    layouts: [['p1', BELOW], ['p2', CONTENT], ['p3', BELOW], ['p4', { kind: 'over', corner: 'bottom-right' }]],
+    stays: { title: ['p1', 'p2', 'p3', 'p4'], invoice: ['p1', 'p2', 'p3', 'p4'], approval: ['p2', 'p3'] },
   },
 };
 
@@ -194,6 +208,11 @@ describe('what each story is there to show', () => {
     };
     for (const time of [0, start / 2, start - 1.1, start - 0.6, start - 0.1]) expect(numberAt(time), `${time} s`).toBe(0);
     expect(numberAt(start + 3)).toBe(18);
+  });
+
+  it('has one story in 9:16', () => {
+    expect(SPEAKER_IDS.filter((id) => speakerStory(id).frame.designHeight > speakerStory(id).frame.designWidth)).toEqual(['speaker-vertical']);
+    expect(speakerStory('speaker-vertical').frame).toEqual(VERTICAL_FRAME);
   });
 
   it('holds the speaker still while the camera moves', () => {

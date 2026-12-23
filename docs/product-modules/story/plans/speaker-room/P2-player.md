@@ -403,7 +403,7 @@ Before any change to the stage.
 - Acceptance: as P2.6. By hand: the first picture opens calmly, the shops fill in under no speaker, the corner covers only floor.
 - Parallel: no
 
-### [ ] P2.8 Test project: vertical
+### [x] P2.8 Test project: vertical
 - Files: `frame-areas/speaker/speaker-vertical.*` (D10); the three lists. `StoryViewer.tsx` or its styles only if controls do not fit under a vertical stage.
 - Tests: the tables (115 rows, 121 versions); its project has `VERTICAL_FRAME`; *Measured here* keeps 9:16.
 - Docs: the table of P2.6; US-SR-102 AC-3 ticked.

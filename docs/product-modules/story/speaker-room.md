@@ -45,6 +45,7 @@ Stories written by hand that show the layouts and their changes. In the player: 
 | `speaker-split-corner` | Speaker moves into a corner | Speaker left → the speaker shrinks into the bottom left corner while a plan fills the picture → speaker left again |
 | `speaker-open-close` | Opens and closes with the speaker | The speaker alone → speaker right with a number → content only → the speaker fades in over the last picture |
 | `speaker-over-camera` | Speaker in a corner, camera moves | The speaker stays in the bottom left corner while the camera goes through the picture under them |
+| `speaker-vertical` | Vertical, with a speaker | 9:16: the speaker below the content → content only → the speaker below again → the speaker in the bottom right corner |
 
 ## User stories
 
@@ -60,7 +61,7 @@ As an author I play a story whose animation leaves room for a speaker, so that I
 
 - [ ] AC-1: Every change between two layouts of one shape plays without a jump, a gap or a stretched speaker, forwards and backwards.
 - [ ] AC-2: It works in auto-play and in step mode.
-- [ ] AC-3: Five test projects in the player show the changes.
+- [x] AC-3: Five test projects in the player show the changes.
 
 #### US-SR-103: Choose shape and layout in the studio — `ToDo`
 

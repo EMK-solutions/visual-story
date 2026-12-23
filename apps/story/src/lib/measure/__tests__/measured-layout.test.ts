@@ -133,10 +133,11 @@ describe('assembleMeasured', () => {
     expect(lora.status === 'ready' && lora.project.theme?.font).toBe('lora');
   });
 
-  it('keeps the shape and the theme of a story with a speaker, which its answer does not say', async () => {
-    const stored = speakerStory('speaker-split-corner');
-    const source = layoutSourceOf(stored, await readFrameAreaAnswer('speaker-split-corner'));
-    expect(source?.theme).toBe('daylight');
+  it('keeps the shape and the theme of a vertical story with a speaker, which its answer does not say', async () => {
+    const stored = speakerStory('speaker-vertical');
+    const source = layoutSourceOf(stored, await readFrameAreaAnswer('speaker-vertical'));
+    expect(source?.theme).toBe('sunset');
+    expect(stored.frame).toMatchObject({ designWidth: 1080, designHeight: 1920 });
     const layout = assembleMeasured(source!, stored, fake, 'inter');
     expect(layout.status === 'ready' && layout.project.frame).toEqual(stored.frame);
     expect(layout.status === 'ready' && layout.project.theme).toEqual({ ...stored.theme, font: 'inter' });
