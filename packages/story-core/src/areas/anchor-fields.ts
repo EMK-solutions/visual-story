@@ -1,5 +1,6 @@
-import { cameraOrFrame } from '../camera';
-import type { Camera, Element, Frame, Snapshot, Transition } from '../types';
+import { stagingOf } from '../staging/types';
+import { isSameSize, type StillView } from '../staging/viewport';
+import type { Camera, Element, Snapshot, Transition } from '../types';
 import { isDividerId } from './drawn';
 import type { ResolvedPicture } from './picture';
 import { ROLE_FACTS } from './roles';
@@ -7,10 +8,22 @@ import { ROLE_FACTS } from './roles';
 /**
  * F5: where the engine sets `anchor: "view"` on the elements of an expanded free scene. A move where the camera
  * does not change is the same in both spaces, so only moves with two different cameras count: an element may move
- * from `main` into the footer and then stand still while the camera moves.
+ * from `main` into the footer and then stand still while the camera moves. A move to or from a picture that the speaker
+ * fills does not count: the view stands still under the speaker.
  */
 
 const sameCamera = (a: Camera, b: Camera): boolean => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+
+/**
+ * Whether two views show the world from the same place at the same scale. Viewports of one size: the cameras are equal.
+ * Otherwise a wider or taller window at the same scale is a change of layout only, not a camera move.
+ */
+const sameSight = (a: StillView, b: StillView): boolean =>
+  isSameSize(a.viewport, b.viewport)
+    ? sameCamera(a.camera, b.camera)
+    : a.camera.x === b.camera.x && a.camera.y === b.camera.y && a.camera.width * b.viewport.width === b.camera.width * a.viewport.width;
+
+const isSpeaker = (snapshot: Snapshot): boolean => stagingOf(snapshot).kind === 'speaker';
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -18,7 +31,7 @@ const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
  * The stills a `via` passes through. A malformed `via` (not a list, an entry that is not an object with a string
  * `snapshotId`) is skipped here: the project's validation reports it as an invalid project.
  */
-const viaStops = (via: unknown): string[] =>
+export const viaStops = (via: unknown): string[] =>
   Array.isArray(via) ? via.flatMap((stop: unknown) => (isRecord(stop) && typeof stop.snapshotId === 'string' ? [stop.snapshotId] : [])) : [];
 
 /** The pairs of stills each move joins: a `via` gives one move per pair. */
@@ -39,7 +52,8 @@ export function viewAnchors(input: {
   snapshots: readonly Snapshot[];
   /** Expanded; a `via` gives one move per pair. */
   transitions: readonly Transition[];
-  frame: Frame;
+  /** The view of a picture at rest (`staging/viewport.ts`). */
+  viewOf: (snapshot: Snapshot) => StillView;
   anchoredIn: (snapshotId: string, id: string) => boolean;
   keptAcross?: (fromId: string, toId: string, id: string) => boolean;
 }): Element[] {
@@ -47,8 +61,8 @@ export function viewAnchors(input: {
   const moves = input.transitions.flatMap(movesOf).flatMap(([fromId, toId]) => {
     const from = byId.get(fromId);
     const to = byId.get(toId);
-    if (from === undefined || to === undefined) return [];
-    return sameCamera(cameraOrFrame(input.frame, from.camera), cameraOrFrame(input.frame, to.camera)) ? [] : [[from, to] as const];
+    if (from === undefined || to === undefined || isSpeaker(from) || isSpeaker(to)) return [];
+    return sameSight(input.viewOf(from), input.viewOf(to)) ? [] : [[from, to] as const];
   });
   if (moves.length === 0) return [...input.elements];
   const isSeen = (snapshot: Snapshot, id: string): boolean => (snapshot.states[id]?.opacity ?? 0) > 0;

@@ -314,7 +314,7 @@ Added step (see Deviations). It must be committed **before** any engine change.
 - Acceptance: `pnpm check`; golden unchanged.
 - Parallel: no
 
-### [ ] P1.4 Free answers: `staging`, the output frame, layout in the viewport
+### [x] P1.4 Free answers: `staging`, the output frame, layout in the viewport
 - Files:
   - `staging/read.ts` (create): `stagingFaults`. `staging/pace.ts` (create): `withLayoutPace`, `MIN_LAYOUT_CHANGE_SECONDS`.
   - `free/fields.ts`: `'staging'` at the end of `SNAPSHOT_FIELDS`.

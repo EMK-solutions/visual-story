@@ -39,12 +39,12 @@ const boxChanged = (before: ElementState, after: ElementState): boolean =>
 
 type Window = { start: number; end: number };
 
-function windowOf(before: ElementState | undefined, after: ElementState | undefined): Window | null {
+function windowOf(before: ElementState | undefined, after: ElementState | undefined, isInStep: boolean): Window | null {
   const wasSeen = seen(before);
   const isSeen = seen(after);
   if (wasSeen && !isSeen) return { ...AREA_MOVE_WINDOWS.leaving };
   if (!wasSeen && isSeen) return { ...AREA_MOVE_WINDOWS.entering };
-  if (wasSeen && isSeen && before !== undefined && after !== undefined && boxChanged(before, after)) return { ...AREA_MOVE_WINDOWS.moving };
+  if (!isInStep && wasSeen && isSeen && before !== undefined && after !== undefined && boxChanged(before, after)) return { ...AREA_MOVE_WINDOWS.moving };
   return null;
 }
 
@@ -58,12 +58,19 @@ export function backdropSwapTiming(before: Readonly<Record<string, string>>, aft
   );
 }
 
-/** D11: timing windows of the move between two area pictures. */
-export function areaMoveTiming(before: Readonly<Record<string, ElementState>>, after: Readonly<Record<string, ElementState>>): Record<string, Window> {
+/**
+ * D11: timing windows of the move between two area pictures. `isInStep`: the place the animation has changes its size in
+ * the move, so what stays gets no window and moves with that place's edge instead of running over it.
+ */
+export function areaMoveTiming(
+  before: Readonly<Record<string, ElementState>>,
+  after: Readonly<Record<string, ElementState>>,
+  { isInStep = false }: { isInStep?: boolean } = {},
+): Record<string, Window> {
   const ids = [...new Set([...Object.keys(before), ...Object.keys(after)])];
   return Object.fromEntries(
     ids.flatMap((id) => {
-      const window = windowOf(before[id], after[id]);
+      const window = windowOf(before[id], after[id], isInStep);
       return window === null ? [] : [[id, window]];
     }),
   );

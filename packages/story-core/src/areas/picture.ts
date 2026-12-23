@@ -29,7 +29,7 @@ import { readWalkthrough, withWalkthrough } from './walkthrough';
 export interface PictureContext {
   elements: readonly Element[];
   sizes: KnownSizes;
-  /** `DEMO_FRAME` for free scenes. */
+  /** The frame the picture's camera fills: its viewport (`frameOfViewport`), the output without a staging. */
   frame: Frame;
   /** The previous picture with areas in the chain (D9). */
   before?: ResolvedPicture;
