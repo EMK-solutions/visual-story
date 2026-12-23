@@ -340,7 +340,7 @@ Stays: `title` and `invoice` in all; `approval` p2 to p3. p4 has no `reveal`: on
 
 Commits: `feat(story): … (RS P2.n)`. Every step ends with `pnpm check` green and **no change** in `timeline-golden.txt`, `estimate-golden.txt` and, from P2.2 on, `stage-golden.txt`.
 
-### [ ] P2.1 A golden of what the stage draws today
+### [x] P2.1 A golden of what the stage draws today
 Before any change to the stage.
 - Files: `src/components/__tests__/stage-golden.test.ts` (create, `// @vitest-environment jsdom`), snapshot `__snapshots__/stage-golden.txt`. Use `storedProjects`, `storedScripts`, `digest`, `attempt`, `goldenText` of `src/lib/__tests__/golden-files.ts`.
 - What: each line is one project and the digest of its markups. A markup is `renderToStaticMarkup(<Stage …/>)`, parsed, `outerHTML` of `[data-testid="camera"]`. Times: the middle of every hold (once with `wholeText`), and 0.25 and 0.75 of every move. Per project also one pose at 0.4 of its first transition, forward and backward, through the stage's own prop.
