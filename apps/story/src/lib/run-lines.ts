@@ -19,7 +19,7 @@ export const runLineSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('answer'), number: z.number().int().min(1), most: z.number().int().min(1), faults: z.number().int().min(0) }),
   /** The body a response without lines has. */
   z.object({ type: z.literal('result'), result: z.unknown() }),
-  /** `status`: the one a response without lines has. */
-  z.object({ type: z.literal('error'), status: z.number().int(), error: z.string() }),
+  /** `status`: the one a response without lines has. `costUsd`: what the answers before the error cost, null when not known; absent when none was paid for. */
+  z.object({ type: z.literal('error'), status: z.number().int(), error: z.string(), costUsd: z.number().nullable().optional() }),
 ]);
 export type RunLine = z.infer<typeof runLineSchema>;

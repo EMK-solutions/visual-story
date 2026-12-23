@@ -8,12 +8,16 @@ const RUN_ERROR = 'The storyboard could not be made.';
 const errorTextOf = (body: unknown): string =>
   typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string' ? body.error : RUN_ERROR;
 
+/** What a failed run has cost (`withCost` of the route); nothing when it paid for no answer. */
+const costIn = (body: unknown): { costUsd?: number | null } =>
+  typeof body === 'object' && body !== null && 'costUsd' in body && (typeof body.costUsd === 'number' || body.costUsd === null) ? { costUsd: body.costUsd } : {};
+
 /** The last line of a run: its result, or its error with the status the plain response has. */
 async function lastLine(run: (onRound: OnRound) => Promise<Response>, onRound: OnRound): Promise<RunLine> {
   try {
     const response = await run(onRound);
     const body: unknown = await response.json();
-    return response.ok ? { type: 'result', result: body } : { type: 'error', status: response.status, error: errorTextOf(body) };
+    return response.ok ? { type: 'result', result: body } : { type: 'error', status: response.status, error: errorTextOf(body), ...costIn(body) };
   } catch {
     // The reason stays in the server.
     return { type: 'error', status: 500, error: RUN_ERROR };

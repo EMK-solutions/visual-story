@@ -1,4 +1,5 @@
 import { runLineSchema, type RunAnswer, type RunLine } from '@/lib/run-lines';
+import { dollars } from '@/lib/storyboard-estimate';
 
 /** Reads a run of the Storyboard studio that comes as lines (`lib/run-lines.ts`). */
 
@@ -34,14 +35,19 @@ function lineOf(text: string): RunLine {
   return line.data;
 }
 
-/** The result of a run's lines, unchecked. Throws the text of an `error` line, RUN_LOST when the lines stop before the result. */
+/** The text of an `error` line, with what the run cost when it paid for an answer. */
+function errorText({ error, costUsd }: Extract<RunLine, { type: 'error' }>): string {
+  return typeof costUsd === 'number' && costUsd > 0 ? `${error} This run cost ${dollars(costUsd)}.` : error;
+}
+
+/** The result of a run's lines, unchecked. Throws the text of an `error` line (`errorText`), RUN_LOST when the lines stop before the result. */
 export async function readRun(body: ReadableStream<Uint8Array>, onAnswer: (answer: RunAnswer) => void): Promise<unknown> {
   const reader = body.getReader();
   try {
     for await (const text of textLines(reader)) {
       const line = lineOf(text);
       if (line.type === 'result') return line.result;
-      if (line.type === 'error') throw new Error(line.error);
+      if (line.type === 'error') throw new Error(errorText(line));
       if (line.type === 'answer') onAnswer({ number: line.number, most: line.most, faults: line.faults });
     }
     throw new Error(RUN_LOST);

@@ -1,5 +1,5 @@
 import type { Project, Snapshot } from '../types';
-import { keepsHold, moveHolds } from './checks';
+import { moveHolds, staysInMove } from './checks';
 import { inBeatOrder, mergeUpdateAnswer, type MergedUpdate } from './merge';
 import { shownBeats } from './read';
 import type { RunJoint, RunScene, SceneRun } from './scene-run';
@@ -151,7 +151,7 @@ const FADE_HINT: KeyFrameHint = { moves: ['fade'], text: 'The picture changes to
 /** What still holds of a joint's old hint after the frame that is before it now; a fade when nothing it moves or nothing it keeps is left, as its words then speak of what is gone. */
 function settledHint({ frameId, oldHint }: RunJoint, project: Project, before: Snapshot, after: Snapshot): KeyFrameHint {
   const moves = oldHint?.moves.filter((move) => moveHolds(project, move, before, after)) ?? [];
-  const keeps = oldHint?.keeps.filter((id) => keepsHold(before, after, id)) ?? [];
+  const keeps = oldHint?.keeps.filter((id) => staysInMove(project, before, after, id)) ?? [];
   const isLost = oldHint !== null && oldHint.keeps.length > 0 && keeps.length === 0;
   if (oldHint === null || isLost || moves.length === 0 || moveCombinationFaults(frameId, moves).length > 0) return { ...FADE_HINT, moves: [...FADE_HINT.moves], keeps: [] };
   return { moves, text: oldHint.text, keeps };

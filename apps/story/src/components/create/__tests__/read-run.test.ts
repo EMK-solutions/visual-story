@@ -72,6 +72,16 @@ describe('readRun: a run without a result', () => {
     expect(answers).toEqual([FIRST]);
   });
 
+  it.each([
+    ['0.1234', 'The model did not answer. This run cost $0.12.'],
+    ['0.001', 'The model did not answer. This run cost under $0.01.'],
+    ['0', 'The model did not answer.'],
+    ['null', 'The model did not answer.'],
+  ])('says what a failed run cost: %s', async (costUsd, message) => {
+    const { result } = await read([bytes(`${START}{"type":"error","status":502,"error":"The model did not answer.","costUsd":${costUsd}}\n`)]);
+    expect(result).toEqual(new Error(message));
+  });
+
   it('throws the text of an error line', async () => {
     const { result } = await read([bytes(`${START}{"type":"error","status":502,"error":"The model did not answer."}\n`)]);
     expect(result).toEqual(new Error('The model did not answer.'));

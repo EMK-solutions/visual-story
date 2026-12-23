@@ -165,14 +165,20 @@ describe('POST /api/storyboard-agent, stream', () => {
     expect(await linesOf(CREATE_BODY)).toEqual([
       { type: 'start' },
       { type: 'answer', number: 1, most: 3, faults: 1 },
-      { type: 'error', status: 502, error: 'The model cannot be reached.' },
+      { type: 'error', status: 502, error: 'The model cannot be reached.', costUsd: 0.01 },
     ]);
+  });
+
+  it('names no cost when no answer was paid for', async () => {
+    mocks.createChat.mockReturnValue({ chat: mocks.chat, usage: { ...usage, calls: 0 } });
+    mocks.chat.mockRejectedValueOnce(new ModelError('unreachable', 'The model cannot be reached.'));
+    expect((await linesOf(CREATE_BODY)).at(-1)).toEqual({ type: 'error', status: 502, error: 'The model cannot be reached.' });
   });
 
   it('ends with the error of a store that is full only when saving', async () => {
     store.addVersion.mockResolvedValue({ kind: 'full' });
     mocks.chat.mockResolvedValueOnce(PARCEL);
-    expect((await linesOf(CREATE_BODY)).at(-1)).toEqual({ type: 'error', status: 409, error: 'This storyboard has the most versions it can keep.' });
+    expect((await linesOf(CREATE_BODY)).at(-1)).toEqual({ type: 'error', status: 409, error: 'This storyboard has the most versions it can keep.', costUsd: 0.01 });
   });
 
   it('keeps the version when the page closes after the first answer', async () => {

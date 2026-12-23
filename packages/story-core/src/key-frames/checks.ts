@@ -33,6 +33,13 @@ function keyVisualFaults(frames: readonly Snapshot[], read: FramesRead): string[
 /** Whether an element stays through a move: seen before it and after it. */
 export const keepsHold = (before: Snapshot, after: Snapshot, id: string): boolean => isSeenIn(before, id) && isSeenIn(after, id);
 
+/**
+ * Whether what a hint calls `id` stays through a move. A changed title whose new words are on both sides does
+ * (`title--text-2`, which the model can only call `title`); an id that is no element does not.
+ */
+export const staysInMove = (project: Project, before: Snapshot, after: Snapshot, id: string): boolean =>
+  project.story.elements.some((one) => isVersionOf(one.id, id) && keepsHold(before, after, one.id));
+
 /** Each id of a hint's `keeps` that is no element. One that does not stay is no fault: `withHeldKeeps` takes it out. */
 const keepsFaults = ({ after, hint }: HintedMove, elementIds: ReadonlySet<string>): string[] =>
   hint.keeps.filter((id) => !elementIds.has(id)).map((id) => `Key frame "${after.id}": its hint keeps "${id}", which is no element.`);
@@ -120,13 +127,11 @@ function hintedMoves(project: Project, read: FramesRead): HintedMove[] {
 /**
  * The hints with only what really stays in `keeps`: an element that is not seen on both sides of the move is taken out,
  * such as a title that gets new words, which is another element. What the move shows is not in question, so the model is
- * not asked again. A changed title whose new words are on both sides does stay (`title--text-2`, which the model can only
- * call `title`). An id that is no element stays too, for `keyFrameFaults` to name.
+ * not asked again (`staysInMove`). An id that is no element is taken out too: `keyFrameFaults` names it, from the hints as
+ * they were written.
  */
 export function withHeldKeeps<Read extends FramesRead>(project: Project, read: Read): Read {
-  const elementIds = project.story.elements.map((element) => element.id);
-  const isHeld = ({ before, after }: HintedMove, id: string): boolean => !elementIds.includes(id) || elementIds.some((one) => isVersionOf(one, id) && keepsHold(before, after, one));
-  const held = hintedMoves(project, read).map((move) => [move.after.id, { ...move.hint, keeps: move.hint.keeps.filter((id) => isHeld(move, id)) }] as const);
+  const held = hintedMoves(project, read).map(({ before, after, hint }) => [after.id, { ...hint, keeps: hint.keeps.filter((id) => staysInMove(project, before, after, id)) }] as const);
   return { ...read, hints: { ...read.hints, ...Object.fromEntries(held) } };
 }
 
