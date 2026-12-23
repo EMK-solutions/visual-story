@@ -46,7 +46,7 @@ export const storyLayoutSchema: z.ZodType<StoryLayout>; // strict; ranges in ord
 export function frameOfShape(shape: StoryShape): Frame;      // DEMO_FRAME, VERTICAL_FRAME
 export function shapeOfFrame(frame: Frame): StoryShape;      // by isLandscape
 export function fittedStaging(staging: Staging, shape: StoryShape): Staging;
-/** The layout a scene has now: its own choice, else the usual one, fitted to the shape. */
+/** The layout a scene has now: its own choice, else the usual one, fitted to the shape; the share is always the story's. */
 export function stagingOfScene(scene: { staging?: Staging }, format: StoryFormat): Staging;
 /** Undefined for 16:9 with `content` everywhere: nothing is stored or said then. */
 export function storyLayout(shape: StoryShape, scenes: readonly StagedScene[]): StoryLayout | undefined;
@@ -71,6 +71,8 @@ export function stagingAt(layout: StoryLayout, segment: number): Staging;
 | `beside`, any side and share | itself | `{ kind: 'stacked', speaker: 'bottom' }` |
 | `stacked`, any place and share | `{ kind: 'beside', side: 'left' }` | itself |
 | `content`, `speaker`, `over` | itself | itself |
+
+**A scene has no room of its own.** An author sets the room for the animation in *Brief* only, so a scene's own `beside` or `stacked` stores no `share`: `stagingOfScene` takes the one of the usual layout as it is used in the shape, and the default when that has none. A `share` stored on a scene still reads and is ignored. So another room in *Brief* changes the layout of these scenes too (D6). Decided after the preview of P3.7.
 
 Trying the other shape and going back loses nothing. Versions always hold the fitted staging.
 
@@ -384,7 +386,7 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - **Two ways to number segments:** ranges are numbers of the whole story. `reducedSide` and `faultsOfKept` assemble only some segments but keep their ids, so the ranges still fit. Do not renumber.
 - **A page opened before this change** saves settings without `format`, which then reads as the default. Only a page left open over the update can do this.
 - **`beside` left against right** counts as another layout although the size is the same: the scene is offered again. Simple, and the picture may lean to one side.
-- **The usual layout changes under scenes with their own:** those stay as they are. The scene list shows them as different.
+- **The usual layout changes under scenes with their own:** those keep their place of the speaker and take the story's new room. The scene list shows them as different.
 - **A version made from a run given inline** has no `scenes` but may have a layout one day (P4.5); `stagingAt` works without them.
 - **Text sizes and shares:** 9:16 stacked is tight; how it looks is judged in P4 and P6, not here.
 

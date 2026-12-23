@@ -44,12 +44,13 @@ describe('the layout of a scene', () => {
     expect(chosen()).toEqual(['As the story(speaker left)']);
   });
 
-  it('keeps a choice at once with the room of the story, stays open, and goes back to the story', async () => {
+  it('keeps a choice at once, without a room of its own, stays open, and goes back to the story', async () => {
     const user = userEvent.setup();
     show(LEFT_70);
     await user.click(change());
     await user.click(screen.getByRole('radio', { name: 'Speaker right' }));
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'beside', side: 'right', share: 70 });
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'beside', side: 'right' });
+    expect(sceneLayoutView({ staging: { kind: 'beside', side: 'right' } }, LEFT_70).staging).toEqual({ kind: 'beside', side: 'right', share: 70 });
     expect(chosen()).toEqual(['Speaker right']);
     expect(text()).toContain('Layout: speaker rightDone');
     await user.click(screen.getByRole('radio', { name: /^As the story/ }));
@@ -64,7 +65,7 @@ describe('the layout of a scene', () => {
   });
 
   it('reads as the story when its own choice is the same', async () => {
-    show(LEFT_70, { kind: 'beside', side: 'left', share: 70 });
+    show(LEFT_70, { kind: 'beside', side: 'left', share: 60 });
     expect(text()).toContain('speaker leftas the story');
     await userEvent.setup().click(change());
     expect(chosen()).toEqual(['As the story(speaker left)']);
@@ -76,12 +77,6 @@ describe('the layout of a scene', () => {
     await userEvent.setup().click(change());
     expect(titles()).toEqual(['As the story(no speaker)', 'Speaker below', 'Speaker above', 'Speaker in the left corner', 'Speaker in the right corner', 'Speaker only']);
     expect(chosen()).toEqual(['Speaker below']);
-  });
-
-  it('says the room of a layout chosen before the room of the story changed', () => {
-    const own: Staging = { kind: 'beside', side: 'right' };
-    expect(sceneLayoutView({ staging: own }, LEFT_70).words).toBe('speaker right, animation 60%');
-    expect(sceneLayoutView({ staging: own }, { shape: '16:9', staging: { kind: 'beside', side: 'left', share: 60 } }).words).toBe('speaker right');
   });
 
   it('opens and closes by keyboard, and Esc puts the focus on the button', async () => {

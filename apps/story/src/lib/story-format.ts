@@ -66,8 +66,27 @@ export function fittedStaging(staging: Staging, shape: StoryShape): Staging {
   return shape === '9:16' ? { kind: 'stacked', speaker: 'bottom' } : { kind: 'beside', side: 'left' };
 }
 
-/** The layout a scene has now: its own choice, else the usual one, fitted to the shape. */
-export const stagingOfScene = (scene: { staging?: Staging }, format: StoryFormat): Staging => fittedStaging(scene.staging ?? format.staging, format.shape);
+/** The layout with the room for the animation that `other` has: its share when it is of the same kind, else the default. */
+export function withRoomOf(staging: Staging, other: Staging): Staging {
+  if (staging.kind === 'beside') {
+    const share = other.kind === 'beside' ? other.share : undefined;
+    return { kind: 'beside', side: staging.side, ...(share === undefined ? {} : { share }) };
+  }
+  if (staging.kind === 'stacked') {
+    const share = other.kind === 'stacked' ? other.share : undefined;
+    return { kind: 'stacked', speaker: staging.speaker, ...(share === undefined ? {} : { share }) };
+  }
+  return staging;
+}
+
+/**
+ * The layout a scene has now: its own choice, else the usual one, fitted to the shape. The room for the animation is
+ * always the story's, which is the only one an author can set; a share stored on a scene is ignored.
+ */
+export function stagingOfScene(scene: { staging?: Staging }, format: StoryFormat): Staging {
+  const usual = fittedStaging(format.staging, format.shape);
+  return scene.staging === undefined ? usual : withRoomOf(fittedStaging(scene.staging, format.shape), usual);
+}
 
 /** Undefined for 16:9 with `content` everywhere: nothing is stored or said then. */
 export function storyLayout(shape: StoryShape, scenes: readonly StagedScene[]): StoryLayout | undefined {

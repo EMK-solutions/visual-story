@@ -204,9 +204,18 @@ describe('sceneStates', () => {
       expect(found(changed({ staging: LEFT }), wide(LEFT), STAGED)).toEqual([SAME, SAME]);
     });
 
-    it('sees a share, not the default one written out', () => {
-      expect(found(changed({ staging: { ...LEFT, share: 60 } }), wide(LEFT), STAGED)).toEqual([SAME, SAME]);
-      expect(found(changed({ staging: { ...LEFT, share: 70 } }), wide(LEFT), STAGED)).toEqual([LAYOUT, SAME]);
+    it('sees another room of the story, not the default one written out nor one stored on a scene', () => {
+      expect(found(SCENES, wide({ ...LEFT, share: 60 }), STAGED)).toEqual([SAME, SAME]);
+      expect(found(changed({ staging: { ...LEFT, share: 70 } }), wide(LEFT), STAGED)).toEqual([SAME, SAME]);
+      expect(found(SCENES, wide({ ...LEFT, share: 70 }), STAGED)).toEqual([LAYOUT, LAYOUT]);
+    });
+
+    it('is another room of the story also for a scene with its own side', () => {
+      const own = changed({ staging: { kind: 'beside', side: 'right' } });
+      const scenes = layout.scenes.map((entry, index) => (index === 0 ? { ...entry, staging: { kind: 'beside' as const, side: 'right' as const } } : entry));
+      const made = { ...BOARD, version: { ...BOARD.version, input: { ...BOARD.version.input, layout: { ...layout, scenes } } } };
+      expect(found(own, wide(LEFT), made)).toEqual([SAME, SAME]);
+      expect(found(own, wide({ ...LEFT, share: 70 }), made)).toEqual([LAYOUT, LAYOUT]);
     });
 
     it('compares the layout as it is used in the shape', () => {

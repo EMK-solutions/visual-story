@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { Staging } from '@visual-flow/story-core';
-import type { StoryFormat } from '@/lib/story-format';
+import { withRoomOf, type StoryFormat } from '@/lib/story-format';
 import { LayoutOptions } from './LayoutOptions';
 import { LayoutPicture } from './LayoutPicture';
 import { TEXT_BUTTON } from './option-card';
@@ -13,10 +13,11 @@ import { useSectionToggle } from './use-section-toggle';
 export interface SceneLayoutProps {
   scene: { staging?: Staging };
   format: StoryFormat;
-  /** Undefined: as the story. */
+  /** Undefined: as the story. The room for the animation is the story's, so a choice has none. */
   onChange: (staging: Staging | undefined) => void;
 }
 
+const NO_ROOM: Staging = { kind: 'content' };
 const NOT_DRAWN = 'Nothing is drawn, so "What the picture shows" is not used.';
 
 /** Where the speaker is in this scene: one line, and all layouts in place after *Change*. */
@@ -44,7 +45,7 @@ export function SceneLayout({ scene, format, onChange }: SceneLayoutProps) {
           cards={sceneLayoutCards(scene, format)}
           chosen={chosenLayoutCard(view)}
           isCompact
-          onChoose={({ id, staging }) => onChange(id === 'story' ? undefined : staging)}
+          onChoose={({ id, staging }) => onChange(id === 'story' ? undefined : withRoomOf(staging, NO_ROOM))}
         />
       ) : null}
     </div>

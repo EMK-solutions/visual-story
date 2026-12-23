@@ -1,7 +1,7 @@
 import { sameStaging, type Staging } from '@visual-flow/story-core';
-import { layoutWords, speakerWords } from '@/lib/layout-words';
+import { speakerWords } from '@/lib/layout-words';
 import { stagingOfScene, type StoryFormat, type StoryShape } from '@/lib/story-format';
-import { layoutIdOf, layoutOptions, shareChoices, type LayoutId } from './layout-options';
+import { layoutIdOf, layoutOptions, type LayoutId } from './layout-options';
 import type { LayoutCard } from './LayoutOptions';
 
 /** The layout of one scene against the usual one of the story. Pure. */
@@ -20,17 +20,7 @@ export interface SceneLayoutView {
 
 export function sceneLayoutView(scene: { staging?: Staging }, format: StoryFormat): SceneLayoutView {
   const [staging, usual] = [stagingOfScene(scene, format), stagingOfScene({}, format)];
-  return { shape: format.shape, staging, words: wordsBeside(staging, usual), isAsStory: sameStaging(staging, usual) };
-}
-
-/** The animation's part in percent; undefined for a layout without a choice of it. */
-const roomOf = (staging: Staging): number | undefined => shareChoices(staging).find((choice) => sameStaging(choice.staging, staging))?.share;
-
-/** A layout chosen before the story's room for the animation changed keeps its own: then the words say it. */
-function wordsBeside(staging: Staging, usual: Staging): string {
-  if (staging.kind !== usual.kind || roomOf(staging) === roomOf(usual)) return speakerWords(staging);
-  const words = layoutWords(staging);
-  return words.charAt(0).toLowerCase() + words.slice(1);
+  return { shape: format.shape, staging, words: speakerWords(staging), isAsStory: sameStaging(staging, usual) };
 }
 
 /** The cards of a scene: as the story first, then every layout that is another one, *Speaker only* last. */

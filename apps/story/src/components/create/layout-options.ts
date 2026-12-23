@@ -1,6 +1,6 @@
 import { DEFAULT_SHARE, type Staging } from '@visual-flow/story-core';
 import { speakerTitle } from '@/lib/layout-words';
-import type { StoryShape } from '@/lib/story-format';
+import { withRoomOf, type StoryShape } from '@/lib/story-format';
 
 /** The layouts an author can choose, for *Format* in Brief and *Layout* in Script. Pure. */
 
@@ -50,19 +50,12 @@ export function layoutIdOf(staging: Staging): LayoutId {
   }
 }
 
-/** The layout with the share of another one of its kind; without one, as it is. */
-function withShareOf(staging: Staging, other: Staging): Staging {
-  if (staging.kind === 'beside' && other.kind === 'beside' && other.share !== undefined) return { ...staging, share: other.share };
-  if (staging.kind === 'stacked' && other.kind === 'stacked' && other.share !== undefined) return { ...staging, share: other.share };
-  return staging;
-}
-
 /** The layouts for a shape in the order of their cards. The current one is as it is; another one of the same kind keeps the share. */
 export function layoutOptions(shape: StoryShape, current: Staging, { hasSpeakerOnly = false, shareOf = current }: LayoutOptionsInput = {}): LayoutOption[] {
   const chosen = layoutIdOf(current);
   const ids = hasSpeakerOnly ? [...IDS[shape], 'only' as const] : IDS[shape];
   return ids.map((id) => {
-    const staging = id === chosen ? current : withShareOf(STAGINGS[id], shareOf);
+    const staging = id === chosen ? current : withRoomOf(STAGINGS[id], shareOf);
     return { id, title: speakerTitle(staging), staging };
   });
 }

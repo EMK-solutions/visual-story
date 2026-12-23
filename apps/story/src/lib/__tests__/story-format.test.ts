@@ -34,7 +34,7 @@ describe('fittedStaging', () => {
   });
 
   it('gives the choice back when the shape goes back', () => {
-    const scene = { staging: { kind: 'beside', side: 'right', share: 70 } as Staging };
+    const scene = { staging: { kind: 'beside', side: 'right' } as Staging };
     expect(stagingOfScene(scene, { shape: '9:16', staging: CONTENT })).toEqual(BELOW);
     expect(stagingOfScene(scene, { shape: '16:9', staging: CONTENT })).toEqual(scene.staging);
   });
@@ -45,6 +45,26 @@ describe('stagingOfScene', () => {
     expect(stagingOfScene({}, { shape: '16:9', staging: LEFT })).toEqual(LEFT);
     expect(stagingOfScene({ staging: CORNER }, { shape: '16:9', staging: LEFT })).toEqual(CORNER);
     expect(stagingOfScene({ staging: CONTENT }, { shape: '16:9', staging: LEFT })).toEqual(CONTENT);
+  });
+});
+
+describe('the room for the animation in a scene with its own layout', () => {
+  const RIGHT: Staging = { kind: 'beside', side: 'right' };
+
+  it("is the story's, in both shapes", () => {
+    expect(stagingOfScene({ staging: RIGHT }, { shape: '16:9', staging: { ...LEFT, share: 70 } })).toEqual({ ...RIGHT, share: 70 });
+    expect(stagingOfScene({ staging: { kind: 'stacked', speaker: 'top' } }, { shape: '9:16', staging: { ...BELOW, share: 60 } })).toEqual({ kind: 'stacked', speaker: 'top', share: 60 });
+  });
+
+  it('is the default one when the usual layout has none, also when it was made for the other shape', () => {
+    for (const staging of [CONTENT, CORNER]) expect(stagingOfScene({ staging: RIGHT }, { shape: '16:9', staging })).toEqual(RIGHT);
+    expect(stagingOfScene({ staging: { kind: 'stacked', speaker: 'top' } }, { shape: '9:16', staging: { ...LEFT, share: 70 } })).toEqual({ kind: 'stacked', speaker: 'top' });
+  });
+
+  it('ignores a share stored on the scene', () => {
+    const scene = { staging: { ...RIGHT, share: 70 } as Staging };
+    expect(stagingOfScene(scene, { shape: '16:9', staging: LEFT })).toEqual(RIGHT);
+    expect(stagingOfScene(scene, { shape: '16:9', staging: CONTENT })).toEqual(RIGHT);
   });
 });
 
