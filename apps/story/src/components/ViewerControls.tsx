@@ -1,6 +1,10 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
+import { SPACE_PLAYS } from './space-plays';
 
-interface ViewerControlsProps {
+/** What the buttons that go to another picture are called. */
+const SNAPSHOT_STEPS = { back: 'Previous key snapshot', on: 'Next key snapshot' } as const;
+
+export interface ViewerControlsProps {
   timeSeconds: number;
   durationSeconds: number;
   isPlaying: boolean;
@@ -16,6 +20,9 @@ interface ViewerControlsProps {
   onForward: () => void;
   onRestart: () => void;
   onCaptionsChange: (hasCaptions: boolean) => void;
+  stepNames?: { back: string; on: string };
+  /** The *Play* button, for the focus. */
+  playButton?: Ref<HTMLButtonElement>;
   /** More switches, at the end of the row. */
   children?: ReactNode;
 }
@@ -35,6 +42,8 @@ export function ViewerControls({
   onForward,
   onRestart,
   onCaptionsChange,
+  stepNames = SNAPSHOT_STEPS,
+  playButton,
   children,
 }: ViewerControlsProps) {
   return (
@@ -56,13 +65,13 @@ export function ViewerControls({
         />
         Play all
       </label>
-      <button type="button" aria-label="Previous key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50" disabled={isWaiting} onClick={onBack}>
+      <button type="button" {...SPACE_PLAYS} aria-label={stepNames.back} className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50" disabled={isWaiting} onClick={onBack}>
         ←
       </button>
-      <button type="button" className="rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-50" disabled={isWaiting} onClick={onPlayOrPause}>
+      <button ref={playButton} type="button" className="rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-50" disabled={isWaiting} onClick={onPlayOrPause}>
         {isPlaying ? 'Pause' : 'Play'}
       </button>
-      <button type="button" aria-label="Next key snapshot" className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50" disabled={isWaiting} onClick={onForward}>
+      <button type="button" {...SPACE_PLAYS} aria-label={stepNames.on} className="rounded-md bg-white px-3 py-1.5 text-sm disabled:opacity-50" disabled={isWaiting} onClick={onForward}>
         →
       </button>
       <button

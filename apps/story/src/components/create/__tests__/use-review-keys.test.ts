@@ -54,6 +54,16 @@ describe('useReviewKeys', () => {
     expect(keys.onStep).not.toHaveBeenCalled();
   });
 
+  it('steps from a checkbox and the slider; Space presses the checkbox and plays on the slider', () => {
+    const keys = start();
+    const [checkbox, range] = ['checkbox', 'range'].map((type) => Object.assign(add('input'), { type }));
+    for (const input of [checkbox!, range!]) expect(press('ArrowRight', input)).toBe(false);
+    expect(keys.onStep).toHaveBeenCalledTimes(2);
+    expect(press(' ', checkbox)).toBe(true);
+    expect(press(' ', range)).toBe(false);
+    expect(keys.onToggle).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves Shift with an arrow to the selection of text', () => {
     const keys = start();
     expect(press('ArrowRight', document.body, { shiftKey: true })).toBe(true);

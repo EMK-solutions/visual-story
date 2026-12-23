@@ -1,17 +1,19 @@
 'use client';
 
 import { useEffect, useMemo, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
-import { captionAt, type Project } from '@visual-flow/story-core';
+import { captionAt } from '@visual-flow/story-core';
 import { Captions } from '../Captions';
+import { PlayerControls } from '../PlayerControls';
+import { SCENE_SCOPES } from '../scene-range';
+import { SegmentedSwitch } from '../SegmentedSwitch';
 import { Stage } from '../Stage';
 import { keepTabInside } from './focus-trap';
 import { makeRestInert } from './inert-rest';
-import { ReviewControls } from './ReviewControls';
 import type { FrameView } from './storyboard-view';
+import { PLAY_AS } from './use-review-choices';
 import type { ReviewPlayback } from './use-review-playback';
 
 export interface ReviewFrameProps {
-  project: Project;
   /** All key frames in story order, for their labels. */
   frames: readonly FrameView[];
   playback: ReviewPlayback;
@@ -46,6 +48,45 @@ function FrameHead({ title, isEnlarged, onEnlarge, button, action }: { title: st
   );
 }
 
+const FRAME_STEPS = { back: 'Previous frame', on: 'Next frame' } as const;
+
+/** The player's controls, for a storyboard: its frames by their names, simulated moves, and the scenes they cover. */
+function FrameControls({ playback, labels, playButton }: { playback: ReviewPlayback; labels: ReadonlyMap<string, string>; playButton: Ref<HTMLButtonElement> }) {
+  const { choices, frameId } = playback;
+  const frames = useMemo(() => ({ labels, currentId: frameId }), [labels, frameId]);
+  return (
+    <PlayerControls
+      outline={playback.outline}
+      range={playback.range}
+      frames={frames}
+      timeSeconds={playback.timeSeconds}
+      durationSeconds={playback.durationSeconds}
+      isPlaying={playback.status === 'playing'}
+      isPlayAll={choices.isPlayAll}
+      hasCaptions={choices.hasCaptions}
+      isCaptionsDisabled={choices.playAs === 'motion'}
+      isWaiting={!playback.isReady}
+      stepNames={FRAME_STEPS}
+      playButton={playButton}
+      onJump={(stop) => playback.pick(stop.snapshotId)}
+      onSeek={playback.scrub}
+      onSettle={playback.settle}
+      onPlayAllChange={playback.setPlayAll}
+      onBack={() => playback.step(-1)}
+      onPlayOrPause={playback.toggle}
+      onForward={() => playback.step(1)}
+      onRestart={playback.restart}
+      onCaptionsChange={playback.setCaptions}
+    >
+      <span className="flex items-center gap-2 text-sm">
+        <span aria-hidden>Play as</span>
+        <SegmentedSwitch name="Play as" options={PLAY_AS} value={choices.playAs} onChange={playback.setPlayAs} />
+      </span>
+      <SegmentedSwitch name="Scenes in the time line" options={SCENE_SCOPES} value={choices.scope} onChange={playback.setScope} />
+    </PlayerControls>
+  );
+}
+
 /** While enlarged nothing behind the frame can be reached, and the focus starts on *Play* (on *Close* until the story can play). */
 function useEnlargedFocus(isEnlarged: boolean) {
   const section = useRef<HTMLElement>(null);
@@ -63,8 +104,8 @@ function useEnlargedFocus(isEnlarged: boolean) {
  * The large frame of step 4, which is also the player. Enlarged it covers the page; the same
  * elements stay mounted, so the time, the focus and the picture are kept.
  */
-export function ReviewFrame({ project, frames, playback, isEnlarged, onEnlarge, children, bar, headAction, popup }: ReviewFrameProps) {
-  const { timeSeconds, status, frameId } = playback;
+export function ReviewFrame({ frames, playback, isEnlarged, onEnlarge, children, bar, headAction, popup }: ReviewFrameProps) {
+  const { project, timeSeconds, stageSeconds, isWhole, frameId, choices } = playback;
   const { section, play, close } = useEnlargedFocus(isEnlarged);
   const labels = useMemo(() => new Map(frames.map((frame) => [frame.snapshotId, `${frame.label} ${frame.title}`])), [frames]);
   const title = (frameId === null ? undefined : labels.get(frameId)) ?? '';
@@ -83,14 +124,14 @@ export function ReviewFrame({ project, frames, playback, isEnlarged, onEnlarge, 
       <div className="review-room min-h-0 flex-1">
         <div className="review-picture">
           <div role="img" aria-label={`Frame ${title}`}>
-            <Stage project={project} timeSeconds={timeSeconds} wholeText={status === 'still'} />
+            <Stage project={project} timeSeconds={stageSeconds} wholeText={isWhole} />
           </div>
           {children}
         </div>
       </div>
       {popup}
-      <Captions caption={captionAt(project, timeSeconds)} />
-      <ReviewControls playback={playback} labels={labels} playButton={play} />
+      {choices.hasCaptions && <Captions caption={captionAt(project, timeSeconds)} />}
+      <FrameControls playback={playback} labels={labels} playButton={play} />
     </section>
   );
 }
