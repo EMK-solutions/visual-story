@@ -1,6 +1,8 @@
-import type { Camera, ElementState, Frame, Project, Snapshot } from '../types';
+import { isSpeakerOnly } from '../staging/types';
+import { isSameSize, viewOf, windowShift, zoomWidth, type StillView } from '../staging/viewport';
+import type { ElementState, Frame, Project, Snapshot } from '../types';
 import type { KeyFramesRead } from './read';
-import type { HintMove, KeyFrameHint } from './types';
+import { CAMERA_MOVES, type HintMove, type KeyFrameHint } from './types';
 
 /**
  * The checks of a storyboard (ADR-010) that only the assembled frames show: key visuals that recur,
@@ -10,19 +12,18 @@ import type { HintMove, KeyFrameHint } from './types';
 
 /** An element is seen above this opacity (as `areas/move-timing.ts`). */
 const SEEN_OPACITY = 0.01;
-/** `zoom-in`: the camera's width below this share of the one before; `zoom-out`: above its inverse share. */
+/** `zoom-in`: the zoom width (`zoomWidth`: the camera's width, whatever its viewport) below this share of the one before; `zoom-out`: above its inverse share. */
 const ZOOM_IN_SHARE = 0.95;
 const ZOOM_OUT_SHARE = 1.05;
-/** `pan`: widths within this share of each other, the centres at least this share of the width apart. */
+/** `pan`: zoom widths within this share of each other, the window moved (`windowShift`) by at least this share of the width. */
 const PAN_SIZE_SHARE = 0.05;
 const PAN_SHIFT_SHARE = 0.1;
 
 type FramesRead = Pick<KeyFramesRead, 'frameIds' | 'hints' | 'keyVisuals'>;
 
 const isSeen = (state: ElementState | undefined): boolean => state !== undefined && state.opacity > SEEN_OPACITY;
-const seenIn = (snapshot: Snapshot | undefined, id: string): boolean => isSeen(snapshot?.states[id]);
-/** A frame's camera; without one, the whole design frame (1920 × 1080 in a 16:9 project). */
-const cameraOf = (snapshot: Snapshot, frame: Frame): Camera => snapshot.camera ?? { x: 0, y: 0, width: frame.designWidth, height: frame.designHeight };
+/** Whether a frame shows an element. One that the speaker fills shows nothing. */
+const seenIn = (snapshot: Snapshot | undefined, id: string): boolean => snapshot !== undefined && !isSpeakerOnly(snapshot) && isSeen(snapshot.states[id]);
 
 /** Each key visual seen in fewer than two frames. */
 function keyVisualFaults(frames: readonly Snapshot[], read: FramesRead): string[] {
@@ -49,24 +50,34 @@ function keepsFaults(before: Snapshot, after: Snapshot, hint: KeyFrameHint, elem
   });
 }
 
-const centre = (camera: Camera): { x: number; y: number } => ({ x: camera.x + camera.width / 2, y: camera.y + camera.height / 2 });
-
-/** Whether the two cameras show a camera word; true for every other word. */
-function cameraHolds(move: HintMove, before: Snapshot, after: Snapshot, frame: Frame): boolean {
-  const from = cameraOf(before, frame);
-  const to = cameraOf(after, frame);
-  if (move === 'zoom-in') return to.width < ZOOM_IN_SHARE * from.width;
-  if (move === 'zoom-out') return to.width > ZOOM_OUT_SHARE * from.width;
-  if (move !== 'pan') return true;
-  const isSameSize = Math.abs(to.width - from.width) <= PAN_SIZE_SHARE * Math.max(from.width, to.width);
-  const shift = Math.hypot(centre(to).x - centre(from).x, centre(to).y - centre(from).y);
-  return isSameSize && shift >= PAN_SHIFT_SHARE * from.width;
+/** Whether the two views show a camera word; true for every other word. A change of layout alone is no camera move, and under a speaker there is none. */
+function cameraHolds(project: Project, move: HintMove, before: Snapshot, after: Snapshot): boolean {
+  if (!CAMERA_MOVES.includes(move)) return true;
+  if (isSpeakerOnly(before) || isSpeakerOnly(after)) return false;
+  const [from, to] = [viewOf(project, before), viewOf(project, after)];
+  const [was, is] = [zoomWidth(from, project.frame), zoomWidth(to, project.frame)];
+  if (move === 'zoom-in') return is < ZOOM_IN_SHARE * was;
+  if (move === 'zoom-out') return is > ZOOM_OUT_SHARE * was;
+  return Math.abs(is - was) <= PAN_SIZE_SHARE * Math.max(was, is) && windowShift(from, to) >= PAN_SHIFT_SHARE * from.camera.width;
 }
 
-/** The fault of one camera word when the two cameras do not show it, or null. */
-function cameraFault(move: HintMove, before: Snapshot, after: Snapshot, frame: Frame): string | null {
-  if (cameraHolds(move, before, after, frame)) return null;
+/** What a camera word asks for when the viewport changes its size: two cameras do not compare by their widths then, so the width is named. */
+function resizedAdvice(move: HintMove, before: Snapshot, after: Snapshot, views: { from: StillView; to: StillView }, frame: Frame): string {
+  const same = (zoomWidth(views.from, frame) * views.to.viewport.width) / frame.designWidth;
+  const here = `its animation is ${views.to.viewport.width} wide here, so`;
+  if (move === 'zoom-in') return `needs a closer camera than "${before.id}": ${here} a "camera" width below ${Math.floor(ZOOM_IN_SHARE * same)}.`;
+  if (move === 'zoom-out') return `needs a wider camera than "${before.id}": ${here} a "camera" width above ${Math.ceil(ZOOM_OUT_SHARE * same)}.`;
+  return `moves the camera sideways at the same size: ${here} give "${after.id}" a "camera" width of about ${Math.round(same)}, in another place than in "${before.id}".`;
+}
+
+/** The fault of one camera word when the two views do not show it, or null. */
+function cameraFault(project: Project, move: HintMove, before: Snapshot, after: Snapshot): string | null {
+  if (cameraHolds(project, move, before, after)) return null;
   const lead = `Key frame "${after.id}": "${move}"`;
+  const covered = [before, after].find(isSpeakerOnly);
+  if (covered !== undefined) return `${lead} has no camera to move: the speaker fills "${covered.id}". Use another word, such as "fade" or "move".`;
+  const views = { from: viewOf(project, before), to: viewOf(project, after) };
+  if (!isSameSize(views.from.viewport, views.to.viewport)) return `${lead} ${resizedAdvice(move, before, after, views, project.frame)}`;
   if (move === 'zoom-in') return `${lead} needs a closer camera than "${before.id}" (a smaller "camera" width).`;
   if (move === 'zoom-out') return `${lead} needs a wider camera than "${before.id}" (a larger "camera" width).`;
   return `${lead} moves the camera sideways at the same size; give "${after.id}" a camera of the same width as "${before.id}", in another place.`;
@@ -91,7 +102,7 @@ function hasCount(project: Project, before: Snapshot, after: Snapshot): boolean 
 
 /** Whether a word of a hint holds for a move: a camera word by the two cameras, `count` by a figure that counts; every other word always does. */
 export function moveHolds(project: Project, move: HintMove, before: Snapshot, after: Snapshot): boolean {
-  return move === 'count' ? hasCount(project, before, after) : cameraHolds(move, before, after, project.frame);
+  return move === 'count' ? hasCount(project, before, after) : cameraHolds(project, move, before, after);
 }
 
 /** One move into a frame with a hint that reads. */
@@ -130,7 +141,7 @@ export function keyFrameFaults(project: Project, read: FramesRead): string[] {
   return [
     ...keyVisualFaults(frames, read),
     ...moves.flatMap(({ before, after, hint }) => keepsFaults(before, after, hint, elementIds)),
-    ...moves.flatMap(({ before, after, hint }) => hint.moves.map((move) => cameraFault(move, before, after, project.frame)).filter((fault): fault is string => fault !== null)),
+    ...moves.flatMap(({ before, after, hint }) => hint.moves.map((move) => cameraFault(project, move, before, after)).filter((fault): fault is string => fault !== null)),
     ...moves.flatMap((move) => countFault(project, move)),
   ];
 }

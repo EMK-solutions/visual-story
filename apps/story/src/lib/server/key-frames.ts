@@ -91,8 +91,9 @@ export async function frameSources(root = galleryRoot(), best: ReadonlySet<strin
   return entries.map((entry) => ({ ...entry, source: { ...entry.source, best: best.has(entry.source.key) } }));
 }
 
-/** A short hash of what a snapshot shows: its camera and boxes. */
-export const pictureHash = (snapshot: Snapshot): string => createHash('sha1').update(JSON.stringify({ camera: snapshot.camera ?? null, states: snapshot.states })).digest('hex').slice(0, 10);
+/** A short hash of what a snapshot shows: its camera and boxes, and its layout when it has one (so the marks of frames without one stay). */
+export const pictureHash = ({ camera, states, staging }: Snapshot): string =>
+  createHash('sha1').update(JSON.stringify({ camera: camera ?? null, states, ...(staging ? { staging } : {}) })).digest('hex').slice(0, 10);
 
 /** The key frames of one story, with their labels and the time the player stops on each. */
 export function framesOf(sourceKey: string, project: Project): KeyFrame[] {

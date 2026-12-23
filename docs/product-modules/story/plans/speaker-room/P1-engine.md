@@ -337,7 +337,7 @@ Added step (see Deviations). It must be committed **before** any engine change.
 - Acceptance: `pnpm check`; golden unchanged.
 - Parallel: no
 
-### [ ] P1.5b Key frames in the viewport
+### [x] P1.5b Key frames in the viewport
 - Files:
   - `key-frames/checks.ts`, `compare.ts`, `parts.ts`, `part-change.ts`: D7 and D8.
   - `apps/story/src/components/create/storyboard-compare.ts` `differenceText`: `'staging'` → `Its layout changed`. `update-report.ts`: add `'staging'` to `CHECKED_KINDS` (it is written, not laid out).

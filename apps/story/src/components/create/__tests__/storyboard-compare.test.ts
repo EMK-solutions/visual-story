@@ -164,6 +164,7 @@ describe('differenceText', () => {
     [{ kind: 'hidden', elementId: 'house' }, '"house" is gone'],
     [{ kind: 'element', elementId: 'parcel' }, 'The parcel looks different'],
     [{ kind: 'camera' }, 'The view changed'],
+    [{ kind: 'staging' }, 'Its layout changed'],
     [{ kind: 'hint' }, 'The move into it changed'],
     [{ kind: 'title' }, 'Its title changed'],
     [{ kind: 'segments', before: ['s3'], after: ['s3', 's4'] }, 'Covers other words'],
