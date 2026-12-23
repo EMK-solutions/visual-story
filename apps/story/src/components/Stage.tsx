@@ -177,7 +177,7 @@ function StageView({
   };
 
   const layers = outputLayers(project);
-  // Only these stories: a 16:9 story without a speaker keeps the whole pixels it was always drawn with.
+  // Only these stories: a 16:9 story without a speaker keeps the whole pixels it was always drawn with, and drawings that stretch with their box.
   const isFilled = layers.includes('speaker') || !isWidescreen(project.frame);
 
   useEffect(() => {
@@ -259,7 +259,9 @@ function StageView({
             : panelOpacity(menu, menuChoiceId, menuBlendFromChoiceId, menuBlend, menuEase, element.id, authored);
           const isLabel = kind === 'text' && textStyle !== 'body';
           // A box that gets room for its items changes shape: its frame is laid out anew, its title only scaled.
-          const laid = placeElement({ ...box, opacity }, isLabel || keepsItsShape(kind) ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
+          // A drawing gets a box of another shape when the layout changes: it is laid out in it, never stretched.
+          const isEven = isLabel || keepsItsShape(kind) || (isFilled && kind === 'drawing');
+          const laid = placeElement({ ...box, opacity }, isEven ? restInShapeOf(box, rest) : rest, group ? 'reflow' : element.fit);
           const placed = isCloseStory && (onMap || isMapLabel) ? exactlyPlaced(laid) : laid;
           const lines = element.content.kind === 'text' ? element.content.lines : undefined;
           const lineHeight = element.content.kind === 'text' ? element.content.lineHeight : undefined;
