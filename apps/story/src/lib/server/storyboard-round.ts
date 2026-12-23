@@ -1,5 +1,6 @@
-import type { KeyFramesSheet, KeyVisualUse } from '@visual-flow/story-core';
+import { stagingSchema, type KeyFramesSheet, type KeyVisualUse } from '@visual-flow/story-core';
 import { z } from 'zod';
+import { DEFAULT_STORY_FORMAT, fitsShape, storyFormatSchema } from '@/lib/story-format';
 import { NOTE_TEXT_LIMIT, VERSION_ID, type StoryboardApproval, type StoryboardNote } from '@/lib/storyboard-doc';
 import { EXAMPLE_ID } from '@/lib/storyboard-examples';
 import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
@@ -30,6 +31,7 @@ const MAX_STORIES = 12;
 const MAX_SCENES = 12;
 const MODEL_ID_LIMIT = 120;
 const SCENE_TITLE_LIMIT = 200;
+const ROUND_NAME_LIMIT = 60;
 const SEGMENT_START_LIMITS = { min: 3, max: 200 } as const;
 const CENTS = 100;
 const SPENT_PRECISION = 1e6;
@@ -42,33 +44,66 @@ const modelChoiceSchema = z.strictObject({
 const sceneSplitSchema = z.strictObject({
   title: z.string().trim().min(1).max(SCENE_TITLE_LIMIT),
   from: z.number().int().min(1),
+  /** Where the speaker is seen in this scene; left out: as in the story. */
+  staging: stagingSchema.optional(),
 });
 
-const roundStorySchema = z.strictObject({
-  id: z.string().regex(EXAMPLE_ID),
-  scenes: z.array(sceneSplitSchema).min(1).max(MAX_SCENES).nullable(),
-  frameNote: z.strictObject({
-    segmentStartsWith: z.string().min(SEGMENT_START_LIMITS.min).max(SEGMENT_START_LIMITS.max),
-    text: z.string().min(1).max(NOTE_TEXT_LIMIT),
-  }),
-  keyVisualNote: z.string().min(1).max(NOTE_TEXT_LIMIT),
-});
+/** The step whose version another step needs. */
+const STEP_NEEDS: Readonly<Partial<Record<RoundStep, RoundStep>>> = { update: 'key-frames', 'judge-key-frames': 'key-frames', 'judge-animated': 'animated' };
+
+const DEFAULT_ROUND_NAME = 'SB round 1';
+
+const roundStorySchema = z
+  .strictObject({
+    /** Names the story in the round: its folder, state and ledger entries. Left out: the `id`. */
+    key: z.string().regex(EXAMPLE_ID).optional(),
+    /** The business story whose words it has. */
+    id: z.string().regex(EXAMPLE_ID),
+    format: storyFormatSchema.default(DEFAULT_STORY_FORMAT),
+    steps: z.array(z.enum(ROUND_STEPS)).min(1).default([...ROUND_STEPS]),
+    scenes: z.array(sceneSplitSchema).min(1).max(MAX_SCENES).nullable(),
+    frameNote: z
+      .strictObject({
+        segmentStartsWith: z.string().min(SEGMENT_START_LIMITS.min).max(SEGMENT_START_LIMITS.max),
+        text: z.string().min(1).max(NOTE_TEXT_LIMIT),
+      })
+      .optional(),
+    keyVisualNote: z.string().min(1).max(NOTE_TEXT_LIMIT).optional(),
+  })
+  .superRefine(({ steps, frameNote, keyVisualNote, format, scenes }, ctx) => {
+    for (const step of steps) {
+      const needed = STEP_NEEDS[step];
+      if (needed !== undefined && !steps.includes(needed)) ctx.addIssue({ code: 'custom', path: ['steps'], message: `The step "${step}" needs the step "${needed}".` });
+    }
+    if (steps.includes('update') && (frameNote === undefined || keyVisualNote === undefined)) {
+      ctx.addIssue({ code: 'custom', path: ['steps'], message: 'The step "update" needs a frame note and a key-visual note.' });
+    }
+    scenes?.forEach(({ staging }, index) => {
+      if (staging === undefined || fitsShape(staging, format.shape)) return;
+      ctx.addIssue({ code: 'custom', path: ['scenes', index, 'staging'], message: `The layout "${staging.kind}" does not fit a story in ${format.shape}` });
+    });
+  })
+  .transform((story) => ({ ...story, key: story.key ?? story.id, steps: ROUND_STEPS.filter((step) => story.steps.includes(step)) }));
 
 export const roundBriefSchema = z
   .strictObject({
     about: z.string(),
+    /** The start of the storyboards' names. */
+    name: z.string().trim().min(1).max(ROUND_NAME_LIMIT).default(DEFAULT_ROUND_NAME),
     cap: z.number().gt(0).max(MAX_CAP_USD),
     model: modelChoiceSchema,
     judge: modelChoiceSchema,
     stories: z.array(roundStorySchema).min(1).max(MAX_STORIES),
   })
-  .refine((brief) => new Set(brief.stories.map((story) => story.id)).size === brief.stories.length, {
+  .refine((brief) => new Set(brief.stories.map((story) => story.key)).size === brief.stories.length, {
     message: 'Each story may be named only once.',
     path: ['stories'],
   });
 
 export type RoundBrief = z.output<typeof roundBriefSchema>;
 export type RoundStory = RoundBrief['stories'][number];
+/** The two notes of the step `update`; the brief makes sure a story with that step has them. */
+export type UpdateNotes = Required<Pick<RoundStory, 'frameNote' | 'keyVisualNote'>>;
 export type SceneSplit = z.output<typeof sceneSplitSchema>;
 
 /** The paragraphs of `text`: CRLF read as LF, blocks apart by one or more blank lines, each trimmed, empty ones dropped. */
@@ -139,7 +174,7 @@ export interface RoundStoryState {
   storyboardId: string;
   segments: string[];
   scenes: number;
-  /** 1-based: the segment of the frame note. */
+  /** 1-based: the segment of the frame note; 0 without one. */
   frameNoteSegment: number;
   /** The estimate route's answer at the dry run (kept as given). */
   estimate: unknown;
@@ -252,7 +287,7 @@ export function chooseUpdateTargets(sheet: KeyFramesSheet, basedOn: string, fram
 export function roundNotes(
   doc: { notes: readonly StoryboardNote[]; approvals: readonly StoryboardApproval[] },
   targets: UpdateTargets,
-  story: RoundStory,
+  story: UpdateNotes,
   now: Date,
 ): { notes: StoryboardNote[]; approvals: StoryboardApproval[] } {
   const { basedOn } = targets;

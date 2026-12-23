@@ -434,7 +434,7 @@ Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Eve
 - Acceptance: `mixed-run fa-agenda --format v3 --mode key-frames --shape 9:16 --layout stacked-bottom --prompt <a folder outside the repository>` writes a prompt with the block and the section.
 - Parallel: yes (with P4.5)
 
-### [ ] P4.7 Layouts in the test round, and the brief of the trial
+### [x] P4.7 Layouts in the test round, and the brief of the trial
 - Files: `lib/server/storyboard-round.ts`, `scripts/storyboard-round.ts` (D9), `scripts/briefs/speaker-room-trial.json` (create).
 - Tests, `storyboard-round.test.ts`:
   - The brief of round 1 reads as before, with all steps and `key` equal to `id`.

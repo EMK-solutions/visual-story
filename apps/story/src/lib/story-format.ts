@@ -39,7 +39,7 @@ export const storyFormatSchema: z.ZodType<StoryFormat> = z.strictObject({
 });
 
 /** `beside` is for 16:9 and `stacked` for 9:16; the other layouts are for both. */
-const fitsShape = ({ kind }: Staging, shape: StoryShape): boolean => !(kind === 'beside' && shape === '9:16') && !(kind === 'stacked' && shape === '16:9');
+export const fitsShape = ({ kind }: Staging, shape: StoryShape): boolean => !(kind === 'beside' && shape === '9:16') && !(kind === 'stacked' && shape === '16:9');
 
 const segmentNumberSchema = z.number().int().min(1);
 
