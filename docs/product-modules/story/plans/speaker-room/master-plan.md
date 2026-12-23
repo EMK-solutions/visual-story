@@ -66,10 +66,11 @@ A change of layout is part of the ordinary move between two snapshots, not a new
 | `beside` ↔ `over` | The slot shrinks into the corner while the viewport widens; by default the corner on the speaker's own side, so it does not cross the content |
 | `content` ↔ `over` | The slot grows and fades in, in its corner |
 | `over` ↔ `speaker` | The corner grows to the whole picture |
+| `content` ↔ `speaker` | The speaker fades over the whole picture |
 
 - The scale comes from the viewport's width and the camera's width at that moment. Elements move from their old place to their new one as in any move.
 - The speaker is drawn as a cover-cropped picture, so a slot of changing shape never stretches a person.
-- The output behind both has the stage colour, so no gap shows during a change.
+- The output behind both has the stage colour, so no hole shows. It is seen for a moment in moves to or from `over`, and when the speaker changes sides.
 - A change of layout takes at least about 0.8 s (to tune in P2).
 
 ### 3. One way to ask
@@ -151,16 +152,19 @@ Steps:
 
 ### P1 — Engine: layouts and their changes
 
-- Status: todo · Phase file: `P1-engine.md`
-- Detail: needed · Review: opus · Implementer: opus
+- Status: in progress · Phase file: `P1-engine.md`
+- Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
 Steps:
+- P1.0 Golden record of today's playback and faults of every stored story, committed before any engine change
 - P1.1 `staging/types.ts`, `staging/boxes.ts`; `Snapshot.staging` in `types.ts` and `validate.ts` (`beside` only in 16:9, `stacked` only in 9:16)
 - P1.2 `viewportOf`, and the viewport in `camera.ts` and `timeline.ts` (`moveCameras`, `cameraAt`, `blendSnapshots`, `stateAt`)
 - P1.3 `staging/speaker.ts`: `speakerAt` with the changes of section 2, and `outputLayers`
 - P1.4 Free scenes: `staging` in an answer's snapshots and the output frame as an option of `expandFreeScene`, `assembleFreeProject`, `assembleFreeStory` and `assembleKeyFrames`; `DEMO_FRAME` only as the default; areas laid out in the viewport
-- P1.5 Checks and other readers in the viewport: `design-faults`, `still-faults`, `motion-lint`, `lint`, `drawing-contrast`, `frame-labels`, and `checks`, `compare`, `parts`, `part-change`, `rough` in `key-frames/`. For maps: `maps/tilt.ts`, or a clear fault where a map cannot change layout yet
+- P1.5a Still and motion checks in the viewport: `design-faults`, `still-faults`, `motion-lint`, `lint`, `drawing-contrast`
+- P1.5b Key frames: `checks`, `compare`, `parts`, `part-change`, and the three app files that compare cameras
+- P1.5c Frame labels, `maps/tilt.ts`, voice arrivals
 - P1.6 Tests: existing stories give the same states and faults; every pair of layouts in both directions has no jump at the start or end, and no gap or stretch between
 
 ### P2 — Player and test projects
@@ -251,3 +255,4 @@ None that block the plan.
 <!-- one line per phase event -->
 - 2026-12-23: approved by the product owner, with animated changes of layout and test projects added; merge automatically; trial up to USD 3.
 - 2026-12-23: P0 done. P1 being planned.
+- 2026-12-23: P1 planned; its deviations accepted by the lead (golden record first, P1.5 in three commits, `content` ↔ `speaker` added, elements move in step with a viewport that changes size). P1 started.
