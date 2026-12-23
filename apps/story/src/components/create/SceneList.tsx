@@ -3,14 +3,17 @@
 import { useMemo, type ReactNode } from 'react';
 import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneProblems, sceneStats } from '@/lib/storyboard-scenes';
+import type { StoryFormat } from '@/lib/story-format';
 import { PAGE_BUTTON } from './page-field';
 import { canAddScene, formatDuration } from './scene-list';
+import { sceneLayoutView } from './scene-layout';
 import { SceneListItem } from './SceneListItem';
 import { SceneTotals } from './SceneTotals';
 import { useItemInSight } from './use-item-in-sight';
 
 export interface SceneListProps {
   scenes: StoryboardScene[];
+  format: StoryFormat;
   /** The open scene's place; -1: none (the import page shows). */
   current: number;
   isOpen: boolean;
@@ -32,13 +35,14 @@ const OPEN = 'flex-col';
 const COLLAPSED = 'flex-row flex-wrap [scrollbar-width:none] min-[56.25rem]:flex-col min-[56.25rem]:flex-nowrap';
 
 /** The scenes of the script beside the open one; collapsed, only their numbers. */
-export function SceneList({ scenes, current, isOpen, onOpen, onSelect, onMove, onAdd, children }: SceneListProps) {
+export function SceneList({ scenes, format, current, isOpen, onOpen, onSelect, onMove, onAdd, children }: SceneListProps) {
   const rows = useMemo(
     () => scenes.map((scene, index) => {
       const stats = sceneStats(scene);
-      return { time: stats.words === 0 ? null : formatDuration(stats.seconds), hasProblems: sceneProblems(scene, index).length > 0 };
+      const layout = sceneLayoutView(scene, format);
+      return { time: stats.words === 0 ? null : formatDuration(stats.seconds), hasProblems: sceneProblems(scene, index).length > 0, ownLayout: layout.isAsStory ? null : layout.words };
     }),
-    [scenes],
+    [scenes, format],
   );
   const canAdd = canAddScene(scenes);
   const list = useItemInSight(current, `${isOpen} ${scenes.map((scene) => scene.id).join(' ')}`);

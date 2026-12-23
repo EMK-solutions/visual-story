@@ -63,8 +63,13 @@ export function moveScene(scenes: readonly StoryboardScene[], index: number, del
   return next;
 }
 
+/** The scene with the changes; a `staging` of undefined takes the field away: as the story. */
 export function updateScene(scenes: readonly StoryboardScene[], id: string, patch: Partial<Omit<StoryboardScene, 'id'>>): StoryboardScene[] {
-  return scenes.map((scene) => (scene.id === id ? { ...scene, ...patch } : scene));
+  return scenes.map((scene) => {
+    if (scene.id !== id) return scene;
+    const { staging, ...rest } = { ...scene, ...patch };
+    return staging === undefined ? rest : { ...rest, staging };
+  });
 }
 
 const SECONDS_PER_MINUTE = 60;

@@ -349,7 +349,7 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: by hand in both shapes: the chosen layout is the main content of the closed section; open, all options fit without a scroll in 1440×900; usable by keyboard alone; nothing overflows at 390 wide.
 - Parallel: no
 
-### [ ] P3.7 *Layout* in Script · Preview
+### [x] P3.7 *Layout* in Script · Preview
 - Files: `components/create/`: `SceneLayout.tsx` (create), `LayoutOptions.tsx` (first card *As the story*), `ScenePage.tsx`, `OpenScene.tsx`, `ScenesStep.tsx` (prop `format`), `StudioStepBody.tsx`, `SceneList.tsx`, `SceneListItem.tsx`; `scene-list.ts`: `updateScene` leaves out a `staging` that is undefined.
 - Tests: `scene-layout.test.ts`: as the story, an own choice, back to *As the story* removes the field; no card for the usual layout; an own choice equal to it reads *as the story*; *Speaker only* with its note; the layout shown after a change of shape is the fitted one; *Esc*, focus, and Alt+↑ still moves the scene. `scene-list.test.ts`, `scenes-step.test.ts`: the third line only where it differs, the name when collapsed; another scene opens with the section closed.
 - Docs: `storyboard-studio.md`, *Step 2 · Script*.

@@ -57,6 +57,14 @@ describe('scene list changes', () => {
     expect(next[2]).toBe(input[2]);
   });
 
+  it('takes the layout away for an undefined one, and keeps it with other changes', () => {
+    const staged = { ...scene('scene-a', 'Plan'), staging: { kind: 'speaker' } as const };
+    expect(updateScene([staged], 'scene-a', { title: 'New' })[0]).toEqual({ ...staged, title: 'New' });
+    const [plain] = updateScene([staged], 'scene-a', { staging: undefined });
+    expect(plain).toEqual(scene('scene-a', 'Plan'));
+    expect('staging' in (plain ?? {})).toBe(false);
+  });
+
   it('allows adding up to 40 scenes', () => {
     const many = Array.from({ length: 40 }, (_, index) => scene(`scene-${index}`));
     expect(canAddScene(many.slice(0, 39))).toBe(true);

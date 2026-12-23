@@ -3,9 +3,11 @@
 import { useMemo, type KeyboardEvent } from 'react';
 import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneProblems, sceneStats } from '@/lib/storyboard-scenes';
+import type { StoryFormat } from '@/lib/story-format';
 import { LimitedField } from './LimitedField';
 import { PAGE_FIELD } from './page-field';
 import { SceneColumn } from './SceneColumn';
+import { SceneLayout } from './SceneLayout';
 import { ScenePageMenu } from './ScenePageMenu';
 import { NO_WORDS, formatDuration, plural, sceneMoveOf } from './scene-list';
 import { WordsToCheck } from './WordsToCheck';
@@ -14,6 +16,7 @@ export interface ScenePageProps {
   scene: StoryboardScene;
   position: number;
   count: number;
+  format: StoryFormat;
   canAdd: boolean;
   onChange: (patch: Partial<Omit<StoryboardScene, 'id'>>) => void;
   onMove: (delta: -1 | 1) => void;
@@ -21,8 +24,8 @@ export interface ScenePageProps {
   onDelete: () => void;
 }
 
-/** The open scene: its title, and what is said beside what the picture shows. Alt+↑ / Alt+↓ move it. */
-export function ScenePage({ scene, position, count, canAdd, onChange, onMove, onDuplicate, onDelete }: ScenePageProps) {
+/** The open scene: its title, its layout, and what is said beside what the picture shows. Alt+↑ / Alt+↓ move it. */
+export function ScenePage({ scene, position, count, format, canAdd, onChange, onMove, onDuplicate, onDelete }: ScenePageProps) {
   const stats = useMemo(() => sceneStats(scene), [scene]);
   const problems = useMemo(() => sceneProblems(scene, position), [scene, position]);
   const n = position + 1;
@@ -41,6 +44,7 @@ export function ScenePage({ scene, position, count, canAdd, onChange, onMove, on
         <span className="flex min-h-11 items-center text-[13px] text-slate-600">{stats.words === 0 ? NO_WORDS : formatDuration(stats.seconds)}</span>
         <ScenePageMenu isFirst={position === 0} isLast={position === count - 1} canAdd={canAdd} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} />
       </div>
+      <SceneLayout scene={scene} format={format} onChange={(staging) => onChange({ staging })} />
       <div className="grid gap-x-8 gap-y-6 min-[56.25rem]:grid-cols-2 review-wide:min-h-0 review-wide:flex-1 review-wide:grid-rows-1">
         <SceneColumn title="What is said" placeholder="Write what the voice says." limit={SCENE_LIMITS.speech} value={scene.speech} onChange={(speech) => onChange({ speech })} note={<WordsToCheck problems={problems} />}>
           {stats.words === 0 ? null : (
