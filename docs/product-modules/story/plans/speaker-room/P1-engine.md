@@ -354,7 +354,7 @@ Added step (see Deviations). It must be committed **before** any engine change.
 - Acceptance: `pnpm check`; golden unchanged.
 - Parallel: yes (with P1.5b; no shared source file. `AGENTS.md` of story-core is edited in P1.5b only)
 
-### [ ] P1.6 Every change of layout, both ways
+### [x] P1.6 Every change of layout, both ways
 - Files: `__tests__/staging-changes.test.ts`, `__tests__/staging-helpers.ts` (create). No engine code; a failure is fixed in the step it belongs to and noted under Review.
 - Tests: all ordered pairs of 16:9 {content, speaker, beside left and right × 60 and 70, over left and right} and 9:16 {content, speaker, stacked top and bottom × 50 and 60, over left and right}, each once without cameras and once with cameras zoomed up to 1.5 times on every picture that may have one. For each pair, at 101 samples:
   - the state and speaker at the start and end of the move equal those of the holds; where the viewport differs, the slot is the whole output at opacity 1 (D2);
