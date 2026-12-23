@@ -424,7 +424,7 @@ Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Eve
 - Acceptance: as above.
 - Parallel: yes (with P4.6)
 
-### [ ] P4.6 Layouts in the routes and in `mixed-run`
+### [x] P4.6 Layouts in the routes and in `mixed-run`
 - Files: `lib/story-format.ts` (`layoutFitsSegments`), `app/api/storyboard-agent/body.ts` and `route.ts`, `app/api/v3-agent/route.ts`, `lib/server/v3-run.ts`, `scripts/v3-run.ts`, the usage text of `scripts/mixed-run.ts` (D8).
 - Tests:
   - `story-format.test.ts`: `layoutFitsSegments` with no scenes, all, a gap, a short end, one too many.

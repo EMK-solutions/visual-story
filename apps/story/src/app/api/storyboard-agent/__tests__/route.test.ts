@@ -1,9 +1,10 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KEY_FRAMES_FIXTURES, type ChatMessage } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, VERTICAL_FRAME, stagingOf, type ChatMessage, type Project } from '@visual-flow/story-core';
 import { ModelError } from '@/lib/server/models/types';
 import { retryNote } from '@/lib/server/agent-fields';
 import { KEY_FRAMES_REQUEST_LEAD } from '@/lib/server/key-frames-guide';
+import { NOTHING_TO_DRAW } from '@/lib/server/storyboard-run';
 import { newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene } from '@/lib/storyboard-doc';
 import { GET, POST } from '../route';
 
@@ -127,6 +128,43 @@ describe('POST /api/storyboard-agent, inline', () => {
     expect(theme.background).toBe('#f8fafc');
     expect(theme.font).toBe('lora');
     expect(data.sheet).toBeNull();
+  });
+});
+
+describe('POST /api/storyboard-agent, inline with a layout (RS P4.6)', () => {
+  const BELOW = { kind: 'stacked', speaker: 'bottom' };
+  const CONTENT = { kind: 'content' };
+  const [first, second] = parcel.scenes.map(({ first: from, last }) => ({ first: from, last })) as [{ first: number; last: number }, { first: number; last: number }];
+  const layout = { shape: '9:16', scenes: [{ ...first, staging: BELOW }, { ...second, staging: CONTENT }] };
+
+  it.each(['key-frames', 'animated'])('ends the request of %s with the layouts and writes the guide for them', async (mode) => {
+    const plain = await json({ ...INLINE, mode, run: 'prompt' });
+    const { status, data } = await json({ ...INLINE, mode, run: 'prompt', layout });
+    expect(status).toBe(200);
+    expect(String(data.user).startsWith(`${String(plain.data.user)}\n\n## Layouts\n\nThe output of this story is 9:16, 1080 × 1920.`)).toBe(true);
+    for (const heading of ['### Above or below a speaker', '### A whole tall picture', '### When the layout changes']) expect(String(data.system)).toContain(heading);
+  });
+
+  it('gives a plain layout the request of a run without one', async () => {
+    const plain = await json({ ...INLINE, run: 'prompt' });
+    expect(await json({ ...INLINE, run: 'prompt', layout: { shape: '16:9', scenes: [] } })).toEqual(plain);
+    expect(await json({ ...INLINE, run: 'prompt', layout: { shape: '16:9', scenes: [{ first: 1, last: TEXTS.length, staging: CONTENT }] } })).toEqual(plain);
+  });
+
+  it('builds the 9:16 story of an answer with its layouts', async () => {
+    const { data } = await json({ ...INLINE, run: 'answers', answers: [PARCEL], source: 'x', layout });
+    const project = data.project as Project;
+    expect(project.frame).toEqual(VERTICAL_FRAME);
+    expect(project.story.snapshots.map((snapshot) => stagingOf(snapshot).kind)).toEqual(['stacked', 'stacked', 'content', 'content']);
+  });
+
+  it.each([
+    ['a layout that ends early', { ...INLINE, layout: { shape: '9:16', scenes: [{ ...first, staging: BELOW }] } }, 'The layouts must take the segments in order, from the first to the last.'],
+    ['a speaker everywhere', { ...INLINE, layout: { shape: '9:16', scenes: [{ first: 1, last: TEXTS.length, staging: { kind: 'speaker' } }] } }, NOTHING_TO_DRAW],
+    ['a layout beside a storyboard', { mode: 'key-frames', storyboardId: ID, layout }, 'With a storyboardId, the settings and scenes come from the storyboard: send no scenes, style, guide, font or layout.'],
+  ])('refuses %s before any model call', async (_name, request, error) => {
+    expect(await json(request)).toEqual({ status: 400, data: { error } });
+    expect(mocks.createChat).not.toHaveBeenCalled();
   });
 });
 

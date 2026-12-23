@@ -1,7 +1,7 @@
 import { drawingContrast, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type LeftOutScene, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
 import { guideRequestOf, MAX_VERSIONS, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode, type StoryboardScene } from '@/lib/storyboard-doc';
 import { oneLine, storyboardPlan } from '@/lib/storyboard-scenes';
-import { stagingOfScene, storyLayout, type StoryLayout } from '@/lib/story-format';
+import { layoutFitsSegments, stagingOfScene, storyLayout, type StoryLayout } from '@/lib/story-format';
 import { fitsSegments, type VersionScene } from '@/lib/version-record';
 import type { Built, Checked, RoundReport } from './agent-rounds';
 import { v3Input } from './generation-input';
@@ -193,6 +193,15 @@ export function wordsToMake(doc: Pick<StoryboardDoc, 'scenes'>, sceneIds?: reado
 
 /** Whether the speaker fills every scene: there is no picture to draw. */
 export const isAllSpeaker = (layout: StoryLayout | undefined): boolean => layout !== undefined && layout.scenes.length > 0 && layout.scenes.every(({ staging }) => staging.kind === 'speaker');
+
+const LAYOUTS_IN_ORDER = 'The layouts must take the segments in order, from the first to the last.';
+
+/** Why a layout given beside the words cannot be made (RS P4.6); null when it can. */
+export function givenLayoutError(layout: StoryLayout | undefined, segments: number): string | null {
+  if (layout === undefined) return null;
+  if (!layoutFitsSegments(layout, segments)) return LAYOUTS_IN_ORDER;
+  return isAllSpeaker(layout) ? NOTHING_TO_DRAW : null;
+}
 
 /** The layouts of the scenes to make, as the document has them now. */
 function layoutToMake({ settings: { format }, scenes }: Pick<StoryboardDoc, 'settings' | 'scenes'>, words: WordsToMake): StoryLayout | undefined {

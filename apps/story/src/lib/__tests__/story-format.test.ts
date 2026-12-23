@@ -4,7 +4,9 @@ import {
   DEFAULT_STORY_FORMAT,
   fittedStaging,
   frameOfShape,
+  layoutFitsSegments,
   layoutOfVersion,
+  layoutOfWords,
   shapeOfFrame,
   stagingAt,
   stagingOfScene,
@@ -92,6 +94,29 @@ describe('storyLayout', () => {
   it('lists every scene when one has a speaker', () => {
     const scenes = [plain[0] as (typeof plain)[number], { first: 3, last: 4, staging: LEFT }];
     expect(storyLayout('16:9', scenes)).toEqual({ shape: '16:9', scenes });
+  });
+});
+
+describe('a layout given beside the words', () => {
+  const range = (first: number, last: number) => ({ first, last, staging: LEFT });
+
+  it.each<[string, StoryLayout['scenes'], boolean]>([
+    ['no scenes', [], true],
+    ['all segments', [range(1, 2), range(3, 5)], true],
+    ['one scene over all', [range(1, 5)], true],
+    ['a gap', [range(1, 2), range(4, 5)], false],
+    ['a late start', [range(2, 5)], false],
+    ['a short end', [range(1, 2), range(3, 4)], false],
+    ['one segment too many', [range(1, 2), range(3, 6)], false],
+  ])('with %s', (_name, scenes, fits) => {
+    expect(layoutFitsSegments({ shape: '16:9', scenes }, 5)).toBe(fits);
+  });
+
+  it('shows no speaker without scenes, which is no layout in 16:9 and one scene in 9:16', () => {
+    expect(layoutOfWords({ shape: '16:9', scenes: [] }, 5)).toBeUndefined();
+    expect(layoutOfWords({ shape: '16:9', scenes: [{ first: 1, last: 5, staging: CONTENT }] }, 5)).toBeUndefined();
+    expect(layoutOfWords({ shape: '9:16', scenes: [] }, 5)).toEqual({ shape: '9:16', scenes: [{ first: 1, last: 5, staging: CONTENT }] });
+    expect(layoutOfWords({ shape: '16:9', scenes: [range(1, 5)] }, 5)).toEqual({ shape: '16:9', scenes: [range(1, 5)] });
   });
 });
 

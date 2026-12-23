@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { freeSegments } from '@visual-flow/story-core';
-import { agentAnswerFiles, agentPrompt, builtRound, draftAnswerName, samePromptMode, sameWords, v3ModelName, v3RunFileName, v3Version, v3Words } from '../v3-run';
+import { freeSegments, type Staging } from '@visual-flow/story-core';
+import { agentAnswerFiles, agentPrompt, builtRound, draftAnswerName, layoutKey, runLayout, samePromptLayout, samePromptMode, stagingOfWord, sameWords, v3ModelName, v3RunFileName, v3Version, v3Words } from '../v3-run';
 
 const BOARD = path.join('gallery', 'business', 'monthly-planning-board');
 
@@ -164,6 +164,78 @@ describe('v3RunFileName', () => {
   it('names the key-frames mode before the time, after the agent', () => {
     expect(v3RunFileName({ ...run, mode: 'key-frames' })).toBe('fa-planning-board-by-content-gpt-6.2-sol-key-frames-2026-12-19T10-00-00.000Z.json');
     expect(v3RunFileName({ ...run, isAgent: true, mode: 'key-frames' })).toBe('fa-planning-board-by-content-gpt-6.2-sol-agent-key-frames-2026-12-19T10-00-00.000Z.json');
+  });
+});
+
+describe('the layouts of a run (RS P4.6)', () => {
+  const WORDS: Array<[string, Staging]> = [
+    ['content', { kind: 'content' }],
+    ['speaker', { kind: 'speaker' }],
+    ['beside-left', { kind: 'beside', side: 'left' }],
+    ['beside-left-70', { kind: 'beside', side: 'left', share: 70 }],
+    ['beside-right', { kind: 'beside', side: 'right' }],
+    ['beside-right-70', { kind: 'beside', side: 'right', share: 70 }],
+    ['stacked-top', { kind: 'stacked', speaker: 'top' }],
+    ['stacked-top-60', { kind: 'stacked', speaker: 'top', share: 60 }],
+    ['stacked-bottom', { kind: 'stacked', speaker: 'bottom' }],
+    ['stacked-bottom-60', { kind: 'stacked', speaker: 'bottom', share: 60 }],
+    ['over-left', { kind: 'over', corner: 'bottom-left' }],
+    ['over-right', { kind: 'over', corner: 'bottom-right' }],
+  ];
+  const scene = (first: number, last: number) => ({ title: `From ${first}`, description: '', first, last });
+  const three = { segments: ['1.', '2.', '3.', '4.'], scenes: [scene(1, 1), scene(2, 3), scene(4, 4)] };
+  const unscened = { segments: three.segments, scenes: [] };
+  const LEFT: Staging = { kind: 'beside', side: 'left' };
+  const BELOW: Staging = { kind: 'stacked', speaker: 'bottom' };
+  const CONTENT: Staging = { kind: 'content' };
+
+  it.each(WORDS)('reads %s', (word, staging) => {
+    expect(stagingOfWord(word)).toEqual(staging);
+  });
+
+  it.each(['left', 'beside', 'beside-left-60', 'stacked-top-70', 'over-left-70', 'constructor', ''])('refuses "%s" and lists the words', (word) => {
+    expect(() => stagingOfWord(word)).toThrow(`Unknown layout "${word}": ${WORDS.map(([each]) => each).join(', ')}`);
+  });
+
+  it('is nothing without flags, and for 16:9 without a speaker', () => {
+    expect(runLayout({}, three)).toBeUndefined();
+    expect(runLayout({ shape: '16:9', layout: 'content,content,content' }, three)).toBeUndefined();
+  });
+
+  it('takes one word for all scenes, or one per scene', () => {
+    expect(runLayout({ layout: 'beside-left' }, three)).toEqual({ shape: '16:9', scenes: [{ first: 1, last: 1, staging: LEFT }, { first: 2, last: 3, staging: LEFT }, { first: 4, last: 4, staging: LEFT }] });
+    expect(runLayout({ shape: '9:16', layout: 'stacked-bottom, content,stacked-bottom' }, three)).toEqual({ shape: '9:16', scenes: [{ first: 1, last: 1, staging: BELOW }, { first: 2, last: 3, staging: CONTENT }, { first: 4, last: 4, staging: BELOW }] });
+  });
+
+  it('is one scene for a story whose author gave none', () => {
+    expect(runLayout({ shape: '9:16' }, unscened)).toEqual({ shape: '9:16', scenes: [{ first: 1, last: 4, staging: CONTENT }] });
+    expect(() => runLayout({ layout: 'beside-left,content' }, unscened)).toThrow('--layout takes one word, or one per scene: 2 words for 1 scene');
+  });
+
+  it('refuses the wrong number of words, an unknown shape and a layout of the other shape', () => {
+    expect(() => runLayout({ layout: 'content,beside-left' }, three)).toThrow('--layout takes one word, or one per scene: 2 words for 3 scenes');
+    expect(() => runLayout({ shape: '1:1' }, three)).toThrow('Unknown shape "1:1": 16:9, 9:16');
+    expect(() => runLayout({ shape: '9:16', layout: 'beside-left' }, three)).toThrow('The layout "beside" does not fit a story in 9:16');
+    expect(() => runLayout({ layout: 'stacked-top' }, three)).toThrow('The layout "stacked" does not fit a story in 16:9');
+  });
+
+  it('names the shape and each layout once in the name of the run file, before the time', () => {
+    const layout = runLayout({ shape: '9:16', layout: 'stacked-bottom,content,stacked-bottom' }, three);
+    if (layout === undefined) throw new Error('no layout');
+    expect(layoutKey(layout)).toBe('9x16-stacked-bottom+content');
+    expect(layoutKey({ shape: '16:9', scenes: [{ first: 1, last: 1, staging: { ...LEFT, share: 70 } }, { first: 2, last: 2, staging: { ...LEFT, share: 60 } }] })).toBe('16x9-beside-left-70+beside-left');
+    const run = { id: 'fa-agenda', pace: 'calm', model: 'gpt-6.2-sol', isAgent: false, time: 'T' };
+    expect(v3RunFileName({ ...run, mode: 'key-frames', layoutKey: layoutKey(layout) })).toBe('fa-agenda-calm-gpt-6.2-sol-key-frames-9x16-stacked-bottom+content-T.json');
+    expect(v3RunFileName({ ...run, layoutKey: layoutKey(layout) })).toBe('fa-agenda-calm-gpt-6.2-sol-9x16-stacked-bottom+content-T.json');
+  });
+
+  it('knows a prompt written for the same layout', () => {
+    const layout = runLayout({ layout: 'beside-left' }, three);
+    expect(samePromptLayout(JSON.parse(JSON.stringify({ layout })) as { layout: unknown }, layout)).toBe(true);
+    expect(samePromptLayout({}, undefined)).toBe(true);
+    expect(samePromptLayout({}, layout)).toBe(false);
+    expect(samePromptLayout({ layout }, undefined)).toBe(false);
+    expect(samePromptLayout({ layout }, runLayout({ layout: 'beside-right' }, three))).toBe(false);
   });
 });
 

@@ -94,6 +94,16 @@ export function storyLayout(shape: StoryShape, scenes: readonly StagedScene[]): 
   return { shape, scenes: scenes.map(({ first, last, staging }) => ({ first, last, staging })) };
 }
 
+/** Whether a layout says it for all of a script: no scenes, or scenes that take the segments 1 to `count` in order without a gap. */
+export function layoutFitsSegments({ scenes }: StoryLayout, count: number): boolean {
+  if (scenes.length === 0) return true;
+  return scenes.every(({ first, last }, index) => first === (scenes[index - 1]?.last ?? 0) + 1 && last >= first) && scenes.at(-1)?.last === count;
+}
+
+/** A layout given beside the words of a run, as a run keeps it: without scenes no speaker is seen anywhere; undefined for a plain 16:9 story. */
+export const layoutOfWords = ({ shape, scenes }: StoryLayout, count: number): StoryLayout | undefined =>
+  storyLayout(shape, scenes.length === 0 ? [{ first: 1, last: count, staging: CONTENT }] : scenes);
+
 /** 16:9 without scenes for a version that says nothing. */
 export const layoutOfVersion = ({ input }: { input: { layout?: StoryLayout } }): StoryLayout => input.layout ?? { shape: '16:9', scenes: [] };
 

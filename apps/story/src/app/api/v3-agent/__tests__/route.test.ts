@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChatMessage } from '@visual-flow/story-core';
+import { VERTICAL_FRAME, stagingOf, type ChatMessage, type Project } from '@visual-flow/story-core';
+import { NOTHING_TO_DRAW } from '@/lib/server/storyboard-run';
 import { GET, POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), guideFails: false }));
@@ -152,6 +153,45 @@ describe('POST /api/v3-agent, the project of the last round that built one', () 
     const { data } = await json({ segments: SEGMENTS, mode: 'answers', answers: [NO_SCENES], source: 'x' });
     expect(data.project).toBeNull();
     expect(data.projectAttempt).toBeNull();
+  });
+});
+
+describe('POST /api/v3-agent, with a layout (RS P4.6)', () => {
+  const BESIDE = { kind: 'beside', side: 'left' };
+  const range = (staging: unknown, last = 1) => ({ first: 1, last, staging });
+
+  it('ends the request with the layouts and writes the guide for them', async () => {
+    const plain = await json({ segments: SEGMENTS, mode: 'prompt' });
+    const { status, data } = await json({ segments: SEGMENTS, mode: 'prompt', layout: { shape: '16:9', scenes: [range(BESIDE)] } });
+    expect(status).toBe(200);
+    expect(String(data.user).startsWith(`${String(plain.data.user)}\n\n## Layouts\n\n`)).toBe(true);
+    expect(String(data.user)).toContain('- Scene 1, segment 1: the speaker is on the left. Your picture is 1152 × 1080');
+    expect(String(data.system)).toContain('### Beside a speaker');
+    expect(data.guideVersion).not.toBe(plain.data.guideVersion);
+  });
+
+  it('gives a plain layout the request of a run without one', async () => {
+    const plain = await json({ segments: SEGMENTS, mode: 'prompt' });
+    for (const scenes of [[], [range({ kind: 'content' })]]) expect(await json({ segments: SEGMENTS, mode: 'prompt', layout: { shape: '16:9', scenes } })).toEqual(plain);
+  });
+
+  it('builds a 9:16 story with its layouts, without scenes one whole picture', async () => {
+    const run = async (layout: unknown) => (await json({ segments: SEGMENTS, mode: 'answers', answers: [GOOD], source: 'x', layout })).data.project as Project;
+    const stacked = await run({ shape: '9:16', scenes: [range({ kind: 'stacked', speaker: 'bottom' })] });
+    expect(stacked.frame).toEqual(VERTICAL_FRAME);
+    expect(stacked.story.snapshots.map(stagingOf)).toEqual([{ kind: 'stacked', speaker: 'bottom' }]);
+    const whole = await run({ shape: '9:16', scenes: [] });
+    expect(whole.frame).toEqual(VERTICAL_FRAME);
+    expect(whole.story.snapshots.map(stagingOf)).toEqual([{ kind: 'content' }]);
+  });
+
+  it.each([
+    ['a range past the script', { shape: '16:9', scenes: [range(BESIDE, 2)] }, 'The layouts must take the segments in order, from the first to the last.'],
+    ['a speaker everywhere', { shape: '16:9', scenes: [range({ kind: 'speaker' })] }, NOTHING_TO_DRAW],
+    ['a layout of the other shape', { shape: '9:16', scenes: [range(BESIDE)] }, 'Send 1 to 80 segments of words'],
+  ])('refuses %s before any model call', async (_name, layout, error) => {
+    expect(await json({ segments: SEGMENTS, layout })).toEqual({ status: 400, data: { error } });
+    expect(mocks.createChat).not.toHaveBeenCalled();
   });
 });
 

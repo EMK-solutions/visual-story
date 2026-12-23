@@ -30,6 +30,8 @@
  * files for an agent; `--answers <dir> --model <id>` checks the agent's `answer-<n>.txt` files instead of calling a model.
  * `mixed-run <fa id> --format v3 --mode key-frames …` (SB P3.6) asks `/api/storyboard-agent` for a storyboard (key frames
  * and hints) on the same paths; the run file ends `-key-frames-<time>.json` and holds the sheet; not with `--gallery` or `--keep-faults`.
+ * Both take `--shape 16:9|9:16` and `--layout <word>[,<word>…]` (RS P4.6): one word for the whole story, or one per scene, as
+ * `beside-left`, `stacked-bottom` or `content` (all of them in `v3-run.ts`); not with `--gallery`.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
