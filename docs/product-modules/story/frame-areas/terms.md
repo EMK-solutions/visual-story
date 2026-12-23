@@ -112,7 +112,7 @@ An arrangement with lines and a meaning. Lines are an option with a default, nev
 | Name | Shape | Contents | Lines default | Counts | Was |
 |---|---|---|---|---|---|
 | `flow` | steps across or down (`direction: "down"`) | `ids` in order | `arrows`, each item to the next | at least 2 | layout `sequence` |
-| `timeline` | stops on one line | `ids` in order | `line`, each stop to the next | 2 to 7 | layout `timeline` |
+| `timeline` | stops on one line, across or down (`direction: "down"`) | `ids` in order | `line`, each stop to the next | 2 to 7 | layout `timeline`; down: layout `sequence` |
 | `tree` | `main` at the top, the rest in a row below | `main`, `ids` | `elbow`, `main` to each item | 2 to 6 below `main` | layout `tree` |
 | `hub` | `main` in the middle, the rest around it | `main`, `ids` | `none` (`main` to each item when drawn) | at least 2 | layout `ring` |
 | `cycle` | around a circle | `ids` in order | `arrows`, each to the next and the last back to the first | 3 to 8 | layout `cycle` |

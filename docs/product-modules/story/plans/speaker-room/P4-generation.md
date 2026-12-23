@@ -371,7 +371,7 @@ Scenes of `hiring-steps`: "Every hire" from paragraph 1, "Five steps" from 2, "H
 
 Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Every step ends with a green `pnpm check` and unchanged `plain-requests.txt`, `timeline-golden.txt`, `estimate-golden.txt` and `stage-golden.txt`.
 
-### [ ] P4.1 Engine: a timeline that goes down
+### [x] P4.1 Engine: a timeline that goes down
 - Files: `packages/story-core/src/areas/diagram.ts` (D6), `areas/schema.ts` (the fault), `areas/types.ts` (comment of `direction`: "flow and timeline").
 - Tests, `packages/story-core/src/__tests__/areas-diagrams.test.ts`:
   - The row for a timeline with a direction goes; a `tree` with one gives the new text.
