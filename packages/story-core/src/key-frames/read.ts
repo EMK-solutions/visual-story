@@ -143,11 +143,12 @@ function keyVisualEntry(entry: unknown, index: number, kept: readonly KeyVisual[
 
 export const NO_KEY_VISUAL = 'Name at least one key visual: an element that recurs across the key frames.';
 
-function readKeyVisuals(answer: Json, frameCount: number): { keyVisuals: KeyVisual[]; faults: string[] } {
+/** `drawnCount`: the key frames that are not filled by the speaker. */
+function readKeyVisuals(answer: Json, drawnCount: number): { keyVisuals: KeyVisual[]; faults: string[] } {
   const list = answer.keyVisuals;
   if (!Array.isArray(list)) return { keyVisuals: [], faults: ['The answer has no "keyVisuals" list: name the elements that recur across key frames.'] };
   const faults: string[] = [];
-  if (list.length === 0 && frameCount >= 2) faults.push(NO_KEY_VISUAL);
+  if (list.length === 0 && drawnCount >= 2) faults.push(NO_KEY_VISUAL);
   if (list.length > KEY_FRAME_LIMITS.keyVisuals) faults.push(`At most ${KEY_FRAME_LIMITS.keyVisuals} key visuals.`);
   const elementIds = new Set(
     listOf(answer.elements)
@@ -163,6 +164,9 @@ function readKeyVisuals(answer: Json, frameCount: number): { keyVisuals: KeyVisu
   });
   return { keyVisuals, faults };
 }
+
+/** Whether the speaker fills a frame (`staging/write.ts` wrote it): nothing on it is seen, so nothing can recur there. */
+const isSpeakerFrame = ({ staging }: Json): boolean => isRecord(staging) && staging.kind === 'speaker';
 
 const isHintMove = (value: unknown): value is HintMove => typeof value === 'string' && (HINT_MOVES as readonly string[]).includes(value);
 
@@ -236,7 +240,7 @@ export function readKeyFramesAnswer(answer: unknown): KeyFramesRead {
   const ids = idLengthFaults(answer);
   const snapshotRead = snapshotFaults(snapshots);
   const beats = beatFaults(shownBeats(answer), frameIds);
-  const visuals = readKeyVisuals(answer, frameIds.length);
+  const visuals = readKeyVisuals(answer, frames.filter((frame) => !isSpeakerFrame(frame)).length);
   const { hints, faults: hintFaults } = readHints(frames);
   return {
     v3: v3Of(answer, frameIds, hints),

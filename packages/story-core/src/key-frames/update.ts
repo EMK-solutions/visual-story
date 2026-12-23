@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { outputLayers } from '../staging/speaker';
 import { frameLabels, type CompareOptions, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
 import { frameParts, partInAnswer, partPath, type FramePart, type FramePartRef, type NoteOrigin } from './parts';
 import { partIsSame } from './part-change';
@@ -227,13 +228,13 @@ const UPDATE_HINTS: FixedHintWords = {
 /** The heading of the fixed input. */
 export const FIXED_LINE = 'Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.';
 
-/** The fixed input in words. */
-export function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>, hints: FixedHintWords = UPDATE_HINTS): string[] {
+/** The fixed input in words. `hasSpeaker`: a picture of the story has a layout with a speaker, which stays too. */
+export function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>, hints: FixedHintWords = UPDATE_HINTS, hasSpeaker = false): string[] {
   const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
   const frameLine =
     frames.length === 0
       ? '- Key frames: none.'
-      : `- Key frames: ${frames.join(', ')}. Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. ${hints.frames}`;
+      : `- Key frames: ${frames.join(', ')}. Same id, the same elements in the same places and sizes, the same contents and looks, the same ${hasSpeaker ? 'layout and camera' : 'camera'}, the same segments. ${hints.frames}`;
   const visualLine =
     fixed.keyVisuals.length === 0
       ? '- Key visuals: none.'
@@ -285,7 +286,7 @@ export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateReque
     '',
     ...earlierLines(base, request.earlier ?? [], labels),
     FIXED_LINE,
-    ...fixedLines(fixed, labels),
+    ...fixedLines(fixed, labels, UPDATE_HINTS, outputLayers(base.project).includes('speaker')),
     '',
     ...howTo(request),
     '',

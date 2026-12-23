@@ -292,7 +292,7 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: golden of P3.0 unchanged. Every stored storyboard under the local storyboards folder still reads (read only; do not save).
 - Parallel: no
 
-### [ ] P3.2 Engine: layouts onto an answer
+### [x] P3.2 Engine: layouts onto an answer
 - Files: `packages/story-core/src/staging/write.ts` (create), `index.ts`; `key-frames/read.ts` (D5), `key-frames/compare.ts` (D11), `key-frames/update.ts`, `scene-run-request.ts`, `rough.ts` (D12).
 - Tests:
   - `staging-write.test.ts`: each rule of D2: beats with one and several segments; a model's own `staging` dropped; `content` not written; one and two `via` pictures, into and out of `speaker`, one `via` with two layouts; a snapshot shown twice in scenes of one layout (fine) and of two (the fault, word for word); a `speaker` picture with areas, states and camera keeps its five fields only; malformed snapshots, beats and scenes pass; the input is not changed; no ranges and no `staging` gives the same object.

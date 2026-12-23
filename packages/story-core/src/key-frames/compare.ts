@@ -33,7 +33,7 @@ export type FrameDifference =
   | { kind: 'hint' }
   /** Its title: free in a fixed frame, as its hint. */
   | { kind: 'title' }
-  /** Its layout with the speaker. No `camera` difference comes with it: the views do not compare. */
+  /** Its layout with the speaker, or the shape of its story. No `camera` difference comes with it: the views do not compare. */
   | { kind: 'staging' }
   | { kind: 'camera' }
   /** Seen now, not before. */
@@ -283,9 +283,12 @@ function sameCamera(a: Camera, b: Camera): boolean {
   return (['x', 'y', 'width', 'height'] as const).every((field) => Math.abs(a[field] - b[field]) <= BOX_TOLERANCE);
 }
 
+/** Whether the outputs of two stories have one size. Else every place in one means something else in the other. */
+const sameOutput = ({ frame: a }: Project, { frame: b }: Project): boolean => a.designWidth === b.designWidth && a.designHeight === b.designHeight;
+
 /** The layout of a frame, else its camera; one that the speaker fills has none of its own. */
 function viewDifferences(before: Project, after: Project, was: Snapshot, is: Snapshot): FrameDifference[] {
-  if (!sameStaging(stagingOf(was), stagingOf(is))) return [{ kind: 'staging' }];
+  if (!sameOutput(before, after) || !sameStaging(stagingOf(was), stagingOf(is))) return [{ kind: 'staging' }];
   if (isSpeakerOnly(is) || sameCamera(viewOf(before, was).camera, viewOf(after, is).camera)) return [];
   return [{ kind: 'camera' }];
 }
@@ -367,7 +370,9 @@ export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, fr
   if (afterRow === undefined || afterStill === undefined) return [{ kind: 'missing' }];
   const differences = rowDifferences(beforeRow, afterRow);
   if (beforeStill === undefined) return [...differences, { kind: 'camera' }];
-  return [...differences, ...viewDifferences(before.project, after.project, beforeStill, afterStill), ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options)];
+  const views = viewDifferences(before.project, after.project, beforeStill, afterStill);
+  if (!sameOutput(before.project, after.project)) return [...differences, ...views];
+  return [...differences, ...views, ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options)];
 }
 
 /** A key visual is the same when `after` has it with the same name, role and element, and that element's record is equal. */

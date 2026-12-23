@@ -76,16 +76,15 @@ function movingWindow(row: RoughRow, { moves, isInStep }: MoveWords): Window | u
   return alongside && row.movingAlongside ? row.movingAlongside : row.moving;
 }
 
-/** The element's top ancestor (itself when it has no parent). */
-function topOf(id: string, parentOf: (id: string) => string | undefined): string {
-  const visited = new Set<string>([id]);
-  let current = id;
-  for (let parent = parentOf(current); parent !== undefined && !visited.has(parent); parent = parentOf(current)) {
-    visited.add(parent);
-    current = parent;
-  }
-  return current;
+/** The element and those it lies in, from the inside out. */
+function withAncestors(id: string, parentOf: (id: string) => string | undefined): string[] {
+  const ids = [id];
+  for (let parent = parentOf(id); parent !== undefined && !ids.includes(parent); parent = parentOf(parent)) ids.push(parent);
+  return ids;
 }
+
+/** The element's top ancestor (itself when it has no parent). */
+const topOf = (id: string, parentOf: (id: string) => string | undefined): string => withAncestors(id, parentOf).at(-1) ?? id;
 
 /** Top-level entering elements in reading order: top, then left, of the box after. */
 function readingOrder(ids: readonly string[], after: States): string[] {
@@ -104,12 +103,20 @@ interface MoveWords {
   isInStep: boolean;
 }
 
-/** An end without a window in a move in step: it moves from the first moment to the last. */
+/** Whether an element moves in step with the viewport: without a window, from the first moment of the move to the last. */
+type IsCarried = (id: string) => boolean;
+
+/** The window of an element that moves in step. */
 const WHOLE_MOVE: Window = { start: 0, end: 1 };
 
-/** The windows of a line's two ends that have one; in a move in step an end without one takes the whole move. */
-function endWindows(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, isInStep: boolean): Window[] {
-  return [line.fromId, line.toId].flatMap((id) => windows[id] ?? (isInStep ? WHOLE_MOVE : []));
+/** In a move in step: the element, or one it lies in, moves. */
+function carriedIn({ isInStep }: MoveWords, before: States, after: States, parentOf: (id: string) => string | undefined): IsCarried {
+  return (id) => isInStep && withAncestors(id, parentOf).some((each) => roleOf(before[each], after[each]) === 'moving');
+}
+
+/** The windows of a line's two ends that have one; an end that moves in step takes the whole move, one that stands still has none. */
+function endWindows(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, isCarried: IsCarried): Window[] {
+  return [line.fromId, line.toId].flatMap((id) => windows[id] ?? (isCarried(id) ? WHOLE_MOVE : []));
 }
 
 /**
@@ -117,8 +124,8 @@ function endWindows(line: { fromId: string; toId: string }, windows: Readonly<Re
  * so it draws once both ends are there; it starts at most `1 - LEAST_LINE_SHARE`, and never before either end starts.
  * Without windows on its ends: `fallback`.
  */
-function lineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, fallback: Window, isInStep: boolean): Window {
-  const ends = endWindows(line, windows, isInStep);
+function lineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, fallback: Window, isCarried: IsCarried): Window {
+  const ends = endWindows(line, windows, isCarried);
   if (ends.length === 0) return { ...fallback };
   const latestEnd = Math.max(...ends.map((each) => each.end));
   const latestStart = Math.max(...ends.map((each) => each.start));
@@ -126,15 +133,15 @@ function lineWindow(line: { fromId: string; toId: string }, windows: Readonly<Re
 }
 
 /** Under `build`: a line with an engine window keeps its end and starts no earlier than either end's final window starts. */
-function builtLineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, engine: Window, isInStep: boolean): Window {
-  const ends = endWindows(line, windows, isInStep);
+function builtLineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, engine: Window, isCarried: IsCarried): Window {
+  const ends = endWindows(line, windows, isCarried);
   const start = Math.max(engine.start, ...ends.map((each) => each.start));
   return { start, end: start < engine.end ? engine.end : 1 };
 }
 
 /** The windows of the top-level elements, by their role and the words present. Lines that enter never join the `build` stagger: they follow their ends. */
-function topWindows(words: MoveWords, roles: ReadonlyMap<string, Role>, after: States, lines: Lines): Record<string, Window> {
-  const { moves, isInStep } = words;
+function topWindows(words: MoveWords, roles: ReadonlyMap<string, Role>, after: States, lines: Lines, isCarried: IsCarried): Record<string, Window> {
+  const { moves } = words;
   const row = rowOf(moves);
   const windows: Record<string, Window> = {};
   const entering: string[] = [];
@@ -152,7 +159,7 @@ function topWindows(words: MoveWords, roles: ReadonlyMap<string, Role>, after: S
     : { ...windows, ...Object.fromEntries(entering.map((id) => [id, { ...row.entering }])) };
   for (const id of enteringLines) {
     const line = lines.get(id);
-    if (line) placed[id] = lineWindow(line, placed, row.entering, isInStep);
+    if (line) placed[id] = lineWindow(line, placed, row.entering, isCarried);
   }
   return placed;
 }
@@ -164,7 +171,7 @@ function roughParts(words: MoveWords, before: States, after: States, parentOf: (
     const role = parentOf(id) === undefined ? roleOf(before[id], after[id]) : null;
     if (role !== null) roles.set(id, role);
   }
-  const top = topWindows(words, roles, after, lines);
+  const top = topWindows(words, roles, after, lines, carriedIn(words, before, after, parentOf));
   const windows: Record<string, Window> = {};
   const entering = new Set<string>();
   for (const id of ids) {
@@ -208,14 +215,15 @@ function timedMove(transition: Transition, snapshots: ReadonlyMap<string, Snapsh
   const { windows, entering } = roughParts(words, before.states, after.states, parentOf, lines);
   const engine: Record<string, TimingWindow> = transition.timing ?? {};
   const isBuild = words.moves.includes('build');
+  const isCarried = carriedIn(words, before.states, after.states, parentOf);
   const timing: Record<string, TimingWindow> = { ...windows, ...engine };
   if (isBuild) for (const id of entering) if (windows[id]) timing[id] = windows[id];
   for (const [id, line] of lines) {
     const own = windows[id];
     if (own === undefined || isSeen(before.states[id]) || !isSeen(after.states[id])) continue;
     const engineWindow = engine[id];
-    if (engineWindow === undefined) timing[id] = lineWindow(line, timing, own, words.isInStep);
-    else if (isBuild) timing[id] = builtLineWindow(line, timing, engineWindow, words.isInStep);
+    if (engineWindow === undefined) timing[id] = lineWindow(line, timing, own, isCarried);
+    else if (isBuild) timing[id] = builtLineWindow(line, timing, engineWindow, isCarried);
   }
   if (Object.keys(timing).length === 0) return transition;
   return { ...transition, timing };

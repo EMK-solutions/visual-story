@@ -45,6 +45,22 @@ describe('fixedInputOf', () => {
   });
 });
 
+describe('the layout of a fixed key frame', () => {
+  const staged = (staging: Json | undefined): KeyFramesSide => {
+    const [first, ...rest] = parcel.answer.snapshots as Json[];
+    return sideOf({ ...parcel.answer, snapshots: [staging === undefined ? first : { ...first, staging }, ...rest] });
+  };
+  const lineOf = (side: KeyFramesSide): string => {
+    const request = requestOf([note('N1', 'frame', 'p3')]);
+    return keyFramesUpdateRequest(side, request, fixedInputOf(side.sheet, request)).split('\n').find((line) => line.startsWith('- Key frames:')) ?? '';
+  };
+
+  it('is named when a picture of the story has a speaker, and only then', () => {
+    expect(lineOf(staged({ kind: 'beside', side: 'left' }))).toContain('the same contents and looks, the same layout and camera, the same segments.');
+    expect(lineOf(staged(undefined))).toContain('the same contents and looks, the same camera, the same segments.');
+  });
+});
+
 describe('updateRequestFaults', () => {
   it('has none for the fixture', () => {
     expect(updateRequestFaults(SHEET, FIXTURE_REQUEST)).toEqual([]);

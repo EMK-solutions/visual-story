@@ -7,7 +7,7 @@ import { compareKeyFrames, fixedFrameFaults, frameDifferences, frameLabels, writ
 import { withElementTones } from '../key-frames/tones';
 import { mergeUpdateAnswer } from '../key-frames/merge';
 import { splitUpdateAnswer } from '../key-frames/update';
-import { DEMO_FRAME, SCHEMA_VERSION, type Element, type ElementState, type Project } from '../types';
+import { DEMO_FRAME, SCHEMA_VERSION, VERTICAL_FRAME, type Element, type ElementState, type Project } from '../types';
 import type { FreeSegment } from '../free/faults';
 
 type Json = Record<string, unknown>;
@@ -57,6 +57,25 @@ describe('compareKeyFrames: a storyboard against itself', () => {
       ['p3', '2.1'],
       ['p4', '2.2'],
     ]);
+  });
+});
+
+describe('frameDifferences: another shape of the story', () => {
+  const tallOf = (answer: Json): KeyFramesSide => {
+    const { project, sheet } = assembleKeyFrames(answer, parcel.segments, 'compare', { frame: VERTICAL_FRAME });
+    if (project === null || sheet === null) throw new Error('The answer did not assemble.');
+    return { project, sheet };
+  };
+
+  it('is one change of the layout: every place means something else', () => {
+    for (const { frameId } of compareKeyFrames(PARCEL, tallOf(parcel.answer)).frames) {
+      expect(frameDifferences(PARCEL, tallOf(parcel.answer), frameId)).toEqual([{ kind: 'staging' }]);
+    }
+  });
+
+  it('comes beside other words of the author and the model', () => {
+    const renamed = withSnapshot(parcel.answer, 'p2', (snapshot) => ({ ...snapshot, title: 'Another title', hint: { ...(snapshot.hint as Json), text: 'Another move.' } }));
+    expect(frameDifferences(PARCEL, tallOf(renamed), 'p2')).toEqual([{ kind: 'hint' }, { kind: 'title' }, { kind: 'staging' }]);
   });
 });
 

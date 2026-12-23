@@ -126,4 +126,21 @@ describe('lines and children in a move whose viewport changes its size', () => {
     expect(windows?.['a--b']).toEqual({ start: 0.9, end: 1 });
     expect(windows?.['b--c']).toEqual({ start: 0.9, end: 1 });
   });
+
+  /** The same story with `a` and what is in it, and `b` too when asked, in their old places. */
+  const still = (ids: readonly string[]): Project => {
+    const [from, to] = project.story.snapshots;
+    const states = Object.fromEntries(Object.entries(to.states).map(([id, state]) => [id, ids.includes(id) ? from.states[id] : state]));
+    return { ...project, story: { ...project.story, snapshots: [from, { ...to, states }] } };
+  };
+  const lineOf = (story: Project, moves: HintMove[]) => withRoughTiming(story, { hints: { p2: { moves, text: 'The move.', keeps: [] } } }).story.transitions[0]?.timing?.['a--b'];
+
+  it('draws a line between two ends that stand still in the window of what enters', () => {
+    expect(lineOf(still(['a', 'b', 'kept']), ['move'])).toEqual({ start: 0.5, end: 1 });
+    expect(lineOf(still(['a', 'b', 'kept']), ['build'])).toEqual({ start: 0.3, end: 1 });
+  });
+
+  it('waits for the one end that moves', () => {
+    expect(lineOf(still(['a', 'kept']), ['move'])).toEqual({ start: 0.9, end: 1 });
+  });
 });

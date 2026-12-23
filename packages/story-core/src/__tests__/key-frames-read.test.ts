@@ -294,6 +294,15 @@ describe('readKeyFramesAnswer: the key visuals', () => {
     expect(faultsOf(one)).toEqual([]);
   });
 
+  it('counts the frames that show something: not those the speaker fills', () => {
+    const answer = withVisuals([]);
+    const frames = snapshotsOf(answer);
+    const staged = (drawn: number): Json => ({ ...answer, snapshots: frames.map((frame, index) => (index < drawn ? frame : { ...frame, staging: { kind: 'speaker' } })) });
+    expect(frames.length).toBeGreaterThanOrEqual(3);
+    expect(faultsOf(staged(1))).toEqual([]);
+    expect(faultsOf(staged(2))).toEqual(['Name at least one key visual: an element that recurs across the key frames.']);
+  });
+
   it('takes at most 12', () => {
     const answer = withVisuals(Array.from({ length: 13 }, () => visual('x')));
     expect(faultsOf(answer)[0]).toBe('At most 12 key visuals.');
