@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from './loaded-board';
 import { TopBarMenu } from './TopBarMenu';
+import { versionModeText } from './studio-steps';
 import { countWords } from './update-report';
 import { VersionBar } from './VersionBar';
 
@@ -23,7 +24,7 @@ export interface VersionMenuProps {
   onShowUpdate?: () => void;
 }
 
-/** "Version 3 of 3": the picker, the version's data and *Restore*; for an update version also what came of its notes. */
+/** "Version 3 of 3", with the kind of an animated draft, which opens in the player: the picker, the version's data and *Restore*; for an update version also what came of its notes. */
 export function VersionMenu({ versions, currentVersionId, version, board, onView, onRestore, newLook, onShowUpdate }: VersionMenuProps) {
   const position = versions.findIndex((one) => one.id === version.id) + 1;
   const label = (
@@ -31,6 +32,7 @@ export function VersionMenu({ versions, currentVersionId, version, board, onView
       <span>
         Version {position} of {versions.length}
       </span>
+      {version.mode === 'animated' && <span> · {versionModeText(version)}</span>}
       {version.id !== currentVersionId && <span className="text-slate-500"> · not current</span>}
     </>
   );

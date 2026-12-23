@@ -7,6 +7,7 @@ import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { ReviewStep, type ReviewStepProps } from '../ReviewStep';
+import { draftView } from '../storyboard-view';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
 import { SCENES_ANSWER, SCENES_PROJECT, scenesVersion } from './parcel-versions';
 import { openFrame, openTab, openVersions, pickVersion } from './review-page';
@@ -225,16 +226,52 @@ describe('the player of step 4', () => {
 });
 
 describe('step 4 for an animated draft', () => {
-  it('opens the player at once, without band, panel, Compare or Update', async () => {
+  it('opens the player at once, without panel, Compare or Update', async () => {
     fakeApi({ [VERSION_URL('v2')]: () => jsonResponse({ version: v2, answer: ANSWER, project: PROJECT }) });
     show({ versionId: 'v2' });
     const draft = await screen.findByRole('region', { name: 'Animated draft' });
     expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
     expect(within(draft).getByText('Every picture and every move from one model call.')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('Version 2 of 2')).toBeTruthy());
-    expect(screen.queryByRole('navigation', { name: 'Frames' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Version 2 of 2.*Animated draft/ })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Details' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Compare' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Update storyboard/ })).toBeNull();
+  });
+
+  it('has the band of its key frames, view only: a click jumps there', async () => {
+    fakeApi({ [VERSION_URL('v2')]: () => jsonResponse({ version: v2, answer: ANSWER, project: PROJECT }) });
+    show({ versionId: 'v2' });
+    const user = userEvent.setup();
+    const band = await screen.findByRole('navigation', { name: 'Frames' });
+    const tiles = within(band).getAllByRole('button', { name: /^Frame / });
+    expect(tiles).toHaveLength(4);
+    expect(tiles[0]?.getAttribute('aria-current')).toBe('true');
+    await user.click(tiles[2] as HTMLElement);
+    expect(tiles[2]?.getAttribute('aria-current')).toBe('true');
+    expect(tiles[0]?.getAttribute('aria-current')).not.toBe('true');
+    expect(within(screen.getByRole('region', { name: 'Animated draft' })).getByRole('button', { name: 'Play' })).toBeTruthy();
+    expect(within(band).queryByRole('button', { name: 'All' })).toBeNull();
+    expect(within(band).queryByRole('button', { name: /^Menu of scene/ })).toBeNull();
+  });
+
+  it('leaves out interim pictures, and shows a picture that comes back once', () => {
+    const project = PROJECT as Project;
+    const { story } = project;
+    const [first = '', second = ''] = story.sceneIds;
+    const [opening, interim] = story.scenes[first]?.beats ?? [];
+    const later = story.scenes[second];
+    if (!opening || !interim || !later) throw new Error('The fixture has two scenes, the first with two beats');
+    const changed: Project = {
+      ...project,
+      story: {
+        ...story,
+        snapshots: story.snapshots.map((one) => (one.id === interim.snapshotId ? { ...one, kind: 'interim' } : one)),
+        transitions: [...story.transitions, { ...(story.transitions[0] as (typeof story.transitions)[number]), fromSnapshotId: later.beats.at(-1)?.snapshotId ?? '', toSnapshotId: opening.snapshotId }],
+        scenes: { ...story.scenes, [second]: { ...later, beats: [...later.beats, { ...opening, id: 'back' }] } },
+      },
+    };
+    const ids = draftView(changed).scenes.map((scene) => scene.frames.map(({ snapshotId }) => snapshotId));
+    expect(ids).toEqual([[opening.snapshotId], later.beats.map(({ snapshotId }) => snapshotId)]);
   });
 });

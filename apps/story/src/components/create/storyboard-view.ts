@@ -113,6 +113,18 @@ export function storyboardView(project: Project, sheet: KeyFramesSheet): Storybo
   return { scenes, keyVisuals, blocks };
 }
 
+/** The key frames of an animated draft, which stores no sheet: without its interim pictures, and a picture that comes back stands once, where it is first seen. */
+export function draftView(project: Project): StoryboardView {
+  const sheet = sheetOfVersion(project, null);
+  const seen = new Set(project.story.snapshots.filter((snapshot) => snapshot.kind === 'interim').map(({ id }) => id));
+  const rows = sheet.rows.filter(({ snapshotId }) => {
+    if (seen.has(snapshotId)) return false;
+    seen.add(snapshotId);
+    return true;
+  });
+  return storyboardView(project, { ...sheet, rows });
+}
+
 /** 'move + count'. */
 export function hintWords(hint: KeyFrameHint): string {
   return hint.moves.join(' + ');

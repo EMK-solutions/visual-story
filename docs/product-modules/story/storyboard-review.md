@@ -213,7 +213,7 @@ Product owner, 2026-12-23:
 - **Direct edits** on the selected part (text, alignment, place in the layout, look), with no model run. This is the next step after this page, and the selection is built so that it can carry them.
 - A check by code that only the selected part changed. Changing one part often moves its neighbours.
 - Groups of scenes, replies to notes, several reviewers.
-- Notes on an animated draft: it opens in the same player, view only.
+- Notes on an animated draft: it opens in the app's player with the band of its key frames, view only.
 - Phones and narrow windows beyond keeping the page usable.
 
 ## Code

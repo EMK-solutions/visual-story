@@ -27,16 +27,11 @@ type Ready = Extract<VersionView, { status: 'ready' }>;
 
 const ANIMATED_LINE = 'Notes and updates are for storyboards. Make a new animated draft in step 3.';
 
-/** A version without a board: an animated draft in its player, or one without pictures. */
+/** A version without a board: an animated draft in its player with its frames, or one without pictures. */
 function Version({ view, actions }: { view: Ready; actions?: ReviewActions }) {
   const { version, project } = view;
   if (project === null || version.mode !== 'animated') return <p className="text-sm text-slate-600">This version has no pictures.</p>;
-  return (
-    <div className="mx-auto max-w-5xl space-y-3">
-      <AnimatedDraftView project={project} versionId={version.id} />
-      {actions && <p className="text-sm text-slate-600">{ANIMATED_LINE}</p>}
-    </div>
-  );
+  return <AnimatedDraftView key={version.id} project={project} note={actions && ANIMATED_LINE} />;
 }
 
 /** The frame and the tab last shown in each version, so that *Compare* and back, or another version and back, loses neither. */
