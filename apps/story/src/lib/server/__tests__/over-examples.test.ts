@@ -85,6 +85,56 @@ describe('the examples of a speaker over the picture', () => {
     expect(await textOf('over-9x16')).toContain('for the left one write `". total"`');
   });
 
+  /** The areas of an example with its cell above or beside the speaker left empty, by the words of the text. */
+  const withoutCell = (example: Json, corner: Corner): Json => {
+    const name = corner.shape === '16:9' ? 'lead' : 'total';
+    const snapshots = recordsOf(example.snapshots).map((snapshot) => {
+      const { [name]: _left, ...contents } = snapshot.contents as Json;
+      const areas = snapshot.areas as Json;
+      return { ...snapshot, contents, areas: { ...areas, template: (areas.template as string[]).map((row) => row.replace(name, '.')) } };
+    });
+    return { ...example, elements: recordsOf(example.elements).filter(({ id }) => id !== 'days'), snapshots };
+  };
+
+  it.each(CORNERS)('have no faults with nothing in the cell above or beside the speaker, in $name', async (corner) => {
+    const example = await exampleFor(corner);
+    expect(storyOf(withoutCell(example, corner), corner).faults).toEqual([]);
+    expect(await textOf('over-16x9')).toContain('write `". main"` for `"lead main"` and leave out `lead`');
+    expect(await textOf('over-9x16')).toContain('write `". ."` for `"total ."` and leave out `total`');
+  });
+
+  it.each(CORNERS)('have no faults with a margin of 160, in $name', async (corner) => {
+    const example = await exampleFor(corner);
+    const snapshots = recordsOf(example.snapshots).map((snapshot) => ({ ...snapshot, areas: { ...(snapshot.areas as Json), margin: 160 } }));
+    expect(storyOf({ ...example, snapshots }, corner).faults.join('\n')).not.toContain('the speaker in the bottom');
+  });
+
+  it.each(CORNERS)('have room for a logo where the text puts it, in $name', async (corner) => {
+    const example = await exampleFor(corner);
+    const [title, ...others] = recordsOf(example.elements) as [Json, ...Json[]];
+    const logo: Json = { id: 'logo', content: { kind: 'icon', icon: 'lucide:truck', shape: 'rounded' } };
+    const isWide = corner.shape === '16:9';
+    const long = { ...title, content: { ...(title.content as Json), text: 'What winter orders tell us'.slice(0, 25) } };
+    const written = /A logo stands beside a title of at most 25 letters: `(.+?)`\. The example/.exec(await textOf('over-16x9'))?.[1] ?? '';
+    const contents: Json = isWide ? (JSON.parse(`{${written}}`) as Json) : { total: { ids: ['logo'] } };
+    const snapshots = recordsOf(example.snapshots).map((snapshot) => ({ ...snapshot, contents: { ...(snapshot.contents as Json), ...contents } }));
+    const elements = [isWide ? long : title, ...others.filter(({ id }) => isWide || id !== 'days'), logo];
+    expect(storyOf({ ...example, elements, snapshots }, corner).faults).toEqual([]);
+  });
+
+  it.each(CORNERS)('hold a figure of at most seven characters in $name, and no longer one', async (corner) => {
+    const example = await exampleFor(corner);
+    const faultsWith = (value: number, suffix: string, label = 'in all'): string[] => {
+      const elements = recordsOf(example.elements).map((element) => (element.id === 'days' ? { ...element, content: { kind: 'figure', value, suffix, label } } : element));
+      return storyOf({ ...example, elements }, corner).faults;
+    };
+    expect(await textOf('over')).toContain('a figure of at most seven characters like `4 weeks`');
+    for (const [value, suffix] of [[4, ' weeks'], [19, ' days'], [98, ' %']] as const) expect(faultsWith(value, suffix)).toEqual([]);
+    expect(faultsWith(1200, ' orders').join('\n')).toContain('"days"');
+    expect(faultsWith(1200, '', 'orders')).toEqual([]);
+    if (corner.shape === '9:16') expect(faultsWith(12, ' weeks').join('\n')).toContain('"days"');
+  });
+
   it('reach under a speaker in the other corner when they are not mirrored', async () => {
     const [left, right] = CORNERS as [Corner, Corner];
     expect(storyOf(await exampleFor(left), right).faults.join('\n')).toContain('the speaker in the bottom right corner covers "');
@@ -174,7 +224,7 @@ interface CardDesign {
 }
 
 const UPRIGHT: CardDesign = { width: 340, height: 570, icon: { x: 75, y: 60, size: 190 }, name: { x: 12, y: 310, width: 316, height: 190, lines: 2, align: 'center' } };
-const SLIM: CardDesign = { width: 280, height: 420, icon: { x: 60, y: 50, size: 160 }, name: { x: 12, y: 260, width: 256, height: 90, align: 'center' } };
+const SLIM: CardDesign = { width: 280, height: 540, icon: { x: 60, y: 90, size: 160 }, name: { x: 12, y: 350, width: 256, height: 90, align: 'center' } };
 const FLAT: CardDesign = { width: 700, height: 230, icon: { x: 40, y: 45, size: 140 }, name: { x: 212, y: 30, width: 460, height: 170, lines: 2, align: 'left' } };
 const SQUARE: CardDesign = { width: 320, height: 360, icon: { x: 80, y: 40, size: 160 }, name: { x: 16, y: 230, width: 288, height: 90, align: 'center' } };
 const LONG_NAMES = ['Credit check', 'Pick and pack', 'Customer pays', 'Right team'];
@@ -197,7 +247,7 @@ const templateOf = ({ width, height, icon, name }: CardDesign): Json => ({
 
 /** The grids of the guide for the corner each is written for, with a figure in the cell above or beside the speaker. */
 const GRIDS: Readonly<Record<Corner['file'], Json>> = {
-  'over-16x9': { template: ['header header', 'lead main', '. main'], columns: ['30%', '1fr'], rows: ['auto', '28%', '1fr'] },
+  'over-16x9': { template: ['header header', 'lead main', '. main'], columns: ['30%', '1fr'], rows: ['auto', '27%', '1fr'] },
   'over-9x16': { template: ['header header', 'main main', 'lead .'], columns: ['1fr', '1fr'], rows: ['auto', '1fr', '38%'] },
 };
 
@@ -260,7 +310,7 @@ describe('what the texts promise', () => {
       const areas = storyOf(cards(promise, corner), corner).project?.story.snapshots[0]?.areas ?? [];
       return ['main', 'lead'].map((name) => areas.find((area) => area.name === name)?.box).map((box) => [Math.round(box?.width ?? 0), Math.round(box?.height ?? 0)]);
     });
-    const [wide, tall] = [[[1204, 770], [516, 235]], [[920, 932], [440, 638]]];
+    const [wide, tall] = [[[1204, 770], [516, 227]], [[920, 932], [440, 638]]];
     expect(sizes).toEqual([wide, wide, tall, tall]);
   });
 });

@@ -6,7 +6,7 @@ import { areaFaults } from '../areas/checks';
 import { isSpeakerOnly } from '../staging/types';
 import { viewFrame } from '../staging/viewport';
 import { designFaults, type CompactPanels, type PanelRooms } from './design-faults';
-import { keepClearFaults } from './keep-clear';
+import { keepClearFaults, type PanelUnits } from './keep-clear';
 import { stillFaults } from './still-faults';
 
 /** One numbered segment of the words, as the model sees it. */
@@ -113,6 +113,7 @@ export function capFaults(found: readonly string[]): string[] {
  * `compact`: the panels each picture draws in the compact look (F7), for the design checks. `measurer`: what the design
  * and still checks measure texts with, in the project's font (the estimate by default). `scope`: `stills` leaves out the
  * motion and silence faults (`story` by default: every check). `panels`: the panels of the answer, which the shape check skips (TM P8.3) and whose cut words get the advice of panels (TM P8.10). `room`: the panels of each picture that could still grow in their cell (TM P8.fix, B2).
+ * `units`: the units each panel's parts are written in, for the advice under a speaker (RS P5).
  */
 export function allFreeFaults(
   project: Project,
@@ -123,8 +124,9 @@ export function allFreeFaults(
   scope: FaultScope = 'story',
   panels: ReadonlySet<string> = new Set(),
   room: PanelRooms = new Map(),
+  units: PanelUnits['units'] = new Map(),
 ): string[] {
-  const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...keepClearFaults(project, measurer), ...designFaults(project, compact, measurer, panels, room), ...stillFaults(project, measurer, panels, room), ...areaFaults(project)];
+  const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...keepClearFaults(project, measurer, { units, compact }), ...designFaults(project, compact, measurer, panels, room), ...stillFaults(project, measurer, panels, room), ...areaFaults(project)];
   const moves = scope === 'story' ? [...motionFaults(project, choreographed), ...silenceFaults(project)] : [];
   return [...stills, ...moves];
 }

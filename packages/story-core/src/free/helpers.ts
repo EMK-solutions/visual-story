@@ -51,6 +51,8 @@ export interface ExpandedScene {
   compact?: Record<string, string[]>;
   /** The ids of the scene's panels (TM P8.3): the shape check skips them, their children keep their size (D4). */
   panels?: string[];
+  /** The units each panel's children are written in (RS P5): the check of the place under a speaker gives its edges in them. */
+  units?: Record<string, { width: number; height: number }>;
   /** The panels of each picture (by snapshot id) that could still grow on each axis in their cell (TM P8.fix, B2): the faults offer `hug` only for them. */
   room?: Record<string, StoredRoom>;
 }
@@ -421,5 +423,5 @@ export function expandFreeScene(scene: Json, options: { measuring?: Measuring; r
   const index: PictureIndex = { pictureOf: new Map([...done.values()].flatMap((one) => one.pictures.map((picture) => [String(picture.id), one.picture] as const))), beforeOf };
   const anchored = viewAnchors({ elements: all, snapshots: snapshots as unknown as Snapshot[], transitions: transitions as unknown as Transition[], viewOf: (snapshot) => viewIn(views, snapshot as unknown as Json), anchoredIn: anchoredIn(index), keptAcross: keptAcross(index) });
   const compact = Object.fromEntries([...done.values()].flatMap((one) => (one.picture && one.picture.compact.size > 0 ? one.pictures.map((picture) => [String(picture.id), [...(one.picture?.compact ?? [])]]) : [])));
-  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}), panels: [...expanded.sizes.keys()], room };
+  return { scene: { ...scene, elements: anchored, snapshots, beats, transitions }, faults, choreographed, ...(Object.keys(compact).length > 0 ? { compact } : {}), panels: [...expanded.sizes.keys()], units: Object.fromEntries(expanded.sizes), room };
 }

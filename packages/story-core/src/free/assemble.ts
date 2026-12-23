@@ -97,7 +97,7 @@ export interface FreeSceneAssembly {
 export function assembleFreeScene(written: Json, segments: readonly FreeSegment[], id: string, options: FreeSceneOptions = {}): FreeSceneAssembly {
   // Templates written for the whole answer are known in every scene; a scene's own win.
   const templates = { ...(options.templates ?? {}), ...(isRecord(written.templates) ? written.templates : {}) };
-  const { scene, faults, choreographed = [], compact = {}, panels = [], room = {} } = expandFreeScene({ ...written, templates }, { frame: options.frame });
+  const { scene, faults, choreographed = [], compact = {}, panels = [], units = {}, room = {} } = expandFreeScene({ ...written, templates }, { frame: options.frame });
   if (faults.length > 0) return { project: null, faults };
   const piece = {
     elements: scene.elements,
@@ -109,5 +109,5 @@ export function assembleFreeScene(written: Json, segments: readonly FreeSegment[
   };
   const assembled = assembleFreeProject(piece, segments, id, { frame: options.frame });
   if (!assembled.ok) return { project: null, faults: assembled.faults };
-  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed), compactPanels(compact), undefined, undefined, new Set(panels), panelRooms(room)) };
+  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed), compactPanels(compact), undefined, undefined, new Set(panels), panelRooms(room), new Map(Object.entries(units))) };
 }

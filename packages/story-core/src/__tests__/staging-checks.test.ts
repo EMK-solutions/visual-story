@@ -183,6 +183,12 @@ describe('the space of a picture with a speaker over it', () => {
     expect(faults({ a: box(640, 600, 390, 390), b: box(1400, 600, 390, 390), c: box(640, 80, 390, 390) })).toEqual([]);
   });
 
+  it.each([[VERTICAL_FRAME, 160, 540, '36% of the frame above the speaker is empty'], [DEMO_FRAME, 300, 520, 'the bottom 52% of the frame is empty beside the speaker']] as const)('has an empty bottom under a title and three icons (%o)', (frame, size, bottom, words) => {
+    const step = frame === DEMO_FRAME ? 580 : 300;
+    const icons = Object.fromEntries(['a', 'b', 'c'].map((id, index) => [id, box(80 + index * step, bottom - size, size, size)]));
+    expect(faults({ title: box(80, 80, 900, 110), ...icons }, OVER, frame).join()).toContain(words);
+  });
+
   it('has no empty top because of the place under the speaker', () => {
     expect(faults({ a: box(660, 300, 600, 480) })).toEqual([]);
   });

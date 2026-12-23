@@ -250,12 +250,12 @@ function sizeLines(name: string, small: SmallItems, viewport: ViewBox): string[]
 const areaWithin = (box: Seen['box'], keepClear: readonly ViewBox[]): number =>
   keepClear.reduce((sum, kept) => sum + Math.max(0, Math.min(box.x + box.width, kept.x + kept.width) - Math.max(box.x, kept.x)) * Math.max(0, Math.min(box.y + box.height, kept.y + kept.height) - Math.max(box.y, kept.y)), 0);
 
-/** Under this share of the picture's width beside the speaker, nothing needs to stand there: the bottom is not empty. */
+/** Under this share of the picture's width beside the speaker, nothing needs to stand there: the picture ends above them. */
 const ROOM_BESIDE = 0.6;
 
-/** Whether the bottom of a picture is used although the content ends above it: there is too little room beside the speaker, or the content reaches down beside them. */
-const isBottomUsed = (bottom: number, width: number, keepClear: readonly ViewBox[]): boolean =>
-  keepClear.some((kept) => bottom > kept.y || Math.max(kept.x, width - kept.x - kept.width) < width * ROOM_BESIDE);
+/** How far down a picture has to be filled: to its end, or to the top of a speaker who leaves too little room beside them. */
+const floorOf = ({ width, height }: ViewBox, keepClear: readonly ViewBox[]): number =>
+  Math.min(height, ...keepClear.filter((kept) => Math.max(kept.x, width - kept.x - kept.width) < width * ROOM_BESIDE).map((kept) => kept.y));
 
 /** `place`: what the picture fills, in words: the frame, or the place the animation has in it. `keepClear`: the places under a speaker over it, where nothing can stand (RS P5). `isDown`: its diagram goes down. */
 function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: string, keepClear: readonly ViewBox[], isDown: boolean): string[] {
@@ -272,9 +272,13 @@ function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: strin
   // The place under a speaker counts on neither side: it is no content, and no room for any.
   const coverage = (bounds.width * bounds.height - areaWithin(bounds, keepClear)) / (width * height - areaWithin({ x: 0, y: 0, width, height }, keepClear));
   if (coverage < DESIGN_LIMITS.coverage) faults.push(`${name}: what is seen covers only ${Math.round(coverage * 100)}% of ${place}. Unless the emptiness is the point, make the leading thing larger or bring the camera closer.`);
+  const floor = floorOf(viewport, keepClear);
   const below = (height - bottom) / height;
+  const unfilled = (floor - bottom) / height;
+  const band = `${Math.round(unfilled * 100)}% of ${place}`;
+  const empty = floor < height ? `${band} above the speaker is empty` : `the bottom ${band} is empty${keepClear.length > 0 ? ' beside the speaker' : ''}`;
   const above = top / height;
-  if (below > DESIGN_LIMITS.emptyBand && below > above * 2 && !isBottomUsed(bottom, width, keepClear)) faults.push(`${name}: the bottom ${Math.round(below * 100)}% of ${place} is empty${keepClear.length > 0 ? ' beside the speaker' : ''}. Move things down or make them larger.${tall}`);
+  if (unfilled > DESIGN_LIMITS.emptyBand && unfilled > above * 2) faults.push(`${name}: ${empty}. Move things down or make them larger.${tall}`);
   if (above > DESIGN_LIMITS.emptyBand && above > below * 2) faults.push(`${name}: the top ${Math.round(above * 100)}% of ${place} is empty.${tall}`);
   return faults;
 }

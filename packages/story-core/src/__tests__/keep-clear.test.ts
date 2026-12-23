@@ -96,10 +96,10 @@ describe('the texts of the faults', () => {
     expect(keepClearFaults(story(elements, [{ staging: RIGHT, camera, states: { a: box(1700, 500, 100, 100) } }]))[0]).toContain('Write their boxes left of x 1655 or above y 435 (world units)');
   });
 
-  it('send a corner pin without a "to" to a top corner', () => {
+  it('send a corner pin to the header row', () => {
     const { faults } = sceneOf([TITLE, star('a'), star('logo')], { areas: { template: ['header header', 'main .'], columns: ['1fr', '30%'] }, contents: { header: { ids: ['title'] }, main: { ids: ['a'] } }, pin: { ids: ['logo'] } }, RIGHT, DEMO_FRAME);
     expect(faults.filter((fault) => fault.includes('covers "'))).toEqual([
-      'Picture "P1": the speaker in the bottom right corner covers "logo" (73% of it). The place x 1334 to 1872 and y 494 to 1032 of what is seen stays free. "logo": pin to a top corner, or write a box left of x 1310 or above y 470.',
+      'Picture "P1": the speaker in the bottom right corner covers "logo" (73% of it). The place x 1334 to 1872 and y 494 to 1032 of what is seen stays free. "logo": no pin to a corner and no box by hand, but a place in an area that ends beside or above the speaker, such as the header row: "header": { "arrange": "row", "ids": ["title", "logo"] }.',
     ]);
   });
 
@@ -107,7 +107,7 @@ describe('the texts of the faults', () => {
     const areas = [{ name: 'main', role: 'main' as const, level: 1 as const, box: box(0, 230, 100, 100), ids: ['c'] }];
     const states = { c: box(0, 600, 500, 300), b: box(100, 910, 100, 100) };
     const [line] = keepClearFaults(story([panel('c'), icon('b')], [{ staging: LEFT, areas, states }]));
-    expect(line).toContain(`${GRIDS.wideLeft}. "b": pin to a top corner, or write a box right of x 610 or above y 470.`);
+    expect(line).toContain(`${GRIDS.wideLeft}. "b": no pin to a corner and no box by hand, but a place in an area that ends beside or above the speaker.`);
   });
 
   it('name at most five elements, and a share under 1% as 1%', () => {
@@ -119,13 +119,14 @@ describe('the texts of the faults', () => {
 
   const word = (words: string, x: number, y: number): DrawingNode => ({ tag: 'text', attrs: { x, y, fontSize: 40 }, text: words });
   const square = (x: number, y: number, size: number, attrs = {}): DrawingNode => ({ tag: 'rect', attrs: { x, y, width: size, height: size, ...attrs } });
-  const END = 'Draw only its ground there (floor, wall, sky): in the drawing\'s units the place is x 24 to 293 and y 247 to 516.';
+  const FLOOR = square(0, 0, 960);
+  const END = 'in its units the place is x 24 to 293 and y 247 to 516. Aim the camera so that they stand beside or above the speaker, or draw only its ground there (floor, wall, sky).';
   it.each<[string, DrawingNode[], string]>([
     ['one shape', [square(60, 300, 60)], '1 shape'],
     ['words and shapes', [word('Desk', 60, 300), square(60, 340, 40), square(160, 340, 40), word('Door', 60, 460)], 'the words "Desk", "Door" and 2 shapes'],
     ['more than three words', ['A', 'B', 'C', 'D', 'E'].map((each, index) => word(each, 60, 300 + index * 40)), 'the words "A", "B", "C" and 2 more'],
   ])('name what a drawing hides, in its own units: %s', (_name, parts, what) => {
-    expect(faultsOf([drawing('room', 960, 540, parts)], { room: box(0, 0, 1920, 1080) })).toEqual([`Picture "P1": the speaker in the bottom left corner covers ${what} of the drawing "room". ${END}`]);
+    expect(faultsOf([drawing('room', 960, 540, [FLOOR, ...parts])], { room: box(0, 0, 1920, 1080) })).toEqual([`Picture "P1": the speaker in the bottom left corner covers ${what} of the drawing "room": ${END}`]);
   });
 
   it('stand right after the overlaps of the pictures', () => {
@@ -135,6 +136,64 @@ describe('the texts of the faults', () => {
     expect(at('overlap by')).toBeGreaterThanOrEqual(0);
     expect(at('the speaker in the bottom left')).toBe(at('overlap by') + 1);
     expect(at('icons too small')).toBeGreaterThan(at('the speaker in the bottom left'));
+  });
+});
+
+describe('the advice, followed', () => {
+  const card = { content: { kind: 'panel', type: 'card', width: 340, height: 420, paper: 'dark', children: [{ id: 'icon', content: { kind: 'icon', icon: 'lucide:star', shape: 'rounded' }, box: { x: 70, y: 60, width: 200, height: 200 } }] } };
+  const elements = [TITLE, star('logo'), { id: 'a', use: 'card' }, { id: 'b', use: 'card' }];
+  it.each([
+    ['16:9, left', DEMO_FRAME, LEFT, undefined],
+    ['16:9, right', DEMO_FRAME, RIGHT, undefined],
+    ['16:9, left, margin 160', DEMO_FRAME, LEFT, 160],
+  ] as const)('puts a pinned logo into the header row: %s', (_name, frame, staging, margin) => {
+    const areas = { ...(JSON.parse(`{${cornerGrid(staging.corner, frame)}}`) as Record<string, unknown>), ...(margin === undefined ? {} : { margin }) };
+    const contents = { header: { ids: ['title'] }, main: { ids: ['a', 'b'] } };
+    const { faults } = sceneOf(elements, { areas, contents, pin: { ids: ['logo'], to: staging.corner } }, staging, frame, { card });
+    const row = /such as the header row: ("header": \{.+?\})\./.exec(faults.join('\n'))?.[1];
+    expect(row).toBeDefined();
+    expect(sceneOf(elements, { areas, contents: { ...contents, ...(JSON.parse(`{${row}}`) as Record<string, unknown>) } }, staging, frame, { card }).faults).toEqual([]);
+  });
+
+  it.each([['left', LEFT, undefined], ['right', RIGHT, undefined], ['left, margin 160', LEFT, 160]] as const)('puts a pinned logo into the cell beside the speaker in 9:16: %s', (_name, staging, margin) => {
+    const written = { ...(JSON.parse(`{${cornerGrid(staging.corner, VERTICAL_FRAME)}}`) as Record<string, unknown>), ...(margin === undefined ? {} : { margin }) };
+    const contents = { header: { ids: ['title'] }, main: { ids: ['a', 'b'] } };
+    const { faults } = sceneOf(elements, { areas: written, contents, pin: { ids: ['logo'], to: staging.corner } }, staging, VERTICAL_FRAME, { card });
+    const [, grid, entry] = /such as a cell beside the speaker: (.+), with ("extra": \{.+?\})\./.exec(faults.join('\n')) ?? [];
+    const areas = { ...written, ...(JSON.parse(`{${grid}}`) as Record<string, unknown>) };
+    expect(sceneOf(elements, { areas, contents: { ...contents, ...(JSON.parse(`{${entry}}`) as Record<string, unknown>) } }, staging, VERTICAL_FRAME, { card }).faults).toEqual([]);
+  });
+
+  /** A free panel over most of the picture with a mark in the corner, and the line that names the mark. */
+  const board = (mark: Record<string, number>, staging: Staging, size: { width: number; height: number }, paper = { width: 1760, height: 990 }) => {
+    const panelOf = { id: 'board', content: { kind: 'panel', type: 'generic', ...size, paper: 'dark', children: [{ id: 'mark', content: { kind: 'icon', icon: 'lucide:star', shape: 'circle' }, box: mark }] } };
+    const { faults } = sceneOf([panelOf], { states: { board: { x: 80, y: 45, opacity: 1, ...paper } } }, staging, DEMO_FRAME);
+    return faults.find((fault) => fault.includes('the speaker in the bottom'));
+  };
+  const HALF = { width: 880, height: 495 };
+  it.each<[string, Staging, { width: number; height: number }, { width: number; height: number }]>([
+    ['a panel in its own shape', LEFT, HALF, { width: 1760, height: 990 }],
+    ['the other corner', RIGHT, HALF, { width: 1760, height: 990 }],
+    ['a panel longer than its units', LEFT, { width: 600, height: 495 }, { width: 1760, height: 990 }],
+    ['one longer in the other corner', RIGHT, { width: 600, height: 495 }, { width: 1760, height: 990 }],
+    ['a panel higher than its units', LEFT, { width: 880, height: 400 }, { width: 1760, height: 990 }],
+  ])('moves a part inside its panel, in the units of the panel: %s', (_name, staging, size, paper) => {
+    const isLeft = staging === LEFT;
+    const [width, height] = [60, 60];
+    const mark = { x: isLeft ? 40 : size.width - 100, y: size.height - 100, width, height };
+    const line = board(mark, staging, size, paper);
+    const [, side, x, y] = /"mark" lies on "board": move it inside "board" to a box (right|left) of x (\d+) or above y (\d+) \(in the units of "board"\), or move "board"\./.exec(line ?? '') ?? [];
+    expect(side).toBe(isLeft ? 'right' : 'left');
+    expect(board({ ...mark, x: isLeft ? Number(x) : Number(x) - width }, staging, size, paper)).toBeUndefined();
+    expect(board({ ...mark, y: Number(y) - height }, staging, size, paper)).toBeUndefined();
+  });
+
+  it('names no numbers without the units of the panel, and only the panel when it has no room', () => {
+    const elementsOf = [panel('c'), text('name', 'left', { parentId: 'c' })];
+    const project = story(elementsOf, [{ staging: LEFT, states: { c: box(80, 80, 1760, 920), name: box(0.05, 0.8, 0.3, 0.1) } }]);
+    expect(keepClearFaults(project)[0]).toMatch(/"name" lies on "c": move it inside "c" until it is seen beside or above the speaker, or move "c"\.$/);
+    const units = new Map([['c', { width: 880, height: 460 }]]);
+    expect(keepClearFaults(project, undefined, { units, compact: new Map([['p1', new Set(['c'])]]) })[0]).toMatch(/"name" lies on "c", which has no room for it beside or above the speaker: move "c"\.$/);
   });
 });
 
@@ -150,8 +209,8 @@ describe('the grids', () => {
     ['named, 16:9 right', DEMO_FRAME, RIGHT, named('bottom-right', DEMO_FRAME)],
     ['named, 9:16 left', VERTICAL_FRAME, LEFT, named('bottom-left', VERTICAL_FRAME)],
     ['named, 9:16 right', VERTICAL_FRAME, RIGHT, named('bottom-right', VERTICAL_FRAME)],
-    ['a cell above, left', DEMO_FRAME, LEFT, { template: wide, columns: ['30%', '1fr'], rows: ['auto', '28%', '1fr'] }],
-    ['a cell above, right', DEMO_FRAME, RIGHT, { template: mirrored(wide), columns: ['1fr', '30%'], rows: ['auto', '28%', '1fr'] }],
+    ['a cell above, left', DEMO_FRAME, LEFT, { template: wide, columns: ['30%', '1fr'], rows: ['auto', '27%', '1fr'] }],
+    ['a cell above, right', DEMO_FRAME, RIGHT, { template: mirrored(wide), columns: ['1fr', '30%'], rows: ['auto', '27%', '1fr'] }],
     ['a cell beside, right', VERTICAL_FRAME, RIGHT, { template: tall, columns: ['1fr', '1fr'], rows: ['auto', '1fr', '38%'] }],
     ['a cell beside, left', VERTICAL_FRAME, LEFT, { template: mirrored(tall), columns: ['1fr', '1fr'], rows: ['auto', '1fr', '38%'] }],
   ];
@@ -176,9 +235,9 @@ describe('the grids', () => {
   it('keep the distances of the plan to the speaker', () => {
     // The speaker: x 48 to 586 from y 494, and in the other corner from x 1334.
     expect(cellOf(gridAt(4), LEFT, DEMO_FRAME, 'main')).toEqual({ left: 636, top: 230, right: 1840, bottom: 1000 });
-    expect(cellOf(gridAt(4), LEFT, DEMO_FRAME, 'lead')).toEqual({ left: 80, top: 230, right: 596, bottom: 465 });
+    expect(cellOf(gridAt(4), LEFT, DEMO_FRAME, 'lead')).toEqual({ left: 80, top: 230, right: 596, bottom: 457 });
     expect(cellOf(gridAt(5), RIGHT, DEMO_FRAME, 'main')).toEqual({ left: 80, top: 230, right: 1284, bottom: 1000 });
-    expect(cellOf(gridAt(5), RIGHT, DEMO_FRAME, 'lead').bottom).toBe(465);
+    expect(cellOf(gridAt(5), RIGHT, DEMO_FRAME, 'lead').bottom).toBe(457);
     // The speaker: x 546 to 1032 from y 1224, and in the other corner to x 534.
     expect(cellOf(gridAt(6), RIGHT, VERTICAL_FRAME, 'main')).toEqual({ left: 80, top: 230, right: 1000, bottom: 1162 });
     expect(cellOf(gridAt(6), RIGHT, VERTICAL_FRAME, 'total')).toEqual({ left: 80, top: 1202, right: 520, bottom: 1840 });
@@ -222,6 +281,18 @@ describe('what counts as covered', () => {
     expect(faultsOf([of('t', { kind: 'text', text: 'Source', style: 'body', align: 'right' })], across)).toHaveLength(1);
   });
 
+  it('takes the letters of a line in height too, not the free strips of its box', () => {
+    // The place starts at y 494; the letters of a box 100 high fill its middle 60.
+    expect(faultsOf([text('t')], { t: box(80, 410, 900, 100) })).toEqual([]);
+    expect(faultsOf([text('t')], { t: box(80, 440, 900, 100) })).toHaveLength(1);
+  });
+
+  it('leaves out what a zoom left more than half outside the view', () => {
+    // The place starts 48 from the edge: 48 of 100 outside and 4 of it inside, then 60 outside.
+    expect(faultsOf([icon('a')], { a: box(-48, 600, 100, 100) })).toHaveLength(1);
+    expect(faultsOf([icon('a')], { a: box(-104, 600, 200, 200) })).toEqual([]);
+  });
+
   it('finds a footer that runs under the speaker', () => {
     const areas = { template: ['header', 'main', 'footer'], rows: ['auto', '1fr', 'auto'] };
     const source = { id: 'source', content: { kind: 'text', text: 'Source: sales', style: 'title', align: 'left' } };
@@ -243,6 +314,25 @@ describe('what counts as covered', () => {
     expect(faultsOf(elements, { c: large, name: box(0.05, 0.8, 0.3, 0.1) })[0]).toContain('covers "name" (100% of it).');
   });
 
+  it('does not take a panel for a ground because its area made it large', () => {
+    const card = { id: 'card', content: { kind: 'panel', type: 'generic', width: 1760, height: 770, paper: 'dark', children: [star('mark')].map((child) => ({ ...child, box: { x: 1000, y: 100, width: 300, height: 300 } })) } };
+    const at = (areas: Record<string, unknown>): string => sceneOf([TITLE, card], { areas, contents: { header: { ids: ['title'] }, main: { ids: ['card'] } } }, LEFT, DEMO_FRAME).faults.join('\n');
+    expect(at({ template: 'header-main' })).toMatch(/covers "card" \(\d+% of it\)\. .+ Give that corner an empty cell/);
+    expect(at({ template: ['header header', '. main'], columns: ['30%', '1fr'] })).not.toContain('the speaker in the bottom');
+  });
+
+  it('checks the words of a shape and a lane that are grounds', () => {
+    const band = (label?: string): Element => of('band', { kind: 'shape', shape: 'rect', ...(label ? { label } : {}) });
+    expect(faultsOf([band('Now')], { band: box(0, 600, 640, 480) })).toHaveLength(1);
+    expect(faultsOf([band('Now')], { band: box(0, 0, 640, 1080) })[0]).toContain('covers the label of "band" (');
+    expect(faultsOf([band()], { band: box(0, 0, 640, 1080) })).toEqual([]);
+    // In the middle of the picture.
+    expect(faultsOf([band('Now')], { band: box(0, 700, 1920, 380) })).toEqual([]);
+    const lane = of('lane', { kind: 'lane', title: 'Warehouse' });
+    expect(faultsOf([lane], { lane: box(0, 600, 1920, 400) })[0]).toContain('covers the label of "lane" (');
+    expect(faultsOf([lane], { lane: box(0, 100, 1920, 900) })).toEqual([]);
+  });
+
   it('lets a shape from edge to edge pass, and not a small one', () => {
     const shape = of('band', { kind: 'shape', shape: 'rect' });
     expect(faultsOf([shape], { band: box(0, 700, 1920, 380) })).toEqual([]);
@@ -262,13 +352,13 @@ describe('what counts as covered', () => {
     const slot = (index: number): Element => of(`shelf--slot-${index}`, { kind: 'shape', shape: 'rect' });
     const areas = [{ name: 'main', role: 'main' as const, level: 1 as const, box: box(0, 230, 700, 770), ids: [] }];
     const [line] = keepClearFaults(story([slot(1), slot(2)], [{ staging: LEFT, areas, states: { 'shelf--slot-1': box(100, 600, 100, 100), 'shelf--slot-2': box(540, 600, 100, 100) } }]));
-    expect(line).toContain('covers "shelf" (100% of it). The place');
+    expect(line).toContain('covers the empty slots of the area "shelf" (100% of one). The place');
     expect(line).toContain('Give that corner an empty cell');
   });
 });
 
 describe('a drawing that fills the picture', () => {
-  const faultsWith = (...parts: DrawingNode[]): string[] => faultsOf([drawing('room', 1920, 1080, parts)], { room: box(0, 0, 1920, 1080) });
+  const faultsWith = (...parts: DrawingNode[]): string[] => faultsOf([drawing('room', 1920, 1080, [rect(0, 0, 1920, 1080), ...parts])], { room: box(0, 0, 1920, 1080) });
   const rect = (x: number, y: number, width: number, height: number, attrs: DrawingNode['attrs'] = {}): DrawingNode => ({ tag: 'rect', attrs: { x, y, width, height, ...attrs } });
 
   it('may have its ground under the speaker', () => {
@@ -292,7 +382,53 @@ describe('a drawing that fills the picture', () => {
     expect(faultsWith(rect(100, 600, 200, 200, { fill: 'none' }))).toEqual([]);
   });
 
-  it('is a ground above 40% of the picture, and content below', () => {
+  it('has no ground there without a filled part over most of the place: then all it paints there counts', () => {
+    const whole = (...parts: DrawingNode[]): string[] => faultsOf([drawing('room', 1920, 1080, parts)], { room: box(0, 0, 1920, 1080) });
+    const covered = /covers "room" \(14% of it\)\. .+ Aim the camera so that they stand beside or above the speaker, or write their boxes/;
+    const line: DrawingNode = { tag: 'polyline', attrs: { points: '100,900 600,700 1800,300', stroke: '#38bdf8', strokeWidth: 8, fill: 'none' } };
+    expect(whole(line)[0]).toMatch(covered);
+    // 25 and 20 px in from the right edge of the place, x 586 (a part's box is 2 px larger on every side).
+    expect(whole(rect(563, 600, 400, 200))[0]).toMatch(covered);
+    expect(whole(rect(568, 600, 400, 200))).toEqual([]);
+    expect(whole({ tag: 'text', attrs: { x: 100, y: 700, fontSize: 20 }, text: 'May' })[0]).toMatch(covered);
+    // Nothing painted there: things beside, a thin axis, a faint shape, the outline of a frame around the place.
+    expect(whole(rect(700, 600, 400, 200), rect(20, 1000, 1800, 4), rect(100, 600, 200, 200, { opacity: 0.2 }), rect(10, 10, 1900, 1060, { fill: 'none', stroke: '#ffffff', strokeWidth: 4 }))).toEqual([]);
+    // A filled part over 45% of the place is no ground, one over 55% is.
+    expect(whole(rect(0, 0, 290, 1080))[0]).toMatch(covered);
+    expect(whole(rect(0, 0, 344, 1080))).toEqual([]);
+  });
+
+  it('is content in an area that reaches under the speaker, however large', () => {
+    const chart = { id: 'chart', content: { kind: 'drawing', width: 1760, height: 770, parts: [{ tag: 'polyline', attrs: { points: '60,700 500,520 1000,420 1700,80', stroke: '#38bdf8', strokeWidth: 8, fill: 'none' } }] } };
+    const { faults } = sceneOf([TITLE, chart], { areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['chart'] } } }, LEFT, DEMO_FRAME);
+    expect(faults).toContainEqual(expect.stringMatching(/covers "chart" \(\d+% of it\)\. .+ Give that corner an empty cell/));
+    const followed = sceneOf([TITLE, chart], { areas: { template: ['header header', '. main'], columns: ['30%', '1fr'] }, contents: { header: { ids: ['title'] }, main: { ids: ['chart'] } } }, LEFT, DEMO_FRAME);
+    expect(followed.faults.join('\n')).not.toContain('the speaker in the bottom');
+  });
+
+  it('keeps its subject when a camera looks around in it', () => {
+    const house = (x: number): DrawingNode => rect(x, 640, 300, 300);
+    const land = drawing('land', 4000, 1080, [rect(0, 0, 4000, 1080), house(1200), house(2100)]);
+    const picture = (x: number): Partial<Snapshot> => ({ staging: LEFT, camera: { x, y: 0, width: 1920, height: 1080 }, states: { land: box(0, 0, 4000, 1080) } });
+    const [line, ...more] = keepClearFaults(story([land], [picture(0), picture(1000)]));
+    expect(more).toEqual([]);
+    expect(line).toBe('Picture "P2": the speaker in the bottom left corner covers 1 shape of the drawing "land": in its units the place is x 1048 to 1586 and y 494 to 1032. Aim the camera so that they stand beside or above the speaker. Keep them in the drawing: other pictures show it from elsewhere.');
+    // Followed: the camera is aimed so that the house at x 1200 stands beside the speaker.
+    expect(keepClearFaults(story([land], [picture(0), picture(580)]))).toEqual([]);
+  });
+
+  it('has one line for the pictures that hide the same', () => {
+    const room = drawing('room', 1920, 1080, [rect(0, 0, 1920, 1080), rect(100, 600, 200, 200)]);
+    const same = { staging: LEFT, states: { room: box(0, 0, 1920, 1080), a: box(900, 200, 200, 200) } };
+    const project = story([room, icon('a')], [same, { ...same, states: { ...same.states, a: box(100, 550, 200, 200) } }, same, same, same]);
+    const lines = keepClearFaults(project);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/^Pictures "P1", "P2", "P3" and 2 more: the speaker in the bottom left corner covers 1 shape of the drawing "room"/);
+    expect(lines[0]).toContain('or draw only its ground there');
+    expect(lines[1]).toMatch(/^Picture "P2": .+ covers "a"/);
+  });
+
+  it('is judged by its parts above 40% of the picture, and by its box below', () => {
     const covers = (share: number): string[] => {
       const [width, height] = [1920 * Math.sqrt(share), 1080 * Math.sqrt(share)];
       return faultsOf([drawing('room', 1920, 1080, [rect(0, 0, 1920, 1080)])], { room: box(100, 1060 - height, width, height) });
@@ -307,7 +443,7 @@ describe('a drawing that fills the picture', () => {
     expect(faultsOf([square], { room: box(0, 600, 1920, 400) })).toEqual([]);
     expect(faultsOf([square], { room: box(0, 600, 700, 400) })[0]).toContain('covers "room" (');
     // Its units follow the drawn box: 10.8 px each, from x 420.
-    expect(faultsOf([drawing('room', 100, 100, [{ tag: 'text', attrs: { x: 2, y: 80, fontSize: 5 }, text: 'Door' }])], { room: box(0, 0, 1920, 1080) })[0]).toContain('the place is x -34 to 15 and y 46 to 96.');
+    expect(faultsOf([drawing('room', 100, 100, [rect(-60, 0, 200, 100), { tag: 'text', attrs: { x: 2, y: 80, fontSize: 5 }, text: 'Door' }])], { room: box(0, 0, 1920, 1080) })[0]).toContain('in its units the place is x -34 to 15 and y 46 to 96.');
   });
 });
 
