@@ -426,7 +426,7 @@ Before any change to the stage.
 - Acceptance: `grep -rn "aspect-video" src/components` finds only `FrameCard`, the lab and pages without a story. By hand: the player's rail, the key-frames page and its lightbox with `speaker-vertical`.
 - Parallel: yes
 
-### [ ] P2.11 Stills for the judge
+### [x] P2.11 Stills for the judge
 - Files: `src/components/lab/gallery/JudgeStill.tsx`: the wrapper has the project's design size (1920×1080 until it is loaded), the stage `!w-full`. `scripts/run-http.ts` or a new `scripts/still-size.ts`: `stillSize(project): { width: number; height: number }`. `scripts/judge-run.ts`, `scripts/round-judge.ts`: `page.setViewport` before the first still of a version, and the clip, from `stillSize`.
 - Tests: `judge-still.test.ts`: both sizes. `still-size.test.ts`.
 - Docs: none.

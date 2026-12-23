@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Project } from '@visual-flow/story-core';
+import { DEMO_FRAME, VERTICAL_FRAME, type Project } from '@visual-flow/story-core';
 import { JudgeStill, type StillSource } from '../JudgeStill';
 
 const mocks = vi.hoisted(() => ({ fetchVersion: vi.fn(), readVersion: vi.fn() }));
@@ -10,7 +10,7 @@ vi.mock('../gallery-api', () => ({ fetchVersion: mocks.fetchVersion }));
 vi.mock('@/components/create/studio-api', () => ({ readVersion: mocks.readVersion }));
 vi.mock('../../../Stage', () => ({ Stage: () => createElement('div', { 'data-testid': 'stage' }) }));
 
-const project = {} as Project;
+const project = { frame: DEMO_FRAME } as Project;
 const GALLERY: StillSource = { kind: 'gallery', patternId: 'GAL-TST-01', versionId: 'a' };
 const STORYBOARD: StillSource = { kind: 'storyboard', storyboardId: 'parcel-1a2b3c', versionId: 'v1' };
 
@@ -36,6 +36,17 @@ describe('JudgeStill', () => {
     expect(await screen.findByTestId('stage')).toBeTruthy();
     expect(mocks.readVersion).toHaveBeenCalledWith('parcel-1a2b3c', 'v1');
     expect(mocks.fetchVersion).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['16:9', DEMO_FRAME, '1920px', '1080px'],
+    ['9:16', VERTICAL_FRAME, '1080px', '1920px'],
+  ])('has the size of a story in %s', async (_, frame, width, height) => {
+    mocks.fetchVersion.mockResolvedValue({ project: { frame } });
+    const { container } = show(GALLERY);
+    expect([root(container).style.width, root(container).style.height]).toEqual(['1920px', '1080px']);
+    await screen.findByTestId('stage');
+    expect([root(container).style.width, root(container).style.height]).toEqual([width, height]);
   });
 
   it('says so when the storyboard version has no project', async () => {

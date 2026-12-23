@@ -9,9 +9,9 @@ import puppeteer, { type Browser, type Page } from 'puppeteer-core';
 import type { Project } from '@visual-flow/story-core';
 import { judgeStills, type JudgeStill } from '../src/lib/judge-stills';
 import { postJson, slugOf } from './run-http';
+import { stillSize } from './still-size';
 
 const DEFAULT_CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const VIEWPORT = { width: 1920, height: 1080, deviceScaleFactor: 1 } as const;
 const READY_TIMEOUT_MS = 90_000;
 /** The judge route takes at most this many images. */
 const MAX_STILLS = 40;
@@ -37,9 +37,9 @@ export interface JudgedVersion {
   stills: string[];
 }
 
-/** Opens Chrome once (`CHROME_PATH`, else the Windows default of judge-run), 1920 × 1080; closed by the caller. */
+/** Opens Chrome once (`CHROME_PATH`, else the Windows default of judge-run); closed by the caller. */
 export async function openBrowser(): Promise<Browser> {
-  return puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? DEFAULT_CHROME, headless: true, defaultViewport: VIEWPORT });
+  return puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? DEFAULT_CHROME, headless: true });
 }
 
 const isProject = (value: unknown): value is Project => typeof value === 'object' && value !== null && 'story' in value;
@@ -56,15 +56,17 @@ async function projectOf(host: URL, storyboardId: string, versionId: string): Pr
   return isProject(project) ? project : 'This version has no project.';
 }
 
-/** Draws each still on the still page and keeps it as `<nn>-<label slug>.png`; the images for the judge. */
-async function drawStills(page: Page, args: JudgeVersionArgs, stills: readonly JudgeStill[]): Promise<Array<{ label: string; pngBase64: string }>> {
+/** Draws each still on the still page, at the size of its story, and keeps it as `<nn>-<label slug>.png`; the images for the judge. */
+async function drawStills(page: Page, args: JudgeVersionArgs, project: Project, stills: readonly JudgeStill[]): Promise<Array<{ label: string; pngBase64: string }>> {
+  const size = stillSize(project);
+  await page.setViewport({ ...size, deviceScaleFactor: 1 });
   const images: Array<{ label: string; pngBase64: string }> = [];
   for (const [index, still] of stills.entries()) {
     const query = new URLSearchParams({ storyboard: args.storyboardId, version: args.versionId, t: String(still.time) });
     await page.goto(new URL(`/lab/gallery/still?${query.toString()}`, args.host).toString(), { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('[data-ready="true"]', { timeout: READY_TIMEOUT_MS });
     await page.addStyleTag({ content: HIDE_DEV_BADGE });
-    const png = Buffer.from(await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height } }));
+    const png = Buffer.from(await page.screenshot({ type: 'png', clip: { x: 0, y: 0, ...size } }));
     await writeFile(join(args.dir, `${String(index + 1).padStart(2, '0')}-${slugOf(still.label)}.png`), png);
     images.push({ label: still.label, pngBase64: png.toString('base64') });
   }
@@ -86,7 +88,7 @@ export async function judgeVersion(args: JudgeVersionArgs): Promise<JudgedVersio
   const page = await args.browser.newPage();
   let images: Array<{ label: string; pngBase64: string }>;
   try {
-    images = await drawStills(page, args, stills);
+    images = await drawStills(page, args, project, stills);
   } finally {
     await page.close();
   }
