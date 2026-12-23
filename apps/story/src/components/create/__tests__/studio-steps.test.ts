@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
 import { DOC_ID, storedDoc } from './fake-api';
-import { STUDIO_STEPS, isStepOpen, lookNames, lookWords, nextStep, parseStudioParams, stepMeta, studioUrl } from '../studio-steps';
+import { STUDIO_STEPS, isStepOpen, lookNames, lookWords, nextStep, parseStudioParams, stepMeta, studioUrl, versionPlace } from '../studio-steps';
 
 const ID = DOC_ID;
 const scene = (speech: string) => ({ id: 'scene-1', title: '', shows: '', speech });
@@ -9,11 +9,11 @@ const doc = (settings = DEFAULT_STORYBOARD_SETTINGS, scenes: ReturnType<typeof s
 
 describe('parseStudioParams', () => {
   it('defaults to no storyboard and step 1', () => {
-    expect(parseStudioParams({})).toEqual({ id: null, step: 1 });
+    expect(parseStudioParams({})).toEqual({ id: null, editionId: null, step: 1 });
   });
 
   it('reads a valid id and step 2', () => {
-    expect(parseStudioParams({ id: ID, step: '2' })).toEqual({ id: ID, step: 2 });
+    expect(parseStudioParams({ id: ID, step: '2' })).toEqual({ id: ID, editionId: null, step: 2 });
   });
 
   it('reads steps 3 and 4', () => {
@@ -26,7 +26,7 @@ describe('parseStudioParams', () => {
   });
 
   it('uses the first value of an array', () => {
-    expect(parseStudioParams({ id: [ID], step: ['2', '1'] })).toEqual({ id: ID, step: 2 });
+    expect(parseStudioParams({ id: [ID], step: ['2', '1'] })).toEqual({ id: ID, editionId: null, step: 2 });
   });
 
   it('refuses ids that are not storyboard ids', () => {
@@ -34,7 +34,22 @@ describe('parseStudioParams', () => {
   });
 });
 
+describe('versionPlace', () => {
+  const ids = (...names: string[]) => names.map((id) => ({ id }));
+
+  it('counts, and names the version when its number is not its place', () => {
+    expect(versionPlace(ids('v1', 'v2'), 'v2')).toBe('Version 2 of 2');
+    expect(versionPlace(ids('v3', 'v5'), 'v5')).toBe('v5 · 2 of 2');
+  });
+});
+
 describe('studioUrl', () => {
+  it('names a variant that was chosen', () => {
+    expect(studioUrl(ID, 2, 'e2')).toBe(`/create?id=${ID}&edition=e2&step=2`);
+    expect(parseStudioParams({ id: ID, edition: 'e2' }).editionId).toBe('e2');
+    expect(parseStudioParams({ id: ID, edition: '../x' }).editionId).toBeNull();
+  });
+
   it('has no query without an id', () => {
     expect(studioUrl(null, 2)).toBe('/create');
   });

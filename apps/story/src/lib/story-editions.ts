@@ -1,7 +1,7 @@
 import { stagingSchema, type Staging } from '@visual-flow/story-core';
 import { z } from 'zod';
 import type { StoryGoal, StylePresetId } from '@/lib/guide-presets';
-import type { StoryShape } from '@/lib/story-format';
+import { layoutOfVersion, type StoryShape } from '@/lib/story-format';
 import {
   STORYBOARD_ID,
   STORYBOARD_SCHEMA,
@@ -85,6 +85,14 @@ export interface EditionSummary {
   versions: number;
   /** The storyboard a new variant can start with; null: it has no key frames yet. */
   keyFramesId: string | null;
+  /** Their shape, which may be another than `shape` when the format was changed since. */
+  keyFramesShape: StoryShape | null;
+}
+
+/** A variant and how it stands against the script. */
+export interface EditionState extends EditionSummary {
+  /** How many scenes are new, changed or gone since its key frames were made; null: not known, or it has none. */
+  outdated: number | null;
 }
 
 /** The storyboard of these versions that has key frames: the wanted one, or the newest; null without any. */
@@ -95,11 +103,16 @@ export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id' | 'mode'
 
 export const isActive = ({ archivedAt }: StoryEdition): boolean => archivedAt === undefined;
 
+/** The parts of a summary that follow from the settings and versions of a variant. */
+export function editionFacts({ format, style }: Pick<StoryboardSettings, 'format' | 'style'>, versions: readonly StoryboardVersion[], currentVersionId: string | null): Omit<EditionSummary, 'id' | 'name' | 'isArchived'> {
+  const source = keyFramesVersion(versions, currentVersionId);
+  return { shape: format.shape, style: style.presetId, versions: versions.length, keyFramesId: source?.id ?? null, keyFramesShape: source && layoutOfVersion(source).shape };
+}
+
 export function editionSummaries({ editions, versions }: Pick<StoredStoryboard, 'editions' | 'versions'>): EditionSummary[] {
   return editions.map((edition) => {
     const own = versions.filter(({ editionId }) => editionId === edition.id);
-    const { format, style } = edition.settings;
-    return { id: edition.id, name: edition.name, isArchived: !isActive(edition), shape: format.shape, style: style.presetId, versions: own.length, keyFramesId: keyFramesVersion(own, edition.currentVersionId)?.id ?? null };
+    return { id: edition.id, name: edition.name, isArchived: !isActive(edition), ...editionFacts(edition.settings, own, edition.currentVersionId) };
   });
 }
 

@@ -1,7 +1,7 @@
 # Feature: Variants of a story
 
 > **Module:** Story authoring
-> **Status:** `InProgress`
+> **Status:** `Done`
 > **Priority:** `P1-high`
 > **MVP:** No
 
@@ -24,36 +24,44 @@ An edit of the script reaches every variant. Each shows which of its scenes are 
 
 ## User stories
 
-#### US-SV-101: Another visualisation of the same script — `InProgress`
+#### US-SV-101: Another visualisation of the same script — `Done`
 
 As an author I add a variant to my storyboard, so that I get a tall story or another look without copying the script.
 
-- [ ] AC-1: *New variant* asks for a name, the shape and how to start: empty, or with the current key frames (same shape only). No model is asked.
-- [ ] AC-2: A new variant has the settings of the one it was made from. A change of its shape, look, layouts, versions, notes or approvals never changes another variant.
-- [ ] AC-3: A copy brings the notes and approvals of the key frames along. It can be updated, partly made again and given a new look.
-- [ ] AC-4: A storyboard with one variant looks and works as before, plus the way to add one.
+- [x] AC-1: *New variant* asks for the shape, how to start and a name: empty, or with the current key frames (same shape only). No model is asked.
+- [x] AC-2: A new variant has the settings of the one it was made from. A change of its shape, look, layouts, versions, notes or approvals never changes another variant.
+- [x] AC-3: A copy brings the notes and approvals of the key frames along. It can be updated, partly made again and given a new look.
+- [x] AC-4: A storyboard with one variant looks and works as before, plus the way to add one.
 
-#### US-SV-102: One script for all variants — `InProgress`
+#### US-SV-102: One script for all variants — `Done`
 
-- [ ] AC-1: Words, titles, descriptions, order and goal changed in one variant are the same in all.
-- [ ] AC-2: The scenes this makes out of date are marked in every variant, and only they are ticked on *Create*.
-- [ ] AC-3: *Brief* and *Script* say what counts for all variants and what for this one, when there are two or more.
-- [ ] AC-4: A pasted script with the scenes in another order keeps the layouts of every variant with their scenes.
+- [x] AC-1: Words, titles, descriptions, order and goal changed in one variant are the same in all.
+- [x] AC-2: The scenes this makes out of date are marked in every variant, and only they are ticked on *Create*.
+- [x] AC-3: *Brief* and *Script* say what counts for all variants and what for this one, when there are two or more.
+- [x] AC-4: A pasted script with the scenes in another order keeps the layouts of every variant with their scenes.
 
-#### US-SV-103: Find my way between variants — `InProgress`
+#### US-SV-103: Find my way between variants — `Done`
 
-- [ ] AC-1: The top row names the variant and lists the others with their shape, style and state. During a run they cannot be switched, and the page says why.
-- [ ] AC-2: A variant can be renamed and archived and brought back. The last one that is not archived stays.
-- [ ] AC-3: The address opens the same variant again.
-- [ ] AC-4: The list of storyboards names the variants.
+- [x] AC-1: The top row names the variant and lists the others with their shape, style and state. During a run they cannot be switched, and the page says why.
+- [x] AC-2: A variant can be renamed and archived and brought back. The last one that is not archived stays.
+- [x] AC-3: The address opens the same variant again.
+- [x] AC-4: The list of storyboards names the variants.
 
-#### US-SV-104: See variants side by side — `ToDo`
+#### US-SV-104: See variants side by side — `Done`
 
-- [ ] AC-1: *Compare* shows the key frames of two variants scene by scene, each in its own shape, without a verdict on what changed.
+- [x] AC-1: *Compare* shows the key frames of two variants scene by scene, each in its own shape, without a verdict on what changed.
 
 #### US-SV-105: Older storyboards — `Done`
 
 - [x] AC-1: A storyboard from before opens as one variant with everything it had, and its old file is kept.
+
+## In the studio
+
+- **Menu** in the top row, after the name of the storyboard (`EditionMenu`). With one variant it is *New variant*. With more it bears the name of the open one and lists the others with shape, style and standing: *up to date*, *2 scenes out of date*, *no key frames yet*. *Rename*, *Archive* and *Bring back* are there too. Opening another variant saves first and keeps the step; a new one opens at step 1. During a run and while a new look is applied no other variant can be opened or added. The page stays editable while a variant is made: what was typed is saved before the new one opens, and a run started meanwhile keeps the open one.
+- **Marks** *All variants* and *This variant* (`ScopeMark`) on *Brief* and *Script*, only when there are two or more.
+- **Versions** have one row of numbers in a storyboard, so a variant can have v1 and v5. The menu then says `v5 · 2 of 2` instead of *Version 2 of 2*.
+- **Compare** lists the current key frames of the other variants under *Other variants*. Scenes are paired by the scene of the script they were made from, else by the same words.
+- The address holds the variant (`&edition=e2`) once one was chosen.
 
 ## Data and API
 
@@ -63,6 +71,7 @@ The stored form is `StoredStoryboard` (`apps/story/src/lib/story-editions.ts`); 
 |---|---|
 | `GET /api/storyboards/<id>?edition=e2` | `{ doc, editionId, editions }`: one variant and the list of all. Without `edition`: the first that is not archived |
 | `PUT …?edition=`, `GET …/estimate?edition=`, `POST …/versions?edition=`, `editionId` in `POST /api/storyboard-agent` | Work on this variant. Without it: the variant of the base version, else the only one there is; with several, archived ones included, 400 |
+| `GET …/editions` | All variants with `outdated`: how many scenes are new, changed or gone since their key frames were made; null: not known, or no key frames. Reads their projects |
 | `POST …/editions` | `{ name, from, shape, start: 'empty' \| 'copy' }`: a new variant. `copy` takes the current key frames of `from` with their notes and approvals; 400 in another shape |
 | `PATCH …/editions/<e>` | `{ name }` or `{ isArchived }`; 409 for archiving the last one |
 

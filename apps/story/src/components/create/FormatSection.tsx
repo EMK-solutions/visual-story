@@ -35,7 +35,7 @@ export function FormatSection({ format, onChange, ...toggle }: FormatSectionProp
     </div>
   );
   return (
-    <BriefSection title="Format" value={formatWords(format)} level={2} summary={summary} {...toggle}>
+    <BriefSection title="Format" scope="this" value={formatWords(format)} level={2} summary={summary} {...toggle}>
       <div className="flex flex-col gap-4">
         <fieldset className="min-w-0">
           <legend className={LEGEND}>Shape</legend>

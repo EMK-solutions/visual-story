@@ -20,7 +20,7 @@ async function startUpdate() {
   const now = vi.spyOn(Date, 'now').mockReturnValue(T0);
   fakeApi({ 'POST /api/storyboard-agent': () => run.response });
   const onKept = vi.fn();
-  const hook = renderHook(() => useCreateRun({ storyboardId: DOC_ID, flush: async () => undefined, hasUnsaved: () => false, onKept }));
+  const hook = renderHook(() => useCreateRun({ storyboardId: DOC_ID, editionId: 'e1', flush: async () => undefined, hasUnsaved: () => false, onKept }));
   let finished: Promise<void> = Promise.resolve();
   await act(async () => {
     finished = hook.result.current.update('v1');
@@ -83,7 +83,7 @@ describe('useCreateRun: chosen scenes', () => {
     const api = fakeApi({ 'POST /api/storyboard-agent': () => run.response });
     let saved: () => void = () => undefined;
     const flush = vi.fn(() => new Promise<void>((resolve) => (saved = resolve)));
-    const hook = renderHook(() => useCreateRun({ storyboardId: DOC_ID, flush, hasUnsaved: () => isUnsaved, onKept: vi.fn() }));
+    const hook = renderHook(() => useCreateRun({ storyboardId: DOC_ID, editionId: 'e1', flush, hasUnsaved: () => isUnsaved, onKept: vi.fn() }));
     return { run, api, flush, hook, state: () => hook.result.current.state, save: () => act(async () => saved()) };
   }
 
@@ -94,7 +94,7 @@ describe('useCreateRun: chosen scenes', () => {
     expect(api.calls).toHaveLength(0);
     await save();
     await waitFor(() => expect(state()).toMatchObject({ kind: 'asking', mode: 'key-frames', scenes: 2, estimateSeconds: 29, answers: [] }));
-    expect(api.calls.map((call) => call.body)).toEqual([{ mode: 'key-frames', storyboardId: DOC_ID, ...ASK, stream: true }]);
+    expect(api.calls.map((call) => call.body)).toEqual([{ mode: 'key-frames', storyboardId: DOC_ID, editionId: 'e1', ...ASK, stream: true }]);
   });
 
   it('asks nothing when the last changes are not saved', async () => {

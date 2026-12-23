@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import type { ComparedEdition } from './compare-variants';
 import { compareCandidates, defaultCompareWith } from './storyboard-compare';
 
 export interface CompareState {
@@ -13,15 +14,15 @@ export interface CompareState {
   toggle: () => void;
 }
 
-/** *Compare* of the shown version; off again once another version is shown. */
-export function useCompare(versions: readonly StoryboardVersion[], shown: StoryboardVersion | null): CompareState {
+/** *Compare* of the shown version with another one of its variant or the key frames of `others`; off again once another version is shown. */
+export function useCompare(versions: readonly StoryboardVersion[], shown: StoryboardVersion | null, others: readonly ComparedEdition[] = []): CompareState {
   const [state, setState] = useState<{ versionId: string; compareWith: string } | null>(null);
   const compareWith = state !== null && shown !== null && state.versionId === shown.id ? state.compareWith : null;
   const choose = (id: string | null) => setState(shown !== null && id !== null ? { versionId: shown.id, compareWith: id } : null);
   return {
     compareWith,
     choose,
-    canCompare: shown !== null && compareCandidates(versions, shown.id).length > 0,
-    toggle: () => choose(compareWith === null && shown !== null ? defaultCompareWith(versions, shown) : null),
+    canCompare: shown !== null && (others.length > 0 || compareCandidates(versions, shown.id).length > 0),
+    toggle: () => choose(compareWith === null && shown !== null ? (defaultCompareWith(versions, shown) ?? others[0]?.keyFramesId ?? null) : null),
   };
 }

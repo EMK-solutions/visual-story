@@ -2,7 +2,7 @@ import { KEY_FRAMES_FIXTURES, assembleKeyFrames } from '@visual-flow/story-core'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardEdit } from '@/lib/storyboard-doc';
 import { createScenes, createStoryboard, createVersion, fetchEstimates, fetchPresetTexts, fetchScenesEstimate, readStoryboard, readVersion, restoreStoryboardVersion, saveStoryboard, updateVersion } from '../studio-api';
-import { DOC_ID, fakeApi, jsonResponse, runResponse, storedDoc } from './fake-api';
+import { DOC_ID, ORIGINAL, fakeApi, jsonResponse, runResponse, storedDoc } from './fake-api';
 
 const edit: StoryboardEdit = { name: 'Q3 review', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: [], notes: [], approvals: [] };
 const PUT = `PUT /api/storyboards/${DOC_ID}`;
@@ -22,7 +22,7 @@ describe('fetchPresetTexts', () => {
 describe('saveStoryboard', () => {
   it('returns the parsed doc on 200 and sends PUT with the edit as JSON', async () => {
     const api = fakeApi({ [PUT]: () => jsonResponse({ doc: storedDoc() }) });
-    const result = await saveStoryboard(DOC_ID, edit);
+    const result = await saveStoryboard(DOC_ID, 'e1', edit);
     expect(result).toEqual({ kind: 'ok', doc: storedDoc() });
     const init = api.calls[0]?.init;
     expect(init?.method).toBe('PUT');
@@ -31,35 +31,35 @@ describe('saveStoryboard', () => {
 
   it('is refused with the route text on 400', async () => {
     fakeApi({ [PUT]: () => jsonResponse({ error: 'The storyboard is not valid.' }, 400) });
-    expect(await saveStoryboard(DOC_ID, edit)).toEqual({ kind: 'refused', message: 'The storyboard is not valid.' });
+    expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'refused', message: 'The storyboard is not valid.' });
   });
 
   it('is missing on 404', async () => {
     fakeApi({ [PUT]: () => jsonResponse({ error: 'No such storyboard.' }, 404) });
-    expect(await saveStoryboard(DOC_ID, edit)).toEqual({ kind: 'missing' });
+    expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'missing' });
   });
 
   it('fails on 500 with the route text', async () => {
     fakeApi({ [PUT]: () => jsonResponse({ error: 'The storyboard could not be saved.' }, 500) });
-    expect(await saveStoryboard(DOC_ID, edit)).toEqual({ kind: 'failed', message: 'The storyboard could not be saved.' });
+    expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'failed', message: 'The storyboard could not be saved.' });
   });
 
   it('fails without a connection', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
-    expect(await saveStoryboard(DOC_ID, edit)).toEqual({ kind: 'failed', message: 'No connection to the app. Your changes are kept here.' });
+    expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'failed', message: 'No connection to the app. Your changes are kept here.' });
   });
 
   it('fails when the answer is not a storyboard', async () => {
     fakeApi({ [PUT]: () => jsonResponse({ doc: { id: 'x' } }) });
-    expect(await saveStoryboard(DOC_ID, edit)).toEqual({ kind: 'failed', message: 'The saved storyboard could not be read back.' });
+    expect(await saveStoryboard(DOC_ID, 'e1', edit)).toEqual({ kind: 'failed', message: 'The saved storyboard could not be read back.' });
   });
 
   it('asks for keepalive only when asked and the body is short', async () => {
     const api = fakeApi({ [PUT]: () => jsonResponse({ doc: storedDoc() }) });
-    await saveStoryboard(DOC_ID, edit);
-    await saveStoryboard(DOC_ID, edit, { keepalive: true });
+    await saveStoryboard(DOC_ID, 'e1', edit);
+    await saveStoryboard(DOC_ID, 'e1', edit, { keepalive: true });
     const long = { ...edit, scenes: [{ id: 'scene-1', title: '', shows: '', speech: 'x'.repeat(70_000) }] };
-    await saveStoryboard(DOC_ID, long, { keepalive: true });
+    await saveStoryboard(DOC_ID, 'e1', long, { keepalive: true });
     expect(api.calls.map((call) => call.init?.keepalive === true)).toEqual([false, true, false]);
   });
 });
@@ -67,17 +67,17 @@ describe('saveStoryboard', () => {
 describe('readStoryboard', () => {
   it('is null on 404', async () => {
     fakeApi({});
-    expect(await readStoryboard(DOC_ID)).toBeNull();
+    expect(await readStoryboard(DOC_ID, null)).toBeNull();
   });
 
   it('throws when the doc does not pass the schema', async () => {
     fakeApi({ [`GET /api/storyboards/${DOC_ID}`]: () => jsonResponse({ doc: { id: 'x' } }) });
-    await expect(readStoryboard(DOC_ID)).rejects.toThrow('The storyboard could not be read.');
+    await expect(readStoryboard(DOC_ID, null)).rejects.toThrow('The storyboard could not be read.');
   });
 
   it('returns the doc', async () => {
     fakeApi({ [`GET /api/storyboards/${DOC_ID}`]: () => jsonResponse({ doc: storedDoc() }) });
-    expect(await readStoryboard(DOC_ID)).toEqual(storedDoc());
+    expect(await readStoryboard(DOC_ID, null)).toEqual({ doc: storedDoc(), editionId: 'e1', editions: [ORIGINAL] });
   });
 });
 
@@ -103,18 +103,18 @@ const ESTIMATES = { problem: null, segments: 4, estimates: { animated: ESTIMATE,
 describe('fetchEstimates', () => {
   it('parses an answer', async () => {
     const api = fakeApi({ [`GET /api/storyboards/${DOC_ID}/estimate`]: () => jsonResponse(ESTIMATES) });
-    expect((await fetchEstimates(DOC_ID)).segments).toBe(4);
+    expect((await fetchEstimates(DOC_ID, 'e1')).segments).toBe(4);
     expect(api.calls[0]?.init?.cache).toBe('no-store');
   });
 
   it('throws the route text on 404', async () => {
     fakeApi({ [`GET /api/storyboards/${DOC_ID}/estimate`]: () => jsonResponse({ error: 'No such storyboard.' }, 404) });
-    await expect(fetchEstimates(DOC_ID)).rejects.toThrow('No such storyboard.');
+    await expect(fetchEstimates(DOC_ID, 'e1')).rejects.toThrow('No such storyboard.');
   });
 
   it('throws when the body is not an estimate', async () => {
     fakeApi({ [`GET /api/storyboards/${DOC_ID}/estimate`]: () => jsonResponse({ nope: true }) });
-    await expect(fetchEstimates(DOC_ID)).rejects.toThrow('The estimate could not be read.');
+    await expect(fetchEstimates(DOC_ID, 'e1')).rejects.toThrow('The estimate could not be read.');
   });
 });
 
@@ -124,32 +124,32 @@ describe('fetchScenesEstimate', () => {
 
   it('names the scenes and the base, and leaves the base out for a first run', async () => {
     const api = fakeApi({ [GET]: () => jsonResponse(ANSWER) });
-    expect(await fetchScenesEstimate(DOC_ID, ['scene-a', 'scene-b'], 'v3')).toEqual(ANSWER);
-    await fetchScenesEstimate(DOC_ID, ['scene-a'], null);
-    expect(api.calls.map((call) => call.url)).toEqual([`/api/storyboards/${DOC_ID}/estimate?scenes=scene-a,scene-b&base=v3`, `/api/storyboards/${DOC_ID}/estimate?scenes=scene-a`]);
+    expect(await fetchScenesEstimate(DOC_ID, 'e1', ['scene-a', 'scene-b'], 'v3')).toEqual(ANSWER);
+    await fetchScenesEstimate(DOC_ID, 'e1', ['scene-a'], null);
+    expect(api.calls.map((call) => call.url)).toEqual([`/api/storyboards/${DOC_ID}/estimate?scenes=scene-a,scene-b&base=v3&edition=e1`, `/api/storyboards/${DOC_ID}/estimate?scenes=scene-a&edition=e1`]);
   });
 
   it('encodes the ids', async () => {
     const api = fakeApi({ [GET]: () => jsonResponse(ANSWER) });
-    await fetchScenesEstimate(DOC_ID, ['a&b', 'c,d'], 'v 1');
-    expect(api.calls[0]?.url).toBe(`/api/storyboards/${DOC_ID}/estimate?scenes=a%26b,c%2Cd&base=v%201`);
+    await fetchScenesEstimate(DOC_ID, 'e1', ['a&b', 'c,d'], 'v 1');
+    expect(api.calls[0]?.url).toBe(`/api/storyboards/${DOC_ID}/estimate?scenes=a%26b,c%2Cd&base=v%201&edition=e1`);
   });
 
   it('reads a refusal, and throws the sentence of the route or its own', async () => {
     const refused = { problem: 'Tick it too.', segments: 0, estimate: null };
     fakeApi({ [GET]: () => jsonResponse(refused) });
-    expect(await fetchScenesEstimate(DOC_ID, ['scene-a'], 'v1')).toEqual(refused);
+    expect(await fetchScenesEstimate(DOC_ID, 'e1', ['scene-a'], 'v1')).toEqual(refused);
     fakeApi({ [GET]: () => jsonResponse({ error: 'No such version.' }, 404) });
-    await expect(fetchScenesEstimate(DOC_ID, ['scene-a'], 'v9')).rejects.toThrow('No such version.');
+    await expect(fetchScenesEstimate(DOC_ID, 'e1', ['scene-a'], 'v9')).rejects.toThrow('No such version.');
     fakeApi({ [GET]: () => jsonResponse(ESTIMATES) });
-    await expect(fetchScenesEstimate(DOC_ID, ['scene-a'], 'v1')).rejects.toThrow('The estimate could not be read.');
+    await expect(fetchScenesEstimate(DOC_ID, 'e1', ['scene-a'], 'v1')).rejects.toThrow('The estimate could not be read.');
   });
 });
 
 describe('a rejected fetch', () => {
   it('says there is no connection for the estimate and for a version', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
-    await expect(fetchEstimates(DOC_ID)).rejects.toThrow('No connection to the app.');
+    await expect(fetchEstimates(DOC_ID, 'e1')).rejects.toThrow('No connection to the app.');
     await expect(readVersion(DOC_ID, 'v1')).rejects.toThrow('No connection to the app.');
   });
 });
@@ -162,20 +162,20 @@ describe('createVersion', () => {
     const doc = storedDoc();
     const version = doc.versions[0];
     const api = fakeApi({ [POST]: () => jsonResponse(created({ doc, version })) });
-    const response = await createVersion(DOC_ID, 'key-frames');
+    const response = await createVersion(DOC_ID, 'e1', 'key-frames');
     expect(api.calls[0]?.init?.method).toBe('POST');
-    expect(api.calls[0]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, stream: true });
+    expect(api.calls[0]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, editionId: 'e1', stream: true });
     expect(response.saved?.version.id).toBe('v1');
   });
 
   it('says there is no connection', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
-    await expect(createVersion(DOC_ID, 'animated')).rejects.toThrow('No connection to the app. Nothing was made.');
+    await expect(createVersion(DOC_ID, 'e1', 'animated')).rejects.toThrow('No connection to the app. Nothing was made.');
   });
 
   it('throws the route sentence on 409', async () => {
     fakeApi({ [POST]: () => jsonResponse({ error: 'This storyboard has the most versions it can keep.' }, 409) });
-    await expect(createVersion(DOC_ID, 'key-frames')).rejects.toThrow('This storyboard has the most versions it can keep.');
+    await expect(createVersion(DOC_ID, 'e1', 'key-frames')).rejects.toThrow('This storyboard has the most versions it can keep.');
   });
 
   it('reads a run in lines and reports each answer', async () => {
@@ -190,7 +190,7 @@ describe('createVersion', () => {
         ]),
     });
     const onAnswer = vi.fn();
-    const response = await createVersion(DOC_ID, 'key-frames', onAnswer);
+    const response = await createVersion(DOC_ID, 'e1', 'key-frames', onAnswer);
     expect(response.saved?.version.id).toBe('v1');
     expect(response.notApplied).toEqual([]);
     expect(onAnswer.mock.calls).toEqual([[{ number: 1, most: 3, faults: 2 }], [{ number: 2, most: 3, faults: 0 }]]);
@@ -198,17 +198,17 @@ describe('createVersion', () => {
 
   it('refuses a result line that is not a response', async () => {
     fakeApi({ [POST]: () => runResponse([{ type: 'start' }, { type: 'result', result: { nope: true } }]) });
-    await expect(createVersion(DOC_ID, 'key-frames')).rejects.toThrow('The answer of the run could not be read.');
+    await expect(createVersion(DOC_ID, 'e1', 'key-frames')).rejects.toThrow('The answer of the run could not be read.');
   });
 
   it('refuses a saved doc that is not one', async () => {
     fakeApi({ [POST]: () => jsonResponse(created({ doc: { nope: true } })) });
-    await expect(createVersion(DOC_ID, 'key-frames')).rejects.toThrow('The answer of the run could not be read.');
+    await expect(createVersion(DOC_ID, 'e1', 'key-frames')).rejects.toThrow('The answer of the run could not be read.');
   });
 
   it('reads a response without notApplied as []', async () => {
     fakeApi({ [POST]: () => jsonResponse(created(null)) });
-    expect((await createVersion(DOC_ID, 'key-frames')).notApplied).toEqual([]);
+    expect((await createVersion(DOC_ID, 'e1', 'key-frames')).notApplied).toEqual([]);
   });
 });
 
@@ -218,22 +218,22 @@ describe('createScenes', () => {
 
   it.each(['v3', null])('posts exactly the scenes and the version they are based on (%s)', async (basedOn) => {
     const api = fakeApi({ [POST]: () => jsonResponse(answer) });
-    await createScenes(DOC_ID, { sceneIds: ['scene-b', 'scene-a'], basedOn });
-    expect(api.calls.map((call) => call.body)).toEqual([{ mode: 'key-frames', storyboardId: DOC_ID, sceneIds: ['scene-b', 'scene-a'], basedOn, stream: true }]);
+    await createScenes(DOC_ID, 'e1', { sceneIds: ['scene-b', 'scene-a'], basedOn });
+    expect(api.calls.map((call) => call.body)).toEqual([{ mode: 'key-frames', storyboardId: DOC_ID, editionId: 'e1', sceneIds: ['scene-b', 'scene-a'], basedOn, stream: true }]);
   });
 
   it('reads the base in the answer and reports each checked answer', async () => {
     fakeApi({ [POST]: () => runResponse([{ type: 'start' }, { type: 'answer', number: 1, most: 3, faults: 0 }, { type: 'result', result: { ...answer, basedOn: 'v3' } }]) });
     const onAnswer = vi.fn();
-    expect((await createScenes(DOC_ID, { sceneIds: ['scene-a'], basedOn: 'v3' }, onAnswer)).basedOn).toBe('v3');
+    expect((await createScenes(DOC_ID, 'e1', { sceneIds: ['scene-a'], basedOn: 'v3' }, onAnswer)).basedOn).toBe('v3');
     expect(onAnswer.mock.calls).toEqual([[{ number: 1, most: 3, faults: 0 }]]);
   });
 
   it('refuses an answer that cannot be read, and throws the sentence of the route', async () => {
     fakeApi({ [POST]: () => jsonResponse({ nope: true }) });
-    await expect(createScenes(DOC_ID, { sceneIds: ['scene-a'], basedOn: null })).rejects.toThrow('The answer of the run could not be read.');
+    await expect(createScenes(DOC_ID, 'e1', { sceneIds: ['scene-a'], basedOn: null })).rejects.toThrow('The answer of the run could not be read.');
     fakeApi({ [POST]: () => jsonResponse({ error: 'This storyboard has key frames by now. Reload the page.' }, 400) });
-    await expect(createScenes(DOC_ID, { sceneIds: ['scene-a'], basedOn: null })).rejects.toThrow('This storyboard has key frames by now. Reload the page.');
+    await expect(createScenes(DOC_ID, 'e1', { sceneIds: ['scene-a'], basedOn: null })).rejects.toThrow('This storyboard has key frames by now. Reload the page.');
   });
 });
 
@@ -243,9 +243,9 @@ describe('updateVersion', () => {
 
   it('posts exactly the update mode, the id and the version it starts from, and parses an update answer', async () => {
     const api = fakeApi({ [POST]: () => jsonResponse(updated) });
-    const response = await updateVersion(DOC_ID, 'v1');
+    const response = await updateVersion(DOC_ID, 'e1', 'v1');
     expect(api.calls[0]?.init?.method).toBe('POST');
-    expect(api.calls[0]?.body).toEqual({ mode: 'update', storyboardId: DOC_ID, basedOn: 'v1', stream: true });
+    expect(api.calls[0]?.body).toEqual({ mode: 'update', storyboardId: DOC_ID, editionId: 'e1', basedOn: 'v1', stream: true });
     expect(response.mode).toBe('update');
     expect(response.basedOn).toBe('v1');
     expect(response.notApplied).toEqual([{ noteId: 'n-v1-story', partly: true, reason: 'Only half.' }]);
@@ -254,13 +254,13 @@ describe('updateVersion', () => {
   it('reports the answers of a run in lines', async () => {
     fakeApi({ [POST]: () => runResponse([{ type: 'start' }, { type: 'answer', number: 1, most: 3, faults: 0 }, { type: 'result', result: updated }]) });
     const onAnswer = vi.fn();
-    expect((await updateVersion(DOC_ID, 'v1', onAnswer)).basedOn).toBe('v1');
+    expect((await updateVersion(DOC_ID, 'e1', 'v1', onAnswer)).basedOn).toBe('v1');
     expect(onAnswer.mock.calls).toEqual([[{ number: 1, most: 3, faults: 0 }]]);
   });
 
   it('throws the route sentence on 400', async () => {
     fakeApi({ [POST]: () => jsonResponse({ error: 'Version v1 has no notes: write a note first.' }, 400) });
-    await expect(updateVersion(DOC_ID, 'v1')).rejects.toThrow('Version v1 has no notes: write a note first.');
+    await expect(updateVersion(DOC_ID, 'e1', 'v1')).rejects.toThrow('Version v1 has no notes: write a note first.');
   });
 });
 

@@ -27,7 +27,7 @@ function newFaultsOf({ basedOn, input }: StoryboardVersion, doc: StoryboardDoc):
 }
 
 /** *Apply new look*: one at a time. After unmount nothing is set and `onKept` is not called. */
-export function useNewLook(options: CreateRunOptions): NewLook {
+export function useNewLook(options: Omit<CreateRunOptions, 'editionId'>): NewLook {
   const [state, setState] = useState<NewLookState>({ kind: 'idle' });
   const optionsRef = useRef(options);
   optionsRef.current = options;

@@ -28,6 +28,8 @@ export type CreateRunState =
 
 export interface CreateRunOptions {
   storyboardId: string;
+  /** The variant the version is made for. */
+  editionId: string;
   flush: () => Promise<void>;
   hasUnsaved: () => boolean;
   /** A version was kept: the server's document and the version's id. */
@@ -82,15 +84,15 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
   );
 
   const run = useCallback(
-    async (mode: AgentMode, ask: (storyboardId: string, onAnswer: (answer: RunAnswer) => void) => Promise<CreateResponse>, facts: RunFacts = {}): Promise<void> => {
+    async (mode: AgentMode, ask: (storyboardId: string, editionId: string, onAnswer: (answer: RunAnswer) => void) => Promise<CreateResponse>, facts: RunFacts = {}): Promise<void> => {
       if (stateRef.current.kind === 'saving' || stateRef.current.kind === 'asking') return;
-      const { storyboardId, flush, hasUnsaved } = optionsRef.current;
+      const { storyboardId, editionId, flush, hasUnsaved } = optionsRef.current;
       set({ kind: 'saving', mode, ...facts });
       await flush();
       if (hasUnsaved()) return set({ kind: 'failed', mode, message: NOT_SAVED, outcome: null });
       set({ kind: 'asking', mode, startedAt: Date.now(), answers: [], ...facts });
       try {
-        const response = await ask(storyboardId, addAnswer);
+        const response = await ask(storyboardId, editionId, addAnswer);
         const outcome = createOutcome(response);
         if (response.saved === null) return set({ kind: 'failed', mode, message: outcome.problem ?? 'Nothing was made.', outcome });
         if (!isMounted.current) return;
@@ -104,12 +106,12 @@ export function useCreateRun(options: CreateRunOptions): CreateRun {
     [set, addAnswer],
   );
 
-  const start = useCallback((mode: StoryboardMode, estimateSeconds?: number) => run(mode, (id, onAnswer) => createVersion(id, mode, onAnswer), { estimateSeconds }), [run]);
+  const start = useCallback((mode: StoryboardMode, estimateSeconds?: number) => run(mode, (id, editionId, onAnswer) => createVersion(id, editionId, mode, onAnswer), { estimateSeconds }), [run]);
   const startScenes = useCallback(
-    (ask: ScenesAsk, estimateSeconds?: number) => run('key-frames', (id, onAnswer) => createScenes(id, ask, onAnswer), { estimateSeconds, scenes: ask.sceneIds.length }),
+    (ask: ScenesAsk, estimateSeconds?: number) => run('key-frames', (id, editionId, onAnswer) => createScenes(id, editionId, ask, onAnswer), { estimateSeconds, scenes: ask.sceneIds.length }),
     [run],
   );
-  const update = useCallback((basedOn: string) => run('update', (id, onAnswer) => updateVersion(id, basedOn, onAnswer)), [run]);
+  const update = useCallback((basedOn: string) => run('update', (id, editionId, onAnswer) => updateVersion(id, editionId, basedOn, onAnswer)), [run]);
   const clear = useCallback(() => set({ kind: 'idle' }), [set]);
 
   return { state, kept, start, startScenes, update, clear };

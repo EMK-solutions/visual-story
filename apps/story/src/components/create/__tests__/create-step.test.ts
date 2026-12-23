@@ -219,7 +219,7 @@ describe('step 3: the create actions', () => {
     const relevant = api.calls.filter((call) => call.method === 'PUT' || call.method === 'POST');
     expect(relevant.map((call) => call.method)).toEqual(['PUT', 'POST']);
     expect((relevant[0]?.body as { name: string }).name).toBe('Q3 reviewX');
-    expect(relevant[1]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, sceneIds: ['scene-1', 'scene-2'], basedOn: null, stream: true });
+    expect(relevant[1]?.body).toEqual({ mode: 'key-frames', storyboardId: DOC_ID, editionId: 'e1', sceneIds: ['scene-1', 'scene-2'], basedOn: null, stream: true });
   });
 
   it('does not start while the last change is not saved', async () => {

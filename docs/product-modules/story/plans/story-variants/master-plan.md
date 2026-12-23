@@ -1,6 +1,6 @@
 # Variants of a story (SV): implementation plan
 
-Status: `InProgress` (P0 to P2 built), accepted by the product owner on 2026-12-23, without a paid trial ([decisions](#decisions))
+Status: `Done` (P0 to P5), accepted by the product owner on 2026-12-23, without a paid trial ([decisions](#decisions))
 
 ## Goal
 
@@ -194,6 +194,8 @@ No paid model calls. This plan changes how stories are stored, not how they are 
 1. The whole way in the browser with stored answers (run `answers` of `storyboard-agent`): a storyboard with a 16:9 and a 9:16 variant, a word changed in the script, the marked scene made again in both, a free copy with new colours, *Compare*.
 2. Copies of the existing storyboards open, save and open again.
 3. Docs, statuses, feature map, ADR-016 accepted.
+
+Result (2026-12-23, copies of three stored storyboards, no model call): a 16:9 story got a 9:16 variant with stored key frames and a free copy with new colours. A word changed in the tall one was counted in all three, and only that scene was ticked in the tall one; settings, versions and marks of the others stayed as they were. *Compare* showed wide beside tall. The two other storyboards opened, saved and opened again the same. Making a scene again was checked with stored answers in tests of the route, not in the browser.
 
 ## Risks
 

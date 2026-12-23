@@ -8,6 +8,7 @@ import { LayoutPicture } from './LayoutPicture';
 import { TEXT_BUTTON } from './option-card';
 import { PAGE_BUTTON } from './page-field';
 import { chosenLayoutCard, sceneLayoutCards, sceneLayoutView } from './scene-layout';
+import { ScopeMark } from './ScopeMark';
 import { useSectionToggle } from './use-section-toggle';
 
 export interface SceneLayoutProps {
@@ -33,6 +34,7 @@ export function SceneLayout({ scene, format, onChange }: SceneLayoutProps) {
           <span>{`Layout: ${view.words}`}</span>
           {view.isAsStory ? <span className="text-[13px] text-slate-600">as the story</span> : null}
         </span>
+        <ScopeMark of="this" />
         {view.staging.kind === 'speaker' ? <span className="text-[13px] text-slate-600">{NOT_DRAWN}</span> : null}
         <button ref={button} type="button" aria-expanded={isOpen} aria-label={isOpen ? 'Done with layout' : 'Change layout'} onClick={() => setOpen(!isOpen)} className={isOpen ? `${PAGE_BUTTON} ml-auto` : TEXT_BUTTON}>
           {isOpen ? 'Done' : 'Change'}

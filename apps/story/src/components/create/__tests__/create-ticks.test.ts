@@ -125,7 +125,7 @@ describe('the run of the ticked scenes', () => {
     await enabled('Create key frames for 2 scenes');
     await user.click(button('Create key frames for 2 scenes'));
     await screen.findByRole('alert');
-    expect(posts(api).map((call) => call.body)).toEqual([{ mode: 'key-frames', storyboardId: DOC_ID, sceneIds: [WAREHOUSE.id, HALL_SCENE.id], basedOn: 'v1', stream: true }]);
+    expect(posts(api).map((call) => call.body)).toEqual([{ mode: 'key-frames', storyboardId: DOC_ID, editionId: 'e1', sceneIds: [WAREHOUSE.id, HALL_SCENE.id], basedOn: 'v1', stream: true }]);
   });
 
   it("shows the server's refusal above the button until the scene is ticked", async () => {

@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
+import type { EditionSummary } from '@/lib/story-editions';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { AnimatedDraftView } from './AnimatedDraftView';
+import { comparableEditions } from './compare-variants';
 import type { CreateOutcome } from './create-outcome';
 import { CompareView } from './CompareView';
 import { useLoadedBoard } from './loaded-board';
@@ -18,6 +20,8 @@ import { useStoryboardVersion, type VersionView } from './use-storyboard-version
 
 export interface ReviewStepProps extends ReviewStepBarInput {
   storyboardId: string;
+  /** All variants of the storyboard and the open one; absent: *Compare* knows this one only. */
+  variants?: { editionId: string; editions: readonly EditionSummary[] };
   /** What the last create run did, shown above the version until hidden (without `actions`; with them, the run's own state is shown). */
   outcome: CreateOutcome | null;
   onHideOutcome: () => void;
@@ -58,7 +62,7 @@ function VersionFailed({ message, retry }: { message: string; retry: () => void 
 
 /** Step 4: the top bar, the run, then a kept version by its mode; a storyboard can be compared with another one (read-only). */
 export function ReviewStep(props: ReviewStepProps) {
-  const { storyboardId, versions, currentVersionId, versionId, outcome, onHideOutcome, actions, updateTabs, script } = props;
+  const { storyboardId, variants, versions, currentVersionId, versionId, outcome, onHideOutcome, actions, updateTabs, script } = props;
   const view = useStoryboardVersion(storyboardId, versionId);
   const board = useLoadedBoard(view);
   const scriptScenes = script?.scenes;
@@ -69,7 +73,8 @@ export function ReviewStep(props: ReviewStepProps) {
   );
   const base = useBaseVersion(storyboardId, board);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
-  const compare = useCompare(versions, shown);
+  const others = useMemo(() => (variants === undefined ? [] : comparableEditions(variants.editions, variants.editionId)), [variants]);
+  const compare = useCompare(versions, shown, others);
   const { placeOf, keep } = usePlaces();
   const isComparing = board !== null && compare.compareWith !== null;
   return (
@@ -94,7 +99,7 @@ export function ReviewStep(props: ReviewStepProps) {
           {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}
           {view.status === 'failed' && <VersionFailed message={view.message} retry={view.retry} />}
           {board !== null && compare.compareWith !== null && (
-            <CompareView storyboardId={storyboardId} versions={versions} currentVersionId={currentVersionId} shown={board} compareWith={compare.compareWith} onCompareWith={compare.choose} />
+            <CompareView storyboardId={storyboardId} versions={versions} currentVersionId={currentVersionId} shown={board} compareWith={compare.compareWith} others={others} ownName={variants?.editions.find(({ id }) => id === variants.editionId)?.name ?? ''} onCompareWith={compare.choose} />
           )}
           {view.status === 'ready' && !isComparing && <Version view={view} actions={actions} />}
         </div>

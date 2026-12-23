@@ -9,6 +9,7 @@ import { canAddScene, formatDuration } from './scene-list';
 import { sceneLayoutView } from './scene-layout';
 import { SceneListItem } from './SceneListItem';
 import { SceneTotals } from './SceneTotals';
+import { ScopeMark } from './ScopeMark';
 import { useItemInSight } from './use-item-in-sight';
 
 export interface SceneListProps {
@@ -50,6 +51,7 @@ export function SceneList({ scenes, format, current, isOpen, onOpen, onSelect, o
     <nav aria-label="Scenes" className={`flex shrink-0 flex-col gap-2 ${SIDE} review-wide:min-h-0 ${isOpen ? 'min-[56.25rem]:w-52' : 'min-[56.25rem]:w-[3.25rem]'}`}>
       <div className="flex min-h-[34px] shrink-0 items-center justify-between px-1">
         {isOpen ? <h2 className="text-base font-bold text-slate-900">Scenes</h2> : null}
+        {isOpen ? <ScopeMark of="all" /> : null}
         {/* One button for both, so the focus stays on it. */}
         <button key="flip" type="button" aria-label={isOpen ? 'Hide the scene list' : 'Show the scene list'} title={isOpen ? 'Hide the scene list' : 'Show the scene list'} onClick={() => onOpen(!isOpen)} className={FLIP}>
           <span aria-hidden>{isOpen ? '«' : '»'}</span>
