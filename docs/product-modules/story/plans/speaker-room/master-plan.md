@@ -240,7 +240,7 @@ Steps:
 - Detail: ready · Review: opus · Implementer: sonnet
 - Blocking questions: none. Answered by the product owner, 2026-12-23:
   1. Trial cost: up to USD 3. Two scripts, each as storyboards in beside, stacked, over, and one with a change of layout, plus two animated drafts.
-  2. Buttons of vertical apps (roughly the top 14% and bottom 35% of the picture): decide after the trial.
+  2. Buttons of vertical apps (roughly the top 14% and bottom 35% of the picture): after the trial, "leave it as is for now". How to add it later is in [`speaker-room.md`](../../speaker-room.md#not-covered).
 
 Steps:
 - P6.1 Trial, with a report in `test-plans/speaker-room-trial.md`: faults left, rounds, cost, stills
@@ -282,3 +282,4 @@ None that block the plan.
 - 2026-12-23: P4 built; review: 1 blocking (stacked advice gave figures that are too small), 11 nits, being fixed. The cap of USD 3 holds over all rounds of the trial. P5.1 and P5.2 built (468588b0, e52f279d).
 - 2026-12-23: P4 done (review rounds 1 and 2 fixed in ed4c3432 and 3ec1f6e7). P5 review: 5 blocking, fixed in 213a9df3, re-review running; D1, D2 and D4 made stricter by the lead. P3.8 to P3.10 built; *Create*, *Review* and *Compare* approved by the product owner ("Keep them"); `pnpm check` green; review running.
 - 2026-12-23: P3 done (review: 0 blocking, 4 points fixed in 1da18389, `pnpm check` green). P5 done after three rounds of fixes (213a9df3, 95978d9c, e92e4d97); the third was the lead's decision, a tried change of one rule. P6 started.
+- 2026-12-23: P6.1 and P6.2 done: trial (8 of 8 storyboards and 2 drafts without faults), four fixes (d6c8903f, 388964e9, 39214054, ee8b5c76), repeat; USD 2.10 of 3 in all. Report: `test-plans/speaker-room-trial.md`.

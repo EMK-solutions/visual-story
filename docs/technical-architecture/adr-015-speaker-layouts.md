@@ -1,7 +1,7 @@
 # ADR-015: Speaker layouts per picture
 
 **Date:** 2026-12-23
-**Status:** Proposed
+**Status:** Accepted
 **Deciders:** Product Owner
 
 Module doc: [Room for a speaker](../product-modules/story/speaker-room.md). Plan: [speaker room](../product-modules/story/plans/speaker-room/master-plan.md).

@@ -24,7 +24,7 @@ This is the master plan from the motion engine to a product a business user can 
 | TX | Text effects | [Text effects](#text-effects): key words that flash up during speech and may stay, then the usual text effects, as one `text` effect field the timeline samples during a hold | `/lab` | `ToDo` |
 | LM | Local model | Stories drafted by a local model (Ollama, Qwen 3.5 9B). One round on 8 business stories: none came out without faults, while the cloud model passed all 8 ([report](./plans/mixed-mode/local-model-qwen.md)). Runnable, no further work: the focus is on capable cloud APIs | `mixed-run --provider ollama` | `Parked` |
 | SB | Storyboard studio | [Storyboard studio](#storyboard-studio): a page where the author sets the goal and the look (style, pace, colours, font), writes the story as scenes with their speech, gets a **storyboard** (key frames, key visuals, a transition hint into each frame; rough play made by code) or an animated draft, and steers the storyboard with notes, approvals and versions on the [review page](./storyboard-review.md) ([doc](./storyboard-studio.md), [ADR-010](../../technical-architecture/adr-010-key-frames-first.md), Proposed, [plan](./plans/storyboard-studio/master-plan.md)) | `/create` | `InProgress` |
-| RS | Room for a speaker | [Room for a speaker](./speaker-room.md): 16:9 and 9:16 stories with a layout per picture for a talking head (a placeholder until video is supported), and animated changes between layouts ([ADR-015](../../technical-architecture/adr-015-speaker-layouts.md), Proposed, [plan](./plans/speaker-room/master-plan.md)) | player, `/create` | `InProgress` |
+| RS | Room for a speaker | [Room for a speaker](./speaker-room.md): 16:9 and 9:16 stories with a layout per picture for a talking head (a placeholder until video is supported), and animated changes between layouts ([ADR-015](../../technical-architecture/adr-015-speaker-layouts.md), [plan](./plans/speaker-room/master-plan.md)) | player, `/create` | `Done` |
 | Later | Import and AI input | source document → suggested outline (AI); PPT import → outline and key frames that keep the main visuals | `/lab` | `ToDo` |
 
 ## Main scenarios
@@ -33,7 +33,7 @@ The product will support three scenarios. All three need the same base: a voice 
 
 | # | Scenario | Voice comes from |
 |---|---|---|
-| **S1** | **Bring your video**, typically a talking head. The product animates around it: beside the video, video in a corner, other modes. The room for it is being built first ([room for a speaker](./speaker-room.md)) | Sound extracted from the video |
+| **S1** | **Bring your video**, typically a talking head. The product animates around it: beside the video, video in a corner, other modes. The room for it is built ([room for a speaker](./speaker-room.md)) | Sound extracted from the video |
 | **S2** | **Bring your audio** with its script; like S1 without a video, or using only the video's voice | An uploaded file |
 | **S3** | **Bring your text: the main focus.** The product animates a text script, possibly with AI help. The voice is generated while the content is tuned. At the end the user keeps it, or records the same script: the scenes stay, the timing follows the new voice | Text to speech, then optionally the user's recording |
 

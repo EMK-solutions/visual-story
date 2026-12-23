@@ -16,12 +16,12 @@ Read first: [`storyboard-studio.md`](../../storyboard-studio.md) (*Test round*),
 
 ## Steps
 
-### [ ] P6.1 Trial and report
+### [x] P6.1 Trial and report
 - Files: `docs/product-modules/story/test-plans/speaker-room-trial.md` (create)
 - What: dry run, then the eight storyboards and two animated drafts. For each: faults left, rounds, cost, time, stills looked at by eye (balance, readability, use of the room, what lies near the speaker, the change of layout)
 - Acceptance: at least 7 of 8 storyboards finish without faults in the usual three rounds; nothing lies under the speaker in any key frame; the cost table adds up to the ledger
 
-### [ ] P6.2 Fixes from the trial
+### [x] P6.2 Fixes from the trial
 - What: guide texts and checks, each with a test; repeat only the stories a fix is about, within the cap
 - Acceptance: the report says what changed and what the repeat showed. Goldens of plain 16:9 stories unchanged
 
@@ -46,6 +46,6 @@ The last three hold only for stories with a speaker or in 9:16 (the last one onl
 
 ## Deviations from the master plan
 
-None.
+- The `keeps` rule also changes ordinary 16:9 storyboards (fewer paid answers). It was the top item left open by the studio's test round 1; decided by the lead, told to the product owner.
 
 ## Review
