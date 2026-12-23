@@ -165,7 +165,7 @@ describe('POST /api/v3-agent, with a layout (RS P4.6)', () => {
     const { status, data } = await json({ segments: SEGMENTS, mode: 'prompt', layout: { shape: '16:9', scenes: [range(BESIDE)] } });
     expect(status).toBe(200);
     expect(String(data.user).startsWith(`${String(plain.data.user)}\n\n## Layouts\n\n`)).toBe(true);
-    expect(String(data.user)).toContain('- Scene 1, segment 1: the speaker is on the left. Your picture is 1152 × 1080');
+    expect(String(data.user)).toContain('- Segment 1: the speaker is on the left. Your picture is 1152 × 1080');
     expect(String(data.system)).toContain('### Beside a speaker');
     expect(data.guideVersion).not.toBe(plain.data.guideVersion);
   });
@@ -188,7 +188,7 @@ describe('POST /api/v3-agent, with a layout (RS P4.6)', () => {
   it.each([
     ['a range past the script', { shape: '16:9', scenes: [range(BESIDE, 2)] }, 'The layouts must take the segments in order, from the first to the last.'],
     ['a speaker everywhere', { shape: '16:9', scenes: [range({ kind: 'speaker' })] }, NOTHING_TO_DRAW],
-    ['a layout of the other shape', { shape: '9:16', scenes: [range(BESIDE)] }, 'Send 1 to 80 segments of words'],
+    ['a layout of the other shape', { shape: '9:16', scenes: [range(BESIDE)] }, 'Wrong "layout": The layout "beside" does not fit a story in 9:16.'],
   ])('refuses %s before any model call', async (_name, layout, error) => {
     expect(await json({ segments: SEGMENTS, layout })).toEqual({ status: 400, data: { error } });
     expect(mocks.createChat).not.toHaveBeenCalled();

@@ -215,7 +215,7 @@ interface Promised extends Cards {
   pictures: Picture[];
 }
 
-const BESIDE_PICTURE: Json = { template: ['header header', 'picture main'], columns: ['35%', '1fr'] };
+const BESIDE_PICTURE: Json = { template: ['header header', 'picture main'], columns: ['40%', '1fr'] };
 const UNDER_PICTURE: Json = { template: ['header', 'picture', 'main'], rows: ['auto', '28%', '1fr'] };
 
 const PROMISES: Promised[] = [
@@ -232,6 +232,7 @@ const PROMISES: Promised[] = [
   ...[3, 4, 5].map((count) => ({ what: `a column of ${count}`, pictures: TALL, design: FLAT, names: LONG_NAMES.slice(0, count), main: column })),
   ...LINES.flatMap((name) => [4, 5].map((count) => ({ what: `a ${name} of ${count} down`, pictures: TALL, design: FLAT, names: LONG_NAMES.slice(0, count), main: down(name) }))),
   ...LINES.map((name) => ({ what: `a ${name} of three down under a picture`, pictures: TALL, design: FLAT, names: LONG_NAMES.slice(0, 3), main: down(name), areas: UNDER_PICTURE })),
+  { what: 'a cycle of five', pictures: TALL, design: SQUARE, names: SHORT_NAMES.slice(0, 5), main: diagram('cycle') },
   {
     what: 'a row of two in an area of its own, something under it',
     pictures: TALL,
@@ -242,9 +243,41 @@ const PROMISES: Promised[] = [
   },
 ];
 
+/** The two sides of `compare`, `each` panels under one another in both. */
+function compared(design: CardDesign, each: number): Json {
+  const names = SHORT_NAMES.slice(0, 2 * each);
+  const ids = idsOf(names);
+  const contents = { header: { ids: ['title'] }, before: column(ids.slice(0, each)), after: column(ids.slice(each)) };
+  return { ...cards({ design, names, main: row }), snapshots: [{ id: 'p1', title: 'Compare', areas: { template: 'compare' }, contents }] };
+}
+
+/** A figure in the column beside two flat panels. */
+function figureBeside(width: string, value: number, suffix: string): Json {
+  const part = cards({ design: FLAT, names: LONG_NAMES.slice(0, 2), main: column, areas: { ...BESIDE_PICTURE, columns: [width, '1fr'] } });
+  const figure: Json = { id: 'parcel', look: { surface: 'none' }, content: { kind: 'figure', value, suffix, label: 'for a credit check' } };
+  return { ...part, elements: recordsOf(part.elements).map((element) => (element.id === 'parcel' ? figure : element)) };
+}
+
 describe('what the texts promise', () => {
   it.each(PROMISES.flatMap(({ pictures, ...promise }) => pictures.map((picture) => ({ ...promise, picture, where: picture.name }))))('$what passes in $where', ({ picture, ...promise }) => {
     expect(assembled(cards(promise), picture).faults).toEqual([]);
+  });
+
+  it.each(STACKED)('has room for a short figure beside a list only in a column of 40%, in $name', (picture) => {
+    for (const [value, suffix] of [[4, ' h'], [12, ' %'], [2, ' days']] as const) {
+      expect(assembled(figureBeside('40%', value, suffix), picture).faults).toEqual([]);
+      expect(assembled(figureBeside('35%', value, suffix), picture).faults.join('\n')).toContain('numbers too small');
+    }
+    expect(assembled(figureBeside('40%', 19, ' days'), picture).faults.join('\n')).toContain('numbers too small');
+  });
+
+  it.each([...BESIDE, ...STACKED, ...TALL])('compares with panels about as wide as high in $name', (picture) => {
+    for (const each of [1, 2]) expect(assembled(compared(SQUARE, each), picture).faults).toEqual([]);
+  });
+
+  it.each([BESIDE[0] as Picture, ...STACKED, ...TALL])('has too little room for flat panels in a cycle and in compare in $name', (picture) => {
+    const cycle = cards({ design: FLAT, names: SHORT_NAMES.slice(0, 4), main: diagram('cycle') });
+    for (const part of [cycle, compared(FLAT, 1)]) expect(assembled(part, picture).faults.join('\n')).toContain('too small for their icons');
   });
 
   it('draws three flat panels down at 80% in the smaller stacked picture, so an icon needs 121 of its units', () => {

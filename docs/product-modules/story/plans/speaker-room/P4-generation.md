@@ -1,6 +1,6 @@
 # P4 — Generation for beside and stacked
 
-Master plan: [master-plan.md](./master-plan.md) · Studio: [P3-studio.md](./P3-studio.md) · Engine: [P1-engine.md](./P1-engine.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Studio: [P3-studio.md](./P3-studio.md) · Engine: [P1-engine.md](./P1-engine.md) · Status: built, reviewed
 
 ## Context
 
@@ -122,7 +122,7 @@ The picture is a little wider than it is high; the speaker stands next to it, ne
 - **One to three things under the title, four at most.** One large figure or drawing is a good picture here. So are a leading thing over two facts, and three steps.
 - **At most three side by side.** Each is then 300 to 370 wide: draw the panel upright (340 × 570), a large icon (200) over a name on two lines. What needs more words goes one under another.
 - **The leading thing stands over the rest**, as in the example. `header-main` and `compare` suit too. Asides, `holy-grail` and four columns do not: their columns are too narrow to read.
-- **Diagrams:** a `flow` or `timeline` across has at most three items. For four, draw flat panels (900 × 150, the icon 110) and write `"direction": "down"`. A `tree` has at most three items below `main`, a `cycle` at most four in all, a `hub` at most five.
+- **Diagrams:** a `flow` or `timeline` across has at most three items. For four, draw flat panels (900 × 150, the icon 110) and write `"direction": "down"`. A `tree` has at most three items below `main`, a `cycle` at most four in all, a `hub` at most five in all (four around `main`). For these three, and for the two sides of `compare`, draw panels about as wide as high (320 × 360) with an icon of 160: flat ones may come out too small.
 - **A title has room for about 28 letters** at full size; a longer one is drawn smaller.
 
 ```json
@@ -148,9 +148,10 @@ The picture is a little wider than it is high; the speaker stands next to it, ne
 The picture is small: about as wide as it is high, seen on a phone, with the speaker over or under it. Its `main` has about half the room of a wide picture.
 
 - **One to three things under the title**, in at most two parts: a drawing or a figure with a short list beside it, one large figure, or before and after.
+- **A figure beside a list needs a column of 40%**, as in the example, and a short value (`4 h`, `12 %`, `2 days`). A longer one stands alone, across the whole width.
 - **At most two under one another beside a picture, three across the whole width.** Side by side at most three, each with a name of one short word.
 - **Two rows of areas: the header and one more.** `header-main`, `compare` and the grid of the example suit. A footer, an aside or a third row takes height that the content needs.
-- **Diagrams:** a `flow` or `timeline` has at most three items; write `"direction": "down"` and draw flat panels (700 × 230) with an icon of 140. Three of them may be shown at 80% of their size, so an icon under 121 comes out too small. A `tree` has at most three items below `main`, on panels about as wide as high (320 × 360) with an icon of 160; a `cycle` has at most four. Leave out `hub` and `in-out`.
+- **Diagrams:** a `flow` or `timeline` has at most three items; write `"direction": "down"` and draw flat panels (700 × 230) with an icon of 140. Three of them may be shown at 80% of their size, so an icon under 121 comes out too small. A `tree` has at most three items below `main`, a `cycle` at most four. For both, and for the two sides of `compare`, draw panels about as wide as high (320 × 360) with an icon of 160: flat ones come out too small. Leave out `hub` and `in-out`.
 - **A name of two or three words stands on two lines** in a box twice as high, so its letters stay large. A title has room for about 26 letters.
 
 ```json
@@ -163,7 +164,7 @@ The picture is small: about as wide as it is high, seen on a phone, with the spe
     { "id": "check", "use": "stop", "with": { "name": "Credit check", "icon": "lucide:hourglass", "tone": "warning" } },
     { "id": "pack", "use": "stop", "with": { "name": "Pick and pack", "icon": "lucide:package-check", "tone": "primary" } } ],
   "snapshots": [
-    { "id": "p2", "title": "Two stops", "areas": { "template": ["header header", "picture main"], "columns": ["35%", "1fr"] },
+    { "id": "p2", "title": "Two stops", "areas": { "template": ["header header", "picture main"], "columns": ["40%", "1fr"] },
       "contents": { "header": { "ids": ["title"] }, "picture": { "ids": ["parcel"] }, "main": { "arrange": "column", "ids": ["check", "pack"] } } } ] }
 ```
 ````
@@ -179,7 +180,7 @@ The picture is narrow and very high, seen on a phone, and read from top to botto
 - **At most two side by side**, and never as the only thing under the title: a `row` in a `main` this high stretches its cards into tall strips. Give a row an area of its own (`"rows": ["auto", "30%", "1fr"]`) and put something under it.
 - **Use the whole height.** One thing alone is a large drawing or figure with its two or three facts under it.
 - `header-main` with a column, and grids of one column, suit. `columns`, `header-columns`, `compare` and asides do not, unless their columns hold tall drawings, such as two bars.
-- **Diagrams go down:** a `flow` or `timeline` with `"direction": "down"`, on flat panels (700 × 230, the icon 140): four or five items, or three with a picture above them. A `tree` has at most three items below `main`; leave out `in-out`.
+- **Diagrams go down:** a `flow` or `timeline` with `"direction": "down"`, on flat panels (700 × 230, the icon 140): four or five items, or three with a picture above them. A `tree` has at most three items below `main`, a `cycle` at most five. For both, and for the two sides of a `compare`, draw panels about as wide as high (320 × 360) with an icon of 160, not flat ones. Leave out `in-out`.
 - **Larger words than on a wide screen:** a name of two or three words on two lines, in a box 170 to 220 high as seen. A title has room for about 26 letters.
 
 ```json
@@ -208,7 +209,7 @@ Between two scenes with different layouts, code moves the speaker and gives the 
 - **Lay out each picture for its own size.** Don't carry a picture over and scale it: four steps across a whole wide picture are two or three things beside a speaker.
 - **One or two things go on**, so the viewer can follow: the title in its header (new words with `texts`) and the leading thing, which goes to its new place in the same shape. The rest leaves, and new things come.
 - **Little beside a speaker, more in a whole picture:** the message where the speaker is seen, the steps, the chart or the comparison where the picture is large.
-- **A change of layout is no camera move.** Things keep their size on screen while the picture gets wider or narrower, so leave the camera as it is in that move.
+- **A change of layout is no camera move.** Things keep their size on screen while the picture gets wider or narrower, so write no `camera` there, or one of the new picture's shape at the same scale.
 ````
 
 **`changes-key-frames.md`**
@@ -348,7 +349,7 @@ export function samePromptLayout(meta: { layout?: unknown }, layout: StoryLayout
 | story `steps?: RoundStep[]` | default all; kept in the order of `ROUND_STEPS`; `judge-animated` needs `animated`, `update` and `judge-key-frames` need `key-frames` |
 | `frameNote?`, `keyVisualNote?` | both needed when the steps have `update`, else optional |
 
-`createStoryboard` writes `format` into the settings and `staging` onto the scenes (by position). A story without a frame note has `frameNoteSegment: 0` in its state. The runner goes through the steps of each story, not through `ROUND_STEPS`; the summary shows a step left out as it shows one not run. Reserves, cap and guard do not change.
+`createStoryboard` writes `format` into the settings and `staging` onto the scenes (by position). A story without a frame note has `frameNoteSegment: 0` in its state. The runner goes through the steps of each story, not through `ROUND_STEPS`; the summary shows a step left out as it shows one not run. Reserves, cap and guard change only as the review says (P1 and N1).
 
 New brief `scripts/briefs/speaker-room-trial.json`, for P6: cap 3, model and judge as in round 1, `name` `Speaker room trial`, steps `key-frames` unless said.
 
@@ -363,7 +364,7 @@ New brief `scripts/briefs/speaker-room-trial.json`, for P6: cap 3, model and jud
 | `hiring-change`, also `animated` | `hiring-steps` | 16:9: `beside` left, `content`, `beside` left |
 | `warehouse-change`, also `animated` | `weekly-warehouse-status` | 9:16: `stacked` bottom, `content`, `stacked` bottom |
 
-Scenes of `hiring-steps`: "Every hire" from paragraph 1, "Five steps" from 2, "How long it takes" from 7. Scenes of `weekly-warehouse-status`: as in round 1 (1, 4, 6). The stories with a draft stand last, so the large reserve of a draft (0.60) meets the guard only when all storyboards are made.
+Scenes of `hiring-steps`: "Every hire" from paragraph 1, "Five steps" from 2, "How long it takes" from 7. Scenes of `weekly-warehouse-status`: as in round 1 (1, 4, 6). The stories with a draft stand last, so the drafts meet the guard only after most storyboards. A storyboard and a draft both reserve 0.60: each runs while at most 2.40 of the 3 is spent. At the highest cost expected (0.25 a storyboard, 0.20 a draft) all ten steps run, for 2.40.
 
 **Expected cost of these runs:** USD 1.5 to 2.4, under the cap of 3. From the tokens of stored runs at the prices of today (input 2, cached 0.10, output 10 per million): a storyboard of 6 or 7 segments with three answers cost 0.16 to 0.21, a draft 0.06 (one answer) to 0.16 (three). Counted here: eight storyboards 1.3 to 1.7, two drafts 0.1 to 0.5, and up to 0.3 because the guide has grown and each set of layouts starts without a cache. If it goes well in one or two answers, it is less. No judge is in it; judging all eight storyboards would add up to 0.96 of reserve and does not fit the cap safely.
 
@@ -468,4 +469,22 @@ Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Eve
 
 ## Review
 
-To do after P4.7, by `phase-reviewer` (opus). Look closely at: `plain-requests.txt` unchanged in the whole phase; CRLF and LF checkouts give the same guide text; no contradiction between core, section and block for each kind of layout; spec v2 timelines unchanged; one source (`run.layout`) for guide and block in updates and scene runs.
+By `phase-reviewer` (opus). To look at closely: `plain-requests.txt` unchanged in the whole phase; CRLF and LF checkouts give the same guide text; no contradiction between core, section and block for each kind of layout; spec v2 timelines unchanged; one source (`run.layout`) for guide and block in updates and scene runs.
+
+**Round 1 (2026-12-23): 1 blocking, 12 smaller points.** Fixed in two commits `fix(story): … (RS P4.fix)`; N4 has its own.
+
+| # | Finding | Result |
+|---|---|---|
+| B1 | Blocking. `stacked.md`: a figure in the example's column of 35% is under the 180 of the checks (`4 h`, `12 %`, `2 days`) | Fixed: the column is 40%, and the text says a figure there needs it and a short value. Tested at both shares; `19 days` is too long also at 40% |
+| P1 | The USD 3 held for one round folder, not for the whole trial | Fixed: `storyboard-round --dry-run --spent <usd>` writes what was spent before as the first ledger entry. A storyboard reserves 0.60, not 0.30 |
+| N1 | A killed run did not count its call | Fixed: the entry is written as `reserved` before the call and replaced after |
+| N2 | `beside.md`: "a `hub` at most five" could mean five around `main` | Fixed: five in all, four around `main` |
+| N3 | `cycle` and `compare` had no panel; flat ones are too small there | Fixed in `beside.md`, `stacked.md` and `vertical.md`: 320 × 360, the icon 160. Tested, also that flat ones fail (at a share of 70% beside a speaker they pass) |
+| N4 | `design-faults.ts`: when the advice for tall pictures is given | Fixed in a commit of its own, `5484e1e0` |
+| N5 | `changes.md`: "leave the camera as it is" could carry over a camera of the old shape | Fixed: write none, or one of the new shape at the same scale |
+| N6 | An inline layout could give one scene of the author two layouts; the request named only the first | Fixed: 400 |
+| N7 | Without scenes of the author, the request spoke of "Scene 1" | Fixed: "Segments 1 to 6: …" |
+| N8 | A wrong `layout` was answered with "Send 1 to 80 segments" | Fixed in both routes: `Wrong "layout": …` with the reason |
+| N9 | A `share` on a scene of a brief was read and ignored | Fixed: refused |
+| N10 | `mixed-run` ignored `--shape` and `--layout` without `--format v3`, and found a wrong list of layouts in the middle of a set | Fixed: both stop before the first request |
+| N11 | The status of this file | Fixed |

@@ -5,7 +5,7 @@ The picture is a little wider than it is high; the speaker stands next to it, ne
 - **One to three things under the title, four at most.** One large figure or drawing is a good picture here. So are a leading thing over two facts, and three steps.
 - **At most three side by side.** Each is then 300 to 370 wide: draw the panel upright (340 × 570), a large icon (200) over a name on two lines. What needs more words goes one under another.
 - **The leading thing stands over the rest**, as in the example. `header-main` and `compare` suit too. Asides, `holy-grail` and four columns do not: their columns are too narrow to read.
-- **Diagrams:** a `flow` or `timeline` across has at most three items. For four, draw flat panels (900 × 150, the icon 110) and write `"direction": "down"`. A `tree` has at most three items below `main`, a `cycle` at most four in all, a `hub` at most five.
+- **Diagrams:** a `flow` or `timeline` across has at most three items. For four, draw flat panels (900 × 150, the icon 110) and write `"direction": "down"`. A `tree` has at most three items below `main`, a `cycle` at most four in all, a `hub` at most five in all (four around `main`). For these three, and for the two sides of `compare`, draw panels about as wide as high (320 × 360) with an icon of 160: flat ones may come out too small.
 - **A title has room for about 28 letters** at full size; a longer one is drawn smaller.
 
 ```json

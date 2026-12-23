@@ -140,8 +140,8 @@ function runMode(flags: Flags): V3RunMode | undefined {
   return known;
 }
 
-/** One v3 story: the mode the flags ask for. Returns the exit code. */
-export async function runV3(id: string, flags: Flags): Promise<number> {
+/** What a run of one v3 story needs, read and checked without a request. */
+async function contextOf(id: string, flags: Flags): Promise<RunContext> {
   if (!isFrameAreaId(id)) throw new Error(`Unknown frame-area story "${id}": ${FRAME_AREA_IDS.join(', ')}`);
   const mode = runMode(flags);
   const pace = flags.values.get('pace') ?? DEFAULT_PACE;
@@ -150,7 +150,27 @@ export async function runV3(id: string, flags: Flags): Promise<number> {
   const words = await v3Words(id, STORY_DIR);
   const layout = runLayout({ shape: flags.values.get('shape'), layout: flags.values.get('layout') }, words);
   if (layout !== undefined && flags.on.has('gallery')) throw new Error('--gallery keeps plain 16:9 stories: not with a layout');
-  const context: RunContext = { id, words, pace, host, flags, ...(mode === undefined ? {} : { mode }), ...(layout === undefined ? {} : { layout }) };
+  return { id, words, pace, host, flags, ...(mode === undefined ? {} : { mode }), ...(layout === undefined ? {} : { layout }) };
+}
+
+/** The v3 stories one after another; every one is checked before the first request (a list of layouts must fit each). Returns the worst exit code. */
+export async function runV3(ids: readonly string[], flags: Flags): Promise<number> {
+  const contexts = await Promise.all(
+    ids.map((id) =>
+      contextOf(id, flags).catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(ids.length > 1 ? `${id}: ${message}` : message);
+      }),
+    ),
+  );
+  let worst = 0;
+  for (const context of contexts) worst = Math.max(worst, await runStory(context));
+  return worst;
+}
+
+/** One v3 story: the mode the flags ask for. Returns the exit code. */
+async function runStory(context: RunContext): Promise<number> {
+  const { flags } = context;
   const [promptDir, answersDir] = [flags.values.get('prompt'), flags.values.get('answers')];
   if (promptDir !== undefined && answersDir !== undefined) throw new Error('--prompt and --answers are two steps: give one');
   if (promptDir !== undefined) return writePrompt(context, resolve(promptDir));

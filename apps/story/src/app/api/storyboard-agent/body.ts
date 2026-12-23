@@ -51,5 +51,5 @@ export function shapeError(data: Body): string | null {
   if (isAnswers !== (data.answers !== undefined) || isAnswers !== (data.source !== undefined)) return 'Run "answers" takes "answers" and "source"; the other runs take neither.';
   if (data.stream && data.run !== 'model') return 'Only run "model" takes "stream".';
   if (data.segments !== undefined && !scenesInOrder(data.scenes ?? [], data.segments.length)) return 'The scenes must take the segments in order, from the first to the last.';
-  return data.segments === undefined ? null : givenLayoutError(data.layout, data.segments.length);
+  return data.segments === undefined ? null : givenLayoutError(data.layout, data.segments.length, data.scenes ?? []);
 }

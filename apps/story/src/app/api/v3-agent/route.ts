@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import type { ChatMessage, FreeSegment, Project } from '@visual-flow/story-core';
-import { guideSettingsField, retryNote, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
+import { guideSettingsField, layoutFault, retryNote, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { devOnly } from '@/lib/server/dev-only';
 import { guideVersion } from '@/lib/server/guide';
@@ -164,11 +164,11 @@ export async function POST(request: NextRequest) {
   const blocked = devOnly();
   if (blocked) return blocked;
   const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return badRequest('Send 1 to 80 segments of words');
+  if (!parsed.success) return badRequest(layoutFault(parsed.error) ?? 'Send 1 to 80 segments of words');
   const { layout } = parsed.data;
   const data: Body = { ...parsed.data, layout: layout && layoutOfWords(layout, parsed.data.segments.length) };
   if (!scenesInOrder(data.scenes ?? [], data.segments.length)) return badRequest('The scenes must take the segments in order, from the first to the last.');
-  const layoutError = givenLayoutError(layout, data.segments.length);
+  const layoutError = givenLayoutError(layout, data.segments.length, data.scenes ?? []);
   if (layoutError !== null) return badRequest(layoutError);
   const isAnswers = data.mode === 'answers';
   if (isAnswers !== (data.answers !== undefined) || isAnswers !== (data.source !== undefined)) {

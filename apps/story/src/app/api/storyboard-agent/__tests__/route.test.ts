@@ -151,6 +151,11 @@ describe('POST /api/storyboard-agent, inline with a layout (RS P4.6)', () => {
     expect(await json({ ...INLINE, run: 'prompt', layout: { shape: '16:9', scenes: [{ first: 1, last: TEXTS.length, staging: CONTENT }] } })).toEqual(plain);
   });
 
+  it('takes a scene in two ranges of the same layout', async () => {
+    const scenes = [{ first: 1, last: 1, staging: BELOW }, { first: 2, last: first.last, staging: BELOW }, { ...second, staging: CONTENT }];
+    expect(await json({ ...INLINE, run: 'prompt', layout: { shape: '9:16', scenes } })).toEqual(await json({ ...INLINE, run: 'prompt', layout }));
+  });
+
   it('builds the 9:16 story of an answer with its layouts', async () => {
     const { data } = await json({ ...INLINE, run: 'answers', answers: [PARCEL], source: 'x', layout });
     const project = data.project as Project;
@@ -161,6 +166,8 @@ describe('POST /api/storyboard-agent, inline with a layout (RS P4.6)', () => {
   it.each([
     ['a layout that ends early', { ...INLINE, layout: { shape: '9:16', scenes: [{ ...first, staging: BELOW }] } }, 'The layouts must take the segments in order, from the first to the last.'],
     ['a speaker everywhere', { ...INLINE, layout: { shape: '9:16', scenes: [{ first: 1, last: TEXTS.length, staging: { kind: 'speaker' } }] } }, NOTHING_TO_DRAW],
+    ['a scene with two layouts', { ...INLINE, layout: { shape: '9:16', scenes: [{ first: 1, last: 1, staging: BELOW }, { first: 2, last: TEXTS.length, staging: CONTENT }] } }, 'A scene has one layout: give all its segments the same one.'],
+    ['a layout of the other shape', { ...INLINE, layout: { shape: '16:9', scenes: [{ first: 1, last: TEXTS.length, staging: BELOW }] } }, 'Wrong "layout": The layout "stacked" does not fit a story in 16:9.'],
     ['a layout beside a storyboard', { mode: 'key-frames', storyboardId: ID, layout }, 'With a storyboardId, the settings and scenes come from the storyboard: send no scenes, style, guide, font or layout.'],
   ])('refuses %s before any model call', async (_name, request, error) => {
     expect(await json(request)).toEqual({ status: 400, data: { error } });

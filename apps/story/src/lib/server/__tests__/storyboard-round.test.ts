@@ -8,6 +8,7 @@ import { scenesFromScript, storyboardPlan } from '@/lib/storyboard-scenes';
 import {
   ROUND_STEPS,
   chooseUpdateTargets,
+  earlierEntry,
   isDone,
   mayRun,
   roundBriefSchema,
@@ -16,7 +17,9 @@ import {
   roundScript,
   roundStateSchema,
   segmentIndex,
+  settled,
   spentOf,
+  withReserved,
   type LedgerEntry,
   type LedgerOutcome,
   type RoundBrief,
@@ -118,6 +121,12 @@ describe('a brief with layouts (RS P4.7)', () => {
     expect(read({ ...story, steps: [] }).success).toBe(false);
   });
 
+  it('refuses a share on a scene, which takes the room of the story', () => {
+    const scenes = [{ title: 'All', from: 1, staging: { kind: 'beside', side: 'left', share: 70 } }];
+    expect(messageOf({ ...story, scenes })).toEqual(['A scene takes the room of the story: write the "share" in its "format".']);
+    expect(read({ ...story, format: { shape: '16:9', staging: scenes[0]?.staging } }).success).toBe(true);
+  });
+
   it('refuses a scene whose layout does not fit the shape', () => {
     const scenes = [{ title: 'All', from: 1, staging: { kind: 'beside', side: 'left' } }];
     expect(read({ ...story, scenes }).success).toBe(true);
@@ -147,6 +156,19 @@ describe('the brief of the layout trial', () => {
     ]);
     expect(brief.stories.flatMap(({ key, steps }) => steps.map((step) => `${key} ${step}`))).toHaveLength(10);
     expect(brief.stories.filter(({ steps }) => steps.includes('animated')).map(({ key }) => key)).toEqual(['hiring-change', 'warehouse-change']);
+  });
+
+  it('has room under its cap for every step at the highest cost expected', async () => {
+    const brief = roundBriefSchema.parse(await readBriefFile('speaker-room-trial.json'));
+    const highest: Partial<Record<RoundStep, number>> = { 'key-frames': 0.25, animated: 0.2 };
+    const ledger: LedgerEntry[] = [];
+    for (const story of brief.stories) {
+      for (const step of story.steps) {
+        expect(mayRun(ledger, step, brief.cap), `${story.key} ${step}`).toBe(true);
+        ledger.push(entry(step, 'kept', highest[step] ?? 0, story.key));
+      }
+    }
+    expect(spentOf(ledger)).toBe(2.4);
   });
 
   it('keeps the words of the scripts', async () => {
@@ -222,7 +244,7 @@ describe('the spending guard', () => {
   it('counts the reserve of a call without a cost', () => {
     expect(spentOf([entry('update', 'error', null)])).toBe(0.35);
     expect(spentOf([entry('animated', 'kept', null)])).toBe(0.6);
-    expect(spentOf([entry('key-frames', 'not-kept', null), entry('judge-animated', 'kept', 0.02)])).toBe(0.32);
+    expect(spentOf([entry('key-frames', 'not-kept', null), entry('judge-animated', 'kept', 0.02)])).toBe(0.62);
   });
 
   it('counts skipped entries as nothing', () => {
@@ -230,8 +252,8 @@ describe('the spending guard', () => {
   });
 
   it('allows a call that reaches the cap exactly and refuses one cent more', () => {
-    const toCap = [entry('animated', 'kept', 1.5), entry('animated', 'kept', 1.2)];
-    expect(spentOf(toCap)).toBe(2.7);
+    const toCap = [entry('animated', 'kept', 1.2), entry('animated', 'kept', 1.2)];
+    expect(spentOf(toCap)).toBe(2.4);
     expect(mayRun(toCap, 'key-frames', 3)).toBe(true);
     const centMore = [...toCap, entry('judge-animated', 'kept', 0.01)];
     expect(mayRun(centMore, 'key-frames', 3)).toBe(false);
@@ -240,7 +262,7 @@ describe('the spending guard', () => {
   it('counts the reserve of a call with an unknown cost before the next one', () => {
     const ledger = [entry('animated', 'kept', 2.35), entry('update', 'kept', null)];
     expect(spentOf(ledger)).toBe(2.7);
-    expect(mayRun(ledger, 'key-frames', 3)).toBe(true);
+    expect(mayRun(ledger, 'judge-animated', 3)).toBe(true);
     expect(mayRun(ledger, 'update', 3)).toBe(false);
     const withError = [...ledger, entry('judge-key-frames', 'error', null)];
     expect(spentOf(withError)).toBe(2.82);
@@ -250,8 +272,35 @@ describe('the spending guard', () => {
 
   it('is not fooled by floating sums of many small costs', () => {
     const tenths = Array.from({ length: 27 }, () => entry('judge-key-frames', 'kept', 0.1));
-    expect(mayRun(tenths, 'key-frames', 3)).toBe(true);
-    expect(mayRun(tenths, 'update', 3)).toBe(false);
+    expect(mayRun(tenths.slice(3), 'key-frames', 3)).toBe(true);
+    expect(mayRun(tenths.slice(2), 'key-frames', 3)).toBe(false);
+  });
+
+  it('counts a started call until its outcome takes its place', () => {
+    const at = NOW.toISOString();
+    const before = [entry('key-frames', 'kept', 0.1)];
+    const started = withReserved(before, 'roadmap-update', 'animated', at);
+    expect(spentOf(started)).toBe(0.7);
+    expect(isDone(started, 'roadmap-update', 'animated')).toBe(false);
+    expect(settled(started, entry('animated', 'kept', 0.15))).toEqual([...before, entry('animated', 'kept', 0.15)]);
+    expect(before).toHaveLength(1);
+  });
+
+  it('keeps the reserve of a killed call when the step runs again or is skipped', () => {
+    const killed = withReserved([], 'roadmap-update', 'animated', NOW.toISOString());
+    const again = settled(withReserved(killed, 'roadmap-update', 'animated', NOW.toISOString()), entry('animated', 'kept', 0.15));
+    expect(again.map(({ outcome }) => outcome)).toEqual(['reserved', 'kept']);
+    expect(spentOf(again)).toBe(0.75);
+    expect(settled(killed, entry('animated', 'skipped-budget', 0)).map(({ outcome }) => outcome)).toEqual(['reserved', 'skipped-budget']);
+    expect(settled(killed, entry('key-frames', 'kept', 0.1)).map(({ outcome }) => outcome)).toEqual(['reserved', 'kept']);
+  });
+
+  it('counts what earlier rounds spent from the start', () => {
+    const ledger = [earlierEntry(2.41, NOW.toISOString())];
+    expect(spentOf(ledger)).toBe(2.41);
+    expect(mayRun(ledger, 'key-frames', 3)).toBe(false);
+    expect(mayRun([earlierEntry(2.4, NOW.toISOString())], 'key-frames', 3)).toBe(true);
+    expect(isDone(ledger, 'roadmap-update', 'key-frames')).toBe(false);
   });
 
   it('tells which steps are done', () => {
@@ -378,13 +427,13 @@ describe('roundStateSchema', () => {
         targets: { basedOn: 'v1', frameId: 'p2', approvedFrameId: 'p1', keyVisualId: null, keyVisualCase: 'none' },
       },
     },
-    ledger: [entry('key-frames', 'kept', 0.05), { ...entry('update', 'error', null), detail: 'Status 500.', file: 'roadmap-update/update.json' }],
+    ledger: [entry('key-frames', 'kept', 0.05), { ...entry('update', 'error', null), detail: 'Status 500.', file: 'roadmap-update/update.json' }, ...withReserved([], 'roadmap-update', 'judge-key-frames', NOW.toISOString())],
   };
 
   it('reads back a ledger written to disk, as after a crash', () => {
     const read = roundStateSchema.parse(JSON.parse(JSON.stringify(state)));
     expect(read).toEqual(state);
-    expect(spentOf(read.ledger)).toBe(0.4);
+    expect(spentOf(read.ledger)).toBe(0.52);
     expect(isDone(read.ledger, 'roadmap-update', 'update')).toBe(false);
   });
 

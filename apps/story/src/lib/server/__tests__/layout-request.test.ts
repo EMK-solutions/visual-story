@@ -62,7 +62,9 @@ describe('layoutRequest', () => {
     for (const mode of ['key-frames', 'animated'] as const) expect(layoutRequest(layout, notes, mode)).not.toMatch(/that the speaker fills/);
   });
 
-  it('names the ranges of the layout when the scenes cannot be told', () => {
-    expect(layoutRequest(TALL.layout, [], 'key-frames')).toBe(layoutRequest(TALL.layout, TALL.notes, 'key-frames'));
+  it('names only the segments when the author gave no scenes', () => {
+    const lines = layoutRequest(TALL.layout, [], 'key-frames').split('\n').filter((line) => line.startsWith('- '));
+    expect(lines.map((line) => line.split(':')[0])).toEqual(['- Segments 1 to 3', '- Segment 4', '- Segments 5 to 6', '- Segment 7', '- Segment 8']);
+    expect(lines.map((line) => line.slice(line.indexOf(':')))).toEqual(layoutRequest(TALL.layout, TALL.notes, 'key-frames').split('\n').filter((line) => line.startsWith('- ')).map((line) => line.slice(line.indexOf(':'))));
   });
 });

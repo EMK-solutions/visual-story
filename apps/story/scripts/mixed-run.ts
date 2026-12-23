@@ -97,6 +97,7 @@ async function main(): Promise<number> {
   const set = flags.values.get('set');
   const format = flags.values.get('format');
   if (format !== undefined) return runFormat(format, set, flags);
+  if (flags.values.has('shape') || flags.values.has('layout')) throw new Error('--shape and --layout go with --format v3');
   if (set === undefined) return runOne(flags.positional[0] ?? '', flags);
   if (flags.on.has('save') || flags.values.has('revise') || flags.values.has('about')) throw new Error('--set runs new stories only: not with --save, --revise or --about');
   let worst = 0;
@@ -107,10 +108,7 @@ async function main(): Promise<number> {
 /** `--format v3`: a frame-area story, or each of a set of `scripts/briefs/frame-areas.json`, through the v3 route (`v3-run.ts`). */
 async function runFormat(format: string, set: string | undefined, flags: Flags): Promise<number> {
   if (format !== 'v3') throw new Error(`Unknown format "${format}": the only one is v3`);
-  if (set === undefined) return runV3(flags.positional[0] ?? '', flags);
-  let worst = 0;
-  for (const id of await setIds('frame-areas', set)) worst = Math.max(worst, await runV3(id, flags));
-  return worst;
+  return runV3(set === undefined ? [flags.positional[0] ?? ''] : await setIds('frame-areas', set), flags);
 }
 
 async function runOne(id: string, { values, on }: Flags): Promise<number> {

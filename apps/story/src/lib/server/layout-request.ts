@@ -32,6 +32,12 @@ const WORDINGS: Readonly<Record<StoryboardMode, Wording>> = {
 
 const segmentWords = (first: number, last: number): string => (first === last ? `segment ${first}` : `segments ${first} to ${last}`);
 
+/** The start of a line: the author's scene and its segments; without scenes of the author (null) only the segments. */
+function rangeWords(first: number, last: number, scene: number | null): string {
+  const segments = segmentWords(first, last);
+  return scene === null ? `${segments.charAt(0).toUpperCase()}${segments.slice(1)}` : `Scene ${scene}, ${segments}`;
+}
+
 /** The size of a picture and the shape of its camera; one that is smaller than the output also says where its coordinates start. */
 function pictureWords({ width, height }: ViewBox, { designWidth, designHeight }: Frame): string {
   const isWhole = width === designWidth && height === designHeight;
@@ -63,7 +69,7 @@ function stagingWords(staging: Staging, frame: Frame, { still, speakerFields }: 
   return `${placeWords(staging)}.${picture}${staging.kind === 'over' && slot !== null ? keepClearWords(slot) : ''}`;
 }
 
-/** The section *Layouts* of a request. `scenes`: those of the story, in order; none: the ranges of the layout stand for them. */
+/** The section *Layouts* of a request. `scenes`: those of the story, in order; none: a line for each range of the layout, by its segments. */
 export function layoutRequest(layout: StoryLayout, scenes: readonly SceneNote[], mode: StoryboardMode): string {
   const wording = WORDINGS[mode];
   const { still } = wording;
@@ -74,7 +80,7 @@ export function layoutRequest(layout: StoryLayout, scenes: readonly SceneNote[],
     '',
     `The output of this story is ${layout.shape}, ${frame.designWidth} × ${frame.designHeight}.`,
     'The author has chosen where a speaker is seen in each scene. Code places the speaker: never draw a speaker, and never write "staging".',
-    ...staged.map(({ first, last, staging }, index) => `- Scene ${index + 1}, ${segmentWords(first, last)}: ${stagingWords(staging, frame, wording)}`),
+    ...staged.map(({ first, last, staging }, index) => `- ${rangeWords(first, last, scenes.length === 0 ? null : index + 1)}: ${stagingWords(staging, frame, wording)}`),
     `A ${still} belongs to one scene.`,
     ...(staged.some(({ staging }) => staging.kind === 'speaker') ? [wording.aroundSpeaker] : []),
   ].join('\n');

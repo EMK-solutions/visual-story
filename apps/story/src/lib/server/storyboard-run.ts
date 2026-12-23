@@ -1,4 +1,4 @@
-import { drawingContrast, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type LeftOutScene, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
+import { drawingContrast, sameStaging, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type LeftOutScene, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
 import { guideRequestOf, MAX_VERSIONS, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode, type StoryboardScene } from '@/lib/storyboard-doc';
 import { oneLine, storyboardPlan } from '@/lib/storyboard-scenes';
 import { layoutFitsSegments, stagingOfScene, storyLayout, type StoryLayout } from '@/lib/story-format';
@@ -195,11 +195,17 @@ export function wordsToMake(doc: Pick<StoryboardDoc, 'scenes'>, sceneIds?: reado
 export const isAllSpeaker = (layout: StoryLayout | undefined): boolean => layout !== undefined && layout.scenes.length > 0 && layout.scenes.every(({ staging }) => staging.kind === 'speaker');
 
 const LAYOUTS_IN_ORDER = 'The layouts must take the segments in order, from the first to the last.';
+const ONE_LAYOUT = 'A scene has one layout: give all its segments the same one.';
 
-/** Why a layout given beside the words cannot be made (RS P4.6); null when it can. */
-export function givenLayoutError(layout: StoryLayout | undefined, segments: number): string | null {
+/** Why a layout given beside the words and scenes of a run cannot be made (RS P4.6); null when it can. */
+export function givenLayoutError(layout: StoryLayout | undefined, segments: number, scenes: readonly SceneNote[]): string | null {
   if (layout === undefined) return null;
   if (!layoutFitsSegments(layout, segments)) return LAYOUTS_IN_ORDER;
+  const isMixed = scenes.some(({ first, last }) => {
+    const [one, ...others] = layout.scenes.filter((range) => range.first <= last && range.last >= first);
+    return one !== undefined && others.some(({ staging }) => !sameStaging(staging, one.staging));
+  });
+  if (isMixed) return ONE_LAYOUT;
   return isAllSpeaker(layout) ? NOTHING_TO_DRAW : null;
 }
 

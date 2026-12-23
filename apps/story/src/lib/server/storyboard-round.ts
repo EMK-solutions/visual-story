@@ -16,14 +16,18 @@ export type RoundStep = (typeof ROUND_STEPS)[number];
 
 /** The most one call of the step is expected to cost (USD), counted before the call. */
 export const STEP_RESERVE_USD: Readonly<Record<RoundStep, number>> = {
-  'key-frames': 0.3,
+  'key-frames': 0.6,
   animated: 0.6,
   update: 0.35,
   'judge-key-frames': 0.12,
   'judge-animated': 0.12,
 };
 
-export const LEDGER_OUTCOMES = ['kept', 'not-kept', 'error', 'skipped-budget', 'skipped-missing'] as const;
+/**
+ * `reserved`: written before a call starts and replaced by its outcome; it stays when the run was killed meanwhile.
+ * `earlier`: what earlier rounds under the same cap spent, given by hand (`earlierEntry`); no call of this round.
+ */
+export const LEDGER_OUTCOMES = ['kept', 'not-kept', 'error', 'skipped-budget', 'skipped-missing', 'reserved', 'earlier'] as const;
 export type LedgerOutcome = (typeof LEDGER_OUTCOMES)[number];
 
 const MAX_CAP_USD = 10;
@@ -44,7 +48,7 @@ const modelChoiceSchema = z.strictObject({
 const sceneSplitSchema = z.strictObject({
   title: z.string().trim().min(1).max(SCENE_TITLE_LIMIT),
   from: z.number().int().min(1),
-  /** Where the speaker is seen in this scene; left out: as in the story. */
+  /** Where the speaker is seen in this scene; left out: as in the story. Without a share: the room is the story's (`stagingOfScene`). */
   staging: stagingSchema.optional(),
 });
 
@@ -79,6 +83,9 @@ const roundStorySchema = z
       ctx.addIssue({ code: 'custom', path: ['steps'], message: 'The step "update" needs a frame note and a key-visual note.' });
     }
     scenes?.forEach(({ staging }, index) => {
+      if (staging !== undefined && 'share' in staging && staging.share !== undefined) {
+        ctx.addIssue({ code: 'custom', path: ['scenes', index, 'staging', 'share'], message: 'A scene takes the room of the story: write the "share" in its "format".' });
+      }
       if (staging === undefined || fitsShape(staging, format.shape)) return;
       ctx.addIssue({ code: 'custom', path: ['scenes', index, 'staging'], message: `The layout "${staging.kind}" does not fit a story in ${format.shape}` });
     });
@@ -236,7 +243,7 @@ export const roundStateSchema: z.ZodType<RoundState> = z.strictObject({
   ledger: z.array(ledgerEntrySchema),
 });
 
-/** What one entry counts: a null cost of a call that ran (error, kept, not-kept) counts the step's reserve; an error never less than it. */
+/** What one entry counts: a null cost of a call that ran or was started (error, kept, not-kept, reserved) counts the step's reserve; an error never less than it. */
 function countedOf(entry: LedgerEntry): number {
   if (entry.outcome === 'skipped-budget' || entry.outcome === 'skipped-missing') return 0;
   const reserve = STEP_RESERVE_USD[entry.step];
@@ -244,10 +251,29 @@ function countedOf(entry: LedgerEntry): number {
   return entry.outcome === 'error' ? Math.max(entry.costUsd, reserve) : entry.costUsd;
 }
 
-/** Dollars counted: `costUsd` of each entry; an `error` entry, or a `kept`/`not-kept` one without a cost, counts its step's reserve; skipped entries 0. */
+/** Dollars counted: `costUsd` of each entry; an `error` or `reserved` entry, or a `kept`/`not-kept` one without a cost, counts its step's reserve; skipped entries 0. */
 export function spentOf(ledger: readonly LedgerEntry[]): number {
   const sum = ledger.reduce((total, entry) => total + countedOf(entry), 0);
   return Math.round(sum * SPENT_PRECISION) / SPENT_PRECISION;
+}
+
+const EARLIER_ROUNDS = 'earlier-rounds';
+
+/** The first entry of a round whose cap also holds for rounds before it. Its step says nothing: an entry must have one. */
+export const earlierEntry = (costUsd: number, at: string): LedgerEntry => ({ story: EARLIER_ROUNDS, step: 'key-frames', at, outcome: 'earlier', costUsd, seconds: 0, detail: 'Spent in earlier rounds.' });
+
+/** The ledger with a call that starts now: it counts its reserve until `settled` replaces it. */
+export const withReserved = (ledger: readonly LedgerEntry[], story: string, step: RoundStep, at: string): LedgerEntry[] => [
+  ...ledger,
+  { story, step, at, outcome: 'reserved', costUsd: null, seconds: 0, detail: 'The call has started.' },
+];
+
+/** The ledger with the outcome of a step: in place of the call's reserved entry, the last one; a step without a call is added. */
+export function settled(ledger: readonly LedgerEntry[], entry: LedgerEntry): LedgerEntry[] {
+  const last = ledger.at(-1);
+  const hadCall = entry.outcome !== 'skipped-budget' && entry.outcome !== 'skipped-missing';
+  const isItsCall = hadCall && last?.outcome === 'reserved' && last.story === entry.story && last.step === entry.step;
+  return [...(isItsCall ? ledger.slice(0, -1) : ledger), entry];
 }
 
 const cents = (dollars: number): number => Math.round(dollars * CENTS);
