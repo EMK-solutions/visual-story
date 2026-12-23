@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KEY_FRAMES_FIXTURES } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, stagingOf } from '@visual-flow/story-core';
 import { isKnownIcon } from '../icons';
 import { checkKeyFramesAnswer, checkKeyFramesValue } from '../key-frames-story';
 
@@ -53,6 +53,29 @@ describe('checkKeyFramesAnswer', () => {
     const { project, faults } = checkKeyFramesAnswer(text(parcel.answer), parcel.segments, 'parcel', { isKnownIcon, font: 'lora' });
     expect(faults).toEqual([]);
     expect(project?.theme?.font).toBe('lora');
+  });
+});
+
+describe('the layouts of a storyboard', () => {
+  const LAYOUT = { shape: '16:9', scenes: [{ first: 1, last: 2, staging: { kind: 'beside', side: 'left' } }, { first: 3, last: 4, staging: { kind: 'content' } }] } as const;
+  const layout = { shape: LAYOUT.shape, scenes: [...LAYOUT.scenes] };
+  const written = { ...parcel.answer, snapshots: snapshotsOf(parcel.answer).map((snapshot) => ({ ...snapshot, staging: { kind: 'nonsense' } })) };
+
+  it('are the ones given: a "staging" of the model is ignored, with and without them', () => {
+    const plain = checkKeyFramesValue(written, parcel.segments, 'parcel');
+    expect(plain).toEqual(checkKeyFramesValue(parcel.answer, parcel.segments, 'parcel'));
+    const { project } = checkKeyFramesValue(written, parcel.segments, 'parcel', { layout });
+    expect(project?.story.snapshots.map((snapshot) => stagingOf(snapshot).kind)).toEqual(['beside', 'beside', 'content', 'content']);
+  });
+
+  it('stop the assembly when one key frame would have two', () => {
+    const [warehouse, delivery] = parcel.answer.scenes as [Json, Json];
+    const shared = { ...parcel.answer, scenes: [warehouse, { ...delivery, beats: (delivery.beats as Json[]).map((beat) => ({ ...beat, snapshotId: 'p2' })) }] };
+    expect(checkKeyFramesValue(shared, parcel.segments, 'parcel', { layout })).toEqual({
+      project: null,
+      sheet: null,
+      faults: ['Snapshot "p2" is shown in scenes with different layouts, so it cannot fit both. Give each scene a snapshot of its own.'],
+    });
   });
 });
 

@@ -194,6 +194,33 @@ describe('POST /api/storyboard-agent, with a storyboard', () => {
     expect(mocks.createChat).not.toHaveBeenCalled();
   });
 
+  describe('in 9:16 with a speaker', () => {
+    const tall = (): StoryboardDoc => {
+      const doc = docWith(SCENES);
+      return { ...doc, settings: { ...doc.settings, format: { shape: '9:16', staging: { kind: 'stacked', speaker: 'bottom' } } } };
+    };
+
+    it('says the layouts to the model', async () => {
+      store.readStoryboard.mockResolvedValue(tall());
+      const { data } = await json({ mode: 'key-frames', storyboardId: ID, run: 'prompt' });
+      expect(data.user).toContain('## Layouts\n\nThe output of this story is 9:16, 1080 × 1920.');
+      expect(data.user).toContain('- Scene 2, segments 3 to 4: the speaker is below.');
+    });
+
+    it('keeps the answers of an agent as a version with its layouts', async () => {
+      savedOk();
+      store.readStoryboard.mockResolvedValue(tall());
+      const { status, data } = await json({ mode: 'key-frames', storyboardId: ID, run: 'answers', answers: [PARCEL], source: 'claude-opus-5-6' });
+      expect(status).toBe(200);
+      expect(data.attempts).toMatchObject([{ faults: [] }]);
+      const version = store.addVersion.mock.calls[0]?.[1] as { answer: string; input: Json; project: { frame: Json } };
+      expect(version.answer).toBe(PARCEL);
+      expect(version.project.frame).toMatchObject({ designWidth: 1080, designHeight: 1920 });
+      const staging = { kind: 'stacked', speaker: 'bottom' };
+      expect(version.input.layout).toEqual({ shape: '9:16', scenes: [{ first: 1, last: 2, staging }, { first: 3, last: 4, staging }] });
+    });
+  });
+
   it('keeps a storyboard whose scenes show nothing, its record without scene notes', async () => {
     store.readStoryboard.mockResolvedValue(docWith(SCENES.map((scene) => ({ ...scene, shows: '' }))));
     store.addVersion.mockImplementation(async (_id: string, version: unknown) => {

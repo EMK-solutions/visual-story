@@ -305,7 +305,7 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: `key-frames-*` tests of today unchanged but for added cases; all goldens unchanged.
 - Parallel: no
 
-### [ ] P3.3 Create and animated draft with layouts
+### [x] P3.3 Create and animated draft with layouts
 - Files: `lib/server/key-frames-story.ts` (`assembleStoryboard`, option `layout`), `v3-story.ts` (option `layout`), `layout-request.ts` (create, D4), `storyboard-run.ts` (`layout` in the run, `runFromDoc`, `storyboardPrompt`, `checkStoryboardAnswer`, `newVersionOf`, the refusal of D3), `generation-input.ts` (`V3InputArgs.layout`).
 - Tests:
   - `layout-request.test.ts`: the block word for word for a story with all five kinds (`beside` in 16:9, `stacked` in 9:16), for both modes; the extra line only with a `speaker` scene.
