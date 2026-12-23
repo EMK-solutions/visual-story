@@ -152,7 +152,7 @@ Steps:
 
 ### P1 — Engine: layouts and their changes
 
-- Status: in progress · Phase file: `P1-engine.md`
+- Status: in review · Phase file: `P1-engine.md`
 - Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -169,17 +169,25 @@ Steps:
 
 ### P2 — Player and test projects
 
-- Status: todo · Phase file: `P2-player.md`
-- Detail: needed · Review: opus · Implementer: opus
+- Status: in progress · Phase file: `P2-player.md`
+- Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
 Steps:
-- P2.1 `Stage.tsx`: the outer `.stage-frame` is the output, an inner box is the viewport and cuts off the animation; `Strokes.tsx`, `map-view.ts` and `tilt/` use the viewport; `SpeakerPlaceholder.tsx` (a quiet silhouette, no words)
-- P2.2 `globals.css`: `16 / 9` and 1920×1080 become variables set from the project; the player and *Enlarge* fit vertical pictures
-- P2.3 The five test projects and their player group. **The product owner sees them here, before the studio is built**
-- P2.4 `SelectionLayer`, `NotePins`, `NotePopup` cover the viewport, not the output, so notes hit the right part
-- P2.5 Thumbnails without `aspect-video` (`FrameTile`, `BandPlace`, `CreateSceneItem`, `ScenePlaceView`, `KeyFrameRail`, `FrameCard`), `StillLightbox`, and `JudgeStill` at the output's size; *Measured here* and the drift page in the project's own frames
-- P2.6 Browser check: every test project, auto-play and step mode, forward and back; 16:9 screenshots before and after
+- P2.1 Golden record of what the stage draws today
+- P2.2 The story's shape as CSS variables (`--stage-ratio`, `--stage-width`, `--stage-height`)
+- P2.3 The viewport in the stage, which cuts off the animation
+- P2.4 `SpeakerPlaceholder.tsx` (a quiet silhouette, no words)
+- P2.5 Maps in a viewport
+- P2.6 Test projects in the group *With a speaker* of *Patterns*, laid out in their own frame: `speaker-split-content`, `speaker-split-corner`
+- P2.7 `speaker-open-close`, `speaker-over-camera`
+- P2.8 `speaker-vertical`. **The product owner sees the five stories here, before the studio is built.** Work goes on meanwhile; changes asked for become a step before P2.14
+- P2.9 Selection layer, pins, pop-up, before picture and close-ups on the viewport
+- P2.10 Thumbnails and lightbox
+- P2.11 Judge stills at the output's size
+- P2.12 Inspector and counts
+- P2.13 Drift page in the story's own frame
+- P2.14 Browser check of every test project, tuning of the 0.8 s, docs
 
 ### P3 — Studio
 
@@ -256,3 +264,4 @@ None that block the plan.
 - 2026-12-23: approved by the product owner, with animated changes of layout and test projects added; merge automatically; trial up to USD 3.
 - 2026-12-23: P0 done. P1 being planned.
 - 2026-12-23: P1 planned; its deviations accepted by the lead (golden record first, P1.5 in three commits, `content` ↔ `speaker` added, elements move in step with a viewport that changes size). P1 started.
+- 2026-12-23: P1.0 to P1.6 built (51baed43 to 89ee1458), stored stories unchanged; in review. P2 planned, its deviations accepted by the lead (test projects before notes and thumbnails, files in `frame-areas/speaker/`). P2 started.
