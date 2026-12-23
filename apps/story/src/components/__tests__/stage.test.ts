@@ -120,6 +120,12 @@ describe('Stage', () => {
     expect(stage([])).toMatch(/data-testid="stage" style="--stage-ratio:16 \/ 9;--stage-width:1920px;--stage-height:1080px;/);
     expect(vertical).toMatch(/data-testid="stage" style="--stage-ratio:9 \/ 16;--stage-width:1080px;--stage-height:1920px;/);
   });
+
+  it('gives a story without a speaker the whole output, and draws nobody', () => {
+    const html = stage([{ id: 'name', content: { kind: 'text', text: 'Plan' } }]);
+    expect(html).toContain('<div class="stage-viewport" data-testid="viewport" style="left:0;top:0;width:1920px;height:1080px"><div data-testid="camera"');
+    expect(html).not.toContain('data-testid="speaker"');
+  });
 });
 
 describe('SlotFace', () => {

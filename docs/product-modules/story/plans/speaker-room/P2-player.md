@@ -357,7 +357,7 @@ Before any change to the stage.
 - Acceptance: check green. By hand: the player, *Enlarge* and the review at two window sizes look as before.
 - Parallel: no
 
-### [ ] P2.3 The viewport in the stage
+### [x] P2.3 The viewport in the stage
 - Files: `packages/story-core/src/index.ts`: the four exports. `Stage.tsx`: D1 without the speaker. The file has 557 lines: move `restingBoxes` and what is new into `src/components/stage-view.ts`, and end with fewer lines than today. `Strokes.tsx`: prop `frame: Frame`.
 - Tests: `stage.test.ts`: D3.2. `stage-viewport.test.ts` (projects built in the test with `assembleFreeStory` and `frame`): the viewport box of each row of *Numbers for tests*; the camera's transform uses the viewport's width (beside, no camera: scale 1; a camera of 576×540: scale 2); half-way between beside and content the box is 384, 0, 1536×1080; an anchored element is inside the viewport node; strokes have the viewport's size.
 - Docs: none.

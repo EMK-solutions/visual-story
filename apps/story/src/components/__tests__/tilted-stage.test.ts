@@ -170,8 +170,12 @@ describe('countries that stand raised', () => {
   });
 });
 
-/** The markup without what the stage has around the picture since the speaker layouts (RS P2.2): the shape of the story. */
-const asBefore = (html: string): string => html.replace(/--stage-[a-z]+:[^;"]*;/g, '');
+/** The markup without what the stage has around the picture since the speaker layouts (RS P2.2, P2.3): the shape of the story, and the box of the viewport. */
+const asBefore = (html: string): string =>
+  html
+    .replace(/--stage-[a-z]+:[^;"]*;/g, '')
+    .replace(/<div class="stage-viewport"[^>]*>/, '')
+    .replace(/<\/div>$/, '');
 
 describe('a story without a tilt', () => {
   it('has no map drawn over the whole frame', () => {
