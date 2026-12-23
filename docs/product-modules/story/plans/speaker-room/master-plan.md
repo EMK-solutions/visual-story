@@ -210,7 +210,7 @@ Steps:
 
 ### P4 — Generation for beside and stacked
 
-- Status: todo · Phase file: `P4-generation.md`
+- Status: in progress · Phase file: `P4-generation.md`
 - Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -226,13 +226,13 @@ Steps:
 ### P5 — Speaker over the animation
 
 - Status: todo · Phase file: `P5-over.md`
-- Detail: needed · Review: opus · Implementer: opus
+- Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
 Steps:
-- P5.1 `keepClearFaults` through `speakerAt`; the empty-band and coverage checks count the place as used
-- P5.2 `layouts/over.md`: grids with an empty cell (`"main main / main ."`), what may lie under the speaker
-- P5.3 Tuning of slot sizes and corners in 16:9 and 9:16 on the test projects; preview
+- P5.1 Engine: `keepClearFaults` through `speakerAt` for pictures at rest (more than 2% of an element, or deeper than 24 px both ways; a ground drawing by its words and shapes); coverage and empty bands count the place where nothing could stand
+- P5.2 Guide: `over.md` with an example per shape, and their place in `guide-layouts.ts`
+- P5.3 Browser look at the corner, free dry run of the trial brief, docs. Slot sizes stay
 
 ### P6 — Trial and close
 
@@ -278,3 +278,4 @@ None that block the plan.
 - 2026-12-23: P2.5 to P2.8 built (81046c0f to e09e29d1). The product owner watched the five test projects: "Looks good", no changes asked for. P2.9 to P2.13 in progress.
 - 2026-12-23: P2 done. Review: 0 blocking, 4 nits fixed in 21152950. `pnpm check` green; existing stories compared in the browser with a4a41b84: 1,240 boxes, 0 px difference. P3 started.
 - 2026-12-23: P4 planned; its deviations accepted by the lead (seven steps, timeline first, `layout` in two routes for the runners). Expected cost of the P6 runs: USD 1.5 to 2.4. It starts after P3.
+- 2026-12-23: P3.0 to P3.7 built; *Format* and *Layout* approved by the product owner ("Keep them"). P4.1 to P4.3 built (f4c94861, 500407ff and the next one). P5 planned; its deviations accepted by the lead (valid grids with an empty cell, a finer 2% rule, no change of slot sizes). It starts after P3 and P4.
