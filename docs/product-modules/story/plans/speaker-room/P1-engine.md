@@ -347,7 +347,7 @@ Added step (see Deviations). It must be committed **before** any engine change.
 - Acceptance: `pnpm check`; golden unchanged.
 - Parallel: no
 
-### [ ] P1.5c Frame labels, maps and voice arrivals
+### [x] P1.5c Frame labels, maps and voice arrivals
 - Files: `frame-labels.ts`, `maps/tilt.ts`, `maps/project-maps.ts`, `voice/arrivals.ts`: D7, D8 and the eye formula.
 - Tests: `staging-readers.test.ts`: `moveIn` for beside → content is not `zoom-out`, a zoom across the change is; `role` uses `zoomWidth`; the tilt plane at 1920×1080 is exactly as before; the eye is equal in 1152×1080 and 1920×1080; at the greatest tilt no horizon in 1080×960 and 1080×1920 (`toFrame` finite at the top edge, `nearEdge` below the frame); a map with a marker and a name through beside → content and back: markers stay on their places at ten samples; `seenFrame` uses the moment's viewport; `closeMaps` asks for fine outlines by scale; an item beside the viewport is not `shownIn`; a layout change with a cue is not stretched.
 - Docs: `docs/product-modules/story/maps.md`: one line, a map may change layout.

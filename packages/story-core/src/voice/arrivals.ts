@@ -1,8 +1,9 @@
 /** Which items a move brings into the picture, and may therefore wait for their word. */
-import { cameraOrFrame } from '../camera';
 import { isStrokeContent, type ContentKind } from '../kinds';
 import { pictureTilt } from '../maps/tilt';
 import { resolveWorldStates } from '../nesting';
+import { isSpeakerOnly, sameStaging, stagingOf } from '../staging/types';
+import { viewOf } from '../staging/viewport';
 import type { Camera, Element, ElementState, Project, Snapshot, TimingWindow } from '../types';
 
 export interface PictureMove {
@@ -17,7 +18,7 @@ const MAP_KINDS: ReadonlySet<ContentKind> = new Set(['map', 'map-region', 'marke
 
 /**
  * The items that are new at the end of `move`, in story order. Empty when the
- * move cannot wait for single items: the camera moves, a map tips, a country rises, parts of a map
+ * move cannot wait for single items: the layout changes, the camera moves, a map tips, a country rises, parts of a map
  * follow the camera, or letters or numbers run in the still that follows.
  * `lastSnapshotId`: the picture held by the listed beat before this one.
  */
@@ -36,9 +37,10 @@ export function arrivingItems(project: Project, move: PictureMove, lastSnapshotI
   });
 }
 
-/** Elements of a still that can be seen: not faded out, and not waiting beside the camera window. */
+/** Elements of a still that can be seen: not faded out, and not waiting beside the camera window. None in a still that the speaker fills. */
 export function shownIn(project: Project, snapshot: Snapshot): Set<string> {
-  const camera = cameraOrFrame(project.frame, snapshot.camera);
+  if (isSpeakerOnly(snapshot)) return new Set();
+  const { camera } = viewOf(project, snapshot);
   const world = resolveWorldStates(project.story.elements, snapshot.states);
   return new Set(Object.keys(world).filter((id) => isSeen(world[id], camera)));
 }
@@ -62,7 +64,8 @@ const isRaising = (elements: readonly Element[], from: Snapshot, to: Snapshot): 
 };
 
 function canWait(project: Project, { timing }: PictureMove, from: Snapshot, to: Snapshot): boolean {
-  const [start, end] = [from, to].map((snapshot) => cameraOrFrame(project.frame, snapshot.camera));
+  if (!sameStaging(stagingOf(from), stagingOf(to))) return false;
+  const [start, end] = [from, to].map((snapshot) => viewOf(project, snapshot).camera);
   const isStill = (['x', 'y', 'width', 'height'] as const).every((side) => Math.abs(start[side] - end[side]) <= CAMERA_TOLERANCE);
   const [before, after] = [from, to].map(({ states }) => pictureTilt(project.story.elements, states));
   const isTipping = before !== undefined && after !== undefined && before !== after;

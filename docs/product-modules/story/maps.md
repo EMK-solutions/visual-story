@@ -371,6 +371,7 @@ One by one, each with its figure (`uc-map-010`):
 { "verb": "zoom", "into": "europe-pl", "fill": 0.34, "replace": { "card-fr": "card-pl" }, "line": "In the east, Poland grows four times as fast." }
 ```
 
+- **With a speaker in the picture** a map may change its layout like anything else (`staging` of a picture): it keeps its place on the map, and a tilted map keeps its perspective while its part of the picture gets narrower.
 - Demos: `uc-map-014` (a map coloured by revenue, and the five largest markets), `uc-map-015` (three figures, country by country), `uc-map-016` (a card per country, while the map goes to the west, east and north), `map-half-moves` (zoom, tilt, raise and the cantons, all in the left half).
 
 ## How many names at once

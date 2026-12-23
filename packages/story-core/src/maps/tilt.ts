@@ -1,4 +1,5 @@
 import { cameraView } from '../camera';
+import { frameOfViewport } from '../staging/viewport';
 import type { Camera, Element, ElementState, Frame, FrameState, Project } from '../types';
 import type { Box } from '../verbs/arrange';
 import { pictureHalf } from './half';
@@ -18,13 +19,14 @@ export const TILT = {
   usual: 45,
   /** Of a map that a zoom into a country tips back by itself, so that the country can rise. */
   close: 40,
-  /** Distance of the eye, in pixels of a frame 1920 wide, at every zoom. */
+  /** Distance of the eye, in pixels of a frame 1920 wide, at every zoom (`eyeOf`). */
   eye: 2200,
   /** Countries rise from this angle on. */
   leastToRaise: 20,
 } as const;
 
 const DESIGN_WIDTH = 1920;
+const WIDE_SHAPE = { width: 16, height: 9 } as const;
 const VISIBLE = 0.01;
 /** The near edge of what is drawn lies this far below the middle, in halves of the frame's height. */
 const NEAR_EDGE = 1.2;
@@ -55,11 +57,16 @@ export interface TiltPlane {
   nearEdge: number;
 }
 
+/** Distance of the eye in a frame. A narrow or tall one counts as the 16:9 frame around it, so the horizon stays out and the perspective holds while a viewport gets narrower. */
+function eyeOf({ designWidth, designHeight }: Frame): number {
+  return (TILT.eye * Math.max(designWidth, (designHeight * WIDE_SHAPE.width) / WIDE_SHAPE.height)) / DESIGN_WIDTH;
+}
+
 /** The map as a plane that this camera sees, tipped back around the middle of the frame, or of the half in which it stands (`ElementState.half`). */
 export function tiltPlane(camera: Camera, frame: Frame, tilt: number, half = 0): TiltPlane {
   const angle = (tilt * Math.PI) / 180;
   const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
-  const eye = (TILT.eye * frame.designWidth) / DESIGN_WIDTH;
+  const eye = eyeOf(frame);
   const { scale } = cameraView(camera, frame);
   const middle = { x: (frame.designWidth * (2 - half)) / 4, y: frame.designHeight / 2 };
   const flat = ({ x, y }: Point): { u: number; v: number } => ({ u: (x - camera.x) * scale - middle.x, v: (y - camera.y) * scale - middle.y });
@@ -90,7 +97,7 @@ export function tiltPlane(camera: Camera, frame: Frame, tilt: number, half = 0):
 /** How much nearer than the middle a map is at the lower edge of the frame, where it is drawn largest: 1.2 to 1.4 at the usual angles, 1 for a flat map. */
 export function scaleAtFoot(frame: Frame, tilt: number): number {
   const angle = (tilt * Math.PI) / 180;
-  const eye = (TILT.eye * frame.designWidth) / DESIGN_WIDTH;
+  const eye = eyeOf(frame);
   return 1 + (frame.designHeight / 2 / eye) * Math.tan(angle);
 }
 
@@ -199,6 +206,6 @@ const shareOf = (point: Point, from: Box, to: Box): Point => ({ x: to.x + ((poin
 export function seenFrame(project: Project, frame: FrameState): FrameState {
   const { elements } = project.story;
   const world = Object.fromEntries(frame.elements.map((element) => [element.elementId, element]));
-  const seen = seenBoxes(elements, world, frame.camera, project.frame);
+  const seen = seenBoxes(elements, world, frame.camera, frameOfViewport(frame.viewport, project.frame));
   return seen === world ? frame : { ...frame, elements: frame.elements.map((element) => seen[element.elementId] ?? element) };
 }
