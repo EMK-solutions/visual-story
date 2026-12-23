@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import type { FramePart, FramePartRef, Project } from '@visual-flow/story-core';
 import { BeforePicture } from './BeforePicture';
 import type { BoardReview } from './board-review';
@@ -11,6 +12,8 @@ import { NotePopup } from './NotePopup';
 import { ReviewFrame, type ReviewFrameProps } from './ReviewFrame';
 import { ReviewPanel } from './ReviewPanel';
 import type { ReviewTab } from './review-view';
+import { SCENE_CHANGE_HEADING } from './SceneChangePart';
+import { ScriptChangedBar } from './ScriptChangedBar';
 import { SelectionLayer } from './SelectionLayer';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
 import type { UpdateTabInfo } from './update-report';
@@ -18,6 +21,7 @@ import type { BaseVersion } from './use-base-version';
 import type { HoldBefore } from './use-hold-before';
 import type { OpenNote } from './use-open-note';
 import type { ReviewPlayback } from './use-review-playback';
+import type { ScriptChange } from './use-script-change';
 import type { SelectionState } from './use-selection';
 
 export interface OneFrameProps {
@@ -47,6 +51,8 @@ export interface OneFrameProps {
   /** The version this one was made from; null: it is no update. */
   base: BaseVersion | null;
   hold: HoldBefore;
+  /** What changed in the script; null: no scene of the version did. */
+  scriptChange: ScriptChange | null;
   /** The version shown. */
   versionId: string;
 }
@@ -92,6 +98,17 @@ function frameExtras(props: OneFrameProps, onLeave: () => void): Pick<ReviewFram
   };
 }
 
+/** The bar of a changed scene; on the other scenes of the version only its room. None enlarged. */
+function changedBar({ scriptChange, isEnlarged, onTab }: OneFrameProps) {
+  if (scriptChange === null || isEnlarged) return undefined;
+  const onShowChange = () => {
+    // The heading is there only once the tab is open.
+    flushSync(() => onTab('script'));
+    document.getElementById(SCENE_CHANGE_HEADING)?.focus();
+  };
+  return <ScriptChangedBar isShown={scriptChange.change !== null} onShowChange={onShowChange} onCreateAgain={scriptChange.onCreateAgain} />;
+}
+
 /** The parts of the picture, and a way back to the one the Tab key reaches. */
 function useLayerFocus() {
   const layer = useRef<HTMLDivElement>(null);
@@ -105,7 +122,7 @@ function useLayerFocus() {
 
 /** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
 export function OneFrame(props: OneFrameProps) {
-  const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, versionId, ...shown } = props;
+  const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, scriptChange, versionId, ...shown } = props;
   const { project, frame, selection, note, groups, review } = shown;
   const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
   const { layer, onLeave } = useLayerFocus();
@@ -117,7 +134,7 @@ export function OneFrame(props: OneFrameProps) {
   const onSelect = (part: FramePartRef | null) => selection.select(part && { kind: 'part', part });
   return (
     <>
-      <ReviewFrame project={project} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} {...frameExtras(props, onLeave)}>
+      <ReviewFrame project={project} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} bar={changedBar(props)} {...frameExtras(props, onLeave)}>
         {review && playback.status === 'still' && (
           <SelectionLayer
             ref={layer}
@@ -133,7 +150,7 @@ export function OneFrame(props: OneFrameProps) {
         )}
         {hold.isOn && base?.status === 'ready' && <BeforePicture base={base} frameId={frame.snapshotId} shownId={versionId} />}
       </ReviewFrame>
-      <ReviewPanel {...shown} status={playback.status} onTab={onTab} onLeave={onLeave} hasEditor={!isEnlarged} onPlayMove={playback.playMove} />
+      <ReviewPanel {...shown} change={scriptChange?.change ?? null} status={playback.status} onTab={onTab} onLeave={onLeave} hasEditor={!isEnlarged} onPlayMove={playback.playMove} />
     </>
   );
 }

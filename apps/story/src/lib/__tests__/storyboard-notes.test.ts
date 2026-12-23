@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assembleKeyFrames, fixedInputOf, KEY_FRAMES_FIXTURES, type EarlierNote, type FixedInput, type KeyFramesSheet, type UpdateNote } from '@visual-flow/story-core';
-import { newStoryboard, storyboardEditSchema, type StoryboardApproval, type StoryboardNote, type StoryboardScene, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
+import { MAX_APPROVALS, newStoryboard, storyboardSaveSchema, type StoryboardApproval, type StoryboardNote, type StoryboardVersion, type VersionUpdate } from '@/lib/storyboard-doc';
 import {
   addNote,
   approvalsOf,
@@ -14,6 +14,7 @@ import {
   noteId,
   noteLimit,
   noteOutcome,
+  storyNotesOf,
   notesOf,
   notesReaching,
   originFor,
@@ -21,8 +22,8 @@ import {
   updateRequestOf,
   withApproval,
   withApprovalsOf,
+  withLaterMarks,
   withNote,
-  wordsChanged,
   writeNote,
   type NewNote,
 } from '@/lib/storyboard-notes';
@@ -37,10 +38,6 @@ const PARCEL_SEGMENTS = [
   'Within an hour, a parcel leaves the shelf.',
   "It travels to the customer's door.",
   'Ninety-eight of a hundred arrive the next day.',
-];
-const PARCEL_SCENES: StoryboardScene[] = [
-  { id: 'scene-aaaa1111', title: 'In the warehouse', shows: '', speech: `${PARCEL_SEGMENTS[0]}\n${PARCEL_SEGMENTS[1]}` },
-  { id: 'scene-bbbb2222', title: 'On the road', shows: '', speech: `${PARCEL_SEGMENTS[2]}\n${PARCEL_SEGMENTS[3]}` },
 ];
 const parcelVersion: StoryboardVersion = {
   id: 'v1',
@@ -144,7 +141,7 @@ describe('several notes per place', () => {
   const { name, settings, scenes, approvals } = newStoryboard('parcel-1a2b3c', 'Parcel', NOW);
   /** The notes, once they are known to pass the schema of a save. */
   const valid = (notes: StoryboardNote[]): StoryboardNote[] => {
-    expect(storyboardEditSchema.safeParse({ name, settings, scenes, approvals, notes }).success).toBe(true);
+    expect(storyboardSaveSchema.safeParse({ name, settings, scenes, approvals, notes }).success).toBe(true);
     return notes;
   };
 
@@ -275,7 +272,7 @@ describe('writeNote', () => {
   const note: NewNote = { id: 'n-1', versionId: 'v1', reach: P2, on: { frameId: 'p2', part: { kind: 'element', id: 'parcel' } }, text: 'Green' };
   const base = newStoryboard('sb-write-0001', 'Notes', NOW);
   const isValid = (notes: StoryboardNote[]) =>
-    storyboardEditSchema.safeParse({ name: base.name, settings: base.settings, scenes: base.scenes, approvals: [], notes }).success;
+    storyboardSaveSchema.safeParse({ name: base.name, settings: base.settings, scenes: base.scenes, approvals: [], notes }).success;
 
   it('adds a note, then changes its text and its reach', () => {
     const added = writeNote([], note, NOW);
@@ -331,13 +328,17 @@ describe('approvals', () => {
     const merged = withApprovalsOf(local, server, 'v2');
     expect(withApprovalsOf(merged, server, 'v2')).toBe(merged);
   });
-});
 
-describe('wordsChanged', () => {
-  it('is false for the parcel scenes against their version, true after one word of scene 2 changes', () => {
-    expect(wordsChanged(PARCEL_SCENES, parcelVersion)).toBe(false);
-    const changed = PARCEL_SCENES.map((scene, index) => (index === 1 ? { ...scene, speech: scene.speech.replace('door', 'house') } : scene));
-    expect(wordsChanged(changed, parcelVersion)).toBe(true);
+  it('adds only the marks of versions later than the known one, by number, and no more than fit', () => {
+    const versions = ['v2', 'v9', 'v10'].map((id) => ({ id }) as StoryboardVersion);
+    const page = { notes: [], approvals: [approval('v2', 'p1')] };
+    const stored = { versions, notes: [], approvals: [approval('v2', 'p2'), approval('v9', 'p1'), approval('v10', 'p1')] };
+    expect(withLaterMarks(page, stored, 'v9').approvals).toEqual([approval('v2', 'p1'), approval('v10', 'p1')]);
+    expect(withLaterMarks(page, stored, null).approvals).toHaveLength(4);
+    expect(withLaterMarks(page, stored, 'v10')).toEqual(page);
+    expect(withLaterMarks(page, stored, 'v10').approvals).toBe(page.approvals);
+    const full = { notes: [], approvals: Array.from({ length: MAX_APPROVALS }, (_, index) => approval('v2', `f${index}`)) };
+    expect(withLaterMarks(full, stored, 'v9').approvals).toEqual(full.approvals);
   });
 });
 
@@ -482,6 +483,45 @@ describe('earlierNotes', () => {
       { scope: 'frame', target: 'p3', text: 'Second', partly: false },
     ]);
     expect(texts(earlier(versions, 'v2'))).toEqual(['First']);
+  });
+
+  describe('through runs of scenes and new looks', () => {
+    const run = (id: string, basedOn: string, scenes: string[], frames: string[]): StoryboardVersion => ({ ...made(id), mode: 'scenes', basedOn, kept: { scenes, frames } });
+    const place = (text: string, scope: StoryboardNote['scope'], target?: string): StoryboardNote => {
+      const { target: _target, ...rest } = sentNote(text, { scope });
+      return target === undefined ? rest : { ...rest, target };
+    };
+    const NOTES = [
+      place('Kept frame', 'frame', 'p3'),
+      place('Frame made again', 'frame', 'p1'),
+      place('Kept scene', 'scene', 'delivery'),
+      place('Scene made again', 'scene', 'warehouse'),
+      place('Whole story', 'story'),
+      place('Visual', 'key-visual', 'parcel'),
+      { ...place('From a frame made again', 'story'), on: { frameId: 'p1' } },
+    ];
+    const chain = (...later: StoryboardVersion[]) => [made('v1'), made('v2', 'v1', updateOf(NOTES)), run('v3', 'v2', ['delivery'], ['p3', 'p4']), ...later];
+
+    it('keeps the notes on what stayed, on the story and on key visuals', () => {
+      const found = earlier(chain(made('v4', 'v3', updateOf([sentNote('Newest', { target: 'p1' })]))), 'v4');
+      expect(texts(found)).toEqual(['Kept frame', 'Kept scene', 'Whole story', 'Visual', 'From a frame made again', 'Newest']);
+      expect(found.some((note) => 'on' in note)).toBe(false);
+    });
+
+    it('goes through every run of scenes on the way, and through a look', () => {
+      expect(texts(earlier(chain(run('v4', 'v3', ['warehouse'], ['p1'])), 'v4'))).toEqual(['Whole story', 'Visual', 'From a frame made again']);
+      const look: StoryboardVersion = { ...made('v4'), mode: 'look', basedOn: 'v3' };
+      expect(texts(earlier(chain(look), 'v4'))).toEqual(texts(earlier(chain(), 'v3')));
+    });
+
+    it('gives the notes on the story for new scenes, each once, the last ones', () => {
+      expect(storyNotesOf(deepFreeze(chain()), 'v3')).toEqual(['Whole story', 'From a frame made again']);
+      const again = made('v4', 'v3', updateOf([place('Whole story', 'story'), place('Ignored', 'story')], { notApplied: [{ noteId: 'n-ignored', partly: false, reason: 'No.' }] }));
+      expect(storyNotesOf(chain(again), 'v4')).toEqual(['From a frame made again', 'Whole story']);
+      const many = Array.from({ length: 25 }, (_, index) => place(`Note ${index}`, 'story'));
+      expect(storyNotesOf([made('v1'), made('v2', 'v1', updateOf(many))], 'v2')).toEqual(many.slice(-20).map(({ text }) => text));
+      expect(storyNotesOf(chain(), 'v1')).toEqual([]);
+    });
   });
 
   it('leaves out an abandoned branch', () => {

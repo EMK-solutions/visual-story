@@ -5,6 +5,8 @@ import type { Project } from '@visual-flow/story-core';
 import { sceneLabel } from './create-outcome';
 import { FrameTile } from './FrameTile';
 import { sceneSummary, summaryWords, type BoardStates } from './frame-states';
+import type { SceneMark } from './review-scenes';
+import { SceneMarkLine } from './SceneMarkLine';
 import { SceneMenu, type SceneMenuProps } from './SceneMenu';
 import type { SceneView, StoryboardView } from './storyboard-view';
 
@@ -12,6 +14,8 @@ export interface BandSceneProps {
   project: Project | null;
   view: StoryboardView;
   scene: SceneView;
+  /** How it stands against the script; null: nothing to say. */
+  mark: SceneMark | null;
   states: BoardStates;
   frameId: string | null;
   isFolded: boolean;
@@ -26,6 +30,7 @@ export interface BandSceneProps {
   onScene?: (sceneId: string) => void;
   /** Absent: view only, no menu. */
   onApproveScene?: SceneMenuProps['onApprove'];
+  onMakeAgain?: SceneMenuProps['onMakeAgain'];
 }
 
 const NO_STATE = { isApproved: false, notes: 0 };
@@ -63,7 +68,7 @@ function SceneTitle({ scene, notes, isSelected, onScene }: Pick<BandSceneProps, 
 
 /** One scene of the band: its fold button, title and menu, then its tiles or, folded, one line about them. */
 export function BandScene(props: BandSceneProps) {
-  const { project, view, scene, states, frameId, isFolded, isSelected, isMenuOpen, isLocked, onFold, onMenu, onOpen, onScene, onApproveScene } = props;
+  const { project, view, scene, mark, states, frameId, isFolded, isSelected, isMenuOpen, isLocked, onFold, onMenu, onOpen, onScene, onApproveScene, onMakeAgain } = props;
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeMenu = () => {
     onMenu(scene.sceneId);
@@ -90,7 +95,8 @@ export function BandScene(props: BandSceneProps) {
           </button>
         )}
       </div>
-      {onApproveScene && isMenuOpen && <SceneMenu view={view} scene={scene} states={states} isLocked={isLocked} onApprove={onApproveScene} onClose={closeMenu} />}
+      <SceneMarkLine mark={mark} />
+      {onApproveScene && isMenuOpen && <SceneMenu view={view} scene={scene} states={states} isLocked={isLocked} onApprove={onApproveScene} onMakeAgain={onMakeAgain} onClose={closeMenu} />}
       {isFolded ? (
         <p className="px-1 text-xs text-slate-500">{summaryWords(sceneSummary(scene, states))}</p>
       ) : (

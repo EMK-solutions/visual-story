@@ -1,8 +1,10 @@
 import { compareKeyFrames } from '@visual-flow/story-core';
-import type { FrameDifference, KeyFrameChangeKind, KeyFramesComparison, Project } from '@visual-flow/story-core';
+import type { FrameDifference, KeyFrameChangeKind, KeyFramesComparison, KeyFramesSheet, Project } from '@visual-flow/story-core';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import { lookOfVersion } from '@/lib/version-look';
+import { compareScenes, type SceneCounts } from './compare-scenes';
 import { sheetOfVersion, storyboardView, type FrameView, type StoryboardView } from './storyboard-view';
-import { VERSION_MODE_LABELS } from './studio-steps';
+import { lookWords } from './studio-steps';
 
 /** *Compare* in words: two kept storyboards, frame by frame, as stored (read-only). Pure. */
 
@@ -25,15 +27,24 @@ export interface CompareRow {
   kinds: FrameDifference['kind'][];
 }
 
-export interface VersionComparison {
+/** The key frames of one scene. */
+export interface CompareGroup {
+  key: string;
+  /** 'Scene 2 · On the road', by the right side; by the left one for a scene that is gone. */
+  label: string;
+  /** 'New scene', 'Made again', 'Not in v4'; null: in both. */
+  words: string | null;
   rows: CompareRow[];
-  summary: string;
-  keyVisualLines: string[];
 }
 
-/** `Storyboard`, `Animated draft`, `Update of v1`. */
-export function versionModeText(version: StoryboardVersion): string {
-  return version.mode === 'update' && version.basedOn !== undefined ? `Update of ${version.basedOn}` : VERSION_MODE_LABELS[version.mode];
+export interface VersionComparison {
+  rows: CompareRow[];
+  /** The same rows, by scene. */
+  groups: CompareGroup[];
+  summary: string;
+  /** 'Colours and font: Midnight, Inter → Daylight, Lora'; null when they are the same. */
+  lookLine: string | null;
+  keyVisualLines: string[];
 }
 
 /** A look difference (TT P5) in the author's words: the variant a frame shows now, or that its look changed. */
@@ -69,17 +80,29 @@ export function differenceText(difference: FrameDifference, names: ReadonlyMap<s
   }
 }
 
-/** `1 of 4 key frames changed · 1 new · 1 gone`, counted over the frames both sides have; `No key frame changed` when nothing differs. */
-export function compareSummary(comparison: KeyFramesComparison): string {
+/** `1 new scene · 2 scenes made again`: only the counts there are. */
+function sceneParts({ added, madeAgain, gone }: SceneCounts): string[] {
+  const scenes = (count: number): string => (count === 1 ? 'scene' : 'scenes');
+  return [
+    ...(added > 0 ? [`${added} new ${scenes(added)}`] : []),
+    ...(madeAgain > 0 ? [`${madeAgain} ${scenes(madeAgain)} made again`] : []),
+    ...(gone > 0 ? [`${gone} ${scenes(gone)} gone`] : []),
+  ];
+}
+
+const SAME_SCENES: SceneCounts = { added: 0, madeAgain: 0, gone: 0 };
+
+/** `1 of 4 key frames changed · 1 new · 1 gone · 1 new scene`, counted over the frames both sides have; `No key frame changed` when none differs. */
+export function compareSummary(comparison: KeyFramesComparison, scenes: SceneCounts = SAME_SCENES): string {
   const count = (change: KeyFrameChangeKind): number => comparison.frames.filter((frame) => frame.change === change).length;
   const changed = count('changed');
   const added = count('new');
   const gone = count('gone');
-  if (changed === 0 && added === 0 && gone === 0) return 'No key frame changed';
-  const parts = [`${changed} of ${changed + count('same')} key frames changed`];
+  const isSame = changed === 0 && added === 0 && gone === 0;
+  const parts = [isSame ? 'No key frame changed' : `${changed} of ${changed + count('same')} key frames changed`];
   if (added > 0) parts.push(`${added} new`);
   if (gone > 0) parts.push(`${gone} gone`);
-  return parts.join(' · ');
+  return [...parts, ...sceneParts(scenes)].join(' · ');
 }
 
 /** Storyboard and update versions other than `shownId`, newest first. */
@@ -97,16 +120,26 @@ export function defaultCompareWith(versions: readonly StoryboardVersion[], shown
 }
 
 interface SideView {
-  side: { project: Project; sheet: ReturnType<typeof sheetOfVersion> };
+  /** For the comparison: its segments by their words. */
+  side: { project: Project; sheet: KeyFramesSheet };
   view: StoryboardView;
   frames: Map<string, FrameView>;
+}
+
+/**
+ * The sheet with the words of the segments in the place of their ids, only to compare: the ids are positions in the
+ * script, so every one after a new scene has another number though its words are the same.
+ */
+function bySpokenWords({ speech }: Project, sheet: KeyFramesSheet): KeyFramesSheet {
+  const textOf = new Map(speech.segments.map(({ id, text }) => [id, text]));
+  return { ...sheet, rows: sheet.rows.map((row) => ({ ...row, segmentIds: row.segmentIds.map((id) => textOf.get(id) ?? id) })) };
 }
 
 function sideView({ project, answer }: CompareSide): SideView {
   const sheet = sheetOfVersion(project, answer);
   const view = storyboardView(project, sheet);
   const frames = new Map(view.scenes.flatMap((scene) => scene.frames.map((frame) => [frame.snapshotId, frame] as const)));
-  return { side: { project, sheet }, view, frames };
+  return { side: { project, sheet: bySpokenWords(project, sheet) }, view, frames };
 }
 
 const CHANGE_WORDS: Record<Exclude<KeyFrameChangeKind, 'same'>, string> = { changed: 'changed', new: 'is new', gone: 'is gone' };
@@ -119,6 +152,11 @@ function keyVisualLines(comparison: KeyFramesComparison, left: StoryboardView, r
   });
 }
 
+function lookLineOf(left: CompareSide, right: CompareSide): string | null {
+  const [before, after] = [left, right].map(({ version, project }) => lookWords(lookOfVersion(version, project)));
+  return before === after ? null : `Colours and font: ${before} → ${after}`;
+}
+
 /** `left` is "before", `right` "after" (the shown version); rows as `compareKeyFrames` orders them, named by the right side (the left one for a gone frame). */
 export function compareVersions(left: CompareSide, right: CompareSide): VersionComparison {
   const before = sideView(left);
@@ -129,7 +167,11 @@ export function compareVersions(left: CompareSide, right: CompareSide): VersionC
     const leftFrame = before.frames.get(frameId) ?? null;
     const rightFrame = after.frames.get(frameId) ?? null;
     const named = rightFrame ?? leftFrame;
-    return { frameId, label: named?.label ?? '?', title: named?.title ?? '', change, left: leftFrame, right: rightFrame, lines: differences.map((difference) => differenceText(difference, names)), kinds: differences.map(({ kind }) => kind) };
+    // Another number alone, after a new scene, is no change of the frame.
+    const moved = leftFrame !== null && rightFrame !== null && leftFrame.label !== rightFrame.label ? [`Was ${leftFrame.label}`] : [];
+    const lines = [...moved, ...differences.map((difference) => differenceText(difference, names))];
+    return { frameId, label: named?.label ?? '?', title: named?.title ?? '', change, left: leftFrame, right: rightFrame, lines, kinds: differences.map(({ kind }) => kind) };
   });
-  return { rows, summary: compareSummary(comparison), keyVisualLines: keyVisualLines(comparison, before.view, after.view) };
+  const { groups, counts } = compareScenes({ ...left, scenes: before.view.scenes }, { ...right, scenes: after.view.scenes }, rows);
+  return { rows, groups, summary: compareSummary(comparison, counts), lookLine: lookLineOf(left, right), keyVisualLines: keyVisualLines(comparison, before.view, after.view) };
 }

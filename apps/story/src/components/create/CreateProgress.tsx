@@ -57,6 +57,12 @@ function Unapplied({ outcome, notes }: { outcome: CreateOutcome; notes: readonly
   );
 }
 
+/** The approvals that stayed with the version before. */
+function approvalsLeftWords(count: number): string {
+  if (count === 1) return '1 approval was not copied, because this key frame looks a little different now. Please check it.';
+  return `${count} approvals were not copied, because these key frames look a little different now. Please check them.`;
+}
+
 function Result({ outcome, notes = [] }: { outcome: CreateOutcome; notes?: readonly StoryboardNote[] }) {
   const { faultsLeft } = outcome;
   return (
@@ -80,6 +86,7 @@ function Result({ outcome, notes = [] }: { outcome: CreateOutcome; notes?: reado
           Kept as version {outcome.versionId} · {Math.round(outcome.seconds)} s{outcome.costUsd === null ? '' : ` · $${outcome.costUsd.toFixed(2)}`}
         </p>
       )}
+      {outcome.approvalsLeft > 0 && <p className="text-amber-800">{approvalsLeftWords(outcome.approvalsLeft)}</p>}
       {outcome.unapplied.length > 0 && <Unapplied outcome={outcome} notes={notes} />}
       {outcome.versionId !== null && outcome.notApplied > 0 && (
         <p className="text-amber-800">{plural(outcome.notApplied, 'note', 'notes')} not applied: see the Update tab.</p>

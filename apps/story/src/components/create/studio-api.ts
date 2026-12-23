@@ -4,15 +4,15 @@ import { json } from '@/components/lab/lab-api';
 import { PACE_IDS, STYLE_IDS, type GuidePreset, type PacePresetId, type StylePresetId } from '@/lib/guide-presets';
 import { EXAMPLE_ID, type StoryboardExample, type StoryboardExampleText } from '@/lib/storyboard-examples';
 import { RUN_LINES_TYPE, type RunAnswer } from '@/lib/run-lines';
-import { estimateAnswerSchema, type EstimateAnswer } from '@/lib/storyboard-estimate';
+import { estimateAnswerSchema, scenesEstimateSchema, type EstimateAnswer, type ScenesEstimate } from '@/lib/storyboard-estimate';
 import {
   AGENT_MODES,
   storyboardDocSchema,
   storyboardVersionSchema,
   type AgentMode,
   type StoryboardDoc,
-  type StoryboardEdit,
   type StoryboardMode,
+  type StoryboardSave,
   type StoryboardSummary,
   type StoryboardVersion,
   type VersionNotApplied,
@@ -33,10 +33,12 @@ const NO_CONNECTION = 'No connection to the app. Your changes are kept here.';
 const NO_CONNECTION_READ = 'No connection to the app.';
 const NOT_READ_BACK = 'The saved storyboard could not be read back.';
 const NOT_READ = 'The storyboard could not be read.';
+const ESTIMATE_NOT_READ = 'The estimate could not be read.';
 
 const summarySchema = z.object({ id: z.string(), name: z.string(), updatedAt: z.string(), scenes: z.number(), versions: z.number() });
 const listSchema = z.object({ storyboards: z.array(summarySchema) });
 const docAnswerSchema = z.object({ doc: z.unknown() });
+const lookAnswerSchema = z.object({ doc: storyboardDocSchema, version: storyboardVersionSchema });
 
 export interface PresetWithText<Id extends string> extends GuidePreset<Id> {
   text: string;
@@ -109,8 +111,26 @@ export async function restoreStoryboardVersion(id: string, versionId: string): P
   return docOf(await json<unknown>(response), NOT_READ);
 }
 
+/** *Apply new look*: POST /api/storyboards/<id>/look with exactly `{ versionId }`: the server's document and the new version. No model is asked. Throws the route's sentence. */
+export async function applyLook(id: string, versionId: string): Promise<{ doc: StoryboardDoc; version: StoryboardVersion }> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/storyboards/${encodeURIComponent(id)}/look`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ versionId }),
+      cache: 'no-store',
+    });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  const answer = lookAnswerSchema.safeParse(await json<unknown>(response));
+  if (!answer.success) throw new Error('The answer could not be read. Reload the page to see whether the new look was made.');
+  return answer.data;
+}
+
 /** Never throws. */
-export async function saveStoryboard(id: string, edit: StoryboardEdit, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
+export async function saveStoryboard(id: string, edit: StoryboardSave, options: { keepalive?: boolean } = {}): Promise<SaveResult> {
   const body = JSON.stringify(edit);
   let response: Response;
   try {
@@ -160,7 +180,7 @@ export interface CreateResponse {
   ok: boolean;
   done: boolean;
   mode: AgentMode;
-  /** An update: the version it started from. */
+  /** An update, or a run of scenes that keeps others: the version it started from. */
   basedOn?: string;
   /** An update: the notes of the built round that were not carried out, by note id; [] otherwise. */
   notApplied: VersionNotApplied[];
@@ -212,7 +232,22 @@ async function getOrThrow(url: string): Promise<Response> {
 export async function fetchEstimates(id: string): Promise<EstimateAnswer> {
   const response = await getOrThrow(`/api/storyboards/${encodeURIComponent(id)}/estimate`);
   const answer = estimateAnswerSchema.safeParse(await json<unknown>(response));
-  if (!answer.success) throw new Error('The estimate could not be read.');
+  if (!answer.success) throw new Error(ESTIMATE_NOT_READ);
+  return answer.data;
+}
+
+/** The scenes to make, in the order of the script, and the storyboard the others are kept from; null: there is none. */
+export interface ScenesAsk {
+  sceneIds: readonly string[];
+  basedOn: string | null;
+}
+
+/** GET /api/storyboards/<id>/estimate?scenes=<ids>&base=<v>; `base` is left out for null. Throws as `fetchEstimates`. */
+export async function fetchScenesEstimate(id: string, sceneIds: readonly string[], basedOn: string | null): Promise<ScenesEstimate> {
+  const base = basedOn === null ? '' : `&base=${encodeURIComponent(basedOn)}`;
+  const response = await getOrThrow(`/api/storyboards/${encodeURIComponent(id)}/estimate?scenes=${sceneIds.map(encodeURIComponent).join(',')}${base}`);
+  const answer = scenesEstimateSchema.safeParse(await json<unknown>(response));
+  if (!answer.success) throw new Error(ESTIMATE_NOT_READ);
   return answer.data;
 }
 
@@ -224,7 +259,7 @@ function runResult(response: Response, onAnswer: OnAnswer): Promise<unknown> {
   return response.body === null ? Promise.reject(new Error(RUN_LOST)) : readRun(response.body, onAnswer);
 }
 
-async function askAgent(body: Record<string, string>, onAnswer: OnAnswer = () => undefined): Promise<CreateResponse> {
+async function askAgent(body: Record<string, unknown>, onAnswer: OnAnswer = () => undefined): Promise<CreateResponse> {
   let response: Response;
   try {
     response = await fetch('/api/storyboard-agent', {
@@ -244,6 +279,11 @@ async function askAgent(body: Record<string, string>, onAnswer: OnAnswer = () =>
 /** POST /api/storyboard-agent with exactly `{ mode, storyboardId: id, stream: true }`; `onAnswer` gets each checked answer as it comes. */
 export function createVersion(id: string, mode: StoryboardMode, onAnswer?: OnAnswer): Promise<CreateResponse> {
   return askAgent({ mode, storyboardId: id }, onAnswer);
+}
+
+/** Key frames for chosen scenes: POST /api/storyboard-agent with exactly `{ mode: 'key-frames', storyboardId: id, sceneIds, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
+export function createScenes(id: string, { sceneIds, basedOn }: ScenesAsk, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode: 'key-frames', storyboardId: id, sceneIds, basedOn }, onAnswer);
 }
 
 /** *Update storyboard*: POST /api/storyboard-agent with exactly `{ mode: 'update', storyboardId: id, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */

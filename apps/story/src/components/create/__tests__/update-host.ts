@@ -1,5 +1,5 @@
 import type { StoryboardDoc } from '@/lib/storyboard-doc';
-import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
+import { DOC_ID, fakeApi, jsonResponse, savedIn, type FakeRoute } from './fake-api';
 import {
   PARCEL_ANSWER,
   PARCEL_APPROVALS,
@@ -32,15 +32,15 @@ export const keptDoc = (): StoryboardDoc =>
   });
 
 /** A fake app: the doc as stored (PUT echoes into it), both versions, and the given agent and restore routes. */
-export function app(doc: StoryboardDoc, routes: Record<string, (init: RequestInit | undefined) => Response | Promise<Response>> = {}) {
+export function app(doc: StoryboardDoc, routes: Record<string, FakeRoute> = {}) {
   let stored = doc;
   return fakeApi({
     [GET]: () => jsonResponse({ doc: stored }),
-    [`${GET}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
+    [`${GET}/estimate`]: (_init, url) => jsonResponse(url.includes('?scenes=') ? { problem: null, segments: 0, estimate: null } : { problem: null, segments: 0, estimates: null }),
     [`${GET}/versions/v1`]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }),
     [`${GET}/versions/v2`]: () => jsonResponse({ version: V2, answer: UPDATE_ANSWER, project: UPDATE_PROJECT }),
     [PUT]: (init) => {
-      stored = { ...stored, ...(JSON.parse(String(init?.body)) as object) };
+      stored = savedIn(stored, init);
       return jsonResponse({ doc: stored });
     },
     ...routes,

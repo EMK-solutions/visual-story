@@ -1,7 +1,8 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
+import { expect } from 'vitest';
 
-/** Helpers for the tests of step 4's page. */
+/** Helpers for the tests of step 4's page, and *All* of step 3. */
 
 async function openMenu(user: UserEvent, name: RegExp): Promise<void> {
   const button = await screen.findByRole('button', { name }, { timeout: 5_000 });
@@ -39,4 +40,11 @@ export async function applyTo(user: UserEvent, reach: 'This frame' | 'This scene
 
 export async function openTab(user: UserEvent, name: 'Notes' | 'Script' | 'Motion' | 'Blocks' | 'Update'): Promise<void> {
   await user.click(await screen.findByRole('tab', { name }, { timeout: 5_000 }));
+}
+
+/** *All* in step 3, once its storyboard is loaded. */
+export async function tickAll(user: UserEvent): Promise<void> {
+  const all = await screen.findByRole<HTMLButtonElement>('button', { name: 'All' }, { timeout: 5_000 });
+  await waitFor(() => expect(all.disabled).toBe(false));
+  await user.click(all);
 }

@@ -141,11 +141,13 @@ function keyVisualEntry(entry: unknown, index: number, kept: readonly KeyVisual[
   return visual;
 }
 
+export const NO_KEY_VISUAL = 'Name at least one key visual: an element that recurs across the key frames.';
+
 function readKeyVisuals(answer: Json, frameCount: number): { keyVisuals: KeyVisual[]; faults: string[] } {
   const list = answer.keyVisuals;
   if (!Array.isArray(list)) return { keyVisuals: [], faults: ['The answer has no "keyVisuals" list: name the elements that recur across key frames.'] };
   const faults: string[] = [];
-  if (list.length === 0 && frameCount >= 2) faults.push('Name at least one key visual: an element that recurs across the key frames.');
+  if (list.length === 0 && frameCount >= 2) faults.push(NO_KEY_VISUAL);
   if (list.length > KEY_FRAME_LIMITS.keyVisuals) faults.push(`At most ${KEY_FRAME_LIMITS.keyVisuals} key visuals.`);
   const elementIds = new Set(
     listOf(answer.elements)

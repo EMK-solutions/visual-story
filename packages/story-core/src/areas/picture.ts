@@ -116,7 +116,7 @@ const storedArea = (area: ResolvedArea, idsByLeaf: Readonly<Record<string, strin
 });
 
 /** Ids the snapshot places with its own `arrange` and `slots`: a kept area leaves them to those. */
-function placedOutside(snapshot: Json, where: string): Set<string> {
+export function placedOutside(snapshot: Json, where: string): Set<string> {
   const slots = readRenamedField(snapshot, 'slots', where).value;
   const ids = [...entries(snapshot.arrange), ...entries(slots)].flatMap((entry) => (isRecord(entry) && Array.isArray(entry.ids) ? entry.ids : []));
   return new Set(ids.filter((id): id is string => typeof id === 'string'));

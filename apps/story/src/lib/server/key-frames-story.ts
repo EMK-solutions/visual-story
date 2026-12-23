@@ -15,6 +15,8 @@ export interface KeyFramesCheckOptions {
   font?: FontId;
   /** The theme the story is drawn in: the checks of a drawing's colours see the stage of it. */
   theme?: ThemePresetId | null;
+  /** Every fault, not the first ones only (`FreeStoryOptions`). */
+  isUncapped?: boolean;
 }
 
 /** Parsed (`parseAnswer`), then `checkKeyFramesValue`. */
@@ -28,7 +30,7 @@ export function checkKeyFramesAnswer(text: string, segments: readonly FreeSegmen
 export function checkKeyFramesValue(answer: unknown, segments: readonly FreeSegment[], id: string, options: KeyFramesCheckOptions = {}): KeyFramesCheck {
   const sceneFaults = answerSceneFaults(answer, options.scenes);
   if (sceneFaults.length > 0) return { project: null, sheet: null, faults: sceneFaults };
-  const { project, sheet, faults } = assembleKeyFrames(answer, segments, id, { ...(options.font === undefined ? {} : { font: options.font }), ...(options.theme === undefined ? {} : { theme: options.theme }) });
+  const { project, sheet, faults } = assembleKeyFrames(answer, segments, id, { ...(options.font === undefined ? {} : { font: options.font }), ...(options.theme === undefined ? {} : { theme: options.theme }), ...(options.isUncapped === undefined ? {} : { isUncapped: options.isUncapped }) });
   if (project === null || options.isKnownIcon === undefined) return { project, sheet, faults };
   return { project, sheet, faults: [...faults, ...iconFaults(project, options.isKnownIcon)] };
 }

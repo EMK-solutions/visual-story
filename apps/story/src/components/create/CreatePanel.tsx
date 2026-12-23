@@ -1,23 +1,38 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import type { StoryboardMode, StoryboardSettings } from '@/lib/storyboard-doc';
+import { useEffect, useRef, type ReactNode } from 'react';
+import type { StoryboardSettings } from '@/lib/storyboard-doc';
 import { CreateProgress } from './CreateProgress';
 import { CreateRunning } from './CreateRunning';
 import { EstimateNote } from './EstimateNote';
 import { OtherOptions } from './OtherOptions';
+import type { OutlookLines } from './outlook-words';
+import { RunOutlookLines } from './RunOutlookLines';
 import { plural } from './scene-list';
 import { lookNames } from './studio-steps';
 import type { CreateRun } from './use-create-run';
 import type { EstimatesState } from './use-estimates';
+import type { ScenesEstimateState } from './use-scenes-estimate';
 
 export interface CreatePanelProps {
   settings: StoryboardSettings;
-  sceneCount: number;
-  /** A storyboard exists: a run makes a new version beside it. */
-  hasStoryboard: boolean;
+  /** *Apply new look*, under the names of the look. */
+  newLook: ReactNode;
+  /** A new look is being made: no run starts. */
+  isApplyingLook: boolean;
+  /** Without scenes nothing can be made. */
+  hasScenes: boolean;
+  /** How many scenes are ticked. */
+  tickedCount: number;
+  /** What stands under the button while nothing is ticked; null: nothing. */
+  nothingTicked: string | null;
+  outlook: OutlookLines;
+  /** Of the ticked scenes. */
+  estimate: ScenesEstimateState;
+  /** Of the whole story, for the animated draft. */
   estimates: EstimatesState;
   run: CreateRun;
+  onCreate: () => void;
 }
 
 /** Beside a page that scrolls the panel stays in sight, so the button is in reach; with the window's height it is as high as the scenes. */
@@ -40,16 +55,36 @@ function useRunFocus(isRunning: boolean) {
   return { title, result };
 }
 
+type MainActionProps = Pick<CreatePanelProps, 'isApplyingLook' | 'tickedCount' | 'nothingTicked' | 'outlook' | 'estimate' | 'onCreate'>;
+
+/** *Create key frames for 2 scenes*: why it cannot run, its time and cost, and what it does to the storyboard. */
+function MainAction({ isApplyingLook, tickedCount, nothingTicked, outlook, estimate, onCreate }: MainActionProps) {
+  const problem = estimate.status === 'ready' ? estimate.answer.problem : null;
+  const isDisabled = isApplyingLook || tickedCount === 0 || estimate.status === 'loading' || problem !== null;
+  return (
+    <>
+      {problem === null ? null : (
+        <p role="note" className="text-sm text-amber-800">
+          {problem}
+        </p>
+      )}
+      <button type="button" disabled={isDisabled} onClick={onCreate} className={MAIN}>
+        {tickedCount === 0 ? 'Create key frames' : `Create key frames for ${plural(tickedCount, 'scene')}`}
+      </button>
+      {tickedCount > 0 || nothingTicked === null ? null : <p className="text-sm text-slate-600">{nothingTicked}</p>}
+      {estimate.status === 'none' ? null : <EstimateNote estimate={estimate.status === 'ready' ? { status: 'ready', estimate: estimate.answer.estimate } : estimate} />}
+      <RunOutlookLines {...outlook} />
+    </>
+  );
+}
+
 /** The right side of *Create*: one action with its time and cost, the look, and the animated draft under *Other options*; during a run its steps. */
-export function CreatePanel({ settings, sceneCount, hasStoryboard, estimates, run }: CreatePanelProps) {
+export function CreatePanel({ settings, newLook, hasScenes, estimates, run, ...main }: CreatePanelProps) {
   const { state } = run;
   const running = state.kind === 'saving' || state.kind === 'asking' ? state : null;
   const panel = useRef<HTMLElement>(null);
   const { title, result } = useRunFocus(running !== null);
-  const answer = estimates.status === 'ready' ? estimates.answer : null;
-  const problem = answer?.problem ?? null;
-  const isDisabled = estimates.status === 'loading' || problem !== null || sceneCount === 0;
-  const start = (mode: StoryboardMode) => void run.start(mode, answer?.estimates?.[mode].seconds?.one);
+  const startAnimated = () => void run.start('animated', estimates.status === 'ready' ? estimates.answer.estimates?.animated.seconds?.one : undefined);
   const hide = () => {
     panel.current?.focus();
     run.clear();
@@ -61,24 +96,18 @@ export function CreatePanel({ settings, sceneCount, hasStoryboard, estimates, ru
         <CreateRunning state={running} titleRef={title} />
       ) : (
         <>
-          {problem === null ? null : (
-            <p role="note" className="text-sm text-amber-800">
-              {problem}
-            </p>
-          )}
-          <button type="button" disabled={isDisabled} onClick={() => start('key-frames')} className={MAIN}>
-            {sceneCount === 0 ? 'Create key frames' : `Create key frames for ${plural(sceneCount, 'scene')}`}
-          </button>
-          <EstimateNote estimates={estimates} mode="key-frames" />
-          {hasStoryboard ? <p className="text-sm text-slate-700">This makes a new version of the whole story. The version you have stays.</p> : null}
+          <MainAction {...main} />
           <CreateProgress state={state} estimateSeconds={null} onHide={hide} boxRef={result} />
         </>
       )}
-      <div className="border-t border-slate-200 pt-3 text-sm text-slate-900">
-        <p className="text-[13px] text-slate-600">Look</p>
-        <p>{lookNames(settings).join(', ')}</p>
+      <div className="space-y-2 border-t border-slate-200 pt-3 text-sm text-slate-900">
+        <div>
+          <p className="text-[13px] text-slate-600">Look</p>
+          <p>{lookNames(settings).join(', ')}</p>
+        </div>
+        {newLook}
       </div>
-      {running === null ? <OtherOptions startsOpen={state.kind === 'failed' && state.mode === 'animated'} estimates={estimates} isDisabled={isDisabled} onAnimated={() => start('animated')} /> : null}
+      {running === null ? <OtherOptions startsOpen={state.kind === 'failed' && state.mode === 'animated'} estimates={estimates} isDisabled={!hasScenes || main.isApplyingLook} onAnimated={startAnimated} /> : null}
     </section>
   );
 }

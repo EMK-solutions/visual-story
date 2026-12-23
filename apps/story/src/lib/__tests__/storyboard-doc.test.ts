@@ -6,7 +6,7 @@ import {
   newStoryboard,
   newVersionSchema,
   storyboardDocSchema,
-  storyboardEditSchema,
+  storyboardSaveSchema,
   type StoryboardDoc,
   type StoryboardVersion,
 } from '@/lib/storyboard-doc';
@@ -105,14 +105,16 @@ describe('storyboardDocSchema', () => {
   });
 });
 
-describe('storyboardEditSchema and newVersionSchema', () => {
+describe('storyboardSaveSchema and newVersionSchema', () => {
   it('take what PUT may change and nothing else', () => {
     const { name, settings, scenes, notes, approvals } = base();
     const edit = { name, settings, scenes, notes, approvals };
-    expect(storyboardEditSchema.safeParse(edit).success).toBe(true);
-    expect(storyboardEditSchema.safeParse({ ...edit, currentVersionId: null }).success).toBe(false);
-    expect(storyboardEditSchema.safeParse({ ...edit, versions: [] }).success).toBe(false);
-    expect(storyboardEditSchema.safeParse({ ...edit, id: 'q3-review-1a2b3c' }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse(edit).success).toBe(true);
+    for (const knownVersionId of ['v3', null]) expect(storyboardSaveSchema.safeParse({ ...edit, knownVersionId }).success).toBe(true);
+    for (const knownVersionId of ['3', 3, '../v3']) expect(storyboardSaveSchema.safeParse({ ...edit, knownVersionId }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse({ ...edit, currentVersionId: null }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse({ ...edit, versions: [] }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse({ ...edit, id: 'q3-review-1a2b3c' }).success).toBe(false);
   });
 
   it('refuses a one-character answer and an update without basedOn', () => {
@@ -144,7 +146,7 @@ describe('approvals, update records and limits', () => {
 
   it('refuses an edit without approvals', () => {
     const { name, settings, scenes, notes } = base();
-    expect(storyboardEditSchema.safeParse({ name, settings, scenes, notes }).success).toBe(false);
+    expect(storyboardSaveSchema.safeParse({ name, settings, scenes, notes }).success).toBe(false);
   });
 
   it('refuses two approvals of the same version and frame, and a bad version id', () => {

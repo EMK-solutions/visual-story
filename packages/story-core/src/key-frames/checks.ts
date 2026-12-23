@@ -33,11 +33,15 @@ function keyVisualFaults(frames: readonly Snapshot[], read: FramesRead): string[
   });
 }
 
+/** Whether an element stays through a move: seen before it and after it. */
+export const keepsHold = (before: Snapshot, after: Snapshot, id: string): boolean => seenIn(before, id) && seenIn(after, id);
+
 /** Each id of a hint's `keeps` that is no element, or not seen on both sides of the move. */
 function keepsFaults(before: Snapshot, after: Snapshot, hint: KeyFrameHint, elementIds: ReadonlySet<string>): string[] {
   return hint.keeps.flatMap((id) => {
     const lead = `Key frame "${after.id}": its hint keeps "${id}"`;
     if (!elementIds.has(id)) return [`${lead}, which is no element.`];
+    if (keepsHold(before, after, id)) return [];
     const faults: string[] = [];
     if (!seenIn(before, id)) faults.push(`${lead}, which is not seen in "${before.id}".`);
     if (!seenIn(after, id)) faults.push(`${lead}, which is not seen in "${after.id}".`);
@@ -47,17 +51,24 @@ function keepsFaults(before: Snapshot, after: Snapshot, hint: KeyFrameHint, elem
 
 const centre = (camera: Camera): { x: number; y: number } => ({ x: camera.x + camera.width / 2, y: camera.y + camera.height / 2 });
 
-/** The fault of one camera word when the two cameras do not show it, or null. */
-function cameraFault(move: HintMove, before: Snapshot, after: Snapshot, frame: Frame): string | null {
+/** Whether the two cameras show a camera word; true for every other word. */
+function cameraHolds(move: HintMove, before: Snapshot, after: Snapshot, frame: Frame): boolean {
   const from = cameraOf(before, frame);
   const to = cameraOf(after, frame);
-  const lead = `Key frame "${after.id}": "${move}"`;
-  if (move === 'zoom-in') return to.width < ZOOM_IN_SHARE * from.width ? null : `${lead} needs a closer camera than "${before.id}" (a smaller "camera" width).`;
-  if (move === 'zoom-out') return to.width > ZOOM_OUT_SHARE * from.width ? null : `${lead} needs a wider camera than "${before.id}" (a larger "camera" width).`;
-  if (move !== 'pan') return null;
+  if (move === 'zoom-in') return to.width < ZOOM_IN_SHARE * from.width;
+  if (move === 'zoom-out') return to.width > ZOOM_OUT_SHARE * from.width;
+  if (move !== 'pan') return true;
   const isSameSize = Math.abs(to.width - from.width) <= PAN_SIZE_SHARE * Math.max(from.width, to.width);
   const shift = Math.hypot(centre(to).x - centre(from).x, centre(to).y - centre(from).y);
-  if (isSameSize && shift >= PAN_SHIFT_SHARE * from.width) return null;
+  return isSameSize && shift >= PAN_SHIFT_SHARE * from.width;
+}
+
+/** The fault of one camera word when the two cameras do not show it, or null. */
+function cameraFault(move: HintMove, before: Snapshot, after: Snapshot, frame: Frame): string | null {
+  if (cameraHolds(move, before, after, frame)) return null;
+  const lead = `Key frame "${after.id}": "${move}"`;
+  if (move === 'zoom-in') return `${lead} needs a closer camera than "${before.id}" (a smaller "camera" width).`;
+  if (move === 'zoom-out') return `${lead} needs a wider camera than "${before.id}" (a larger "camera" width).`;
   return `${lead} moves the camera sideways at the same size; give "${after.id}" a camera of the same width as "${before.id}", in another place.`;
 }
 
@@ -76,6 +87,11 @@ function hasCount(project: Project, before: Snapshot, after: Snapshot): boolean 
     if (after.states[id]?.counting === true) return true;
     return seenIn(before, id) && valueIn(project, before, id) !== valueIn(project, after, id);
   });
+}
+
+/** Whether a word of a hint holds for a move: a camera word by the two cameras, `count` by a figure that counts; every other word always does. */
+export function moveHolds(project: Project, move: HintMove, before: Snapshot, after: Snapshot): boolean {
+  return move === 'count' ? hasCount(project, before, after) : cameraHolds(move, before, after, project.frame);
 }
 
 /** One move into a frame with a hint that reads. */
@@ -97,7 +113,7 @@ function hintedMoves(project: Project, read: FramesRead): HintedMove[] {
 }
 
 function countFault(project: Project, { before, after, hint }: HintedMove): string[] {
-  if (!hint.moves.includes('count') || hasCount(project, before, after)) return [];
+  if (!hint.moves.includes('count') || moveHolds(project, 'count', before, after)) return [];
   return [`Key frame "${after.id}": "count" needs a figure that changes its "value" from "${before.id}", or one with "counting": true.`];
 }
 

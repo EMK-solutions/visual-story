@@ -10,7 +10,7 @@ import type { ReviewActions } from '../review-actions';
 import { reviewStops } from '../review-time';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { TopBarMenu } from '../TopBarMenu';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_PROJECT, updateVersion } from './parcel-versions';
 import { STEPS_ANSWER, STEPS_PROJECT, STEPS_SHEET } from './steps-parts';
 
 /** The board of step 4 with a menu beside it, and what its tests ask of the page. */
@@ -18,7 +18,7 @@ import { STEPS_ANSWER, STEPS_PROJECT, STEPS_SHEET } from './steps-parts';
 const PROJECT = PARCEL_PROJECT as Project;
 const SHEET = sheetOfVersion(PROJECT, PARCEL_ANSWER);
 /** An update version, so that there are notes of a last update to leave out. */
-const BOARD: LoadedBoard = { version: updateVersion(), project: PROJECT, answer: PARCEL_ANSWER, sheet: SHEET, view: storyboardView(PROJECT, SHEET) };
+export const BOARD: LoadedBoard = { version: updateVersion(), project: PROJECT, answer: PARCEL_ANSWER, sheet: SHEET, view: storyboardView(PROJECT, SHEET) };
 /** Its second frame, `k2`, has an area with cards that hold texts. */
 export const STEPS_BOARD: LoadedBoard = { version: updateVersion(), project: STEPS_PROJECT, answer: STEPS_ANSWER, sheet: STEPS_SHEET, view: storyboardView(STEPS_PROJECT, STEPS_SHEET) };
 export const STOPS = reviewStops(PROJECT);
@@ -28,12 +28,11 @@ export function Harness({ board = BOARD, isViewOnly = false, initialNotes = NOTE
   const [notes, setNotes] = useState<StoryboardNote[]>(initialNotes);
   const [fixed] = useState<Omit<ReviewActions, 'notes'>>(() => ({
     approvals,
-    scenes: PARCEL_SCENES,
     setNote: vi.fn(),
     writeNote: (note) => setNotes((list) => writeNote(list, note, new Date('2026-12-19T10:00:00.000Z'))),
     removeNote: vi.fn(),
     setApproved: vi.fn(),
-    run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
+    run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
   }));
   const actions = useMemo(() => ({ ...fixed, notes }), [fixed, notes]);

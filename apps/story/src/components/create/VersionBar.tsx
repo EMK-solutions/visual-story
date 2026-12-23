@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
-import { VERSION_MODE_LABELS } from './studio-steps';
+import { versionModeText } from './studio-steps';
 import { ContrastWarnings } from './ContrastWarnings';
 import { contrastWarnings, versionMeta } from './storyboard-view';
 
@@ -22,8 +22,7 @@ const NOT_RESTORED = 'The version could not be restored.';
 
 /** `v2 · Update of v1 · 2 Dec 2026, 11:00 (current)`; the other modes by their label. */
 export function versionOptionText(version: StoryboardVersion, currentVersionId: string | null): string {
-  const mode = version.mode === 'update' && version.basedOn !== undefined ? `Update of ${version.basedOn}` : VERSION_MODE_LABELS[version.mode];
-  return `${version.id} · ${mode} · ${DATE.format(new Date(version.createdAt))}${version.id === currentVersionId ? ' (current)' : ''}`;
+  return `${version.id} · ${versionModeText(version)} · ${DATE.format(new Date(version.createdAt))}${version.id === currentVersionId ? ' (current)' : ''}`;
 }
 
 /** *Restore* as it goes: under way, and why it failed (for the version it was pressed on). */

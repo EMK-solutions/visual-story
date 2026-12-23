@@ -14,12 +14,11 @@ function reviewOf(over: { notes?: StoryboardNote[]; approvals?: StoryboardApprov
   const actions: ReviewActions = {
     notes: over.notes ?? [],
     approvals: over.approvals ?? [],
-    scenes: [],
     setNote: vi.fn(),
     writeNote: vi.fn(),
     removeNote: vi.fn(),
     setApproved,
-    run: { state: over.runState ?? { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
+    run: { state: over.runState ?? { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
   };
   const sent = () => setApproved.mock.calls.map(([versionId, frameId, isOn]) => `${versionId} ${frameId} ${isOn}`);
@@ -65,8 +64,8 @@ describe('setNote at the limit', () => {
 
   it('starts no new note, and changes one that is there', () => {
     const setNote = vi.fn();
-    const run = { state: { kind: 'idle' as const }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() };
-    const review = boardReview({ notes: full, approvals: [], scenes: [], setNote, writeNote: vi.fn(), removeNote: vi.fn(), setApproved: vi.fn(), restore: vi.fn(), run }, 'v1');
+    const run = { state: { kind: 'idle' as const }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() };
+    const review = boardReview({ notes: full, approvals: [], setNote, writeNote: vi.fn(), removeNote: vi.fn(), setApproved: vi.fn(), restore: vi.fn(), run }, 'v1');
     review.setNote({ scope: 'block', target: 'element:new' }, 'Smaller');
     expect(setNote).not.toHaveBeenCalled();
     review.setNote({ scope: 'block', target: 'element:e0' }, '');

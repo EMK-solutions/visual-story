@@ -346,7 +346,7 @@ export { templateCopyId } from './free/templates';
 export { readRenamedField } from './free/aliases';
 export type { FieldRead, RenamedField } from './free/aliases';
 export type { ExpandedScene } from './free/helpers';
-export { freeFaults } from './free/faults';
+export { capFaults, freeFaults } from './free/faults';
 export { ELEMENT_FIELDS, SNAPSHOT_FIELDS, TRANSITION_FIELDS } from './free/fields';
 export { answerTextFields, withTextEdits } from './free/text-fields';
 export type { AnswerTextField, TextEdits, TextFieldScope } from './free/text-fields';
@@ -375,17 +375,26 @@ export { clickedPart, FRAME_PART_KINDS, frameParts, isSamePart, outerPart, partI
 export type { FramePart, FramePartKind, FramePartRef, FramePartsSide, NoteOrigin } from './key-frames/parts';
 export { partIsSame } from './key-frames/part-change';
 export { assembleKeyFrames } from './key-frames/assemble';
+export { NO_KEY_VISUAL } from './key-frames/read';
 export type { KeyFramesAssembly } from './key-frames/assemble';
 // `frameLabels` and `ChangeKind` are taken by frame-labels.ts and the variety report: the key-frame ones are exported under these names.
-export { BOX_TOLERANCE, compareKeyFrames, FRACTION_TOLERANCE, fixedFrameFaults, frameDifferences, frameLabels as keyFrameLabels, STATE_TOLERANCE, writtenAlike } from './key-frames/compare';
+export { BOX_TOLERANCE, compareKeyFrames, FRACTION_TOLERANCE, fixedFrameFaults, frameDifferences, frameLabels as keyFrameLabels, matchedElementId, STATE_TOLERANCE, writtenAlike } from './key-frames/compare';
 export type { ChangeKind as KeyFrameChangeKind, CompareOptions as KeyFramesCompareOptions, FixedInput, FrameChange, FrameDifference, KeyFramesComparison, KeyFramesSide, KeyVisualChange } from './key-frames/compare';
 export { fixedInputOf, keyFramesChanged, ignoredNotes, keyFramesUpdateRequest, notAppliedEntrySchema, noteOriginFaults, notesToCheck, splitUpdateAnswer, UPDATE_NOTE_SCOPES, updateNoteFaults, updateRequestFaults } from './key-frames/update';
 export type { EarlierNote, NotAppliedNote, UpdateNote, UpdateNoteScope, UpdateRequest } from './key-frames/update';
 export { mergeUpdateAnswer } from './key-frames/merge';
 export type { MergedUpdate } from './key-frames/merge';
+// Runs of scenes (SS P5): scenes out of a storyboard, new ones in
+export { keptSceneFits, newAnswerSceneId, sceneRunDrift, sceneRunOf } from './key-frames/scene-run';
+export type { KeptSceneFit, RunJoint, RunScene, SceneRun } from './key-frames/scene-run';
+export { mergeSceneRun, settleJoints } from './key-frames/scene-run-merge';
+export { leftOutLine, sceneRunRequest, sceneRunRetryNote } from './key-frames/scene-run-request';
+export type { LeftOutScene, SceneRunRequest } from './key-frames/scene-run-request';
 export { withElementTones } from './key-frames/tones';
 export { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from './fixtures/key-frames';
 export type { KeyFramesFixture, KeyFramesUpdateFixture } from './fixtures/key-frames';
+export { KEY_FRAMES_SCENES_FIXTURE } from './fixtures/key-frames-scenes';
+export type { KeyFramesScenesFixture } from './fixtures/key-frames-scenes';
 export { KEY_FRAMES_BLOCKS_FIXTURE } from './fixtures/key-frames-blocks';
 export { KEY_FRAMES_VARIANTS_FIXTURE } from './fixtures/key-frames-variants';
 

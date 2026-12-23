@@ -8,7 +8,7 @@ import type { ReviewActions } from '../review-actions';
 import { ReviewStep } from '../ReviewStep';
 import { useUpdateTabs } from '../use-update-tabs';
 import { DOC_ID, fakeApi, jsonResponse, type FakeRoute } from './fake-api';
-import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, UPDATE_ANSWER, UPDATE_PROJECT, updateVersion } from './parcel-versions';
 
 /** Step 4 on a version with the parcel v1 behind it, for the marks of the changes and *Hold to see before*. */
 
@@ -38,12 +38,11 @@ export const PLAIN: Shown = { version: PARCEL_V1, answer: PARCEL_ANSWER, project
 const actions: ReviewActions = {
   notes: [],
   approvals: [],
-  scenes: PARCEL_SCENES,
   setNote: vi.fn(),
   writeNote: vi.fn(),
   removeNote: vi.fn(),
   setApproved: vi.fn(),
-  run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
+  run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
   restore: vi.fn(),
 };
 

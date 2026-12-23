@@ -1,5 +1,6 @@
 import { keySnapshotGroups, storylineOutline, validateProject } from '@visual-flow/story-core';
 import type { AgentMode, VersionNotApplied } from '@/lib/storyboard-doc';
+import { approvalsOf, isApproved } from '@/lib/storyboard-notes';
 import type { CreateResponse } from './studio-api';
 
 /** What a create run did, in the words the studio shows. Pure. */
@@ -9,9 +10,11 @@ const SHOWN_FAULTS = 3;
 export interface CreateOutcome {
   mode: AgentMode;
   attempts: { number: number; faults: number; seconds: number }[];
-  /** From the kept project; [] when there is none or it does not validate. */
+  /** The scenes that were made, numbered as in the story: a run of scenes leaves out those it kept. From the kept project; [] when there is none or it does not validate. */
   scenes: { number: number; title: string; frames: number }[];
   versionId: string | null;
+  /** Approvals of kept key frames that were not copied, because an older version of the app drew these otherwise. */
+  approvalsLeft: number;
   seconds: number;
   costUsd: number | null;
   /** Faults of the kept round (`attempts[projectAttempt - 1]`): the first three and the count. */
@@ -31,11 +34,20 @@ export const NOTHING_UPDATED = 'No version was made: the model changed nothing a
 
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
-function scenesOf(project: unknown): CreateOutcome['scenes'] {
+function scenesOf({ project, saved }: CreateResponse): CreateOutcome['scenes'] {
   if (project === null || project === undefined) return [];
   const checked = validateProject(project);
   if (!checked.ok) return [];
-  return storylineOutline(checked.project).scenes.map((scene, index) => ({ number: index + 1, title: scene.title, frames: keySnapshotGroups(scene).length }));
+  const kept = saved?.version.kept?.scenes ?? [];
+  return storylineOutline(checked.project).scenes.flatMap((scene, index) => (kept.includes(scene.sceneId) ? [] : [{ number: index + 1, title: scene.title, frames: keySnapshotGroups(scene).length }]));
+}
+
+function approvalsLeftOf({ saved }: CreateResponse): number {
+  if (saved === null) return 0;
+  const { doc, version } = saved;
+  const { kept, basedOn } = version;
+  if (kept === undefined || basedOn === undefined) return 0;
+  return approvalsOf(doc.approvals, basedOn).filter(({ frameId }) => kept.frames.includes(frameId) && !isApproved(doc.approvals, version.id, frameId)).length;
 }
 
 function problemOf(response: CreateResponse): string | null {
@@ -52,8 +64,9 @@ export function createOutcome(response: CreateResponse): CreateOutcome {
   return {
     mode: response.mode,
     attempts: response.attempts.map((attempt, index) => ({ number: index + 1, faults: attempt.faults.length, seconds: attempt.seconds })),
-    scenes: scenesOf(response.project),
+    scenes: scenesOf(response),
     versionId: response.saved?.version.id ?? null,
+    approvalsLeft: approvalsLeftOf(response),
     seconds: response.seconds,
     costUsd: response.costUsd,
     faultsLeft: { shown: kept?.faults.slice(0, SHOWN_FAULTS) ?? [], count: kept?.faults.length ?? 0 },

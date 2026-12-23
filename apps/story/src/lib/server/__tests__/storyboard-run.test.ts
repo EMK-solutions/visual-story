@@ -177,6 +177,38 @@ describe('newVersionOf', () => {
   });
 });
 
+describe('the scenes of a version', () => {
+  const keep = (run: StoryboardRun, answer: string) => {
+    const { value } = checkStoryboardAnswer(run, answer);
+    if (value === null) throw new Error('the answer did not build');
+    return newVersionOf({ run, prompt: { system: 'S', user: 'U', version: 'g' }, built: { value, round: 1, answer }, attempts: [{ seconds: 1, answerChars: 1, faults: [] }], provider: 'openai', model: 'gpt-6.2-sol', isAgent: false, costUsd: 0.1, seconds: 3, at: NOW.toISOString() });
+  };
+  const seats = docWith([{ id: 'scene-cccc3333', title: '', shows: ' A room.\n\n Seats. ', speech: 'The room has twenty seats.' }]);
+
+  it('are those of the document, for a storyboard', () => {
+    const version = keep(runOf(docWith(PARCEL_SCENES)), JSON.stringify(parcel.answer));
+    expect(version.scenes).toEqual([
+      { sceneId: 'scene-aaaa1111', title: 'In the warehouse', shows: 'Where an order starts.', first: 1, last: 2, answerSceneId: 'warehouse' },
+      { sceneId: 'scene-bbbb2222', title: 'On the road', shows: 'The parcel travels.', first: 3, last: 4, answerSceneId: 'delivery' },
+    ]);
+    expect(newVersionSchema.safeParse(version).success).toBe(true);
+  });
+
+  it('are those of the document, for an animated draft, a blank title named by its place', () => {
+    const version = keep(runOf(seats, 'animated'), GOOD_V3);
+    expect(version.scenes).toEqual([{ sceneId: 'scene-cccc3333', title: 'Scene 1', shows: 'A room.\nSeats.', first: 1, last: 1, answerSceneId: 'seats' }]);
+  });
+
+  it('are left out for a run given inline, and when they do not fit: the version is kept all the same', () => {
+    expect('scenes' in keep(inlineRun(), JSON.stringify(parcel.answer))).toBe(false);
+    const long = JSON.parse(GOOD_V3) as { scenes: { id: string }[] };
+    const answer = JSON.stringify({ ...long, scenes: long.scenes.map((scene) => ({ ...scene, id: 'x'.repeat(121) })) });
+    const version = keep(runOf(seats, 'animated'), answer);
+    expect('scenes' in version).toBe(false);
+    expect(newVersionSchema.safeParse(version).success).toBe(true);
+  });
+});
+
 describe('STORYBOARD_MODES', () => {
   it('is the one of the storyboard document', () => {
     expect(STORYBOARD_MODES).toBe(DOC_MODES);

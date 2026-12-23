@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RUN_LOST } from '../read-run';
-import { useCreateRun } from '../use-create-run';
+import { NOT_SAVED, useCreateRun } from '../use-create-run';
 import { DOC_ID, fakeApi, openRun, storedDoc } from './fake-api';
 
 const T0 = Date.parse('2026-12-01T12:00:00.000Z');
@@ -71,5 +71,49 @@ describe('useCreateRun: a run in lines', () => {
     expect(state()).toEqual({ kind: 'failed', mode: 'update', message: RUN_LOST, outcome: null });
     expect(hook.result.current.kept).toBe(0);
     expect(onKept).not.toHaveBeenCalled();
+  });
+});
+
+describe('useCreateRun: chosen scenes', () => {
+  const ASK = { sceneIds: ['scene-a', 'scene-b'], basedOn: 'v3' };
+
+  /** A page whose changes are being saved until the test says so. */
+  function page(isUnsaved = false) {
+    const run = openRun();
+    const api = fakeApi({ 'POST /api/storyboard-agent': () => run.response });
+    let saved: () => void = () => undefined;
+    const flush = vi.fn(() => new Promise<void>((resolve) => (saved = resolve)));
+    const hook = renderHook(() => useCreateRun({ storyboardId: DOC_ID, flush, hasUnsaved: () => isUnsaved, onKept: vi.fn() }));
+    return { run, api, flush, hook, state: () => hook.result.current.state, save: () => act(async () => saved()) };
+  }
+
+  it('saves first, then asks, and knows the number of scenes all the way', async () => {
+    const { api, hook, state, save } = page();
+    act(() => void hook.result.current.startScenes(ASK, 29));
+    expect(state()).toEqual({ kind: 'saving', mode: 'key-frames', scenes: 2, estimateSeconds: 29 });
+    expect(api.calls).toHaveLength(0);
+    await save();
+    await waitFor(() => expect(state()).toMatchObject({ kind: 'asking', mode: 'key-frames', scenes: 2, estimateSeconds: 29, answers: [] }));
+    expect(api.calls.map((call) => call.body)).toEqual([{ mode: 'key-frames', storyboardId: DOC_ID, ...ASK, stream: true }]);
+  });
+
+  it('asks nothing when the last changes are not saved', async () => {
+    const { api, hook, state, save } = page(true);
+    act(() => void hook.result.current.startScenes(ASK));
+    await save();
+    await waitFor(() => expect(state()).toEqual({ kind: 'failed', mode: 'key-frames', message: NOT_SAVED, outcome: null }));
+    expect(api.calls).toHaveLength(0);
+  });
+
+  it('does nothing on a second start while it saves and while it asks', async () => {
+    const { api, flush, hook, state, save } = page();
+    act(() => void hook.result.current.startScenes(ASK));
+    act(() => void hook.result.current.startScenes({ sceneIds: ['scene-c'], basedOn: null }));
+    await save();
+    await waitFor(() => expect(state().kind).toBe('asking'));
+    act(() => void hook.result.current.startScenes({ sceneIds: ['scene-c'], basedOn: null }));
+    expect(state()).toMatchObject({ kind: 'asking', scenes: 2 });
+    expect(flush).toHaveBeenCalledTimes(1);
+    expect(api.calls).toHaveLength(1);
   });
 });

@@ -1,0 +1,61 @@
+import { capFaults, fixedFrameFaults, mergeSceneRun, parseAnswer, settleJoints, withThemePreset, writtenAlike, type KeyFramesSide } from '@visual-flow/story-core';
+import type { Checked } from './agent-rounds';
+import { isKnownIcon } from './icons';
+import { checkKeyFramesValue, type KeyFramesCheck } from './key-frames-story';
+import type { StoryboardResult } from './storyboard-run';
+import { withoutUnusedVisuals, type ScenesPlan } from './storyboard-scenes-run';
+import { segmentsOf, STORY_ID } from './storyboard-update';
+
+/** One answer of a run of scenes (`storyboard-scenes-run.ts`): merged into the kept scenes, checked as a whole storyboard, and nothing built when a kept key frame changed. */
+
+export interface ScenesResult extends StoryboardResult {
+  /** The whole storyboard as it is kept: the kept scenes with the new ones merged in. */
+  answerText: string;
+  /** Faults the kept key frames had before: counted in the version, never sent to the model, as it must not touch them. */
+  keptFaults: readonly string[];
+}
+
+interface Whole {
+  answer: Record<string, unknown>;
+  check: KeyFramesCheck;
+}
+
+/** The merged storyboard checked, once more when code gave a kept key frame the hint the model left out. */
+function checkWhole({ run, sceneRun }: ScenesPlan, merged: Record<string, unknown>): Whole {
+  const check = (answer: Record<string, unknown>): KeyFramesCheck => checkKeyFramesValue(answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, isUncapped: true });
+  const first = check(merged);
+  const settled = first.project === null ? merged : settleJoints(sceneRun, merged, first.project);
+  return { answer: settled, check: settled === merged ? first : check(settled) };
+}
+
+/** The storyboard with the palette of the kept scenes or with none, never one of this answer: *Apply new look* goes back to the colours the author has seen. */
+function withKeptPalette({ answer: { palette } }: ScenesPlan['sceneRun'], answer: Record<string, unknown>): Record<string, unknown> {
+  const { palette: _palette, ...rest } = answer;
+  return palette === undefined ? rest : { ...rest, palette };
+}
+
+/** Whether the project has exactly the scenes the version will name, in their order. */
+const hasScenes = (plan: ScenesPlan, { project }: KeyFramesSide): boolean =>
+  project.story.sceneIds.length === plan.scenes.length && plan.scenes.every(({ answerSceneId }, index) => answerSceneId === project.story.sceneIds[index]);
+
+/**
+ * `parseAnswer` → `mergeSceneRun` into the kept scenes (never into an earlier answer of the run) → `checkKeyFramesValue`
+ * → `settleJoints` → `fixedFrameFaults` against the base as it was (any: nothing built). Nothing is built either when
+ * its scenes are not those of the run (the faults of the merge say which). The value drawn in the theme.
+ */
+export function checkScenesAnswer(plan: ScenesPlan, answer: string): Checked<ScenesResult> {
+  const { run, sceneRun, baseFaults } = plan;
+  const parsed = parseAnswer(answer);
+  if (parsed === null) return { value: null, faults: ['The answer is not valid JSON.'] };
+  const merged = mergeSceneRun(sceneRun, parsed);
+  if (merged.answer === null) return { value: null, faults: merged.faults };
+  const { answer: whole, check } = checkWhole(plan, withKeptPalette(sceneRun, withoutUnusedVisuals(sceneRun, merged.answer)));
+  const faults = [...merged.faults, ...capFaults(check.faults.filter((fault) => !baseFaults.includes(fault)))];
+  if (check.project === null || check.sheet === null) return { value: null, faults };
+  const after: KeyFramesSide = { project: check.project, sheet: check.sheet };
+  const options = { palette: run.theme === null, labels: sceneRun.labels, fixedBy: 'scenes', isWrittenAlike: writtenAlike(sceneRun.answer, whole) } as const;
+  const fixedFaults = fixedFrameFaults(sceneRun.held, after, sceneRun.fixed, options);
+  if (fixedFaults.length > 0 || !hasScenes(plan, after)) return { value: null, faults: [...faults, ...fixedFaults] };
+  const keptFaults = check.faults.filter((fault) => baseFaults.includes(fault));
+  return { value: { project: withThemePreset(check.project, run.theme), sheet: check.sheet, answerText: JSON.stringify(whole), keptFaults }, faults };
+}

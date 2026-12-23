@@ -7,7 +7,7 @@ import type { StoryboardDoc } from '@/lib/storyboard-doc';
 import { RUN_LOST } from '../read-run';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, jsonResponse, openRun, type FakeCall } from './fake-api';
-import { applyTo, noteField, openFrame, openUpdate, openVersions, startUpdate } from './review-page';
+import { applyTo, noteField, openFrame, openUpdate, openVersions, startUpdate, tickAll } from './review-page';
 import { PARCEL_ANSWER, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, UPDATE_PROJECT, UPDATE_REASON, parcelDoc } from './parcel-versions';
 import { AGENT, GET, LATER, PUT, V2, app, keptDoc, withNotes } from './update-host';
 
@@ -149,7 +149,7 @@ describe('Update storyboard', () => {
     });
   });
 
-  it('opens the Update tab of the kept update, carries the approvals and saves them', async () => {
+  it('opens the Update tab of the kept update, carries the approvals, which are in the next save', async () => {
     const api = app(withNotes(), { [AGENT]: () => jsonResponse(agentAnswer(keptDoc())) });
     const user = await showPage();
     await startUpdate(user);
@@ -163,6 +163,7 @@ describe('Update storyboard', () => {
     expect(screen.queryByRole('status', { name: 'Progress' })).toBeNull();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^1\.1 /);
     await waitFor(() => expect(tileNames().map((name) => name.endsWith(', approved'))).toEqual([true, true, false, false]));
+    await user.type(screen.getByRole('textbox', { name: 'Storyboard name' }), 'X');
     await waitFor(() => expect(sentTo(api.calls, PUT)).toHaveLength(1));
     const approvals = (sentTo(api.calls, PUT)[0]?.body as StoryboardDoc).approvals;
     expect(approvals.filter((approval) => approval.versionId === 'v2').map((approval) => approval.frameId)).toEqual(['p1', 'p2']);
@@ -249,6 +250,7 @@ describe('Update storyboard', () => {
     });
     render(createElement(StoryboardStudio, { initialId: DOC_ID, initialStep: 3 }));
     const user = userEvent.setup();
+    await tickAll(user);
     const button = await screen.findByRole<HTMLButtonElement>('button', { name: /^Create key frames for/ });
     await waitFor(() => expect(button.disabled).toBe(false));
     await user.click(button);
@@ -327,12 +329,12 @@ describe('Update storyboard', () => {
     expect(updateBar().textContent).toContain('Write a note on a frame, a scene, a building block or the story first.');
   });
 
-  it('cannot run when the words changed since the version', async () => {
+  it('can run when the script changed since the version: an update keeps the words of the version', async () => {
     const scenes = PARCEL_SCENES.map((scene, index) => (index === 1 ? { ...scene, speech: `${scene.speech} More.` } : scene));
     app(withNotes({ scenes }));
     const user = await showPage();
     await openUpdate(user);
-    expect(startButton().disabled).toBe(true);
-    expect(updateBar().textContent).toContain('The words changed since this version, and an update keeps them. Make a new storyboard in step 3.');
+    expect(startButton().disabled).toBe(false);
+    expect(updateBar().textContent).not.toContain('The words changed');
   });
 });

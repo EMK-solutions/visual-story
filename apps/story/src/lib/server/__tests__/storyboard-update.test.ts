@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, mergeUpdateAnswer } from '@visual-flow/story-core';
-import { newStoryboard, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type NewVersion, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { newStoryboard, newVersionSchema, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type NewVersion, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { addNote, noteId, withApproval, withNote } from '@/lib/storyboard-notes';
-import { runFromDoc, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
-import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, stoppedNotApplied, updateMessages, updatePromptRecord, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '../storyboard-update';
+import { runSettings, storyboardPrompt, type RunSettings, type StoryboardPrompt } from '../storyboard-run';
+import { checkUpdateAnswer, newUpdateVersionOf, NO_REASON, NOTHING_TO_KEEP, planUpdate, settingsOn, stoppedNotApplied, updateMessages, updatePromptRecord, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '../storyboard-update';
 
 type Json = Record<string, unknown>;
 
@@ -44,15 +44,15 @@ function parcelDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
   return { ...doc, settings: { ...doc.settings, themeId: 'daylight' }, scenes: SCENES, versions: [versionOf()], currentVersionId: 'v1', notes, approvals, ...over };
 }
 
-const runOf = (doc: StoryboardDoc): StoryboardRun => {
-  const made = runFromDoc(doc, 'key-frames');
+const settingsOf = (doc: StoryboardDoc): RunSettings => {
+  const made = runSettings(doc);
   if (!made.ok) throw new Error(made.error);
-  return made.run;
+  return made.settings;
 };
 const BASE = { version: versionOf(), answer: PARCEL };
 
 function planOf(doc = parcelDoc(), base = BASE): UpdatePlan {
-  const planned = planUpdate(doc, runOf(doc), base.version.id, base);
+  const planned = planUpdate(doc, settingsOf(doc), base.version.id, base);
   if (!planned.ok) throw new Error(planned.error);
   return planned.plan;
 }
@@ -88,7 +88,7 @@ describe('planUpdate', () => {
   });
 
   it('reads the base answer without its notApplied field', () => {
-    const planned = planUpdate(parcelDoc(), runOf(parcelDoc()), 'v1', { version: versionOf({ mode: 'update', basedOn: 'v1' }), answer: UPDATE });
+    const planned = planUpdate(parcelDoc(), settingsOf(parcelDoc()), 'v1', { version: versionOf({ mode: 'update', basedOn: 'v1' }), answer: UPDATE });
     expect(planned.ok).toBe(true);
     if (planned.ok) expect('notApplied' in (JSON.parse(planned.plan.base.answerText) as Json)).toBe(false);
   });
@@ -97,22 +97,22 @@ describe('planUpdate', () => {
     ['no version', null, 404, 'No such version.'],
     ['an animated base', { version: versionOf({ mode: 'animated' }), answer: PARCEL }, 400, 'Only a storyboard can be updated; version v1 is an animated draft.'],
     [
-      'words changed',
-      { version: versionOf({ input: { schema: 1, made: 'model', format: 'key-frames', script: { segments: [...TEXTS.slice(0, 3), 'Other words.'] } } }), answer: PARCEL },
+      'a base larger than a storyboard may be',
+      { version: versionOf({ input: { schema: 1, made: 'model', format: 'key-frames', script: { segments: [...TEXTS, ...Array.from({ length: 197 }, (_unused, index) => `More ${index}.`)] } } }), answer: PARCEL },
       400,
-      'The words changed since version v1. An update keeps the words of the version it starts from: create a new storyboard in step 3.',
+      'The story would have 201 speech segments; a storyboard holds at most 200.',
     ],
     ['a base that is not JSON', { version: versionOf(), answer: 'not json' }, 400, 'Version v1 can no longer be read as a storyboard, so it cannot be updated.'],
     ['a base with no answer', { version: versionOf(), answer: null }, 400, 'Version v1 can no longer be read as a storyboard, so it cannot be updated.'],
   ])('refuses %s', (_, base, status, error) => {
     const doc = parcelDoc();
-    expect(planUpdate(doc, runOf(doc), 'v1', base)).toEqual({ ok: false, status, error });
+    expect(planUpdate(doc, settingsOf(doc), 'v1', base)).toEqual({ ok: false, status, error });
   });
 
   it('plans a note on a building block: what it frees and how the request names it', () => {
     const base = parcelDoc();
     const doc = { ...base, notes: withNote([], 'v1', { scope: 'block', target: 'element:parcel' }, 'Larger', NOW), approvals: [] };
-    const plan = planUpdate(doc, runOf(doc), 'v1', BASE);
+    const plan = planUpdate(doc, settingsOf(doc), 'v1', BASE);
     if (!plan.ok) throw new Error(plan.error);
     expect(plan.plan.fixed).toEqual({ frames: ['p1'], approved: [], keyVisuals: ['warehouse'] });
     expect(updateText(plan.plan)).toContain('building block "element:parcel" (element "parcel", in key frames 1.2, 2.1, 2.2)');
@@ -120,12 +120,12 @@ describe('planUpdate', () => {
 
   it('refuses a note on a building block that is not in the storyboard', () => {
     const doc = { ...parcelDoc(), notes: withNote([], 'v1', { scope: 'block', target: 'element:nope' }, 'Larger', NOW), approvals: [] };
-    expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'A note names building block "element:nope", which is not in this storyboard.' });
+    expect(planUpdate(doc, settingsOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'A note names building block "element:nope", which is not in this storyboard.' });
   });
 
   it('refuses a version without notes', () => {
     const doc = parcelDoc({ notes: [] });
-    expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has no notes: write a note first.' });
+    expect(planUpdate(doc, settingsOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has no notes: write a note first.' });
   });
 
   it('plans 200 notes and refuses 201, before any run', () => {
@@ -136,7 +136,7 @@ describe('planUpdate', () => {
       });
     expect(planOf(noted(200)).notes).toHaveLength(200);
     const doc = noted(201);
-    expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has 201 notes; one update takes at most 200. Delete some first.' });
+    expect(planUpdate(doc, settingsOf(doc), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Version v1 has 201 notes; one update takes at most 200. Delete some first.' });
   });
 
   it('names the part a note is on in the request, and fixes the same as without it', () => {
@@ -149,7 +149,7 @@ describe('planUpdate', () => {
 
   it('refuses a note on a part that is not in its key frame', () => {
     const doc = parcelDoc({ notes: addNote([], { id: 'n-part', versionId: 'v1', reach: N1, on: { frameId: 'p3', part: { kind: 'element', id: 'gone' } }, text: 'A truck' }, NOW) });
-    expect(planUpdate(doc, runOf(doc), 'v1', BASE)).toEqual({
+    expect(planUpdate(doc, settingsOf(doc), 'v1', BASE)).toEqual({
       ok: false,
       status: 400,
       error: 'A note was written on element "gone" in key frame "p3", which is not seen there. Select the part again or delete the note.',
@@ -159,7 +159,90 @@ describe('planUpdate', () => {
   it('refuses an approved frame with a note', () => {
     const doc = parcelDoc();
     const noted = { ...doc, notes: withNote(doc.notes, 'v1', { scope: 'frame', target: 'p1' }, 'Smaller', NOW) };
-    expect(planUpdate(noted, runOf(noted), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Key frame "p1" is approved and has a note: remove one of the two.' });
+    expect(planUpdate(noted, settingsOf(noted), 'v1', BASE)).toEqual({ ok: false, status: 400, error: 'Key frame "p1" is approved and has a note: remove one of the two.' });
+  });
+});
+
+describe('the colours of an update', () => {
+  const drawnIn = (preset: string): StoryboardVersion => versionOf({ input: { ...versionOf().input, guide: { core: 'c', version: 'g', params: [{ name: 'theme', preset }], notes: [] } } });
+  const withTheme = (themeId: StoryboardDoc['settings']['themeId']): StoryboardDoc => {
+    const doc = parcelDoc();
+    return { ...doc, settings: { ...doc.settings, themeId } };
+  };
+
+  it('are those of the preset the base is drawn in, when the model chooses', () => {
+    expect(planOf(withTheme(THEME_CHOICE_MODEL), { ...BASE, version: drawnIn('ocean') }).run).toMatchObject({ theme: 'ocean', guide: { theme: 'ocean' } });
+  });
+
+  it("are the model's own on a base in the model's colours", () => {
+    const { run } = planOf(withTheme(THEME_CHOICE_MODEL));
+    expect(run.theme).toBeNull();
+    expect('theme' in run.guide).toBe(false);
+  });
+
+  it('are the chosen preset, whatever the base is drawn in', () => {
+    expect(planOf(withTheme('forest'), { ...BASE, version: drawnIn('ocean') }).run).toMatchObject({ theme: 'forest', guide: { theme: 'forest' } });
+  });
+
+  it('never change the inputs', () => {
+    const settings = settingsOf(withTheme('forest'));
+    const before = structuredClone(settings);
+    const look = { theme: 'ocean', font: 'inter' } as const;
+    expect(settingsOn(settings, { themeId: THEME_CHOICE_MODEL }, look)).toEqual({ ...before, theme: 'ocean', guide: { ...before.guide, theme: 'ocean' } });
+    expect(settings).toEqual(before);
+    expect(look).toEqual({ theme: 'ocean', font: 'inter' });
+  });
+});
+
+describe('the words of an update', () => {
+  const [FIRST, SECOND] = SCENES as [StoryboardScene, StoryboardScene];
+  const more = Array.from({ length: 11 }, (_, index): StoryboardScene => ({ id: `scene-more${index}`, title: '', shows: '', speech: `Scene ${index} more.` }));
+  const built = (plan: UpdatePlan): NewVersion => {
+    const { value } = checkUpdateAnswer(plan, CHANGES);
+    if (value === null) throw new Error('the changes did not build');
+    return versionFrom(plan, value, CHANGES);
+  };
+  const idsOf = (version: NewVersion) => version.scenes?.map(({ sceneId }) => sceneId);
+
+  it.each<[string, StoryboardScene[], (string | null)[]]>([
+    ['the words of one scene changed', [FIRST, { ...SECOND, speech: 'Quite other words.' }], [FIRST.id, SECOND.id]],
+    ['a scene was deleted', [SECOND], [null, SECOND.id]],
+    ['a scene has no words any more', [{ ...FIRST, speech: '' }, SECOND], [FIRST.id, SECOND.id]],
+    ['a line of the script starts with #', [FIRST, { ...SECOND, speech: `${SECOND.speech}\n# Not spoken` }], [FIRST.id, SECOND.id]],
+    ['there are 13 scenes', [FIRST, SECOND, ...more], [FIRST.id, SECOND.id]],
+  ])('are those of the version when %s', async (_, scenes, ids) => {
+    const plan = planOf(parcelDoc({ scenes }), { version: withNotes, answer: PARCEL });
+    expect(plan.run.segments).toEqual(TEXTS);
+    expect(plan.run.scenes).toEqual([
+      { title: 'In the warehouse', description: '', first: 1, last: 2 },
+      { title: 'On the road', description: 'The parcel travels.', first: 3, last: 4 },
+    ]);
+    const { user } = await storyboardPrompt(plan.run);
+    for (const text of TEXTS) expect(user).toContain(text);
+    expect(user).not.toMatch(/Quite other words|Not spoken|more\./);
+    const version = built(plan);
+    expect(version.input.script.segments).toEqual(TEXTS);
+    expect(version.scenes?.map(({ answerSceneId, first, last }) => [answerSceneId, first, last])).toEqual([
+      ['warehouse', 1, 2],
+      ['delivery', 3, 4],
+    ]);
+    expect(idsOf(version)).toEqual(ids);
+    expect(newVersionSchema.safeParse(version).success).toBe(true);
+  });
+
+  /** An old base: no scenes stored, ids found by the words or the title. */
+  const withNotes = versionOf({
+    input: { ...versionOf().input, guide: { core: 'c', version: 'g', params: [], notes: [{ scope: 'scene', target: 'On the road', segments: [3, 4], text: 'The parcel travels.' }] } },
+  });
+
+  it('keeps the stored scenes of the base, whatever the document has', () => {
+    const scenes = [
+      { sceneId: 'scene-gone', title: 'Before', shows: 'A hall.', first: 1, last: 2, answerSceneId: 'warehouse' },
+      { sceneId: null, title: 'On the road', shows: '', first: 3, last: 4, answerSceneId: 'delivery' },
+    ];
+    const plan = planOf(parcelDoc(), { version: versionOf({ scenes }), answer: PARCEL });
+    expect(plan.run.scenes[0]).toEqual({ title: 'Before', description: 'A hall.', first: 1, last: 2 });
+    expect(built(plan).scenes).toEqual(scenes);
   });
 });
 
@@ -266,7 +349,7 @@ describe('checkUpdateAnswer', () => {
     const base = { version: versionOf(), answer: JSON.stringify({ ...parcel.answer, palette }) };
     const answer = JSON.stringify({ ...KEY_FRAMES_UPDATE_FIXTURE.answer, palette: { ...palette, accent: '#22c55e' } });
     const planWith = (doc: StoryboardDoc): UpdatePlan => {
-      const planned = planUpdate(doc, runOf(doc), 'v1', base);
+      const planned = planUpdate(doc, settingsOf(doc), 'v1', base);
       if (!planned.ok) throw new Error(planned.error);
       return planned.plan;
     };
@@ -297,6 +380,10 @@ describe('newUpdateVersionOf', () => {
     expect(version.update?.notes.map((note) => note.text)).toEqual(['Show a truck instead of the house.', 'Make the parcel green.']);
     expect(version.prompt).toEqual(updatePromptRecord(plan, PROMPT));
     expect(version.project).toBe(checked.value.project);
+    expect(version.scenes?.map(({ sceneId, answerSceneId, first, last }) => [sceneId, answerSceneId, first, last])).toEqual([
+      ['scene-aaaa1111', 'warehouse', 1, 2],
+      ['scene-bbbb2222', 'delivery', 3, 4],
+    ]);
   });
 
   it('keeps an answer that carries out one of two notes on a frame, and names the other to check', () => {

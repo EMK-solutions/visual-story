@@ -106,12 +106,12 @@ export function capFaults(found: readonly string[]): string[] {
 }
 
 /**
- * Plain-English faults of an assembled project, one line each, most important first, at most `MAX_FAULTS`.
+ * Plain-English faults of an assembled project, one line each, most important first: all of them (`freeFaults` caps them).
  * `compact`: the panels each picture draws in the compact look (F7), for the design checks. `measurer`: what the design
  * and still checks measure texts with, in the project's font (the estimate by default). `scope`: `stills` leaves out the
  * motion and silence faults (`story` by default: every check). `panels`: the panels of the answer, which the shape check skips (TM P8.3) and whose cut words get the advice of panels (TM P8.10). `room`: the panels of each picture that could still grow in their cell (TM P8.fix, B2).
  */
-export function freeFaults(
+export function allFreeFaults(
   project: Project,
   segments: readonly FreeSegment[],
   choreographed: ReadonlySet<string> = new Set(),
@@ -123,5 +123,8 @@ export function freeFaults(
 ): string[] {
   const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project, compact, measurer, panels, room), ...stillFaults(project, measurer, panels, room), ...areaFaults(project)];
   const moves = scope === 'story' ? [...motionFaults(project, choreographed), ...silenceFaults(project)] : [];
-  return capFaults([...stills, ...moves]);
+  return [...stills, ...moves];
 }
+
+/** `allFreeFaults`, at most `MAX_FAULTS` lines. */
+export const freeFaults = (...args: Parameters<typeof allFreeFaults>): string[] => capFaults(allFreeFaults(...args));

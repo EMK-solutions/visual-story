@@ -206,24 +206,24 @@ Doc: [Storyboard studio](./storyboard-studio.md). Decision: [ADR-010](../../tech
 
 ### Studio steps and scene by scene (SS)
 
-`InProgress`. Plan: [studio steps and creation scene by scene](./plans/studio-steps/master-plan.md) (product owner, 2026-12-22). Decision: [ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md) (Proposed). Two pull requests: the pages, then scene by scene.
+`Done`. Plan: [studio steps and creation scene by scene](./plans/studio-steps/master-plan.md) (product owner, 2026-12-22). Decision: [ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md). Two pull requests: the pages, then scene by scene. Open: the product owner's look at new scenes.
 
 | Part | Delivers | Testable via | Status |
 |---|---|---|---|
 | P0 | Plan, ADR-014, product doc, this section | review | `Done` |
 | P1 | New sample pictures for Colours and Style (built; the product owner chose them) | engine tests, canvas | `Done` |
 | P2 to P4 | The top row of Review on all steps, the steps **Brief, Script, Create, Review**, new Brief, Script and Create pages (built) | `/create` | `Done` |
-| P5 to P6 | Key frames for ticked scenes with the rest kept, scene states, *Apply new look* | `/create` | `ToDo` |
-| P7 | Paid trial and close | report | `ToDo` |
+| P5 to P6 | Key frames for ticked scenes with the rest kept, scene states, *Apply new look* (built) | `/create` | `Done` |
+| P7 | Paid trial and close | [report](./test-plans/studio-steps-trial.md) (all runs kept, no kept frame changed, USD 0.265) | `Done` |
 
 ### Storyboard studio, later
 
-All `ToDo` and not planned yet, except *Updates that send only what changed*, which is `Done`, and *Scenes during creation*, which is `InProgress`.
+All `ToDo` and not planned yet, except *Updates that send only what changed* and *Scenes during creation*, which are `Done`.
 
 | Topic | What it adds | Notes |
 |---|---|---|
 | **Animate approved scenes** | The author selects consecutive approved scenes and presses *Animate*: the model adds interim pictures, moves and timing, with the key frames and key visuals as fixed input | The next plan, after SB |
-| **Scenes during creation** | The author starts with a few scenes, then adds, edits and reorders scenes while working; only the ticked scenes are made, with the other key frames kept | `InProgress` in [Studio steps and scene by scene](#studio-steps-and-scene-by-scene-ss) ([ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md)). Splitting a scene is not in that plan |
+| **Scenes during creation** | The author starts with a few scenes, then adds, edits and reorders scenes while working; only the ticked scenes are made, with the other key frames kept | `Done` in [Studio steps and scene by scene](#studio-steps-and-scene-by-scene-ss) ([ADR-014](../../technical-architecture/adr-014-key-frames-scene-by-scene.md)). Splitting a scene is not in that plan |
 | **Scene breakdown by AI** | The author describes what to present ("an intro, then the three pillars, then the plan") and the AI proposes scenes, each with a title, what it shows and a first speech; the author edits the proposal in step 2 | Close to the brief → outline path of the Script lab (`generateOutline`) |
 | **Directions** | Two or three looks, one hero frame each, before the storyboard ([ADR-010](../../technical-architecture/adr-010-key-frames-first.md) option C) | When the look is the open question |
 | **Variants of a frame or scene** | Two or three alternatives to choose from instead of one update | |

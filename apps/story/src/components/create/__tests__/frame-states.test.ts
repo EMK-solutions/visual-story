@@ -26,12 +26,11 @@ function reviewOf() {
   const actions: ReviewActions = {
     notes: notesFixture(),
     approvals: withApproval(withApproval([], 'v1', 'p1', true, NOW), 'v2', 'p4', true, NOW),
-    scenes: [],
     setNote: vi.fn(),
     writeNote: vi.fn(),
     removeNote: vi.fn(),
     setApproved: vi.fn(),
-    run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), update: vi.fn(), clear: vi.fn() },
+    run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
   };
   return boardReview(actions, 'v1');

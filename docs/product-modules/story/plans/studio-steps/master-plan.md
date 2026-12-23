@@ -1,7 +1,7 @@
 # Studio steps 1 to 3 and creation scene by scene (SS): master plan
 
 Plan folder: `docs/product-modules/story/plans/studio-steps/` (this file is `master-plan.md`)
-Status: in progress
+Status: done (open: the product owner's look at new scenes)
 Auto-merge: automatically (product owner, 2026-12-22): each of the two pull requests merges after syncing `origin/dev`, `pnpm check` and green CI
 
 ## Context
@@ -157,7 +157,7 @@ Steps:
 
 ### P5 — Scene by scene, engine and server
 
-- Status: in progress (engine first, in its own worktree) · Phase file: [P5-scene-runs.md](./P5-scene-runs.md) · Detail: ready · Review: opus · Implementer: opus
+- Status: done · Phase file: [P5-scene-runs.md](./P5-scene-runs.md) · Detail: ready · Review: opus · Implementer: opus
 
 Steps:
 - P5.1 The version record knows its scenes (`scenes`, `kept`, modes `scenes` and `look`); `scenesOfVersion(version, project)`, `matchScenes`, `sceneStates`.
@@ -171,7 +171,7 @@ Steps:
 
 ### P6 — Scene by scene, pages
 
-- Status: todo · Detail: needed · Review: opus · Implementer: opus
+- Status: done · Phase file: [P6-scene-pages.md](./P6-scene-pages.md) · Detail: ready · Review: opus · Implementer: opus
 
 Steps:
 - P6.0 `onKept` in `StudioWorkspace` adds `withNotesOf` (else the next autosave deletes the copied notes); `sceneStates` replaces the matching in `createSceneRows`.
@@ -182,7 +182,7 @@ Steps:
 
 ### P7 — Trial and close
 
-- Status: todo · Detail: ready · Review: verify-only · Implementer: sonnet
+- Status: done (open: the product owner's look) · Detail: ready · Review: verify-only · Implementer: sonnet
 - Checkpoint: paid model calls, at most USD 1.50 (product owner, 2026-12-22)
 
 Steps:
@@ -215,6 +215,8 @@ Steps:
 
 None that block the start.
 
+Open after the [trial](../../test-plans/studio-steps-trial.md): the product owner's own look at whether new scenes look like the same story.
+
 ## Progress log
 
 <!-- one line per phase event -->
@@ -226,3 +228,4 @@ None that block the start.
 - 2026-12-22: P5 planned, eight steps; its deviations accepted. P5.2 and P5.3 touch only the engine and start before PR 1, on `feat/studio-scene-runs` from `origin/dev`; the branch takes in `dev` again after PR 1.
 - 2026-12-22: P2 to P4 built and reviewed except P2.3. The product owner chose the tea flask for Explainer and asked for new pictures for Colours and Business presentation; round 2 is on the canvas. P5 built on `feat/studio-scene-runs`, last review running.
 - 2026-12-22: the product owner chose T1 (words) and P1 (money flow) for Colours and B2 (dashboard) for Business presentation; P3 (rings), B1 (big number) and B3 (plan) stay as spare pictures. P1 and P2.3 built.
+- 2026-12-22: P5 and P6 done. P7: trial run, all runs kept and no kept frame changed, USD 0.265 of 1.50 ([report](../../test-plans/studio-steps-trial.md)); ADR-014 accepted; texts and statuses corrected. Open: the product owner's look.

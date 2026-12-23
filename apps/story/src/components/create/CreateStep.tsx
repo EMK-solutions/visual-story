@@ -1,33 +1,72 @@
 'use client';
 
-import type { StoryboardScene, StoryboardSettings, StoryboardVersion } from '@/lib/storyboard-doc';
+import { useMemo } from 'react';
+import type { StoryboardSettings } from '@/lib/storyboard-doc';
+import { ApplyNewLook } from './ApplyNewLook';
 import { CreatePanel } from './CreatePanel';
 import { CreateScenes } from './CreateScenes';
+import { keptLookChange, newLookOffer } from './new-look';
+import { nothingTickedLine, outlookLines } from './outlook-words';
+import { isStyleOrPaceNew, runOutlook } from './scene-ticks';
+import type { ScenesAsk } from './studio-api';
 import { STEP_SCROLL } from './studio-steps';
-import type { CreateRun } from './use-create-run';
+import { isRunning, type CreateRun } from './use-create-run';
+import { useCreateScenes, type CreateScenesInput } from './use-create-scenes';
 import type { EstimatesState } from './use-estimates';
+import type { NewLook } from './use-new-look';
+import { useScenesEstimate } from './use-scenes-estimate';
 
-export interface CreateStepProps {
-  storyboardId: string;
+export interface CreateStepProps extends CreateScenesInput {
   settings: StoryboardSettings;
-  scenes: StoryboardScene[];
-  /** The storyboard whose pictures are shown (`keptStoryboard`). */
-  version: StoryboardVersion | null;
+  /** The newest version that has key frames; null: there is none. */
+  newestId: string | null;
   onScript: () => void;
+  /** Saves the last changes: the server estimates what is stored. */
+  flush: () => Promise<void>;
+  /** Of the whole story, for the animated draft. */
   estimates: EstimatesState;
   run: CreateRun;
+  newLook: NewLook;
 }
 
-/** Step 3: the scenes with what there is of each, and beside them the create action and the run as it goes. */
-export function CreateStep({ storyboardId, settings, scenes, version, onScript, estimates, run }: CreateStepProps) {
+/** Step 3: the scenes with what there is of each, and beside them the create action for the ticked ones and the run as it goes. */
+export function CreateStep({ settings, newestId, onScript, flush, estimates, run, newLook, ...input }: CreateStepProps) {
+  const { storyboardId, version } = input;
+  const list = useCreateScenes(input);
+  const { rows, ticked, removed, isKnown } = list;
+  const baseId = version?.id ?? null;
+  const outlook = useMemo(() => runOutlook(rows, ticked, removed), [rows, ticked, removed]);
+  const ask: ScenesAsk | null = ticked.length === 0 ? null : { sceneIds: outlook.sceneIds, basedOn: baseId };
+  const estimate = useScenesEstimate(storyboardId, ask, flush);
+  const { board } = list;
+  const base = useMemo(
+    () => (version === null || board === null || !isKnown ? null : { id: version.id, newestId: newestId ?? version.id, isStyleOrPaceNew: isStyleOrPaceNew(settings, version), newLook: keptLookChange(settings, board) }),
+    [version, board, isKnown, newestId, settings],
+  );
+  const offer = useMemo(() => (board === null ? null : newLookOffer(settings, board)), [settings, board]);
+  const create = () => {
+    if (ask !== null) void run.startScenes(ask, estimate.status === 'ready' ? estimate.answer.estimate?.seconds?.one : undefined);
+  };
   return (
     <div className="relative flex flex-col gap-3.5 pb-1 min-[56.25rem]:flex-row review-wide:h-full review-wide:min-h-0">
       <div className={`${STEP_SCROLL} min-w-0 min-[56.25rem]:flex-1`}>
         <div className="mx-auto w-full max-w-[56rem] pt-2">
-          <CreateScenes storyboardId={storyboardId} scenes={scenes} version={version} onScript={onScript} />
+          <CreateScenes list={list} onScript={onScript} />
         </div>
       </div>
-      <CreatePanel settings={settings} sceneCount={scenes.length} hasStoryboard={version !== null} estimates={estimates} run={run} />
+      <CreatePanel
+        settings={settings}
+        newLook={<ApplyNewLook offer={offer} newLook={newLook} shownId={baseId} isOff={isRunning(run)} />}
+        isApplyingLook={newLook.state.kind === 'applying'}
+        hasScenes={rows.length > 0}
+        tickedCount={ticked.length}
+        nothingTicked={list.status === 'loading' ? null : nothingTickedLine(rows)}
+        outlook={outlookLines(outlook, base)}
+        estimate={estimate}
+        estimates={estimates}
+        run={run}
+        onCreate={create}
+      />
     </div>
   );
 }

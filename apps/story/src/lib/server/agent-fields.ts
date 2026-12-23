@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { SceneNote } from '@visual-flow/story-core';
 import { THEME_PRESET_IDS } from '@visual-flow/story-core';
 import { GOAL_FIELD_LIMIT, PART_TEXT_LIMIT } from '@/lib/guide-presets';
+import { SCENE_ID, SCENE_LIMITS } from '@/lib/version-record';
 import { GUIDE_PARTS } from './mixed-guide';
 
 /** Fields and texts the agent routes share (`/api/mixed-agent`, `/api/v3-agent`), so both read and answer alike. */
@@ -34,6 +35,13 @@ export const scenesField = z
   .array(z.object({ title: z.string().trim().min(1).max(200), description: z.string().max(3000), first: z.number().int().min(1), last: z.number().int().min(1) }).strict())
   .max(12)
   .optional();
+
+/** The scenes of a storyboard an author ticked (SS P5). */
+export const sceneIdsField = z
+  .array(z.string().regex(SCENE_ID))
+  .min(1)
+  .max(SCENE_LIMITS.scenes)
+  .refine((ids) => new Set(ids).size === ids.length, 'A scene is named once');
 
 /** The scenes take the segments in order, from the first to the last. */
 export function scenesInOrder(scenes: readonly SceneNote[], count: number): boolean {

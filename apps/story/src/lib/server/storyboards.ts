@@ -3,8 +3,10 @@ import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promise
 import path from 'node:path';
 import { validateProject, type Project } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
-import { carriedApprovals } from '@/lib/storyboard-notes';
+import { carriedApprovals, withLaterMarks } from '@/lib/storyboard-notes';
 import {
+  MAX_APPROVALS,
+  MAX_NOTES,
   MAX_VERSIONS,
   STORYBOARD_ID,
   VERSION_ID,
@@ -12,7 +14,7 @@ import {
   storyboardDocSchema,
   type NewVersion,
   type StoryboardDoc,
-  type StoryboardEdit,
+  type StoryboardSave,
   type StoryboardSummary,
   type StoryboardVersion,
 } from '@/lib/storyboard-doc';
@@ -175,14 +177,16 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
 /**
  * Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. The next
  * document takes the edit's five fields only, so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
+ * With `knownVersionId` the notes and approvals of later versions stay: the page that saves has not seen them.
  */
-export function updateStoryboard(id: string, edit: StoryboardEdit, now: Date = new Date()): Promise<UpdateResult> {
+export function updateStoryboard(id: string, edit: StoryboardSave, now: Date = new Date()): Promise<UpdateResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   return inQueue(id, async (): Promise<UpdateResult> => {
     const doc = await readDoc(id);
     if (!doc) return { kind: 'missing' };
-    const { name, settings, scenes, notes, approvals } = edit;
-    const next: StoryboardDoc = { ...doc, name, settings, scenes, notes, approvals, updatedAt: now.toISOString() };
+    const { name, settings, scenes, notes, approvals, knownVersionId } = edit;
+    const marks = knownVersionId === undefined ? { notes, approvals } : withLaterMarks({ notes, approvals }, doc, knownVersionId);
+    const next: StoryboardDoc = { ...doc, name, settings, scenes, ...marks, updatedAt: now.toISOString() };
     await writeDoc(id, next);
     return { kind: 'ok', value: next };
   });
@@ -210,6 +214,21 @@ function checkedProject(project: unknown): { ok: true; project: Project | null }
   return checked.ok ? { ok: true, project: checked.project } : { ok: false, issue: checked.issues[0] ?? 'unknown fault' };
 }
 
+type Marks = Pick<StoryboardDoc, 'notes' | 'approvals'>;
+/** The notes and approvals a new version starts with, to be added to those of the document. */
+export type CarryMarks = (doc: StoryboardDoc, versionId: string) => Marks;
+
+/** The document's marks with what the version brings along. The first that fit are added: a version that was paid for is never lost over a note. */
+function marksAfter(doc: StoryboardDoc, version: NewVersion, versionId: string, now: Date, carry: CarryMarks | undefined): Marks {
+  const approvals = approvalsAfter(doc, version, versionId, now);
+  if (carry === undefined) return { notes: doc.notes, approvals };
+  const added = carry(doc, versionId);
+  return {
+    notes: [...doc.notes, ...added.notes.slice(0, MAX_NOTES - doc.notes.length)],
+    approvals: [...approvals, ...added.approvals.slice(0, MAX_APPROVALS - approvals.length)],
+  };
+}
+
 /** The approvals of the base version on the frames an update kept fixed, for the new version; none for any other version. */
 function approvalsAfter(doc: StoryboardDoc, version: NewVersion, versionId: string, now: Date): StoryboardDoc['approvals'] {
   if (version.mode !== 'update' || version.basedOn === undefined || version.update === undefined) return doc.approvals;
@@ -219,11 +238,13 @@ function approvalsAfter(doc: StoryboardDoc, version: NewVersion, versionId: stri
 /**
  * Keeps a version's files and makes it the current one. A project that is not a story is refused before any file is
  * written. An update keeps its `update` record and starts with the base version's approvals on the frames that stayed fixed.
+ * `carry` (server only) sees the document as it is in the queue, so marks made during the run come along too.
  */
 export function addVersion(
   id: string,
   version: NewVersion,
   now: Date = new Date(),
+  carry?: CarryMarks,
 ): Promise<AddVersionResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   const checked = checkedProject(version.project);
@@ -247,9 +268,11 @@ export function addVersion(
       costUsd: version.costUsd,
       seconds: version.seconds,
       ...(version.update !== undefined ? { update: version.update } : {}),
+      ...(version.scenes !== undefined ? { scenes: version.scenes } : {}),
+      ...(version.kept !== undefined ? { kept: version.kept } : {}),
     };
-    const approvals = approvalsAfter(doc, version, versionId, now);
-    const next: StoryboardDoc = { ...doc, versions: [...doc.versions, record], currentVersionId: versionId, approvals, updatedAt: now.toISOString() };
+    const { notes, approvals } = marksAfter(doc, version, versionId, now, carry);
+    const next: StoryboardDoc = { ...doc, versions: [...doc.versions, record], currentVersionId: versionId, notes, approvals, updatedAt: now.toISOString() };
     storyboardDocSchema.parse(next);
     await writeFileAtomic(path.join(folder, record.answerFile), version.answer);
     if (record.projectFile !== null) await writeFileAtomic(path.join(folder, record.projectFile), jsonText(checked.project));

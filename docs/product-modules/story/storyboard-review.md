@@ -55,7 +55,10 @@ The page uses the full width of the window. Only on large screens is the width l
 2. A scene folds and unfolds. Folded, it still shows its number of frames, approvals and notes.
 3. The band, the time line, the arrows and the arrow keys all pick a frame. The band follows the player, and unfolds the scene of the frame shown.
 4. *All* shows every frame as a grid with the same states. A click on a frame opens it.
-5. *Enlarge* shows the frame over the whole window. Selecting parts and writing notes work there too, with the note in a pop-up beside the part. *Note on this frame* opens it for a note on no part, *Done* closes it.
+5. A scene of the script that has no key frames yet stands in the band and in *All* as a dashed place, after the scene that is before it in the script. It has no number. Opened, it shows its first line with *Create this scene* and *Edit its script* (without words only the second); a frame, *All* or *Esc* closes it. The player and the arrows pass over it.
+6. Under a scene's title stands *Script changed* when its words or description are not those its key frames were made from, and *Removed from the script* when the script no longer has it. On a frame of a changed scene a yellow bar offers *Show the change* (in the *Script* tab) and *Create again*. The scene's menu has *Make this scene again*, and the top bar *3 scenes need key frames*. All of them lead to Create with those scenes ticked; none starts a run.
+7. A version opens where the author left it. One made for chosen scenes opens first on its first new key frame, one in a new look where its base was left.
+8. *Enlarge* shows the frame over the whole window. Selecting parts and writing notes work there too, with the note in a pop-up beside the part. *Note on this frame* opens it for a note on no part, *Done* closes it.
 
 ### 3. Select a part of the frame
 
@@ -69,6 +72,7 @@ Keys, everywhere but in a field:
 
 | Key | Does |
 |---|---|
+| All keys but Esc, while a place without key frames is open | Nothing; *Esc* closes the place |
 | ← → PageUp PageDown | The frame before or after; the focus stays in the picture |
 | Space | Plays and pauses; on a part it selects |
 | Enter, on a part | Selects it; when it is selected, its first part inside |
@@ -96,7 +100,7 @@ Keys, everywhere but in a field:
 
 ### 6. Update and check
 
-1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, how many earlier notes go along, the frames that may change, the frames that stay. Earlier notes are those of the updates that led to this version which were carried out, in full or in part, and reach a frame that may change; they go along so that what the author asked for before is kept. Notes that were not applied or are marked *Check* do not. It starts nothing: *Start update* inside is the one confirm, and starting it is a paid model run. It is off, with one reason, when the words changed since the version, when there is no note or more than 200, when a note is for something that is not in the version, when an approved frame has a note of its own, when a note's part is not found, or when no frame may change because every frame the notes reach is approved. The server refuses such a run too, before the model is asked: a page with older approvals is told to reload. It also refuses a new version of a storyboard that already has 200, the most it can keep. A note whose block or key visual is seen in an approved frame, or whose frames are all approved, says so.
+1. *Update storyboard* in the top bar shows the number of notes. Pressing it opens a short summary: the notes that are sent, how many earlier notes go along, the frames that may change, the frames that stay. Earlier notes are those of the updates that led to this version which were carried out, in full or in part, and reach a frame that may change, also when runs of scenes or new looks lie between; they go along so that what the author asked for before is kept. Notes that were not applied or are marked *Check* do not. It starts nothing: *Start update* inside is the one confirm, and starting it is a paid model run. A changed script does not stop it: an update keeps the words and scenes of its version. It is off, with one reason, while a new look is being applied, when there is no note or more than 200, when a note is for something that is not in the version, when an approved frame has a note of its own, when a note's part is not found, or when no frame may change because every frame the notes reach is approved. Fixed frames never change because of a neighbour: the move between them adapts, and what cannot be done without changing one, the model reports as not applied, with its reason (product owner, 2026-12-22). There is no warning about jumps and no extra button. The server refuses such a run too, before the model is asked: a page with older approvals is told to reload. It also refuses a new version of a storyboard that already has 200, the most it can keep. A note whose block or key visual is seen in an approved frame, or whose frames are all approved, says so.
 2. While the update runs, notes and approvals are read-only, and the progress shows in the top bar, in the place of *Update storyboard*: saving, then the current step with its time: *Writing the changes*, *Fixing 3 problems · pass 1 of 2* while the model corrects its answer (at most two passes), *Finishing* while the version is saved. From the first finished answer on, a box below the bar lists the finished steps, each with its time, and the total. It lies over the page, so the frame stays where it is (between about 1200 and 1250 px of window width the longer words can take the bar to a second row); its button in the bar (*Steps of the run*) folds it for the rest of the run. The author can go on looking at the frames. When the connection to the app breaks during the run, the page says that a new version may still come and to reload before changing anything. The row under the bar shows only a failure, or faults left in a kept version.
 3. The new version opens with an extra tab, *Update*: each note with *Applied*, *Partly applied*, *Not applied* and the reason, or *Check: this part looks the same*. What needs attention is first: *Not applied*, *Partly applied*, *Check*, then *Applied*. *Check* means that the part the note was written on came back exactly as before, and the model did not say that it left the note out. It is no error, because a note can be carried out by moving a neighbour: the author looks and decides. A click on a note shows its frame; it does not select the part, so the list stays. Below the list: the frames that stayed as they were. While the tab is there, the band and *All* mark the frames that changed (*Changed*) or are new (*New*), as *Compare* finds them, and the tab names them, with the frames that are gone. One difference: for a frame the update kept fixed, only another title, hint or words count, because the check of the update saw that the rest came back as it was. A version laid out by an earlier engine differs in places and looks, which *Compare* still shows; so after an engine change a frame that was free to change can be marked though the model left it as it was.
 4. *Hold to see before*, on every version made by an update, shows the same frame in the version before, for as long as the button or the key B is held; a screen reader's press turns it on and off. It says when the frame did not change, and a frame that is new says so. It goes by *Compare*, so after an engine change it can show a difference on a frame that stayed fixed.
@@ -107,7 +111,7 @@ Keys, everywhere but in a field:
 | Tab | Shows |
 |---|---|
 | *Notes* | The note on the selection, and the notes that reach this frame. Open by default |
-| *Script* | The words spoken on this frame, with the words before and after in grey |
+| *Script* | The words spoken on this frame, with the words before and after in grey. For a changed scene, above them, what changed in its words and its description |
 | *Motion* | How the frame arrives (the hint) and what stays; plays that one move |
 | *Blocks* | The building blocks seen in this frame; *Show all* lists templates, recurring elements, drawings and icons |
 | *Update* | What the update did: after an update until *Got it*, or from *Show this update* |
@@ -201,7 +205,9 @@ Paths without a folder are in `apps/story/src/components/create/`.
 
 | Kind | Path |
 |------|------|
-| Page | `ReviewStep`, `ReviewBoard`, `ReviewTopBar` |
+| Page | `ReviewStep`, `ReviewStepBar`, `ReviewBoard`, `ReviewTopBar`, `use-compare.ts` |
+| Scenes of the script (SS P6) | `review-scenes.ts`, `use-scene-place.ts`, `ScenePlaceView`, `BandPlace`, `SceneMarkLine`, `ScriptChangedBar`, `scene-change.ts`, `SceneChangePart`, `use-script-change.ts` |
+| *Apply new look* (SS P6) | `ApplyNewLook`, `new-look.ts`, `use-new-look.ts` |
 | Player | `OneFrame`, `ReviewFrame`, `use-review-playback.ts`, `review-time.ts` |
 | Band and *All* | `FrameBand`, `BandScene`, `FrameTile`, `AllFrames`, `SceneMenu`, `frame-states.ts`, `scene-approval.ts` |
 | Selection | `SelectionLayer`, `use-selection.ts`, `use-frame-parts.ts`, `packages/story-core/src/key-frames/parts.ts` |

@@ -1,7 +1,7 @@
 import type { ElementState } from '../types';
 import type { AreaTree } from './parse';
 import { readingOrder } from './roles';
-import type { AreaContents } from './types';
+import type { AreaContents, ArrangedContents } from './types';
 
 /**
  * The `walkthrough` preset (F8): a list moves one item after another into an `aside` (or a `nav`), where it stays
@@ -56,6 +56,9 @@ function targetOf(tree: AreaTree, walkthrough: WalkthroughSpec, where: string): 
   return { leaf: leaf.name, faults: [] };
 }
 
+/** The entry a walkthrough writes into its target. */
+export const walkthroughEntry = (ids: readonly string[]): ArrangedContents => ({ arrange: 'column', ids: [...ids], align: 'start', gap: WALKTHROUGH_GAP });
+
 /** F8: the contents with the target leaf written; faults when there is none, or it is written already. */
 export function withWalkthrough(
   tree: AreaTree,
@@ -66,7 +69,7 @@ export function withWalkthrough(
   const target = targetOf(tree, walkthrough, where);
   if (target.leaf === undefined) return { contents: { ...contents }, faults: target.faults };
   if (contents[target.leaf] !== undefined) return { contents: { ...contents }, faults: [`${where}: contents.${target.leaf} is written; walkthrough fills it.`] };
-  return { contents: { ...contents, [target.leaf]: { arrange: 'column', ids: [...walkthrough.ids], align: 'start', gap: WALKTHROUGH_GAP } }, faults: [] };
+  return { contents: { ...contents, [target.leaf]: walkthroughEntry(walkthrough.ids) }, faults: [] };
 }
 
 const seen = (state: ElementState | undefined): boolean => state !== undefined && state.opacity > SEEN_OPACITY;

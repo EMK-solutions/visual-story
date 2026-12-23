@@ -1,7 +1,7 @@
 # ADR-014: Key frames scene by scene
 
 **Date:** 2026-12-22
-**Status:** Proposed
+**Status:** Accepted
 **Deciders:** Product Owner
 
 Module docs: [Storyboard studio](../product-modules/story/storyboard-studio.md), [Storyboard review](../product-modules/story/storyboard-review.md). Plan: [studio steps and creation scene by scene](../product-modules/story/plans/studio-steps/master-plan.md) (phases P5 and P6 build this; P7 tries it).
@@ -50,6 +50,24 @@ Colours and font are applied by code, so the next run gives them to the whole ne
 
 Style and pace only affect new scenes. Create says so when they changed, and *All scenes* can be ticked.
 
+### Settled in P5
+
+1. A version has one of five modes: `storyboard`, `animated`, `update`, `scenes`, `look`. The last three name their base in `basedOn`; `scenes` also says in `kept` which scenes and key frames it took over.
+2. New hints for kept key frames come in a field of their own, `hints`. Code writes a hint the model leaves out.
+3. Kept key frames are held to the base as it was assembled, not to the reduced storyboard. Kept scenes and fixed key visuals are restored by code.
+4. Areas, pins and panel types that a kept key frame took over from a scene that goes are written into it at the joint.
+5. With *Let the model choose*, a run that keeps scenes stays in the theme the base was drawn in, and so does an update. A run of scenes keeps the base's palette in its answer.
+6. A kept scene that cannot stay exactly is refused before the model is asked, with the scene to tick.
+7. Faults the kept key frames already had are counted in the version and never sent to the model.
+8. Notes and approvals of what was kept are copied to the new version with new note ids, in the save queue. The base keeps its own. An approval is copied only when the key frame looks as in the stored project.
+9. The request field is `sceneIds`, as `scenes` has another meaning in the route.
+10. A new look is **the stored project drawn in the new theme and font**, not assembled again. When the colours change, it is refused for a version without a guide record; the font of such a version can change.
+
+### Settled in P6
+
+1. A save names the newest version the page knows (`knownVersionId`). The server keeps the stored notes and approvals of later versions. Without this, a page reopened during a run deleted the copies with its next autosave.
+2. **Nearby frames** (product owner, 2026-12-22): approved and other fixed frames never change, also next to a changed one. The transition adapts, and in an update the model gives its reason in `notApplied`. There are no jump warnings and no extra buttons.
+
 ## Consequences
 
 - The version schema gains an optional `scenes`, so stored versions still read. Every new version writes it.
@@ -57,3 +75,7 @@ Style and pace only affect new scenes. Create says so when they changed, and *Al
 - One answer holds 16,000 tokens. The page advises fewer scenes above about 20 ticked segments. A storyboard can grow beyond one answer, scene by scene.
 - The mode of a version made this way, whether it carries `basedOn`, and the record of *Apply new look* are settled in the plan of phase P5. Earlier notes must still be found through `basedOn`.
 - Risks. A new scene can change a kept one through a shared element or a header taken over from an earlier frame; the fixed-input check finds it and the model corrects it, as for updates. New scenes may not look like the old ones; the kept storyboard and its key visuals go along, and the trial (P7) looks for it. An old version can be matched to the wrong scene; when unsure, the scene counts as *Script changed*, which loses nothing.
+
+## Results
+
+Trial of 2026-12-22 (GPT-6.2 Sol): six runs, all kept, no kept frame changed, no fault left, USD 0.265. A base in the model's own colours was not tried. The product owner's own look at the new scenes is still open. Report: [trial](../product-modules/story/test-plans/studio-steps-trial.md).

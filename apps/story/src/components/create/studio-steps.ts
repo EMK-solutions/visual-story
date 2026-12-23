@@ -1,6 +1,8 @@
 import { FONT_CATALOGUE, THEME_PRESETS, type ThemePresetId } from '@visual-flow/story-core';
 import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
-import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardSettings, type VersionMode } from '@/lib/storyboard-doc';
+import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardSettings, type StoryboardVersion, type VersionMode } from '@/lib/storyboard-doc';
+import { firstSpokenLine } from '@/lib/storyboard-scenes';
+import type { VersionLook } from '@/lib/version-look';
 import { presetHeading, titleOfPreset } from './preset-words';
 
 /** The steps of the Storyboard studio, the page's address and the grey line under each step. No React: tests read it. */
@@ -24,7 +26,14 @@ export const STEP_SCROLL = 'relative review-wide:min-h-0 review-wide:flex-1 revi
 /** The narrow column of the list and of the loading and error messages. */
 export const NARROW_PAGE = 'mx-auto max-w-5xl p-6';
 
-export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update' };
+export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update', scenes: 'New scenes', look: 'New look' };
+const BASED_WORDS: Partial<Record<VersionMode, string>> = { update: 'Update of', scenes: 'New scenes on', look: 'New look of' };
+
+/** `Storyboard`, `Animated draft`, `Update of v1`, `New scenes on v1`, `New look of v1`. */
+export function versionModeText({ mode, basedOn }: Pick<StoryboardVersion, 'mode' | 'basedOn'>): string {
+  const words = BASED_WORDS[mode];
+  return words !== undefined && basedOn !== undefined ? `${words} ${basedOn}` : VERSION_MODE_LABELS[mode];
+}
 
 /** Steps 1 to 3 are always open; step 4 once a version exists. */
 export function isStepOpen(step: StudioStep, doc: Pick<StoryboardDoc, 'versions'>): boolean {
@@ -53,12 +62,20 @@ export function studioUrl(id: string | null, step: StudioStep): string {
   return id === null ? '/create' : `/create?id=${encodeURIComponent(id)}&step=${step}`;
 }
 
+/** The title of a preset of colours; null: the model chose them. */
+const coloursTitle = (theme: ThemePresetId | null): string => (theme === null ? "Model's colours" : THEME_PRESETS[theme].title);
+
+/** 'Midnight, Inter'; "Model's colours, Lora". */
+export function lookWords({ theme, font }: VersionLook): string {
+  return `${coloursTitle(theme)}, ${FONT_CATALOGUE[font].label}`;
+}
+
 /** Style, pace, colours and font in words; own instructions as '(custom)', colours by the model as "Model's colours". */
 export function lookNames({ style, pace, themeId, font }: StoryboardSettings): string[] {
   return [
     presetHeading(titleOfPreset(STYLE_PRESETS, style.presetId), style.text),
     presetHeading(titleOfPreset(PACE_PRESETS, pace.presetId), pace.text),
-    themeId === THEME_CHOICE_MODEL ? "Model's colours" : THEME_PRESETS[themeId as ThemePresetId].title,
+    coloursTitle(themeId === THEME_CHOICE_MODEL ? null : themeId),
     FONT_CATALOGUE[font].label,
   ];
 }
@@ -72,19 +89,19 @@ function scenesMeta(scenes: StoryboardDoc['scenes']): string {
   return `${scenes.length} ${scenes.length === 1 ? 'scene' : 'scenes'} · ${words} ${words === 1 ? 'word' : 'words'}`;
 }
 
-function reviewMeta({ versions, currentVersionId }: Pick<StoryboardDoc, 'versions' | 'currentVersionId'>): string {
+function reviewMeta(versions: readonly StoryboardVersion[], shownVersionId: string | null): string {
   const total = versions.length;
   if (total === 0) return 'No versions yet';
-  const index = versions.findIndex((version) => version.id === currentVersionId);
-  const current = versions[index];
-  if (current === undefined) return `${total} ${total === 1 ? 'version' : 'versions'}`;
-  return `Version ${index + 1} of ${total} · ${VERSION_MODE_LABELS[current.mode]}`;
+  const index = versions.findIndex((version) => version.id === shownVersionId);
+  const shown = versions[index];
+  if (shown === undefined) return `${total} ${total === 1 ? 'version' : 'versions'}`;
+  return `Version ${index + 1} of ${total} · ${VERSION_MODE_LABELS[shown.mode]}`;
 }
 
-/** The grey line under a step's title. */
-export function stepMeta(step: StudioStep, doc: Pick<StoryboardDoc, 'settings' | 'scenes' | 'versions' | 'currentVersionId'>): string {
+/** The grey line under a step's title. `shownVersionId`: the version Review shows, which can be another than the current one. */
+export function stepMeta(step: StudioStep, doc: Pick<StoryboardDoc, 'settings' | 'scenes' | 'versions'>, shownVersionId: string | null): string {
   if (step === 1) return briefMeta(doc.settings);
   if (step === 2) return scenesMeta(doc.scenes);
-  if (step === 3) return doc.scenes.some((scene) => scene.speech.trim() !== '') ? 'Key frames for your scenes' : 'Add words first';
-  return reviewMeta(doc);
+  if (step === 3) return doc.scenes.some((scene) => firstSpokenLine(scene) !== '') ? 'Key frames for your scenes' : 'Add words first';
+  return reviewMeta(doc.versions, shownVersionId);
 }

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { beyondSlidesStory, validateProject } from '@visual-flow/story-core';
-import type { NewVersion, StoryboardEdit } from '@/lib/storyboard-doc';
+import { MAX_APPROVALS, MAX_NOTES, type NewVersion, type StoryboardEdit, type StoryboardNote } from '@/lib/storyboard-doc';
 
 type Store = typeof import('../storyboards');
 
@@ -161,6 +161,54 @@ describe('updateStoryboard', () => {
     expect(result.value.currentVersionId).toBe('v2');
     expect(result.value.versions).toHaveLength(2);
   });
+
+  describe('from a page that did not see the newest version', () => {
+    const note = (id: string, versionId: string): StoryboardNote => ({ id, scope: 'story', versionId, text: 'Calmer', at: NOW.toISOString() });
+    const approval = (versionId: string, frameId = 'p1') => ({ versionId, frameId, at: NOW.toISOString() });
+    const copies = { notes: [note('n-copy', 'v2')], approvals: [approval('v2')] };
+
+    /** v1 with marks, and v2, which a run made with copies of them; the document as the page has it, from before v2. */
+    async function ran() {
+      const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+      await store.addVersion(doc.id, newVersion(), NOW);
+      const page = edit(doc, { notes: [note('n-1', 'v1')], approvals: [approval('v1')] });
+      await store.updateStoryboard(doc.id, page, NOW);
+      await store.addVersion(doc.id, newVersion({ mode: 'look', basedOn: 'v1' }), NOW, () => copies);
+      return { id: doc.id, page };
+    }
+    const saved = async (id: string, save: Parameters<typeof store.updateStoryboard>[1]) => {
+      const result = await store.updateStoryboard(id, save, LATER);
+      if (result.kind !== 'ok') throw new Error('not ok');
+      expect(await store.readStoryboard(id)).toEqual(result.value);
+      return { notes: result.value.notes.map((one) => one.id), approvals: result.value.approvals.map((one) => `${one.versionId} ${one.frameId}`) };
+    };
+
+    it('keeps the copied notes and approvals of the later version, and what the page changed on the known one', async () => {
+      const { id, page } = await ran();
+      expect(await saved(id, { ...page, approvals: [approval('v1', 'p2')], knownVersionId: 'v1' })).toEqual({ notes: ['n-1', 'n-copy'], approvals: ['v1 p2', 'v2 p1'] });
+    });
+
+    it('keeps those of all versions for a page that knew none', async () => {
+      const { id, page } = await ran();
+      expect(await saved(id, { ...page, notes: [], approvals: [], knownVersionId: null })).toEqual({ notes: ['n-1', 'n-copy'], approvals: ['v1 p1', 'v2 p1'] });
+    });
+
+    it('takes away what the page deleted on a version it knows', async () => {
+      const { id, page } = await ran();
+      expect(await saved(id, { ...page, knownVersionId: 'v2' })).toEqual({ notes: ['n-1'], approvals: ['v1 p1'] });
+    });
+
+    it('has no mark twice when the page sends it too', async () => {
+      const { id, page } = await ran();
+      const both = { notes: [...page.notes, ...copies.notes], approvals: [...page.approvals, ...copies.approvals] };
+      expect(await saved(id, { ...page, ...both, knownVersionId: 'v1' })).toEqual({ notes: ['n-1', 'n-copy'], approvals: ['v1 p1', 'v2 p1'] });
+    });
+
+    it('replaces both lists as they are without the field', async () => {
+      const { id, page } = await ran();
+      expect(await saved(id, page)).toEqual({ notes: ['n-1'], approvals: ['v1 p1'] });
+    });
+  });
 });
 
 describe('restoreVersion', () => {
@@ -305,6 +353,55 @@ describe('addVersion and readVersion', () => {
     expect(added.value.doc.approvals).toEqual([...approvals, { versionId: 'v2', frameId: 'p1', at: LATER.toISOString() }]);
     expect((await store.readStoryboard(doc.id))?.approvals).toEqual(added.value.doc.approvals);
     expect((await store.readVersion(doc.id, 'v2'))?.version.update).toEqual(update);
+  });
+
+  it('keeps the scenes of a version and what a run of scenes kept', async () => {
+    const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+    const scenes = [{ sceneId: 'scene-a', title: 'One', shows: '', first: 1, last: 1, answerSceneId: 'one' }];
+    const kept = { scenes: ['one'], frames: ['p1'] };
+    await store.addVersion(doc.id, newVersion({ scenes }), NOW);
+    await store.addVersion(doc.id, newVersion({ mode: 'scenes', basedOn: 'v1', scenes, kept }), LATER);
+    expect((await store.readStoryboard(doc.id))?.versions).toMatchObject([{ id: 'v1', scenes }, { id: 'v2', mode: 'scenes', basedOn: 'v1', scenes, kept }]);
+    expect('kept' in ((await store.readVersion(doc.id, 'v1'))?.version ?? {})).toBe(false);
+  });
+
+  describe('marks a version brings along', () => {
+    const note = (id: string, versionId = 'v1') => ({ id, scope: 'story' as const, versionId, text: 'Calmer', at: NOW.toISOString() });
+    const approval = (frameId: string, versionId = 'v1') => ({ versionId, frameId, at: NOW.toISOString() });
+    const withMarks = async (notes: ReturnType<typeof note>[], approvals: ReturnType<typeof approval>[]) => {
+      const doc = await store.createStoryboard('Plain', NOW, randoms('aaaaaa'));
+      await store.addVersion(doc.id, newVersion(), NOW);
+      await store.updateStoryboard(doc.id, { name: 'Plain', settings: doc.settings, scenes: [], notes, approvals }, NOW);
+      return doc.id;
+    };
+
+    it('are made from the document as it is in the queue, with the marks written during the run', async () => {
+      const id = await withMarks([], []);
+      const doc = await store.readStoryboard(id);
+      if (!doc) throw new Error('no document');
+      const save = store.updateStoryboard(id, { name: 'Plain', settings: doc.settings, scenes: [], notes: [note('n-late')], approvals: [approval('p1')] }, NOW);
+      const added = await store.addVersion(id, newVersion(), LATER, (now, versionId) => ({
+        notes: now.notes.map((one) => ({ ...one, id: `${one.id}-copy`, versionId })),
+        approvals: now.approvals.map((one) => ({ ...one, versionId })),
+      }));
+      await save;
+      if (added.kind !== 'ok') throw new Error('not ok');
+      expect(added.value.doc.notes).toEqual([note('n-late'), note('n-late-copy', 'v2')]);
+      expect(added.value.doc.approvals).toEqual([approval('p1'), approval('p1', 'v2')]);
+      expect(await store.readStoryboard(id)).toEqual(added.value.doc);
+    });
+
+    it('are cut where the document is full: the version is kept all the same', async () => {
+      const id = await withMarks(Array.from({ length: MAX_NOTES - 1 }, (_, index) => note(`n-${index}`)), Array.from({ length: MAX_APPROVALS - 2 }, (_, index) => approval(`f${index}`)));
+      const added = await store.addVersion(id, newVersion(), LATER, (_doc, versionId) => ({
+        notes: [note('n-a', versionId), note('n-b', versionId)],
+        approvals: ['a', 'b', 'c'].map((frameId) => approval(frameId, versionId)),
+      }));
+      if (added.kind !== 'ok') throw new Error('not ok');
+      const { notes, approvals } = added.value.doc;
+      expect([notes.length, notes.at(-1)?.id]).toEqual([MAX_NOTES, 'n-a']);
+      expect([approvals.length, approvals.at(-1)?.frameId]).toEqual([MAX_APPROVALS, 'b']);
+    });
   });
 
   it('carries no approvals to a version that is no update', async () => {

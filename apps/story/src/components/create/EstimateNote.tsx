@@ -1,22 +1,22 @@
 'use client';
 
-import type { StoryboardMode } from '@/lib/storyboard-doc';
-import { estimateWords } from '@/lib/storyboard-estimate';
-import type { EstimatesState } from './use-estimates';
+import { estimateWords, type ModeEstimate } from '@/lib/storyboard-estimate';
+
+/** An estimate on its way, failed, or there; `estimate` null: there is nothing to say. */
+export type EstimateView = { status: 'loading' } | { status: 'failed'; message: string } | { status: 'ready'; estimate: ModeEstimate | null };
 
 export interface EstimateNoteProps {
-  estimates: EstimatesState;
-  mode: StoryboardMode;
+  estimate: EstimateView;
 }
 
 const LINE = 'text-sm text-slate-600';
 
 /** About how long a create action takes and what it costs; the most it can be, and where the numbers come from, on request. */
-export function EstimateNote({ estimates, mode }: EstimateNoteProps) {
-  if (estimates.status === 'loading') return <p className={LINE}>Estimating…</p>;
-  if (estimates.status === 'failed') return <p className={LINE}>{estimates.message}</p>;
-  if (estimates.answer.estimates === null) return null;
-  const { short, more } = estimateWords(estimates.answer.estimates[mode]);
+export function EstimateNote({ estimate }: EstimateNoteProps) {
+  if (estimate.status === 'loading') return <p className={LINE}>Estimating…</p>;
+  if (estimate.status === 'failed') return <p className={LINE}>{estimate.message}</p>;
+  if (estimate.estimate === null) return null;
+  const { short, more } = estimateWords(estimate.estimate);
   return (
     <div className="flex flex-col gap-1">
       <p className={LINE}>{short}</p>

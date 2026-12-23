@@ -9,6 +9,7 @@ import type { NoteGroup } from './note-list';
 import { NotesTab } from './NotesTab';
 import { REVIEW_TABS, type ReviewTab } from './review-view';
 import { ScriptTab } from './ScriptTab';
+import type { SceneChange } from './scene-change';
 import type { UpdateTabInfo } from './update-report';
 import { UpdateTab } from './UpdateTab';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
@@ -32,6 +33,8 @@ export interface ReviewPanelProps {
   onLeave: () => void;
   /** False while the note is written elsewhere, so that there is one field at a time. */
   hasEditor: boolean;
+  /** What changed in the script of the scene shown; null: nothing. */
+  change: SceneChange | null;
   status: ReviewPlayStatus;
   tab: ReviewTab;
   onTab: (tab: ReviewTab) => void;
@@ -81,13 +84,13 @@ function TabList({ tabs, tab, onTab, idOf, panelId }: { tabs: readonly (typeof R
   );
 }
 
-function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, hasEditor, status, tab, onOpen, onPlayMove, update, onGotIt }: Omit<ReviewPanelProps, 'onTab'> & { onGotIt: () => void }) {
+function TabBody({ project, view, scene, frame, review, selection, note, groups, onLeave, hasEditor, change, status, tab, onOpen, onPlayMove, update, onGotIt }: Omit<ReviewPanelProps, 'onTab'> & { onGotIt: () => void }) {
   const isStill = status === 'still';
   switch (tab) {
     case 'notes':
       return <NotesTab view={view} scene={scene} frame={frame} review={review} selection={selection} note={note} groups={groups} onLeave={onLeave} hasEditor={hasEditor} isStill={isStill} />;
     case 'script':
-      return <ScriptTab frames={view.scenes.flatMap((one) => one.frames)} frame={frame} />;
+      return <ScriptTab frames={view.scenes.flatMap((one) => one.frames)} frame={frame} change={change} />;
     case 'motion':
       return <MotionTab frame={frame} onPlayMove={onPlayMove} />;
     case 'blocks':
