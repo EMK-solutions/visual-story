@@ -55,6 +55,7 @@ function Comparison({ left, right }: { left: CompareSide; right: CompareSide }) 
       </div>
       <p className="text-sm text-slate-700">{comparison.summary}</p>
       {comparison.lookLine !== null && <p className="text-sm text-slate-700">{comparison.lookLine}</p>}
+      {comparison.shapeLine !== null && <p className="text-sm text-slate-700">{comparison.shapeLine}</p>}
       {comparison.keyVisualLines.length > 0 && (
         <ul aria-label="Compared key visuals" className="space-y-0.5 text-sm text-slate-700">
           {comparison.keyVisualLines.map((line, index) => (

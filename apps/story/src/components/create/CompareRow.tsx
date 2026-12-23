@@ -14,7 +14,12 @@ export interface CompareRowProps {
 
 function Side({ frame, project, versionId, prefix }: { frame: FrameView | null; project: Project; versionId: string; prefix: string }) {
   if (frame === null) return <p className="flex items-center justify-center rounded-md border border-dashed border-slate-300 p-4 text-xs text-slate-500">Not in {versionId}</p>;
-  return <FrameStill project={project} seconds={frame.seconds} label={`${prefix}: Frame ${frame.label} ${frame.title}`} />;
+  // As high as its picture, not as the row: beside a tall one a wide picture keeps its round corners.
+  return (
+    <div>
+      <FrameStill project={project} seconds={frame.seconds} label={`${prefix}: Frame ${frame.label} ${frame.title}`} />
+    </div>
+  );
 }
 
 /** One key frame of *Compare*: before and after side by side, what kind of change, and what changed. */

@@ -2,6 +2,7 @@ import { TONE_ROLES, type Camera, type Element, type ElementState, type Project,
 import { textVersionBase } from '../areas/texts';
 import { isSpeakerOnly, sameStaging, stagingOf } from '../staging/types';
 import { viewOf } from '../staging/viewport';
+import { contentChanges } from './content-change';
 import { SEEN_OPACITY, type KeyFramesSheet } from './sheet';
 
 /**
@@ -361,7 +362,7 @@ function rowDifferences(beforeRow: SheetRow | undefined, afterRow: SheetRow): Fr
   return differences;
 }
 
-/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. Order: segments, hint, title, staging or camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, look, element. */
+/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. With another layout the elements are compared by their content alone (`contentChanges`); with another shape, or a speaker who fills one of the two, not at all. Order: segments, hint, title, staging or camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, look, element. */
 export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string, options: CompareOptions = {}): FrameDifference[] {
   const beforeRow = before.sheet.rows.find((row) => row.snapshotId === frameId);
   const afterRow = after.sheet.rows.find((row) => row.snapshotId === frameId);
@@ -372,6 +373,10 @@ export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, fr
   if (beforeStill === undefined) return [...differences, { kind: 'camera' }];
   const views = viewDifferences(before.project, after.project, beforeStill, afterStill);
   if (!sameOutput(before.project, after.project)) return [...differences, ...views];
+  if (views.some(({ kind }) => kind === 'staging')) {
+    const isCovered = isSpeakerOnly(beforeStill) || isSpeakerOnly(afterStill);
+    return [...differences, ...views, ...(isCovered ? [] : contentChanges(before.project, after.project, beforeStill, afterStill))];
+  }
   return [...differences, ...views, ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options)];
 }
 

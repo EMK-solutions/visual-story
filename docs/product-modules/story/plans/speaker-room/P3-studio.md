@@ -257,6 +257,7 @@ Patterns to follow: `fieldset` with `legend` (`sr-only` for *Speaker*, seen for 
 
 - **Compare** draws each side in its own shape (P2.10). With different shapes one line more, like the one for colours and font: `Shape: 16:9 → 9:16`. A frame that both sides have says `Its layout changed`, and no list of moved elements: everything has other coordinates.
 - In the engine: `viewDifferences` gives `staging` also when the two outputs differ in size, and `frameDifferences` then leaves out `stillDifferences`.
+- **Another layout within one shape** gives the elements another room, so most of them move, change size or look different. The row says `Its layout changed` and lists only real changes of content: an element that is new or gone, or has other words, numbers, another icon or kind (`key-frames/content-change.ts`). When the speaker fills one of the two pictures, nothing is listed: the layout says it. Decided at the preview of P3.9.
 - **Hold to see before** is offered for updates only, and an update keeps the shape and the layouts of its base. So nothing is built; a test holds it for a frame with a speaker.
 
 ### D12. Two findings from the review of P1
@@ -365,8 +366,8 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: by hand: change one scene's layout, then the shape, then both back: marks and ticks follow and end as they began.
 - Parallel: no
 
-### [ ] P3.9 *Compare* · Preview
-- Files: `components/create/storyboard-compare.ts` (`VersionComparison.shapeLine: string | null`, from `shapeOfFrame(project.frame)`), `CompareView.tsx`.
+### [x] P3.9 *Compare* · Preview
+- Files: `components/create/storyboard-compare.ts` (`VersionComparison.shapeLine: string | null`, from `shapeOfFrame(project.frame)`), `CompareView.tsx`, `CompareRow.tsx`; `packages/story-core/src/key-frames/content-change.ts` (create), `compare.ts` (D11, another layout within one shape).
 - Tests: `storyboard-compare.test.ts`, `compare-view.test.ts`: the line and the rows for 16:9 against 9:16; `Its layout changed` within one shape; no line for one shape. `before-picture.test.ts`: *Hold to see before* on a `beside` frame and on a `speaker` frame of an update.
 - Docs: `storyboard-studio.md`: *Compare*.
 - Acceptance: by hand: a tall and a wide still stand side by side without stretching.

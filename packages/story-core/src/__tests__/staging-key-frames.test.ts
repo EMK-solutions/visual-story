@@ -169,6 +169,61 @@ describe('frameDifferences: the layout', () => {
     expect(differences({ title: 'One' }, { title: 'Two', staging: BESIDE })).toEqual([{ kind: 'title' }, { kind: 'staging' }]);
   });
 
+  describe('and the content in it', () => {
+    /** The shop, a number, some words and a drawing with a word, beside each other. */
+    interface Content {
+      sales?: number;
+      words?: string;
+      drawn?: string;
+      width?: number;
+      tone?: string;
+      icon?: string;
+    }
+    const PLACE = { x: 100, y: 100, width: 200, height: 200, opacity: 1 };
+    const side = (staging: Json, { sales = 5, words = 'Open', drawn = 'North', width = 400, tone = 'primary', icon: name = 'store' }: Content, unseen: string[] = [], x = 0): KeyFramesSide => {
+      const base = storyboard([{}, { staging }]);
+      const elements = [
+        { id: 'shop', tone, content: { kind: 'icon', icon: `lucide:${name}`, shape: 'circle' } },
+        { id: 'sales', content: { kind: 'figure', value: sales, label: 'sales' } },
+        { id: 'words', content: { kind: 'text', text: words, style: 'title' } },
+        { id: 'map', content: { kind: 'drawing', width, height: 300, parts: [{ tag: 'text', attrs: { x: width / 2, y: 100, fontSize: 40, fill: 'tone:light' }, text: drawn }] } },
+      ];
+      const states = Object.fromEntries(elements.map(({ id }, index) => [id, { ...PLACE, x: x + 220 * index, opacity: unseen.includes(id) ? 0 : 1 }]));
+      return sideOf({ ...base, elements, snapshots: (base.snapshots as Json[]).map((snapshot) => ({ ...snapshot, states })) });
+    };
+    const inNewLayout = (now: Content, unseen: string[] = []): unknown[] => frameDifferences(side({ kind: 'content' }, {}), side(BESIDE, now, unseen, 30), 'p2');
+    const LAYOUT = { kind: 'staging' };
+
+    it('is no change when it only has other places, sizes and looks', () => {
+      expect(inNewLayout({ width: 700, tone: 'accent' })).toEqual([LAYOUT]);
+    });
+
+    it.each<[string, Content, string]>([
+      ['a number', { sales: 6 }, 'sales'],
+      ['the words', { words: 'Closed' }, 'words'],
+      ['a word in a drawing', { drawn: 'South' }, 'map'],
+      ['the icon', { icon: 'house' }, 'shop'],
+    ])('names %s that changed', (_, now, elementId) => {
+      expect(inNewLayout(now)).toEqual([LAYOUT, { kind: 'element', elementId }]);
+    });
+
+    it('names what is gone and what is new', () => {
+      expect(inNewLayout({}, ['sales'])).toEqual([LAYOUT, { kind: 'hidden', elementId: 'sales' }]);
+      expect(frameDifferences(side(BESIDE, {}, ['words']), side({ kind: 'content' }, {}), 'p2')).toEqual([LAYOUT, { kind: 'shown', elementId: 'words' }]);
+    });
+
+    it('is not listed when the speaker fills the picture before or after', () => {
+      expect(differences({}, { staging: SPEAKER, states: undefined })).toEqual([LAYOUT]);
+      expect(differences({ staging: SPEAKER, states: undefined }, {})).toEqual([LAYOUT]);
+    });
+
+    it('has every change of place and look within one layout, as before', () => {
+      const kinds = frameDifferences(side(BESIDE, {}), side(BESIDE, { tone: 'accent' }, [], 30), 'p2');
+      expect(kinds).toContainEqual({ kind: 'state', elementId: 'shop' });
+      expect(kinds).toContainEqual({ kind: 'element', elementId: 'shop' });
+    });
+  });
+
   it('is the same when only a default is written out', () => {
     expect(differences({}, { staging: { kind: 'content' } })).toEqual([]);
     expect(differences({ staging: BESIDE }, { staging: { ...BESIDE, share: 60 } })).toEqual([]);

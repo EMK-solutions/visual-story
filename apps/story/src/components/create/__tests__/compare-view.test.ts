@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { KEY_FRAMES_FIXTURES, VERTICAL_FRAME, assembleKeyFrames } from '@visual-flow/story-core';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
@@ -130,6 +131,27 @@ describe('Compare', () => {
     await user.click(compareButton());
     await comparedRows();
     expect(screen.queryByText(/^Colours and font/)).toBeNull();
+  });
+
+  it('names the shapes when they differ, and shows both pictures of a frame', async () => {
+    const tall = JSON.parse(JSON.stringify(assembleKeyFrames(KEY_FRAMES_FIXTURES.parcel.answer, KEY_FRAMES_FIXTURES.parcel.segments, 'parcel', { frame: VERTICAL_FRAME }).project)) as unknown;
+    calls = fakeApi({ ...routes, [VERSION_URL('v4')]: () => jsonResponse({ version: V4, answer: PARCEL_ANSWER, project: tall }) }).calls;
+    const user = await show([PARCEL_V1, V4], 'v4');
+    await user.click(compareButton());
+    const rows = await comparedRows();
+    expect(screen.getByText('Shape: 16:9 → 9:16')).toBeTruthy();
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(within(row).getByText('Its layout changed')).toBeTruthy();
+      expect([...row.querySelectorAll<HTMLElement>('[style*="--stage-ratio"]')].map((still) => still.style.getPropertyValue('--stage-ratio'))).toEqual(['16 / 9', '9 / 16']);
+    }
+  });
+
+  it('says nothing of the shape when it is the same', async () => {
+    const user = await show();
+    await user.click(compareButton());
+    await comparedRows();
+    expect(screen.queryByText(/^Shape:/)).toBeNull();
   });
 
   it('is disabled when there is no other storyboard version', async () => {

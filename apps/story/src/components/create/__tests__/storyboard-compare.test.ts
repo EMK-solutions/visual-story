@@ -1,4 +1,4 @@
-import { KEY_FRAMES_FIXTURES, assembleKeyFrames, withFont, withThemePreset, type FrameDifference, type KeyFramesComparison, type Project } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, VERTICAL_FRAME, assembleKeyFrames, withFont, withThemePreset, type FrameDifference, type KeyFramesComparison, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { compareCandidates, compareSummary, compareVersions, defaultCompareWith, differenceText, type CompareSide } from '../storyboard-compare';
@@ -118,6 +118,31 @@ describe('compareVersions: a new look', () => {
   it("names the model's colours, and says nothing of the same look", () => {
     expect(compareVersions(V1, looked('v2', 'daylight', 'inter')).lookLine).toBe("Colours and font: Model's colours, Inter → Daylight, Inter");
     expect(compareVersions(V1, V2).lookLine).toBeNull();
+  });
+});
+
+describe('compareVersions: shapes and layouts', () => {
+  const sideOf = (id: string, answer: unknown, frame?: typeof VERTICAL_FRAME): CompareSide => {
+    const { project, faults } = assembleKeyFrames(answer, parcel.segments, 'parcel', frame ? { frame } : {});
+    if (project === null) throw new Error(faults.join('\n'));
+    return { version: versionOf(id, 'storyboard'), project, answer: JSON.stringify(answer) };
+  };
+
+  it('names both shapes, and says of each frame only that its layout changed', () => {
+    const comparison = compareVersions(V1, sideOf('v3', parcel.answer, VERTICAL_FRAME));
+    expect(comparison.shapeLine).toBe('Shape: 16:9 → 9:16');
+    expect(comparison.rows.map((row) => [row.change, row.lines])).toEqual(Array.from({ length: 4 }, () => ['changed', ['Its layout changed']]));
+    expect(compareVersions(sideOf('v3', parcel.answer, VERTICAL_FRAME), V1).shapeLine).toBe('Shape: 9:16 → 16:9');
+  });
+
+  it('says that the layout of a frame changed within one shape, with no line for the shape', () => {
+    const answer = parcel.answer as Json;
+    const snapshots = (answer.snapshots as Json[]).map((one) => (one.id === 'p4' ? { ...one, staging: { kind: 'beside', side: 'left' } } : one));
+    const comparison = compareVersions(V1, sideOf('v3', { ...answer, snapshots }));
+    expect(comparison.shapeLine).toBeNull();
+    expect(comparison.rows.map(({ change }) => change)).toEqual(['same', 'same', 'same', 'changed']);
+    // The figure and the parcel have other places and sizes: that is the new room, no change of the content.
+    expect(comparison.rows[3]?.lines).toEqual(['Its layout changed']);
   });
 });
 

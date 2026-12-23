@@ -27,7 +27,7 @@ function reportOf(over: Partial<VersionUpdate>) {
 
 describe('sinceUpdate', () => {
   const row = (kind: FrameDifference['kind']): CompareRow => ({ frameId: 'p1', label: '1.1', title: 'One', change: 'changed', left: null, right: null, lines: [], kinds: [kind] });
-  const changeOf = (kind: FrameDifference['kind'], fixed: string[]) => sinceUpdate({ rows: [row(kind)], groups: [], summary: '', lookLine: null, keyVisualLines: [] }, fixed).rows[0]?.change;
+  const changeOf = (kind: FrameDifference['kind'], fixed: string[]) => sinceUpdate({ rows: [row(kind)], groups: [], summary: '', lookLine: null, shapeLine: null, keyVisualLines: [] }, fixed).rows[0]?.change;
 
   it('counts a new layout of a fixed frame, which is written, and not a box, which an earlier engine laid out', () => {
     expect(changeOf('staging', ['p1'])).toBe('changed');
