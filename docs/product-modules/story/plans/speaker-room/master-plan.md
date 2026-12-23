@@ -273,3 +273,4 @@ None that block the plan.
 - 2026-12-23: P1.0 to P1.6 built (51baed43 to 89ee1458), stored stories unchanged; in review. P2 planned, its deviations accepted by the lead (test projects before notes and thumbnails, files in `frame-areas/speaker/`). P2 started.
 - 2026-12-23: P1 done. Review: two blocking findings fixed in 65e77137, the second round clean with two nits (one to P3, one to look at in P6). P2.1 to P2.4 built (bb36f9b7 to e39f12d9).
 - 2026-12-23: P3 planned; its deviations accepted by the lead (golden record first, eleven steps, layouts of a version only in its input record, no paid run with a speaker or in 9:16 before P4). It starts after P2.
+- 2026-12-23: P2.5 to P2.8 built (81046c0f to e09e29d1). The product owner watched the five test projects: "Looks good", no changes asked for. P2.9 to P2.13 in progress.
