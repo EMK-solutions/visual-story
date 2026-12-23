@@ -307,7 +307,7 @@ Added step (see Deviations). It must be committed **before** any engine change.
 - Acceptance: `pnpm check`; golden unchanged; no existing test edited.
 - Parallel: no
 
-### [ ] P1.3 The speaker at a time
+### [x] P1.3 The speaker at a time
 - Files: `staging/speaker.ts` (create): D5. `index.ts`: `speakerAt`, `speakerOf`, `speakerBetween`, `outputLayers`, `SpeakerView`, `OutputLayer`.
 - Tests: `staging-speaker.test.ts`: rest in each kind with slot, opacity, `keepClear`; each row of the D5 table at share 0, 0.5 and 1 with numbers (beside-left 60 → content at 0.5: slot x −384, width 768); backwards = forwards reversed for each row; `over` corner stays 48 px from the bottom and its side while it grows; `keepClear` is empty in every move and in `speaker`; `speakerBetween(…, p)` equals `speakerAt` at the matching time, also against the stored direction; `null` for a story without staging and for one without segments; `outputLayers` both ways.
 - Docs: none beyond the `staging/` row.

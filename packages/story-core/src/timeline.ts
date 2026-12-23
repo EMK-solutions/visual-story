@@ -497,7 +497,7 @@ function locate(timeline: Timeline, time: number): LocatedSegment | null {
   return { index: lastIndex, segment: last, progress: 1 };
 }
 
-function requireSnapshot(story: Story, snapshotId: string): Snapshot {
+export function requireSnapshot(story: Story, snapshotId: string): Snapshot {
   const snapshot = story.snapshots.find((item) => item.id === snapshotId);
   if (!snapshot) throw new Error(`Unknown snapshot "${snapshotId}"`);
   return snapshot;

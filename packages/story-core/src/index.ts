@@ -146,6 +146,8 @@ export {
 export { STAGING_KINDS, sameStaging, stagingOf } from './staging/types';
 export type { Staging, StagingBoxes } from './staging/types';
 export { stagingBoxes } from './staging/boxes';
+export { outputLayers, speakerAt, speakerBetween, speakerOf } from './staging/speaker';
+export type { OutputLayer, SpeakerView } from './staging/speaker';
 export { frameOfViewport, viewFrame, viewOf, viewportOf } from './staging/viewport';
 export type { StillView } from './staging/viewport';
 export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
