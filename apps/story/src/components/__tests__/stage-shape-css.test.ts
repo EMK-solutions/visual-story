@@ -10,7 +10,7 @@ const rulesOf = (name: string): string[] => [...CSS.matchAll(new RegExp(`${name.
 
 describe('the stylesheet of the stage', () => {
   it.each([
-    ['.stage-frame', 6],
+    ['.stage-frame', 7],
     ['.stage-canvas', 1],
     ['.review-picture', 3],
   ])('sizes %s by the shape of the story', (name, count) => {

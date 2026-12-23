@@ -2,6 +2,7 @@
 
 import { memo, useDeferredValue, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Project } from '@visual-flow/story-core';
+import { isPortrait } from '../stage-shape';
 import { BandPlace } from './BandPlace';
 import { BandScene, type BandSceneProps } from './BandScene';
 import type { BoardStates } from './frame-states';
@@ -132,6 +133,7 @@ export const FrameBand = memo(function FrameBand(props: FrameBandProps) {
   const { folded, toggle } = useFoldedScenes(view, { frameId, layout, placeId });
   // The stills are drawn after the large frame.
   const stills = useDeferredValue<Project | null>(project, null);
+  const isVertical = isPortrait(project.frame);
   useCurrentInView(list, frameId, placeId);
   useFocusAfterAll(list, layout, placeId);
   const menu = useSceneMenu();
@@ -141,7 +143,7 @@ export const FrameBand = memo(function FrameBand(props: FrameBandProps) {
       <div ref={list} className="relative flex min-h-0 min-w-0 flex-1 gap-4 overflow-x-auto p-0.5 review-wide:block review-wide:overflow-x-hidden review-wide:overflow-y-auto">
         {entries.map((entry) =>
           entry.kind === 'place' ? (
-            <BandPlace key={entry.place.sceneId} place={entry.place} isCurrent={entry.place.sceneId === placeId} onOpen={onPlace} />
+            <BandPlace key={entry.place.sceneId} place={entry.place} isCurrent={entry.place.sceneId === placeId} isPortrait={isVertical} onOpen={onPlace} />
           ) : (
             <BandScene
               key={entry.scene.sceneId}
@@ -155,6 +157,7 @@ export const FrameBand = memo(function FrameBand(props: FrameBandProps) {
               isSelected={entry.scene.sceneId === selectedSceneId}
               isMenuOpen={entry.scene.sceneId === menu.openSceneId}
               isLocked={isLocked}
+              isPortrait={isVertical}
               onFold={toggle}
               onMenu={menu.toggle}
               onOpen={onOpen}

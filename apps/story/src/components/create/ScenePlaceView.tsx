@@ -20,7 +20,7 @@ export function ScenePlaceView({ place, onCreate, onEdit }: ScenePlaceViewProps)
         </h2>
         <div className="review-room min-h-0 flex-1">
           <div className="review-picture">
-            <div className="flex aspect-video w-full flex-col items-center justify-center gap-3.5 rounded-md border border-dashed border-slate-500 p-6 text-center">
+            <div className="still-shape flex w-full flex-col items-center justify-center gap-3.5 rounded-md border border-dashed border-slate-500 p-6 text-center">
               <p className="text-[22px] leading-tight font-semibold text-slate-900">{placeWords(place)}</p>
               {first === '' ? null : <p className="line-clamp-3 max-w-[460px] text-base text-slate-700">{first}</p>}
               <div className="flex flex-wrap justify-center gap-2.5">

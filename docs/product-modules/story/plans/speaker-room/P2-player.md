@@ -419,7 +419,7 @@ Before any change to the stage.
 - Acceptance: check green. By hand, with a storyboard whose stored `project.json` is replaced by a **copy in a new storyboard folder**: notes, pins and pop-up fit the parts, enlarged too. Delete that copy afterwards.
 - Parallel: yes
 
-### [ ] P2.10 Thumbnails and lightbox
+### [x] P2.10 Thumbnails and lightbox
 - Files: D4: `globals.css`; `KeyFrameRail.tsx`, `create/FrameTile.tsx`, `FrameBand.tsx`, `BandPlace.tsx`, `AllFrames.tsx`, `ScenePlaceView.tsx`, `CreateSceneItem.tsx`, `FrameStill.tsx`, `review/FrameCard.tsx`, `lab/gallery/KeyStills.tsx`, `StillLightbox.tsx`. `BandPlace` and `ScenePlaceView` have no project: they use the variables of `ReviewBoard`, and `BandPlace` gets `isPortrait: boolean`.
 - Tests: `vertical-stills.test.ts`, per component: a 9:16 project gives the class and variables of D4, a 16:9 one today's classes with `still-shape` for `aspect-video`. `FrameCard`: `aspect-video` in both, `still-fit` only in 9:16. `StillLightbox`: the ratio in the width; next, previous and close as before.
 - Docs: none.

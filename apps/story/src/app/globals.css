@@ -64,6 +64,21 @@ main:has(.caption-band) .stage-frame {
   width: 100%;
 }
 
+/* A tile of the story's own shape; its variables come from the tile or from the page around it. */
+.still-shape {
+  aspect-ratio: var(--stage-ratio);
+}
+
+/* A vertical still in a 16:9 box, at its full height: 9/16 of the box's height is 81/256 of its width. */
+.still-fit {
+  display: flex;
+  justify-content: center;
+}
+
+.still-fit .stage-frame {
+  width: calc(100% * 81 / 256) !important;
+}
+
 /* Step 4 of the storyboard studio. The room is what the page leaves for the picture; the picture is the largest box of the story's shape in it. */
 .review-room {
   container-type: inline-size;
