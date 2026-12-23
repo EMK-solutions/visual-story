@@ -22,7 +22,8 @@ interface Whole {
 
 /** The merged storyboard checked, once more when code gave a kept key frame the hint the model left out. */
 function checkWhole({ run, sceneRun }: ScenesPlan, merged: Record<string, unknown>): Whole {
-  const check = (answer: Record<string, unknown>): KeyFramesCheck => checkKeyFramesValue(answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, isUncapped: true });
+  const options = { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, isUncapped: true, ...(run.layout === undefined ? {} : { layout: run.layout }) };
+  const check = (answer: Record<string, unknown>): KeyFramesCheck => checkKeyFramesValue(answer, segmentsOf(run), STORY_ID, options);
   const first = check(merged);
   const settled = first.project === null ? merged : settleJoints(sceneRun, merged, first.project);
   return { answer: settled, check: settled === merged ? first : check(settled) };

@@ -316,7 +316,7 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: golden of P3.0 unchanged.
 - Parallel: no
 
-### [ ] P3.4 Updates, scene runs, new look, estimates
+### [x] P3.4 Updates, scene runs, new look, estimates
 - Files:
   - `lib/server/storyboard-update.ts`: `baseSide(run: Pick<StoryboardRun, 'segments' | 'font' | 'layout'>, answer)`; new `baseInput(version, font)` that gives those three of a version, used by every caller; `planUpdate` puts the base's layout into the run; `readUpdate` passes it; the last line of D4 in `updateText`.
   - `storyboard-scenes-run.ts`: a story scene carries its staging (made: document, kept: base); `runOfStory`, `reducedSide`, `faultsOfKept`, `redrawnFrames`; the change of shape and the refusal of D3 in `planScenes`.

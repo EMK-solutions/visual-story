@@ -7,7 +7,7 @@ import { fitsSegments, type VersionScene } from '@/lib/version-record';
 import { isKnownIcon } from './icons';
 import { checkKeyFramesValue } from './key-frames-story';
 import type { readVersion } from './storyboards';
-import { baseScenes, baseSide, segmentsOf, STORY_ID } from './storyboard-update';
+import { baseInput, baseScenes, baseSide, segmentsOf, STORY_ID } from './storyboard-update';
 
 /**
  * *Apply new look* (SS P5, ADR-014): a storyboard in the colours and the font of the document's settings now. No model
@@ -47,7 +47,7 @@ function inLook(stored: Project, current: VersionLook, look: VersionLook, { proj
 /** The faults of the answer in its new look, as the checks find them now: words may take more room in another font. */
 function faultsOf({ answerText }: Side, { input }: StoryboardVersion, scenes: readonly VersionScene[], look: VersionLook): number {
   const notes = scenes.map(({ title, shows, first, last }) => ({ title, description: shows, first, last }));
-  const options = { ...(notes.length > 0 ? { scenes: notes } : {}), isKnownIcon, font: look.font, theme: look.theme };
+  const options = { ...(notes.length > 0 ? { scenes: notes } : {}), isKnownIcon, font: look.font, theme: look.theme, ...(input.layout === undefined ? {} : { layout: input.layout }) };
   return checkKeyFramesValue(parseAnswer(answerText), segmentsOf(input.script), STORY_ID, options).faults.length;
 }
 
@@ -68,7 +68,7 @@ export function newLookVersion(doc: StoryboardDoc, base: StoredVersion, at: stri
   if (version.mode === 'animated') return refuse(`Only a storyboard can have a new look; version ${version.id} is an animated draft.`);
   const { segments } = version.input.script;
   const current = stored === null ? null : lookOfVersion(version, stored);
-  const read = current === null ? null : baseSide({ segments, font: current.font }, answer);
+  const read = current === null ? null : baseSide(baseInput(version, current.font), answer);
   if (answer === null || stored === null || current === null || read === null) return refuse(`Version ${version.id} can no longer be read as a storyboard, so it cannot have a new look.`);
   const look = newLookOf(doc.settings, current, hasOwnPalette(answer));
   if (look === null) return refuse('This storyboard has these colours and this font already.');

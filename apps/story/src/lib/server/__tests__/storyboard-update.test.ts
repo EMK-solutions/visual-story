@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, mergeUpdateAnswer } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, mergeUpdateAnswer, stagingOf, VERTICAL_FRAME, type Staging } from '@visual-flow/story-core';
+import type { StoryLayout, StoryShape } from '@/lib/story-format';
 import { newStoryboard, newVersionSchema, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardScene, type NewVersion, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { addNote, noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { runSettings, storyboardPrompt, type RunSettings, type StoryboardPrompt } from '../storyboard-run';
@@ -502,6 +503,68 @@ describe('an answer that holds the changes only (ADR-013)', () => {
     expect(snapshotOf(answer, 'p3')?.contents).toEqual({ main: { arrange: 'row', ids: ['parcel', 'truck'] } });
     expect((answer.elements as Json[]).map((element) => element.id)).toContain('truck');
     expect(snapshotOf(answer, 'p4')).toEqual(p4);
+  });
+});
+
+describe('the layouts of an update', () => {
+  const CONTENT: Staging = { kind: 'content' };
+  const LEFT: Staging = { kind: 'beside', side: 'left' };
+  const BELOW: Staging = { kind: 'stacked', speaker: 'bottom' };
+  const baseIn = (shape: StoryShape, warehouse: Staging, delivery: Staging, answer = PARCEL): typeof BASE => {
+    const layout: StoryLayout = { shape, scenes: [{ first: 1, last: 2, staging: warehouse }, { first: 3, last: 4, staging: delivery }] };
+    return { version: versionOf({ input: { ...versionOf().input, layout } }), answer };
+  };
+  const built = (plan: UpdatePlan, answer = CHANGES): UpdateResult => {
+    const { value, faults } = checkUpdateAnswer(plan, answer);
+    expect(faults).toEqual([]);
+    if (value === null) throw new Error('Nothing was built.');
+    return value;
+  };
+  const kindsOf = ({ project }: UpdateResult): Record<string, string> => Object.fromEntries(project.story.snapshots.map((snapshot) => [snapshot.id, stagingOf(snapshot).kind]));
+
+  it('are those of its base, also when Brief has another shape by now', () => {
+    const base = baseIn('9:16', BELOW, { kind: 'stacked', speaker: 'top' });
+    const plan = planOf(parcelDoc({ versions: [base.version] }), base);
+    expect(plan.run.layout).toEqual(base.version.input.layout);
+    const value = built(plan);
+    expect(value.project.frame).toEqual(VERTICAL_FRAME);
+    expect(kindsOf(value)).toEqual({ p1: 'stacked', p2: 'stacked', p3: 'stacked', p4: 'stacked' });
+    expect(value.project.story.snapshots.at(-1)?.staging).toEqual({ kind: 'stacked', speaker: 'top' });
+    expect(versionFrom(plan, value, CHANGES).input.layout).toEqual(base.version.input.layout);
+  });
+
+  it('are not taken from the format for a plain base', () => {
+    const doc = parcelDoc();
+    const format = { shape: '9:16', staging: BELOW } as const;
+    expect('layout' in planOf({ ...doc, settings: { ...doc.settings, format } }).run).toBe(false);
+  });
+
+  it('are given to a key frame the model adds, by its scene', () => {
+    const base = baseIn('16:9', CONTENT, LEFT);
+    const added = { id: 'p3b', title: 'At the door', areas: { template: 'header-main' }, contents: { main: { arrange: 'row', ids: ['parcel', 'house'] } }, hint: { moves: ['move'], text: 'The parcel comes closer.', keeps: ['parcel'] } };
+    const changes = {
+      snapshots: [added, { ...(parcel.answer.snapshots as Json[])[3], hint: { moves: ['move', 'count'], text: 'The share counts up.', keeps: ['parcel'] } }],
+      scenes: [{ id: 'delivery', title: 'On the road', beats: [{ id: 'b3', snapshotId: 'p3b', speechSegmentId: 's3' }, { id: 'b4', snapshotId: 'p4', speechSegmentId: 's4' }] }],
+      remove: { snapshots: ['p3'] },
+      notApplied: [{ note: 'N2', reason: 'The parcel is in an approved key frame.' }],
+    };
+    expect(kindsOf(built(planOf(parcelDoc({ versions: [base.version] }), base), JSON.stringify(changes)))).toMatchObject({ p1: 'content', p3b: 'beside', p4: 'beside' });
+  });
+
+  it('never stand in the answer that goes back to the model', () => {
+    const staged = JSON.stringify({ ...parcel.answer, snapshots: (parcel.answer.snapshots as Json[]).map((frame) => ({ ...frame, staging: LEFT })) });
+    const base = baseIn('16:9', LEFT, LEFT, staged);
+    const plan = planOf(parcelDoc({ versions: [base.version] }), base);
+    expect(updateMessages(plan, PROMPT)[2]?.content).not.toContain('staging');
+    expect(JSON.parse(plan.base.answerText)).toEqual(parcel.answer);
+    expect(kindsOf(built(plan))).toMatchObject({ p1: 'beside', p4: 'beside' });
+  });
+
+  it('are named as not the model\'s to change, only with a layout', () => {
+    const line = /\n\nThe author sets the layouts in the script, not you: .* say that the layout is set under Script\.$/;
+    const base = baseIn('16:9', LEFT, CONTENT);
+    expect(updateText(planOf(parcelDoc({ versions: [base.version] }), base))).toMatch(line);
+    expect(updateText(planOf())).not.toContain('The author sets the layouts');
   });
 });
 

@@ -221,6 +221,25 @@ describe('estimateScenes', () => {
     expect(estimate).not.toBeNull();
   });
 
+  describe('with layouts', () => {
+    const speaker = { kind: 'speaker' } as const;
+    const inFormat = (over: Partial<StoryboardDoc>, shape: '16:9' | '9:16'): StoryboardDoc => {
+      const doc = docOf(over);
+      return { ...doc, settings: { ...doc.settings, format: { shape, staging: { kind: 'content' } } } };
+    };
+
+    it('counts the ticked scenes only and no kept storyboard after a change of shape', async () => {
+      const changed = await estimateScenes(inFormat({}, '9:16'), [HALL.id], stored(), ENV);
+      expect(changed).toMatchObject({ problem: null, segments: 2 });
+      expect(changed).toEqual(await estimateScenes(inFormat({ versions: [] }, '9:16'), [HALL.id], null, ENV));
+    });
+
+    it('has as its problem that there is nothing to draw', async () => {
+      const doc = inFormat({ versions: [], scenes: docOf().scenes.map((scene) => ({ ...scene, staging: speaker })) }, '16:9');
+      expect(await estimateScenes(doc, [HALL.id], null, ENV)).toEqual({ problem: expect.stringMatching(/^The speaker fills every scene of this run/), segments: 0, estimate: null });
+    });
+  });
+
   /** Numbers share one width: the kept road would change without the wide one of the warehouse. */
   const withNumbers = (): string => {
     const { elements, snapshots, ...rest } = KEY_FRAMES_FIXTURES.parcel.answer as { elements: { id: string }[]; snapshots: { id: string; states?: unknown }[] };

@@ -103,6 +103,24 @@ describe('the shape of a run of scenes', () => {
 });
 
 describe('a run of scenes', () => {
+  it('keeps the layouts of kept scenes and gives a made one that of the script', async () => {
+    const below = { kind: 'stacked', speaker: 'bottom' } as const;
+    const content = { kind: 'content' } as const;
+    const doc = docOf();
+    const layout = { shape: '9:16' as const, scenes: [{ first: 1, last: 2, staging: below }, { first: 3, last: 4, staging: content }] };
+    const version = versionOf({ input: { ...versionOf().input, layout } });
+    store.readStoryboard.mockResolvedValue({ ...doc, versions: [version], settings: { ...doc.settings, format: { shape: '9:16', staging: below } } });
+    store.readVersion.mockResolvedValue({ version, answer: PARCEL, project: null, prompt: null });
+    // Three things side by side are too low for half of a tall picture.
+    const tall = JSON.stringify({ ...changes, snapshots: (changes.snapshots as Json[]).map((frame) => (frame.id === 'h2' ? { ...frame, contents: { main: { arrange: 'column', ids: ['sorting-hall', 'parcel', 'van'] } } } : frame)) });
+    const { status, data } = await json({ ...BODY, run: 'answers', answers: [tall], source: 'claude-opus-5-6' });
+    expect(status).toBe(200);
+    expect(data.attempts).toMatchObject([{ faults: [] }]);
+    const [, saved] = store.addVersion.mock.calls[0] as [string, { input: Json; project: Project }];
+    expect(saved.input.layout).toEqual({ shape: '9:16', scenes: [{ first: 1, last: 2, staging: below }, { first: 3, last: 4, staging: below }, { first: 5, last: 6, staging: content }] });
+    expect(saved.project.frame.designHeight).toBe(1920);
+  });
+
   it('asks with the kept scenes as the own turn of the model, and keeps the whole storyboard', async () => {
     mocks.chat.mockResolvedValueOnce(CHANGES);
     const { status, data } = await json(BODY);

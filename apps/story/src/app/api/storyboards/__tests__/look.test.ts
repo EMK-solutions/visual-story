@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { assembleKeyFrames, KEY_FRAMES_FIXTURES, withThemePreset, type Project } from '@visual-flow/story-core';
+import { assembleStoryboard } from '@/lib/server/key-frames-story';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_NOTES, MAX_VERSIONS, type NewVersion, type StoryboardDoc, type StoryboardNote, type StoryboardVersion } from '@/lib/storyboard-doc';
 
@@ -70,6 +71,20 @@ describe('POST /api/storyboards/[id]/look', () => {
     expect(data.doc.approvals.map(({ versionId, frameId }) => [versionId, frameId])).toEqual([['v1', 'p3'], ['v2', 'p3']]);
     expect((await store.readVersion(id, 'v2'))?.project?.theme?.font).toBe('lora');
     expect(await store.readVersion(id, 'v1')).toMatchObject({ answer: ANSWER, project: { theme: PROJECT.theme } });
+  });
+
+  it('keeps the shape and the layouts of a staged storyboard', async () => {
+    const staging = { kind: 'stacked', speaker: 'bottom' } as const;
+    const layout = { shape: '9:16' as const, scenes: [{ first: 1, last: 4, staging }] };
+    const { project } = assembleStoryboard(parcel.answer, parcel.segments, 'key-frames', { layout });
+    if (project === null) throw new Error('not assembled');
+    const id = await stored({ ...VERSION, input: { ...VERSION.input, layout }, project: withThemePreset(project, 'ocean') });
+    const { status, data } = await post(id, { versionId: 'v1' });
+    expect(status).toBe(201);
+    expect(data.version.input.layout).toEqual(layout);
+    const kept = (await store.readVersion(id, 'v2'))?.project;
+    expect(kept?.frame).toEqual(project.frame);
+    expect(kept?.story.snapshots.map((snapshot) => snapshot.staging)).toEqual(Array(4).fill(staging));
   });
 
   it('refuses the look it has, an animated draft and a body that is none', async () => {
