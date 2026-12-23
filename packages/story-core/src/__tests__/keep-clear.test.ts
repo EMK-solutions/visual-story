@@ -88,10 +88,10 @@ describe('the texts of the faults', () => {
   it('give the edges of the place in a free picture, in world units through its camera', () => {
     const elements = [icon('a')];
     const start = 'Picture "P1": the speaker in the bottom left corner covers "a" (100% of it). The place x 48 to 586 and y 494 to 1032 of what is seen stays free.';
-    expect(faultsOf(elements, { a: box(100, 600, 200, 200) })).toEqual([`${start} Write their boxes right of x 610 or above y 470 (world units), or aim the camera so that they stand there.`]);
+    expect(faultsOf(elements, { a: box(100, 600, 200, 200) })).toEqual([`${start} Write their boxes right of x 610 or above y 470 (world units), or aim the camera so that they stand there or out of the view, or leave them out of this picture.`]);
     const camera = { x: 1000, y: 200, width: 960, height: 540 };
     expect(keepClearFaults(story(elements, [{ staging: LEFT, camera, states: { a: box(1050, 500, 100, 100) } }]))).toEqual([
-      `${start} Write their boxes right of x 1305 or above y 435 (world units), or aim the camera so that they stand there.`,
+      `${start} Write their boxes right of x 1305 or above y 435 (world units), or aim the camera so that they stand there or out of the view, or leave them out of this picture.`,
     ]);
     expect(keepClearFaults(story(elements, [{ staging: RIGHT, camera, states: { a: box(1700, 500, 100, 100) } }]))[0]).toContain('Write their boxes left of x 1655 or above y 435 (world units)');
   });
@@ -415,6 +415,13 @@ describe('a drawing that fills the picture', () => {
       expect(whole([rect(0, y, 1920, 1080 - y), subject], RIGHT)).toEqual([]);
     });
 
+    it('passes with a floor that stops short of the edges, and not with one that ends in the place', () => {
+      for (const staging of [LEFT, RIGHT]) {
+        expect(whole([rect(40, 900, 1840, 180), subject], staging)).toEqual([]);
+        expect(whole([rect(100, 900, 1720, 180), subject], staging)).toHaveLength(1);
+      }
+    });
+
     it.each([6, 20, 40])('passes with a ground line of %i', (strokeWidth) => {
       const line = (attrs: DrawingNode['attrs']): DrawingNode => ({ tag: 'line', attrs: { stroke: '#94a3b8', strokeWidth, ...attrs } });
       expect(whole([line({ x1: 0, y1: 880, x2: 1920, y2: 880 }), subject])).toEqual([]);
@@ -459,7 +466,7 @@ describe('a drawing that fills the picture', () => {
   it.each<{ spacing: number; staging: Staging & { kind: 'over' } }>([500, 800, 1150].flatMap((spacing) => [LEFT, RIGHT].map((staging) => ({ spacing, staging }))))('may leave its neighbours under the speaker when a camera goes from station to station, $spacing apart, $staging.corner', ({ spacing, staging }) => {
     const middle = staging === LEFT ? 1265 : 655;
     const stations = [0, 1, 2, 3].map((index) => 2000 + index * spacing);
-    const parts = (ground: DrawingNode): DrawingNode[] => [ground, ...stations.map((x) => rect(x - 150, 560, 300, 300))];
+    const parts = (ground: DrawingNode): DrawingNode[] => [ground, ...stations.flatMap((x): DrawingNode[] => [rect(x - 150, 560, 300, 300), { tag: 'text', attrs: { x: x - 80, y: 720, fontSize: 50 }, text: 'Order' }])];
     const tour = stations.map((x): Partial<Snapshot> => ({ staging, camera: { x: x - middle, y: 0, width: 1920, height: 1080 }, states: { land: box(0, 0, 8000, 1080) } }));
     for (const ground of [rect(0, 0, 8000, 1080), rect(0, 900, 8000, 180)]) expect(keepClearFaults(story([drawing('land', 8000, 1080, parts(ground))], tour))).toEqual([]);
     // Without the first picture its station is shown nowhere free, and it lies under the speaker of the second, 800 or 1150 on.
@@ -467,10 +474,26 @@ describe('a drawing that fills the picture', () => {
     expect(keepClearFaults(story([drawing('land', 8000, 1080, parts(rect(0, 0, 8000, 1080)))], tour.slice(1)))).toHaveLength(isLost ? 1 : 0);
   });
 
-  it('checks words in a drawing whatever other pictures show, and a chart seen whole', () => {
+  it.each([LEFT, RIGHT])('is not shown free by an overview before a zoom, $corner', (staging) => {
+    const x = staging === LEFT ? 1700 : 2950;
+    const states = { land: box(0, 0, 3840, 2160) };
+    const label: DrawingNode = { tag: 'text', attrs: { x: x + 100, y: 1200, fontSize: 60 }, text: 'Order' };
+    const zoomTo = (parts: DrawingNode[], width: number, whole: Partial<Snapshot> = {}): string[] => keepClearFaults(story([drawing('land', 3840, 2160, [rect(0, 0, 3840, 2160), ...parts])], [{ camera: { x: 0, y: 0, width: 3840, height: 2160 }, states, ...whole }, { staging, states, camera: { x: 1600, y: 380, width, height: (width * 9) / 16 } }]));
+    expect(zoomTo([rect(x, 900, 500, 500)], 1920)[0]).toContain('covers 1 shape of the drawing "land"');
+    expect(zoomTo([label], 1920)[0]).toContain('covers the words "Order" of the drawing "land"');
+    // The same view without a speaker shows both free.
+    expect(zoomTo([rect(x, 900, 500, 500), label], 1920, { camera: { x: 1600, y: 380, width: 1920, height: 1080 } })).toEqual([]);
+    // A line chart without a ground, zoomed to 960.
+    const chart = drawing('land', 1920, 1080, [{ tag: 'polyline', attrs: { points: '0,1000 700,700 1200,600 1920,100', stroke: '#38bdf8', strokeWidth: 8, fill: 'none' } }]);
+    const at = { land: box(0, 0, 1920, 1080) };
+    expect(keepClearFaults(story([chart], [{ states: at }, { staging, states: at, camera: { x: 480, y: 350, width: 960, height: 540 } }]))).toHaveLength(1);
+  });
+
+  it('checks words in a drawing like its shapes, and a chart seen whole', () => {
     const shown = { states: { room: box(0, 0, 1920, 1080) } };
     const words = drawing('room', 1920, 1080, [rect(0, 0, 1920, 1080), { tag: 'text', attrs: { x: 100, y: 700, fontSize: 40 }, text: 'Door' }]);
-    expect(keepClearFaults(story([words], [shown, { ...shown, staging: LEFT }]))).toHaveLength(1);
+    expect(keepClearFaults(story([words], [shown, { ...shown, staging: LEFT }]))).toEqual([]);
+    expect(keepClearFaults(story([words], [{ ...shown, staging: LEFT }]))[0]).toContain('covers the words "Door"');
     const chart = drawing('room', 1920, 1080, [{ tag: 'polyline', attrs: { points: '100,900 600,700 1800,300', stroke: '#38bdf8', strokeWidth: 8, fill: 'none' } }]);
     expect(keepClearFaults(story([chart], [shown, { ...shown, staging: LEFT }]))).toHaveLength(1);
     const desk = drawing('room', 1920, 1080, [rect(0, 0, 1920, 1080), rect(100, 600, 200, 200)]);

@@ -307,10 +307,16 @@ describe('what the texts promise', () => {
   it('has taller cards in the advice for a flow or a timeline that leaves the bottom empty', () => {
     const low: CardDesign = { ...SLIM, height: 420, icon: { ...SLIM.icon, y: 50 }, name: { ...SLIM.name, y: 260 } };
     const wide = CORNERS.filter(({ shape }) => shape === '16:9');
-    const advice = 'make its cards taller, 340 × 570 for three or 280 × 540 for four.';
+    const advice = 'make its cards taller, 480 × 570 for two, 340 × 570 for three or 280 × 540 for four.';
     for (const corner of wide) {
       for (const name of ['flow', 'timeline']) expect(storyOf(cards({ design: low, names: SHORT_NAMES.slice(0, 4), main: diagram(name) }, corner), corner).faults).toEqual([expect.stringContaining(advice)]);
       expect(storyOf(cards({ design: UPRIGHT, names: SHORT_NAMES.slice(0, 4), main: diagram('flow') }, corner), corner).faults).not.toEqual([]);
+    }
+    const pair = (height: number): CardDesign => ({ width: 480, height, icon: { x: 160, y: 40, size: 160 }, name: { x: 12, y: height - 100, width: 456, height: 90, align: 'center' } });
+    for (const corner of wide) for (const name of ['flow', 'timeline']) {
+      const faultsOf = (height: number): string[] => storyOf(cards({ design: pair(height), names: SHORT_NAMES.slice(0, 2), main: diagram(name) }, corner), corner).faults;
+      expect(faultsOf(300)).toEqual([expect.stringContaining(advice)]);
+      expect(faultsOf(570)).toEqual([]);
     }
     // The same cards fill a whole picture too; its faults keep their words.
     const whole = (design: CardDesign, count: number, name: string): string[] => {
@@ -320,7 +326,7 @@ describe('what the texts promise', () => {
       const picture = { ...snapshot, areas: { template: 'header-main' }, contents };
       return assembleFreeStory({ ...answerOf({ ...part, elements: recordsOf(part.elements).filter(({ id }) => id !== 'days') }, [picture]), transitions: [] }, segmentsOf(1), 'whole', { requirePanelTypes: true, frame: frameOfShape('16:9') }).faults;
     };
-    for (const name of ['flow', 'timeline']) expect([whole(UPRIGHT, 3, name), whole(SLIM, 4, name)]).toEqual([[], []]);
+    for (const name of ['flow', 'timeline']) expect([whole(pair(570), 2, name), whole(UPRIGHT, 3, name), whole(SLIM, 4, name)]).toEqual([[], [], []]);
   });
 
   it('is the room beside, above and under the title that they give', () => {

@@ -168,15 +168,15 @@ const goesDown = (seen: readonly Seen[], { diagram }: PanelRoom): boolean => isO
 
 /** A diagram across this much of the room beside a speaker fills it: only taller cards fill the height. */
 const ACROSS = 0.8;
-const TALLER_CARDS = ' Its diagram fills the width already: make its cards taller, 340 × 570 for three or 280 × 540 for four.';
+const TALLER_CARDS = ' Its diagram goes across already: make its cards taller, 480 × 570 for two, 340 × 570 for three or 280 × 540 for four.';
 
-/** The advice for a flow or a timeline that fills the width beside a speaker over the picture, else ''. */
+/** The advice for a flow or a timeline of two cards, or one that fills the width beside a speaker over the picture, else ''. */
 function acrossAdvice(seen: readonly Seen[], { diagram }: PanelRoom, { width }: ViewBox, keepClear: readonly ViewBox[]): string {
   const boxes = seen.filter(({ element }) => diagram.has(element.id)).map(({ box }) => box);
-  if (keepClear.length === 0 || boxes.length < 3 || !isOneLine(boxes.map((box) => box.y + box.height / 2))) return '';
+  if (keepClear.length === 0 || !isOneLine(boxes.map((box) => box.y + box.height / 2))) return '';
   const span = Math.max(...boxes.map((box) => box.x + box.width)) - Math.min(...boxes.map((box) => box.x));
   const beside = Math.max(...keepClear.map((kept) => Math.max(kept.x, width - kept.x - kept.width)));
-  return span >= beside * ACROSS ? TALLER_CARDS : '';
+  return boxes.length === 2 || span >= beside * ACROSS ? TALLER_CARDS : '';
 }
 
 /** What a picture's size check knows of its panels: those drawn small, every panel, and their room in this picture (B2). */

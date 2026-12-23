@@ -126,7 +126,7 @@ export function advice(place: Place, covered: readonly Covered[], panels: PanelU
     const boxes = `their boxes ${worldEdges(place)} (world units)`;
     // A drawing is a scene to look around in: moving its box moves all of it.
     const isScene = loose.some(({ element, isLarge }) => isLarge && element.content.kind === 'drawing');
-    return [isScene ? ` ${CAMERA_ADVICE}. Or write ${boxes}.` : ` Write ${boxes}, or aim the camera so that they stand there.`, ...partLines].join('');
+    return [isScene ? ` ${CAMERA_ADVICE}. Or write ${boxes}.` : ` Write ${boxes}, or aim the camera so that they stand there or out of the view, or leave them out of this picture.`, ...partLines].join('');
   }
   const idsOf = (list: readonly Covered[]): string[] => list.map(({ element }) => element.id);
   const [large, small] = [idsOf(loose.filter(({ isLarge }) => isLarge)), idsOf(loose.filter(({ isLarge }) => !isLarge))];

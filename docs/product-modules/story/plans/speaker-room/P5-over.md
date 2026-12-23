@@ -1,6 +1,6 @@
 # P5 — Speaker over the animation
 
-Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Generation: [P4-generation.md](./P4-generation.md) · Status: done (P5.1 to P5.3, two rounds of review)
+Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Generation: [P4-generation.md](./P4-generation.md) · Status: done (P5.1 to P5.3, three rounds of review)
 
 ## Context
 
@@ -43,7 +43,7 @@ export const KEEP_CLEAR_LIMITS = {
   /** Thinner or fainter shapes are lines, shadows and texture. */
   thinnest: 24,
   faintest: 0.3,
-  /** A part that runs through the place and this far past it on both sides is a floor or a wall, when it is filled … */
+  /** A part that runs through the whole width of the place and this far past it on a side is a floor or a wall, when it is filled … */
   past: 44,
   /** … or a line at most this high. */
   flat: 100,
@@ -82,9 +82,9 @@ export function keepClearFaults(project: Project, measurer?: TextMeasurer, panel
 A drawing is one element, so its box says little on what is lost under the speaker. `drawing-paint.ts` gives a box per part (`itemsOf`, `boxOf`), which is only ever too large. A large drawing **has a ground** in the place when one filled part covers more than half of the place.
 
 - **With a ground**, the place must hold no words (a `text` part whose letters box lies in it by more than 2%) and no shape that is mostly hidden: a painted part of which more than half lies in the place, itself smaller than the place, at least 24 px both ways as seen.
-- **Without one**, the drawing is content as soon as a word lies there or any painted part reaches in by more than 24 px both ways. It is then named like any other element. A drawing that paints nothing there passes. A part that runs through the place and at least 44 px past it on both sides does not count when it is filled or a line at most 100 px high: a strip of floor, bands of a wall, a ground line. A curve is higher than that.
+- **Without one**, the drawing is content as soon as a word lies there or any painted part reaches in by more than 24 px both ways. It is then named like any other element. A drawing that paints nothing there passes. A part that runs through the whole width of the place and at least 44 px past it on one side does not count when it is filled or a line at most 100 px high: a strip of floor, bands of a wall, a ground line. A curve is higher than that.
 
-**A shape that another picture at rest shows free is no fault** (at least 90% of it in view, and not under a speaker): a camera that goes from station to station leaves the last one in the corner. This holds for a drawing with a ground, and for one without that runs out of the view. A drawing without a ground that is seen whole, such as a chart, is content whatever another picture shows of it. Words are always checked.
+**A shape or a word that another picture at rest shows free is no fault** (at least 90% of it in view, not under a speaker, and at 75% of its size here or larger, so an overview does not stand in for a zoom): a camera that goes from station to station leaves the last one in the corner. This holds for a drawing with a ground, and for one without that runs out of the view. A drawing without a ground that is seen whole, such as a chart, is content whatever another picture shows of it.
 
 Never counted: parts fainter than 0.3, parts whose place cannot be told (`boxOf` gives `EVERYWHERE`, as for a `transform`), and the outline of a rectangle around the whole place.
 
@@ -118,7 +118,7 @@ At most five elements, then ` and <n> more`; a share below 1% reads 1%.
 | a covered element, or the panel it lies on, is in an area; or it is a slots leaf | `Give that corner an empty cell, ".", so that every area, a footer too, ends beside it or above it, such as <grid>.` |
 | the picture has areas, and a small element is in none (a corner pin, a box by hand) | `"<id>", …: no pin to a corner and no box by hand, but a place in an area that ends beside or above the speaker<, such as …>.` For one thing in a picture with a header, 16:9: `the header row: "header": { "arrange": "row", "ids": ["title", "<id>"] }`; 9:16, where the row leaves the title too small: a cell beside the speaker, with its grid |
 | the same for a large one | `"<id>": write a box <beside> or above y <top> (world units).` |
-| the picture has no areas | `Write their boxes <beside> or above y <top> (world units), or aim the camera so that they stand there.` With a large drawing among them, the camera comes first |
+| the picture has no areas | `Write their boxes <beside> or above y <top> (world units), or aim the camera so that they stand there or out of the view, or leave them out of this picture.` With a large drawing among them, the camera comes first |
 | a part of a panel that itself may stay | `"<id>" lies on "<panel>": move it inside "<panel>" to a box <beside> or above y <top> (in the units of "<panel>"), or move "<panel>".` Only edges with room for the part are named; without any, only the panel is to move. The units come from the assembly (`ExpandedScene.units`), through the thirds of a stretched panel (`unitEdge`) |
 
 `<beside>` is `right of x <n>` for the left corner and `left of x <n>` for the right one. It and `<top>` are edges of the place with 24 px more, turned into world units through the picture's camera.
@@ -148,7 +148,7 @@ In `allFreeFaults` the lines stand right after `pictureFaults`, so the cap of 30
 In `spaceFaults` (`free/design-faults.ts`), with the boxes of `keepClearIn`. Without them the arithmetic stays as it is.
 
 - **Coverage:** the place counts on neither side: (the area of the content's bounds less the place) / (the picture less the place). Counted as covered, the place alone would be 14% of a 16:9 picture and 15% of a 9:16 one, above the least coverage of 12%, so the fault could never fire.
-- **Empty bottom:** where the widest room beside the place is under 60% of the picture's width (9:16), the picture ends at the top of the place: the band from the content's bottom to there is measured, with the usual limit of 24% of the height. In 16:9, 1,200 of 1,760 px are left beside the speaker, so the limit is that of any picture. Texts: `<name>: <n>% of <place> above the speaker is empty. …` and `<name>: the bottom <n>% of <place> is empty beside the speaker. Move things down or make them larger.`, each with the sentence for tall pictures of P4 where it applies. For three or more items of a `flow` or `timeline` across that fill 80% of the room beside the speaker, moving them down does not help: ` Its diagram fills the width already: make its cards taller, 340 × 570 for three or 280 × 540 for four.`
+- **Empty bottom:** where the widest room beside the place is under 60% of the picture's width (9:16), the picture ends at the top of the place: the band from the content's bottom to there is measured, with the usual limit of 24% of the height. In 16:9, 1,200 of 1,760 px are left beside the speaker, so the limit is that of any picture. Texts: `<name>: <n>% of <place> above the speaker is empty. …` and `<name>: the bottom <n>% of <place> is empty beside the speaker. Move things down or make them larger.`, each with the sentence for tall pictures of P4 where it applies. For a `flow` or `timeline` across of two items, or of more that fill 80% of the room beside the speaker, moving them down does not help: ` Its diagram goes across already: make its cards taller, 480 × 570 for two, 340 × 570 for three or 280 × 540 for four.`
 - **Empty top:** unchanged, compared with the content's own bottom. With the place counted there, a thing in the middle of the picture would get a new, false fault.
 
 ### D5. Grids with an empty cell, not areas that know the corner
@@ -329,7 +329,7 @@ Commits: `feat(story): … (RS P5.n)`. In order. Every step ends with a green `p
 9. **The empty bottom** (D4, after the review): 9:16 is measured to the top of the place, 16:9 like any picture. Before, the fault could never fire in 9:16, and one pixel below the top of the place was enough in 16:9.
 10. **A pin to a top corner is no way out** (D3, D8, after the review): it covers the title. The logo goes into the header row, in 9:16 into the cell beside the speaker, as half of a narrow row leaves the title 50 high.
 11. **The four slim panels of `over-16x9.md` are 280 × 540, not 280 × 420:** with the stricter empty bottom, a `flow` or `timeline` of the low ones is at fault.
-12. **A shape that another picture shows free may lie under the speaker** (D2, second review): otherwise every camera tour is at fault for the station it comes from.
+12. **A shape or a word that another picture shows free, about as large, may lie under the speaker** (D2, second and third review): otherwise every camera tour is at fault for the station it comes from.
 13. **Floors, bands and ground lines pass without a full wall** (D2, second review).
 14. **P5.3:** the logo in the cell beside the speaker in 9:16 was drawn 440 px large. The guide and the fault now give it a `size` of 0.4 (with P5.fix3); no slot and no track changed. All four criteria of US-SR-104 are ticked, not only AC-3: P4 had built the others.
 
@@ -372,3 +372,13 @@ Added at the same time: the small cell holds a figure of at most seven character
 | N2 | The header row was offered for two things | Fixed: for one only |
 | N3 | A floor of several tiles is no ground | Left: with the tiles added up, each tile would be a hidden shape on that ground and still a fault |
 | N4 | Parts under a `transform` are not checked | Left, see D2 |
+
+**Round 3 (2026-12-23), of `95978d9c`: 1 blocking, 4 smaller points.** Fixed in one commit, `fix(story): … (RS P5.fix4)`.
+
+| # | Finding | Result |
+|---|---|---|
+| B1 | Blocking. An overview counted as "shown free", so the subject of a zoom could lie under the speaker | Fixed: the other picture must show it at 75% of its size here or larger. Tested with zooms in both corners |
+| N1 | A station's label under the speaker was a fault, its shape not | Fixed: words follow the same rule |
+| N2 | Stations that are elements had no way out but beside or above the speaker | Fixed: out of the view, or left out of the picture |
+| N3 | A floor that stops just short of the edge counted as covered | Fixed: past the place on one side is enough |
+| N4 | The empty bottom of a `flow` of two cards had no way out | Fixed: 480 × 570 for two |

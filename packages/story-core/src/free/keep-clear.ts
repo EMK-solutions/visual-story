@@ -31,6 +31,8 @@ const EDGE = 1;
 const MAX_OUTSIDE = 0.5;
 /** Share of a shape that must be in view where another picture shows it free. */
 const SHOWN = 0.9;
+/** Another picture shows a part of a drawing free only at this share of its size here, or larger: an overview does not stand in for a zoom. */
+const SAME_SIZE = 0.75;
 /** Font of the label of a shape: a share of its height, at most this size (world units; `Stage.tsx`). */
 const SHAPE_LABEL = { share: 0.36, most: 56 } as const;
 
@@ -112,16 +114,18 @@ const pictureOf = ({ project, snapshot }: Pick<Place, 'project' | 'snapshot'>): 
 };
 
 /**
- * Whether another picture at rest shows a shape of a drawing free: in view and not under a speaker. A camera that goes from
- * station to station leaves the last one in the corner, and nothing is lost by it. `shape`: in the drawing's units.
+ * Whether another picture at rest shows a part of a drawing free: in view, not under a speaker, and about as large as here.
+ * A camera that goes from station to station leaves the last one in the corner, and nothing is lost by it. `part`: in the
+ * drawing's units; `here`: its scale in this picture.
  */
-function isShownFree({ project, snapshot }: Place, id: string, shape: PlainBox): boolean {
+function isShownFree({ project, snapshot }: Place, id: string, part: PlainBox, here: number): boolean {
   return restingPictures(project).some((other) => {
     if (other.id === snapshot.id || isSpeakerOnly(other)) return false;
     const item = seenElements(project, other).find(({ element }) => element.id === id);
     if (item === undefined || item.element.content.kind !== 'drawing') return false;
     const { box: drawn, scale } = drawnIn(item.element.content, item.box);
-    const seen = { x: drawn.x + shape.x * scale, y: drawn.y + shape.y * scale, width: shape.width * scale, height: shape.height * scale };
+    if (scale < here * SAME_SIZE) return false;
+    const seen = { x: drawn.x + part.x * scale, y: drawn.y + part.y * scale, width: part.width * scale, height: part.height * scale };
     return shareIn(seen, pictureOf({ project, snapshot: other })) >= SHOWN && keepClearIn(project, other).every((kept) => !isCovered(seen, kept));
   });
 }
@@ -148,7 +152,8 @@ function hitsIn(place: Place, measuring: Measuring): { hits: Hit[]; grounds: Gro
       const all = drawnUnder(element.content, units, perUnit);
       // A drawing seen whole and without a ground, such as a chart, is content here whatever another picture shows of it.
       const isScene = all.hasGround || shareIn(box, picture) < SHOWN;
-      const under = { ...all, shapes: isScene ? all.shapes.filter((shape) => !isShownFree(place, element.id, shape)) : all.shapes };
+      const isLost = (part: PlainBox): boolean => !isScene || !isShownFree(place, element.id, part, perUnit);
+      const under = { ...all, words: all.words.filter(({ box: word }) => isLost(word)), shapes: all.shapes.filter(isLost) };
       if (under.words.length === 0 && under.shapes.length === 0) continue;
       if (under.hasGround) grounds.push({ id: element.id, content: element.content, units, under, isInArea });
       else hits.push({ item, box, isInArea, isLabel: false, isLarge: true });
@@ -200,7 +205,7 @@ function viewsOf(project: Project, id: string): Set<string> {
 /** The line of a drawing whose ground runs on under the speaker. Its parts may only go where no other picture shows them from elsewhere. */
 function groundLine(place: Place, { id, units, under: { words, shapes }, isInArea }: GroundHit): string {
   const hidden = [
-    ...(words.length > 0 ? [`the words ${listed(quoted(words), MAX_WORDS)}`] : []),
+    ...(words.length > 0 ? [`the words ${listed(quoted([...new Set(words.map(({ text }) => text))]), MAX_WORDS)}`] : []),
     ...(shapes.length > 0 ? [`${shapes.length} shape${shapes.length === 1 ? '' : 's'}`] : []),
   ];
   const hasAreas = (place.snapshot.areas ?? []).length > 0;

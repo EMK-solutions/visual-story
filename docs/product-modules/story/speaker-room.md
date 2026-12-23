@@ -81,7 +81,7 @@ Built and tested without a model; the trial with a model is to come.
 - [x] AC-3: Content does not lie under a speaker in a corner while a picture rests. Backdrops may.
 - [x] AC-4: The instructions for a 16:9 story without a speaker are unchanged.
 
-**Under a speaker in a corner** every picture at rest is checked; in a move, things may pass there. A backdrop, a floor, a wall or a ground line may run on under the speaker, and so may a thing in a large drawing that another picture shows free, as in a tour with the camera. Words, panels, figures and other things may not: the model gets a fault that says where there is room.
+**Under a speaker in a corner** every picture at rest is checked; in a move, things may pass there. A backdrop, a floor, a wall or a ground line may run on under the speaker, and so may a thing or a word in a large drawing that another picture shows free and about as large, as in a tour with the camera. Other words, panels, figures and other things may not: the model gets a fault that says where there is room.
 
 ## Not covered
 
