@@ -1,6 +1,6 @@
 # P6 — Trial and close
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -25,7 +25,7 @@ Read first: [`storyboard-studio.md`](../../storyboard-studio.md) (*Test round*),
 - What: guide texts and checks, each with a test; repeat only the stories a fix is about, within the cap
 - Acceptance: the report says what changed and what the repeat showed. Goldens of plain 16:9 stories unchanged
 
-### [ ] P6.3 Close
+### [x] P6.3 Close
 - What: statuses and acceptance criteria in `speaker-room.md`, the story README, `roadmap.md`, the feature map in the root `AGENTS.md`, ADR-015 accepted; the preview storyboards removed; bring in `origin/dev`, `pnpm check`; the pull request, green CI, squash-merge, branch deleted
 
 ## Risks and edge cases
@@ -55,3 +55,9 @@ The last three hold only for stories with a speaker or in 9:16 (the last one onl
 - *Review* and *Apply new look* build the sheet again from the stored answer and still named what does not stay: the sheet itself now cuts `keeps`, also for versions stored before.
 - In a staggered change of layout the ground of an area came after the cards on it, or was missing for a moment: grounds now have their own windows, before the cards.
 - A changed title that stays is kept; what stays in a staggered change of layout gets no late window; the check for labels at an edge measures other parts without padding; a drawing in a panel still ends at its edge.
+
+**Round 2** (06528d8b): 0 blocking, 3 nits, left open:
+
+- When nothing leaves unnamed in a staggered change of layout, a new ground still fades in over the whole move, so a first card can be ahead of it (`areas/move-timing.ts`, `staggerAfterLeaving`). As before the trial.
+- A scene run does not count a changed title that stays (`key-frames/scene-run-merge.ts`, `settledHint`), so a hint that keeps only that title becomes a plain sentence.
+- An id that is no element still shows under *Stays* in a version stored with that fault.
