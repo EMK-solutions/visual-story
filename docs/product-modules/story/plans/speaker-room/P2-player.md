@@ -433,7 +433,7 @@ Before any change to the stage.
 - Acceptance: check green. By hand: `/lab/gallery/still` of one gallery version is 1920×1080. No model call.
 - Parallel: yes
 
-### [ ] P2.12 The inspector and the counts
+### [x] P2.12 The inspector and the counts
 - Files: D7: `src/lib/layout-words.ts` (create), `FrameDetails.tsx`, `lib/frame-layout.ts`, `lib/frame-motion.ts`, `lib/server/gallery.ts`, `scripts/run-briefs.ts`.
 - Tests: `layout-words.test.ts`: every kind, side and corner. `frame-layout-motion.test.ts`: beside → content without cameras is `still`; the same with a camera that is closer is `zooms in`; bands of a 9:16 frame; today's cases unchanged. `gallery.test.ts`: a speaker picture has no picture faults.
 - Docs: none.

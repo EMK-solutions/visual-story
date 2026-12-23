@@ -1,4 +1,4 @@
-import { PANEL_TYPES, PANEL_TYPE_NAMES } from '@visual-flow/story-core';
+import { DEMO_FRAME, PANEL_TYPES, PANEL_TYPE_NAMES, type Camera } from '@visual-flow/story-core';
 import type { FrameOrigin } from './frame-origins';
 
 /**
@@ -26,7 +26,11 @@ const num = (value: unknown, fallback: number): number => (typeof value === 'num
 const TITLE_BAND = 0.2;
 const FOOTER_BAND = 0.82;
 
-export function frameLayout(origin: FrameOrigin | undefined): FrameLayout | null {
+type View = Pick<Camera, 'y' | 'height'>;
+const WHOLE_FRAME: View = { y: 0, height: DEMO_FRAME.designHeight };
+
+/** `view`: what the camera of the frame shows (`viewOf`), for a frame that is written without a camera. */
+export function frameLayout(origin: FrameOrigin | undefined, view: View = WHOLE_FRAME): FrameLayout | null {
   if (!origin || origin.mode === 'unknown') return null;
   if (origin.mode === 'layouts') {
     return { placedBy: 'built-in layout', main: [`Layout "${origin.layout}" of the catalogue: code placed every element and chose every move.`], panels: [] };
@@ -37,7 +41,7 @@ export function frameLayout(origin: FrameOrigin | undefined): FrameLayout | null
   const arranges = list(snapshot.arrange).filter(isRecord);
   const arranged = new Set(arranges.flatMap((group) => idsOf(group.ids)));
   const main = arranges.map(arrangeLine);
-  const own = ownBoxes(snapshot, arranged);
+  const own = ownBoxes(snapshot, arranged, view);
   main.push(...own.lines, ...typesLine(snapshot));
   const freely = arranges.length > 0 ? (own.count > 0 ? 'arrange and own boxes' : 'arrange') : 'own boxes';
   // Spec v3: the areas place what they hold; own boxes are the elements outside them.
@@ -63,9 +67,9 @@ function arrangeLine(group: Json): string {
 }
 
 /** Elements the model placed by their own boxes in this frame, by band of the frame (title, body, footer). */
-function ownBoxes(snapshot: Json, arranged: ReadonlySet<string>): { lines: string[]; count: number } {
+function ownBoxes(snapshot: Json, arranged: ReadonlySet<string>, view: View): { lines: string[]; count: number } {
   const camera = isRecord(snapshot.camera) ? snapshot.camera : {};
-  const [top, height] = [num(camera.y, 0), num(camera.height, 1080)];
+  const [top, height] = [num(camera.y, view.y), num(camera.height, view.height)];
   const bands = new Map<string, string[]>([['title band', []], ['body', []], ['footer', []]]);
   const states = isRecord(snapshot.states) ? snapshot.states : {};
   let count = 0;

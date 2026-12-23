@@ -143,7 +143,7 @@ export {
   panStripStory,
   zoomViewStory,
 } from './fixtures/camera-path';
-export { STAGING_KINDS, isSpeakerOnly, sameStaging, stagingOf } from './staging/types';
+export { DEFAULT_SHARE, STAGING_KINDS, isSpeakerOnly, sameStaging, stagingOf } from './staging/types';
 export type { Staging, StagingBoxes } from './staging/types';
 export { isLandscape, stagingBoxes } from './staging/boxes';
 export { outputLayers, speakerAt, speakerBetween, speakerOf } from './staging/speaker';
