@@ -159,7 +159,8 @@ describe('an answer with layouts, assembled', () => {
   });
 
   it('is a vertical storyboard with the speaker below, then in a corner', () => {
-    const column = ({ id, contents, ...rest }: Json): Json => ({ id, ...rest, contents: id === 'p3' || id === 'p4' ? { main: { ...(contents as { main: Json }).main, arrange: 'column' } } : contents });
+    const clearOfSpeaker = { template: ['header', 'main', '.'], rows: ['auto', '1fr', '38%'] };
+    const column = (snapshot: Json): Json => (snapshot.id === 'p3' || snapshot.id === 'p4' ? { ...snapshot, areas: clearOfSpeaker, contents: { main: { ...(snapshot.contents as { main: Json }).main, arrange: 'column' } } } : snapshot);
     const answer = { ...parcel.answer, snapshots: (parcel.answer.snapshots as Json[]).map(column) };
     const project = assembled(answer, [at(1, 2, { kind: 'stacked', speaker: 'bottom' }), at(3, 4, CORNER)], VERTICAL_FRAME);
     expect(project.frame).toEqual(VERTICAL_FRAME);

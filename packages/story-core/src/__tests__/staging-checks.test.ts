@@ -133,6 +133,40 @@ describe('the advice of the design faults in a narrow or tall picture', () => {
   });
 });
 
+describe('the space of a picture with a speaker over it', () => {
+  const faults = (states: Record<string, ElementState>, staging: Staging = OVER, frame: Frame = DEMO_FRAME): string[] =>
+    designFaults(story(Object.keys(states).map(icon), [{ staging, states }], frame));
+
+  it('has no empty bottom in 9:16 when everything stands above the speaker', () => {
+    const above = { a: box(80, 230, 920, 920) };
+    expect(faults(above, OVER, VERTICAL_FRAME)).toEqual([]);
+    expect(faults(above, { kind: 'content' }, VERTICAL_FRAME).join()).toContain('the bottom 40% of the frame is empty. Move things down');
+  });
+
+  it('has one in 16:9 when nothing stands beside the speaker', () => {
+    const above = { a: box(80, 80, 390, 390), b: box(1400, 80, 390, 390) };
+    expect(faults(above)).toEqual(['Picture "P1": the bottom 56% of the frame is empty beside the speaker. Move things down or make them larger.']);
+    expect(faults(above, { kind: 'content' })).toEqual(['Picture "P1": the bottom 56% of the frame is empty. Move things down or make them larger.']);
+    expect(faults({ a: box(640, 600, 390, 390), b: box(1400, 600, 390, 390), c: box(640, 80, 390, 390) })).toEqual([]);
+  });
+
+  it('has no empty top because of the place under the speaker', () => {
+    expect(faults({ a: box(660, 300, 600, 480) })).toEqual([]);
+  });
+
+  it('counts the place on neither side of what is covered', () => {
+    // A picture of 1920 × 1080 less a place of 538 × 538: 200 × 200 are 2.2% of it.
+    expect(faults({ a: box(1640, 100, 200, 200) })).toContainEqual(expect.stringContaining('what is seen covers only 2% of the frame.'));
+    // 9:16 less a place of 486 × 648: 500 × 450 are 12.8% of it, and 10.9% of the whole picture.
+    const small = { a: box(290, 700, 500, 450) };
+    expect(faults(small, OVER, VERTICAL_FRAME).join()).not.toContain('covers only');
+    expect(faults(small, { kind: 'content' }, VERTICAL_FRAME).join()).toContain('covers only 11%');
+    // Two things at two corners of the place: their bounds are 560 × 600, nearly all of it under the speaker.
+    const around = { a: box(60, 440, 100, 100), b: box(520, 940, 100, 100) };
+    expect(faults(around).join()).toContain('covers only 3%');
+  });
+});
+
 describe('cameraShapeFaults', () => {
   it.each<[string, Staging | undefined, Frame, string]>([
     ['content', undefined, DEMO_FRAME, "a camera keeps the frame's shape (height = width × 9/16)"],

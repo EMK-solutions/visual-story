@@ -135,7 +135,7 @@ In `allFreeFaults` the lines stand right after `pictureFaults`, so the cap of 30
 
 In `spaceFaults` (`free/design-faults.ts`), with the boxes of `keepClearIn`. Without them the arithmetic stays as it is.
 
-- **Coverage:** the area of the content's bounds plus the part of the place outside them, over the picture. Not one box around both: a small thing in the opposite corner would then "cover" everything.
+- **Coverage:** the place counts on neither side: (the area of the content's bounds less the place) / (the picture less the place). Counted as covered, the place alone would be 14% of a 16:9 picture and 15% of a 9:16 one, above the least coverage of 12%, so the fault could never fire.
 - **Empty bottom:** in 9:16 the place counts as used, because beside it only half of the width is left. In 16:9, 1,200 of 1,760 px are left beside the speaker, so **a picture with nothing beside them is still at fault**. Rule: the bottom counts as used when the content reaches below the top of the place, or when the widest room beside the place is under 60% of the picture's width. The text with a place: `<name>: the bottom <n>% of <place> is empty beside the speaker. Move things down or make them larger.` (then the sentence for tall pictures of P4, which cannot apply here).
 - **Empty top:** unchanged, compared with the content's own bottom. With the place counted there, a thing in the middle of the picture would get a new, false fault.
 
@@ -251,7 +251,7 @@ The room above the speaker is about 920 × 930 under a title, as wide as it is h
 
 Commits: `feat(story): … (RS P5.n)`. In order. Every step ends with a green `pnpm check` and unchanged goldens.
 
-### [ ] P5.1 Checks: the place under the speaker stays free, and counts as used
+### [x] P5.1 Checks: the place under the speaker stays free, and counts as used
 - Files:
   - `packages/story-core/src/staging/speaker.ts` (change): `keepClearIn`.
   - `packages/story-core/src/free/keep-clear.ts` (create): D1 to D3. Split it as the rules of file and function length ask: ground or content, hidden parts of a drawing, the advice.
@@ -310,7 +310,8 @@ Commits: `feat(story): … (RS P5.n)`. In order. Every step ends with a green `p
 2. **Three limits more than "2% of its own box":** an overlap deeper than 24 px both ways also counts; of a text of one line only the words count; a drawing that fills the picture is judged by its words and shapes.
 3. **The kept-clear place does not always count as used:** in 16:9 a picture with nothing beside the speaker keeps the fault of an empty bottom.
 4. **P5.3 changes no size.** The sizes fit the grids, and the product owner has approved the looks. It is the look in the browser and the docs; no preview is needed unless something changes.
-5. **Two rules of P4 change:** `vertical` no longer goes to `over`, and `changes` loses its example in stories without a whole picture.
+5. **Coverage leaves the place out on both sides** (D4). The master plan counts it as used, but then the least coverage could never be missed. Decided while P5.1 was built (2026-12-23).
+6. **Two rules of P4 change:** `vertical` no longer goes to `over`, and `changes` loses its example in stories without a whole picture.
 
 ## Review
 

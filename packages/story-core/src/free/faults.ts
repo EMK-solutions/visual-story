@@ -6,6 +6,7 @@ import { areaFaults } from '../areas/checks';
 import { isSpeakerOnly } from '../staging/types';
 import { viewFrame } from '../staging/viewport';
 import { designFaults, type CompactPanels, type PanelRooms } from './design-faults';
+import { keepClearFaults } from './keep-clear';
 import { stillFaults } from './still-faults';
 
 /** One numbered segment of the words, as the model sees it. */
@@ -123,7 +124,7 @@ export function allFreeFaults(
   panels: ReadonlySet<string> = new Set(),
   room: PanelRooms = new Map(),
 ): string[] {
-  const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...designFaults(project, compact, measurer, panels, room), ...stillFaults(project, measurer, panels, room), ...areaFaults(project)];
+  const stills = [...segmentFaults(project, segments), ...pictureFaults(project), ...keepClearFaults(project, measurer), ...designFaults(project, compact, measurer, panels, room), ...stillFaults(project, measurer, panels, room), ...areaFaults(project)];
   const moves = scope === 'story' ? [...motionFaults(project, choreographed), ...silenceFaults(project)] : [];
   return [...stills, ...moves];
 }

@@ -3,6 +3,7 @@ import { directedMove, momentAt, requireSnapshot } from '../timeline';
 import type { Frame, Project, Snapshot, ViewBox } from '../types';
 import { stagingBoxes } from './boxes';
 import { stagingOf, type Staging } from './types';
+import { viewportOf } from './viewport';
 
 /** The one answer to where the speaker is (ADR-015). Checks and the player ask here and never work it out themselves. */
 
@@ -68,6 +69,12 @@ export function speakerOf(project: Project, snapshot: Snapshot): SpeakerView | n
   const staging = stagingOf(snapshot);
   const { slot } = stagingBoxes(staging, project.frame);
   return slot && { slot, opacity: 1, keepClear: staging.kind === 'over' ? [slot] : [] };
+}
+
+/** The place under a speaker over the picture at rest, in pixels of the picture's viewport; [] without one. The checks of a picture ask here. */
+export function keepClearIn(project: Project, snapshot: Snapshot): ViewBox[] {
+  const viewport = viewportOf(project, snapshot);
+  return (speakerOf(project, snapshot)?.keepClear ?? []).map((box) => ({ ...box, x: box.x - viewport.x, y: box.y - viewport.y }));
 }
 
 /** The speaker at a time. `null`: nobody is there. */

@@ -8,6 +8,7 @@ import { cutTolerance, oneLineNeed } from '../text-lines';
 import { readableHeight, textKindOf } from '../text-styles';
 import { isSpeakerOnly } from '../staging/types';
 import { outputBox } from '../staging/boxes';
+import { keepClearIn } from '../staging/speaker';
 import { isSameSize, viewOf } from '../staging/viewport';
 import { DEMO_FRAME, type Element, type ElementState, type Project, type Snapshot, type ViewBox } from '../types';
 import { NO_ROOM, readRoom, type PanelRoom, type StoredRoom } from './panel-room';
@@ -237,8 +238,19 @@ function sizeLines(name: string, small: SmallItems, viewport: ViewBox): string[]
   ];
 }
 
-/** `place`: what the picture fills, in words: the frame, or the place the animation has in it. */
-function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: string): string[] {
+/** The area of `box` that lies in the places to keep clear, which never overlap each other. */
+const areaWithin = (box: Seen['box'], keepClear: readonly ViewBox[]): number =>
+  keepClear.reduce((sum, kept) => sum + Math.max(0, Math.min(box.x + box.width, kept.x + kept.width) - Math.max(box.x, kept.x)) * Math.max(0, Math.min(box.y + box.height, kept.y + kept.height) - Math.max(box.y, kept.y)), 0);
+
+/** Under this share of the picture's width beside the speaker, nothing needs to stand there: the bottom is not empty. */
+const ROOM_BESIDE = 0.6;
+
+/** Whether the bottom of a picture is used although the content ends above it: there is too little room beside the speaker, or the content reaches down beside them. */
+const isBottomUsed = (bottom: number, width: number, keepClear: readonly ViewBox[]): boolean =>
+  keepClear.some((kept) => bottom > kept.y || Math.max(kept.x, width - kept.x - kept.width) < width * ROOM_BESIDE);
+
+/** `place`: what the picture fills, in words: the frame, or the place the animation has in it. `keepClear`: the places under a speaker over it, where nothing can stand (RS P5). */
+function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: string, keepClear: readonly ViewBox[]): string[] {
   const { width, height } = viewport;
   const tall = tallAdvice(viewport);
   const content = seen.filter((item) => !isBackdrop(item, width * height));
@@ -248,11 +260,13 @@ function spaceFaults(name: string, seen: Seen[], viewport: ViewBox, place: strin
   const right = Math.min(width, Math.max(...content.map(({ box }) => box.x + box.width)));
   const bottom = Math.min(height, Math.max(...content.map(({ box }) => box.y + box.height)));
   const faults: string[] = [];
-  const coverage = (Math.max(0, right - left) * Math.max(0, bottom - top)) / (width * height);
+  const bounds = { x: left, y: top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+  // The place under a speaker counts on neither side: it is no content, and no room for any.
+  const coverage = (bounds.width * bounds.height - areaWithin(bounds, keepClear)) / (width * height - areaWithin({ x: 0, y: 0, width, height }, keepClear));
   if (coverage < DESIGN_LIMITS.coverage) faults.push(`${name}: what is seen covers only ${Math.round(coverage * 100)}% of ${place}. Unless the emptiness is the point, make the leading thing larger or bring the camera closer.`);
   const below = (height - bottom) / height;
   const above = top / height;
-  if (below > DESIGN_LIMITS.emptyBand && below > above * 2) faults.push(`${name}: the bottom ${Math.round(below * 100)}% of ${place} is empty. Move things down or make them larger.${tall}`);
+  if (below > DESIGN_LIMITS.emptyBand && below > above * 2 && !isBottomUsed(bottom, width, keepClear)) faults.push(`${name}: the bottom ${Math.round(below * 100)}% of ${place} is empty${keepClear.length > 0 ? ' beside the speaker' : ''}. Move things down or make them larger.${tall}`);
   if (above > DESIGN_LIMITS.emptyBand && above > below * 2) faults.push(`${name}: the top ${Math.round(above * 100)}% of ${place} is empty.${tall}`);
   return faults;
 }
@@ -297,7 +311,7 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     const compactNow = compact.get(snapshot.id) ?? NONE;
     const shapeExempt = new Set([...compactBefore, ...compactNow, ...panels]);
     const place = isSameSize(viewport, outputBox(project.frame)) ? 'the frame' : 'the place the animation has';
-    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: room.get(snapshot.id) ?? NO_ROOM }, viewport), ...spaceFaults(name, seen, viewport, place), ...shapeFaults(name, neighbour, seen, shapeExempt)];
+    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: room.get(snapshot.id) ?? NO_ROOM }, viewport), ...spaceFaults(name, seen, viewport, place, keepClearIn(project, snapshot)), ...shapeFaults(name, neighbour, seen, shapeExempt)];
     before = seen;
     viewportBefore = viewport;
     compactBefore = compactNow;
