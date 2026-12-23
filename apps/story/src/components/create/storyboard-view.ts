@@ -140,6 +140,7 @@ export function versionMeta(version: StoryboardVersion): string {
   const run = version.input.run;
   const parts = [madeBy(version.input)];
   if (version.mode === 'look') parts.push('new look without a model');
+  else if (version.mode === 'copy') parts.push('copied without a model');
   else {
     if (run) parts.push(plural(run.attempts, 'answer', 'answers'));
     parts.push(`${Math.round(version.seconds)} s`);

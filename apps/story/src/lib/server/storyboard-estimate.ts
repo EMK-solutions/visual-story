@@ -57,6 +57,8 @@ export const ESTIMATE_BASIS: Readonly<Record<StoryboardMode, MeasuredBasis | nul
 export interface EstimateInput {
   mode: StoryboardMode;
   doc: Pick<StoryboardDoc, 'versions'>;
+  /** The versions of all variants of the storyboard; asked when the document's own say nothing. */
+  history?: readonly StoryboardVersion[];
   segments: number;
   /** The characters of all messages of the first request. */
   promptChars: number;
@@ -83,17 +85,15 @@ function span(one: number | null, most: number | null, round: (value: number) =>
   return one === null || most === null ? null : { one: round(one), most: round(most) };
 }
 
-/** The latest version of the mode that a model made with this model, with segments it made. */
+/** The latest version of the mode that a model made with this model, with segments it made: of this variant, else of any. */
 function lastVersion(input: EstimateInput): StoryboardVersion | null {
-  const matches = input.doc.versions.filter(
-    (version) =>
-      VERSION_MODES_OF[input.mode].includes(version.mode) &&
-      version.input.made === 'model' &&
-      version.input.model?.provider === input.choice.provider &&
-      version.input.model.id === input.choice.model &&
-      segmentsMade(version) > 0,
-  );
-  return matches.at(-1) ?? null;
+  const isMatch = (version: StoryboardVersion): boolean =>
+    VERSION_MODES_OF[input.mode].includes(version.mode) &&
+    version.input.made === 'model' &&
+    version.input.model?.provider === input.choice.provider &&
+    version.input.model.id === input.choice.model &&
+    segmentsMade(version) > 0;
+  return input.doc.versions.findLast(isMatch) ?? input.history?.findLast(isMatch) ?? null;
 }
 
 function fromVersion(input: EstimateInput, version: StoryboardVersion, base: Pick<ModeEstimate, 'mode' | 'model'>): ModeEstimate {
@@ -160,7 +160,7 @@ function modelOf({ model }: Pick<StoryboardRun, 'model'>, env: Env): { choice: M
 }
 
 /** Both modes for a stored document: `runFromDoc`, the model, the prompts. Throws when a guide cannot be loaded. */
-export async function estimateStoryboard(doc: StoryboardDoc, env: Env = process.env): Promise<EstimateAnswer> {
+export async function estimateStoryboard(doc: StoryboardDoc, env: Env = process.env, history: readonly StoryboardVersion[] = doc.versions): Promise<EstimateAnswer> {
   const made = runFromDoc(doc, 'key-frames');
   if (!made.ok) return { problem: made.error, segments: 0, estimates: null };
   const { run } = made;
@@ -169,7 +169,7 @@ export async function estimateStoryboard(doc: StoryboardDoc, env: Env = process.
   const entries = await Promise.all(
     STORYBOARD_MODES.map(async (mode) => {
       const prompt = await storyboardPrompt({ ...run, mode });
-      return [mode, estimateMode({ mode, doc, segments, promptChars: prompt.system.length + prompt.user.length, choice })] as const;
+      return [mode, estimateMode({ mode, doc, history, segments, promptChars: prompt.system.length + prompt.user.length, choice })] as const;
     }),
   );
   return { problem, segments, estimates: Object.fromEntries(entries) as Record<StoryboardMode, ModeEstimate> };
@@ -181,7 +181,7 @@ type StoredBase = Parameters<typeof planScenes>[4];
  * Key frames for the ticked scenes on `base` (null: a first run), as the run itself plans them: what it refuses is the
  * problem. Counts the kept storyboard, which is sent along. Throws when the guide cannot be loaded.
  */
-export async function estimateScenes(doc: StoryboardDoc, sceneIds: readonly string[], base: StoredBase, env: Env = process.env): Promise<ScenesEstimate> {
+export async function estimateScenes(doc: StoryboardDoc, sceneIds: readonly string[], base: StoredBase, env: Env = process.env, history: readonly StoryboardVersion[] = doc.versions): Promise<ScenesEstimate> {
   const refused = (problem: string): ScenesEstimate => ({ problem, segments: 0, estimate: null });
   const full = versionsFullError(doc);
   if (full !== null) return refused(full);
@@ -192,7 +192,7 @@ export async function estimateScenes(doc: StoryboardDoc, sceneIds: readonly stri
   const { choice, problem } = modelOf(made.settings, env);
   const answer = (segments: number, texts: readonly string[]): ScenesEstimate => {
     const promptChars = texts.reduce((sum, text) => sum + text.length, 0);
-    return { problem, segments, estimate: estimateMode({ mode: 'key-frames', doc, segments, promptChars, choice }) };
+    return { problem, segments, estimate: estimateMode({ mode: 'key-frames', doc, history, segments, promptChars, choice }) };
   };
   if (planned.kind === 'create') {
     const { system, user } = await storyboardPrompt(planned.run);

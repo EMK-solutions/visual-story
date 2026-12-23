@@ -7,7 +7,13 @@ import { POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn() }));
 const store = vi.hoisted(() => ({ readStoryboard: vi.fn(), addVersion: vi.fn(), readVersion: vi.fn() }));
-vi.mock('@/lib/server/storyboards', () => store);
+vi.mock('@/lib/server/storyboards', () => ({
+  ...store,
+  readEdition: async (...asked: unknown[]) => {
+    const doc: unknown = await store.readStoryboard(...asked);
+    return doc ? { doc, editionId: 'e1', editions: [] } : null;
+  },
+}));
 vi.mock('@/lib/server/models', async () => ({
   ModelError: (await import('@/lib/server/models/types')).ModelError,
   isProviderId: (await import('@/lib/server/models/types')).isProviderId,
@@ -210,7 +216,7 @@ describe('a run of scenes that keeps nothing', () => {
     expect('basedOn' in data).toBe(false);
     expect(mocks.createChat).toHaveBeenCalledWith(expect.anything(), ANSWER_SCHEMAS['key-frames']);
     expect(store.readVersion).not.toHaveBeenCalled();
-    expect(store.addVersion.mock.calls[0]).toHaveLength(2);
+    expect(store.addVersion.mock.calls[0]?.[3]).toBeUndefined();
     expect(store.addVersion.mock.calls[0]?.[1]).toMatchObject({ mode: 'storyboard', scenes: [{ sceneId: 'scene-a' }, { sceneId: 'scene-c' }] });
   });
 });

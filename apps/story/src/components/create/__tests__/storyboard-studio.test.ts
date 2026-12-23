@@ -12,7 +12,7 @@ import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-ve
 // The autosave waits 800 ms before it saves.
 configure({ asyncUtilTimeout: 5_000 });
 
-const summary = (id: string, name: string, scenes: number) => ({ id, name, updatedAt: '2026-12-01T10:00:00.000Z', scenes, versions: 1 });
+const summary = (id: string, name: string, scenes: number) => ({ id, name, updatedAt: '2026-12-01T10:00:00.000Z', scenes, versions: 1, editions: ['Original'] });
 const show = (initialId: string | null = null, initialStep: 1 | 2 | 3 | 4 = 1) => render(createElement(StoryboardStudio, { initialId, initialStep }));
 const GET = `GET /api/storyboards/${DOC_ID}`;
 const PUT = `PUT /api/storyboards/${DOC_ID}`;

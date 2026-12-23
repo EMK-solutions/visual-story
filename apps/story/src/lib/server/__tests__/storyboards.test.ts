@@ -102,7 +102,7 @@ describe('listStoryboards', () => {
     mkdirSync(path.join(root(), 'Not A Name'));
     const list = await store.listStoryboards();
     expect(list.map((entry) => entry.id)).toEqual([newer.id, older.id]);
-    expect(list[0]).toEqual({ id: newer.id, name: 'Newer', updatedAt: LATER.toISOString(), scenes: 0, versions: 0 });
+    expect(list[0]).toEqual({ id: newer.id, name: 'Newer', updatedAt: LATER.toISOString(), scenes: 0, versions: 0, editions: ['Original'] });
   });
 });
 

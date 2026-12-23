@@ -6,8 +6,9 @@ import { z } from 'zod';
  * own, imported and exported again by `storyboard-doc.ts`; it imports nothing of the document. Client-safe.
  */
 
-export const VERSION_MODES = ['storyboard', 'animated', 'update', 'scenes', 'look'] as const;
+export const VERSION_MODES = ['storyboard', 'animated', 'update', 'scenes', 'look', 'copy'] as const;
 export type VersionMode = (typeof VERSION_MODES)[number];
+/** `copy` (SV, ADR-016): the first version of a variant that starts with the key frames of another; its source is in `copiedFrom`, never in `basedOn`. */
 /** The modes of versions that start from an earlier one: `basedOn` is always there, and only there. */
 export const BASED_MODES: readonly VersionMode[] = ['update', 'scenes', 'look'];
 
@@ -75,6 +76,7 @@ export const fitsSegments = (scenes: readonly VersionScene[], segments: number):
 interface VersionFields {
   mode: VersionMode;
   basedOn?: string;
+  copiedFrom?: string;
   update?: unknown;
   scenes?: VersionScene[];
   kept?: VersionKept;
@@ -83,9 +85,10 @@ interface VersionFields {
 
 /** Issues shared by the schemas of a stored and of a new version: which fields go with which mode, and scenes that fit the script. */
 export function checkVersionFields(version: VersionFields, ctx: z.RefinementCtx): void {
-  const { mode, basedOn, update, scenes, kept, input } = version;
+  const { mode, basedOn, copiedFrom, update, scenes, kept, input } = version;
   const issue = (field: string, message: string): void => ctx.addIssue({ code: 'custom', path: [field], message });
   if (BASED_MODES.includes(mode) !== (basedOn !== undefined)) issue('basedOn', 'This version is based on an earlier version, or must not be');
+  if ((mode === 'copy') !== (copiedFrom !== undefined)) issue('copiedFrom', 'A copy says which version it is a copy of, and no other version does');
   if (update !== undefined && mode !== 'update') issue('update', 'Only an update has an update record');
   if ((mode === 'scenes') !== (kept !== undefined)) issue('kept', 'A run of scenes says what it kept, and no other version does');
   if (mode === 'scenes' && scenes === undefined) issue('scenes', 'A run of scenes says which scenes it holds');

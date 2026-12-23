@@ -1,0 +1,280 @@
+import { stagingSchema, type Staging } from '@visual-flow/story-core';
+import { z } from 'zod';
+import type { StoryGoal, StylePresetId } from '@/lib/guide-presets';
+import type { StoryShape } from '@/lib/story-format';
+import {
+  STORYBOARD_ID,
+  STORYBOARD_SCHEMA,
+  currentVersionSchema,
+  goalSchema,
+  nameSchema,
+  sceneSchema,
+  settingsSchema,
+  storyboardApprovalSchema,
+  storyboardDocSchema,
+  storyboardNoteSchema,
+  storyboardVersionSchema,
+  uniqueIds,
+  type StoryboardApproval,
+  type StoryboardDoc,
+  type StoryboardNote,
+  type StoryboardSave,
+  type StoryboardScene,
+  type StoryboardSettings,
+  type StoryboardVersion,
+} from '@/lib/storyboard-doc';
+import { withLaterMarks } from '@/lib/storyboard-notes';
+import { SCENE_ID } from '@/lib/version-record';
+
+/**
+ * A storyboard as it is stored: one script and its variants (SV, ADR-016). The studio says *Variant*, the code `edition`,
+ * as `variant` is the look of an element (ADR-011). Everything else works with one variant in the shape of
+ * `StoryboardDoc`: only `editionDoc` decides which words a variant has. Pure and client-safe.
+ */
+
+export const STORED_SCHEMA = 2;
+export const EDITION_ID = /^e[1-9][0-9]{0,3}$/;
+/** Archived ones count. */
+export const MAX_EDITIONS = 12;
+export const EDITION_NAME_LIMIT = 60;
+const FIRST_EDITION = 'e1';
+/** The name of the variant a storyboard starts with; seen once there is a second. */
+export const FIRST_EDITION_NAME = 'Original';
+
+export type EditionSettings = Omit<StoryboardSettings, 'goal'>;
+
+export interface StoryEdition {
+  /** 'e1', 'e2', …; never used again. */
+  id: string;
+  name: string;
+  createdAt: string;
+  archivedAt?: string;
+  settings: EditionSettings;
+  /** The layouts of scenes that have one of their own, by scene id. */
+  stagings: Record<string, Staging>;
+  currentVersionId: string | null;
+}
+
+/** A scene as all variants share it. */
+export type ScriptScene = Omit<StoryboardScene, 'staging'>;
+export type StoredVersion = StoryboardVersion & { editionId: string };
+
+export interface StoredStoryboard {
+  schema: typeof STORED_SCHEMA;
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  goal: StoryGoal;
+  scenes: ScriptScene[];
+  editions: StoryEdition[];
+  /** Of all variants, in the order they were made; ids are unique in the storyboard. */
+  versions: StoredVersion[];
+  /** Of all versions; one that names no version of the storyboard belongs to the first variant. */
+  notes: StoryboardNote[];
+  approvals: StoryboardApproval[];
+}
+
+/** What the studio lists of a variant. */
+export interface EditionSummary {
+  id: string;
+  name: string;
+  isArchived: boolean;
+  shape: StoryShape;
+  style: StylePresetId;
+  versions: number;
+  /** The storyboard a new variant can start with; null: it has no key frames yet. */
+  keyFramesId: string | null;
+}
+
+/** The storyboard of these versions that has key frames: the wanted one, or the newest; null without any. */
+export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id' | 'mode'>>(versions: readonly V[], wantedId: string | null): V | null {
+  const storyboards = versions.filter(({ mode }) => mode !== 'animated');
+  return storyboards.find(({ id }) => id === wantedId) ?? storyboards.at(-1) ?? null;
+}
+
+export const isActive = ({ archivedAt }: StoryEdition): boolean => archivedAt === undefined;
+
+export function editionSummaries({ editions, versions }: Pick<StoredStoryboard, 'editions' | 'versions'>): EditionSummary[] {
+  return editions.map((edition) => {
+    const own = versions.filter(({ editionId }) => editionId === edition.id);
+    const { format, style } = edition.settings;
+    return { id: edition.id, name: edition.name, isArchived: !isActive(edition), shape: format.shape, style: style.presetId, versions: own.length, keyFramesId: keyFramesVersion(own, edition.currentVersionId)?.id ?? null };
+  });
+}
+
+/** Whether a mark of this version belongs to the variant. */
+function belongsTo({ editions, versions }: Pick<StoredStoryboard, 'editions' | 'versions'>, editionId: string): (mark: { versionId?: string }) => boolean {
+  const editionOf = new Map(versions.map((version) => [version.id, version.editionId]));
+  const first = editions[0]?.id;
+  return ({ versionId = '' }) => (editionOf.get(versionId) ?? first) === editionId;
+}
+
+export const plainVersion = ({ editionId: _editionId, ...version }: StoredVersion): StoryboardVersion => version;
+
+/** One variant as the document the studio and the runs work with: the shared script and goal, its own settings, layouts, versions and marks. Throws for an unknown variant. */
+export function editionDoc(stored: StoredStoryboard, editionId: string): StoryboardDoc {
+  const edition = stored.editions.find(({ id }) => id === editionId);
+  if (edition === undefined) throw new Error('No such variant');
+  const isOwn = belongsTo(stored, editionId);
+  return {
+    schema: STORYBOARD_SCHEMA,
+    id: stored.id,
+    name: stored.name,
+    createdAt: stored.createdAt,
+    updatedAt: stored.updatedAt,
+    settings: { goal: stored.goal, ...edition.settings },
+    scenes: stored.scenes.map((scene) => {
+      const staging = Object.hasOwn(edition.stagings, scene.id) ? edition.stagings[scene.id] : undefined;
+      return staging === undefined ? scene : { ...scene, staging };
+    }),
+    versions: stored.versions.filter((version) => version.editionId === editionId).map(plainVersion),
+    currentVersionId: edition.currentVersionId,
+    notes: stored.notes.filter(isOwn),
+    approvals: stored.approvals.filter(isOwn),
+  };
+}
+
+const withoutGoal = ({ goal: _goal, ...settings }: StoryboardSettings): EditionSettings => settings;
+const withoutStaging = ({ staging: _staging, ...scene }: StoryboardScene): ScriptScene => scene;
+const stagingsOf = (scenes: readonly StoryboardScene[]): Record<string, Staging> => Object.fromEntries(scenes.flatMap(({ id, staging }) => (staging === undefined ? [] : [[id, staging]])));
+
+/** The storyboard with the marks of one variant replaced; those of the others stay as they are. */
+export function withEditionMarks(stored: StoredStoryboard, editionId: string, { notes, approvals }: Pick<StoryboardDoc, 'notes' | 'approvals'>): StoredStoryboard {
+  const isOwn = belongsTo(stored, editionId);
+  return { ...stored, notes: [...stored.notes.filter((note) => !isOwn(note)), ...notes], approvals: [...stored.approvals.filter((approval) => !isOwn(approval)), ...approvals] };
+}
+
+/** The storyboard with one variant changed. */
+export const withEdition = (stored: StoredStoryboard, editionId: string, change: Partial<Omit<StoryEdition, 'id'>>): StoredStoryboard => ({
+  ...stored,
+  editions: stored.editions.map((edition) => (edition.id === editionId ? { ...edition, ...change } : edition)),
+});
+
+/**
+ * An autosave of `editionDoc`, put back: name, goal and words into the storyboard, the rest into the variant. Marks on
+ * versions of other variants are not the page's to write and are left out. The other variants keep the layouts of a scene that is
+ * gone: a page with an older script can take a scene away for a moment, and no other scene ever gets its id.
+ */
+export function withEditionEdit(stored: StoredStoryboard, editionId: string, edit: StoryboardSave): StoredStoryboard {
+  const { name, settings, scenes, knownVersionId } = edit;
+  const doc = editionDoc(stored, editionId);
+  const isOwn = belongsTo(stored, editionId);
+  const sent = { notes: edit.notes.filter(isOwn), approvals: edit.approvals.filter(isOwn) };
+  const marks = knownVersionId === undefined ? sent : withLaterMarks(sent, doc, knownVersionId);
+  const shared: StoredStoryboard = {
+    ...stored,
+    name,
+    goal: settings.goal,
+    scenes: scenes.map(withoutStaging),
+    editions: stored.editions.map((edition) => (edition.id === editionId ? { ...edition, settings: withoutGoal(settings), stagings: stagingsOf(scenes) } : edition)),
+  };
+  return withEditionMarks(shared, editionId, marks);
+}
+
+/** A document with one variant only: a new storyboard, or one from before variants. */
+export function storedFromDoc(doc: StoryboardDoc): StoredStoryboard {
+  const edition: StoryEdition = {
+    id: FIRST_EDITION,
+    name: FIRST_EDITION_NAME,
+    createdAt: doc.createdAt,
+    settings: withoutGoal(doc.settings),
+    stagings: stagingsOf(doc.scenes),
+    currentVersionId: doc.currentVersionId,
+  };
+  const { id, name, createdAt, updatedAt, notes, approvals } = doc;
+  return {
+    schema: STORED_SCHEMA,
+    id,
+    name,
+    createdAt,
+    updatedAt,
+    goal: doc.settings.goal,
+    scenes: doc.scenes.map(withoutStaging),
+    editions: [edition],
+    versions: doc.versions.map((version) => ({ ...version, editionId: FIRST_EDITION })),
+    notes,
+    approvals,
+  };
+}
+
+const isoTime = z.iso.datetime();
+const editionIdSchema = z.string().regex(EDITION_ID);
+export const editionNameSchema = z.string().trim().min(1).max(EDITION_NAME_LIMIT);
+
+const editionSchema: z.ZodType<StoryEdition> = z.strictObject({
+  id: editionIdSchema,
+  name: editionNameSchema,
+  createdAt: isoTime,
+  archivedAt: isoTime.optional(),
+  settings: settingsSchema.omit({ goal: true }),
+  stagings: z.record(z.string().regex(SCENE_ID), stagingSchema),
+  currentVersionId: currentVersionSchema,
+});
+
+const editionOfVersion = z.looseObject({ editionId: editionIdSchema });
+/** A version with its variant. The version has a schema of its own, which allows no other field. */
+const storedVersionSchema = z.unknown().transform((value, ctx): StoredVersion => {
+  const owner = editionOfVersion.safeParse(value);
+  if (!owner.success) {
+    ctx.addIssue({ code: 'custom', message: 'A version belongs to a variant' });
+    return z.NEVER;
+  }
+  const { editionId, ...rest } = owner.data;
+  const version = storyboardVersionSchema.safeParse(rest);
+  if (!version.success) {
+    for (const { path, message } of version.error.issues) ctx.addIssue({ code: 'custom', path: [...path], message });
+    return z.NEVER;
+  }
+  return { ...version.data, editionId };
+});
+
+/** What the parts cannot say. Each variant must read as a document, so the limits and links of versions hold in each. */
+function checkEditions(stored: StoredStoryboard, ctx: z.RefinementCtx): void {
+  const issue = (path: (string | number)[], message: string): void => ctx.addIssue({ code: 'custom', path, message });
+  const ids = new Set(stored.editions.map(({ id }) => id));
+  if (!stored.editions.some(isActive)) issue(['editions'], 'One variant must not be archived');
+  if (stored.versions.some(({ editionId }) => !ids.has(editionId))) return issue(['versions'], 'A version belongs to one of the variants');
+  const known = new Set(stored.versions.map(({ id }) => id));
+  if (stored.versions.some(({ copiedFrom }) => copiedFrom !== undefined && !known.has(copiedFrom))) issue(['versions'], 'A copy is made from a version of the storyboard');
+  stored.editions.forEach(({ id }, index) => {
+    const read = storyboardDocSchema.safeParse(editionDoc(stored, id));
+    if (!read.success) for (const { path, message } of read.error.issues) issue(['editions', index, ...path.map((part) => (typeof part === 'symbol' ? String(part) : part))], message);
+  });
+}
+
+export const storedStoryboardSchema: z.ZodType<StoredStoryboard> = z
+  .strictObject({
+    schema: z.literal(STORED_SCHEMA),
+    id: z.string().regex(STORYBOARD_ID),
+    name: nameSchema,
+    createdAt: isoTime,
+    updatedAt: isoTime,
+    goal: goalSchema,
+    scenes: z.array(sceneSchema.omit({ staging: true })),
+    editions: z.array(editionSchema).min(1).max(MAX_EDITIONS).refine(uniqueIds, 'Variant ids must be unique'),
+    versions: z.array(storedVersionSchema).refine(uniqueIds, 'Version ids must be unique'),
+    notes: z.array(storyboardNoteSchema),
+    approvals: z.array(storyboardApprovalSchema),
+  })
+  .superRefine(checkEditions);
+
+/** What a file holds, checked; `isOld`: it is from before variants. Throws when it is damaged. */
+export function readStored(value: unknown): { stored: StoredStoryboard; isOld: boolean } {
+  const isOld = typeof value === 'object' && value !== null && 'schema' in value && value.schema === STORYBOARD_SCHEMA;
+  return { stored: isOld ? storedFromDoc(storyboardDocSchema.parse(value)) : storedStoryboardSchema.parse(value), isOld };
+}
+
+/** The requests that make and change a variant. */
+export const newEditionSchema = z.strictObject({
+  name: editionNameSchema,
+  /** The variant whose settings and layouts it starts with. */
+  from: editionIdSchema,
+  shape: z.enum(['16:9', '9:16']),
+  /** `copy`: with the key frames of `from` too, only in the same shape. */
+  start: z.enum(['empty', 'copy']),
+});
+export type NewEdition = z.infer<typeof newEditionSchema>;
+
+export const editionChangeSchema = z.union([z.strictObject({ name: editionNameSchema }), z.strictObject({ isArchived: z.boolean() })]);
+export type EditionChange = z.infer<typeof editionChangeSchema>;

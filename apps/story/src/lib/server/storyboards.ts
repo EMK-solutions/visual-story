@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { validateProject, type Project } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
-import { carriedApprovals, withLaterMarks } from '@/lib/storyboard-notes';
+import { layoutOfVersion } from '@/lib/story-format';
+import { approvalsOf, carriedApprovals, newNoteId, notesOf } from '@/lib/storyboard-notes';
 import {
   MAX_APPROVALS,
   MAX_NOTES,
@@ -11,20 +12,45 @@ import {
   STORYBOARD_ID,
   VERSION_ID,
   newStoryboard,
-  storyboardDocSchema,
   type NewVersion,
   type StoryboardDoc,
   type StoryboardSave,
   type StoryboardSummary,
   type StoryboardVersion,
 } from '@/lib/storyboard-doc';
+import {
+  MAX_EDITIONS,
+  editionDoc,
+  editionSummaries,
+  isActive,
+  keyFramesVersion,
+  plainVersion,
+  readStored,
+  storedFromDoc,
+  storedStoryboardSchema,
+  withEdition,
+  withEditionEdit,
+  withEditionMarks,
+  type EditionChange,
+  type EditionSummary,
+  type NewEdition,
+  type StoredStoryboard,
+  type StoredVersion,
+  type StoryEdition,
+} from '@/lib/story-editions';
+import { EditionError } from './edition-error';
 
 /**
  * Storyboards as files: `apps/story/storyboards/<id>/storyboard.json` (the document) and, per version,
  * `<v>.answer.json`, `<v>.project.json` and `<v>.prompt.json`. Git-ignored, until Supabase (M5).
+ * The document holds all variants of the story (ADR-016); every function here works on one of them and hands it out as a
+ * `StoryboardDoc`. Without the name of a variant a storyboard must have only one: else a page that is open while another
+ * variant comes and goes would write into the wrong one.
  * Every id is checked before a path is joined; file names are made from the version id.
  */
 const DOC_FILE = 'storyboard.json';
+/** The document as it was before variants, kept once, at its first change since. */
+const OLD_DOC_FILE = 'storyboard.schema1.json';
 const SUFFIX_LENGTH = 6;
 const MAX_ID_TRIES = 3;
 const MAX_SLUG_LENGTH = 40;
@@ -99,20 +125,47 @@ async function readText(file: string): Promise<string | null> {
   }
 }
 
+/** A document as read; `isOld`: its file is from before variants. */
+interface Held {
+  stored: StoredStoryboard;
+  isOld: boolean;
+}
+
 /** The document of a storyboard, checked. Throws when it can't be read or is damaged. */
-async function readDoc(id: string): Promise<StoryboardDoc | null> {
+async function readDoc(id: string): Promise<Held | null> {
   const text = await readText(path.join(folderOf(id), DOC_FILE));
   if (text === null) return null;
-  const doc = storyboardDocSchema.parse(JSON.parse(text));
+  const held = readStored(JSON.parse(text));
   // A copied folder holds a document of another storyboard: damaged, so no write can land in the original.
-  if (doc.id !== id) throw new Error('The document does not belong to this folder');
-  return doc;
+  if (held.stored.id !== id) throw new Error('The document does not belong to this folder');
+  return held;
+}
+
+/** Keeps the file from before variants beside the document; one that is there already stays. */
+async function keepOldDoc(id: string): Promise<void> {
+  const kept = path.join(folderOf(id), OLD_DOC_FILE);
+  if ((await readText(kept)) !== null) return;
+  const text = await readText(path.join(folderOf(id), DOC_FILE));
+  if (text !== null) await writeFileAtomic(kept, text);
 }
 
 /** Writes the document into the folder `id` (checked by the caller), after proving that it reads back. */
-function writeDoc(id: string, doc: StoryboardDoc): Promise<void> {
-  const checked = storyboardDocSchema.parse(doc);
-  return writeFileAtomic(path.join(folderOf(id), DOC_FILE), jsonText(checked));
+async function writeDoc(id: string, stored: StoredStoryboard, isOld: boolean): Promise<void> {
+  const checked = storedStoryboardSchema.parse(stored);
+  if (isOld) await keepOldDoc(id);
+  await writeFileAtomic(path.join(folderOf(id), DOC_FILE), jsonText(checked));
+}
+
+/** The variant with this id; without one, the only one there is, archived ones counted. */
+function editionOf({ editions }: StoredStoryboard, editionId?: string): StoryEdition {
+  if (editionId !== undefined) {
+    const named = editions.find(({ id }) => id === editionId);
+    if (named === undefined) throw new EditionError('No such variant.', 404);
+    return named;
+  }
+  const [only, ...others] = editions;
+  if (only === undefined || others.length > 0) throw new EditionError('This storyboard has several variants, and the request does not say which one. Reload the page.', 400);
+  return only;
 }
 
 /** Newest change first. A folder with a bad name or a document that does not read is left out. */
@@ -128,8 +181,10 @@ export async function listStoryboards(): Promise<StoryboardSummary[]> {
   for (const entry of entries) {
     if (!STORYBOARD_ID.test(entry)) continue;
     try {
-      const doc = await readDoc(entry);
-      if (doc) summaries.push({ id: doc.id, name: doc.name, updatedAt: doc.updatedAt, scenes: doc.scenes.length, versions: doc.versions.length });
+      const stored = (await readDoc(entry))?.stored;
+      if (!stored) continue;
+      const { id, name, updatedAt, scenes, versions, editions } = stored;
+      summaries.push({ id, name, updatedAt, scenes: scenes.length, versions: versions.length, editions: editions.filter(isActive).map((edition) => edition.name) });
     } catch {
       // A folder whose document does not read stays out of the list.
     }
@@ -137,10 +192,46 @@ export async function listStoryboards(): Promise<StoryboardSummary[]> {
   return summaries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-/** Null for a bad id or none; throws for a document that is unreadable or damaged. */
-export async function readStoryboard(id: string): Promise<StoryboardDoc | null> {
+/** One variant as a document, which one it is, and what the storyboard has besides. */
+export interface EditionView {
+  doc: StoryboardDoc;
+  editionId: string;
+  editions: EditionSummary[];
+}
+
+const viewOf = (stored: StoredStoryboard, editionId: string): EditionView => ({ doc: editionDoc(stored, editionId), editionId, editions: editionSummaries(stored) });
+
+/** Which variant: by its id, else the one that holds a version, else the only one. */
+export interface WhichEdition {
+  editionId?: string;
+  versionId?: string;
+}
+
+/** Null for a bad id or none; throws for a document that is unreadable or damaged, and an `EditionError` when there is no such variant or version. */
+export async function readEdition(id: string, { editionId, versionId }: WhichEdition = {}): Promise<EditionView | null> {
   if (!STORYBOARD_ID.test(id)) return null;
-  return readDoc(id);
+  const stored = (await readDoc(id))?.stored;
+  if (!stored) return null;
+  if (editionId !== undefined || versionId === undefined) return viewOf(stored, editionOf(stored, editionId).id);
+  const holder = stored.versions.find((version) => version.id === versionId);
+  if (holder === undefined) throw new EditionError('No such version.', 404);
+  return viewOf(stored, holder.editionId);
+}
+
+/** `readEdition`, the document alone. */
+export const readStoryboard = async (id: string, which?: WhichEdition): Promise<StoryboardDoc | null> => (await readEdition(id, which))?.doc ?? null;
+
+/** For the page: the variant with this id, else the first that is not archived. */
+export async function openEdition(id: string, editionId?: string): Promise<EditionView | null> {
+  if (!STORYBOARD_ID.test(id)) return null;
+  const stored = (await readDoc(id))?.stored;
+  if (!stored) return null;
+  return viewOf(stored, editionId === undefined ? (stored.editions.find(isActive) ?? editionOf(stored)).id : editionOf(stored, editionId).id);
+}
+
+/** The versions of all variants, oldest first: what earlier runs of the storyboard cost. */
+export async function readAllVersions(id: string): Promise<StoryboardVersion[]> {
+  return STORYBOARD_ID.test(id) ? ((await readDoc(id))?.stored.versions.map(plainVersion) ?? []) : [];
 }
 
 function slugOf(name: string): string {
@@ -168,7 +259,7 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
       throw error;
     }
     const doc = newStoryboard(id, name, now);
-    await inQueue(id, () => writeDoc(id, doc));
+    await inQueue(id, () => writeDoc(id, storedFromDoc(doc), false));
     return doc;
   }
   throw new Error('No free storyboard id');
@@ -176,36 +267,37 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
 
 /**
  * Autosave: never touches the versions or which one is current, so a late save cannot undo a new version. The next
- * document takes the edit's five fields only, so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
+ * document takes the edit's five fields only (`withEditionEdit`), so a caller that passes more cannot overwrite `versions`, `id` or `createdAt`.
  * With `knownVersionId` the notes and approvals of later versions stay: the page that saves has not seen them.
  */
-export function updateStoryboard(id: string, edit: StoryboardSave, now: Date = new Date()): Promise<UpdateResult> {
+export function updateStoryboard(id: string, edit: StoryboardSave, now: Date = new Date(), editionId?: string): Promise<UpdateResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   return inQueue(id, async (): Promise<UpdateResult> => {
-    const doc = await readDoc(id);
-    if (!doc) return { kind: 'missing' };
-    const { name, settings, scenes, notes, approvals, knownVersionId } = edit;
-    const marks = knownVersionId === undefined ? { notes, approvals } : withLaterMarks({ notes, approvals }, doc, knownVersionId);
-    const next: StoryboardDoc = { ...doc, name, settings, scenes, ...marks, updatedAt: now.toISOString() };
-    await writeDoc(id, next);
-    return { kind: 'ok', value: next };
+    const held = await readDoc(id);
+    if (!held) return { kind: 'missing' };
+    const edition = editionOf(held.stored, editionId).id;
+    const next: StoredStoryboard = { ...withEditionEdit(held.stored, edition, edit), updatedAt: now.toISOString() };
+    await writeDoc(id, next, held.isOld);
+    return { kind: 'ok', value: editionDoc(next, edition) };
   });
 }
 
-/** *Restore*: makes an earlier version the current one. Unknown version: `unknown-version`. */
+/** *Restore*: makes an earlier version the current one of its variant. Unknown version: `unknown-version`. */
 export function restoreVersion(id: string, versionId: string, now: Date = new Date()): Promise<StoryboardWrite<StoryboardDoc>> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   return inQueue(id, async (): Promise<StoryboardWrite<StoryboardDoc>> => {
-    const doc = await readDoc(id);
-    if (!doc) return { kind: 'missing' };
-    if (!doc.versions.some((version) => version.id === versionId)) return { kind: 'unknown-version' };
-    const next: StoryboardDoc = { ...doc, currentVersionId: versionId, updatedAt: now.toISOString() };
-    await writeDoc(id, next);
-    return { kind: 'ok', value: next };
+    const held = await readDoc(id);
+    if (!held) return { kind: 'missing' };
+    const edition = held.stored.versions.find((version) => version.id === versionId)?.editionId;
+    if (edition === undefined) return { kind: 'unknown-version' };
+    const next: StoredStoryboard = { ...withEdition(held.stored, edition, { currentVersionId: versionId }), updatedAt: now.toISOString() };
+    await writeDoc(id, next, held.isOld);
+    return { kind: 'ok', value: editionDoc(next, edition) };
   });
 }
 
-const nextVersionId = (doc: StoryboardDoc): string => `v${Math.max(0, ...doc.versions.map((version) => Number(version.id.slice(1)))) + 1}`;
+/** The next free number behind a letter, over all variants, so no file of a version is ever written over. */
+const nextId = (letter: 'v' | 'e', used: readonly { id: string }[]): string => `${letter}${Math.max(0, ...used.map(({ id }) => Number(id.slice(1)))) + 1}`;
 
 /** The project as `validateProject` returns it, or the first problem; null stays null. */
 function checkedProject(project: unknown): { ok: true; project: Project | null } | { ok: false; issue: string } {
@@ -239,22 +331,28 @@ function approvalsAfter(doc: StoryboardDoc, version: NewVersion, versionId: stri
  * Keeps a version's files and makes it the current one. A project that is not a story is refused before any file is
  * written. An update keeps its `update` record and starts with the base version's approvals on the frames that stayed fixed.
  * `carry` (server only) sees the document as it is in the queue, so marks made during the run come along too.
+ * The variant is the one named, else that of the base version, else the only one.
  */
 export function addVersion(
   id: string,
   version: NewVersion,
   now: Date = new Date(),
   carry?: CarryMarks,
+  editionId?: string,
 ): Promise<AddVersionResult> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
   const checked = checkedProject(version.project);
   if (!checked.ok) return Promise.resolve({ kind: 'invalid-project', issue: checked.issue });
   return inQueue(id, async (): Promise<AddVersionResult> => {
-    const doc = await readDoc(id);
-    if (!doc) return { kind: 'missing' };
+    const held = await readDoc(id);
+    if (!held) return { kind: 'missing' };
+    const { stored } = held;
+    const edition = editionId ?? stored.versions.find((earlier) => earlier.id === version.basedOn)?.editionId ?? (version.basedOn === undefined ? editionOf(stored).id : undefined);
+    if (edition === undefined) return { kind: 'unknown-version' };
+    const doc = editionDoc(stored, editionOf(stored, edition).id);
     if (version.basedOn !== undefined && !doc.versions.some((earlier) => earlier.id === version.basedOn)) return { kind: 'unknown-version' };
     if (doc.versions.length >= MAX_VERSIONS) return { kind: 'full' };
-    const versionId = nextVersionId(doc);
+    const versionId = nextId('v', stored.versions);
     const folder = folderOf(id);
     const record: StoryboardVersion = {
       id: versionId,
@@ -271,14 +369,94 @@ export function addVersion(
       ...(version.scenes !== undefined ? { scenes: version.scenes } : {}),
       ...(version.kept !== undefined ? { kept: version.kept } : {}),
     };
-    const { notes, approvals } = marksAfter(doc, version, versionId, now, carry);
-    const next: StoryboardDoc = { ...doc, versions: [...doc.versions, record], currentVersionId: versionId, notes, approvals, updatedAt: now.toISOString() };
-    storyboardDocSchema.parse(next);
+    const withVersion: StoredStoryboard = { ...withEdition(stored, edition, { currentVersionId: versionId }), versions: [...stored.versions, { ...record, editionId: edition }], updatedAt: now.toISOString() };
+    const next = withEditionMarks(withVersion, edition, marksAfter(doc, version, versionId, now, carry));
+    storedStoryboardSchema.parse(next);
     await writeFileAtomic(path.join(folder, record.answerFile), version.answer);
     if (record.projectFile !== null) await writeFileAtomic(path.join(folder, record.projectFile), jsonText(checked.project));
     if (record.promptFile !== null) await writeFileAtomic(path.join(folder, record.promptFile), jsonText(version.prompt));
-    await writeDoc(id, next);
-    return { kind: 'ok', value: { doc: next, version: record } };
+    await writeDoc(id, next, held.isOld);
+    return { kind: 'ok', value: { doc: editionDoc(next, edition), version: record } };
+  });
+}
+
+/** Copies the files of a version for its copy; the record of the copy. */
+async function copyVersion(id: string, source: StoredVersion, versionId: string, editionId: string, now: Date): Promise<StoredVersion> {
+  const { basedOn: _basedOn, update: _update, kept: _kept, ...rest } = source;
+  const copied = async (file: string): Promise<string> => {
+    const name = file.replace(source.id, versionId);
+    await copyFile(path.join(folderOf(id), file), path.join(folderOf(id), name));
+    return name;
+  };
+  return {
+    ...rest,
+    id: versionId,
+    editionId,
+    createdAt: now.toISOString(),
+    mode: 'copy',
+    copiedFrom: source.id,
+    answerFile: await copied(source.answerFile),
+    projectFile: source.projectFile === null ? null : await copied(source.projectFile),
+    promptFile: source.promptFile === null ? null : await copied(source.promptFile),
+    costUsd: 0,
+    seconds: 0,
+  };
+}
+
+/** The key frames a new variant starts with; throws when there are none in this shape. */
+function copySource(stored: StoredStoryboard, from: StoryEdition, shape: NewEdition['shape']): StoredVersion {
+  const source = keyFramesVersion(stored.versions.filter(({ editionId }) => editionId === from.id), from.currentVersionId);
+  if (source === null) throw new EditionError(`"${from.name}" has no key frames to start with.`, 400);
+  if (layoutOfVersion(source).shape !== shape) throw new EditionError('Key frames cannot change their shape: start without them.', 400);
+  return source;
+}
+
+/** The storyboard with a new variant: the settings and layouts of another in a shape, and with `copy` its key frames with their notes and approvals. */
+export function createEdition(id: string, { name, from, shape, start }: NewEdition, now: Date = new Date()): Promise<EditionView | null> {
+  if (!STORYBOARD_ID.test(id)) return Promise.resolve(null);
+  return inQueue(id, async () => {
+    const held = await readDoc(id);
+    if (!held) return null;
+    const { stored } = held;
+    if (stored.editions.length >= MAX_EDITIONS) throw new EditionError(`A storyboard holds at most ${MAX_EDITIONS} variants, archived ones included.`, 409);
+    const base = editionOf(stored, from);
+    const editionId = nextId('e', stored.editions);
+    const format = { ...base.settings.format, shape };
+    const at = now.toISOString();
+    const edition: StoryEdition = { id: editionId, name, createdAt: at, settings: { ...base.settings, format }, stagings: base.stagings, currentVersionId: null };
+    const empty: StoredStoryboard = { ...stored, editions: [...stored.editions, edition], updatedAt: at };
+    let next = empty;
+    if (start === 'copy') {
+      const source = copySource(stored, base, shape);
+      const versionId = nextId('v', stored.versions);
+      const version = await copyVersion(id, source, versionId, editionId, now);
+      const withVersion = { ...withEdition(empty, editionId, { currentVersionId: versionId }), versions: [...stored.versions, version] };
+      next = withEditionMarks(withVersion, editionId, {
+        notes: notesOf(stored.notes, source.id).map((note) => ({ ...note, id: newNoteId(), versionId })),
+        approvals: approvalsOf(stored.approvals, source.id).map((approval) => ({ ...approval, versionId })),
+      });
+    }
+    await writeDoc(id, next, held.isOld);
+    return viewOf(next, editionId);
+  });
+}
+
+/** Renames a variant, archives it or brings it back. The last one that is not archived stays. */
+export function changeEdition(id: string, editionId: string, change: EditionChange, now: Date = new Date()): Promise<EditionView | null> {
+  if (!STORYBOARD_ID.test(id)) return Promise.resolve(null);
+  return inQueue(id, async () => {
+    const held = await readDoc(id);
+    if (!held) return null;
+    const { stored } = held;
+    const edition = editionOf(stored, editionId);
+    const at = now.toISOString();
+    if ('isArchived' in change && change.isArchived && !stored.editions.some((other) => other.id !== editionId && isActive(other))) {
+      throw new EditionError('This is the only variant that is not archived, so it stays.', 409);
+    }
+    const patch = 'name' in change ? { name: change.name } : { archivedAt: change.isArchived ? (edition.archivedAt ?? at) : undefined };
+    const next = { ...withEdition(stored, editionId, patch), updatedAt: at };
+    await writeDoc(id, next, held.isOld);
+    return viewOf(next, editionId);
   });
 }
 
@@ -295,9 +473,9 @@ export async function readVersion(
   versionId: string,
 ): Promise<{ version: StoryboardVersion; answer: string | null; project: Project | null; prompt: PromptRecord | null } | null> {
   if (!STORYBOARD_ID.test(id) || !VERSION_ID.test(versionId)) return null;
-  const doc = await readDoc(id);
-  const version = doc?.versions.find((candidate) => candidate.id === versionId);
-  if (!version) return null;
+  const found = (await readDoc(id))?.stored.versions.find((candidate) => candidate.id === versionId);
+  if (!found) return null;
+  const version = plainVersion(found);
   const folder = folderOf(id);
   const answer = await readText(path.join(folder, version.answerFile));
   const projectText = version.projectFile === null ? null : await readText(path.join(folder, version.projectFile));

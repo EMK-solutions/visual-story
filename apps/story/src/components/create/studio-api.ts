@@ -35,7 +35,7 @@ const NOT_READ_BACK = 'The saved storyboard could not be read back.';
 const NOT_READ = 'The storyboard could not be read.';
 const ESTIMATE_NOT_READ = 'The estimate could not be read.';
 
-const summarySchema = z.object({ id: z.string(), name: z.string(), updatedAt: z.string(), scenes: z.number(), versions: z.number() });
+const summarySchema = z.object({ id: z.string(), name: z.string(), updatedAt: z.string(), scenes: z.number(), versions: z.number(), editions: z.array(z.string()) });
 const listSchema = z.object({ storyboards: z.array(summarySchema) });
 const docAnswerSchema = z.object({ doc: z.unknown() });
 const lookAnswerSchema = z.object({ doc: storyboardDocSchema, version: storyboardVersionSchema });

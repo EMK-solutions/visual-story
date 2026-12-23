@@ -61,12 +61,12 @@ describe('Paste or open a script', () => {
     expect(box().value).toBe('');
   });
 
-  it('asks before replacing, keeps ids by position, and cancel changes nothing', async () => {
+  it('asks before replacing, keeps the ids of as many scenes by position, and cancel changes nothing', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     const user = await show([old('scene-a'), old('scene-b')]);
     await paste(user, BOARD);
     await read(user);
-    expect(confirm).toHaveBeenCalledWith('This replaces the 2 scenes. Scene ids are kept by position.');
+    expect(confirm).toHaveBeenCalledWith('This replaces the 2 scenes. A scene stays the same scene, with its layouts, when its words or its title are the same as before. If the number of scenes is the same too, the other scenes go by their place.');
     expect(latest.map((item) => item.title)).toEqual(['Old', 'Old']);
     await read(user);
     expect(latest.map((item) => item.id)).toEqual(['scene-a', 'scene-b']);
@@ -107,6 +107,13 @@ describe('Paste or open a script', () => {
       expect(layoutsOf(script(['Two', 'Second words.'], ['Changed', 'Quite other words.'], ['Three', 'Third words.']))).toEqual([SPEAKER, 'none', 'none']);
     });
 
+    it('take the ids along, which the layouts of other variants hang on', () => {
+      const answer = importScenes(script(['Welcome', 'Good morning.'], ['Two', 'Second words.'], ['One', 'First words.'], ['Three', 'Third words.']), CURRENT, { isConfirmed: true });
+      const ids = answer.kind === 'ok' ? answer.scenes.map(({ id }) => id) : [];
+      expect(ids.slice(1)).toEqual(['scene-b', 'scene-a', 'scene-c']);
+      expect(CURRENT.map(({ id }) => id)).not.toContain(ids[0]);
+    });
+
     it('are given once to scenes with the same words, first to the one with the same title', () => {
       const twice = CURRENT.map((scene) => ({ ...scene, speech: 'The same words.' }));
       expect(layoutsOf(script(['New', 'The same words.'], ['Two', 'The same words.']), twice)).toEqual([LEFT, SPEAKER]);
@@ -118,18 +125,19 @@ describe('Paste or open a script', () => {
       await paste(user, BOARD);
       await read(user);
       expect(confirm).toHaveBeenLastCalledWith(
-        'This replaces the 3 scenes. Scene ids are kept by position. A scene keeps its layout when its words or its title are the same as before. If the number of scenes is the same too, the other scenes keep the layout of their place.',
+        'This replaces the 3 scenes. A scene stays the same scene, with its layouts, when its words or its title are the same as before. If the number of scenes is the same too, the other scenes go by their place.',
       );
       expect(latest).toEqual(CURRENT);
       confirmReplace(CURRENT, { isNewStory: true });
-      expect(confirm).toHaveBeenLastCalledWith('This replaces the 3 scenes. Scene ids are kept by position. The layouts of the scenes are removed.');
+      expect(confirm).toHaveBeenLastCalledWith('This replaces the 3 scenes. The new scenes have no layouts of their own.');
     });
   });
 
-  it('gives the scenes of another story no layout', () => {
+  it('gives the scenes of another story new ids and no layout', () => {
     const current = [{ ...old('scene-a'), staging: { kind: 'speaker' } as const }];
     const answer = importScenes('# One\nWords.', current, { isConfirmed: true, isNewStory: true });
-    expect(answer).toMatchObject({ kind: 'ok', scenes: [{ id: 'scene-a', title: 'One' }] });
+    expect(answer).toMatchObject({ kind: 'ok', scenes: [{ title: 'One' }] });
+    expect(answer.kind === 'ok' && answer.scenes[0]?.id).not.toBe('scene-a');
     expect(answer.kind === 'ok' && 'staging' in (answer.scenes[0] ?? {})).toBe(false);
   });
 

@@ -26,11 +26,12 @@ export const STEP_SCROLL = 'relative review-wide:min-h-0 review-wide:flex-1 revi
 /** The narrow column of the list and of the loading and error messages. */
 export const NARROW_PAGE = 'mx-auto max-w-5xl p-6';
 
-export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update', scenes: 'New scenes', look: 'New look' };
+export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update', scenes: 'New scenes', look: 'New look', copy: 'Copy' };
 const BASED_WORDS: Partial<Record<VersionMode, string>> = { update: 'Update of', scenes: 'New scenes on', look: 'New look of' };
 
-/** `Storyboard`, `Animated draft`, `Update of v1`, `New scenes on v1`, `New look of v1`. */
-export function versionModeText({ mode, basedOn }: Pick<StoryboardVersion, 'mode' | 'basedOn'>): string {
+/** `Storyboard`, `Animated draft`, `Update of v1`, `New scenes on v1`, `New look of v1`, `Copy of v1` (of another variant). */
+export function versionModeText({ mode, basedOn, copiedFrom }: Pick<StoryboardVersion, 'mode' | 'basedOn' | 'copiedFrom'>): string {
+  if (copiedFrom !== undefined) return `Copy of ${copiedFrom}`;
   const words = BASED_WORDS[mode];
   return words !== undefined && basedOn !== undefined ? `${words} ${basedOn}` : VERSION_MODE_LABELS[mode];
 }
