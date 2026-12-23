@@ -314,7 +314,9 @@ function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills:
   const elementId = ids.is ?? '';
   const differences: FrameDifference[] = [];
   const isChild = elementOf(before.project, ids.was ?? '')?.parentId !== undefined;
-  if (!sameState(was, is, isChild)) differences.push({ kind: 'state', elementId });
+  // The boxes under a speaker who fills both follow the view of the neighbour: they move with it, and nobody sees them.
+  const isCovered = isSpeakerOnly(stills.was) && isSpeakerOnly(stills.is);
+  if (!isCovered && !sameState(was, is, isChild)) differences.push({ kind: 'state', elementId });
   if (lookText(before.project, was.look, options) !== lookText(after.project, is.look, options)) {
     differences.push({ kind: 'look', elementId, before: was.look?.variant ?? null, after: is.look?.variant ?? null });
   }

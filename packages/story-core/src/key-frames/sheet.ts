@@ -2,7 +2,8 @@ import { segmentIdsOf } from '../speech';
 import type { Project } from '../types';
 import { buildingBlocks, type BuildingBlock } from './blocks';
 import type { KeyFramesRead } from './read';
-import { SEEN_OPACITY, type KeyFrameHint, type KeyVisual } from './types';
+import { isSeenIn } from './seen';
+import type { KeyFrameHint, KeyVisual } from './types';
 
 export { SEEN_OPACITY } from './types';
 
@@ -60,10 +61,7 @@ export function keyFramesSheet(project: Project, read: Pick<KeyFramesRead, 'hint
     ...visual,
     frames: rows
       .map((row) => row.snapshotId)
-      .filter((id) => {
-        const state = project.story.snapshots.find((one) => one.id === id)?.states[visual.elementId];
-        return state !== undefined && state.opacity > SEEN_OPACITY;
-      }),
+      .filter((id) => isSeenIn(project.story.snapshots.find((one) => one.id === id), visual.elementId)),
   }));
   const blocks = buildingBlocks(read.v3 === null ? null : { ...read.v3, keyVisuals: read.keyVisuals }, project);
   return { keyVisuals, rows, blocks };

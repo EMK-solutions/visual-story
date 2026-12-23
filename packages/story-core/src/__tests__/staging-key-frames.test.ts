@@ -75,7 +75,23 @@ describe('camera words across a change of layout', () => {
     expect(into('zoom-in', 1093)).toEqual([]);
     expect(into('zoom-out', 1152)).toEqual(['Key frame "p2": "zoom-out" needs a wider camera than "p1": its animation is 1152 wide here, so a "camera" width above 1210.']);
     expect(into('zoom-out', 1211)).toEqual([]);
-    expect(into('pan', 576)).toEqual(['Key frame "p2": "pan" moves the camera sideways at the same size: its animation is 1152 wide here, so give "p2" a "camera" width of about 1152, in another place than in "p1".']);
+    expect(into('pan', 576)).toEqual(['Key frame "p2": "pan" moves the camera sideways at the same size: its animation is 1152 wide here, so give "p2" a "camera" width of about 1152, reaching at least 192 beyond what "p1" shows on the left or the right.']);
+  });
+
+  it('name a place for a pan that passes once it is taken, to a smaller and to a larger viewport', () => {
+    const pan = (from: Picture, to: Picture, frame?: Frame): string[] => faultsOf(storyboard([from, to], ['pan']), frame);
+    expect(pan({}, { staging: BESIDE, camera: camera(1152, IN_BESIDE, 1920 + 192 - 1152) })).toEqual([]);
+    expect(pan({}, { staging: BESIDE, camera: camera(1152, IN_BESIDE, -192) })).toEqual([]);
+    expect(pan({}, { staging: BESIDE, camera: camera(1152, IN_BESIDE, -190) })).toHaveLength(1);
+    // A larger window that reaches beyond a smaller one still shows all of it: it has to leave a part out.
+    expect(pan({ staging: BESIDE }, {})).toEqual(['Key frame "p2": "pan" moves the camera sideways at the same size: its animation is 1920 wide here, so give "p2" a "camera" width of about 1920, leaving out at least 116 of what "p1" shows on the left or the right.']);
+    expect(pan({ staging: BESIDE }, { camera: camera(1920, IN_OUTPUT, 116) })).toEqual([]);
+    expect(pan({ staging: BESIDE }, { camera: camera(1920, IN_OUTPUT, 1152 - 116 - 1920) })).toEqual([]);
+    // Viewports of one width, one above the other.
+    const stacked = { staging: { kind: 'stacked', speaker: 'top' } };
+    expect(pan(stacked, {}, VERTICAL_FRAME)).toEqual([expect.stringContaining('width of about 1080, reaching at least 108 beyond what "p1" shows on the left or the right.')]);
+    expect(pan(stacked, { camera: camera(1080, 1920 / 1080, 108) }, VERTICAL_FRAME)).toEqual([]);
+    expect(pan({}, { ...stacked, camera: camera(1080, 960 / 1080, -108) }, VERTICAL_FRAME)).toEqual([]);
   });
 
   it('keep their words between viewports of one size', () => {
@@ -98,12 +114,49 @@ describe('a key frame that the speaker fills shows nothing', () => {
     expect(faultsOf(storyboard([{}, { staging: SPEAKER }, {}]))).toEqual([]);
   });
 
+  it('is no frame of a key visual or a building block in the sheet', () => {
+    const { sheet } = sideOf(storyboard([{}, { staging: SPEAKER }, {}]));
+    expect(sheet.keyVisuals[0]?.frames).toEqual(['p1', 'p3']);
+    expect(sheet.blocks.map(({ frames }) => frames)).toEqual([['p1', 'p3']]);
+  });
+
   it('keeps nothing', () => {
     const answer = storyboard([{}, { staging: SPEAKER }, {}], ['move'], ['shop']);
     expect(faultsOf(answer)).toEqual(['Key frame "p2": its hint keeps "shop", which is not seen in "p2".', 'Key frame "p3": its hint keeps "shop", which is not seen in "p2".']);
     const side = sideOf(answer);
     expect(keepsHold(stillOf(side, 'p1'), stillOf(side, 'p2'), 'shop')).toBe(false);
     expect(keepsHold(stillOf(side, 'p1'), stillOf(side, 'p3'), 'shop')).toBe(true);
+  });
+});
+
+describe('a fixed frame that the speaker fills, when its neighbour changes', () => {
+  const AREAS: Json = { areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['shop'] } } };
+  const beside: Json = { id: 'p1', staging: BESIDE, ...AREAS };
+  const covered: Json = { id: 'p2', staging: SPEAKER, ...AREAS };
+  const content: Json = { id: 'p3', ...AREAS };
+
+  /** A story of the pictures; each says the segment of its own number. */
+  function story(pictures: Json[]): KeyFramesSide {
+    const answer = {
+      keyVisuals: [{ id: 'shop', name: 'Shop', role: 'The shop.', elementId: 'shop' }],
+      elements: [{ id: 'title', content: { kind: 'text', text: 'The plan', style: 'title', align: 'left' } }, icon('shop')],
+      snapshots: pictures.map((picture, index) => ({ title: String(picture.id), ...picture, ...(index > 0 ? { hint: { moves: ['fade'], text: 'The move.', keeps: [] } } : {}) })),
+      scenes: [{ id: 'main', title: 'Main', beats: pictures.map(({ id }) => ({ id: `b-${String(id)}`, snapshotId: id, speechSegmentId: String(id).replace('p', 's') })) }],
+    };
+    const { project, sheet, faults } = assembleKeyFrames(answer, ['s1', 's2', 's3'].map((id) => ({ id, text: 'Words.' })), 'staged');
+    if (project === null || sheet === null) throw new Error(faults.join('\n'));
+    return { project, sheet };
+  }
+
+  it.each<[string, Json[]]>([
+    ['gets the whole picture', [{ ...beside, staging: { kind: 'content' } }, covered, content]],
+    ['gets a camera', [{ ...beside, camera: camera(576, IN_BESIDE, 100) }, covered, content]],
+    ['is left out', [covered, content]],
+  ])('is the same when the frame before it %s', (_name, pictures) => {
+    const [before, after] = [story([beside, covered, content]), story(pictures)];
+    // Its boxes did follow the neighbour.
+    expect(stillOf(after, 'p2').states).not.toEqual(stillOf(before, 'p2').states);
+    expect(fixedFrameFaults(before, after, { frames: ['p2'], approved: ['p2'], keyVisuals: ['shop'] })).toEqual([]);
   });
 });
 

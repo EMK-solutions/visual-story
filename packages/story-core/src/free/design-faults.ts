@@ -7,6 +7,7 @@ import { estimateMeasurer, measuringFor, type Measuring, type TextMeasurer } fro
 import { cutTolerance, oneLineNeed } from '../text-lines';
 import { readableHeight, textKindOf } from '../text-styles';
 import { isSpeakerOnly } from '../staging/types';
+import { outputBox } from '../staging/boxes';
 import { isSameSize, viewOf } from '../staging/viewport';
 import type { Element, ElementState, Project, Snapshot, ViewBox } from '../types';
 import { NO_ROOM, readRoom, type PanelRoom, type StoredRoom } from './panel-room';
@@ -226,7 +227,8 @@ function sizeLines(name: string, small: SmallItems): string[] {
   ];
 }
 
-function spaceFaults(name: string, seen: Seen[], width: number, height: number): string[] {
+/** `place`: what the picture fills, in words: the frame, or the place the animation has in it. */
+function spaceFaults(name: string, seen: Seen[], { width, height }: ViewBox, place: string): string[] {
   const content = seen.filter((item) => !isBackdrop(item, width * height));
   if (content.length === 0) return [];
   const left = Math.max(0, Math.min(...content.map(({ box }) => box.x)));
@@ -235,11 +237,11 @@ function spaceFaults(name: string, seen: Seen[], width: number, height: number):
   const bottom = Math.min(height, Math.max(...content.map(({ box }) => box.y + box.height)));
   const faults: string[] = [];
   const coverage = (Math.max(0, right - left) * Math.max(0, bottom - top)) / (width * height);
-  if (coverage < DESIGN_LIMITS.coverage) faults.push(`${name}: what is seen covers only ${Math.round(coverage * 100)}% of the frame. Unless the emptiness is the point, make the leading thing larger or bring the camera closer.`);
+  if (coverage < DESIGN_LIMITS.coverage) faults.push(`${name}: what is seen covers only ${Math.round(coverage * 100)}% of ${place}. Unless the emptiness is the point, make the leading thing larger or bring the camera closer.`);
   const below = (height - bottom) / height;
   const above = top / height;
-  if (below > DESIGN_LIMITS.emptyBand && below > above * 2) faults.push(`${name}: the bottom ${Math.round(below * 100)}% of the frame is empty. Move things down or make them larger.`);
-  if (above > DESIGN_LIMITS.emptyBand && above > below * 2) faults.push(`${name}: the top ${Math.round(above * 100)}% of the frame is empty.`);
+  if (below > DESIGN_LIMITS.emptyBand && below > above * 2) faults.push(`${name}: the bottom ${Math.round(below * 100)}% of ${place} is empty. Move things down or make them larger.`);
+  if (above > DESIGN_LIMITS.emptyBand && above > below * 2) faults.push(`${name}: the top ${Math.round(above * 100)}% of ${place} is empty.`);
   return faults;
 }
 
@@ -282,7 +284,8 @@ export function designFaults(project: Project, compact: CompactPanels = new Map(
     const neighbour = viewportBefore !== null && isSameSize(viewportBefore, viewport) ? before : [];
     const compactNow = compact.get(snapshot.id) ?? NONE;
     const shapeExempt = new Set([...compactBefore, ...compactNow, ...panels]);
-    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: room.get(snapshot.id) ?? NO_ROOM }), ...spaceFaults(name, seen, viewport.width, viewport.height), ...shapeFaults(name, neighbour, seen, shapeExempt)];
+    const place = isSameSize(viewport, outputBox(project.frame)) ? 'the frame' : 'the place the animation has';
+    const faults = [...sizeFaults(name, seen, measuring, smallTextIds(snapshot), { compact: compactNow, panels, room: room.get(snapshot.id) ?? NO_ROOM }), ...spaceFaults(name, seen, viewport, place), ...shapeFaults(name, neighbour, seen, shapeExempt)];
     before = seen;
     viewportBefore = viewport;
     compactBefore = compactNow;

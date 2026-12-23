@@ -59,6 +59,15 @@ describe('the design checks measure a picture in its viewport', () => {
     expect(designFaults(story([text('title'), icon('a')], [{ states: flat }], VERTICAL_FRAME)).join()).toContain('the bottom 54% of the frame is empty');
   });
 
+  it('names what a picture fills: the frame, or the place the animation has in it', () => {
+    const faults = (picture: Picture): string => designFaults(story([icon('a')], [picture])).join('\n');
+    const small = { a: box(80, 80, 200, 200) };
+    expect(faults({ staging: BESIDE, states: small })).toContain('covers only 3% of the place the animation has.');
+    expect(faults({ staging: BESIDE, states: small })).toContain('the bottom 74% of the place the animation has is empty.');
+    expect(faults({ staging: BESIDE, states: { a: box(80, 700, 300, 300) } })).toContain('the top 65% of the place the animation has is empty.');
+    expect(faults({ states: small })).toContain('the bottom 74% of the frame is empty.');
+  });
+
   it('reads a text at the scale of the viewport', () => {
     const states = { title: box(80, 80, 900, 80), a: box(191, 230, 770, 770) };
     const seenThrough = (camera?: Camera): string => designFaults(story([text('title'), icon('a')], [{ staging: BESIDE, states, ...(camera ? { camera } : {}) }])).join();

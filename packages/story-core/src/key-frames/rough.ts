@@ -1,5 +1,6 @@
 import { AREA_MOVE_WINDOWS } from '../areas/move-timing';
 import { stagger } from '../free/moves';
+import { moveView, projectViews } from '../staging/viewport';
 import type { ElementState, Project, Snapshot, TimingWindow, Transition } from '../types';
 import type { KeyFramesRead } from './read';
 import { FALLBACK_MOVES, type HintMove } from './types';
@@ -7,7 +8,8 @@ import { FALLBACK_MOVES, type HintMove } from './types';
 /**
  * Rough play of a storyboard (ADR-010, Decision 3): code times the move into every key frame by the
  * words of its hint. What stays moves to its next place, what is new fades in, what leaves fades out;
- * the camera eases between the two frames' cameras over the whole move. Pure and deterministic.
+ * the camera eases between the two frames' cameras over the whole move. When the place the animation has changes its size
+ * (ADR-015), what stays gets no window and moves in step with that place's edge. Pure and deterministic.
  */
 
 type Window = { start: number; end: number };
@@ -67,8 +69,9 @@ function rowOf(moves: readonly HintMove[]): RoughRow {
   return ROUGH_WINDOWS.otherwise;
 }
 
-/** The moving window of a row by the words present (`build` with `move` or `morph`: its `movingAlongside`). */
-function movingWindow(row: RoughRow, moves: readonly HintMove[]): Window {
+/** The moving window of a row by the words present (`build` with `move` or `morph`: its `movingAlongside`); none in a move in step. */
+function movingWindow(row: RoughRow, { moves, isInStep }: MoveWords): Window | undefined {
+  if (isInStep) return undefined;
   const alongside = moves.includes('move') || moves.includes('morph');
   return alongside && row.movingAlongside ? row.movingAlongside : row.moving;
 }
@@ -95,9 +98,18 @@ interface RoughParts {
   entering: Set<string>;
 }
 
-/** The windows of a line's two ends that have one. */
-function endWindows(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>): Window[] {
-  return [windows[line.fromId], windows[line.toId]].filter((each): each is Window => each !== undefined);
+/** What the windows of a move depend on beside its elements: its words, and whether its viewport changes size (`areaMoveTiming`). */
+interface MoveWords {
+  moves: readonly HintMove[];
+  isInStep: boolean;
+}
+
+/** An end without a window in a move in step: it moves from the first moment to the last. */
+const WHOLE_MOVE: Window = { start: 0, end: 1 };
+
+/** The windows of a line's two ends that have one; in a move in step an end without one takes the whole move. */
+function endWindows(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, isInStep: boolean): Window[] {
+  return [line.fromId, line.toId].flatMap((id) => windows[id] ?? (isInStep ? WHOLE_MOVE : []));
 }
 
 /**
@@ -105,8 +117,8 @@ function endWindows(line: { fromId: string; toId: string }, windows: Readonly<Re
  * so it draws once both ends are there; it starts at most `1 - LEAST_LINE_SHARE`, and never before either end starts.
  * Without windows on its ends: `fallback`.
  */
-function lineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, fallback: Window): Window {
-  const ends = endWindows(line, windows);
+function lineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, fallback: Window, isInStep: boolean): Window {
+  const ends = endWindows(line, windows, isInStep);
   if (ends.length === 0) return { ...fallback };
   const latestEnd = Math.max(...ends.map((each) => each.end));
   const latestStart = Math.max(...ends.map((each) => each.start));
@@ -114,45 +126,50 @@ function lineWindow(line: { fromId: string; toId: string }, windows: Readonly<Re
 }
 
 /** Under `build`: a line with an engine window keeps its end and starts no earlier than either end's final window starts. */
-function builtLineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, engine: Window): Window {
-  const ends = endWindows(line, windows);
+function builtLineWindow(line: { fromId: string; toId: string }, windows: Readonly<Record<string, Window>>, engine: Window, isInStep: boolean): Window {
+  const ends = endWindows(line, windows, isInStep);
   const start = Math.max(engine.start, ...ends.map((each) => each.start));
   return { start, end: start < engine.end ? engine.end : 1 };
 }
 
 /** The windows of the top-level elements, by their role and the words present. Lines that enter never join the `build` stagger: they follow their ends. */
-function topWindows(moves: readonly HintMove[], roles: ReadonlyMap<string, Role>, after: States, lines: Lines): Record<string, Window> {
+function topWindows(words: MoveWords, roles: ReadonlyMap<string, Role>, after: States, lines: Lines): Record<string, Window> {
+  const { moves, isInStep } = words;
   const row = rowOf(moves);
   const windows: Record<string, Window> = {};
   const entering: string[] = [];
   const enteringLines: string[] = [];
   for (const [id, role] of roles) {
-    if (role === 'entering') (lines.has(id) ? enteringLines : entering).push(id);
-    else windows[id] = { ...(role === 'leaving' ? row.leaving : movingWindow(row, moves)) };
+    if (role === 'entering') {
+      (lines.has(id) ? enteringLines : entering).push(id);
+      continue;
+    }
+    const window = role === 'leaving' ? row.leaving : movingWindow(row, words);
+    if (window !== undefined) windows[id] = { ...window };
   }
   const placed = moves.includes('build')
     ? { ...windows, ...stagger(readingOrder(entering, after), row.entering.start, STAGGER_END) }
     : { ...windows, ...Object.fromEntries(entering.map((id) => [id, { ...row.entering }])) };
   for (const id of enteringLines) {
     const line = lines.get(id);
-    if (line) placed[id] = lineWindow(line, placed, row.entering);
+    if (line) placed[id] = lineWindow(line, placed, row.entering, isInStep);
   }
   return placed;
 }
 
-function roughParts(moves: readonly HintMove[], before: States, after: States, parentOf: (id: string) => string | undefined, lines: Lines): RoughParts {
+function roughParts(words: MoveWords, before: States, after: States, parentOf: (id: string) => string | undefined, lines: Lines): RoughParts {
   const ids = [...new Set([...Object.keys(before), ...Object.keys(after)])];
   const roles = new Map<string, Role>();
   for (const id of ids) {
     const role = parentOf(id) === undefined ? roleOf(before[id], after[id]) : null;
     if (role !== null) roles.set(id, role);
   }
-  const top = topWindows(moves, roles, after, lines);
+  const top = topWindows(words, roles, after, lines);
   const windows: Record<string, Window> = {};
   const entering = new Set<string>();
   for (const id of ids) {
     const ancestor = topOf(id, parentOf);
-    const window = top[ancestor] ?? (ancestor === id ? undefined : childWindow(moves, before[id], after[id]));
+    const window = top[ancestor] ?? (ancestor === id ? undefined : childWindow(words, before[id], after[id]));
     if (window !== undefined) windows[id] = { start: window.start, end: window.end };
     if (roles.get(ancestor) === 'entering' && !lines.has(ancestor)) entering.add(id);
   }
@@ -160,11 +177,11 @@ function roughParts(moves: readonly HintMove[], before: States, after: States, p
 }
 
 /** A child whose top ancestor has no window keeps its own: the window of its own role, unstaggered. */
-function childWindow(moves: readonly HintMove[], before: ElementState | undefined, after: ElementState | undefined): Window | undefined {
+function childWindow(words: MoveWords, before: ElementState | undefined, after: ElementState | undefined): Window | undefined {
   const role = roleOf(before, after);
   if (role === null) return undefined;
-  const row = rowOf(moves);
-  return role === 'moving' ? movingWindow(row, moves) : row[role];
+  const row = rowOf(words.moves);
+  return role === 'moving' ? movingWindow(row, words) : row[role];
 }
 
 /**
@@ -173,7 +190,7 @@ function childWindow(moves: readonly HintMove[], before: ElementState | undefine
  * A line (`lines`: connectors and diagram lines) that enters never joins the `build` stagger; it draws once both its ends are there.
  */
 export function roughTiming(moves: readonly HintMove[], before: States, after: States, parentOf: (id: string) => string | undefined, lines: Lines = NO_LINES): Record<string, Window> {
-  return roughParts(moves, before, after, parentOf, lines).windows;
+  return roughParts({ moves, isInStep: false }, before, after, parentOf, lines).windows;
 }
 
 const isCodeMade = (transition: Transition): boolean => transition.id.startsWith('kf-');
@@ -184,21 +201,21 @@ const isCodeMade = (transition: Transition): boolean => transition.id.startsWith
  * window it draws once both ends are done (`lineWindow`); under `build`, one with an engine window keeps its end and
  * starts no earlier than either end starts (`builtLineWindow`), so it never shows while an end is unseen.
  */
-function timedMove(transition: Transition, snapshots: ReadonlyMap<string, Snapshot>, moves: readonly HintMove[], parentOf: (id: string) => string | undefined, lines: Lines): Transition {
+function timedMove(transition: Transition, snapshots: ReadonlyMap<string, Snapshot>, words: MoveWords, parentOf: (id: string) => string | undefined, lines: Lines): Transition {
   const before = snapshots.get(transition.fromSnapshotId);
   const after = snapshots.get(transition.toSnapshotId);
   if (!before || !after) return transition;
-  const { windows, entering } = roughParts(moves, before.states, after.states, parentOf, lines);
+  const { windows, entering } = roughParts(words, before.states, after.states, parentOf, lines);
   const engine: Record<string, TimingWindow> = transition.timing ?? {};
-  const isBuild = moves.includes('build');
+  const isBuild = words.moves.includes('build');
   const timing: Record<string, TimingWindow> = { ...windows, ...engine };
   if (isBuild) for (const id of entering) if (windows[id]) timing[id] = windows[id];
   for (const [id, line] of lines) {
     const own = windows[id];
     if (own === undefined || isSeen(before.states[id]) || !isSeen(after.states[id])) continue;
     const engineWindow = engine[id];
-    if (engineWindow === undefined) timing[id] = lineWindow(line, timing, own);
-    else if (isBuild) timing[id] = builtLineWindow(line, timing, engineWindow);
+    if (engineWindow === undefined) timing[id] = lineWindow(line, timing, own, words.isInStep);
+    else if (isBuild) timing[id] = builtLineWindow(line, timing, engineWindow, words.isInStep);
   }
   if (Object.keys(timing).length === 0) return transition;
   return { ...transition, timing };
@@ -207,13 +224,18 @@ function timedMove(transition: Transition, snapshots: ReadonlyMap<string, Snapsh
 /** The project with every code-made transition (`kf-<to>`) timed by its frame's hint words (`FALLBACK_MOVES` without a hint that reads). Never mutates. */
 export function withRoughTiming(project: Project, read: Pick<KeyFramesRead, 'hints'>): Project {
   const snapshots = new Map(project.story.snapshots.map((snapshot) => [snapshot.id, snapshot]));
+  const views = projectViews(project);
+  const isInStep = ({ fromSnapshotId, toSnapshotId, ease = 'settle' }: Transition): boolean => {
+    const [from, to] = [snapshots.get(fromSnapshotId), snapshots.get(toSnapshotId)];
+    return from !== undefined && to !== undefined && moveView(views, from, to, 0, ease).isResized;
+  };
   const parents = new Map(project.story.elements.map((element) => [element.id, element.parentId]));
   const parentOf = (id: string): string | undefined => parents.get(id);
   const lines: Lines = new Map(project.story.elements.flatMap((element) => (element.content.kind === 'connector' ? [[element.id, { fromId: element.content.fromId, toId: element.content.toId }] as const] : [])));
   const transitions = project.story.transitions.map((transition) => {
     if (!isCodeMade(transition)) return transition;
     const moves = read.hints[transition.toSnapshotId]?.moves ?? FALLBACK_MOVES;
-    return timedMove(transition, snapshots, moves, parentOf, lines);
+    return timedMove(transition, snapshots, { moves, isInStep: isInStep(transition) }, parentOf, lines);
   });
   return { ...project, story: { ...project.story, transitions } };
 }

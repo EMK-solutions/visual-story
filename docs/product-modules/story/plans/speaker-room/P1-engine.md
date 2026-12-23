@@ -201,7 +201,7 @@ The other direction is the same picture backwards: `a → b` at `s` equals `b �
 
 A `speaker` picture may omit `states` and is laid out in its neighbour's view. As today, a picture without areas ends the chain of kept areas, so the picture after it writes its header again.
 
-**Pace.** `MIN_LAYOUT_CHANGE_SECONDS = 0.8` (to tune in P2). `withLayoutPace(transitions, snapshots)` runs last in `expandFreeScene`. For each move between two different stagings, and for each `via` leg on its own: a `durationSeconds` above 0 and below 0.8 becomes 0.8, and if that raised the transition itself and its `ease` is `linear`, the ease becomes `settle`. **0 stays 0**: a cut the author wrote. The same function covers `kf-` transitions, because `assembleKeyFrames` goes through `expandFreeScene`; so the hint `cut` (0.3 s) becomes a short move when the layout changes, and `rough.ts` stays as it is.
+**Pace.** `MIN_LAYOUT_CHANGE_SECONDS = 0.8` (to tune in P2). `withLayoutPace(transitions, snapshots)` runs last in `expandFreeScene`. For each move between two different stagings, and for each `via` leg on its own: a `durationSeconds` above 0 and below 0.8 becomes 0.8, and if that raised the transition itself and its `ease` is `linear`, the ease becomes `settle`. **0 stays 0**: a cut the author wrote. The same function covers `kf-` transitions, because `assembleKeyFrames` goes through `expandFreeScene`; so the hint `cut` (0.3 s) becomes a short move when the layout changes; `rough.ts` needs nothing for the pace, only for its windows (D8).
 
 The minimum is never applied in `resolveTimeline` or in validation, so stored stories are untouched. A voice may shorten a move below it (`voice/retime.ts`); that is accepted, the words lead.
 
@@ -240,7 +240,7 @@ export function windowShift(from: StillView, to: StillView): number;
 | `key-frames/compare.ts` | the effective camera of `viewOf`, and a new difference | cameras not compared |
 | `key-frames/parts.ts` | rest: shares of the viewport | `frameParts` returns `[]` |
 | `key-frames/part-change.ts` | rest; pixels of each side's viewport; other sizes = not the same | not the same |
-| `key-frames/rough.ts` | nothing to change | |
+| `key-frames/rough.ts` | whether the viewport changes its size in the move (`moveView(…).isResized`): then what stays gets no window, as in `areaMoveTiming` with `isInStep` | a move with a `speaker` end changes no size |
 | `frame-labels.ts` | rest and D7 | labelled as today, its picture as written |
 | `maps/tilt.ts` `seenFrame` | moment | |
 | `maps/project-maps.ts` `closeMaps` | `viewFrame` and `zoomWidth` | skipped |
@@ -382,7 +382,7 @@ Added step (see Deviations). It must be committed **before** any engine change.
 
 1. **P1.0 added:** a golden record of today's playback and faults, made before the engine changes. P1.6 alone could not prove "unchanged".
 2. **P1.5 split** into P1.5a (still and motion checks), P1.5b (key frames, with three small app files) and P1.5c (labels, maps, voice): too large for one commit.
-3. **`key-frames/rough.ts` does not change.** The least duration of a layout change is applied once, in `expandFreeScene`, which key frames pass through too.
+3. **`key-frames/rough.ts` changes its windows, not its durations.** The least duration of a layout change is applied once, in `expandFreeScene`, which key frames pass through too. The windows had to change (P1.fix): in a move whose viewport changes its size, what stays gets none, or it runs past the edge.
 4. **`speaker` ↔ `content` added** to the changes of section 2, which has no row for it: the speaker fades over the whole picture. `speaker-open-close` plays content only → speaker only.
 5. **Elements move in step with the viewport** when its size changes (no size lag, no 0.2 wait). Section 2 asks for one progress and curve, but today's area moves break it by up to about 290 px.
 6. **"Never a gap"** holds except in moves with an `over` end and from one side to the other, where the stage colour shows beside the slot.
@@ -393,3 +393,16 @@ Added step (see Deviations). It must be committed **before** any engine change.
 
 ## Review
 
+### Round 1
+
+Fixed in the commit `fix(story): … (RS P1.fix)`.
+
+| # | Finding | Result |
+|---|---|---|
+| 1 | Blocking. `key-frames/rough.ts`: its own window for what stays filled the gap `areaMoveTiming` leaves on purpose, so content ran past the viewport's edge while the viewport changed its size | Fixed. `staging-rough.test.ts`: four changes, seven sets of hint words |
+| 2 | Blocking. `key-frames/compare.ts`: boxes under a speaker who fills the picture follow the neighbour's view, so a correct update of the neighbour was refused | Fixed: no `state` difference when the speaker fills both stills |
+| 3 | `key-frames/checks.ts`: the advice for `pan` across a change of layout did not work when followed | Fixed: it names the least distance as `windowShift` counts it. To a wider viewport that is what the camera leaves out, not how far it reaches |
+| 4 | `sheet.ts` and `blocks.ts` counted a `speaker` frame as showing its elements | Fixed: one test for the three, `key-frames/seen.ts` |
+| 5 | `free/design-faults.ts` said "of the frame" of a smaller viewport | Fixed: "of the place the animation has" |
+| 6 | `areas/overflow.ts`: stale comment about the scale | Fixed |
+| 7 | `key-frames/update.ts` does not name the layout among what is fixed | Moved to P3 |

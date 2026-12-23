@@ -1,7 +1,8 @@
 import { isVersionOf } from '../areas/texts';
 import { insideOf } from '../nesting';
 import type { Element, Project } from '../types';
-import { keyVisualSchema, SEEN_OPACITY, type KeyVisual } from './types';
+import { isSeenIn } from './seen';
+import { keyVisualSchema, type KeyVisual } from './types';
 
 export { insideOf } from '../nesting';
 
@@ -127,14 +128,13 @@ function framesOf(context: Context, ids: ReadonlySet<string>): string[] {
   return context.frameIds.filter((frameId) => {
     const snapshot = context.project.story.snapshots.find((one) => one.id === frameId);
     if (snapshot === undefined) return false;
-    return Object.entries(snapshot.states).some(([stateId, state]) => state.opacity > SEEN_OPACITY && (ids.has(stateId) || list.some((id) => isVersionOf(stateId, id))));
+    return Object.keys(snapshot.states).some((stateId) => isSeenIn(snapshot, stateId) && (ids.has(stateId) || list.some((id) => isVersionOf(stateId, id))));
   });
 }
 
 /** Whether the element's own state (not a version) is seen in that key frame. */
 function isOwnSeen(context: Context, elementId: string, frameId: string): boolean {
-  const state = context.project.story.snapshots.find((one) => one.id === frameId)?.states[elementId];
-  return state !== undefined && state.opacity > SEEN_OPACITY;
+  return isSeenIn(context.project.story.snapshots.find((one) => one.id === frameId), elementId);
 }
 
 /** Rule 5: the template an element is a copy of, or null. */
