@@ -191,7 +191,7 @@ Steps:
 
 ### P3 — Studio
 
-- Status: in review · Phase file: `P3-studio.md`
+- Status: done · Phase file: `P3-studio.md`
 - Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -225,7 +225,7 @@ Steps:
 
 ### P5 — Speaker over the animation
 
-- Status: in review · Phase file: `P5-over.md`
+- Status: done · Phase file: `P5-over.md`
 - Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -236,7 +236,7 @@ Steps:
 
 ### P6 — Trial and close
 
-- Status: todo · Phase file: `P6-trial.md`
+- Status: in progress · Phase file: `P6-trial.md`
 - Detail: ready · Review: opus · Implementer: sonnet
 - Blocking questions: none. Answered by the product owner, 2026-12-23:
   1. Trial cost: up to USD 3. Two scripts, each as storyboards in beside, stacked, over, and one with a change of layout, plus two animated drafts.
@@ -281,3 +281,4 @@ None that block the plan.
 - 2026-12-23: P3.0 to P3.7 built; *Format* and *Layout* approved by the product owner ("Keep them"). P4.1 to P4.3 built (f4c94861, 500407ff and the next one). P5 planned; its deviations accepted by the lead (valid grids with an empty cell, a finer 2% rule, no change of slot sizes). It starts after P3 and P4.
 - 2026-12-23: P4 built; review: 1 blocking (stacked advice gave figures that are too small), 11 nits, being fixed. The cap of USD 3 holds over all rounds of the trial. P5.1 and P5.2 built (468588b0, e52f279d).
 - 2026-12-23: P4 done (review rounds 1 and 2 fixed in ed4c3432 and 3ec1f6e7). P5 review: 5 blocking, fixed in 213a9df3, re-review running; D1, D2 and D4 made stricter by the lead. P3.8 to P3.10 built; *Create*, *Review* and *Compare* approved by the product owner ("Keep them"); `pnpm check` green; review running.
+- 2026-12-23: P3 done (review: 0 blocking, 4 points fixed in 1da18389, `pnpm check` green). P5 done after three rounds of fixes (213a9df3, 95978d9c, e92e4d97); the third was the lead's decision, a tried change of one rule. P6 started.
