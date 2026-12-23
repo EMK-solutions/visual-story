@@ -16,7 +16,7 @@ import type { EstimatesState } from './use-estimates';
 import type { NewLook } from './use-new-look';
 import { useScenesEstimate } from './use-scenes-estimate';
 
-export interface CreateStepProps extends CreateScenesInput {
+export interface CreateStepProps extends Omit<CreateScenesInput, 'format'> {
   settings: StoryboardSettings;
   /** The newest version that has key frames; null: there is none. */
   newestId: string | null;
@@ -32,7 +32,7 @@ export interface CreateStepProps extends CreateScenesInput {
 /** Step 3: the scenes with what there is of each, and beside them the create action for the ticked ones and the run as it goes. */
 export function CreateStep({ settings, newestId, onScript, flush, estimates, run, newLook, ...input }: CreateStepProps) {
   const { storyboardId, version } = input;
-  const list = useCreateScenes(input);
+  const list = useCreateScenes({ ...input, format: settings.format });
   const { rows, ticked, removed, isKnown } = list;
   const baseId = version?.id ?? null;
   const outlook = useMemo(() => runOutlook(rows, ticked, removed), [rows, ticked, removed]);

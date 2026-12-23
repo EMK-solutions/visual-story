@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { StoryboardDoc, StoryboardScene } from '@/lib/storyboard-doc';
+import type { StoryboardDoc } from '@/lib/storyboard-doc';
+import type { ScriptNow } from '@/lib/version-scenes';
 import { ReviewStep } from './ReviewStep';
 import type { ReviewScript } from './review-scenes';
 import { withTicks } from './scene-ticks';
@@ -57,11 +58,12 @@ function useStepWays(step: StudioStep, hasNoVersions: boolean, onStep: (step: St
 }
 
 /** The ways of Review into Create, with exactly the named scenes ticked, and into Script. None starts a run. */
-function useReviewScript(scenes: readonly StoryboardScene[], { base, setTickChoice }: StudioVersions, lead: (step: StudioStep) => void, openScene: (sceneId: string) => void): ReviewScript {
+function useReviewScript({ scenes, format }: ScriptNow, { base, setTickChoice }: StudioVersions, lead: (step: StudioStep) => void, openScene: (sceneId: string) => void): ReviewScript {
   const baseId = base?.id ?? null;
   return useMemo(
     () => ({
       scenes,
+      format,
       onCreate: (sceneIds) => {
         setTickChoice(withTicks(null, baseId, Object.fromEntries(scenes.map(({ id }) => [id, sceneIds.includes(id)]))));
         lead(3);
@@ -71,7 +73,7 @@ function useReviewScript(scenes: readonly StoryboardScene[], { base, setTickChoi
         lead(2);
       },
     }),
-    [scenes, baseId, lead, setTickChoice, openScene],
+    [scenes, format, baseId, lead, setTickChoice, openScene],
   );
 }
 
@@ -92,7 +94,7 @@ export function StudioWorkspace({ doc, state, step, onStep, onClose }: StudioWor
   });
   const { shownVersionId, run, newLook } = versions;
   const estimates = useEstimates(doc.id, flush, run.kept + entries);
-  const script = useReviewScript(doc.scenes, versions, lead, place.select);
+  const script = useReviewScript({ scenes: doc.scenes, format: doc.settings.format }, versions, lead, place.select);
 
   const rename = (name: string): void => change((edit) => ({ ...edit, name }));
   const close = (): void => void flush().then(onClose);

@@ -1,14 +1,13 @@
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
-import { sceneStates, scenesOfVersion, type SceneStatus } from '@/lib/version-scenes';
+import { sceneStates, scenesOfVersion, type SceneStatus, type ScriptNow } from '@/lib/version-scenes';
 import type { LoadedBoard } from './loaded-board';
 import type { SceneView, StoryboardView } from './storyboard-view';
 
 /** The scenes of a version beside the script as it is now: what is missing, changed or gone. Pure. */
 
 /** The script beside the version, and the ways from Review into the other steps. */
-export interface ReviewScript {
-  scenes: readonly StoryboardScene[];
+export interface ReviewScript extends ScriptNow {
   /** To Create with exactly these scenes ticked. */
   onCreate: (sceneIds: readonly string[]) => void;
   /** To Script with this scene open. */
@@ -66,12 +65,12 @@ const NEEDS_FRAMES: readonly SceneStatus['state'][] = ['no-key-frames', 'script-
 
 /**
  * The scenes of the version in its own order, which is what plays, with places for those of the script it does not
- * have. `scenes` null, or a version that does not say which scenes it has: the version alone.
+ * have. `script` null, or a version that does not say which scenes it has: the version alone.
  */
-export function reviewScenes(scenes: readonly StoryboardScene[] | null, { version, project, view }: LoadedBoard): ReviewScenes {
-  if (scenes === null || scenesOfVersion(version, project) === null) return { entries: plainEntries(view), toCreate: [] };
+export function reviewScenes(script: ScriptNow | null, { version, project, view }: LoadedBoard): ReviewScenes {
+  if (script === null || scenesOfVersion(version, project) === null) return { entries: plainEntries(view), toCreate: [] };
   // The marks of the author change no place.
-  const states = sceneStates(scenes, { version, project }, { notes: [], approvals: [] });
+  const states = sceneStates(script, { version, project }, { notes: [], approvals: [] });
   const removed = new Set(states.removed.map(({ answerSceneId }) => answerSceneId));
   const made = view.scenes.map((scene): BandEntry => {
     const status = states.scenes.find((one) => one.made?.answerSceneId === scene.sceneId);
@@ -79,7 +78,7 @@ export function reviewScenes(scenes: readonly StoryboardScene[] | null, { versio
     return { kind: 'scene', scene, mark, scriptSceneId: status?.sceneId ?? null };
   });
   return {
-    entries: withPlaces(made, scenes, states.scenes),
+    entries: withPlaces(made, script.scenes, states.scenes),
     toCreate: states.scenes.filter(({ state }) => NEEDS_FRAMES.includes(state)).map(({ sceneId }) => sceneId),
   };
 }

@@ -1,4 +1,5 @@
-import { segmentIdsOf, type Project } from '@visual-flow/story-core';
+import { sameStaging, segmentIdsOf, type Project } from '@visual-flow/story-core';
+import { layoutOfVersion, stagingAt, stagingOfScene, type StoryFormat } from '@/lib/story-format';
 import type { StoryboardDoc, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import { oneLine, sceneShows, sceneStats } from '@/lib/storyboard-scenes';
 import { SCENE_LIMITS, fitsSegments, type VersionScene } from '@/lib/version-record';
@@ -79,9 +80,20 @@ export function matchScenes(
 
 export type SceneState = 'no-words' | 'no-key-frames' | 'script-changed' | 'needs-review' | 'approved';
 
+/** What of a scene is not as its key frames were made. `shape`: that of the whole story, so its layout is not named too. */
+export type SceneChangeKind = 'shape' | 'words' | 'shows' | 'layout';
+
+/** The script and the format as they are now. */
+export interface ScriptNow {
+  scenes: readonly StoryboardScene[];
+  format: StoryFormat;
+}
+
 export interface SceneStatus {
   sceneId: string;
   state: SceneState;
+  /** What changed, in a fixed order; [] unless `state` is `script-changed`. */
+  changes: SceneChangeKind[];
   /** Speech segments in the script now. */
   segments: number;
   made: VersionScene | null;
@@ -105,17 +117,32 @@ function framesOf({ story }: Project, answerSceneId: string): string[] {
   return [...new Set(ids)].filter((id) => !interim.has(id));
 }
 
-/** The first state that holds. A new title alone changes nothing. */
-function stateOf(scene: StoryboardScene, words: readonly string[], made: { scene: VersionScene; words: readonly string[] } | null, isApproved: boolean): SceneState {
-  if (words.length === 0) return 'no-words';
-  if (made === null) return 'no-key-frames';
-  if (!isSameWords(words, made.words) || sceneShows(scene.shows) !== sceneShows(made.scene.shows)) return 'script-changed';
+const CHANGE_KINDS: readonly SceneChangeKind[] = ['shape', 'words', 'shows', 'layout'];
+
+/** What changed in a scene since its key frames were made. A new title is no change, and a layout counts as it is used, not as it is written. */
+function changesOf(scene: StoryboardScene, words: readonly string[], made: VersionScene, { input }: StoryboardVersion, format: StoryFormat): SceneChangeKind[] {
+  const layout = layoutOfVersion({ input });
+  const isNewShape = layout.shape !== format.shape;
+  const found: Readonly<Record<SceneChangeKind, boolean>> = {
+    shape: isNewShape,
+    words: !isSameWords(words, wordsOf(made, input.script.segments)),
+    shows: sceneShows(scene.shows) !== sceneShows(made.shows),
+    layout: !isNewShape && !sameStaging(stagingOfScene(scene, format), stagingAt(layout, made.first)),
+  };
+  return CHANGE_KINDS.filter((kind) => found[kind]);
+}
+
+/** The first state that holds. */
+function stateOf(hasWords: boolean, isMade: boolean, hasChanged: boolean, isApproved: boolean): SceneState {
+  if (!hasWords) return 'no-words';
+  if (!isMade) return 'no-key-frames';
+  if (hasChanged) return 'script-changed';
   return isApproved ? 'approved' : 'needs-review';
 }
 
 /** How each scene of the document stands against the storyboard shown (null: none yet), and the scenes of it that the script no longer has. */
 export function sceneStates(
-  scenes: readonly StoryboardScene[],
+  { scenes, format }: ScriptNow,
   board: Board | null,
   marks: Pick<StoryboardDoc, 'notes' | 'approvals'>,
 ): { scenes: SceneStatus[]; removed: VersionScene[] } {
@@ -127,11 +154,13 @@ export function sceneStates(
     const words = sceneStats(scene).segments;
     const made = bySceneId.get(scene.id) ?? null;
     const frames = board === null || made === null ? [] : framesOf(board.project, made.answerSceneId);
+    const changes = board === null || made === null || words.length === 0 ? [] : changesOf(scene, words, made, board.version, format);
     const approved = frames.filter((id) => approvals.has(id)).length;
     const isHere = (scope: string, target = ''): boolean => (scope === 'scene' && target === made?.answerSceneId) || (scope === 'frame' && frames.includes(target));
     return {
       sceneId: scene.id,
-      state: stateOf(scene, words, made === null ? null : { scene: made, words: wordsOf(made, segments) }, frames.length > 0 && approved === frames.length),
+      state: stateOf(words.length > 0, made !== null, changes.length > 0, frames.length > 0 && approved === frames.length),
+      changes,
       segments: words.length,
       made,
       frames,

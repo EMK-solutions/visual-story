@@ -331,7 +331,7 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: golden of P3.0 unchanged.
 - Parallel: no
 
-### [ ] P3.5 Scene states
+### [x] P3.5 Scene states
 - Files: `lib/version-scenes.ts` (D6). Callers pass the format: `components/create/create-scenes.ts` (`createSceneRows(script: ScriptNow, …)`), `use-create-scenes.ts` (input `format`), `CreateStep.tsx`, `StudioStepBody.tsx`; `review-scenes.ts` (`reviewScenes(script: ScriptNow | null, board)`, `ReviewScript.format`), `ReviewStep.tsx`, `StudioWorkspace.tsx`.
 - Tests: `version-scenes.test.ts`: the usual layout changed (all scenes without their own), one scene's own, an own choice equal to the usual one (no change), share left out against the default one, words and layout both, shape alone (no `layout` beside it), an old version without `input.layout`, a scene without words, an approved scene whose layout changed. `create-scenes.test.ts`, `scene-ticks.test.ts`: such scenes are ticked at first. `review-scenes.test.ts`: `toCreate` holds them. `rowOf` in `scene-rows.ts` gets `changes: []`.
 - Docs: `storyboard-studio.md`: what counts as changed.

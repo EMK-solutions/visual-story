@@ -23,6 +23,10 @@ describe('the ticks at first', () => {
     expect([isTickedAtFirst(row), canTick(row)]).toEqual([isTicked, isFree]);
   });
 
+  it.each(['shape', 'layout'] as const)('ticks a scene with key frames and another %s', (kind) => {
+    expect(isTickedAtFirst(rowOf(1, 'script-changed', { frames: ['p1'], approved: 1, changes: [kind] }))).toBe(true);
+  });
+
   it('ticks every scene with words without a storyboard', () => {
     expect(ids(tickedScenes([rowOf(1, 'no-key-frames'), rowOf(2, 'no-words'), rowOf(3, 'no-key-frames')], null, null))).toEqual(['scene-1', 'scene-3']);
   });

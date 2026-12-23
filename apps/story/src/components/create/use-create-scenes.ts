@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 import type { Project } from '@visual-flow/story-core';
+import type { StoryFormat } from '@/lib/story-format';
 import type { StoryboardDoc, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import { createSceneRows, type CreateSceneRow } from './create-scenes';
 import { useLoadedBoard, type LoadedBoard } from './loaded-board';
@@ -11,6 +12,7 @@ import { useStoryboardVersion } from './use-storyboard-version';
 export interface CreateScenesInput extends Pick<StoryboardDoc, 'notes' | 'approvals'> {
   storyboardId: string;
   scenes: readonly StoryboardScene[];
+  format: StoryFormat;
   /** The storyboard the run starts from; null: there is none. */
   version: StoryboardVersion | null;
   choice: TickChoice | null;
@@ -42,12 +44,12 @@ export interface CreateScenesState {
 
 const NO_ROWS: CreateSceneRow[] = [];
 
-export function useCreateScenes({ storyboardId, scenes, notes, approvals, version, choice, onChoice }: CreateScenesInput): CreateScenesState {
+export function useCreateScenes({ storyboardId, scenes, format, notes, approvals, version, choice, onChoice }: CreateScenesInput): CreateScenesState {
   const baseId = version?.id ?? null;
   const loaded = useStoryboardVersion(storyboardId, baseId);
   const board = useLoadedBoard(loaded);
   const base = version === null ? 'none' : (board ?? 'unknown');
-  const { rows, removed } = useMemo(() => createSceneRows(scenes, base, { notes, approvals }), [scenes, base, notes, approvals]);
+  const { rows, removed } = useMemo(() => createSceneRows({ scenes, format }, base, { notes, approvals }), [scenes, format, base, notes, approvals]);
   const status = version === null ? 'none' : loaded.status;
   const ticked = useMemo(() => (status === 'loading' ? NO_ROWS : tickedScenes(rows, baseId, choice)), [status, rows, baseId, choice]);
   const onTick = useCallback((sceneId: string, isTicked: boolean) => onChoice((now) => withTicks(now, baseId, { [sceneId]: isTicked })), [onChoice, baseId]);
