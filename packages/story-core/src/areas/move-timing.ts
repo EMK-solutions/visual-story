@@ -76,6 +76,35 @@ export function areaMoveTiming(
   );
 }
 
+/**
+ * A `stagger` in a move that changes the size of the place the animation has: it often names only the cards that come,
+ * and what it leaves out would fade through the whole move, under them. What leaves unnamed fades first as in D11, the
+ * groups share the rest of the move, a part of a panel goes with its panel, and what comes unnamed comes last. `named`:
+ * the ids of the groups; `skipped`: what has a window of its own. Nothing leaves unnamed: the windows stay.
+ */
+export function staggerAfterLeaving(
+  windows: Readonly<Record<string, Window>>,
+  { before, after, named, skipped, parentOf }: {
+    before: Readonly<Record<string, ElementState>>;
+    after: Readonly<Record<string, ElementState>>;
+    named: ReadonlySet<string>;
+    skipped: ReadonlySet<string>;
+    parentOf: (id: string) => string | undefined;
+  },
+): Record<string, Window> {
+  const groupOf = (id: string): string | undefined => {
+    const parent = parentOf(id);
+    return parent === undefined || named.has(parent) ? parent : groupOf(parent);
+  };
+  const unnamed = Object.entries(areaMoveTiming(before, after, { isInStep: true })).filter(([id]) => !named.has(id) && !skipped.has(id));
+  if (!unnamed.some(([id]) => seen(before[id]) && groupOf(id) === undefined)) return { ...windows };
+  const { end: gone } = AREA_MOVE_WINDOWS.leaving;
+  const later = (share: number): number => Math.round((gone + (1 - gone) * share) * 1000) / 1000;
+  const grouped = Object.fromEntries(Object.entries(windows).map(([id, window]): [string, Window] => [id, named.has(id) ? { start: later(window.start), end: later(window.end) } : window]));
+  const rest = unnamed.map(([id, window]): [string, Window] => [id, grouped[groupOf(id) ?? ''] ?? window]);
+  return { ...Object.fromEntries(rest), ...grouped };
+}
+
 /** The windows of the diagram lines that are seen on one side of the move only. */
 export function lineTiming(before: Readonly<Record<string, ElementState>>, after: Readonly<Record<string, ElementState>>, lineIds: Iterable<string>): Record<string, Window> {
   return Object.fromEntries(

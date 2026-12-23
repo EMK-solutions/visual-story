@@ -1,6 +1,6 @@
 import type { ElementState } from '../types';
 import { viaStops } from '../areas/anchor-fields';
-import { areaMoveTiming, backdropSwapTiming, lineTiming, staggeredLineTiming, textSwapTiming } from '../areas/move-timing';
+import { areaMoveTiming, backdropSwapTiming, lineTiming, staggerAfterLeaving, staggeredLineTiming, textSwapTiming } from '../areas/move-timing';
 import type { ResolvedPicture } from '../areas/picture';
 import { walkthroughTiming } from '../areas/walkthrough';
 import type { RevealSpec } from './reveal';
@@ -60,12 +60,15 @@ export function timedTransitions(
     // F10: the title morph crossfades in place between two pictures with areas, with or without a stagger.
     const texts = hasAreas(from) && hasAreas(into) ? textSwapTiming(before, after, baseOf) : {};
     const walked = walkthrough.length > 0 ? walkthroughTiming(walkthrough, before, after, parentOf) : {};
-    const staggerWindows = spec ? staggerTiming(spec, before, after) : {};
-    // Nit 2 of the P5 review: a stagger does not name the lines; each draws with the later of its two ends.
-    const staggeredLines = spec ? staggeredLineTiming(before, after, lines, staggerWindows) : {};
     // The windows hold in the last leg of a move with a `via`.
     const lastStart = viaStops(transition.via).pop() ?? String(transition.fromSnapshotId);
-    const moved = derived ? areaMoveTiming(before, after, { isInStep: isInStep(lastStart, String(transition.toSnapshotId)) }) : {};
+    const inStep = isInStep(lastStart, String(transition.toSnapshotId));
+    const groupWindows = spec ? staggerTiming(spec, before, after) : {};
+    const skipped = new Set([...Object.keys(lines), ...Object.keys(texts), ...Object.keys(helped), ...Object.keys(own)]);
+    const staggerWindows = spec && inStep && hasAreas(from) && hasAreas(into) ? staggerAfterLeaving(groupWindows, { before, after, named: new Set(spec.groups.flat()), skipped, parentOf }) : groupWindows;
+    // Nit 2 of the P5 review: a stagger does not name the lines; each draws with the later of its two ends.
+    const staggeredLines = spec ? staggeredLineTiming(before, after, lines, staggerWindows) : {};
+    const moved = derived ? areaMoveTiming(before, after, { isInStep: inStep }) : {};
     const timing = { ...(derived ? { ...moved, ...swapped, ...lined } : {}), ...texts, ...helped, ...walked, ...staggerWindows, ...staggeredLines, ...own };
     return { ...transition, timing, ...(path !== undefined ? { path } : {}) };
   });

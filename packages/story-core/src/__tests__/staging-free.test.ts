@@ -177,3 +177,32 @@ describe('a move into another layout', () => {
     expect(windowOfTitle([{ ...through, staging: undefined }, first, narrower], { transitions, beats })).toEqual(AREA_MOVE_WINDOWS.moving);
   });
 });
+
+describe('a stagger in a move into another layout', () => {
+  const panel: Json = { id: 'b', content: { kind: 'panel', type: 'card', width: 400, height: 400, children: [{ id: 'sign', content: { kind: 'icon', icon: 'lucide:users' }, box: { x: 100, y: 100, width: 200, height: 200 } }] } };
+  const more = [icon('c', 'truck'), icon('d', 'phone')];
+  const after: Json = { ...second, contents: { main: { arrange: 'row', ids: ['b', 'c', 'd'] } } };
+  const timingOf = (staging: Json, stagger: Json, own: Json = {}): Record<string, { start: number; end: number }> => {
+    const transitions = [{ id: 't1', fromSnapshotId: 'p1', toSnapshotId: 'p2', durationSeconds: 1.6, ease: 'settle', stagger, ...own }];
+    const { transitions: [move] } = expanded([{ ...first, ...staging }, after], undefined, { elements: [...elements.slice(0, 2), panel, ...more], transitions });
+    return move?.timing as Record<string, { start: number; end: number }>;
+  };
+
+  it('waits for what leaves when it does not name it; a part goes with its panel, and what comes unnamed comes last', () => {
+    const timing = timingOf({ staging: BESIDE }, { groups: ['b', 'c'], overlap: 0.5 });
+    expect(timing.a).toEqual(AREA_MOVE_WINDOWS.leaving);
+    expect(timing.b?.start).toBe(AREA_MOVE_WINDOWS.leaving.end);
+    expect(timing.c?.start).toBeGreaterThan(timing.b?.start ?? 1);
+    expect(timing.c?.end).toBeLessThanOrEqual(1);
+    expect(timing.sign).toEqual(timing.b);
+    expect(timing.d).toEqual(AREA_MOVE_WINDOWS.entering);
+  });
+
+  it('keeps its windows when it names what leaves, when the model times that, and in a move of one layout', () => {
+    expect(timingOf({ staging: BESIDE }, { groups: ['a', 'b', 'c', 'd'] }).a?.start).toBe(0);
+    const own = timingOf({ staging: BESIDE }, { groups: ['b', 'c'] }, { timing: { a: { start: 0, end: 0.2 } } });
+    expect([own.a, own.b?.start]).toEqual([{ start: 0, end: 0.2 }, 0]);
+    const plain = timingOf({}, { groups: ['b', 'c'] });
+    expect([plain.a, plain.b?.start]).toEqual([undefined, 0]);
+  });
+});

@@ -33,6 +33,17 @@ Read first: [`storyboard-studio.md`](../../storyboard-studio.md) (*Test round*),
 - The model ignores the empty corner: mirror the example by code for the other corner first, before longer texts.
 - Stacked looks crowded: make 60% the default (master plan, Risks).
 
+## Fixes of the trial (P6.2)
+
+| Finding | Cause | Fix |
+|---|---|---|
+| 54 of 66 faults: `keeps` names an element that is not seen on both sides | A title with new words is another element | Code takes it out of the hint, no fault. An id that is no element stays one. Wide stories too |
+| "95%" at the left edge of a drawing loses half a digit | The stage cuts an element at its box | Words that reach out a little (a tenth of the drawing at most) are shown when nothing else does |
+| The dots of a route are ovals after a change of layout | The stage scales a drawing from its first box, across and down apart; the model did not ask for it | A drawing is laid out in the shape of its box |
+| Cards come in over "5 steps" while it still fades | The model's `stagger` named only the cards, which switched off the windows of all else | In a change of layout, what leaves unnamed fades first and the groups share the rest of the move |
+
+The last three hold only for stories with a speaker or in 9:16 (the last one only where the layout changes): the goldens of the stored wide stories are unchanged. The stage has the same two flaws there: some stored drawings have words at their edge, but none has a box of another shape. No guide text changed.
+
 ## Deviations from the master plan
 
 None.
