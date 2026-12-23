@@ -6,7 +6,7 @@ import { frameOrigins, type FrameSourceInput } from '@/lib/frame-origins';
 import { StoryNav } from './StoryNav';
 import { StoryViewer } from './StoryViewer';
 import { DEMO_STORIES, type FixtureId } from './demo-stories';
-import { isFrameAreaId } from './frame-area-demos';
+import { isHandAnswerId } from './speaker-demos';
 import type { StoryVersion } from './story-sections';
 import { useFrameAreaAnswer } from './use-frame-area-answer';
 import { useV2Index, useV2Project } from './use-v2';
@@ -44,7 +44,7 @@ export function Player() {
             project={project}
             frames={frames}
             layoutAnswer={v3Answer}
-            editKey={current.version === 'v1' && isFrameAreaId(fixtureId) ? `frame-areas/${fixtureId}` : undefined}
+            editKey={current.version === 'v1' && isHandAnswerId(fixtureId) ? `frame-areas/${fixtureId}` : undefined}
           />
         ) : (
           <p className="text-sm text-slate-500">{v2.status === 'failed' ? 'This v2 could not be loaded.' : 'Loading v2…'}</p>

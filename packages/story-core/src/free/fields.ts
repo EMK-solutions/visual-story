@@ -9,11 +9,11 @@ import { TEXT_FITS } from '../types';
 type Json = Readonly<Record<string, unknown>>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Snapshot fields: the project's own, the helpers (with their old names), areas (spec v3) and the presets. `open` and `move` have faults of their own. */
+/** Snapshot fields: the project's own, the helpers (with their old names), areas (spec v3), the presets, and the layout with a speaker (last: `closestField` takes the first match). `open` and `move` have faults of their own. */
 export const SNAPSHOT_FIELDS = [
   'id', 'title', 'kind', 'parentSnapshotId', 'layout', 'states', 'camera',
   'arrange', 'reveal', 'build', 'slots', 'fill', 'open', 'move',
-  'areas', 'contents', 'dim', 'lit', 'walkthrough', 'pin', 'texts', 'types', 'variants',
+  'areas', 'contents', 'dim', 'lit', 'walkthrough', 'pin', 'texts', 'types', 'variants', 'staging',
 ] as const;
 export const TRANSITION_FIELDS = ['id', 'fromSnapshotId', 'toSnapshotId', 'durationSeconds', 'ease', 'path', 'via', 'timing', 'stagger'] as const;
 /** Element fields: the project's own and a template's `use` and `with`. */

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import { DEFAULT_STORY_FORMAT, type StoryFormat } from '@/lib/story-format';
 import { ScenesStep } from '../ScenesStep';
 import { useScriptPlace } from '../use-script-place';
 import { fakeApi, jsonResponse } from './fake-api';
@@ -11,7 +12,7 @@ import { fakeApi, jsonResponse } from './fake-api';
 const scene = (id: string, title: string, speech = ''): StoryboardScene => ({ id, title, shows: '', speech });
 const EXAMPLE = { id: 'board', title: 'Planning board', hasScenes: true };
 let latest: StoryboardScene[] = [];
-function Harness({ initial }: { initial: StoryboardScene[] }) {
+function Harness({ initial, format }: { initial: StoryboardScene[]; format: StoryFormat }) {
   const [scenes, setScenes] = useState(initial);
   latest = scenes;
   const place = useScriptPlace();
@@ -19,19 +20,20 @@ function Harness({ initial }: { initial: StoryboardScene[] }) {
   const step = createElement(ScenesStep, {
     scenes,
     update: (change: (current: StoryboardScene[]) => StoryboardScene[]) => setScenes((current) => (latest = change(current))),
+    format,
     name: 'Q3',
     rename: () => undefined,
     place,
   });
   return createElement('div', null, createElement('button', { type: 'button', onClick: () => setHere(!isHere) }, 'Other step'), isHere ? step : null);
 }
-const show = (initial: StoryboardScene[] = []) => {
+const show = (initial: StoryboardScene[] = [], format: StoryFormat = DEFAULT_STORY_FORMAT) => {
   latest = initial;
   fakeApi({
     'GET /api/storyboard-examples': () => jsonResponse({ examples: [EXAMPLE] }),
     'GET /api/storyboard-examples/board': () => jsonResponse({ example: { ...EXAMPLE, text: '# First\nWords.\n\n# Second\nMore.' } }),
   });
-  return render(createElement(Harness, { initial }));
+  return render(createElement(Harness, { initial, format }));
 };
 const card = (n: number) => screen.getByRole('region', { name: `Scene ${n}` });
 const title = (n: number) => within(card(n)).getByLabelText<HTMLInputElement>('Title');
@@ -314,6 +316,47 @@ describe('step 2, the scene list', () => {
   it('counts the words of all scenes for the voice note', () => {
     show([scene('scene-a', 'One', words(200)), scene('scene-b', 'Two', words(161))]);
     expect(screen.getByText(/361 words: a generated voice takes at most 360/)).toBeTruthy();
+  });
+});
+
+describe('step 2, the layout of a scene', () => {
+  const LEFT: StoryFormat = { shape: '16:9', staging: { kind: 'beside', side: 'left' } };
+  const staged = (): StoryboardScene[] => [
+    scene('scene-a', 'One', 'Some words.'),
+    { ...scene('scene-b', 'Two', 'Fine.\n# not a heading'), staging: { kind: 'speaker' } },
+    { ...scene('scene-c', 'Three', 'Some words.'), staging: { kind: 'beside', side: 'left', share: 60 } },
+  ];
+
+  it('stands in the list only where it differs from the usual one, open and collapsed', async () => {
+    const user = userEvent.setup();
+    show(staged(), LEFT);
+    expect(items().map((item) => /speaker/i.exec(item.textContent ?? '')?.[0] ?? null)).toEqual([null, 'Speaker', null]);
+    expect(items()[1]?.textContent).toContain('Speaker only');
+    await user.click(screen.getByRole('button', { name: 'Hide the scene list' }));
+    expect(items().map((item) => item.getAttribute('aria-label'))).toEqual(['Scene 1 One', 'Scene 2 Two, speaker only, check the words', 'Scene 3 Three']);
+  });
+
+  it('changes the open scene only, and is closed for the next one', async () => {
+    const user = userEvent.setup();
+    show(staged(), LEFT);
+    await user.click(action('Change layout'));
+    await user.click(screen.getByRole('radio', { name: 'No speaker' }));
+    expect(latest.map((item) => item.staging?.kind)).toEqual(['content', 'speaker', 'beside']);
+    expect(items()[0]?.textContent).toContain('No speaker');
+    await open(user, 2);
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(action('Change layout').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('still moves the scene with Alt+ArrowDown while the layouts are open', async () => {
+    const user = userEvent.setup();
+    show(staged(), LEFT);
+    await user.click(action('Change layout'));
+    const chosen = screen.getByRole('radio', { name: /^As the story/ });
+    chosen.focus();
+    await user.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(latest.map((item) => [item.title, item.staging?.kind])).toEqual([['Two', 'speaker'], ['One', undefined], ['Three', 'beside']]);
+    expect(document.activeElement).toBe(chosen);
   });
 });
 

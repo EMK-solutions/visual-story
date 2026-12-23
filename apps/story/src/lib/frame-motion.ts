@@ -1,4 +1,4 @@
-import { readRenamedField, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
+import { readRenamedField, sameStaging, stagingOf, viewOf, windowShift, zoomWidth, type ElementState, type Project, type Snapshot } from '@visual-flow/story-core';
 import { keySnapshotIds, type FrameOrigin } from './frame-origins';
 
 /**
@@ -53,7 +53,7 @@ export function frameMotion(project: Project, snapshotId: string, origin?: Frame
     }
     else if (before && after && seen(after)) compare(element.id, before, after, motion);
   }
-  motion.camera = cameraMove(from, to);
+  motion.camera = cameraMove(project, from, to);
   const into = story.transitions.find((transition) => transition.toSnapshotId === snapshotId && transition.fromSnapshotId === fromId) ?? story.transitions.find((transition) => transition.toSnapshotId === snapshotId);
   if (into) motion.move = { seconds: into.durationSeconds, ease: into.ease ?? 'settle', path: into.path ?? 'straight', via: into.via?.length ?? 0, staggered: Object.keys(into.timing ?? {}).length };
   motion.build = writtenBuild(origin);
@@ -68,7 +68,16 @@ function compare(id: string, before: ElementState, after: ElementState, motion: 
   if ((before.draw ?? 1) !== (after.draw ?? 1)) motion.draws.push(id);
 }
 
-function cameraMove(from: Snapshot | undefined, to: Snapshot): FrameMotion['camera'] {
+/** Between two layouts the camera is measured in its own viewport: one that only gets more room does not move. */
+function layoutCameraMove(project: Project, from: Snapshot, to: Snapshot): FrameMotion['camera'] {
+  const [a, b] = [viewOf(project, from), viewOf(project, to)];
+  const [before, after] = [zoomWidth(a, project.frame), zoomWidth(b, project.frame)];
+  if (Math.abs(before - after) / before > STILL) return after < before ? 'zooms in' : 'zooms out';
+  return windowShift(a, b) > a.camera.width * STILL ? 'pans' : 'still';
+}
+
+function cameraMove(project: Project, from: Snapshot | undefined, to: Snapshot): FrameMotion['camera'] {
+  if (from && !sameStaging(stagingOf(from), stagingOf(to))) return layoutCameraMove(project, from, to);
   const [a, b] = [from?.camera, to.camera];
   if (!a || !b) return 'still';
   if (Math.abs(a.width - b.width) / a.width > STILL) return b.width < a.width ? 'zooms in' : 'zooms out';

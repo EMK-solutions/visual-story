@@ -1,3 +1,4 @@
+import { outputLayers } from '../staging/speaker';
 import type { RunJoint, RunScene, SceneRun } from './scene-run';
 import { segmentRange } from './scene-run-merge';
 import { KEY_FRAME_LIMITS, type KeyVisual } from './types';
@@ -87,7 +88,7 @@ export function sceneRunRequest(run: SceneRun, request: SceneRunRequest): string
     [leftOutLine(request.leftOut)].filter((line) => line !== ''),
     [HOW],
     visualLines(run),
-    [FIXED_LINE, ...fixedLines(run.fixed, run.labels, hintWords(run))],
+    [FIXED_LINE, ...fixedLines(run.fixed, run.labels, hintWords(run), outputLayers(run.held.project).includes('speaker'))],
     listed(HINTS, run.joints.map((joint) => jointLine(run, joint))),
     listed(NOTES, request.storyNotes.map((note) => `- ${oneLine(note)}`)),
     [...changesAnswerLines(example(run)), BEATS_LINE],

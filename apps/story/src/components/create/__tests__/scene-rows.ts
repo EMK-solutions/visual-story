@@ -11,6 +11,6 @@ export function rowOf(n: number, state: SceneState | null, over: Partial<SceneSt
     title: `Title ${n}`,
     first: state === 'no-words' ? '' : `Words of ${n}.`,
     made: null,
-    status: state === null ? null : { sceneId, state, segments: 1, made, frames: [], approved: 0, notes: 0, ...over },
+    status: state === null ? null : { sceneId, state, changes: [], segments: 1, made, frames: [], approved: 0, notes: 0, ...over },
   };
 }

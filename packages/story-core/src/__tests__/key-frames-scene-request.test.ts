@@ -17,6 +17,17 @@ function runOf(scenes: readonly RunScene[], approved: string[] = []): SceneRun {
 const keep = (sceneId: string, first: number): RunScene => ({ kind: 'keep', sceneId, first });
 const make = (sceneId: string, title: string, first: number, last: number): RunScene => ({ kind: 'make', sceneId, title, first, last });
 
+describe('the layout of a kept key frame', () => {
+  it('is named when a picture of the story has a speaker', () => {
+    const [first, ...rest] = base.answer.snapshots as Array<Record<string, unknown>>;
+    const answer = { ...base.answer, snapshots: [{ ...first, staging: { kind: 'beside', side: 'left' } }, ...rest] };
+    const { project, sheet } = assembleKeyFrames(answer, base.segments, 'request');
+    if (project === null || sheet === null) throw new Error('The base did not assemble.');
+    expect(sceneRunRequest(sceneRunOf({ side: { project, sheet }, answer }, RUN_SCENES, []), NOTHING)).toContain('the same layout and camera, the same segments.');
+    expect(sceneRunRequest(runOf(RUN_SCENES), NOTHING)).not.toContain('layout and camera');
+  });
+});
+
 describe('sceneRunRequest', () => {
   it('is exported from the package index', () => {
     expect(storyCore.sceneRunRequest).toBe(sceneRunRequest);

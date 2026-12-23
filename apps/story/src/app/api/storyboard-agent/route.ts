@@ -27,6 +27,8 @@ import {
 import { checkScenesAnswer, type ScenesResult } from '@/lib/server/storyboard-scenes-check';
 import { keptOf, newScenesVersionOf, planScenes, scenesMessages, scenesText, type ScenesPlan, type ScenesPlanResult } from '@/lib/server/storyboard-scenes-run';
 import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, stoppedNotApplied, updateMessages, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
+import { layoutFault } from '@/lib/server/agent-fields';
+import { layoutOfWords } from '@/lib/story-format';
 import { AGENT_MODES, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
 import { UPDATE_SHAPE, body, shapeError, type Body } from './body';
 
@@ -137,7 +139,8 @@ async function runOf(data: Body, mode: StoryboardMode): Promise<StoryboardRun | 
   if (data.storyboardId === undefined) {
     const guide = { ...DEFAULT_GUIDE_SETTINGS, ...data.guide };
     const { segments = [], scenes = [], style, model } = data;
-    return { mode, segments, scenes, ...(style !== undefined ? { style } : {}), guide, font: data.font ?? DEFAULT_FONT_ID, theme: guide.theme ?? null, ...(model ? { model } : {}) };
+    const layout = data.layout && layoutOfWords(data.layout, segments.length);
+    return { mode, segments, scenes, ...(layout ? { layout } : {}), ...(style !== undefined ? { style } : {}), guide, font: data.font ?? DEFAULT_FONT_ID, theme: guide.theme ?? null, ...(model ? { model } : {}) };
   }
   const doc = await docOf(data.storyboardId);
   return doc instanceof NextResponse ? doc : docRun(doc, mode, data);
@@ -352,7 +355,7 @@ export async function POST(request: NextRequest) {
   const blocked = devOnly();
   if (blocked) return blocked;
   const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return fail('Send a mode, and a storyboardId or 1 to 80 segments.', 400);
+  if (!parsed.success) return fail(layoutFault(parsed.error) ?? 'Send a mode, and a storyboardId or 1 to 80 segments.', 400);
   const data = parsed.data;
   const error = shapeError(data);
   if (error !== null) return fail(error, 400);

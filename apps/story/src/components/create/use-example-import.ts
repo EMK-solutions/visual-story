@@ -57,13 +57,13 @@ export function useExampleImport({ scenes, update, name, rename, onImported }: E
   }, []);
 
   const use = async (id: string) => {
-    if (id === '' || !confirmReplace(scenes)) return;
+    if (id === '' || !confirmReplace(scenes, { isNewStory: true })) return;
     setIsBusy(true);
     try {
       const example = await readExample(id);
       // The author went on to a scene meanwhile: nothing is replaced behind their back.
       if (!isMounted.current) return;
-      const answer = importScenes(example.text, scenes, { isConfirmed: true });
+      const answer = importScenes(example.text, scenes, { isConfirmed: true, isNewStory: true });
       if (answer.kind === 'refused') return setProblems(answer.problems);
       if (answer.kind === 'cancelled') return;
       update(() => answer.scenes);

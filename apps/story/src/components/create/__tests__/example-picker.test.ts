@@ -92,6 +92,15 @@ describe('Start from an example', () => {
     expect(latest.map((scene) => scene.title)).toEqual(['Old']);
   });
 
+  it('is another story: its scenes have no layouts', async () => {
+    api();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const user = await open('Q3', [{ id: 'scene-a', title: 'Old', shows: '', speech: 'Old words.', staging: { kind: 'speaker' } }]);
+    await use(user);
+    await waitFor(() => expect(latest).toHaveLength(2));
+    expect(latest.some((scene) => 'staging' in scene)).toBe(false);
+  });
+
   it('shows the error of a failing route', async () => {
     fakeApi({ 'GET /api/storyboard-examples': () => jsonResponse({ error: 'The examples could not be read.' }, 500) });
     render(createElement(Harness, { initial: [], name: 'Q3' }));

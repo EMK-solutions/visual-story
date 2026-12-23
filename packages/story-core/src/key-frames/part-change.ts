@@ -1,7 +1,8 @@
 import { isCentreIn, isPlaceholderId } from '../areas/checks';
 import { isDividerId, VIEW_OWNER } from '../areas/drawn';
 import type { SnapshotArea } from '../areas/types';
-import type { Element, ElementState } from '../types';
+import { isSameSize, viewportOf } from '../staging/viewport';
+import type { Element, ElementState, ViewBox } from '../types';
 import { insideOf, resolveWorldStates } from '../nesting';
 import { BOX_TOLERANCE, STATE_TOLERANCE, elementsAlike, matchedElementId, type CompareOptions, type KeyFramesSide } from './compare';
 import { frameParts, isBackdrop, partPath, type FramePart, type FramePartRef } from './parts';
@@ -14,22 +15,21 @@ import { SEEN_OPACITY } from './types';
 
 const partOf = (side: KeyFramesSide, frameId: string, ref: FramePartRef): FramePart | undefined => partPath(frameParts(side, frameId), ref).at(-1);
 
-/** Two boxes in the view within `BOX_TOLERANCE` design pixels. */
-function sameBox({ project }: KeyFramesSide, a: FramePart['box'], b: FramePart['box']): boolean {
-  const { designWidth, designHeight } = project.frame;
+/** Two boxes in one viewport within `BOX_TOLERANCE` design pixels. */
+function sameBox({ width, height }: ViewBox, a: FramePart['box'], b: FramePart['box']): boolean {
   const near = (one: number, other: number, size: number): boolean => Math.abs(one - other) * size <= BOX_TOLERANCE;
-  return near(a.x, b.x, designWidth) && near(a.width, b.width, designWidth) && near(a.y, b.y, designHeight) && near(a.height, b.height, designHeight);
+  return near(a.x, b.x, width) && near(a.width, b.width, width) && near(a.y, b.y, height) && near(a.height, b.height, height);
 }
 
 /** The box of a part, and the names and boxes of the areas inside it at any depth. */
-function sameBoxes(side: KeyFramesSide, was: FramePart, is: FramePart): boolean {
-  if (!sameBox(side, was.box, is.box)) return false;
+function sameBoxes(viewport: ViewBox, was: FramePart, is: FramePart): boolean {
+  if (!sameBox(viewport, was.box, is.box)) return false;
   const areasOf = ({ children }: FramePart): FramePart[] => children.filter(({ kind }) => kind === 'area');
   const [wasAreas, isAreas] = [areasOf(was), areasOf(is)];
   if (wasAreas.length !== isAreas.length) return false;
   return wasAreas.every((area) => {
     const other = isAreas.find(({ id }) => id === area.id);
-    return other !== undefined && sameBoxes(side, area, other);
+    return other !== undefined && sameBoxes(viewport, area, other);
   });
 }
 
@@ -92,7 +92,16 @@ function sameStrength(before: KeyFramesSide, after: KeyFramesSide, frameId: stri
   });
 }
 
-/** Whether a part of a key frame is the same in both storyboards: in the same place of the view, as strong as before, and nothing in it changed. False when it is not in the frame before or after. */
+/** The viewport a key frame has in both storyboards; null when its size changed: then nothing in it is where it was. */
+function sharedViewport(before: KeyFramesSide, after: KeyFramesSide, frameId: string): ViewBox | null {
+  const [was, is] = [before, after].map(({ project }) => {
+    const snapshot = project.story.snapshots.find(({ id }) => id === frameId);
+    return snapshot && viewportOf(project, snapshot);
+  });
+  return was && is && isSameSize(was, is) ? was : null;
+}
+
+/** Whether a part of a key frame is the same in both storyboards: in the same place of the view, as strong as before, and nothing in it changed. False when it is not in the frame before or after, or the frame's viewport has another size. */
 export function partIsSame(before: KeyFramesSide, after: KeyFramesSide, frameId: string, part: FramePartRef, options: CompareOptions = {}): boolean {
   const was = partOf(before, frameId, part);
   // The engine may have given a text another number.
@@ -100,7 +109,8 @@ export function partIsSame(before: KeyFramesSide, after: KeyFramesSide, frameId:
   if (was === undefined || id === null) return false;
   const now: FramePartRef = { kind: part.kind, id };
   const is = partOf(after, frameId, now);
-  if (is === undefined || !sameBoxes(before, was, is)) return false;
+  const viewport = sharedViewport(before, after, frameId);
+  if (is === undefined || viewport === null || !sameBoxes(viewport, was, is)) return false;
   const ids = { was: elementIdsOf(before, frameId, part), is: elementIdsOf(after, frameId, now) };
   return elementsAlike(before, after, frameId, ids, options) && sameStrength(before, after, frameId, ids.was);
 }

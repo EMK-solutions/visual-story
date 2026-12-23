@@ -1,6 +1,6 @@
-import type { StoryboardDoc, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
+import type { StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
-import { sceneStates, scenesOfVersion, type SceneStatus } from '@/lib/version-scenes';
+import { sceneStates, scenesOfVersion, type SceneStatus, type ScriptNow } from '@/lib/version-scenes';
 import type { LoadedBoard } from './loaded-board';
 import { sceneLabel } from './scene-list';
 import type { SceneView } from './storyboard-view';
@@ -38,14 +38,14 @@ function boardOf(base: SceneBase): LoadedBoard | null | 'unknown' {
 
 /** `removed`: how many scenes of the storyboard the script no longer has. */
 export function createSceneRows(
-  scenes: readonly StoryboardScene[],
+  script: ScriptNow,
   base: SceneBase,
   marks: Pick<StoryboardDoc, 'notes' | 'approvals'>,
 ): { rows: CreateSceneRow[]; removed: number } {
   const board = boardOf(base);
-  const states = board === 'unknown' ? null : sceneStates(scenes, board, marks);
+  const states = board === 'unknown' ? null : sceneStates(script, board, marks);
   const views = board === 'unknown' || board === null ? [] : board.view.scenes;
-  const rows = scenes.map((scene, index): CreateSceneRow => {
+  const rows = script.scenes.map((scene, index): CreateSceneRow => {
     const status = states?.scenes[index] ?? null;
     return {
       sceneId: scene.id,

@@ -1,5 +1,4 @@
 import {
-  assembleKeyFrames,
   compareKeyFrames,
   fixedFrameFaults,
   fixedInputOf,
@@ -12,10 +11,13 @@ import {
   parseAnswer,
   splitUpdateAnswer,
   updateRequestFaults,
+  withoutStagings,
+  withStagings,
   withThemePreset,
   writtenAlike,
   type ChatMessage,
   type FixedInput,
+  type FontId,
   type FreeSegment,
   type KeyFramesComparison,
   type KeyFramesSheet,
@@ -33,7 +35,7 @@ import type { VersionScene } from '@/lib/version-record';
 import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
 import type { Built, Checked } from './agent-rounds';
 import { isKnownIcon } from './icons';
-import { checkKeyFramesValue } from './key-frames-story';
+import { assembleStoryboard, checkKeyFramesValue } from './key-frames-story';
 import { newVersionOf, scenesInProject, storySizeError, type NewVersionArgs, type RunSettings, type StoryboardPrompt, type StoryboardResult, type StoryboardRun } from './storyboard-run';
 
 /**
@@ -50,7 +52,7 @@ const NO_NOTES: UpdateRequest = { notes: [], approved: [] };
 const NOTHING_FREE = 'No frame may change: every frame the notes reach is approved. Reload the page to see the approvals, then take one back.';
 
 export interface UpdatePlan {
-  /** The words and scenes of the base version, the rest from the document's settings. */
+  /** The words, scenes and layouts of the base version, the rest from the document's settings. */
   run: StoryboardRun;
   /** The scenes of the base version, with the document's ids; [] when they cannot be told. */
   scenes: VersionScene[];
@@ -76,12 +78,18 @@ export interface UpdateResult extends StoryboardResult {
 export const segmentsOf = (run: Pick<StoryboardRun, 'segments'>): FreeSegment[] => run.segments.map((text, index) => ({ id: `s${index + 1}`, text }));
 const refuse = (status: 400 | 404, error: string): PlanResult => ({ ok: false, status, error });
 
-/** The base answer without `notApplied`, assembled again with the run's segments and font; null when it cannot be. */
-export function baseSide(run: Pick<StoryboardRun, 'segments' | 'font'>, answer: string | null): (KeyFramesSide & { answerText: string }) | null {
+/** What a stored answer is assembled with. */
+type SideInput = Pick<StoryboardRun, 'segments' | 'font' | 'layout'>;
+
+/** The words and layouts a version was made with, in this font. */
+export const baseInput = ({ input: { script, layout } }: Pick<StoryboardVersion, 'input'>, font: FontId): SideInput => ({ segments: script.segments, font, ...(layout === undefined ? {} : { layout }) });
+
+/** The base answer without `notApplied` and without any layout in it, nor what a model wrote on a frame that the speaker fills (it would count for the frames after it), assembled again with these segments, font and layouts; null when it cannot be. */
+export function baseSide(run: SideInput, answer: string | null): (KeyFramesSide & { answerText: string }) | null {
   const parsed = answer === null ? null : parseAnswer(answer);
   if (parsed === null) return null;
-  const { answer: rest } = splitUpdateAnswer(parsed, NO_NOTES);
-  const { project, sheet } = assembleKeyFrames(rest, segmentsOf(run), STORY_ID, { font: run.font });
+  const rest = withoutStagings(withStagings(splitUpdateAnswer(parsed, NO_NOTES).answer, run.layout?.scenes ?? []).answer);
+  const { project, sheet } = assembleStoryboard(rest, segmentsOf(run), STORY_ID, { font: run.font, ...(run.layout === undefined ? {} : { layout: run.layout }) });
   if (project === null || sheet === null) return null;
   return { project, sheet, answerText: JSON.stringify(rest) };
 }
@@ -106,7 +114,7 @@ export function settingsOn(settings: RunSettings, chosen: Pick<StoryboardSetting
 const sceneNotesOf = (scenes: readonly VersionScene[]): SceneNote[] => scenes.map(({ title, shows, first, last }) => ({ title, description: shows, first, last }));
 
 /**
- * Pure. An update keeps the words of the version it starts from, whatever the script says now. `base`: what
+ * Pure. An update keeps the words and the layouts of the version it starts from, whatever the script and the format say now. `base`: what
  * `readVersion` gave, null when none. `settings`: `runSettings(doc)`, model override applied by the route.
  */
 export function planUpdate(
@@ -117,8 +125,9 @@ export function planUpdate(
 ): PlanResult {
   if (base === null) return refuse(404, 'No such version.');
   if (base.version.mode === 'animated') return refuse(400, `Only a storyboard can be updated; version ${basedOn} is an animated draft.`);
-  const { segments } = base.version.input.script;
-  const side = baseSide({ segments, font: settings.font }, base.answer);
+  const input = baseInput(base.version, settings.font);
+  const { segments, layout } = input;
+  const side = baseSide(input, base.answer);
   if (side === null) return refuse(400, `Version ${basedOn} can no longer be read as a storyboard, so it cannot be updated.`);
   const scenes = baseScenes(doc, base.version, side.project);
   const tooLarge = storySizeError(segments.length, scenes.length);
@@ -136,13 +145,23 @@ export function planUpdate(
   if (leavesNoFrameFree(fixed, side.sheet)) return refuse(400, NOTHING_FREE);
   const earlier = earlierNotes(doc.versions, basedOn, side.sheet, { request, fixed });
   const sent = earlier.length > 0 ? { ...request, earlier } : request;
-  const run: StoryboardRun = { mode: 'key-frames', segments, scenes: sceneNotesOf(scenes), ...settingsOn(settings, doc.settings, lookOfVersion(base.version, side.project)) };
+  const run: StoryboardRun = {
+    mode: 'key-frames',
+    segments,
+    scenes: sceneNotesOf(scenes),
+    ...(layout === undefined ? {} : { layout }),
+    ...settingsOn(settings, doc.settings, lookOfVersion(base.version, side.project)),
+  };
   return { ok: true, plan: { run, scenes, basedOn, base: side, notes, request: sent, fixed } };
 }
 
+const LAYOUT_LINE =
+  'The author sets the layouts in the script, not you: when a note asks for another place or size of the speaker, or none, list it in "notApplied" and say that the layout is set under Script.';
+
 /** The user turn after the base answer. */
 export function updateText(plan: UpdatePlan): string {
-  return keyFramesUpdateRequest(plan.base, plan.request, plan.fixed);
+  const request = keyFramesUpdateRequest(plan.base, plan.request, plan.fixed);
+  return plan.run.layout === undefined ? request : `${request}\n\n${LAYOUT_LINE}`;
 }
 
 /** [system, user (script request), assistant (base.answerText), user (keyFramesUpdateRequest)]. */
@@ -218,7 +237,7 @@ function readUpdate(plan: UpdatePlan, answer: string): Reading {
   const answerFaults = [...split.faults, ...merged.faults];
   if (merged.answer === null) return { kind: 'unread', faults: answerFaults };
   const { run } = plan;
-  const checked = checkKeyFramesValue(merged.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme });
+  const checked = checkKeyFramesValue(merged.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, ...(run.layout === undefined ? {} : { layout: run.layout }) });
   if (checked.project === null || checked.sheet === null) return { kind: 'unread', faults: [...answerFaults, ...checked.faults] };
   const after: KeyFramesSide = { project: checked.project, sheet: checked.sheet };
   const options = { palette: run.theme === null };

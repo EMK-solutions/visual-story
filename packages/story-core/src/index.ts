@@ -1,6 +1,7 @@
 export {
   SCHEMA_VERSION,
   DEMO_FRAME,
+  VERTICAL_FRAME,
   NAME_SIZES,
   LINE_HEIGHT_KEYWORDS,
   TEXT_FITS,
@@ -61,6 +62,7 @@ export type {
   VoicePart,
   VoiceWord,
   Camera,
+  ViewBox,
   LineHeightKeyword,
   TemplateLink,
   TextFit,
@@ -94,10 +96,10 @@ export type { SpeechEstimateOptions, SpokenSegments } from './speech';
 export { keySnapshotGroups, nextStop, previousStop, stillTime, stopTime, storylineOutline } from './outline';
 export type { KeySnapshotGroup, OutlineBeat, OutlinePass, OutlineScene, StorylineOutline } from './outline';
 export { assertFrameParents, subframesOf } from './frames';
-export { fromView, toView, type MoveCameras } from './anchor';
-export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';
+export { fromView, toView, type MoveCameras, type ViewSize } from './anchor';
+export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, momentAt, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';
 export { blendedMenuOpacity, choiceForTrigger, choiceSnapshot, menuForSnapshot, menuOpacity, menuSwapMotion, sceneMenu } from './menu';
-export type { FrameAt } from './timeline';
+export type { FrameAt, Moment } from './timeline';
 
 export { fourCardsPreset, fourCardsStory, FOUR_CARDS_DURATION_SECONDS, FOUR_CARDS_SNAPSHOTS } from './fixtures/four-cards';
 export { twoScenePreset, twoSceneStory, TWO_SCENE_DURATION_SECONDS, TWO_SCENE_SNAPSHOTS, TWO_SCENE_SPEECH } from './fixtures/two-scenes';
@@ -141,6 +143,16 @@ export {
   panStripStory,
   zoomViewStory,
 } from './fixtures/camera-path';
+export { DEFAULT_SHARE, STAGING_KINDS, isSpeakerOnly, sameStaging, stagingOf } from './staging/types';
+export type { Staging, StagingBoxes } from './staging/types';
+export { isLandscape, stagingBoxes } from './staging/boxes';
+export { stagingSchema } from './staging/schema';
+export { withStagings, withoutStagings } from './staging/write';
+export type { StagedRange } from './staging/write';
+export { keepClearIn, outputLayers, speakerAt, speakerBetween, speakerOf } from './staging/speaker';
+export type { OutputLayer, SpeakerView } from './staging/speaker';
+export { frameOfViewport, viewFrame, viewOf, viewportOf, windowShift, zoomWidth } from './staging/viewport';
+export type { StillView } from './staging/viewport';
 export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
 export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, connectorRoute, elbowPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';
@@ -312,7 +324,7 @@ export type { EstimateRule, MeasureStyle, Measuring, TextMeasurer, WrappedText }
 export { BODY_LINE, bodyHeight, bodyLine, bodyLines, hasContentHeights } from './text-lines';
 export type { DrawingTone } from './theme';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, drawingToneColour, stageBackground, stageLook } from './theme';
-export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, contrastRatio, isThemePresetId, themeOfPreset, withThemePreset } from './theme-presets';
+export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, contrastRatio, isThemePresetId, themeOfPreset, themePresetOf, withThemePreset } from './theme-presets';
 export type { ColourTone, ThemePreset, ThemePresetId } from './theme-presets';
 export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';
@@ -331,6 +343,7 @@ export { splitSegments, segmentTimes } from './voice/narration';
 export type { ScriptSegment, TimedSegment } from './voice/narration';
 export { isSceneLine, maskSceneLines, sceneBlocks, scenePlan, sceneRequest, spokenScript } from './voice/scene-notes';
 export type { SceneBlock, SceneNote, ScenePlan } from './voice/scene-notes';
+export { wordsReachOut } from './drawing-paint';
 export { DRAWING_CONTRAST, drawingContrast } from './drawing-contrast';
 export type { DrawingContrast, DrawingContrastLine } from './drawing-contrast';
 export { DRAWING_LIMITS, DRAWING_TAGS, drawingContentSchema, drawingIssues, drawingReveal, gradientLink, scopedGradientId, toneOfColour } from './drawing';
@@ -352,6 +365,7 @@ export { answerTextFields, withTextEdits } from './free/text-fields';
 export type { AnswerTextField, TextEdits, TextFieldScope } from './free/text-fields';
 export type { FaultScope, FreeSegment } from './free/faults';
 export { DESIGN_LIMITS, designFaults } from './free/design-faults';
+export { KEEP_CLEAR_LIMITS, keepClearFaults } from './free/keep-clear';
 export { PANEL_TYPES, PANEL_TYPE_NAMES, readPanelType } from './free/panel-types';
 export type { PanelType } from './free/panel-types';
 export { SIZING_SHARE, readPanelSizing } from './free/panel-size';

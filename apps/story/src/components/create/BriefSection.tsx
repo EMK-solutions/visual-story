@@ -4,7 +4,7 @@ import { useId, type ReactNode } from 'react';
 import { TEXT_BUTTON } from './option-card';
 import { useSectionToggle, type SectionToggle } from './use-section-toggle';
 
-export type BriefSectionId = 'goal' | 'colours' | 'font' | 'style' | 'pace' | 'advanced';
+export type BriefSectionId = 'goal' | 'format' | 'colours' | 'font' | 'style' | 'pace' | 'advanced';
 
 export interface BriefSectionProps extends SectionToggle {
   /** 'Colours' */

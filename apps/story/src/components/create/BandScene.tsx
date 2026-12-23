@@ -31,6 +31,8 @@ export interface BandSceneProps {
   /** Absent: view only, no menu. */
   onApproveScene?: SceneMenuProps['onApprove'];
   onMakeAgain?: SceneMenuProps['onMakeAgain'];
+  /** The story is vertical. */
+  isPortrait: boolean;
 }
 
 const NO_STATE = { isApproved: false, notes: 0 };
@@ -68,7 +70,7 @@ function SceneTitle({ scene, notes, isSelected, onScene }: Pick<BandSceneProps, 
 
 /** One scene of the band: its fold button, title and menu, then its tiles or, folded, one line about them. */
 export function BandScene(props: BandSceneProps) {
-  const { project, view, scene, mark, states, frameId, isFolded, isSelected, isMenuOpen, isLocked, onFold, onMenu, onOpen, onScene, onApproveScene, onMakeAgain } = props;
+  const { project, view, scene, mark, states, frameId, isFolded, isSelected, isMenuOpen, isLocked, onFold, onMenu, onOpen, onScene, onApproveScene, onMakeAgain, isPortrait } = props;
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeMenu = () => {
     onMenu(scene.sceneId);
@@ -103,7 +105,7 @@ export function BandScene(props: BandSceneProps) {
         <ol className="flex gap-2 review-wide:flex-col">
           {scene.frames.map((frame) => (
             <li key={frame.snapshotId} className="w-36 shrink-0 review-wide:w-auto">
-              <FrameTile project={project} frame={frame} state={states.frames.get(frame.snapshotId) ?? NO_STATE} isCurrent={frame.snapshotId === frameId} hasTitle={false} onOpen={onOpen} />
+              <FrameTile project={project} frame={frame} state={states.frames.get(frame.snapshotId) ?? NO_STATE} isCurrent={frame.snapshotId === frameId} hasTitle={false} isNarrow={isPortrait} onOpen={onOpen} />
             </li>
           ))}
         </ol>

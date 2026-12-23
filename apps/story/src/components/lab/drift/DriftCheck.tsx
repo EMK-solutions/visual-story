@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { FONT_CATALOGUE, FONT_IDS, isFontId } from '@visual-flow/story-core';
 import type { FontId } from '@visual-flow/story-core';
 import { FRAME_AREA_IDS } from '../../frame-area-demos';
+import { SPEAKER_IDS } from '../../speaker-demos';
 import { markdownDriftReport } from './drift-report';
 import type { StoryDrift } from './drift-report';
 import { DriftStory } from './DriftStory';
@@ -15,7 +16,7 @@ interface Run {
   stories: StoryDrift[];
 }
 
-/** The drift check page: every key still of the twelve v3 reference stories, or of a fixture (long texts, panel sizes), in both layouts, and a Markdown report. */
+/** The drift check page: every key still of the twelve v3 reference stories, of the stories with a speaker, or of a fixture (long texts, panel sizes), in both layouts, and a Markdown report. */
 export function DriftCheck() {
   const [font, setFont] = useState<FontId>('inter');
   const [run, setRun] = useState<Run | null>(null);
@@ -60,6 +61,9 @@ export function DriftCheck() {
         </label>
         <button type="button" onClick={() => start([...FRAME_AREA_IDS])} disabled={isBusy} className={buttonClass}>
           Run
+        </button>
+        <button type="button" onClick={() => start([...SPEAKER_IDS])} disabled={isBusy} className={buttonClass}>
+          Speaker stories
         </button>
         <button type="button" onClick={() => start([LONG_TEXTS_ID])} disabled={isBusy} className={buttonClass}>
           Run the long-text fixture

@@ -1,5 +1,5 @@
 import { ProjectValidationError, parseProject } from '../load';
-import type { Project } from '../types';
+import { DEMO_FRAME, type Frame, type Project } from '../types';
 import { splitSegments } from '../voice/narration';
 import { freeFaults, type FreeSegment } from './faults';
 import { compactPanels, expandFreeScene } from './helpers';
@@ -46,16 +46,17 @@ function issueById(issue: string, piece: Json): string {
   });
 }
 
-/** Builds a schema-2 project around the model's answer and validates it. */
-export function assembleFreeProject(answer: unknown, segments: readonly FreeSegment[], id: string): FreeAssembly {
+/** Builds a schema-2 project around the model's answer and validates it. `frame`: the output (16:9 when omitted). */
+export function assembleFreeProject(answer: unknown, segments: readonly FreeSegment[], id: string, options: { frame?: Frame } = {}): FreeAssembly {
   const faults = answerShapeFaults(answer);
   if (faults.length > 0 || !isRecord(answer)) return { ok: false, faults };
   const scenes = (answer.scenes as unknown[]).filter(isRecord);
+  const { aspectRatio, designWidth, designHeight } = options.frame ?? DEMO_FRAME;
   const icons = isRecord(answer.icons) && Object.keys(answer.icons).length > 0 ? { assets: { icons: answer.icons } } : {};
   try {
     const project = parseProject({
       schemaVersion: 2,
-      frame: { aspectRatio: '16:9', designWidth: 1920, designHeight: 1080 },
+      frame: { aspectRatio, designWidth, designHeight },
       ...(isRecord(answer.palette) ? { theme: { palette: answer.palette } } : {}),
       ...icons,
       speech: { segments: segments.map(({ id: segmentId, text }) => ({ id: segmentId, text })) },
@@ -82,6 +83,8 @@ export interface FreeSceneOptions {
   palette?: Readonly<Json>;
   /** The answer's own icons, for `assets.icons`. */
   icons?: Readonly<Json>;
+  /** The output of the project (16:9 when omitted). */
+  frame?: Frame;
 }
 
 export interface FreeSceneAssembly {
@@ -94,7 +97,7 @@ export interface FreeSceneAssembly {
 export function assembleFreeScene(written: Json, segments: readonly FreeSegment[], id: string, options: FreeSceneOptions = {}): FreeSceneAssembly {
   // Templates written for the whole answer are known in every scene; a scene's own win.
   const templates = { ...(options.templates ?? {}), ...(isRecord(written.templates) ? written.templates : {}) };
-  const { scene, faults, choreographed = [], compact = {}, panels = [], room = {} } = expandFreeScene({ ...written, templates });
+  const { scene, faults, choreographed = [], compact = {}, panels = [], units = {}, room = {} } = expandFreeScene({ ...written, templates }, { frame: options.frame });
   if (faults.length > 0) return { project: null, faults };
   const piece = {
     elements: scene.elements,
@@ -104,7 +107,7 @@ export function assembleFreeScene(written: Json, segments: readonly FreeSegment[
     ...(options.palette ? { palette: options.palette } : {}),
     ...(options.icons ? { icons: options.icons } : {}),
   };
-  const assembled = assembleFreeProject(piece, segments, id);
+  const assembled = assembleFreeProject(piece, segments, id, { frame: options.frame });
   if (!assembled.ok) return { project: null, faults: assembled.faults };
-  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed), compactPanels(compact), undefined, undefined, new Set(panels), panelRooms(room)) };
+  return { project: assembled.project, faults: freeFaults(assembled.project, segments, new Set(choreographed), compactPanels(compact), undefined, undefined, new Set(panels), panelRooms(room), new Map(Object.entries(units))) };
 }

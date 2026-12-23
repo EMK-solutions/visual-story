@@ -1,4 +1,4 @@
-import { DEFAULT_FONT_ID, FONT_IDS, FRAME_PART_KINDS, THEME_PRESET_IDS, type FontId, type NoteOrigin, type ThemePresetId } from '@visual-flow/story-core';
+import { DEFAULT_FONT_ID, FONT_IDS, FRAME_PART_KINDS, THEME_PRESET_IDS, stagingSchema, type FontId, type NoteOrigin, type Staging, type ThemePresetId } from '@visual-flow/story-core';
 import { z } from 'zod';
 import { generationInputSchema, promptRecordSchema, type GenerationInput, type PromptRecord } from '@/lib/generation-input';
 import {
@@ -13,6 +13,7 @@ import {
   type StoryGoal,
   type StylePresetId,
 } from '@/lib/guide-presets';
+import { DEFAULT_STORY_FORMAT, storyFormatSchema, type StoryFormat } from '@/lib/story-format';
 import { FIXED_ID_LIMIT, MAX_UPDATE_ITEMS, SCENE_ID, SCENE_LIMITS, VERSION_ID, VERSION_MODES, checkVersionFields, versionKeptSchema, versionScenesSchema, type VersionKept, type VersionMode, type VersionScene } from '@/lib/version-record';
 
 export { MAX_UPDATE_ITEMS, SCENE_ID, SCENE_LIMITS, VERSION_ID, VERSION_MODES, type VersionKept, type VersionMode, type VersionScene } from '@/lib/version-record';
@@ -61,6 +62,8 @@ export interface StoryboardSettings {
   font: FontId;
   /** The model picked under *Advanced*; null: the route's default. */
   model: { provider: string; model: string } | null;
+  /** The shape of the story and the usual layout of its scenes; no part of the look. */
+  format: StoryFormat;
 }
 
 export interface StoryboardScene {
@@ -69,6 +72,8 @@ export interface StoryboardScene {
   /** What it shows, never spoken; lines joined by '\n'. */
   shows: string;
   speech: string;
+  /** Its own layout, as the author chose it (`stagingOfScene` fits it to the shape); omitted: as the story. */
+  staging?: Staging;
 }
 
 export interface StoryboardVersion {
@@ -210,6 +215,8 @@ const settingsSchema = z.strictObject({
   themeId: z.enum([...THEME_PRESET_IDS, THEME_CHOICE_MODEL]),
   font: z.enum(FONT_IDS),
   model: z.strictObject({ provider: z.string().regex(/^[a-z][a-z0-9-]{0,31}$/), model: z.string().trim().min(1).max(120) }).nullable(),
+  // Documents written before layouts existed have none.
+  format: storyFormatSchema.default(DEFAULT_STORY_FORMAT),
 });
 
 const sceneSchema = z.strictObject({
@@ -217,6 +224,7 @@ const sceneSchema = z.strictObject({
   title: z.string().max(SCENE_LIMITS.title),
   shows: z.string().max(SCENE_LIMITS.shows),
   speech: z.string().max(SCENE_LIMITS.speech),
+  staging: stagingSchema.optional(),
 });
 
 /** The longest note target. */
@@ -366,19 +374,20 @@ export const DEFAULT_STORYBOARD_SETTINGS: StoryboardSettings = {
   themeId: 'midnight',
   font: DEFAULT_FONT_ID,
   model: null,
+  format: DEFAULT_STORY_FORMAT,
 };
 
 /** A new, empty storyboard with the default settings. */
 export function newStoryboard(id: string, name: string, now: Date): StoryboardDoc {
   const at = now.toISOString();
-  const { goal, style, pace } = DEFAULT_STORYBOARD_SETTINGS;
+  const { goal, style, pace, format } = DEFAULT_STORYBOARD_SETTINGS;
   return {
     schema: STORYBOARD_SCHEMA,
     id,
     name,
     createdAt: at,
     updatedAt: at,
-    settings: { ...DEFAULT_STORYBOARD_SETTINGS, goal: { ...goal }, style: { ...style }, pace: { ...pace } },
+    settings: { ...DEFAULT_STORYBOARD_SETTINGS, goal: { ...goal }, style: { ...style }, pace: { ...pace }, format: { ...format, staging: { ...format.staging } } },
     scenes: [],
     versions: [],
     currentVersionId: null,

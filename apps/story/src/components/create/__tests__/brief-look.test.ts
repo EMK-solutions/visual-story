@@ -24,6 +24,12 @@ describe('the default look', () => {
     expect(isDefaultLook(withDefaultLook(settings(over)))).toBe(true);
   });
 
+  it('does not depend on the format, and keeps it', () => {
+    const format = { shape: '9:16', staging: { kind: 'stacked', speaker: 'top' } } as const;
+    expect(isDefaultLook(settings({ format }))).toBe(true);
+    expect(withDefaultLook(settings({ format, font: 'lora' }))).toEqual(settings({ format }));
+  });
+
   it('does not depend on goal and model, and keeps them', () => {
     const goal = { audience: 'Board', takeaway: '', purpose: '' };
     const model = { provider: 'openai', model: 'gpt-x' };

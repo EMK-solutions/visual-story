@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { formatWords } from '@/lib/layout-words';
+import { DEFAULT_STORY_FORMAT } from '@/lib/story-format';
 import type { StoryboardSettings } from '@/lib/storyboard-doc';
 import { CreateProgress } from './CreateProgress';
 import { CreateRunning } from './CreateRunning';
@@ -78,6 +80,20 @@ function MainAction({ isApplyingLook, tickedCount, nothingTicked, outlook, estim
   );
 }
 
+const PLAIN_FORMAT = formatWords(DEFAULT_STORY_FORMAT);
+
+/** The shape and the usual layout; nothing for a plain story. */
+function FormatNames({ format }: Pick<StoryboardSettings, 'format'>) {
+  const words = formatWords(format);
+  if (words === PLAIN_FORMAT) return null;
+  return (
+    <div>
+      <p className="text-[13px] text-slate-600">Format</p>
+      <p>{words}</p>
+    </div>
+  );
+}
+
 /** The right side of *Create*: one action with its time and cost, the look, and the animated draft under *Other options*; during a run its steps. */
 export function CreatePanel({ settings, newLook, hasScenes, estimates, run, ...main }: CreatePanelProps) {
   const { state } = run;
@@ -106,6 +122,7 @@ export function CreatePanel({ settings, newLook, hasScenes, estimates, run, ...m
           <p>{lookNames(settings).join(', ')}</p>
         </div>
         {newLook}
+        <FormatNames format={settings.format} />
       </div>
       {running === null ? <OtherOptions startsOpen={state.kind === 'failed' && state.mode === 'animated'} estimates={estimates} isDisabled={!hasScenes || main.isApplyingLook} onAnimated={startAnimated} /> : null}
     </section>

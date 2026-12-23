@@ -1,14 +1,14 @@
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
-import { sceneStates, scenesOfVersion, type SceneStatus } from '@/lib/version-scenes';
+import { sceneStates, scenesOfVersion, type SceneStatus, type ScriptNow } from '@/lib/version-scenes';
+import { isLayoutOnly } from './change-words';
 import type { LoadedBoard } from './loaded-board';
 import type { SceneView, StoryboardView } from './storyboard-view';
 
 /** The scenes of a version beside the script as it is now: what is missing, changed or gone. Pure. */
 
 /** The script beside the version, and the ways from Review into the other steps. */
-export interface ReviewScript {
-  scenes: readonly StoryboardScene[];
+export interface ReviewScript extends ScriptNow {
   /** To Create with exactly these scenes ticked. */
   onCreate: (sceneIds: readonly string[]) => void;
   /** To Script with this scene open. */
@@ -23,7 +23,7 @@ export interface ScenePlace {
   first: string;
 }
 
-export type SceneMark = 'script-changed' | 'removed';
+export type SceneMark = 'script-changed' | 'layout-changed' | 'removed';
 
 /** A scene of the version, or a scene of the script that it does not have. `scriptSceneId`: its scene in the script; null: none, or not known. */
 export type BandEntry = { kind: 'scene'; scene: SceneView; mark: SceneMark | null; scriptSceneId: string | null } | { kind: 'place'; place: ScenePlace };
@@ -36,7 +36,7 @@ export interface ReviewScenes {
 
 export const UNTITLED = 'Untitled scene';
 /** What a mark says under the title of its scene. */
-export const MARK_WORDS: Readonly<Record<SceneMark, string>> = { 'script-changed': 'Script changed', removed: 'Removed from the script' };
+export const MARK_WORDS: Readonly<Record<SceneMark, string>> = { 'script-changed': 'Script changed', 'layout-changed': 'Layout changed', removed: 'Removed from the script' };
 
 /** 'No key frames yet'; 'No words yet' for a scene without words. */
 export const placeWords = ({ first }: ScenePlace): string => (first === '' ? 'No words yet' : 'No key frames yet');
@@ -62,24 +62,30 @@ function withPlaces(made: BandEntry[], scenes: readonly StoryboardScene[], state
   }, made);
 }
 
+/** What changed in a scene of the version. Nothing for another shape: that would stand on every scene. */
+function changeMark({ changes }: SceneStatus): SceneMark | null {
+  if (changes.length === 0 || changes.includes('shape')) return null;
+  return isLayoutOnly(changes) ? 'layout-changed' : 'script-changed';
+}
+
 const NEEDS_FRAMES: readonly SceneStatus['state'][] = ['no-key-frames', 'script-changed'];
 
 /**
  * The scenes of the version in its own order, which is what plays, with places for those of the script it does not
- * have. `scenes` null, or a version that does not say which scenes it has: the version alone.
+ * have. `script` null, or a version that does not say which scenes it has: the version alone.
  */
-export function reviewScenes(scenes: readonly StoryboardScene[] | null, { version, project, view }: LoadedBoard): ReviewScenes {
-  if (scenes === null || scenesOfVersion(version, project) === null) return { entries: plainEntries(view), toCreate: [] };
+export function reviewScenes(script: ScriptNow | null, { version, project, view }: LoadedBoard): ReviewScenes {
+  if (script === null || scenesOfVersion(version, project) === null) return { entries: plainEntries(view), toCreate: [] };
   // The marks of the author change no place.
-  const states = sceneStates(scenes, { version, project }, { notes: [], approvals: [] });
+  const states = sceneStates(script, { version, project }, { notes: [], approvals: [] });
   const removed = new Set(states.removed.map(({ answerSceneId }) => answerSceneId));
   const made = view.scenes.map((scene): BandEntry => {
     const status = states.scenes.find((one) => one.made?.answerSceneId === scene.sceneId);
-    const mark = status?.state === 'script-changed' ? 'script-changed' : removed.has(scene.sceneId) ? 'removed' : null;
+    const mark = status !== undefined ? changeMark(status) : removed.has(scene.sceneId) ? 'removed' : null;
     return { kind: 'scene', scene, mark, scriptSceneId: status?.sceneId ?? null };
   });
   return {
-    entries: withPlaces(made, scenes, states.scenes),
+    entries: withPlaces(made, script.scenes, states.scenes),
     toCreate: states.scenes.filter(({ state }) => NEEDS_FRAMES.includes(state)).map(({ sceneId }) => sceneId),
   };
 }

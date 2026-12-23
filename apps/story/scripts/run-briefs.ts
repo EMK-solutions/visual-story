@@ -44,6 +44,7 @@ import {
   parseScript,
   varietyReport,
   describeMotionIssue,
+  isSpeakerOnly,
   layoutOf,
   motionIssues,
   offFrameConnectors,
@@ -51,6 +52,7 @@ import {
   pictureIssues,
   silences,
   viaName,
+  viewFrame,
   type Project,
   type KeySnapshotRef,
   type NotApplied,
@@ -377,12 +379,12 @@ interface CaseMeasure {
 
 /** Key snapshots, layouts, `via` names and picture and motion problems of a project; `spec` is the text it came from. */
 function measureProject(project: Project, spec: string | null): CaseMeasure {
-  const { story, frame } = project;
+  const { story } = project;
   const keys = story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key');
   const crowded: string[] = [];
   const cutOff: string[] = [];
-  for (const snapshot of keys) {
-    for (const issue of pictureIssues(story.elements, snapshot, frame)) {
+  for (const snapshot of keys.filter((each) => !isSpeakerOnly(each))) {
+    for (const issue of pictureIssues(story.elements, snapshot, viewFrame(project, snapshot))) {
       const names = issue.ids.join(' x ');
       const text = `${snapshot.title || snapshot.id}: ${names} ${Math.round(issue.share * 100)}%`;
       (issue.kind === 'overlap' ? crowded : cutOff).push(text);

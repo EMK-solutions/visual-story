@@ -5,12 +5,14 @@ import { placeWords, type ReviewScript, type ScenePlace } from './review-scenes'
 
 export interface ScenePlaceViewProps extends Pick<ReviewScript, 'onCreate' | 'onEdit'> {
   place: ScenePlace;
+  /** The box of a vertical story is narrow: it keeps enough width for its words and buttons, and ends with the room. */
+  isPortrait: boolean;
 }
 
 const CREATE = 'min-h-[34px] rounded-md border border-slate-900 bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-700';
 
 /** The middle and the panel of step 4 for a scene without key frames: its first words, and the ways to make it or to write it. */
-export function ScenePlaceView({ place, onCreate, onEdit }: ScenePlaceViewProps) {
+export function ScenePlaceView({ place, isPortrait, onCreate, onEdit }: ScenePlaceViewProps) {
   const { sceneId, title, first } = place;
   return (
     <>
@@ -19,8 +21,8 @@ export function ScenePlaceView({ place, onCreate, onEdit }: ScenePlaceViewProps)
           {title}
         </h2>
         <div className="review-room min-h-0 flex-1">
-          <div className="review-picture">
-            <div className="flex aspect-video w-full flex-col items-center justify-center gap-3.5 rounded-md border border-dashed border-slate-500 p-6 text-center">
+          <div className={`review-picture ${isPortrait ? 'min-w-[min(100cqw,18rem)]' : ''}`}>
+            <div className={`still-shape ${isPortrait ? 'max-h-[100cqh]' : ''} flex w-full flex-col items-center justify-center gap-3.5 rounded-md border border-dashed border-slate-500 p-6 text-center`}>
               <p className="text-[22px] leading-tight font-semibold text-slate-900">{placeWords(place)}</p>
               {first === '' ? null : <p className="line-clamp-3 max-w-[460px] text-base text-slate-700">{first}</p>}
               <div className="flex flex-wrap justify-center gap-2.5">

@@ -1,0 +1,152 @@
+{
+  "title": "Get paid on time",
+  "templates": {
+    "step": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "type": "card",
+        "width": 700,
+        "height": 230,
+        "paper": "dark",
+        "children": [
+          {"id": "icon", "tone": "{{tone}}", "content": {"kind": "icon", "icon": "{{icon}}", "shape": "rounded"}, "box": {"x": 40, "y": 45, "width": 140, "height": 140}},
+          {
+            "id": "name",
+            "content": {"kind": "text", "text": "{{name}}", "style": "title", "align": "left", "lines": 2, "lineHeight": "tight"},
+            "box": {"x": 212, "y": 30, "width": 466, "height": 170}
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {"id": "title", "content": {"kind": "text", "text": "Paid late", "style": "title", "align": "left"}},
+    {
+      "id": "invoice",
+      "content": {
+        "kind": "drawing",
+        "width": 300,
+        "height": 400,
+        "parts": [
+          {"tag": "rect", "attrs": {"x": 10, "y": 14, "width": 284, "height": 382, "rx": 18, "fill": "#000000", "opacity": 0.22}},
+          {"tag": "rect", "attrs": {"x": 6, "y": 6, "width": 284, "height": 382, "rx": 18, "fill": "#ffffff"}},
+          {"tag": "path", "attrs": {"d": "M6 88V24a18 18 0 0 1 18 -18H272a18 18 0 0 1 18 18V88Z", "fill": "tone:primary"}},
+          {"tag": "text", "attrs": {"x": 30, "y": 62, "fontSize": 42, "fontWeight": 700, "fill": "#ffffff"}, "text": "INVOICE"},
+          {"tag": "rect", "attrs": {"x": 30, "y": 128, "width": 130, "height": 16, "rx": 8, "fill": "#94a3b8"}},
+          {"tag": "rect", "attrs": {"x": 206, "y": 128, "width": 56, "height": 16, "rx": 8, "fill": "#94a3b8"}},
+          {"tag": "rect", "attrs": {"x": 30, "y": 176, "width": 130, "height": 16, "rx": 8, "fill": "#94a3b8"}},
+          {"tag": "rect", "attrs": {"x": 206, "y": 176, "width": 56, "height": 16, "rx": 8, "fill": "#94a3b8"}},
+          {"tag": "rect", "attrs": {"x": 30, "y": 224, "width": 130, "height": 16, "rx": 8, "fill": "#94a3b8"}},
+          {"tag": "rect", "attrs": {"x": 206, "y": 224, "width": 56, "height": 16, "rx": 8, "fill": "#94a3b8"}},
+          {"tag": "line", "attrs": {"x1": 30, "y1": 280, "x2": 262, "y2": 280, "stroke": "#94a3b8", "strokeWidth": 4}},
+          {"tag": "text", "attrs": {"x": 30, "y": 338, "fontSize": 42, "fontWeight": 700, "fill": "#1e293b"}, "text": "Total"},
+          {"tag": "rect", "attrs": {"x": 170, "y": 307, "width": 92, "height": 32, "rx": 8, "fill": "tone:primary"}}
+        ]
+      }
+    },
+    {"id": "late", "tone": "negative", "look": {"surface": "none"}, "content": {"kind": "figure", "value": 50, "suffix": " %", "label": "paid late"}},
+    {"id": "inbox", "use": "step", "with": {"name": "Lands in an inbox", "icon": "lucide:inbox", "tone": "primary"}},
+    {"id": "approval", "use": "step", "with": {"name": "Waits for approval", "icon": "lucide:hourglass", "tone": "warning"}},
+    {"id": "payment", "use": "step", "with": {"name": "Gets paid", "icon": "lucide:banknote", "tone": "positive"}},
+    {"id": "approver", "use": "step", "with": {"name": "Approver named", "icon": "lucide:user-check", "tone": "primary"}},
+    {
+      "id": "before",
+      "content": {
+        "kind": "drawing",
+        "width": 300,
+        "height": 620,
+        "parts": [
+          {"tag": "path", "attrs": {"d": "M50 520V136a16 16 0 0 1 16 -16H234a16 16 0 0 1 16 16V520Z", "fill": "tone:negative"}},
+          {"tag": "line", "attrs": {"x1": 6, "y1": 522, "x2": 294, "y2": 522, "stroke": "tone:dark", "strokeWidth": 4, "opacity": 0.5}},
+          {"tag": "text", "attrs": {"x": 150, "y": 96, "fontSize": 84, "fontWeight": 700, "textAnchor": "middle", "fill": "tone:dark"}, "text": "50 %"},
+          {"tag": "text", "attrs": {"x": 150, "y": 588, "fontSize": 50, "fontWeight": 600, "textAnchor": "middle", "fill": "tone:dark"}, "text": "Before"}
+        ]
+      }
+    },
+    {
+      "id": "now",
+      "content": {
+        "kind": "drawing",
+        "width": 300,
+        "height": 620,
+        "parts": [
+          {"tag": "path", "attrs": {"d": "M50 520V440a16 16 0 0 1 16 -16H234a16 16 0 0 1 16 16V520Z", "fill": "tone:positive"}},
+          {"tag": "line", "attrs": {"x1": 6, "y1": 522, "x2": 294, "y2": 522, "stroke": "tone:dark", "strokeWidth": 4, "opacity": 0.5}},
+          {"tag": "text", "attrs": {"x": 150, "y": 400, "fontSize": 84, "fontWeight": 700, "textAnchor": "middle", "fill": "tone:dark"}, "text": "12 %"},
+          {"tag": "text", "attrs": {"x": 150, "y": 588, "fontSize": 50, "fontWeight": 600, "textAnchor": "middle", "fill": "tone:dark"}, "text": "Now"}
+        ]
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Paid late",
+      "kind": "key",
+      "staging": {"kind": "stacked", "speaker": "bottom", "share": 50},
+      "areas": {"template": "header-main"},
+      "contents": {"header": {"ids": ["title"]}, "main": {"arrange": "row", "ids": ["invoice", "late"]}},
+      "states": {"late": {"value": 50}}
+    },
+    {
+      "id": "p2",
+      "title": "Where an invoice waits",
+      "kind": "key",
+      "staging": {"kind": "content"},
+      "areas": {"template": ["header", "invoice", "main"], "rows": ["auto", "28%", "1fr"]},
+      "contents": {"invoice": {"arrange": "center", "ids": ["invoice"]}, "main": {"diagram": "flow", "direction": "down", "ids": ["inbox", "approval", "payment"], "size": "large"}},
+      "states": {},
+      "texts": {"title": "Where an invoice waits"},
+      "reveal": "one by one"
+    },
+    {
+      "id": "p3",
+      "title": "Name the approver",
+      "kind": "key",
+      "staging": {"kind": "stacked", "speaker": "bottom", "share": 50},
+      "areas": {"template": ["header header", "invoice main"], "columns": ["35%", "1fr"]},
+      "contents": {"invoice": {"arrange": "center", "ids": ["invoice"]}, "main": {"arrange": "column", "ids": ["approval", "approver"]}},
+      "states": {},
+      "texts": {"title": "Name the approver"}
+    },
+    {
+      "id": "p4",
+      "title": "From half to one in eight",
+      "kind": "key",
+      "staging": {"kind": "over", "corner": "bottom-right"},
+      "areas": {"template": ["header header", "main main", "invoice ."], "columns": ["1fr", "1fr"], "rows": ["auto", "1fr", "38%"]},
+      "contents": {"main": {"arrange": "row", "ids": ["before", "now"]}, "invoice": {"arrange": "center", "ids": ["invoice"]}},
+      "states": {},
+      "texts": {"title": "From half to one in eight"}
+    }
+  ],
+  "transitions": [
+    {"id": "t1", "fromSnapshotId": "p1", "toSnapshotId": "p2", "durationSeconds": 1.2, "ease": "settle"},
+    {
+      "id": "t2",
+      "fromSnapshotId": "p2",
+      "toSnapshotId": "p3",
+      "durationSeconds": 1.4,
+      "ease": "settle",
+      "timing": {"invoice": {"start": 0, "end": 0.55}, "approval": {"start": 0.2, "end": 0.9}}
+    },
+    {
+      "id": "t3",
+      "fromSnapshotId": "p3",
+      "toSnapshotId": "p4",
+      "durationSeconds": 1.6,
+      "ease": "settle",
+      "timing": {"invoice": {"start": 0.35, "end": 0.85}, "before": {"start": 0.72, "end": 1}, "now": {"start": 0.72, "end": 1}}
+    }
+  ],
+  "scenes": [
+    {"id": "late", "title": "Paid late", "beats": [{"id": "b1", "snapshotId": "p1", "speechSegmentId": "s1"}]},
+    {"id": "why", "title": "Why", "beats": [{"id": "b2", "snapshotId": "p2", "speechSegmentId": "s2", "moreSegmentIds": ["s3", "s4"]}]},
+    {
+      "id": "fix",
+      "title": "What helps",
+      "beats": [{"id": "b3", "snapshotId": "p3", "speechSegmentId": "s5"}, {"id": "b4", "snapshotId": "p4", "speechSegmentId": "s6", "moreSegmentIds": ["s7"]}]
+    }
+  ]
+}

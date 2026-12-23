@@ -52,6 +52,14 @@ describe('the scenes to make', () => {
     expect(panel().getByText('The notes on scene 3 stay in version v1 and are not sent.')).toBeTruthy();
   });
 
+  it('names a changed layout, and says what a kept scene keeps', async () => {
+    const { user } = open(parcelDoc({ scenes: [WAREHOUSE, { ...ROAD, staging: { kind: 'beside', side: 'left' } }, HALL_SCENE] }));
+    await enabled('Create key frames for 2 scenes');
+    expect(states()).toEqual([['2 key frames'], ['Layout changed', '2 key frames'], ['No key frames yet']]);
+    await user.click(box(2));
+    expect(panel().getByText('Scene 2 keeps the layout it was made with.')).toBeTruthy();
+  });
+
   it('has All, None, and New and changed for the default', async () => {
     const { user } = open();
     await enabled('Create key frames for 2 scenes');

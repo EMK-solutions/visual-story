@@ -6,6 +6,7 @@ import { withDefaultLook } from './brief-look';
 import type { BriefSectionId } from './BriefSection';
 import { ColoursSection } from './ColoursSection';
 import { FontSection } from './FontSection';
+import { FormatSection } from './FormatSection';
 import { GoalSection } from './GoalSection';
 import { LookHeading } from './LookHeading';
 import { PaceSection } from './PaceSection';
@@ -22,7 +23,7 @@ export interface BriefStepProps {
   update: SettingsUpdate;
 }
 
-/** Step 1: the goal and the look. The page shows what is chosen; *Change* opens the options of one section at a time. */
+/** Step 1: the goal, the format and the look. The page shows what is chosen; *Change* opens the options of one section at a time. */
 export function BriefStep({ settings, update }: BriefStepProps) {
   const presets = usePresetTexts();
   const [open, setOpen] = useState<BriefSectionId | null>(null);
@@ -38,6 +39,7 @@ export function BriefStep({ settings, update }: BriefStepProps) {
       <div className="mx-auto flex w-full max-w-[70rem] flex-col gap-3.5 px-1 pb-7">
         <h1 className="sr-only">Brief</h1>
         <GoalSection goal={settings.goal} onChange={(goal) => update((current) => ({ ...current, goal }))} {...toggle('goal')} />
+        <FormatSection format={settings.format} onChange={(format) => update((current) => ({ ...current, format }))} {...toggle('format')} />
         <LookHeading settings={settings} onReset={resetLook} />
         <ColoursSection themeId={settings.themeId} font={settings.font} onChange={(themeId) => update((current) => ({ ...current, themeId }))} {...toggle('colours')} />
         <div className="flex flex-wrap gap-3.5">

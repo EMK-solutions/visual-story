@@ -85,12 +85,12 @@ export function changeLines({ rows }: VersionComparison, view: StoryboardView, b
   return lines.length === 0 ? ['No frame changed.'] : lines;
 }
 
-/** What the check of an update lets a fixed frame change (title, hint), and its words. */
-const CHECKED_KINDS: ReadonlySet<FrameDifference['kind']> = new Set(['title', 'hint', 'segments']);
+/** What the check of an update lets a fixed frame change (title, hint), its words, and its layout, which is written, not laid out. */
+const CHECKED_KINDS: ReadonlySet<FrameDifference['kind']> = new Set(['title', 'hint', 'segments', 'staging']);
 
 /**
  * *Compare* as the *Update* tab and the marks read it. The server checked that a fixed frame came back as it was, but a
- * version laid out by an earlier engine differs in boxes and looks: such a frame counts only its title, hint and words.
+ * version laid out by an earlier engine differs in boxes and looks: such a frame counts only its title, hint, words and layout.
  */
 export function sinceUpdate(comparison: VersionComparison, fixedFrames: readonly string[]): VersionComparison {
   const fixed = new Set(fixedFrames);
@@ -100,7 +100,7 @@ export function sinceUpdate(comparison: VersionComparison, fixedFrames: readonly
   return { ...comparison, rows };
 }
 
-/** The fixed frames without those that changed all the same, in title, hint or words. */
+/** The fixed frames without those that changed all the same, in title, hint, words or layout. */
 function stayedFrames(frameIds: readonly string[], compared: VersionComparison | undefined): string[] {
   const changed = new Set(compared?.rows.filter((row) => row.change === 'changed').map((row) => row.frameId));
   return frameIds.filter((id) => !changed.has(id));

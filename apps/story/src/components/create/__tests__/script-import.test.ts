@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import { confirmReplace, importScenes } from '../import-scenes';
 import { ScriptImport } from '../ScriptImport';
 
 let latest: StoryboardScene[] = [];
@@ -70,6 +71,66 @@ describe('Paste or open a script', () => {
     await read(user);
     expect(latest.map((item) => item.id)).toEqual(['scene-a', 'scene-b']);
     expect(latest[0].title).toBe('October: planned against done');
+  });
+
+  describe('the layouts of the scenes', () => {
+    const SPEAKER = { kind: 'speaker' } as const;
+    const LEFT = { kind: 'beside', side: 'left' } as const;
+    const CURRENT: StoryboardScene[] = [
+      { id: 'scene-a', title: 'One', shows: '', speech: 'First words.', staging: LEFT },
+      { id: 'scene-b', title: 'Two', shows: '', speech: 'Second words.', staging: SPEAKER },
+      { id: 'scene-c', title: 'Three', shows: '', speech: 'Third words.' },
+    ];
+    const layoutsOf = (text: string, current = CURRENT) => {
+      const answer = importScenes(text, current, { isConfirmed: true });
+      if (answer.kind !== 'ok') throw new Error(answer.kind);
+      return answer.scenes.map((scene) => ('staging' in scene ? scene.staging : 'none'));
+    };
+    const script = (...scenes: Array<[title: string, words: string]>) => scenes.map(([title, words]) => `# ${title}\n${words}`).join('\n\n');
+
+    it('go with their words when a scene is added at the top, taken out or moved', () => {
+      expect(layoutsOf(script(['Welcome', 'Good morning.'], ['One', 'First words.'], ['Two', 'Second words.'], ['Three', 'Third words.']))).toEqual(['none', LEFT, SPEAKER, 'none']);
+      expect(layoutsOf(script(['Two', 'Second words.'], ['Three', 'Third words.']))).toEqual([SPEAKER, 'none']);
+      expect(layoutsOf(script(['Three', 'Third words.'], ['New title', 'Second words.'], ['One', 'First words.']))).toEqual(['none', SPEAKER, LEFT]);
+    });
+
+    it('go with the title when the words are others, but not with a title made for a scene without one', () => {
+      expect(layoutsOf(script(['Welcome', 'Good morning.'], ['Two', 'Quite other words.']))).toEqual(['none', SPEAKER]);
+      const numbered = CURRENT.map((scene, index) => ({ ...scene, title: `Scene ${index + 1}` }));
+      expect(layoutsOf(script(['Scene 1', 'Good morning.'], ['Scene 2', 'First words.']), numbered)).toEqual(['none', LEFT]);
+    });
+
+    it('stay in their place for a scene with other words and title, only when there are as many scenes as before', () => {
+      expect(layoutsOf(script(['One', 'First words.'], ['Changed', 'Quite other words.'], ['Three', 'Third words.']))).toEqual([LEFT, SPEAKER, 'none']);
+      expect(layoutsOf(script(['One', 'First words.'], ['Changed', 'Quite other words.']))).toEqual([LEFT, 'none']);
+      // The place of the scene that moved up is not given twice.
+      expect(layoutsOf(script(['Two', 'Second words.'], ['Changed', 'Quite other words.'], ['Three', 'Third words.']))).toEqual([SPEAKER, 'none', 'none']);
+    });
+
+    it('are given once to scenes with the same words, first to the one with the same title', () => {
+      const twice = CURRENT.map((scene) => ({ ...scene, speech: 'The same words.' }));
+      expect(layoutsOf(script(['New', 'The same words.'], ['Two', 'The same words.']), twice)).toEqual([LEFT, SPEAKER]);
+    });
+
+    it('are named before scenes are replaced', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+      const user = await show(CURRENT);
+      await paste(user, BOARD);
+      await read(user);
+      expect(confirm).toHaveBeenLastCalledWith(
+        'This replaces the 3 scenes. Scene ids are kept by position. A scene keeps its layout when its words or its title are the same as before. If the number of scenes is the same too, the other scenes keep the layout of their place.',
+      );
+      expect(latest).toEqual(CURRENT);
+      confirmReplace(CURRENT, { isNewStory: true });
+      expect(confirm).toHaveBeenLastCalledWith('This replaces the 3 scenes. Scene ids are kept by position. The layouts of the scenes are removed.');
+    });
+  });
+
+  it('gives the scenes of another story no layout', () => {
+    const current = [{ ...old('scene-a'), staging: { kind: 'speaker' } as const }];
+    const answer = importScenes('# One\nWords.', current, { isConfirmed: true, isNewStory: true });
+    expect(answer).toMatchObject({ kind: 'ok', scenes: [{ id: 'scene-a', title: 'One' }] });
+    expect(answer.kind === 'ok' && 'staging' in (answer.scenes[0] ?? {})).toBe(false);
   });
 
   it('turns a narration without headings into one scene', async () => {

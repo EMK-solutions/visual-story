@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { assembleKeyFrames, compareKeyFrames, KEY_FRAMES_FIXTURES, THEME_PRESETS, withThemePreset, type FontId, type Project, type ThemePresetId } from '@visual-flow/story-core';
+import { assembleKeyFrames, compareKeyFrames, KEY_FRAMES_FIXTURES, stagingOf, THEME_PRESETS, VERTICAL_FRAME, withThemePreset, type FontId, type Project, type ThemePresetId } from '@visual-flow/story-core';
 import { newStoryboard, newVersionSchema, type NewVersion, type StoryboardDoc, type StoryboardVersion } from '@/lib/storyboard-doc';
+import type { StoryLayout } from '@/lib/story-format';
+import { assembleStoryboard } from '../key-frames-story';
 import { newLookVersion } from '../storyboard-look';
 
 const NOW = new Date('2026-12-22T10:00:00.000Z');
@@ -108,6 +110,24 @@ describe('newLookVersion', () => {
   it('counts the faults and warnings of the storyboard as it is now', () => {
     const gone = JSON.stringify({ ...parcel.answer, elements: (parcel.answer.elements as { id: string }[]).map((element) => (element.id === 'parcel' ? { ...element, content: { kind: 'icon', icon: 'lucide:not-an-icon' } } : element)) });
     expect(lookOf(docOf('daylight'), baseOf({ answer: gone, project: drawn(gone, 'ocean') })).version.input.run?.faults).toBeGreaterThan(0);
+  });
+
+  it('keeps the shape and the layouts of a staged storyboard, and finds no faults for them', () => {
+    const staging = { kind: 'stacked', speaker: 'bottom' } as const;
+    const layout: StoryLayout = { shape: '9:16', scenes: [{ first: 1, last: 2, staging }, { first: 3, last: 4, staging: { ...staging, speaker: 'top' } }] };
+    const { project } = assembleStoryboard(parcel.answer, parcel.segments, 'key-frames', { layout });
+    if (project === null) throw new Error('The parcel did not assemble');
+    const version = versionOf(OCEAN);
+    // Brief says 16:9 without a speaker by now.
+    const { version: made, sides } = lookOf(docOf('daylight'), baseOf({ version: { ...version, input: { ...version.input, layout } }, project: withThemePreset(project, 'ocean') }));
+    const drawnAnew = made.project as Project;
+    expect(drawnAnew.frame).toEqual(VERTICAL_FRAME);
+    expect(drawnAnew.story).toEqual(project.story);
+    expect(drawnAnew.story.snapshots.map((snapshot) => stagingOf(snapshot))).toEqual(layout.scenes.flatMap((scene) => [scene.staging, scene.staging]));
+    expect(made.input.layout).toEqual(layout);
+    expect(made.input.run?.faults).toBe(0);
+    expect(compareKeyFrames(sides.before, sides.after).frames.every(({ change }) => change === 'same')).toBe(true);
+    expect(newVersionSchema.safeParse(made).success).toBe(true);
   });
 
   it('replaces the theme of the guide in its place, adds it, or takes it out', () => {

@@ -5,8 +5,9 @@ import { viewOfMap } from './maps/half';
 import { mapsUnder } from './maps/stack';
 import { seenFrame } from './maps/tilt';
 import { speechReader } from './speech';
+import { isSpeakerOnly } from './staging/types';
 import { resolveTimeline, stateAt } from './timeline';
-import type { Camera, Element, ElementFrameState, FrameState, Project, TransitionSegment } from './types';
+import type { Camera, Element, ElementFrameState, FrameState, Project, TransitionSegment, ViewBox } from './types';
 import { displayName } from './verbs/children';
 
 /** What is wrong while the picture moves. Reported, never raised: no draft or build fails on it. */
@@ -73,13 +74,13 @@ function rootOf(elements: readonly Element[], id: string, seen: ReadonlySet<stri
 }
 
 /** How much of the smaller visible box the two share, or 0 when they only touch or the overlap is a sliver. */
-function shareOf(first: ElementFrameState, second: ElementFrameState, camera: Camera, frameWidth: number, viewOf: (id: string) => Rect): number {
+function shareOf(first: ElementFrameState, second: ElementFrameState, camera: Camera, viewportWidth: number, viewOf: (id: string) => Rect): number {
   const a = clipped(first, viewOf(first.elementId));
   const b = clipped(second, viewOf(second.elementId));
   if (!a || !b) return 0;
   const across = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
   const down = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
-  const pixels = frameWidth / camera.width;
+  const pixels = viewportWidth / camera.width;
   if (across * pixels < MIN_OVERLAP_PX || down * pixels < MIN_OVERLAP_PX) return 0;
   return (across * down) / Math.min(a.width * a.height, b.width * b.height);
 }
@@ -92,7 +93,7 @@ interface Crossing {
 /** The pairs of elements that are seen and cross over each other in one picture as it is seen. */
 function crossingsIn(project: Project, frame: FrameState, minOpacity: number): Crossing[] {
   const { elements } = project.story;
-  const { elements: states, camera } = frame;
+  const { elements: states, camera, viewport } = frame;
   const kinds = new Map(elements.map((element) => [element.id, element]));
   const seen = states.filter((state) => {
     const element = kinds.get(state.elementId);
@@ -105,7 +106,7 @@ function crossingsIn(project: Project, frame: FrameState, minOpacity: number): C
   const found: Crossing[] = [];
   seen.forEach((first, index) => {
     for (const second of seen.slice(index + 1)) {
-      const share = shareOf(first, second, camera, project.frame.designWidth, viewOf);
+      const share = shareOf(first, second, camera, viewport.width, viewOf);
       if (share <= CROSSING_SHARE) continue;
       if (ancestorIds(elements, first.elementId).has(second.elementId) || ancestorIds(elements, second.elementId).has(first.elementId)) continue;
       const roots: [string, string] = [rootOf(elements, first.elementId, ids), rootOf(elements, second.elementId, ids)];
@@ -123,6 +124,7 @@ const pairKey = (ids: readonly string[]): string => [...ids].sort().join('|');
 interface MoveEnd {
   states: ReadonlyMap<string, ElementFrameState>;
   camera: Camera;
+  viewport: ViewBox;
   seen: FrameState;
 }
 
@@ -135,7 +137,7 @@ interface MoveContext {
 
 function moveEnd(project: Project, seconds: number): MoveEnd {
   const frame = stateAt(project, seconds);
-  return { states: new Map(frame.elements.map((state) => [state.elementId, state])), camera: frame.camera, seen: seenFrame(project, frame) };
+  return { states: new Map(frame.elements.map((state) => [state.elementId, state])), camera: frame.camera, viewport: frame.viewport, seen: seenFrame(project, frame) };
 }
 
 /** The pairs in which one element enters out of the other, along the line between them: an item of a ring comes out of its hub by design. */
@@ -169,12 +171,15 @@ function isReplaced({ from: before, to: after }: MoveContext, [first, second]: r
 
 const sameCamera = (a: Camera, b: Camera): boolean => SIDES.every((side) => a[side] === b[side]);
 
-/** Whether a box as seen through two cameras is the same, within a design pixel. */
-function isSameOnScreen(project: Project, first: ElementFrameState, firstCamera: Camera, second: ElementFrameState, secondCamera: Camera): boolean {
-  const [a, b] = [toView(first, firstCamera), toView(second, secondCamera)];
-  const { designWidth, designHeight } = project.frame;
-  const scale = { x: designWidth, y: designHeight, width: designWidth, height: designHeight };
-  return SIDES.every((side) => Math.abs(a[side] - b[side]) * scale[side] <= 1);
+/** Whether a box has the same place and size in the viewport at both ends of a move, within a design pixel. */
+function isSameOnScreen(first: ElementFrameState, from: MoveEnd, second: ElementFrameState, to: MoveEnd): boolean {
+  const [a, b] = [toView(first, from.camera), toView(second, to.camera)];
+  const sizeOf = (side: (typeof SIDES)[number], { width, height }: ViewBox): number => (side === 'x' || side === 'width' ? width : height);
+  return SIDES.every((side) => {
+    const [size, next] = [sizeOf(side, from.viewport), sizeOf(side, to.viewport)];
+    // `a · size − b · next`, written so that two viewports of one size give the difference of the shares × the size.
+    return Math.abs((a[side] - b[side]) * size + b[side] * (size - next)) <= 1;
+  });
 }
 
 /**
@@ -183,7 +188,7 @@ function isSameOnScreen(project: Project, first: ElementFrameState, firstCamera:
  * element's world box stays the same (it may fade where it is), as content scrolls under a header that stays. An anchored
  * element that moves on screen through a world element counts, with or without a camera move.
  */
-function isUnderView(project: Project, context: MoveContext, ids: readonly string[]): boolean {
+function isUnderView(context: MoveContext, ids: readonly string[]): boolean {
   const { from, to, anchored } = context;
   const [first, second] = ids;
   if (first === undefined || second === undefined || anchored.has(first) === anchored.has(second)) return false;
@@ -191,7 +196,7 @@ function isUnderView(project: Project, context: MoveContext, ids: readonly strin
   const [top, world] = anchored.has(first) ? [first, second] : [second, first];
   const [topFrom, topTo, worldFrom, worldTo] = [from.states.get(top), to.states.get(top), from.states.get(world), to.states.get(world)];
   if (!topFrom || !topTo || !worldFrom || !worldTo) return false;
-  return isSameOnScreen(project, topFrom, from.camera, topTo, to.camera) && SIDES.every((side) => Math.abs(worldFrom[side] - worldTo[side]) < 1);
+  return isSameOnScreen(topFrom, from, topTo, to) && SIDES.every((side) => Math.abs(worldFrom[side] - worldTo[side]) < 1);
 }
 
 function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
@@ -203,17 +208,19 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
   const worst = new Map<string, MotionIssue>();
   const blanks: MotionIssue[] = [];
   const [before, after] = [context.from.seen.camera, context.to.seen.camera];
+  // Under a speaker who grows over the picture, nothing has to be seen.
+  const isCovered = project.story.snapshots.some((snapshot) => (snapshot.id === move.fromSnapshotId || snapshot.id === move.toSnapshotId) && isSpeakerOnly(snapshot));
   const travels = Math.hypot(after.x - before.x, after.y - before.y) >= TRAVEL_SHARE * before.width;
   for (let index = 1; index <= SAMPLES; index += 1) {
     const seconds = move.startSeconds + (move.durationSeconds * index) / (SAMPLES + 1);
     const frame = seenFrame(project, stateAt(project, seconds));
     for (const { ids, share } of crossingsIn(project, frame, SEEN_OPACITY)) {
       const key = pairKey(ids);
-      if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share || isReplaced(context, ids) || isUnderView(project, context, ids)) continue;
+      if (standing.has(key) || popping.has(key) || (worst.get(key)?.overlap ?? 0) >= share || isReplaced(context, ids) || isUnderView(context, ids)) continue;
       worst.set(key, { kind: 'crossing', ...base, seconds, elements: [...ids], overlap: share });
     }
     const isBlank = frame.elements.every((state) => state.opacity <= BLANK_OPACITY || !clipped(state, frame.camera));
-    if (isBlank && !travels) blanks.push({ kind: 'empty', ...base, seconds, elements: [] });
+    if (isBlank && !travels && !isCovered) blanks.push({ kind: 'empty', ...base, seconds, elements: [] });
   }
   return [...worst.values(), ...blanks.slice(0, 1)];
 }
@@ -223,7 +230,8 @@ function moveIssues(project: Project, move: TransitionSegment): MotionIssue[] {
  * through each other (they do not overlap in the still before or after), and a view with
  * nothing in it in the middle of a move. Strokes, backdrops, a part and its own parent,
  * an item that pops out of its hub, a world element that passes under one anchored to the view only because the
- * camera moves (the anchored one stays at its place on screen), and thin overlaps do not count. A move that carries the camera far away may be empty.
+ * camera moves (the anchored one stays at its place on screen), and thin overlaps do not count. A move that carries the camera far away may be empty,
+ * and so may one to or from a picture that the speaker fills.
  * Chronological. Never throws on what it finds.
  * A check for the story as written: for a project with a voice, pass `withoutVoice(project)`.
  */

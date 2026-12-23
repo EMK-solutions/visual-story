@@ -3,6 +3,8 @@
 import { memo, useMemo } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import { Stage } from '../Stage';
+import { isPortrait, stageVars } from '../stage-shape';
+import { changeWords } from './change-words';
 import type { CreateSceneRow } from './create-scenes';
 import { NO_WORDS, plural } from './scene-list';
 import { canTick } from './scene-ticks';
@@ -28,7 +30,7 @@ function stateOf({ status }: CreateSceneRow): { words: string; className: string
     case 'no-key-frames':
       return { words: NO_FRAMES, className: 'text-slate-600' };
     case 'script-changed':
-      return { words: 'Script changed', className: 'font-medium text-amber-800' };
+      return { words: changeWords(status.changes), className: 'font-medium text-amber-800' };
     case 'approved':
       return { words: 'All approved', className: 'font-medium text-emerald-800' };
     default:
@@ -58,7 +60,8 @@ export const CreateSceneItem = memo(function CreateSceneItem({ row, still, statu
       </label>
       <div
         aria-hidden
-        className={`storyboard-still pointer-events-none aspect-video overflow-hidden rounded [&_.stage-frame]:!w-full ${isEmpty ? 'border border-dashed border-slate-500' : 'bg-slate-200'}`}
+        style={still === null ? undefined : stageVars(still.frame)}
+        className={`storyboard-still still-shape pointer-events-none overflow-hidden rounded ${still !== null && isPortrait(still.frame) ? 'mx-auto w-1/2' : 'w-full'} [&_.stage-frame]:!w-full ${isEmpty ? 'border border-dashed border-slate-500' : 'bg-slate-200'}`}
       >
         {picture}
       </div>

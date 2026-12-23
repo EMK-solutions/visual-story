@@ -11,6 +11,7 @@ import {
   isThemePresetId,
   stageLook,
   themeOfPreset,
+  themePresetOf,
   withThemePreset,
   type Project,
 } from '../index';
@@ -62,6 +63,21 @@ describe('theme presets', () => {
       expect(found.stageWords.trim()).not.toBe('');
       for (const tone of COLOUR_TONES) expect(found.colourWords[tone].trim()).not.toBe('');
     });
+  });
+
+  it('finds the preset a theme was set to, whatever its font', () => {
+    for (const id of THEME_PRESET_IDS) {
+      expect(themePresetOf(themeOfPreset(id))).toBe(id);
+      expect(themePresetOf({ ...themeOfPreset(id), font: 'lora' })).toBe(id);
+    }
+  });
+
+  it('finds none for a changed colour, another stage, a palette with gaps or no theme', () => {
+    const ocean = themeOfPreset('ocean');
+    expect(themePresetOf({ ...ocean, palette: { ...ocean.palette, accent: '#123456' } })).toBeNull();
+    expect(themePresetOf({ ...ocean, background: '#000000' })).toBeNull();
+    expect(themePresetOf({ palette: { primary: ocean.palette.primary }, background: ocean.background })).toBeNull();
+    expect(themePresetOf(undefined)).toBeNull();
   });
 
   it('computes contrast ratios', () => {

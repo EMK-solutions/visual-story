@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Project } from '@visual-flow/story-core';
+import { DEMO_FRAME, type Project } from '@visual-flow/story-core';
 import { StillLightbox, stepIndex, type Still } from '../StillLightbox';
 
 vi.mock('../../../Stage', () => ({ Stage: ({ timeSeconds }: { timeSeconds: number }) => createElement('div', { 'data-testid': 'stage' }, `t=${timeSeconds}`) }));
@@ -12,7 +12,7 @@ const STILLS: Still[] = [
   { id: 'b', label: '1.2 Second', time: 4 },
   { id: 'c', label: '1.3 Third', time: 9 },
 ];
-const project = {} as Project;
+const project = { frame: DEMO_FRAME } as Project;
 
 function Harness({ start, onClose }: { start: number; onClose: () => void }) {
   const [index, setIndex] = useState<number | null>(start);

@@ -3,6 +3,7 @@ import {
   pointsToPath,
   polylineLength,
   strokePaint,
+  type Frame,
   type FrameState,
   type Project,
 } from '@visual-flow/story-core';
@@ -18,16 +19,17 @@ const HEAD_COVER = 14;
 /** Above backdrops (lanes, top-level group frames, z below 10000), below every card, so a line can run across a group to a part inside it. */
 const STROKE_LAYER = 9999;
 
-export function Strokes({ project, frame }: { project: Project; frame: FrameState }) {
+/** `frame`: what the camera fills. */
+export function Strokes({ project, state, frame }: { project: Project; state: FrameState; frame: Frame }) {
   const storyId = project.story.id;
   const painted = project.story.elements.flatMap((element) => {
-    const box = frame.elements.find((item) => item.elementId === element.id);
+    const box = state.elements.find((item) => item.elementId === element.id);
     if (!box || box.opacity <= 0.001) return [];
     const draw = box.draw ?? 1;
     if (draw <= 0.001) return [];
     const points =
       element.content.kind === 'connector'
-        ? connectorRoute(frame.elements, element.content.fromId, element.content.toId, element.content.route)
+        ? connectorRoute(state.elements, element.content.fromId, element.content.toId, element.content.route)
         : element.content.kind === 'path' && element.content.points.length >= 2
           ? element.content.points
           : null;
@@ -59,8 +61,8 @@ export function Strokes({ project, frame }: { project: Project; frame: FrameStat
   return (
     <svg
       data-testid="strokes"
-      width={project.frame.designWidth}
-      height={project.frame.designHeight}
+      width={frame.designWidth}
+      height={frame.designHeight}
       style={{ position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none', zIndex: STROKE_LAYER }}
     >
       <defs>

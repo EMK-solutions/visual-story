@@ -1,6 +1,6 @@
 import { relativeLuminance } from './maps/colors';
 import { DEFAULT_BACKGROUND, DEFAULT_PALETTE } from './theme';
-import type { Project, Theme, ToneRole } from './types';
+import { TONE_ROLES, type Project, type Theme, type ToneRole } from './types';
 
 export const THEME_PRESET_IDS = ['midnight', 'daylight', 'slate', 'ocean', 'forest', 'sunset'] as const;
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number];
@@ -111,6 +111,13 @@ export function withThemePreset(project: Project, id: ThemePresetId | null): Pro
   if (id === null) return project;
   const found = THEME_PRESETS[id];
   return { ...project, theme: { ...(project.theme ?? { palette: {} }), palette: { ...found.palette }, background: found.background } };
+}
+
+/** The preset a theme was set to: the one with its background and every colour of its palette. `null`: none, as for a palette of the model's own. The font does not count. */
+export function themePresetOf(theme: Theme | undefined): ThemePresetId | null {
+  if (!theme) return null;
+  const isOf = ({ background, palette }: ThemePreset): boolean => theme.background === background && TONE_ROLES.every((role) => theme.palette[role] === palette[role]);
+  return THEME_PRESET_IDS.find((id) => isOf(THEME_PRESETS[id])) ?? null;
 }
 
 /** WCAG contrast ratio of two `#rrggbb` colours, 1 to 21. */

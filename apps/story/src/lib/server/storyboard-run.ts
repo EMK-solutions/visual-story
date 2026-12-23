@@ -1,6 +1,7 @@
-import { drawingContrast, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type LeftOutScene, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
+import { drawingContrast, sameStaging, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type LeftOutScene, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
 import { guideRequestOf, MAX_VERSIONS, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode, type StoryboardScene } from '@/lib/storyboard-doc';
 import { oneLine, storyboardPlan } from '@/lib/storyboard-scenes';
+import { layoutFitsSegments, stagingOfScene, storyLayout, type StoryLayout } from '@/lib/story-format';
 import { fitsSegments, type VersionScene } from '@/lib/version-record';
 import type { Built, Checked, RoundReport } from './agent-rounds';
 import { v3Input } from './generation-input';
@@ -8,6 +9,7 @@ import { guideVersion } from './guide';
 import { isKnownIcon } from './icons';
 import { keyFramesRequest, loadKeyFramesGuide } from './key-frames-guide';
 import { checkKeyFramesAnswer } from './key-frames-story';
+import { drawnScenes, layoutRequest } from './layout-request';
 import { DEFAULT_GUIDE_SETTINGS, type GuideSettings } from './mixed-guide';
 import { isProviderId, type ProviderId } from './models';
 import { loadV3Guide, v3ScriptRequest } from './v3-guide';
@@ -42,6 +44,8 @@ export interface StoryboardRun {
   font: FontId;
   /** `guide.theme ?? null`: null, the model's palette stays. */
   theme: ThemePresetId | null;
+  /** The shape and the layout of each scene; omitted: 16:9 without a speaker. */
+  layout?: StoryLayout;
   model?: { provider: ProviderId; model?: string };
 }
 
@@ -110,11 +114,13 @@ export const ANSWER_SCHEMAS: Readonly<Record<AnswerSchemaId, Record<string, unkn
   },
 };
 
-/** key-frames: `loadKeyFramesGuide` + `keyFramesRequest`; animated: `loadV3Guide` + `v3ScriptRequest`; version = `guideVersion(system)`. */
+/** key-frames: `loadKeyFramesGuide` + `keyFramesRequest`; animated: `loadV3Guide` + `v3ScriptRequest`; a run with layouts gets the guide for them and `layoutRequest` at the end; version = `guideVersion(system)`. */
 export async function storyboardPrompt(run: StoryboardRun): Promise<StoryboardPrompt> {
   const isKeyFrames = run.mode === 'key-frames';
-  const system = isKeyFrames ? await loadKeyFramesGuide(run.guide) : await loadV3Guide(run.guide);
-  const user = isKeyFrames ? keyFramesRequest(run.segments, run.style, run.scenes, run.leftOut) : v3ScriptRequest(run.segments, run.style, run.scenes);
+  const system = isKeyFrames ? await loadKeyFramesGuide(run.guide, run.layout) : await loadV3Guide(run.guide, run.layout);
+  const scenes = drawnScenes(run.scenes, run.layout);
+  const script = isKeyFrames ? keyFramesRequest(run.segments, run.style, scenes, run.leftOut) : v3ScriptRequest(run.segments, run.style, scenes);
+  const user = run.layout === undefined ? script : `${script}\n\n${layoutRequest(run.layout, run.scenes, run.mode)}`;
   return { system, user, version: guideVersion(system) };
 }
 
@@ -122,7 +128,7 @@ const segmentsOf = (run: StoryboardRun): FreeSegment[] => run.segments.map((text
 
 /** One answer checked; the project drawn in the theme (`withThemePreset(project, run.theme)`) and, for key-frames, its sheet. */
 export function checkStoryboardAnswer(run: StoryboardRun, answer: string): Checked<StoryboardResult> {
-  const options = { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme };
+  const options = { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, ...(run.layout === undefined ? {} : { layout: run.layout }) };
   const id = STORY_IDS[run.mode];
   const checked =
     run.mode === 'key-frames'
@@ -134,6 +140,8 @@ export function checkStoryboardAnswer(run: StoryboardRun, answer: string): Check
 
 const TOO_LONG = `The storyboard is too long for one run: at most ${RUN_LIMITS.segments} speech segments of up to ${RUN_LIMITS.segmentChars} characters, and ${RUN_LIMITS.scenes} scenes.`;
 const TOO_MUCH = `Too much for one run: at most ${RUN_LIMITS.scenes} scenes and ${RUN_LIMITS.segments} speech segments of up to ${RUN_LIMITS.segmentChars} characters. Tick fewer scenes.`;
+/** Said before the model is paid, also when the kept scenes show nothing either. */
+export const NOTHING_TO_DRAW = 'The speaker fills every scene of this run, so there is nothing to draw. Give a scene another layout, or tick one that has pictures.';
 const UNKNOWN_SCENE = 'One of the scenes is not in the script any more. Reload the page.';
 
 /** The guide, font, theme and model of a document; an error for a model that is not known. */
@@ -184,14 +192,40 @@ export function wordsToMake(doc: Pick<StoryboardDoc, 'scenes'>, sceneIds?: reado
   return { ok: true, words: { segments, scenes, sceneIds: chosen.map(({ id }) => id) } };
 }
 
+/** Whether the speaker fills every scene: there is no picture to draw. */
+export const isAllSpeaker = (layout: StoryLayout | undefined): boolean => layout !== undefined && layout.scenes.length > 0 && layout.scenes.every(({ staging }) => staging.kind === 'speaker');
+
+const LAYOUTS_IN_ORDER = 'The layouts must take the segments in order, from the first to the last.';
+const ONE_LAYOUT = 'A scene has one layout: give all its segments the same one.';
+
+/** Why a layout given beside the words and scenes of a run cannot be made (RS P4.6); null when it can. */
+export function givenLayoutError(layout: StoryLayout | undefined, segments: number, scenes: readonly SceneNote[]): string | null {
+  if (layout === undefined) return null;
+  if (!layoutFitsSegments(layout, segments)) return LAYOUTS_IN_ORDER;
+  const isMixed = scenes.some(({ first, last }) => {
+    const [one, ...others] = layout.scenes.filter((range) => range.first <= last && range.last >= first);
+    return one !== undefined && others.some(({ staging }) => !sameStaging(staging, one.staging));
+  });
+  if (isMixed) return ONE_LAYOUT;
+  return isAllSpeaker(layout) ? NOTHING_TO_DRAW : null;
+}
+
+/** The layouts of the scenes to make, as the document has them now. */
+function layoutToMake({ settings: { format }, scenes }: Pick<StoryboardDoc, 'settings' | 'scenes'>, words: WordsToMake): StoryLayout | undefined {
+  const staged = words.scenes.map(({ first, last }, index) => ({ first, last, staging: stagingOfScene(scenes.find(({ id }) => id === words.sceneIds[index]) ?? {}, format) }));
+  return storyLayout(format.shape, staged);
+}
+
 /** The run of a document: `storyboardPlan(doc.scenes)`, `runSettings(doc)`. `sceneIds`: only these scenes, the others are named to the model; omitted: all of them. */
 export function runFromDoc(doc: StoryboardDoc, mode: StoryboardMode, sceneIds?: readonly string[]): { ok: true; run: StoryboardRun } | { ok: false; error: string } {
   const made = wordsToMake(doc, sceneIds);
   if (!made.ok) return made;
   const chosen = runSettings(doc);
   if (!chosen.ok) return chosen;
+  const layout = layoutToMake(doc, made.words);
+  if (isAllSpeaker(layout)) return { ok: false, error: NOTHING_TO_DRAW };
   const leftOut = leftOutOf(titledScenes(doc.scenes), ({ id }) => made.words.sceneIds.includes(id));
-  return { ok: true, run: { mode, ...made.words, ...(leftOut.length > 0 ? { leftOut } : {}), ...chosen.settings } };
+  return { ok: true, run: { mode, ...made.words, ...(leftOut.length > 0 ? { leftOut } : {}), ...(layout === undefined ? {} : { layout }), ...chosen.settings } };
 }
 
 export interface NewVersionArgs {
@@ -227,7 +261,8 @@ export function newVersionOf(args: NewVersionArgs): NewVersion {
   const { run, prompt, built, attempts } = args;
   const input = v3Input({
     segments: run.segments,
-    scenes: run.scenes,
+    // What the model was told; the version's own scenes keep the author's words.
+    scenes: drawnScenes(run.scenes, run.layout),
     ...(run.style !== undefined ? { style: run.style } : {}),
     guide: run.guide,
     guideVersion: prompt.version,
@@ -241,6 +276,7 @@ export function newVersionOf(args: NewVersionArgs): NewVersion {
     seconds: args.seconds,
     at: args.at,
     format: run.mode === 'key-frames' ? 'key-frames' : 'v3',
+    ...(run.layout === undefined ? {} : { layout: run.layout }),
   });
   const scenes = versionScenesOf(run, built.value.project);
   return {

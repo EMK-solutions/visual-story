@@ -2,6 +2,7 @@ import { fixedFrameFaults, frameDifferences, type FixedInput, type KeyFramesSide
 import { inBeatOrder } from './merge';
 import { panelsOf, withCarriedPin, withCarriedTypes, type CarriedBase } from './scene-run-carried';
 import { stayingElements, withKeptFocus, withTakenOver, type BaseFrame } from './scene-run-elements';
+import { readKeyFramesAnswer } from './read';
 import type { KeyFrameHint, KeyVisual } from './types';
 
 /**
@@ -93,8 +94,11 @@ interface Moved extends RunJoint {
   isFirst: boolean;
 }
 
-/** Only the first frame of a kept scene can come after another frame: inside a scene nothing moves. */
-function movedFrames(rows: readonly Row[], scenes: readonly RunScene[]): Moved[] {
+/**
+ * Only the first frame of a kept scene can come after another frame: inside a scene nothing moves. `hints`: as the base
+ * wrote them, with what their words speak of also where the sheet left it out of `keeps`.
+ */
+function movedFrames(rows: readonly Row[], scenes: readonly RunScene[], hints: Readonly<Record<string, KeyFrameHint>>): Moved[] {
   const framesOf = (sceneId: string): Row[] => rows.filter((row) => row.sceneId === sceneId);
   return scenes.flatMap((scene, index): Moved[] => {
     const [row] = isKept(scene) ? framesOf(scene.sceneId) : [];
@@ -104,7 +108,7 @@ function movedFrames(rows: readonly Row[], scenes: readonly RunScene[]): Moved[]
     const before = earlier !== undefined && isKept(earlier) ? (framesOf(earlier.sceneId).at(-1)?.snapshotId ?? null) : null;
     const wasBefore = rows[rows.indexOf(row) - 1]?.snapshotId ?? null;
     const isSame = isFirst ? wasBefore === null : before !== null && before === wasBefore;
-    return isSame ? [] : [{ frameId: row.snapshotId, before, oldHint: row.hint, isFirst }];
+    return isSame ? [] : [{ frameId: row.snapshotId, before, oldHint: row.hint === null ? null : (hints[row.snapshotId] ?? row.hint), isFirst }];
   });
 }
 
@@ -200,7 +204,7 @@ export function sceneRunOf(base: { side: KeyFramesSide; answer: unknown }, scene
   const { rows, labels } = heldRows(side.sheet.rows, scenes, distances);
   const frames = rows.map((row) => row.snapshotId);
   const kept = new Set(frames);
-  const moved = movedFrames(side.sheet.rows, scenes);
+  const moved = movedFrames(side.sheet.rows, scenes, readKeyFramesAnswer(answer).hints);
   const isUnchanged = isWhole(side, scenes);
   const reuse = isUnchanged ? [] : lostVisuals(side, kept);
   const written = keptScenes(answer, keeps, distances);

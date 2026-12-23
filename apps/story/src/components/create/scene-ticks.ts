@@ -1,4 +1,5 @@
 import type { StoryboardSettings, StoryboardVersion } from '@/lib/storyboard-doc';
+import type { ShapeChange } from './change-words';
 import type { CreateSceneRow } from './create-scenes';
 
 /** Which scenes of the *Create* page are ticked, and what a run with them would do. Pure. */
@@ -10,7 +11,7 @@ export interface TickChoice {
   ticks: Readonly<Record<string, boolean>>;
 }
 
-/** New scenes and scenes with a changed script. Nothing for a scene whose state is not known. */
+/** New scenes and scenes with a changed script, layout or shape. Nothing for a scene whose state is not known. */
 export function isTickedAtFirst({ status }: CreateSceneRow): boolean {
   return status?.state === 'no-key-frames' || status?.state === 'script-changed';
 }
@@ -34,10 +35,16 @@ export interface RunOutlook {
   /** Ids of the scenes to make, in the order of the script. */
   sceneIds: string[];
   segments: number;
+  /** The story has another shape than the storyboard: nothing of it can be kept. */
+  shape: ShapeChange | null;
+  /** Only with another shape: numbers of the scenes with words that are not ticked. */
+  notMade: number[];
   /** Scenes that have key frames and are not ticked, whatever their state: the server keeps them. */
   kept: number;
   /** Numbers of kept scenes whose words are not those of the script now. */
   keptOld: number[];
+  /** Numbers of kept scenes whose layout is not the one they have now. */
+  keptLayout: number[];
   /** Numbers of ticked scenes with approved key frames, and with notes. */
   approved: number[];
   noted: number[];
@@ -47,14 +54,22 @@ export interface RunOutlook {
 
 const numbersOf = (rows: readonly CreateSceneRow[]): number[] => rows.map(({ number }) => number);
 
-export function runOutlook(rows: readonly CreateSceneRow[], ticked: readonly CreateSceneRow[], removed: number): RunOutlook {
+/** Its words or its description are not those of the script now. */
+const hasOldWords = ({ status }: CreateSceneRow): boolean => status?.state === 'no-words' || (status?.changes.some((kind) => kind === 'words' || kind === 'shows') ?? false);
+
+/** `shape`: how the shape of the story differs from that of the storyboard; null: not at all, or there is no storyboard. */
+export function runOutlook(rows: readonly CreateSceneRow[], ticked: readonly CreateSceneRow[], removed: number, shape: ShapeChange | null = null): RunOutlook {
   const isMade = new Set(ticked.map(({ sceneId }) => sceneId));
-  const kept = rows.filter(({ sceneId, status }) => !isMade.has(sceneId) && (status?.made ?? null) !== null);
+  const others = rows.filter(({ sceneId }) => !isMade.has(sceneId));
+  const kept = shape === null ? others.filter(({ status }) => (status?.made ?? null) !== null) : [];
   return {
     sceneIds: ticked.map(({ sceneId }) => sceneId),
     segments: ticked.reduce((sum, { status }) => sum + (status?.segments ?? 0), 0),
+    shape,
+    notMade: shape === null ? [] : numbersOf(others.filter(canTick)),
     kept: kept.length,
-    keptOld: numbersOf(kept.filter(({ status }) => status?.state === 'script-changed' || status?.state === 'no-words')),
+    keptOld: numbersOf(kept.filter(hasOldWords)),
+    keptLayout: numbersOf(kept.filter(({ status }) => status?.changes.includes('layout') ?? false)),
     approved: numbersOf(ticked.filter(({ status }) => (status?.approved ?? 0) > 0)),
     noted: numbersOf(ticked.filter(({ status }) => (status?.notes ?? 0) > 0)),
     removed,

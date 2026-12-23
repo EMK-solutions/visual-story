@@ -7,6 +7,12 @@ import { GUIDE_PARTS } from './mixed-guide';
 
 /** Fields and texts the agent routes share (`/api/mixed-agent`, `/api/v3-agent`), so both read and answer alike. */
 
+/** What is wrong with the "layout" of a body that does not read, when that is its first fault; else null. */
+export function layoutFault({ issues }: z.ZodError): string | null {
+  const [first] = issues;
+  return first?.path[0] === 'layout' ? `Wrong "layout": ${first.message}.` : null;
+}
+
 /** Parts of the guide chosen for this run; omitted ones are the defaults. */
 export const guideSettingsField = z
   .object({

@@ -39,12 +39,12 @@ const boxChanged = (before: ElementState, after: ElementState): boolean =>
 
 type Window = { start: number; end: number };
 
-function windowOf(before: ElementState | undefined, after: ElementState | undefined): Window | null {
+function windowOf(before: ElementState | undefined, after: ElementState | undefined, isInStep: boolean): Window | null {
   const wasSeen = seen(before);
   const isSeen = seen(after);
   if (wasSeen && !isSeen) return { ...AREA_MOVE_WINDOWS.leaving };
   if (!wasSeen && isSeen) return { ...AREA_MOVE_WINDOWS.entering };
-  if (wasSeen && isSeen && before !== undefined && after !== undefined && boxChanged(before, after)) return { ...AREA_MOVE_WINDOWS.moving };
+  if (!isInStep && wasSeen && isSeen && before !== undefined && after !== undefined && boxChanged(before, after)) return { ...AREA_MOVE_WINDOWS.moving };
   return null;
 }
 
@@ -58,15 +58,65 @@ export function backdropSwapTiming(before: Readonly<Record<string, string>>, aft
   );
 }
 
-/** D11: timing windows of the move between two area pictures. */
-export function areaMoveTiming(before: Readonly<Record<string, ElementState>>, after: Readonly<Record<string, ElementState>>): Record<string, Window> {
+/**
+ * D11: timing windows of the move between two area pictures. `isInStep`: the place the animation has changes its size in
+ * the move, so what stays gets no window and moves with that place's edge instead of running over it.
+ */
+export function areaMoveTiming(
+  before: Readonly<Record<string, ElementState>>,
+  after: Readonly<Record<string, ElementState>>,
+  { isInStep = false }: { isInStep?: boolean } = {},
+): Record<string, Window> {
   const ids = [...new Set([...Object.keys(before), ...Object.keys(after)])];
   return Object.fromEntries(
     ids.flatMap((id) => {
-      const window = windowOf(before[id], after[id]);
+      const window = windowOf(before[id], after[id], isInStep);
       return window === null ? [] : [[id, window]];
     }),
   );
+}
+
+/**
+ * A `stagger` in a move that changes the size of the place the animation has: it often names only the cards that come,
+ * and what it leaves out would fade through the whole move, under them. What leaves unnamed fades first as in D11, the
+ * groups share the rest of the move, a part of a panel goes with its panel, and what comes unnamed comes last. What
+ * stays gets no window, as without a stagger. `named`: the ids of the groups; `skipped`: what has a window of its own;
+ * `grounds`: the areas' backdrops of the two pictures, which come before the cards that stand on them. When nothing
+ * leaves unnamed, the groups keep their windows.
+ */
+export function staggerAfterLeaving(
+  windows: Readonly<Record<string, Window>>,
+  { before, after, named, skipped, grounds, parentOf }: {
+    before: Readonly<Record<string, ElementState>>;
+    after: Readonly<Record<string, ElementState>>;
+    named: ReadonlySet<string>;
+    skipped: ReadonlySet<string>;
+    grounds: { before: Readonly<Record<string, string>>; after: Readonly<Record<string, string>> };
+    parentOf: (id: string) => string | undefined;
+  },
+): Record<string, Window> {
+  const groupOf = (id: string): string | undefined => {
+    const parent = parentOf(id);
+    return parent === undefined || named.has(parent) ? parent : groupOf(parent);
+  };
+  const isGround = new Set([...Object.values(grounds.before), ...Object.values(grounds.after)]);
+  const own = Object.fromEntries(
+    Object.entries(windows).flatMap(([id, window]): Array<[string, Window]> => {
+      if (named.has(id) || skipped.has(id) || !seen(before[id]) || !seen(after[id])) return [[id, window]];
+      const group = windows[groupOf(id) ?? ''];
+      return group === undefined ? [] : [[id, group]];
+    }),
+  );
+  const unnamed = Object.entries(areaMoveTiming(before, after, { isInStep: true })).filter(([id]) => !named.has(id) && !skipped.has(id) && !isGround.has(id));
+  if (!unnamed.some(([id]) => seen(before[id]) && groupOf(id) === undefined)) return own;
+  const { end: gone } = AREA_MOVE_WINDOWS.leaving;
+  const later = (share: number): number => Math.round((gone + (1 - gone) * share) * 1000) / 1000;
+  const grouped = Object.fromEntries(Object.entries(own).map(([id, window]): [string, Window] => [id, named.has(groupOf(id) ?? id) ? { start: later(window.start), end: later(window.end) } : window]));
+  const rest = unnamed.map(([id, window]): [string, Window] => [id, grouped[groupOf(id) ?? ''] ?? window]);
+  const ground = Object.entries(areaMoveTiming(before, after, { isInStep: true }))
+    .filter(([id]) => isGround.has(id) && !skipped.has(id))
+    .map(([id, window]): [string, Window] => [id, seen(after[id]) ? { ...BACKDROP_SWAP_WINDOWS.entering } : window]);
+  return { ...Object.fromEntries([...rest, ...ground]), ...grouped, ...backdropSwapTiming(grounds.before, grounds.after) };
 }
 
 /** The windows of the diagram lines that are seen on one side of the move only. */

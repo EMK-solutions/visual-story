@@ -118,7 +118,7 @@ function ownShares(world: Record<string, ElementState>, states: Record<string, E
 /**
  * The panel children `ids` of `states` (fractions of their panel) whose words do not fit at their world box, lowered about
  * their middle; the width is kept. A share of the world box applies to the fraction alike. `seenScale`: the scale the camera
- * of their key snapshot shows them at (1920 / its width; omitted: 1), for the readable floor. By its `fit` (`labelFit`): a
+ * of their key snapshot shows them at (its viewport's width / its own; omitted: 1), for the readable floor. By its `fit` (`labelFit`): a
  * `shrink` label takes its own share (`labelShare`); the `same` labels of one template part (`fitGroup`) take one size, the
  * smallest among them (box height × share in the world, so as seen in this picture): a copy drawn larger is lowered to it,
  * never below 56 as seen (`readableShare`); a `none` label is never lowered. Every label placed counts, seen or not.

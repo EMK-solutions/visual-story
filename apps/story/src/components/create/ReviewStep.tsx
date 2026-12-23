@@ -66,8 +66,12 @@ export function ReviewStep(props: ReviewStepProps) {
   const { storyboardId, versions, currentVersionId, versionId, outcome, onHideOutcome, actions, updateTabs, script } = props;
   const view = useStoryboardVersion(storyboardId, versionId);
   const board = useLoadedBoard(view);
-  const scriptScenes = script?.scenes ?? null;
-  const scenes = useMemo(() => (board === null ? null : reviewScenes(scriptScenes, board)), [scriptScenes, board]);
+  const scriptScenes = script?.scenes;
+  const format = script?.format;
+  const scenes = useMemo(
+    () => (board === null ? null : reviewScenes(scriptScenes === undefined || format === undefined ? null : { scenes: scriptScenes, format }, board)),
+    [scriptScenes, format, board],
+  );
   const base = useBaseVersion(storyboardId, board);
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
   const compare = useCompare(versions, shown);

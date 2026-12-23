@@ -1,15 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import type { ChatMessage, FreeSegment, Project } from '@visual-flow/story-core';
-import { guideSettingsField, retryNote, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
+import { guideSettingsField, layoutFault, retryNote, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { devOnly } from '@/lib/server/dev-only';
 import { guideVersion } from '@/lib/server/guide';
 import { isKnownIcon } from '@/lib/server/icons';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
+import { drawnScenes, layoutRequest } from '@/lib/server/layout-request';
 import { createChat } from '@/lib/server/models';
+import { givenLayoutError } from '@/lib/server/storyboard-run';
 import { loadV3Guide, v3ScriptRequest } from '@/lib/server/v3-guide';
 import { checkV3Answer } from '@/lib/server/v3-story';
+import { layoutOfWords, storyLayoutSchema } from '@/lib/story-format';
 
 /**
  * A spec v3 story from a script (FA P6.2b). `model`: the model writes it, up to three times in one chat, a
@@ -30,6 +33,8 @@ const body = z.strictObject({
   style: z.string().trim().min(1).max(400).optional(),
   guide: guideSettingsField,
   scenes: scenesField,
+  /** The shape and where a speaker is seen in the segments; without scenes, nowhere. */
+  layout: storyLayoutSchema.optional(),
   mode: z.enum(MODES).default('model'),
   /** Only and always with mode `answers`: the answers of the rounds so far, in order. */
   answers: z.array(z.string().min(2).max(400000)).min(1).max(MAX_ATTEMPTS).optional(),
@@ -51,6 +56,7 @@ interface AttemptReport {
   faults: string[];
 }
 
+/** The body, its layout as a run keeps it (`layoutOfWords`). */
 type Body = z.infer<typeof body>;
 
 const badRequest = (error: string) => NextResponse.json({ error }, { status: 400 });
@@ -66,8 +72,11 @@ export async function GET() {
 
 /** The guide and the user message of a run. */
 async function prompt(data: Body): Promise<{ system: string; user: string; version: string }> {
-  const system = await loadV3Guide({ ...DEFAULT_GUIDE_SETTINGS, ...data.guide });
-  return { system, user: v3ScriptRequest(data.segments, data.style, data.scenes ?? []), version: guideVersion(system) };
+  const system = await loadV3Guide({ ...DEFAULT_GUIDE_SETTINGS, ...data.guide }, data.layout);
+  const scenes = data.scenes ?? [];
+  const script = v3ScriptRequest(data.segments, data.style, drawnScenes(scenes, data.layout));
+  const user = data.layout === undefined ? script : `${script}\n\n${layoutRequest(data.layout, scenes, 'animated')}`;
+  return { system, user, version: guideVersion(system) };
 }
 
 /** The prompt of a run, or null when the guide or a part of it could not be loaded. */
@@ -77,7 +86,7 @@ async function promptOrNull(data: Body): Promise<Awaited<ReturnType<typeof promp
 
 /** One answer checked as a v3 story, with its report. */
 function check(answer: string, data: Body, segments: readonly FreeSegment[], seconds: number): { report: AttemptReport; project: Project | null } {
-  const { project, faults } = checkV3Answer(answer, segments, STORY_ID, { scenes: data.scenes ?? [], isKnownIcon, ...(data.guide?.theme ? { theme: data.guide.theme } : {}) });
+  const { project, faults } = checkV3Answer(answer, segments, STORY_ID, { scenes: data.scenes ?? [], isKnownIcon, ...(data.guide?.theme ? { theme: data.guide.theme } : {}), ...(data.layout ? { layout: data.layout } : {}) });
   return { report: { seconds, answerChars: answer.length, faults }, project };
 }
 
@@ -155,9 +164,12 @@ export async function POST(request: NextRequest) {
   const blocked = devOnly();
   if (blocked) return blocked;
   const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return badRequest('Send 1 to 80 segments of words');
-  const data = parsed.data;
+  if (!parsed.success) return badRequest(layoutFault(parsed.error) ?? 'Send 1 to 80 segments of words');
+  const { layout } = parsed.data;
+  const data: Body = { ...parsed.data, layout: layout && layoutOfWords(layout, parsed.data.segments.length) };
   if (!scenesInOrder(data.scenes ?? [], data.segments.length)) return badRequest('The scenes must take the segments in order, from the first to the last.');
+  const layoutError = givenLayoutError(layout, data.segments.length, data.scenes ?? []);
+  if (layoutError !== null) return badRequest(layoutError);
   const isAnswers = data.mode === 'answers';
   if (isAnswers !== (data.answers !== undefined) || isAnswers !== (data.source !== undefined)) {
     return badRequest('Mode "answers" takes "answers" and "source"; the other modes take neither.');

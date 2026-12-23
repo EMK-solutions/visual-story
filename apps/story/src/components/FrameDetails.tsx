@@ -1,11 +1,12 @@
 'use client';
 
 import { memo, useState } from 'react';
-import type { Project } from '@visual-flow/story-core';
+import { outputLayers, stagingOf, viewOf, type Project } from '@visual-flow/story-core';
 import { areaTypesLine, frameAreaRows, type FrameAreaRow } from '@/lib/frame-area-rows';
 import { frameLayout, type FrameLayout } from '@/lib/frame-layout';
 import { frameMotion, type FrameMotion } from '@/lib/frame-motion';
 import { shownElements, type FrameOrigin } from '@/lib/frame-origins';
+import { layoutWords } from '@/lib/layout-words';
 import { JsonTree } from './JsonTree';
 
 /**
@@ -19,12 +20,18 @@ export const FrameDetails = memo(function FrameDetails({ project, snapshotId, or
   const elements = shownElements(project, snapshotId);
   const custom = elements.filter((element) => element.maker === 'custom');
   const kinds = countKinds(elements.filter((element) => element.maker === 'built-in').map((element) => element.kind));
+  const { camera } = viewOf(project, snapshot);
   const known = origin ?? { mode: 'unknown' as const };
   return (
     <>
       <p className="text-slate-700">{originText(known)}</p>
-      <LayoutPart layout={frameLayout(known)} />
-      <AreasPart rows={frameAreaRows(snapshot, snapshot.camera ?? { width: project.frame.designWidth, height: project.frame.designHeight })} outside={outsideAreas(snapshot, elements)} />
+      {outputLayers(project).includes('speaker') ? (
+        <p data-testid="speaker-layout" className="text-slate-700">
+          <span className="font-medium">Layout:</span> {layoutWords(stagingOf(snapshot))}
+        </p>
+      ) : null}
+      <LayoutPart layout={frameLayout(known, camera)} />
+      <AreasPart rows={frameAreaRows(snapshot, camera)} outside={outsideAreas(snapshot, elements)} />
       <p className="text-slate-700">
         <span className="font-medium">Engine kinds:</span> {kinds.length > 0 ? kinds.join(', ') : 'none'}
       </p>

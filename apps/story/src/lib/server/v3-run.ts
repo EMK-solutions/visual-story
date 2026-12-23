@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { freeSegments, scenePlan, splitSegments, type SceneNote } from '@visual-flow/story-core';
+import { isDeepStrictEqual } from 'node:util';
+import { freeSegments, sameStaging, scenePlan, splitSegments, type SceneNote, type Staging } from '@visual-flow/story-core';
 import { FRAME_AREA_STORIES, type FrameAreaId } from '@/components/frame-area-demos';
+import { STORY_SHAPES, storyLayout, storyLayoutSchema, type StoryLayout } from '@/lib/story-format';
 import { frameAreaWordsPath } from './frame-areas';
 
 /**
@@ -94,9 +96,54 @@ export function v3Version(input: { taken: ReadonlySet<string>; model: string; is
 export const V3_RUN_MODES = ['key-frames'] as const;
 export type V3RunMode = (typeof V3_RUN_MODES)[number];
 
-/** The run file's name: `<id>-<pace>-<model>[-agent][-<mode>]-<time>.json` (without a mode, the v3 run's name as before). */
-export function v3RunFileName(run: { id: string; pace: string; model: string; isAgent: boolean; mode?: V3RunMode; time: string }): string {
-  return `${run.id}-${run.pace}-${fileSlug(run.model)}${run.isAgent ? '-agent' : ''}${run.mode === undefined ? '' : `-${run.mode}`}-${run.time}.json`;
+/** The words of `--layout` (RS P4.6): where the speaker is; a number is the share of the animation when it is not the usual one. */
+const LAYOUT_WORDS: Readonly<Record<string, Staging>> = {
+  content: { kind: 'content' },
+  speaker: { kind: 'speaker' },
+  'beside-left': { kind: 'beside', side: 'left' },
+  'beside-left-70': { kind: 'beside', side: 'left', share: 70 },
+  'beside-right': { kind: 'beside', side: 'right' },
+  'beside-right-70': { kind: 'beside', side: 'right', share: 70 },
+  'stacked-top': { kind: 'stacked', speaker: 'top' },
+  'stacked-top-60': { kind: 'stacked', speaker: 'top', share: 60 },
+  'stacked-bottom': { kind: 'stacked', speaker: 'bottom' },
+  'stacked-bottom-60': { kind: 'stacked', speaker: 'bottom', share: 60 },
+  'over-left': { kind: 'over', corner: 'bottom-left' },
+  'over-right': { kind: 'over', corner: 'bottom-right' },
+};
+
+/** Throws `Unknown layout "<word>": …` with the list of words. */
+export function stagingOfWord(word: string): Staging {
+  const staging = Object.hasOwn(LAYOUT_WORDS, word) ? LAYOUT_WORDS[word] : undefined;
+  if (staging === undefined) throw new Error(`Unknown layout "${word}": ${Object.keys(LAYOUT_WORDS).join(', ')}`);
+  return staging;
+}
+
+/** The layout of a run; undefined without flags, and for 16:9 with content everywhere. Throws when words and scenes do not match in number, or a layout does not fit the shape. */
+export function runLayout(flags: { shape?: string; layout?: string }, words: Pick<V3Words, 'segments' | 'scenes'>): StoryLayout | undefined {
+  const shape = STORY_SHAPES.find((each) => each === (flags.shape ?? STORY_SHAPES[0]));
+  if (shape === undefined) throw new Error(`Unknown shape "${flags.shape}": ${STORY_SHAPES.join(', ')}`);
+  const stagings = (flags.layout ?? 'content').split(',').map((word) => stagingOfWord(word.trim()));
+  const ranges = words.scenes.length > 0 ? words.scenes : [{ first: 1, last: words.segments.length }];
+  if (stagings.length !== 1 && stagings.length !== ranges.length) throw new Error(`--layout takes one word, or one per scene: ${stagings.length} words for ${ranges.length} scene${ranges.length === 1 ? '' : 's'}`);
+  const layout = { shape, scenes: ranges.map(({ first, last }, index) => ({ first, last, staging: (stagings[index] ?? stagings[0]) as Staging })) };
+  const read = storyLayoutSchema.safeParse(layout);
+  if (!read.success) throw new Error(read.error.issues[0]?.message ?? 'The layout does not fit the story');
+  return storyLayout(shape, layout.scenes);
+}
+
+/** `9x16-stacked-bottom+content`: the shape and each layout once, for a file name. */
+export function layoutKey({ shape, scenes }: StoryLayout): string {
+  const names = scenes.map(({ staging }) => Object.keys(LAYOUT_WORDS).find((word) => sameStaging(stagingOfWord(word), staging)) ?? staging.kind);
+  return `${shape.replace(':', 'x')}-${[...new Set(names)].join('+')}`;
+}
+
+/** Was the stored prompt written for this layout? Both absent is the plain story. */
+export const samePromptLayout = (meta: { layout?: unknown }, layout: StoryLayout | undefined): boolean => isDeepStrictEqual(meta.layout ?? undefined, layout);
+
+/** The run file's name: `<id>-<pace>-<model>[-agent][-<mode>][-<layout>]-<time>.json` (without a mode and a layout, the v3 run's name as before). */
+export function v3RunFileName(run: { id: string; pace: string; model: string; isAgent: boolean; mode?: V3RunMode; layoutKey?: string; time: string }): string {
+  return `${run.id}-${run.pace}-${fileSlug(run.model)}${run.isAgent ? '-agent' : ''}${run.mode === undefined ? '' : `-${run.mode}`}${run.layoutKey === undefined ? '' : `-${run.layoutKey}`}-${run.time}.json`;
 }
 
 /** Was the stored prompt (`prompt.json`) written for this mode? Both absent is the v3 story. */

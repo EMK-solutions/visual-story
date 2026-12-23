@@ -3,6 +3,13 @@
 /* The steps of the storyboard studio with the window's height, Review's parts side by side. In any smaller window the parts stack and the page scrolls. */
 @custom-variant review-wide (@media (min-width: 64rem) and (min-height: 37.5rem));
 
+/* The shape of a story. A stage and what holds it set their own (`stage-shape.ts`); without one it is 16:9. */
+:root {
+  --stage-ratio: 16 / 9;
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+}
+
 html,
 body {
   margin: 0;
@@ -15,8 +22,8 @@ body {
 
 /* The strip, the controls and the title fit the screen below and above the stage; so does the caption band. */
 .stage-frame {
-  width: min(100%, calc((100dvh - 14rem) * 16 / 9));
-  aspect-ratio: 16 / 9;
+  width: min(100%, calc((100dvh - 14rem) * var(--stage-ratio)));
+  aspect-ratio: var(--stage-ratio);
   position: relative;
   overflow: hidden;
   background: #0b1220;
@@ -24,17 +31,24 @@ body {
 }
 
 main:has(.caption-band) .stage-frame {
-  width: min(100%, calc((100dvh - 19rem) * 16 / 9));
+  width: min(100%, calc((100dvh - 19rem) * var(--stage-ratio)));
 }
 
 .stage-canvas {
-  width: 1920px;
-  height: 1080px;
+  width: var(--stage-width);
+  height: var(--stage-height);
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: top left;
   overflow: hidden;
+}
+
+/* Where the animation shows on the output. It cuts off the world, and keeps the layers of the animation under the speaker's. */
+.stage-viewport {
+  position: absolute;
+  overflow: hidden;
+  isolation: isolate;
 }
 
 /* Storyboard: a frame's still, thumbnails and comment box share one width and fit one screen together. */
@@ -50,7 +64,22 @@ main:has(.caption-band) .stage-frame {
   width: 100%;
 }
 
-/* Step 4 of the storyboard studio. The room is what the page leaves for the picture; the picture is the largest 16:9 box in it. */
+/* A tile of the story's own shape; its variables come from the tile or from the page around it. */
+.still-shape {
+  aspect-ratio: var(--stage-ratio);
+}
+
+/* A vertical still in a 16:9 box, at its full height: 9/16 of the box's height is 81/256 of its width. */
+.still-fit {
+  display: flex;
+  justify-content: center;
+}
+
+.still-fit .stage-frame {
+  width: calc(100% * 81 / 256) !important;
+}
+
+/* Step 4 of the storyboard studio. The room is what the page leaves for the picture; the picture is the largest box of the story's shape in it. */
 .review-room {
   container-type: inline-size;
   display: grid;
@@ -60,7 +89,7 @@ main:has(.caption-band) .stage-frame {
 .review-picture {
   position: relative;
   /* Stacked: what the bars, the band and the controls leave of the first screen. */
-  width: min(100cqw, max(20rem, calc((100dvh - 28.5rem) * 16 / 9)));
+  width: min(100cqw, max(calc(11.25rem * var(--stage-ratio)), calc((100dvh - 28.5rem) * var(--stage-ratio))));
 }
 
 /* After, and as specific as, `main:has(.caption-band) .stage-frame`, which would win otherwise. */
@@ -86,8 +115,19 @@ body:has(.review-page) {
 
 .review-picture {
   @variant review-wide {
-    width: min(100cqw, calc(100cqh * 16 / 9));
+    width: min(100cqw, calc(100cqh * var(--stage-ratio)));
   }
+}
+
+/* The version before, held over the picture: its shape may be another one. */
+.before-room {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.before-picture {
+  width: min(100cqw, calc(100cqh * var(--stage-ratio)));
 }
 
 .review-enlarged .review-room {
@@ -95,7 +135,7 @@ body:has(.review-page) {
 }
 
 .review-enlarged .review-picture {
-  width: min(100cqw, calc(100cqh * 16 / 9));
+  width: min(100cqw, calc(100cqh * var(--stage-ratio)));
 }
 
 @media print {

@@ -6,7 +6,7 @@ import { NoteEditor, type NoteEditorProps } from './NoteEditor';
 import { popupPlace, type Rect } from './popup-place';
 
 export interface NotePopupProps extends NoteEditorProps {
-  /** The selected part, in shares of the picture; null: the frame, its scene or the story. */
+  /** The selected part, in shares of what the animation shows in; null: the frame, its scene or the story. */
   box: FramePart['box'] | null;
   onDone: () => void;
 }
@@ -20,19 +20,19 @@ interface Placed {
 const START: Placed = { left: 0, top: 0, maxHeight: undefined };
 
 /** A part in window pixels. */
-function partRect(box: FramePart['box'], picture: DOMRect): Rect {
-  return { left: picture.left + box.x * picture.width, top: picture.top + box.y * picture.height, width: box.width * picture.width, height: box.height * picture.height };
+function partRect(box: FramePart['box'], view: DOMRect): Rect {
+  return { left: view.left + box.x * view.width, top: view.top + box.y * view.height, width: box.width * view.width, height: box.height * view.height };
 }
 
 /** The place in the section the pop-up stands in; null while there is no picture. */
 function placeOf(popup: HTMLElement, box: NotePopupProps['box']): Placed | null {
   const section = popup.closest('section');
   const room = section?.querySelector('.review-room')?.getBoundingClientRect();
-  const picture = section?.querySelector('.review-picture')?.getBoundingClientRect();
-  if (!section || !room || !picture) return null;
+  const view = (section?.querySelector('.review-viewport') ?? section?.querySelector('.review-picture'))?.getBoundingClientRect();
+  if (!section || !room || !view) return null;
   // Higher than the room, it scrolls inside.
   const size = { width: popup.offsetWidth, height: Math.min(popup.offsetHeight, room.height) };
-  const { left, top } = popupPlace(box && partRect(box, picture), size, room);
+  const { left, top } = popupPlace(box && partRect(box, view), size, room);
   const origin = section.getBoundingClientRect();
   return { left: left - origin.left, top: top - origin.top, maxHeight: room.height };
 }

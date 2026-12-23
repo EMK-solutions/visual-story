@@ -1,4 +1,5 @@
 import { resolveWorldStates } from '../nesting';
+import { isSpeakerOnly } from '../staging/types';
 import type { ElementState, Project, Snapshot } from '../types';
 import { ROLE_FACTS } from './roles';
 import type { SnapshotArea } from './types';
@@ -75,7 +76,7 @@ function snapshotFaults(project: Project, snapshot: Snapshot): string[] {
   return leaves.flatMap((area) => leafFaults(name, area, world, shapes));
 }
 
-/** Faults of the key snapshots with areas: empty leaf areas, elements outside their area. */
+/** Faults of the key snapshots with areas: empty leaf areas, elements outside their area. None where the speaker fills the picture. */
 export function areaFaults(project: Project): string[] {
-  return project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key').flatMap((snapshot) => snapshotFaults(project, snapshot));
+  return project.story.snapshots.filter((snapshot) => (snapshot.kind ?? 'key') === 'key' && !isSpeakerOnly(snapshot)).flatMap((snapshot) => snapshotFaults(project, snapshot));
 }

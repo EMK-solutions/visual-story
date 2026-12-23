@@ -29,7 +29,7 @@ function Lines({ heading, lines }: { heading: string; lines: readonly ChangeLine
   );
 }
 
-/** What the author changed in the script of a scene since its key frames were made. */
+/** What the author changed in the script or the layout of a scene since its key frames were made. */
 export function SceneChangePart({ change }: { change: SceneChange }) {
   return (
     <div className="space-y-2 rounded-md border border-[#b45309] p-2 text-sm">
@@ -38,6 +38,7 @@ export function SceneChangePart({ change }: { change: SceneChange }) {
       </h3>
       <Lines heading="Words" lines={change.words} />
       <Lines heading="What the picture shows" lines={change.shows} />
+      <Lines heading="Layout" lines={change.layout} />
     </div>
   );
 }

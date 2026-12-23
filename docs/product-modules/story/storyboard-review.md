@@ -63,7 +63,7 @@ The page uses the full width of the window. Only on large screens is the width l
 3. The band, the time line, the arrows and the arrow keys all pick a frame. The band follows the player, and unfolds the scene of the frame shown.
 4. *All* shows every frame as a grid with the same states. A click on a frame opens it.
 5. A scene of the script that has no key frames yet stands in the band and in *All* as a dashed place, after the scene that is before it in the script. It has no number. Opened, it shows its first line with *Create this scene* and *Edit its script* (without words only the second); a frame, *All* or *Esc* closes it. The player and the arrows pass over it.
-6. Under a scene's title stands *Script changed* when its words or description are not those its key frames were made from, and *Removed from the script* when the script no longer has it. On a frame of a changed scene a yellow bar offers *Show the change* (in the *Script* tab) and *Create again*. The scene's menu has *Make this scene again*, and the top bar *3 scenes need key frames*. All of them lead to Create with those scenes ticked; none starts a run.
+6. Under a scene's title stands *Script changed* when its words or description are not those its key frames were made from, *Layout changed* when only its layout is not, and *Removed from the script* when the script no longer has it. On a frame of a changed scene a yellow bar offers *Show the change* (in the *Script* tab) and *Create again*; when the whole story has another shape, the bar says so on every frame and *Create again* ticks all scenes. The scene's menu has *Make this scene again*, and the top bar *3 scenes need key frames*. All of them lead to Create with those scenes ticked; none starts a run.
 7. A version opens where the author left it. One made for chosen scenes opens first on its first new key frame, one in a new look where its base was left.
 8. *Enlarge* shows the frame over the whole window. Selecting parts and writing notes work there too, with the note in a pop-up beside the part. *Note on this frame* opens it for a note on no part, *Done* closes it.
 
@@ -74,6 +74,7 @@ The page uses the full width of the window. Only on large screens is the width l
 3. A click on the empty space of a layout area (header, main, row of steps) selects the area. An element that is in no area belongs to the frame directly.
 4. The path above the note shows where the selection is, such as *Scene 1 › Frame 1.2 › Row of steps › Role brief card*. Every step of the path can be clicked.
 5. With nothing selected, a note is on the frame.
+6. The place of a [speaker](./speaker-room.md) is no part: a click on it is a click on the frame. A frame that shows only the speaker has no parts, and takes notes on the frame, its scene or the story.
 
 Keys, everywhere but in a field:
 
@@ -118,7 +119,7 @@ Keys, everywhere but in a field:
 | Tab | Shows |
 |---|---|
 | *Notes* | The note on the selection, and the notes that reach this frame. Open by default |
-| *Script* | The words spoken on this frame, with the words before and after in grey. For a changed scene, above them, what changed in its words and its description |
+| *Script* | The words spoken on this frame, with the words before and after in grey. For a changed scene, above them, what changed in its words, its description and its layout |
 | *Motion* | How the frame arrives (the hint) and what stays; plays that one move |
 | *Blocks* | The building blocks seen in this frame; *Show all* lists templates, recurring elements, drawings and icons |
 | *Update* | What the update did: after an update until *Got it*, or from *Show this update* |

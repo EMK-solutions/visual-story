@@ -71,6 +71,23 @@ describe('storyboardDocSchema', () => {
     expect(refuses({ ...doc, notes: [note({ scope: 'block', target: 'x'.repeat(201) })] })).toBe(true);
   });
 
+  it('reads a document and a save from before layouts as 16:9 without a speaker', () => {
+    const doc = base();
+    const { format: _format, ...settings } = doc.settings;
+    const plain = { shape: '16:9', staging: { kind: 'content' } };
+    expect(storyboardDocSchema.parse({ ...doc, settings }).settings.format).toEqual(plain);
+    const { name, scenes, notes, approvals } = doc;
+    expect(storyboardSaveSchema.parse({ name, settings, scenes, notes, approvals }).settings.format).toEqual(plain);
+  });
+
+  it('keeps the layout of a scene as it was chosen, also one for the other shape', () => {
+    const doc = base();
+    const stacked = { ...scene('scene-aaaa1111'), staging: { kind: 'stacked', speaker: 'top', share: 60 } };
+    expect(storyboardDocSchema.parse({ ...doc, scenes: [stacked] }).scenes).toEqual([stacked]);
+    expect(refuses({ ...doc, scenes: [{ ...stacked, staging: { ...stacked.staging, side: 'left' } }] })).toBe(true);
+    expect(refuses({ ...doc, settings: { ...doc.settings, format: { shape: '16:9', staging: { kind: 'speaker' } } } })).toBe(true);
+  });
+
   it('refuses unknown keys at every level', () => {
     const doc = base();
     expect(refuses({ ...doc, extra: 1 })).toBe(true);

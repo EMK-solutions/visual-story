@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { assembleKeyFrames, KEY_FRAMES_FIXTURES, type Project } from '@visual-flow/story-core';
+import { assembleKeyFrames, KEY_FRAMES_FIXTURES, type Project, type Staging } from '@visual-flow/story-core';
 import type { GuideNote } from '@/lib/generation-input';
 import type { StoryboardApproval, StoryboardNote, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
+import { DEFAULT_STORY_FORMAT, type StoryFormat, type StoryLayout } from '@/lib/story-format';
 import { sceneShows } from '@/lib/storyboard-scenes';
 import type { VersionScene } from '@/lib/version-record';
 import { matchScenes, sceneStates, scenesOfVersion } from '@/lib/version-scenes';
@@ -133,12 +134,13 @@ describe('sceneStates', () => {
     project: PROJECT,
   };
   const NONE = { notes: [], approvals: [] };
+  const now = (scenes: StoryboardScene[], format: StoryFormat = DEFAULT_STORY_FORMAT) => ({ scenes, format });
   const approve = (versionId: string, ...frames: string[]): StoryboardApproval[] => frames.map((frameId) => ({ versionId, frameId, at: AT }));
-  const states = (scenes: StoryboardScene[], marks: Parameters<typeof sceneStates>[2] = NONE) => sceneStates(scenes, BOARD, marks).scenes.map(({ state }) => state);
+  const states = (scenes: StoryboardScene[], marks: Parameters<typeof sceneStates>[2] = NONE) => sceneStates(now(scenes), BOARD, marks).scenes.map(({ state }) => state);
   const changed = (over: Partial<StoryboardScene>) => [{ ...(SCENES[0] as StoryboardScene), ...over }, SCENES[1] as StoryboardScene];
 
   it('has no key frames anywhere without a version', () => {
-    const { scenes, removed } = sceneStates([...SCENES, doc('scene-c', ' ')], null, NONE);
+    const { scenes, removed } = sceneStates(now([...SCENES, doc('scene-c', ' ')]), null, NONE);
     expect(scenes.map(({ state, made: one, frames }) => [state, one, frames])).toEqual([
       ['no-key-frames', null, []],
       ['no-key-frames', null, []],
@@ -148,7 +150,7 @@ describe('sceneStates', () => {
   });
 
   it('names the key frames of each scene and counts the approved ones', () => {
-    const { scenes } = sceneStates(SCENES, BOARD, { notes: [], approvals: [...approve('v1', 'p1', 'p2', 'p3'), ...approve('v2', 'p4')] });
+    const { scenes } = sceneStates(now(SCENES), BOARD, { notes: [], approvals: [...approve('v1', 'p1', 'p2', 'p3'), ...approve('v2', 'p4')] });
     expect(scenes).toMatchObject([
       { sceneId: 'scene-a', state: 'approved', segments: 2, frames: ['p1', 'p2'], approved: 2 },
       { sceneId: 'scene-b', state: 'needs-review', segments: 2, frames: ['p3', 'p4'], approved: 1 },
@@ -163,8 +165,8 @@ describe('sceneStates', () => {
   });
 
   it('keeps what a scene has when its words are deleted, and names what the script lost', () => {
-    expect(sceneStates(changed({ speech: '' }), BOARD, NONE).scenes[0]).toMatchObject({ state: 'no-words', segments: 0, frames: ['p1', 'p2'], made: { answerSceneId: 'warehouse' } });
-    const { scenes, removed } = sceneStates([SCENES[1] as StoryboardScene, doc('scene-c', 'New words.')], BOARD, NONE);
+    expect(sceneStates(now(changed({ speech: '' })), BOARD, NONE).scenes[0]).toMatchObject({ state: 'no-words', segments: 0, frames: ['p1', 'p2'], made: { answerSceneId: 'warehouse' } });
+    const { scenes, removed } = sceneStates(now([SCENES[1] as StoryboardScene, doc('scene-c', 'New words.')]), BOARD, NONE);
     expect(scenes.map(({ state }) => state)).toEqual(['needs-review', 'no-key-frames']);
     expect(removed.map(({ answerSceneId }) => answerSceneId)).toEqual(['warehouse']);
   });
@@ -172,6 +174,79 @@ describe('sceneStates', () => {
   it('counts the notes on a scene and its key frames, not on the story nor of another version', () => {
     const note = (scope: StoryboardNote['scope'], target?: string, versionId = 'v1'): StoryboardNote => ({ id: `n-${scope}-${versionId}`, scope, ...(target ? { target } : {}), versionId, text: 'Calmer', at: AT });
     const notes = [note('scene', 'warehouse'), note('frame', 'p2'), note('story'), note('frame', 'p1', 'v2'), note('key-visual', 'parcel')];
-    expect(sceneStates(SCENES, BOARD, { notes, approvals: [] }).scenes.map((one) => one.notes)).toEqual([2, 0]);
+    expect(sceneStates(now(SCENES), BOARD, { notes, approvals: [] }).scenes.map((one) => one.notes)).toEqual([2, 0]);
+  });
+
+  describe('what changed', () => {
+    const LEFT: Staging = { kind: 'beside', side: 'left' };
+    const CONTENT: Staging = { kind: 'content' };
+    const wide = (staging: Staging): StoryFormat => ({ shape: '16:9', staging });
+    /** The board made with the speaker on the left in both scenes. */
+    const layout: StoryLayout = { shape: '16:9', scenes: [{ first: 1, last: 2, staging: LEFT }, { first: 3, last: 4, staging: LEFT }] };
+    const STAGED = { ...BOARD, version: { ...BOARD.version, input: { ...BOARD.version.input, layout } } };
+    const found = (scenes: StoryboardScene[], format: StoryFormat, board = BOARD, marks: Parameters<typeof sceneStates>[2] = NONE) => sceneStates(now(scenes, format), board, marks).scenes.map(({ state, changes }) => [state, ...changes]);
+    const SAME = ['needs-review'];
+    const LAYOUT = ['script-changed', 'layout'];
+
+    it('is nothing in a plain storyboard, also from before versions had a layout', () => {
+      expect(found(SCENES, DEFAULT_STORY_FORMAT)).toEqual([SAME, SAME]);
+      expect(found(SCENES, wide(LEFT), STAGED)).toEqual([SAME, SAME]);
+    });
+
+    it('is the usual layout for every scene without its own', () => {
+      expect(found(SCENES, wide(LEFT))).toEqual([LAYOUT, LAYOUT]);
+      expect(found(changed({ staging: CONTENT }), wide(LEFT))).toEqual([SAME, LAYOUT]);
+      expect(found(SCENES, wide(CONTENT), STAGED)).toEqual([LAYOUT, LAYOUT]);
+    });
+
+    it("is one scene's own layout, not one like the usual one", () => {
+      expect(found(changed({ staging: { kind: 'speaker' } }), DEFAULT_STORY_FORMAT)).toEqual([LAYOUT, SAME]);
+      expect(found(changed({ staging: LEFT }), wide(LEFT), STAGED)).toEqual([SAME, SAME]);
+    });
+
+    it('sees another room of the story, not the default one written out nor one stored on a scene', () => {
+      expect(found(SCENES, wide({ ...LEFT, share: 60 }), STAGED)).toEqual([SAME, SAME]);
+      expect(found(changed({ staging: { ...LEFT, share: 70 } }), wide(LEFT), STAGED)).toEqual([SAME, SAME]);
+      expect(found(SCENES, wide({ ...LEFT, share: 70 }), STAGED)).toEqual([LAYOUT, LAYOUT]);
+    });
+
+    it('is another room of the story also for a scene with its own side', () => {
+      const own = changed({ staging: { kind: 'beside', side: 'right' } });
+      const scenes = layout.scenes.map((entry, index) => (index === 0 ? { ...entry, staging: { kind: 'beside' as const, side: 'right' as const } } : entry));
+      const made = { ...BOARD, version: { ...BOARD.version, input: { ...BOARD.version.input, layout: { ...layout, scenes } } } };
+      expect(found(own, wide(LEFT), made)).toEqual([SAME, SAME]);
+      expect(found(own, wide({ ...LEFT, share: 70 }), made)).toEqual([LAYOUT, LAYOUT]);
+    });
+
+    it('leaves out the description of a scene that the speaker fills, now and in the version', () => {
+      const [first, ...others] = layout.scenes;
+      const speaking = { ...layout, scenes: [{ first: 1, last: 2, staging: { kind: 'speaker' as const } }, ...others] };
+      const made = { ...BOARD, version: { ...BOARD.version, input: { ...BOARD.version.input, layout: speaking } } };
+      expect(first?.last).toBe(2);
+      expect(found(changed({ staging: { kind: 'speaker' }, shows: 'A photo of me.' }), wide(LEFT), made)).toEqual([SAME, SAME]);
+      expect(found(changed({ shows: 'A shelf.' }), wide(LEFT), made)).toEqual([['script-changed', 'shows', 'layout'], SAME]);
+      expect(found(changed({ staging: { kind: 'speaker' }, speech: 'Other words.' }), wide(LEFT), made)).toEqual([['script-changed', 'words'], SAME]);
+    });
+
+    it('compares the layout as it is used in the shape', () => {
+      expect(found(SCENES, wide({ kind: 'stacked', speaker: 'bottom' }), STAGED)).toEqual([SAME, SAME]);
+    });
+
+    it('names everything that changed', () => {
+      expect(found(changed({ speech: 'Other words.', shows: 'A shelf.', staging: LEFT }), DEFAULT_STORY_FORMAT)).toEqual([['script-changed', 'words', 'shows', 'layout'], SAME]);
+    });
+
+    it('names another shape without the layout, which goes with it', () => {
+      const tall: StoryFormat = { shape: '9:16', staging: { kind: 'stacked', speaker: 'top' } };
+      expect(found(SCENES, tall)).toEqual([['script-changed', 'shape'], ['script-changed', 'shape']]);
+      expect(found(changed({ speech: 'Other words.' }), tall)[0]).toEqual(['script-changed', 'shape', 'words']);
+    });
+
+    it('is nothing for a scene without words or key frames, and comes before an approval', () => {
+      expect(found([...changed({ speech: '', staging: LEFT }), doc('scene-c', 'New words.', { staging: LEFT })], DEFAULT_STORY_FORMAT)).toEqual([['no-words'], SAME, ['no-key-frames']]);
+      const approvals = approve('v1', 'p1', 'p2');
+      expect(found(changed({ staging: LEFT }), DEFAULT_STORY_FORMAT, BOARD, { notes: [], approvals })[0]).toEqual(LAYOUT);
+      expect(found(SCENES, DEFAULT_STORY_FORMAT, BOARD, { notes: [], approvals })[0]).toEqual(['approved']);
+    });
   });
 });

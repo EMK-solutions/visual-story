@@ -26,3 +26,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-012 | 2026-12-22 | [Notes on parts of a frame](./adr-012-notes-on-parts-of-a-frame.md) | Accepted |
 | ADR-013 | 2026-12-22 | [Updates answer with changes](./adr-013-updates-answer-with-changes.md) | Accepted |
 | ADR-014 | 2026-12-22 | [Key frames scene by scene](./adr-014-key-frames-scene-by-scene.md) | Accepted |
+| ADR-015 | 2026-12-23 | [Speaker layouts per picture](./adr-015-speaker-layouts.md) | Accepted |

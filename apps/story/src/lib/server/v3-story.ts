@@ -1,4 +1,5 @@
-import { assembleFreeStory, parseAnswer, type FontId, type FreeSegment, type ThemePresetId, type Project, type SceneNote } from '@visual-flow/story-core';
+import { assembleFreeStory, parseAnswer, withStagings, type FontId, type FreeSegment, type ThemePresetId, type Project, type SceneNote } from '@visual-flow/story-core';
+import { frameOfShape, type StoryLayout } from '@/lib/story-format';
 import { authorSceneFaults, sceneNumbers } from './mixed-story';
 
 /** One answer of a model as a spec v3 story (FA P6.2b): parsed, the author's scenes kept, assembled, its icons known. */
@@ -34,21 +35,37 @@ export function answerSceneFaults(answer: unknown, scenes?: readonly SceneNote[]
   );
 }
 
+export interface V3CheckOptions {
+  scenes?: readonly SceneNote[];
+  isKnownIcon?: (icon: string) => boolean;
+  font?: FontId;
+  theme?: ThemePresetId | null;
+  /** The shape of the story and the layout of each scene, which code writes; omitted: 16:9 without a speaker. */
+  layout?: StoryLayout;
+}
+
 /**
  * One answer of a model as a v3 story: parsed (`parseAnswer`), the author's scenes kept (a fault there stops
- * before assembly), assembled (`assembleFreeStory`, measured in `font` when given), its Lucide icons known (H8).
+ * before assembly), the author's layouts written onto it (`withStagings`, the same), assembled (`assembleFreeStory`, measured in `font` when given), its Lucide icons known (H8).
  */
 export function checkV3Answer(
   text: string,
   segments: readonly FreeSegment[],
   id: string,
-  options: { scenes?: readonly SceneNote[]; isKnownIcon?: (icon: string) => boolean; font?: FontId; theme?: ThemePresetId | null } = {},
+  options: V3CheckOptions = {},
 ): V3Check {
   const answer = parseAnswer(text);
   if (answer === null) return { project: null, faults: ['The answer is not valid JSON.'] };
   const sceneFaults = answerSceneFaults(answer, options.scenes);
   if (sceneFaults.length > 0) return { project: null, faults: sceneFaults };
-  const { project, faults } = assembleFreeStory(answer, segments, id, { ...(options.font === undefined ? {} : { font: options.font }), ...(options.theme === undefined ? {} : { theme: options.theme }) });
+  const { font, theme, layout } = options;
+  const staged = withStagings(answer, layout?.scenes ?? []);
+  if (staged.faults.length > 0) return { project: null, faults: staged.faults };
+  const { project, faults } = assembleFreeStory(staged.answer, segments, id, {
+    ...(font === undefined ? {} : { font }),
+    ...(theme === undefined ? {} : { theme }),
+    ...(layout === undefined ? {} : { frame: frameOfShape(layout.shape) }),
+  });
   if (project === null || options.isKnownIcon === undefined) return { project, faults };
   return { project, faults: [...faults, ...iconFaults(project, options.isKnownIcon)] };
 }

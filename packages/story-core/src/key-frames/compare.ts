@@ -1,5 +1,8 @@
 import { TONE_ROLES, type Camera, type Element, type ElementState, type Project, type Snapshot, type StateLook, type ToneRole } from '../types';
 import { textVersionBase } from '../areas/texts';
+import { isSpeakerOnly, sameStaging, stagingOf } from '../staging/types';
+import { viewOf } from '../staging/viewport';
+import { contentChanges } from './content-change';
 import { SEEN_OPACITY, type KeyFramesSheet } from './sheet';
 
 /**
@@ -31,6 +34,8 @@ export type FrameDifference =
   | { kind: 'hint' }
   /** Its title: free in a fixed frame, as its hint. */
   | { kind: 'title' }
+  /** Its layout with the speaker, or the shape of its story. No `camera` difference comes with it: the views do not compare. */
+  | { kind: 'staging' }
   | { kind: 'camera' }
   /** Seen now, not before. */
   | { kind: 'shown'; elementId: string }
@@ -275,13 +280,18 @@ function lookText(project: Project, look: StateLook | undefined, options: Compar
   return stableJson({ look: look ?? null, palette });
 }
 
-/** A still's camera; none is the whole frame. */
-function cameraOf(project: Project, snapshot: Snapshot): Camera {
-  return snapshot.camera ?? { x: 0, y: 0, width: project.frame.designWidth, height: project.frame.designHeight };
-}
-
 function sameCamera(a: Camera, b: Camera): boolean {
   return (['x', 'y', 'width', 'height'] as const).every((field) => Math.abs(a[field] - b[field]) <= BOX_TOLERANCE);
+}
+
+/** Whether the outputs of two stories have one size. Else every place in one means something else in the other. */
+const sameOutput = ({ frame: a }: Project, { frame: b }: Project): boolean => a.designWidth === b.designWidth && a.designHeight === b.designHeight;
+
+/** The layout of a frame, else its camera; one that the speaker fills has none of its own. */
+function viewDifferences(before: Project, after: Project, was: Snapshot, is: Snapshot): FrameDifference[] {
+  if (!sameOutput(before, after) || !sameStaging(stagingOf(was), stagingOf(is))) return [{ kind: 'staging' }];
+  if (isSpeakerOnly(is) || sameCamera(viewOf(before, was).camera, viewOf(after, is).camera)) return [];
+  return [{ kind: 'camera' }];
 }
 
 const sameList = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((id, index) => id === b[index]);
@@ -308,7 +318,9 @@ function elementDifferences(before: KeyFramesSide, after: KeyFramesSide, stills:
   const elementId = ids.is ?? '';
   const differences: FrameDifference[] = [];
   const isChild = elementOf(before.project, ids.was ?? '')?.parentId !== undefined;
-  if (!sameState(was, is, isChild)) differences.push({ kind: 'state', elementId });
+  // The boxes under a speaker who fills both follow the view of the neighbour: they move with it, and nobody sees them.
+  const isCovered = isSpeakerOnly(stills.was) && isSpeakerOnly(stills.is);
+  if (!isCovered && !sameState(was, is, isChild)) differences.push({ kind: 'state', elementId });
   if (lookText(before.project, was.look, options) !== lookText(after.project, is.look, options)) {
     differences.push({ kind: 'look', elementId, before: was.look?.variant ?? null, after: is.look?.variant ?? null });
   }
@@ -350,7 +362,7 @@ function rowDifferences(beforeRow: SheetRow | undefined, afterRow: SheetRow): Fr
   return differences;
 }
 
-/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. Order: segments, hint, title, camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, look, element. */
+/** [] when the frame is the same (Decision 4); `[{ kind: 'missing' }]` when `after` has no row for it. With another layout the elements are compared by their content alone (`contentChanges`); with another shape, or a speaker who fills one of the two, not at all. Order: segments, hint, title, staging or camera, then per element (by id; an engine-numbered one by its base and record) shown, hidden, state, look, element. */
 export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string, options: CompareOptions = {}): FrameDifference[] {
   const beforeRow = before.sheet.rows.find((row) => row.snapshotId === frameId);
   const afterRow = after.sheet.rows.find((row) => row.snapshotId === frameId);
@@ -359,8 +371,13 @@ export function frameDifferences(before: KeyFramesSide, after: KeyFramesSide, fr
   if (afterRow === undefined || afterStill === undefined) return [{ kind: 'missing' }];
   const differences = rowDifferences(beforeRow, afterRow);
   if (beforeStill === undefined) return [...differences, { kind: 'camera' }];
-  if (!sameCamera(cameraOf(before.project, beforeStill), cameraOf(after.project, afterStill))) differences.push({ kind: 'camera' });
-  return [...differences, ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options)];
+  const views = viewDifferences(before.project, after.project, beforeStill, afterStill);
+  if (!sameOutput(before.project, after.project)) return [...differences, ...views];
+  if (views.some(({ kind }) => kind === 'staging')) {
+    const isCovered = isSpeakerOnly(beforeStill) || isSpeakerOnly(afterStill);
+    return [...differences, ...views, ...(isCovered ? [] : contentChanges(before.project, after.project, beforeStill, afterStill))];
+  }
+  return [...differences, ...views, ...stillDifferences(before, after, { was: beforeStill, is: afterStill }, options)];
 }
 
 /** A key visual is the same when `after` has it with the same name, role and element, and that element's record is equal. */
@@ -435,6 +452,8 @@ function differencePart(difference: FrameDifference, before: KeyFramesSide, opti
       return 'the hint into it changed';
     case 'title':
       return 'its title changed';
+    case 'staging':
+      return 'its layout changed';
     case 'camera':
       return 'its camera moved';
     case 'shown':

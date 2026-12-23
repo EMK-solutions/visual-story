@@ -4,7 +4,7 @@ import { nothingTickedLine, outlookLines, type OutlookBase } from '../outlook-wo
 import type { RunOutlook } from '../scene-ticks';
 import { rowOf } from './scene-rows';
 
-const outlook = (over: Partial<RunOutlook> = {}): RunOutlook => ({ sceneIds: ['scene-1'], segments: 2, kept: 0, keptOld: [], approved: [], noted: [], removed: 0, ...over });
+const outlook = (over: Partial<RunOutlook> = {}): RunOutlook => ({ sceneIds: ['scene-1'], segments: 2, shape: null, notMade: [], kept: 0, keptOld: [], keptLayout: [], approved: [], noted: [], removed: 0, ...over });
 const base = (over: Partial<OutlookBase> = {}): OutlookBase => ({ id: 'v3', newestId: 'v3', isStyleOrPaceNew: false, newLook: { colours: false, font: false }, ...over });
 const NOTHING = { warnings: [], lines: [], details: [] };
 
@@ -61,6 +61,27 @@ describe('outlookLines', () => {
     expect(details(1, true, true)).toEqual(['The kept scene gets the new colours and font too.']);
     expect(details(2, false, true)).toEqual(['The kept scenes get the new font too.']);
     expect(details(0, true, true)).toEqual([]);
+  });
+
+  it('says that another shape keeps nothing, above every other line', () => {
+    const shape = { from: '16:9', to: '9:16' } as const;
+    const ALL = 'The story is 9:16 now, and the key frames of v3 are 16:9. Key frames cannot change their shape, so all scenes have to be made again.';
+    const of = (over: Partial<RunOutlook>) => outlookLines(outlook({ shape, ...over }), base());
+    expect(of({})).toEqual({ warnings: [ALL], lines: ['This makes a whole new storyboard. Version v3 stays as it is.'], details: [] });
+    expect(of({ notMade: [4] }).warnings).toEqual([ALL, 'Scene 4 is not ticked: it has no key frames in 9:16 until you make it.']);
+    expect(of({ notMade: [4, 5], approved: [1] }).warnings).toEqual([
+      ALL,
+      'Scenes 4 and 5 are not ticked: they have no key frames in 9:16 until you make them.',
+      'Scene 1 has approved key frames. They will be made again.',
+    ]);
+    expect(of({ sceneIds: [], notMade: [1, 2] })).toEqual(NOTHING);
+    expect(outlookLines(outlook({ shape }), null)).toEqual(NOTHING);
+  });
+
+  it('names the kept scenes with an old layout, after those with old words', () => {
+    const details = (keptOld: number[], keptLayout: number[]) => outlookLines(outlook({ kept: 3, keptOld, keptLayout }), base()).details;
+    expect(details([], [2])).toEqual(['Scene 2 keeps the layout it was made with.']);
+    expect(details([1], [2, 3])).toEqual(['Scene 1 keeps the words it was made with.', 'Scenes 2 and 3 keep the layouts they were made with.']);
   });
 
   it('says nothing of a new style when nothing is kept', () => {

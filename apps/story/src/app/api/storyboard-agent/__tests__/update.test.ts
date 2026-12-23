@@ -117,6 +117,18 @@ describe('POST /api/storyboard-agent, mode update', () => {
     expect(mocks.createChat).not.toHaveBeenCalled();
   });
 
+  it('keeps the shape and the layouts of the version it starts from', async () => {
+    savedOk();
+    const layout = { shape: '9:16' as const, scenes: [{ first: 1, last: 2, staging: { kind: 'stacked' as const, speaker: 'bottom' as const } }, { first: 3, last: 4, staging: { kind: 'stacked' as const, speaker: 'top' as const } }] };
+    const version = versionOf({ input: { ...versionOf().input, layout } });
+    store.readStoryboard.mockResolvedValue(parcelDoc({ versions: [version] }));
+    store.readVersion.mockResolvedValue({ version, answer: PARCEL, project: null, prompt: null });
+    expect((await json({ ...UPDATE_BODY, run: 'prompt' })).data.update).toContain('the layout is set under Script.');
+    const { data } = await json(answers(CHANGES));
+    expect(data).toMatchObject({ ok: true, project: { frame: { designWidth: 1080, designHeight: 1920 } } });
+    expect((store.addVersion.mock.calls[0] as [string, { input: Json }])[1].input.layout).toEqual(layout);
+  });
+
   it('keeps the whole storyboard of an answer that holds the changes only', async () => {
     savedOk();
     const { status, data } = await json(answers(CHANGES));

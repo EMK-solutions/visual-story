@@ -3,8 +3,9 @@ import { FONT_IDS } from '@visual-flow/story-core';
 import { guideSettingsField, sceneIdsField, scenesField, scenesInOrder } from '@/lib/server/agent-fields';
 import { modelField } from '@/lib/server/agent-model';
 import { MAX_ROUNDS } from '@/lib/server/agent-rounds';
-import { AGENT_RUNS, RUN_LIMITS } from '@/lib/server/storyboard-run';
+import { AGENT_RUNS, RUN_LIMITS, givenLayoutError } from '@/lib/server/storyboard-run';
 import { AGENT_MODES, STORYBOARD_ID, VERSION_ID } from '@/lib/storyboard-doc';
+import { storyLayoutSchema } from '@/lib/story-format';
 
 /** The body of a request to the storyboard agent, and what its schema cannot say. */
 
@@ -21,6 +22,8 @@ export const body = z.strictObject({
   style: z.string().trim().min(1).max(400).optional(),
   guide: guideSettingsField,
   font: z.enum(FONT_IDS).optional(),
+  /** Only with `segments`: the shape and where a speaker is seen; without scenes, nowhere. */
+  layout: storyLayoutSchema.optional(),
   /** Wins over the storyboard's model. */
   model: modelField,
   /** Only and always with run `answers`: the answers of the rounds so far, in order. */
@@ -42,11 +45,11 @@ export function shapeError(data: Body): string | null {
   if (data.sceneIds !== undefined && (data.mode !== 'key-frames' || !hasId || data.basedOn === undefined)) return SCENES_SHAPE;
   if (data.mode !== 'update' && data.sceneIds === undefined && data.basedOn !== undefined) return 'Only an update takes "basedOn".';
   if (hasId === (data.segments !== undefined)) return 'Send a storyboardId or segments, one of the two.';
-  const hasSettings = data.scenes !== undefined || data.style !== undefined || data.guide !== undefined || data.font !== undefined;
-  if (hasId && hasSettings) return 'With a storyboardId, the settings and scenes come from the storyboard: send no scenes, style, guide or font.';
+  const hasSettings = data.scenes !== undefined || data.style !== undefined || data.guide !== undefined || data.font !== undefined || data.layout !== undefined;
+  if (hasId && hasSettings) return 'With a storyboardId, the settings and scenes come from the storyboard: send no scenes, style, guide, font or layout.';
   const isAnswers = data.run === 'answers';
   if (isAnswers !== (data.answers !== undefined) || isAnswers !== (data.source !== undefined)) return 'Run "answers" takes "answers" and "source"; the other runs take neither.';
   if (data.stream && data.run !== 'model') return 'Only run "model" takes "stream".';
   if (data.segments !== undefined && !scenesInOrder(data.scenes ?? [], data.segments.length)) return 'The scenes must take the segments in order, from the first to the last.';
-  return null;
+  return data.segments === undefined ? null : givenLayoutError(data.layout, data.segments.length, data.scenes ?? []);
 }

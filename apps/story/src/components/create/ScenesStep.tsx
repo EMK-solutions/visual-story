@@ -1,6 +1,7 @@
 'use client';
 
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import type { StoryFormat } from '@/lib/story-format';
 import { ImportNotices } from './ImportNotices';
 import { OpenScene } from './OpenScene';
 import { TEXT_BUTTON } from './option-card';
@@ -14,6 +15,8 @@ import { useScriptTools } from './use-script-tools';
 export interface ScenesStepProps {
   scenes: StoryboardScene[];
   update: ScenesUpdate;
+  /** The shape and the usual layout, from Brief. */
+  format: StoryFormat;
   /** The storyboard's name and a rename, for *Start from an example*. */
   name: string;
   rename: (name: string) => void;
@@ -23,7 +26,7 @@ export interface ScenesStepProps {
 const PANEL = 'relative min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-7 pt-4 pb-7 review-wide:min-h-0 review-wide:overflow-y-auto';
 
 /** Step 2: the scenes in a list, one of them open beside it; in its place the page to import or copy the script. */
-export function ScenesStep({ scenes, update, name, rename, place }: ScenesStepProps) {
+export function ScenesStep({ scenes, update, format, name, rename, place }: ScenesStepProps) {
   const actions = useSceneActions(scenes, update, place);
   const tools = useScriptTools(actions, place, scenes.length === 0);
   const index = openIndex(scenes, place.sceneId);
@@ -34,6 +37,7 @@ export function ScenesStep({ scenes, update, name, rename, place }: ScenesStepPr
       {scenes.length === 0 ? null : (
         <SceneList
           scenes={scenes}
+          format={format}
           current={tools.isOpen ? -1 : index}
           isOpen={place.isListOpen}
           onOpen={place.setListOpen}
@@ -52,7 +56,7 @@ export function ScenesStep({ scenes, update, name, rename, place }: ScenesStepPr
           {scene === undefined ? (
             <ScriptTools scenes={scenes} update={update} name={name} rename={rename} text={place.importText} onText={place.setImportText} onImported={tools.onImported} onFirstScene={actions.add} onClose={tools.close} />
           ) : (
-            <OpenScene key={scene.id} scene={scene} position={index} scenes={scenes} update={update} actions={actions} />
+            <OpenScene key={scene.id} scene={scene} position={index} scenes={scenes} format={format} update={update} actions={actions} />
           )}
         </div>
       </div>

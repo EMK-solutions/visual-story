@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { KEY_FRAMES_FIXTURES, THEME_PRESETS } from '@visual-flow/story-core';
+import { KEY_FRAMES_FIXTURES, stagingOf, THEME_PRESETS, VERTICAL_FRAME, type Staging } from '@visual-flow/story-core';
 import { generationInputSchema } from '@/lib/generation-input';
 import { storyboardPlan } from '@/lib/storyboard-scenes';
 import { STORYBOARD_MODES as DOC_MODES, newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene } from '@/lib/storyboard-doc';
 import { KEY_FRAMES_REQUEST_LEAD } from '../key-frames-guide';
 import { DEFAULT_GUIDE_SETTINGS } from '../mixed-guide';
-import { STORYBOARD_MODES, checkStoryboardAnswer, newVersionOf, runFromDoc, storyboardPrompt, type StoryboardRun } from '../storyboard-run';
+import { NOTHING_TO_DRAW, STORYBOARD_MODES, checkStoryboardAnswer, newVersionOf, runFromDoc, storyboardPrompt, type StoryboardRun } from '../storyboard-run';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
 const NOW = new Date('2026-12-19T10:00:00.000Z');
@@ -206,6 +206,86 @@ describe('the scenes of a version', () => {
     const version = keep(runOf(seats, 'animated'), answer);
     expect('scenes' in version).toBe(false);
     expect(newVersionSchema.safeParse(version).success).toBe(true);
+  });
+});
+
+describe('the layouts of a run', () => {
+  const LEFT: Staging = { kind: 'beside', side: 'left' };
+  const CONTENT: Staging = { kind: 'content' };
+  const [WAREHOUSE, ROAD] = PARCEL_SCENES as [StoryboardScene, StoryboardScene];
+  /** The speaker on the left, but for the second scene. */
+  const staged = (shape: '16:9' | '9:16' = '16:9'): StoryboardDoc => docWith([WAREHOUSE, { ...ROAD, staging: CONTENT }], { format: { shape, staging: LEFT } });
+  const PARCEL_TEXT = JSON.stringify(parcel.answer);
+  /** As a model may write it, though it is told not to. */
+  const WITH_STAGING = JSON.stringify({ ...parcel.answer, snapshots: (parcel.answer.snapshots as object[]).map((snapshot) => ({ ...snapshot, staging: { kind: 'speaker' } })) });
+  const keep = (run: StoryboardRun, answer: string) => {
+    const { value, faults } = checkStoryboardAnswer(run, answer);
+    if (value === null) throw new Error(faults.join(' '));
+    return newVersionOf({ run, prompt: { system: 'S', user: 'U', version: 'g' }, built: { value, round: 1, answer }, attempts: [{ seconds: 1, answerChars: 1, faults: [] }], provider: 'openai', model: 'gpt-6.2-sol', isAgent: false, costUsd: 0.1, seconds: 3, at: NOW.toISOString() });
+  };
+
+  it("are the scenes' own, else the usual one", () => {
+    expect(runOf(staged()).layout).toEqual({ shape: '16:9', scenes: [{ first: 1, last: 2, staging: LEFT }, { first: 3, last: 4, staging: CONTENT }] });
+    const second = runFromDoc(staged(), 'animated', [ROAD.id]);
+    expect(second.ok && 'layout' in second.run).toBe(false);
+  });
+
+  it('are fitted to another shape', () => {
+    expect(runOf(staged('9:16')).layout).toEqual({ shape: '9:16', scenes: [{ first: 1, last: 2, staging: { kind: 'stacked', speaker: 'bottom' } }, { first: 3, last: 4, staging: CONTENT }] });
+  });
+
+  it('are left out for a plain story, and nothing is said of them', async () => {
+    const run = runOf(docWith(PARCEL_SCENES));
+    expect('layout' in run).toBe(false);
+    expect((await storyboardPrompt(run)).user).not.toContain('## Layouts');
+  });
+
+  it.each(['key-frames', 'animated'] as const)('stand at the end of the request of a %s run, and the guide is written for them', async (mode) => {
+    const plain = await storyboardPrompt(runOf(docWith(PARCEL_SCENES), mode));
+    const { system, user, version } = await storyboardPrompt(runOf(staged(), mode));
+    expect(system).toContain('- The output of this story is **16:9, 1920 × 1080 units**. **Each picture has its own size**');
+    expect(plain.system).toContain('- The frame is **16:9, 1920 × 1080 units**.');
+    expect(version).not.toBe(plain.version);
+    expect(user.startsWith(`${plain.user}\n\n## Layouts\n\n`)).toBe(true);
+    expect(user).toContain('- Scene 1, segments 1 to 2: the speaker is on the left. Your picture is 1152 × 1080');
+  });
+
+  it('are written onto the answer, whatever the model wrote', () => {
+    const wide = checkStoryboardAnswer(runOf(staged()), WITH_STAGING).value?.project;
+    expect(wide?.story.snapshots.map((snapshot) => stagingOf(snapshot).kind)).toEqual(['beside', 'beside', 'content', 'content']);
+    const tall = checkStoryboardAnswer(runOf(staged('9:16')), PARCEL_TEXT).value?.project;
+    expect(tall?.frame).toEqual(VERTICAL_FRAME);
+    expect(tall?.story.snapshots.map((snapshot) => stagingOf(snapshot).kind)).toEqual(['stacked', 'stacked', 'content', 'content']);
+  });
+
+  it("are kept in the record of the version, and the model's text as it wrote it", () => {
+    const run = runOf(staged('9:16'));
+    const version = keep(run, PARCEL_TEXT);
+    expect(version.input.layout).toEqual(run.layout);
+    expect(version.answer).toBe(PARCEL_TEXT);
+    expect(newVersionSchema.parse(version).input.layout).toEqual(run.layout);
+    expect('layout' in keep(runOf(docWith(PARCEL_SCENES)), PARCEL_TEXT).input).toBe(false);
+  });
+
+  it('leave the description of a scene that the speaker fills out of the request; the version keeps it with the scene', async () => {
+    const shows = 'A photo of me in the hall.';
+    for (const staging of [{ kind: 'speaker' }, CONTENT] as const) {
+      const run = runOf(docWith([WAREHOUSE, { ...ROAD, shows, staging }]));
+      const isDrawn = staging.kind === 'content';
+      expect((await storyboardPrompt(run)).user.includes(shows)).toBe(isDrawn);
+      const { input, scenes } = keep(run, PARCEL_TEXT);
+      expect(JSON.stringify(input.guide).includes(shows)).toBe(isDrawn);
+      expect(scenes?.[1]?.shows).toBe(shows);
+    }
+  });
+
+  it('refuse a run with nothing to draw, also of ticked scenes only', () => {
+    const speaker: Staging = { kind: 'speaker' };
+    const refused = { ok: false, error: NOTHING_TO_DRAW };
+    const second = docWith([WAREHOUSE, { ...ROAD, staging: speaker }]);
+    expect(runFromDoc(docWith(PARCEL_SCENES.map((scene) => ({ ...scene, staging: speaker }))), 'key-frames')).toEqual(refused);
+    expect(runFromDoc(second, 'key-frames', [ROAD.id])).toEqual(refused);
+    expect(runFromDoc(second, 'animated')).toMatchObject({ ok: true });
   });
 });
 

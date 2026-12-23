@@ -3,22 +3,30 @@
  * animated draft (`animated`), updated once with notes (`update`), and both versions judged, on the running story dev
  * server, under a spending guard. Plan: docs/product-modules/story/plans/storyboard-studio/P6-test-round.md.
  *
- *   pnpm --filter @visual-flow/story storyboard-round --dry-run [--brief scripts/briefs/storyboard-round1.json] [--host http://localhost:3001]
+ *   pnpm --filter @visual-flow/story storyboard-round --dry-run [--brief scripts/briefs/storyboard-round1.json] [--spent <usd>] [--host http://localhost:3001]
  *   pnpm --filter @visual-flow/story storyboard-round --run <stamp> [--host …]
  *   pnpm --filter @visual-flow/story storyboard-round --summary <stamp>
  *
  * `--dry-run` makes no paid call: it creates one storyboard per story (kept: the paid run goes on with them), writes
  * its scenes and model, reads its estimate and asks both prompts with `run: 'prompt'`; then `round.json` with an empty
- * ledger. `--run <stamp>` runs the steps in order, story by story, and skips what the ledger has as done. `--summary`
+ * ledger. `--run <stamp>` runs the steps of each story in order, story by story, and skips what the ledger has as done. `--summary`
  * rebuilds `summary.json` and `summary.md` from the folder, with no request.
+ *
+ * The brief may also say (RS P4.7): a `name` for the storyboards, and per story a `format` (shape and usual layout), a
+ * `staging` per scene, the `steps` to run (default all) and a `key`, so one script can run several times. The key, by
+ * default the `id`, names the story's folder, state and ledger entries (`<story>` below).
  *
  * Folder: `apps/story/test-runs/storyboard-round/<stamp>/` (git-ignored): `round.json` (state and ledger),
  * `<story>/prompts.json`, `<story>/<step>.json` (the route's whole answer), `<story>/judge-*`/ (stills, `judge.json`),
  * `summary.json`, `summary.md`.
  *
- * The guard: every paid call is one ledger entry, written right after the call. Before each, the runner checks
+ * The guard: every paid call is one ledger entry. It is written as `reserved` before the call starts and replaced by its
+ * outcome after, so a call that was killed still counts its reserve. The cap is that of one folder: when it must hold for
+ * several rounds together, give `--dry-run` what the earlier ones spent: `--spent 1.25`, the total of the last
+ * round's summary, which already includes the rounds before it. Make a dry run only when that round is finished; after a
+ * killed run, make its summary first (`--summary <stamp>`). Before each call, the runner checks
  * spent + reserve(step) ≤ cap (the brief's cap, USD 3); when not, the step is `skipped-budget`. Reserves (USD):
- * key-frames 0.30, animated 0.60, update 0.35, judge-key-frames 0.12, judge-animated 0.12 (`STEP_RESERVE_USD`). Any
+ * key-frames 0.60, animated 0.60, update 0.35, judge-key-frames 0.12, judge-animated 0.12 (`STEP_RESERVE_USD`). Any
  * non-200 answer of a paid call is an `error` entry and stops the run (exit 1). One run at a time: `round.lock`.
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -44,8 +52,8 @@ import {
   type StoryRows,
 } from '../src/lib/server/storyboard-round-report';
 import {
-  ROUND_STEPS,
   chooseUpdateTargets,
+  earlierEntry,
   isDone,
   mayRun,
   roundBriefSchema,
@@ -53,13 +61,16 @@ import {
   roundScript,
   roundStateSchema,
   segmentIndex,
+  settled,
   spentOf,
+  withReserved,
   type LedgerEntry,
   type LedgerOutcome,
   type RoundBrief,
   type RoundState,
   type RoundStep,
   type RoundStory,
+  type UpdateNotes,
   type RoundStoryState,
   type UpdateTargets,
 } from '../src/lib/server/storyboard-round';
@@ -74,19 +85,22 @@ const ROUNDS_DIR = join(STORY_DIR, 'test-runs', 'storyboard-round');
 const DEFAULT_BRIEF = 'scripts/briefs/storyboard-round1.json';
 const DEFAULT_HOST = 'http://localhost:3001';
 const STAMP = /^[0-9TZ.-]+$/;
-const USAGE = 'Usage: storyboard-round --dry-run [--brief <file>] [--host <url>]  |  --run <stamp> [--host <url>]  |  --summary <stamp>';
+const USAGE = 'Usage: storyboard-round --dry-run [--brief <file>] [--spent <usd>] [--host <url>]  |  --run <stamp> [--host <url>]  |  --summary <stamp>. <usd> is the total of the last round\'s summary.';
 const NO_DETAIL = 'no message';
 
-type Options = { kind: 'dry-run'; brief: string; host: string } | { kind: 'run'; stamp: string; host: string | null } | { kind: 'summary'; stamp: string };
+type Options = { kind: 'dry-run'; brief: string; host: string; spent: number } | { kind: 'run'; stamp: string; host: string | null } | { kind: 'summary'; stamp: string };
 
 function parseOptions(argv: readonly string[]): Options {
-  const { values, on } = parseFlags(argv, ['dry-run']);
+  const { values, on } = parseFlags(argv, ['dry-run'], ['run', 'summary', 'brief', 'spent', 'host']);
   const run = values.get('run');
   const summary = values.get('summary');
   const chosen = [on.has('dry-run'), run !== undefined, summary !== undefined].filter(Boolean).length;
   if (chosen !== 1) throw new Error(USAGE);
   const host = values.get('host')?.replace(/\/$/, '') ?? null;
-  if (on.has('dry-run')) return { kind: 'dry-run', brief: values.get('brief') ?? DEFAULT_BRIEF, host: host ?? DEFAULT_HOST };
+  const spent = Number(values.get('spent') ?? '0');
+  if (!Number.isFinite(spent) || spent < 0 || values.get('spent')?.trim() === '') throw new Error(`Not an amount in USD: "${values.get('spent')}". ${USAGE}`);
+  if (values.has('spent') && !on.has('dry-run')) throw new Error(`--spent goes with --dry-run: the round keeps it. ${USAGE}`);
+  if (on.has('dry-run')) return { kind: 'dry-run', spent, brief: values.get('brief') ?? DEFAULT_BRIEF, host: host ?? DEFAULT_HOST };
   const stamp = run ?? summary ?? '';
   if (!STAMP.test(stamp)) throw new Error(`Not a stamp: "${stamp}". ${USAGE}`);
   return run !== undefined ? { kind: 'run', stamp, host } : { kind: 'summary', stamp };
@@ -164,24 +178,28 @@ interface PromptRecord {
 
 const promptRecord = (answer: PromptAnswer): PromptRecord => ({ guideVersion: answer.guideVersion, systemChars: answer.system.length, userChars: answer.user.length, user: answer.user });
 
-/** The scenes of a story and the segment of its frame note; throws on a plan problem or a change of the words. */
+/** The scenes of a story with their layouts, and the segment of its frame note (0 without one); throws on a plan problem or a change of the words. */
 async function storyScenes(host: URL, story: RoundStory): Promise<{ scenes: StoryboardScene[]; segments: string[]; frameNoteSegment: number }> {
   const { text } = needOk(`The example ${story.id}`, await sendJson(host, 'GET', `/api/storyboard-examples/${story.id}`), exampleAnswer).example;
-  const scenes = scenesFromScript(roundScript(text, story.scenes));
+  const scenes = scenesFromScript(roundScript(text, story.scenes)).map((scene, index) => {
+    const staging = story.scenes?.[index]?.staging;
+    return staging === undefined ? scene : { ...scene, staging };
+  });
   const plan = storyboardPlan(scenes);
-  if (plan.problems.length > 0) throw new Error(`${story.id}: ${plan.problems.join(' ')}`);
+  if (plan.problems.length > 0) throw new Error(`${story.key}: ${plan.problems.join(' ')}`);
   // `splitSegments` reads scene lines as white space: the words without them.
-  if (!sameList(plan.segments, splitSegments(text).map(({ text: spoken }) => spoken))) throw new Error(`The scenes of ${story.id} change its words.`);
+  if (!sameList(plan.segments, splitSegments(text).map(({ text: spoken }) => spoken))) throw new Error(`The scenes of ${story.key} change its words.`);
+  if (story.frameNote === undefined) return { scenes, segments: plan.segments, frameNoteSegment: 0 };
   const frameNoteSegment = segmentIndex(plan.segments, story.frameNote.segmentStartsWith);
-  if (frameNoteSegment === 0) throw new Error(`The frame note of ${story.id} names no single segment.`);
+  if (frameNoteSegment === 0) throw new Error(`The frame note of ${story.key} names no single segment.`);
   return { scenes, segments: plan.segments, frameNoteSegment };
 }
 
-/** A new storyboard with the story's scenes and the brief's model. */
+/** A new storyboard with the story's scenes and format, and the brief's model. */
 async function createStoryboard(host: URL, story: RoundStory, brief: RoundBrief, scenes: StoryboardScene[]): Promise<StoryboardDoc> {
-  const name = `SB round 1 · ${story.id}`;
-  const { doc } = needOk(`POST storyboard ${story.id}`, await postJson(host, '/api/storyboards', { name }), docAnswer);
-  const edit = { name, settings: { ...doc.settings, model: brief.model }, scenes, notes: [], approvals: [] };
+  const name = `${brief.name} · ${story.key}`;
+  const { doc } = needOk(`POST storyboard ${story.key}`, await postJson(host, '/api/storyboards', { name }), docAnswer);
+  const edit = { name, settings: { ...doc.settings, model: brief.model, format: story.format }, scenes, notes: [], approvals: [] };
   return needOk(`PUT storyboard ${doc.id}`, await sendJson(host, 'PUT', `/api/storyboards/${doc.id}`, edit), docAnswer).doc;
 }
 
@@ -196,13 +214,13 @@ async function prepareStory(host: URL, story: RoundStory, brief: RoundBrief, dir
   const { scenes, segments, frameNoteSegment } = await storyScenes(host, story);
   const doc = await createStoryboard(host, story, brief, scenes);
   const estimate = needOk(`The estimate of ${doc.id}`, await sendJson(host, 'GET', `/api/storyboards/${doc.id}/estimate`), estimateAnswerSchema);
-  if (estimate.problem !== null) throw new Error(`${story.id}: ${estimate.problem}`);
+  if (estimate.problem !== null) throw new Error(`${story.key}: ${estimate.problem}`);
   const prompts = {
     'key-frames': promptRecord(await askPrompt(host, { mode: 'key-frames', storyboardId: doc.id })),
     animated: promptRecord(await askPrompt(host, { mode: 'animated', storyboardId: doc.id })),
   };
-  await mkdir(join(dir, story.id));
-  await writeJson(join(dir, story.id, 'prompts.json'), prompts);
+  await mkdir(join(dir, story.key));
+  await writeJson(join(dir, story.key, 'prompts.json'), prompts);
   const state: RoundStoryState = { storyboardId: doc.id, segments, scenes: scenes.length, frameNoteSegment, estimate, versions: {} };
   return { state, estimate, prompts };
 }
@@ -212,12 +230,13 @@ const spanText = (span: { one: number; most: number } | null | undefined, unit: 
   return unit === 'usd' ? `$${span.one.toFixed(3)} / $${span.most.toFixed(3)}` : `${span.one} s / ${span.most} s`;
 };
 
-function dryRunRow(id: string, prepared: Prepared): string {
+function dryRunRow(key: string, prepared: Prepared): string {
   const { state, estimate, prompts } = prepared;
   const animated = estimate.estimates?.animated;
   const keyFrames = estimate.estimates?.['key-frames'];
   const chars = (record: PromptRecord): string => `${record.systemChars} + ${record.userChars}`;
-  return `| ${id} | ${state.scenes} | ${state.segments.length} | s${state.frameNoteSegment} | ${chars(prompts['key-frames'])} | ${chars(prompts.animated)} | ${keyFrames?.basis ?? '—'} | ${animated?.basis ?? '—'} · ${spanText(animated?.costUsd, 'usd')} · ${spanText(animated?.seconds, 's')} |`;
+  const noted = state.frameNoteSegment === 0 ? '—' : `s${state.frameNoteSegment}`;
+  return `| ${key} | ${state.scenes} | ${state.segments.length} | ${noted} | ${chars(prompts['key-frames'])} | ${chars(prompts.animated)} | ${keyFrames?.basis ?? '—'} | ${animated?.basis ?? '—'} · ${spanText(animated?.costUsd, 'usd')} · ${spanText(animated?.seconds, 's')} |`;
 }
 
 async function dryRun(options: Extract<Options, { kind: 'dry-run' }>): Promise<number> {
@@ -231,14 +250,17 @@ async function dryRun(options: Extract<Options, { kind: 'dry-run' }>): Promise<n
   const rows: string[] = [];
   for (const story of brief.stories) {
     const prepared = await prepareStory(host, story, brief, dir);
-    stories[story.id] = prepared.state;
-    rows.push(dryRunRow(story.id, prepared));
-    console.log(`${story.id}: storyboard ${prepared.state.storyboardId}`);
+    stories[story.key] = prepared.state;
+    rows.push(dryRunRow(story.key, prepared));
+    console.log(`${story.key}: storyboard ${prepared.state.storyboardId}`);
   }
-  const state: RoundState = { schema: 1, stamp, briefFile: options.brief, cap: brief.cap, host: options.host, createdAt: new Date().toISOString(), stories, ledger: [] };
+  const createdAt = new Date().toISOString();
+  const ledger = options.spent === 0 ? [] : [earlierEntry(options.spent, createdAt)];
+  const state: RoundState = { schema: 1, stamp, briefFile: options.brief, cap: brief.cap, host: options.host, createdAt, stories, ledger };
   await writeJson(join(dir, 'round.json'), state);
   console.log(['', '| Story | Scenes | Segments | Frame note | Key-frames prompt chars | Animated prompt chars | Key-frames estimate | Animated estimate (one / most) |', '|---|---|---|---|---|---|---|---|', ...rows].join('\n'));
-  console.log(`\nDry run done. Read ${dir}/<story>/prompts.json, then: storyboard-round --run ${stamp}`);
+  console.log(`\nSpent before this round: $${options.spent.toFixed(2)} of $${brief.cap.toFixed(2)}.`);
+  console.log(`Dry run done. Read ${dir}/<story>/prompts.json, then: storyboard-round --run ${stamp}`);
   return 0;
 }
 
@@ -262,14 +284,20 @@ interface EntryFields {
   detail?: string;
 }
 
-/** Adds one ledger entry (and the story's new fields), writes `round.json` at once and prints the line. */
+/** Writes the ledger entry of a paid call before it starts, so that a killed run still counts it. */
+async function reserve(round: Round, story: string, step: RoundStep): Promise<void> {
+  round.state = { ...round.state, ledger: withReserved(round.state.ledger, story, step, new Date().toISOString()) };
+  await writeJson(join(round.dir, 'round.json'), round.state);
+}
+
+/** Keeps the outcome of a step in the ledger (and the story's new fields), writes `round.json` at once and prints the line. */
 async function record(round: Round, story: string, step: RoundStep, fields: EntryFields, patch: Partial<RoundStoryState> = {}): Promise<LedgerOutcome> {
   const { answers, ...rest } = fields;
   const entry: LedgerEntry = { story, step, at: new Date().toISOString(), ...rest };
   const before = round.state.stories[story];
   if (before === undefined) throw new Error(`round.json has no story ${story}.`);
   const stories = { ...round.state.stories, [story]: { ...before, ...patch, versions: { ...before.versions, ...patch.versions } } };
-  round.state = { ...round.state, stories, ledger: [...round.state.ledger, entry] };
+  round.state = { ...round.state, stories, ledger: settled(round.state.ledger, entry) };
   await writeJson(join(round.dir, 'round.json'), round.state);
   const cost = fields.costUsd === null ? '?' : fields.costUsd.toFixed(4);
   const detail = fields.detail === undefined ? '' : ` (${fields.detail})`;
@@ -308,6 +336,7 @@ async function finishAgentCall(round: Round, story: string, step: 'key-frames' |
 }
 
 async function createStep(round: Round, story: string, step: 'key-frames' | 'animated', storyboardId: string): Promise<LedgerOutcome> {
+  await reserve(round, story, step);
   const call = await paidPost(round.host, '/api/storyboard-agent', { mode: step, storyboardId });
   return finishAgentCall(round, story, step, call);
 }
@@ -318,10 +347,9 @@ async function readAnswer(dir: string, story: string, step: 'key-frames' | 'anim
 }
 
 /** Writes the round's notes and approval on the base version (free: GET and PUT). */
-async function writeNotes(round: Round, story: RoundStory, storyboardId: string, targets: UpdateTargets): Promise<void> {
+async function writeNotes(round: Round, notes: UpdateNotes, storyboardId: string, targets: UpdateTargets): Promise<void> {
   const doc = await readDoc(round.host, storyboardId);
-  const { notes, approvals } = roundNotes(doc, targets, story, new Date());
-  const edit = { name: doc.name, settings: doc.settings, scenes: doc.scenes, notes, approvals };
+  const edit = { name: doc.name, settings: doc.settings, scenes: doc.scenes, ...roundNotes(doc, targets, notes, new Date()) };
   needOk(`PUT notes of ${storyboardId}`, await sendJson(round.host, 'PUT', `/api/storyboards/${storyboardId}`, edit), docAnswer);
 }
 
@@ -334,14 +362,17 @@ async function keepUpdatePrompt(round: Round, story: string, storyboardId: strin
 }
 
 async function updateStep(round: Round, story: RoundStory, storyState: RoundStoryState, basedOn: string): Promise<LedgerOutcome> {
-  const sheet = sheetOf((await readAnswer(round.dir, story.id, 'key-frames'))?.sheet);
-  if (sheet === null) return record(round, story.id, 'update', skipped('skipped-missing', 'The storyboard answer has no sheet.'));
+  const { key, frameNote, keyVisualNote } = story;
+  if (frameNote === undefined || keyVisualNote === undefined) throw new Error(`The brief has no notes for the update of ${key}.`);
+  const sheet = sheetOf((await readAnswer(round.dir, key, 'key-frames'))?.sheet);
+  if (sheet === null) return record(round, key, 'update', skipped('skipped-missing', 'The storyboard answer has no sheet.'));
   const targets = chooseUpdateTargets(sheet, basedOn, storyState.frameNoteSegment);
-  if ('problem' in targets) return record(round, story.id, 'update', skipped('skipped-missing', targets.problem));
-  await writeNotes(round, story, storyState.storyboardId, targets);
-  await keepUpdatePrompt(round, story.id, storyState.storyboardId, basedOn);
+  if ('problem' in targets) return record(round, key, 'update', skipped('skipped-missing', targets.problem));
+  await writeNotes(round, { frameNote, keyVisualNote }, storyState.storyboardId, targets);
+  await keepUpdatePrompt(round, key, storyState.storyboardId, basedOn);
+  await reserve(round, key, 'update');
   const call = await paidPost(round.host, '/api/storyboard-agent', { mode: 'update', storyboardId: storyState.storyboardId, basedOn });
-  return finishAgentCall(round, story.id, 'update', call, { targets });
+  return finishAgentCall(round, key, 'update', call, { targets });
 }
 
 const judgeResponse = z.looseObject({ answer: judgeAnswerSchema, provider: z.string(), model: z.string(), costUsd: z.number().nullable(), seconds: z.number(), calls: z.number() });
@@ -350,6 +381,7 @@ async function judgeStep(round: Round, story: string, step: 'judge-key-frames' |
   round.browser ??= await openBrowser();
   const folder = `${story}/${step}`;
   await mkdir(join(round.dir, folder), { recursive: true });
+  await reserve(round, story, step);
   const started = Date.now();
   const { provider, model } = round.brief.judge;
   const judged = await judgeVersion({ browser: round.browser, host: round.host, storyboardId, versionId, provider, model, dir: join(round.dir, folder) });
@@ -374,23 +406,23 @@ function neededVersion(storyState: RoundStoryState, step: RoundStep): string | n
 }
 
 async function runStep(round: Round, story: RoundStory, step: RoundStep): Promise<LedgerOutcome> {
-  const storyState = round.state.stories[story.id];
-  if (storyState === undefined) throw new Error(`round.json has no story ${story.id}.`);
+  const storyState = round.state.stories[story.key];
+  if (storyState === undefined) throw new Error(`round.json has no story ${story.key}.`);
   const version = neededVersion(storyState, step);
-  if (version === undefined) return record(round, story.id, step, skipped('skipped-missing', 'The version it needs was not kept.'));
-  if (!mayRun(round.state.ledger, step, round.state.cap)) return record(round, story.id, step, skipped('skipped-budget'));
+  if (version === undefined) return record(round, story.key, step, skipped('skipped-missing', 'The version it needs was not kept.'));
+  if (!mayRun(round.state.ledger, step, round.state.cap)) return record(round, story.key, step, skipped('skipped-budget'));
   const { storyboardId } = storyState;
-  if (step === 'key-frames' || step === 'animated') return createStep(round, story.id, step, storyboardId);
+  if (step === 'key-frames' || step === 'animated') return createStep(round, story.key, step, storyboardId);
   if (version === null) throw new Error(`The step ${step} needs a version.`);
   if (step === 'update') return updateStep(round, story, storyState, version);
-  return judgeStep(round, story.id, step, storyboardId, version);
+  return judgeStep(round, story.key, step, storyboardId, version);
 }
 
-/** Every step not done, story by story; 1 at the first error. */
+/** Every step of the brief not done, story by story; 1 at the first error. */
 async function runSteps(round: Round): Promise<number> {
   for (const story of round.brief.stories) {
-    for (const step of ROUND_STEPS) {
-      if (isDone(round.state.ledger, story.id, step)) continue;
+    for (const step of story.steps) {
+      if (isDone(round.state.ledger, story.key, step)) continue;
       if ((await runStep(round, story, step)) === 'error') return 1;
     }
   }

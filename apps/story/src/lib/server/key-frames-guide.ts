@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { leftOutLine, type LeftOutScene, type SceneNote } from '@visual-flow/story-core';
+import type { StoryLayout } from '@/lib/story-format';
+import { readLayoutTexts } from './guide-layouts';
 import { overlayGuide } from './guide-overlay';
 import { composeL0Guide, readGuideParts, type GuideSettings } from './mixed-guide';
 import { V3_GUIDE_PATH, v3ScriptRequest } from './v3-guide';
@@ -14,9 +16,14 @@ import { V3_GUIDE_PATH, v3ScriptRequest } from './v3-guide';
 export const KEY_FRAMES_GUIDE_PATH = path.resolve(process.cwd(), 'mixed', 'v3', 'key-frames.md');
 
 /** The storyboard guide: `overlayGuide(core.md, key-frames.md)` with the slots filled as `loadV3Guide` does. */
-export async function loadKeyFramesGuide(settings: GuideSettings): Promise<string> {
-  const [core, overlay, parts] = await Promise.all([readFile(V3_GUIDE_PATH, 'utf8'), readFile(KEY_FRAMES_GUIDE_PATH, 'utf8'), readGuideParts(settings)]);
-  return composeL0Guide(overlayGuide(core, overlay), parts, settings.author, settings.goal);
+export async function loadKeyFramesGuide(settings: GuideSettings, layout?: StoryLayout): Promise<string> {
+  const [core, overlay, parts, layoutTexts] = await Promise.all([
+    readFile(V3_GUIDE_PATH, 'utf8'),
+    readFile(KEY_FRAMES_GUIDE_PATH, 'utf8'),
+    readGuideParts(settings),
+    readLayoutTexts(layout, 'key-frames'),
+  ]);
+  return composeL0Guide(overlayGuide(core, overlay), { ...parts, layout: layoutTexts }, settings.author, settings.goal);
 }
 
 export const KEY_FRAMES_REQUEST_LEAD =

@@ -19,6 +19,12 @@ describe('scene list changes', () => {
     expect(input).toEqual(before);
   });
 
+  it('copies the layout of a scene with it; a new scene has none', () => {
+    const staged = { ...scene('scene-a', 'Plan'), staging: { kind: 'speaker' } as const };
+    expect(duplicateScene([staged], 0, 'scene-x')[1]?.staging).toEqual({ kind: 'speaker' });
+    expect('staging' in (addScene([staged], 'scene-d')[1] ?? {})).toBe(false);
+  });
+
   it('duplicates after the scene with a copy title', () => {
     const next = duplicateScene([scene('scene-a', 'Plan'), scene('scene-b', '')], 0, 'scene-x');
     expect(titles(next)).toEqual(['Plan', 'Plan (copy)', '']);
@@ -49,6 +55,14 @@ describe('scene list changes', () => {
     expect(next[1]).toEqual({ ...input[1], speech: 'Hello' });
     expect(next[0]).toBe(input[0]);
     expect(next[2]).toBe(input[2]);
+  });
+
+  it('takes the layout away for an undefined one, and keeps it with other changes', () => {
+    const staged = { ...scene('scene-a', 'Plan'), staging: { kind: 'speaker' } as const };
+    expect(updateScene([staged], 'scene-a', { title: 'New' })[0]).toEqual({ ...staged, title: 'New' });
+    const [plain] = updateScene([staged], 'scene-a', { staging: undefined });
+    expect(plain).toEqual(scene('scene-a', 'Plan'));
+    expect('staging' in (plain ?? {})).toBe(false);
   });
 
   it('allows adding up to 40 scenes', () => {

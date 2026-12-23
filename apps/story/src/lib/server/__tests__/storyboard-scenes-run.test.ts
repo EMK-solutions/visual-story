@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { assembleKeyFrames, KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, sceneRunRetryNote, THEME_PRESETS, withFont, withThemePreset, type Project } from '@visual-flow/story-core';
+import { assembleKeyFrames, frameDifferences, KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, sceneRunRetryNote, stagingOf, THEME_PRESETS, VERTICAL_FRAME, withFont, withThemePreset, type Project, type Staging } from '@visual-flow/story-core';
+import type { StoryLayout, StoryShape } from '@/lib/story-format';
 import { newStoryboard, newVersionSchema, type NewVersion, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
-import { runFromDoc, runSettings, storyboardPrompt, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
+import { NOTHING_TO_DRAW, runFromDoc, runSettings, storyboardPrompt, type StoryboardPrompt, type StoryboardRun } from '../storyboard-run';
 import { checkScenesAnswer, type ScenesResult } from '../storyboard-scenes-check';
 import { newLookVersion } from '../storyboard-look';
 import { newScenesVersionOf, planScenes, scenesMessages, scenesText, type ScenesPlan, type ScenesPlanResult } from '../storyboard-scenes-run';
@@ -450,6 +451,157 @@ describe('kept key frames that are drawn otherwise now', () => {
     const doc = docOf({}, 'forest');
     const other = { ...doc, settings: { ...doc.settings, font: 'lora' as const } };
     expect(planOf(other, ['scene-h'], { ...BASE, project: withThemePreset(withFont(now, 'inter'), 'ocean') }).redrawn).toEqual([]);
+  });
+});
+
+describe('layouts', () => {
+  const CONTENT: Staging = { kind: 'content' };
+  const LEFT: Staging = { kind: 'beside', side: 'left' };
+  const SPEAKER: Staging = { kind: 'speaker' };
+  const BELOW: Staging = { kind: 'stacked', speaker: 'bottom' };
+  /** The base with the layouts of its two scenes. */
+  const stagedBase = (warehouse: Staging, delivery: Staging, shape: StoryShape = '16:9'): Base => {
+    const layout: StoryLayout = { shape, scenes: [{ first: 1, last: 2, staging: warehouse }, { first: 3, last: 4, staging: delivery }] };
+    return { version: versionOf({ input: { ...versionOf().input, layout } }), answer: PARCEL };
+  };
+  const formatted = (staging: Staging, shape: StoryShape, scenes: StoryboardScene[] = SCENES): StoryboardDoc => {
+    const doc = docOf({ scenes });
+    return { ...doc, settings: { ...doc.settings, format: { shape, staging } } };
+  };
+  const kindsOf = (project: Project): Record<string, string> => Object.fromEntries(project.story.snapshots.map((snapshot) => [snapshot.id, stagingOf(snapshot).kind]));
+  const differencesOf = (plan: ScenesPlan, { project, sheet }: ScenesResult) => {
+    if (sheet === null) throw new Error('No sheet.');
+    return plan.sceneRun.fixed.frames.map((id) => frameDifferences(plan.sceneRun.held, { project, sheet }, id, { palette: false }).filter(({ kind }) => kind !== 'hint' && kind !== 'title'));
+  };
+  /** After the speaker a frame writes everything again, the header too. */
+  const withHeader = (frame: Json): Json => ({ ...frame, contents: { ...(frame.contents as Json), header: { ids: ['title'] } } });
+  const { hints: _hints, ...withoutHints } = changes;
+  const NO_HINTS = JSON.stringify(withoutHints);
+  const hintOf = ({ answerText }: ScenesResult, id: string): unknown => entries((JSON.parse(answerText) as Json).snapshots).find((frame) => frame.id === id)?.hint;
+
+  it('are of the script for a ticked scene, which leaves the others the same', () => {
+    const plan = planOf(docOf({ scenes: [WAREHOUSE, { ...HALL, staging: LEFT }, ROAD] }));
+    expect(plan.run.layout).toEqual({ shape: '16:9', scenes: [{ first: 1, last: 2, staging: CONTENT }, { first: 3, last: 4, staging: LEFT }, { first: 5, last: 6, staging: CONTENT }] });
+    const value = valueOf(plan);
+    expect(kindsOf(value.project)).toEqual({ p1: 'content', p2: 'content', h1: 'beside', h2: 'beside', p3: 'content', p4: 'content' });
+    expect(differencesOf(plan, value)).toEqual([[], [], [], []]);
+    expect(versionFrom(plan, value).input.layout).toEqual(plan.run.layout);
+  });
+
+  it('are those of the base for a kept scene, whatever the script and the format say now', () => {
+    const doc = formatted(CONTENT, '16:9', [{ ...WAREHOUSE, staging: SPEAKER }, HALL, ROAD]);
+    const plan = planOf(doc, ['scene-h'], stagedBase(LEFT, LEFT));
+    expect(plan.run.layout?.scenes.map(({ staging }) => staging)).toEqual([LEFT, CONTENT, LEFT]);
+    const value = valueOf(plan);
+    expect(kindsOf(value.project)).toEqual({ p1: 'beside', p2: 'beside', h1: 'content', h2: 'content', p3: 'beside', p4: 'beside' });
+    expect(differencesOf(plan, value)).toEqual([[], [], [], []]);
+  });
+
+  it('never stand in the kept storyboard that is sent', () => {
+    const written = JSON.stringify({ ...parcel.answer, snapshots: entries(parcel.answer.snapshots).map((frame) => ({ ...frame, staging: LEFT })) });
+    const plan = planOf(formatted(LEFT, '16:9'), ['scene-h'], { ...stagedBase(LEFT, LEFT), answer: written });
+    expect(scenesMessages(plan, PROMPT)[2]?.content).not.toContain('staging');
+    expect(scenesText(plan)).toContain('the same layout and camera');
+  });
+
+  it('are left out for a plain story', () => {
+    expect('layout' in planOf().run).toBe(false);
+  });
+
+  it.each<[string, Staging, Staging]>([
+    ['before', SPEAKER, CONTENT],
+    ['after', CONTENT, SPEAKER],
+  ])('keep a scene that the speaker fills %s the new one, with a fade between them', (place, warehouse, delivery) => {
+    const headed = { ...parcel.answer, snapshots: entries(parcel.answer.snapshots).map((frame) => (frame.id === 'p3' ? withHeader(frame) : frame)) };
+    const base = { ...stagedBase(warehouse, delivery), answer: JSON.stringify(headed) };
+    const project = planOf(docOf(), ['scene-h'], base).sceneRun.held.project;
+    const plan = planOf(docOf(), ['scene-h'], { ...base, project });
+    expect(plan.redrawn).toEqual([]);
+    const afterSpeaker = (frame: Json): Json => ({ ...withHeader(frame), hint: { moves: ['fade'], text: 'The speaker gives way to the hall.', keeps: [] } });
+    const made = place === 'before' ? { ...withoutHints, snapshots: entries(changes.snapshots).map((frame) => (frame.id === 'h1' ? afterSpeaker(frame) : frame)) } : withoutHints;
+    const { value, faults } = checkScenesAnswer(plan, JSON.stringify(made));
+    expect(faults).toEqual([]);
+    if (value === null) throw new Error('Nothing was built.');
+    expect(differencesOf(plan, value)).toEqual([[], [], [], []]);
+    if (place === 'after') expect(hintOf(value, 'p3')).toEqual({ moves: ['fade'], text: 'The picture changes to the next scene.', keeps: [] });
+  });
+
+  it.each<[string, Json]>([
+    ['types', { types: { parcel: 'badge' } }],
+    ['areas', { areas: { template: 'header-main' }, contents: { header: { ids: ['title'] }, main: { ids: ['parcel'] } } }],
+    ['a pin', { areas: { template: 'header-main' }, contents: { main: { ids: ['parcel'] } }, pin: { ids: ['parcel'], to: 'top-right' } }],
+  ])('take %s off a frame that the speaker fills: they are never drawn and hold no kept scene up', (_, stray) => {
+    const written = { ...parcel.answer, snapshots: entries(parcel.answer.snapshots).map((frame) => (frame.id === 'p3' ? withHeader(frame) : frame.id === 'p2' ? { id: 'p2', title: frame.title, hint: frame.hint } : frame)) };
+    const strayed = { ...written, snapshots: entries(written.snapshots).map((frame) => (frame.id === 'p2' ? { ...frame, ...stray } : frame)) };
+    const base = stagedBase(SPEAKER, CONTENT);
+    const clean = planOf(docOf(), ['scene-h'], { ...base, answer: JSON.stringify(written) });
+    const plan = planOf(docOf(), ['scene-h'], { ...base, answer: JSON.stringify(strayed) });
+    expect(plan).toEqual(clean);
+  });
+
+  it('allow one new scene that the speaker fills beside kept pictures', () => {
+    const plan = planOf(docOf({ scenes: [WAREHOUSE, { ...HALL, staging: SPEAKER }, ROAD] }));
+    const answer = {
+      snapshots: [{ id: 'h1', title: 'The speaker', hint: { moves: ['fade'], text: 'The speaker takes over.', keeps: [] } }],
+      scenes: [{ id: 'scene-1', title: 'At the sorting hall', beats: [{ id: 'h1', snapshotId: 'h1', speechSegmentId: 's3', moreSegmentIds: ['s4'] }] }],
+    };
+    const { value, faults } = checkScenesAnswer(plan, JSON.stringify(answer));
+    expect(faults).toEqual([]);
+    expect(kindsOf((value as ScenesResult).project).h1).toBe('speaker');
+    expect(hintOf(value as ScenesResult, 'p3')).toMatchObject({ moves: ['fade'], keeps: [] });
+  });
+
+  it('refuse a story that the speaker fills whole', () => {
+    const doc = docOf({ scenes: SCENES.map((scene) => ({ ...scene, staging: SPEAKER })) });
+    expect(resultOf(doc, ['scene-h'], 'v1', stagedBase(SPEAKER, SPEAKER))).toEqual({ ok: false, status: 400, error: NOTHING_TO_DRAW });
+  });
+
+  describe('in another shape', () => {
+    const tall = formatted(BELOW, '9:16');
+
+    it('keep nothing: an ordinary run of the ticked scenes, the rest left out', () => {
+      const planned = resultOf(tall, ['scene-a', 'scene-h']);
+      if (!planned.ok || planned.kind !== 'create') throw new Error('Not an ordinary run.');
+      expect(planned.run).toMatchObject({ sceneIds: ['scene-a', 'scene-h'], leftOut: [{ title: 'On the road', after: 2 }], layout: { shape: '9:16' } });
+      expect(planned.run.layout?.scenes.map(({ staging }) => staging)).toEqual([BELOW, BELOW]);
+      expect(resultOf(formatted(CONTENT, '16:9'), ['scene-h'], 'v1', stagedBase(BELOW, BELOW, '9:16'))).toMatchObject({ ok: true, kind: 'create' });
+    });
+
+    it('do not need the base to read', () => {
+      expect(resultOf(tall, ['scene-h'], 'v1', { ...BASE, answer: 'Sorry.' })).toMatchObject({ ok: true, kind: 'create' });
+    });
+
+    it('keep its scenes in the run after it', () => {
+      const plan = planOf(tall, ['scene-h'], stagedBase(BELOW, CONTENT, '9:16'));
+      expect(plan.sceneRun.held.project.frame).toEqual(VERTICAL_FRAME);
+      expect(plan.run.layout?.scenes.map(({ staging }) => staging)).toEqual([BELOW, BELOW, CONTENT]);
+      const value = valueOf(plan, NO_HINTS);
+      expect(value.project.frame).toEqual(VERTICAL_FRAME);
+      expect(differencesOf(plan, value)).toEqual([[], [], [], []]);
+    });
+
+    it('make a story of 14 scenes in two runs', () => {
+      const scenes = Array.from({ length: 14 }, (_, index): StoryboardScene => ({ id: `scene-n${index}`, title: `Part ${index + 1}`, shows: '', speech: `Sentence number ${index}.` }));
+      const ids = scenes.map(({ id }) => id);
+      const doc = formatted(BELOW, '9:16', scenes);
+      expect(resultOf(doc, ids)).toMatchObject({ ok: false, error: expect.stringMatching(/Tick fewer scenes/) });
+      const first = resultOf(doc, ids.slice(0, 12));
+      if (!first.ok || first.kind !== 'create') throw new Error('Not an ordinary run.');
+      const frames = first.run.scenes.map((_, index) => ({ id: `k${index}`, title: `Part ${index + 1}`, areas: { template: 'main' }, contents: { main: { ids: ['sun'] } }, ...(index === 0 ? {} : { hint: { moves: ['move'], text: 'It stays.', keeps: ['sun'] } }) }));
+      const answer = {
+        title: 'Parts',
+        keyVisuals: [{ id: 'sun', name: 'The sun', role: 'It is always there.', elementId: 'sun' }],
+        elements: [{ id: 'sun', tone: 'primary', ...icon('sun') }],
+        snapshots: frames,
+        scenes: first.run.scenes.map(({ title }, index) => ({ id: `part-${index}`, title, beats: [{ id: `b${index}`, snapshotId: `k${index}`, speechSegmentId: `s${index + 1}` }] })),
+      };
+      const made = first.run.scenes.map((scene, index) => ({ sceneId: ids[index] ?? null, title: scene.title, shows: '', first: scene.first, last: scene.last, answerSceneId: `part-${index}` }));
+      const version = versionOf({ id: 'v2', input: { ...versionOf().input, script: { segments: first.run.segments }, layout: first.run.layout }, scenes: made });
+      const plan = planOf({ ...doc, versions: [versionOf(), version] }, ids.slice(12), { version, answer: JSON.stringify(answer) });
+      expect(plan.sceneRun.fixed.frames).toHaveLength(12);
+      expect(plan.run.layout?.scenes).toHaveLength(14);
+      expect(plan.baseFaults).toEqual([]);
+    });
   });
 });
 

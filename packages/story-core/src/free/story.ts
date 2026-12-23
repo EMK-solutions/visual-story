@@ -1,6 +1,7 @@
 import { withThemePreset, type ThemePresetId } from '../theme-presets';
 import { DEFAULT_FONT_ID, isFontId, withFont, type FontId } from '../fonts';
 import { estimateMeasurer, type Measuring, type TextMeasurer } from '../measure';
+import type { Frame } from '../types';
 import { answerShapeFaults, assembleFreeProject, type FreeSceneAssembly } from './assemble';
 import { allFreeFaults, freeFaults, type FaultScope, type FreeSegment } from './faults';
 import { compactPanels, expandFreeScene } from './helpers';
@@ -29,6 +30,8 @@ export interface FreeStoryOptions {
    * (`key-frames/assemble.ts`) pass false: a missing type is then `generic`, as in mixed mode.
    */
   requirePanelTypes?: boolean;
+  /** The output of the project (16:9 when omitted); a picture with a `staging` is laid out in its part of it. */
+  frame?: Frame;
 }
 
 type Json = Record<string, unknown>;
@@ -116,13 +119,13 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
   if (shape.length > 0 || !isRecord(answer)) return { project: null, faults: shape };
   const read = storyScenes(answer.scenes);
   if (read.faults.length > 0) return { project: null, faults: read.faults };
-  const { scene, faults, choreographed = [], compact = {}, panels = [], room = {} } = expandFreeScene({
+  const { scene, faults, choreographed = [], compact = {}, panels = [], units = {}, room = {} } = expandFreeScene({
     elements: answer.elements,
     snapshots: answer.snapshots,
     transitions: answer.transitions,
     beats: read.beats,
     ...(isRecord(answer.templates) ? { templates: answer.templates } : {}),
-  }, { measuring, requirePanelTypes: options.requirePanelTypes ?? true });
+  }, { measuring, requirePanelTypes: options.requirePanelTypes ?? true, frame: options.frame });
   if (faults.length > 0) return { project: null, faults };
   const piece = {
     elements: scene.elements,
@@ -132,10 +135,10 @@ export function assembleFreeStory(answer: unknown, segments: readonly FreeSegmen
     ...(isRecord(answer.palette) ? { palette: answer.palette } : {}),
     ...(isRecord(answer.icons) ? { icons: answer.icons } : {}),
   };
-  const assembled = assembleFreeProject(piece, segments, id);
+  const assembled = assembleFreeProject(piece, segments, id, { frame: options.frame });
   if (!assembled.ok) return { project: null, faults: assembled.faults };
   const project = font === undefined ? assembled.project : withFont(assembled.project, font);
   const seen = withThemePreset(project, options.theme ?? null);
   const faultsOf = options.isUncapped === true ? allFreeFaults : freeFaults;
-  return { project, faults: faultsOf(seen, segments, new Set(choreographed), compactPanels(compact), measuring.measurer, options.faults, new Set(panels), panelRooms(room)) };
+  return { project, faults: faultsOf(seen, segments, new Set(choreographed), compactPanels(compact), measuring.measurer, options.faults, new Set(panels), panelRooms(room), new Map(Object.entries(units))) };
 }

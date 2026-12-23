@@ -1,20 +1,23 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { estimateSpeechSeconds, sceneRequest, type SceneNote } from '@visual-flow/story-core';
+import type { StoryLayout } from '@/lib/story-format';
+import { readLayoutTexts } from './guide-layouts';
 import { composeL0Guide, readGuideParts, type GuideSettings } from './mixed-guide';
 
 /**
- * The spec v3 guide (FA P6.1): `mixed/v3/core.md`, with the same four slots as the l0 core, filled from
- * the same part files (`mixed/l0/parts/`), so the style, pace and colour a run chooses are one set of files.
+ * The spec v3 guide (FA P6.1): `mixed/v3/core.md`, with the slots of the l0 core, filled from the same
+ * part files (`mixed/l0/parts/`), so the style, pace and colour a run chooses are one set of files, and the slots of
+ * the picture's size (`guide-layouts.ts`).
  */
 
 /** `apps/story/mixed/v3/core.md`. */
 export const V3_GUIDE_PATH = path.resolve(process.cwd(), 'mixed', 'v3', 'core.md');
 
-/** The v3 guide with its slots filled from `mixed/l0/parts/` (H1). */
-export async function loadV3Guide(settings: GuideSettings): Promise<string> {
-  const [core, parts] = await Promise.all([readFile(V3_GUIDE_PATH, 'utf8'), readGuideParts(settings)]);
-  return composeL0Guide(core, parts, settings.author, settings.goal);
+/** The v3 guide with its slots filled from `mixed/l0/parts/` (H1) and for the layouts of the story; no `layout`: 16:9 without a speaker. */
+export async function loadV3Guide(settings: GuideSettings, layout?: StoryLayout): Promise<string> {
+  const [core, parts, layoutTexts] = await Promise.all([readFile(V3_GUIDE_PATH, 'utf8'), readGuideParts(settings), readLayoutTexts(layout, 'animated')]);
+  return composeL0Guide(core, { ...parts, layout: layoutTexts }, settings.author, settings.goal);
 }
 
 /** The first line of the v3 user message. */

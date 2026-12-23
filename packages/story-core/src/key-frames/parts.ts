@@ -3,11 +3,12 @@ import { isPlaceholderId } from '../areas/checks';
 import { isBackdropId, isDividerId } from '../areas/drawn';
 import { isVersionOf } from '../areas/texts';
 import type { SnapshotArea } from '../areas/types';
-import { cameraOrFrame } from '../camera';
 import { itemsOf } from '../drawing-paint';
 import { templateCopyId } from '../free/templates';
 import { isStrokeContent, kindTitle } from '../kinds';
 import { insideOf, resolveWorldStates } from '../nesting';
+import { isSpeakerOnly } from '../staging/types';
+import { viewOf } from '../staging/viewport';
 import type { Camera, Element, ElementState, Project, SlotContent, Snapshot } from '../types';
 import { shortWords } from './blocks';
 import type { KeyFramesSheet } from './sheet';
@@ -40,7 +41,7 @@ type Point = { x: number; y: number };
 export interface FramePart extends FramePartRef {
   /** For people. */
   name: string;
-  /** Shares (0 to 1) of what the camera shows, cut at its edges. */
+  /** Shares (0 to 1) of what the camera shows, so of the frame's viewport, cut at its edges. */
   box: Box;
   children: FramePart[];
 }
@@ -89,7 +90,7 @@ function onTiltedMaps(elements: readonly Element[], snapshot: Snapshot): Set<str
 
 function stillOf({ project, sheet }: FramePartsSide, snapshot: Snapshot): Still {
   const { elements } = project.story;
-  const camera = cameraOrFrame(project.frame, snapshot.camera);
+  const { camera } = viewOf(project, snapshot);
   const world = resolveWorldStates(elements, snapshot.states);
   const hidden = onTiltedMaps(elements, snapshot);
   const boxes = new Map<string, Box>();
@@ -182,10 +183,10 @@ function inListedOrder(elements: readonly Element[], ids: readonly string[]): El
   return [...listed, ...elements.filter(({ id }) => !ids.includes(id))];
 }
 
-/** The parts of a key frame: areas with what they hold, then the elements directly under the frame. [] for a frame the project does not have. */
+/** The parts of a key frame: areas with what they hold, then the elements directly under the frame. [] for a frame the project does not have, and for one that the speaker fills. */
 export function frameParts(side: FramePartsSide, frameId: string): FramePart[] {
   const snapshot = side.project.story.snapshots.find(({ id }) => id === frameId);
-  if (snapshot === undefined) return [];
+  if (snapshot === undefined || isSpeakerOnly(snapshot)) return [];
   const still = stillOf(side, snapshot);
   const held = elementsByHolder(still);
   const elementPart = (element: Element): FramePart[] => {

@@ -1,8 +1,9 @@
-import type { Project } from '@visual-flow/story-core';
+import type { FrameDifference, Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardNote, VersionUpdate } from '@/lib/storyboard-doc';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
-import { updateReport } from '../update-report';
+import type { CompareRow } from '../storyboard-compare';
+import { sinceUpdate, updateReport } from '../update-report';
 import { UPDATE_ANSWER, UPDATE_PROJECT, updateVersion } from './parcel-versions';
 
 const PROJECT = UPDATE_PROJECT as Project;
@@ -23,6 +24,17 @@ function reportOf(over: Partial<VersionUpdate>) {
   const update: VersionUpdate = { notes: [], fixed: { frames: [], approved: [], keyVisuals: [] }, notApplied: [], ...over };
   return updateReport(updateVersion({ update }), VIEW, NO_PARTS);
 }
+
+describe('sinceUpdate', () => {
+  const row = (kind: FrameDifference['kind']): CompareRow => ({ frameId: 'p1', label: '1.1', title: 'One', change: 'changed', left: null, right: null, lines: [], kinds: [kind] });
+  const changeOf = (kind: FrameDifference['kind'], fixed: string[]) => sinceUpdate({ rows: [row(kind)], groups: [], summary: '', lookLine: null, shapeLine: null, keyVisualLines: [] }, fixed).rows[0]?.change;
+
+  it('counts a new layout of a fixed frame, which is written, and not a box, which an earlier engine laid out', () => {
+    expect(changeOf('staging', ['p1'])).toBe('changed');
+    expect(changeOf('state', ['p1'])).toBe('same');
+    expect(changeOf('state', [])).toBe('changed');
+  });
+});
 
 describe('updateReport', () => {
   it('lists what needs attention first, and within one outcome in the order sent', () => {

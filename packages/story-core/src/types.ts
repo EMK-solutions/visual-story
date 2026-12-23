@@ -2,6 +2,7 @@
 
 import type { SnapshotArea } from './areas/types';
 import type { SlotContent } from './content-types';
+import type { Staging } from './staging/types';
 
 export type { CardSurface, CardVariant, ColorScale, ConnectorRoute, GroupLayout, IconShape, LineHeightKeyword, ListMarker, MapRegionFlag, MarkerSide, NameSize, ShapeKind, SlotContent, TextAlign, TextFit, TextStyle } from './content-types';
 export { LINE_HEIGHT_KEYWORDS, NAME_SIZES, TEXT_FITS } from './content-types';
@@ -24,6 +25,21 @@ export const DEMO_FRAME: Frame = {
   designWidth: 1920,
   designHeight: 1080,
 };
+
+/** Frame of a story made for a phone. */
+export const VERTICAL_FRAME: Frame = {
+  aspectRatio: '9:16',
+  designWidth: 1080,
+  designHeight: 1920,
+};
+
+/** A box on the output (`Project.frame`), in output pixels. */
+export interface ViewBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 /**
  * Colour role, resolved by the project's theme. Authors and agents pick a role,
@@ -330,6 +346,8 @@ export interface Snapshot {
   states: Record<string, ElementState>;
   /** Window onto this still. Omitted means the whole frame. */
   camera?: Camera;
+  /** How this picture shares the output with a speaker. Omitted: `content`. */
+  staging?: Staging;
   /** The areas of a picture of spec v3, measured: for editing, roles and labels. The player ignores it. */
   areas?: SnapshotArea[];
 }
@@ -550,6 +568,8 @@ export interface FrameState {
   timeSeconds: number;
   elements: ElementFrameState[];
   camera: Camera;
+  /** The part of the output that the camera fills. The whole output for a story without a speaker. */
+  viewport: ViewBox;
 }
 
 export interface HoldSegment {

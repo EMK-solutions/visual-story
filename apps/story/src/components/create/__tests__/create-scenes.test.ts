@@ -1,8 +1,9 @@
 import type { Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_STORY_FORMAT, type StoryFormat } from '@/lib/story-format';
 import type { StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import { createSceneRows, keptStoryboard, type SceneBase } from '../create-scenes';
-import { canTick } from '../scene-ticks';
+import { canTick, isTickedAtFirst } from '../scene-ticks';
 import type { LoadedBoard } from '../loaded-board';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_SEGMENTS, PARCEL_V1, updateVersion } from './parcel-versions';
@@ -40,6 +41,7 @@ describe('keptStoryboard', () => {
 
 describe('createSceneRows', () => {
   const NONE = { notes: [], approvals: [] };
+  const now = (scenes: readonly StoryboardScene[], format: StoryFormat = DEFAULT_STORY_FORMAT) => ({ scenes, format });
   const STORED = [
     { sceneId: WAREHOUSE.id, title: 'In the warehouse', shows: '', first: 1, last: 2, answerSceneId: 'warehouse' },
     { sceneId: ROAD.id, title: 'On the road', shows: '', first: 3, last: 4, answerSceneId: 'delivery' },
@@ -48,11 +50,11 @@ describe('createSceneRows', () => {
   /** A version with its scenes stored, and one from before versions stored them. */
   const NEW = boardOf({ scenes: STORED });
   const OLD = boardOf();
-  const rowsOf = (scenes: readonly StoryboardScene[], base: SceneBase) => createSceneRows(scenes, base, NONE).rows;
+  const rowsOf = (scenes: readonly StoryboardScene[], base: SceneBase) => createSceneRows(now(scenes), base, NONE).rows;
   const made = (scenes: readonly StoryboardScene[], base: SceneBase) => rowsOf(scenes, base).map((row) => row.made?.title ?? null);
 
   it.each([['stored', NEW], ['old', OLD]])('numbers the scenes and gives each its first line and its scene in the storyboard (%s)', (_, board) => {
-    const { rows, removed } = createSceneRows(PARCEL_SCENES, board, NONE);
+    const { rows, removed } = createSceneRows(now(PARCEL_SCENES), board, NONE);
     expect(rows.map(({ sceneId, number, title, first, status }) => ({ sceneId, number, title, first, state: status?.state }))).toEqual([
       { sceneId: WAREHOUSE.id, number: 1, title: 'In the warehouse', first: PARCEL_SEGMENTS[0], state: 'needs-review' },
       { sceneId: ROAD.id, number: 2, title: 'On the road', first: PARCEL_SEGMENTS[2], state: 'needs-review' },
@@ -71,13 +73,20 @@ describe('createSceneRows', () => {
     expect([row?.made?.title, row?.status?.state]).toEqual(['In the warehouse', 'script-changed']);
   });
 
+  it('ticks scenes with another layout or shape at first, and no others', () => {
+    const ticked = (scenes: StoryboardScene[], format?: StoryFormat) => createSceneRows(now(scenes, format), NEW, NONE).rows.map(isTickedAtFirst);
+    expect(ticked(PARCEL_SCENES)).toEqual([false, false]);
+    expect(ticked([WAREHOUSE, { ...ROAD, staging: { kind: 'speaker' } }])).toEqual([false, true]);
+    expect(ticked(PARCEL_SCENES, { shape: '9:16', staging: { kind: 'content' } })).toEqual([true, true]);
+  });
+
   it('counts the scenes of the storyboard that the script no longer has', () => {
-    expect(createSceneRows([ROAD], NEW, NONE).removed).toBe(1);
-    expect(createSceneRows([NEW_SCENE], OLD, NONE).removed).toBe(2);
+    expect(createSceneRows(now([ROAD]), NEW, NONE).removed).toBe(1);
+    expect(createSceneRows(now([NEW_SCENE]), OLD, NONE).removed).toBe(2);
   });
 
   it('reads the approvals and notes of the version', () => {
-    const { rows } = createSceneRows(PARCEL_SCENES, NEW, { notes: PARCEL_NOTES, approvals: PARCEL_APPROVALS });
+    const { rows } = createSceneRows(now(PARCEL_SCENES), NEW, { notes: PARCEL_NOTES, approvals: PARCEL_APPROVALS });
     expect(rows.map(({ status }) => [status?.state, status?.notes])).toEqual([
       ['approved', 0],
       ['needs-review', 1],
@@ -85,7 +94,7 @@ describe('createSceneRows', () => {
   });
 
   it('has no key frames without a storyboard, also for a blank title and no words', () => {
-    const { rows, removed } = createSceneRows([WAREHOUSE, { id: 'scene-x', title: ' ', shows: '', speech: ' \n' }], 'none', NONE);
+    const { rows, removed } = createSceneRows(now([WAREHOUSE, { id: 'scene-x', title: ' ', shows: '', speech: ' \n' }]), 'none', NONE);
     expect(rows.map(({ title, first, made: one, status }) => [title, first, one, status?.state])).toEqual([
       ['In the warehouse', PARCEL_SEGMENTS[0], null, 'no-key-frames'],
       ['Scene 2', '', null, 'no-words'],
@@ -102,7 +111,7 @@ describe('createSceneRows', () => {
   it('knows no state while the storyboard is unknown, and for one that does not say which scenes it has', () => {
     const silent = boardOf({ input: { ...PARCEL_V1.input, script: { segments: PARCEL_SEGMENTS.slice(1) } } });
     for (const base of ['unknown', silent] as const) {
-      const { rows, removed } = createSceneRows(PARCEL_SCENES, base, NONE);
+      const { rows, removed } = createSceneRows(now(PARCEL_SCENES), base, NONE);
       expect(rows.map(({ number, made: one, status }) => [number, one, status])).toEqual([
         [1, null, null],
         [2, null, null],
@@ -114,7 +123,7 @@ describe('createSceneRows', () => {
   it('never changes its inputs', () => {
     const scenes = structuredClone(PARCEL_SCENES);
     const board = structuredClone(NEW);
-    createSceneRows(scenes, board, NONE);
+    createSceneRows(now(scenes), board, NONE);
     expect(scenes).toEqual(PARCEL_SCENES);
     expect(board).toEqual(NEW);
   });

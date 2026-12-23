@@ -9,6 +9,7 @@ import { HoldBeforeButton } from './HoldBeforeButton';
 import { notePins, type NoteGroup } from './note-list';
 import { NotePins } from './NotePins';
 import { NotePopup } from './NotePopup';
+import { picturePlace } from './picture-place';
 import { ReviewFrame, type ReviewFrameProps } from './ReviewFrame';
 import { ReviewPanel } from './ReviewPanel';
 import type { ReviewTab } from './review-view';
@@ -98,7 +99,7 @@ function frameExtras(props: OneFrameProps, onLeave: () => void): Pick<ReviewFram
   };
 }
 
-/** The bar of a changed scene; on the other scenes of the version only its room. None enlarged. */
+/** The bar of a changed scene, or of a story in another shape; on the other scenes of the version only its room. None enlarged. */
 function changedBar({ scriptChange, isEnlarged, onTab }: OneFrameProps) {
   if (scriptChange === null || isEnlarged) return undefined;
   const onShowChange = () => {
@@ -106,7 +107,7 @@ function changedBar({ scriptChange, isEnlarged, onTab }: OneFrameProps) {
     flushSync(() => onTab('script'));
     document.getElementById(SCENE_CHANGE_HEADING)?.focus();
   };
-  return <ScriptChangedBar isShown={scriptChange.change !== null} onShowChange={onShowChange} onCreateAgain={scriptChange.onCreateAgain} />;
+  return <ScriptChangedBar isShown={scriptChange.isShown} words={scriptChange.words} onShowChange={scriptChange.isNewShape ? undefined : onShowChange} onCreateAgain={scriptChange.onCreateAgain} />;
 }
 
 /** The parts of the picture, and a way back to the one the Tab key reaches. */
@@ -123,7 +124,8 @@ function useLayerFocus() {
 /** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
 export function OneFrame(props: OneFrameProps) {
   const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, scriptChange, versionId, ...shown } = props;
-  const { frame, selection, note, groups, review } = shown;
+  const { project, frame, selection, note, groups, review } = shown;
+  const place = useMemo(() => picturePlace(project, frame.snapshotId), [project, frame.snapshotId]);
   const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
   const { layer, onLeave } = useLayerFocus();
   const { target } = selection.selection;
@@ -141,6 +143,7 @@ export function OneFrame(props: OneFrameProps) {
             frameId={frame.snapshotId}
             label={frame.label}
             parts={parts}
+            place={place}
             selected={target.kind === 'part' ? target.part : null}
             onSelect={onSelect}
             onWriteNote={onWriteNote}
