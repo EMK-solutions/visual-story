@@ -1,6 +1,6 @@
 # P3 — Studio
 
-Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Player: [P2-player.md](./P2-player.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Engine: [P1-engine.md](./P1-engine.md) · Player: [P2-player.md](./P2-player.md) · Status: in progress
 
 ## Context
 
@@ -266,7 +266,7 @@ Patterns to follow: `fieldset` with `legend` (`sr-only` for *Speaker*, seen for 
 
 Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implementer builds and checks it, leaves it uncommitted, starts `pnpm dev:story` on a free port, and gives the lead the link and screenshots outside the repository (1440×900, and 390 wide). The commit follows the lead's OK. Every step ends with a green `pnpm check` and unchanged `timeline-golden.txt`, `estimate-golden.txt` and `stage-golden.txt`.
 
-### [ ] P3.0 A golden of today's requests
+### [x] P3.0 A golden of today's requests
 - Files: `lib/server/__tests__/plain-requests.test.ts`, `__snapshots__/plain-requests.txt` (create). No code changes. From a fixed document (the parcel fixture, `KEY_FRAMES_FIXTURES.parcel`), without a model:
   - SHA-256 and length of the system prompt, and the full user text, of: a first storyboard of all scenes, of one scene with one left out, an animated draft;
   - all turns after the system prompt of an update (one note on a frame part, one approved frame, one earlier note) and of a scene run with a joint;
