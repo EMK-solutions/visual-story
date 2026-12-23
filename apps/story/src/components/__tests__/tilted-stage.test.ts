@@ -170,6 +170,9 @@ describe('countries that stand raised', () => {
   });
 });
 
+/** The markup without what the stage has around the picture since the speaker layouts (RS P2.2): the shape of the story. */
+const asBefore = (html: string): string => html.replace(/--stage-[a-z]+:[^;"]*;/g, '');
+
 describe('a story without a tilt', () => {
   it('has no map drawn over the whole frame', () => {
     const project = compileScript(lightUp);
@@ -185,7 +188,7 @@ describe('a story without a tilt', () => {
   ])('is drawn as before there were tilted maps: %s', (_, script, hash) => {
     const project = compileScript(script);
     const end = projectDuration(project);
-    const markup = [0, 0.2, 0.3, 0.6, 1].map((share) => stage(project, end * share)).join('');
+    const markup = [0, 0.2, 0.3, 0.6, 1].map((share) => asBefore(stage(project, end * share))).join('');
     // The markup before MP4. Change the hash only when flat maps are meant to look different.
     expect(createHash('sha256').update(markup).digest('hex').slice(0, 16)).toBe(hash);
   });

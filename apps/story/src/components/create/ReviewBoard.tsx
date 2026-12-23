@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo } from 'react';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
+import { stageVars } from '../stage-shape';
 import { AllFrames } from './AllFrames';
 import { boardReview, type BoardReview } from './board-review';
 import { FrameBand } from './FrameBand';
@@ -229,7 +230,7 @@ export function ReviewBoard(props: ReviewBoardProps) {
   // No selection shows while the story plays, nor under *All* or a place.
   const isSceneShown = place === null && selection.selection.target.kind === 'scene' && playback.status === 'still' && layout === 'one';
   return (
-    <div className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 review-wide:grid-rows-[minmax(0,1fr)] ${COLUMNS[layout]}`}>
+    <div className={`grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 review-wide:grid-rows-[minmax(0,1fr)] ${COLUMNS[layout]}`} style={stageVars(project.frame)}>
       <FrameBand
         project={project}
         view={view}

@@ -1,4 +1,4 @@
-import { DEMO_FRAME, SCHEMA_VERSION, stateAt, type Element, type ElementState, type Project } from '@visual-flow/story-core';
+import { DEMO_FRAME, SCHEMA_VERSION, VERTICAL_FRAME, stateAt, type Element, type ElementState, type Project } from '@visual-flow/story-core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -113,6 +113,12 @@ describe('Stage', () => {
     vi.mocked(stateAt).mockReturnValue({ ...real, elements: real.elements.map((element) => ({ ...element, counted: 0.5 })) });
     expect(stage(elements)).toContain('>600<');
     expect(stage(elements, true)).toContain('>1,200<');
+  });
+
+  it('says the shape of its story, whatever it stands in', () => {
+    const vertical = renderToStaticMarkup(createElement(Stage, { project: { ...projectOf([]), frame: VERTICAL_FRAME }, timeSeconds: 0.5 }));
+    expect(stage([])).toMatch(/data-testid="stage" style="--stage-ratio:16 \/ 9;--stage-width:1920px;--stage-height:1080px;/);
+    expect(vertical).toMatch(/data-testid="stage" style="--stage-ratio:9 \/ 16;--stage-width:1080px;--stage-height:1920px;/);
   });
 });
 

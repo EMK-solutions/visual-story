@@ -61,6 +61,7 @@ import { readyPhoto } from './photos';
 import { MapRegionFace, type ShownFlag } from './MapRegionFace';
 import { SlotFace, type Plate } from './SlotFace';
 import { colorAt, inLook, paperLookAt, type KindPaper } from './paper-look';
+import { stageVars } from './stage-shape';
 import { Strokes } from './Strokes';
 import { TiltedMapFace } from './tilt/TiltedMapFace';
 import { TiltedMapRegionFace } from './tilt/TiltedMapRegionFace';
@@ -107,8 +108,8 @@ export function Stage(props: StageProps) {
   return status === 'ready' ? <StageView {...props} /> : <WaitingStage project={props.project} hasFailed={status === 'failed'} onRetry={retry} />;
 }
 
-/** The project's font; without a background in the theme, the stylesheet's dark stage shows. */
-const stageStyle = ({ theme }: Project) => ({ fontFamily: fontStack(fontOf(theme)), ...(theme?.background ? { background: theme.background } : {}) });
+/** The story's shape and font; without a background in the theme, the stylesheet's dark stage shows. */
+const stageStyle = ({ frame, theme }: Project) => ({ ...stageVars(frame), fontFamily: fontStack(fontOf(theme)), ...(theme?.background ? { background: theme.background } : {}) });
 
 function WaitingStage({ project, hasFailed, onRetry }: { project: Project; hasFailed: boolean; onRetry: () => void }) {
   const ink = stageInk(project);

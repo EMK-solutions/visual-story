@@ -350,7 +350,7 @@ Before any change to the stage.
 - Acceptance: passes twice without `-u`; a changed digit in `cameraView` makes it fail (then undo). The commit has no change outside tests.
 - Parallel: no
 
-### [ ] P2.2 The shape as CSS variables
+### [x] P2.2 The shape as CSS variables
 - Files: `src/components/stage-shape.ts` (create, D2). `src/app/globals.css`: D2 and `.stage-viewport`. `src/components/Stage.tsx`: the variables on `.stage-frame`, drawn and waiting; the canvas size only from CSS. `src/components/create/ReviewBoard.tsx`: `style={stageVars(project.frame)}` on its root.
 - Tests: `stage-shape.test.ts`: both shapes, the ratio in lowest terms, `isPortrait` of a square is false. `stage.test.ts`: the variables of a 16:9 and a 9:16 project. `stage-shape-css.test.ts`: reads `globals.css`; the rules for `.stage-frame`, `.stage-canvas`, `.review-picture` contain no `16 / 9`, `1920px` or `1080px`; `:root` has the three defaults.
 - Docs: none.
