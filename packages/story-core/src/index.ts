@@ -96,10 +96,10 @@ export type { SpeechEstimateOptions, SpokenSegments } from './speech';
 export { keySnapshotGroups, nextStop, previousStop, stillTime, stopTime, storylineOutline } from './outline';
 export type { KeySnapshotGroup, OutlineBeat, OutlinePass, OutlineScene, StorylineOutline } from './outline';
 export { assertFrameParents, subframesOf } from './frames';
-export { fromView, toView, type MoveCameras } from './anchor';
-export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';
+export { fromView, toView, type MoveCameras, type ViewSize } from './anchor';
+export { blendSnapshots, directedMove, frameAt, heldSnapshotId, holdStart, momentAt, projectDuration, resolveTimeline, snapshotsAt, speechAt, stateAt } from './timeline';
 export { blendedMenuOpacity, choiceForTrigger, choiceSnapshot, menuForSnapshot, menuOpacity, menuSwapMotion, sceneMenu } from './menu';
-export type { FrameAt } from './timeline';
+export type { FrameAt, Moment } from './timeline';
 
 export { fourCardsPreset, fourCardsStory, FOUR_CARDS_DURATION_SECONDS, FOUR_CARDS_SNAPSHOTS } from './fixtures/four-cards';
 export { twoScenePreset, twoSceneStory, TWO_SCENE_DURATION_SECONDS, TWO_SCENE_SNAPSHOTS, TWO_SCENE_SPEECH } from './fixtures/two-scenes';
@@ -146,6 +146,8 @@ export {
 export { STAGING_KINDS, sameStaging, stagingOf } from './staging/types';
 export type { Staging, StagingBoxes } from './staging/types';
 export { stagingBoxes } from './staging/boxes';
+export { frameOfViewport, viewFrame, viewOf, viewportOf } from './staging/viewport';
+export type { StillView } from './staging/viewport';
 export { cameraOrFrame, cameraView, fullFrameCamera, interpolateCamera } from './camera';
 export { FLOW_PERIOD_SECONDS, boxCenter, boxEdgePoint, connectorPoints, connectorRoute, elbowPoints, flowPhase, pointsToPath, polylineLength, strokePaint } from './stroke';
 export { OVERVIEW_SNAPSHOT_ID } from './fixtures/layout';

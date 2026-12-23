@@ -291,7 +291,7 @@ Added step (see Deviations). It must be committed **before** any engine change.
 - Acceptance: `pnpm check`; golden unchanged.
 - Parallel: no
 
-### [ ] P1.2 The viewport in the timeline
+### [x] P1.2 The viewport in the timeline
 - Files:
   - `staging/viewport.ts` (create): D2, `moveView` (D3), `zoomWidth`, `windowShift` (D7).
   - `camera.ts`: `interpolateView`. `anchor.ts`, `nesting.ts`: sizes. `interpolate.ts`: `MotionSample.isInStep`.

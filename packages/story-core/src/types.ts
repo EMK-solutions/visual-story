@@ -568,6 +568,8 @@ export interface FrameState {
   timeSeconds: number;
   elements: ElementFrameState[];
   camera: Camera;
+  /** The part of the output that the camera fills. The whole output for a story without a speaker. */
+  viewport: ViewBox;
 }
 
 export interface HoldSegment {

@@ -1,13 +1,12 @@
 import type { MoveCameras } from './anchor';
 import { blendNested, resolveWorldStates } from './nesting';
-import { cameraOrFrame, interpolateCamera } from './camera';
 import { assertFrameParents } from './frames';
-import { easeProgress, windowed } from './interpolate';
+import { easeProgress, windowed, type MotionSample } from './interpolate';
 import { countedShare, counting, hiddenFrame, looked, sampleElement, TYPING_SHARE, typed } from './frame-sample';
 import { segmentIdsOf, segmentSeconds } from './speech';
+import { moveView, outputView, projectViews, viewOf, type MoveView } from './staging/viewport';
 import { retimed } from './voice/retime';
 import type {
-  Camera,
   Element,
   ElementFrameState,
   ElementState,
@@ -177,15 +176,14 @@ export function blendSnapshots(
   const from = requireSnapshot(project.story, move.reverse ? toSnapshotId : fromSnapshotId);
   const to = requireSnapshot(project.story, move.reverse ? fromSnapshotId : toSnapshotId);
   const progressed = move.reverse ? 1 - clock : clock;
-  const cameras = moveCameras(project, from, to, progressed, move.ease);
+  const view = moveView(projectViews(project), from, to, progressed, move.ease);
   const world = blendNested(project.story.elements, {
     from: from.states,
     to: to.states,
     progressOf: (element) => windowed(progressed, move.timing?.[element.id]).progress,
     opacityOf: (element) => windowed(progressed, move.timing?.[element.id]).opacity,
     progress: progressed,
-    motion: { ease: move.ease, path: move.path },
-    cameras,
+    ...blendIn(view, move),
     ...(motion === 'return'
       ? { endsOf: (element: Element, fromState?: ElementState, toState?: ElementState) => returnContent(element.content.kind, fromState, toState) }
       : {}),
@@ -200,15 +198,18 @@ export function blendSnapshots(
   return {
     timeSeconds: 0,
     elements,
-    camera: cameras.now,
+    ...view.now,
   };
 }
 
-/** The two cameras of a move between two stills, and the camera at `progress` of it: one place for both the boxes and the camera, so they always agree. */
-function moveCameras(project: Project, from: Snapshot, to: Snapshot, progress: number, ease: TransitionEase): MoveCameras {
-  const start = cameraOrFrame(project.frame, from.camera);
-  const end = cameraOrFrame(project.frame, to.camera);
-  return { from: start, to: end, now: interpolateCamera(start, end, progress, ease) };
+/**
+ * How the boxes of a move blend, from the one view that also gives its camera and viewport, so they always agree. While
+ * the viewport changes its size, boxes move in step with it, and what is anchored to the view keeps its size in pixels.
+ */
+function blendIn({ from, to, now, isResized }: MoveView, { ease, path }: Pick<TransitionSegment, 'ease' | 'path'>): { motion: MotionSample; cameras: MoveCameras } {
+  const cameras = { from: from.camera, to: to.camera, now: now.camera };
+  if (!isResized) return { motion: { ease, path }, cameras };
+  return { motion: { ease, path, isInStep: true }, cameras: { ...cameras, sizes: { from: from.viewport, to: to.viewport, now: now.viewport } } };
 }
 
 function returnContent(
@@ -233,8 +234,30 @@ function returnContent(
 export function stateAt(project: Project, timeSeconds: number): FrameState {
   const timeline = resolveTimeline(project);
   const time = clampTime(timeSeconds, timeline.durationSeconds);
-  const elements = boxesAt(project, timeline, time);
-  return { timeSeconds: time, elements, camera: cameraAt(project, timeline, time) };
+  const located = locate(timeline, time);
+  if (!located) return { timeSeconds: time, elements: project.story.elements.map(({ id }) => hiddenFrame(id)), ...outputView(project.frame) };
+  const { segment, progress } = located;
+  if (segment.kind === 'hold') {
+    const snapshot = requireSnapshot(project.story, segment.snapshotId);
+    return { timeSeconds: time, elements: heldBoxes(project, snapshot, { segment, progress }, time, isShownBefore(timeline, located)), ...viewOf(project, snapshot) };
+  }
+  const [from, to] = endsOf(project.story, segment);
+  const view = moveView(projectViews(project), from, to, progress, segment.ease);
+  return { timeSeconds: time, elements: movingBoxes(project, { segment, progress, from, to, view }, time, isShownBefore(timeline, located)), ...view.now };
+}
+
+/** What is on screen at a time: a still that is held, or a move and its eased share. */
+export type Moment = { kind: 'hold'; snapshot: Snapshot } | { kind: 'move'; from: Snapshot; to: Snapshot; share: number };
+
+/** The moment at `timeSeconds`. `null` for a story without segments. */
+export function momentAt(project: Project, timeSeconds: number): Moment | null {
+  const timeline = resolveTimeline(project);
+  const located = locate(timeline, clampTime(timeSeconds, timeline.durationSeconds));
+  if (!located) return null;
+  const { segment, progress } = located;
+  if (segment.kind === 'hold') return { kind: 'hold', snapshot: requireSnapshot(project.story, segment.snapshotId) };
+  const [from, to] = endsOf(project.story, segment);
+  return { kind: 'move', from, to, share: easeProgress(segment.ease, progress) };
 }
 
 /**
@@ -291,43 +314,40 @@ export function speechAt(project: Project, timeSeconds: number): SpeechSegment |
   return null;
 }
 
-function boxesAt(project: Project, timeline: Timeline, time: number): ElementFrameState[] {
-  const located = locate(timeline, time);
-  if (!located) {
-    return project.story.elements.map((element) => hiddenFrame(element.id));
-  }
+/** The boxes of a held still. One that shows again (`back`, `return`; `isAgain`) keeps its text whole. */
+function heldBoxes(project: Project, snapshot: Snapshot, held: LocatedHold, time: number, isAgain: boolean): ElementFrameState[] {
+  const world = resolveWorldStates(project.story.elements, snapshot.states);
+  const progress = firstSegmentProgress(held, time);
+  const letters = isAgain ? 1 : Math.min(1, progress / TYPING_SHARE);
+  const counted = isAgain ? 1 : countedShare(time - held.segment.startSeconds, firstSegmentSeconds(held.segment));
+  return project.story.elements.map((element) =>
+    counting(typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters), snapshot.states[element.id]?.counting === true, counted, snapshot.states[element.id]?.countFrom),
+  );
+}
 
-  if (located.segment.kind === 'hold') {
-    const snapshot = requireSnapshot(project.story, located.segment.snapshotId);
-    const world = resolveWorldStates(project.story.elements, snapshot.states);
-    // A still that shows again (`back`, `return`) keeps its text whole.
-    const isAgain = isShownBefore(timeline, located);
-    const progress = firstSegmentProgress({ segment: located.segment, progress: located.progress }, time);
-    const letters = isAgain ? 1 : Math.min(1, progress / TYPING_SHARE);
-    const counted = isAgain ? 1 : countedShare(time - located.segment.startSeconds, firstSegmentSeconds(located.segment));
-    return project.story.elements.map((element) =>
-      counting(typed(sampleElement(element, world[element.id], time), snapshot.states[element.id]?.typing === true, letters), snapshot.states[element.id]?.counting === true, counted, snapshot.states[element.id]?.countFrom),
-    );
-  }
+/** A move at one moment: its ends and its view. */
+interface MovingSegment {
+  segment: TransitionSegment;
+  progress: number;
+  from: Snapshot;
+  to: Snapshot;
+  view: MoveView;
+}
 
-  const segment = located.segment;
-  const isAgain = isShownBefore(timeline, located);
-  const from = requireSnapshot(project.story, segment.fromSnapshotId);
-  const to = requireSnapshot(project.story, segment.toSnapshotId);
+function movingBoxes(project: Project, { segment, progress, from, to, view }: MovingSegment, time: number, isAgain: boolean): ElementFrameState[] {
   const world = blendNested(project.story.elements, {
     from: from.states,
     to: to.states,
-    progressOf: (element) => windowed(located.progress, segment.timing?.[element.id]).progress,
-    opacityOf: (element) => windowed(located.progress, segment.timing?.[element.id]).opacity,
-    progress: located.progress,
-    motion: { ease: segment.ease, path: segment.path },
-    cameras: moveCameras(project, from, to, located.progress, segment.ease),
+    progressOf: (element) => windowed(progress, segment.timing?.[element.id]).progress,
+    opacityOf: (element) => windowed(progress, segment.timing?.[element.id]).opacity,
+    progress,
+    ...blendIn(view, segment),
   });
   return project.story.elements.map((element) => {
     const entering = !isAgain && to.states[element.id]?.typing === true && from.states[element.id]?.typing !== true;
     const isCounting = !isAgain && to.states[element.id]?.counting === true && from.states[element.id]?.counting !== true;
     const frame = counting(typed(sampleElement(element, world[element.id], time), entering, 0), isCounting, 0, to.states[element.id]?.countFrom);
-    const share = easeProgress(segment.ease, windowed(located.progress, segment.timing?.[element.id]).progress);
+    const share = easeProgress(segment.ease, windowed(progress, segment.timing?.[element.id]).progress);
     return looked(frame, from.states[element.id], to.states[element.id], share);
   });
 }
@@ -351,16 +371,8 @@ function isShownBefore(timeline: Timeline, { index, segment }: LocatedSegment): 
   return timeline.segments.slice(0, index).some((earlier) => earlier.kind === 'hold' && earlier.snapshotId === id);
 }
 
-function cameraAt(project: Project, timeline: Timeline, time: number): Camera {
-  const located = locate(timeline, time);
-  if (!located) return cameraOrFrame(project.frame, undefined);
-  if (located.segment.kind === 'hold') {
-    const snapshot = requireSnapshot(project.story, located.segment.snapshotId);
-    return cameraOrFrame(project.frame, snapshot.camera);
-  }
-  const from = requireSnapshot(project.story, located.segment.fromSnapshotId);
-  const to = requireSnapshot(project.story, located.segment.toSnapshotId);
-  return moveCameras(project, from, to, located.progress, located.segment.ease).now;
+function endsOf(story: Story, segment: TransitionSegment): [from: Snapshot, to: Snapshot] {
+  return [requireSnapshot(story, segment.fromSnapshotId), requireSnapshot(story, segment.toSnapshotId)];
 }
 
 function orderedBeats(project: Project): OrderedBeat[] {
