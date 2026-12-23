@@ -1,0 +1,253 @@
+# Room for a speaker (RS): master plan
+
+Plan folder: `docs/product-modules/story/plans/speaker-room/` (this file is `master-plan.md`)
+Status: in progress
+Auto-merge: automatically (product owner, 2026-12-23): the one pull request merges after bringing in `origin/dev`, `pnpm check` and green CI
+
+## Context
+
+Authors want animations that share the picture with a talking head. Video is not supported yet, so this plan makes the **animated part** and a **placeholder** for the speaker. The speaker can stand beside the animation (16:9), above or below it (9:16), or on top of it.
+
+Added by the product owner (2026-12-23): **the layout can change during a story, and the change is animated.** Examples: speaker left and content right becomes content only or speaker only, and back; a speaker on the left shrinks into a bottom corner. Existing projects stay as they are. New **test projects** show the capability.
+
+What the check of 2026-12-23 found:
+
+- `Project.frame` exists, and layout, camera and most checks read it. Free scenes still fix 16:9: the literal in `free/assemble.ts`, and `DEMO_FRAME` three times in `free/helpers.ts`. The guides, the player's CSS and the thumbnails fix it too.
+- The 12 reference stories, laid out again for 1152×1080, 1080×960 and 1080×1152, all assembled, but none came out without faults. So **a picture is generated for its layout, not reflowed** (as decided on 2026-12-19, TM P9).
+
+## Scope
+
+| In scope | Not in this plan |
+|---|---|
+| Stories in 16:9 and 9:16; a speaker layout per picture; animated changes between layouts | Video upload and playback, transparent video, video export |
+| Five or more hand-written test projects in the player | Any change to existing projects |
+| Free scenes (spec v3, key frames) | Spec v2, the verb scripts and the Script lab: they stay 16:9 |
+| Studio: shape and layout for the story, another layout per scene | The model choosing layouts; a change of layout inside a scene in the studio (the engine allows it) |
+| Guides and checks per layout; vertical timeline | Reflow of an existing story; square and 4:5 |
+| Speaker as **a rectangle to keep clear** | **Elements that follow the speaker's hands**: designed for (see *Later*), not built |
+
+## Design
+
+### 1. One output frame, a layout per picture
+
+- `Project.frame` is the **output**: the whole picture, 1920×1080 or 1080×1920. Its meaning for existing projects is the same.
+- `Snapshot.staging` says how that picture shares the output with the speaker. Omitted: `content`, the animation fills the frame, as today. (`Snapshot.layout` is taken by grids.)
+
+```ts
+// packages/story-core/src/staging/types.ts
+type Staging =
+  | { kind: 'content' }                                                    // no speaker
+  | { kind: 'speaker' }                                                    // the speaker only
+  | { kind: 'beside'; side: 'left' | 'right'; share?: 60 | 70 }            // share: the animation's, in %
+  | { kind: 'stacked'; speaker: 'top' | 'bottom'; share?: 50 | 60 }
+  | { kind: 'over'; corner: 'bottom-left' | 'bottom-right' };
+```
+
+`stagingBoxes(staging, frame)` turns it into output boxes. The **viewport** is where the animation shows; the **slot** is where the speaker is:
+
+| Staging | Viewport | Slot |
+|---|---|---|
+| `content` | the whole output | none |
+| `speaker` | the neighbour picture's, covered | the whole output |
+| `beside` (16:9) | 1152×1080 (60%, default) or 1344×1080 | the other side |
+| `stacked` (9:16) | 1080×960 (50%, default) or 1080×1152 | above or below; below by default |
+| `over` | the whole output | a corner: about 28% of the width in 16:9, 45% in 9:16; to tune in P5 |
+
+A picture's camera has the shape of its viewport. Without a camera it shows the viewport's size at scale 1, so readable floors keep their meaning. The animation is cut off at the viewport.
+
+### 2. Changes of layout
+
+A change of layout is part of the ordinary move between two snapshots, not a new kind of transition. Viewport, slot, camera and elements share the move's progress and curve, so they never drift apart. Going back is the same move the other way.
+
+| Change | What is seen |
+|---|---|
+| `beside` ↔ `content` | The slot slides out over its edge while the viewport widens |
+| `beside` or `stacked` ↔ `speaker` | The slot grows over the animation, which stays still under it |
+| `beside` ↔ `over` | The slot shrinks into the corner while the viewport widens; by default the corner on the speaker's own side, so it does not cross the content |
+| `content` ↔ `over` | The slot grows and fades in, in its corner |
+| `over` ↔ `speaker` | The corner grows to the whole picture |
+
+- The scale comes from the viewport's width and the camera's width at that moment. Elements move from their old place to their new one as in any move.
+- The speaker is drawn as a cover-cropped picture, so a slot of changing shape never stretches a person.
+- The output behind both has the stage colour, so no gap shows during a change.
+- A change of layout takes at least about 0.8 s (to tune in P2).
+
+### 3. One way to ask
+
+`stateAt` returns `viewport` beside `camera`. Checks and the player ask for the frame of a picture or a moment with `viewportOf(project, snapshot)`; they no longer read `project.frame` as "what the camera fills". For the speaker they ask:
+
+```ts
+speakerAt(project, timeSeconds): { slot: Box; opacity: number; keepClear: Box[] } | null
+```
+
+The answer already changes with time, because layouts do. The player draws an ordered list, `outputLayers(project)`: today `[animation, speaker]`.
+
+### 4. Later: elements in the speaker's hands (not built now)
+
+Example: the speaker stands fairly still and opens a palm, and an icon appears above it.
+
+| What it needs | What this plan leaves ready |
+|---|---|
+| A silhouette to avoid instead of a box | `keepClear` is a list, separate from `slot`; only `speakerAt` would change |
+| Hand positions over time | `speakerAt` answers for a time; it would also return named points, such as `right-palm` |
+| An element that sits on a palm | `Element.anchor` has `"view"` (still on screen while the camera moves); a speaker point becomes a second anchor, placed by the same code (`anchor.ts`) |
+| Elements in front of the speaker, others behind | `outputLayers` is an ordered list; an animation layer can be added above the speaker |
+| A speaker who fills the picture, with elements around | A further `Staging` kind |
+
+No unused fields, kinds or layers are added now. ADR-015 records this table.
+
+### 5. Test projects
+
+Hand-written spec v3 answers in `apps/story/frame-areas/`, assembled without faults, shown in the player as the group *With a speaker*:
+
+| Project | Shows |
+|---|---|
+| `speaker-split-content` | Speaker left with content → content only → speaker left again |
+| `speaker-split-corner` | Speaker left → bottom-left corner → speaker left |
+| `speaker-open-close` | Speaker only → beside → content only → speaker only |
+| `speaker-vertical` | 9:16: stacked → content only → stacked → corner |
+| `speaker-over-camera` | Speaker in a corner while the camera zooms and pans; the corner stays clear |
+
+They come before the studio and before any paid model run.
+
+### 6. Studio and generation
+
+- **The story** has a shape (16:9 or 9:16) and a usual layout, in *Brief*. **A scene** may have another layout, in *Script*. So layouts change where scenes meet.
+- The author decides, code writes it: the model is told each scene's layout, and `staging` is set on the scene's snapshots after the answer is read. One snapshot used in scenes of different layouts is a fault.
+- A scene whose layout changed counts as *Script changed*, so it is ticked and made again; the others are kept. Only a change of **shape** needs all scenes again, and Create says so.
+- Updates and *Apply new look* keep the layouts of their base version.
+- The guides get slots for sizes and camera shape, and a section per layout in use. For a 16:9 story of `content` only, the composed guides stay **byte-identical**, proved by a test.
+
+### 7. Checks
+
+- Every size, space and camera check measures a picture in its own viewport.
+- `over`: content that covers more than 2% of its own box with `keepClear` is a fault. Backdrops may lie under the speaker, and elements may pass under it while moving. The kept-clear place counts as used in the empty-band and coverage checks.
+- `speaker`: the picture may be empty.
+- "zoom-in" and "zoom-out" hints compare **scale**, not camera width: a narrower viewport is not a zoom.
+
+## Execution
+
+- Base: `dev` (`origin/dev`) · Branch: `feat/speaker-room` · Worktree: yes, `../VisualStory-speaker-room`
+- Check: `pnpm check`
+- Commits: one per step, Conventional Commits, e.g. `feat(story): … (RS P1.2)`
+- Pull request: **one for the whole plan**, "feat(story): room for a speaker (RS)", opened after P6. No pull request between phases
+- Before merging: bring in `origin/dev`, `pnpm check` again, green CI. Merge: squash, then delete the branch
+- Checkpoints: blocking findings, blocking questions, and paid model calls beyond the agreed cap
+- Release to `main`: a separate request
+
+Phases run one after another on the branch. Each ends with a green check and a review of its own commits.
+
+## Phases
+
+### P0 — Decision and docs
+
+- Status: done · Phase file: `P0-docs.md`
+- Detail: ready · Review: verify-only · Implementer: sonnet
+- Blocking questions: none
+
+Steps:
+- P0.1 Master plan; ADR-015 *Speaker layouts per picture* with the *Later* table; row in `architecture-decisions.md`
+- P0.2 Product doc `docs/product-modules/story/speaker-room.md` (layouts, changes, user stories, acceptance criteria); links in the story README, `roadmap.md` (S1, *Other aspect ratios*) and `model.md` (Frame, Snapshot)
+
+### P1 — Engine: layouts and their changes
+
+- Status: todo · Phase file: `P1-engine.md`
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps:
+- P1.1 `staging/types.ts`, `staging/boxes.ts`; `Snapshot.staging` in `types.ts` and `validate.ts` (`beside` only in 16:9, `stacked` only in 9:16)
+- P1.2 `viewportOf`, and the viewport in `camera.ts` and `timeline.ts` (`moveCameras`, `cameraAt`, `blendSnapshots`, `stateAt`)
+- P1.3 `staging/speaker.ts`: `speakerAt` with the changes of section 2, and `outputLayers`
+- P1.4 Free scenes: `staging` in an answer's snapshots and the output frame as an option of `expandFreeScene`, `assembleFreeProject`, `assembleFreeStory` and `assembleKeyFrames`; `DEMO_FRAME` only as the default; areas laid out in the viewport
+- P1.5 Checks and other readers in the viewport: `design-faults`, `still-faults`, `motion-lint`, `lint`, `drawing-contrast`, `frame-labels`, and `checks`, `compare`, `parts`, `part-change`, `rough` in `key-frames/`. For maps: `maps/tilt.ts`, or a clear fault where a map cannot change layout yet
+- P1.6 Tests: existing stories give the same states and faults; every pair of layouts in both directions has no jump at the start or end, and no gap or stretch between
+
+### P2 — Player and test projects
+
+- Status: todo · Phase file: `P2-player.md`
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps:
+- P2.1 `Stage.tsx`: the outer `.stage-frame` is the output, an inner box is the viewport and cuts off the animation; `Strokes.tsx`, `map-view.ts` and `tilt/` use the viewport; `SpeakerPlaceholder.tsx` (a quiet silhouette, no words)
+- P2.2 `globals.css`: `16 / 9` and 1920×1080 become variables set from the project; the player and *Enlarge* fit vertical pictures
+- P2.3 The five test projects and their player group. **The product owner sees them here, before the studio is built**
+- P2.4 `SelectionLayer`, `NotePins`, `NotePopup` cover the viewport, not the output, so notes hit the right part
+- P2.5 Thumbnails without `aspect-video` (`FrameTile`, `BandPlace`, `CreateSceneItem`, `ScenePlaceView`, `KeyFrameRail`, `FrameCard`), `StillLightbox`, and `JudgeStill` at the output's size; *Measured here* and the drift page in the project's own frames
+- P2.6 Browser check: every test project, auto-play and step mode, forward and back; 16:9 screenshots before and after
+
+### P3 — Studio
+
+- Status: todo · Phase file: `P3-studio.md`
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps:
+- P3.1 `settings.format` (shape, usual layout) and an optional `staging` per scene in `storyboard-doc.ts`; documents without them are 16:9 `content`. *Back to default look* keeps them
+- P3.2 `FormatSection.tsx` in Brief, above *Look*: small pictures of the layouts. Preview before the commit
+- P3.3 *Layout* of the open scene in Script: "As the story" or another one; shown in the scene list when it differs. Preview before the commit
+- P3.4 Layouts through `runSettings`, `StoryboardRun` and the answer checks onto the snapshots; kept in `VersionScene` and the version's input record
+- P3.5 Scene states, scene runs, updates, *Apply new look* and estimates as in section 6; *Compare* and *Hold to see before* between versions of different shapes
+
+### P4 — Generation for beside and stacked
+
+- Status: todo · Phase file: `P4-generation.md`
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps:
+- P4.1 Slots in `mixed/v3/core.md` and `key-frames.md`, filled in `composeL0Guide`; the byte-identical test
+- P4.2 `mixed/v3/layouts/beside.md`, `stacked.md`, `vertical.md`: things per picture, suited templates, a short example checked by the engine
+- P4.3 `mixed/v3/layouts/changes.md` for stories with several layouts: what stays through a change, and that the next picture is laid out for its own size; each scene's layout in the request
+- P4.4 Timeline diagram with `"direction": "down"` (`areas/diagram.ts`), as `flow` has. For org charts the guide limits the width; a new form is not built
+- P4.5 Shape and layouts in `mixed-run` and `storyboard-round`, so that trials can name them
+
+### P5 — Speaker over the animation
+
+- Status: todo · Phase file: `P5-over.md`
+- Detail: needed · Review: opus · Implementer: opus
+- Blocking questions: none
+
+Steps:
+- P5.1 `keepClearFaults` through `speakerAt`; the empty-band and coverage checks count the place as used
+- P5.2 `layouts/over.md`: grids with an empty cell (`"main main / main ."`), what may lie under the speaker
+- P5.3 Tuning of slot sizes and corners in 16:9 and 9:16 on the test projects; preview
+
+### P6 — Trial and close
+
+- Status: todo · Phase file: `P6-trial.md`
+- Detail: needed · Review: opus · Implementer: sonnet
+- Blocking questions: none. Answered by the product owner, 2026-12-23:
+  1. Trial cost: up to USD 3. Two scripts, each as storyboards in beside, stacked, over, and one with a change of layout, plus two animated drafts.
+  2. Buttons of vertical apps (roughly the top 14% and bottom 35% of the picture): decide after the trial.
+
+Steps:
+- P6.1 Trial, with a report in `test-plans/speaker-room-trial.md`: faults left, rounds, cost, stills
+- P6.2 Fixes to the guides and checks from the trial, within the cap
+- P6.3 Docs, statuses, the feature map in `AGENTS.md`, ADR-015 accepted; then the pull request
+
+## Verification
+
+- `pnpm check` after every phase. Tests prove that existing projects and the 16:9 `content` guides are unchanged.
+- In the browser (`pnpm dev:story`): play the five test projects in auto-play and step mode, forward and back. No jump, no gap, no stretched speaker, and nothing of the world outside the viewport.
+- In `/create`: pick a shape and layouts, open a storyboard, play it, select a part and write a note, change a scene's layout and make only that scene again.
+- Trial target: at least 7 of 8 storyboards finish without faults in the usual three rounds, and nothing lies under the speaker in any key frame.
+- The product owner looks at the test projects after P2 and at the trial stories after P6. That is the real test of whether they look good.
+
+## Risks
+
+- **Changes of layout touch the timeline**, the core of playback. So P1 proves existing stories unchanged, and P2 shows the result before anything builds on it.
+- **Elements must be laid out again at a change.** A dense picture that goes from 1920 to 1152 wide can look restless. The test projects show how much can move at once, and the guide takes its advice from them.
+- **Stacked is tight.** 1080×960 holds about half of what a 16:9 frame does. If stories look crowded, 60% becomes the default.
+- **One large pull request.** Reviews run per phase, and the branch takes in `dev` after each phase to keep conflicts small.
+
+## Open questions
+
+None that block the plan.
+
+## Progress log
+
+<!-- one line per phase event -->
+- 2026-12-23: approved by the product owner, with animated changes of layout and test projects added; merge automatically; trial up to USD 3.
+- 2026-12-23: P0 done. P1 being planned.
