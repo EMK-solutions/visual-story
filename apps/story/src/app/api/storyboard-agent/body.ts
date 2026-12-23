@@ -4,6 +4,7 @@ import { guideSettingsField, sceneIdsField, scenesField, scenesInOrder } from '@
 import { modelField } from '@/lib/server/agent-model';
 import { MAX_ROUNDS } from '@/lib/server/agent-rounds';
 import { AGENT_RUNS, RUN_LIMITS, givenLayoutError } from '@/lib/server/storyboard-run';
+import { EDITION_ID } from '@/lib/story-editions';
 import { AGENT_MODES, STORYBOARD_ID, VERSION_ID } from '@/lib/storyboard-doc';
 import { storyLayoutSchema } from '@/lib/story-format';
 
@@ -13,6 +14,8 @@ export const body = z.strictObject({
   mode: z.enum(AGENT_MODES),
   run: z.enum(AGENT_RUNS).default('model'),
   storyboardId: z.string().regex(STORYBOARD_ID).optional(),
+  /** Only with `storyboardId`: the variant; needed when there are several and no `basedOn` says it. */
+  editionId: z.string().regex(EDITION_ID).optional(),
   /** Always with mode `update`: the version whose notes are carried out. Always with `sceneIds`: the version shown, null when there is none. */
   basedOn: z.string().regex(VERSION_ID).nullable().optional(),
   /** Only with mode `key-frames` and a storyboard: the scenes to make; those with key frames in `basedOn` are kept. */
@@ -47,6 +50,7 @@ export function shapeError(data: Body): string | null {
   if (hasId === (data.segments !== undefined)) return 'Send a storyboardId or segments, one of the two.';
   const hasSettings = data.scenes !== undefined || data.style !== undefined || data.guide !== undefined || data.font !== undefined || data.layout !== undefined;
   if (hasId && hasSettings) return 'With a storyboardId, the settings and scenes come from the storyboard: send no scenes, style, guide, font or layout.';
+  if (!hasId && data.editionId !== undefined) return 'Only a storyboardId goes with "editionId".';
   const isAnswers = data.run === 'answers';
   if (isAnswers !== (data.answers !== undefined) || isAnswers !== (data.source !== undefined)) return 'Run "answers" takes "answers" and "source"; the other runs take neither.';
   if (data.stream && data.run !== 'model') return 'Only run "model" takes "stream".';

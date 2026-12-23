@@ -7,7 +7,8 @@ import { devOnly } from '@/lib/server/dev-only';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
 import { ModelError, createChat, type ModelChoice, type ModelUsage } from '@/lib/server/models';
 import { streamRun } from '@/lib/server/run-stream';
-import { addVersion, readStoryboard, readVersion, type CarryMarks } from '@/lib/server/storyboards';
+import { editionFailure } from '@/lib/server/edition-request';
+import { addVersion, readEdition, readVersion, type CarryMarks, type EditionView } from '@/lib/server/storyboards';
 import {
   AGENT_RUNS,
   ANSWER_SCHEMAS,
@@ -57,6 +58,8 @@ type Finished<T> = Rounds<T> & { done: boolean; next?: string };
 /** How a run is kept: the storyboard and the version made from its built round. */
 interface Keeper<T> {
   storyboardId: string;
+  /** The variant the run was planned from, whatever happens to the others meanwhile. */
+  editionId: string;
   version: (built: Built<T>, attempts: readonly RoundReport[], call: CallReport, at: string) => NewVersion;
   /** The notes and approvals of the base that the version starts with; omitted: none beside those of an update. */
   carry?: (built: Built<T>, now: Date) => CarryMarks | undefined;
@@ -93,12 +96,15 @@ export async function GET() {
   return blocked ?? NextResponse.json({ ok: true, modes: AGENT_MODES, runs: AGENT_RUNS });
 }
 
-/** The storyboard, or the error response. */
-async function docOf(storyboardId: string): Promise<StoryboardDoc | NextResponse> {
+/** The variant a run works on. */
+type Open = Pick<EditionView, 'doc' | 'editionId'>;
+
+/** The variant of the storyboard that the request names, or that of its base version; or the error response. */
+async function openOf(storyboardId: string, { editionId, basedOn }: Pick<Body, 'editionId' | 'basedOn'>): Promise<Open | NextResponse> {
   try {
-    return (await readStoryboard(storyboardId)) ?? fail('No such storyboard.', 404);
-  } catch {
-    return fail(READ_ERROR, 500);
+    return (await readEdition(storyboardId, { editionId, versionId: basedOn ?? undefined })) ?? fail('No such storyboard.', 404);
+  } catch (error) {
+    return editionFailure(error, READ_ERROR);
   }
 }
 
@@ -117,10 +123,11 @@ function settingsOf(doc: StoryboardDoc, data: Body): RunSettings | NextResponse 
 
 type StoredVersion = Awaited<ReturnType<typeof readVersion>>;
 
-/** A stored version, null when there is none; or the error response. */
-async function baseOf(storyboardId: string, versionId: string): Promise<StoredVersion | NextResponse> {
+/** A stored version of this variant, null when there is none; or the error response. */
+async function baseOf(doc: StoryboardDoc, versionId: string): Promise<StoredVersion | NextResponse> {
+  if (!doc.versions.some(({ id }) => id === versionId)) return null;
   try {
-    return await readVersion(storyboardId, versionId);
+    return await readVersion(doc.id, versionId);
   } catch {
     return fail(READ_ERROR, 500);
   }
@@ -135,16 +142,12 @@ function docRun(doc: StoryboardDoc, mode: StoryboardMode, data: Body): Storyboar
   return data.model ? { ...made.run, model: data.model } : made.run;
 }
 
-/** The run of a create: from its storyboard, or from the settings it gives. */
-async function runOf(data: Body, mode: StoryboardMode): Promise<StoryboardRun | NextResponse> {
-  if (data.storyboardId === undefined) {
-    const guide = { ...DEFAULT_GUIDE_SETTINGS, ...data.guide };
-    const { segments = [], scenes = [], style, model } = data;
-    const layout = data.layout && layoutOfWords(data.layout, segments.length);
-    return { mode, segments, scenes, ...(layout ? { layout } : {}), ...(style !== undefined ? { style } : {}), guide, font: data.font ?? DEFAULT_FONT_ID, theme: guide.theme ?? null, ...(model ? { model } : {}) };
-  }
-  const doc = await docOf(data.storyboardId);
-  return doc instanceof NextResponse ? doc : docRun(doc, mode, data);
+/** The run of a create from the settings it gives. */
+function runOf(data: Body, mode: StoryboardMode): StoryboardRun {
+  const guide = { ...DEFAULT_GUIDE_SETTINGS, ...data.guide };
+  const { segments = [], scenes = [], style, model } = data;
+  const layout = data.layout && layoutOfWords(data.layout, segments.length);
+  return { mode, segments, scenes, ...(layout ? { layout } : {}), ...(style !== undefined ? { style } : {}), guide, font: data.font ?? DEFAULT_FONT_ID, theme: guide.theme ?? null, ...(model ? { model } : {}) };
 }
 
 /** Keeps the built round as a version of the storyboard; the saved version, or the error response. */
@@ -152,7 +155,7 @@ async function save<T>(keep: Keeper<T>, built: Built<T>, attempts: readonly Roun
   try {
     const now = new Date();
     const version = keep.version(built, attempts, call, now.toISOString());
-    const result = await (keep.carry === undefined ? addVersion(keep.storyboardId, version) : addVersion(keep.storyboardId, version, now, keep.carry(built, now)));
+    const result = await addVersion(keep.storyboardId, version, now, keep.carry?.(built, now), keep.editionId);
     if (result.kind === 'ok') return result.value;
     if (result.kind === 'missing') return fail('No such storyboard.', 404);
     if (result.kind === 'full') return fail('This storyboard has the most versions it can keep.', 409);
@@ -233,18 +236,20 @@ async function askModel<T extends StoryboardResult>(spec: RunSpec<T>, isStreamed
 }
 
 /** Run `answers` or `model` of a spec. */
+/** Where the version of a run is kept. */
+const keptIn = ({ doc, editionId }: Open): Pick<Keeper<never>, 'storyboardId' | 'editionId'> => ({ storyboardId: doc.id, editionId });
+
 function runRounds<T extends StoryboardResult>(data: Body, spec: RunSpec<T>) {
   if (data.run === 'answers' && data.answers !== undefined && data.source !== undefined) return checkAnswers(spec, data.answers, data.source);
   return askModel(spec, data.stream);
 }
 
-/** A create (`key-frames`, `animated`). */
-async function runCreate(data: Body, run: StoryboardRun) {
+/** A create (`key-frames`, `animated`); `open`: where it is kept, null: nowhere. */
+async function runCreate(data: Body, run: StoryboardRun, open: Open | null) {
   const { mode } = run;
   const prompt = await storyboardPrompt(run).catch(() => null);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
   if (data.run === 'prompt') return NextResponse.json({ ok: true, mode, system: prompt.system, user: prompt.user, guideVersion: prompt.version });
-  const { storyboardId } = data;
   const spec: RunSpec<StoryboardResult> = {
     mode,
     prompt,
@@ -255,29 +260,27 @@ async function runCreate(data: Body, run: StoryboardRun) {
     ],
     schema: mode,
     check: (answer) => checkStoryboardAnswer(run, answer),
-    keep: storyboardId === undefined ? null : { storyboardId, version: (built, attempts, call, at) => newVersionOf({ run, prompt, built, attempts, ...call, at }) },
+    keep: open === null ? null : { ...keptIn(open), version: (built, attempts, call, at) => newVersionOf({ run, prompt, built, attempts, ...call, at }) },
     extra: () => ({}),
   };
   return runRounds(data, spec);
 }
 
 /** The plan of an update of `basedOn` on its storyboard, or the error response. */
-async function updatePlanOf(data: Body, storyboardId: string, basedOn: string): Promise<UpdatePlan | NextResponse> {
-  const doc = await docOf(storyboardId);
-  if (doc instanceof NextResponse) return doc;
+async function updatePlanOf(data: Body, doc: StoryboardDoc, basedOn: string): Promise<UpdatePlan | NextResponse> {
   const full = fullError(doc, data);
   if (full !== null) return full;
   const settings = settingsOf(doc, data);
   if (settings instanceof NextResponse) return settings;
-  const base = await baseOf(storyboardId, basedOn);
+  const base = await baseOf(doc, basedOn);
   if (base instanceof NextResponse) return base;
   const planned = planUpdate(doc, settings, basedOn, base);
   return planned.ok ? planned.plan : fail(planned.error, planned.status);
 }
 
 /** An update (*Update storyboard*): the notes of `basedOn`, the base answer as the model's own turn. */
-async function runUpdate(data: Body, storyboardId: string, basedOn: string) {
-  const plan = await updatePlanOf(data, storyboardId, basedOn);
+async function runUpdate(data: Body, open: Open, basedOn: string) {
+  const plan = await updatePlanOf(data, open.doc, basedOn);
   if (plan instanceof NextResponse) return plan;
   const prompt = await storyboardPrompt(plan.run).catch(() => null);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
@@ -290,7 +293,7 @@ async function runUpdate(data: Body, storyboardId: string, basedOn: string) {
     schema: 'update',
     check: (answer) => checkUpdateAnswer(plan, answer),
     retry: updateRetryNote,
-    keep: { storyboardId, version: (built, attempts, call, at) => newUpdateVersionOf({ plan, prompt, built, attempts, ...call, at }) },
+    keep: { ...keptIn(open), version: (built, attempts, call, at) => newUpdateVersionOf({ plan, prompt, built, attempts, ...call, at }) },
     isStop: (answer) => stoppedNotApplied(plan, answer) !== null,
     // `projectAnswer`: the merged storyboard, as it is kept; `answer` stays the model's text.
     // Nothing built: the notes with their reasons when the last answer changed nothing and said why for every note.
@@ -305,14 +308,12 @@ async function runUpdate(data: Body, storyboardId: string, basedOn: string) {
 }
 
 /** What a run of chosen scenes makes and keeps, or the error response: every refusal comes before the model is asked. */
-async function scenesPlanOf(data: Body, storyboardId: string, sceneIds: readonly string[], basedOn: string | null): Promise<Extract<ScenesPlanResult, { ok: true }> | NextResponse> {
-  const doc = await docOf(storyboardId);
-  if (doc instanceof NextResponse) return doc;
+async function scenesPlanOf(data: Body, doc: StoryboardDoc, sceneIds: readonly string[], basedOn: string | null): Promise<Extract<ScenesPlanResult, { ok: true }> | NextResponse> {
   const full = fullError(doc, data);
   if (full !== null) return full;
   const settings = settingsOf(doc, data);
   if (settings instanceof NextResponse) return settings;
-  const base = basedOn === null ? null : await baseOf(storyboardId, basedOn);
+  const base = basedOn === null ? null : await baseOf(doc, basedOn);
   if (base instanceof NextResponse) return base;
   const planned = planScenes(doc, settings, sceneIds, basedOn, base);
   if (!planned.ok) return fail(planned.error, planned.status);
@@ -325,10 +326,10 @@ const carryOf = ({ basedOn, sceneRun, redrawn }: ScenesPlan, { value: { project,
   sheet === null ? undefined : (doc, versionId) => carriedMarks(doc, { basedOn, kept: keptOf(sceneRun), redrawn, before: sceneRun.held, after: { project, sheet } }, versionId, now);
 
 /** Key frames for chosen scenes: the kept scenes as the model's own turn. Nothing to keep: a create of these scenes. */
-async function runScenes(data: Body, storyboardId: string, sceneIds: readonly string[], basedOn: string | null) {
-  const planned = await scenesPlanOf(data, storyboardId, sceneIds, basedOn);
+async function runScenes(data: Body, open: Open, sceneIds: readonly string[], basedOn: string | null) {
+  const planned = await scenesPlanOf(data, open.doc, sceneIds, basedOn);
   if (planned instanceof NextResponse) return planned;
-  if (planned.kind === 'create') return runCreate(data, planned.run);
+  if (planned.kind === 'create') return runCreate(data, planned.run, open);
   const { plan } = planned;
   const prompt = await storyboardPrompt(plan.run).catch(() => null);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
@@ -342,7 +343,7 @@ async function runScenes(data: Body, storyboardId: string, sceneIds: readonly st
     check: (answer) => checkScenesAnswer(plan, answer),
     retry: sceneRunRetryNote,
     keep: {
-      storyboardId,
+      ...keptIn(open),
       version: (built, attempts, call, at) => newScenesVersionOf({ plan, prompt, built, attempts, ...call, at }),
       carry: (built, now) => carryOf(plan, built, now),
     },
@@ -362,8 +363,12 @@ export async function POST(request: NextRequest) {
   const error = shapeError(data);
   if (error !== null) return fail(error, 400);
   const { mode, storyboardId, sceneIds, basedOn } = data;
-  if (mode === 'update') return storyboardId === undefined || typeof basedOn !== 'string' ? fail(UPDATE_SHAPE, 400) : runUpdate(data, storyboardId, basedOn);
-  if (storyboardId !== undefined && sceneIds !== undefined) return runScenes(data, storyboardId, sceneIds, basedOn ?? null);
-  const run = await runOf(data, mode);
-  return run instanceof NextResponse ? run : runCreate(data, run);
+  if (mode === 'update' && (storyboardId === undefined || typeof basedOn !== 'string')) return fail(UPDATE_SHAPE, 400);
+  if (storyboardId === undefined) return mode === 'update' ? fail(UPDATE_SHAPE, 400) : runCreate(data, runOf(data, mode), null);
+  const open = await openOf(storyboardId, data);
+  if (open instanceof NextResponse) return open;
+  if (mode === 'update') return typeof basedOn === 'string' ? runUpdate(data, open, basedOn) : fail(UPDATE_SHAPE, 400);
+  if (sceneIds !== undefined) return runScenes(data, open, sceneIds, basedOn ?? null);
+  const run = docRun(open.doc, mode, data);
+  return run instanceof NextResponse ? run : runCreate(data, run, open);
 }

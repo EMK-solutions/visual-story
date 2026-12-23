@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { devOnly } from '@/lib/server/dev-only';
-import { readStoryboard, updateStoryboard } from '@/lib/server/storyboards';
+import { badEdition, editionFailure, editionParam } from '@/lib/server/edition-request';
+import { openEdition, updateStoryboard } from '@/lib/server/storyboards';
 import { STORYBOARD_ID, storyboardSaveSchema } from '@/lib/storyboard-doc';
 
 type Context = { params: Promise<{ id: string }> };
@@ -8,33 +9,37 @@ type Context = { params: Promise<{ id: string }> };
 const badId = () => NextResponse.json({ error: 'Not a storyboard id.' }, { status: 400 });
 const notFound = () => NextResponse.json({ error: 'No such storyboard.' }, { status: 404 });
 
-/** GET: one storyboard document. */
-export async function GET(_request: NextRequest, { params }: Context) {
+/** GET: one variant of a storyboard as a document (`?edition=`; without it the first that is not archived), its id, and all variants. */
+export async function GET(request: NextRequest, { params }: Context) {
   const blocked = devOnly();
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return badId();
+  const editionId = editionParam(request);
+  if (editionId === null) return badEdition();
   try {
-    const doc = await readStoryboard(id);
-    return doc ? NextResponse.json({ doc }) : notFound();
-  } catch {
-    return NextResponse.json({ error: 'The storyboard could not be read.' }, { status: 500 });
+    const view = await openEdition(id, editionId);
+    return view ? NextResponse.json(view) : notFound();
+  } catch (error) {
+    return editionFailure(error, 'The storyboard could not be read.');
   }
 }
 
-/** PUT `StoryboardSave`: replaces name, settings, scenes, notes and approvals; with `knownVersionId` those of later versions stay. The current version is not here (a body with it is refused): see `/restore`. */
+/** PUT `StoryboardSave` (`?edition=`, needed when there are several variants): replaces name, settings, scenes, notes and approvals; with `knownVersionId` those of later versions stay. The current version is not here (a body with it is refused): see `/restore`. */
 export async function PUT(request: NextRequest, { params }: Context) {
   const blocked = devOnly();
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return badId();
+  const editionId = editionParam(request);
+  if (editionId === null) return badEdition();
   const parsed = storyboardSaveSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'The storyboard is not valid.' }, { status: 400 });
   try {
-    const result = await updateStoryboard(id, parsed.data);
+    const result = await updateStoryboard(id, parsed.data, new Date(), editionId);
     if (result.kind === 'missing') return notFound();
     return NextResponse.json({ doc: result.value });
-  } catch {
-    return NextResponse.json({ error: 'The storyboard could not be saved.' }, { status: 500 });
+  } catch (error) {
+    return editionFailure(error, 'The storyboard could not be saved.');
   }
 }

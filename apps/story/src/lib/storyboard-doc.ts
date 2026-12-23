@@ -20,7 +20,8 @@ export { MAX_UPDATE_ITEMS, SCENE_ID, SCENE_LIMITS, VERSION_ID, VERSION_MODES, ty
 
 /**
  * The storyboard document of the Storyboard studio: settings, scenes, versions and notes. A storyboard is a
- * document of its own, kept as files (ADR-010); projects are made from its versions. Client-safe.
+ * document of its own, kept as files (ADR-010); projects are made from its versions. The file can hold several variants
+ * of the story (`story-editions.ts`, ADR-016); `StoryboardDoc` is one of them, with the shared script. Client-safe.
  */
 
 export const STORYBOARD_SCHEMA = 1;
@@ -42,7 +43,7 @@ export const DEFAULT_STORYBOARD_NAME = 'Untitled storyboard';
 export const MAX_VERSIONS = 200;
 /** The longest note text. */
 export const NOTE_TEXT_LIMIT = 2000;
-/** Notes and approvals belong to a version, so they accumulate over versions. */
+/** Notes and approvals belong to a version, so they accumulate over versions. These limits, and that of versions, hold for each variant. */
 export const MAX_NOTES = 2000;
 export const MAX_APPROVALS = 4000;
 const NOT_APPLIED_REASON_LIMIT = 300;
@@ -83,6 +84,8 @@ export interface StoryboardVersion {
   mode: VersionMode;
   /** Only and always for `BASED_MODES`: the version it started from. */
   basedOn?: string;
+  /** Only and always for 'copy': the version of another variant it is a copy of. */
+  copiedFrom?: string;
   /** What it was made from. */
   input: GenerationInput;
   /** `${id}.answer.json` */
@@ -191,12 +194,14 @@ export interface StoryboardSummary {
   updatedAt: string;
   scenes: number;
   versions: number;
+  /** The names of its variants that are not archived. */
+  editions: string[];
 }
 
 const isoTime = z.iso.datetime();
 const isNotBlank = (text: string): boolean => text.trim() !== '';
 
-const goalSchema = z.strictObject({
+export const goalSchema = z.strictObject({
   audience: z.string().max(GOAL_FIELD_LIMIT),
   takeaway: z.string().max(GOAL_FIELD_LIMIT),
   purpose: z.string().max(GOAL_FIELD_LIMIT),
@@ -208,7 +213,7 @@ const presetChoice = <Id extends string>(ids: readonly [Id, ...Id[]]) =>
     text: z.string().min(1).max(PART_TEXT_LIMIT).refine(isNotBlank, 'The text is blank').optional(),
   });
 
-const settingsSchema = z.strictObject({
+export const settingsSchema = z.strictObject({
   goal: goalSchema,
   style: presetChoice(STYLE_IDS),
   pace: presetChoice(PACE_IDS),
@@ -219,7 +224,7 @@ const settingsSchema = z.strictObject({
   format: storyFormatSchema.default(DEFAULT_STORY_FORMAT),
 });
 
-const sceneSchema = z.strictObject({
+export const sceneSchema = z.strictObject({
   id: z.string().regex(SCENE_ID),
   title: z.string().max(SCENE_LIMITS.title),
   shows: z.string().max(SCENE_LIMITS.shows),
@@ -283,6 +288,7 @@ export const storyboardVersionSchema = z
     createdAt: isoTime,
     mode: z.enum(VERSION_MODES),
     basedOn: z.string().regex(VERSION_ID).optional(),
+    copiedFrom: z.string().regex(VERSION_ID).optional(),
     input: generationInputSchema,
     answerFile: z.string(),
     projectFile: z.string().nullable(),
@@ -300,15 +306,15 @@ export const storyboardVersionSchema = z
     checkVersionFields(version, ctx);
   });
 
-const uniqueIds = (items: readonly { id: string }[]): boolean => new Set(items.map((item) => item.id)).size === items.length;
+export const uniqueIds = (items: readonly { id: string }[]): boolean => new Set(items.map((item) => item.id)).size === items.length;
 
 const scenesSchema = z.array(sceneSchema).max(SCENE_LIMITS.scenes).refine(uniqueIds, 'Scene ids must be unique');
 const notesSchema = z.array(storyboardNoteSchema).max(MAX_NOTES);
 const uniqueApprovals = (approvals: readonly StoryboardApproval[]): boolean =>
   new Set(approvals.map((approval) => JSON.stringify([approval.versionId, approval.frameId]))).size === approvals.length;
 const approvalsSchema = z.array(storyboardApprovalSchema).max(MAX_APPROVALS).refine(uniqueApprovals, 'A frame of a version is approved once');
-const nameSchema = z.string().trim().min(1).max(STORYBOARD_NAME_LIMIT);
-const currentVersionSchema = z.string().regex(VERSION_ID).nullable();
+export const nameSchema = z.string().trim().min(1).max(STORYBOARD_NAME_LIMIT);
+export const currentVersionSchema = z.string().regex(VERSION_ID).nullable();
 
 export const storyboardDocSchema: z.ZodType<StoryboardDoc> = z
   .strictObject({

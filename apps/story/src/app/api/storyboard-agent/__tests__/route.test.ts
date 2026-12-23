@@ -12,7 +12,13 @@ import { GET, POST } from '../route';
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), guideFails: false }));
 const store = vi.hoisted(() => ({ readStoryboard: vi.fn(), addVersion: vi.fn() }));
 const throws = vi.hoisted(() => ({ check: false, version: false }));
-vi.mock('@/lib/server/storyboards', () => store);
+vi.mock('@/lib/server/storyboards', () => ({
+  ...store,
+  readEdition: async (...asked: unknown[]) => {
+    const doc: unknown = await store.readStoryboard(...asked);
+    return doc ? { doc, editionId: 'e1', editions: [] } : null;
+  },
+}));
 vi.mock('@/lib/server/storyboard-run', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/server/storyboard-run')>();
   return {

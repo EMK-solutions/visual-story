@@ -9,7 +9,13 @@ import { POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), resolveChoice: vi.fn(), guideFails: false }));
 const store = vi.hoisted(() => ({ readStoryboard: vi.fn(), addVersion: vi.fn(), readVersion: vi.fn() }));
-vi.mock('@/lib/server/storyboards', () => store);
+vi.mock('@/lib/server/storyboards', () => ({
+  ...store,
+  readEdition: async (...asked: unknown[]) => {
+    const doc: unknown = await store.readStoryboard(...asked);
+    return doc ? { doc, editionId: 'e1', editions: [] } : null;
+  },
+}));
 vi.mock('@/lib/server/key-frames-guide', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/server/key-frames-guide')>();
   return {
@@ -190,7 +196,7 @@ describe('POST /api/storyboard-agent, stream', () => {
     expect(store.addVersion).not.toHaveBeenCalled();
     second.release();
     await vi.waitFor(() => expect(store.addVersion).toHaveBeenCalledTimes(1));
-    expect(store.addVersion).toHaveBeenCalledWith(ID, expect.objectContaining({ mode: 'storyboard', answer: PARCEL }));
+    expect(store.addVersion).toHaveBeenCalledWith(ID, expect.objectContaining({ mode: 'storyboard', answer: PARCEL }), expect.any(Date), undefined, 'e1');
   });
 });
 

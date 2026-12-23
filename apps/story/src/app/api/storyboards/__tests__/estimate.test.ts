@@ -6,7 +6,7 @@ import { scenesEstimateSchema } from '@/lib/storyboard-estimate';
 import { GET } from '../[id]/estimate/route';
 
 const mocks = vi.hoisted(() => ({ guideFails: false, createChat: vi.fn() }));
-const store = vi.hoisted(() => ({ readStoryboard: vi.fn(), readVersion: vi.fn() }));
+const store = vi.hoisted(() => ({ readStoryboard: vi.fn(), readAllVersions: vi.fn(), readVersion: vi.fn() }));
 vi.mock('@/lib/server/storyboards', () => store);
 vi.mock('@/lib/server/key-frames-guide', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/server/key-frames-guide')>();
@@ -38,6 +38,7 @@ beforeEach(() => {
   });
   store.readStoryboard.mockReset();
   store.readVersion.mockReset();
+  store.readAllVersions.mockReset().mockResolvedValue([]);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -69,7 +70,8 @@ describe('GET /api/storyboards/[id]/estimate', () => {
     store.readStoryboard.mockResolvedValue(docWith(texts.join(' ')));
     store.readVersion.mockResolvedValue(null);
     expect(await get(ID, '?scenes=scene-aaaa1111&base=v7')).toEqual({ status: 404, data: { error: 'No such version.' } });
-    expect(store.readVersion).toHaveBeenCalledWith(ID, 'v7');
+    // Not asked for: it is no version of the variant.
+    expect(store.readVersion).not.toHaveBeenCalled();
     expect(await get(ID, '?scenes=scene-gone')).toEqual({ status: 200, data: { problem: 'One of the scenes is not in the script any more. Reload the page.', segments: 0, estimate: null } });
   });
 

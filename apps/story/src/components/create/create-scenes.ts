@@ -1,6 +1,7 @@
 import type { StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
 import { sceneStates, scenesOfVersion, type SceneStatus, type ScriptNow } from '@/lib/version-scenes';
+import { keyFramesVersion } from '@/lib/story-editions';
 import type { LoadedBoard } from './loaded-board';
 import { sceneLabel } from './scene-list';
 import type { SceneView } from './storyboard-view';
@@ -9,8 +10,7 @@ import type { SceneView } from './storyboard-view';
 
 /** The storyboard or update whose pictures *Create* shows: the version shown in Review, or the newest one when that is an animated draft; null without any. */
 export function keptStoryboard(versions: readonly StoryboardVersion[], shownVersionId: string | null): StoryboardVersion | null {
-  const storyboards = versions.filter((version) => version.mode !== 'animated');
-  return storyboards.find((version) => version.id === shownVersionId) ?? storyboards.at(-1) ?? null;
+  return keyFramesVersion(versions, shownVersionId);
 }
 
 /** What the rows are held against: a loaded storyboard; `none`: there is none; `unknown`: it loads, cannot be read, or does not say which scenes it has. */

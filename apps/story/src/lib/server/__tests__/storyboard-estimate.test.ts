@@ -221,6 +221,13 @@ describe('estimateScenes', () => {
     expect(estimate).not.toBeNull();
   });
 
+  it('of a variant without versions uses what the others took', async () => {
+    const rough = await estimateStoryboard(docOf({ versions: [] }), ENV);
+    const known = await estimateStoryboard(docOf({ versions: [] }), ENV, [SCENES_RUN]);
+    expect(known.estimates?.['key-frames'].basis).not.toEqual(rough.estimates?.['key-frames'].basis);
+    expect(known).toEqual({ ...(await estimateStoryboard(docOf({ versions: [SCENES_RUN] }), ENV)) });
+  });
+
   describe('with layouts', () => {
     const speaker = { kind: 'speaker' } as const;
     const inFormat = (over: Partial<StoryboardDoc>, shape: '16:9' | '9:16'): StoryboardDoc => {

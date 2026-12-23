@@ -3,6 +3,7 @@ import { carriedMarks, noRoomForMarks } from '@/lib/carried-marks';
 import { devOnly } from '@/lib/server/dev-only';
 import { newLookVersion } from '@/lib/server/storyboard-look';
 import { versionsFullError } from '@/lib/server/storyboard-run';
+import { editionFailure } from '@/lib/server/edition-request';
 import { addVersion, readStoryboard, readVersion } from '@/lib/server/storyboards';
 import { STORYBOARD_ID, restoreRequestSchema } from '@/lib/storyboard-doc';
 
@@ -11,7 +12,7 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 
 /** The version in the look of the settings, kept with all notes and approvals of its base; or why it cannot be. */
 async function applyLook(id: string, versionId: string, now: Date): Promise<NextResponse> {
-  const doc = await readStoryboard(id);
+  const doc = await readStoryboard(id, { versionId });
   if (doc === null) return fail('No such storyboard.', 404);
   const full = versionsFullError(doc);
   if (full !== null) return fail(full, 409);
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!parsed.success) return fail('The version is not valid.', 400);
   try {
     return await applyLook(id, parsed.data.versionId, new Date());
-  } catch {
-    return fail(SAVE_ERROR, 500);
+  } catch (error) {
+    return editionFailure(error, SAVE_ERROR);
   }
 }

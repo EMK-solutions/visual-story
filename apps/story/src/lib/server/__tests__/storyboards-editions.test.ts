@@ -1,0 +1,192 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { beyondSlidesStory } from '@visual-flow/story-core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { NewVersion, StoryboardDoc } from '@/lib/storyboard-doc';
+
+type Store = typeof import('../storyboards');
+
+const NOW = new Date('2026-12-23T10:00:00.000Z');
+const AT = NOW.toISOString();
+const input = { schema: 1 as const, made: 'model' as const, format: 'v3' as const, script: { segments: ['One.'] } };
+const newVersion = (patch: Partial<NewVersion> = {}): NewVersion => ({ mode: 'storyboard', input, answer: '{"scenes":[]}', project: beyondSlidesStory(), costUsd: 0.5, seconds: 4, ...patch });
+const prompt = { guideVersion: 'abc', system: 'S', user: 'U' };
+
+let tmp = '';
+let store: Store;
+let id = '';
+const file = (name: string) => path.join(tmp, 'storyboards', id, name);
+
+beforeEach(async () => {
+  tmp = mkdtempSync(path.join(os.tmpdir(), 'editions-'));
+  vi.spyOn(process, 'cwd').mockReturnValue(tmp);
+  vi.resetModules();
+  store = await import('../storyboards');
+  id = (await store.createStoryboard('Plain', NOW, () => 'aaaaaa')).id;
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+});
+
+const add = async (version: NewVersion, editionId?: string) => {
+  const result = await store.addVersion(id, version, NOW, undefined, editionId);
+  if (result.kind !== 'ok') throw new Error(result.kind);
+  return result.value;
+};
+const variant = async (over: Partial<Parameters<Store['createEdition']>[1]> = {}) => {
+  const view = await store.createEdition(id, { name: 'Vertical', from: 'e1', shape: '9:16', start: 'empty', ...over }, NOW);
+  if (view === null) throw new Error('no storyboard');
+  return view;
+};
+const docOf = async (editionId: string): Promise<StoryboardDoc> => {
+  const doc = await store.readStoryboard(id, { editionId });
+  if (doc === null) throw new Error('no storyboard');
+  return doc;
+};
+const edited = ({ name, settings, scenes, notes, approvals }: StoryboardDoc) => ({ name, settings, scenes, notes, approvals });
+
+describe('a file from before variants', () => {
+  const old = () => ({ ...edited(JSON.parse(readFileSync(file('storyboard.json'), 'utf8'))), schema: 1 });
+
+  it('is read as it is, and kept beside the new one at the first change only', async () => {
+    const doc = await docOf('e1');
+    writeFileSync(file('storyboard.json'), JSON.stringify(doc), 'utf8');
+    expect(old().schema).toBe(1);
+    expect(await store.readStoryboard(id)).toEqual(doc);
+    expect(existsSync(file('storyboard.schema1.json'))).toBe(false);
+
+    await store.updateStoryboard(id, { ...edited(doc), name: 'Second' }, NOW);
+    await store.updateStoryboard(id, { ...edited(doc), name: 'Third' }, NOW);
+    expect(JSON.parse(readFileSync(file('storyboard.schema1.json'), 'utf8'))).toEqual(doc);
+    expect(JSON.parse(readFileSync(file('storyboard.json'), 'utf8'))).toMatchObject({ schema: 2, name: 'Third' });
+  });
+});
+
+describe('createEdition', () => {
+  it('starts empty in another shape, with the settings of the first', async () => {
+    await add(newVersion());
+    const { doc, editionId, editions } = await variant();
+    expect(editionId).toBe('e2');
+    expect(editions.map(({ name, shape, versions }) => [name, shape, versions])).toEqual([['Original', '16:9', 1], ['Vertical', '9:16', 0]]);
+    expect([doc.versions, doc.currentVersionId, doc.settings.format.shape, doc.settings.style]).toEqual([[], null, '9:16', { presetId: 'business' }]);
+    expect((await docOf('e1')).settings.format.shape).toBe('16:9');
+  });
+
+  it('starts with a copy of the current key frames, their files, notes and approvals', async () => {
+    await add(newVersion({ prompt }));
+    const note = { id: 'n-1', scope: 'story' as const, versionId: 'v1', text: 'Calmer', at: AT };
+    await store.updateStoryboard(id, { ...edited(await docOf('e1')), notes: [note], approvals: [{ versionId: 'v1', frameId: 'p1', at: AT }] }, NOW);
+    await add(newVersion({ mode: 'animated' }));
+
+    const { doc, editions } = await variant({ name: 'Bold', shape: '16:9', start: 'copy' });
+    expect(doc.versions).toMatchObject([{ id: 'v3', mode: 'copy', copiedFrom: 'v1', costUsd: 0, seconds: 0 }]);
+    expect(doc.currentVersionId).toBe('v3');
+    expect(doc.notes).toMatchObject([{ versionId: 'v3', text: 'Calmer' }]);
+    expect(doc.notes[0]?.id).not.toBe('n-1');
+    expect(doc.approvals).toEqual([{ versionId: 'v3', frameId: 'p1', at: AT }]);
+    for (const part of ['answer', 'project', 'prompt']) expect(readFileSync(file(`v3.${part}.json`), 'utf8')).toBe(readFileSync(file(`v1.${part}.json`), 'utf8'));
+    expect((await store.readVersion(id, 'v3'))?.version).toEqual(doc.versions[0]);
+    expect((await docOf('e1')).notes).toEqual([note]);
+    expect(editions).toHaveLength(2);
+  });
+
+  it('copies an update without its base and its record', async () => {
+    await add(newVersion());
+    const update = { notes: [], fixed: { frames: [], approved: [], keyVisuals: [] }, notApplied: [] };
+    await add(newVersion({ mode: 'update', basedOn: 'v1', update }));
+    const { doc } = await variant({ shape: '16:9', start: 'copy' });
+    expect(doc.versions[0]).toMatchObject({ mode: 'copy', copiedFrom: 'v2' });
+    expect(doc.versions[0]).not.toHaveProperty('basedOn');
+    expect(doc.versions[0]).not.toHaveProperty('update');
+    expect(await add(newVersion({ mode: 'update', basedOn: 'v3', update }))).toMatchObject({ version: { id: 'v4', basedOn: 'v3' } });
+  });
+
+  it('refuses a copy in another shape or of nothing, and an unknown variant, and writes nothing', async () => {
+    const before = readFileSync(file('storyboard.json'), 'utf8');
+    await expect(variant({ shape: '16:9', start: 'copy' })).rejects.toMatchObject({ status: 400 });
+    await expect(variant({ from: 'e7' })).rejects.toMatchObject({ status: 404 });
+    expect(readFileSync(file('storyboard.json'), 'utf8')).toBe(before);
+    await add(newVersion());
+    await expect(variant({ start: 'copy' })).rejects.toMatchObject({ status: 400 });
+    expect(existsSync(file('v2.answer.json'))).toBe(false);
+  });
+
+  it('refuses the 13th variant', async () => {
+    for (let count = 2; count <= 12; count += 1) await variant({ name: `Number ${count}` });
+    await expect(variant()).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('gives null for no storyboard', async () => {
+    expect(await store.createEdition('nobody-123abc', { name: 'X', from: 'e1', shape: '16:9', start: 'empty' })).toBeNull();
+    expect(await store.changeEdition('../x', 'e1', { name: 'X' })).toBeNull();
+  });
+});
+
+describe('with several variants', () => {
+  it('asks which one, but finds it from a base version', async () => {
+    await add(newVersion());
+    await variant();
+    await expect(store.readStoryboard(id)).rejects.toMatchObject({ status: 400 });
+    await expect(store.updateStoryboard(id, edited(await docOf('e1')))).rejects.toMatchObject({ status: 400 });
+    await expect(store.addVersion(id, newVersion())).rejects.toMatchObject({ status: 400 });
+    expect((await store.readStoryboard(id, { versionId: 'v1' }))?.currentVersionId).toBe('v1');
+    await expect(store.readStoryboard(id, { versionId: 'v9' })).rejects.toMatchObject({ status: 404 });
+    expect((await store.openEdition(id))?.editionId).toBe('e1');
+  });
+
+  it('does not take the last one that is not archived for the one a page has open', async () => {
+    const page = edited(await docOf('e1'));
+    await variant();
+    await store.changeEdition(id, 'e1', { isArchived: true });
+    await expect(store.updateStoryboard(id, page)).rejects.toMatchObject({ status: 400 });
+    await expect(store.addVersion(id, newVersion())).rejects.toMatchObject({ status: 400 });
+    expect((await docOf('e2')).settings.format.shape).toBe('9:16');
+  });
+
+  it('keeps a run in its own variant, though another was edited meanwhile', async () => {
+    await add(newVersion());
+    const { doc: vertical } = await variant();
+    const scenes = [{ id: 'scene-a', title: 'One', shows: '', speech: 'New words.' }];
+    const [, made] = await Promise.all([store.updateStoryboard(id, { ...edited(await docOf('e1')), scenes }, NOW, 'e1'), add(newVersion(), 'e2')]);
+    expect(made.version.id).toBe('v2');
+    expect(made.doc.settings).toEqual(vertical.settings);
+    expect(made.doc.scenes).toEqual(scenes);
+    expect((await docOf('e1')).versions.map((one) => one.id)).toEqual(['v1']);
+    expect((await docOf('e2')).currentVersionId).toBe('v2');
+  });
+
+  it('refuses a version based on one of another variant', async () => {
+    await add(newVersion());
+    await variant();
+    expect(await store.addVersion(id, newVersion({ mode: 'look', basedOn: 'v1' }), NOW, undefined, 'e2')).toEqual({ kind: 'unknown-version' });
+  });
+
+  it('restores a version in its own variant', async () => {
+    await add(newVersion());
+    await add(newVersion());
+    await variant({ shape: '16:9', start: 'copy' });
+    const restored = await store.restoreVersion(id, 'v1', NOW);
+    expect(restored).toMatchObject({ kind: 'ok', value: { currentVersionId: 'v1' } });
+    expect((await docOf('e2')).currentVersionId).toBe('v3');
+  });
+});
+
+describe('changeEdition', () => {
+  it('renames, archives and brings back; an archived one can still be read', async () => {
+    await variant();
+    expect((await store.changeEdition(id, 'e2', { name: 'Phone' }))?.editions[1]?.name).toBe('Phone');
+    expect((await store.changeEdition(id, 'e2', { isArchived: true }))?.editions[1]?.isArchived).toBe(true);
+    expect((await store.listStoryboards())[0]?.editions).toEqual(['Original']);
+    expect((await docOf('e2')).settings.format.shape).toBe('9:16');
+    expect((await store.changeEdition(id, 'e2', { isArchived: false }))?.editions[1]?.isArchived).toBe(false);
+  });
+
+  it('keeps the last one that is not archived', async () => {
+    await variant();
+    await store.changeEdition(id, 'e1', { isArchived: true });
+    await expect(store.changeEdition(id, 'e2', { isArchived: true })).rejects.toMatchObject({ status: 409 });
+    expect((await store.openEdition(id))?.editionId).toBe('e2');
+  });
+});
