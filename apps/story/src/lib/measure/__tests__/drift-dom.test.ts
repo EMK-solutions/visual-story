@@ -99,6 +99,43 @@ describe('readDrawnTexts', () => {
     expect(drawn[0]?.elementId).toBe('inner');
   });
 
+  describe('on a stage with a speaker (RS P2.13)', () => {
+    /** A 200 × 100 stage: the animation at the right from `viewLeft`, the speaker's box, and a 100 × 50 text at the top left. */
+    function stageWith(viewLeft: number, speaker: Rect | null, opacity = '1'): HTMLElement {
+      vi.spyOn(document, 'createRange').mockReturnValue({ selectNodeContents: () => undefined, getClientRects: () => [domRect({ left: 0, top: 0, width: 20, height: 10 })] } as unknown as Range);
+      const box = (className: string, rect: Rect): HTMLElement => {
+        const element = document.createElement('div');
+        element.className = className;
+        element.getBoundingClientRect = () => domRect(rect);
+        return element;
+      };
+      const frame = box('stage-frame', { left: 0, top: 0, width: 200, height: 100 });
+      const view = box('stage-viewport', { left: viewLeft, top: 0, width: 200 - viewLeft, height: 100 });
+      view.append(sizedArticle('words', [{ kind: 'title', text: 'Words' }]));
+      frame.append(view);
+      if (speaker) {
+        const element = box('stage-speaker', speaker);
+        element.style.opacity = opacity;
+        frame.append(element);
+      }
+      const root = document.createElement('div');
+      root.append(frame);
+      return root;
+    }
+
+    it('reads no word outside the viewport, though it is inside the frame', () => {
+      expect(readDrawnTexts(stageWith(0, null))).toHaveLength(1);
+      expect(readDrawnTexts(stageWith(80, { left: 0, top: 0, width: 80, height: 100 }))).toHaveLength(1);
+      expect(readDrawnTexts(stageWith(120, { left: 0, top: 0, width: 120, height: 100 }))).toEqual([]);
+    });
+
+    it('reads no word under a speaker who fills the picture, but those under one who still fades in', () => {
+      const whole = { left: 0, top: 0, width: 200, height: 99.8 };
+      expect(readDrawnTexts(stageWith(0, whole))).toEqual([]);
+      expect(readDrawnTexts(stageWith(0, whole, '0.5'))).toHaveLength(1);
+    });
+  });
+
   describe('overflow: cut, or past the box (TM P5.4)', () => {
     /** A title span in a 100 × 50 article whose words are `words`; the span's scroll and client sizes and its overflow as given. */
     function spanIn(words: Rect, span: { overflow: string; scroll: { width: number; height: number }; client: { width: number; height: number } }): HTMLElement {

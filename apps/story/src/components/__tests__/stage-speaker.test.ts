@@ -32,7 +32,7 @@ describe('the speaker on the stage', () => {
   it('is drawn above the animation', () => {
     const [animation, speaker, ...more] = layersAt(stagedStory([{ staging: BESIDE }]), 0);
     expect(animation).toMatch(/^<div class="stage-viewport" data-testid="viewport"/);
-    expect(speaker).toMatch(/^<div role="img" aria-label="Speaker" data-testid="speaker" style="position: absolute; left: 0px; top: 0px; width: 768px; height: 1080px;/);
+    expect(speaker).toMatch(/^<div role="img" aria-label="Speaker" data-testid="speaker" class="stage-speaker" style="position: absolute; left: 0px; top: 0px; width: 768px; height: 1080px;/);
     expect(more).toEqual([]);
   });
 

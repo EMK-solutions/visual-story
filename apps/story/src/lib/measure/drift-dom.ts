@@ -18,9 +18,21 @@ function meets(a: DOMRect, b: DOMRect): boolean {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-function isSeen(article: HTMLElement, frame: DOMRect | null): boolean {
+/** `view`: where the animation shows; what lies outside it is cut off. */
+function isSeen(article: HTMLElement, view: DOMRect | null): boolean {
   if (parseFloat(getComputedStyle(article).opacity) <= SEEN_OPACITY) return false;
-  return frame === null || meets(article.getBoundingClientRect(), frame);
+  return view === null || meets(article.getBoundingClientRect(), view);
+}
+
+/** Sub-pixel layout may leave the speaker this much short of the stage, in screen px. */
+const COVER_TOLERANCE = 0.5;
+
+/** Whether the speaker fills the picture: nobody reads the words under them. */
+function isUnderSpeaker(root: ParentNode, frame: DOMRect | null): boolean {
+  const speaker = root.querySelector<HTMLElement>('.stage-speaker');
+  if (!speaker || !frame || parseFloat(getComputedStyle(speaker).opacity) < 1) return false;
+  const { left, top, right, bottom } = speaker.getBoundingClientRect();
+  return left <= frame.left + COVER_TOLERANCE && top <= frame.top + COVER_TOLERANCE && right >= frame.right - COVER_TOLERANCE && bottom >= frame.bottom - COVER_TOLERANCE;
 }
 
 /** The stage's scale of an element, apart for x and y: its box on screen against its own layout size. */
@@ -153,11 +165,13 @@ function readArticle(article: HTMLElement): DrawnText[] {
     .filter((drawn): drawn is DrawnText => drawn !== null);
 }
 
-/** Every text drawn on the stage under `root` (D5 *Finding the text*; TM P5: every span an article owns), read as `DrawnText`. An article with `offsetWidth` or `offsetHeight` 0 is left out. */
+/** Every text drawn on the stage under `root` (D5 *Finding the text*; TM P5: every span an article owns), read as `DrawnText`. An article with `offsetWidth` or `offsetHeight` 0 is left out, and one outside the viewport; under a speaker who fills the picture there are none. */
 export function readDrawnTexts(root: ParentNode): DrawnText[] {
   const frame = root.querySelector('.stage-frame')?.getBoundingClientRect() ?? null;
+  if (isUnderSpeaker(root, frame)) return [];
+  const view = root.querySelector('.stage-viewport')?.getBoundingClientRect() ?? frame;
   const articles = Array.from(root.querySelectorAll<HTMLElement>('article[data-element-id]'));
-  return articles.filter((article) => ownSpans(article).length > 0 && isSeen(article, frame)).flatMap(readArticle);
+  return articles.filter((article) => ownSpans(article).length > 0 && isSeen(article, view)).flatMap(readArticle);
 }
 
 /** One animation frame, or 50 ms where the page is hidden and frames do not run. */

@@ -440,7 +440,7 @@ Before any change to the stage.
 - Acceptance: check green; the inspector shows the layout of each picture of `speaker-split-corner`, and no such line for `fa-agenda`.
 - Parallel: yes
 
-### [ ] P2.13 The drift check in the story's own frame
+### [x] P2.13 The drift check in the story's own frame
 - Files: `src/lib/measure/drift-dom.ts`: `isSeen` against the rect of `.stage-viewport`, else `.stage-frame`; words under the speaker of a `speaker` picture are not measured. `src/components/lab/drift/DriftStory.tsx`: width `designWidth / 3` (640 or 360) and that scale. `long-texts.ts` (`driftLabel`, `DriftStoryId`), `use-drift-source.ts`, `DriftCheck.tsx`: a button *Speaker stories* that runs the five.
 - Tests: `drift-dom.test.ts`: a word outside the viewport but inside the frame is not seen. `drift-check.test.ts`: the button runs five stories. A portrait still is 360 wide.
 - Docs: `docs/product-modules/story/text-and-fonts.md`: the drift check covers the speaker stories.

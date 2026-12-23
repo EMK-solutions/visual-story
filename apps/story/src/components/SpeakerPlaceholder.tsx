@@ -51,6 +51,7 @@ export function SpeakerPlaceholder({ speaker: { slot, opacity }, project }: { sp
       role="img"
       aria-label="Speaker"
       data-testid="speaker"
+      className="stage-speaker"
       style={{ position: 'absolute', ...boxStyle(slot), opacity, overflow: 'hidden', borderRadius: slotRadius(slot, project.frame), background: mixColors(stage, ink, BACKDROP_INK) }}
     >
       <svg aria-hidden="true" width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" fill={mixColors(stage, ink, PERSON_INK)} style={{ display: 'block' }}>
