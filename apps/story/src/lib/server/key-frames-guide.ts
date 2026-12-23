@@ -21,7 +21,7 @@ export async function loadKeyFramesGuide(settings: GuideSettings, layout?: Story
     readFile(V3_GUIDE_PATH, 'utf8'),
     readFile(KEY_FRAMES_GUIDE_PATH, 'utf8'),
     readGuideParts(settings),
-    readLayoutTexts(layout),
+    readLayoutTexts(layout, 'key-frames'),
   ]);
   return composeL0Guide(overlayGuide(core, overlay), { ...parts, layout: layoutTexts }, settings.author, settings.goal);
 }

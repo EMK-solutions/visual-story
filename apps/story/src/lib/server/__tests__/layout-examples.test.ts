@@ -16,13 +16,16 @@ import {
 } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { frameOfShape, type StoryShape } from '@/lib/story-format';
-import { LAYOUTS_DIR, type LayoutPart } from '../guide-layouts';
+import { LAYOUTS_DIR, type LayoutPart as AnyPart } from '../guide-layouts';
 import { isKnownIcon } from '../icons';
 
 /**
  * The advice per layout (RS P4.3) against the engine: every example assembles without faults in the sizes it is
  * for, and what the texts promise of numbers of things, sizes and letters is true.
  */
+
+/** The parts with a picture of one size; `changes` has examples of its own. */
+type LayoutPart = Exclude<AnyPart, 'changes'>;
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -50,7 +53,7 @@ const PARTS = Object.keys(PICTURES) as LayoutPart[];
 
 const textOf = async (name: string): Promise<string> => (await readFile(path.join(LAYOUTS_DIR, `${name}.md`), 'utf8')).replace(/\r\n?/g, '\n');
 
-async function exampleOf(part: LayoutPart): Promise<Json> {
+async function exampleOf(part: LayoutPart | 'changes-16x9' | 'changes-9x16'): Promise<Json> {
   const fences = [...(await textOf(part)).matchAll(/```json\n([\s\S]*?)```/g)].map((match) => match[1] ?? '');
   expect(fences).toHaveLength(1);
   const example: unknown = JSON.parse(fences[0] ?? '');
@@ -100,8 +103,41 @@ describe.each(PARTS)('the example of %s.md', (part) => {
   });
 });
 
+describe('the examples of a change', () => {
+  const WIDE_WHOLE: Picture = { name: 'a whole wide picture', shape: '16:9', staging: { kind: 'content' } };
+  const CHANGES = [
+    ...BESIDE.map((from) => ({ file: 'changes-16x9' as const, from, to: WIDE_WHOLE, where: from.name })),
+    ...STACKED.map((from) => ({ file: 'changes-9x16' as const, from, to: TALL[0] as Picture, where: from.name })),
+  ];
+
+  it.each(CHANGES)('go from $where to a whole picture without faults, as a story and as a storyboard', async ({ file, from, to }) => {
+    const example = await exampleOf(file);
+    const answer = answerOf(example, from);
+    const [first, second] = recordsOf(answer.snapshots) as [Json, Json];
+    const changed = [first, { ...second, staging: to.staging }] as const;
+    const frame = frameOfShape(from.shape);
+    const transitions = [{ id: 't1', fromSnapshotId: first.id, toSnapshotId: second.id, durationSeconds: 1.2, ease: 'settle' }];
+    expect(assembleFreeStory({ ...answer, snapshots: changed, transitions }, segmentsOf(example), 'change', { requirePanelTypes: true, frame }).faults).toEqual([]);
+
+    const hint = { moves: ['move', 'build'], text: 'The figure steps aside while the three steps arrive.', keeps: ['hours'] };
+    const keyVisuals = [{ id: 'hours', name: 'The hours', role: 'How long an answer takes.', elementId: 'hours' }];
+    const storyboard = assembleKeyFrames({ ...answer, keyVisuals, snapshots: [first, { ...changed[1], hint }] }, segmentsOf(example), 'change', { frame });
+    expect(storyboard.faults).toEqual([]);
+    expect(storyboard.project).not.toBeNull();
+    // As the text says: a title that gets new words is not kept.
+    const keepsTitle = assembleKeyFrames({ ...answer, keyVisuals, snapshots: [first, { ...changed[1], hint: { ...hint, keeps: ['title', 'hours'] } }] }, segmentsOf(example), 'change', { frame });
+    expect(keepsTitle.faults).toEqual(['Key frame "p2": its hint keeps "title", which is not seen in "p2".']);
+  });
+
+  it.each(['changes-16x9', 'changes-9x16'] as const)('%s has panel types and icons that are known', async (file) => {
+    const text = JSON.stringify(await exampleOf(file));
+    for (const [, type] of text.matchAll(/"kind":"panel"(?:,"type":"(\w+)")?/g)) expect(PANEL_TYPE_NAMES).toContain(type);
+    expect([...text.matchAll(/"(lucide:[a-z0-9-]+)"/g)].map((match) => match[1] ?? '').filter((icon) => !isKnownIcon(icon))).toEqual([]);
+  });
+});
+
 describe('the texts of the layouts', () => {
-  it.each(['intro', ...PARTS])('%s.md keeps out what the guide does not teach', async (name) => {
+  it.each(['intro', ...PARTS, 'changes', 'changes-key-frames', 'changes-animated', 'changes-16x9', 'changes-9x16'])('%s.md keeps out what the guide does not teach', async (name) => {
     const text = (await textOf(name)).toLowerCase();
     for (const word of ['walkthrough', '"lit"', 'nav-main', '"nav"', 'compact']) expect(text).not.toContain(word);
   });

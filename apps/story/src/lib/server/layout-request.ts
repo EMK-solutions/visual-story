@@ -72,10 +72,10 @@ export function layoutRequest(layout: StoryLayout, scenes: readonly SceneNote[],
   return [
     '## Layouts',
     '',
-    `The output of this story is ${layout.shape}, ${frame.designWidth} × ${frame.designHeight}. Where this section differs from sizes or camera shapes given before, this section holds.`,
+    `The output of this story is ${layout.shape}, ${frame.designWidth} × ${frame.designHeight}.`,
     'The author has chosen where a speaker is seen in each scene. Code places the speaker: never draw a speaker, and never write "staging".',
     ...staged.map(({ first, last, staging }, index) => `- Scene ${index + 1}, ${segmentWords(first, last)}: ${stagingWords(staging, frame, wording)}`),
-    `A ${still} belongs to one scene. Where the layout changes, the next ${still} is laid out for its own size; code moves the speaker.`,
+    `A ${still} belongs to one scene.`,
     ...(staged.some(({ staging }) => staging.kind === 'speaker') ? [wording.aroundSpeaker] : []),
   ].join('\n');
 }

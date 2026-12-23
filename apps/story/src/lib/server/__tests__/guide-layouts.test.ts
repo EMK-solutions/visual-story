@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { assembleFreeStory, type Staging } from '@visual-flow/story-core';
+import { DESIGN_LIMITS, assembleFreeStory, type Staging } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { frameOfShape, type StoryLayout, type StoryShape } from '@/lib/story-format';
 import { layoutParts, PLAIN_LAYOUT_TEXTS, pictureSizes, readLayoutTexts, type LayoutPart } from '../guide-layouts';
@@ -20,8 +20,8 @@ const WIDE = layoutOf('16:9', besideOf(), CONTENT);
 const TALL = layoutOf('9:16', stackedOf());
 
 const LOADERS = [
-  ['the v3 guide', loadV3Guide],
-  ['the storyboard guide', loadKeyFramesGuide],
+  ['the v3 guide', loadV3Guide, 'animated'],
+  ['the storyboard guide', loadKeyFramesGuide, 'key-frames'],
 ] as const;
 
 describe('pictureSizes', () => {
@@ -62,13 +62,13 @@ const frameText = (output: string): string =>
 
 describe('readLayoutTexts', () => {
   it('says the plain words without a layout, none with a line break', async () => {
-    expect(await readLayoutTexts(undefined)).toBe(PLAIN_LAYOUT_TEXTS);
+    expect(await readLayoutTexts(undefined, 'key-frames')).toBe(PLAIN_LAYOUT_TEXTS);
     expect(PLAIN_LAYOUT_TEXTS.layouts).toBe('');
     for (const text of Object.values(PLAIN_LAYOUT_TEXTS)) expect(text).not.toMatch(/[\r\n]/);
   });
 
   it('writes beside with whole pictures in 16:9 word for word', async () => {
-    expect(await readLayoutTexts(WIDE)).toMatchObject({
+    expect(await readLayoutTexts(WIDE, 'key-frames')).toMatchObject({
       frame: frameText('16:9, 1920 × 1080'),
       camera: CAMERA,
       room: `${ROOM} In a picture of 1152 × 1080 that main is 992 × 770, and 3 cells in a row are 304 wide each. In a picture of 1920 × 1080 that main is 1760 × 770, and 4 cells in a row are 410 wide each.`,
@@ -77,7 +77,7 @@ describe('readLayoutTexts', () => {
   });
 
   it('writes stacked in 9:16 word for word, without 16:9', async () => {
-    const texts = await readLayoutTexts(TALL);
+    const texts = await readLayoutTexts(TALL, 'key-frames');
     expect(texts).toMatchObject({
       frame: frameText('9:16, 1080 × 1920'),
       camera: CAMERA,
@@ -88,29 +88,33 @@ describe('readLayoutTexts', () => {
   });
 
   it('leaves the sentence per size out when no picture is drawn', async () => {
-    expect((await readLayoutTexts(layoutOf('9:16', SPEAKER))).room).toBe(ROOM);
+    expect((await readLayoutTexts(layoutOf('9:16', SPEAKER), 'key-frames')).room).toBe(ROOM);
   });
 });
 
 describe('the section of a story', () => {
   const OVER: Staging = { kind: 'over', corner: 'bottom-left' };
-  const HEADINGS: Readonly<Record<LayoutPart, string>> = { beside: '### Beside a speaker', stacked: '### Above or below a speaker', vertical: '### A whole tall picture' };
+  const HEADINGS: Readonly<Record<LayoutPart, string>> = { beside: '### Beside a speaker', stacked: '### Above or below a speaker', vertical: '### A whole tall picture', changes: '### When the layout changes' };
   const CASES: Array<[string, StoryLayout, LayoutPart[]]> = [
     ['beside in 16:9', layoutOf('16:9', besideOf()), ['beside']],
-    ['beside and whole pictures in 16:9', WIDE, ['beside']],
+    ['beside and whole pictures in 16:9', WIDE, ['beside', 'changes']],
+    ['beside left and right with one share', layoutOf('16:9', besideOf(60, 'left'), besideOf(undefined, 'right')), ['beside']],
+    ['beside with two shares', layoutOf('16:9', besideOf(60), besideOf(70)), ['beside', 'changes']],
+    ['stacked and a speaker, then stacked', layoutOf('9:16', stackedOf(), SPEAKER, stackedOf(50, 'top')), ['stacked']],
+    ['whole pictures and over in 9:16', layoutOf('9:16', CONTENT, OVER), ['vertical']],
     ['over in 16:9', layoutOf('16:9', OVER, CONTENT), []],
     ['a speaker and beside', layoutOf('16:9', SPEAKER, besideOf()), ['beside']],
     ['stacked in 9:16', TALL, ['stacked']],
     ['stacked and a speaker', layoutOf('9:16', stackedOf(), SPEAKER), ['stacked']],
     ['whole pictures in 9:16', layoutOf('9:16', CONTENT), ['vertical']],
     ['over in 9:16', layoutOf('9:16', OVER), ['vertical']],
-    ['whole pictures, then stacked, in 9:16', layoutOf('9:16', CONTENT, stackedOf()), ['stacked', 'vertical']],
+    ['whole pictures, then stacked, in 9:16', layoutOf('9:16', CONTENT, stackedOf()), ['stacked', 'vertical', 'changes']],
     ['9:16 without scenes', { shape: '9:16', scenes: [] }, ['vertical']],
   ];
 
   it.each(CASES)('of %s has its parts, in order', async (_name, layout, parts) => {
     expect(layoutParts(layout)).toEqual(parts);
-    const { layouts } = await readLayoutTexts(layout);
+    const { layouts } = await readLayoutTexts(layout, 'key-frames');
     if (parts.length === 0) {
       expect(layouts).toBe('');
       return;
@@ -121,8 +125,24 @@ describe('the section of a story', () => {
     expect([...layouts.matchAll(/^### .+$/gm)].map(([heading]) => heading)).toEqual(parts.map((part) => HEADINGS[part]));
   });
 
-  it.each(LOADERS)('stands in %s after the advice, before the author, who stands before the checks', async (_name, load) => {
-    const { layouts } = await readLayoutTexts(TALL);
+  it.each([
+    ['16:9', 'key-frames', WIDE, 'three steps:'],
+    ['16:9', 'animated', WIDE, 'three steps:'],
+    ['9:16', 'key-frames', layoutOf('9:16', stackedOf(), CONTENT), 'three steps under it:'],
+    ['9:16', 'animated', layoutOf('9:16', stackedOf(), CONTENT), 'three steps under it:'],
+  ] as const)('has the rule of the mode as its last one on changes, and the example of the shape: %s, %s', async (_shape, mode, layout, example) => {
+    const { layouts } = await readLayoutTexts(layout, mode);
+    const changes = layouts.slice(layouts.indexOf('### When the layout changes'));
+    const rules = changes.split('\n').filter((line) => line.startsWith('- '));
+    expect(rules).toHaveLength(5);
+    expect(rules.at(-1)).toContain(mode === 'key-frames' ? '**The hint into the new layout says what your elements do**' : '**Give the move into the new layout 1.2 s or more:**');
+    expect(changes).toMatch(/\n- \*\*A change of layout is no camera move\.\*\* [^\n]+\n- \*\*[^\n]+\n\nHere a figure leads/);
+    expect(changes).toContain(example);
+    expect(changes.match(/```json/g)).toHaveLength(1);
+  });
+
+  it.each(LOADERS)('stands in %s after the advice, before the author, who stands before the checks', async (_name, load, mode) => {
+    const { layouts } = await readLayoutTexts(TALL, mode);
     const text = await load({ ...DEFAULT_GUIDE_SETTINGS, author: 'Our logo is never animated.' }, TALL);
     const at = ['## What makes it good', layouts, '## From the author', '## Checks'].map((part) => text.lastIndexOf(part));
     expect(at[0]).toBeGreaterThan(0);
@@ -145,7 +165,7 @@ describe('the room under a title', () => {
 
   it.each(ROWS)('in %s with %j is %s, with cells %i wide, in the words and in the engine', async (shape, staging, main, cellWidth) => {
     const cells = shape === '16:9' && staging.kind === 'content' ? 4 : 3;
-    expect((await readLayoutTexts(layoutOf(shape, staging))).room).toContain(`that main is ${main}, and ${cells} cells in a row are ${cellWidth} wide each.`);
+    expect((await readLayoutTexts(layoutOf(shape, staging), 'key-frames')).room).toContain(`that main is ${main}, and ${cells} cells in a row are ${cellWidth} wide each.`);
 
     const ids = Array.from({ length: cells }, (_, index) => `c${index + 1}`);
     const answer = {
@@ -181,9 +201,15 @@ describe('the guides with a layout', () => {
   it.each(LOADERS)('%s says what holds for the layout, with no slot left', async (_name, load) => {
     const text = await load(DEFAULT_GUIDE_SETTINGS, WIDE);
     expect(text).not.toMatch(/\{\{[A-Z_]+\}\}/);
-    const { frame, camera, room } = await readLayoutTexts(WIDE);
+    const { frame, camera, room } = await readLayoutTexts(WIDE, 'key-frames');
     for (const part of [`- ${frame}`, `- ${camera}`, room, "- a camera of another shape than its picture's;"]) expect(text).toContain(part);
     for (const plain of [PLAIN_LAYOUT_TEXTS.frame, PLAIN_LAYOUT_TEXTS.camera, PLAIN_LAYOUT_TEXTS.room]) expect(text).not.toContain(plain);
+  });
+
+  it('the storyboard guide lets an icon on a panel be as small as the checks do, where it said 120 before', async () => {
+    const line = (text: string): string | undefined => text.split('\n').find((each) => each.startsWith('- **Large enough to read'));
+    expect(line(await loadKeyFramesGuide(DEFAULT_GUIDE_SETTINGS, WIDE))).toContain(`an icon 120 across (on a panel at least ${DESIGN_LIMITS.iconSize}), a figure`);
+    expect(line(await loadKeyFramesGuide(DEFAULT_GUIDE_SETTINGS))).toContain('an icon at least 120 across, a figure');
   });
 
   it.each(LOADERS)('%s of a 9:16 story has 16:9 nowhere', async (_name, load) => {

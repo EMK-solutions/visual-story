@@ -154,7 +154,7 @@ The header is written once, in `p1`, and keeps the title after that. The parcel 
 - **One thing leads each picture,** clearly larger than the rest; in `main`, one element leads.
 
 **Size and space**
-- **Large enough to read on a laptop:** as seen through the camera, a heading's box at least 140 high, a label's at least 90, an icon at least 120 across, a figure at least 220 high.
+- **Large enough to read on a laptop:** as seen through the camera, a heading's box at least 140 high, a label's at least 90, {{ICON_SIZE}}, a figure at least 220 high.
 - **The frame is used.** No empty band, no lone small thing in a big frame, unless the emptiness is the point.
 - **Align.** Things in a row share their centre line; a title's left edge lines up with what is below it.
 

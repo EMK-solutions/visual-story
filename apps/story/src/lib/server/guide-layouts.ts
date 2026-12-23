@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { stagingBoxes, type Staging } from '@visual-flow/story-core';
 import { frameOfShape, type StoryLayout } from '@/lib/story-format';
+import type { StoryboardMode } from '@/lib/storyboard-doc';
 
 /**
  * What the v3 guides say of the picture's size (RS P4, ADR-015). The guides (`mixed/v3/core.md`, `key-frames.md`)
@@ -16,6 +17,8 @@ export interface LayoutTexts {
   camera: string;
   room: string;
   cameraShape: string;
+  /** Only the storyboard guide states it as a least size; the icons on the panels of a layout are smaller than the plain one. */
+  iconSize: string;
   layouts: string;
 }
 
@@ -26,6 +29,7 @@ export const PLAIN_LAYOUT_TEXTS: LayoutTexts = {
     'A snapshot may have a `camera` `{ "x", "y", "width", "height" }` in world units, with `height = width × 9 / 16`; without one it shows `0 0 1920 1080`. A camera 1920 wide shows things at full size; 960 wide shows them twice as large.',
   room: 'A rule of thumb at full size: the view less a margin of 80 on every side (1760 × 920 from 80, 80) is split by the grid, 40 between tracks; a title row is 110 high, so under it `main` runs from y 230 to 1000; a `row` spreads equal cells (four in that main: 410 wide each).',
   cameraShape: '16:9',
+  iconSize: 'an icon at least 120 across',
   layouts: '',
 };
 
@@ -57,24 +61,35 @@ export function pictureSizes({ shape, scenes }: StoryLayout): Size[] {
 /** `apps/story/mixed/v3/layouts`. */
 export const LAYOUTS_DIR = path.resolve(process.cwd(), 'mixed', 'v3', 'layouts');
 
-/** The advice a story may get, each a file of `LAYOUTS_DIR`. */
-export type LayoutPart = 'beside' | 'stacked' | 'vertical';
+/** The advice a story may get: a file of `LAYOUTS_DIR` each; `changes` of three. */
+export type LayoutPart = 'beside' | 'stacked' | 'vertical' | 'changes';
+
+const LAYOUT_PARTS: readonly LayoutPart[] = ['beside', 'stacked', 'vertical', 'changes'];
 
 /** The parts of the section, in the order of the type; [] when none applies. A layout without scenes shows whole pictures. */
-export function layoutParts({ shape, scenes }: StoryLayout): LayoutPart[] {
+export function layoutParts(layout: StoryLayout): LayoutPart[] {
+  const { shape, scenes } = layout;
   const kinds = new Set(scenes.length === 0 ? [WHOLE.kind] : scenes.map(({ staging }) => staging.kind));
   const isTall = shape === '9:16' && (kinds.has('content') || kinds.has('over'));
-  return [...(kinds.has('beside') ? (['beside'] as const) : []), ...(kinds.has('stacked') ? (['stacked'] as const) : []), ...(isTall ? (['vertical'] as const) : [])];
+  const applies: Readonly<Record<LayoutPart, boolean>> = { beside: kinds.has('beside'), stacked: kinds.has('stacked'), vertical: isTall, changes: pictureSizes(layout).length > 1 };
+  return LAYOUT_PARTS.filter((part) => applies[part]);
 }
 
 /** One file of `LAYOUTS_DIR`, with LF line ends, trimmed. */
 const layoutFile = async (name: string): Promise<string> => (await readFile(path.join(LAYOUTS_DIR, `${name}.md`), 'utf8')).replace(/\r\n?/g, '\n').trim();
 
+/** The text of a part. `changes`: its rules, the one of the mode last, and the example of the shape. */
+async function partText(part: LayoutPart, { shape }: StoryLayout, mode: StoryboardMode): Promise<string> {
+  if (part !== 'changes') return layoutFile(part);
+  const [rules, rule, example] = await Promise.all(['changes', `changes-${mode}`, shape === '16:9' ? 'changes-16x9' : 'changes-9x16'].map(layoutFile));
+  return `${rules}\n${rule}\n\n${example}`;
+}
+
 /** The section *The layouts of this story*, an empty line at its end; '' when no part applies. */
-async function layoutsSection(layout: StoryLayout): Promise<string> {
+async function layoutsSection(layout: StoryLayout, mode: StoryboardMode): Promise<string> {
   const parts = layoutParts(layout);
   if (parts.length === 0) return '';
-  const texts = await Promise.all(['intro', ...parts].map(layoutFile));
+  const texts = await Promise.all([layoutFile('intro'), ...parts.map((part) => partText(part, layout, mode))]);
   return `${['## The layouts of this story', ...texts].join('\n\n')}\n\n`;
 }
 
@@ -90,7 +105,7 @@ function roomWords({ width, height }: Size): string {
 const ROOM = `A rule of thumb at full size: the view less a margin of ${MARGIN} on every side is split by the grid, ${GAP} between tracks; a title row is ${TITLE_ROW} high, so under it \`main\` starts at y ${MARGIN + TITLE_ROW + GAP}.`;
 
 /** The slots of a story. Without a layout: `PLAIN_LAYOUT_TEXTS`, and no file is read. */
-export async function readLayoutTexts(layout: StoryLayout | undefined): Promise<LayoutTexts> {
+export async function readLayoutTexts(layout: StoryLayout | undefined, mode: StoryboardMode): Promise<LayoutTexts> {
   if (layout === undefined) return PLAIN_LAYOUT_TEXTS;
   const { designWidth, designHeight } = frameOfShape(layout.shape);
   return {
@@ -99,6 +114,7 @@ export async function readLayoutTexts(layout: StoryLayout | undefined): Promise<
       "A snapshot may have a `camera` `{ \"x\", \"y\", \"width\", \"height\" }` in world units, in the shape of its own picture; without one it shows the picture's size from `0 0`. A camera as wide as the picture shows things at full size; one half as wide shows them twice as large.",
     room: [ROOM, ...pictureSizes(layout).map(roomWords)].join(' '),
     cameraShape: "its picture's",
-    layouts: await layoutsSection(layout),
+    iconSize: 'an icon 120 across (on a panel at least 96)',
+    layouts: await layoutsSection(layout, mode),
   };
 }

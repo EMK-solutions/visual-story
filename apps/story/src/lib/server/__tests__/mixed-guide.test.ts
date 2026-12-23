@@ -42,15 +42,15 @@ describe('composeL0Guide slots', () => {
   });
 
   it('fills the layout slots from the parts, or with the plain texts when they are left out', () => {
-    const slots = '{{FRAME}}|{{CAMERA}}|{{ROOM}}|{{CAMERA_SHAPE}}|{{LAYOUTS}}';
-    const { frame, camera, room, cameraShape } = PLAIN_LAYOUT_TEXTS;
-    expect(composeL0Guide(slots, parts)).toBe(`${frame}|${camera}|${room}|${cameraShape}|`);
-    expect(composeL0Guide(slots, { ...parts, layout: { frame: 'F', camera: 'C', room: 'R', cameraShape: 'S', layouts: 'L' } })).toBe('F|C|R|S|L');
+    const slots = '{{FRAME}}|{{CAMERA}}|{{ROOM}}|{{CAMERA_SHAPE}}|{{ICON_SIZE}}|{{LAYOUTS}}';
+    const { frame, camera, room, cameraShape, iconSize } = PLAIN_LAYOUT_TEXTS;
+    expect(composeL0Guide(slots, parts)).toBe(`${frame}|${camera}|${room}|${cameraShape}|${iconSize}|`);
+    expect(composeL0Guide(slots, { ...parts, layout: { frame: 'F', camera: 'C', room: 'R', cameraShape: 'S', iconSize: 'I', layouts: 'L' } })).toBe('F|C|R|S|I|L');
   });
 
   it('has none of the layout slots in the l0 core', async () => {
     const core = await readFile(path.join(PARTS_DIR, '..', 'core.md'), 'utf8');
-    for (const slot of ['FRAME', 'CAMERA', 'ROOM', 'CAMERA_SHAPE', 'LAYOUTS']) expect(core).not.toContain(`{{${slot}}}`);
+    for (const slot of ['FRAME', 'CAMERA', 'ROOM', 'CAMERA_SHAPE', 'ICON_SIZE', 'LAYOUTS']) expect(core).not.toContain(`{{${slot}}}`);
   });
 
   it('keeps `$` patterns and slot tokens of inserted text verbatim', () => {

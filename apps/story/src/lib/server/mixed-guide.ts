@@ -101,9 +101,10 @@ export function composeL0Guide(core: string, parts: GuideTexts, author?: string,
     CAMERA: layout.camera,
     ROOM: layout.room,
     CAMERA_SHAPE: layout.cameraShape,
+    ICON_SIZE: layout.iconSize,
     LAYOUTS: layout.layouts,
   };
-  return core.replace(/\{\{(STYLE|PACE|COLOURS|STAGE|AUTHOR|FRAME|CAMERA|ROOM|CAMERA_SHAPE|LAYOUTS)\}\}/g, (_match, slot: string) => filled[slot] ?? '');
+  return core.replace(/\{\{(STYLE|PACE|COLOURS|STAGE|AUTHOR|FRAME|CAMERA|ROOM|CAMERA_SHAPE|ICON_SIZE|LAYOUTS)\}\}/g, (_match, slot: string) => filled[slot] ?? '');
 }
 
 const partFile = (slot: keyof typeof GUIDE_PARTS, name: string): Promise<string> => readFile(path.join(L0_DIR, 'parts', slot, `${name}.md`), 'utf8');

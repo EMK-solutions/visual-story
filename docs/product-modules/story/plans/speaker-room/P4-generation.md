@@ -214,7 +214,7 @@ Between two scenes with different layouts, code moves the speaker and gives the 
 **`changes-key-frames.md`**
 
 ````markdown
-- **The hint into the new layout says what your elements do** (`move`, `build`, `count`, `morph`, `replace`), never `zoom-in`, `zoom-out` or `pan`.
+- **The hint into the new layout says what your elements do** (`move`, `build`, `count`, `morph`, `replace`), never `zoom-in`, `zoom-out` or `pan`. A title that gets new words with `texts` does not count as kept: leave it out of `keeps`.
 ````
 
 **`changes-animated.md`**
@@ -407,7 +407,7 @@ Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Eve
 - Acceptance: read both composed guides of a beside and a stacked story from start to end once: no sentence of the core contradicts the section without the intro saying which holds.
 - Parallel: no
 
-### [ ] P4.4 Changes of layout, and the block of the request
+### [x] P4.4 Changes of layout, and the block of the request
 - Files: `mixed/v3/layouts/changes.md`, `changes-key-frames.md`, `changes-animated.md`, `changes-16x9.md`, `changes-9x16.md` (create, D4), `lib/server/guide-layouts.ts` (`changes`), `lib/server/layout-request.ts` (D5).
 - Tests:
   - `guide-layouts.test.ts`: `changes` for two sizes; not for beside left and right with one share, not for `content` and `over` in one shape, not for `speaker` with one other layout; the bullet by mode, the example by shape.
@@ -463,7 +463,8 @@ Commits: `feat(story): … (RS P4.n)`. In order; P4 starts after P3 is done. Eve
 5. **Added: an inline `layout` in both routes.** The runners cannot name layouts without it.
 6. **Added: the brief of the trial**, checked by a free dry run. P6 may change it.
 7. **Numbers in the texts of D4 changed in P4.3**, each checked with the engine: the shape of the pictures and the room of `main` (true at both shares), the width of a cell beside a speaker, 26 letters for a title 920 wide (28 only fit beside), and the size of the icon on each panel. Three panels of 700 × 230 going down in a picture of 1080 × 960 are shown at 80%, so an icon written 110 comes out at 88, under the 96 of the checks.
-8. **`over` has no advice until P5**, so its two trial runs must wait for P5. The plan already has them in P6.
+8. **Two more texts changed in P4.4.** `changes-key-frames.md` says that a title with new words is not in `keeps`: the checks refuse it there, and the advice before it asks for exactly that title. And the size line of `key-frames.md` got a slot, `{{ICON_SIZE}}`: it asked for icons of at least 120, but those on the panels of D4 show at 110 to 112. A story without a layout keeps the old words.
+9. **`over` has no advice until P5**, so its two trial runs must wait for P5. The plan already has them in P6.
 
 ## Review
 

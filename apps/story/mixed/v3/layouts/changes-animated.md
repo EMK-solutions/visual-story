@@ -1,0 +1,1 @@
+- **Give the move into the new layout 1.2 s or more:** speaker and picture move together with your elements.
