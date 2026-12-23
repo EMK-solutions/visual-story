@@ -1,6 +1,6 @@
 # P1 — Engine: layouts and their changes
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in progress
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -406,3 +406,8 @@ Fixed in the commit `fix(story): … (RS P1.fix)`.
 | 5 | `free/design-faults.ts` said "of the frame" of a smaller viewport | Fixed: "of the place the animation has" |
 | 6 | `areas/overflow.ts`: stale comment about the scale | Fixed |
 | 7 | `key-frames/update.ts` does not name the layout among what is fixed | Moved to P3 |
+
+### Round 2 (65e77137): no blocking findings
+
+- nit, to P3: `key-frames/rough.ts:110-113` treats an end without a window as moving for the whole move, also when that end does not move. A line between two still elements then draws only in the last tenth. Use the whole move only for an end whose role is `moving`; keep the fallback otherwise.
+- nit, to look at in P6: with the hint `build` alone, a card can come in while its neighbour is still leaving that place (content → beside: 41% crossing). `build` does this without a change of layout too (34%).

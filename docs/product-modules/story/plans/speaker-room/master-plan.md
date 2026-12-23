@@ -152,7 +152,7 @@ Steps:
 
 ### P1 — Engine: layouts and their changes
 
-- Status: in review · Phase file: `P1-engine.md`
+- Status: done · Phase file: `P1-engine.md`
 - Detail: ready · Review: opus · Implementer: opus
 - Blocking questions: none
 
@@ -265,3 +265,4 @@ None that block the plan.
 - 2026-12-23: P0 done. P1 being planned.
 - 2026-12-23: P1 planned; its deviations accepted by the lead (golden record first, P1.5 in three commits, `content` ↔ `speaker` added, elements move in step with a viewport that changes size). P1 started.
 - 2026-12-23: P1.0 to P1.6 built (51baed43 to 89ee1458), stored stories unchanged; in review. P2 planned, its deviations accepted by the lead (test projects before notes and thumbnails, files in `frame-areas/speaker/`). P2 started.
+- 2026-12-23: P1 done. Review: two blocking findings fixed in 65e77137, the second round clean with two nits (one to P3, one to look at in P6). P2.1 to P2.4 built (bb36f9b7 to e39f12d9).
