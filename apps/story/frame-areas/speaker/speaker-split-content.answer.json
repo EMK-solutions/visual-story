@@ -1,0 +1,87 @@
+{
+  "title": "Faster first answers",
+  "templates": {
+    "step": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "type": "card",
+        "width": 340,
+        "height": 570,
+        "paper": "dark",
+        "children": [
+          {"id": "icon", "tone": "{{tone}}", "content": {"kind": "icon", "icon": "{{icon}}", "shape": "rounded"}, "box": {"x": 75, "y": 70, "width": 190, "height": 190}},
+          {
+            "id": "name",
+            "content": {"kind": "text", "text": "{{name}}", "style": "title", "align": "center", "lines": 2, "lineHeight": "tight"},
+            "box": {"x": 12, "y": 310, "width": 316, "height": 196}
+          }
+        ]
+      }
+    }
+  },
+  "elements": [
+    {"id": "title", "content": {"kind": "text", "text": "Time to a first answer", "style": "title", "align": "left"}},
+    {"id": "hours", "tone": "primary", "look": {"surface": "none"}, "content": {"kind": "figure", "value": 9, "suffix": " h", "label": "to a first answer"}},
+    {"id": "request", "use": "step", "with": {"name": "Request", "icon": "lucide:mail", "tone": "primary"}},
+    {"id": "sort", "use": "step", "with": {"name": "Sorted by topic", "icon": "lucide:bot", "tone": "primary"}},
+    {"id": "team", "use": "step", "with": {"name": "Right team", "icon": "lucide:users", "tone": "primary"}},
+    {"id": "draft", "use": "step", "with": {"name": "Ready draft", "icon": "lucide:file-text", "tone": "primary"}},
+    {"id": "phone", "use": "step", "with": {"name": "Phone call", "icon": "lucide:phone", "tone": "accent"}}
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Nine hours",
+      "kind": "key",
+      "staging": {"kind": "beside", "side": "left", "share": 60},
+      "areas": {"template": "header-main"},
+      "contents": {"header": {"ids": ["title"]}, "main": {"arrange": "center", "ids": ["hours"]}},
+      "states": {"hours": {"value": 9}}
+    },
+    {
+      "id": "p2",
+      "title": "Four hours",
+      "kind": "key",
+      "staging": {"kind": "beside", "side": "left", "share": 60},
+      "areas": {"template": "header-main"},
+      "contents": {"main": {"arrange": "center", "ids": ["hours"]}},
+      "states": {"hours": {"value": 4}}
+    },
+    {
+      "id": "p3",
+      "title": "How a request runs now",
+      "kind": "key",
+      "staging": {"kind": "content"},
+      "areas": {"template": ["header hours", "main main"], "columns": ["1fr", "25%"], "rows": ["22%", "1fr"]},
+      "contents": {"hours": {"arrange": "center", "ids": ["hours"]}, "main": {"diagram": "flow", "ids": ["request", "sort", "team", "draft"], "size": "large"}},
+      "states": {"hours": {"value": 4}},
+      "texts": {"title": "How a request runs now"},
+      "reveal": "one by one"
+    },
+    {
+      "id": "p4",
+      "title": "Next: phone calls",
+      "kind": "key",
+      "staging": {"kind": "beside", "side": "left", "share": 60},
+      "areas": {"template": "header-main"},
+      "contents": {"main": {"diagram": "flow", "ids": ["phone", "sort", "team"], "size": "large"}},
+      "states": {},
+      "texts": {"title": "Next: phone calls"}
+    }
+  ],
+  "transitions": [
+    {"id": "t1", "fromSnapshotId": "p1", "toSnapshotId": "p2", "durationSeconds": 1.0, "ease": "settle"},
+    {"id": "t2", "fromSnapshotId": "p2", "toSnapshotId": "p3", "durationSeconds": 1.2, "ease": "settle"},
+    {"id": "t3", "fromSnapshotId": "p3", "toSnapshotId": "p4", "durationSeconds": 1.2, "ease": "settle"}
+  ],
+  "scenes": [
+    {
+      "id": "result",
+      "title": "The result",
+      "beats": [{"id": "b1", "snapshotId": "p1", "speechSegmentId": "s1"}, {"id": "b2", "snapshotId": "p2", "speechSegmentId": "s2"}]
+    },
+    {"id": "how", "title": "How it works", "beats": [{"id": "b3", "snapshotId": "p3", "speechSegmentId": "s3", "moreSegmentIds": ["s4", "s5", "s6"]}]},
+    {"id": "next", "title": "What comes next", "beats": [{"id": "b4", "snapshotId": "p4", "speechSegmentId": "s7"}]}
+  ]
+}

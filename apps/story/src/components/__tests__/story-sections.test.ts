@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_STORIES, type FixtureId } from '../demo-stories';
+import { SPEAKER_IDS } from '../speaker-demos';
 import { FRAME_AREA_IDS, FRAME_AREA_STORIES } from '../frame-area-demos';
 import { holdsVersion, LAYOUT_V1, listedRows, listedVersions, placeLabel, placeOf, STORY_SECTIONS, type StoryPlace, type StorySection } from '../story-sections';
 import { SECTIONS } from '../../lib/sections';
@@ -63,6 +64,12 @@ describe('STORY_SECTIONS', () => {
     expect(placeOf('kl3-06-move-on-keep-goal', 'v1')).toBeUndefined();
   });
 
+  it('ends Patterns with the stories with a speaker', () => {
+    const last = sectionOf('patterns').groups.at(-1);
+    expect(last).toEqual({ title: 'With a speaker', rows: SPEAKER_IDS.map((id) => ({ id, versions: ['v1'] })) });
+    expect(placeLabel(placed(placeOf('speaker-split-corner', 'v1')))).toBe('Patterns / With a speaker');
+  });
+
   it('puts the voice stories in Recorded voice with v1 and v2', () => {
     const group = sectionOf('from-speech').groups.find((one) => one.title === 'Recorded voice');
     expect(group?.rows).toEqual(VOICE.map((id) => ({ id, versions: ['v1', 'v2'] })));
@@ -123,10 +130,10 @@ describe('the helpers', () => {
     expect(holdsVersion(sectionOf('from-scenes'), 'c01-media-library', 'v2')).toBe(false);
   });
 
-  it('list every row in list order: 110 rows, 116 story versions', () => {
+  it('list every row in list order: 112 rows, 118 story versions', () => {
     const rows = listedRows();
-    expect(rows).toHaveLength(110);
-    expect(rows.flatMap(({ row }) => row.versions)).toHaveLength(116);
+    expect(rows).toHaveLength(112);
+    expect(rows.flatMap(({ row }) => row.versions)).toHaveLength(118);
     expect(rows[0]?.row.id).toBe('verb-grow');
   });
 });

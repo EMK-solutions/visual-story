@@ -1,0 +1,187 @@
+{
+  "title": "The Lyon office",
+  "templates": {
+    "fact": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "type": "card",
+        "width": 460,
+        "height": 330,
+        "paper": "light",
+        "children": [
+          {"id": "icon", "tone": "{{tone}}", "content": {"kind": "icon", "icon": "{{icon}}", "shape": "rounded"}, "box": {"x": 160, "y": 34, "width": 140, "height": 140}},
+          {"id": "name", "content": {"kind": "text", "text": "{{name}}", "style": "title", "align": "center"}, "box": {"x": 16, "y": 206, "width": 428, "height": 90}}
+        ]
+      },
+      "look": {"shadow": "soft"}
+    },
+    "month": {
+      "tone": "{{tone}}",
+      "content": {
+        "kind": "panel",
+        "type": "card",
+        "width": 280,
+        "height": 470,
+        "paper": "light",
+        "children": [
+          {"id": "icon", "tone": "{{tone}}", "content": {"kind": "icon", "icon": "{{icon}}", "shape": "rounded"}, "box": {"x": 65, "y": 44, "width": 150, "height": 150}},
+          {"id": "name", "content": {"kind": "text", "text": "{{name}}", "style": "title", "align": "center"}, "box": {"x": 26, "y": 236, "width": 228, "height": 86}},
+          {"id": "what", "content": {"kind": "text", "text": "{{what}}", "style": "caption", "align": "center"}, "box": {"x": 12, "y": 344, "width": 256, "height": 72}}
+        ]
+      },
+      "look": {"shadow": "soft"}
+    }
+  },
+  "elements": [
+    {"id": "title", "content": {"kind": "text", "text": "Our office in Lyon", "style": "title", "align": "left"}},
+    {
+      "id": "office",
+      "content": {
+        "kind": "drawing",
+        "width": 600,
+        "height": 600,
+        "gradients": [{"id": "wall", "kind": "linear", "stops": [{"offset": 0, "color": "tone:primary"}, {"offset": 1, "color": "#1e40af"}]}],
+        "parts": [
+          {"tag": "ellipse", "attrs": {"cx": 290, "cy": 566, "rx": 270, "ry": 16, "fill": "tone:dark", "opacity": 0.12}},
+          {"tag": "rect", "attrs": {"x": 505, "y": 420, "width": 16, "height": 146, "rx": 6, "fill": "#7c4a24"}},
+          {"tag": "circle", "attrs": {"cx": 513, "cy": 360, "r": 66, "fill": "tone:positive"}},
+          {"tag": "circle", "attrs": {"cx": 478, "cy": 402, "r": 44, "fill": "tone:positive"}},
+          {"tag": "circle", "attrs": {"cx": 548, "cy": 404, "r": 42, "fill": "tone:positive"}},
+          {"tag": "circle", "attrs": {"cx": 496, "cy": 338, "r": 26, "fill": "tone:light", "opacity": 0.22}},
+          {"tag": "rect", "attrs": {"x": 100, "y": 80, "width": 350, "height": 486, "rx": 6, "fill": "url(#wall)"}},
+          {"tag": "rect", "attrs": {"x": 84, "y": 56, "width": 382, "height": 32, "rx": 6, "fill": "tone:dark", "opacity": 0.85}},
+          {"tag": "rect", "attrs": {"x": 134, "y": 126, "width": 74, "height": 98, "rx": 6, "fill": "tone:light"}},
+          {"tag": "rect", "attrs": {"x": 238, "y": 126, "width": 74, "height": 98, "rx": 6, "fill": "tone:light"}},
+          {"tag": "rect", "attrs": {"x": 342, "y": 126, "width": 74, "height": 98, "rx": 6, "fill": "tone:light"}},
+          {
+            "tag": "path",
+            "attrs": {"d": "M171 126v98M134 175h74 M275 126v98M238 175h74 M379 126v98M342 175h74", "fill": "none", "stroke": "tone:primary", "strokeWidth": 5}
+          },
+          {"tag": "rect", "attrs": {"x": 134, "y": 262, "width": 74, "height": 98, "rx": 6, "fill": "tone:light"}},
+          {"tag": "rect", "attrs": {"x": 238, "y": 262, "width": 74, "height": 98, "rx": 6, "fill": "tone:light"}},
+          {"tag": "rect", "attrs": {"x": 342, "y": 262, "width": 74, "height": 98, "rx": 6, "fill": "tone:light"}},
+          {
+            "tag": "path",
+            "attrs": {"d": "M171 262v98M134 311h74 M275 262v98M238 311h74 M379 262v98M342 311h74", "fill": "none", "stroke": "tone:primary", "strokeWidth": 5}
+          },
+          {"tag": "rect", "attrs": {"x": 122, "y": 440, "width": 100, "height": 92, "rx": 4, "fill": "tone:light"}},
+          {"tag": "rect", "attrs": {"x": 328, "y": 440, "width": 100, "height": 92, "rx": 4, "fill": "tone:light"}},
+          {"tag": "rect", "attrs": {"x": 240, "y": 436, "width": 70, "height": 130, "rx": 4, "fill": "tone:dark"}},
+          {"tag": "circle", "attrs": {"cx": 296, "cy": 504, "r": 5, "fill": "tone:accent"}},
+          {"tag": "path", "attrs": {"d": "M112 392H438L452 440H98Z", "fill": "tone:light"}},
+          {
+            "tag": "path",
+            "attrs": {"d": "M112 392h46.6l-6.6 48H98ZM205.1 392h46.6l-2.3 48h-50.6ZM298.3 392h46.6l6.9 48h-50.6ZM391.4 392H438l14 48h-50.6Z", "fill": "tone:accent"}
+          }
+        ]
+      }
+    },
+    {"id": "lease", "use": "fact", "with": {"name": "Lease signed", "icon": "lucide:file-check", "tone": "primary"}},
+    {"id": "people", "use": "fact", "with": {"name": "12 people hired", "icon": "lucide:users", "tone": "primary"}},
+    {"id": "march", "use": "month", "with": {"name": "March", "what": "Rooms", "icon": "lucide:hammer", "tone": "primary"}},
+    {"id": "april", "use": "month", "with": {"name": "April", "what": "Network", "icon": "lucide:wifi", "tone": "primary"}},
+    {"id": "may", "use": "month", "with": {"name": "May", "what": "Training", "icon": "lucide:graduation-cap", "tone": "primary"}},
+    {"id": "june", "use": "month", "with": {"name": "1 June", "what": "Doors open", "icon": "lucide:door-open", "tone": "positive"}},
+    {"id": "desk", "use": "month", "with": {"name": "Front desk", "what": "Who?", "icon": "lucide:concierge-bell", "tone": "warning"}}
+  ],
+  "snapshots": [
+    {
+      "id": "p1",
+      "title": "Our office in Lyon",
+      "kind": "key",
+      "staging": {"kind": "beside", "side": "left", "share": 60},
+      "areas": {"template": "header-main"},
+      "contents": {"header": {"ids": ["title"]}, "main": {"arrange": "center", "ids": ["office"]}},
+      "states": {}
+    },
+    {
+      "id": "p2",
+      "title": "Lease and people",
+      "kind": "key",
+      "staging": {"kind": "beside", "side": "left", "share": 60},
+      "areas": {"template": ["header header", "office facts"]},
+      "contents": {"office": {"arrange": "center", "ids": ["office"]}, "facts": {"arrange": "column", "ids": ["lease", "people"]}},
+      "states": {},
+      "reveal": "one by one"
+    },
+    {
+      "id": "p2-p3",
+      "title": "The speaker makes room",
+      "kind": "interim",
+      "staging": {"kind": "over", "corner": "bottom-left"},
+      "areas": {"template": "header-main"},
+      "contents": {"main": {"arrange": "center", "ids": ["office"]}},
+      "states": {
+        "title": {"x": 848, "y": 80, "width": 992, "height": 110, "opacity": 1},
+        "office": {"x": 848, "y": 377, "width": 476, "height": 476, "opacity": 1},
+        "lease": {"x": 1364, "y": 230, "width": 476, "height": 365, "opacity": 0},
+        "people": {"x": 1364, "y": 635, "width": 476, "height": 365, "opacity": 0}
+      }
+    },
+    {
+      "id": "p3",
+      "title": "Three months to go",
+      "kind": "key",
+      "staging": {"kind": "over", "corner": "bottom-left"},
+      "areas": {"template": ["header header", "office main", ". main"], "columns": ["30%", "1fr"], "rows": ["auto", "28%", "1fr"]},
+      "contents": {"office": {"arrange": "center", "ids": ["office"]}, "main": {"diagram": "timeline", "ids": ["march", "april", "may", "june"], "size": "large"}},
+      "states": {},
+      "texts": {"title": "Three months to go"},
+      "reveal": "one by one"
+    },
+    {
+      "id": "p3-done",
+      "title": "The months are over",
+      "kind": "interim",
+      "staging": {"kind": "over", "corner": "bottom-left"},
+      "areas": {"template": ["header header", "office main", ". main"], "columns": ["30%", "1fr"], "rows": ["auto", "28%", "1fr"]},
+      "contents": {"office": {"arrange": "center", "ids": ["office"]}, "main": {"diagram": "timeline", "ids": ["march", "april", "may", "june"], "size": "large", "lines": "none"}},
+      "states": {"march": {"opacity": 0}, "april": {"opacity": 0}, "may": {"opacity": 0}, "june": {"opacity": 0}}
+    },
+    {
+      "id": "p3-p4",
+      "title": "The office makes room",
+      "kind": "interim",
+      "staging": {"kind": "over", "corner": "bottom-left"},
+      "areas": {"template": "header-main"},
+      "contents": {"main": {"arrange": "center", "ids": ["office"]}},
+      "states": {
+        "title--text-2": {"x": 848, "y": 80, "width": 992, "height": 110, "opacity": 1},
+        "title--text-3": {"x": 848, "y": 80, "width": 992, "height": 110, "opacity": 0},
+        "office": {"x": 848, "y": 377, "width": 476, "height": 476, "opacity": 1}
+      }
+    },
+    {
+      "id": "p4",
+      "title": "Still open",
+      "kind": "key",
+      "staging": {"kind": "beside", "side": "left", "share": 60},
+      "areas": {"template": ["header header", "office desk"]},
+      "contents": {"office": {"arrange": "center", "ids": ["office"]}, "desk": {"arrange": "center", "ids": ["desk"], "size": 0.86}},
+      "states": {},
+      "texts": {"title": "Still open"}
+    }
+  ],
+  "transitions": [
+    {"id": "t1", "fromSnapshotId": "p1", "toSnapshotId": "p2", "durationSeconds": 1.0, "ease": "settle"},
+    {"id": "t2", "fromSnapshotId": "p2", "toSnapshotId": "p3", "durationSeconds": 1.0, "ease": "settle", "via": [{"snapshotId": "p2-p3", "durationSeconds": 1.2}]},
+    {
+      "id": "t3",
+      "fromSnapshotId": "p3",
+      "toSnapshotId": "p4",
+      "durationSeconds": 1.2,
+      "ease": "settle",
+      "via": [{"snapshotId": "p3-done", "durationSeconds": 0.4}, {"snapshotId": "p3-p4", "durationSeconds": 0.8}]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "office",
+      "title": "The new office",
+      "beats": [{"id": "b1", "snapshotId": "p1", "speechSegmentId": "s1"}, {"id": "b2", "snapshotId": "p2", "speechSegmentId": "s2", "moreSegmentIds": ["s3"]}]
+    },
+    {"id": "plan", "title": "The months ahead", "beats": [{"id": "b3", "snapshotId": "p3", "speechSegmentId": "s4", "moreSegmentIds": ["s5", "s6", "s7"]}]},
+    {"id": "open", "title": "What is open", "beats": [{"id": "b4", "snapshotId": "p4", "speechSegmentId": "s8"}]}
+  ]
+}

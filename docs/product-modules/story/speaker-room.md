@@ -35,6 +35,15 @@ The layout can change from one picture to the next, and the change is animated t
 
 A speaker is never stretched, only cropped. The content is laid out again for its new room, so it is not a scaled copy.
 
+## Test projects
+
+Stories written by hand that show the layouts and their changes. In the player: *Patterns*, group **With a speaker**. Their answers, words and compiled projects are in `apps/story/frame-areas/speaker/`; `scripts/frame-areas.ts` compiles them.
+
+| Project | In the player | Shows |
+|---|---|---|
+| `speaker-split-content` | Speaker beside, then content only | Speaker left with a number → the content takes the whole picture → speaker left again |
+| `speaker-split-corner` | Speaker moves into a corner | Speaker left → the speaker shrinks into the bottom left corner while a plan fills the picture → speaker left again |
+
 ## User stories
 
 #### US-SR-101: See a story with room for a speaker — `ToDo`

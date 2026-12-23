@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { assembleFreeStory, wrapText } from '@visual-flow/story-core';
 import type { MeasureStyle, Project, TextMeasurer } from '@visual-flow/story-core';
 import { frameAreaStory } from '@/components/frame-area-demos';
+import { speakerStory } from '@/components/speaker-demos';
 import { voiceDemo } from '@/components/voice-demos';
 import { readFrameAreaAnswer } from '@/lib/server/frame-areas';
 import { answerText, assembleMeasured, layoutSourceOf, textBoxChanges } from '../measured-layout';
@@ -130,6 +131,22 @@ describe('assembleMeasured', () => {
     expect(inter.status === 'ready' && inter.boxes.changed).toBe(0);
     const lora = assembleMeasured(source, stored, fake, 'lora');
     expect(lora.status === 'ready' && lora.project.theme?.font).toBe('lora');
+  });
+
+  it('keeps the shape and the theme of a story with a speaker, which its answer does not say', async () => {
+    const stored = speakerStory('speaker-split-corner');
+    const source = layoutSourceOf(stored, await readFrameAreaAnswer('speaker-split-corner'));
+    expect(source?.theme).toBe('daylight');
+    const layout = assembleMeasured(source!, stored, fake, 'inter');
+    expect(layout.status === 'ready' && layout.project.frame).toEqual(stored.frame);
+    expect(layout.status === 'ready' && layout.project.theme).toEqual({ ...stored.theme, font: 'inter' });
+  });
+
+  it('lays a story without a preset out as before: no theme in its source, the plain assembly', async () => {
+    const { stored, source } = await sourceOf('fa-launch-review');
+    expect(source).not.toHaveProperty('theme');
+    const layout = assembleMeasured(source, stored, fake, 'inter');
+    expect(layout.status === 'ready' && layout.project).toEqual(assembleFreeStory(source.answer, source.segments, source.id, { measurer: fake, font: 'inter' }).project);
   });
 
   it('fails with the faults of the assembly for an answer that does not assemble', async () => {

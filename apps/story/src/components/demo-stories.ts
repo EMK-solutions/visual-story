@@ -33,6 +33,7 @@ import { boxDemoStory, type BoxDemoFixtureId } from './box-demos';
 import { VERB_DEMOS, verbDemoStory, type VerbDemoFixtureId } from './verb-demos';
 import { MAP_DEMOS, mapDemoStory, type MapDemoFixtureId } from './map-demos';
 import { FRAME_AREA_IDS, FRAME_AREA_STORIES, frameAreaStory, type FrameAreaId } from './frame-area-demos';
+import { SPEAKER_IDS, SPEAKER_STORIES, speakerStory, type SpeakerId } from './speaker-demos';
 
 /** The demo stories of the Player panel, by id. No React: scripts read them too. */
 export type FixtureId =
@@ -71,6 +72,7 @@ export type FixtureId =
   | VerbDemoFixtureId
   | MapDemoFixtureId
   | FrameAreaId
+  | SpeakerId
   | UseCaseDemoId;
 
 /** A story is built when it is opened, so the panel stays quick with many of them. */
@@ -139,4 +141,7 @@ export const DEMO_STORIES: Record<FixtureId, { label: string; build: () => Proje
   ...(Object.fromEntries(
     FRAME_AREA_IDS.map((id) => [id, { label: `${FRAME_AREA_STORIES[id].label}, v3 by hand`, build: () => frameAreaStory(id) }]),
   ) as Record<FrameAreaId, { label: string; build: () => Project }>),
+  ...(Object.fromEntries(
+    SPEAKER_IDS.map((id) => [id, { label: SPEAKER_STORIES[id].label, build: () => speakerStory(id) }]),
+  ) as Record<SpeakerId, { label: string; build: () => Project }>),
 };

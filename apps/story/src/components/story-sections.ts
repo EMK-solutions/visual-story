@@ -1,6 +1,7 @@
 import type { FixtureId } from './demo-stories';
 import { sectionInfo, type SectionInfo } from '../lib/sections';
 import { FRAME_AREA_IDS, FRAME_AREA_STORIES } from './frame-area-demos';
+import { SPEAKER_IDS } from './speaker-demos';
 
 /**
  * The player's list of stories: six sections, their groups, and rows that name the versions they show.
@@ -62,6 +63,7 @@ const PATTERNS: StorySection = {
     { title: 'Camera', rows: rows(V1, ['pan-strip', 'zoom-view', 'follow-route', 'verb-travel']) },
     { title: 'Links and paths', rows: rows(V1, ['verb-connect', 'draw-link', 'flow-link', 'branch', 'lanes']) },
     { title: 'Containers', rows: rows(V1, ['verb-boxes', 'boxes-fill', 'boxes-fill-bare', 'boxes-grow', 'boxes-open', 'boxes-kanban', 'boxes-share']) },
+    { title: 'With a speaker', rows: rows(V1, SPEAKER_IDS) },
   ],
 };
 

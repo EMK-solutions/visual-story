@@ -378,7 +378,7 @@ Before any change to the stage.
 - Acceptance: check green, all goldens unchanged. `grep "project.frame" src/components` finds only uses that mean the output; list them in the commit message.
 - Parallel: no
 
-### [ ] P2.6 Test projects: the list, and the two split stories
+### [x] P2.6 Test projects: the list, and the two split stories
 - Files:
   - `packages/story-core/src/theme-presets.ts`, `index.ts`: `themePresetOf(theme: Theme | undefined): ThemePresetId | null`.
   - `src/components/speaker-demos.ts` (create, D9), starting with the two ids of this step.

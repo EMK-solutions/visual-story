@@ -8,6 +8,8 @@ import type { Project } from '@visual-flow/story-core';
 /** Folders under `apps/story` whose stored projects are read (recursively). */
 const PROJECT_DIRS = ['frame-areas', 'use-cases/v2', 'gallery', 'src/components/box-demos'] as const;
 const SCRIPT_DIR = 'scripts';
+/** Folders in them that are left out: the speaker stories came after the goldens, which record the stories made before. */
+const SKIPPED_DIRS = ['frame-areas/speaker/'] as const;
 const PROJECT_SUFFIX = '.project.json';
 const SCRIPT_SUFFIX = '.script.json';
 const DIGEST_LENGTH = 16;
@@ -37,7 +39,8 @@ export const goldenText = (lines: readonly string[]): string => `${[...lines].so
 /** Paths from `storyDir`, with forward slashes, of the files under `dir` whose names end in `suffix`. */
 async function filesIn(storyDir: string, dir: string, suffix: string, recursive: boolean): Promise<string[]> {
   const names = await readdir(path.join(storyDir, dir), { recursive });
-  return names.filter((name) => name.endsWith(suffix)).map((name) => `${dir}/${name.split(path.sep).join('/')}`);
+  const files = names.filter((name) => name.endsWith(suffix)).map((name) => `${dir}/${name.split(path.sep).join('/')}`);
+  return files.filter((file) => !SKIPPED_DIRS.some((skipped) => file.startsWith(skipped)));
 }
 
 async function readJson(storyDir: string, file: string): Promise<unknown> {

@@ -321,7 +321,7 @@ export type { EstimateRule, MeasureStyle, Measuring, TextMeasurer, WrappedText }
 export { BODY_LINE, bodyHeight, bodyLine, bodyLines, hasContentHeights } from './text-lines';
 export type { DrawingTone } from './theme';
 export { DEFAULT_BACKGROUND, DEFAULT_PALETTE, drawingToneColour, stageBackground, stageLook } from './theme';
-export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, contrastRatio, isThemePresetId, themeOfPreset, withThemePreset } from './theme-presets';
+export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, contrastRatio, isThemePresetId, themeOfPreset, themePresetOf, withThemePreset } from './theme-presets';
 export type { ColourTone, ThemePreset, ThemePresetId } from './theme-presets';
 export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';
