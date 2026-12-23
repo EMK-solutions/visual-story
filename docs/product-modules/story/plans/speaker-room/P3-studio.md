@@ -373,8 +373,8 @@ Commits: `feat(story): … (RS P3.n)`. **Preview** in a step means: the implemen
 - Acceptance: by hand: a tall and a wide still stand side by side without stretching.
 - Parallel: yes (with P3.8; no shared file)
 
-### [ ] P3.10 In the browser, and the docs
-- Files: only what the check shows. A hand-written storyboard answer as a test fixture (`lib/server/__tests__/speaker-answers.ts`, create): five scenes, one per layout of 16:9, and the same for 9:16; used by one test that assembles both without faults.
+### [x] P3.10 In the browser, and the docs
+- Files: only what the check shows. A hand-written storyboard answer as a test fixture (`lib/server/__tests__/speaker-answers.ts`, create): five scenes, one per layout of 16:9, and the same for 9:16; used by one test that assembles both without faults (`speaker-answers.test.ts`). Found and corrected: across two shapes *Compare* said "1 scene made again" although all were (`compare-scenes.ts`).
 - Do, on a storyboard made for this check and removed afterwards (touch no other): set the format and layouts in the page; send the answers with run `answers` and a `source`; then in the page: play it, write a note on a part and on the `speaker` frame, change one scene's layout, send a scene run by `answers`, update by `answers`, change the shape, apply a new look, compare.
 - Docs: `speaker-room.md`: US-SR-103 ticked as far as seen, `InProgress`. `storyboard-studio.md`: files and tests under *Code*. `docs/product-modules/story/README.md`: status line. `AGENTS.md`: the new files in the row *Room for a speaker*.
 - Acceptance: every sentence of US-SR-103 seen. `pnpm check` green; golden of P3.0 unchanged since its commit. No paid call was made.

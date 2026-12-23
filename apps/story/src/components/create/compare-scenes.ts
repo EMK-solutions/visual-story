@@ -1,4 +1,5 @@
 import type { Project } from '@visual-flow/story-core';
+import { shapeOfFrame } from '@/lib/story-format';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { scenesOfVersion } from '@/lib/version-scenes';
 import { sceneLabel } from './create-outcome';
@@ -73,11 +74,13 @@ export function compareScenes(left: ScenesSide, right: ScenesSide, rows: readonl
   const rowOf = new Map(rows.map((row) => [row.frameId, row]));
   const rowsOf = (scene: SceneView): CompareRow[] => scene.frames.flatMap(({ snapshotId }) => rowOf.get(snapshotId) ?? []);
   const goneOf = (scene: SceneView | undefined): CompareRow[] => (scene === undefined ? [] : rowsOf(scene).filter(({ change }) => change === 'gone'));
+  // Key frames cannot change their shape: in another one every scene was made again, whatever its ids are.
+  const isReshaped = shapeOfFrame(left.project.frame) !== shapeOfFrame(right.project.frame);
   const words: Record<Placed['kind'], string | null> = { both: null, added: 'New scene', madeAgain: 'Made again', gone: `Not in ${right.version.id}` };
 
   const shown = right.scenes.map((scene): Placed => {
     const before = pairs.get(scene);
-    const kind = before === undefined ? 'added' : isMadeAgain(before, scene) ? 'madeAgain' : 'both';
+    const kind = before === undefined ? 'added' : isReshaped || isMadeAgain(before, scene) ? 'madeAgain' : 'both';
     return { kind, before, group: { key: scene.sceneId, label: labelOf(scene), words: words[kind], rows: [...rowsOf(scene), ...goneOf(before)] } };
   });
   const placed = left.scenes.reduce<Placed[]>((list, scene, index) => {

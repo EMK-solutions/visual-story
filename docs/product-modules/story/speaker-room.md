@@ -65,12 +65,12 @@ As an author I play a story whose animation leaves room for a speaker, so that I
 - [x] AC-2: It works in auto-play and in step mode.
 - [x] AC-3: Five test projects in the player show the changes.
 
-#### US-SR-103: Choose shape and layout in the studio — `ToDo`
+#### US-SR-103: Choose shape and layout in the studio — `InProgress`
 
-- [ ] AC-1: *Brief* has the shape and the usual layout of the story. A new storyboard is 16:9, content only.
-- [ ] AC-2: A scene can have another layout, set in *Script*.
-- [ ] AC-3: A scene with a new layout is offered to be made again; the other scenes are kept.
-- [ ] AC-4: After a change of shape, *Create* says that all scenes have to be made again.
+- [x] AC-1: *Brief* has the shape and the usual layout of the story. A new storyboard is 16:9, content only.
+- [x] AC-2: A scene can have another layout, set in *Script*.
+- [x] AC-3: A scene with a new layout is offered to be made again; the other scenes are kept.
+- [x] AC-4: After a change of shape, *Create* says that all scenes have to be made again.
 
 #### US-SR-104: Get pictures made for their layout — `ToDo`
 

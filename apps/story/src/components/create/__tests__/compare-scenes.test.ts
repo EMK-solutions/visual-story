@@ -1,4 +1,4 @@
-import type { Project } from '@visual-flow/story-core';
+import { VERTICAL_FRAME, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { compareScenes, type ScenesSide } from '../compare-scenes';
 import { compareVersions, type CompareRow, type CompareSide } from '../storyboard-compare';
@@ -57,6 +57,13 @@ describe('compareScenes', () => {
       ['Scene 3 · scene-3', 'Made again', 'y1 c1'],
     ]);
     expect(counts).toEqual({ added: 0, madeAgain: 3, gone: 0 });
+  });
+
+  it('names every scene made again when the story has another shape', () => {
+    const v2 = side('v2', ['a', 'doc-a', 'a1', 'a2'], ['n', 'doc-n', 'n1'], ['c', 'doc-c', 'c1']);
+    const { groups, counts } = compared(V1, { ...v2, project: { ...v2.project, frame: VERTICAL_FRAME } });
+    expect(groups.map(([, words]) => words)).toEqual(['Made again', 'Not in v2', 'New scene', 'Made again']);
+    expect(counts).toEqual({ added: 1, madeAgain: 2, gone: 1 });
   });
 
   it.each<[string, Made[], string[]]>([
