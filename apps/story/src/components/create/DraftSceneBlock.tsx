@@ -22,10 +22,10 @@ export interface DraftSceneBlockProps {
 
 /** One new scene with its sentences. */
 export function DraftSceneBlock({ scene, number, draft, names, target, editingId, isLocked, actions }: DraftSceneBlockProps) {
-  const { id, title, seconds, speech, sentences } = scene;
+  const { id, title, seconds, speech, sentences, parts } = scene;
   return (
     <section aria-label={`Scene ${number}`} className="flex flex-col gap-1">
-      <DraftSceneHeading sceneId={id} number={number} title={title} seconds={seconds} words={wordCount(speech)} isPlaying={target === playKey.drafted(id)} isLocked={isLocked} actions={actions} />
+      <DraftSceneHeading sceneId={id} number={number} title={title} seconds={seconds} words={wordCount(speech)} canPlay={parts.length > 0} isPlaying={target === playKey.drafted(id)} isLocked={isLocked} actions={actions} />
       <ol className="flex flex-col">
         {sentences.map((sentence, index) => (
           <DraftSentenceRow

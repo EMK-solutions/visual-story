@@ -1,10 +1,16 @@
 import type { DraftScene } from '@/lib/scene-draft';
 import type { StoryVoice } from '@/lib/story-voice';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import type { ProposalSource } from './proposal-words';
 import { recordingUse, scenesWords } from './recording-words';
 import { formatDuration, plural } from './scene-list';
 
-/** What the page *Scenes from recordings* and the ways to it say. Pure. */
+/** What the pages *Scenes from recordings* and *Scenes from your script* and the ways to them say. Pure. */
+
+export const SPLIT = 'Split into scenes';
+export const SPLIT_HINT = 'For a text without scene titles. You choose the scenes, or let AI propose them.';
+/** Such a script says itself where its scenes start. */
+export const HAS_SCENES = 'This script has scenes already. Use "Read into scenes".';
 
 export const START_HINT = 'Speak first, write later. The words of your recordings become the script.';
 /** On the page to record, when no scene is to be read. */
@@ -34,8 +40,8 @@ export const joinWords = (number: number): string => `Join with scene ${number -
 export const wordCount = (text: string): number => text.match(/\S+/g)?.length ?? 0;
 export const sceneLengthWords = (seconds: number, words: number): string => `${formatDuration(seconds)} · ${plural(words, 'word')}`;
 
-/** Under a corrected sentence. */
-export const heardWords = (heard: string): string => `Heard: ${heard}`;
+/** Under a corrected sentence. `isWritten`: it was not heard, it stands in a script. */
+export const heardWords = (heard: string, isWritten = false): string => `${isWritten ? 'Before' : 'Heard'}: ${heard}`;
 /** What a corrected word means for the voice, said before the scenes are made. */
 export const correctionWords = (sentences: number): string =>
   `You corrected ${plural(sentences, 'sentence')}. The sound stays as it is, so ${sentences === 1 ? 'its scene' : 'their scenes'} will say that words differ.`;
@@ -54,4 +60,4 @@ export function beforeMakeWords(scenes: number, existing: number): string {
   return `${safe} ${scenes === 1 ? 'It comes' : 'They come'} after the ${existing === 1 ? 'scene' : `${existing} scenes`} you have.`;
 }
 /** Above the first new scene. */
-export const madeWords = (scenes: number): string => `${plural(scenes, 'scene')} ${scenes === 1 ? 'was' : 'were'} added from your recordings.`;
+export const madeWords = (scenes: number, source: ProposalSource): string => `${plural(scenes, 'scene')} ${scenes === 1 ? 'was' : 'were'} added from your ${source}.`;

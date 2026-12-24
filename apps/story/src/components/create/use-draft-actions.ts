@@ -25,7 +25,8 @@ export interface DraftActions {
 export interface DraftActionsOptions {
   drafted: readonly DraftScene[];
   change: SceneDraftState['change'];
-  player: VoicePlayer;
+  /** Left out: there is no sound. */
+  player?: VoicePlayer;
   focus: DraftFocus;
   /** The sentence in the field. */
   setEditing: Dispatch<SetStateAction<string | null>>;
@@ -40,10 +41,10 @@ export function useDraftActions(options: DraftActionsOptions): DraftActions {
     return {
       playScene: (sceneId) => {
         const scene = now.current.drafted.find(({ id }) => id === sceneId);
-        if (scene !== undefined) now.current.player.toggle(playKey.drafted(sceneId), [scene.parts]);
+        if (scene !== undefined) now.current.player?.toggle(playKey.drafted(sceneId), [scene.parts]);
       },
       playSentence: ({ id, part }) => {
-        if (part !== null) now.current.player.toggle(playKey.sentence(id), [[part]]);
+        if (part !== null) now.current.player?.toggle(playKey.sentence(id), [[part]]);
       },
       start: (sentenceId) => {
         now.current.focus.toTitle(sentenceId);

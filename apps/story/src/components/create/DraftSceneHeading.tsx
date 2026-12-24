@@ -14,6 +14,8 @@ export interface DraftSceneHeadingProps {
   title: string;
   seconds: number;
   words: number;
+  /** It has a sound. */
+  canPlay: boolean;
   isPlaying: boolean;
   isLocked: boolean;
   /** Always the same object. */
@@ -21,12 +23,14 @@ export interface DraftSceneHeadingProps {
 }
 
 /** The top of a new scene: hear it, its title, how long it is, and *Join* with the one before. Remembered, so that a letter in a title draws one of them. */
-export const DraftSceneHeading = memo(function DraftSceneHeading({ sceneId, number, title, seconds, words, isPlaying, isLocked, actions }: DraftSceneHeadingProps) {
+export const DraftSceneHeading = memo(function DraftSceneHeading({ sceneId, number, title, seconds, words, canPlay, isPlaying, isLocked, actions }: DraftSceneHeadingProps) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <button type="button" aria-label={`${isPlaying ? 'Stop' : 'Play'} scene ${number}`} onClick={() => actions.playScene(sceneId)} className="size-[34px] rounded-md text-sm text-slate-700 hover:bg-slate-100">
-        <span aria-hidden>{isPlaying ? '■' : '▶'}</span>
-      </button>
+      {canPlay ? (
+        <button type="button" aria-label={`${isPlaying ? 'Stop' : 'Play'} scene ${number}`} onClick={() => actions.playScene(sceneId)} className="size-[34px] rounded-md text-sm text-slate-700 hover:bg-slate-100">
+          <span aria-hidden>{isPlaying ? '■' : '▶'}</span>
+        </button>
+      ) : null}
       <h3 className="text-sm font-semibold whitespace-nowrap text-slate-900">{`Scene ${number}`}</h3>
       <div className="relative flex min-w-40 flex-1 flex-col">
         <LimitedField
