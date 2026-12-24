@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { routing } from '@/lib/i18n-routing';
 import { updateSession } from '@/lib/supabase/middleware';
 
+const CACHE_HEADERS = ['Cache-Control', 'Expires', 'Pragma'];
+
 const handleI18nRouting = createMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
@@ -35,8 +37,14 @@ export default async function proxy(request: NextRequest) {
 
   // Then, apply i18n routing and merge cookies from Supabase response
   const i18nResponse = await handleI18nRouting(request);
-  spUpdateSessionResponse.cookies.getAll().forEach(({ name, value }) => {
-    i18nResponse.cookies.set(name, value);
+  spUpdateSessionResponse.cookies.getAll().forEach((cookie) => {
+    // With its options: without them a session would end with the browser, and an ended one would stay.
+    i18nResponse.cookies.set(cookie);
+  });
+  // A renewed session comes with headers that keep it out of shared caches.
+  CACHE_HEADERS.forEach((name) => {
+    const value = spUpdateSessionResponse.headers.get(name);
+    if (value) i18nResponse.headers.set(name, value);
   });
   return i18nResponse;
 }

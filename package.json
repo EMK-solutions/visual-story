@@ -12,7 +12,10 @@
     "typecheck": "turbo typecheck",
     "check": "turbo lint typecheck test",
     "dev:web": "turbo dev --filter=@visual-flow/web",
-    "dev:story": "turbo dev --filter=@visual-flow/story"
+    "dev:story": "turbo dev --filter=@visual-flow/story",
+    "supabase:start": "pnpm --allow-build=supabase dlx supabase@2.122.1 start",
+    "supabase:stop": "pnpm --allow-build=supabase dlx supabase@2.122.1 stop",
+    "supabase:status": "pnpm --allow-build=supabase dlx supabase@2.122.1 status"
   },
   "devDependencies": {
     "turbo": "^2.5.4"

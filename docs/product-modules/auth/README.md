@@ -1,44 +1,26 @@
 # Auth
 
-> **Status:** `ToDo`
+> **Status:** `InProgress` (built and working with a local Supabase project; there is no hosted project yet)
 > **MVP:** Yes
 
 ## Overview
 
-The auth module handles all user authentication flows — sign-up, login, password reset, and session management. The system uses Supabase Auth with email/password and Google OAuth as the primary methods. Each new sign-up auto-creates a personal tenant (workspace).
+People log in with a code that they get by email. There are no passwords. A new address gets an account at its first log-in, and with it a personal workspace (tenant). Google and GitHub are built and switched off until their keys exist.
+
+Both apps use the same sign-in, from the public package [`@emk/auth`](https://github.com/EMK-solutions/shared-packages). It holds the forms, the texts, the actions and the Supabase clients. This repository holds only the settings, the pages and the rules about what needs an account.
 
 ## Features
 
 | Feature | File | Summary |
 |---------|------|---------|
-| Authentication | [authentication.md](./authentication.md) | Email + Google OAuth sign-up/login, password reset, email verification, session management |
+| Authentication | [authentication.md](./authentication.md) | Log in and sign up by email code, Google and GitHub, log out, what needs an account, local setup, what to do before hosting |
 
-## Planned User Flows
+## Future features
 
-### Sign Up
-1. User clicks "Try it free" → sign-up page
-2. Chooses email/password or Google OAuth
-3. Email verification sent (if email method)
-4. Personal workspace auto-created
-5. Redirect to onboarding or projects library
+- Bot protection for the email codes (needs a key from a hosted service)
+- Single sign-on (SAML, OIDC) and a second factor
+- Workspace invitations
 
-### Login
-1. User navigates to login page
-2. Enters credentials or clicks Google OAuth
-3. Session created → redirect to projects library
+## Related modules
 
-### Password Reset
-1. User clicks "Forgot password" on login page
-2. Enters email → reset link sent
-3. Clicks link → sets new password → redirect to login
-
-## Future Features (Phase 2+)
-
-- **SSO (SAML/OIDC)** — Enterprise single sign-on
-- **Multi-factor authentication (MFA)** — TOTP or SMS-based 2FA
-- **Social login expansion** — Microsoft, GitHub, Apple
-- **Workspace invitations** — Accept invite → join team workspace
-
-## Related Modules
-
-- [user-profile/](../user-profile/) — Post-login dashboard and account management
+- [user-profile/](../user-profile/): dashboard and account management after the log-in

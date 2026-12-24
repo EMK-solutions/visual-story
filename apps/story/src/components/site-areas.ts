@@ -1,4 +1,4 @@
-/** The three areas of the story app and their pages, for the top bar. No React: tests read it. */
+/** The three areas of the story app and their pages, for the top bar and the left panel. No React: tests read it. */
 
 export interface AreaPage {
   href: string;
@@ -32,7 +32,12 @@ export const SITE_AREAS: Area[] = [
 /** Pages drawn for a machine (the judge's stills): no bar. */
 const BARE = ['/lab/gallery/still'];
 
-export const showsBar = (pathname: string): boolean => !BARE.some((bare) => pathname === bare || pathname.startsWith(`${bare}/`));
+/** Pages with the left panel (`HomePanel`), which holds the same areas. */
+const WITH_PANEL: readonly string[] = ['/'];
+
+/** Whether the top bar is on a page. */
+export const showsBar = (pathname: string): boolean =>
+  !WITH_PANEL.includes(pathname) && !BARE.some((bare) => pathname === bare || pathname.startsWith(`${bare}/`));
 
 /** The page of the bar that a path belongs to: the longest matching href. */
 export function currentPage(pathname: string): string | null {

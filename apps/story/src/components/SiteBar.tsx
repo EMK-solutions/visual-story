@@ -1,9 +1,10 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { AccountControl } from './auth/AccountControl';
 import { currentPage, showsBar, SITE_AREAS } from './site-areas';
 
-/** The bar on top of every page: Watch, Make and Review, each with its pages. */
+/** The bar on top of the pages without the left panel: Watch, Make and Review, each with its pages, and the account. */
 export function SiteBar() {
   const pathname = usePathname() ?? '/';
   if (!showsBar(pathname)) return null;
@@ -25,6 +26,9 @@ export function SiteBar() {
           ))}
         </div>
       ))}
+      <div className="ml-auto min-w-0">
+        <AccountControl pathname={pathname} />
+      </div>
     </nav>
   );
 }

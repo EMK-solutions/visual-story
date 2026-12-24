@@ -1,36 +1,14 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { parseAuthErrorKey } from '@emk/auth/core/auth-error';
+import { AuthErrorScreen } from '@/components/auth/AuthErrorScreen';
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ error: string }>;
-}) {
-  const params = await searchParams;
+interface AuthErrorPageProps {
+  searchParams: Promise<{ reason?: string | string[]; next?: string | string[] }>;
+}
 
-  return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">
-                Sorry, something went wrong.
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {params?.error ? (
-                <p className="text-sm text-muted-foreground">
-                  Code error: {params.error}
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  An unspecified error occurred.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
-  );
+const one = (value: string | string[] | undefined): string | null => (typeof value === 'string' ? value : null);
+
+/** `?reason=` picks one of our texts. Text from the address is never shown. */
+export default async function AuthErrorPage({ searchParams }: AuthErrorPageProps): Promise<React.JSX.Element> {
+  const { reason, next } = await searchParams;
+  return <AuthErrorScreen reason={parseAuthErrorKey(one(reason))} next={one(next)} />;
 }

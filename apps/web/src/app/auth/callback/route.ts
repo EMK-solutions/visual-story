@@ -1,37 +1,19 @@
-import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { callbackRedirect } from '@emk/auth/server/callback-redirect';
+import { NextResponse, type NextRequest } from 'next/server';
+import { webAuthConfig } from '@/lib/auth/site-config';
+import { createClient } from '@/lib/supabase/server';
 
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url)
-  const code = searchParams.get('code')
-  // if "next" is in param, use it as the redirect URL
-  let next = searchParams.get('next') ?? '/'
-  if (!next.startsWith('/')) {
-    // if "next" is not a relative URL, use the default
-    next = '/'
-  }
-  if (code) {
-    const supabase = await createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (!error) {
-      const forwardedHost = request.headers.get('x-forwarded-host')
-      const isLocalEnv = process.env.NODE_ENV === 'development'
-      if (isLocalEnv) {
-        return NextResponse.redirect(`${origin}${next}`)
-      } else if (forwardedHost) {
-        return NextResponse.redirect(`https://${forwardedHost}${next}`)
-      } else {
-        return NextResponse.redirect(`${origin}${next}`)
-      }
-    } else {
-      return NextResponse.redirect(
-        new URL(
-          `/auth/error?error=${encodeURIComponent(error.message)}`,
-          request.url,
-        ),
-      );
-    }
-  }
-  // return the user to an error page with instructions
-  return NextResponse.redirect(`${origin}/auth/error`)
+/** Where Google and GitHub send the browser back to: their code becomes a session. */
+export async function GET(request: NextRequest): Promise<NextResponse> {
+  const { searchParams } = request.nextUrl;
+  // This page has no language of its own. The page to return to has one.
+  const locale = searchParams.get('next')?.split('/')[1] ?? '';
+  const target = await callbackRedirect({
+    query: searchParams,
+    config: webAuthConfig({ siteUrl: '', locale }),
+    exchangeCode: async (code) => (await createClient()).auth.exchangeCodeForSession(code),
+    onFailure: (failure) => console.error('auth/callback: the code was not exchanged', failure),
+  });
+  // A path without the site: behind a proxy, the address of the request can be an internal one.
+  return new NextResponse(null, { status: 307, headers: { Location: target } });
 }
