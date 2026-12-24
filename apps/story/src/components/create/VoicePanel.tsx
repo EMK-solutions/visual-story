@@ -1,9 +1,9 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { SpeechVoice } from '@/lib/narration';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
-import { lastSpeechVoice, sceneVoiceRows } from '@/lib/voice-needs';
+import { lastSpeechVoice, type SceneVoiceRow } from '@/lib/voice-needs';
 import { PAGE_BUTTON } from './page-field';
 import { ScopeMark } from './ScopeMark';
 import type { StoryVoiceState } from './use-story-voice';
@@ -14,17 +14,18 @@ import { VoiceSceneList } from './VoiceSceneList';
 export interface VoicePanelProps {
   storyboardId: string;
   scenes: StoryboardScene[];
+  /** How the voice of each scene stands; [] while there is no voice to show. */
+  rows: readonly SceneVoiceRow[];
   voice: StoryVoiceState;
   onClose: () => void;
 }
 
 /** In the place of the scene: makes the voice of the story. A run stays in sight also while the voice cannot be read. */
-export function VoicePanel({ storyboardId, scenes, voice, onClose }: VoicePanelProps) {
+export function VoicePanel({ storyboardId, scenes, rows, voice, onClose }: VoicePanelProps) {
   const { view, run } = voice;
   const heading = useRef<HTMLHeadingElement>(null);
   /** Null: nobody chosen, so the reader of the last recording. */
   const [chosen, setChosen] = useState<SpeechVoice | null>(null);
-  const rows = useMemo(() => (view === null ? [] : sceneVoiceRows(scenes, view)), [scenes, view]);
   const isLocked = voice.isStarting || voice.isOutdated || (run !== null && run.status !== 'done');
   const reader = chosen ?? (view === null ? null : lastSpeechVoice(view.voice));
 

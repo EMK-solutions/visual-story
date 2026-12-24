@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import { sceneVoiceRows } from '@/lib/voice-needs';
 import type { StoryVoiceState } from '../use-story-voice';
 import { VoicePanel } from '../VoicePanel';
 import { DOC_ID } from './fake-api';
@@ -14,7 +15,7 @@ const SCENES = [scene('scene-a', 'Why now', 'The time is right.'), scene('scene-
 const FIRST: FakeSceneVoice = { text: 'The time is right.' };
 const SECOND: FakeSceneVoice = { text: 'We start in May.', seconds: 27 };
 
-const panel = (voice: StoryVoiceState) => createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, voice, onClose: () => undefined });
+const panel = (voice: StoryVoiceState) => createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, rows: voice.view === null ? [] : sceneVoiceRows(SCENES, voice.view), voice, onClose: () => undefined });
 const show = (voice: StoryVoiceState) => ({ ...render(panel(voice)), voice });
 const button = (name: string | RegExp) => screen.queryByRole<HTMLButtonElement>('button', { name });
 const reader = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Read by' });

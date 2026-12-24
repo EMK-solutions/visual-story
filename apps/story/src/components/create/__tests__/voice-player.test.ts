@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import { sceneVoiceRows } from '@/lib/voice-needs';
 import { VoicePanel } from '../VoicePanel';
 import { DOC_ID, fakeApi, jsonResponse, type FakeRoute } from './fake-api';
 import { voiceStateOf, voiceViewOf } from './voice-state';
@@ -25,7 +26,7 @@ const runsOf = (body: unknown) => (body as { runs: { recordingId: string }[] }).
 
 function show(route: FakeRoute = wav) {
   const api = fakeApi({ [JOINED]: route });
-  const page = render(createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, voice: voiceStateOf(VIEW), onClose: () => undefined }));
+  const page = render(createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, rows: sceneVoiceRows(SCENES, VIEW), voice: voiceStateOf(VIEW), onClose: () => undefined }));
   return { ...page, api };
 }
 

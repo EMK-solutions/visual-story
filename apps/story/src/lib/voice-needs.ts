@@ -32,22 +32,26 @@ function readerOf(voice: StoryVoice, recordingIds: readonly string[]): string | 
   return names.size === 1 ? (name ?? null) : null;
 }
 
-function sceneVoiceRow(scene: StoryboardScene, view: VoiceView): SceneVoiceRow {
+/** Works out how the voice of a scene stands to its lines. */
+export type StateOfScene = (scene: StoryboardScene, lines: readonly string[]) => SceneVoiceState;
+
+function sceneVoiceRow(scene: StoryboardScene, view: VoiceView, stateOf: StateOfScene): SceneVoiceRow {
   const { seconds, segments } = sceneStats(scene);
   const parts = partsInUse(view.voice, scene.id);
   return {
     sceneId: scene.id,
     hasWords: segments.some(hasSpokenWord),
     isOwn: parts.length > 0 && view.voice.scenes[scene.id].use === 'own',
-    state: sceneVoiceState(view, scene.id, segments),
+    state: stateOf(scene, segments),
     voiceSeconds: parts.length === 0 ? null : parts.reduce((sum, part) => sum + part.toSeconds - part.fromSeconds, 0),
     estimateSeconds: seconds,
     voiceName: readerOf(view.voice, parts.map((part) => part.recordingId)),
   };
 }
 
-export function sceneVoiceRows(scenes: readonly StoryboardScene[], view: VoiceView): SceneVoiceRow[] {
-  return scenes.map((scene) => sceneVoiceRow(scene, view));
+/** `stateOf`: for a page that remembers states, because comparing an own voice with a long script is slow. */
+export function sceneVoiceRows(scenes: readonly StoryboardScene[], view: VoiceView, stateOf: StateOfScene = ({ id }, lines) => sceneVoiceState(view, id, lines)): SceneVoiceRow[] {
+  return scenes.map((scene) => sceneVoiceRow(scene, view, stateOf));
 }
 
 /** The rule for another reader: every scene that somebody else reads is made again, so that the story has one speaker. */
