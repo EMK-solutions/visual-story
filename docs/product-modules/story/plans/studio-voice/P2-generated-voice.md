@@ -506,7 +506,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/components/create/__tests__/animated-draft-voice.test.ts src/components/create/__tests__/review-step.test.ts`
 - Parallel: no
 
-### [ ] SN2.14 Docs
+### [x] SN2.14 Docs
 - Files, docs only:
   - `docs/product-modules/story/studio-voice.md`: US-SN-101 `InProgress` (SN2.15 closes it); a section *Generated voice* (panel, what is out of date, reader, run, Google's limit, long scenes, price and privacy) and *In Review* (table of section 6 in short)
   - `docs/product-modules/story/storyboard-studio.md`, Step 2: the link *Voice*, the state and time in the scene list; without the note of 360 words
@@ -572,3 +572,22 @@ For the lead to confirm.
 **To fix with the review (SN2.fix):** when a run ends, the buttons are on again until the new voice has been read. A press in that moment makes, and pays for, the same scenes again. The buttons stay off until that read has ended.
 
 **Also in SN2.fix:** one failed read of the voice while Review is open must not reopen the board without the voice: `use-voiced-version.ts` uses the last good voice (`settled.view`) whenever there is one.
+
+**Browser check (SN2.15, 2026-12-24)**, three real voices of 5 s each, under $0.01, no drawing model:
+
+| Checked | Result |
+|---|---|
+| Generate, leave the page at once, come back | The run goes on and is found again; finished scenes are there |
+| One word changed | Only that scene is offered and made; its old recording is deleted, the other scene keeps its own |
+| Duplicate, move up | Every scene keeps its voice |
+| Play one scene, play all | Works, one sound at a time |
+| *Review*, storyboard and animated draft | Opens on *With voice*, paused. Pictures come with their words; page time and sound differ by 0.3 s at most, right after the start |
+| *Pause*, →, *Sound*, *This scene*, *Restart*, *Motion only* and back | Right; the sound element stays the same |
+| A scene without a voice | Named, silent for its time; the next scene starts on its words, also with one word changed since |
+| No voice at all | As before |
+| 800 px wide | Usable |
+| Script lab | A story with a recording plays as before |
+
+Not done: *Delete* of a scene (the pane cannot answer the question; covered by tests), recording in the lab (no microphone here), listening by a person.
+
+**Also in SN2.fix:** a silent scene shows no captions. The words should show there as they do without a voice, since nobody can hear them.
