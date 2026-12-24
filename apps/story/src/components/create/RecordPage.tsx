@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import type { SceneVoiceRow } from '@/lib/voice-needs';
+import { SPEAK_FREELY } from './draft-words';
 import { PAGE_BUTTON } from './page-field';
 import { RangePicker } from './RangePicker';
 import { ReadingText } from './ReadingText';
@@ -16,29 +17,32 @@ export interface RecordPageProps {
   recordings: RecordingsState;
   /** The scene to read; null: those that do not use the author's voice yet. */
   sceneId: string | null;
+  /** No scenes to read: the author tells the story in own words. A recording that was made for scenes still shows them. */
+  isFree?: boolean;
   onClose: () => void;
 }
 
-/** What is read: the scenes of the recording when there is one or one is being made, else those the author chooses. */
-function useReading({ scenes, rows, recordings, sceneId }: RecordPageProps) {
+/** What is read: the scenes of the recording when there is one or one is being made, else those the author chooses. In the same way it says whether the author speaks freely. */
+function useReading({ scenes, rows, recordings, sceneId, isFree = false }: RecordPageProps) {
   const { recorder, take, recordedScenes } = recordings;
   const isLocked = recorder.state.kind !== 'idle' || take !== null;
+  const recordedIds = take === null ? recordedScenes : take.sceneIds;
   const offered = useMemo(() => scenesToRead(scenes), [scenes]);
-  const recorded = useMemo(() => rangeAround(offered, take?.sceneIds ?? recordedScenes), [offered, take, recordedScenes]);
+  const recorded = useMemo(() => rangeAround(offered, recordedIds ?? []), [offered, recordedIds]);
   const [chosen, setChosen] = useState<ReadingRange | null>(() => {
     const wanted = isLocked ? recorded : sceneId === null ? null : rangeAround(offered, [sceneId]);
     return wanted ?? firstRange(offered, rows);
   });
   const range = isLocked ? recorded : chosen;
   const read = useMemo(() => scenesInRange(offered, range), [offered, range]);
-  return { isLocked, offered, range, read, setChosen };
+  return { isLocked, isFree: isLocked ? recordedIds === null : isFree, offered, range, read, setChosen };
 }
 
-/** In the place of the Voice panel: the author reads scenes into the microphone, and hears the recording before it is used. Going elsewhere stops the microphone and keeps the recording. */
+/** In the place of the Voice panel or of *Scenes from recordings*: the author reads scenes into the microphone or speaks freely, and hears the recording before it is used. Going elsewhere stops the microphone and keeps the recording. */
 export function RecordPage(props: RecordPageProps) {
   const { recordings, onClose } = props;
   const { recorder, take } = recordings;
-  const { isLocked, offered, range, read, setChosen } = useReading(props);
+  const { isLocked, isFree, offered, range, read, setChosen } = useReading(props);
   const heading = useRef<HTMLHeadingElement>(null);
   const { stop } = recorder;
 
@@ -64,14 +68,15 @@ export function RecordPage(props: RecordPageProps) {
           Back
         </button>
       </div>
-      {range === null ? null : <RangePicker offered={offered} range={range} isLocked={isLocked} onChange={setChosen} />}
-      {offered.length === 0 ? <p className="text-sm text-slate-700">No scene has words yet.</p> : null}
-      {offered.length === 0 && !isLocked ? null : (
+      {isFree ? <p className="text-sm text-slate-700">{SPEAK_FREELY}</p> : null}
+      {isFree || range === null ? null : <RangePicker offered={offered} range={range} isLocked={isLocked} onChange={setChosen} />}
+      {!isFree && offered.length === 0 ? <p className="text-sm text-slate-700">No scene has words yet.</p> : null}
+      {!isFree && offered.length === 0 && !isLocked ? null : (
         <div className="sticky top-0 z-10 border-b border-slate-200 bg-white py-3">
-          <RecordControls recordings={recordings} sceneIds={read.map(({ id }) => id)} onUse={use} />
+          <RecordControls recordings={recordings} sceneIds={isFree ? null : read.map(({ id }) => id)} onUse={use} />
         </div>
       )}
-      <ReadingText scenes={read} />
+      {isFree ? null : <ReadingText scenes={read} />}
     </div>
   );
 }

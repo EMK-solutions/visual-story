@@ -11,19 +11,19 @@ import { useAdding, type Adding } from './use-adding';
 import { useOriginals, type Originals } from './use-originals';
 import { deleteRecording } from './voice-api';
 
-/** A recording from the microphone that is not saved. `sceneIds`: what was to be read. */
+/** A recording from the microphone that is not saved. `sceneIds`: what was to be read; null: the author spoke freely. */
 export interface Take {
   sound: RecordedSound;
-  sceneIds: readonly string[];
+  sceneIds: readonly string[] | null;
 }
 
 export interface RecordingsState extends Omit<Adding, 'addSound' | 'hasWaitingOriginals'>, Pick<Originals, 'originals'> {
   /** The microphone. It belongs to the workspace, so a take is not lost when the author goes to another scene or step. */
   recorder: Pick<Recorder, 'state' | 'problem' | 'stop' | 'clearProblem'>;
-  /** The scenes chosen at the last `record`. */
-  recordedScenes: readonly string[];
+  /** The scenes chosen at the last `record`; null: none, the author speaks freely. */
+  recordedScenes: readonly string[] | null;
   /** Starts the microphone. Nothing while it is on, or a take is prepared or waits: a late take never replaces a newer one. */
-  record(sceneIds: readonly string[]): void;
+  record(sceneIds: readonly string[] | null): void;
   take: Take | null;
   /** Saves the take and looks for its words. Nothing while there is a batch: the take stays. */
   useTake(): void;
@@ -74,7 +74,7 @@ function useCloseQuestion(isAsking: boolean): void {
 /** The microphone and the take it leaves, with the scenes that were to be read. */
 function useTakes() {
   const [take, setTake] = useState<Take | null>(null);
-  const [recordedScenes, setRecordedScenes] = useState<readonly string[]>([]);
+  const [recordedScenes, setRecordedScenes] = useState<readonly string[] | null>([]);
   /** What they are also before the next drawing. */
   const now = useRef({ take, recordedScenes });
   const showTake = (next: Take | null): void => {
@@ -83,7 +83,7 @@ function useTakes() {
   };
   const recorder = useRecorder((sound) => showTake({ sound, sceneIds: now.current.recordedScenes }), MAX_RECORDING_SECONDS);
 
-  const record = (sceneIds: readonly string[]): void => {
+  const record = (sceneIds: readonly string[] | null): void => {
     if (recorder.state.kind !== 'idle' || now.current.take !== null) return;
     now.current = { ...now.current, recordedScenes: sceneIds };
     setRecordedScenes(sceneIds);

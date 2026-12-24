@@ -30,7 +30,7 @@ export function recordingsStateOf(over: Partial<RecordingsState> = {}): Recordin
   };
 }
 
-export const itemOf = (over: Partial<AddItem> = {}): AddItem => ({ ...waitingItem({ key: 1, name: 'intro.mp4' }), ...over });
+export const itemOf = (over: Partial<AddItem> = {}): AddItem => ({ ...waitingItem({ key: 1, name: 'intro.mp4', isTake: over.sceneIds != null }), ...over });
 
 export const recordingOf = (id: string, over: Partial<Recording> = {}): Recording => ({ id, source: 'video-file', name: `${id}.mp4`, durationSeconds: 48, ...over });
 export const generatedOf = (id: string): Recording => ({ id, source: 'generated', name: 'Scene', spokenText: 'Hello.', voiceName: 'Charon', durationSeconds: 5 });

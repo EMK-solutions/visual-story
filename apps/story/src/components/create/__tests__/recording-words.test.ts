@@ -35,6 +35,8 @@ describe('a sound on its way', () => {
   it('is a take that would be lost only from the microphone and before it is saved', () => {
     const failed = { stage: 'failed', canRetry: true, sceneIds: ['scene-1'] } as const;
     expect([failed, { ...failed, sceneIds: null }, { ...failed, recordingId: 'r1' }].map((over) => isUnsavedTake(itemOf(over)))).toEqual([true, false, false]);
+    // Spoken freely, for no scene.
+    expect(isUnsavedTake(itemOf({ stage: 'failed', canRetry: true, isTake: true }))).toBe(true);
   });
 });
 

@@ -1,0 +1,52 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import type { StoryboardScene } from '@/lib/storyboard-doc';
+import type { SceneVoiceRow } from '@/lib/voice-needs';
+import { DraftOverview } from './DraftOverview';
+import { RecordPage } from './RecordPage';
+import type { RecordingsState } from './use-recordings';
+import type { SceneDraftState } from './use-scene-draft';
+import type { StoryVoiceState } from './use-story-voice';
+import { useVoicePlayer } from './use-voice-player';
+
+export interface DraftPageProps {
+  storyboardId: string;
+  /** Those of the story; the new ones come after them. */
+  scenes: readonly StoryboardScene[];
+  voice: StoryVoiceState;
+  recordings: RecordingsState;
+  sceneDraft: SceneDraftState;
+  onClose: () => void;
+}
+
+const NO_ROWS: readonly SceneVoiceRow[] = [];
+
+/** In the place of the scene: new scenes made of the author's recordings, or the page to record. That page opens by itself while a recording waits to be used. */
+export function DraftPage({ storyboardId, scenes, voice, recordings, sceneDraft, onClose }: DraftPageProps) {
+  const player = useVoicePlayer(storyboardId);
+  const [isRecording, setIsRecording] = useState(() => recordings.take !== null || recordings.recorder.state.kind !== 'idle');
+  const { batch, endBatch } = recordings;
+  const isAsking = batch !== null && batch.recordingIds !== null;
+
+  // Which scenes they voice is not asked here: their words become new ones.
+  useEffect(() => {
+    if (isAsking) endBatch();
+  });
+
+  const openRecord = () => {
+    // Its button goes away, and a sound that is still loading would start while the microphone is on.
+    if (player.target !== null) player.stop(player.target);
+    setIsRecording(true);
+  };
+  return (
+    <div className="max-w-3xl">
+      {isRecording ? (
+        <RecordPage scenes={scenes} rows={NO_ROWS} recordings={recordings} sceneId={null} isFree onClose={() => setIsRecording(false)} />
+      ) : (
+        <DraftOverview scenes={scenes} voice={voice} recordings={recordings} sceneDraft={sceneDraft} player={player} onRecord={openRecord} onClose={onClose} />
+      )}
+      <audio ref={player.audio} hidden data-testid="voice-sound" />
+    </div>
+  );
+}

@@ -33,14 +33,14 @@ export interface StudioStepBodyProps extends Pick<StoryboardState, 'change' | 'f
 }
 
 /** The content of steps 1 to 3; their edits go into the local document. */
-export function StudioStepBody({ step, doc, editionId, change, flush, variants, place, versions, estimates, voice, recordings, onStep }: StudioStepBodyProps) {
+export function StudioStepBody({ step, doc, editionId, change, flush, variants, place, versions, estimates, voice, recordings, sceneDraft, onStep }: StudioStepBodyProps) {
   if (step === 1) {
     const update = (next: (settings: StoryboardSettings) => StoryboardSettings): void => change((edit) => ({ ...edit, settings: next(edit.settings) }));
     return <BriefStep settings={doc.settings} update={update} variants={hasSeveral(variants.editions) ? { ...variants, editionId } : null} />;
   }
   if (step === 2) {
     const update = (next: (scenes: StoryboardScene[]) => StoryboardScene[]): void => change((edit) => ({ ...edit, scenes: next(edit.scenes) }));
-    return <ScenesStep scenes={doc.scenes} update={update} format={doc.settings.format} name={doc.name} rename={(name) => change((edit) => ({ ...edit, name }))} place={place} storyboardId={doc.id} voice={voice} recordings={recordings} />;
+    return <ScenesStep scenes={doc.scenes} update={update} format={doc.settings.format} name={doc.name} rename={(name) => change((edit) => ({ ...edit, name }))} place={place} storyboardId={doc.id} voice={voice} recordings={recordings} sceneDraft={sceneDraft} />;
   }
   if (step !== 3) return null;
   return (

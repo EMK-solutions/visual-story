@@ -68,7 +68,7 @@ function spokenLine(text: string): string {
 // ---- Sentences and scenes ------------------------------------------------------
 
 /** Whether a recording with words is used: as the author ticked it, else when no scene has parts of it. */
-export function isUsed(draft: SceneDraft, recordingId: string, isInScript: boolean): boolean {
+export function isUsed(draft: Pick<SceneDraft, 'ticks'>, recordingId: string, isInScript: boolean): boolean {
   return givenIn(draft.ticks, recordingId) ?? !isInScript;
 }
 

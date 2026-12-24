@@ -3,14 +3,18 @@
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import type { StoryFormat } from '@/lib/story-format';
 import type { SceneVoiceRow } from '@/lib/voice-needs';
+import { DraftPage } from './DraftPage';
 import { ImportNotices } from './ImportNotices';
 import { OpenScene } from './OpenScene';
 import { SceneList } from './SceneList';
+import { ownRecordings } from './recording-words';
 import { ScriptPageLinks } from './ScriptPageLinks';
 import { ScriptTools } from './ScriptTools';
+import type { StartFromRecordingsProps } from './StartFromRecordings';
 import { openIndex, updateScene, type ScenesUpdate } from './scene-list';
 import { useSceneActions } from './use-scene-actions';
 import { useSceneVoiceRows } from './use-scene-voice-rows';
+import type { SceneDraftState } from './use-scene-draft';
 import type { ScriptPlace } from './use-script-place';
 import { useScriptTools } from './use-script-tools';
 import type { RecordingsState } from './use-recordings';
@@ -33,18 +37,38 @@ export interface ScenesStepProps {
   voice?: StoryVoiceState;
   /** Given together with `voice`. */
   recordings?: RecordingsState;
+  /** Scenes from recordings before they are in the script. Without it there is no way to them. */
+  sceneDraft?: SceneDraftState;
 }
 
 const NO_ROWS: readonly SceneVoiceRow[] = [];
 const PANEL = 'relative min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-7 pt-4 pb-7 review-wide:min-h-0 review-wide:overflow-y-auto';
 
-/** Step 2: the scenes in a list, one of them open beside it; in its place the voice of the story, or the page to import or copy the script. */
-export function ScenesStep({ scenes, update, format, name, rename, place, storyboardId, voice, recordings }: ScenesStepProps) {
+interface Sound {
+  storyboardId: string;
+  scenes: StoryboardScene[];
+  voice: StoryVoiceState;
+  recordings: RecordingsState;
+}
+
+/** *Start from recordings* on the page of an empty storyboard. */
+const startOf = ({ voice, recordings }: Sound, button: StartFromRecordingsProps['button'], onStart: () => void): StartFromRecordingsProps => ({
+  count: voice.view === null ? 0 : ownRecordings(voice.view.voice).length,
+  hasTake: recordings.take !== null,
+  button,
+  onStart,
+});
+
+/** Step 2: the scenes in a list, one of them open beside it; in its place the voice of the story, new scenes from recordings, or the page to import or copy the script. */
+export function ScenesStep({ scenes, update, format, name, rename, place, storyboardId, voice, recordings, sceneDraft }: ScenesStepProps) {
   const actions = useSceneActions(scenes, update, place, voice?.copyScene);
   const tools = useScriptTools(actions, place, scenes.length === 0);
   const index = openIndex(scenes, place.sceneId);
   const scene = tools.page === null ? scenes[index] : undefined;
   const voiceRows = useSceneVoiceRows(scenes, voice?.view ?? null);
+  const sound: Sound | null = voice === undefined || recordings === undefined || storyboardId === undefined ? null : { storyboardId, scenes, voice, recordings };
+  const toRecordings = sound === null || sceneDraft === undefined ? undefined : () => tools.toggle('recordings');
+  const start = sound === null || toRecordings === undefined ? undefined : startOf(sound, tools.linkOf('recordings'), toRecordings);
 
   return (
     <div ref={actions.root} className="relative flex flex-col gap-3.5 pb-1 min-[56.25rem]:flex-row review-wide:h-full review-wide:min-h-0">
@@ -60,16 +84,18 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
           onAdd={() => tools.toScene(actions.add)}
           voiceRows={voiceRows}
         >
-          <ScriptPageLinks tools={tools} voiceWords={voice === undefined || storyboardId === undefined ? null : voiceLinkWords(voiceRows ?? NO_ROWS, recordings !== undefined && recordings.take !== null)} />
+          <ScriptPageLinks tools={tools} voiceWords={sound === null ? null : voiceLinkWords(voiceRows ?? NO_ROWS, sound.recordings.take !== null)} />
         </SceneList>
       )}
       <div className={PANEL}>
         <div className="mx-auto flex max-w-[70rem] flex-col review-wide:h-full">
           <ImportNotices notices={scene === undefined ? [] : place.notices} onHide={tools.hideNotices} />
-          {tools.page === 'voice' && voice !== undefined && recordings !== undefined && storyboardId !== undefined && scenes.length > 0 ? (
-            <VoicePanel storyboardId={storyboardId} scenes={scenes} rows={voiceRows ?? NO_ROWS} voice={voice} recordings={recordings} onSpeech={(id, speech) => update((current) => updateScene(current, id, { speech }))} onClose={tools.close} />
+          {tools.page === 'recordings' && sound !== null && sceneDraft !== undefined ? (
+            <DraftPage {...sound} sceneDraft={sceneDraft} onClose={tools.close} />
+          ) : tools.page === 'voice' && sound !== null && scenes.length > 0 ? (
+            <VoicePanel {...sound} rows={voiceRows ?? NO_ROWS} onSpeech={(id, speech) => update((current) => updateScene(current, id, { speech }))} onMakeScenes={toRecordings} onClose={tools.close} />
           ) : scene === undefined ? (
-            <ScriptTools scenes={scenes} update={update} name={name} rename={rename} text={place.importText} onText={place.setImportText} onImported={tools.onImported} onFirstScene={actions.add} onClose={tools.close} />
+            <ScriptTools scenes={scenes} update={update} name={name} rename={rename} text={place.importText} onText={place.setImportText} onImported={tools.onImported} onFirstScene={actions.add} start={start} onClose={tools.close} />
           ) : (
             <OpenScene key={scene.id} scene={scene} position={index} scenes={scenes} format={format} update={update} actions={actions} voiceSeconds={voiceRows && fittingSeconds(voiceRows[index])} />
           )}

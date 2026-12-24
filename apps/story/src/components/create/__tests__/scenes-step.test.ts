@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { EMPTY_DRAFT } from '@/lib/scene-draft';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { DEFAULT_STORY_FORMAT, type StoryFormat } from '@/lib/story-format';
 import { sceneStats } from '@/lib/storyboard-scenes';
@@ -11,7 +12,7 @@ import { ScenesStep } from '../ScenesStep';
 import { useScriptPlace } from '../use-script-place';
 import type { StoryVoiceState } from '../use-story-voice';
 import { fakeApi, jsonResponse } from './fake-api';
-import { recordingsStateOf } from './recordings-state';
+import { ownViewOf, recordingOf, recordingsStateOf } from './recordings-state';
 import { voiceStateOf, voiceViewOf } from './voice-state';
 
 const scene = (id: string, title: string, speech = ''): StoryboardScene => ({ id, title, shows: '', speech });
@@ -32,6 +33,7 @@ function Harness({ initial, format, voice }: { initial: StoryboardScene[]; forma
     storyboardId: 'q3',
     voice,
     recordings: voice && recordingsStateOf(),
+    sceneDraft: voice && { draft: EMPTY_DRAFT, change: () => undefined, isMaking: false, message: null, make: async () => null },
   });
   return createElement('div', null, createElement('button', { type: 'button', onClick: () => setHere(!isHere) }, 'Other step'), isHere ? step : null);
 }
@@ -617,6 +619,45 @@ describe('step 2, the voice', () => {
     show([], undefined, voiceStateOf(voiceViewOf({})));
     expect(screen.queryByRole('button', { name: /^Voice/ })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Start the script' })).toBeTruthy();
+  });
+});
+
+describe('step 2, scenes from recordings', () => {
+  const button = (name: string) => screen.queryByRole('button', { name });
+  const heading = () => screen.queryByRole('heading', { name: 'Scenes from recordings' });
+
+  it('start an empty storyboard, and Back leads to their button', async () => {
+    const user = userEvent.setup();
+    show([], undefined, voiceStateOf(ownViewOf([recordingOf('r1'), recordingOf('r2')])));
+    expect(screen.getByText('Speak first, write later. The words of your recordings become the script. 2 recordings are here.')).toBeTruthy();
+    await user.click(button('Start from recordings')!);
+    expect(document.activeElement).toBe(heading());
+    expect(button('Write the first scene')).toBeNull();
+    await user.click(button('Back')!);
+    expect(heading()).toBeNull();
+    expect(document.activeElement).toBe(button('Start from recordings'));
+  });
+
+  it('open from the Voice panel when there is an own recording, and Back leads there', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One', 'Some words.')], undefined, voiceStateOf(ownViewOf([recordingOf('r1')])));
+    expect(button('Start from recordings')).toBeNull();
+    await user.click(button('Voice')!);
+    await user.click(button('Make scenes from recordings')!);
+    expect(document.activeElement).toBe(heading());
+    expect(button('Voice')?.getAttribute('aria-expanded')).toBe('false');
+    await user.click(button('Back')!);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Voice' }));
+  });
+
+  it('have no button without a voice, and none in the panel without an own recording', async () => {
+    const user = userEvent.setup();
+    show();
+    expect(button('Start from recordings')).toBeNull();
+    cleanup();
+    show([scene('scene-a', 'One', 'Some words.')], undefined, voiceStateOf(voiceViewOf({ 'scene-a': { text: 'Some words.' } })));
+    await user.click(button('Voice · 1 of 1 scene')!);
+    expect(button('Make scenes from recordings')).toBeNull();
   });
 });
 

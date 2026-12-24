@@ -10,8 +10,8 @@ import type { RecordingsState } from './use-recordings';
 
 export interface RecordControlsProps {
   recordings: RecordingsState;
-  /** What *Record* reads. */
-  sceneIds: readonly string[];
+  /** What *Record* reads; null: nothing, the author speaks freely. */
+  sceneIds: readonly string[] | null;
   onUse: () => void;
 }
 
@@ -21,12 +21,12 @@ export function RecordControls({ recordings, sceneIds, onUse }: RecordControlsPr
   const { state, problem } = recorder;
   const box = useRef<HTMLDivElement>(null);
   const onFocus = useLostFocus(box);
-  const start = (ids: readonly string[]) => {
+  const start = (ids: readonly string[] | null) => {
     // The microphone would hear them.
     pauseOtherSounds(document, null);
     record(ids);
   };
-  const recordAgain = (ids: readonly string[]) => {
+  const recordAgain = (ids: readonly string[] | null) => {
     dropTake();
     start(ids);
   };

@@ -38,7 +38,7 @@ export function itemWords({ stage, progress, message }: AddItem): string {
 }
 
 /** The sound of the microphone is only in the page: hiding its line throws it away. */
-export const isUnsavedTake = ({ sceneIds, recordingId, canRetry }: AddItem): boolean => sceneIds !== null && recordingId === null && canRetry;
+export const isUnsavedTake = ({ isTake, recordingId, canRetry }: AddItem): boolean => isTake && recordingId === null && canRetry;
 
 /** The author's own recordings, in the order of the document. A generated one belongs to its scene. */
 export const ownRecordings = ({ recordings }: StoryVoice): Recording[] => recordings.filter(({ source }) => source !== 'generated');

@@ -18,7 +18,8 @@ export interface Adding {
   /** A sound of the batch is saved, and its original file is only in the page until `onSaved`. */
   hasWaitingOriginals: boolean;
   addFiles(files: readonly File[]): void;
-  addSound(sound: SavableSound, sceneIds: readonly string[]): void;
+  /** A sound from the microphone; `sceneIds`: what was to be read, null: any scene. */
+  addSound(sound: SavableSound, sceneIds: readonly string[] | null): void;
   /** Looks for the words of a recording that has none. */
   findWords(recording: Pick<Recording, 'id' | 'name'>): void;
   /** Asks again which scenes a recording with words voices. */
@@ -200,21 +201,21 @@ export function useAdding(options: AddingOptions): Adding {
     void start(jobs, null);
   };
 
-  const addSound = (sound: SavableSound, sceneIds: readonly string[]): void => {
+  const addSound = (sound: SavableSound, sceneIds: readonly string[] | null): void => {
     if (current.current !== null) return;
     const key = newKey();
-    show([...now.current, waitingItem({ key, name: sound.recording.name, sceneIds })]);
+    show([...now.current, waitingItem({ key, name: sound.recording.name, sceneIds, isTake: true })]);
     void start([{ key, from: { sound } }], sceneIds);
   };
 
   const retry = (key: number): void => {
     const item = now.current.find((one) => one.key === key);
     if (current.current !== null || item === undefined || !item.canRetry) return;
-    const { name, recordingId, sceneIds } = item;
+    const { name, recordingId, sceneIds, isTake } = item;
     const sound = sounds.current.get(key);
     const from = recordingId !== null ? { recordingId } : sound === undefined ? null : { sound };
     if (from === null) return;
-    show(withItem(now.current, key, waitingItem({ key, name, recordingId, sceneIds })));
+    show(withItem(now.current, key, waitingItem({ key, name, recordingId, sceneIds, isTake })));
     void start([{ key, from }], sceneIds);
   };
 

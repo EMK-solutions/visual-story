@@ -14,8 +14,10 @@ export interface AddItem {
   message: string | null;
   /** Set once it is saved. */
   recordingId: string | null;
-  /** The scenes the author chose to record; null for files: any scene. */
+  /** The scenes the author chose to record; null: any scene, as for files. */
   sceneIds: readonly string[] | null;
+  /** From the microphone: until it is saved, its sound is only in the page. */
+  isTake: boolean;
   /** 'failed', and *Try again* goes on where it stopped: the sound is in the page or saved. */
   canRetry: boolean;
 }
@@ -34,9 +36,9 @@ export const WORDS_AT_ONCE = 3;
 const TOO_MANY_NAME = 'Files';
 const TOO_MANY = `Add at most ${FILES_AT_ONCE} files at a time.`;
 
-type NewItem = Pick<AddItem, 'key' | 'name'> & Partial<Pick<AddItem, 'recordingId' | 'sceneIds'>>;
+type NewItem = Pick<AddItem, 'key' | 'name'> & Partial<Pick<AddItem, 'recordingId' | 'sceneIds' | 'isTake'>>;
 
-export const waitingItem = ({ key, name, recordingId = null, sceneIds = null }: NewItem): AddItem => ({
+export const waitingItem = ({ key, name, recordingId = null, sceneIds = null, isTake = false }: NewItem): AddItem => ({
   key,
   name,
   stage: 'waiting',
@@ -44,6 +46,7 @@ export const waitingItem = ({ key, name, recordingId = null, sceneIds = null }: 
   message: null,
   recordingId,
   sceneIds,
+  isTake,
   canRetry: false,
 });
 
