@@ -3,7 +3,8 @@ import { anthropicChat, listAnthropicModels } from './anthropic';
 import type { UsageMeter } from '../usage/usage-meter';
 import { CATALOG, defaultChoice, defaultModel, isConfigured } from './catalog';
 import { googleChat, listGoogleModels } from './google';
-import { costMicrosOf, exactMicrosOf, mostMicrosOf } from './model-cost';
+import { meteredCall } from './metered-call';
+import { exactMicrosOf, mostMicrosOf } from './model-cost';
 import { listOllamaModels, ollamaChat } from './ollama';
 import { listOpenAiModels, openAiChat } from './openai';
 import { emptyUsage, PROVIDERS, type ChatFactory, type ModelChoice, type ModelUsage, type ProviderId } from './types';
@@ -18,13 +19,6 @@ const FACTORIES: Record<ProviderId, ChatFactory> = {
   ollama: ollamaChat,
 };
 
-const usageSince = (before: ModelUsage, now: ModelUsage): ModelUsage => ({
-  calls: now.calls - before.calls,
-  inputTokens: now.inputTokens - before.inputTokens,
-  outputTokens: now.outputTokens - before.outputTokens,
-  cachedInputTokens: now.cachedInputTokens - before.cachedInputTokens,
-});
-
 /**
  * A chat for one agent request, and the token counts its calls add to. `meter` counts each answer by itself, also one
  * that cannot be used (ADR-021). Ask one question at a time.
@@ -32,16 +26,7 @@ const usageSince = (before: ModelUsage, now: ModelUsage): ModelUsage => ({
 export function createChat(choice: ModelChoice, schema: Record<string, unknown>, meter: UsageMeter): { chat: ChatFn; usage: ModelUsage } {
   const usage = emptyUsage();
   const ask = FACTORIES[choice.provider]({ model: choice.model, schema, usage });
-  const { provider, model } = choice;
-  const chat: ChatFn = (messages) =>
-    meter.run({ feature: 'model', mostMicros: mostMicrosOf(choice, messages, schema), details: { provider, model } }, async (paid) => {
-      const before = { ...usage };
-      try {
-        return await ask(messages);
-      } finally {
-        paid(costMicrosOf(choice, usageSince(before, usage)) ?? 0);
-      }
-    });
+  const chat: ChatFn = (messages) => meteredCall(meter, choice, usage, mostMicrosOf(choice, messages, schema), () => ask(messages));
   return { chat, usage };
 }
 

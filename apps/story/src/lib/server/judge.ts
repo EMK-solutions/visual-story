@@ -5,7 +5,10 @@ import { judgeAnswerSchema, MAX_ISSUES, type JudgeAnswer } from '@/lib/judge-typ
 import type { JudgeStill } from '@/lib/judge-stills';
 import { anthropicError } from './models/anthropic';
 import { openAiError } from './models/openai';
+import { meteredCall } from './models/metered-call';
+import { mostVisionMicrosOf } from './models/model-cost';
 import { addUsage, ModelError, type ModelChoice, type ModelUsage } from './models/types';
+import type { UsageMeter } from './usage/usage-meter';
 
 const MAX_TOKENS = 8_000;
 const PNG = 'image/png';
@@ -121,9 +124,17 @@ function anthropicVision(model: string, usage: ModelUsage): VisionFn {
   };
 }
 
-/** The vision call of a provider that can see; its calls add their tokens to `usage`. */
-export function visionFor(choice: ModelChoice, usage: ModelUsage): VisionFn {
+function providerVision(choice: ModelChoice, usage: ModelUsage): VisionFn {
   if (choice.provider === 'openai') return openAiVision(choice.model, usage);
   if (choice.provider === 'anthropic') return anthropicVision(choice.model, usage);
   throw new ModelError('failed', `${choice.provider} cannot judge pictures.`);
+}
+
+/** The vision call of a provider that can see. Its calls add their tokens to `usage`, and `meter` counts each answer by itself. */
+export function visionFor(choice: ModelChoice, usage: ModelUsage, meter: UsageMeter): VisionFn {
+  const ask = providerVision(choice, usage);
+  return (prompt, images) => {
+    const text = `${prompt}${images.map(({ label }) => label).join()}`;
+    return meteredCall(meter, choice, usage, mostVisionMicrosOf(choice, text, images.length, MAX_TOKENS), () => ask(prompt, images));
+  };
 }

@@ -10,6 +10,7 @@ import { compileVersion, findVersion } from '@/lib/server/gallery';
 import { askJudge, judgePrompt, visionFor } from '@/lib/server/judge';
 import { readVersion } from '@/lib/server/storyboards';
 import { emptyUsage } from '@/lib/server/models/types';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 
 const RUBRIC_PATH = path.resolve(process.cwd(), 'gallery/judge-rubric.md');
 
@@ -67,13 +68,15 @@ export async function POST(request: NextRequest) {
   const known = new Set(stills.map((still) => still.label));
   const unknown = images.find((image) => !known.has(image.label));
   if (unknown) return NextResponse.json({ error: `The story has no still "${unknown.label}"` }, { status: 400 });
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   const started = Date.now();
   try {
     const rubric = await readFile(RUBRIC_PATH, 'utf8');
     const sent = new Set(images.map((image) => image.label));
     const prompt = judgePrompt(rubric, judged.project, stills.filter((still) => sent.has(still.label)), judged.style);
     const usage = emptyUsage();
-    const answer = await askJudge(visionFor(choice, usage), prompt, images);
+    const answer = await askJudge(visionFor(choice, usage, meter), prompt, images);
     const report = modelReport(choice, usage, started);
     const body: JudgeResponse = { answer, provider: report.provider, model: report.model, costUsd: report.costUsd, seconds: report.seconds, calls: usage.calls };
     return NextResponse.json(body);

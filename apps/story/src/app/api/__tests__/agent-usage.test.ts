@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { inventedProject } from '@/lib/__tests__/invented-project';
 import { EMPTY_GOAL } from '@/lib/guide-presets';
 import { POST as freeAgent } from '../free-agent/route';
+import { POST as judge } from '../judge/route';
 import { POST as mixedAgent } from '../mixed-agent/route';
 import { POST as outlineAgent } from '../outline-agent/route';
 import { POST as reviseAgent } from '../revise-agent/route';
@@ -23,9 +25,15 @@ vi.mock('openai', async (importOriginal) => {
   const actual = await importOriginal<typeof import('openai')>();
   class FakeOpenAI {
     chat = { completions: { create: mocks.askProvider } };
+    responses = { create: mocks.askProvider };
   }
   return { default: Object.assign(FakeOpenAI, actual.default) };
 });
+
+vi.mock('@/lib/server/storyboards', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/server/storyboards')>()),
+  readVersion: async () => ({ version: {}, answer: null, project: inventedProject(), prompt: null }),
+}));
 
 const SEGMENTS = ['The lantern hangs outside.', 'It shines at night.'];
 const SPEC = `# Lantern
@@ -39,8 +47,13 @@ const SPEC = `# Lantern
   + ${SEGMENTS[1]}
 `;
 const sentences = SEGMENTS.map((text) => ({ text, pauseSeconds: 0, startsRecording: false }));
-const ROUTES: [string, (request: NextRequest) => Promise<Response>, Record<string, unknown>][] = [
+type Route = (request: NextRequest) => Promise<Response>;
+type Body = Record<string, unknown>;
+/** The judge takes the names of the provider and the model by themselves. */
+const JUDGE_BODY = { storyboardId: 'parcel-1a2b3c', versionId: 'v1', images: [{ label: 'key 1', pngBase64: 'AAAA' }] };
+const ROUTES: [string, Route, Body][] = [
   ['free-agent', freeAgent, { words: SEGMENTS.join('\n') }],
+  ['judge', judge, JUDGE_BODY],
   ['mixed-agent', mixedAgent, { segments: SEGMENTS }],
   ['mixed-agent (question)', mixedAgent, { segments: SEGMENTS, ask: { question: 'Why?', previous: '{"scenes":[]}' } }],
   ['outline-agent', outlineAgent, { brief: 'How a lantern works.' }],
@@ -53,8 +66,10 @@ const ROUTES: [string, (request: NextRequest) => Promise<Response>, Record<strin
 ];
 
 const PLACE = { workspace_id: '3f0c2f0e-7a3b-4c57-9d0e-0a4b7a1c5d11', tenant_id: '8b1f6f52-2c4d-4e0a-8a51-6d9c1f3e7b22' };
-const askRoute = (route: (request: NextRequest) => Promise<Response>, body: Record<string, unknown>, model = 'gpt-6-luna') =>
-  route(new NextRequest('http://localhost/api/agent', { method: 'POST', body: JSON.stringify({ ...body, model: { provider: 'openai', model } }) }));
+const askRoute = (route: Route, body: Body, model = 'gpt-6-luna') => {
+  const chosen = body === JUDGE_BODY ? { provider: 'openai', model } : { model: { provider: 'openai', model } };
+  return route(new NextRequest('http://localhost/api/agent', { method: 'POST', body: JSON.stringify({ ...body, ...chosen }) }));
+};
 const opensWorkspaceAs = (role: string) =>
   mocks.access.mockResolvedValue({ data: [{ ...PLACE, workspace_role: role, organization_role: null }], error: null, status: 200 });
 const countedCalls = () => mocks.count.mock.calls.map(([name]) => name);
@@ -109,7 +124,7 @@ describe.each(ROUTES)('POST /api/%s', (_name, route, body) => {
 
   it('counts nothing on a dev server without the log-in, and makes no client', async () => {
     vi.stubEnv('STORY_REQUIRE_LOGIN', '');
-    mocks.askProvider.mockResolvedValue({ choices: [{ message: { content: '{}', refusal: null } }], usage: { prompt_tokens: 10, completion_tokens: 10 } });
+    mocks.askProvider.mockResolvedValue({ output_text: '{}', choices: [{ message: { content: '{}', refusal: null } }], usage: { prompt_tokens: 10, completion_tokens: 10 } });
     await askRoute(route, body);
     expect(mocks.askProvider).toHaveBeenCalled();
     expect(mocks.createBillingClient).not.toHaveBeenCalled();

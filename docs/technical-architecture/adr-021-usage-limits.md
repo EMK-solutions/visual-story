@@ -34,5 +34,5 @@ Anybody can create an account, and a story costs real money: about 0.73 US dolla
 - A process that dies loses at most one operation for each request that was running. Its reservation holds no credits after 30 minutes.
 - The cost is an estimate from list prices. A request that ends without an answer can have cost money, and is not counted.
 - The story app needs the secret key of the Supabase project, on the server only. One file reads it: `apps/story/src/lib/server/usage/request-meter.ts`.
-- Not every paid request goes through the meter yet: the voice, the transcription and the picture judge (`/api/judge`, a test tool) call their services directly. They must be counted before they are opened on a hosted site.
+- Not every paid request goes through the meter yet: the voice and the transcription call their service directly. They must be counted before they are opened on a hosted site.
 - The limit is per organization, and every new account has one. It does not replace bot protection at the sign-up or a spending limit at the services.
