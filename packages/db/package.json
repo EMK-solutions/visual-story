@@ -11,12 +11,15 @@
   },
   "scripts": {
     "lint": "echo 'no lint configured yet'",
-    "test": "echo 'no tests yet'"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.95.3"
+    "test": "echo 'no tests yet'",
+    "test:db": "node test-database/run.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "typescript": "^5"
+    "@types/node": "^20",
+    "@types/pg": "^8",
+    "pg": "^8.23.1",
+    "typescript": "^5",
+    "vitest": "^4.0.18"
   }
 }

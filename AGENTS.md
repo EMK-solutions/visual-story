@@ -47,7 +47,7 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | `@visual-flow/story-core` | `packages/story-core` | — | Story engine: model, layout, timeline, camera, strokes, sequence recipe |
 | `@visual-flow/story-maps` | `packages/story-maps` | — | Map outlines for the story player, loaded on demand, and the script that builds maps from Natural Earth data (`build:maps`, by hand, never in CI) |
 | `@visual-flow/shared` | `packages/shared` | — | Empty scaffold |
-| `@visual-flow/db` | `packages/db` | — | Empty scaffold |
+| `@visual-flow/db` | `packages/db` | — | Database tests in `test-database/`. No shared database code yet |
 
 `apps/web/src`: `app/` routes (`[locale]/(app)`, `(marketing)`, `auth/`, `play/`, `embed/`, `api/`) · `components/` by feature · `stores/` Zustand · `types/` deck data model · `lib/` integrations (supabase, db, auth, ai, tts, stripe, storage, sharing, usage) · `services/` business logic · `remotion/` video compositions · `config/` demo data and widget schemas · `i18n/` messages.
 
@@ -59,6 +59,7 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | `pnpm check` | Lint + typecheck + test across the workspace — run before finishing |
 | `pnpm typecheck` | `tsc --noEmit` in every package |
 | `pnpm test` / `pnpm lint` / `pnpm build` | Workspace-wide via Turborepo |
+| `pnpm test:db` | Database tests: migrations and access rules. Needs Docker. Uses a container of its own, never your local Supabase. A file name after it runs one test file |
 | `pnpm --filter @visual-flow/<pkg> test` | One package (e.g. `story-core`) |
 | `pnpm --filter @visual-flow/web add <pkg>` | Add a dependency |
 
@@ -152,6 +153,7 @@ Deck-only: **SlideItem** = `LayoutItem | CardItem | AtomItem` tree in `Slide.ite
 - Vitest + Testing Library (`user-event` over `fireEvent`); Arrange-Act-Assert; mock external services, never call real APIs.
 - Co-locate tests in `__tests__/` next to the code. Test business logic, behaviour, validation, type guards — not styling or library internals.
 - Targets: 80%+ business logic (stores, lib, services, story-core), 60%+ components.
+- Database tests are in `packages/db/test-database/` and run with `pnpm test:db`, not with `pnpm check`. Run them after a change in `supabase/migrations/`.
 - Pattern references: `apps/web/src/stores/__tests__/undo-redo.test.ts`, `apps/web/src/components/animation/__tests__/ItemRenderer.test.tsx`, `packages/story-core/src/__tests__/timeline.test.ts`.
 
 ## Git
