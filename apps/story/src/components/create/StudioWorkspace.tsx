@@ -7,6 +7,7 @@ import { EditionMenu } from './EditionMenu';
 import { hasSeveral } from './edition-words';
 import { ReviewStep } from './ReviewStep';
 import type { ReviewScript } from './review-scenes';
+import { openIndex } from './scene-list';
 import { withTicks } from './scene-ticks';
 import { SeveralVariants } from './ScopeMark';
 import { StudioHead } from './StudioHead';
@@ -14,13 +15,16 @@ import { StudioStepBody } from './StudioStepBody';
 import { StudioStepPage } from './StudioStepPage';
 import type { StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
-import type { EditionsOptions } from './use-editions';
 import { useEstimates } from './use-estimates';
-import { useScriptPlace } from './use-script-place';
+import { useReviewPlaces, type ReviewPlaces } from './use-review-places';
+import { useScriptPlace, type ScriptPlace } from './use-script-place';
 import { useStudioVersions, type StudioVersions } from './use-studio-versions';
 import { useUpdateTabs } from './use-update-tabs';
 import { useWorkspaceEditions } from './use-workspace-editions';
 import { reviewActions } from './workspace-actions';
+
+/** Opens a variant; `step`: where, else at the step of now; `sceneId`: the scene the author is at. */
+export type OpenEdition = (editionId: string, step: StudioStep | undefined, sceneId: string | null) => void;
 
 export interface StudioWorkspaceProps {
   doc: StoryboardDoc;
@@ -29,12 +33,34 @@ export interface StudioWorkspaceProps {
   state: StoryboardState;
   step: StudioStep;
   onStep: (step: StudioStep) => void;
-  onEdition: EditionsOptions['onOpen'];
+  /** The scene to begin with: the one the author was at in another variant. */
+  startSceneId: string | null;
+  onEdition: OpenEdition;
   onClose: () => void;
 }
 
+/** What a change of step does to the scene the author is at: Script leaves the one that is open there, and Review is asked to show it. */
+function useSceneKept(scenes: StoryboardDoc['scenes'], { sceneId, select }: ScriptPlace, places: ReviewPlaces) {
+  const now = useRef({ scenes, sceneId });
+  now.current = { scenes, sceneId };
+  /** The scene the author is at while a step is shown. Without a choice the first one is open in Script. */
+  const activeIn = useCallback((step: StudioStep): string | null => {
+    const { scenes: all, sceneId: last } = now.current;
+    return step === 2 ? (all[openIndex(all, last)]?.id ?? null) : last;
+  }, []);
+  const onLeave = useCallback(
+    (from: StudioStep, to: StudioStep) => {
+      const active = activeIn(from);
+      if (from === 2) select(active);
+      if (to === 4 && from !== 4) places.ask(active);
+    },
+    [select, places, activeIn],
+  );
+  return { activeIn, onLeave };
+}
+
 /** The ways between the steps. Review without a version leads to Create. */
-function useStepWays(step: StudioStep, hasNoVersions: boolean, onStep: (step: StudioStep) => void) {
+function useStepWays(step: StudioStep, hasNoVersions: boolean, onStep: (step: StudioStep) => void, onLeave: (from: StudioStep, to: StudioStep) => void) {
   /** How often Create was entered; its estimates refresh on it. */
   const [entries, setEntries] = useState(0);
   const [takesFocus, setTakesFocus] = useState(false);
@@ -42,11 +68,12 @@ function useStepWays(step: StudioStep, hasNoVersions: boolean, onStep: (step: St
   stepRef.current = step;
   const go = useCallback(
     (next: StudioStep) => {
+      onLeave(stepRef.current, next);
       if (next === 3 && stepRef.current !== 3) setEntries((count) => count + 1);
       setTakesFocus(false);
       onStep(next);
     },
-    [onStep],
+    [onStep, onLeave],
   );
   useEffect(() => {
     if (step === 4 && hasNoVersions) go(3);
@@ -66,7 +93,7 @@ function useStepWays(step: StudioStep, hasNoVersions: boolean, onStep: (step: St
 }
 
 /** The ways of Review into Create, with exactly the named scenes ticked, and into Script. None starts a run. */
-function useReviewScript({ scenes, format }: ScriptNow, { base, setTickChoice }: StudioVersions, lead: (step: StudioStep) => void, openScene: (sceneId: string) => void): ReviewScript {
+function useReviewScript({ scenes, format }: ScriptNow, { base, setTickChoice }: StudioVersions, lead: (step: StudioStep) => void, openScene: ScriptPlace['select']): ReviewScript {
   const baseId = base?.id ?? null;
   return useMemo(
     () => ({
@@ -80,17 +107,20 @@ function useReviewScript({ scenes, format }: ScriptNow, { base, setTickChoice }:
         openScene(sceneId);
         lead(2);
       },
+      onShow: openScene,
     }),
     [scenes, format, baseId, lead, setTickChoice, openScene],
   );
 }
 
 /** A loaded variant of a storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes and the open scene live here, so they survive step changes. */
-export function StudioWorkspace({ doc, editionId, isSwitched, state, step, onStep, onEdition, onClose }: StudioWorkspaceProps) {
+export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, state, step, onStep, onEdition, onClose }: StudioWorkspaceProps) {
   const { save, change, retry, flush } = state;
   const updateTabs = useUpdateTabs();
-  const place = useScriptPlace();
-  const { entries, takesFocus, go, lead, leaveCreate } = useStepWays(step, doc.versions.length === 0, onStep);
+  const place = useScriptPlace(startSceneId);
+  const places = useReviewPlaces(startSceneId);
+  const { activeIn, onLeave } = useSceneKept(doc.scenes, place, places);
+  const { entries, takesFocus, go, lead, leaveCreate } = useStepWays(step, doc.versions.length === 0, onStep, onLeave);
   const versions = useStudioVersions({
     doc,
     editionId,
@@ -99,10 +129,12 @@ export function StudioWorkspace({ doc, editionId, isSwitched, state, step, onSte
     onMade: (version) => {
       if (version?.mode === 'update') updateTabs.open(version.id);
       leaveCreate();
+      // A new version opens at what is new in it.
+      places.ask(null);
     },
   });
   const { shownVersionId, run, newLook } = versions;
-  const variants = useWorkspaceEditions(doc, editionId, state, step, versions, onEdition);
+  const variants = useWorkspaceEditions(doc, editionId, state, step, versions, (id, to) => onEdition(id, to, activeIn(step)));
   const estimates = useEstimates(doc.id, editionId, flush, run.kept + entries);
   const script = useReviewScript({ scenes: doc.scenes, format: doc.settings.format }, versions, lead, place.select);
 
@@ -125,12 +157,13 @@ export function StudioWorkspace({ doc, editionId, isSwitched, state, step, onSte
             actions={reviewActions(doc, change, run, versions.restore)}
             updateTabs={updateTabs}
             script={script}
+            places={places}
             look={{ settings: doc.settings, newLook }}
             head={head}
           />
         ) : (
           <StudioStepPage step={step} head={head} onStep={go} takesFocus={takesFocus}>
-            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} place={place} versions={versions} estimates={estimates} onStep={goTo} />}
+            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} onStep={goTo} />}
           </StudioStepPage>
         )}
       </main>

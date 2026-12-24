@@ -31,9 +31,23 @@ async function save(scenes: StoryboardScene[], editionId = 'e1'): Promise<void> 
 const counts = async () => (await editionStates(id))?.map(({ id: edition, outdated }) => [edition, outdated]);
 
 describe('editionStates', () => {
+  it('says which key frames do not have the look of now: all that share it, and no variant with its own', async () => {
+    const looks = async () => (await editionStates(id))?.map(({ isLookNew }) => isLookNew);
+    await store.createEdition(id, { name: 'Same', from: 'e1', shape: '16:9', start: 'copy', look: 'shared' });
+    await store.createEdition(id, { name: 'Own', from: 'e1', shape: '16:9', start: 'copy', look: 'own' });
+    await store.createEdition(id, { name: 'Tall', from: 'e1', shape: '9:16', start: 'empty', look: 'shared' });
+    const before = await looks();
+    expect(before?.[3]).toBeNull();
+    const doc = await store.readStoryboard(id, { editionId: 'e1' });
+    if (doc === null) throw new Error('no storyboard');
+    const { name, settings, scenes, notes, approvals } = doc;
+    await store.updateStoryboard(id, { name, settings: { ...settings, style: { presetId: 'editorial' } }, scenes, notes, approvals }, new Date(), 'e1');
+    expect(await looks()).toEqual([true, true, before?.[2], null]);
+  });
+
   it('counts the scenes that a change of the script made old, in every variant with key frames', async () => {
-    await store.createEdition(id, { name: 'Bold', from: 'e1', shape: '16:9', start: 'copy' });
-    await store.createEdition(id, { name: 'Tall', from: 'e1', shape: '9:16', start: 'empty' });
+    await store.createEdition(id, { name: 'Bold', from: 'e1', shape: '16:9', start: 'copy', look: 'shared' });
+    await store.createEdition(id, { name: 'Tall', from: 'e1', shape: '9:16', start: 'empty', look: 'shared' });
     expect(await counts()).toEqual([['e1', 0], ['e2', 0], ['e3', null]]);
     const [first, ...rest] = PARCEL_SCENES;
     if (first === undefined) throw new Error('a scene');
@@ -44,7 +58,7 @@ describe('editionStates', () => {
   });
 
   it('still counts the others when the files of one cannot be read', async () => {
-    await store.createEdition(id, { name: 'Bold', from: 'e1', shape: '16:9', start: 'copy' });
+    await store.createEdition(id, { name: 'Bold', from: 'e1', shape: '16:9', start: 'copy', look: 'shared' });
     writeFileSync(path.join(root, 'storyboards', id, 'v2.project.json'), 'broken');
     expect(await counts()).toEqual([['e1', 0], ['e2', null]]);
   });

@@ -1,18 +1,20 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import type { StoryboardSettings } from '@/lib/storyboard-doc';
 import { dropQuestion, isDefaultLook } from './brief-look';
 import { TEXT_BUTTON } from './option-card';
-import { ScopeMark, useSeveralVariants } from './ScopeMark';
+import { useSeveralVariants } from './ScopeMark';
 
 export interface LookHeadingProps {
   settings: StoryboardSettings;
+  /** Which variants it counts for; null for a story with one. */
+  share: ReactNode;
   onReset: () => void;
 }
 
 /** The heading *Look*: whether it is the default look, and the way back to it. */
-export function LookHeading({ settings, onReset }: LookHeadingProps) {
+export function LookHeading({ settings, share, onReset }: LookHeadingProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const hasSeveral = useSeveralVariants();
   const isDefault = isDefaultLook(settings);
@@ -29,12 +31,12 @@ export function LookHeading({ settings, onReset }: LookHeadingProps) {
         Look
       </h2>
       <span className="text-sm text-slate-600">{isDefault ? 'Your default look' : hasSeveral ? 'Changed' : 'Changed for this storyboard'}</span>
-      <ScopeMark of="this" />
       {isDefault ? null : (
         <button type="button" onClick={reset} className={TEXT_BUTTON}>
           Back to default
         </button>
       )}
+      {share}
     </div>
   );
 }

@@ -36,7 +36,7 @@ const add = async (version: NewVersion, editionId?: string) => {
   return result.value;
 };
 const variant = async (over: Partial<Parameters<Store['createEdition']>[1]> = {}) => {
-  const view = await store.createEdition(id, { name: 'Vertical', from: 'e1', shape: '9:16', start: 'empty', ...over }, NOW);
+  const view = await store.createEdition(id, { name: 'Vertical', from: 'e1', shape: '9:16', start: 'empty', look: 'shared', ...over }, NOW);
   if (view === null) throw new Error('no storyboard');
   return view;
 };
@@ -60,7 +60,7 @@ describe('a file from before variants', () => {
     await store.updateStoryboard(id, { ...edited(doc), name: 'Second' }, NOW);
     await store.updateStoryboard(id, { ...edited(doc), name: 'Third' }, NOW);
     expect(JSON.parse(readFileSync(file('storyboard.schema1.json'), 'utf8'))).toEqual(doc);
-    expect(JSON.parse(readFileSync(file('storyboard.json'), 'utf8'))).toMatchObject({ schema: 2, name: 'Third' });
+    expect(JSON.parse(readFileSync(file('storyboard.json'), 'utf8'))).toMatchObject({ schema: 3, name: 'Third' });
   });
 });
 
@@ -119,7 +119,7 @@ describe('createEdition', () => {
   });
 
   it('gives null for no storyboard', async () => {
-    expect(await store.createEdition('nobody-123abc', { name: 'X', from: 'e1', shape: '16:9', start: 'empty' })).toBeNull();
+    expect(await store.createEdition('nobody-123abc', { name: 'X', from: 'e1', shape: '16:9', start: 'empty', look: 'shared' })).toBeNull();
     expect(await store.changeEdition('../x', 'e1', { name: 'X' })).toBeNull();
   });
 });
@@ -170,6 +170,62 @@ describe('with several variants', () => {
     const restored = await store.restoreVersion(id, 'v1', NOW);
     expect(restored).toMatchObject({ kind: 'ok', value: { currentVersionId: 'v1' } });
     expect((await docOf('e2')).currentVersionId).toBe('v3');
+  });
+});
+
+describe('the look of variants', () => {
+  const restyle = async (editionId: string, themeId: 'ocean' | 'model', hasOwnLook?: boolean) => {
+    const doc = await docOf(editionId);
+    await store.updateStoryboard(id, { ...edited(doc), settings: { ...doc.settings, themeId }, ...(hasOwnLook === undefined ? {} : { hasOwnLook }) }, NOW, editionId);
+  };
+  const themes = async (...ids: string[]) => Promise.all(ids.map(async (editionId) => (await docOf(editionId)).settings.themeId));
+
+  it('changes in all that share it, and never in one with its own', async () => {
+    await variant();
+    await variant({ name: 'Bold', shape: '16:9', look: 'own' });
+    const [own] = await themes('e3');
+    await restyle('e2', 'ocean');
+    expect(await themes('e1', 'e2', 'e3')).toEqual(['ocean', 'ocean', own]);
+    await restyle('e3', 'model');
+    expect(await themes('e1', 'e2', 'e3')).toEqual(['ocean', 'ocean', 'model']);
+  });
+
+  it('is not undone by a save the page made before *Use the shared look*, nor written over by one', async () => {
+    await variant({ look: 'own' });
+    await restyle('e2', 'ocean', true);
+    const [shared] = await themes('e1');
+    await store.changeEdition(id, 'e2', { hasOwnLook: false });
+    // Late: the page still took the look for the own one.
+    await restyle('e2', 'ocean', true);
+    expect(await themes('e1', 'e2')).toEqual([shared, shared]);
+  });
+
+  it('starts an own look as the shared one', async () => {
+    await variant();
+    await restyle('e1', 'ocean');
+    const view = await store.changeEdition(id, 'e2', { hasOwnLook: true });
+    expect(view?.editions.map(({ hasOwnLook, look }) => [hasOwnLook, look.themeId])).toEqual([[false, 'ocean'], [true, 'ocean']]);
+  });
+
+  it('shares the look of the first variant when none shared one, and leaves archived ones as they are', async () => {
+    await variant({ name: 'Old' });
+    const [old] = await themes('e2');
+    await store.changeEdition(id, 'e2', { isArchived: true });
+    await store.changeEdition(id, 'e1', { hasOwnLook: true });
+    await restyle('e1', 'ocean');
+    const { editions } = await variant({ name: 'Tall' });
+    expect(editions.map(({ hasOwnLook, look }) => [hasOwnLook, look.themeId])).toEqual([[false, 'ocean'], [true, old], [false, 'ocean']]);
+  });
+
+  it('is read from a file with a copy in each variant, which is kept beside the new one', async () => {
+    await variant();
+    const { look, editions, ...rest } = JSON.parse(readFileSync(file('storyboard.json'), 'utf8')) as { look: object; editions: { settings: object }[] };
+    const old = { ...rest, schema: 2, editions: editions.map((edition) => ({ ...edition, settings: { ...edition.settings, ...look } })) };
+    writeFileSync(file('storyboard.json'), JSON.stringify(old), 'utf8');
+    const doc = await docOf('e2');
+    await store.updateStoryboard(id, { ...edited(doc), name: 'Second' }, NOW, 'e2');
+    expect(JSON.parse(readFileSync(file('storyboard.schema2.json'), 'utf8'))).toEqual(old);
+    expect(JSON.parse(readFileSync(file('storyboard.json'), 'utf8'))).toMatchObject({ schema: 3, look });
   });
 });
 

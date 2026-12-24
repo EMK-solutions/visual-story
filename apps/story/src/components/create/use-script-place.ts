@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 /** Where the author is in step 2. Lives in the workspace, so it survives a change of step; not stored. */
 export interface ScriptPlace {
-  /** The scene last opened; null: none yet, so the first one shows. */
+  /** The scene the author is at, in Script and in Review; null: none yet, so the first one shows. */
   sceneId: string | null;
   select(sceneId: string | null): void;
   isListOpen: boolean;
@@ -17,8 +17,9 @@ export interface ScriptPlace {
   setNotices(notices: readonly string[]): void;
 }
 
-export function useScriptPlace(): ScriptPlace {
-  const [sceneId, select] = useState<string | null>(null);
+/** `startId`: the scene to begin with; null: none. */
+export function useScriptPlace(startId: string | null = null): ScriptPlace {
+  const [sceneId, select] = useState(startId);
   const [isListOpen, setListOpen] = useState(true);
   const [importText, setImportText] = useState('');
   const [notices, setNotices] = useState<readonly string[]>([]);

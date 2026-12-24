@@ -37,7 +37,7 @@ export function SceneChangePart({ change }: { change: SceneChange }) {
         What changed in this scene
       </h3>
       <Lines heading="Words" lines={change.words} />
-      <Lines heading="What the picture shows" lines={change.shows} />
+      <Lines heading="What the scene shows" lines={change.shows} />
       <Lines heading="Layout" lines={change.layout} />
     </div>
   );

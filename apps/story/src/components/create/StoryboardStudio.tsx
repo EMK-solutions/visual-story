@@ -18,6 +18,8 @@ interface View {
   step: StudioStep;
   /** Opened from another variant. */
   isSwitched?: boolean;
+  /** The scene the author was at in that variant; the variants share their scenes. */
+  sceneId?: string | null;
 }
 
 /** The studio's page: the list of storyboards, or one open storyboard. The URL follows without history entries. */
@@ -42,9 +44,10 @@ export function StoryboardStudio({ initialId, initialEditionId = null, initialSt
       id={view.id}
       editionId={view.editionId}
       isSwitched={view.isSwitched === true}
+      startSceneId={view.sceneId ?? null}
       step={view.step}
       onStep={(step) => setView((current) => ({ ...current, step, isSwitched: false }))}
-      onEdition={(editionId, step) => setView((current) => ({ ...current, editionId, step: step ?? current.step, isSwitched: true }))}
+      onEdition={(editionId, step, sceneId) => setView((current) => ({ ...current, editionId, sceneId, step: step ?? current.step, isSwitched: true }))}
       onClose={() => setView({ id: null, editionId: null, step: 1 })}
     />
   );

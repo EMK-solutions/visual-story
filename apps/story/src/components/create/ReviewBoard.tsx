@@ -11,7 +11,7 @@ import type { LoadedBoard } from './loaded-board';
 import { noteGroups, type NoteGroup } from './note-list';
 import { OneFrame } from './OneFrame';
 import type { ReviewActions } from './review-actions';
-import { plainEntries, type BandEntry, type ReviewScript } from './review-scenes';
+import { plainEntries, scriptIdOf, type BandEntry, type ReviewScript } from './review-scenes';
 import type { ReviewLayout, ReviewPlace } from './review-view';
 import { ScenePlaceView } from './ScenePlaceView';
 import type { FrameView, SceneView, StoryboardView } from './storyboard-view';
@@ -46,8 +46,8 @@ export interface ReviewBoardProps {
 }
 
 const COLUMNS: Readonly<Record<ReviewLayout, string>> = {
-  one: 'review-wide:grid-cols-[11rem_minmax(0,1fr)_20rem]',
-  all: 'review-wide:grid-cols-[11rem_minmax(0,1fr)]',
+  one: 'review-wide:grid-cols-[13rem_minmax(0,1fr)_20rem]',
+  all: 'review-wide:grid-cols-[13rem_minmax(0,1fr)]',
 };
 
 interface ShownFrame {
@@ -181,6 +181,16 @@ function useBoardStates(view: StoryboardView, review: BoardReview | undefined, b
   return useMemo(() => boardStates(view, review, compared ? frameChanges(compared) : undefined), [view, review, compared]);
 }
 
+/** Tells the script which of its scenes is shown: that of the frame, or the one whose place is open. Nothing for one that the script no longer has. */
+function useSceneShown(entries: readonly BandEntry[], { place }: ScenePlaceState, { frameId }: ReviewPlayback, script: ReviewScript | undefined) {
+  const onShow = script?.onShow;
+  const entry = entries.find((one) => one.kind === 'scene' && one.scene.frames.some(({ snapshotId }) => snapshotId === frameId));
+  const sceneId = place?.sceneId ?? (entry === undefined ? null : scriptIdOf(entry));
+  useEffect(() => {
+    if (sceneId !== null) onShow?.(sceneId);
+  }, [onShow, sceneId]);
+}
+
 /** All that the page of a version holds: the player, the layout, the tab, the selection and the open note. */
 function useBoard(props: ReviewBoardProps) {
   const { board, entries: given, script, actions, start, onPlace, updateTabs, base } = props;
@@ -188,7 +198,8 @@ function useBoard(props: ReviewBoardProps) {
   const playback = useReviewPlayback(project, start?.frameId);
   const asks = updateTabs?.asksOf(version.id) ?? 0;
   const entries = useMemo(() => given ?? plainEntries(view), [given, view]);
-  const place = useScenePlace(entries, useBoardView(playback, start, asks), playback, asks);
+  const place = useScenePlace(entries, useBoardView(playback, start, asks), playback, asks, start?.placeSceneId);
+  useSceneShown(entries, place, playback, script);
   const { layout } = place;
   const { tab, setTab } = layout;
   const review = useMemo(() => (actions ? boardReview(actions, version.id) : undefined), [actions, version.id]);

@@ -18,7 +18,7 @@ import {
   type StoryboardVersion,
   type VersionNotApplied,
 } from '@/lib/storyboard-doc';
-import type { EditionChange, EditionState, EditionSummary, NewEdition } from '@/lib/story-editions';
+import { lookSchema, type EditionChange, type EditionState, type EditionSummary, type NewEdition } from '@/lib/story-editions';
 import { RUN_LOST, RUN_NOT_READ, readRun } from './read-run';
 
 /** Browser calls of the Storyboard studio to `/api/storyboards`. */
@@ -40,9 +40,9 @@ const ESTIMATE_NOT_READ = 'The estimate could not be read.';
 const summarySchema = z.object({ id: z.string(), name: z.string(), updatedAt: z.string(), scenes: z.number(), versions: z.number(), editions: z.array(z.string()) });
 const listSchema = z.object({ storyboards: z.array(summarySchema) });
 const docAnswerSchema = z.object({ doc: z.unknown() });
-const editionSchema = z.object({ id: z.string(), name: z.string(), isArchived: z.boolean(), shape: z.enum(STORY_SHAPES), style: z.enum(STYLE_IDS), versions: z.number(), keyFramesId: z.string().nullable(), keyFramesShape: z.enum(STORY_SHAPES).nullable() });
+const editionSchema = z.object({ id: z.string(), name: z.string(), isArchived: z.boolean(), shape: z.enum(STORY_SHAPES), look: lookSchema, hasOwnLook: z.boolean(), versions: z.number(), keyFramesId: z.string().nullable(), keyFramesShape: z.enum(STORY_SHAPES).nullable() });
 const editionsSchema = z.object({ editionId: z.string(), editions: z.array(editionSchema) });
-const editionStatesSchema = z.object({ editions: z.array(editionSchema.extend({ outdated: z.number().nullable() })) });
+const editionStatesSchema = z.object({ editions: z.array(editionSchema.extend({ outdated: z.number().nullable(), isLookNew: z.boolean().nullable() })) });
 const lookAnswerSchema = z.object({ doc: storyboardDocSchema, version: storyboardVersionSchema });
 
 export interface PresetWithText<Id extends string> extends GuidePreset<Id> {
@@ -125,10 +125,10 @@ async function sendEdition(url: string, method: 'POST' | 'PATCH', body: NewEditi
 /** *New variant*: the answer has the new one open. No model is asked. Throws the route's sentence. */
 export const createEdition = (id: string, edition: NewEdition): Promise<OpenStoryboard> => sendEdition(`${pathOf(id)}/editions`, 'POST', edition);
 
-/** Renames a variant, archives it or brings it back. Throws the route's sentence. */
+/** Renames a variant, archives it or brings it back, or gives it an own or the shared look. Throws the route's sentence. */
 export const changeEdition = (id: string, editionId: string, change: EditionChange): Promise<OpenStoryboard> => sendEdition(`${pathOf(id)}/editions/${encodeURIComponent(editionId)}`, 'PATCH', change);
 
-/** Every variant with how many of its scenes are out of date. */
+/** Every variant with how many of its scenes are out of date, and whether its key frames have its look. */
 export async function fetchEditionStates(id: string): Promise<EditionState[]> {
   const answer = editionStatesSchema.safeParse(await json<unknown>(await getOrThrow(`${pathOf(id)}/editions`)));
   if (!answer.success) throw new Error('The variants could not be read.');

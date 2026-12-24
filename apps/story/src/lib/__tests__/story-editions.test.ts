@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_NOTES, MAX_VERSIONS, newStoryboard, type StoryboardDoc, type StoryboardNote, type StoryboardVersion } from '../storyboard-doc';
-import { editionDoc, editionSummaries, readStored, storedFromDoc, withEditionEdit, type StoredStoryboard } from '../story-editions';
+import type { StoryLook } from '../story-look';
+import { editionDoc, editionSummaries, readStored, storedFromDoc, withEditionEdit, withOwnLook, type StoredStoryboard } from '../story-editions';
 
 const NOW = new Date('2026-12-23T10:00:00.000Z');
 const AT = NOW.toISOString();
@@ -40,12 +41,12 @@ function oldDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
   };
 }
 
-/** The old document as e1, and a vertical e2 with a version of its own between those of e1. */
+/** The old document as e1, and a vertical e2 with its own look and a version of its own between those of e1. */
 function twoEditions(): StoredStoryboard {
   const stored = storedFromDoc(oldDoc());
   const [first] = stored.editions;
   if (first === undefined) throw new Error('no variant');
-  const vertical = { ...first, id: 'e2', name: 'Vertical', settings: { ...first.settings, format: { shape: '9:16' as const, staging: LEFT } }, stagings: { 'scene-b': SPEAKER }, currentVersionId: 'v3' };
+  const vertical = { ...first, id: 'e2', name: 'Vertical', settings: { ...first.settings, format: { shape: '9:16' as const, staging: LEFT } }, look: stored.look, stagings: { 'scene-b': SPEAKER }, currentVersionId: 'v3' };
   return {
     ...stored,
     editions: [first, vertical],
@@ -58,16 +59,16 @@ const editOf = ({ name, settings, scenes, notes, approvals }: StoryboardDoc) => 
 
 describe('a document from before variants', () => {
   it('reads as one variant that gives the same document back', () => {
-    const { stored, isOld } = readStored(JSON.parse(JSON.stringify(oldDoc())));
-    expect(isOld).toBe(true);
+    const { stored, oldSchema } = readStored(JSON.parse(JSON.stringify(oldDoc())));
+    expect(oldSchema).toBe(1);
     expect(stored.editions.map(({ id, name }) => [id, name])).toEqual([['e1', 'Original']]);
     expect(editionDoc(stored, 'e1')).toEqual(oldDoc());
   });
 
   it('is the same after it was written in the new form and read again', () => {
     const written = JSON.parse(JSON.stringify(storedFromDoc(oldDoc())));
-    const { stored, isOld } = readStored(written);
-    expect(isOld).toBe(false);
+    const { stored, oldSchema } = readStored(written);
+    expect(oldSchema).toBeNull();
     expect(editionDoc(stored, 'e1')).toEqual(oldDoc());
   });
 
@@ -94,7 +95,39 @@ describe('editionDoc', () => {
   });
 });
 
+describe('a document with a copy of the look in each variant', () => {
+  const { schema: _schema, look: LOOK, editions: _editions, ...REST } = storedFromDoc(oldDoc());
+  const [first] = storedFromDoc(oldDoc()).editions;
+  const theme = (themeId: StoryLook['themeId'], over: object = {}) => ({ ...first, currentVersionId: null, settings: { ...first?.settings, ...LOOK, themeId }, ...over });
+  const readCopies = (...editions: object[]) => {
+    const { stored, oldSchema } = readStored(JSON.parse(JSON.stringify({ ...REST, schema: 2, editions: editions.map((edition, index) => ({ ...edition, id: `e${index + 1}` })) })));
+    return { oldSchema, shared: stored.look.themeId, own: stored.editions.map(({ look }) => look?.themeId), seen: stored.editions.map(({ id }) => editionDoc(stored, id).settings.themeId) };
+  };
+
+  it('shares the look most active variants have, and no variant changes', () => {
+    expect(readCopies(theme('model'), theme('midnight'), theme('midnight'))).toEqual({ oldSchema: 2, shared: 'midnight', own: ['model', undefined, undefined], seen: ['model', 'midnight', 'midnight'] });
+    expect(readCopies(theme('model', { archivedAt: AT }), theme('model', { archivedAt: AT }), theme('midnight'))).toMatchObject({ shared: 'midnight', seen: ['model', 'model', 'midnight'] });
+  });
+
+  it('shares that of the first on a tie', () => {
+    expect(readCopies(theme('model'), theme('midnight'))).toMatchObject({ shared: 'model', own: [undefined, 'midnight'] });
+  });
+});
+
 describe('withEditionEdit', () => {
+  it('writes the look where the variant has it, and not at all when the page took it for the other kind', () => {
+    const shared = withOwnLook(twoEditions(), 'e2', false);
+    const doc = editionDoc(shared, 'e2');
+    const edit = { ...editOf(doc), settings: { ...doc.settings, font: 'lora' as const } };
+    const fonts = (stored: StoredStoryboard) => ['e1', 'e2'].map((id) => editionDoc(stored, id).settings.font);
+    const before = doc.settings.font;
+    expect(fonts(withEditionEdit(shared, 'e2', edit))).toEqual(['lora', 'lora']);
+    expect(fonts(withEditionEdit(shared, 'e2', { ...edit, hasOwnLook: false }))).toEqual(['lora', 'lora']);
+    expect(fonts(withEditionEdit(shared, 'e2', { ...edit, hasOwnLook: true }))).toEqual([before, before]);
+    expect(fonts(withEditionEdit(twoEditions(), 'e2', edit))).toEqual([before, 'lora']);
+    expect(fonts(withEditionEdit(twoEditions(), 'e2', { ...edit, hasOwnLook: false }))).toEqual([before, before]);
+  });
+
   it('changes nothing when a document is saved as it was read, in any variant', () => {
     for (const id of ['e1', 'e2']) {
       const saved = withEditionEdit(twoEditions(), id, editOf(editionDoc(twoEditions(), id)));

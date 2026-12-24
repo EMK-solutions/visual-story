@@ -58,13 +58,14 @@ The page uses the full width of the window. Only on large screens is the width l
 
 ### 2. Move between frames
 
-1. The left band lists the scenes with their frames. Each frame shows its state: approved, or its number of notes.
-2. A scene folds and unfolds. Folded, it still shows its number of frames, approvals and notes.
+1. The left band lists the scenes with their frames, each scene a card as in *Script*; the card of the scene shown has a dark border. *All* has the same cards. Each frame shows its state: approved, or its number of notes.
+2. A scene folds and unfolds. Its number of frames, approvals and notes shows in both.
 3. The band, the time line, the arrows and the arrow keys all pick a frame. The band follows the player, and unfolds the scene of the frame shown.
 4. *All* shows every frame as a grid with the same states. A click on a frame opens it.
 5. A scene of the script that has no key frames yet stands in the band and in *All* as a dashed place, after the scene that is before it in the script. It has no number. Opened, it shows its first line with *Create this scene* and *Edit its script* (without words only the second); a frame, *All* or *Esc* closes it. The player and the arrows pass over it.
 6. Under a scene's title stands *Script changed* when its words or description are not those its key frames were made from, *Layout changed* when only its layout is not, and *Removed from the script* when the script no longer has it. On a frame of a changed scene a yellow bar offers *Show the change* (in the *Script* tab) and *Create again*; when the whole story has another shape, the bar says so on every frame and *Create again* ticks all scenes. The scene's menu has *Make this scene again*, and the top bar *3 scenes need key frames*. All of them lead to Create with those scenes ticked; none starts a run.
 7. A version opens where the author left it. One made for chosen scenes opens first on its first new key frame, one in a new look where its base was left.
+8. *Script* and *Review* show the same scene. *Script* opens the scene of the frame shown. Back in *Review* the same frame and tab are there; when another scene was chosen in *Script*, its first frame, or its dashed place. A scene that the script no longer has leaves *Script* where it was. After a run, or with another version chosen, point 7 counts.
 8. *Enlarge* shows the frame over the whole window. Selecting parts and writing notes work there too, with the note in a pop-up beside the part. *Note on this frame* opens it for a note on no part, *Done* closes it.
 
 ### 3. Select a part of the frame
@@ -141,6 +142,7 @@ The test files under *Tested by* are in `apps/story/src/components/create/__test
 | AC-SR-001-5 | Scenes in the band fold and unfold; the scene of the frame shown unfolds by itself | auto | `frame-band.test.ts`, `review-board.test.ts` |
 | AC-SR-001-6 | *Play* turns *Play as* to *Motion only*, unless the author chose one; with *Stills* no move shows | auto | `use-review-playback.test.ts`, `review-board.test.ts` |
 | AC-SR-001-7 | The strip, the slider and *Play* cover the scenes chosen: all, the selected one, or it and its neighbours | auto | `scene-range.test.ts`, `use-review-playback.test.ts`, `review-frame.test.ts` |
+| AC-SR-001-8 | *Script* and *Review* show the same scene when I go from one to the other, also with an animated draft | auto | `active-scene.test.ts` |
 
 ### US-SR-002: Write a note on a part — `Done`
 
@@ -226,7 +228,8 @@ Paths without a folder are in `apps/story/src/components/create/`.
 | Scenes of the script (SS P6) | `review-scenes.ts`, `use-scene-place.ts`, `ScenePlaceView`, `BandPlace`, `SceneMarkLine`, `ScriptChangedBar`, `scene-change.ts`, `SceneChangePart`, `use-script-change.ts` |
 | *Apply new look* (SS P6) | `ApplyNewLook`, `new-look.ts`, `use-new-look.ts` |
 | Player | `OneFrame`, `ReviewFrame`, `use-review-playback.ts`, `use-review-choices.ts`, `review-config.ts`, `review-time.ts`; shared, in `apps/story/src/components/`: `PlayerControls`, `scene-range.ts`, `SegmentedSwitch` |
-| Band and *All* | `FrameBand`, `BandScene`, `FrameTile`, `AllFrames`, `SceneMenu`, `frame-states.ts`, `scene-approval.ts` |
+| Band and *All* | `FrameBand`, `BandScene`, `BandPlace`, `scene-card.ts` (the border of a scene), `FrameTile`, `AllFrames`, `SceneMenu`, `frame-states.ts`, `scene-approval.ts` |
+| Place of the author | `use-review-places.ts` (frame and tab per version, the scene asked for), `use-script-place.ts`, `review-view.ts` (`openingPlace`), both held by `StudioWorkspace` |
 | Selection | `SelectionLayer`, `use-selection.ts`, `use-frame-parts.ts`, `packages/story-core/src/key-frames/parts.ts` |
 | Notes | `NoteEditor`, `NoteList`, `NotePins`, `NotePopup`, `use-open-note.ts`, `note-list.ts`, `note-places.ts`, `reach-words.ts`, `apps/story/src/lib/storyboard-notes.ts` |
 | Update | `UpdateMenu`, `UpdateSummary`, `update-summary.ts`, `RunStatus`, `RunNow`, `RunSteps`, `run-view.ts` (the steps of a run), `UpdateTab`, `update-report.ts`, `use-update-tabs.ts`, `HoldBeforeButton`, `use-hold-before.ts`, `use-base-version.ts`, `packages/story-core/src/key-frames/part-change.ts` |

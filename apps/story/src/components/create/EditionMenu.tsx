@@ -30,7 +30,7 @@ interface BoxProps extends EditionMenuProps {
 const FULL = `A storyboard holds at most ${MAX_EDITIONS} variants, archived ones included.`;
 
 /** The variants to open, the open one marked. */
-function EditionList({ active, current, actions, blocked, close }: BoxProps) {
+function EditionList({ editions, active, current, actions, blocked, close }: BoxProps) {
   return (
     <ul aria-label="Variants" className="space-y-1">
       {active.map((edition) => {
@@ -45,7 +45,7 @@ function EditionList({ active, current, actions, blocked, close }: BoxProps) {
               className={`w-full rounded-md border px-3 py-1.5 text-left disabled:cursor-not-allowed disabled:opacity-50 ${isOpen ? 'border-slate-900 bg-slate-50' : 'border-transparent hover:bg-slate-50'}`}
             >
               <span className="block text-sm font-medium wrap-anywhere text-slate-900">{edition.name}</span>
-              <span className="block text-xs text-slate-600">{[editionLook(edition), editionStanding(edition, actions.outdated?.get(edition.id))].filter(Boolean).join(' · ')}</span>
+              <span className="block text-xs text-slate-600">{[editionLook(edition, editions), editionStanding(edition, actions.standings?.get(edition.id))].filter(Boolean).join(' · ')}</span>
             </button>
           </li>
         );
@@ -96,7 +96,7 @@ function Box(props: BoxProps) {
               ) : null}
             </div>
           )}
-          {archived.length === 0 ? null : <ArchivedEditions archived={archived} actions={actions} />}
+          {archived.length === 0 ? null : <ArchivedEditions editions={editions} archived={archived} actions={actions} />}
         </>
       )}
     </div>

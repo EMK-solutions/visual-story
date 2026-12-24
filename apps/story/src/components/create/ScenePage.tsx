@@ -58,7 +58,7 @@ export function ScenePage({ scene, position, count, format, canAdd, onChange, on
             </details>
           )}
         </SceneColumn>
-        <SceneColumn title="What the picture shows" hint="optional, never spoken" placeholder="Describe the picture, or leave it to the model." limit={SCENE_LIMITS.shows} value={scene.shows} onChange={(shows) => onChange({ shows })} />
+        <SceneColumn title="What the scene shows" hint="optional, never spoken" placeholder="Describe the picture, or leave it to the model." limit={SCENE_LIMITS.shows} value={scene.shows} onChange={(shows) => onChange({ shows })} />
       </div>
     </section>
   );

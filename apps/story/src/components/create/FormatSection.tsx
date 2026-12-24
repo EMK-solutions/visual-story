@@ -3,12 +3,14 @@
 import { useId } from 'react';
 import { sameStaging } from '@visual-flow/story-core';
 import { formatWords, layoutSentence } from '@/lib/layout-words';
-import { STORY_SHAPES, fittedStaging, type StoryFormat, type StoryShape } from '@/lib/story-format';
+import { STORY_SHAPES, fittedStaging, type StoryFormat } from '@/lib/story-format';
 import { BriefSection } from './BriefSection';
 import { layoutIdOf, layoutOptions, shareChoices } from './layout-options';
 import { LayoutOptions } from './LayoutOptions';
 import { LayoutPicture } from './LayoutPicture';
 import { optionCard } from './option-card';
+import { SHAPE_WORDS } from './shape-words';
+import { ShapeOutline } from './ShapeOutline';
 import type { SectionToggle } from './use-section-toggle';
 
 export interface FormatSectionProps extends SectionToggle {
@@ -16,10 +18,6 @@ export interface FormatSectionProps extends SectionToggle {
   onChange: (format: StoryFormat) => void;
 }
 
-const SHAPE_WORDS: Readonly<Record<StoryShape, { title: string; use: string; outline: string }>> = {
-  '16:9': { title: 'Wide 16:9', use: 'For screens and presentations', outline: 'w-12 aspect-video' },
-  '9:16': { title: 'Tall 9:16', use: 'For phones', outline: 'h-12 aspect-9/16' },
-};
 const LEGEND = 'pb-1.5 text-[13px] text-slate-600';
 
 /** The shape of the story and where a speaker usually is. Not part of the look. */
@@ -44,9 +42,7 @@ export function FormatSection({ format, onChange, ...toggle }: FormatSectionProp
               <label key={id} className={`${optionCard(id === shape)} min-h-[74px] flex-row! items-center gap-3!`}>
                 {/* The stored layout stays as it is: going back to the other shape gives it again. */}
                 <input type="radio" name={`${name}-shape`} value={id} checked={id === shape} onChange={() => onChange({ ...format, shape: id })} className="sr-only" />
-                <span aria-hidden="true" className="flex w-12 shrink-0 justify-center">
-                  <span className={`rounded-sm border-2 border-slate-500 ${SHAPE_WORDS[id].outline}`} />
-                </span>
+                <ShapeOutline shape={id} />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[15px] font-semibold">{SHAPE_WORDS[id].title}</span> <span className="text-[13px] text-slate-600">{SHAPE_WORDS[id].use}</span>
                 </span>

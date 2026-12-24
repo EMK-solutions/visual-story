@@ -15,9 +15,9 @@ export interface ScenePlaceState {
   layout: BoardView;
 }
 
-/** `asks`: what `UpdateTabs.asksOf` gives: a newly asked *Update* tab closes the place. */
-export function useScenePlace(entries: readonly BandEntry[], view: BoardView, { pick, frameId }: Pick<ReviewPlayback, 'pick' | 'frameId'>, asks: number): ScenePlaceState {
-  const [opened, setOpened] = useState<{ sceneId: string; asks: number } | null>(null);
+/** `asks`: what `UpdateTabs.asksOf` gives: a newly asked *Update* tab closes the place. `startId`: the scene whose place is open at first. */
+export function useScenePlace(entries: readonly BandEntry[], view: BoardView, { pick, frameId }: Pick<ReviewPlayback, 'pick' | 'frameId'>, asks: number, startId?: string): ScenePlaceState {
+  const [opened, setOpened] = useState<{ sceneId: string; asks: number } | null>(() => (startId === undefined ? null : { sceneId: startId, asks }));
   const placeId = opened !== null && opened.asks === asks ? opened.sceneId : null;
   const place = useMemo(() => entries.flatMap((entry) => (entry.kind === 'place' && entry.place.sceneId === placeId ? [entry.place] : []))[0] ?? null, [entries, placeId]);
   const { chooseLayout, openFrame } = view;

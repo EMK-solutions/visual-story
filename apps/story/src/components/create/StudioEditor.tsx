@@ -1,8 +1,7 @@
 'use client';
 
-import { StudioWorkspace } from './StudioWorkspace';
+import { StudioWorkspace, type OpenEdition } from './StudioWorkspace';
 import { NARROW_PAGE, type StudioStep } from './studio-steps';
-import type { EditionsOptions } from './use-editions';
 import { useStoryboard } from './use-storyboard';
 
 export interface StudioEditorProps {
@@ -11,16 +10,17 @@ export interface StudioEditorProps {
   editionId: string | null;
   /** Opened from another variant: the focus goes to the menu of variants. */
   isSwitched?: boolean;
+  startSceneId?: string | null;
   step: StudioStep;
   onStep: (step: StudioStep) => void;
-  onEdition: EditionsOptions['onOpen'];
+  onEdition: OpenEdition;
   onClose: () => void;
 }
 
 const BUTTON = 'rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50';
 
 /** One open storyboard: loads it, then shows the workspace; says so when it is missing or cannot be read. */
-export function StudioEditor({ id, editionId: wanted, isSwitched = false, step, onStep, onEdition, onClose }: StudioEditorProps) {
+export function StudioEditor({ id, editionId: wanted, isSwitched = false, startSceneId = null, step, onStep, onEdition, onClose }: StudioEditorProps) {
   const state = useStoryboard(id, wanted);
   const { doc, editionId, loadError, retry } = state;
 
@@ -48,5 +48,5 @@ export function StudioEditor({ id, editionId: wanted, isSwitched = false, step, 
       </div>
     );
   }
-  return <StudioWorkspace doc={doc} editionId={editionId} isSwitched={isSwitched} state={state} step={step} onStep={onStep} onEdition={onEdition} onClose={onClose} />;
+  return <StudioWorkspace doc={doc} editionId={editionId} isSwitched={isSwitched} startSceneId={startSceneId} state={state} step={step} onStep={onStep} onEdition={onEdition} onClose={onClose} />;
 }

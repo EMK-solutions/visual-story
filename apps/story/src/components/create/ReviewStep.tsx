@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import type { EditionSummary } from '@/lib/story-editions';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { AnimatedDraftView } from './AnimatedDraftView';
@@ -8,14 +8,14 @@ import { comparableEditions } from './compare-variants';
 import type { CreateOutcome } from './create-outcome';
 import { CompareView } from './CompareView';
 import { useLoadedBoard } from './loaded-board';
-import type { ReviewActions } from './review-actions';
 import { reviewScenes } from './review-scenes';
-import { startPlace, type ReviewPlace } from './review-view';
+import { openingPlace } from './review-view';
 import { ReviewBoard } from './ReviewBoard';
 import { ReviewStepBar, type ReviewStepBarInput } from './ReviewStepBar';
 import { RunProgress } from './RunProgress';
 import { useBaseVersion } from './use-base-version';
 import { useCompare } from './use-compare';
+import { useReviewPlaces, type ReviewPlaces } from './use-review-places';
 import { useStoryboardVersion, type VersionView } from './use-storyboard-version';
 
 export interface ReviewStepProps extends ReviewStepBarInput {
@@ -25,6 +25,8 @@ export interface ReviewStepProps extends ReviewStepBarInput {
   /** What the last create run did, shown above the version until hidden (without `actions`; with them, the run's own state is shown). */
   outcome: CreateOutcome | null;
   onHideOutcome: () => void;
+  /** Where the author is in each version, kept by the caller through a change of step; absent: kept here. */
+  places?: ReviewPlaces;
 }
 
 type Ready = Extract<VersionView, { status: 'ready' }>;
@@ -32,19 +34,10 @@ type Ready = Extract<VersionView, { status: 'ready' }>;
 const ANIMATED_LINE = 'Notes and updates are for storyboards. Make a new animated draft in step 3.';
 
 /** A version without a board: an animated draft in its player with its frames, or one without pictures. */
-function Version({ view, actions }: { view: Ready; actions?: ReviewActions }) {
+function Version({ view, actions, script, places }: { view: Ready; places: ReviewPlaces } & Pick<ReviewStepProps, 'actions' | 'script'>) {
   const { version, project } = view;
   if (project === null || version.mode !== 'animated') return <p className="text-sm text-slate-600">This version has no pictures.</p>;
-  return <AnimatedDraftView key={version.id} project={project} note={actions && ANIMATED_LINE} />;
-}
-
-/** The frame and the tab last shown in each version, so that *Compare* and back, or another version and back, loses neither. */
-function usePlaces() {
-  const places = useRef<ReadonlyMap<string, ReviewPlace>>(new Map());
-  const keep = useCallback((versionId: string, place: ReviewPlace) => {
-    places.current = new Map([...places.current, [versionId, place]]);
-  }, []);
-  return { placeOf: (versionId: string) => places.current.get(versionId), keep };
+  return <AnimatedDraftView key={version.id} version={version} project={project} script={script} places={places} note={actions && ANIMATED_LINE} />;
 }
 
 function VersionFailed({ message, retry }: { message: string; retry: () => void }) {
@@ -75,22 +68,23 @@ export function ReviewStep(props: ReviewStepProps) {
   const shown = versions.find((one) => one.id === versionId) ?? (view.status === 'ready' ? view.version : null);
   const others = useMemo(() => (variants === undefined ? [] : comparableEditions(variants.editions, variants.editionId)), [variants]);
   const compare = useCompare(versions, shown, others);
-  const { placeOf, keep } = usePlaces();
+  const own = useReviewPlaces();
+  const places = props.places ?? own;
   const isComparing = board !== null && compare.compareWith !== null;
   return (
     <>
       <ReviewStepBar {...props} shown={shown} board={board} toCreate={scenes?.toCreate ?? []} compare={compare} />
       <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
       {board !== null && !isComparing ? (
-        // Mounted anew for another version: it starts at that version's first frame, or where `startPlace` says.
+        // Mounted anew for another version: it starts at that version's first frame, or where `openingPlace` says.
         <ReviewBoard
           key={board.version.id}
           board={board}
           entries={scenes?.entries}
           script={script}
           actions={actions}
-          start={startPlace(board.version, board.view, placeOf)}
-          onPlace={keep}
+          start={openingPlace(board.version, board.view, scenes?.entries ?? [], places)}
+          onPlace={places.keep}
           updateTabs={updateTabs}
           base={base}
         />
@@ -101,7 +95,7 @@ export function ReviewStep(props: ReviewStepProps) {
           {board !== null && compare.compareWith !== null && (
             <CompareView storyboardId={storyboardId} versions={versions} currentVersionId={currentVersionId} shown={board} compareWith={compare.compareWith} others={others} ownName={variants?.editions.find(({ id }) => id === variants.editionId)?.name ?? ''} onCompareWith={compare.choose} />
           )}
-          {view.status === 'ready' && !isComparing && <Version view={view} actions={actions} />}
+          {view.status === 'ready' && !isComparing && <Version view={view} actions={actions} script={script} places={places} />}
         </div>
       )}
     </>
