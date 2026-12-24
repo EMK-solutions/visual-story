@@ -1,6 +1,6 @@
 # P1: Engine and storage
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -389,7 +389,7 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Acceptance: `story src/lib/__tests__/version-voice.test.ts`
 - Parallel: yes
 
-### [ ] SN1.15 Docs and proof
+### [x] SN1.15 Docs and proof
 - Files, docs only:
   - `packages/story-core/AGENTS.md`: a row for `voice/parts.ts`, `voice/assign.ts`, `voice/word-differences.ts`
   - root `AGENTS.md`, Feature map: the row *Story voice in the studio* gets its code and tests and "P1 done"; in the row *Story voice* the paths `components/voice/recording.ts`, `use-recorder.ts` and the moved test
@@ -433,4 +433,15 @@ Of form, for the lead to confirm; none changes what the author gets.
 8. **A silent scene's first picture** comes right after the last heard word, up to half a pause (0.25 s) before the silence starts: `matchVoice` places it so, and it stays unchanged. The test of SN1.1 expects 10.26 s, not 10.51 s.
 
 ## Review
-<!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+**Round 1 (2026-12-24, a7c70ad5..53f0a972):** no blocking findings, 7 nits, all to be fixed in SN1.fix:
+
+1. Two transcribe requests for one recording at once both pay: a queue per recording around read, ask and save.
+2. "Words differ" compares times of two recordings where they meet: use the joined transcript.
+3. A silent scene of 0 s removes the pause between two recordings.
+4. `wordDifferences` takes 1.5 s for 2,000 words: remember compared pairs.
+5. Files nobody names stay when a recording is deleted: delete everything that starts with `<id>.`.
+6. The limit of 2 minutes for Google's answer did not grow with 15 minutes of sound.
+7. Two routes have their own copy of the shared error answers.
+
+Not checked by the reviewer: the manual test of the Script lab (SN1.15). It is done with the browser step of P2.
