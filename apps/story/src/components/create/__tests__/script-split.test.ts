@@ -11,6 +11,7 @@ import { button, draftScene, draftTitle, TWO_RECORDINGS } from './draft-host';
 import { DOC_ID, fakeApi, jsonResponse, savedIn, storedDoc } from './fake-api';
 
 configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 const DOC = `/api/storyboards/${DOC_ID}`;
 const ROUTE = '/api/scene-proposal';

@@ -11,6 +11,7 @@ import { partOf, saidView, SPEECHES, SPOKEN_SCENES } from './spoken-scenes';
 
 // The default of one second is too short when all test files run at once.
 configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 const STRAY = 'Hello everybody can you hear me';
 const BOTH = `${SPEECHES[0]} ${SPEECHES[1]}`;

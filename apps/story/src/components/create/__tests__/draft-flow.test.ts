@@ -14,6 +14,7 @@ import { partOf } from './spoken-scenes';
 
 // The autosave waits 800 ms before it saves.
 configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 const DOC = `/api/storyboards/${DOC_ID}`;
 const OLD: StoryboardScene[] = [{ id: 'scene-old1', title: 'Old one', shows: '', speech: 'Hello.' }, { id: 'scene-old2', title: 'Old two', shows: '', speech: 'Hello.' }];

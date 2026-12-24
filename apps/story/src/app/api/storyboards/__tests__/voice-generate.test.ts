@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
@@ -46,11 +47,12 @@ beforeEach(async () => {
   id = (await createStoryboard('Story')).id;
   await updateStoryboard(id, { name: 'Story', settings: DEFAULT_STORYBOARD_SETTINGS, scenes: SCENES, notes: [], approvals: [] });
 });
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
   vi.resetAllMocks();
   vi.unstubAllEnvs();
-  rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  // Not rmSync: a read that a failed answer did not wait for closes its file only when others have a turn.
+  await rm(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 describe('/api/storyboards/[id]/voice/generate', () => {

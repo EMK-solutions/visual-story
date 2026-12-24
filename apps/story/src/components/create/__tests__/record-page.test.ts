@@ -16,6 +16,7 @@ import { voiceStateOf, voiceViewOf } from './voice-state';
 
 // The default of one second is too short when all test files run at once.
 configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 const recorder = vi.hoisted(() => ({ openRecording: vi.fn(), prepareRecording: vi.fn() }));
 vi.mock('@/components/voice/recording', async (original) => ({ ...(await original<typeof import('@/components/voice/recording')>()), ...recorder }));

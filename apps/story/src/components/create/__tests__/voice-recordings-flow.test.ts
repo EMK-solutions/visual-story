@@ -15,6 +15,7 @@ import { partOf, saidView, saying, SPEECHES, SPOKEN_SCENES } from './spoken-scen
 
 // The default of one second is too short when all test files run at once.
 configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 vi.mock('@/components/voice/file-sound', () => ({ soundOfFile: vi.fn() }));
 

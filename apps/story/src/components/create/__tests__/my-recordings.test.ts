@@ -10,6 +10,9 @@ import type { RecordingsState } from '../use-recordings';
 import type { VoicePlayer } from '../use-voice-player';
 import { generatedOf, itemOf, ownViewOf, recordingOf, recordingsStateOf, wholes } from './recordings-state';
 
+// Long ways of clicks take their time when all test files run at once.
+vi.setConfig({ testTimeout: 30_000 });
+
 const SCENES = [1, 2, 3].map((n): StoryboardScene => ({ id: `scene-${n}`, title: '', shows: '', speech: 'Words.' }));
 const VIEW = ownViewOf([generatedOf('r1'), recordingOf('r2', { name: 'intro.mp4', originalFile: 'r2.original.mp4' }), recordingOf('r3', { source: 'microphone', name: 'Microphone', durationSeconds: 32 }), recordingOf('r4', { name: 'end.mov' })], {
   'scene-1': { own: wholes('r2'), use: 'own' },

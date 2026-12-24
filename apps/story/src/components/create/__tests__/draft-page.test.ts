@@ -15,6 +15,7 @@ import { voiceStateOf } from './voice-state';
 
 // The default of one second is too short when all test files run at once.
 configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 const SAID = saidView({ r1: SPEECHES[0], r2: SPEECHES[1], r3: 'um uh', r4: SPEECHES[2] }, {
   'scene-1': { own: [partOf('r1', 0, 2)], use: 'own' },

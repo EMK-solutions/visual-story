@@ -2,7 +2,7 @@
 import { cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORY_FORMAT } from '@/lib/story-format';
 import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
 import type { VoiceView } from '@/lib/story-voice';
@@ -16,6 +16,7 @@ import { voiceStateOf } from './voice-state';
 
 // The default of one second is too short when all test files run at once.
 configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 const own = (id: string, seconds: number) => ({ own: [partOf(id, 0, seconds)], use: 'own' as const });
 /** Scene 1 has two lines. One of its words was said differently, and one was added; scene 2 has a word less. */

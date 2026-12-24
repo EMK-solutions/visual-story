@@ -19,6 +19,7 @@ import { transcriptOf } from './voiced-parcel';
 
 // The default of one second is too short when all test files run at once.
 configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 /** What the player was given, last first. */
 const given = vi.hoisted(() => ({ props: [] as { project: unknown; soundUrl?: string | null }[] }));

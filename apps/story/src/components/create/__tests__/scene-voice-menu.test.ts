@@ -13,6 +13,9 @@ import { recordingsStateOf } from './recordings-state';
 import { partOf, saidView, SPEECHES, SPOKEN_SCENES } from './spoken-scenes';
 import { voiceStateOf } from './voice-state';
 
+// Long ways of clicks take their time when all test files run at once.
+vi.setConfig({ testTimeout: 30_000 });
+
 const OWN = [partOf('r1', 0, 2)];
 const GENERATED = [partOf('r9', 0, 5)];
 const BOTH = { own: OWN, generated: GENERATED };

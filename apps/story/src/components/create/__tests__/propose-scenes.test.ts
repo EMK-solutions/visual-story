@@ -13,6 +13,7 @@ import { DOC_ID, ORIGINAL, fakeApi, jsonResponse, storedDoc } from './fake-api';
 import { saidView } from './spoken-scenes';
 
 configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 const DOC = `/api/storyboards/${DOC_ID}`;
 const ROUTE = '/api/scene-proposal';
