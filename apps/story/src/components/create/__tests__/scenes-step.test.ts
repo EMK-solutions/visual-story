@@ -7,12 +7,14 @@ import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { DEFAULT_STORY_FORMAT, type StoryFormat } from '@/lib/story-format';
 import { ScenesStep } from '../ScenesStep';
 import { useScriptPlace } from '../use-script-place';
+import type { StoryVoiceState } from '../use-story-voice';
 import { fakeApi, jsonResponse } from './fake-api';
+import { voiceStateOf, voiceViewOf } from './voice-state';
 
 const scene = (id: string, title: string, speech = ''): StoryboardScene => ({ id, title, shows: '', speech });
 const EXAMPLE = { id: 'board', title: 'Planning board', hasScenes: true };
 let latest: StoryboardScene[] = [];
-function Harness({ initial, format }: { initial: StoryboardScene[]; format: StoryFormat }) {
+function Harness({ initial, format, voice }: { initial: StoryboardScene[]; format: StoryFormat; voice?: StoryVoiceState }) {
   const [scenes, setScenes] = useState(initial);
   latest = scenes;
   const place = useScriptPlace();
@@ -24,16 +26,17 @@ function Harness({ initial, format }: { initial: StoryboardScene[]; format: Stor
     name: 'Q3',
     rename: () => undefined,
     place,
+    voice,
   });
   return createElement('div', null, createElement('button', { type: 'button', onClick: () => setHere(!isHere) }, 'Other step'), isHere ? step : null);
 }
-const show = (initial: StoryboardScene[] = [], format: StoryFormat = DEFAULT_STORY_FORMAT) => {
+const show = (initial: StoryboardScene[] = [], format: StoryFormat = DEFAULT_STORY_FORMAT, voice?: StoryVoiceState) => {
   latest = initial;
   fakeApi({
     'GET /api/storyboard-examples': () => jsonResponse({ examples: [EXAMPLE] }),
     'GET /api/storyboard-examples/board': () => jsonResponse({ example: { ...EXAMPLE, text: '# First\nWords.\n\n# Second\nMore.' } }),
   });
-  return render(createElement(Harness, { initial, format }));
+  return render(createElement(Harness, { initial, format, voice }));
 };
 const card = (n: number) => screen.getByRole('region', { name: `Scene ${n}` });
 const title = (n: number) => within(card(n)).getByLabelText<HTMLInputElement>('Title');
@@ -508,6 +511,70 @@ describe('step 2, import and copy', () => {
     await waitFor(() => expect(items()).toHaveLength(2));
     expect(title(1).value).toBe('First');
     expect(document.activeElement).toBe(title(1));
+  });
+});
+
+describe('step 2, the voice', () => {
+  const two = () => [scene('scene-a', 'One', 'Some words.'), scene('scene-b', 'Two', 'More words.')];
+  const link = (name = 'Voice') => screen.getByRole('button', { name });
+  const heading = () => screen.queryByRole('heading', { name: 'Voice' });
+  const importLink = () => screen.getByRole('button', { name: 'Import or copy the script' });
+
+  it('opens from its link with the focus on the heading, and Done goes back', async () => {
+    const user = userEvent.setup();
+    show(two(), undefined, voiceStateOf(voiceViewOf({})));
+    await open(user, 2);
+    await user.click(link());
+    expect(document.activeElement).toBe(heading());
+    expect(link().getAttribute('aria-expanded')).toBe('true');
+    expect(items().some((item) => item.hasAttribute('aria-current'))).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(title(2).value).toBe('Two');
+    expect(document.activeElement).toBe(link());
+  });
+
+  it('closes when a scene is chosen or added', async () => {
+    const user = userEvent.setup();
+    show(two(), undefined, voiceStateOf(voiceViewOf({})));
+    await user.click(link());
+    await open(user, 2);
+    expect(heading()).toBeNull();
+    expect(title(2).value).toBe('Two');
+    await user.click(link());
+    await user.click(screen.getByRole('button', { name: 'Add scene' }));
+    expect(heading()).toBeNull();
+    expect(document.activeElement).toBe(title(3));
+  });
+
+  it('and the script page replace each other', async () => {
+    const user = userEvent.setup();
+    show(two(), undefined, voiceStateOf(voiceViewOf({})));
+    await user.click(importLink());
+    await user.click(link());
+    expect([importLink(), link()].map((item) => item.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+    expect(screen.queryByLabelText('Script text')).toBeNull();
+    await user.click(importLink());
+    expect(heading()).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Import or copy the script' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(document.activeElement).toBe(importLink());
+  });
+
+  it('counts the scenes that have one in the link', () => {
+    show(two(), undefined, voiceStateOf(voiceViewOf({ 'scene-a': { text: 'Some words.' } })));
+    expect(link('Voice · 1 of 2 scenes')).toBeTruthy();
+  });
+
+  it('has a link also while it cannot be read, and none without a voice or without scenes', () => {
+    show(two(), undefined, voiceStateOf(null));
+    expect(link()).toBeTruthy();
+    cleanup();
+    show(two());
+    expect(screen.queryByRole('button', { name: /^Voice/ })).toBeNull();
+    cleanup();
+    show([], undefined, voiceStateOf(voiceViewOf({})));
+    expect(screen.queryByRole('button', { name: /^Voice/ })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Start the script' })).toBeTruthy();
   });
 });
 

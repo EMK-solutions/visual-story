@@ -138,6 +138,26 @@ describe('a run', () => {
     expect(now()).toMatchObject({ run: null, isStarting: false, runMessage: error });
   });
 
+  it('of another tab is followed, with the voice it has made so far', async () => {
+    const { server, now, count } = await show({}, { [`POST ${RUN_PATH}`]: () => jsonResponse({ error: 'A voice is being made already.' }, 409) });
+    server.run = runOf({ done: ['scene-1'] });
+    server.view = viewOf('scene-1');
+    await act(() => now().generate(ASK));
+    expect(now()).toMatchObject({ run: server.run, isStarting: false, runMessage: null, view: server.view });
+    server.run = runOf({ done: ['scene-1', 'scene-2'], status: 'done' });
+    await poll();
+    expect(now().run?.status).toBe('done');
+    expect(count(`GET ${VOICE}`)).toBe(3);
+  });
+
+  it('of another tab that ended meanwhile: the voice is read again', async () => {
+    const { server, now } = await show({}, { [`POST ${RUN_PATH}`]: () => jsonResponse({ error: 'A voice is being made already.' }, 409) });
+    server.run = runOf({ done: ['scene-1'], status: 'done' });
+    server.view = viewOf('scene-1');
+    await act(() => now().generate(ASK));
+    expect(now()).toMatchObject({ run: null, view: server.view });
+  });
+
   it('is asked for once, also while it starts or runs', async () => {
     let save: () => void = () => undefined;
     const { now, count } = await show({}, {}, { flush: () => new Promise((resolve) => (save = resolve)) });

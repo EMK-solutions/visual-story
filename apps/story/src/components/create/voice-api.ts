@@ -47,9 +47,19 @@ export async function changeSceneVoices(storyboardId: string, scenes: SceneVoice
   return (await answerOf(await send(voicePath(storyboardId), 'PATCH', { scenes }), voiceSchema, VOICE_NOT_READ)).voice;
 }
 
-/** Starts to make the voice of these scenes; the answer comes at once. */
+/** The server makes a voice for this storyboard already: another tab started it. */
+export class VoiceRunTaken extends Error {}
+const TAKEN_STATUS = 409;
+
+/** Starts to make the voice of these scenes; the answer comes at once. Throws `VoiceRunTaken` when a run is under way. */
 export async function startVoice(storyboardId: string, ask: VoiceRunAsk): Promise<VoiceRunState> {
-  return (await answerOf(await send(`${voicePath(storyboardId)}/generate`, 'POST', ask), startedSchema, RUN_NOT_READ)).run;
+  const response = await send(`${voicePath(storyboardId)}/generate`, 'POST', ask);
+  const isTaken = response.status === TAKEN_STATUS;
+  try {
+    return (await answerOf(response, startedSchema, RUN_NOT_READ)).run;
+  } catch (error) {
+    throw isTaken && error instanceof Error ? new VoiceRunTaken(error.message) : error;
+  }
 }
 
 /** The last run since the app started; null: none. */

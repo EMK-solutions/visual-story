@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { VoiceRunAsk, VoiceRunState } from '@/lib/voice-run';
 import { NO_CONNECTION_READ } from './studio-api';
 import { NOT_SAVED } from './use-create-run';
-import { fetchVoiceRun, startVoice, stopVoice } from './voice-api';
+import { VoiceRunTaken, fetchVoiceRun, startVoice, stopVoice } from './voice-api';
 
 export const VOICE_POLL_MS = 1_000;
 /** So many failed questions in a row are told to the author. */
@@ -97,15 +97,20 @@ function useFollowedRun({ storyboardId, isUnderWay, onVoice }: VoiceRunOptions) 
   return { run, runMessage, setRunMessage, show, follow, turn, takeTurn };
 }
 
+/** Asks for the run once and follows one that goes on. `isVoiceNew`: a run that has ended meanwhile may have changed the voice. */
+type LookForRun = (isVoiceNew?: boolean) => Promise<void>;
+
 /** Finds a run that goes on in the server, on mount and on the returned call. One that has ended before is not shown. */
-function useRunLook({ storyboardId, isUnderWay }: VoiceRunOptions, { follow, turn, takeTurn }: ReturnType<typeof useFollowedRun>, isBusy: RefObject<boolean>): () => Promise<void> {
-  const look = useCallback(async (): Promise<void> => {
+function useRunLook({ storyboardId, isUnderWay, onVoice }: VoiceRunOptions, { follow, turn, takeTurn }: ReturnType<typeof useFollowedRun>, isBusy: RefObject<boolean>): LookForRun {
+  const look = useCallback<LookForRun>(async (isVoiceNew = false) => {
     if (isBusy.current || isUnderWay.current) return;
     const mine = takeTurn();
     // Without an answer there is nothing to follow; the voice itself says that the app is not there.
     const found = await fetchVoiceRun(storyboardId).catch(() => null);
-    if (mine === turn.current && found !== null && found.status !== 'done') follow(found);
-  }, [storyboardId, isUnderWay, isBusy, follow, turn, takeTurn]);
+    if (mine !== turn.current) return;
+    if (found !== null && found.status !== 'done') follow(found);
+    else if (isVoiceNew) void onVoice();
+  }, [storyboardId, isUnderWay, onVoice, isBusy, follow, turn, takeTurn]);
 
   useEffect(() => {
     void look();
@@ -149,16 +154,20 @@ export function useVoiceRun(options: VoiceRunOptions) {
       setIsStarting(true);
       show(null);
       setRunMessage(null);
+      let isTaken = false;
       try {
         const started = await start(ask, mine);
         if (started !== null && mine === turn.current) follow(started);
       } catch (error) {
+        isTaken = error instanceof VoiceRunTaken && mine === turn.current;
         if (mine === turn.current) setRunMessage(messageOf(error));
       }
       isBusy.current = false;
       setIsStarting(false);
+      // Another tab started it: this page follows that run.
+      if (isTaken) await look(true);
     },
-    [isUnderWay, takeTurn, show, setRunMessage, start, turn, follow],
+    [isUnderWay, takeTurn, show, setRunMessage, start, turn, follow, look],
   );
 
   const stop = useCallback(async (): Promise<void> => {
