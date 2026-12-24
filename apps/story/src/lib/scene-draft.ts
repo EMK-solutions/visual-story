@@ -1,27 +1,28 @@
-import { isSceneLine, spokenSentences, type RecordingPart, type Transcript } from '@visual-flow/story-core';
+import { isSceneLine, splitSegments, spokenSentences, type RecordingPart, type Transcript } from '@visual-flow/story-core';
 import { RUN_LIMITS, STORY_LIMITS } from '@/lib/run-limits';
+import type { ProposedScene } from '@/lib/scene-proposal';
 import { MAX_SCENE_PARTS, type SceneVoiceChanges } from '@/lib/story-voice';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { newSceneId, oneLine, sceneStats } from '@/lib/storyboard-scenes';
 import { SCENE_LIMITS } from '@/lib/version-record';
 
 /**
- * Scenes the author makes from recordings (SN4), before they are in the storyboard. The scenes are cut out of the one
+ * Scenes the author makes from recordings (SN4) or from a pasted script (SN5), before they are in the storyboard. The scenes are cut out of the one
  * list of sentences, so every sentence is in exactly one of them. The draft holds only what the author changed, by the
  * id of a sentence: it stays right when recordings are added, moved or deleted. Client-safe.
  */
 
 export interface DraftSentence {
-  /** `<recordingId>:<firstWord>-<lastWord>`. */
+  /** `<recordingId>:<firstWord>-<lastWord>`; `s1`, `s2` … in a written script. */
   id: string;
-  /** What was heard, on one line. */
+  /** What was heard, or stands in the script, on one line. */
   heard: string;
-  /** What stands between it and the sentence before in the words of a scene: a line break. */
+  /** What stands between it and the sentence before in the words of a scene: a line break, or the white space of the script. */
   before: string;
-  /** Null: a sentence of a written script (P5). */
+  /** Null: a sentence of a written script. */
   part: RecordingPart | null;
   pauseSeconds: number;
-  /** A scene starts here unless the author says otherwise: the first of a recording. */
+  /** A scene starts here unless the author says otherwise: the first of a recording or of a script. */
   isStart: boolean;
 }
 
@@ -43,8 +44,9 @@ export interface DraftScene {
   sentences: DraftSentence[];
   /** Its words as the scene gets them. */
   speech: string;
-  /** One part for each recording it goes through, in order. */
+  /** One part for each recording it goes through, in order; none for a written script. */
   parts: RecordingPart[];
+  /** Of its sound; estimated from the words when it has none. */
   seconds: number;
 }
 
@@ -83,6 +85,18 @@ export function recordingSentences(recordingId: string, transcript: Transcript):
   }));
 }
 
+/** The sentences of a pasted script without scene lines. The author's own white space stays between them, so paragraphs do. */
+export function scriptSentences(text: string): DraftSentence[] {
+  const pieces: { heard: string; before: string }[] = [];
+  for (const { text: heard, before } of splitSegments(text.replace(/\r\n?/g, '\n'))) {
+    const last = pieces.at(-1);
+    // A piece such as "> 5 days" would be a scene line at the start of a scene, and its words would be lost.
+    if (last !== undefined && isSceneLine(heard)) pieces[pieces.length - 1] = { ...last, heard: last.heard + before + heard };
+    else pieces.push({ heard, before });
+  }
+  return pieces.map((piece, index) => ({ id: `s${index + 1}`, ...piece, part: null, pauseSeconds: 0, isStart: index === 0 }));
+}
+
 /** The words of a sentence as they are now. */
 export function sentenceText(sentence: DraftSentence, draft: SceneDraft): string {
   return givenIn(draft.texts, sentence.id) ?? sentence.heard;
@@ -100,14 +114,11 @@ export function draftScenes(sentences: readonly DraftSentence[], draft: SceneDra
 
 function sceneOf(sentences: DraftSentence[], draft: SceneDraft): DraftScene {
   const parts = partsOf(sentences);
-  return {
-    id: sentences[0].id,
-    title: givenIn(draft.titles, sentences[0].id) ?? '',
-    sentences,
-    speech: sentences.map((sentence, index) => (index === 0 ? '' : sentence.before) + sentenceText(sentence, draft)).join(''),
-    parts,
-    seconds: parts.reduce((sum, { fromSeconds, toSeconds }) => sum + toSeconds - fromSeconds, 0),
-  };
+  const { id } = sentences[0];
+  const title = givenIn(draft.titles, id) ?? '';
+  const speech = sentences.map((sentence, index) => (index === 0 ? '' : sentence.before) + sentenceText(sentence, draft)).join('');
+  const seconds = parts.length > 0 ? parts.reduce((sum, { fromSeconds, toSeconds }) => sum + toSeconds - fromSeconds, 0) : sceneStats(storyboardScene({ title, speech }, id)).seconds;
+  return { id, title, sentences, speech, parts, seconds };
 }
 
 /** From the start of the first sentence to the end of the last one, in each recording. */
@@ -143,7 +154,19 @@ export function withTitle(draft: SceneDraft, sceneId: string, title: string): Sc
 export function withText(draft: SceneDraft, sentence: DraftSentence, text: string): SceneDraft {
   const line = spokenLine(text);
   const others = without(draft.texts, (id) => id === sentence.id);
-  return { ...draft, texts: line === '' || line === sentence.heard ? others : { ...others, [sentence.id]: line } };
+  return { ...draft, texts: line === '' || line === spokenLine(sentence.heard) ? others : { ...others, [sentence.id]: line } };
+}
+
+/**
+ * The scenes a model proposed for these sentences: each of them starts a scene or does not, and only the new scenes have
+ * titles. Corrected words, ticks and the changes of all other sentences stay.
+ */
+export function withProposal(draft: SceneDraft, sentences: readonly DraftSentence[], scenes: readonly ProposedScene[]): SceneDraft {
+  const titleAt = new Map(scenes.map(({ first, title }) => [first, title]));
+  const asked = new Set(sentences.map(({ id }) => id));
+  const starts = Object.fromEntries(sentences.map(({ id }, index) => [id, titleAt.has(index + 1)]));
+  const cleared: SceneDraft = { ...draft, starts: { ...draft.starts, ...starts }, titles: without(draft.titles, (id) => asked.has(id)) };
+  return scenes.reduce((next, { first, title }) => (first <= sentences.length ? withTitle(next, sentences[first - 1].id, title) : next), cleared);
 }
 
 /** What is left of the draft after its scenes were made: that of the recordings that were not used. */
@@ -159,9 +182,9 @@ export function withoutRecordings(draft: SceneDraft, recordingIds: readonly stri
 
 // ---- The scenes to make ------------------------------------------------------------
 
-const storyboardScene = ({ title, speech }: DraftScene, id: string): StoryboardScene => ({ id, title: oneLine(title), shows: '', speech });
+const storyboardScene = ({ title, speech }: Pick<DraftScene, 'title' | 'speech'>, id: string): StoryboardScene => ({ id, title: oneLine(title), shows: '', speech });
 
-/** The scenes to add, with new ids, and the voice of each. */
+/** The scenes to add, with new ids, and the voice of each that has one: `changes` is empty for a written script. */
 export function scenesToAdd(
   drafted: readonly DraftScene[],
   taken: ReadonlySet<string>,
@@ -173,7 +196,8 @@ export function scenesToAdd(
     ids.add(id);
     return storyboardScene(scene, id);
   });
-  return { scenes, changes: Object.fromEntries(scenes.map(({ id }, index) => [id, { own: drafted[index].parts, use: 'own' as const }])) };
+  const changes = scenes.flatMap(({ id }, index) => (drafted[index].parts.length > 0 ? [[id, { own: drafted[index].parts, use: 'own' as const }] as const] : []));
+  return { scenes, changes: Object.fromEntries(changes) };
 }
 
 const written = (count: number): string => count.toLocaleString('en-US');
