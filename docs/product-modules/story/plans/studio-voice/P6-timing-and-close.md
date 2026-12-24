@@ -147,7 +147,7 @@ P2 measured 1.8 s for 3,000 words, twice the time here. **Target: 0.3 s in Node,
 
 SN6.1 and SN6.2 at once (disjoint files). The rest in order. The review of the phase comes after SN6.4.
 
-### [ ] SN6.1 Compare each pair of words once
+### [x] SN6.1 Compare each pair of words once
 - Files: `packages/story-core/src/voice/align.ts` (change, section 2): `scoresAgainst`, used by `fillTable`
 - Tests: `packages/story-core/src/__tests__/voice-align.test.ts` (add):
   - 3,000 words out of 30 different ones, a third of them number words, in lines of 15, all said: every line is found, each word at its place, within 1.5 s (3.6 s before the change)
@@ -157,7 +157,7 @@ SN6.1 and SN6.2 at once (disjoint files). The rest in order. The review of the p
 - Commit: `perf(story): compare each pair of words once when matching a voice (SN6.1)`
 - Parallel: yes
 
-### [ ] SN6.2 The seconds of a voice in the text of a request
+### [x] SN6.2 The seconds of a voice in the text of a request
 - Files: `lib/server/run-seconds.ts` (create, section 1); `lib/server/v3-guide.ts`, `lib/server/key-frames-guide.ts`, `lib/server/storyboard-run.ts` (change: the parameter, the field, `storyboardPrompt`)
 - Tests:
   - `lib/server/__tests__/run-seconds.test.ts` (create), with the four parcel segments and `transcriptOf` of `create/__tests__/voiced-parcel.ts` (0.4 s a word, 1 s after each line); numbers with `toBeCloseTo`:
@@ -176,7 +176,7 @@ SN6.1 and SN6.2 at once (disjoint files). The rest in order. The review of the p
 - Commit: `feat(story): the seconds of a voice in the request for pictures (SN6.2)`
 - Parallel: yes
 
-### [ ] SN6.3 All runs of a storyboard use them
+### [x] SN6.3 All runs of a storyboard use them
 - Files: `app/api/storyboard-agent/route.ts` (change): `promptOf` as in section 1; `runCreate` gives `open`, `runScenes` and `runUpdate` also `plan.scenes`
 - Tests: `app/api/storyboard-agent/__tests__/voice.test.ts` (create), mocks as in `scenes.test.ts`, plus `@/lib/server/story-voices` with `readVoiceView`:
   - `run: 'prompt'`, a voice for all scenes: the user message has the measured rows, for a storyboard of all scenes, of one ticked scene, and an animated draft
