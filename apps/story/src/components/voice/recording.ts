@@ -65,8 +65,8 @@ export function levelOf(samples: Float32Array): number {
   return Math.max(0, Math.min(1, (db - FLOOR_DB) / -FLOOR_DB));
 }
 
-function monoSamples(buffer: AudioBuffer): Float32Array {
-  const length = Math.min(buffer.length, MAX_VOICE_SECONDS * VOICE_SAMPLE_RATE);
+function monoSamples(buffer: AudioBuffer, maxSeconds: number): Float32Array {
+  const length = Math.min(buffer.length, maxSeconds * VOICE_SAMPLE_RATE);
   const channels = Math.max(1, buffer.numberOfChannels);
   const mono = new Float32Array(length);
   for (let channel = 0; channel < channels; channel += 1) {
@@ -76,11 +76,11 @@ function monoSamples(buffer: AudioBuffer): Float32Array {
   return mono;
 }
 
-/** Decodes what the browser recorded, converts it to 16 kHz mono and writes the WAV. */
-export async function toVoiceSound(recording: Blob): Promise<RecordedSound> {
+/** Decodes what the browser recorded, converts it to 16 kHz mono and writes the WAV. What is longer than `maxSeconds` is cut. */
+export async function toVoiceSound(recording: Blob, maxSeconds = MAX_VOICE_SECONDS): Promise<RecordedSound> {
   const context = new OfflineAudioContext(1, 1, VOICE_SAMPLE_RATE);
   const buffer = await context.decodeAudioData(await recording.arrayBuffer());
-  const samples = monoSamples(buffer);
+  const samples = monoSamples(buffer, maxSeconds);
   let peak = 0;
   for (const value of samples) peak = Math.max(peak, Math.abs(value));
   return {
@@ -102,7 +102,7 @@ function unsupportedError(): Error {
  * `onEnded`: the recording ended by itself. After `disconnected`, `stop` still gives the sound so far;
  * after `failed` there is none, and the microphone is already released.
  */
-export async function openRecording(onEnded: (reason: EndReason) => void): Promise<RecordingSession> {
+export async function openRecording(onEnded: (reason: EndReason) => void, maxSeconds = MAX_VOICE_SECONDS): Promise<RecordingSession> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
     throw unsupportedError();
   }
@@ -164,7 +164,7 @@ export async function openRecording(onEnded: (reason: EndReason) => void): Promi
             if (recorder.state !== 'inactive') recorder.stop();
             const blob = await finished;
             release();
-            return await toVoiceSound(blob);
+            return await toVoiceSound(blob, maxSeconds);
           } finally {
             release();
           }

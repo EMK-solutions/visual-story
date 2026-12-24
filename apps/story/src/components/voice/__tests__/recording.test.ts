@@ -194,6 +194,14 @@ describe('toVoiceSound', () => {
     expect(readVoiceWav(new Uint8Array(await sound.wav.arrayBuffer())).ok).toBe(true);
   });
 
+  it('cuts to the largest length that is given', async () => {
+    decoded = { channels: [tone(3, 0.2)] };
+    const sound = await toVoiceSound(new Blob(['x']), 2);
+    expect(sound.durationSeconds).toBe(2);
+    const read = readVoiceWav(new Uint8Array(await sound.wav.arrayBuffer()));
+    expect(read.ok && read.sound.samples.length).toBe(2 * 16_000);
+  });
+
   it('marks an almost silent sound', async () => {
     decoded = { channels: [tone(1, 0.001)] };
     expect((await toVoiceSound(new Blob(['x']))).isSilent).toBe(true);

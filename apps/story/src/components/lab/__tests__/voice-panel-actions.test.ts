@@ -4,11 +4,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { createElement, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VoicePanel } from '../VoicePanel';
-import type { EndReason, RecordedSound, RecordingSession } from '../recording';
+import type { EndReason, RecordedSound, RecordingSession } from '../../voice/recording';
 import { useSavedVoice } from '../use-saved-voice';
 
 const recording = vi.hoisted(() => ({ openRecording: vi.fn() }));
-vi.mock('../recording', async (original) => ({ ...(await original<typeof import('../recording')>()), openRecording: recording.openRecording }));
+vi.mock('../../voice/recording', async (original) => ({ ...(await original<typeof import('../../voice/recording')>()), openRecording: recording.openRecording }));
 const api = vi.hoisted(() => ({ fetchVoice: vi.fn(), fetchVoiceSound: vi.fn(), saveVoiceSound: vi.fn(), transcribeVoice: vi.fn(), deleteVoice: vi.fn() }));
 vi.mock('../voice-api', () => api);
 

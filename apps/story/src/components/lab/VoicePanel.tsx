@@ -5,11 +5,11 @@ import type { StoryLine } from '@visual-flow/story-core';
 import { storyChange } from '@/lib/voice-change';
 import { pauseOtherSounds } from '../single-sound';
 import { PanelSection } from './PanelSection';
-import type { RecordedSound } from './recording';
+import type { RecordedSound } from '../voice/recording';
 import { LineList, PRIMARY_BUTTON, RecordingBar, SECONDARY_BUTTON } from './VoiceControls';
 import { SavedView, TakeView } from './VoiceViews';
 import { useObjectUrl } from './use-object-url';
-import { useRecorder } from './use-recorder';
+import { useRecorder } from '../voice/use-recorder';
 import type { SavedVoice } from './use-saved-voice';
 import { voiceMeta } from './voice-text';
 

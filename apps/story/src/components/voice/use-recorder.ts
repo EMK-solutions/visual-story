@@ -25,9 +25,9 @@ const ENDED_MESSAGE = 'The microphone was disconnected. The recording so far was
 /**
  * Records from the microphone. Leaving the page, or a clean-up that React runs in
  * development, cancels any session at once, also one that is still waiting for
- * the browser's permission when it arrives.
+ * the browser's permission when it arrives. At `maxSeconds` the recording stops and is handed on.
  */
-export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorder {
+export function useRecorder(onRecorded: (sound: RecordedSound) => void, maxSeconds = MAX_VOICE_SECONDS): Recorder {
   const [state, setState] = useState<RecorderState>({ kind: 'idle' });
   const [problem, setProblem] = useState<string | null>(null);
   const sessionRef = useRef<RecordingSession | null>(null);
@@ -103,7 +103,7 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
         }
         setProblem(ENDED_MESSAGE);
         stopRef.current();
-      });
+      }, maxSeconds);
     } catch (error) {
       if (generation !== generationRef.current) return;
       isAskingRef.current = false;
@@ -121,13 +121,13 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void): Recorde
     setState({ kind: 'recording', seconds: 0, level: 0 });
     timerRef.current = setInterval(() => {
       const seconds = session.elapsedSeconds();
-      if (seconds >= MAX_VOICE_SECONDS) {
+      if (seconds >= maxSeconds) {
         stopRef.current();
         return;
       }
       setState({ kind: 'recording', seconds, level: session.level() });
     }, TICK_MS);
-  }, [clearTimer]);
+  }, [clearTimer, maxSeconds]);
 
   const clearProblem = useCallback(() => setProblem(null), []);
 

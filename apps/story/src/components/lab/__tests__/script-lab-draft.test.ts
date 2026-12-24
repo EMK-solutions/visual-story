@@ -18,7 +18,7 @@ const readFile = async (name: string, kind = 'script') => {
   return files.get(`${name}.${kind}`) ?? null;
 };
 const recording = vi.hoisted(() => ({ openRecording: vi.fn() }));
-vi.mock('../recording', async (original) => ({ ...(await original<typeof import('../recording')>()), ...recording }));
+vi.mock('../../voice/recording', async (original) => ({ ...(await original<typeof import('../../voice/recording')>()), ...recording }));
 vi.mock('../lab-api', async (original) => ({
   ...(await original<typeof import('../lab-api')>()),
   ...labApi,
