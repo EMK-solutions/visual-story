@@ -369,7 +369,7 @@ SN4.1 and SN4.2 at once (disjoint files). The rest in order.
 - Acceptance: `story src/components/create/__tests__/sentence-editor.test.ts src/components/create/__tests__/draft-scenes.test.ts`
 - Parallel: no
 
-### [ ] SN4.8 *Make scenes*
+### [x] SN4.8 *Make scenes*
 - Files: create `create/DraftFooter.tsx` (totals, faults, hints, button, message); `create/DraftPage.tsx`; `create/use-scene-actions.ts` (change): `openAt(sceneId: string): void`, opens a scene with the focus on its title; `create/ScenesStep.tsx`: `onMade` closes the page, sets the notice and opens the first new scene
 - Tests: `tests/draft-footer.test.ts`: one and several; a fault switches the button off, a hint does not; nothing used: no button; while making everything but playing is off; a refusal shows its sentence and the button is on again. `tests/draft-flow.test.ts` (`StudioWorkspace` with real hooks, `fakeApi` with a small store that keeps script and voice):
   - an empty storyboard with two recordings: start, one more scene, a title, a corrected word, *Make 3 scenes*: before the press neither PUT nor PATCH was sent; then PATCH before PUT; three scenes, the first is open; the scene list says *My voice* twice and *1 word differs* once
@@ -381,7 +381,7 @@ SN4.1 and SN4.2 at once (disjoint files). The rest in order.
 - Acceptance: `story src/components/create`
 - Parallel: no
 
-### [ ] SN4.9 Docs
+### [x] SN4.9 Docs
 - Files, docs only:
   - `docs/product-modules/story/studio-voice.md`: US-SN-103 `InProgress` (SN4.10 closes it); a section *Script from recordings* (ways in, order, how sentences are cut, what is left out of the script, the draft and how long it stays, corrected words, *Make scenes* and its limits)
   - `docs/product-modules/story/storyboard-studio.md`, Step 2: *Start from recordings*

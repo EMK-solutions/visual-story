@@ -169,9 +169,9 @@ Each phase ends with a green `pnpm check`, updated docs, and something to try.
 | P1 | done | `P1-engine-and-storage.md` | ready | opus | opus | none |
 | P2 | done | `P2-generated-voice.md` | ready | opus | sonnet | answered in P0: per scene |
 | P3 | in review | `P3-recordings.md` | ready | opus | opus | none |
-| P4 | todo | `P4-script-from-recordings.md` | ready | opus | opus | none |
-| P5 | todo | `P5-scene-proposal.md` | ready | opus | sonnet | none |
-| P6 | todo | `P6-timing-and-close.md` | ready | opus | sonnet | none |
+| P4 | in review | `P4-script-from-recordings.md` | ready | opus | opus | none |
+| P5 | in progress | `P5-scene-proposal.md` | ready | opus | sonnet | none |
+| P6 | in progress | `P6-timing-and-close.md` | ready | opus | sonnet | none |
 
 ### P0 — Decisions and trial
 
