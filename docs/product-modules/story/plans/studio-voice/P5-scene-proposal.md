@@ -217,13 +217,13 @@ SN5.1 and SN5.3 at once (disjoint files). The rest in order.
 - Acceptance: `story src/lib/server/__tests__/scene-proposal.test.ts src/lib/server/__tests__/agent-rounds.test.ts`
 - Parallel: yes
 
-### [ ] SN5.2 The route and its estimate
+### [x] SN5.2 The route and its estimate
 - Files: `app/api/scene-proposal/route.ts` (create); `lib/server/scene-proposal.ts` (change): `estimateProposal`
 - Tests: `app/api/scene-proposal/__tests__/route.test.ts` (`createChat` mocked as in `app/api/spec-agent/__tests__/`): 200 with scenes, answers, cost and seconds; `scenes: null` after two bad answers; bad body, one sentence, too many, too long, blank text, unknown field: 400; no key: 400 with its sentence; a model that is not reached: 502; not in development: as the other routes. GET: the default and a named model; `from` below `to`; a local model: `isLocal`, no cost; no key: `problem`; bad numbers: 400; no chat is ever made
 - Acceptance: `story src/app/api/scene-proposal src/lib/server/__tests__/scene-proposal.test.ts`
 - Parallel: no
 
-### [ ] SN5.3 A proposal and a script in the draft
+### [x] SN5.3 A proposal and a script in the draft
 - Files: `lib/scene-draft.ts` (change): `withProposal`, `scriptSentences`, scenes without parts (`seconds`, `scenesToAdd` leaves them out of `changes`). If the file would pass 400 lines: `lib/script-sentences.ts` for `scriptSentences`
 - Tests: `lib/__tests__/scene-draft.test.ts` (add) or `scene-proposal-draft.test.ts`:
   - `withProposal`: exactly the proposed starts, also where a recording starts and none was proposed; earlier starts and titles of these sentences are gone; texts and ticks stay; sentences not asked about are untouched; all words of all scenes joined are the same before and after, for 100 random proposals
@@ -302,6 +302,8 @@ For the lead to confirm.
 4. **US-SN-104 can be `Done` without a real model having answered**, by the product owner's limit on paid calls. The docs say so.
 
 - **From SN5.1 for SN5.2:** the route runs `proposalProblem` before `proposalRequestSchema`, so that a script that is too long gets its own sentence, and replaces the schema's `model` with `modelField`.
+
+- **From SN5.2 and SN5.3 (ec7220ab, 63714bec) for SN5.4 and SN5.5:** `withProposal` stores a start for every sentence asked about, so the confirm compares with the drafted scenes, not with an empty `starts`. `proposalProblem` is shown first, and then no estimate is asked for (GET takes 1 to 100,000 `chars`, 1 to 1,000 `sentences`). `usd: null` means no known price. Sentence ids of a script are `s1`, `s2`, … for every script: another text starts from `EMPTY_DRAFT`. In `use-make-scenes` skip `voice.changeScenes` when `changes` is empty; `withoutRecordings` does not clear a script's draft, so reset it.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->

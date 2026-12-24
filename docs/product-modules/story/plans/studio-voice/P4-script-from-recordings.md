@@ -338,7 +338,7 @@ SN4.1 and SN4.2 at once (disjoint files). The rest in order.
 - Acceptance: `story src/lib/__tests__/scene-draft.test.ts src/lib/server/__tests__/storyboard-run.test.ts src/app/api/storyboard-agent`
 - Parallel: no (needs SN4.1)
 
-### [ ] SN4.4 A draft that stays, and the scenes made from it
+### [x] SN4.4 A draft that stays, and the scenes made from it
 - Files: `lib/scene-draft-store.ts`, `create/use-scene-draft.ts` (create, sections 3 and 4); `create/StudioWorkspace.tsx` (change): calls the hook and hands `sceneDraft` to `StudioStepBody`, which passes it on in SN4.5
 - Tests: `lib/__tests__/scene-draft-store.test.ts`: write and read; two storyboards apart; broken JSON, another form, no storage, a full storage; empty removes the entry. `tests/use-scene-draft.test.ts` (`renderHook`):
   - a change is there after a new mount
@@ -452,6 +452,8 @@ For the lead to confirm.
 3. ***Add scenes from a recording* is the same page**, opened from *Voice*, not a second one.
 4. **"Sentences" are speech segments**: a long sentence shows as two or three lines, as it will in the scene.
 5. **The order of recordings** comes from P3 and is set here.
+
+**From SN4.4 (549ec7a4) for SN4.5 to SN4.8:** `sceneDraft: SceneDraftState` arrives in `StudioStepBody`, which does not pass it on yet. `make(drafted)` gives the id of the first new scene or null and never rejects (the reason is in `message`); it checks the faults itself. `change` ignores calls while `isMaking`, so controls are switched off then. The footer switches *Make scenes* off while `voice.isOutdated`. Tests that mount the workspace clear `draftStorageKey(id)`.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
