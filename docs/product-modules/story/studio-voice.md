@@ -102,7 +102,7 @@ In *Script*, the link *Voice* under the scene list opens the *Voice* panel in pl
 | *Play all* off | *Play* says the words of one frame, the next press those of the next |
 | Captions | The words that are said. A line without a voice shows its words for its time |
 | The sound cannot be loaded or played | A line below the controls says so, and it plays without sound. *Try again* reads the voice again, then asks for the sound |
-| Another voice while the author types | Review keeps the one it has until the text field loses the focus, then opens the same frame, paused |
+| Another voice while the author types or the story plays | Review keeps the one it has until the focus has left the text field or the note with its buttons, and the story rests: paused, or stopped by itself. Then it opens the same frame, paused. Another version opens at once |
 | A scene without a voice | Plays silently, for as long as it takes without a voice. A line below the controls names it |
 
 An animated draft plays in the player with the same voice. Its timing switch says *With voice*. A version plays the voice its scenes have now, also an older version. More in [Storyboard review](./storyboard-review.md#1-open-and-watch).

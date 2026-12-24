@@ -24,6 +24,7 @@ import { useHoldBefore, type HoldBefore } from './use-hold-before';
 import { useFrameParts } from './use-frame-parts';
 import { useJoinedSound, type VoiceReads } from './use-joined-sound';
 import { useOpenNote, type OpenNote } from './use-open-note';
+import { usePlayingReport, type PlayingReport } from './use-playing-report';
 import { useReviewKeys, type ReviewKeys } from './use-review-keys';
 import { useReviewPlayback, type PlaybackVoice, type ReviewPlayback } from './use-review-playback';
 import { useScenePlace, type ScenePlaceState } from './use-scene-place';
@@ -44,6 +45,8 @@ export interface ReviewBoardProps {
   start?: ReviewPlace;
   /** Called with each new frame and tab, so that the caller can open it there again. */
   onPlace?: (versionId: string, place: ReviewPlace) => void;
+  /** Told when the story starts to move and when it rests. */
+  onPlaying?: PlayingReport;
   /** Absent: no *Update* tab. */
   updateTabs?: UpdateTabs;
   /** The version this one was made from; absent or null: it is no update. */
@@ -211,9 +214,10 @@ function useBoardVoice(voiced: ReviewBoardProps['voiced']) {
 
 /** All that the page of a version holds: the player, the layout, the tab, the selection and the open note. */
 function useBoard(props: ReviewBoardProps, voice: PlaybackVoice | null) {
-  const { board, entries: given, script, actions, start, onPlace, updateTabs, base } = props;
+  const { board, entries: given, script, actions, start, onPlace, onPlaying, updateTabs, base } = props;
   const { project, view, version } = board;
   const playback = useReviewPlayback(project, start?.frameId, voice);
+  usePlayingReport(playback.status !== 'still', onPlaying);
   const asks = updateTabs?.asksOf(version.id) ?? 0;
   const entries = useMemo(() => given ?? plainEntries(view), [given, view]);
   const place = useScenePlace(entries, useBoardView(playback, start, asks), playback, asks, start?.placeSceneId);

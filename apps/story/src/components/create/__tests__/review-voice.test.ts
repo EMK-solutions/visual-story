@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createElement } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS } from '@/lib/storyboard-doc';
 import type { ReviewScript } from '../review-scenes';
@@ -11,7 +11,8 @@ import type { ReviewVoice } from '../use-voiced-version';
 import { silentWords } from '../voice-notice-words';
 import { DOC_ID, fakeApi, jsonResponse, type FakeRoute } from './fake-api';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1 } from './parcel-versions';
-import { openFrame } from './review-page';
+import { useNoteState } from './note-state';
+import { noteField, openFrame } from './review-page';
 import { BOTH_SCENES, FIRST_SCENE, SAID, SOUND_URL, noVoice, readyVoice, sound, soundAt, stubMedia, viewOf, wav, wordSaid } from './sound-host';
 
 const VERSION = `GET /api/storyboards/${DOC_ID}/versions/v1`;
@@ -29,11 +30,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Step 4 where notes can be written. */
+const WithNotes = (props: ComponentProps<typeof ReviewStep>) => createElement(ReviewStep, { ...props, actions: useNoteState({}) });
+
 /** The page itself is the caller here, so its `places` stay when the voice is another one. */
-function show(voice: ReviewVoice | undefined, joined: FakeRoute = wav) {
+function show(voice: ReviewVoice | undefined, joined: FakeRoute = wav, step: typeof ReviewStep = ReviewStep) {
   const api = fakeApi({ [VERSION]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }), [SOUND_URL]: joined });
   const page = (now: ReviewVoice | undefined) =>
-    createElement(ReviewStep, { storyboardId: DOC_ID, versions: [PARCEL_V1], currentVersionId: 'v1', versionId: 'v1', onView: vi.fn(), outcome: null, onHideOutcome: vi.fn(), head: null, script: SCRIPT, voice: now });
+    createElement(step, { storyboardId: DOC_ID, versions: [PARCEL_V1], currentVersionId: 'v1', versionId: 'v1', onView: vi.fn(), outcome: null, onHideOutcome: vi.fn(), head: null, script: SCRIPT, voice: now });
   // Reading the voice again brings the same one, unless the test sets another.
   const readAgain = (now: ReviewVoice | undefined): ReviewVoice | undefined => now && { ...now, reload: () => rerender(page(readAgain({ ...now, status: 'ready', view: now.settled.view && { ...now.settled.view } }))) };
   const { rerender } = render(page(readAgain(voice)));
@@ -45,6 +49,8 @@ const option = async (name: string) => within(await playAs()).queryByRole('butto
 const isOn = async (name: string) => (await option(name))?.getAttribute('aria-pressed') === 'true';
 const button = (name: string) => screen.getByRole('button', { name });
 const heading = () => screen.getByRole('heading', { level: 2 }).textContent;
+/** Time for what is done only after a click or a key. */
+const letGo = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
 const soundReady = () => waitFor(() => expect(sound().getAttribute('src')).toBe('blob:voice'));
 
 describe('Review of a storyboard with a voice', () => {
@@ -178,6 +184,68 @@ describe('Review of a storyboard with a voice', () => {
     }
   });
 
+  it('waits with another voice while the focus is on a button of the note', async () => {
+    const { user, asked, setVoice } = show(readyVoice(FIRST_SCENE), wav, WithNotes);
+    await openFrame(user, '1.2');
+    await soundReady();
+    await user.click(noteField());
+    await user.keyboard('Later');
+    setVoice(readyVoice(BOTH_SCENES, 1));
+    await user.tab();
+    const reach = button('This frame');
+    await letGo();
+    expect(document.activeElement).toBe(reach);
+    await user.tab();
+    await user.keyboard(' ');
+    await letGo();
+    expect(within(screen.getByRole('group', { name: 'Applies to' })).getByRole('button', { name: 'This scene' }).getAttribute('aria-pressed')).toBe('true');
+    expect(button('Play')).toBeTruthy();
+    expect(asked()).toHaveLength(1);
+    await user.click(screen.getByRole('checkbox', { name: 'Captions' }));
+    await waitFor(() => expect(asked()).toHaveLength(2));
+    expect(heading()).toMatch(/^1\.2 /);
+  });
+
+  it('plays with the click that ends the typing, and takes the other voice at the pause', async () => {
+    const { user, asked, setVoice } = show(readyVoice(FIRST_SCENE), wav, WithNotes);
+    await openFrame(user, '1.2');
+    await soundReady();
+    const before = sound();
+    await user.click(noteField());
+    setVoice(readyVoice(BOTH_SCENES, 1));
+    await user.click(button('Play'));
+    await letGo();
+    expect(sound()).toBe(before);
+    expect(before.paused).toBe(false);
+    expect(asked()).toHaveLength(1);
+    await user.click(button('Pause'));
+    await waitFor(() => expect(asked()).toHaveLength(2));
+    await soundReady();
+    expect(heading()).toMatch(/^1\.2 /);
+    expect(button('Play')).toBeTruthy();
+  });
+
+  it('takes another voice at the end of the words of one frame, on that frame', async () => {
+    const { user, asked, setVoice } = show(readyVoice(FIRST_SCENE));
+    await openFrame(user, '1.1');
+    await soundReady();
+    await user.click(screen.getByRole('switch', { name: 'Play all' }));
+    await user.click(button('Play'));
+    setVoice(readyVoice(BOTH_SCENES, 1));
+    await letGo();
+    expect(button('Pause')).toBeTruthy();
+    expect(asked()).toHaveLength(1);
+    // Past the words of the first frame, in those of the second.
+    soundAt((SAID.r1?.durationSeconds ?? 0) - 0.1);
+    await waitFor(() => expect(asked()).toHaveLength(2));
+    await soundReady();
+    expect(heading()).toMatch(/^1\.1 /);
+    // The place is kept: *Play* says the words of this frame, now with the other voice.
+    await user.click(button('Play'));
+    expect(button('Pause')).toBeTruthy();
+    expect(heading()).toMatch(/^1\.1 /);
+  });
+
   it('keeps the sound under All', async () => {
     const { user, asked } = show(readyVoice(BOTH_SCENES));
     await playAs();
@@ -208,7 +276,7 @@ describe('Review of a storyboard with a voice', () => {
     await openFrame(user, '1.2');
     await soundReady();
     await user.click(button('Play'));
-    expect(button('Pause')).toBeTruthy();
+    await user.click(button('Pause'));
     setVoice(readyVoice(BOTH_SCENES, 1));
     await soundReady();
     expect(heading()).toMatch(/^1\.2 /);

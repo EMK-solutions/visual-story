@@ -17,7 +17,7 @@ import { useBaseVersion } from './use-base-version';
 import { useCompare } from './use-compare';
 import { useReviewPlaces, type ReviewPlaces } from './use-review-places';
 import { useStoryboardVersion, type VersionView } from './use-storyboard-version';
-import { useVoicedVersion, type ReviewVoice, type ShownVoice } from './use-voiced-version';
+import { useVoicedVersion, type HeldVoice, type ReviewVoice } from './use-voiced-version';
 
 export interface ReviewStepProps extends ReviewStepBarInput {
   storyboardId: string;
@@ -38,12 +38,12 @@ const LOADING = <p className="text-sm text-slate-600">Loading the version…</p>
 const ANIMATED_LINE = 'Notes and updates are for storyboards. Make a new animated draft in step 3.';
 
 /** A version without a board: an animated draft in its player with its frames, or one without pictures. */
-function Version({ view, actions, script, places, storyboardId, voice, shownVoice }: { view: Ready; places: ReviewPlaces; shownVoice: ShownVoice } & Pick<ReviewStepProps, 'actions' | 'script' | 'storyboardId' | 'voice'>) {
+function Version({ view, actions, script, places, storyboardId, voice, shownVoice }: { view: Ready; places: ReviewPlaces; shownVoice: HeldVoice } & Pick<ReviewStepProps, 'actions' | 'script' | 'storyboardId' | 'voice'>) {
   const { version, project } = view;
   if (project === null || version.mode !== 'animated') return <p className="text-sm text-slate-600">This version has no pictures.</p>;
-  const { isWaiting, voiced, playKey } = shownVoice;
+  const { isWaiting, voiced, playKey, onPlaying } = shownVoice;
   if (isWaiting) return LOADING;
-  return <AnimatedDraftView key={playKey} version={version} project={project} voiced={voiced && { storyboardId, version: voiced, voice }} script={script} places={places} note={actions && ANIMATED_LINE} />;
+  return <AnimatedDraftView key={playKey} version={version} project={project} voiced={voiced && { storyboardId, version: voiced, voice }} script={script} places={places} onPlaying={onPlaying} note={actions && ANIMATED_LINE} />;
 }
 
 function VersionFailed({ message, retry }: { message: string; retry: () => void }) {
@@ -104,7 +104,7 @@ export function ReviewStep(props: ReviewStepProps) {
   const { storyboardId, outcome, onHideOutcome, actions, updateTabs, script, voice } = props;
   const review = useReview(props);
   const { board, scenes, base, shown, compare, places } = review;
-  const { isWaiting, voiced, playKey } = review.shownVoice;
+  const { isWaiting, voiced, playKey, onPlaying } = review.shownVoice;
   return (
     <>
       <ReviewStepBar {...props} shown={shown} board={board} toCreate={scenes?.toCreate ?? []} compare={compare} />
@@ -120,6 +120,7 @@ export function ReviewStep(props: ReviewStepProps) {
           actions={actions}
           start={openingPlace(board.version, board.view, scenes?.entries ?? [], places)}
           onPlace={places.keep}
+          onPlaying={onPlaying}
           updateTabs={updateTabs}
           base={base}
         />

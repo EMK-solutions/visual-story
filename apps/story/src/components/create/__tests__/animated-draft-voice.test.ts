@@ -143,6 +143,23 @@ describe('an animated draft with a voice', () => {
     expect(button('Play')).toBeTruthy();
   });
 
+  it('takes another voice only when it rests', async () => {
+    const { user, asked, setVoice } = show(readyVoice(FIRST_SCENE));
+    await player();
+    await soundReady();
+    await user.click(button('Play'));
+    const before = sound();
+    setVoice(readyVoice(BOTH_SCENES, 1));
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
+    expect(sound()).toBe(before);
+    expect(before.paused).toBe(false);
+    expect(asked()).toHaveLength(1);
+    await user.click(button('Pause'));
+    await waitFor(() => expect(asked()).toHaveLength(2));
+    await soundReady();
+    expect(button('Play')).toBeTruthy();
+  });
+
   it('waits until the voice is known', async () => {
     const { setVoice } = show(noVoice('loading'));
     await screen.findByText('Version 1 of 1', undefined, { timeout: 5_000 });

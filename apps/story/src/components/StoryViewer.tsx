@@ -50,6 +50,7 @@ export interface ViewerPlace {
   snapshotId: string | null;
   /** Pauses on this key frame, at its first visit; the same function while the story plays. */
   onPick: (snapshotId: string) => void;
+  isPlaying: boolean;
 }
 
 /**
@@ -348,7 +349,7 @@ export function StoryViewer({
       ) : null}
     </>
   );
-  return <StageMeasuringProvider measuring={layout.measuring}>{around ? around(viewer, { snapshotId: currentSnapshotId, onPick: onPickSnapshot }) : viewer}</StageMeasuringProvider>;
+  return <StageMeasuringProvider measuring={layout.measuring}>{around ? around(viewer, { snapshotId: currentSnapshotId, onPick: onPickSnapshot, isPlaying: playing }) : viewer}</StageMeasuringProvider>;
 }
 
 /** The project a base plays as: without its waits, on its voice, or on estimated time. */

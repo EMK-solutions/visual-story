@@ -42,6 +42,19 @@ describe('useTextFocus', () => {
     expect(seen.at(-1)).toBe(true);
   });
 
+  it('goes on at the buttons of a note editor, until the focus leaves it', async () => {
+    const editor = add('div', { 'data-note-editor': '' });
+    const [field, reach, outside] = [editor.appendChild(document.createElement('textarea')), editor.appendChild(document.createElement('button')), add('button')];
+    const { result } = renderHook(() => useTextFocus());
+    for (const inside of [field, reach]) {
+      act(() => inside.focus());
+      await rest();
+      expect(result.current).toBe(true);
+    }
+    act(() => outside.focus());
+    await waitFor(() => expect(result.current).toBe(false));
+  });
+
   it('ends after the click that took the focus away', async () => {
     const field = add('textarea');
     const { result } = renderHook(() => useTextFocus());

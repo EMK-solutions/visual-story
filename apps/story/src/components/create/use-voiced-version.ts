@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import type { StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
 import type { VoiceView } from '@/lib/story-voice';
 import { voicedVersion, type VoicedVersion } from '@/lib/voiced-version';
+import type { PlayingReport } from './use-playing-report';
 import type { StoryVoiceState } from './use-story-voice';
 import { useTextFocus } from './use-text-focus';
 
@@ -22,6 +23,11 @@ export interface ShownVoice {
 
 const NO_SCENES: readonly StoryboardScene[] = [];
 
+export interface HeldVoice extends ShownVoice {
+  /** For what plays the version: another voice waits until it rests. The same function always. */
+  onPlaying: PlayingReport;
+}
+
 /** A scene without a voice shows its words all the same: nobody can hear them. */
 function withAllCaptions(version: StoryboardVersion, project: Project, scenes: readonly StoryboardScene[], view: VoiceView): VoicedVersion | null {
   const voiced = voicedVersion(version, project, scenes, view);
@@ -29,18 +35,22 @@ function withAllCaptions(version: StoryboardVersion, project: Project, scenes: r
   return { ...voiced, project: { ...voiced.project, voice: { ...voiced.project.voice, captionsUnheard: true } } };
 }
 
-/** Another voice of the same version waits while the author types: what plays the version opens anew with it, and that would take the field away. */
-function useHeldWhileTyping(next: ShownVoice, versionId: string | undefined): ShownVoice {
+/**
+ * Another voice of the same version waits while the author types and while the story plays: what plays the version opens
+ * anew with it, paused, and that would take the field away, or lose the press of *Play* that ended the typing.
+ */
+function useHeldWhileBusy(next: ShownVoice, versionId: string | undefined): HeldVoice {
   const isTyping = useTextFocus();
+  const [isPlaying, setIsPlaying] = useState(false);
   const held = useRef({ shown: next, versionId });
   const { shown } = held.current;
-  const isHeld = isTyping && !shown.isWaiting && held.current.versionId === versionId && shown.playKey !== next.playKey;
+  const isHeld = (isTyping || isPlaying) && !shown.isWaiting && held.current.versionId === versionId && shown.playKey !== next.playKey;
   if (!isHeld) held.current = { shown: next, versionId };
-  return held.current.shown;
+  return { ...held.current.shown, onPlaying: setIsPlaying };
 }
 
 /** The version shown with the voice its scenes have now. `scenes`: those of the script; `voice` absent or never read: no voice. */
-export function useVoicedVersion(shown: { version: StoryboardVersion; project: Project } | null, scenes: readonly StoryboardScene[] = NO_SCENES, voice?: ReviewVoice): ShownVoice {
+export function useVoicedVersion(shown: { version: StoryboardVersion; project: Project } | null, scenes: readonly StoryboardScene[] = NO_SCENES, voice?: ReviewVoice): HeldVoice {
   const version = shown?.version ?? null;
   const project = shown?.project ?? null;
   // The last voice that was read, also when a later read failed.
@@ -48,5 +58,5 @@ export function useVoicedVersion(shown: { version: StoryboardVersion; project: P
   const voiced = useMemo(() => (version === null || project === null || view === null ? null : withAllCaptions(version, project, scenes, view)), [version, project, scenes, view]);
   // The words of a recording may come later than the recording, which is no new revision.
   const voiceKey = voiced === null || view === null ? 'no-voice' : `${voice?.settled.revision}/${Object.keys(view.transcripts).join('+')}`;
-  return useHeldWhileTyping({ isWaiting: voice?.status === 'loading' && view === null, voiced, playKey: `${version?.id}/${voiceKey}` }, version?.id);
+  return useHeldWhileBusy({ isWaiting: voice?.status === 'loading' && view === null, voiced, playKey: `${version?.id}/${voiceKey}` }, version?.id);
 }
