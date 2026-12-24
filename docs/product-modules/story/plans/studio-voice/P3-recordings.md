@@ -448,7 +448,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/components/create/__tests__/use-scene-voice-rows.test.ts src/components/create/__tests__/voice-panel.test.ts src/components/create/__tests__/scenes-step.test.ts src/lib/__tests__/voice-needs.test.ts`
 - Parallel: yes
 
-### [ ] SN3.5 Review stays when only the list changes
+### [x] SN3.5 Review stays when only the list changes
 - Files: `create/use-voice-view.ts` (change): `settledWith` as in section 7; `lib/story-voice.ts` (change): export `heldRecordings`
 - Tests: `tests/use-story-voice.test.ts` (add): after `reload`: an unused recording more, one less, an `originalFile`, words of an unused recording: `settled` is the same object; words of a used one: the same revision, the new view; other parts or `use`: one revision more
 - Acceptance: `story src/components/create/__tests__/use-story-voice.test.ts src/components/create/__tests__/review-voice.test.ts src/lib/__tests__/story-voice.test.ts`
