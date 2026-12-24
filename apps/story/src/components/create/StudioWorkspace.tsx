@@ -160,6 +160,7 @@ export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, stat
             updateTabs={updateTabs}
             script={script}
             places={places}
+            voice={voice}
             look={{ settings: doc.settings, newLook }}
             head={head}
           />

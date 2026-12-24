@@ -1,8 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
+import type { VoicedVersion } from '@/lib/voiced-version';
 import { isPortrait, stageVars } from '../stage-shape';
+import { useSoundChoice } from '../use-sound-choice';
 import { AllFrames } from './AllFrames';
 import { boardReview, type BoardReview } from './board-review';
 import { FrameBand } from './FrameBand';
@@ -20,13 +22,15 @@ import type { BaseVersion } from './use-base-version';
 import { useBoardView, type BoardView } from './use-board-view';
 import { useHoldBefore, type HoldBefore } from './use-hold-before';
 import { useFrameParts } from './use-frame-parts';
+import { useJoinedSound } from './use-joined-sound';
 import { useOpenNote, type OpenNote } from './use-open-note';
 import { useReviewKeys, type ReviewKeys } from './use-review-keys';
-import { useReviewPlayback, type ReviewPlayback } from './use-review-playback';
+import { useReviewPlayback, type PlaybackVoice, type ReviewPlayback } from './use-review-playback';
 import { useScenePlace, type ScenePlaceState } from './use-scene-place';
 import { useScriptChange } from './use-script-change';
 import { useSelection, type SelectionState } from './use-selection';
 import type { UpdateTabs } from './use-update-tabs';
+import { VoiceNotice } from './VoiceNotice';
 
 export interface ReviewBoardProps {
   board: LoadedBoard;
@@ -43,6 +47,8 @@ export interface ReviewBoardProps {
   updateTabs?: UpdateTabs;
   /** The version this one was made from; absent or null: it is no update. */
   base?: BaseVersion | null;
+  /** The version with its voice; absent or null: it has none. The same object while the board is mounted. */
+  voiced?: { storyboardId: string; version: VoicedVersion } | null;
 }
 
 const COLUMNS: Readonly<Record<ReviewLayout, string>> = {
@@ -191,11 +197,21 @@ function useSceneShown(entries: readonly BandEntry[], { place }: ScenePlaceState
   }, [onShow, sceneId]);
 }
 
+/** The sound of the version's voice, its element, and what the player needs of them. */
+function useBoardVoice(voiced: ReviewBoardProps['voiced']) {
+  const version = voiced?.version ?? null;
+  const sound = useJoinedSound(voiced?.storyboardId ?? '', version?.joined ?? null);
+  const [media, setMedia] = useState<HTMLAudioElement | null>(null);
+  const isReady = sound.status === 'failed' || (sound.status === 'ready' && media !== null);
+  const voice = useMemo<PlaybackVoice | null>(() => version && { project: version.project, media, isReady }, [version, media, isReady]);
+  return { sound, setMedia, voice };
+}
+
 /** All that the page of a version holds: the player, the layout, the tab, the selection and the open note. */
-function useBoard(props: ReviewBoardProps) {
+function useBoard(props: ReviewBoardProps, voice: PlaybackVoice | null) {
   const { board, entries: given, script, actions, start, onPlace, updateTabs, base } = props;
   const { project, view, version } = board;
-  const playback = useReviewPlayback(project, start?.frameId);
+  const playback = useReviewPlayback(project, start?.frameId, voice);
   const asks = updateTabs?.asksOf(version.id) ?? 0;
   const entries = useMemo(() => given ?? plainEntries(view), [given, view]);
   const place = useScenePlace(entries, useBoardView(playback, start, asks), playback, asks, start?.placeSceneId);
@@ -228,9 +244,11 @@ function useBoard(props: ReviewBoardProps) {
  * scene without key frames, or all frames. Mounted anew for another version.
  */
 export function ReviewBoard(props: ReviewBoardProps) {
-  const { base = null, board, script } = props;
+  const { base = null, board, script, voiced } = props;
   const { project, view, version } = board;
-  const { playback, layout: boardLayout, entries, place: scenePlace, states, shown, picks, approveScene, ...open } = useBoard(props);
+  const { sound, setMedia, voice } = useBoardVoice(voiced);
+  const [isSoundOn] = useSoundChoice();
+  const { playback, layout: boardLayout, entries, place: scenePlace, states, shown, picks, approveScene, ...open } = useBoard(props, voice);
   const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged, tab, setTab } = boardLayout;
   const makeAgain = useMakeAgain(script);
   if (!shown) return null;
@@ -264,8 +282,10 @@ export function ReviewBoard(props: ReviewBoardProps) {
       ) : place !== null && script ? (
         <ScenePlaceView place={place} isPortrait={isPortrait(project.frame)} onCreate={script.onCreate} onEdit={script.onEdit} />
       ) : (
-        <OneFrame {...open} {...shown} base={base} versionId={version.id} project={project} view={view} playback={playback} isEnlarged={isEnlarged} onEnlarge={setEnlarged} tab={tab} onTab={setTab} onOpen={openFrame} />
+        <OneFrame {...open} {...shown} base={base} versionId={version.id} project={project} view={view} playback={playback} isEnlarged={isEnlarged} onEnlarge={setEnlarged} tab={tab} onTab={setTab} onOpen={openFrame} voiceNotice={voiced && <VoiceNotice sound={sound} silentScenes={voiced.version.silentScenes} />} />
       )}
+      {/* Here, so that All and the place of a scene leave it in the page. */}
+      {sound.status === 'ready' && <audio ref={setMedia} src={sound.url} preload="auto" muted={!isSoundOn} hidden data-testid="story-sound" />}
     </div>
   );
 }

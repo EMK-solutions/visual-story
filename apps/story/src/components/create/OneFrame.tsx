@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { FramePart, FramePartRef, Project } from '@visual-flow/story-core';
 import { BeforePicture } from './BeforePicture';
@@ -56,6 +56,8 @@ export interface OneFrameProps {
   scriptChange: ScriptChange | null;
   /** The version shown. */
   versionId: string;
+  /** One line about its voice, below the controls. */
+  voiceNotice?: ReactNode;
 }
 
 /** Enlarged, the note is in a pop-up beside the part. Nothing selected shows none; the button in the head is for a note on the frame. */
@@ -123,7 +125,7 @@ function useLayerFocus() {
 
 /** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
 export function OneFrame(props: OneFrameProps) {
-  const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, scriptChange, versionId, ...shown } = props;
+  const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, scriptChange, versionId, voiceNotice, ...shown } = props;
   const { project, frame, selection, note, groups, review } = shown;
   const place = useMemo(() => picturePlace(project, frame.snapshotId), [project, frame.snapshotId]);
   const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
@@ -136,7 +138,7 @@ export function OneFrame(props: OneFrameProps) {
   const onSelect = (part: FramePartRef | null) => selection.select(part && { kind: 'part', part });
   return (
     <>
-      <ReviewFrame frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} bar={changedBar(props)} {...frameExtras(props, onLeave)}>
+      <ReviewFrame frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} bar={changedBar(props)} voiceNotice={voiceNotice} {...frameExtras(props, onLeave)}>
         {review && playback.status === 'still' && (
           <SelectionLayer
             ref={layer}

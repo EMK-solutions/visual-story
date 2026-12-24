@@ -17,6 +17,7 @@ import { useBaseVersion } from './use-base-version';
 import { useCompare } from './use-compare';
 import { useReviewPlaces, type ReviewPlaces } from './use-review-places';
 import { useStoryboardVersion, type VersionView } from './use-storyboard-version';
+import { useVoicedVersion, type ReviewVoice } from './use-voiced-version';
 
 export interface ReviewStepProps extends ReviewStepBarInput {
   storyboardId: string;
@@ -27,6 +28,8 @@ export interface ReviewStepProps extends ReviewStepBarInput {
   onHideOutcome: () => void;
   /** Where the author is in each version, kept by the caller through a change of step; absent: kept here. */
   places?: ReviewPlaces;
+  /** The voice of the storyboard; absent: it plays without one. */
+  voice?: ReviewVoice;
 }
 
 type Ready = Extract<VersionView, { status: 'ready' }>;
@@ -71,15 +74,17 @@ export function ReviewStep(props: ReviewStepProps) {
   const own = useReviewPlaces();
   const places = props.places ?? own;
   const isComparing = board !== null && compare.compareWith !== null;
+  const { isWaiting, voiced, playKey } = useVoicedVersion(board, scriptScenes, props.voice);
   return (
     <>
       <ReviewStepBar {...props} shown={shown} board={board} toCreate={scenes?.toCreate ?? []} compare={compare} />
       <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
-      {board !== null && !isComparing ? (
-        // Mounted anew for another version: it starts at that version's first frame, or where `openingPlace` says.
+      {board !== null && !isComparing && !isWaiting ? (
+        // Mounted anew for another version or voice: it starts at that version's first frame, or where `openingPlace` says.
         <ReviewBoard
-          key={board.version.id}
+          key={playKey}
           board={board}
+          voiced={voiced && { storyboardId, version: voiced }}
           entries={scenes?.entries}
           script={script}
           actions={actions}
@@ -90,7 +95,7 @@ export function ReviewStep(props: ReviewStepProps) {
         />
       ) : (
         <div className="relative min-h-0 flex-1 overflow-y-auto">
-          {view.status === 'loading' && <p className="text-sm text-slate-600">Loading the version…</p>}
+          {(view.status === 'loading' || (board !== null && !isComparing)) && <p className="text-sm text-slate-600">Loading the version…</p>}
           {view.status === 'failed' && <VersionFailed message={view.message} retry={view.retry} />}
           {board !== null && compare.compareWith !== null && (
             <CompareView storyboardId={storyboardId} versions={versions} currentVersionId={currentVersionId} shown={board} compareWith={compare.compareWith} others={others} ownName={variants?.editions.find(({ id }) => id === variants.editionId)?.name ?? ''} onCompareWith={compare.choose} />
