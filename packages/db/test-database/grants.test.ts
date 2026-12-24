@@ -3,9 +3,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createTestDatabase, type TestDatabase } from './database';
 
-/** These two still have the automatic grants of Supabase. The migration that removes billing sets theirs. */
-const WITHOUT_OWN_GRANTS = ['profiles', 'subscriptions'];
-
 let database: TestDatabase;
 let client: pg.Client;
 
@@ -28,17 +25,17 @@ async function names(sql: string, values: unknown[] = []): Promise<string[]> {
 function tablesWithRight(role: string, tableRights: string, columnRights: string): Promise<string[]> {
   return names(
     `select relname as name from pg_class
-     where relnamespace = 'public'::regnamespace and relkind in ('r', 'p', 'v', 'm', 'f') and relname <> all ($4)
+     where relnamespace = 'public'::regnamespace and relkind in ('r', 'p', 'v', 'm', 'f')
        and (has_table_privilege($1, oid, $2) or has_any_column_privilege($1, oid, $3))
      order by 1`,
-    [role, tableRights, columnRights, WITHOUT_OWN_GRANTS],
+    [role, tableRights, columnRights],
   );
 }
 
 describe('every table in public', () => {
   it('is found by these checks', async () => {
     const tables = await names("select tablename as name from pg_tables where schemaname = 'public'");
-    expect(tables).toEqual(expect.arrayContaining(['presentations', 'workspaces', ...WITHOUT_OWN_GRANTS]));
+    expect(tables).toEqual(expect.arrayContaining(['presentations', 'profiles', 'workspaces']));
   });
 
   it('has row security on', async () => {

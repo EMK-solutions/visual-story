@@ -70,7 +70,6 @@ Work in this repository before making stories works on a hosted site:
 
 - Stories are files without an owner. Everybody with an account would see and change all of them. They need a database table with an owner, and storage for pictures and sound.
 - `devOnly()` must go, one route at a time, with a check of who owns the story.
-- The rule "Users can update own profile" in the database does not limit the columns, so a person could set the own `plan`. Allow only the columns that a person may change.
 - Anybody can get an account, and the model calls cost money. This needs a limit per account, and bot protection for the codes.
 
 ## Code

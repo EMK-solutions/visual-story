@@ -86,7 +86,7 @@ if (error) {
 | `presentations`, `smart_list_sources` | The workspace, column `workspace_id` |
 | `slides`, `voice_configs`, `published_presentations` | Their presentation |
 | `presentation_views` | Their published presentation. Only the server adds rows |
-| `exports`, `profiles`, `subscriptions` | The person |
+| `exports`, `profiles` | The person. Of a profile, a person changes only `name` and `avatar_url` |
 
 See `docs/technical-architecture/overview.md` section 4 for the full ERD.
 

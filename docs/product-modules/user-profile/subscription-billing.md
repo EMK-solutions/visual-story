@@ -1,5 +1,7 @@
 # Feature: Subscription Billing
 
+> **Status:** `ToDo`. The first draft of the Stripe code, the export counter and their database tables was removed: nothing used it. A plan will belong to the organization, not to a person ([ADR-020](../../technical-architecture/adr-020-shared-accounts.md)). The billing page, the upgrade prompt and the plans in `src/config/plans.ts` are placeholders, and the billing routes answer 501.
+
 ## Module
 User Management
 
@@ -86,23 +88,23 @@ Subscription Billing handles the freemium model, plan management, and payment pr
 
 ### Stripe Configuration
 
-> **Implementation**: See `src/lib/stripe/client.ts` for Stripe SDK initialization and `src/config/plans.ts` for PLANS configuration (price IDs, features, intervals)
+> **Implementation**: See `src/config/plans.ts` for the plans (price IDs, features, intervals). There is no Stripe client yet.
 
 ### Checkout Flow
 
-> **Implementation**: See `src/app/api/billing/checkout/route.ts` for the checkout session handler (Stripe customer creation, checkout session with subscription mode)
+> **Implementation**: `src/app/api/billing/checkout/route.ts` is a placeholder. It will create the Stripe customer and a checkout session with subscription mode.
 
 ### Customer Portal
 
-> **Implementation**: See `src/app/api/billing/portal/route.ts` for the billing portal session handler
+> **Implementation**: `src/app/api/billing/portal/route.ts` is a placeholder for the billing portal session.
 
 ### Webhook Handler
 
-> **Implementation**: See `src/lib/stripe/webhooks.ts` for webhook event handlers (checkout complete, subscription update, subscription cancelled, payment failed) and `src/app/api/webhooks/stripe/route.ts` for the webhook route
+> **Implementation**: `src/app/api/webhooks/stripe/route.ts` is a placeholder. It will handle checkout complete, subscription update, subscription cancelled and payment failed.
 
 ### Usage Tracking
 
-> **Implementation**: See `src/lib/usage/quota.ts` for UsageQuota interface, PLAN_LIMITS configuration, `getUsageQuota`, `checkExportQuota`, and `incrementExportUsage` functions
+> **Implementation**: Nothing counts exports yet. `src/config/plans.ts` has the limits of each plan.
 
 ## UI Components
 
@@ -180,7 +182,7 @@ Subscription Billing handles the freemium model, plan management, and payment pr
 
 ## Database Schema
 
-> **Implementation**: See `supabase/migrations/00001_initial_schema.sql` for Subscription and Export tables
+> **Implementation**: There is no table for plans or subscriptions. The table `exports` is in `supabase/migrations/00001_initial_schema.sql`.
 
 ## Dependencies
 - Stripe SDK

@@ -34,7 +34,7 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | Video | Remotion 4 (deck, lazy-loaded); Hyperframes (story) | |
 | Data / Auth | Supabase Postgres + RLS, Supabase Auth through `@emk/auth`, organizations and workspaces from `@emk/accounts` | Shared packages, versions in the `catalog` of `pnpm-workspace.yaml`. Email codes, no passwords (ADR-019). Content belongs to a workspace (ADR-020) |
 | AI | OpenAI (script analysis), ElevenLabs (TTS) | |
-| Storage / Payments | Cloudflare R2, Stripe | |
+| Storage / Payments | Cloudflare R2, Stripe (planned) | |
 | i18n | next-intl | `[locale]/...` routes |
 | Testing | Vitest + Testing Library | |
 
@@ -49,7 +49,7 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | `@visual-flow/shared` | `packages/shared` | — | Empty scaffold |
 | `@visual-flow/db` | `packages/db` | — | Shared database code: the current workspace of a person (`src/personal-access.ts`). Database tests in `test-database/` |
 
-`apps/web/src`: `app/` routes (`[locale]/(app)`, `(marketing)`, `auth/`, `play/`, `embed/`, `api/`) · `components/` by feature · `stores/` Zustand · `types/` deck data model · `lib/` integrations (supabase, db, auth, ai, tts, stripe, storage, sharing, usage) · `services/` business logic · `remotion/` video compositions · `config/` demo data and widget schemas · `i18n/` messages.
+`apps/web/src`: `app/` routes (`[locale]/(app)`, `(marketing)`, `auth/`, `play/`, `embed/`, `api/`) · `components/` by feature · `stores/` Zustand · `types/` deck data model · `lib/` integrations (supabase, db, auth, ai, tts, storage, sharing) · `services/` business logic · `remotion/` video compositions · `config/` demo data and widget schemas · `i18n/` messages.
 
 ## Commands
 
@@ -102,7 +102,7 @@ Start here to find a feature. Docs carry status and user stories; code columns a
 | Story data structures (dev page, `/en/data-structures`) | `docs/product-modules/story/beyond-slides-demo.md` | `app/[locale]/(app)/data-structures/`, `components/dev/` | `components/dev/__tests__/` |
 | Demos | `docs/product-modules/demo/` | `app/[locale]/(app)/demo/`, `transitions-demo/`, `components/demo/`, `components/transitions-demo/`, `config/demo-slides.ts` | `components/demo/__tests__/`, `components/transitions-demo/__tests__/` |
 | Projects / presentations library | `docs/product-modules/user-profile/` | `app/[locale]/(app)/dashboard/`, `presentations/`, `components/projects/`, `components/presentations/`, `services/projects/`, `services/presentations/`, `app/api/presentations/` | — |
-| Billing | `docs/product-modules/user-profile/subscription-billing.md`, `pricing/` | `lib/stripe/`, `lib/usage/`, `components/billing/`, `app/api/billing/`, `app/api/webhooks/stripe/` | — |
+| Billing | `docs/product-modules/user-profile/subscription-billing.md`, `pricing/` | `config/plans.ts`, `components/billing/`, `app/api/billing/` and `app/api/webhooks/stripe/` (placeholders, 501) | — |
 | Auth, organizations and workspaces | `docs/product-modules/auth/`, ADR-019 (`docs/technical-architecture/adr-019-shared-sign-in.md`), ADR-020 (`docs/technical-architecture/adr-020-shared-accounts.md`) | Deck: `app/[locale]/auth/`, `app/auth/callback/`, `lib/auth/`, `lib/accounts/` (the current workspace), `lib/supabase/`, `components/auth/`, `app/api/tenants/`. Story: `apps/story/src/proxy.ts`, `lib/auth/`, `components/auth/`, `app/auth/`. Forms and actions: `@emk/auth`. Database: `supabase/migrations/`, `packages/db/`, tables from `@emk/accounts` | `lib/auth/__tests__/`, `lib/accounts/__tests__/`, `lib/supabase/__tests__/`; story `src/__tests__/proxy.test.ts`, `src/lib/auth/__tests__/`; `packages/db/test-database/` |
 | Marketing / pricing pages | `docs/product-modules/home-page/`, `pricing/` | `app/[locale]/(marketing)/` | — |
 

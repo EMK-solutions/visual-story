@@ -211,7 +211,6 @@ erDiagram
     USER ||--o{ WORKSPACE_MEMBER : "is"
     WORKSPACE ||--o{ PRESENTATION : owns
     USER ||--o{ PRESENTATION : creates
-    USER ||--o{ SUBSCRIPTION : has
     PRESENTATION ||--o{ SLIDE : contains
     PRESENTATION ||--o{ SLIDE_SECTION : "organised by"
     SLIDE ||--o{ SLIDE_ITEM : "contains (tree)"
@@ -224,12 +223,8 @@ erDiagram
     
     USER {
         uuid id PK
-        string email UK
-        string name
+        string name "table profiles"
         string avatar_url
-        enum plan
-        int exports_this_month
-        string stripe_customer_id
         timestamp created_at
     }
     
@@ -354,14 +349,6 @@ erDiagram
         string output_url
         int duration_ms
         timestamp created_at
-    }
-    
-    SUBSCRIPTION {
-        uuid id PK
-        uuid user_id FK
-        string stripe_subscription_id
-        enum status
-        timestamp current_period_end
     }
 ```
 
@@ -612,7 +599,7 @@ VisualStory/
 │   │       │   ├── demo/, transitions-demo/, ai/, auth/, billing/, projects/, presentations/, ui/
 │   │       ├── stores/           # editor, player, presentation, undo-redo, smart-list-source
 │   │       ├── types/            # deck data model (slide, scene, animation, …)
-│   │       ├── lib/              # ai, auth, db, sharing, storage, stripe, supabase, tts, usage
+│   │       ├── lib/              # ai, auth, db, sharing, storage, supabase, tts
 │   │       ├── services/         # animation, export, presentations, projects, smart-lists, sync, translation
 │   │       ├── remotion/         # video compositions (lazy-loaded)
 │   │       ├── config/           # demo data, widget schemas
