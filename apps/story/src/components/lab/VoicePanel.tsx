@@ -5,7 +5,7 @@ import type { StoryLine } from '@visual-flow/story-core';
 import { storyChange } from '@/lib/voice-change';
 import { pauseOtherSounds } from '../single-sound';
 import { PanelSection } from './PanelSection';
-import type { RecordedSound } from '../voice/recording';
+import type { EndReason, RecordedSound } from '../voice/recording';
 import { LineList, PRIMARY_BUTTON, RecordingBar, SECONDARY_BUTTON } from './VoiceControls';
 import { SavedView, TakeView } from './VoiceViews';
 import { useObjectUrl } from './use-object-url';
@@ -33,6 +33,12 @@ interface VoicePanelProps {
   onUnsavedChange?: (isUnsaved: boolean) => void;
 }
 
+/** Said when a new recording ended by itself: it may be a fragment, so the take that waited stays. */
+const KEPT_EARLIER: Record<EndReason, string> = {
+  disconnected: 'The microphone was disconnected. The earlier recording was kept.',
+  failed: 'The recording stopped. The earlier recording was kept.',
+};
+
 function Hint({ children }: { children: ReactNode }) {
   return (
     <p role="status" className="text-xs text-slate-600">
@@ -47,13 +53,20 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange, isDrafting 
   const [take, setTake] = useState<Take | null>(null);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const pressedRef = useRef<string[]>([]);
-  const recorder = useRecorder((sound) => setTake({ sound, lines: pressedRef.current }));
+  const [keptNotice, setKeptNotice] = useState<string | null>(null);
+  const recorder = useRecorder((sound, endedBy) => {
+    setTake((before) => (before !== null && endedBy !== null ? before : { sound, lines: pressedRef.current }));
+    if (take === null || endedBy === null) return;
+    // It says that the new one was kept.
+    recorder.clearProblem();
+    setKeptNotice(KEPT_EARLIER[endedBy]);
+  });
   const takeUrl = useObjectUrl(take?.sound.wav ?? null);
 
   const isRecording = recorder.state.kind === 'recording';
   const isChanged = lines !== null && saved.record !== null && storyChange(saved.record.lines, texts) !== null;
   const meta = isRecording ? 'recording' : take ? 'not saved' : voiceMeta(saved.record, saved.hasSound, isChanged);
-  const problem = recorder.problem ?? saved.problem;
+  const problem = recorder.problem ?? keptNotice ?? saved.problem;
   const canRecord = lines !== null;
   const isUnsaved = take !== null || recorder.state.kind !== 'idle';
 
@@ -63,7 +76,13 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange, isDrafting 
     return () => onUnsavedChange?.(false);
   }, [isUnsaved, onUnsavedChange]);
 
+  function clearRecorderWords() {
+    recorder.clearProblem();
+    setKeptNotice(null);
+  }
+
   function record() {
+    setKeptNotice(null);
     saved.clearProblem();
     // The microphone would hear them.
     pauseOtherSounds(document, null);
@@ -72,7 +91,7 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange, isDrafting 
   }
 
   async function transcribe() {
-    recorder.clearProblem();
+    clearRecorderWords();
     setIsTranscribing(true);
     try {
       const isSaved = await saved.transcribe(take ? { wav: take.sound.wav, lines: take.lines } : null);
@@ -83,7 +102,7 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange, isDrafting 
   }
 
   function discard() {
-    recorder.clearProblem();
+    clearRecorderWords();
     saved.clearProblem();
     setTake(null);
   }

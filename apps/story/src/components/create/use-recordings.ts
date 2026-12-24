@@ -19,7 +19,7 @@ export interface RecordingsState extends Omit<Adding, 'addSound' | 'hasWaitingOr
   recordedScenes: readonly string[] | null;
   /** Starts the microphone. Nothing while it is on, or a take is prepared, or one or its file waits: then only `recordAgain` starts it. */
   record(sceneIds: readonly string[] | null): void;
-  /** Records what waits once more, for the same scenes. The take that is shown stays beside the new one. */
+  /** Records what waits once more, for the same scenes. The take that waits stays beside the new one. Nothing while two are kept: one is thrown away first. */
   recordAgain(): void;
   /** The take that is shown. */
   take: Take | null;
@@ -28,9 +28,12 @@ export interface RecordingsState extends Omit<Adding, 'addSound' | 'hasWaitingOr
   showOtherTake(): void;
   /** Why the earlier take is shown and not the new one. */
   takeNotice: string | null;
-  /** What the browser recorded when no sound could be made of it, the oldest first; they belong to `recordedScenes`. */
+  /** What the browser recorded when no sound could be made of it, the oldest first. Each keeps the scenes it was recorded for. */
   unprepared: readonly Blob[];
-  /** Tries again to make the sound of one of `unprepared`: then it is a new take. */
+  /** Those of `unprepared` that the author has saved on the computer. They stay on the page, and are neither unsaved nor in the way of *Record*. */
+  savedFiles: readonly Blob[];
+  noteFileSaved(file: Blob): void;
+  /** Tries again to make the sound of one of `unprepared`: then it is a new take. Nothing while two takes are kept. */
   prepareAgain(file: Blob): void;
   dropUnprepared(file: Blob): void;
   /** Saves the shown take, looks for its words and drops the other one. Nothing while there is a batch: both stay. */
@@ -42,7 +45,7 @@ export interface RecordingsState extends Omit<Adding, 'addSound' | 'hasWaitingOr
   remove(recordingId: string): Promise<void>;
   /** Why the last deletion failed. */
   message: string | null;
-  /** Something would be lost with the page: the microphone is on, a take or its file, a sound on its way or whose saving failed, an original that waits or is on its way. */
+  /** Something would be lost with the page: the microphone is on, a take or a file of one that is not saved, a sound on its way or whose saving failed, an original that waits or is on its way. */
   hasUnsaved: boolean;
 }
 
@@ -58,8 +61,9 @@ export const LEAVE_QUESTION = 'Some sound is not saved yet and would be lost. Le
 const TAKE_NAME = 'Microphone';
 const UNPREPARED = 'The recording could not be prepared. Its file is kept.';
 
-/** A recording waits for the author on the page to record. */
-export const hasWaiting = ({ take, unprepared }: Pick<RecordingsState, 'take' | 'unprepared'>): boolean => take !== null || unprepared.length > 0;
+/** A recording waits for the author on the page to record. One whose file the author has saved does not. */
+export const hasWaiting = ({ take, unprepared, savedFiles }: Pick<RecordingsState, 'take' | 'unprepared' | 'savedFiles'>): boolean =>
+  take !== null || unprepared.some((file) => !savedFiles.includes(file));
 
 /** Null for a type the server does not keep. */
 function originalOf(blob: Blob | undefined): OriginalFile | null {
@@ -82,7 +86,13 @@ function useCloseQuestion(isAsking: boolean): void {
 }
 
 /** A state that is known also before the next drawing. */
-function useLatest<T>(first: T): { value: T; latest: () => T; change: (next: T) => void } {
+interface Latest<T> {
+  value: T;
+  latest: () => T;
+  change: (next: T) => void;
+}
+
+function useLatest<T>(first: T): Latest<T> {
   const [value, setValue] = useState(first);
   const now = useRef(value);
   const change = (next: T): void => {
@@ -90,6 +100,52 @@ function useLatest<T>(first: T): { value: T; latest: () => T; change: (next: T) 
     setValue(next);
   };
   return { value, latest: () => now.current, change };
+}
+
+/** What the page knows of the files no sound could be made of: which the author has saved, and the scenes each was recorded for. */
+function useFileNotes(files: readonly Blob[], scenesNow: () => readonly string[] | null) {
+  const { value: savedFiles, latest, change } = useLatest<readonly Blob[]>([]);
+  const scenes = useRef(new WeakMap<Blob, readonly string[] | null>());
+  useEffect(() => {
+    files.filter((file) => !scenes.current.has(file)).forEach((file) => scenes.current.set(file, scenesNow()));
+  });
+  return {
+    savedFiles,
+    savedNow: latest,
+    noteFileSaved: (file: Blob) => change([...latest(), file]),
+    scenesOf: (file: Blob | undefined) => (file === undefined ? null : (scenes.current.get(file) ?? null)),
+  };
+}
+
+/** What starts the microphone or the preparing of a file; `scenes`: what is read. */
+function useStarts(recorder: Recorder, { latest, change }: Pick<Latest<Takes>, 'latest' | 'change'>, scenes: Latest<readonly string[] | null>) {
+  const isIdle = recorder.state.kind === 'idle';
+  const { savedFiles, savedNow, noteFileSaved, scenesOf } = useFileNotes(recorder.files, scenes.latest);
+  const isWaiting = (): boolean => hasWaiting({ take: shownTake(latest()), unprepared: recorder.files, savedFiles: savedNow() });
+  /** A third take would push one out. */
+  const isFull = (): boolean => otherTake(latest()) !== null;
+
+  const record = (sceneIds: readonly string[] | null): void => {
+    if (!isIdle || isWaiting()) return;
+    scenes.change(sceneIds);
+    void recorder.start();
+  };
+
+  const recordAgain = (): void => {
+    if (!isIdle || !isWaiting() || isFull()) return;
+    const waiting = shownTake(latest());
+    scenes.change(waiting === null ? scenesOf(recorder.files.at(-1)) : waiting.sceneIds);
+    change({ ...latest(), notice: null });
+    void recorder.start();
+  };
+
+  const prepareAgain = (file: Blob): void => {
+    if (!isIdle || isFull()) return;
+    scenes.change(scenesOf(file));
+    recorder.prepareFile(file);
+  };
+
+  return { record, recordAgain, prepareAgain, savedFiles, noteFileSaved };
 }
 
 /** The microphone and the takes it leaves, with the scenes that were to be read. */
@@ -103,21 +159,7 @@ function useTakes() {
     change(next);
   };
   const recorder = useRecorder(onRecorded, MAX_RECORDING_SECONDS, UNPREPARED);
-  const isIdle = recorder.state.kind === 'idle';
-  const isWaiting = (): boolean => hasWaiting({ take: shownTake(latest()), unprepared: recorder.files });
-
-  const record = (sceneIds: readonly string[] | null): void => {
-    if (!isIdle || isWaiting()) return;
-    scenes.change(sceneIds);
-    void recorder.start();
-  };
-
-  /** A take that is not shown goes when the new sound is handed over, and not before: the microphone or the preparing can fail. */
-  const recordAgain = (): void => {
-    if (!isIdle || !isWaiting()) return;
-    change({ ...latest(), notice: null });
-    void recorder.start();
-  };
+  const starts = useStarts(recorder, { latest, change }, scenes);
 
   /** What was said about the shown take is over. */
   const decide = (next: Takes): void => {
@@ -128,8 +170,7 @@ function useTakes() {
   return {
     recorder,
     recordedScenes: scenes.value,
-    record,
-    recordAgain,
+    ...starts,
     take: shownTake(takes),
     otherTake: otherTake(takes),
     takeNotice: takes.notice,
@@ -151,7 +192,7 @@ export function useRecordings({ storyboardId, refresh }: RecordingsOptions): Rec
   latestItems.current = adding.items;
 
   const hasUnsaved =
-    recorder.state.kind !== 'idle' || hasWaiting({ take: takes.take, unprepared }) || adding.items.some(isUnsavedItem) || hasWaitingOriginals || Object.values(originals).some(({ status }) => status === 'sending');
+    recorder.state.kind !== 'idle' || hasWaiting({ ...takes, unprepared }) || adding.items.some(isUnsavedItem) || hasWaitingOriginals || Object.values(originals).some(({ status }) => status === 'sending');
   useCloseQuestion(hasUnsaved);
 
   const saveTake = (): void => {
@@ -175,5 +216,5 @@ export function useRecordings({ storyboardId, refresh }: RecordingsOptions): Rec
     await refresh();
   };
 
-  return { ...adding, ...takes, recorder, unprepared, prepareAgain: recorder.prepareFile, dropUnprepared: recorder.dropFile, useTake: saveTake, originals, retryOriginal, remove, message, hasUnsaved };
+  return { ...adding, ...takes, recorder, unprepared, dropUnprepared: recorder.dropFile, useTake: saveTake, originals, retryOriginal, remove, message, hasUnsaved };
 }

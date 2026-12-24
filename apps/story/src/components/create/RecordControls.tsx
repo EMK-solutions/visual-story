@@ -18,7 +18,7 @@ export interface RecordControlsProps {
 
 /** What can be done now: record, stop, or decide about the recording that waits. */
 export function RecordControls({ recordings, sceneIds, onUse }: RecordControlsProps) {
-  const { recorder, take, takeNotice, unprepared, batch } = recordings;
+  const { recorder, take, takeNotice, unprepared, savedFiles, batch } = recordings;
   const box = useRef<HTMLDivElement>(null);
   const onFocus = useLostFocus(box);
   const problem = recorder.problem ?? takeNotice;
@@ -29,6 +29,7 @@ export function RecordControls({ recordings, sceneIds, onUse }: RecordControlsPr
     record();
   };
   const recordAgain = () => start(recordings.recordAgain);
+  const isBlocked = hasWaiting(recordings);
   return (
     <div ref={box} role="group" aria-label="Recorder" tabIndex={-1} onFocus={onFocus} className="flex flex-col gap-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
       <RecorderProgress recorder={recorder} />
@@ -43,7 +44,7 @@ export function RecordControls({ recordings, sceneIds, onUse }: RecordControlsPr
           onThrowAway={recordings.dropTake}
         />
       ) : null}
-      {isIdle && !hasWaiting(recordings) ? (
+      {isIdle && !isBlocked ? (
         <button type="button" onClick={() => start(() => recordings.record(sceneIds))} className={PRIMARY_BUTTON}>
           Record
         </button>
@@ -57,8 +58,12 @@ export function RecordControls({ recordings, sceneIds, onUse }: RecordControlsPr
         <UnpreparedBar
           key={index}
           file={file}
+          isSaved={savedFiles.includes(file)}
+          onSaved={() => recordings.noteFileSaved(file)}
+          isFull={recordings.otherTake !== null}
+          isBlocking={take === null && !savedFiles.includes(file)}
           onRetry={() => recordings.prepareAgain(file)}
-          onRecordAgain={take === null && index === unprepared.length - 1 ? recordAgain : null}
+          onRecordAgain={isBlocked && take === null && index === unprepared.length - 1 ? recordAgain : null}
           onThrowAway={() => recordings.dropUnprepared(file)}
         />
       ))}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -222,12 +222,18 @@ describe('the recording', () => {
     await user.click(await screen.findByRole('button', { name: 'Record again' }));
     await user.click(await screen.findByRole('button', { name: 'Stop' }));
     expect(session.stop).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText('Throw one of the two recordings away to record again.')).toBeTruthy();
+    expect(button('Record again')?.disabled).toBe(true);
     await user.click(await screen.findByRole('button', { name: 'Back to the earlier recording' }));
     await user.click(button('Back to the new recording')!);
     expect(button('Back to the earlier recording')).not.toBeNull();
     // A double click throws only one away.
     await user.dblClick(button('Throw away')!);
     expect([latest.take, latest.otherTake, button(/^Back to the/)]).toEqual([expect.anything(), null, null]);
+    expect(button('Record again')?.disabled).toBe(false);
+    // Nor does Enter that is still held.
+    expect(fireEvent.keyDown(button('Throw away')!, { key: 'Enter', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(button('Throw away')!, { key: 'Enter' })).toBe(true);
     await user.click(button('Throw away')!);
     expect(latest).toMatchObject({ take: null, hasUnsaved: false, recordedScenes: ['scene-a'] });
     expect(button('Record')).not.toBeNull();
@@ -310,6 +316,36 @@ describe('the recording', () => {
     expect(latest.hasUnsaved).toBe(false);
     expect(button('Record')).not.toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('that cannot be prepared cannot be tried again beside two others', async () => {
+    const file = new Blob(['file']);
+    const { user, again } = await show();
+    await pressRecord(user);
+    const over = { take: { sound: SOUND, sceneIds: ['scene-a'] }, otherTake: 'earlier' as const, unprepared: [file] };
+    again(over);
+    expect(button('Try again')?.disabled).toBe(true);
+    expect(screen.getByText('Throw one of the two recordings away to try again.')).toBeTruthy();
+    again({ ...over, otherTake: null });
+    expect(button('Try again')?.disabled).toBe(false);
+    expect(fireEvent.keyDown(button('Throw the file away')!, { key: 'Enter', repeat: true })).toBe(false);
+  });
+
+  it('that cannot be prepared blocks the next one until its file is saved or thrown away', async () => {
+    microphone(new UnpreparedRecordingError(new Blob(['file']), new Error('x')));
+    const { user } = await show();
+    await pressRecord(user);
+    await pressRecord(user);
+    await user.click(await screen.findByRole('button', { name: 'Stop' }));
+    const words = 'To record something else, save this file or throw it away first.';
+    expect(await screen.findByText(words)).toBeTruthy();
+    expect([button('Record'), select('From').disabled]).toEqual([null, true]);
+    await user.click(screen.getByRole('link', { name: 'Save the file' }));
+    expect(screen.queryByText(words)).toBeNull();
+    expect(latest.hasUnsaved).toBe(false);
+    expect([button('Record') === null, select('From').disabled, button('Record again')]).toEqual([false, false, null]);
+    expect(screen.getByRole('link', { name: 'Save the file' })).toBeTruthy();
+    expect(button('Try again')).not.toBeNull();
   });
 
   it('says that it ended at the limit', async () => {

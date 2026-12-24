@@ -91,6 +91,25 @@ describe('VoicePanel while recording', () => {
     expect(screen.getByRole('alert').textContent).toBe('The recording stopped. What was recorded so far is kept.');
   });
 
+  it.each([
+    ['disconnected', 'The microphone was disconnected. The earlier recording was kept.'],
+    ['failed', 'The recording stopped. The earlier recording was kept.'],
+  ] as const)('keeps the earlier take when a new one ends by itself: %s', async (reason, words) => {
+    await startRecording();
+    press('Stop');
+    await waitFor(() => expect(button('Record again')).not.toBeNull());
+    session.stop.mockResolvedValue({ ...sound, wav: new Blob(['fragment']) });
+    press('Record again');
+    await waitFor(() => expect(button('Stop')).not.toBeNull());
+    act(() => ended(reason));
+    await waitFor(() => expect(button('Transcribe')).not.toBeNull());
+    expect(screen.getByRole('alert').textContent).toBe(words);
+    api.transcribeVoice.mockRejectedValue(new Error('No key.'));
+    press('Transcribe');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('No key.'));
+    expect(api.saveVoiceSound).toHaveBeenCalledWith('story', wav, ['Line as read.']);
+  });
+
   it('cancels a microphone that is allowed after the panel went away', async () => {
     let allow: (value: unknown) => void = () => undefined;
     recording.openRecording.mockReturnValue(new Promise((resolve) => (allow = resolve)));

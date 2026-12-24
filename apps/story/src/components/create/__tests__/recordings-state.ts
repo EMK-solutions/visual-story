@@ -24,6 +24,8 @@ export function recordingsStateOf(over: Partial<RecordingsState> = {}): Recordin
     showOtherTake: vi.fn(),
     takeNotice: null,
     unprepared: [],
+    savedFiles: [],
+    noteFileSaved: vi.fn(),
     prepareAgain: vi.fn(),
     dropUnprepared: vi.fn(),
     useTake: vi.fn(),

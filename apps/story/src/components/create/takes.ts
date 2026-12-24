@@ -34,7 +34,7 @@ export function otherTake({ kept, shown }: Takes): OtherTake | null {
   return shown === 0 ? 'new' : 'earlier';
 }
 
-/** The new take beside the one that was shown. `endedBy`: it ended by itself. One that is probably worse does not hide a good one. */
+/** The new take beside the one that waits: never called while two are kept, so none is dropped without a press. `endedBy`: it ended by itself. One that is probably worse does not hide a good one. */
 export function withNewTake(takes: Takes, take: Take, endedBy: EndReason | null): Takes {
   const earlier = shownTake(takes);
   if (earlier === null) return { ...NO_TAKES, kept: [take] };

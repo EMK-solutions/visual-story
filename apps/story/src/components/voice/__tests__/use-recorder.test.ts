@@ -97,7 +97,7 @@ describe('a recording that cannot be prepared', () => {
 
   it('says the same as before to a page that does not offer the file', async () => {
     const { result } = await failed();
-    expect(result.current).toMatchObject({ state: { kind: 'idle' }, problem: 'The recording did not work. Press Record again.' });
+    expect(result.current).toMatchObject({ state: { kind: 'idle' }, problem: 'The recording did not work. Press Record again.', files: [] });
   });
 
   it('keeps the file until a sound could be made of it', async () => {
@@ -136,7 +136,7 @@ describe('a recording that cannot be prepared', () => {
   });
 
   it('is gone when it is thrown away', async () => {
-    const { result } = await failed();
+    const { result } = await failed('Its file is kept.');
     act(() => result.current.dropFile(FILE));
     expect(result.current).toMatchObject({ problem: null, files: [] });
     act(() => result.current.prepareFile(FILE));

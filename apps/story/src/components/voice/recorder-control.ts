@@ -19,7 +19,7 @@ export interface RecorderOptions {
   onRecorded: (sound: RecordedSound, endedBy: EndReason | null) => void;
   /** Then the recording stops and is handed on. */
   maxSeconds: number;
-  /** Said when no sound could be made and its file is kept; left out: the words of any other failure. */
+  /** Said when no sound could be made and its file is kept. Left out: the page offers no files, so none is kept, and the words are those of any other failure. */
   fileMessage?: string;
 }
 
@@ -127,8 +127,9 @@ export class RecorderControl {
   }
 
   private keepFile({ file, cause }: UnpreparedRecordingError): void {
-    if (!this.files.includes(file)) this.showFiles([...this.files, file]);
-    this.rest(this.options.fileMessage ?? microphoneMessage(cause));
+    const { fileMessage } = this.options;
+    if (fileMessage !== undefined && !this.files.includes(file)) this.showFiles([...this.files, file]);
+    this.rest(fileMessage ?? microphoneMessage(cause));
   }
 
   private showFiles(files: readonly Blob[]): void {

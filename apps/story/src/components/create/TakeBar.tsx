@@ -6,6 +6,7 @@ import { useObjectUrl } from '../lab/use-object-url';
 import { TEXT_BUTTON } from './option-card';
 import { PRIMARY_BUTTON } from './page-field';
 import type { OtherTake } from './takes';
+import { ThrowAwayButton } from './ThrowAwayButton';
 
 export interface TakeBarProps {
   sound: RecordedSound;
@@ -35,7 +36,7 @@ export function TakeBar({ sound, isLocked, other, onShowOther, onUse, onRecordAg
         <button type="button" disabled={sound.isSilent || isLocked} onClick={onUse} className={PRIMARY_BUTTON}>
           Use this recording
         </button>
-        <button type="button" onClick={onRecordAgain} className={TEXT_BUTTON}>
+        <button type="button" disabled={other !== null} onClick={onRecordAgain} className={`${TEXT_BUTTON} disabled:cursor-not-allowed disabled:opacity-40`}>
           Record again
         </button>
         {other === null ? null : (
@@ -43,11 +44,9 @@ export function TakeBar({ sound, isLocked, other, onShowOther, onUse, onRecordAg
             {SHOW_OTHER[other]}
           </button>
         )}
-        {/* The second click of a double click would meet the other recording. */}
-        <button type="button" onClick={({ detail }) => (detail > 1 ? undefined : onThrowAway())} className={TEXT_BUTTON}>
-          Throw away
-        </button>
+        <ThrowAwayButton onThrowAway={onThrowAway}>Throw away</ThrowAwayButton>
       </div>
+      {other === null ? null : <p className="text-sm text-slate-700">Throw one of the two recordings away to record again.</p>}
       {sound.isSilent ? <p className="text-sm text-amber-800">The recording is almost silent. Check the microphone and record again.</p> : null}
       {isLocked ? <p className="text-sm text-slate-700">Finish adding the other recordings first.</p> : null}
     </div>

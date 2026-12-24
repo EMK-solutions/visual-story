@@ -253,21 +253,40 @@ describe('a take that is recorded again', () => {
     expect([page.now().take, unsaved(page)]).toEqual([null, false]);
   });
 
-  it('is one of two at most: the shown one stays beside a third', async () => {
+  it('is one of two at most: a third is recorded only after one was thrown away', async () => {
     const page = show();
     await two(page);
-    show2(page);
-    const third = takeOf('audio/mp4');
-    recorder.openRecording.mockResolvedValue(sessionOf(async () => third));
     act(() => page.now().recordAgain());
     await rest();
-    act(() => page.now().recorder.stop());
+    expect(recorder.openRecording).toHaveBeenCalledTimes(2);
+    expect(page.now()).toMatchObject({ take: { sound: NEWER }, otherTake: 'earlier', recorder: { state: { kind: 'idle' } } });
+    act(() => page.now().dropTake());
+    act(() => page.now().recordAgain());
     await rest();
-    expect(page.now().take?.sound).toBe(third);
+    expect(recorder.openRecording).toHaveBeenCalledTimes(3);
+    expect(page.now()).toMatchObject({ take: { sound: WEBM }, recorder: { state: { kind: 'recording' } } });
+  });
+
+  it('is not dropped by a kept file that is tried again beside two', async () => {
+    const page = show();
+    await again(page, async () => sessionOf(() => Promise.reject(new UnpreparedRecordingError(FILE, new Error('x')))));
+    await stop(page);
+    recorder.openRecording.mockResolvedValue(sessionOf(async () => NEWER));
+    act(() => page.now().recordAgain());
+    await rest();
+    await stop(page);
+    const third = takeOf('audio/mp4');
+    recorder.prepareRecording.mockClear().mockResolvedValue(third);
+    act(() => page.now().prepareAgain(FILE));
+    await rest();
+    expect(recorder.prepareRecording).not.toHaveBeenCalled();
+    expect(page.now()).toMatchObject({ take: { sound: NEWER }, otherTake: 'earlier', unprepared: [FILE] });
+    act(() => page.now().dropTake());
+    act(() => page.now().prepareAgain(FILE));
+    await rest();
+    expect(page.now()).toMatchObject({ take: { sound: third }, otherTake: 'earlier', unprepared: [] });
     show2(page);
     expect(page.now().take?.sound).toBe(WEBM);
-    show2(page);
-    expect(page.now().take?.sound).toBe(third);
   });
 
   it('is not recorded again when there is none', async () => {
@@ -290,6 +309,34 @@ it('the file of a recording that cannot be prepared counts as unsaved until it i
   expect(recorder.openRecording).toHaveBeenCalledOnce();
   act(() => page.now().dropUnprepared(page.now().unprepared[0]));
   expect(unsaved(page)).toBe(false);
+});
+
+it('a file that the author saved is not unsaved any more, blocks no recording, and still belongs to its scenes', async () => {
+  const page = show();
+  const file = new Blob(['file']);
+  recorder.openRecording.mockResolvedValue({ stop: () => Promise.reject(new UnpreparedRecordingError(file, new Error('x'))), cancel: vi.fn(), level: () => 0, elapsedSeconds: () => 1 });
+  act(() => page.now().record(['scene-1']));
+  await rest();
+  act(() => page.now().recorder.stop());
+  await rest();
+  act(() => page.now().noteFileSaved(file));
+  expect(unsaved(page)).toBe(false);
+  expect(page.now().unprepared).toEqual([file]);
+  await record(page, ['scene-9']);
+  expect(page.now().take?.sceneIds).toEqual(['scene-9']);
+  recorder.prepareRecording.mockRejectedValueOnce(new UnpreparedRecordingError(file, new Error('x')));
+  act(() => page.now().prepareAgain(file));
+  await rest();
+  act(() => page.now().recordAgain());
+  await rest();
+  expect(page.now().recordedScenes).toEqual(['scene-9']);
+  act(() => page.now().recorder.stop());
+  await rest();
+  act(() => page.now().dropTake());
+  recorder.prepareRecording.mockResolvedValue(WEBM);
+  act(() => page.now().prepareAgain(file));
+  await rest();
+  expect(page.now()).toMatchObject({ take: { sceneIds: ['scene-1'] }, hasUnsaved: true });
 });
 
 describe('the original files', () => {
