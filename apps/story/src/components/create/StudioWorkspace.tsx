@@ -18,6 +18,7 @@ import type { StoryboardState } from './use-storyboard';
 import { useEstimates } from './use-estimates';
 import { LEAVE_QUESTION, useRecordings } from './use-recordings';
 import { useReviewPlaces, type ReviewPlaces } from './use-review-places';
+import { useSceneDraft } from './use-scene-draft';
 import { useScriptPlace, type ScriptPlace } from './use-script-place';
 import { useStoryVoice } from './use-story-voice';
 import { useStudioVersions, type StudioVersions } from './use-studio-versions';
@@ -115,7 +116,7 @@ function useReviewScript({ scenes, format }: ScriptNow, { base, setTickChoice }:
   );
 }
 
-/** A loaded variant of a storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes, the open scene, the voice and the recordings live here, so they survive step changes. */
+/** A loaded variant of a storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes, the open scene, the voice, the recordings and the draft of scenes from them live here, so they survive step changes. */
 export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, state, step, onStep, onEdition, onClose }: StudioWorkspaceProps) {
   const { save, change, retry, flush } = state;
   const updateTabs = useUpdateTabs();
@@ -138,6 +139,7 @@ export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, stat
   const { shownVersionId, run, newLook } = versions;
   const voice = useStoryVoice({ storyboardId: doc.id, flush, hasUnsaved: state.hasUnsaved });
   const recordings = useRecordings({ storyboardId: doc.id, refresh: voice.refresh });
+  const sceneDraft = useSceneDraft({ storyboardId: doc.id, scenes: doc.scenes, update: (next) => change((edit) => ({ ...edit, scenes: next(edit.scenes) })), voice });
   const mayLeave = (): boolean => !recordings.hasUnsaved || window.confirm(LEAVE_QUESTION);
   const variants = useWorkspaceEditions(doc, editionId, state, step, versions, (id, to) => {
     if (mayLeave()) onEdition(id, to, activeIn(step));
@@ -174,7 +176,7 @@ export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, stat
           />
         ) : (
           <StudioStepPage step={step} head={head} onStep={go} takesFocus={takesFocus}>
-            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} voice={voice} recordings={recordings} onStep={goTo} />}
+            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} voice={voice} recordings={recordings} sceneDraft={sceneDraft} onStep={goTo} />}
           </StudioStepPage>
         )}
       </main>

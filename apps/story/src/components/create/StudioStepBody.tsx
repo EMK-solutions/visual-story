@@ -10,6 +10,7 @@ import type { EstimatesState } from './use-estimates';
 import type { ScriptPlace } from './use-script-place';
 import type { StoryboardState } from './use-storyboard';
 import type { RecordingsState } from './use-recordings';
+import type { SceneDraftState } from './use-scene-draft';
 import type { StoryVoiceState } from './use-story-voice';
 import type { StudioVersions } from './use-studio-versions';
 import type { WorkspaceEditions } from './use-workspace-editions';
@@ -26,6 +27,8 @@ export interface StudioStepBodyProps extends Pick<StoryboardState, 'change' | 'f
   /** Of the whole story, shared by all variants. */
   voice: StoryVoiceState;
   recordings: RecordingsState;
+  /** Scenes from recordings before they are in the script. */
+  sceneDraft: SceneDraftState;
   onStep: (step: StudioStep) => void;
 }
 
