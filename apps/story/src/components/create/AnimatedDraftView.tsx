@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
+import type { VoicedVersion } from '@/lib/voiced-version';
 import { StoryViewer, type ViewerPlace } from '../StoryViewer';
 import { stageVars } from '../stage-shape';
 import { FrameBand } from './FrameBand';
@@ -10,7 +11,9 @@ import { boardStates } from './frame-states';
 import { plainEntries, reviewScenes, scriptIdOf, type ReviewScript } from './review-scenes';
 import { openingPlace } from './review-view';
 import { draftView } from './storyboard-view';
+import { useJoinedSound } from './use-joined-sound';
 import type { ReviewPlaces } from './use-review-places';
+import { VoiceNotice } from './VoiceNotice';
 
 export interface AnimatedDraftViewProps {
   version: StoryboardVersion;
@@ -18,6 +21,8 @@ export interface AnimatedDraftViewProps {
   /** The script as it is now; absent: the draft stands alone. */
   script?: ReviewScript;
   places: ReviewPlaces;
+  /** The draft with its voice, which the player plays; absent or null: it has none. */
+  voiced?: { storyboardId: string; version: VoicedVersion } | null;
   /** A line under the player. */
   note?: string;
 }
@@ -61,7 +66,9 @@ function useDraftPlace({ version, project, script, places }: AnimatedDraftViewPr
 
 /** An animated draft in the player, as soon as its version is loaded, with the band of its key frames at the left: view only, a click jumps there. */
 export function AnimatedDraftView(props: AnimatedDraftViewProps) {
-  const { project, note } = props;
+  const { project, voiced, note } = props;
+  const voice = voiced?.version ?? null;
+  const sound = useJoinedSound(voiced?.storyboardId ?? '', voice?.joined ?? null);
   const board = useMemo(() => {
     const view = draftView(project);
     return { view, entries: plainEntries(view), states: boardStates(view, undefined) };
@@ -76,12 +83,13 @@ export function AnimatedDraftView(props: AnimatedDraftViewProps) {
           <div className="mx-auto max-w-5xl space-y-2">
             <p className="text-sm text-slate-600">Every picture and every move from one model call.</p>
             {viewer}
+            {voice && <VoiceNotice sound={sound} silentScenes={voice.silentScenes} />}
             {note && <p className="text-sm text-slate-600">{note}</p>}
           </div>
         </section>
       </div>
     ),
-    [project, board, note, start, onFrame],
+    [project, board, voice, sound, note, start, onFrame],
   );
-  return <StoryViewer project={project} around={around} />;
+  return <StoryViewer project={voice?.project ?? project} soundUrl={sound.status === 'ready' ? sound.url : null} voiceLabel="With voice" around={around} />;
 }
