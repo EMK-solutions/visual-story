@@ -1,6 +1,6 @@
 # P2: Generated voice, heard in Review
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -64,7 +64,7 @@ export interface VoiceRunState {
   message: string | null;
 }
 export const voiceRunSchema: z.ZodType<VoiceRunState>;
-export const voiceRunAskSchema;   // strict { voice: z.enum(SPEECH_VOICES), sceneIds: 1 to SCENE_LIMITS.scenes ids by SCENE_ID, each once }
+export const voiceRunAskSchema;   // strict { voice: z.enum(SPEECH_VOICES), sceneIds: 1 to SCENE_LIMITS.scenes ids by SCENE_ID, each once, recordingsMade: what the page knows (SN2.fix) }
 export type VoiceRunAsk = z.infer<typeof voiceRunAskSchema>;
 ```
 
@@ -113,6 +113,7 @@ export function stopVoiceRun(storyboardId: string): VoiceRunState | null;
 - Workers take the scenes in script order. **Per scene**: for each piece `gate.run(() => speakText(text, voice))`, then `gate.run(() => transcribeWav(wav, MAX_RECORDING_SECONDS))`, sound and words held in memory. When all pieces are there, they are saved: `addRecording` (source `generated`, name = the scene's name, `spokenText` = the piece's text, `voiceName`), `saveRecordingWords`, then **one** `changeVoice(id, (voice) => withSceneChanges(voice, { [sceneId]: { generated: parts } }))`. So a scene never plays half new, and `withSceneChanges` deletes the replaced recordings.
 - **Part**: from 0 to `endWithScript(wav, transcript, lines)?.transcript.durationSeconds ?? durationSeconds`: the service sometimes says the last sentence twice. Recording and words are saved whole.
 - `use` is not sent, so an own voice stays in use.
+- Since SN2.fix a run keeps the recordings it replaces until it ends, and only then deletes them, so *Review* has its sound meanwhile; the next run sweeps what a crash left.
 - When saving fails after a recording was added, the recordings of that scene are taken out again with `changeVoice(id, (voice) => withoutRecording(voice, recordingId))`; an error in that is ignored.
 
 | What happens | Then |
@@ -131,7 +132,7 @@ export function stopVoiceRun(storyboardId: string): VoiceRunState | null;
 
 | Method | Answer |
 |---|---|
-| POST `VoiceRunAsk` | 202 `{ run }`. 400 for a bad body; 404 without the storyboard; 409 `{ error: 'A voice is being made already.' }`; 400 `{ error: 'None of these scenes needs a generated voice.' }` when nothing is left |
+| POST `VoiceRunAsk` | 202 `{ run }`. 400 for a bad body; 404 without the storyboard; 409 `{ error: 'A voice is being made already.' }`; 409 also when `recordingsMade` differs from the stored one (SN2.fix); 400 `{ error: 'None of these scenes needs a generated voice.' }` when nothing is left |
 | GET | `{ run: VoiceRunState \| null }` |
 | DELETE | `{ run }`: asks it to stop |
 
@@ -606,3 +607,5 @@ Not done: *Delete* of a scene (the pane cannot answer the question; covered by t
 | Known | Captions in silent scenes; `SceneList` under 50 lines |
 
 **Fixed** in c52e62f1 and 1827a005 (a few lines in 58cecc68). Seen in the browser: a note typed while a run ends keeps every letter and no key acts as a shortcut; when the field is left, the same frame opens with the new voice, paused. A silent scene shows its captions.
+
+**Round 2 (2026-12-24, c52e62f1 and 1827a005):** no blocking finding, 5 nits. Four are fixed in the SN2.fix commits after it: the lock after *Try again*, a test of *Stop*, *Tab* then Space after a note, and a click on *Play* that ends the typing. The fifth, this file, is corrected.

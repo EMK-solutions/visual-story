@@ -21,7 +21,7 @@ Decision: [ADR-018](../../technical-architecture/adr-018-recordings-and-scene-pa
 
 ## User stories
 
-#### US-SN-101: Hear my storyboard with a generated voice — `InProgress`
+#### US-SN-101: Hear my storyboard with a generated voice — `Done`
 
 - [ ] AC-1: *Generate voice* makes the voice of all scenes that have words, also above 360 words in total.
 - [ ] AC-2: After a change of words only the scenes that changed are offered to be made again.
@@ -30,7 +30,7 @@ Decision: [ADR-018](../../technical-architecture/adr-018-recordings-and-scene-pa
 - [ ] AC-5: Moving or deleting a scene keeps every voice with its scene.
 - [ ] AC-6: All variants use the same voice.
 
-#### US-SN-102: Use my own recordings for a script — `ToDo`
+#### US-SN-102: Use my own recordings for a script — `InProgress`
 
 - [ ] AC-1: I can record in the app, and add several sound and video files at once.
 - [ ] AC-2: A recording that covers several scenes gives each scene its part.

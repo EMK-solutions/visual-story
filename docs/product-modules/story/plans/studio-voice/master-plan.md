@@ -167,7 +167,7 @@ Each phase ends with a green `pnpm check`, updated docs, and something to try.
 |---|---|---|---|---|---|---|
 | P0 | done | `P0-decisions-and-trial.md` | ready | verify-only | lead | none |
 | P1 | done | `P1-engine-and-storage.md` | ready | opus | opus | none |
-| P2 | in review | `P2-generated-voice.md` | ready | opus | sonnet | answered in P0: per scene |
+| P2 | done | `P2-generated-voice.md` | ready | opus | sonnet | answered in P0: per scene |
 | P3 | in progress | `P3-recordings.md` | ready | opus | opus | none |
 | P4 | todo | `P4-script-from-recordings.md` | ready | opus | opus | none |
 | P5 | todo | `P5-scene-proposal.md` | ready | opus | sonnet | none |
@@ -299,3 +299,4 @@ By the product owner, 2026-12-24.
 - 2026-12-24 P1 done: review without blocking findings, 7 nits fixed (8f6a2aaf)
 - 2026-12-24 P2 built (SN2.1 to SN2.15), browser check done; review: 2 blocking, 10 nits, being fixed; P3 planned in detail and started
 - 2026-12-24 P4 and P5 planned in detail; the parts that share no files with P3 start early
+- 2026-12-24 P2 done: second review without blocking findings; its small points are fixed beside P3
