@@ -15,7 +15,11 @@ export type SpokenScene = Pick<VersionScene, 'sceneId' | 'first' | 'last'>;
 /** A shorter time comes from a segment that was squeezed between others, not from one that was said. */
 const LEAST_SECONDS = 0.05;
 
-/** The seconds of one scene's segments. The last one goes to the end of the scene's voice, as its picture does. */
+/**
+ * The seconds of one scene's segments: how long each is spoken, the pause after it included, the last one to the end of
+ * the scene's voice. Silence or words before the first script word of a scene and the 0.5 s between recordings belong to
+ * no segment, so a picture can stand longer than its number says.
+ */
 function sceneSeconds(segments: readonly string[], sceneId: string | null, { voice, transcripts }: VoiceView): (number | null)[] {
   const parts = sceneId === null ? [] : partsInUse(voice, sceneId);
   const times = parts.length === 0 ? null : segmentTimes(segments, joinVoice([{ parts, silentSeconds: 0 }], transcripts).transcript);

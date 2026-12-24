@@ -28,7 +28,7 @@ import {
 } from '@/lib/server/storyboard-run';
 import { checkScenesAnswer, type ScenesResult } from '@/lib/server/storyboard-scenes-check';
 import { keptOf, newScenesVersionOf, planScenes, scenesMessages, scenesText, type ScenesPlan, type ScenesPlanResult } from '@/lib/server/storyboard-scenes-run';
-import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, stoppedNotApplied, updateMessages, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
+import { checkUpdateAnswer, newUpdateVersionOf, notAppliedOf, planUpdate, spokenScenes, stoppedNotApplied, updateMessages, updateRetryNote, updateText, type UpdatePlan, type UpdateResult } from '@/lib/server/storyboard-update';
 import { layoutFault } from '@/lib/server/agent-fields';
 import { layoutOfWords } from '@/lib/story-format';
 import { AGENT_MODES, type AgentMode, type NewVersion, type StoryboardDoc } from '@/lib/storyboard-doc';
@@ -287,7 +287,7 @@ async function updatePlanOf(data: Body, doc: StoryboardDoc, basedOn: string): Pr
 async function runUpdate(data: Body, open: Open, basedOn: string) {
   const plan = await updatePlanOf(data, open.doc, basedOn);
   if (plan instanceof NextResponse) return plan;
-  const prompt = await promptOf(plan.run, open, plan.scenes);
+  const prompt = await promptOf(plan.run, open, spokenScenes(open.doc, plan));
   if (prompt === null) return fail(GUIDE_ERROR, 500);
   if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: 'update', system: prompt.system, user: prompt.user, update: updateText(plan), guideVersion: prompt.version });
   const spec: RunSpec<UpdateResult> = {

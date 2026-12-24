@@ -149,6 +149,17 @@ describe('the times in a request', () => {
   });
 });
 
+describe('an update of a version that lost the ids of its scenes', () => {
+  it('has the times of the voice of the scenes it finds again', async () => {
+    const lost = { ...VERSION, scenes: VERSION.scenes?.map((one) => ({ ...one, sceneId: null })) };
+    store.readStoryboard.mockResolvedValue({ ...NOTED, versions: [lost] });
+    store.readVersion.mockResolvedValue({ version: lost, answer: PARCEL, project: null, prompt: null });
+    const { status, data } = await json({ mode: 'update', storyboardId: ID, basedOn: 'v1', run: 'prompt' });
+    expect(status).toBe(200);
+    expect(timesIn(data.user)).toEqual(MEASURED);
+  });
+});
+
 describe('a run of the model', () => {
   it('sends the times and keeps them only with the request of the version', async () => {
     vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
