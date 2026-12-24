@@ -272,6 +272,8 @@ By the product owner, 2026-12-24.
 | 5 | Mediabunny for sound from videos? | Yes, passed in P0 |
 | 6 | Pull requests | One at the end, commits per step, merged automatically |
 | 7 | Trials with paid models | Speech only |
+| 8 | A generated recording that was replaced and that no scene uses | Deleted with its files. Own recordings are never removed automatically |
+| 9 | Limits | 200 recordings per storyboard, 60 minutes of joined sound, 4 GB per original file |
 
 ## Sources
 
