@@ -56,10 +56,10 @@ export function useVoiceView(storyboardId: string, isUnderWay: RefObject<boolean
     }
   }, [storyboardId, isUnderWay]);
 
-  const readAnew = useCallback((): void => {
+  const readAnew = useCallback((): Promise<void> => {
     // A voice that is there stays while it is read again.
     setLoaded((before) => (before.view === null ? LOADING : before));
-    void read();
+    return read();
   }, [read]);
 
   useEffect(() => {

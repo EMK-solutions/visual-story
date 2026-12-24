@@ -39,17 +39,17 @@ export interface StoryVoiceOptions {
   hasUnsaved: () => boolean;
 }
 
-/** `read`, and whether one is under way. The voice changed before it, so what the page shows until then is old. */
-function useReadAfterChange(read: () => Promise<void>) {
+/** Runs the reads after the first one, and says whether one is under way: the voice may have changed before it, so what the page shows until then is old. */
+function useReadAfterChange() {
   const [isOutdated, setIsOutdated] = useState(false);
   const reads = useRef(0);
-  const readChanged = useCallback(async (): Promise<void> => {
+  const readChanged = useCallback(async (read: () => Promise<void>): Promise<void> => {
     const number = (reads.current += 1);
     setIsOutdated(true);
     await read();
     // Only the newest read brings the voice; `read` drops the answers of older ones.
     if (number === reads.current) setIsOutdated(false);
-  }, [read]);
+  }, []);
   return { isOutdated, readChanged };
 }
 
@@ -57,8 +57,9 @@ function useReadAfterChange(read: () => Promise<void>) {
 export function useStoryVoice({ storyboardId, flush, hasUnsaved }: StoryVoiceOptions): StoryVoiceState {
   const isUnderWay = useRef(false);
   const { loaded, settled, read, readAnew } = useVoiceView(storyboardId, isUnderWay);
-  const { isOutdated, readChanged } = useReadAfterChange(read);
-  const { look, ...run } = useVoiceRun({ storyboardId, flush, hasUnsaved, isUnderWay, onVoice: readChanged });
+  const { isOutdated, readChanged } = useReadAfterChange();
+  const onVoice = useCallback((): Promise<void> => readChanged(read), [readChanged, read]);
+  const { look, ...run } = useVoiceRun({ storyboardId, flush, hasUnsaved, isUnderWay, onVoice });
   const viewRef = useRef(loaded.view);
   viewRef.current = loaded.view;
   const isMounted = useRef(true);
@@ -70,13 +71,13 @@ export function useStoryVoice({ storyboardId, flush, hasUnsaved }: StoryVoiceOpt
   }, []);
 
   const reload = useCallback((): void => {
-    readAnew();
+    void readChanged(readAnew);
     void look();
-  }, [readAnew, look]);
+  }, [readChanged, readAnew, look]);
 
   const refresh = useCallback(async (): Promise<void> => {
-    if (isMounted.current) await readChanged();
-  }, [readChanged]);
+    if (isMounted.current) await onVoice();
+  }, [onVoice]);
 
   const changeScenes = useCallback(
     async (changes: SceneVoiceChanges): Promise<void> => {

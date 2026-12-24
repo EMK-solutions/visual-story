@@ -378,6 +378,17 @@ describe('after a run the voice is old until it is read', () => {
     expect(now().isOutdated).toBe(false);
   });
 
+  it('also when Try again reads it once more meanwhile: the dropped answer unlocks nothing', async () => {
+    const { server, now, answer } = await heldReads();
+    server.run = runOf({ status: 'done', done: ['scene-1'] });
+    await poll();
+    act(() => now().reload());
+    await answer(jsonResponse(viewOf('scene-1')));
+    expect(now()).toMatchObject({ isOutdated: true, view: viewOf() });
+    await answer(jsonResponse(viewOf('scene-1')));
+    expect(now()).toMatchObject({ isOutdated: false, view: viewOf('scene-1') });
+  });
+
   it('and no longer when it cannot be read', async () => {
     const { server, now, answer } = await heldReads();
     server.run = runOf({ status: 'done' });

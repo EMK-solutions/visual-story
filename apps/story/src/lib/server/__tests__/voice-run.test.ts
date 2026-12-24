@@ -359,6 +359,19 @@ describe('stopping and starting', () => {
     expect(stopVoiceRun(id)).toEqual(state);
   });
 
+  it('deletes what the scenes under way have replaced', async () => {
+    await made(scenes(4));
+    const { release } = heldSpeech();
+    startVoiceRun(id, scenes(4), 'Charon');
+    stopVoiceRun(id);
+    for (const number of [1, 2, 3]) await release(`Words of scene ${number}.`);
+    expect((await finished()).done).toHaveLength(3);
+    // Scene 4 was not made again and keeps the voice it had.
+    const kept = ['r4', 'r5', 'r6', 'r7'];
+    expect((await voiceNow()).recordings.map((recording) => recording.id)).toEqual(kept);
+    expect(filesNow()).toEqual([...kept.flatMap((name) => [`${name}.wav`, `${name}.words.json`]), 'voice.json']);
+  });
+
   it('ends a wait: the scene is neither done nor failed', async () => {
     speechFails('Words of scene 1.', speakError('rate-limit'));
     startVoiceRun(id, scenes(1), 'Sulafat');
