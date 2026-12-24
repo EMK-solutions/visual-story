@@ -301,7 +301,7 @@ Texts, in `create/draft-words.ts` (pure):
 
 SN4.1 and SN4.2 at once (disjoint files). The rest in order.
 
-### [ ] SN4.1 Sentences of a recording
+### [x] SN4.1 Sentences of a recording
 - Files: `packages/story-core/src/voice/scene-breaks.ts` (create, section 1); `voice/narration.ts` (change): `export` on `sentenceRanges` and `cutLongSentence`, nothing else; `src/index.ts` (change): export `spokenSentences`, `SpokenSentence`; `packages/story-core/AGENTS.md`: `scene-breaks.ts` in the row of `voice/parts.ts`
 - Tests: `packages/story-core/src/__tests__/voice-scene-breaks.test.ts`, words of 0.4 s without gaps unless said:
   - every voice data set of `fixtures/data-sets`: each word is in exactly one sentence, in order; the first starts at 0, the last ends with the sound, each ends where the next starts; `wordsOfPart` of each stretch gives exactly its words; `wordDifferences([text], its words)` is 0 for each, and 0 for all texts joined with line breaks
