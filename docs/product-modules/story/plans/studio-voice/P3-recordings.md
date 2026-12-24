@@ -615,3 +615,5 @@ They change what is seen. The steps are written for the recommendation.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+**Browser check, first part (2026-12-24, before SN3.11):** a real M4A of 48 s (about $0.003): read, saved and its words found in about 4 s; the question ticks scenes 1 and 2, scene 2 with *1 word differs*, and names 55 words that fit no scene; after *Use for 2 scenes* the scenes say *My voice* and *1 word differs*, and *Review* plays both parts without a jump, sound and time line together, the word marked in the captions. *Choose scenes* for a recording with words: scene 4, no request. A talk of 9:58 with 1,630 words over 10 scenes: the page stands still for 0.24 s once, all ten *Fits*.
