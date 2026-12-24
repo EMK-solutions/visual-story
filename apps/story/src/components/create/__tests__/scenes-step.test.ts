@@ -26,6 +26,7 @@ function Harness({ initial, format, voice }: { initial: StoryboardScene[]; forma
     name: 'Q3',
     rename: () => undefined,
     place,
+    storyboardId: 'q3',
     voice,
   });
   return createElement('div', null, createElement('button', { type: 'button', onClick: () => setHere(!isHere) }, 'Other step'), isHere ? step : null);

@@ -12,13 +12,14 @@ import { VoiceRunStatus } from './VoiceRunStatus';
 import { VoiceSceneList } from './VoiceSceneList';
 
 export interface VoicePanelProps {
+  storyboardId: string;
   scenes: StoryboardScene[];
   voice: StoryVoiceState;
   onClose: () => void;
 }
 
 /** In the place of the scene: makes the voice of the story. A run stays in sight also while the voice cannot be read. */
-export function VoicePanel({ scenes, voice, onClose }: VoicePanelProps) {
+export function VoicePanel({ storyboardId, scenes, voice, onClose }: VoicePanelProps) {
   const { view, run } = voice;
   const heading = useRef<HTMLHeadingElement>(null);
   /** Null: nobody chosen, so the reader of the last recording. */
@@ -56,7 +57,7 @@ export function VoicePanel({ scenes, voice, onClose }: VoicePanelProps) {
         </div>
       ) : null}
       <VoiceRunStatus scenes={scenes} voice={voice} />
-      {view === null ? null : <VoiceSceneList scenes={scenes} rows={rows} />}
+      {view === null ? null : <VoiceSceneList storyboardId={storyboardId} scenes={scenes} rows={rows} view={view} />}
     </div>
   );
 }

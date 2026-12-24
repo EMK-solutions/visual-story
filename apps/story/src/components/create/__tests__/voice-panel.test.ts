@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import type { StoryVoiceState } from '../use-story-voice';
 import { VoicePanel } from '../VoicePanel';
+import { DOC_ID } from './fake-api';
 import { runOf, voiceStateOf, voiceViewOf, type FakeSceneVoice } from './voice-state';
 
 const scene = (id: string, title: string, speech: string): StoryboardScene => ({ id, title, shows: '', speech });
@@ -13,7 +14,7 @@ const SCENES = [scene('scene-a', 'Why now', 'The time is right.'), scene('scene-
 const FIRST: FakeSceneVoice = { text: 'The time is right.' };
 const SECOND: FakeSceneVoice = { text: 'We start in May.', seconds: 27 };
 
-const panel = (voice: StoryVoiceState) => createElement(VoicePanel, { scenes: SCENES, voice, onClose: () => undefined });
+const panel = (voice: StoryVoiceState) => createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, voice, onClose: () => undefined });
 const show = (voice: StoryVoiceState) => ({ ...render(panel(voice)), voice });
 const button = (name: string | RegExp) => screen.queryByRole<HTMLButtonElement>('button', { name });
 const reader = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Read by' });
@@ -32,6 +33,7 @@ describe('making the voice', () => {
     expect(screen.getByText(/^2 scenes · about \d+ s of speech · at most \$0\.01$/)).toBeTruthy();
     expect(screen.getByText('The words go to Google. With a free key it costs nothing, and Google may use the words to improve its products.')).toBeTruthy();
     expect(button('Make all again')).toBeNull();
+    expect(button(/^Play/)).toBeNull();
     await user.selectOptions(reader(), 'Charon');
     expect(screen.queryByText(/read by another voice/)).toBeNull();
     await user.click(button('Generate voice')!);
@@ -41,7 +43,7 @@ describe('making the voice', () => {
   it('offers only the scene whose words changed', async () => {
     const user = userEvent.setup();
     const { voice } = show(voiceStateOf(voiceViewOf({ 'scene-a': FIRST, 'scene-b': { ...SECOND, text: 'We start in June.' } })));
-    expect(rows()).toEqual(['1 Why nowGenerated voice21 s', '2 The planVoice out of date27 s', 'Scene 3No words yet']);
+    expect(rows()).toEqual(['▶1 Why nowGenerated voice21 s', '▶2 The planVoice out of date27 s', 'Scene 3No words yet']);
     await user.click(button('Generate voice for 1 scene')!);
     expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Sulafat', sceneIds: ['scene-b'] });
   });
@@ -72,7 +74,7 @@ describe('making the voice', () => {
 
   it('leaves out a scene with an own voice', () => {
     show(voiceStateOf(voiceViewOf({ 'scene-a': {}, 'scene-b': SECOND })));
-    expect(rows()[0]).toBe('1 Why nowMy voice, words not known yet21 s');
+    expect(rows()[0]).toBe('▶1 Why nowMy voice, words not known yet21 s');
     expect(screen.getByText('Every scene has its voice.')).toBeTruthy();
   });
 });
@@ -97,6 +99,7 @@ describe('a run', () => {
     expect(screen.getByText('Making the voice: 1 of 2 scenes')).toBeTruthy();
     expect(screen.getByText('0:07')).toBeTruthy();
     expect(locked()).toEqual([true, true, true]);
+    expect([button('Play all 21 s'), button('Play scene 1')].map((play) => play?.disabled)).toEqual([false, false]);
     await user.click(button('Stop')!);
     expect(voice.stop).toHaveBeenCalledOnce();
     rerender(panel(voiceStateOf(view, { run: runOf({ status: 'stopping' }) })));

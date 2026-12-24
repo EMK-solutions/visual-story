@@ -35,7 +35,7 @@ export function StudioStepBody({ step, doc, editionId, change, flush, variants, 
   }
   if (step === 2) {
     const update = (next: (scenes: StoryboardScene[]) => StoryboardScene[]): void => change((edit) => ({ ...edit, scenes: next(edit.scenes) }));
-    return <ScenesStep scenes={doc.scenes} update={update} format={doc.settings.format} name={doc.name} rename={(name) => change((edit) => ({ ...edit, name }))} place={place} voice={voice} />;
+    return <ScenesStep scenes={doc.scenes} update={update} format={doc.settings.format} name={doc.name} rename={(name) => change((edit) => ({ ...edit, name }))} place={place} storyboardId={doc.id} voice={voice} />;
   }
   if (step !== 3) return null;
   return (
