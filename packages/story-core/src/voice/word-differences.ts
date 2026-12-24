@@ -15,12 +15,30 @@ export function wordDifferences(lines: readonly string[], said: readonly SpokenW
 
 const withoutFillers = (units: readonly WordUnit[]): WordUnit[] => units.filter(({ key }) => !isFiller(key));
 
+/**
+ * For a script unit: is it the same word as the spoken unit at each position? Comparing two words is slow and texts repeat
+ * their words, so each pair of keys is compared once. The key also says whether a unit is a number.
+ */
+function sameWords(said: readonly WordUnit[]): (unit: WordUnit) => readonly boolean[] {
+  const distinct = [...new Map(said.map((other) => [other.key, other])).values()];
+  const rows = new Map<string, readonly boolean[]>();
+  return (unit) => {
+    const known = rows.get(unit.key);
+    if (known) return known;
+    const same = new Set(distinct.filter((other) => isSameWord(unit, other)).map(({ key }) => key));
+    const row = said.map(({ key }) => same.has(key));
+    rows.set(unit.key, row);
+    return row;
+  };
+}
+
 function editDistance(script: readonly WordUnit[], said: readonly WordUnit[]): number {
+  const sameAs = sameWords(said);
   let last = Array.from({ length: said.length + 1 }, (_, count) => count);
   script.forEach((unit, index) => {
     const row = [index + 1];
-    said.forEach((other, j) => {
-      const changed = last[j] + (isSameWord(unit, other) ? 0 : 1);
+    sameAs(unit).forEach((isSame, j) => {
+      const changed = last[j] + (isSame ? 0 : 1);
       row.push(Math.min(changed, last[j + 1] + 1, row[j] + 1));
     });
     last = row;

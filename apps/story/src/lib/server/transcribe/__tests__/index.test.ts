@@ -76,6 +76,19 @@ describe('transcribeWav', () => {
     expect(transcribe).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    [3, 120_000],
+    [300, 120_000],
+    [600, 240_000],
+    [900, 360_000],
+  ])('waits for a sound of %i s at most %i ms', async (seconds, limit) => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    transcribe.mockResolvedValue([{ text: 'Hello', startSeconds: 0, endSeconds: 1 }]);
+    await transcribeWav(new Uint8Array(encodeSamples(new Int16Array(seconds * VOICE_SAMPLE_RATE))), MAX_RECORDING_SECONDS);
+    expect(timeout.mock.calls).toEqual([[limit]]);
+    timeout.mockRestore();
+  });
+
   it('passes the errors of the service on', async () => {
     transcribe.mockRejectedValue(new TranscribeError('rate-limit', 'slow down'));
     await expect(transcribeWav(wav())).rejects.toMatchObject({ kind: 'rate-limit' });

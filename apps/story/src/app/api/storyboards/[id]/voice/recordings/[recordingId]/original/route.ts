@@ -1,11 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { devOnly } from '@/lib/server/dev-only';
 import { MAX_ORIGINAL_BYTES, saveOriginal } from '@/lib/server/story-voices';
-import { ORIGINAL_EXTENSIONS, RECORDING_ID, type OriginalExtension } from '@/lib/story-voice';
-import { STORYBOARD_ID } from '@/lib/storyboard-doc';
+import { badVoiceId, noRecording, voiceError, voiceFailure } from '@/lib/server/voice-request';
+import { ORIGINAL_EXTENSIONS, type OriginalExtension } from '@/lib/story-voice';
 
 const TOO_LARGE = 'The file is larger than 4 GB.';
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 function extensionOf(request: NextRequest): OriginalExtension | undefined {
   const sent = request.nextUrl.searchParams.get('extension');
@@ -27,20 +26,20 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   const blocked = devOnly();
   if (blocked) return blocked;
   const { id, recordingId } = await params;
-  if (!STORYBOARD_ID.test(id)) return fail('Not a storyboard id.', 400);
-  if (!RECORDING_ID.test(recordingId)) return fail('Not a recording id.', 400);
+  const bad = badVoiceId(id, recordingId);
+  if (bad) return bad;
   const extension = extensionOf(request);
-  if (extension === undefined) return fail(`Send a file of one of these types: ${ORIGINAL_EXTENSIONS.join(', ')}.`, 400);
+  if (extension === undefined) return voiceError(`Send a file of one of these types: ${ORIGINAL_EXTENSIONS.join(', ')}.`, 400);
   const declared = request.headers.get('content-length');
-  if (request.body === null || declared === '0') return fail('Send the file.', 400);
-  if (Number(declared) > MAX_ORIGINAL_BYTES) return fail(TOO_LARGE, 413);
+  if (request.body === null || declared === '0') return voiceError('Send the file.', 400);
+  if (Number(declared) > MAX_ORIGINAL_BYTES) return voiceError(TOO_LARGE, 413);
   try {
     const result = await saveOriginal(id, recordingId, extension, piecesOf(request.body));
     if (result.kind === 'ok') return NextResponse.json({ voice: result.value });
-    if (result.kind === 'missing') return fail('No such recording.', 404);
-    if (result.kind === 'too-large') return fail(TOO_LARGE, 413);
-    return fail('This recording cannot have an original file.', 409);
+    if (result.kind === 'missing') return noRecording();
+    if (result.kind === 'too-large') return voiceError(TOO_LARGE, 413);
+    return voiceError('This recording cannot have an original file.', 409);
   } catch {
-    return fail('The file could not be saved. Nothing was changed.', 500);
+    return voiceFailure('The file could not be saved.');
   }
 }

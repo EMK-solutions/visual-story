@@ -79,6 +79,16 @@ describe('a scene without a voice', () => {
     expect(joined.transcript.durationSeconds).toBeCloseTo(10.51 + 28.1 + sound.durationSeconds - 32.35, 9);
   });
 
+  it('of no length leaves the pause between two recordings', () => {
+    const { runs } = join([scene(part('r1', 0, 2)), silence(0), scene(part('r2', 0, 1))]);
+    expect(runs.map(({ startSeconds }) => startSeconds)).toEqual([0, 2 + JOIN_PAUSE_SECONDS]);
+  });
+
+  it('of no length leaves neighbours one run', () => {
+    const { runs } = join([scene(part('r1', 0, 2)), silence(0), scene(part('r1', 2, 4))]);
+    expect(runs).toEqual([{ recordingId: 'r1', fromSeconds: 0, toSeconds: 4, startSeconds: 0 }]);
+  });
+
   it('has missing lines, and its pictures come in the silence', () => {
     const { lines, voice } = matchVoice(story, joined.transcript)!;
     expect(lines.map(({ status }) => status)).toEqual(lines.map(({ number }) => (number >= 3 && number <= 8 ? 'missing' : 'found')));

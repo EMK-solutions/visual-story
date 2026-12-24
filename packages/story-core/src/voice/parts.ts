@@ -63,11 +63,11 @@ export function cutBefore({ words, durationSeconds }: Transcript, index: number)
 function joinedRuns(scenes: readonly JoinScene[]): { runs: JoinedRun[]; durationSeconds: number } {
   const runs: JoinedRun[] = [];
   let end = 0;
-  /** The last thing in the sound is a part, not the silence of a scene. */
+  /** The last thing in the sound is a part, not the silence of a scene. A silence of no length is not in the sound. */
   let isAfterPart = false;
   for (const { parts, silentSeconds } of scenes) {
     const heard = parts.filter(({ fromSeconds, toSeconds }) => toSeconds > fromSeconds);
-    if (heard.length === 0) {
+    if (heard.length === 0 && silentSeconds > 0) {
       end += silentSeconds;
       isAfterPart = false;
     }

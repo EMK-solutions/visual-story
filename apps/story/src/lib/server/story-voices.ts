@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, open, readFile, rm } from 'node:fs/promises';
+import { mkdir, open, readFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { transcriptSchema, type Transcript } from '@visual-flow/story-core';
@@ -74,9 +74,11 @@ async function readWords(folder: string, recordingId: string): Promise<Recording
   }
 }
 
-/** A file that cannot be removed stays; nothing names it any more. */
+/** Everything named `<id>.…`, also what a crash left there. A file that cannot be removed stays; nothing names it any more. */
 async function removeFiles(folder: string, recordings: readonly Recording[]): Promise<void> {
-  const names = recordings.flatMap(({ id, originalFile }) => [soundFile(id), wordsFile(id), ...(originalFile === undefined ? [] : [originalFile])]);
+  if (recordings.length === 0) return;
+  const files = await readdir(folder).catch((): string[] => []);
+  const names = files.filter((name) => recordings.some(({ id }) => name.startsWith(`${id}.`)));
   await Promise.all(names.map((name) => rm(path.join(folder, name), { force: true }).catch(() => undefined)));
 }
 

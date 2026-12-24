@@ -52,6 +52,19 @@ describe('POST /api/storyboards/[id]/voice/recordings/[recordingId]/transcribe',
     expect(mocks.saveRecordingWords).not.toHaveBeenCalled();
   });
 
+  it('asks the service once for two requests at the same time', async () => {
+    let saved: unknown = null;
+    mocks.readRecordingWords.mockImplementation(async () => saved);
+    mocks.saveRecordingWords.mockImplementation(async (_id: string, _recordingId: string, words: unknown) => {
+      saved = words;
+      return true;
+    });
+    const responses = await Promise.all([post(), post()]);
+    expect(responses.map(({ status }) => status)).toEqual([200, 200]);
+    expect(await Promise.all(responses.map((response) => response.json()))).toEqual([{ transcript }, { transcript }]);
+    expect(mocks.transcribeWav).toHaveBeenCalledTimes(1);
+  });
+
   it('answers 404 outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     expect((await post()).status).toBe(404);

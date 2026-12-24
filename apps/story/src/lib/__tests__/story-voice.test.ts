@@ -223,4 +223,14 @@ describe('sceneVoiceState', () => {
     expect(stateOf(voice)).toEqual({ kind: 'differs', words: 4 });
     expect(stateOf({ ...voice, transcripts: { r1: transcripts.r1 } }, 'Red apples')).toEqual({ kind: 'not-transcribed' });
   });
+
+  it('does not read a number across two recordings', () => {
+    const word = (text: string, startSeconds: number, endSeconds: number) => ({ text, startSeconds, endSeconds });
+    const transcripts: VoiceView['transcripts'] = {
+      r1: { words: [word('We', 0, 0.3), word('had', 0.4, 0.7), word('twenty', 0.8, 1.2)], durationSeconds: 1.2 },
+      r2: { words: [word('Six', 0.2, 0.5), word('came', 0.6, 0.9)], durationSeconds: 1 },
+    };
+    const voice = view([own('r1'), own('r2')], { own: [part('r1', 0, 1.2), part('r2', 0, 1)], use: 'own' }, transcripts);
+    expect(stateOf(voice, 'We had twenty', 'Six came')).toEqual({ kind: 'fits' });
+  });
 });

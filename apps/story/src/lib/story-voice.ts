@@ -1,4 +1,4 @@
-import { hasSameWords, wordDifferences, wordsOfPart, type RecordingPart, type Transcript } from '@visual-flow/story-core';
+import { hasSameWords, joinVoice, wordDifferences, type RecordingPart, type Transcript } from '@visual-flow/story-core';
 import { z } from 'zod';
 import { SCENE_ID, SCENE_LIMITS } from '@/lib/version-record';
 import { MAX_RECORDING_SECONDS } from '@/lib/wav';
@@ -234,6 +234,8 @@ export function sceneVoiceState({ voice, transcripts }: VoiceView, sceneId: stri
     return { kind: hasSameWords(spoken.join(' '), lines.join(' ')) ? 'fits' : 'out-of-date' };
   }
   if (parts.some((part) => !Object.hasOwn(transcripts, part.recordingId))) return { kind: 'not-transcribed' };
-  const words = wordDifferences(lines, parts.flatMap((part) => wordsOfPart(transcripts[part.recordingId], part)));
+  // Joined, so that the times go on from one recording to the next: pauses decide where a number ends.
+  const { transcript } = joinVoice([{ parts, silentSeconds: 0 }], transcripts);
+  const words = wordDifferences(lines, transcript.words);
   return words === 0 ? { kind: 'fits' } : { kind: 'differs', words };
 }

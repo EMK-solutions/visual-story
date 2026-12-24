@@ -152,6 +152,13 @@ describe('changeVoice', () => {
     expect([after.ino, after.mtimeNs]).toEqual([before.ino, before.mtimeNs]);
   });
 
+  it('removes every file of a recording that goes, also one that nothing names, and none of r10', async () => {
+    await add();
+    for (const name of ['r1.original.mov', 'r1.original.mp4.left-over', 'r10.wav', 'r10.words.json']) writeFileSync(file(name), 'x');
+    await voices.changeVoice(id, (voice) => withoutRecording(voice, 'r1'));
+    expect(filesNow()).toEqual(['r10.wav', 'r10.words.json', 'voice.json']);
+  });
+
   it('removes the files of recordings that go, also of a generated one that was replaced', async () => {
     await add(generated);
     await voices.saveRecordingWords(id, 'r1', words);
