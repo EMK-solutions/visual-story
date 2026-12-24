@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { validateProject, type Project } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
@@ -42,6 +42,8 @@ import {
   type StoryEdition,
 } from '@/lib/story-editions';
 import { EditionError } from './edition-error';
+import { hasCode, jsonText, readText, writeFileAtomic } from './files';
+import { createQueue } from './queue';
 
 /**
  * Storyboards as files: `apps/story/storyboards/<id>/storyboard.json` (the document) and, per version,
@@ -57,7 +59,6 @@ const oldDocFile = (schema: 1 | 2): string => `storyboard.schema${schema}.json`;
 const SUFFIX_LENGTH = 6;
 const MAX_ID_TRIES = 3;
 const MAX_SLUG_LENGTH = 40;
-const RENAME_WAITS_MS = [30, 100, 250];
 
 export type StoryboardWrite<T> = { kind: 'ok'; value: T } | { kind: 'missing' } | { kind: 'unknown-version' };
 type UpdateResult = Exclude<StoryboardWrite<StoryboardDoc>, { kind: 'unknown-version' }>;
@@ -66,67 +67,7 @@ export type AddVersionResult = StoryboardWrite<{ doc: StoryboardDoc; version: St
 
 const rootDir = (): string => path.join(process.cwd(), 'storyboards');
 const folderOf = (id: string): string => path.join(rootDir(), id);
-const hasCode = (error: unknown, ...codes: string[]): boolean => error instanceof Error && 'code' in error && typeof error.code === 'string' && codes.includes(error.code);
-
-/** The last change of each storyboard that is under way; on `globalThis` because every route can have its own copy of this module. */
-const QUEUES_KEY = Symbol.for('visualstory.storyboard-queues');
-type Queues = Map<string, Promise<void>>;
-
-function queues(): Queues {
-  const holder = globalThis as { [QUEUES_KEY]?: Queues };
-  return (holder[QUEUES_KEY] ??= new Map());
-}
-
-/** Runs the changes of one storyboard one after the other, also after one that failed. Never call it inside itself. */
-function inQueue<T>(id: string, change: () => Promise<T>): Promise<T> {
-  const all = queues();
-  const result = (all.get(id) ?? Promise.resolve()).then(change);
-  const done: Promise<void> = result
-    .then(
-      () => undefined,
-      () => undefined,
-    )
-    .then(() => {
-      if (all.get(id) === done) all.delete(id);
-    });
-  all.set(id, done);
-  return result;
-}
-
-/** On Windows a virus scanner can hold a file for a moment, so the rename is tried again. */
-async function renameFile(from: string, to: string): Promise<void> {
-  for (const wait of RENAME_WAITS_MS) {
-    try {
-      return await rename(from, to);
-    } catch (error) {
-      if (!hasCode(error, 'EPERM', 'EBUSY')) throw error;
-      await new Promise((resolve) => setTimeout(resolve, wait));
-    }
-  }
-  await rename(from, to);
-}
-
-/** Writes to a temp file, then renames it over the old one, so a crash never leaves half a file. */
-async function writeFileAtomic(file: string, text: string): Promise<void> {
-  const draft = `${file}.${randomUUID()}.tmp`;
-  try {
-    await writeFile(draft, text, 'utf8');
-    await renameFile(draft, file);
-  } finally {
-    await rm(draft, { force: true }).catch(() => undefined);
-  }
-}
-
-const jsonText = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
-
-async function readText(file: string): Promise<string | null> {
-  try {
-    return await readFile(file, 'utf8');
-  } catch (error) {
-    if (hasCode(error, 'ENOENT')) return null;
-    throw error;
-  }
-}
+const inQueue = createQueue('visualstory.storyboard-queues');
 
 /** A document as read; `oldSchema`: the older form its file is in. */
 interface Held {
