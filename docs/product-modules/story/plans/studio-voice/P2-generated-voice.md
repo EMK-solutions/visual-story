@@ -430,7 +430,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/components/create`
 - Parallel: no
 
-### [ ] SN2.6 The Voice panel
+### [x] SN2.6 The Voice panel
 - Files:
   - create `create/voice-words.ts`, `create/VoicePanel.tsx` (props `{ scenes: StoryboardScene[]; voice: StoryVoiceState; onClose: () => void }`), `create/VoiceMaker.tsx` (reader, buttons, estimate, privacy), `create/VoiceRunStatus.tsx` (running, end, failed scenes, *Stop*), `create/VoiceSceneRow.tsx` (number and title, state, time; the button to play comes in SN2.7)
   - `create/use-script-tools.ts`: `isOpen: boolean` becomes `page: ScriptPage | null` with `type ScriptPage = 'script' | 'voice'`, `link` becomes `linkOf(page: ScriptPage): RefObject<HTMLButtonElement | null>`, `toggle(page)`. `close()` puts the focus on the link of the page that was open
@@ -440,7 +440,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/components/create/__tests__/voice-words.test.ts src/components/create/__tests__/voice-panel.test.ts src/components/create/__tests__/scenes-step.test.ts src/components/create/__tests__/script-import.test.ts`
 - Parallel: no
 
-### [ ] SN2.7 Play one scene or all
+### [x] SN2.7 Play one scene or all
 - Files: create `create/use-voice-player.ts`; `create/VoicePanel.tsx`, `create/VoiceSceneRow.tsx`
 
   ```ts
@@ -463,7 +463,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/components/create/__tests__/voice-player.test.ts src/components/create/__tests__/voice-panel.test.ts`
 - Parallel: no
 
-### [ ] SN2.8 The voice in the scene list, and copies
+### [x] SN2.8 The voice in the scene list, and copies
 - Files:
   - `create/SceneList.tsx`, `create/SceneListItem.tsx`: optional prop `voiceRows?: readonly SceneVoiceRow[]` / `voice?: { text: string; isToDo: boolean }`; third line and time as in section 4
   - `create/ScenesStep.tsx`: works out the rows once (`useMemo`) for the list, the link and the open scene; rows only count when `view` is there. `create/OpenScene.tsx`, `create/ScenePage.tsx`: optional `voiceSeconds?: number` in place of the estimate
@@ -568,3 +568,5 @@ For the lead to confirm.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+**To fix with the review (SN2.fix):** when a run ends, the buttons are on again until the new voice has been read. A press in that moment makes, and pays for, the same scenes again. The buttons stay off until that read has ended.
