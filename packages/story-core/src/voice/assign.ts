@@ -177,35 +177,32 @@ function runsOf(heard: readonly HeardScene[]): HeardRun[] {
 }
 
 /**
- * The matching takes the last of several places that fit equally well. The author means a scene that has no own voice yet,
- * else the first. A run moves as a whole, and never past its neighbours: what was read beside it belongs to the fit.
+ * The matching takes the last of several places with the same words. The author means a scene that has no own voice yet,
+ * else the first. A run moves as a whole, only to scenes with the very same words (similar ones are another scene, however
+ * well they fit), and never past its neighbours: what was read beside it belongs to the fit.
  */
 function inEqualScenes(scenes: readonly SceneLines[], words: readonly SpokenWord[], heard: readonly HeardScene[]): HeardScene[] {
   const runs = runsOf(heard);
-  const counts = scenes.map(({ lines }) => wordCount(lines));
-  const voicedIn = (run: HeardRun): number => run.filter(({ scene }) => scenes[scene].hasOwnVoice).length;
+  const texts = scenes.map(({ lines }) => comparableText(lines));
+  const voicedAt = (place: number, length: number): number => scenes.slice(place, place + length).filter(({ hasOwnVoice }) => hasOwnVoice).length;
   return runs.flatMap((run, index) => {
     const from = (runs[index - 1]?.at(-1)?.scene ?? -1) + 1;
     const to = (runs[index + 1]?.[0].scene ?? scenes.length) - run.length;
-    let best = run;
+    let best = run[0].scene;
     // From the last place to the first, so that the first of equal ones stays.
     for (let place = to; place >= from; place -= 1) {
-      if (run.some(({ scene }, at) => counts[scene] !== counts[place + at])) continue;
-      const next = place === run[0].scene ? run : equalRun(scenes, words, run, place);
-      if (next !== null && voicedIn(next) <= voicedIn(best)) best = next;
+      const isEqual = run.every(({ scene }, at) => texts[scene] === texts[place + at]);
+      if (isEqual && voicedAt(place, run.length) <= voicedAt(best, run.length)) best = place;
     }
-    return best;
+    return best === run[0].scene ? run : movedRun(scenes, words, run, best);
   });
 }
 
-/** The same words as the run that starts at `place`; null when a scene there says fewer or more of them. */
-function equalRun(scenes: readonly SceneLines[], words: readonly SpokenWord[], run: HeardRun, place: number): HeardRun | null {
+/** The run at `place`, where the same words stand. They can be divided into other lines there, so they are matched again. */
+function movedRun(scenes: readonly SceneLines[], words: readonly SpokenWord[], run: HeardRun, place: number): HeardRun {
   const firstWord = run[0].firstWord;
-  const said = words.slice(firstWord, run[run.length - 1].lastWord + 1);
-  const heardAt = (start: number): HeardScene[] => heardScenes(scenes.slice(start, start + run.length), said);
-  const moved = heardAt(place);
-  const before = heardAt(run[0].scene);
-  if (moved.length !== run.length || moved.some(({ heardWords }, index) => heardWords !== before[index]?.heardWords)) return null;
+  const moved = heardScenes(scenes.slice(place, place + run.length), words.slice(firstWord, run[run.length - 1].lastWord + 1));
+  if (moved.length !== run.length) return run;
   const linesBefore = scenes.slice(0, place).reduce((sum, { lines }) => sum + lines.length, 0);
   return moved.map((heard) => ({
     ...heard,
@@ -216,6 +213,9 @@ function equalRun(scenes: readonly SceneLines[], words: readonly SpokenWord[], r
     lastWord: heard.lastWord + firstWord,
   }));
 }
+
+/** The words of a scene as they are compared, whatever its lines, case and punctuation. */
+const comparableText = (lines: readonly string[]): string => lines.flatMap((line) => wordUnits(lineWords(line)).map(({ key }) => key)).join(' ');
 
 const wordCount = (lines: readonly string[]): number => lines.reduce((sum, line) => sum + lineWords(line).length, 0);
 

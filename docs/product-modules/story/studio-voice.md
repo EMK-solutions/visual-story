@@ -292,7 +292,7 @@ Beside the storyboard, in `apps/story/storyboards/<id>/voice/`:
 2. A scene gets a part when enough of its words are heard.
 3. The cut between two scenes is in the longest pause between them.
 4. When a scene is said twice, the later take counts, unless it has fewer of the words. Takes of different lines of a scene are put together in the order of the lines, whatever the order of the recordings.
-5. Words that fit several scenes equally well go to a scene without my voice, else to the first of them. Scenes that were read one after the other stay together.
+5. When several scenes have the very same words, a scene without my voice gets them, else the first of them. Scenes with similar words, as for another country or another number, each keep the recording that fits them best. Scenes that were read one after the other stay together.
 6. Words that fit no scene are listed as not used. Nothing is dropped silently.
 
 ## Limits

@@ -207,6 +207,41 @@ describe('words that stand in several scenes', () => {
   it('stay where more of the scene is said', () => {
     expect(propose(scenesOf(`${RED} every single year`, BLUE, RED), recording('r1', RED)).said).toEqual({ s3: [RED] });
   });
+
+  it('go to the same words in other lines, with the lines they have there', () => {
+    const scenes: SceneLines[] = [{ sceneId: 's1', lines: [RED, BLUE] }, { sceneId: 's2', lines: [`${RED}. ${BLUE.toUpperCase()}!`] }];
+    expect(propose(scenes, recording('r1', RED, BLUE)).said).toEqual({ s1: [`${RED} ${BLUE}`] });
+    // The second reading has other lines of the scene than the first one.
+    expect(propose(scenes, recording('r1', RED), recording('r2', BLUE)).said).toEqual({ s1: [RED, BLUE] });
+  });
+});
+
+describe('scenes with similar words', () => {
+  const scenesOf = (...lines: string[]): SceneLines[] => lines.map((line, index) => ({ sceneId: `s${index + 1}`, lines: [line] }));
+  const COUNTRIES = [
+    'First, the market in Germany. Sales reached 40 million euros, up 8 percent.',
+    'Second, the market in France. Sales reached 25 million euros, up 12 percent.',
+    'Third, the market in Spain. Sales reached 10 million euros, up 3 percent.',
+    'So we invest in France next year.',
+  ];
+  const [BERLIN, MUNICH] = ['Our team in Berlin grew this year', 'Our team in Munich grew this year'];
+
+  it('get the recording that was read for them, one file each', () => {
+    const { said, unused } = propose(scenesOf(...COUNTRIES), ...COUNTRIES.map((text, index) => recording(`r${index + 1}`, text)));
+    expect(said).toEqual(Object.fromEntries(COUNTRIES.map((text, index) => [`s${index + 1}`, [text]])));
+    expect(unused).toEqual([]);
+  });
+
+  it('do not get what was read for the other one', () => {
+    expect(propose(scenesOf(BERLIN, MUNICH), recording('r1', MUNICH)).said).toEqual({ s2: [MUNICH] });
+    expect(propose(scenesOf(MUNICH, BERLIN), recording('r1', MUNICH)).said).toEqual({ s1: [MUNICH] });
+  });
+
+  it('get a new reading also when only the other one has no own voice', () => {
+    const [berlin, munich] = scenesOf(BERLIN, MUNICH);
+    expect(propose([{ ...berlin, hasOwnVoice: true }, munich], recording('r1', BERLIN)).said).toEqual({ s1: [BERLIN] });
+    expect(propose([berlin, { ...munich, hasOwnVoice: true }], recording('r1', MUNICH)).said).toEqual({ s2: [MUNICH] });
+  });
 });
 
 describe('recordings and scenes without a match', () => {
