@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { draftScenes, type DraftScene } from '@/lib/scene-draft';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import { DraftFooter } from './DraftFooter';
 import { DraftRecordings } from './DraftRecordings';
 import { DraftScenes } from './DraftScenes';
 import { NO_RECORDINGS, NOTHING_TICKED, recordingLabel } from './draft-words';
@@ -22,6 +23,8 @@ export interface DraftOverviewProps {
   /** Of the whole page. */
   player: VoicePlayer;
   onRecord: () => void;
+  /** Makes these scenes. */
+  onMake: (drafted: readonly DraftScene[]) => void;
   onClose: () => void;
 }
 
@@ -42,7 +45,7 @@ function useStopGone({ target, stop }: VoicePlayer, recordings: readonly DraftRe
 }
 
 /** What the page *Scenes from recordings* shows while nothing is recorded: the recordings, and the scenes made of their sentences. */
-export function DraftOverview({ scenes, voice, recordings, sceneDraft, player, onRecord, onClose }: DraftOverviewProps) {
+export function DraftOverview({ scenes, voice, recordings, sceneDraft, player, onRecord, onMake, onClose }: DraftOverviewProps) {
   const { view } = voice;
   const heading = useRef<HTMLHeadingElement>(null);
   const { recordings: own, sentences } = useDraftSentences(view, scenes, sceneDraft.draft);
@@ -74,6 +77,7 @@ export function DraftOverview({ scenes, voice, recordings, sceneDraft, player, o
       {view !== null && own.length === 0 ? <p className="text-sm text-slate-700">{NO_RECORDINGS}</p> : null}
       {canTick && sentences.length === 0 ? <p className="text-sm text-slate-700">{NOTHING_TICKED}</p> : null}
       <DraftScenes drafted={drafted} names={names} sceneDraft={sceneDraft} player={player} />
+      <DraftFooter drafted={drafted} existing={scenes} sceneDraft={sceneDraft} isOutdated={voice.isOutdated} onMake={() => onMake(drafted)} />
     </div>
   );
 }

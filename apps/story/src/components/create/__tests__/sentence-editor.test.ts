@@ -84,7 +84,7 @@ describe('a correction', () => {
     expect(vi.mocked(player.toggle).mock.calls.map(([, scenes]) => scenes)).toEqual([[[partOf('r1', 2, 4)]], [[partOf('r1', 0, 4)]]]);
   });
 
-  it('is said to make words differ, one and several; another capital does not', async () => {
+  it('is said to make words differ, one and several; another capital or a word that sounds alike does not', async () => {
     const { user } = showDraft();
     const correct = async (text: string, next: string) => {
       await user.click(button(text)!);
@@ -93,9 +93,11 @@ describe('a correction', () => {
     };
     await correct(ONE, 'red apples grow here!');
     expect(screen.queryByText(/^You corrected/)).toBeNull();
-    await correct(TWO, 'Yellow taxes wait outside.');
+    await correct('red apples grow here!', 'Red apple grows here.');
+    expect(screen.queryByText(/^You corrected/)).toBeNull();
+    await correct(TWO, 'Yellow buses wait outside.');
     expect(screen.getByText('You corrected 1 sentence. The sound stays as it is, so its scene will say that words differ.')).toBeTruthy();
-    await correct(THREE, 'Seven tailors crossed the ocean.');
+    await correct(THREE, 'Seven pirates crossed the ocean.');
     expect(screen.getByText('You corrected 2 sentences. The sound stays as it is, so their scenes will say that words differ.')).toBeTruthy();
   });
 });

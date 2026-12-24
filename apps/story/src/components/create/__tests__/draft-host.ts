@@ -24,19 +24,21 @@ export interface DraftHostOptions {
   scenes?: StoryboardScene[];
   player?: Partial<VoicePlayer>;
   over?: Partial<SceneDraftState>;
+  isOutdated?: boolean;
 }
 
 /** The page *Scenes from recordings* with the real draft, and a player that only notes what it is asked for. */
 export function showDraft(options: DraftHostOptions = {}) {
   const player: VoicePlayer = { target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn(), ...options.player };
-  function Host({ view = TWO_RECORDINGS, scenes = [], player: play, over }: DraftHostOptions) {
-    const voice = voiceStateOf(view);
+  const onMake = vi.fn();
+  function Host({ view = TWO_RECORDINGS, scenes = [], player: play, over, isOutdated = false }: DraftHostOptions) {
+    const voice = voiceStateOf(view, { isOutdated });
     const sceneDraft = { ...useSceneDraft({ storyboardId: DOC_ID, scenes, update: () => undefined, voice }), ...over };
     draftNow.state = sceneDraft;
-    return createElement(DraftOverview, { scenes, voice, recordings: recordingsStateOf(), sceneDraft, player: { ...player, ...play }, onRecord: () => undefined, onClose: () => undefined });
+    return createElement(DraftOverview, { scenes, voice, recordings: recordingsStateOf(), sceneDraft, player: { ...player, ...play }, onRecord: () => undefined, onMake, onClose: () => undefined });
   }
   const page = render(createElement(Host, options));
-  return { ...page, player, user: userEvent.setup(), again: (next: DraftHostOptions) => page.rerender(createElement(Host, { ...options, ...next })) };
+  return { ...page, player, onMake, user: userEvent.setup(), again: (next: DraftHostOptions) => page.rerender(createElement(Host, { ...options, ...next })) };
 }
 
 export const button = (name: string | RegExp) => screen.queryByRole<HTMLButtonElement>('button', { name });

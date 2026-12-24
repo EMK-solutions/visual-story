@@ -1,3 +1,4 @@
+import type { DraftScene } from '@/lib/scene-draft';
 import type { StoryVoice } from '@/lib/story-voice';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { recordingUse, scenesWords } from './recording-words';
@@ -38,3 +39,19 @@ export const heardWords = (heard: string): string => `Heard: ${heard}`;
 /** What a corrected word means for the voice, said before the scenes are made. */
 export const correctionWords = (sentences: number): string =>
   `You corrected ${plural(sentences, 'sentence')}. The sound stays as it is, so ${sentences === 1 ? 'its scene' : 'their scenes'} will say that words differ.`;
+
+export const draftTotalsWords = (drafted: readonly DraftScene[]): string => {
+  const words = drafted.reduce((sum, { speech }) => sum + wordCount(speech), 0);
+  const seconds = drafted.reduce((sum, scene) => sum + scene.seconds, 0);
+  return `${plural(drafted.length, 'scene')} · ${plural(words, 'word')} · ${formatDuration(seconds)}`;
+};
+export const makeWords = (scenes: number): string => `Make ${plural(scenes, 'scene')}`;
+export const MAKING = 'Making the scenes…';
+/** Under the button. `existing`: how many scenes the story has. */
+export function beforeMakeWords(scenes: number, existing: number): string {
+  const safe = 'Nothing in the storyboard changes before this.';
+  if (existing === 0) return safe;
+  return `${safe} ${scenes === 1 ? 'It comes' : 'They come'} after the ${existing === 1 ? 'scene' : `${existing} scenes`} you have.`;
+}
+/** Above the first new scene. */
+export const madeWords = (scenes: number): string => `${plural(scenes, 'scene')} ${scenes === 1 ? 'was' : 'were'} added from your recordings.`;

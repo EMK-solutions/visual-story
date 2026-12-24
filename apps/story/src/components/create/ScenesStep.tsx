@@ -4,6 +4,7 @@ import type { StoryboardScene } from '@/lib/storyboard-doc';
 import type { StoryFormat } from '@/lib/story-format';
 import type { SceneVoiceRow } from '@/lib/voice-needs';
 import { DraftPage } from './DraftPage';
+import { madeWords } from './draft-words';
 import { ImportNotices } from './ImportNotices';
 import { OpenScene } from './OpenScene';
 import { SceneList } from './SceneList';
@@ -59,6 +60,12 @@ const startOf = ({ voice, recordings }: Sound, button: StartFromRecordingsProps[
   onStart,
 });
 
+/** Opens the first of the scenes that were made from recordings, and says how many there are. */
+const showMade = (place: ScriptPlace, tools: ReturnType<typeof useScriptTools>, actions: ReturnType<typeof useSceneActions>) => (sceneId: string, count: number): void => {
+  place.setNotices([madeWords(count)]);
+  tools.toScene(() => actions.openAt(sceneId));
+};
+
 /** Step 2: the scenes in a list, one of them open beside it; in its place the voice of the story, new scenes from recordings, or the page to import or copy the script. */
 export function ScenesStep({ scenes, update, format, name, rename, place, storyboardId, voice, recordings, sceneDraft }: ScenesStepProps) {
   const actions = useSceneActions(scenes, update, place, voice?.copyScene);
@@ -91,7 +98,7 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
         <div className="mx-auto flex max-w-[70rem] flex-col review-wide:h-full">
           <ImportNotices notices={scene === undefined ? [] : place.notices} onHide={tools.hideNotices} />
           {tools.page === 'recordings' && sound !== null && sceneDraft !== undefined ? (
-            <DraftPage {...sound} sceneDraft={sceneDraft} onClose={tools.close} />
+            <DraftPage {...sound} sceneDraft={sceneDraft} onClose={tools.close} onMade={showMade(place, tools, actions)} />
           ) : tools.page === 'voice' && sound !== null && scenes.length > 0 ? (
             <VoicePanel {...sound} rows={voiceRows ?? NO_ROWS} onSpeech={(id, speech) => update((current) => updateScene(current, id, { speech }))} onMakeScenes={toRecordings} onClose={tools.close} />
           ) : scene === undefined ? (

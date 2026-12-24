@@ -29,7 +29,7 @@ function Harness({ view, voice, recordings }: { view: VoiceView | null; voice: P
   latest = draft;
   const orderRecordings = vi.fn(async (order: readonly string[]) => setNow((before) => before && { ...before, voice: withRecordingOrder(before.voice, order) }));
   const state = voiceStateOf(now, { orderRecordings, ...voice });
-  return createElement(DraftPage, { storyboardId: DOC_ID, scenes: SPOKEN_SCENES, voice: state, recordings, onClose: () => undefined, sceneDraft: { draft, change: setDraft, isMaking: false, message: null, make: async () => null } });
+  return createElement(DraftPage, { storyboardId: DOC_ID, scenes: SPOKEN_SCENES, voice: state, recordings, onClose: () => undefined, onMade: () => undefined, sceneDraft: { draft, change: setDraft, isMaking: false, message: null, make: async () => null } });
 }
 function show({ view = VIEW, voice = {}, over = {} }: { view?: VoiceView | null; voice?: Partial<StoryVoiceState>; over?: Partial<RecordingsState> } = {}) {
   const recordings = recordingsStateOf(over);
