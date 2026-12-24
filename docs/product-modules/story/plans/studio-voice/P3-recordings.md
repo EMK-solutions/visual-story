@@ -434,7 +434,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/components/voice src/lib/__tests__/wav.test.ts src/lib/server/__tests__/story-voices-original.test.ts src/app/api/storyboards/__tests__/voice-original.test.ts`; `git grep "mediabunny" -- apps/story/src` names only `file-sound.ts` and its test
 - Parallel: yes
 
-### [ ] SN3.3 The microphone's own file, and leaving while recording
+### [x] SN3.3 The microphone's own file, and leaving while recording
 - Files:
   - `voice/recording.ts` (change): `RecordedSound.original?: Blob`, filled by `toVoiceSound` with what it was given; `SILENT_PEAK` from `lib/wav.ts`; the message for an unsupported browser says *Open this page at http://localhost in Chrome or Edge.*
   - `voice/use-recorder.ts` (change): third parameter `{ keepsOnLeave = false }: { keepsOnLeave?: boolean } = {}`. With it, a recording that runs or is being prepared when the hook is unmounted is stopped, the microphone released and the sound handed to `onRecorded`. Without it as now: thrown away
@@ -605,6 +605,13 @@ They change what is seen. The steps are written for the recommendation.
 1. **A file covers a scene that already has your own voice. Is the scene ticked in the question?** A: no, you tick it yourself. B: yes. **Recommended: A**; a scene you chose to record again is ticked.
 2. **After *Stop*, is a recording sent at once?** A: you hear it first and press *Use this recording*. B: it is saved and sent at once. **Recommended: A**; a slip costs nothing and does not fill the list.
 3. ***Use the recorded words* changes your text. Is seeing the differences before the click enough?** A: yes. B: also an *Undo* until you leave the panel. **Recommended: A.**
+
+**Change to SN3.8 and SN3.11 (lead, after SN3.3): the recorder lives in the workspace.** `useRecordings` calls `useRecorder`, and `RecordPage` only shows and steers it. When the page goes away while recording, it calls *stop*: the hook is still there, converts the sound and hands on the take. So
+
+- `hasUnsaved` is true from *Record* until the take is used, thrown away or has failed; a failed conversion is a message that is still there when the author comes back;
+- the scenes chosen at *Record* are kept beside the take, in the workspace;
+- *Record* is off while a take is converted or waits, so a late take never replaces a newer one;
+- `keepsOnLeave` stays for the case that the workspace itself goes away inside the app. If nothing needs it then, SN3.8 removes it.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
