@@ -7,7 +7,7 @@ const WORD_SECONDS = 0.4;
 const PAUSE_SECONDS = 1;
 
 /** Lines said one after another: 0.4 s for each word, and 1 s after each line. */
-function transcriptOf(lines: readonly string[]): Transcript {
+export function transcriptOf(lines: readonly string[]): Transcript {
   let time = 0;
   const words = lines.flatMap((line) => {
     const said = line.split(/\s+/).map((text, index): SpokenWord => ({ text, startSeconds: time + index * WORD_SECONDS, endSeconds: time + (index + 1) * WORD_SECONDS }));
