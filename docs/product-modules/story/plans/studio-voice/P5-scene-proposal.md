@@ -232,19 +232,19 @@ SN5.1 and SN5.3 at once (disjoint files). The rest in order.
 - Acceptance: `story src/lib/__tests__`
 - Parallel: yes
 
-### [ ] SN5.4 *Propose scenes* for recordings
+### [x] SN5.4 *Propose scenes* for recordings
 - Files: create `create/use-scene-proposal.ts`, `create/use-proposal-estimate.ts`, `create/scene-proposal-api.ts`, `create/ProposeScenes.tsx`, `create/proposal-words.ts`; change `create/StudioWorkspace.tsx`, `StudioStepBody.tsx`, `ScenesStep.tsx` (pass the state, `goal`, `model`), `create/DraftPage.tsx`
 - Tests: `tests/propose-scenes.test.ts` (`fakeApi`): every row of the table in section 4; one sentence: nothing is shown; the request has the corrected words, no id and no sound, and the model of the variant; the draft gets starts and titles, corrected words stay; the scenes can then be joined, divided and renamed; no PATCH or PUT is sent; the confirm asks only when starts or titles were changed, *Cancel* sends nothing; while it runs everything but playing is off, a second press does nothing; another step and back: still running, the answer is put in; unmount: no error, no change; the estimate is asked once for quick changes and never holds text in its address
 - Acceptance: `story src/components/create`
 - Parallel: no
 
-### [ ] SN5.5 *Split into scenes* for a pasted script
+### [x] SN5.5 *Split into scenes* for a pasted script
 - Files: create `create/use-make-scenes.ts` (out of `use-scene-draft.ts`), `create/use-split-draft.ts`, `create/ScriptSplitPage.tsx`; change `create/use-scene-draft.ts`, `create/ScriptImport.tsx`, `create/use-script-reader.ts` (the check of section 5), `create/use-script-tools.ts` (`'split'`), `create/ScenesStep.tsx`, `create/StudioWorkspace.tsx`, `create/DraftSentenceRow.tsx`, `create/DraftSceneBlock.tsx`, `create/DraftFooter.tsx`, `create/draft-words.ts`
 - Tests: `tests/script-split.test.ts`: blank and with scene lines: the sentences, the page does not open; a script of two paragraphs: one scene, no ▶ and no time; divide, title, *Make 2 scenes*: one PUT, no request to `/voice`, the paragraphs as written, the old scenes unchanged before them; *Back*: the text is there; the same text again: the draft is there; another one: a new draft; a proposal, then *Make scenes*; from the empty storyboard and from the list; *Read into scenes* as before (`script-import.test.ts` unchanged). `tests/use-scene-draft.test.ts` passes unchanged
 - Acceptance: `story src/components/create`
 - Parallel: no
 
-### [ ] SN5.6 Docs
+### [x] SN5.6 Docs
 - Files, docs only:
   - `docs/product-modules/story/studio-voice.md`: US-SN-104 `InProgress` (SN5.7 closes it); in *Script from recordings* a part on the proposal: what is sent, what comes back, how it is checked, that it is not tried with a real model yet
   - `docs/product-modules/story/storyboard-studio.md`, Step 2: *Split into scenes*, *Propose scenes*
