@@ -60,6 +60,11 @@ export async function changeSceneVoices(storyboardId: string, scenes: SceneVoice
   return (await answerOf(await send(voicePath(storyboardId), 'PATCH', { scenes }), voiceSchema, VOICE_NOT_READ)).voice;
 }
 
+/** The author's recordings in this order: the voice after it. */
+export async function orderRecordings(storyboardId: string, order: readonly string[]): Promise<StoryVoice> {
+  return (await answerOf(await send(voicePath(storyboardId), 'PATCH', { order }), voiceSchema, VOICE_NOT_READ)).voice;
+}
+
 /** Saves a sound as a recording of its own, without words: the recording's id. */
 export async function addOwnRecording(storyboardId: string, { wav, recording }: Pick<SavableSound, 'wav' | 'recording'>): Promise<string> {
   const form = new FormData();

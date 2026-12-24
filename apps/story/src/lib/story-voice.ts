@@ -158,6 +158,13 @@ export const sceneVoiceChangesSchema: z.ZodType<SceneVoiceChanges> = z
     return count >= 1 && count <= SCENE_LIMITS.scenes;
   }, `From 1 to ${SCENE_LIMITS.scenes} scenes`);
 
+/** The author's recordings in a new order: each id once. */
+export const recordingOrderSchema: z.ZodType<string[]> = z
+  .array(recordingIdSchema)
+  .min(1)
+  .max(MAX_RECORDINGS)
+  .refine((ids) => new Set(ids).size === ids.length, 'A recording is named once');
+
 /** What comes with the sound of an upload. */
 export const ownRecordingSchema: z.ZodType<OwnRecording> = z
   .strictObject({ source: z.enum(FILE_SOURCES), name: recordingName, videoOffsetSeconds: videoOffset.optional() })
@@ -227,6 +234,18 @@ export function withoutRecording(voice: StoryVoice, recordingId: string): StoryV
   const others = (parts: RecordingPart[] | undefined): RecordingPart[] | undefined => parts?.filter((part) => part.recordingId !== recordingId);
   const scenes = Object.entries(voice.scenes).map(([id, scene]) => [id, sceneWith({ generated: others(scene.generated), own: others(scene.own) }, scene.use)] as const);
   return { ...voice, recordings: voice.recordings.filter(({ id }) => id !== recordingId), scenes: scenesFrom(scenes) };
+}
+
+/**
+ * The voice with its own recordings in this order, own ones that are not named after them, then the generated ones.
+ * Unknown ids are ignored. The same object when nothing moves.
+ */
+export function withRecordingOrder(voice: StoryVoice, order: readonly string[]): StoryVoice {
+  const own = voice.recordings.filter(({ source }) => source !== 'generated');
+  const named = order.flatMap((id) => own.find((recording) => recording.id === id) ?? []);
+  const isNamed = new Set(order);
+  const recordings = [...named, ...own.filter(({ id }) => !isNamed.has(id)), ...voice.recordings.filter(({ source }) => source === 'generated')];
+  return recordings.every((recording, index) => recording === voice.recordings[index]) ? voice : { ...voice, recordings };
 }
 
 export type SceneVoiceState =

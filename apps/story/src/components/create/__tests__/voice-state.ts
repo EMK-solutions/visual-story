@@ -39,6 +39,7 @@ export function voiceStateOf(view: VoiceView | null, over: Partial<StoryVoiceSta
     reload: vi.fn(),
     refresh: vi.fn(async () => undefined),
     changeScenes: vi.fn(async () => undefined),
+    orderRecordings: vi.fn(async () => undefined),
     settled: { view, revision: 0 },
     run: null,
     isStarting: false,

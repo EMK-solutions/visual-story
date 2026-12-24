@@ -5,7 +5,7 @@ import type { SceneVoiceChange, SceneVoiceChanges } from '@/lib/story-voice';
 import type { VoiceRunAsk, VoiceRunState } from '@/lib/voice-run';
 import { useVoiceRun } from './use-voice-run';
 import { useVoiceView, type LoadedVoice, type SettledVoice } from './use-voice-view';
-import { changeSceneVoices } from './voice-api';
+import { changeSceneVoices, orderRecordings } from './voice-api';
 
 export { VOICE_POLL_MS } from './use-voice-run';
 export type { SettledVoice } from './use-voice-view';
@@ -17,6 +17,8 @@ export interface StoryVoiceState extends LoadedVoice {
   refresh(): Promise<void>;
   /** Other parts for some scenes, then reads the voice, also after a refusal. Rejects with a sentence. */
   changeScenes(changes: SceneVoiceChanges): Promise<void>;
+  /** The author's recordings in this order, then reads the voice, as `changeScenes`. */
+  orderRecordings(order: readonly string[]): Promise<void>;
   /** For Review: stays the same while a run is under way. */
   settled: SettledVoice;
   /** A run of now, or one that this page saw end. */
@@ -79,17 +81,19 @@ export function useStoryVoice({ storyboardId, flush, hasUnsaved }: StoryVoiceOpt
     if (isMounted.current) await onVoice();
   }, [onVoice]);
 
-  const changeScenes = useCallback(
-    async (changes: SceneVoiceChanges): Promise<void> => {
+  const readAfter = useCallback(
+    async (change: Promise<unknown>): Promise<void> => {
       try {
-        await changeSceneVoices(storyboardId, changes);
+        await change;
       } finally {
         // Read, not taken from the answer: a read under way could bring the voice before the change.
         await refresh();
       }
     },
-    [storyboardId, refresh],
+    [refresh],
   );
+  const changeScenes = useCallback((changes: SceneVoiceChanges) => readAfter(changeSceneVoices(storyboardId, changes)), [storyboardId, readAfter]);
+  const reorder = useCallback((order: readonly string[]) => readAfter(orderRecordings(storyboardId, order)), [storyboardId, readAfter]);
 
   const copyScene = useCallback(
     (fromId: string, toId: string): void => {
@@ -102,5 +106,5 @@ export function useStoryVoice({ storyboardId, flush, hasUnsaved }: StoryVoiceOpt
     [changeScenes],
   );
 
-  return { ...loaded, reload, refresh, changeScenes, settled, ...run, isOutdated, copyScene };
+  return { ...loaded, reload, refresh, changeScenes, orderRecordings: reorder, settled, ...run, isOutdated, copyScene };
 }

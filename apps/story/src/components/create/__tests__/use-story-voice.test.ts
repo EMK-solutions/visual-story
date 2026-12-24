@@ -471,6 +471,28 @@ describe('reading and changing for the recordings', () => {
     expect(now().view).toEqual(server.view);
   });
 
+  it('sends the order of the recordings, then reads the voice; Review sees nothing new', async () => {
+    const takes = ['r2', 'r3'].map((id) => ({ id, source: 'microphone' as const, name: id, durationSeconds: 1 }));
+    const { voice } = viewOf('scene-1');
+    const withTakes = (recordings: StoryVoice['recordings']): VoiceView => ({ voice: { ...voice, recordings, recordingsMade: 3 }, transcripts: {} });
+    const { server, now, api } = await show({ view: withTakes([...takes, ...voice.recordings]) });
+    const before = now().settled;
+    server.view = withTakes([takes[1], takes[0], ...voice.recordings]);
+    api.calls.length = 0;
+    await act(() => now().orderRecordings(['r3', 'r2']));
+    expect(api.calls.map(({ method, body }) => [method, body])).toEqual([['PATCH', { order: ['r3', 'r2'] }], ['GET', undefined]]);
+    expect(now().view).toEqual(server.view);
+    expect(now().settled).toBe(before);
+  });
+
+  it('rejects with the sentence of the route when the order is refused', async () => {
+    const { now, count } = await show({}, { [`PATCH ${VOICE}`]: () => jsonResponse({ error: 'Why.' }, 500) });
+    let message = '';
+    await act(() => now().orderRecordings(['r1']).catch((error: Error) => void (message = error.message)));
+    expect(message).toBe('Why.');
+    expect(count(`GET ${VOICE}`)).toBe(2);
+  });
+
   it('reads nothing once the page was left', async () => {
     const { hook, now, count } = await show();
     const { refresh } = now();

@@ -102,6 +102,21 @@ describe('/voice', () => {
     expect(store.changeVoice).toHaveBeenCalledWith(ID, expect.any(Function));
   });
 
+  it('PATCH puts the recordings in a new order', async () => {
+    const other = { ...VOICE.recordings[0], id: 'r2' };
+    const voice = { ...VOICE, recordingsMade: 2, recordings: [...VOICE.recordings, other] };
+    store.changeVoice.mockImplementation(async (_id: string, change: (voice: StoryVoice) => StoryVoice) => ({ kind: 'ok', value: change(voice) }));
+    const response = await patch({ order: ['r2', 'r1', 'r9'] });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ voice: { ...voice, recordings: [other, VOICE.recordings[0]] } });
+  });
+
+  it('PATCH refuses an order that is none, and one beside changes of scenes', async () => {
+    const both = { order: ['r1'], scenes: { 'scene-a': { own: [PART] } } };
+    for (const body of [both, { order: [] }, { order: ['r1', 'r1'] }, { order: ['../r1'] }, { order: 'r1' }]) expect((await patch(body)).status).toBe(400);
+    expect(store.changeVoice).not.toHaveBeenCalled();
+  });
+
   it('PATCH refuses a body that is not the changes of scenes', async () => {
     const many = Object.fromEntries(Array.from({ length: 41 }, (_, index) => [`scene-${index}`, { use: 'own' }]));
     for (const body of ['{', {}, { scenes: {} }, { scenes: many }, { scenes: { 'scene-a': { use: 'own' } }, more: 1 }, { scenes: { 'scene-a': { speed: 2 } } }]) {

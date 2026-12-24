@@ -8,9 +8,11 @@ import {
   RECORDING_NAME_LIMIT,
   ownRecordingSchema,
   partsInUse,
+  recordingOrderSchema,
   sceneVoiceChangesSchema,
   sceneVoiceState,
   storyVoiceSchema,
+  withRecordingOrder,
   withSceneChanges,
   withSceneParts,
   withoutRecording,
@@ -206,6 +208,36 @@ it('gives a duplicated scene the parts of the original, and keeps those of a del
   expect(scenes.map(({ id }) => partsInUse(voice, id))).toEqual([[part('r2')], [part('r2')]]);
   expect(removeScene(scenes, 0).map(({ id }) => partsInUse(voice, id))).toEqual([[part('r2')]]);
   expect(partsInUse(voice, 'scene-a')).toEqual([part('r2')]);
+});
+
+describe('withRecordingOrder', () => {
+  const idsAfter = (voice: StoryVoice, ...order: string[]): string[] => withRecordingOrder(voice, order).recordings.map(({ id }) => id);
+
+  it('puts own recordings in the order given, and generated ones behind them', () => {
+    const before = frozen(full());
+    const after = withRecordingOrder(before, ['r4', 'r2']);
+    expect(after).toEqual({ ...full(), recordings: [before.recordings[2], before.recordings[1], before.recordings[0]] });
+    expect(storyVoiceSchema.safeParse(after).success).toBe(true);
+  });
+
+  it('puts own ones that are not named after the others, and ignores what it does not know', () => {
+    const voice = { ...full(), recordings: [...full().recordings, own('r5')], recordingsMade: 5 };
+    expect(idsAfter(voice, 'r5')).toEqual(['r5', 'r2', 'r4', 'r1']);
+    expect(idsAfter(voice, 'r9', 'r4', 'r1')).toEqual(['r4', 'r2', 'r5', 'r1']);
+  });
+
+  it('gives the same object when nothing moves', () => {
+    const voice = withRecordingOrder(full(), ['r2', 'r4']);
+    expect(withRecordingOrder(voice, ['r2', 'r4'])).toBe(voice);
+    expect(withRecordingOrder(voice, ['r2'])).toBe(voice);
+    expect(withRecordingOrder(EMPTY_VOICE, ['r1'])).toBe(EMPTY_VOICE);
+  });
+
+  it('takes from one to all recordings, each once', () => {
+    const many = Array.from({ length: MAX_RECORDINGS + 1 }, (_, index) => `r${index + 1}`);
+    expect(recordingOrderSchema.safeParse(many.slice(1)).success).toBe(true);
+    for (const order of [[], many, ['r1', 'r1'], ['r0']]) expect(recordingOrderSchema.safeParse(order).success).toBe(false);
+  });
 });
 
 describe('sceneVoiceState', () => {
