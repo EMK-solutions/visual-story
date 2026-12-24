@@ -1,7 +1,8 @@
 import { transcriptSchema, type JoinedVoice } from '@visual-flow/story-core';
 import { z } from 'zod';
 import { json } from '@/components/lab/lab-api';
-import { storyVoiceSchema, type SceneVoiceChanges, type StoryVoice, type VoiceView } from '@/lib/story-voice';
+import type { OriginalFile, SavableSound } from '@/components/voice/file-sound';
+import { RECORDING_ID, storyVoiceSchema, type SceneVoiceChanges, type StoryVoice, type VoiceView } from '@/lib/story-voice';
 import { voiceRunSchema, type VoiceRunAsk, type VoiceRunState } from '@/lib/voice-run';
 import { NO_CONNECTION_READ, getOrThrow, pathOf } from './studio-api';
 
@@ -9,14 +10,19 @@ import { NO_CONNECTION_READ, getOrThrow, pathOf } from './studio-api';
 
 const VOICE_NOT_READ = 'The voice could not be read.';
 const RUN_NOT_READ = 'How far the voice is could not be read.';
+const RECORDING_NOT_READ = 'The answer could not be read. Reload the page to see whether the recording was saved.';
+const WORDS_NOT_READ = 'The words of the recording could not be read.';
 const SOUND_NOT_READ = 'The sound of the voice could not be read.';
 
 const viewSchema: z.ZodType<VoiceView> = z.object({ voice: storyVoiceSchema, transcripts: z.record(z.string(), transcriptSchema) });
 const voiceSchema = z.object({ voice: storyVoiceSchema });
+const addedSchema = z.object({ recordingId: z.string().regex(RECORDING_ID) });
+const wordsSchema = z.object({ transcript: transcriptSchema });
 const startedSchema = z.object({ run: voiceRunSchema });
 const runSchema = z.object({ run: voiceRunSchema.nullable() });
 
 const voicePath = (storyboardId: string): string => `${pathOf(storyboardId)}/voice`;
+const recordingPath = (storyboardId: string, recordingId: string): string => `${voicePath(storyboardId)}/recordings/${encodeURIComponent(recordingId)}`;
 
 /** The checked answer; throws the route's sentence, or `notRead` for an answer that is something else. */
 async function answerOf<T>(response: Response, schema: z.ZodType<T>, notRead: string): Promise<T> {
@@ -25,11 +31,18 @@ async function answerOf<T>(response: Response, schema: z.ZodType<T>, notRead: st
   return answer.data;
 }
 
-async function send(url: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown, signal?: AbortSignal): Promise<Response> {
+/** A form or a file goes as it is, and the browser names its type; everything else as JSON. */
+function bodyOf(body: unknown): Pick<RequestInit, 'headers' | 'body'> {
+  if (body === undefined) return {};
+  if (body instanceof FormData || body instanceof Blob) return { body };
+  return { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+}
+
+async function send(url: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: unknown, signal?: AbortSignal): Promise<Response> {
   try {
     return await fetch(url, {
       method,
-      ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+      ...bodyOf(body),
       cache: 'no-store',
       signal,
     });
@@ -45,6 +58,29 @@ export async function fetchVoice(storyboardId: string): Promise<VoiceView> {
 /** Other parts for some scenes: the voice after it. */
 export async function changeSceneVoices(storyboardId: string, scenes: SceneVoiceChanges): Promise<StoryVoice> {
   return (await answerOf(await send(voicePath(storyboardId), 'PATCH', { scenes }), voiceSchema, VOICE_NOT_READ)).voice;
+}
+
+/** Saves a sound as a recording of its own, without words: the recording's id. */
+export async function addOwnRecording(storyboardId: string, { wav, recording }: Pick<SavableSound, 'wav' | 'recording'>): Promise<string> {
+  const form = new FormData();
+  form.set('sound', wav);
+  form.set('recording', JSON.stringify(recording));
+  return (await answerOf(await send(`${voicePath(storyboardId)}/recordings`, 'POST', form), addedSchema, RECORDING_NOT_READ)).recordingId;
+}
+
+/** Has the words of a recording found and saved. Words that are there already cost nothing. */
+export async function findRecordingWords(storyboardId: string, recordingId: string): Promise<void> {
+  await answerOf(await send(`${recordingPath(storyboardId, recordingId)}/transcribe`, 'POST'), wordsSchema, WORDS_NOT_READ);
+}
+
+/** Keeps the file a recording was made from. */
+export async function keepOriginal(storyboardId: string, recordingId: string, { blob, extension }: OriginalFile): Promise<void> {
+  await answerOf(await send(`${recordingPath(storyboardId, recordingId)}/original?extension=${extension}`, 'PUT', blob), voiceSchema, VOICE_NOT_READ);
+}
+
+/** Deletes a recording with its files and its parts; one that is gone already is no failure. */
+export async function deleteRecording(storyboardId: string, recordingId: string): Promise<void> {
+  await answerOf(await send(recordingPath(storyboardId, recordingId), 'DELETE'), voiceSchema, VOICE_NOT_READ);
 }
 
 /** Another tab was first: it makes a voice now, or it has changed the voice since this page read it. */
