@@ -328,6 +328,8 @@ export { COLOUR_TONES, DEFAULT_THEME_PRESET, THEME_PRESET_IDS, THEME_PRESETS, co
 export type { ColourTone, ThemePreset, ThemePresetId } from './theme-presets';
 export { transcriptSchema } from './voice/transcript';
 export type { SpokenWord, Transcript } from './voice/transcript';
+export { cutBefore, JOIN_PAUSE_SECONDS, joinVoice, wordsOfPart } from './voice/parts';
+export type { JoinedRun, JoinedVoice, JoinScene, RecordingPart } from './voice/parts';
 export { storyLines } from './voice/lines';
 export type { StoryLine } from './voice/lines';
 export { hasSameWords, lineWords, wordUnits } from './voice/word-units';
