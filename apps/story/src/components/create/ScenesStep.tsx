@@ -6,8 +6,8 @@ import type { StoryFormat } from '@/lib/story-format';
 import { sceneVoiceRows } from '@/lib/voice-needs';
 import { ImportNotices } from './ImportNotices';
 import { OpenScene } from './OpenScene';
-import { TEXT_BUTTON } from './option-card';
 import { SceneList } from './SceneList';
+import { ScriptPageLinks } from './ScriptPageLinks';
 import { ScriptTools } from './ScriptTools';
 import { openIndex, type ScenesUpdate } from './scene-list';
 import { useSceneActions } from './use-scene-actions';
@@ -57,14 +57,7 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
           onAdd={() => tools.toScene(actions.add)}
           voiceRows={voiceRows}
         >
-          {voice === undefined || storyboardId === undefined ? null : (
-            <button ref={tools.linkOf('voice')} type="button" aria-expanded={tools.page === 'voice'} onClick={() => tools.toggle('voice')} className={`${TEXT_BUTTON} text-left`}>
-              {voiceLinkWords(voiceRows ?? [])}
-            </button>
-          )}
-          <button ref={tools.linkOf('script')} type="button" aria-expanded={tools.page === 'script'} onClick={() => tools.toggle('script')} className={`${TEXT_BUTTON} text-left`}>
-            Import or copy the script
-          </button>
+          <ScriptPageLinks tools={tools} voiceWords={voice === undefined || storyboardId === undefined ? null : voiceLinkWords(voiceRows ?? [])} />
         </SceneList>
       )}
       <div className={PANEL}>

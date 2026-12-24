@@ -29,7 +29,7 @@ export const voiceRunSchema: z.ZodType<VoiceRunState> = z.object({
   message: z.string().nullable(),
 });
 
-/** What the page asks for: who reads, and which scenes. */
+/** What the page asks for: who reads, and which scenes. `recordingsMade`: of the voice the page shows; the run is refused when there is another one now. */
 export const voiceRunAskSchema = z.strictObject({
   voice: z.enum(SPEECH_VOICES),
   sceneIds: z
@@ -37,5 +37,6 @@ export const voiceRunAskSchema = z.strictObject({
     .min(1)
     .max(SCENE_LIMITS.scenes)
     .refine((ids) => new Set(ids).size === ids.length, 'Each scene once'),
+  recordingsMade: z.number().int().min(0),
 });
 export type VoiceRunAsk = z.infer<typeof voiceRunAskSchema>;

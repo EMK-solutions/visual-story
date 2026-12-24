@@ -40,6 +40,7 @@ export function voiceStateOf(view: VoiceView | null, over: Partial<StoryVoiceSta
     settled: { view, revision: 0 },
     run: null,
     isStarting: false,
+    isOutdated: false,
     runMessage: null,
     generate: vi.fn(async () => undefined),
     stop: vi.fn(async () => undefined),

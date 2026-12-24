@@ -9,7 +9,7 @@ export interface VoiceMakerProps {
   rows: readonly SceneVoiceRow[];
   reader: SpeechVoice;
   onReader: (reader: SpeechVoice) => void;
-  /** A run starts or is under way. */
+  /** A run starts or is under way, or the voice is read again after one. */
   isLocked: boolean;
   onGenerate: (sceneIds: string[]) => void;
 }

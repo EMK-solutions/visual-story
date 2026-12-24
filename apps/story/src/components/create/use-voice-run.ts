@@ -55,7 +55,10 @@ function pollVoiceRun(storyboardId: string, { onAnswer, onSilence }: Listener): 
 /** Follows the run of the server: its state, and `onVoice` when a scene was finished and once at the end. */
 function useFollowedRun({ storyboardId, isUnderWay, onVoice }: VoiceRunOptions) {
   const [run, setRun] = useState<VoiceRunState | null>(null);
-  const [runMessage, setRunMessage] = useState<string | null>(null);
+  /** Stays until the next start, an accepted *Stop* or the end of the run. */
+  const [message, setRunMessage] = useState<string | null>(null);
+  /** The app does not answer; the next answer takes it back. */
+  const [isSilent, setIsSilent] = useState(false);
   const known = useRef<VoiceRunState | null>(null);
   /** Goes up with everything that makes the answer to an older question worthless. */
   const turn = useRef(0);
@@ -79,7 +82,8 @@ function useFollowedRun({ storyboardId, isUnderWay, onVoice }: VoiceRunOptions) 
       const goesOn = next !== null && next.status !== 'done';
       isUnderWay.current = goesOn;
       show(next);
-      setRunMessage(next === null ? APP_RESTARTED : null);
+      setIsSilent(false);
+      if (!goesOn) setRunMessage(next === null ? APP_RESTARTED : null);
       if (isFurther || !goesOn) void onVoice();
       return goesOn;
     },
@@ -89,19 +93,21 @@ function useFollowedRun({ storyboardId, isUnderWay, onVoice }: VoiceRunOptions) 
   const follow = useCallback(
     (first: VoiceRunState | null): void => {
       takeTurn();
-      if (take(first)) endPoll.current = pollVoiceRun(storyboardId, { onAnswer: take, onSilence: () => setRunMessage(NO_CONNECTION_READ) });
+      setRunMessage(null);
+      if (take(first)) endPoll.current = pollVoiceRun(storyboardId, { onAnswer: take, onSilence: () => setIsSilent(true) });
     },
     [storyboardId, take, takeTurn],
   );
 
-  return { run, runMessage, setRunMessage, show, follow, turn, takeTurn };
+  return { run, runMessage: isSilent ? NO_CONNECTION_READ : message, setRunMessage, show, follow, turn, takeTurn };
 }
+type FollowedRun = ReturnType<typeof useFollowedRun>;
 
 /** Asks for the run once and follows one that goes on. `isVoiceNew`: a run that has ended meanwhile may have changed the voice. */
 type LookForRun = (isVoiceNew?: boolean) => Promise<void>;
 
 /** Finds a run that goes on in the server, on mount and on the returned call. One that has ended before is not shown. */
-function useRunLook({ storyboardId, isUnderWay, onVoice }: VoiceRunOptions, { follow, turn, takeTurn }: ReturnType<typeof useFollowedRun>, isBusy: RefObject<boolean>): LookForRun {
+function useRunLook({ storyboardId, isUnderWay, onVoice }: VoiceRunOptions, { follow, turn, takeTurn }: FollowedRun, isBusy: RefObject<boolean>): LookForRun {
   const look = useCallback<LookForRun>(async (isVoiceNew = false) => {
     if (isBusy.current || isUnderWay.current) return;
     const mine = takeTurn();
@@ -123,17 +129,12 @@ function useRunLook({ storyboardId, isUnderWay, onVoice }: VoiceRunOptions, { fo
   return look;
 }
 
-/** Starts, follows and stops the making of a voice. After unmount nothing is set, asked or left waiting. */
-export function useVoiceRun(options: VoiceRunOptions) {
+/** Starts a run; `isStarting` until it is known whether there is one. */
+function useRunStart(options: VoiceRunOptions, { setRunMessage, show, follow, turn, takeTurn }: FollowedRun, isBusy: RefObject<boolean>, look: LookForRun) {
   const { storyboardId, isUnderWay } = options;
-  const followed = useFollowedRun(options);
-  const { run, runMessage, setRunMessage, show, follow, turn, takeTurn } = followed;
   const [isStarting, setIsStarting] = useState(false);
-  const isBusy = useRef(false);
   const saveRef = useRef(options);
   saveRef.current = options;
-
-  const look = useRunLook(options, followed, isBusy);
 
   /** Saves and asks for the run; null when the page was left meanwhile. */
   const start = useCallback(
@@ -163,14 +164,17 @@ export function useVoiceRun(options: VoiceRunOptions) {
         if (mine === turn.current) setRunMessage(messageOf(error));
       }
       isBusy.current = false;
-      setIsStarting(false);
-      // Another tab started it: this page follows that run.
+      // Another tab was first: this page follows its run, or reads the voice it has made.
       if (isTaken) await look(true);
+      setIsStarting(false);
     },
-    [isUnderWay, takeTurn, show, setRunMessage, start, turn, follow, look],
+    [isUnderWay, takeTurn, show, setRunMessage, start, turn, follow, look, isBusy],
   );
+  return { isStarting, generate };
+}
 
-  const stop = useCallback(async (): Promise<void> => {
+function useRunStop({ storyboardId, isUnderWay }: VoiceRunOptions, { setRunMessage, follow, turn }: FollowedRun): () => Promise<void> {
+  return useCallback(async (): Promise<void> => {
     if (!isUnderWay.current) return;
     // The question under way goes on: when stopping fails, the run is still followed.
     const mine = turn.current;
@@ -181,6 +185,14 @@ export function useVoiceRun(options: VoiceRunOptions) {
       if (mine === turn.current) setRunMessage(messageOf(error));
     }
   }, [storyboardId, isUnderWay, turn, follow, setRunMessage]);
+}
 
-  return { run, runMessage, isStarting, generate, stop, look };
+/** Starts, follows and stops the making of a voice. After unmount nothing is set, asked or left waiting. */
+export function useVoiceRun(options: VoiceRunOptions) {
+  const followed = useFollowedRun(options);
+  const isBusy = useRef(false);
+  const look = useRunLook(options, followed, isBusy);
+  const { isStarting, generate } = useRunStart(options, followed, isBusy, look);
+  const stop = useRunStop(options, followed);
+  return { run: followed.run, runMessage: followed.runMessage, isStarting, generate, stop, look };
 }

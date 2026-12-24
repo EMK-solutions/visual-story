@@ -12,7 +12,9 @@ import {
   sceneVoiceState,
   storyVoiceSchema,
   withSceneChanges,
+  withSceneParts,
   withoutRecording,
+  withoutUnusedGenerated,
   type Recording,
   type StoryVoice,
   type VoiceView,
@@ -156,6 +158,24 @@ describe('withSceneChanges', () => {
     const start: StoryVoice = { ...full(), recordings: [...full().recordings, generated('r5')], recordingsMade: 5 };
     const after = withSceneChanges(start, { 'scene-a': { own: null }, 'scene-c': { own: null } });
     expect(after.recordings).toEqual(start.recordings);
+  });
+});
+
+describe('withoutUnusedGenerated', () => {
+  const run = (): StoryVoice => ({ ...full(), recordings: [...full().recordings, generated('r5'), generated('r6'), own('r7')], recordingsMade: 7 });
+
+  it('takes away what withSceneParts leaves: generated recordings no scene has, never own ones', () => {
+    const changed = withSceneParts(frozen(run()), { 'scene-a': { generated: [part('r5', 0, 2)] }, 'scene-b': { generated: [part('r5', 2, 4)] } });
+    expect(changed.recordings).toEqual(run().recordings);
+    const swept = withoutUnusedGenerated(changed);
+    expect(swept.recordings.map(({ id }) => id)).toEqual(['r2', 'r4', 'r5', 'r7']);
+    expect(swept).toMatchObject({ scenes: changed.scenes, recordingsMade: 7 });
+  });
+
+  it('keeps those made later than asked for, and gives the same object when nothing goes', () => {
+    expect(withoutUnusedGenerated(run(), 5).recordings.map(({ id }) => id)).toEqual(['r1', 'r2', 'r4', 'r6', 'r7']);
+    const voice = run();
+    expect(withoutUnusedGenerated(voice, 4)).toBe(voice);
   });
 });
 

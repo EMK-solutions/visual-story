@@ -25,7 +25,7 @@ export function VoicePanel({ storyboardId, scenes, voice, onClose }: VoicePanelP
   /** Null: nobody chosen, so the reader of the last recording. */
   const [chosen, setChosen] = useState<SpeechVoice | null>(null);
   const rows = useMemo(() => (view === null ? [] : sceneVoiceRows(scenes, view)), [scenes, view]);
-  const isLocked = voice.isStarting || (run !== null && run.status !== 'done');
+  const isLocked = voice.isStarting || voice.isOutdated || (run !== null && run.status !== 'done');
   const reader = chosen ?? (view === null ? null : lastSpeechVoice(view.voice));
 
   // Opened by its link: the focus follows.
@@ -43,7 +43,7 @@ export function VoicePanel({ storyboardId, scenes, voice, onClose }: VoicePanelP
         </button>
       </div>
       {view === null || reader === null ? null : (
-        <VoiceMaker rows={rows} reader={reader} onReader={setChosen} isLocked={isLocked} onGenerate={(sceneIds) => void voice.generate({ voice: reader, sceneIds })} />
+        <VoiceMaker rows={rows} reader={reader} onReader={setChosen} isLocked={isLocked} onGenerate={(sceneIds) => void voice.generate({ voice: reader, sceneIds, recordingsMade: view.voice.recordingsMade })} />
       )}
       {voice.status === 'loading' ? <p className="text-sm text-slate-600">Loading the voice…</p> : null}
       {voice.status === 'failed' ? (

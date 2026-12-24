@@ -1,7 +1,7 @@
 import type { RecordingPart } from '@visual-flow/story-core';
 import type { SpeechVoice } from '@/lib/narration';
 import { speechPieces, type SpeechPiece } from '@/lib/speech-pieces';
-import { MAX_RECORDINGS, withSceneChanges, withoutRecording } from '@/lib/story-voice';
+import { MAX_RECORDINGS, withSceneParts, withoutRecording, withoutUnusedGenerated, type NewRecording } from '@/lib/story-voice';
 import { MAX_RECORDING_SECONDS } from '@/lib/wav';
 import { GateStopped, type RequestGate } from './request-gate';
 import { SpeakError, speakText } from './speak';
@@ -15,6 +15,15 @@ export interface VoiceRunScene {
   id: string;
   name: string;
   speech: string;
+}
+
+/** What the scenes of one run share. */
+export interface VoiceRunContext {
+  storyboardId: string;
+  voice: SpeechVoice;
+  gate: RequestGate;
+  /** How many recordings were ever made when the run started. Of these, the ones no scene has may go; newer ones are the run's own. */
+  madeBefore: Promise<number>;
 }
 
 export type SceneVoiceOutcome =
@@ -46,6 +55,20 @@ function outcomeOf(error: unknown): SceneVoiceOutcome {
   return { kind: ENDING_KINDS.includes(error.kind) ? 'ends-run' : 'failed', message: error.message };
 }
 
+/** The service may do better the second time. A limit is the gate's business, and without a key nothing helps. */
+const REPEATED_KINDS: readonly string[] = ['timeout', 'bad-reply'];
+
+/** The words of a sound. Asked for once more after a slow or bad answer: the speech is paid for already. */
+async function wordsOf(wav: Uint8Array, gate: RequestGate): Promise<TranscribeResult> {
+  const ask = (): Promise<TranscribeResult> => gate.run(() => transcribeWav(wav, MAX_RECORDING_SECONDS));
+  try {
+    return await ask();
+  } catch (error) {
+    if (error instanceof TranscribeError && REPEATED_KINDS.includes(error.kind)) return ask();
+    throw error;
+  }
+}
+
 interface MadePiece {
   piece: SpeechPiece;
   wav: Uint8Array;
@@ -54,9 +77,9 @@ interface MadePiece {
   endSeconds: number;
 }
 
-async function makePiece(piece: SpeechPiece, voice: SpeechVoice, gate: RequestGate): Promise<MadePiece> {
+async function makePiece(piece: SpeechPiece, { voice, gate }: VoiceRunContext): Promise<MadePiece> {
   const { wav, durationSeconds } = await gate.run(() => speakText(piece.text, voice));
-  const words = await gate.run(() => transcribeWav(wav, MAX_RECORDING_SECONDS));
+  const words = await wordsOf(wav, gate);
   const ended = endWithScript(wav, words.transcript, piece.lines);
   return { piece, wav, words, endSeconds: ended?.transcript.durationSeconds ?? durationSeconds };
 }
@@ -69,20 +92,34 @@ function written<T>(result: VoiceWrite<T>): T {
   throw new Error(NOT_SAVED);
 }
 
-/** Saves all pieces and gives them to the scene in one change, so it never plays half new. After a failure nothing of them stays. */
-async function saveScene(storyboardId: string, scene: VoiceRunScene, voice: SpeechVoice, made: readonly MadePiece[]): Promise<void> {
+/** Adds a recording. Without room, the recordings that the run has replaced so far go before its end. */
+async function addWithRoom({ storyboardId, madeBefore }: VoiceRunContext, recording: NewRecording, wav: Uint8Array): Promise<string> {
+  const add = () => addRecording(storyboardId, recording, wav);
+  const first = await add();
+  if (first.kind !== 'full') return written(first).recordingId;
+  const before = await madeBefore;
+  written(await changeVoice(storyboardId, (voice) => withoutUnusedGenerated(voice, before)));
+  return written(await add()).recordingId;
+}
+
+/**
+ * Saves all pieces and gives them to the scene in one change, so it never plays half new. After a failure nothing of
+ * them stays. The recordings they replace stay: a page may still play them. The end of the run removes them.
+ */
+async function saveScene(run: VoiceRunContext, scene: VoiceRunScene, made: readonly MadePiece[]): Promise<void> {
+  const { storyboardId, voice } = run;
   const added: string[] = [];
   try {
     const parts: RecordingPart[] = [];
     for (const { piece, wav, words, endSeconds } of made) {
       const recording = { source: 'generated', name: scene.name, spokenText: piece.text, voiceName: voice } as const;
-      const { recordingId } = written(await addRecording(storyboardId, recording, wav));
+      const recordingId = await addWithRoom(run, recording, wav);
       added.push(recordingId);
       if (!(await saveRecordingWords(storyboardId, recordingId, words))) throw new Error(NOT_SAVED);
       parts.push({ recordingId, fromSeconds: 0, toSeconds: endSeconds });
     }
     // `use` is left out: a scene that uses the author's own voice goes on using it.
-    written(await changeVoice(storyboardId, (before) => withSceneChanges(before, { [scene.id]: { generated: parts } })));
+    written(await changeVoice(storyboardId, (before) => withSceneParts(before, { [scene.id]: { generated: parts } })));
   } catch (error) {
     if (added.length > 0) await changeVoice(storyboardId, (before) => added.reduce(withoutRecording, before)).catch(() => undefined);
     throw error;
@@ -90,11 +127,11 @@ async function saveScene(storyboardId: string, scene: VoiceRunScene, voice: Spee
 }
 
 /** Never throws. Sounds and words are held in memory until all pieces of the scene are there. */
-export async function makeSceneVoice(storyboardId: string, scene: VoiceRunScene, voice: SpeechVoice, gate: RequestGate): Promise<SceneVoiceOutcome> {
+export async function makeSceneVoice(run: VoiceRunContext, scene: VoiceRunScene): Promise<SceneVoiceOutcome> {
   try {
     const made: MadePiece[] = [];
-    for (const piece of speechPieces(scene.speech)) made.push(await makePiece(piece, voice, gate));
-    await saveScene(storyboardId, scene, voice, made);
+    for (const piece of speechPieces(scene.speech)) made.push(await makePiece(piece, run));
+    await saveScene(run, scene, made);
     return { kind: 'done' };
   } catch (error) {
     return outcomeOf(error);

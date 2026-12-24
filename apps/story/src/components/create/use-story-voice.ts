@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SceneVoiceChange } from '@/lib/story-voice';
 import type { VoiceRunAsk, VoiceRunState } from '@/lib/voice-run';
 import { useVoiceRun } from './use-voice-run';
@@ -19,6 +19,8 @@ export interface StoryVoiceState extends LoadedVoice {
   run: VoiceRunState | null;
   /** Between the press and the answer of the server. */
   isStarting: boolean;
+  /** The voice has changed since it was read, or may have, and is being read again: nothing can be made from what is shown. */
+  isOutdated: boolean;
   /** Why nothing was started, or what is wrong with asking for the run. */
   runMessage: string | null;
   generate(ask: VoiceRunAsk): Promise<void>;
@@ -33,11 +35,26 @@ export interface StoryVoiceOptions {
   hasUnsaved: () => boolean;
 }
 
+/** `read`, and whether one is under way. The voice changed before it, so what the page shows until then is old. */
+function useReadAfterChange(read: () => Promise<void>) {
+  const [isOutdated, setIsOutdated] = useState(false);
+  const reads = useRef(0);
+  const readChanged = useCallback(async (): Promise<void> => {
+    const number = (reads.current += 1);
+    setIsOutdated(true);
+    await read();
+    // Only the newest read brings the voice; `read` drops the answers of older ones.
+    if (number === reads.current) setIsOutdated(false);
+  }, [read]);
+  return { isOutdated, readChanged };
+}
+
 /** The voice of the open storyboard and the run that makes it. One per storyboard: all variants share the voice. */
 export function useStoryVoice({ storyboardId, flush, hasUnsaved }: StoryVoiceOptions): StoryVoiceState {
   const isUnderWay = useRef(false);
   const { loaded, settled, read, readAnew } = useVoiceView(storyboardId, isUnderWay);
-  const { look, ...run } = useVoiceRun({ storyboardId, flush, hasUnsaved, isUnderWay, onVoice: read });
+  const { isOutdated, readChanged } = useReadAfterChange(read);
+  const { look, ...run } = useVoiceRun({ storyboardId, flush, hasUnsaved, isUnderWay, onVoice: readChanged });
   const viewRef = useRef(loaded.view);
   viewRef.current = loaded.view;
   const isMounted = useRef(true);
@@ -60,13 +77,13 @@ export function useStoryVoice({ storyboardId, flush, hasUnsaved }: StoryVoiceOpt
       const copy: SceneVoiceChange = { ...scenes[fromId] };
       changeSceneVoices(storyboardId, { [toId]: copy }).then(
         // Read, not taken from the answer: a read under way could bring the voice before the copy.
-        () => (isMounted.current ? read() : undefined),
+        () => (isMounted.current ? readChanged() : undefined),
         // The copy has no voice then, and the scene list says so.
         () => undefined,
       );
     },
-    [storyboardId, read],
+    [storyboardId, readChanged],
   );
 
-  return { ...loaded, reload, settled, ...run, copyScene };
+  return { ...loaded, reload, settled, ...run, isOutdated, copyScene };
 }

@@ -25,7 +25,7 @@ const of = (storyboardId: string) => ({ params: Promise.resolve({ id: storyboard
 const request = (method: string, body?: unknown) =>
   new NextRequest('http://localhost/api/storyboards/x/voice/generate', { method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
 const post = (body: unknown, storyboardId = id) => POST(request('POST', body), of(storyboardId));
-const ask = (...sceneIds: string[]) => ({ voice: 'Charon', sceneIds });
+const ask = (...sceneIds: string[]) => ({ voice: 'Charon', sceneIds, recordingsMade: 0 });
 const get = (storyboardId = id) => GET(request('GET'), of(storyboardId));
 const stop = (storyboardId = id) => DELETE(request('DELETE'), of(storyboardId));
 const errorOf = async (response: Response): Promise<string> => ((await response.json()) as { error: string }).error;
@@ -63,10 +63,11 @@ describe('/api/storyboards/[id]/voice/generate', () => {
 
   it.each([
     ['no JSON', '{'],
-    ['an unknown voice', { voice: 'Nobody', sceneIds: ['scene-a'] }],
+    ['an unknown voice', { ...ask('scene-a'), voice: 'Nobody' }],
     ['no scenes', ask()],
     ['one scene twice', ask('scene-a', 'scene-a')],
     ['a bad scene id', ask('../a')],
+    ['no count of recordings', { voice: 'Charon', sceneIds: ['scene-a'] }],
     ['another field', { ...ask('scene-a'), text: 'Hello' }],
   ])('answers 400 for %s', async (_what, body) => {
     expect((await post(body)).status).toBe(400);
@@ -96,13 +97,23 @@ describe('/api/storyboards/[id]/voice/generate', () => {
 
   it('leaves out unknown scenes, scenes without words and scenes with an own voice', async () => {
     await giveOwnVoice('scene-a');
-    expect((await post(ask('scene-a', 'scene-b', 'scene-c', 'scene-z'))).status).toBe(202);
+    expect((await post({ ...ask('scene-a', 'scene-b', 'scene-c', 'scene-z'), recordingsMade: 1 })).status).toBe(202);
     expect(runs.startVoiceRun).toHaveBeenCalledWith(id, [{ id: 'scene-b', name: 'Scene 2', speech: 'We grow.' }], 'Charon');
     runs.startVoiceRun.mockClear();
-    const response = await post(ask('scene-a', 'scene-c', 'scene-z'));
+    const response = await post({ ...ask('scene-a', 'scene-c', 'scene-z'), recordingsMade: 1 });
     expect(response.status).toBe(400);
     expect(await errorOf(response)).toBe('None of these scenes needs a generated voice.');
     expect(runs.startVoiceRun).not.toHaveBeenCalled();
+  });
+
+  it('answers 409 to a page that knows an older voice, and starts nothing', async () => {
+    await giveOwnVoice('scene-a');
+    const response = await post(ask('scene-b'));
+    expect(response.status).toBe(409);
+    expect(await errorOf(response)).toBe('The voice was changed elsewhere. Check it here and try again.');
+    expect(runs.startVoiceRun).not.toHaveBeenCalled();
+    runs.voiceRunOf.mockReturnValue(RUN);
+    expect(await errorOf(await post(ask('scene-b')))).toBe('A voice is being made already.');
   });
 
   it('answers 409 while one is made', async () => {

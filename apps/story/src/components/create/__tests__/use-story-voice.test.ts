@@ -11,7 +11,7 @@ import { DOC_ID, fakeApi, jsonResponse, type FakeRoute } from './fake-api';
 const VOICE = `/api/storyboards/${DOC_ID}/voice`;
 const RUN_PATH = `${VOICE}/generate`;
 const NO_CONNECTION = 'No connection to the app.';
-const ASK: VoiceRunAsk = { voice: 'Charon', sceneIds: ['scene-1', 'scene-2'] };
+const ASK: VoiceRunAsk = { voice: 'Charon', sceneIds: ['scene-1', 'scene-2'], recordingsMade: 0 };
 
 /** A voice with one generated recording per scene, in order. */
 function viewOf(...sceneIds: string[]): VoiceView {
@@ -158,6 +158,15 @@ describe('a run', () => {
     expect(now()).toMatchObject({ run: null, view: server.view });
   });
 
+  it('is not started from an old voice: the voice is read again, and the page says why', async () => {
+    const error = 'The voice was changed elsewhere. Check it here and try again.';
+    const { server, now } = await show({}, { [`POST ${RUN_PATH}`]: () => jsonResponse({ error }, 409) });
+    server.view = viewOf('scene-1');
+    await act(() => now().generate(ASK));
+    await rest();
+    expect(now()).toMatchObject({ run: null, view: server.view, runMessage: error, isStarting: false, isOutdated: false });
+  });
+
   it('is asked for once, also while it starts or runs', async () => {
     let save: () => void = () => undefined;
     const { now, count } = await show({}, {}, { flush: () => new Promise((resolve) => (save = resolve)) });
@@ -244,7 +253,93 @@ describe('a run', () => {
     await act(() => now().stop());
     expect(now()).toMatchObject({ run: runOf(), runMessage: 'Why.' });
     await poll();
+    expect(now().runMessage).toBe('Why.');
+  });
+
+  it('takes back only the lost connection when the app answers again, not the message of Stop', async () => {
+    const { server, now } = await show({ run: runOf() }, { [`DELETE ${RUN_PATH}`]: () => jsonResponse({ error: 'Why.' }, 500) });
+    await act(() => now().stop());
+    server.isGone = true;
+    await rest(3 * VOICE_POLL_MS);
+    expect(now().runMessage).toBe(NO_CONNECTION);
+    server.isGone = false;
+    await poll();
+    expect(now().runMessage).toBe('Why.');
+    server.run = runOf({ status: 'done' });
+    await poll();
     expect(now().runMessage).toBeNull();
+  });
+});
+
+describe('after a run the voice is old until it is read', () => {
+  /** The first read of the voice is answered at once, each later one when the test says so. */
+  async function heldReads(routes: Record<string, FakeRoute> = {}, run: VoiceRunState | null = runOf()) {
+    const answers: ((response: Response) => void)[] = [];
+    let isFirst = true;
+    const shown = await show({ run }, {
+      [`GET ${VOICE}`]: () => {
+        if (!isFirst) return new Promise<Response>((resolve) => answers.push(resolve));
+        isFirst = false;
+        return jsonResponse(viewOf());
+      },
+      ...routes,
+    });
+    const answer = async (response: Response): Promise<void> => {
+      answers.shift()?.(response);
+      await rest();
+    };
+    return { ...shown, answer };
+  }
+
+  it.each<[string, VoiceRunState | null]>([
+    ['is done', runOf({ status: 'done', done: ['scene-1'] })],
+    ['was stopped or failed without a new voice', runOf({ status: 'done' })],
+    ['was lost with a restart', null],
+  ])('when it %s', async (_how, end) => {
+    const { server, now, answer } = await heldReads();
+    expect(now().isOutdated).toBe(false);
+    server.run = end;
+    await poll();
+    expect(now()).toMatchObject({ run: end, isOutdated: true });
+    await answer(jsonResponse(viewOf('scene-1')));
+    expect(now()).toMatchObject({ isOutdated: false, view: viewOf('scene-1') });
+  });
+
+  it('when Stop finds it ended', async () => {
+    const { now, answer } = await heldReads({ [`DELETE ${RUN_PATH}`]: () => jsonResponse({ run: runOf({ status: 'done' }) }) });
+    await act(() => now().stop());
+    expect(now()).toMatchObject({ run: { status: 'done' }, isOutdated: true });
+    await answer(jsonResponse(viewOf()));
+    expect(now().isOutdated).toBe(false);
+  });
+
+  it('when another tab was first: there is no moment in between', async () => {
+    let answerRun: (response: Response) => void = () => undefined;
+    let isFirst = true;
+    const { now, answer } = await heldReads({
+      [`POST ${RUN_PATH}`]: () => jsonResponse({ error: 'Taken.' }, 409),
+      [`GET ${RUN_PATH}`]: () => {
+        if (!isFirst) return new Promise<Response>((resolve) => (answerRun = resolve));
+        isFirst = false;
+        return jsonResponse({ run: null });
+      },
+    });
+    act(() => void now().generate(ASK));
+    await rest();
+    expect(now()).toMatchObject({ isStarting: true, isOutdated: false, runMessage: 'Taken.' });
+    answerRun(jsonResponse({ run: runOf({ status: 'done' }) }));
+    await rest();
+    expect(now()).toMatchObject({ isStarting: false, isOutdated: true });
+    await answer(jsonResponse(viewOf('scene-1')));
+    expect(now().isOutdated).toBe(false);
+  });
+
+  it('and no longer when it cannot be read', async () => {
+    const { server, now, answer } = await heldReads();
+    server.run = runOf({ status: 'done' });
+    await poll();
+    await answer(jsonResponse({ error: 'Why.' }, 500));
+    expect(now()).toMatchObject({ isOutdated: false, status: 'failed', loadMessage: 'Why.' });
   });
 });
 

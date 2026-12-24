@@ -167,6 +167,35 @@ describe('a run', () => {
     expect(filesNow()).toContain(`${second}.wav`);
   });
 
+  it('keeps what it replaces until it ends, also after a scene was copied meanwhile', async () => {
+    await made(scenes(3));
+    const { release } = heldSpeech();
+    startVoiceRun(id, scenes(3), 'Charon');
+    await release('Words of scene 1.');
+    await release('Words of scene 2.');
+    await vi.waitFor(() => expect(voiceRunOf(id)?.done).toHaveLength(2), { interval: 5 });
+    const during = await voiceNow();
+    expect(during.recordings.map((recording) => recording.id)).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
+    expect(filesNow()).toEqual(expect.arrayContaining(['r1.wav', 'r1.words.json', 'r2.wav', 'r2.words.json']));
+    await voices.changeVoice(id, (voice) => withSceneChanges(voice, { 'scene-9': { generated: [{ recordingId: 'r1', fromSeconds: 0, toSeconds: SECONDS }] } }));
+    await release('Words of scene 3.');
+    await finished();
+    expect((await voiceNow()).recordings.map((recording) => recording.id)).toEqual(['r1', 'r4', 'r5', 'r6']);
+    expect(filesNow().filter((name) => name.endsWith('.wav'))).toEqual(['r1.wav', 'r4.wav', 'r5.wav', 'r6.wav']);
+  });
+
+  it('first deletes generated recordings that a crash left, and no own ones', async () => {
+    await voices.addRecording(id, { source: 'microphone', name: 'Take' }, wavOf(1));
+    await voices.addRecording(id, { source: 'generated', name: 'Left', spokenText: 'Left.', voiceName: 'Charon' }, wavOf(1));
+    const { release } = heldSpeech();
+    startVoiceRun(id, scenes(1), 'Charon');
+    await vi.waitFor(async () => expect((await voiceNow()).recordings.map((recording) => recording.id)).toEqual(['r1']), { interval: 5 });
+    expect(voiceRunOf(id)?.status).toBe('running');
+    await release('Words of scene 1.');
+    await finished();
+    expect(filesNow()).toEqual(['r1.wav', 'r3.wav', 'r3.words.json', 'voice.json']);
+  });
+
   it('leaves the own voice of a scene in use', async () => {
     await voices.addRecording(id, { source: 'microphone', name: 'Take' }, wavOf(1));
     const own = [{ recordingId: 'r1', fromSeconds: 0, toSeconds: 1 }];
@@ -177,6 +206,24 @@ describe('a run', () => {
 });
 
 describe('when something goes wrong', () => {
+  it.each<TranscribeErrorKind>(['timeout', 'bad-reply'])('asks once more for the words after %s, not for the voice', async (kind) => {
+    service.transcribeWav.mockRejectedValueOnce(transcribeError(kind));
+    expect(await made(scenes(1))).toMatchObject({ done: ['scene-1'], failed: [] });
+    expect([asked().length, service.transcribeWav.mock.calls.length]).toEqual([1, 2]);
+  });
+
+  it('gives up after the second slow answer', async () => {
+    service.transcribeWav.mockRejectedValue(transcribeError('timeout'));
+    expect(await made(scenes(1))).toMatchObject({ done: [], failed: [{ sceneId: 'scene-1', message: 'Why: timeout.' }], message: null });
+    expect(service.transcribeWav).toHaveBeenCalledTimes(2);
+  });
+
+  it.each<TranscribeErrorKind>(['no-key', 'unreachable', 'no-speech'])('asks for the words only once after %s', async (kind) => {
+    service.transcribeWav.mockRejectedValue(transcribeError(kind));
+    await made(scenes(1));
+    expect(service.transcribeWav).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ['timeout', () => speechFails('Words of scene 2.', speakError('timeout'))],
     ['no-speech', () => service.transcribeWav.mockRejectedValueOnce(transcribeError('no-speech'))],
@@ -249,6 +296,34 @@ describe('when something goes wrong', () => {
     for (const number of [1, 2, 3]) await release(`Words of scene ${number}.`);
     expect(await finished()).toMatchObject({ done: [], failed: [], message: 'The storyboard is no longer there.' });
     expect(filesNow()).toEqual([]);
+  });
+
+  it('that ends early deletes what it replaced', async () => {
+    await made(scenes(2));
+    service.speakText.mockImplementation(async (text: string) => {
+      if (text !== 'Words of scene 1.') throw speakError('no-key');
+      return spoken();
+    });
+    expect(await made(scenes(2))).toMatchObject({ done: ['scene-1'], message: 'Why: no-key.' });
+    const { recordings } = await voiceNow();
+    expect(recordings).toHaveLength(2);
+    expect(filesNow().filter((name) => name.endsWith('.wav'))).toEqual(recordings.map((recording) => `${recording.id}.wav`).sort());
+  });
+
+  it('makes room with what it has replaced so far when the storyboard is full', async () => {
+    await made(scenes(2));
+    const own = Array.from({ length: MAX_RECORDINGS - 3 }, (_, index) => ({ id: `r${index + 3}`, source: 'microphone' as const, name: 'Take', durationSeconds: 1 }));
+    await voices.changeVoice(id, (voice) => ({ ...voice, recordings: [...voice.recordings, ...own], recordingsMade: MAX_RECORDINGS - 1 }));
+    const { release } = heldSpeech();
+    startVoiceRun(id, scenes(2), 'Charon');
+    await release('Words of scene 1.');
+    await vi.waitFor(() => expect(voiceRunOf(id)?.done).toEqual(['scene-1']), { interval: 5 });
+    expect((await voiceNow()).recordings).toHaveLength(MAX_RECORDINGS);
+    await release('Words of scene 2.');
+    expect(await finished()).toMatchObject({ done: ['scene-1', 'scene-2'], message: null });
+    const after = await voiceNow();
+    expect(after.recordings).toHaveLength(MAX_RECORDINGS - 1);
+    expect(['scene-1', 'scene-2'].map((sceneId) => partsInUse(after, sceneId)[0].recordingId)).toEqual(['r200', 'r201']);
   });
 
   it('ends when there is no room, and takes the pieces out that were added', async () => {

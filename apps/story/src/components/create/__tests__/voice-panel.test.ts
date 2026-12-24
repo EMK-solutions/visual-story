@@ -37,7 +37,7 @@ describe('making the voice', () => {
     await user.selectOptions(reader(), 'Charon');
     expect(screen.queryByText(/read by another voice/)).toBeNull();
     await user.click(button('Generate voice')!);
-    expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Charon', sceneIds: ['scene-a', 'scene-b'] });
+    expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Charon', sceneIds: ['scene-a', 'scene-b'], recordingsMade: 0 });
   });
 
   it('offers only the scene whose words changed', async () => {
@@ -45,7 +45,7 @@ describe('making the voice', () => {
     const { voice } = show(voiceStateOf(voiceViewOf({ 'scene-a': FIRST, 'scene-b': { ...SECOND, text: 'We start in June.' } })));
     expect(rows()).toEqual(['▶1 Why nowGenerated voice21 s', '▶2 The planVoice out of date27 s', 'Scene 3No words yet']);
     await user.click(button('Generate voice for 1 scene')!);
-    expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Sulafat', sceneIds: ['scene-b'] });
+    expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Sulafat', sceneIds: ['scene-b'], recordingsMade: 2 });
   });
 
   it('offers all scenes again when somebody else is to read', async () => {
@@ -56,7 +56,7 @@ describe('making the voice', () => {
     await user.selectOptions(reader(), 'Achird');
     expect(screen.getByText('Scenes read by another voice are made again, so that the story has one speaker.')).toBeTruthy();
     await user.click(button('Generate voice')!);
-    expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Achird', sceneIds: ['scene-a', 'scene-b'] });
+    expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Achird', sceneIds: ['scene-a', 'scene-b'], recordingsMade: 2 });
   });
 
   it('makes all again only after a yes', async () => {
@@ -69,7 +69,7 @@ describe('making the voice', () => {
     expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/^Make the voice of all 2 scenes again\?/));
     expect(voice.generate).not.toHaveBeenCalled();
     await user.click(button('Make all again')!);
-    expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Sulafat', sceneIds: ['scene-a', 'scene-b'] });
+    expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Sulafat', sceneIds: ['scene-a', 'scene-b'], recordingsMade: 2 });
   });
 
   it('leaves out a scene with an own voice', () => {
@@ -116,6 +116,11 @@ describe('a run', () => {
     expect(screen.getByText('The key is missing.')).toBeTruthy();
     expect(screen.getByText('Scene 2 "The plan": Too slow.')).toBeTruthy();
     expect(locked()).toEqual([false, false, false]);
+  });
+
+  it('leaves everything off until the voice has been read after it', () => {
+    show(voiceStateOf(view, { run: runOf({ status: 'done' }), isOutdated: true }));
+    expect(locked()).toEqual([true, true, true]);
   });
 
   it('says why nothing was started', () => {

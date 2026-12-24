@@ -22,7 +22,13 @@ function scenesToRead(scenes: readonly StoryboardScene[], voice: StoryVoice, ask
     .filter(({ id, speech }) => asked.includes(id) && !usesOwnVoice(voice, id) && speechPieces(speech).length > 0);
 }
 
-/** POST `{ voice, sceneIds }`: starts to make the voice of these scenes from the words on disk. Answers 202 `{ run }` at once; GET says how far it is. */
+const TAKEN = 'A voice is being made already.';
+
+/**
+ * POST `{ voice, sceneIds, recordingsMade }`: starts to make the voice of these scenes from the words on disk. Answers
+ * 202 `{ run }` at once; GET says how far it is. 409 while a voice is made, and when more recordings were made than the
+ * page knows: it chose the scenes by an old voice.
+ */
 export async function POST(request: NextRequest, { params }: Context) {
   const blocked = devOnly();
   if (blocked) return blocked;
@@ -30,14 +36,17 @@ export async function POST(request: NextRequest, { params }: Context) {
   const bad = badVoiceId(id);
   if (bad) return bad;
   const parsed = voiceRunAskSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return voiceError('Send who reads and which scenes, each once.', 400);
+  if (!parsed.success) return voiceError('Send who reads, which scenes, each once, and how many recordings were made.', 400);
   try {
     const [doc, voice] = await Promise.all([readStoryboard(id), readVoice(id)]);
     if (doc === null || voice === null) return noStoryboard();
+    const underWay = voiceRunOf(id);
+    if (underWay !== null && underWay.status !== 'done') return voiceError(TAKEN, 409);
+    if (voice.recordingsMade !== parsed.data.recordingsMade) return voiceError('The voice was changed elsewhere. Check it here and try again.', 409);
     const scenes = scenesToRead(doc.scenes, voice, parsed.data.sceneIds);
     if (scenes.length === 0) return voiceError('None of these scenes needs a generated voice.', 400);
     const run = startVoiceRun(id, scenes, parsed.data.voice);
-    return run === null ? voiceError('A voice is being made already.', 409) : NextResponse.json({ run }, { status: 202 });
+    return run === null ? voiceError(TAKEN, 409) : NextResponse.json({ run }, { status: 202 });
   } catch {
     return voiceFailure('The voice could not be started.');
   }
