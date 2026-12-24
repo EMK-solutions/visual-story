@@ -40,6 +40,7 @@ Option C.
 - A sentence that runs from one scene into the next is read in two requests by the generated voice. In a recording it stays whole, because neighbouring parts join without a gap.
 - A new dependency in `apps/story`, loaded only when a file is chosen.
 - A generated voice for many scenes takes as long as the service's limit of requests allows.
+- A request for pictures has the measured seconds of the voice at that moment. The version keeps them only as part of that request.
 
 ## Out of scope
 

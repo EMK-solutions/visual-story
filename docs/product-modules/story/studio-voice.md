@@ -51,7 +51,7 @@ Decision: [ADR-018](../../technical-architecture/adr-018-recordings-and-scene-pa
 - [ ] AC-2: I can change the proposal before scenes are made.
 - [ ] AC-3: It also works for a pasted script without a recording.
 
-#### US-SN-105: Pictures made for the real timing — `ToDo`
+#### US-SN-105: Pictures made for the real timing — `InProgress`
 
 - [ ] AC-1: With a voice, a request to the drawing model has the real seconds of each segment.
 - [ ] AC-2: Without a voice, requests are unchanged.
@@ -221,6 +221,27 @@ The bar at the bottom shows how much the scenes are, such as *3 scenes · 190 wo
 
 An animated draft plays in the player with the same voice. Its timing switch says *With voice*. A version plays the voice its scenes have now, also an older version. More in [Storyboard review](./storyboard-review.md#1-open-and-watch).
 
+## What the model is told
+
+A request for pictures gives each speech segment its seconds. With a voice they are measured, and the word "about" is left out:
+
+```
+without a voice   s1 (about 2.4 s) Every order starts in our warehouse.
+with a voice      s1 (3.4 s) Every order starts in our warehouse.
+```
+
+The number says how long the segment is spoken, the pause after it included; the last segment of a scene goes to the end of the scene's voice. Silence or words before the first script word of a scene, and the 0.5 s between recordings, belong to no segment, so a picture can stand longer in *Review*. Nothing else in the request changes.
+
+| Run | Voice that is measured |
+|---|---|
+| Storyboard of all or of ticked scenes, and animated draft | The voice of those scenes |
+| Ticked scenes with the others kept | The voice of every scene, the kept ones for the words they were made from |
+| Update | The voice of now, for the words of the version that is updated |
+
+A segment keeps the estimate when its scene has no voice, the words of its recording are not known, or it was not heard. So one request can have both kinds of lines. A voice that is out of date or differs is used all the same: it is what plays. Without a storyboard behind it (the script lab and the runners) a request has estimates only.
+
+A version keeps the request word for word, so its seconds can be read there. A new voice alone does not make a scene *Script changed*: the pictures follow it when they play.
+
 ## How it is kept
 
 Beside the storyboard, in `apps/story/storyboards/<id>/voice/`:
@@ -250,6 +271,8 @@ Beside the storyboard, in `apps/story/storyboards/<id>/voice/`:
 ## Limits
 
 One speaker, English. 15 minutes per recording, 200 recordings per storyboard, 60 minutes to play in one go, 4 GB per original file. The files are on this computer only and not in git.
+
+*Review* matches the whole voice to the script when it opens. For 3,000 words (about 20 minutes, as much as a story can hold) that takes about 0.2 s, measured outside the browser.
 
 "Words differ" is a hint: numbers read in one breath can count too high, and a word with one other letter can be missed. A scene without a voice can show its first picture up to a quarter of a second early.
 
