@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useId, useRef, type ChangeEvent } from 'react';
-import { ORIGINAL_EXTENSIONS, type VoiceView } from '@/lib/story-voice';
+import { useId, useRef, type ChangeEvent } from 'react';
+import { ORIGINAL_EXTENSIONS, type SceneVoiceChanges, type VoiceView } from '@/lib/story-voice';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { AddingList } from './AddingList';
 import { PAGE_BUTTON } from './page-field';
+import { PlaceProposal } from './PlaceProposal';
 import { RECORDINGS_HINT } from './recording-words';
 import { RecordingList } from './RecordingList';
 import { useLostFocus } from './use-lost-focus';
@@ -17,21 +18,27 @@ export interface MyRecordingsProps {
   view: VoiceView | null;
   recordings: RecordingsState;
   player: VoicePlayer;
+  /** Gives scenes their parts. Rejects with a sentence. */
+  onUse: (changes: SceneVoiceChanges) => Promise<void>;
 }
 
 const ACCEPTED = ORIGINAL_EXTENSIONS.map((extension) => `.${extension}`).join(',');
 
-/** The part of the Voice panel with the author's own recordings: adds files, shows how far they are, and lists what is there. */
-export function MyRecordings({ scenes, view, recordings, player }: MyRecordingsProps) {
+/** The recordings to ask about; null: none, or the words of one that is still there are not on the page yet. */
+function askedRecordings({ batch }: RecordingsState, { voice, transcripts }: VoiceView): readonly string[] | null {
+  const ids = batch?.recordingIds ?? null;
+  const isMissing = (id: string): boolean => voice.recordings.some((recording) => recording.id === id) && !Object.hasOwn(transcripts, id);
+  return ids === null || ids.some(isMissing) ? null : ids;
+}
+
+/** The part of the Voice panel with the author's own recordings: adds files, shows how far they are, asks which scenes they voice, and lists what is there. */
+export function MyRecordings({ scenes, view, recordings, player, onUse }: MyRecordingsProps) {
   const { items, batch, message, addFiles, endBatch } = recordings;
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const onFocus = useLostFocus(heading);
-  const isAnswered = batch !== null && batch.recordingIds !== null;
-  useEffect(() => {
-    if (isAnswered) endBatch();
-  });
+  const asked = view === null ? null : askedRecordings(recordings, view);
 
   if (view === null && items.length === 0) return null;
   const choose = (event: ChangeEvent<HTMLInputElement>) => {
@@ -51,6 +58,9 @@ export function MyRecordings({ scenes, view, recordings, player }: MyRecordingsP
       <input ref={input} type="file" multiple hidden accept={ACCEPTED} aria-label="Sound or video files" onChange={choose} />
       <p className="text-[13px] text-slate-600">{RECORDINGS_HINT}</p>
       <AddingList items={items} isLocked={batch !== null} onRetry={recordings.retry} onHide={recordings.hide} />
+      {view === null || asked === null || batch === null ? null : (
+        <PlaceProposal key={asked.join()} scenes={scenes} view={view} batch={{ recordingIds: asked, sceneIds: batch.sceneIds }} player={player} onUse={onUse} onClose={endBatch} />
+      )}
       {message === null ? null : (
         <p role="alert" className="text-sm text-amber-800">
           {message}

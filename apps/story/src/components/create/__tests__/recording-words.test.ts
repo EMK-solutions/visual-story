@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
-import { deleteRecordingWords, isUnsavedTake, itemWords, originalWords, ownRecordings, recordingUse, recordingUseWords, scenesWords } from '../recording-words';
+import {
+  deleteRecordingWords,
+  isUnsavedTake,
+  itemWords,
+  notHeardWords,
+  originalWords,
+  ownRecordings,
+  partWords,
+  proposalButtonWords,
+  proposalStateWords,
+  recordingUse,
+  recordingUseWords,
+  replacesWords,
+  scenesWords,
+  unusedWords,
+} from '../recording-words';
 import { generatedOf, itemOf, ownViewOf, recordingOf, wholes } from './recordings-state';
 
 const SCENES = [1, 2, 3, 4].map((n): StoryboardScene => ({ id: `scene-${n}`, title: '', shows: '', speech: 'Words.' }));
@@ -78,5 +93,25 @@ describe('the question before deleting', () => {
 
   it('counts a scene that keeps another own part among those that lose it', () => {
     expect(ask({ 'scene-1': { own: wholes('r1', 'r2'), generated: wholes('r4'), use: 'own' } })).toContain('Scene 1 loses this voice.');
+  });
+});
+
+describe('the question which scenes a recording voices', () => {
+  const part = { recordingId: 'r1', fromSeconds: 21.4, toSeconds: 75 };
+
+  it('says what a scene gets, how it fits and what it replaces', () => {
+    expect(partWords([recordingOf('r1', { name: 'intro.mp4' })], part)).toBe('intro.mp4, 0:21 to 1:15');
+    expect([proposalStateWords({ kind: 'fits' }), proposalStateWords({ kind: 'differs', words: 1 }), proposalStateWords({ kind: 'differs', words: 4 })]).toEqual([
+      { text: 'Fits', isToDo: false },
+      { text: '1 word differs', isToDo: true },
+      { text: '4 words differ', isToDo: true },
+    ]);
+    expect(([null, 'own', 'generated'] as const).map(replacesWords)).toEqual([null, 'Replaces my voice', 'The generated voice is kept']);
+  });
+
+  it('counts the scenes that were not heard, the words that are left and the ticks', () => {
+    expect([[2], [2, 3]].map(notHeardWords)).toEqual(['Scene 3 was not heard.', 'Scenes 3 and 4 were not heard.']);
+    expect([['Um'], ['Hello there', 'all of you']].map((texts) => unusedWords(texts.map((text) => ({ ...part, text }))))).toEqual(['1 word fits no scene', '5 words fit no scene']);
+    expect([1, 2].map(proposalButtonWords)).toEqual(['Use for 1 scene', 'Use for 2 scenes']);
   });
 });

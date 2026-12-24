@@ -68,7 +68,7 @@ export function VoicePanel({ storyboardId, scenes, rows, voice, recordings, onCl
           {player.message}
         </p>
       )}
-      <MyRecordings scenes={scenes} view={view} recordings={recordings} player={player} />
+      <MyRecordings scenes={scenes} view={view} recordings={recordings} player={player} onUse={voice.changeScenes} />
       {view === null ? null : <VoiceSceneList scenes={scenes} rows={rows} view={view} player={player} />}
       <audio ref={player.audio} hidden data-testid="voice-sound" />
     </div>

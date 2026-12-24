@@ -9,6 +9,8 @@ export const playKey = {
   all: 'all',
   scene: (sceneId: string): string => `scene ${sceneId}`,
   recording: (recordingId: string): string => `recording ${recordingId}`,
+  /** What a recording would give a scene. */
+  proposed: (sceneId: string): string => `proposed ${sceneId}`,
 };
 
 /** The parts of each scene, in the order they are played; a scene without parts is passed over. */
@@ -23,7 +25,7 @@ export interface VoicePlayer {
   audio: RefObject<HTMLAudioElement | null>;
   /** Plays these parts; stops them when what is loading or playing has the same key. */
   toggle(key: string, scenes: PlayedScenes): void;
-  /** Stops the sound with this key; any other one goes on. */
+  /** Stops the sound with this key; any other one goes on. The function stays the same. */
   stop(key: string): void;
 }
 
@@ -41,7 +43,10 @@ class Playback {
   private url: string | null = null;
   isOver = false;
 
-  constructor(private readonly element: HTMLAudioElement) {}
+  constructor(
+    readonly key: string,
+    private readonly element: HTMLAudioElement,
+  ) {}
 
   load(storyboardId: string, joined: JoinedVoice): Promise<Blob> {
     return fetchJoinedSound(storyboardId, joined, this.request.signal);
@@ -85,7 +90,7 @@ export function useVoicePlayer(storyboardId: string): VoicePlayer {
 
   const start = async (target: string, scenes: PlayedScenes, element: HTMLAudioElement): Promise<void> => {
     playback.current?.end();
-    const mine = new Playback(element);
+    const mine = new Playback(target, element);
     playback.current = mine;
     setNow({ target, isLoading: true, message: null });
     let wav: Blob;
@@ -104,9 +109,12 @@ export function useVoicePlayer(storyboardId: string): VoicePlayer {
     }
   };
 
-  const stop = (key: string): void => {
-    if (now.target === key) end(null);
-  };
+  const stop = useCallback(
+    (key: string): void => {
+      if (playback.current?.key === key) end(null);
+    },
+    [end],
+  );
 
   const toggle = (key: string, scenes: PlayedScenes): void => {
     if (now.target === key) end(null);

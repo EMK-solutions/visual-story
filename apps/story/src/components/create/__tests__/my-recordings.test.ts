@@ -18,7 +18,7 @@ const VIEW = ownViewOf([generatedOf('r1'), recordingOf('r2', { name: 'intro.mp4'
 }, ['r2', 'r3']);
 
 const playerOf = (over: Partial<VoicePlayer> = {}): VoicePlayer => ({ target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn(), ...over });
-const part = (recordings: RecordingsState, view: VoiceView | null, player: VoicePlayer) => createElement(MyRecordings, { scenes: SCENES, view, recordings, player });
+const part = (recordings: RecordingsState, view: VoiceView | null, player: VoicePlayer) => createElement(MyRecordings, { scenes: SCENES, view, recordings, player, onUse: async () => undefined });
 function show(over: Partial<RecordingsState> = {}, view: VoiceView | null = VIEW, player = playerOf()) {
   const recordings = recordingsStateOf(over);
   const page = render(part(recordings, view, player));
@@ -98,6 +98,35 @@ describe('adding files', () => {
     cleanup();
     show({}, null);
     expect(screen.queryByRole('heading')).toBeNull();
+  });
+});
+
+describe('the question which scenes they voice', () => {
+  const question = () => screen.queryByRole('group', { name: 'Which scenes this voices' });
+  const ASKED = { sceneIds: null, recordingIds: ['r2'] };
+
+  it('stands there once the page has the words, and takes the focus from the button that was switched off', () => {
+    const { again } = show({ batch: { ...ASKED, recordingIds: ['r2', 'r4'] } });
+    expect(question()).toBeNull();
+    button('Play recording 1')!.focus();
+    again({}, { ...VIEW, transcripts: { ...VIEW.transcripts, r4: { words: [], durationSeconds: 48 } } });
+    expect(within(question()!).getByRole('status').textContent).toBe('Comparing with the script…');
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Which scenes this voices' }));
+  });
+
+  it('does not wait for a recording that is gone', () => {
+    show({ batch: { ...ASKED, recordingIds: ['r2', 'r8'] } });
+    expect(question()).not.toBeNull();
+  });
+
+  it('ends with Not now, and the focus goes to the heading of the part', async () => {
+    const user = userEvent.setup();
+    const { recordings, again } = show({ batch: ASKED });
+    await user.click(button('Not now')!);
+    expect(recordings.endBatch).toHaveBeenCalledOnce();
+    again({ batch: null });
+    expect(question()).toBeNull();
+    expect(document.activeElement).toBe(heading());
   });
 });
 

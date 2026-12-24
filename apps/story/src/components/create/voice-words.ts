@@ -12,6 +12,9 @@ export interface VoiceEstimate {
   costUsd: number;
 }
 
+/** '4 words differ': between the script and an own recording. */
+export const differWords = (words: number): string => `${plural(words, 'word')} ${words === 1 ? 'differs' : 'differ'}`;
+
 /** How the voice of a scene stands. `isToDo`: the author should do something about it. */
 export function voiceStateWords({ hasWords, isOwn, state }: SceneVoiceRow): { text: string; isToDo: boolean } {
   if (!hasWords) return { text: NO_WORDS, isToDo: false };
@@ -25,7 +28,7 @@ export function voiceStateWords({ hasWords, isOwn, state }: SceneVoiceRow): { te
     case 'not-transcribed':
       return { text: 'My voice, words not known yet', isToDo: false };
     case 'differs':
-      return { text: `${plural(state.words, 'word')} ${state.words === 1 ? 'differs' : 'differ'}`, isToDo: true };
+      return { text: differWords(state.words), isToDo: true };
   }
 }
 

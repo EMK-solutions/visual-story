@@ -1,8 +1,13 @@
+import type { RecordingPart, UnusedPart } from '@visual-flow/story-core';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
-import { partsInUse, withoutRecording, type Recording, type StoryVoice, type VoiceView } from '@/lib/story-voice';
+import { partsInUse, withoutRecording, type Recording, type SceneVoiceState, type StoryVoice, type VoiceView } from '@/lib/story-voice';
+import type { ProposalRow } from '@/lib/voice-proposal';
 import type { AddItem } from './adding';
+import { formatElapsed } from './create-outcome';
 import { listed } from './reach-words';
+import { plural } from './scene-list';
 import type { OriginalState } from './use-originals';
+import { differWords } from './voice-words';
 
 /** What the Voice panel says about the author's own recordings. Pure. */
 
@@ -89,3 +94,29 @@ export function deleteRecordingWords(voice: StoryVoice, scenes: readonly Storybo
   ];
   return sentences.filter((sentence) => sentence !== null).join(' ');
 }
+
+/** 'intro.mp4, 0:21 to 0:48'. */
+export function partWords(recordings: readonly Recording[], { recordingId, fromSeconds, toSeconds }: RecordingPart): string {
+  const name = recordings.find(({ id }) => id === recordingId)?.name ?? 'A deleted recording';
+  return `${name}, ${formatElapsed(fromSeconds)} to ${formatElapsed(toSeconds)}`;
+}
+
+/** How a scene would stand with its part. The recordings of the question have words. */
+export function proposalStateWords(state: SceneVoiceState): { text: string; isToDo: boolean } {
+  return state.kind === 'differs' ? { text: differWords(state.words), isToDo: true } : { text: 'Fits', isToDo: false };
+}
+
+export function replacesWords(replaces: ProposalRow['replaces']): string | null {
+  if (replaces === null) return null;
+  return replaces === 'own' ? 'Replaces my voice' : 'The generated voice is kept';
+}
+
+/** Chosen scenes that nothing was said for, from places that count from 0. */
+export const notHeardWords = (positions: readonly number[]): string => `${scenesWords(positions)} ${positions.length === 1 ? 'was' : 'were'} not heard.`;
+
+export function unusedWords(unused: readonly UnusedPart[]): string {
+  const words = unused.reduce((sum, { text }) => sum + text.split(/\s+/).filter((word) => word !== '').length, 0);
+  return `${plural(words, 'word')} ${words === 1 ? 'fits' : 'fit'} no scene`;
+}
+
+export const proposalButtonWords = (scenes: number): string => `Use for ${plural(scenes, 'scene')}`;
