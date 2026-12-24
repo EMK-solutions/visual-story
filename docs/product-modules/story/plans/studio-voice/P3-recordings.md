@@ -647,4 +647,14 @@ Not checked: a real microphone, files straight from a phone or camera. Chrome's 
 | 9, 10 Status, feature map | Corrected |
 | 11, plan note: a recording whose conversion fails is lost | The browser's file is kept, with *Try again* and *Save the file* |
 
-**Fixed** in 020c23ce and d842eea6 (three files stand in a66b9476). Second review of these fixes under way.
+**Fixed** in 020c23ce and d842eea6 (three files stand in a66b9476).
+
+**Round 2 (2026-12-24, the fixes only):** 2 blocking, 2 nits, 1 plan note. Decisions of the lead for the second SN3.fix:
+
+| Finding | Decision |
+|---|---|
+| 1, blocking: files move to a scene with similar words (another country, another number); also slow with many scenes of one length | A run moves only between scenes with the same words |
+| 2, blocking: *Record again* replaces a good take with a silent one, one second after a disconnect, or a press by mistake | The earlier take stays beside the new one until the author uses or throws away one of them |
+| 3 A kept file is lost when the next recording fails too | Kept the same way |
+| 4 Tests miss parallel sentences | Added |
+| 5 An error of the browser's recorder drops everything so far | What was handed over before the error is kept, when the browser still gives it |
