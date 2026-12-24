@@ -153,14 +153,14 @@ Master plan: [voice-driven stories](./plans/voice-sync/master-plan.md). Decision
 
 ### Voice, later
 
-Not planned yet. All `ToDo`.
+`ToDo` and not planned yet, unless the notes say otherwise.
 
 | Topic | What it adds | Scenario | Notes |
 |---|---|---|---|
-| **Your recording replaces a generated voice** | The scenes stay, the timing follows the new voice | S3 | Mostly built by VS2 |
-| **Bring your audio** | Upload a file with its script | S2 | |
-| **Bring your video** | Video as an element, with placement modes | S1 | Placement: [room for a speaker](./speaker-room.md) |
-| **A story from a transcript** | A story drafted from what was said | S1, S2 | |
+| **Your recording replaces a generated voice** | The scenes stay, the timing follows the new voice | S3 | `Done` in the studio: [My recordings](./studio-voice.md#my-recordings). In the Script lab mostly built by VS2 |
+| **Bring your audio** | Upload a file with its script | S2 | `Done` in the studio: [Add files](./studio-voice.md#add-files) |
+| **Bring your video** | Video as an element, with placement modes | S1 | The studio takes the sound of a video and keeps the file; showing it is a plan of its own. Placement: [room for a speaker](./speaker-room.md) |
+| **A story from a transcript** | A story drafted from what was said | S1, S2 | `Done` in the studio: [Script from recordings](./studio-voice.md#script-from-recordings) |
 | **The speaker leaves the script** | Matching when the words differ a lot from the lines | all | |
 | **Choose what plays during which words** | The author says which part of the animation plays during which phrase or words, and what stays on screen afterwards. Example: the photo, video and question icons all appear during line 1 and stay while line 2 is spoken | all | Asked by the product manager on 2026-12-13. A script can already write the example (tried 2026-12-13): a `place` step with `reveal: "together"` brings all three icons in line 1, and a second `place` step with the same picture keeps them during line 2. They follow their words when the line names two of them. What is missing is **choosing the words**: the question icon, which line 1 does not name, comes together with the video, and the photo comes as the line starts, because the stage would be empty until its word. [ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md) says how the author's choice would fit in |
 | **Text typed at speaking pace** | Text that appears as the voice speaks it | all | |
@@ -235,7 +235,7 @@ All `ToDo` and not planned yet, except *Updates that send only what changed* and
 | **Copy notes that were not applied** | Notes an update did not apply are copied to the new version, so the author need not write them again | A new update version starts with no notes |
 | **A text that changes its number** | An update can number the texts of a card or a heading anew. The comparison then finds no match: a note on it gets no *Check*, and an unchanged fixed frame can be refused, which costs a paid resend | `matchKey` in `key-frames/compare.ts`; found in the review of SR P1 (findings 4 and N2), older than that plan |
 | **Brand kit** | Own colours, logo and fonts; an approved key-visual sheet reused in later stories | Themes become editable here |
-| **Voice in the studio** | Generated voice, own recordings and videos, a script made from recordings | `InProgress`: [studio-voice.md](./studio-voice.md), [plan](./plans/studio-voice/master-plan.md) |
+| **Voice in the studio** | Generated voice, own recordings and videos, a script made from recordings | `Done`: [studio-voice.md](./studio-voice.md), [plan](./plans/studio-voice/master-plan.md) |
 | **Make storyboards cheaper and faster** | A storyboard cost 1.14 times an animated draft and took 182 s (median) in [round 1](./test-plans/storyboard-studio-round1.md#findings-for-the-lead). Cut the key-frames guide to what a storyboard uses (no motion, timing, move presets or animated answer format), fewer retries (the hint's `keeps` rule caused 23 faults and 2 retries on its own: titles listed as kept at a scene change), a cheaper model for storyboards; measured in round 2 | Decides AC-SB-003-5 and ADR-010 |
 | **Finish round 1 or run round 2** | Complete the missing stories (`order-to-cash`, the `hiring-steps` draft, update and judges, the roadmap's draft) or a new round of six, with a cap of about USD 5 (round 1 stopped at USD 3 with 3 of 6 stories complete) | `storyboard-round --run <stamp>` continues a round |
 | **Update estimate** | The summary before an update shows time and cost from measured updates; round 1 measured 668 output tokens and 7.62 s per answer and segment (four updates, one per story) | Today the update has no estimate |

@@ -389,7 +389,7 @@ SN4.1 and SN4.2 at once (disjoint files). The rest in order.
 - Acceptance: links resolve; the texts are those of the page
 - Parallel: no
 
-### [ ] SN4.10 The whole way in the browser
+### [x] SN4.10 The whole way in the browser
 **No paid call.** Start the app without a key (`STORY_ENV_FILE` naming an empty file, as in SN3.15, step 2), so that none can happen.
 
 1. Preparation, with a throwaway script in the scratchpad (as in SN2.15): an empty storyboard with own recordings and their words (`addRecording`, `saveRecordingWords`): `uc-voice-001.voice.wav` and `script-warehouse.voice.wav` with the `.voice.json` beside them (main checkout, `apps/story/scripts/`), and one without words. A second storyboard with a recording of 15 minutes and 2,250 invented words, half of them without marks and pauses; the sound can be a tone.
@@ -473,3 +473,5 @@ For the lead to confirm.
 **Fixed** in 013fb487; second review of the fix under way.
 
 **Round 2 (2026-12-24, the fixes only):** no blocking finding, 2 nits, both to be fixed: a save answered with 404 counts as saved and drops the draft; after a failed save a recording that an older scene uses too is not ticked again.
+
+**Fixed** in 882d962a.

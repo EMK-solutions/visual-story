@@ -286,6 +286,8 @@ By the product owner, 2026-12-24.
 | 19 | Real timing (P6) | All runs of a model get the measured seconds, updates too; a new voice alone does not make a scene *Script changed*; more choices under *Choices* in the phase file |
 | 20 | A microphone recording that cannot be converted | The browser's own file is kept, with *Try again* and *Save the file* |
 | 21 | Words that fit two scenes equally | The scene without an own voice, then the first |
+| 22 | *Record again* | The earlier recording stays beside the new one until the author uses or throws away one; at most two wait |
+| 23 | *Propose scenes* when the cost cannot be estimated | It can be pressed; the page says where the words go |
 
 ## Sources
 
@@ -304,3 +306,4 @@ By the product owner, 2026-12-24.
 - 2026-12-24 P4 and P5 planned in detail; the parts that share no files with P3 start early
 - 2026-12-24 P2 done: second review without blocking findings; its small points are fixed beside P3
 - 2026-12-24 P3 built, gate green, browser check done; review: 1 blocking, 9 nits, 1 plan note, being fixed; P4 and P6 (timing) under way
+- 2026-12-24 P4, P5 and P6 built. Reviews: P3 needed three rounds (lost takes, similar sentences), P4 two, P5 one. Every criterion seen in the browser; speech for about $0.50 in the whole plan

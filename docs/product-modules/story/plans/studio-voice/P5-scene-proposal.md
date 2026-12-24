@@ -252,7 +252,7 @@ SN5.1 and SN5.3 at once (disjoint files). The rest in order.
 - Acceptance: links resolve; the texts are those of the page
 - Parallel: no
 
-### [ ] SN5.7 The whole way in the browser
+### [x] SN5.7 The whole way in the browser
 **No paid call.** A throwaway server in the scratchpad (Node `http`, `127.0.0.1`, a free port) stands in for Ollama: `GET /api/tags` → `{"models":[{"name":"stand-in"}]}`; `POST /api/chat` → `{"message":{"content":"…"},"prompt_eval_count":900,"eval_count":120}`. It counts the sentences in the request and answers by a mode that `POST /mode` sets: good; first faulty (starts at 3), then good; always faulty; status 500; good after 20 s. It writes down each request. Start the app with an env file (`STORY_ENV_FILE`) that holds only `OLLAMA_URL=http://127.0.0.1:<port>` and `STORY_MODEL_PROVIDER=ollama`: with no key in it, no paid model can be called.
 
 1. A storyboard with the two recordings of SN4.10. *Propose scenes*: the line says it runs on this computer. The request the stand-in wrote down has numbered sentences, pauses and no sound.

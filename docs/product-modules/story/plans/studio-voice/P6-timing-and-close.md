@@ -201,14 +201,14 @@ SN6.1 and SN6.2 at once (disjoint files). The rest in order. The review of the p
 - Commit: `docs(story): requests with the times of the voice (SN6.4)`
 - Parallel: no
 
-### [ ] SN6.5 Bring in `dev`
+### [x] SN6.5 Bring in `dev`
 - Only when P1 to P5 are `done` and the tree is clean.
 - `git fetch origin`, `git log --oneline HEAD..origin/dev`. Nothing new: go on. Else `git merge origin/dev`, conflicts solved by hand: in `AGENTS.md` keep both rows, in code read the other change first. `pnpm install --frozen-lockfile`, then `pnpm check`
 - A conflict in the behavior of *Script*, *Review* or the storyboard store is told to the lead before it is solved
 - Acceptance: `pnpm check` green on the merge commit; the snapshots of `plain-requests` are those of `origin/dev`
 - Parallel: no
 
-### [ ] SN6.6 Every criterion in the running app
+### [x] SN6.6 Every criterion in the running app
 **Paid: speech only, about $0.02.** In the start with keys nobody presses *Create*, *Create animated draft*, *Start update* or *Propose scenes*.
 
 **How versions are made without a drawing model**: `POST /api/storyboard-agent` with `run: 'answers'`, `source: 'agent'` and the stored parcel answer (`KEY_FRAMES_FIXTURES.parcel`) keeps a version and asks no model. **How a request is looked at**: the same route with `run: 'prompt'`.
@@ -254,7 +254,7 @@ Each row of the table below gets a result. What SN2.15, SN3.15, SN4.10 or SN5.7 
 - Commit: `docs(story): every criterion of the studio's voice in the browser (SN6.6)`
 - Parallel: no
 
-### [ ] SN6.7 Docs and statuses
+### [x] SN6.7 Docs and statuses
 - Files, docs only (skill `feature-docs`):
   - `studio-voice.md`: status `Done`, all criteria that hold ticked, all user stories `Done`; a section *Criteria and tests* with the table of SN6.6; under *Limits* what no one has tried yet: proposals of a real model, files straight from a phone or camera, free speech
   - `docs/product-modules/story/README.md`, `roadmap.md` (row *Voice in the studio*): `Done`; in `roadmap.md`, *Main scenarios* and *Voice, later*, what S1, S2 and S3 now have in the studio, and links to the follow-up plans (the speaker's video, editing recordings)
@@ -349,7 +349,7 @@ For the lead to confirm.
 | 105 AC-1 | Measured seconds for voiced scenes, "about" for the others |
 | 105 AC-2 | After the voice was taken away the request equals, byte for byte, that of a copy that never had one |
 
-**Long story** (3,000 words, 200 segments, 20 scenes, two recordings of 621 s): the longest standstill is 0.32 s in *Review* (target 0.5 s) and 0.06 s in *Script*, development build.
+**Long story** (3,000 words, 200 segments, 20 scenes, two recordings of 621 s): the longest standstill is 0.32 s in *Review* (target 0.5 s) and 0.06 s in *Script*, development build. After the last fix of the matching (9b18459a): up to 0.47 s, with other checks running beside it.
 
 **A failed save** (PUT answered 500) after *Make scenes*: *Not saved*, and after a reload the corrections are still there.
 

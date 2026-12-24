@@ -668,3 +668,5 @@ Not checked: a real microphone, files straight from a phone or camera. Chrome's 
 | 3, 4 Script lab: a fragment after an error replaces a good take; files pile up | Fixed |
 | 5, 6 The same sentence in three scenes read twice; two files for two scenes with the same words | Fixed |
 | 7 Holding Enter on *Throw away* drops both | Fixed |
+
+**Fixed** in d4b68633 and 9b18459a. The "um" is kept although equal scores can now fall the other way: in 3,000 random stories per row with parallel lines and 5 to 30% altered words, 174 were better and 30 worse; unrelated lines are the same up to 15%.
