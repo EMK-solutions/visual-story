@@ -29,7 +29,7 @@ export function DraftFooter({ drafted, existing, sceneDraft, isOutdated, onMake 
   if (drafted.length === 0) return null;
   const problems = message === null || faults.includes(message) ? faults : [...faults, message];
   return (
-    <div ref={box} role="group" aria-label="Make scenes" tabIndex={-1} onFocus={onFocus} className="sticky bottom-0 z-10 flex flex-col gap-1.5 border-t border-slate-300 bg-white py-3 outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
+    <div ref={box} role="group" aria-label="Make scenes" tabIndex={-1} onFocus={onFocus} className="sticky bottom-0 z-10 review-wide:-bottom-7 flex flex-col gap-1.5 border-t border-slate-300 bg-white py-3 outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
       {problems.map((problem) => (
         <p key={problem} role="alert" className="text-sm text-amber-800">
           {problem}
