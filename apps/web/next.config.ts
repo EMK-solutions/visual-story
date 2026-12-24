@@ -34,7 +34,10 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     turbopackFileSystemCacheForDev: true,
+    agentUpgrade: false,
   },
+  // `next dev` would write its own rules into an AGENTS.md of this app. The rules of this repository are kept by hand.
+  agentRules: false,
 };
 
 export default withNextIntl(nextConfig);

@@ -169,6 +169,7 @@ function TypewriterDemo({ themeMode }: ThemeProps) {
 
   useEffect(() => {
     let idx = 0;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- each run of the typing demo starts empty
     setDisplayText('');
     setIsTyping(true);
     const interval = setInterval(() => {
@@ -550,6 +551,7 @@ function ZoomInWordDemo({ themeMode }: ThemeProps) {
 
   useEffect(() => {
     let count = 0;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- each run of the word demo starts empty
     setVisibleWords(0);
     const interval = setInterval(() => {
       count++;

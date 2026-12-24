@@ -49,6 +49,7 @@ export function useExportProgress(exportId: string | null) {
 
   useEffect(() => {
     if (!exportId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- without an export there is no progress to show
       setStatus(null);
       setError(null);
       errorCountRef.current = 0;
