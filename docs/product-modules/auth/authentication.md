@@ -32,7 +32,7 @@ Every person has an organization and a workspace in it. Both are hidden while th
 - **Content belongs to the workspace.** Its admins and members create, change and delete. A guest only reads. An owner of the organization who is not in the workspace sees nothing of it.
 - The organization is for the bill later.
 - The profile holds the name and the picture.
-- The first page that needs the workspace creates it, together with the profile. Today this is `/dashboard` of the deck app. The studio follows. Every later call finds the same one.
+- The first page that needs the workspace creates it, together with the profile. Today these are the studio of the story app (`/create`), when the lock is on, and `/dashboard` of the deck app. Every later call finds the same one.
 
 When the workspace cannot be opened, the page says "Your workspace could not be opened. Try again in a moment.", with the link *Try again*. The person stays logged in. The reason is only in the log of the server. A person whose account was deleted gets the log-in page.
 
@@ -68,8 +68,8 @@ Steps for the owner of the accounts:
 
 Work in this repository before making stories works on a hosted site:
 
-- Stories are files without an owner. Everybody with an account would see and change all of them. They need a database table with an owner, and storage for pictures and sound.
-- `devOnly()` must go, one route at a time, with a check of who owns the story.
+- Stories are files without an owner. Everybody with an account would see and change all of them. The workspace that will own them exists. Still missing: a database table with a `workspace_id` whose rules use `can_edit_workspace_content`, and storage for pictures and sound.
+- `devOnly()` must go, one route at a time. Each route then asks `currentWorkspace()` for the workspace, and never takes its id from the request.
 - Anybody can get an account, and the model calls cost money. This needs a limit per account, and bot protection for the codes.
 
 ## Code
@@ -79,13 +79,13 @@ Work in this repository before making stories works on a hosted site:
 | Settings of the sign-in | `lib/auth/site-config.ts`, `settings.ts` | `lib/auth/site-config.ts`, `lib/supabase/settings.ts` |
 | Rules about what needs an account | `lib/auth/access.ts` | `lib/supabase/middleware.ts` |
 | Session refresh and lock | `proxy.ts` | `proxy.ts` |
-| Current workspace | not yet | `lib/accounts/current-workspace.ts` |
+| Current workspace | `lib/accounts/current-workspace.ts` | `lib/accounts/current-workspace.ts` |
 | Pages | `app/auth/` | `app/[locale]/auth/`, `app/auth/callback/` |
-| Screens and account control | `components/auth/` | `components/auth/`, `components/app-nav/user-menu.tsx` |
+| Screens and account control | `components/auth/` (`WorkspaceFailed`: the workspace did not open) | `components/auth/`, `components/app-nav/user-menu.tsx` |
 
 Database: the function `ensure_personal_access` in `supabase/migrations/` (`..._personal_access.sql`) gives the workspace and creates it at the first use. `ensurePersonalAccess` of `packages/db` calls it for both apps. The account tables are in `..._emk_accounts_0001_accounts.sql`, a copy from `@emk/accounts`, and the rights on content in `..._workspace_access.sql`.
 
-Tests: `access.test.ts`, `settings.test.ts`, `session.test.ts`, `shared-copies.test.ts`, `proxy.test.ts` and `callback.test.ts` in the story app; `site-config.test.ts`, `shared-copies.test.ts`, `middleware.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.tsx` of the dashboard in the deck app; `personal-access.test.ts` in `packages/db/src`, and the database tests in `packages/db/test-database/` (`pnpm test:db`).
+Tests: `access.test.ts`, `settings.test.ts`, `session.test.ts`, `shared-copies.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.ts` of the studio in the story app; `site-config.test.ts`, `shared-copies.test.ts`, `middleware.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.tsx` of the dashboard in the deck app; `personal-access.test.ts` in `packages/db/src`, and the database tests in `packages/db/test-database/` (`pnpm test:db`).
 
 To update the package, change its address in the `catalog` of `pnpm-workspace.yaml` and run `pnpm install`. Both apps use the same version.
 
