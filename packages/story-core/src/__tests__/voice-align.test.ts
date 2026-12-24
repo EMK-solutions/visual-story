@@ -245,3 +245,31 @@ describe('edge cases', () => {
     expect(alignWords(['Find the images'], say('purple the elephants')).lineOfWord).toEqual([null, null, null]);
   });
 });
+
+describe('a long script', () => {
+  const PLAIN = 'garden window market bridge summer letter doctor kitchen planet silver mountain engine picture harbor teacher village number basket forest candle'.split(' ');
+  const NUMBERS = 'one two three four five six seven eight nine ten'.split(' ');
+  const LINE_WORDS = 15;
+
+  /** 200 lines; every third word is a number word, so that no two of them stand side by side. */
+  const longLines = (): string[] =>
+    Array.from({ length: 200 }, (_, line) =>
+      Array.from({ length: LINE_WORDS }, (_, index) => {
+        const mixed = line * 7 + index * 11 + Math.floor(line / 20) * index;
+        return index % 3 === 1 ? NUMBERS[mixed % NUMBERS.length] : PLAIN[mixed % PLAIN.length];
+      }).join(' '),
+    );
+
+  it('finds each of 3,000 words that repeat 30 different ones, without a long wait', () => {
+    const lines = longLines();
+    const said = lines.flatMap((text, line) => say(text, line)).map((word, index) => ({ ...word, startSeconds: index / 2, endSeconds: index / 2 + 0.4 }));
+    expect(new Set(said.map((word) => word.text)).size).toBe(30);
+    const started = Date.now();
+    const alignment = alignWords(lines, said);
+    const milliseconds = Date.now() - started;
+    expect(new Set(statusesOf(alignment))).toEqual(new Set(['found']));
+    expect(alignment.lineOfWord).toEqual(linesOf(said));
+    expect(alignment.lines.flatMap((line) => line.words.map((word) => word.startSeconds))).toEqual(said.map((word) => word.startSeconds));
+    expect(milliseconds).toBeLessThan(1500);
+  });
+});

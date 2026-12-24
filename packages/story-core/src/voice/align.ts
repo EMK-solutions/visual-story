@@ -186,16 +186,41 @@ function runOn(story: readonly StoryUnit[], i: number): number {
   return i > 0 && story[i - 1].line === story[i].line ? SAME_LINE : 0;
 }
 
+/** The scores of a story unit against all spoken ones. Comparing two words is slow and texts repeat their words, so each pair of keys is compared once. */
+function scoresAgainst(spoken: readonly WordUnit[]): (unit: WordUnit) => Int8Array {
+  const places = new Map<string, number>();
+  const different: WordUnit[] = [];
+  const placeOf = spoken.map((unit) => {
+    const known = places.get(unit.key);
+    if (known !== undefined) return known;
+    places.set(unit.key, different.length);
+    different.push(unit);
+    return different.length - 1;
+  });
+  const rows = new Map<string, Int8Array>();
+  return (unit) => {
+    const known = rows.get(unit.key);
+    if (known) return known;
+    const scores = different.map((other) => score(unit, other));
+    const row = new Int8Array(placeOf.length);
+    for (let j = 0; j < row.length; j += 1) row[j] = scores[placeOf[j]];
+    rows.set(unit.key, row);
+    return row;
+  };
+}
+
 function fillTable(story: readonly StoryUnit[], spoken: readonly WordUnit[]): Table {
   const width = spoken.length + 1;
   const best = new Int32Array((story.length + 1) * width);
   const matched = new Int32Array(best.length).fill(IMPOSSIBLE);
+  const scoresOf = scoresAgainst(spoken);
   for (let i = 1; i <= story.length; i += 1) {
     const bonus = runOn(story, i - 1);
+    const scores = scoresOf(story[i - 1]);
     for (let j = 1; j <= spoken.length; j += 1) {
       const cell = i * width + j;
       const diagonal = cell - width - 1;
-      const gain = score(story[i - 1], spoken[j - 1]);
+      const gain = scores[j - 1];
       if (gain !== NO_MATCH) matched[cell] = gain + Math.max(matched[diagonal] + bonus, best[diagonal] + RUN_START);
       best[cell] = Math.max(matched[cell], best[cell - width], best[cell - 1]);
     }
