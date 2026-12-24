@@ -120,6 +120,14 @@ describe('openRecording', () => {
     expect(closed).toBe(1);
   });
 
+  it('keeps what the browser recorded beside the WAV', async () => {
+    const session = await openRecording(() => undefined);
+    const { original, wav } = await session.stop();
+    expect(original?.type).toBe('audio/webm');
+    expect(await original?.text()).toBe('abc');
+    expect(wav.type).toBe('audio/wav');
+  });
+
   it('gives the same result for a second stop', async () => {
     const session = await openRecording(() => undefined);
     const first = session.stop();
@@ -179,6 +187,11 @@ describe('openRecording', () => {
 });
 
 describe('toVoiceSound', () => {
+  it('gives back the recording it was given as the original', async () => {
+    const recording = new Blob(['x'], { type: 'audio/mp4' });
+    expect((await toVoiceSound(recording)).original).toBe(recording);
+  });
+
   it('averages two channels into one', async () => {
     decoded = { channels: [tone(1, 0.5), tone(1, -0.5)] };
     const sound = await toVoiceSound(new Blob(['x']));
@@ -232,7 +245,7 @@ describe('microphoneMessage', () => {
     expect(message('NotFoundError')).toContain('No microphone was found');
     expect(message('OverconstrainedError')).toBe(message('NotFoundError'));
     expect(message('NotReadableError')).toContain('used by another program');
-    expect(message('UnsupportedError')).toContain("can't record here");
+    expect(message('UnsupportedError')).toBe("This browser can't record here. Open this page at http://localhost in Chrome or Edge.");
     expect(message('Whatever')).toBe('The recording did not work. Press Record again.');
   });
 

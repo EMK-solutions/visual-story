@@ -1,4 +1,4 @@
-import { encodeWav, MAX_VOICE_SECONDS, VOICE_SAMPLE_RATE } from '@/lib/wav';
+import { encodeWav, MAX_VOICE_SECONDS, SILENT_PEAK, VOICE_SAMPLE_RATE } from '@/lib/wav';
 
 /** Why a recording ended by itself: the microphone went away, or the browser's recorder failed. */
 export type EndReason = 'disconnected' | 'failed';
@@ -8,6 +8,8 @@ export interface RecordedSound {
   wav: Blob;
   durationSeconds: number;
   isSilent: boolean;
+  /** What the browser recorded, in its own format and better quality. */
+  original?: Blob;
 }
 
 export interface RecordingSession {
@@ -21,7 +23,6 @@ export interface RecordingSession {
 }
 
 const BITS_PER_SECOND = 128_000;
-const SILENT_PEAK = 0.005;
 const FLOOR_DB = -60;
 const ANALYSER_SIZE = 1024;
 const UNSUPPORTED = 'UnsupportedError';
@@ -31,7 +32,7 @@ const MESSAGES = {
     'The browser may not use the microphone. Allow it with the icon beside the address, and check Windows Settings › Privacy › Microphone. Then press Record again. If the browser never asks, as in the pane of the Claude app, open this page in Chrome or Edge.',
   missing: 'No microphone was found. Connect one and press Record again.',
   busy: 'The microphone is used by another program, or Windows blocks it. Close that program and press Record again.',
-  unsupported: "This browser can't record here. Open the lab at http://localhost in Chrome or Edge.",
+  unsupported: "This browser can't record here. Open this page at http://localhost in Chrome or Edge.",
   other: 'The recording did not work. Press Record again.',
 };
 
@@ -87,6 +88,7 @@ export async function toVoiceSound(recording: Blob, maxSeconds = MAX_VOICE_SECON
     wav: new Blob([encodeWav(samples)], { type: 'audio/wav' }),
     durationSeconds: samples.length / VOICE_SAMPLE_RATE,
     isSilent: peak < SILENT_PEAK,
+    original: recording,
   };
 }
 

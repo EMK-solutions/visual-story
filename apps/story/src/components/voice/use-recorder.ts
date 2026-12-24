@@ -19,6 +19,11 @@ export interface Recorder {
   clearProblem: () => void;
 }
 
+export interface RecorderOptions {
+  /** Leaving while it records, or while the recording is prepared, hands the sound on instead of throwing it away. */
+  keepsOnLeave?: boolean;
+}
+
 const TICK_MS = 100;
 const ENDED_MESSAGE = 'The microphone was disconnected. The recording so far was kept.';
 
@@ -26,8 +31,14 @@ const ENDED_MESSAGE = 'The microphone was disconnected. The recording so far was
  * Records from the microphone. Leaving the page, or a clean-up that React runs in
  * development, cancels any session at once, also one that is still waiting for
  * the browser's permission when it arrives. At `maxSeconds` the recording stops and is handed on.
+ * With `keepsOnLeave` a recording is ended, not cancelled: `onRecorded` is then called after the
+ * component is gone, so it must belong to something that stays.
  */
-export function useRecorder(onRecorded: (sound: RecordedSound) => void, maxSeconds = MAX_VOICE_SECONDS): Recorder {
+export function useRecorder(
+  onRecorded: (sound: RecordedSound) => void,
+  maxSeconds = MAX_VOICE_SECONDS,
+  { keepsOnLeave = false }: RecorderOptions = {},
+): Recorder {
   const [state, setState] = useState<RecorderState>({ kind: 'idle' });
   const [problem, setProblem] = useState<string | null>(null);
   const sessionRef = useRef<RecordingSession | null>(null);
@@ -36,11 +47,13 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void, maxSecon
   const isAskingRef = useRef(false);
   const generationRef = useRef(0);
   const onRecordedRef = useRef(onRecorded);
+  const keepsOnLeaveRef = useRef(keepsOnLeave);
   const stopRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     onRecordedRef.current = onRecorded;
-  }, [onRecorded]);
+    keepsOnLeaveRef.current = keepsOnLeave;
+  }, [onRecorded, keepsOnLeave]);
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) clearInterval(timerRef.current);
@@ -65,7 +78,11 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void, maxSecon
     session
       .stop()
       .then((sound) => {
-        if (generation !== generationRef.current) return;
+        if (generation !== generationRef.current) {
+          // Only leaving makes a newer generation while a recording is prepared.
+          if (keepsOnLeaveRef.current) onRecordedRef.current(sound);
+          return;
+        }
         isBusyRef.current = false;
         setState({ kind: 'idle' });
         onRecordedRef.current(sound);
@@ -137,8 +154,14 @@ export function useRecorder(onRecorded: (sound: RecordedSound) => void, maxSecon
       isAskingRef.current = false;
       isBusyRef.current = false;
       clearTimer();
-      sessionRef.current?.cancel();
+      const session = sessionRef.current;
       sessionRef.current = null;
+      if (session && keepsOnLeaveRef.current) {
+        // Nobody is left to read a message when this fails.
+        session.stop().then((sound) => onRecordedRef.current(sound)).catch(() => undefined);
+      } else {
+        session?.cancel();
+      }
       // A hot reload runs this clean-up and keeps the state.
       setState({ kind: 'idle' });
     },
