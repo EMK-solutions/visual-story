@@ -29,6 +29,12 @@ export function voiceStateWords({ hasWords, isOwn, state }: SceneVoiceRow): { te
   }
 }
 
+/** Some scene has a voice, so the script shows how each one stands. */
+export const hasAnyVoice = (rows: readonly SceneVoiceRow[]): boolean => rows.some(({ voiceSeconds }) => voiceSeconds !== null);
+
+/** How long the scene is by its voice; undefined when that does not say its words, so the estimate counts. */
+export const fittingSeconds = ({ state, voiceSeconds }: SceneVoiceRow): number | undefined => (state.kind === 'fits' ? (voiceSeconds ?? undefined) : undefined);
+
 /** The link under the scene list: how many of the scenes with words have a voice. */
 export function voiceLinkWords(rows: readonly SceneVoiceRow[]): string {
   const withWords = rows.filter(({ hasWords }) => hasWords);

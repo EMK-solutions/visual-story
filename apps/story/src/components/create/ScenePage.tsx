@@ -18,6 +18,8 @@ export interface ScenePageProps {
   count: number;
   format: StoryFormat;
   canAdd: boolean;
+  /** How long its voice is, in place of the estimate. */
+  voiceSeconds?: number;
   onChange: (patch: Partial<Omit<StoryboardScene, 'id'>>) => void;
   onMove: (delta: -1 | 1) => void;
   onDuplicate: () => void;
@@ -25,7 +27,7 @@ export interface ScenePageProps {
 }
 
 /** The open scene: its title, its layout, and what is said beside what the picture shows. Alt+↑ / Alt+↓ move it. */
-export function ScenePage({ scene, position, count, format, canAdd, onChange, onMove, onDuplicate, onDelete }: ScenePageProps) {
+export function ScenePage({ scene, position, count, format, canAdd, voiceSeconds, onChange, onMove, onDuplicate, onDelete }: ScenePageProps) {
   const stats = useMemo(() => sceneStats(scene), [scene]);
   const problems = useMemo(() => sceneProblems(scene, position), [scene, position]);
   const n = position + 1;
@@ -41,7 +43,7 @@ export function ScenePage({ scene, position, count, format, canAdd, onChange, on
         <div className="relative flex min-w-0 flex-1 flex-col">
           <LimitedField kind="input" label="Title" data-field="title" className={`${PAGE_FIELD} -ml-2 min-h-11 w-full text-2xl font-semibold`} limit={SCENE_LIMITS.title} placeholder={`Scene ${n}`} value={scene.title} onChange={(title) => onChange({ title })} />
         </div>
-        <span className="flex min-h-11 items-center text-[13px] text-slate-600">{stats.words === 0 ? NO_WORDS : formatDuration(stats.seconds)}</span>
+        <span className="flex min-h-11 items-center text-[13px] text-slate-600">{stats.words === 0 ? NO_WORDS : formatDuration(voiceSeconds ?? stats.seconds)}</span>
         <ScenePageMenu isFirst={position === 0} isLast={position === count - 1} canAdd={canAdd} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} />
       </div>
       <SceneLayout scene={scene} format={format} onChange={(staging) => onChange({ staging })} />

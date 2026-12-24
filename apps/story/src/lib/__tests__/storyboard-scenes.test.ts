@@ -157,11 +157,9 @@ describe('scene statistics', () => {
     expect(sceneStats(scene('scene-1', 'T', '', speech)).segments).toEqual(texts(speech));
   });
 
-  it('sums the scenes and flags more than 360 words', () => {
-    const at360 = [scene('scene-1', 'A', '', words(200)), scene('scene-2', 'B', '', words(160))];
-    expect(storyboardTotals(at360)).toMatchObject({ scenes: 2, words: 360, isOverVoiceLimit: false });
-    const over = [scene('scene-1', 'A', '', words(200)), scene('scene-2', 'B', '', words(161))];
-    expect(storyboardTotals(over)).toMatchObject({ words: 361, isOverVoiceLimit: true });
-    expect(storyboardPlan(over).segments).toEqual(over.flatMap((item) => sceneStats(item).segments));
+  it('sums the scenes', () => {
+    const scenes = [scene('scene-1', 'A', '', words(200)), scene('scene-2', 'B', '', words(161))];
+    expect(storyboardTotals(scenes)).toEqual({ scenes: 2, words: 361, seconds: 144.4 });
+    expect(storyboardPlan(scenes).segments).toEqual(scenes.flatMap((item) => sceneStats(item).segments));
   });
 });

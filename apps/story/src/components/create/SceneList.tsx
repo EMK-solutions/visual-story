@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneProblems, sceneStats } from '@/lib/storyboard-scenes';
+import type { SceneVoiceRow } from '@/lib/voice-needs';
 import type { StoryFormat } from '@/lib/story-format';
 import { PAGE_BUTTON } from './page-field';
 import { canAddScene, formatDuration } from './scene-list';
@@ -11,6 +12,7 @@ import { SceneListItem } from './SceneListItem';
 import { SceneTotals } from './SceneTotals';
 import { ScopeMark } from './ScopeMark';
 import { useItemInSight } from './use-item-in-sight';
+import { fittingSeconds, hasAnyVoice, voiceStateWords } from './voice-words';
 
 export interface SceneListProps {
   scenes: StoryboardScene[];
@@ -22,6 +24,8 @@ export interface SceneListProps {
   onSelect: (sceneId: string) => void;
   onMove: (index: number, delta: -1 | 1) => void;
   onAdd: () => void;
+  /** How the voice of each scene stands, in the same order; said only when some scene has one. */
+  voiceRows?: readonly SceneVoiceRow[];
   /** Between *Add scene* and the totals. */
   children?: ReactNode;
 }
@@ -36,15 +40,17 @@ const OPEN = 'flex-col';
 const COLLAPSED = 'flex-row flex-wrap [scrollbar-width:none] min-[56.25rem]:flex-col min-[56.25rem]:flex-nowrap';
 
 /** The scenes of the script beside the open one; collapsed, only their numbers. */
-export function SceneList({ scenes, format, current, isOpen, onOpen, onSelect, onMove, onAdd, children }: SceneListProps) {
+export function SceneList({ scenes, format, current, isOpen, onOpen, onSelect, onMove, onAdd, voiceRows, children }: SceneListProps) {
   const rows = useMemo(
     () => scenes.map((scene, index) => {
-      const stats = sceneStats(scene);
+      const { words, seconds } = sceneStats(scene);
       const layout = sceneLayoutView(scene, format);
-      return { time: stats.words === 0 ? null : formatDuration(stats.seconds), hasProblems: sceneProblems(scene, index).length > 0, ownLayout: layout.isUsual ? null : layout.words };
+      return { words, seconds, hasProblems: sceneProblems(scene, index).length > 0, ownLayout: layout.isUsual ? null : layout.words };
     }),
     [scenes, format],
   );
+  const voices = voiceRows !== undefined && hasAnyVoice(voiceRows) ? voiceRows : null;
+  const secondsOf = (index: number): number => (voices === null ? undefined : fittingSeconds(voices[index])) ?? rows[index].seconds;
   const canAdd = canAddScene(scenes);
   const list = useItemInSight(current, `${isOpen} ${scenes.map((scene) => scene.id).join(' ')}`);
   return (
@@ -60,7 +66,18 @@ export function SceneList({ scenes, format, current, isOpen, onOpen, onSelect, o
       <ol ref={list} className={`${LIST} ${isOpen ? OPEN : COLLAPSED}`}>
         {scenes.map((scene, index) => (
           <li key={scene.id}>
-            <SceneListItem scene={scene} position={index} {...rows[index]} isCurrent={index === current} isCollapsed={!isOpen} onSelect={() => onSelect(scene.id)} onMove={(delta) => onMove(index, delta)} />
+            <SceneListItem
+              scene={scene}
+              position={index}
+              time={rows[index].words === 0 ? null : formatDuration(secondsOf(index))}
+              hasProblems={rows[index].hasProblems}
+              ownLayout={rows[index].ownLayout}
+              voice={voices === null ? undefined : voiceStateWords(voices[index])}
+              isCurrent={index === current}
+              isCollapsed={!isOpen}
+              onSelect={() => onSelect(scene.id)}
+              onMove={(delta) => onMove(index, delta)}
+            />
           </li>
         ))}
       </ol>
@@ -71,7 +88,7 @@ export function SceneList({ scenes, format, current, isOpen, onOpen, onSelect, o
           </button>
           {canAdd ? null : <p className="text-xs text-slate-600">{`A storyboard holds at most ${SCENE_LIMITS.scenes} scenes.`}</p>}
           {children}
-          <SceneTotals scenes={scenes} />
+          <SceneTotals scenes={scenes} seconds={voices === null ? undefined : scenes.reduce((sum, _, index) => sum + secondsOf(index), 0)} />
         </div>
       ) : null}
     </nav>

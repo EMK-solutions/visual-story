@@ -11,10 +11,12 @@ export interface OpenSceneProps {
   format: StoryFormat;
   update: ScenesUpdate;
   actions: SceneActions;
+  /** How long its voice is, when that says its words. */
+  voiceSeconds?: number;
 }
 
 /** The page of the open scene, with its changes and actions put on the list of scenes. */
-export function OpenScene({ scene, position, scenes, format, update, actions }: OpenSceneProps) {
+export function OpenScene({ scene, position, scenes, format, update, actions, voiceSeconds }: OpenSceneProps) {
   return (
     <ScenePage
       scene={scene}
@@ -22,6 +24,7 @@ export function OpenScene({ scene, position, scenes, format, update, actions }: 
       count={scenes.length}
       format={format}
       canAdd={canAddScene(scenes)}
+      voiceSeconds={voiceSeconds}
       onChange={(patch) => update((current) => updateScene(current, scene.id, patch))}
       onMove={(delta) => actions.move(position, delta)}
       onDuplicate={() => actions.duplicate(position)}

@@ -5,6 +5,8 @@ import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { DEFAULT_STORY_FORMAT, type StoryFormat } from '@/lib/story-format';
+import { sceneStats } from '@/lib/storyboard-scenes';
+import { formatDuration } from '../scene-list';
 import { ScenesStep } from '../ScenesStep';
 import { useScriptPlace } from '../use-script-place';
 import type { StoryVoiceState } from '../use-story-voice';
@@ -91,15 +93,10 @@ describe('step 2, the open scene', () => {
     expect(screen.getByText(/^2 scenes · 6 words · about \d+ s$/)).toBeTruthy();
   });
 
-  it('shows the voice note above 360 words only', async () => {
-    const user = userEvent.setup();
-    show([scene('scene-a', 'One')]);
-    const speech = within(card(1)).getByLabelText('What is said');
-    await user.click(speech);
-    await user.paste(words(360));
-    expect(screen.queryByText(/a generated voice takes at most/)).toBeNull();
-    await user.type(speech, ' more');
-    expect(screen.getByText(/361 words: a generated voice takes at most 360/)).toBeTruthy();
+  it('has no limit of words for a voice in one scene', () => {
+    show([scene('scene-a', 'One', words(361))]);
+    expect(screen.getByText(/^1 scene · 361 words · about /)).toBeTruthy();
+    expect(screen.queryByRole('note')).toBeNull();
   });
 
   it('lists speech lines that would be read as scene lines', () => {
@@ -317,9 +314,10 @@ describe('step 2, the scene list', () => {
     expect(items().map((item) => item.getAttribute('aria-label'))).toEqual(['Scene 1 One', 'Scene 2 Two, check the words']);
   });
 
-  it('counts the words of all scenes for the voice note', () => {
+  it('has no limit of words for a voice in all scenes', () => {
     show([scene('scene-a', 'One', words(200)), scene('scene-b', 'Two', words(161))]);
-    expect(screen.getByText(/361 words: a generated voice takes at most 360/)).toBeTruthy();
+    expect(screen.getByText(/^2 scenes · 361 words · about /)).toBeTruthy();
+    expect(screen.queryByRole('note')).toBeNull();
   });
 });
 
@@ -564,6 +562,47 @@ describe('step 2, the voice', () => {
   it('counts the scenes that have one in the link', () => {
     show(two(), undefined, voiceStateOf(voiceViewOf({ 'scene-a': { text: 'Some words.' } })));
     expect(link('Voice · 1 of 2 scenes')).toBeTruthy();
+  });
+
+  it('stands in the list, with its own time where it says the words', async () => {
+    const user = userEvent.setup();
+    const scenes = [...two(), scene('scene-c', 'Three', 'Last words.'), scene('scene-d', 'Four')];
+    show(scenes, undefined, voiceStateOf(voiceViewOf({ 'scene-a': { text: 'Some words.', seconds: 50 }, 'scene-b': { text: 'Older words.', seconds: 40 } })));
+    const estimate = formatDuration(sceneStats(scenes[1]).seconds);
+    expect(items().map((item) => item.textContent?.trim().replace(/\s+/g, ' '))).toEqual([
+      '1 One 50 s Generated voice',
+      `2 Two ${estimate} Voice out of date`,
+      `3 Three ${estimate} No voice yet`,
+      '4 Four No words yet',
+    ]);
+    expect(within(card(1)).getByText('50 s')).toBeTruthy();
+    expect(screen.getByText(`4 scenes · 6 words · about ${formatDuration(50 + 2 * sceneStats(scenes[1]).seconds)}`)).toBeTruthy();
+    await open(user, 2);
+    expect(within(card(2)).getByText(estimate)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Hide the scene list' }));
+    expect(items().map((item) => item.getAttribute('aria-label'))).toEqual(['Scene 1 One', 'Scene 2 Two, voice out of date', 'Scene 3 Three', 'Scene 4 Four']);
+  });
+
+  it('is not in the list while no scene has one', () => {
+    show(two(), undefined, voiceStateOf(voiceViewOf({})));
+    const withVoice = items().map((item) => item.textContent);
+    cleanup();
+    show(two());
+    expect(withVoice).toEqual(items().map((item) => item.textContent));
+    expect(withVoice.join()).not.toContain('voice');
+  });
+
+  it('goes with a copy; moving and deleting a scene say nothing to it', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const voice = voiceStateOf(voiceViewOf({ 'scene-a': { text: 'Some words.' } }));
+    show(two(), undefined, voice);
+    await press(user, 'Duplicate');
+    expect(voice.copyScene).toHaveBeenCalledExactlyOnceWith('scene-a', latest[1]?.id);
+    await press(user, 'Move up');
+    await press(user, 'Delete');
+    expect(latest.map(({ id }) => id)).toEqual(['scene-a', 'scene-b']);
+    expect(voice.copyScene).toHaveBeenCalledOnce();
   });
 
   it('has a link also while it cannot be read, and none without a voice or without scenes', () => {

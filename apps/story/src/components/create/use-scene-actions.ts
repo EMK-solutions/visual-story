@@ -48,8 +48,8 @@ function useFocusAfterRender(root: RefObject<HTMLDivElement | null>): (next: Foc
   };
 }
 
-/** Add, duplicate, delete and move scenes, with the scene that is open and the focus afterwards. */
-export function useSceneActions(scenes: StoryboardScene[], update: ScenesUpdate, place: ScriptPlace): SceneActions {
+/** Add, duplicate, delete and move scenes, with the scene that is open and the focus afterwards. `onDuplicated`: what is kept by scene id outside the script can be copied too. */
+export function useSceneActions(scenes: StoryboardScene[], update: ScenesUpdate, place: ScriptPlace, onDuplicated?: (fromId: string, toId: string) => void): SceneActions {
   const root = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState('');
   const focusAfterRender = useFocusAfterRender(root);
@@ -70,6 +70,7 @@ export function useSceneActions(scenes: StoryboardScene[], update: ScenesUpdate,
     duplicate: (index) => {
       const id = nextId(scenes);
       update((current) => duplicateScene(current, index, id));
+      onDuplicated?.(scenes[index].id, id);
       open(id);
     },
     remove: (index) => {

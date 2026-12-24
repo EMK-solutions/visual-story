@@ -15,7 +15,7 @@ import type { ScriptPlace } from './use-script-place';
 import { useScriptTools } from './use-script-tools';
 import type { StoryVoiceState } from './use-story-voice';
 import { VoicePanel } from './VoicePanel';
-import { voiceLinkWords } from './voice-words';
+import { fittingSeconds, voiceLinkWords } from './voice-words';
 
 export interface ScenesStepProps {
   scenes: StoryboardScene[];
@@ -36,12 +36,12 @@ const PANEL = 'relative min-w-0 flex-1 rounded-lg border border-slate-300 bg-whi
 
 /** Step 2: the scenes in a list, one of them open beside it; in its place the voice of the story, or the page to import or copy the script. */
 export function ScenesStep({ scenes, update, format, name, rename, place, storyboardId, voice }: ScenesStepProps) {
-  const actions = useSceneActions(scenes, update, place);
+  const actions = useSceneActions(scenes, update, place, voice?.copyScene);
   const tools = useScriptTools(actions, place, scenes.length === 0);
   const index = openIndex(scenes, place.sceneId);
   const scene = tools.page === null ? scenes[index] : undefined;
   const view = voice?.view ?? null;
-  const voiceRows = useMemo(() => (view === null ? [] : sceneVoiceRows(scenes, view)), [scenes, view]);
+  const voiceRows = useMemo(() => (view === null ? undefined : sceneVoiceRows(scenes, view)), [scenes, view]);
 
   return (
     <div ref={actions.root} className="relative flex flex-col gap-3.5 pb-1 min-[56.25rem]:flex-row review-wide:h-full review-wide:min-h-0">
@@ -55,10 +55,11 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
           onSelect={(id) => tools.toScene(() => place.select(id))}
           onMove={actions.move}
           onAdd={() => tools.toScene(actions.add)}
+          voiceRows={voiceRows}
         >
           {voice === undefined || storyboardId === undefined ? null : (
             <button ref={tools.linkOf('voice')} type="button" aria-expanded={tools.page === 'voice'} onClick={() => tools.toggle('voice')} className={`${TEXT_BUTTON} text-left`}>
-              {voiceLinkWords(voiceRows)}
+              {voiceLinkWords(voiceRows ?? [])}
             </button>
           )}
           <button ref={tools.linkOf('script')} type="button" aria-expanded={tools.page === 'script'} onClick={() => tools.toggle('script')} className={`${TEXT_BUTTON} text-left`}>
@@ -74,7 +75,7 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
           ) : scene === undefined ? (
             <ScriptTools scenes={scenes} update={update} name={name} rename={rename} text={place.importText} onText={place.setImportText} onImported={tools.onImported} onFirstScene={actions.add} onClose={tools.close} />
           ) : (
-            <OpenScene key={scene.id} scene={scene} position={index} scenes={scenes} format={format} update={update} actions={actions} />
+            <OpenScene key={scene.id} scene={scene} position={index} scenes={scenes} format={format} update={update} actions={actions} voiceSeconds={voiceRows && fittingSeconds(voiceRows[index])} />
           )}
         </div>
       </div>
