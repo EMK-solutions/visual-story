@@ -350,25 +350,25 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Parallel: no (needs SN1.4, SN1.6, SN1.8)
 - Note: `addRecording` reads the length with `readVoiceWav(sound, MAX_RECORDING_SECONDS)`; a sound that does not read, or a document that does not pass the schema, is 'invalid'
 
-### [ ] SN1.10 The original file
+### [x] SN1.10 The original file
 - Files: `lib/server/story-voices.ts` (change): `saveOriginal`, `MAX_ORIGINAL_BYTES = 4 * 1024 ** 3`. The file is written piece by piece (`pipeline` of `node:stream/promises`) to `<name>.<uuid>.tmp` outside the queue; then in the queue: recording still there, rename, `originalFile` into the document; an original with another extension is removed. The draft goes in every case. `app/api/storyboards/[id]/voice/recordings/[recordingId]/original/route.ts` (create): PUT as designed, from `request.body`, never `formData()` or `arrayBuffer()`
 - Tests: `lib/server/__tests__/story-voices-original.test.ts`: bytes arrive unchanged from several pieces; too large (with a small `maxBytes`); the source fails halfway: nothing changed, no `.tmp`; the recording is deleted during the upload: 'missing', no file left; mp4 after mov: one file; a generated recording is 'invalid'. `app/api/storyboards/__tests__/voice-original.test.ts` (store mocked): 404 outside development, 400 for ids, extension missing or `exe` or `../x`, no body, 404, 413, 409, 200
 - Acceptance: `story src/lib/server/__tests__/story-voices-original.test.ts src/app/api/storyboards/__tests__/voice-original.test.ts`
 - Parallel: yes (only this step of group C changes the store)
 
-### [ ] SN1.11 Routes of the voice
+### [x] SN1.11 Routes of the voice
 - Files (create, under `apps/story/src/app/api/storyboards/[id]/voice/`): `route.ts` (GET, PATCH), `recordings/route.ts` (POST), `recordings/[recordingId]/route.ts` (GET, DELETE). The upload checks as `app/api/voice/route.ts` does: `content-length` first, then the size of the file (`wavBytes(MAX_RECORDING_SECONDS)`), then `readVoiceWav` with 900 s
 - Tests: `apps/story/src/app/api/storyboards/__tests__/voice.test.ts` (store mocked): every method 404 outside development with the store not asked; 400 for a bad storyboard or recording id, a body that is no JSON, no scenes, 41 scenes, an unknown field; 404; PATCH 409 when 'invalid'; POST: 201, 400 without a sound, for a sound that is no WAV and for the source `generated`, 413 for 901 s and by `content-length`, 409 when full, a video offset arrives, one on a microphone recording is refused; GET answers the WAV with its length; a store that throws gives 500 without the path in the text
 - Acceptance: `story src/app/api/storyboards/__tests__/voice.test.ts`
 - Parallel: yes
 
-### [ ] SN1.12 Transcribe a recording
+### [x] SN1.12 Transcribe a recording
 - Files: `.../voice/recordings/[recordingId]/transcribe/route.ts` (create): saved words first; else `readRecordingSound`, `transcribeWav(sound, MAX_RECORDING_SECONDS)`, `saveRecordingWords`, `transcribeFailure`. The words are kept whole, also for a generated voice
 - Tests: `apps/story/src/app/api/storyboards/__tests__/voice-transcribe.test.ts` (store and `transcribeWav` mocked): the words are saved with the service and answered; there already: the service is not asked; 404 without a recording; deleted meanwhile: 409; every `TranscribeError` kind keeps its status; 404 outside development; saving fails: 500
 - Acceptance: `story src/app/api/storyboards/__tests__/voice-transcribe.test.ts`
 - Parallel: yes
 
-### [ ] SN1.13 The joined sound
+### [x] SN1.13 The joined sound
 - Files: `apps/story/src/lib/server/joined-sound.ts` (create):
   - `MAX_JOINED_SECONDS = 3600`, `joinedSoundSchema` (`{ runs, durationSeconds }`: 1 to 2000 runs, ids by `RECORDING_ID`, `from < to`, no run ends more than 0.01 s after `durationSeconds`)
   - `joinSound(runs: readonly JoinedRun[], durationSeconds: number, soundOf: (recordingId: string) => Promise<Int16Array | null>): Promise<Uint8Array | null>`: silence of `Math.round(durationSeconds * VOICE_SAMPLE_RATE)` samples; each run's samples from `Math.round(from * rate)` to `Math.round(to * rate)` copied to `Math.round(start * rate)`, cut at both ends of the sounds. One recording after the other, each read once. Null when a sound is missing
@@ -378,7 +378,7 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Acceptance: `story src/lib/server/__tests__/joined-sound.test.ts src/app/api/storyboards/__tests__/voice-joined.test.ts`
 - Parallel: yes
 
-### [ ] SN1.14 The parts a version plays
+### [x] SN1.14 The parts a version plays
 - Files: `apps/story/src/lib/version-voice.ts` (create): as designed
 - Tests: `apps/story/src/lib/__tests__/version-voice.test.ts`, with versions built as in `lib/__tests__/version-scenes.test.ts` and a compiled story as project:
   - parts in the order of the version, although the script was reordered since; a scene deleted from the script still plays; a scene added since is not there; a duplicated scene plays its parts after those of the original

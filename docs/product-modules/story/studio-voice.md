@@ -56,9 +56,35 @@ Decision: [ADR-018](../../technical-architecture/adr-018-recordings-and-scene-pa
 - [ ] AC-1: With a voice, a request to the drawing model has the real seconds of each segment.
 - [ ] AC-2: Without a voice, requests are unchanged.
 
+## How it is kept
+
+Beside the storyboard, in `apps/story/storyboards/<id>/voice/`:
+
+| File | Holds |
+|---|---|
+| `voice.json` | The recordings, and for each scene its generated and own parts and which of them is used |
+| `r1.wav` | The sound of a recording, 16 kHz mono |
+| `r1.words.json` | Its words with their times, once it is transcribed. They are paid for only once |
+| `r1.original.mov` | The file it came from, unchanged |
+
+- **Deleting a recording** takes its files and its parts out of all scenes.
+- **A generated recording that was replaced** is deleted when no scene has parts of it any more. The author's own recordings are never deleted automatically.
+- **Deleting a scene** keeps its voice, so bringing the scene back brings the voice back.
+- Whether a voice fits the words of its scene is worked out each time, not stored.
+
+## Which words belong to which scene
+
+1. Each recording is compared with the words of all scenes, so recordings can come in any order and cover any scenes.
+2. A scene gets a part when enough of its words are heard.
+3. The cut between two scenes is in the longest pause between them.
+4. When a scene is said twice, the later take counts, unless it has fewer of the words. A take that goes on where the scene stopped is added.
+5. Words that fit no scene are listed as not used. Nothing is dropped silently.
+
 ## Limits
 
-One speaker, English, 15 minutes per recording. The files are on this computer only, in the folder of the storyboard, and not in git.
+One speaker, English. 15 minutes per recording, 200 recordings per storyboard, 60 minutes to play in one go, 4 GB per original file. The files are on this computer only and not in git.
+
+"Words differ" is a hint: numbers read in one breath can count too high, and a word with one other letter can be missed. A scene without a voice can show its first picture up to a quarter of a second early.
 
 ## Notes
 

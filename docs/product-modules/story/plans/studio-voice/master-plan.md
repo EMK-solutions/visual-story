@@ -166,7 +166,7 @@ Each phase ends with a green `pnpm check`, updated docs, and something to try.
 | Phase | Status | Phase file | Detail | Review | Implementer | Blocking questions |
 |---|---|---|---|---|---|---|
 | P0 | done | `P0-decisions-and-trial.md` | ready | verify-only | lead | none |
-| P1 | in progress | `P1-engine-and-storage.md` | ready | opus | opus | none |
+| P1 | in review | `P1-engine-and-storage.md` | ready | opus | opus | none |
 | P2 | todo | `P2-generated-voice.md` | needed | opus | sonnet | answered in P0: per scene |
 | P3 | todo | `P3-recordings.md` | needed | opus | opus | none |
 | P4 | todo | `P4-script-from-recordings.md` | needed | opus | opus | none |
