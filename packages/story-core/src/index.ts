@@ -340,6 +340,8 @@ export type { RecordedWords, SceneLines, UnusedPart, VoiceAssignment } from './v
 export { wordDifferences } from './voice/word-differences';
 export { compareWords, withRecordedWords } from './voice/compare-words';
 export type { WordPiece } from './voice/compare-words';
+export { spokenSentences } from './voice/scene-breaks';
+export type { SpokenSentence } from './voice/scene-breaks';
 export { projectVoiceSchema, withoutVoice } from './voice/project-voice';
 export { motionOnly, MOTION_REST_SECONDS } from './motion-only';
 export { matchVoice } from './voice/match';
