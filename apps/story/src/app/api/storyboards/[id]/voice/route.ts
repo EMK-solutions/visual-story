@@ -1,0 +1,44 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
+import { devOnly } from '@/lib/server/dev-only';
+import { changeVoice, readVoiceView } from '@/lib/server/story-voices';
+import { badVoiceId, noStoryboard, voiceError, voiceFailure } from '@/lib/server/voice-request';
+import { sceneVoiceChangesSchema, withSceneChanges } from '@/lib/story-voice';
+
+type Context = { params: Promise<{ id: string }> };
+
+const patchSchema = z.strictObject({ scenes: sceneVoiceChangesSchema });
+
+/** GET: the voice of a storyboard with the words of all transcribed recordings (`VoiceView`). */
+export async function GET(_request: NextRequest, { params }: Context) {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+  const { id } = await params;
+  const bad = badVoiceId(id);
+  if (bad) return bad;
+  try {
+    const view = await readVoiceView(id);
+    return view === null ? noStoryboard() : NextResponse.json(view);
+  } catch {
+    return voiceFailure('The voice could not be read.');
+  }
+}
+
+/** PATCH `{ scenes }`: other parts for some scenes. Answers `{ voice }`; 409 when a part no longer fits a recording. */
+export async function PATCH(request: NextRequest, { params }: Context) {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+  const { id } = await params;
+  const bad = badVoiceId(id);
+  if (bad) return bad;
+  const parsed = patchSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return voiceError('The changes of the scenes are not valid.', 400);
+  try {
+    const result = await changeVoice(id, (voice) => withSceneChanges(voice, parsed.data.scenes));
+    if (result.kind === 'ok') return NextResponse.json({ voice: result.value });
+    if (result.kind === 'missing') return noStoryboard();
+    return voiceError('The recordings have changed. Reload the page and try again.', 409);
+  } catch {
+    return voiceFailure('The voice could not be saved.');
+  }
+}
