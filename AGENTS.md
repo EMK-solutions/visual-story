@@ -32,9 +32,9 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | State | Zustand 5 | Stores by domain |
 | Web animation | motion.dev 12 | Deck web player only |
 | Video | Remotion 4 (deck, lazy-loaded); Hyperframes (story) | |
-| Data / Auth | Supabase Postgres + RLS, Supabase Auth through `@emk/auth` | Shared package, version in the `catalog` of `pnpm-workspace.yaml`. Email codes, no passwords (ADR-019) |
+| Data / Auth | Supabase Postgres + RLS, Supabase Auth through `@emk/auth`, organizations and workspaces from `@emk/accounts` | Shared packages, versions in the `catalog` of `pnpm-workspace.yaml`. Email codes, no passwords (ADR-019). Content belongs to a workspace (ADR-020) |
 | AI | OpenAI (script analysis), ElevenLabs (TTS) | |
-| Storage / Payments | Cloudflare R2, Stripe | |
+| Storage / Payments | Cloudflare R2, Stripe (planned) | |
 | i18n | next-intl | `[locale]/...` routes |
 | Testing | Vitest + Testing Library | |
 
@@ -47,9 +47,9 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | `@visual-flow/story-core` | `packages/story-core` | — | Story engine: model, layout, timeline, camera, strokes, sequence recipe |
 | `@visual-flow/story-maps` | `packages/story-maps` | — | Map outlines for the story player, loaded on demand, and the script that builds maps from Natural Earth data (`build:maps`, by hand, never in CI) |
 | `@visual-flow/shared` | `packages/shared` | — | Empty scaffold |
-| `@visual-flow/db` | `packages/db` | — | Empty scaffold |
+| `@visual-flow/db` | `packages/db` | — | Shared database code: the current workspace of a person (`src/personal-access.ts`). Database tests in `test-database/` |
 
-`apps/web/src`: `app/` routes (`[locale]/(app)`, `(marketing)`, `auth/`, `play/`, `embed/`, `api/`) · `components/` by feature · `stores/` Zustand · `types/` deck data model · `lib/` integrations (supabase, db, auth, ai, tts, stripe, storage, sharing, usage) · `services/` business logic · `remotion/` video compositions · `config/` demo data and widget schemas · `i18n/` messages.
+`apps/web/src`: `app/` routes (`[locale]/(app)`, `(marketing)`, `auth/`, `play/`, `embed/`, `api/`) · `components/` by feature · `stores/` Zustand · `types/` deck data model · `lib/` integrations (supabase, db, auth, ai, tts, storage, sharing) · `services/` business logic · `remotion/` video compositions · `config/` demo data and widget schemas · `i18n/` messages.
 
 ## Commands
 
@@ -59,6 +59,8 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | `pnpm check` | Lint + typecheck + test across the workspace — run before finishing |
 | `pnpm typecheck` | `tsc --noEmit` in every package |
 | `pnpm test` / `pnpm lint` / `pnpm build` | Workspace-wide via Turborepo |
+| `pnpm test:db` | Database tests: migrations and access rules. Needs Docker. Uses a container of its own, never your local Supabase. A file name after it runs one test file |
+| `pnpm supabase:update` | Runs new migrations on your local Supabase and keeps its rows |
 | `pnpm --filter @visual-flow/<pkg> test` | One package (e.g. `story-core`) |
 | `pnpm --filter @visual-flow/web add <pkg>` | Add a dependency |
 
@@ -100,8 +102,8 @@ Start here to find a feature. Docs carry status and user stories; code columns a
 | Story data structures (dev page, `/en/data-structures`) | `docs/product-modules/story/beyond-slides-demo.md` | `app/[locale]/(app)/data-structures/`, `components/dev/` | `components/dev/__tests__/` |
 | Demos | `docs/product-modules/demo/` | `app/[locale]/(app)/demo/`, `transitions-demo/`, `components/demo/`, `components/transitions-demo/`, `config/demo-slides.ts` | `components/demo/__tests__/`, `components/transitions-demo/__tests__/` |
 | Projects / presentations library | `docs/product-modules/user-profile/` | `app/[locale]/(app)/dashboard/`, `presentations/`, `components/projects/`, `components/presentations/`, `services/projects/`, `services/presentations/`, `app/api/presentations/` | — |
-| Billing | `docs/product-modules/user-profile/subscription-billing.md`, `pricing/` | `lib/stripe/`, `lib/usage/`, `components/billing/`, `app/api/billing/`, `app/api/webhooks/stripe/` | — |
-| Auth / tenants | `docs/product-modules/auth/`, ADR-019 (`docs/technical-architecture/adr-019-shared-sign-in.md`) | Deck: `app/[locale]/auth/`, `app/auth/callback/`, `lib/auth/`, `lib/supabase/`, `components/auth/`, `app/api/tenants/`. Story: `apps/story/src/proxy.ts`, `lib/auth/`, `components/auth/`, `app/auth/`. Forms and actions: `@emk/auth` | `lib/auth/__tests__/`, `lib/supabase/__tests__/`; story `src/__tests__/proxy.test.ts`, `src/lib/auth/__tests__/` |
+| Billing | `docs/product-modules/user-profile/subscription-billing.md`, `pricing/` | `config/plans.ts`, `components/billing/`, `app/api/billing/` and `app/api/webhooks/stripe/` (placeholders, 501) | — |
+| Auth, organizations and workspaces | `docs/product-modules/auth/`, ADR-019 (`docs/technical-architecture/adr-019-shared-sign-in.md`), ADR-020 (`docs/technical-architecture/adr-020-shared-accounts.md`) | Deck: `app/[locale]/auth/`, `app/auth/callback/`, `lib/auth/`, `lib/accounts/` (the current workspace), `lib/supabase/`, `components/auth/`, `app/api/tenants/`. Story: `apps/story/src/proxy.ts`, `lib/auth/`, `lib/accounts/` (the current workspace), `components/auth/`, `app/auth/`. Forms and actions: `@emk/auth`. Database: `supabase/migrations/`, `packages/db/`, tables from `@emk/accounts` | `lib/auth/__tests__/`, `lib/accounts/__tests__/`, `lib/supabase/__tests__/`; story `src/__tests__/proxy.test.ts`, `src/lib/auth/__tests__/`, `src/lib/accounts/__tests__/`, `src/app/create/__tests__/`; `packages/db/test-database/` |
 | Marketing / pricing pages | `docs/product-modules/home-page/`, `pricing/` | `app/[locale]/(marketing)/` | — |
 
 Paths under `app/`, `components/`, `stores/`, `lib/`, `services/`, `config/`, `remotion/` are relative to `apps/web/src/`.
@@ -144,7 +146,7 @@ Deck-only: **SlideItem** = `LayoutItem | CardItem | AtomItem` tree in `Slide.ite
 
 - No secrets in code; env vars only (see `.env.example`); never commit `.env*`.
 - Protected API routes check `supabase.auth.getUser()` (401/403). Stripe webhooks verify signatures.
-- Every user-data table has RLS; app code also filters by tenant. Admin Supabase client only in webhooks/migrations/scripts.
+- Every user-data table has RLS; app code also filters by workspace. Admin Supabase client only in webhooks/migrations/scripts.
 - Rate-limit mutations and expensive calls (AI, TTS, export). Signed, expiring R2 URLs. No internal details in error responses.
 
 ## Testing
@@ -152,6 +154,7 @@ Deck-only: **SlideItem** = `LayoutItem | CardItem | AtomItem` tree in `Slide.ite
 - Vitest + Testing Library (`user-event` over `fireEvent`); Arrange-Act-Assert; mock external services, never call real APIs.
 - Co-locate tests in `__tests__/` next to the code. Test business logic, behaviour, validation, type guards — not styling or library internals.
 - Targets: 80%+ business logic (stores, lib, services, story-core), 60%+ components.
+- Database tests are in `packages/db/test-database/` and run with `pnpm test:db`, not with `pnpm check`. Run them after a change in `supabase/migrations/`.
 - Pattern references: `apps/web/src/stores/__tests__/undo-redo.test.ts`, `apps/web/src/components/animation/__tests__/ItemRenderer.test.tsx`, `packages/story-core/src/__tests__/timeline.test.ts`.
 
 ## Git

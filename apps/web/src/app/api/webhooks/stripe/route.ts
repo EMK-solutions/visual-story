@@ -1,6 +1,5 @@
 // Purpose: Handle incoming Stripe webhook events (subscription lifecycle, payment events)
 // Doc: docs/modules/user-management/subscription-billing.md
-// Services: @/lib/stripe/webhooks
 // TODO: Implement with Supabase queries and service calls
 //
 // IMPORTANT: This route needs raw body parsing for Stripe signature verification.

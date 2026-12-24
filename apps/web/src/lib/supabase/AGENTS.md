@@ -41,20 +41,25 @@ await signOut(supabase);
 - People log in with an email code. There are no passwords. Google and GitHub are options (`docs/product-modules/auth/authentication.md`).
 - Always check `user` before data operations — never assume auth state.
 
-## Multi-Tenant Data Access
+## Workspace Data
 
-Every data query must be tenant-scoped:
+Content belongs to a workspace (ADR-020). The database decides who may do what, with row security. Use these functions in a policy:
 
-- **RLS policies** at the database level enforce that users can only access their own tenant's data.
-- **Application code** should also filter by tenant/user ID as defence in depth.
-- Never construct queries that could return cross-tenant data.
+| Function | True for | Use for |
+|---|---|---|
+| `is_workspace_member(workspace_id)` | Workspace admin, member and guest | Reading |
+| `can_edit_workspace_content(workspace_id)` | Workspace admin and member | Creating, changing, deleting |
+
+- Do not mix them up: a guest is a workspace member for the first function.
+- An owner of the organization has no right to the content of a workspace.
+- A policy with one of them needs `to authenticated`, because `anon` may not execute it.
+- Application code also filters by workspace, as defence in depth:
 
 ```typescript
-// CORRECT — scoped to authenticated user's data
-const { data: projects } = await supabase
-  .from('projects')
-  .select('*')
-  .eq('user_id', user.id)
+const { data: presentations, error } = await supabase
+  .from('presentations')
+  .select('id, name, updated_at')
+  .eq('workspace_id', workspaceId)
   .order('updated_at', { ascending: false });
 ```
 
@@ -75,14 +80,26 @@ if (error) {
 
 ## Database Schema
 
-Key tables: `users`, `projects`, `slides` (with `items` JSONB column for SlideItem tree), `voice_configs`, `exports`, `subscriptions`.
+| Tables | Belong to |
+|---|---|
+| `tenants` (organizations), `tenant_members`, `workspaces`, `workspace_members` | `@emk/accounts`. A signed-in person only reads them |
+| `presentations`, `smart_list_sources` | The workspace, column `workspace_id` |
+| `slides`, `voice_configs`, `published_presentations` | Their presentation |
+| `presentation_views` | Their published presentation. Only the server adds rows |
+| `exports`, `profiles` | The person. Of a profile, a person changes only `name` and `avatar_url` |
 
 See `docs/technical-architecture/overview.md` section 4 for the full ERD.
 
 ## Migrations
 
-Database migrations will be managed via Supabase CLI (`supabase/migrations/`). When creating schema changes:
-1. Write the migration SQL file.
-2. Test locally with `supabase db reset`.
-3. Always include RLS policies for new tables.
-4. Add corresponding TypeScript types in `types/`.
+Migrations are in `supabase/migrations/`. For a schema change:
+
+1. Write a new file, with the present UTC time in its name. Never change a file that is merged.
+2. Put row security, the policies **and the grants** of a table into the same file. Supabase may give a new table all rights for everybody, also `truncate`, which no policy stops. So first take all rights away from `public`, `anon` and `authenticated`, then give back what is needed.
+3. A content table has a `workspace_id` and uses `can_edit_workspace_content`.
+4. Never edit a file with `_emk_accounts_` in its name. It is a copy from the package. After an update of the package, run `pnpm --filter @visual-flow/db exec emk-accounts copy --dir ../../supabase/migrations`.
+5. A column that you add to an account table allows null or has a default. Otherwise no new workspace can be created.
+6. Run `pnpm test:db`, and add tests for the new rules in `packages/db/test-database/`.
+7. Add the TypeScript types in `types/`.
+
+`pnpm supabase:update` runs the new files on your local database and keeps its rows.

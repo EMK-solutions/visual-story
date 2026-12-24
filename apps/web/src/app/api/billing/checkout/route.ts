@@ -1,6 +1,5 @@
 // Purpose: Create a Stripe Checkout session for plan subscription
 // Doc: docs/modules/user-management/subscription-billing.md
-// Services: @/lib/stripe/client
 // TODO: Implement with Supabase queries and service calls
 
 import { NextResponse } from 'next/server';

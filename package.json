@@ -9,13 +9,15 @@
     "build": "turbo build",
     "lint": "turbo lint",
     "test": "turbo test",
+    "test:db": "pnpm --filter @visual-flow/db test:db",
     "typecheck": "turbo typecheck",
     "check": "turbo lint typecheck test",
     "dev:web": "turbo dev --filter=@visual-flow/web",
     "dev:story": "turbo dev --filter=@visual-flow/story",
     "supabase:start": "pnpm --allow-build=supabase dlx supabase@2.122.1 start",
     "supabase:stop": "pnpm --allow-build=supabase dlx supabase@2.122.1 stop",
-    "supabase:status": "pnpm --allow-build=supabase dlx supabase@2.122.1 status"
+    "supabase:status": "pnpm --allow-build=supabase dlx supabase@2.122.1 status",
+    "supabase:update": "pnpm --allow-build=supabase dlx supabase@2.122.1 migration up --local"
   },
   "devDependencies": {
     "turbo": "^2.5.4"
