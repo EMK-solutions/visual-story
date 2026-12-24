@@ -18,6 +18,8 @@ export interface MyRecordingsProps {
   view: VoiceView | null;
   recordings: RecordingsState;
   player: VoicePlayer;
+  /** Opens the page to record. */
+  onRecord: () => void;
   /** Gives scenes their parts. Rejects with a sentence. */
   onUse: (changes: SceneVoiceChanges) => Promise<void>;
 }
@@ -32,15 +34,16 @@ function askedRecordings({ batch }: RecordingsState, { voice, transcripts }: Voi
 }
 
 /** The part of the Voice panel with the author's own recordings: adds files, shows how far they are, asks which scenes they voice, and lists what is there. */
-export function MyRecordings({ scenes, view, recordings, player, onUse }: MyRecordingsProps) {
-  const { items, batch, message, addFiles, endBatch } = recordings;
+export function MyRecordings({ scenes, view, recordings, player, onRecord, onUse }: MyRecordingsProps) {
+  const { items, batch, message, recorder, addFiles, endBatch } = recordings;
+  const isLocked = batch !== null || view === null;
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const onFocus = useLostFocus(heading);
   const asked = view === null ? null : askedRecordings(recordings, view);
 
-  if (view === null && items.length === 0) return null;
+  if (view === null && items.length === 0 && recorder.problem === null) return null;
   const choose = (event: ChangeEvent<HTMLInputElement>) => {
     // Copied, because emptying the field empties its list too. Emptied, so that the same file can be chosen again.
     const files = [...(event.target.files ?? [])];
@@ -52,11 +55,22 @@ export function MyRecordings({ scenes, view, recordings, player, onUse }: MyReco
       <h3 ref={heading} id={headingId} tabIndex={-1} className="w-fit rounded text-base font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
         My recordings
       </h3>
-      <button type="button" disabled={batch !== null || view === null} onClick={() => input.current?.click()} className={`${PAGE_BUTTON} w-fit disabled:cursor-not-allowed`}>
-        Add files
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={isLocked} onClick={onRecord} className={`${PAGE_BUTTON} disabled:cursor-not-allowed`}>
+          Record
+        </button>
+        <button type="button" disabled={isLocked} onClick={() => input.current?.click()} className={`${PAGE_BUTTON} disabled:cursor-not-allowed`}>
+          Add files
+        </button>
+      </div>
       <input ref={input} type="file" multiple hidden accept={ACCEPTED} aria-label="Sound or video files" onChange={choose} />
       <p className="text-[13px] text-slate-600">{RECORDINGS_HINT}</p>
+      {/* A recording that ended when the author went elsewhere may have failed after that. */}
+      {recorder.problem === null ? null : (
+        <p role="alert" className="text-sm text-amber-800">
+          {recorder.problem}
+        </p>
+      )}
       <AddingList items={items} isLocked={batch !== null} onRetry={recordings.retry} onHide={recordings.hide} />
       {view === null || asked === null || batch === null ? null : (
         <PlaceProposal key={asked.join()} scenes={scenes} view={view} batch={{ recordingIds: asked, sceneIds: batch.sceneIds }} player={player} onUse={onUse} onClose={endBatch} />

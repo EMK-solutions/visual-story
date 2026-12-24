@@ -4,3 +4,7 @@ export const PAGE_FIELD =
 
 /** An ordinary button of the Script step. */
 export const PAGE_BUTTON = 'min-h-[34px] rounded-md border border-slate-400 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-40';
+
+/** The button that does what a part of the page is for. */
+export const PRIMARY_BUTTON =
+  'min-h-9 w-fit rounded-md border border-slate-900 bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40';

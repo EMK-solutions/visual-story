@@ -18,7 +18,7 @@ const VIEW = ownViewOf([generatedOf('r1'), recordingOf('r2', { name: 'intro.mp4'
 }, ['r2', 'r3']);
 
 const playerOf = (over: Partial<VoicePlayer> = {}): VoicePlayer => ({ target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn(), ...over });
-const part = (recordings: RecordingsState, view: VoiceView | null, player: VoicePlayer) => createElement(MyRecordings, { scenes: SCENES, view, recordings, player, onUse: async () => undefined });
+const part = (recordings: RecordingsState, view: VoiceView | null, player: VoicePlayer) => createElement(MyRecordings, { scenes: SCENES, view, recordings, player, onRecord: () => undefined, onUse: async () => undefined });
 function show(over: Partial<RecordingsState> = {}, view: VoiceView | null = VIEW, player = playerOf()) {
   const recordings = recordingsStateOf(over);
   const page = render(part(recordings, view, player));

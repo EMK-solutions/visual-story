@@ -17,7 +17,7 @@ export interface Take {
   sceneIds: readonly string[];
 }
 
-export interface RecordingsState extends Omit<Adding, 'addSound'>, Pick<Originals, 'originals'> {
+export interface RecordingsState extends Omit<Adding, 'addSound' | 'hasWaitingOriginals'>, Pick<Originals, 'originals'> {
   /** The microphone. It belongs to the workspace, so a take is not lost when the author goes to another scene or step. */
   recorder: Pick<Recorder, 'state' | 'problem' | 'stop' | 'clearProblem'>;
   /** The scenes chosen at the last `record`. */
@@ -34,7 +34,7 @@ export interface RecordingsState extends Omit<Adding, 'addSound'>, Pick<Original
   remove(recordingId: string): Promise<void>;
   /** Why the last deletion failed. */
   message: string | null;
-  /** Something would be lost with the page: the microphone is on, a take, a sound on its way or whose saving failed, an original on its way. */
+  /** Something would be lost with the page: the microphone is on, a take, a sound on its way or whose saving failed, an original that waits or is on its way. */
   hasUnsaved: boolean;
 }
 
@@ -101,14 +101,14 @@ function useTakes() {
 /** The author's own recordings of the open storyboard: recording, adding, deleting. It lives with the workspace, so all of it goes on in another scene or step. */
 export function useRecordings({ storyboardId, refresh }: RecordingsOptions): RecordingsState {
   const { originals, keep, retry: retryOriginal, forget } = useOriginals({ storyboardId, refresh });
-  const { addSound, ...adding } = useAdding({ storyboardId, refresh, onSaved: keep });
+  const { addSound, hasWaitingOriginals, ...adding } = useAdding({ storyboardId, refresh, onSaved: keep });
   const { recorder, take, now, recordedScenes, record, dropTake } = useTakes();
   const [message, setMessage] = useState<string | null>(null);
   const latestItems = useRef(adding.items);
   latestItems.current = adding.items;
 
   const hasUnsaved =
-    recorder.state.kind !== 'idle' || take !== null || adding.items.some(isUnsavedItem) || Object.values(originals).some(({ status }) => status === 'sending');
+    recorder.state.kind !== 'idle' || take !== null || adding.items.some(isUnsavedItem) || hasWaitingOriginals || Object.values(originals).some(({ status }) => status === 'sending');
   useCloseQuestion(hasUnsaved);
 
   const saveTake = (): void => {

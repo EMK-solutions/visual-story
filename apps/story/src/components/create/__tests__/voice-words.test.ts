@@ -29,6 +29,7 @@ describe('the words of the Voice panel', () => {
     expect(voiceLinkWords([row(), row()])).toBe('Voice');
     expect(voiceLinkWords([voiced, voiced, voiced, row(), row({ hasWords: false })])).toBe('Voice · 3 of 4 scenes');
     expect(voiceLinkWords([voiced])).toBe('Voice · 1 of 1 scene');
+    expect(voiceLinkWords([voiced], true)).toBe('Voice · recording not saved');
   });
 
   it('names the scenes to make only when some are left out', () => {

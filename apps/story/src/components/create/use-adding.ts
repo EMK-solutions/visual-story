@@ -15,6 +15,8 @@ export interface SavedOriginal {
 export interface Adding {
   items: readonly AddItem[];
   batch: RecordingBatch | null;
+  /** A sound of the batch is saved, and its original file is only in the page until `onSaved`. */
+  hasWaitingOriginals: boolean;
   addFiles(files: readonly File[]): void;
   addSound(sound: SavableSound, sceneIds: readonly string[]): void;
   /** Looks for the words of a recording that has none. */
@@ -48,6 +50,8 @@ interface Way {
   /** The page was left: nothing more is started. */
   isLeft: () => boolean;
   change: (key: number, change: Partial<AddItem>) => void;
+  /** An original file waits for the end of the batch. */
+  onOriginal: () => void;
 }
 
 interface BatchResult {
@@ -113,7 +117,10 @@ async function doJobs(way: Way, jobs: readonly AddJob[]): Promise<BatchResult> {
       const sound = await readSound(way, job);
       if (sound === null || way.isLeft()) continue;
       recordingId = await saveSound(way, job.key, sound);
-      if (recordingId !== null && sound.original !== null) originals.push({ recordingId, original: sound.original });
+      if (recordingId !== null && sound.original !== null) {
+        originals.push({ recordingId, original: sound.original });
+        way.onOriginal();
+      }
     }
     const saved = recordingId;
     if (saved !== null) words.push(inTurn(() => lookForWords(way, job.key, saved)));
@@ -146,6 +153,7 @@ type AddItems = ReturnType<typeof useAddItems>;
 /** The batch; `current` is what it is also before the next drawing. `start` is only called while there is none. */
 function useBatch(options: AddingOptions, { now, isLeft, show }: AddItems) {
   const [batch, setBatch] = useState<RecordingBatch | null>(null);
+  const [hasWaitingOriginals, setHasWaitingOriginals] = useState(false);
   const current = useRef(batch);
   const latest = useRef(options);
   latest.current = options;
@@ -158,7 +166,9 @@ function useBatch(options: AddingOptions, { now, isLeft, show }: AddItems) {
 
   const start = async (jobs: readonly AddJob[], sceneIds: readonly string[] | null): Promise<void> => {
     showBatch({ sceneIds, recordingIds: null });
-    const way: Way = { storyboardId: options.storyboardId, sounds: sounds.current, isLeft: () => isLeft.current, change: (key, change) => show(withItem(now.current, key, change)) };
+    const way: Way = { storyboardId: options.storyboardId, sounds: sounds.current, isLeft: () => isLeft.current, change: (key, change) => show(withItem(now.current, key, change)), onOriginal: () => {
+      if (!isLeft.current) setHasWaitingOriginals(true);
+    } };
     const { recordingIds, originals } = await doJobs(way, jobs);
     if (isLeft.current) return;
     // A voice that cannot be read says so itself; the batch ends all the same.
@@ -166,17 +176,19 @@ function useBatch(options: AddingOptions, { now, isLeft, show }: AddItems) {
     if (isLeft.current) return;
     show(now.current.filter(({ stage }) => stage !== 'done'));
     showBatch(recordingIds.length === 0 ? null : { sceneIds, recordingIds });
+    // In one drawing with what `onSaved` shows, so the page asks without a gap before it is closed.
     if (originals.length > 0) latest.current.onSaved(originals);
+    setHasWaitingOriginals(false);
   };
 
-  return { batch, current, showBatch, sounds, start };
+  return { batch, hasWaitingOriginals, current, showBatch, sounds, start };
 }
 
 /** From sounds to recordings with words, one batch at a time: while there is one, nothing else starts. */
 export function useAdding(options: AddingOptions): Adding {
   const shown = useAddItems();
   const { items, now, show } = shown;
-  const { batch, current, showBatch, sounds, start } = useBatch(options, shown);
+  const { batch, hasWaitingOriginals, current, showBatch, sounds, start } = useBatch(options, shown);
   const lastKey = useRef(0);
   const newKey = (): number => (lastKey.current += 1);
 
@@ -231,5 +243,5 @@ export function useAdding(options: AddingOptions): Adding {
     if (current.current?.recordingIds != null) showBatch(null);
   };
 
-  return { items, batch, addFiles, addSound, findWords, chooseScenes, retry, hide, endBatch };
+  return { items, batch, hasWaitingOriginals, addFiles, addSound, findWords, chooseScenes, retry, hide, endBatch };
 }

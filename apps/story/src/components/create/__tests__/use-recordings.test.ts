@@ -214,18 +214,33 @@ describe('what would be lost with the page', () => {
     expect(unsaved(page)).toBe(false);
   });
 
-  it('a sound until it is saved, not its words, then its original', async () => {
+  it('a sound until it is saved and its original is kept', async () => {
     const page = show();
     Object.assign(page.held, { save: [], words: [], original: [] });
     await record(page);
     await useTake(page);
     expect([page.now().items[0].stage, unsaved(page)]).toEqual(['saving', true]);
     await letGo(page, 'save');
-    expect([page.now().items[0].stage, unsaved(page)]).toEqual(['finding-words', false]);
+    expect([page.now().items[0].stage, unsaved(page)]).toEqual(['finding-words', true]);
     await letGo(page, 'words');
     expect(unsaved(page)).toBe(true);
     await letGo(page, 'original');
     expect(unsaved(page)).toBe(false);
+  });
+
+  it('an original also while the words are looked for, not when it failed, nor words without one', async () => {
+    const page = show();
+    Object.assign(page.held, { words: [] });
+    page.failing.add('words').add('original');
+    act(() => page.now().addFiles([new File(['a'], 'a.mp3')]));
+    await rest();
+    expect([page.now().items[0].stage, unsaved(page)]).toEqual(['finding-words', true]);
+    await letGo(page, 'words');
+    expect(page.now().originals).toEqual({ r1: { status: 'failed', message: 'No original.' } });
+    expect([page.now().items[0].stage, unsaved(page)]).toEqual(['failed', false]);
+    act(() => page.now().retry(page.now().items[0].key));
+    await rest();
+    expect([page.now().items[0].stage, unsaved(page)]).toEqual(['finding-words', false]);
   });
 
   it('a sound whose saving failed, until it is hidden; not a file that cannot be read', async () => {

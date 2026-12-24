@@ -60,7 +60,7 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
           onAdd={() => tools.toScene(actions.add)}
           voiceRows={voiceRows}
         >
-          <ScriptPageLinks tools={tools} voiceWords={voice === undefined || storyboardId === undefined ? null : voiceLinkWords(voiceRows ?? NO_ROWS)} />
+          <ScriptPageLinks tools={tools} voiceWords={voice === undefined || storyboardId === undefined ? null : voiceLinkWords(voiceRows ?? NO_ROWS, recordings !== undefined && recordings.take !== null)} />
         </SceneList>
       )}
       <div className={PANEL}>
