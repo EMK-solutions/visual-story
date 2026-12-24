@@ -243,6 +243,9 @@ importers:
       '@tiptap/starter-kit':
         specifier: ^3.19.0
         version: 3.19.0
+      '@visual-flow/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@visual-flow/story-core':
         specifier: workspace:*
         version: link:../../packages/story-core
@@ -352,6 +355,9 @@ importers:
       '@emk/accounts':
         specifier: 'catalog:'
         version: https://github.com/EMK-solutions/shared-packages/releases/download/accounts-v0.1.0/emk-accounts-0.1.0.tgz
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: ^20

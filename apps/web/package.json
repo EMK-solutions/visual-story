@@ -40,6 +40,7 @@
     "@tiptap/pm": "^3.19.0",
     "@tiptap/react": "^3.19.0",
     "@tiptap/starter-kit": "^3.19.0",
+    "@visual-flow/db": "workspace:*",
     "@visual-flow/story-core": "workspace:*",
     "@visual-flow/story-maps": "workspace:*",
     "class-variance-authority": "^0.7.1",

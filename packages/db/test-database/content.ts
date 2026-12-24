@@ -84,16 +84,38 @@ export interface PersonWithWorkspace {
   tenantId: string;
 }
 
+export interface PersonalAccess {
+  workspace_id: string;
+  tenant_id: string;
+  workspace_role: string;
+  organization_role: string | null;
+}
+
+/** Opens the workspace as this person, as the apps do. Unlike `actingAs` it keeps what it creates. */
+export async function openPersonalAccess(client: pg.Client, personId: string): Promise<PersonalAccess> {
+  await client.query('begin');
+  try {
+    await client.query(
+      "select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)",
+      [personId, JSON.stringify({ role: 'authenticated', sub: personId })],
+    );
+    await client.query('set local role authenticated');
+    const { rows } = await client.query<PersonalAccess>('select * from public.ensure_personal_access()');
+    const access = rows[0];
+    if (access === undefined || rows.length > 1) throw new Error(`Expected one row, got ${rows.length}`);
+    await client.query('commit');
+    return access;
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  }
+}
+
 /** A new person with a workspace of the own. */
 export async function addPersonWithWorkspace(client: pg.Client): Promise<PersonWithWorkspace> {
   const id = await createAccount(client);
-  const { rows } = await client.query<{ workspace_id: string; tenant_id: string }>(
-    'select workspace_id, tenant_id from public.ensure_personal_workspace($1)',
-    [id],
-  );
-  const workspace = rows[0];
-  if (workspace === undefined) throw new Error('No workspace was created');
-  return { id, workspaceId: workspace.workspace_id, tenantId: workspace.tenant_id };
+  const access = await openPersonalAccess(client, id);
+  return { id, workspaceId: access.workspace_id, tenantId: access.tenant_id };
 }
 
 /** A new person who is only in this workspace. */

@@ -28,7 +28,7 @@ if (supabaseUrl) {
 }
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@visual-flow/story-core', '@visual-flow/story-maps'],
+  transpilePackages: ['@visual-flow/db', '@visual-flow/story-core', '@visual-flow/story-maps'],
   images: {
     remotePatterns: remoteImagePatterns,
   },

@@ -4,7 +4,7 @@
 
 ## What a person can do
 
-- **Log in or sign up**: type an email address, get a code of 8 digits, type the code. It works once, for 10 minutes. A new address gets an account and a personal workspace.
+- **Log in or sign up**: type an email address, get a code of 8 digits, type the code. It works once, for 10 minutes. A new address gets an account. Its workspace is created when the person opens the studio or the dashboard for the first time.
 - **Come back to the same page**: a page that needs an account leads to the log-in page and back. A return address on another site is ignored.
 - **Log out**: in the bar or the left panel of the story app, or in the account menu of the deck app.
 
@@ -25,6 +25,19 @@ In `apps/story` the list of open addresses is in `src/lib/auth/access.ts`. **An 
 
 Most API routes of `apps/story` also answer 404 outside development (`devOnly()`). So a hosted story app can only play stories today, with or without an account.
 
+## Organization and workspace
+
+Every person has an organization and a workspace in it. Both are hidden while there is one of each: no page mentions them.
+
+- **Content belongs to the workspace.** Its admins and members create, change and delete. A guest only reads. An owner of the organization who is not in the workspace sees nothing of it.
+- The organization is for the bill later.
+- The profile holds the name and the picture.
+- The first page that needs the workspace creates it, together with the profile. Today this is `/dashboard` of the deck app. The studio follows. Every later call finds the same one.
+
+When the workspace cannot be opened, the page says "Your workspace could not be opened. Try again in a moment.", with the link *Try again*. The person stays logged in. The reason is only in the log of the server. A person whose account was deleted gets the log-in page.
+
+Why it is built like this, and who may do what in each table: [ADR-020](../../technical-architecture/adr-020-shared-accounts.md).
+
 ## Try it locally
 
 You need Docker.
@@ -34,6 +47,8 @@ You need Docker.
    `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:56321` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...`
 3. For the lock in the story app, also set `STORY_REQUIRE_LOGIN=on` there.
 4. Restart the app and log in with any address. The emails do not leave your computer: read them at http://127.0.0.1:56324.
+
+After an update of the repository, run `pnpm supabase:update`. It brings the new migrations into your local database and keeps the accounts.
 
 `pnpm supabase:stop` stops it and keeps the accounts. On one computer, one log-in works in both apps.
 
@@ -65,17 +80,19 @@ Work in this repository before making stories works on a hosted site:
 | Settings of the sign-in | `lib/auth/site-config.ts`, `settings.ts` | `lib/auth/site-config.ts`, `lib/supabase/settings.ts` |
 | Rules about what needs an account | `lib/auth/access.ts` | `lib/supabase/middleware.ts` |
 | Session refresh and lock | `proxy.ts` | `proxy.ts` |
+| Current workspace | not yet | `lib/accounts/current-workspace.ts` |
 | Pages | `app/auth/` | `app/[locale]/auth/`, `app/auth/callback/` |
 | Screens and account control | `components/auth/` | `components/auth/`, `components/app-nav/user-menu.tsx` |
 
-Database: `supabase/migrations/00001_initial_schema.sql` (profile and tenant of a new account) and `00002_new_user_search_path.sql` (a fix, without which no account could be created).
+Database: the function `ensure_personal_access` in `supabase/migrations/` (`..._personal_access.sql`) gives the workspace and creates it at the first use. `ensurePersonalAccess` of `packages/db` calls it for both apps. The account tables are in `..._emk_accounts_0001_accounts.sql`, a copy from `@emk/accounts`, and the rights on content in `..._workspace_access.sql`.
 
-Tests: `access.test.ts`, `settings.test.ts`, `session.test.ts`, `shared-copies.test.ts`, `proxy.test.ts` and `callback.test.ts` in the story app; `site-config.test.ts`, `shared-copies.test.ts`, `middleware.test.ts`, `proxy.test.ts` and `callback.test.ts` in the deck app.
+Tests: `access.test.ts`, `settings.test.ts`, `session.test.ts`, `shared-copies.test.ts`, `proxy.test.ts` and `callback.test.ts` in the story app; `site-config.test.ts`, `shared-copies.test.ts`, `middleware.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.tsx` of the dashboard in the deck app; `personal-access.test.ts` in `packages/db/src`, and the database tests in `packages/db/test-database/` (`pnpm test:db`).
 
 To update the package, change its address in the `catalog` of `pnpm-workspace.yaml` and run `pnpm install`. Both apps use the same version.
 
 ## Related
 
 - [ADR-019](../../technical-architecture/adr-019-shared-sign-in.md): why a shared package, and codes without passwords
+- [ADR-020](../../technical-architecture/adr-020-shared-accounts.md): organizations and workspaces
 - [Presentations library](../user-profile/presentations-library.md)
 - [Subscription billing](../user-profile/subscription-billing.md)
