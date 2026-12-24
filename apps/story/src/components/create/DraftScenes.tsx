@@ -6,7 +6,7 @@ import { sentenceText, type DraftScene, type SceneDraft } from '@/lib/scene-draf
 import { DraftSceneBlock } from './DraftSceneBlock';
 import { correctionWords } from './draft-words';
 import { useDraftActions } from './use-draft-actions';
-import { useDraftFocus } from './use-draft-focus';
+import { useDraftFocus, useFirstTitleFocus } from './use-draft-focus';
 import type { SceneDraftState } from './use-scene-draft';
 import type { VoicePlayer } from './use-voice-player';
 
@@ -16,6 +16,8 @@ export interface DraftScenesProps {
   names: ReadonlyMap<string, string>;
   sceneDraft: Pick<SceneDraftState, 'draft' | 'change' | 'isMaking'>;
   player: VoicePlayer;
+  /** The last proposal that was put in: when another one comes, the first title gets the focus. */
+  proposed?: object | null;
 }
 
 /** Counted as the scene will count: another comma or capital, or a word that was only misheard a little, does not differ. */
@@ -28,10 +30,11 @@ const correctedCount = (drafted: readonly DraftScene[], draft: SceneDraft): numb
   drafted.flatMap(({ sentences }) => sentences).filter((sentence) => Object.hasOwn(draft.texts, sentence.id) && saysOtherWords(sentenceText(sentence, draft), sentence.heard)).length;
 
 /** The new scenes, cut out of the sentences: the author starts and joins them, gives them titles, and corrects their words. */
-export function DraftScenes({ drafted, names, sceneDraft, player }: DraftScenesProps) {
+export function DraftScenes({ drafted, names, sceneDraft, player, proposed = null }: DraftScenesProps) {
   const { draft, change, isMaking } = sceneDraft;
   const box = useRef<HTMLDivElement>(null);
   const focus = useDraftFocus(box);
+  useFirstTitleFocus(box, proposed);
   const [editingId, setEditing] = useState<string | null>(null);
   const actions = useDraftActions({ drafted, change, player, focus, setEditing });
   const corrected = correctedCount(drafted, draft);

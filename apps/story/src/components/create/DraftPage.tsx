@@ -8,6 +8,7 @@ import { DraftOverview } from './DraftOverview';
 import { RecordPage } from './RecordPage';
 import { hasWaiting, type RecordingsState } from './use-recordings';
 import type { SceneDraftState } from './use-scene-draft';
+import type { SceneProposalState } from './use-scene-proposal';
 import type { StoryVoiceState } from './use-story-voice';
 import { useVoicePlayer } from './use-voice-player';
 
@@ -18,6 +19,8 @@ export interface DraftPageProps {
   voice: StoryVoiceState;
   recordings: RecordingsState;
   sceneDraft: SceneDraftState;
+  /** Left out: no scenes are proposed. */
+  proposal?: SceneProposalState;
   onClose: () => void;
   /** The first of the new scenes, and how many there are. */
   onMade: (sceneId: string, count: number) => void;
@@ -26,7 +29,7 @@ export interface DraftPageProps {
 const NO_ROWS: readonly SceneVoiceRow[] = [];
 
 /** In the place of the scene: new scenes made of the author's recordings, or the page to record. That page opens by itself while a recording waits to be used. */
-export function DraftPage({ storyboardId, scenes, voice, recordings, sceneDraft, onClose, onMade }: DraftPageProps) {
+export function DraftPage({ storyboardId, scenes, voice, recordings, sceneDraft, proposal, onClose, onMade }: DraftPageProps) {
   const player = useVoicePlayer(storyboardId);
   const [isRecording, setIsRecording] = useState(() => hasWaiting(recordings) || recordings.recorder.state.kind !== 'idle');
   const { batch, endBatch } = recordings;
@@ -60,7 +63,7 @@ export function DraftPage({ storyboardId, scenes, voice, recordings, sceneDraft,
       {isRecording ? (
         <RecordPage scenes={scenes} rows={NO_ROWS} recordings={recordings} sceneId={null} isFree onClose={() => setIsRecording(false)} />
       ) : (
-        <DraftOverview scenes={scenes} voice={voice} recordings={recordings} sceneDraft={sceneDraft} player={player} onRecord={openRecord} onMake={(drafted) => void make(drafted)} onClose={onClose} />
+        <DraftOverview scenes={scenes} voice={voice} recordings={recordings} sceneDraft={sceneDraft} proposal={proposal} player={player} onRecord={openRecord} onMake={(drafted) => void make(drafted)} onClose={onClose} />
       )}
       <audio ref={player.audio} hidden data-testid="voice-sound" />
     </div>

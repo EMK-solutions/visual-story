@@ -16,6 +16,7 @@ import { openIndex, updateScene, type ScenesUpdate } from './scene-list';
 import { useSceneActions } from './use-scene-actions';
 import { useSceneVoiceRows } from './use-scene-voice-rows';
 import type { SceneDraftState } from './use-scene-draft';
+import type { SceneProposalState } from './use-scene-proposal';
 import type { ScriptPlace } from './use-script-place';
 import { useScriptTools } from './use-script-tools';
 import { hasWaiting, type RecordingsState } from './use-recordings';
@@ -40,6 +41,8 @@ export interface ScenesStepProps {
   recordings?: RecordingsState;
   /** Scenes from recordings before they are in the script. Without it there is no way to them. */
   sceneDraft?: SceneDraftState;
+  /** Asks a model for scenes. Without it none are proposed. */
+  proposal?: SceneProposalState;
 }
 
 const NO_ROWS: readonly SceneVoiceRow[] = [];
@@ -67,7 +70,7 @@ const showMade = (place: ScriptPlace, tools: ReturnType<typeof useScriptTools>, 
 };
 
 /** Step 2: the scenes in a list, one of them open beside it; in its place the voice of the story, new scenes from recordings, or the page to import or copy the script. */
-export function ScenesStep({ scenes, update, format, name, rename, place, storyboardId, voice, recordings, sceneDraft }: ScenesStepProps) {
+export function ScenesStep({ scenes, update, format, name, rename, place, storyboardId, voice, recordings, sceneDraft, proposal }: ScenesStepProps) {
   const actions = useSceneActions(scenes, update, place, voice?.copyScene);
   const tools = useScriptTools(actions, place, scenes.length === 0);
   const index = openIndex(scenes, place.sceneId);
@@ -98,7 +101,7 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
         <div className="mx-auto flex max-w-[70rem] flex-col review-wide:h-full">
           <ImportNotices notices={scene === undefined ? [] : place.notices} onHide={tools.hideNotices} />
           {tools.page === 'recordings' && sound !== null && sceneDraft !== undefined ? (
-            <DraftPage {...sound} sceneDraft={sceneDraft} onClose={tools.close} onMade={showMade(place, tools, actions)} />
+            <DraftPage {...sound} sceneDraft={sceneDraft} proposal={proposal} onClose={tools.close} onMade={showMade(place, tools, actions)} />
           ) : tools.page === 'voice' && sound !== null && scenes.length > 0 ? (
             <VoicePanel {...sound} rows={voiceRows ?? NO_ROWS} onSpeech={(id, speech) => update((current) => updateScene(current, id, { speech }))} onMakeScenes={toRecordings} onClose={tools.close} />
           ) : scene === undefined ? (

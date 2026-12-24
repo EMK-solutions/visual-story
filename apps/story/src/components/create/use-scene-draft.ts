@@ -25,6 +25,8 @@ export interface SceneDraftOptions {
   scenes: readonly StoryboardScene[];
   update: ScenesUpdate;
   voice: Pick<StoryVoiceState, 'view' | 'changeScenes'>;
+  /** After the scenes were made. */
+  onMade?: () => void;
 }
 
 /** The draft as it is kept in the browser. `latest` is right also before the next drawing. */
@@ -84,6 +86,7 @@ export function useSceneDraft(options: SceneDraftOptions): SceneDraftState {
       refuseFaults();
       now.current.update((all) => [...all, ...scenes]);
       store(withoutRecordings(latest.current, drafted.flatMap(({ parts }) => parts.map(({ recordingId }) => recordingId))));
+      now.current.onMade?.();
       return scenes[0].id;
     },
     [latest, store],
