@@ -1,5 +1,5 @@
 import { transcriptSchema, type Transcript } from '@visual-flow/story-core';
-import { readVoiceWav } from '@/lib/wav';
+import { MAX_VOICE_SECONDS, readVoiceWav } from '@/lib/wav';
 import { googleTranscription } from './google';
 import { TranscribeError } from './types';
 import { correctWordEnds, tidyWords } from './word-ends';
@@ -14,8 +14,8 @@ export interface TranscribeResult {
 }
 
 /** Reads a voice WAV, has the service transcribe it, and corrects the word starts, then the ends, from the sound. */
-export async function transcribeWav(bytes: Uint8Array): Promise<TranscribeResult> {
-  const read = readVoiceWav(bytes);
+export async function transcribeWav(bytes: Uint8Array, maxSeconds = MAX_VOICE_SECONDS): Promise<TranscribeResult> {
+  const read = readVoiceWav(bytes, maxSeconds);
   if (!read.ok) throw new TranscribeError('bad-sound', read.reason);
   const { sound } = read;
   const service = googleTranscription;

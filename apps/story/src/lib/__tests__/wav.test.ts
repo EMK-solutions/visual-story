@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { encodeSamples, encodeWav, MAX_VOICE_SECONDS, readVoiceWav, readWav, VOICE_SAMPLE_RATE } from '../wav';
+import {
+  encodeSamples,
+  encodeWav,
+  MAX_RECORDING_SECONDS,
+  MAX_VOICE_BYTES,
+  MAX_VOICE_SECONDS,
+  readVoiceWav,
+  readWav,
+  VOICE_SAMPLE_RATE,
+} from '../wav';
 
 function reasonOf(bytes: Uint8Array): string | null {
   const result = readVoiceWav(bytes);
@@ -90,6 +99,26 @@ describe('encodeWav and readVoiceWav', () => {
     expect(reasonOf(wav({ rate: 44_100 }))).toBe(format);
     expect(reasonOf(wav({ samples: 0 }))).toBe('The recording is empty.');
     expect(reasonOf(wav({ samples: (MAX_VOICE_SECONDS + 1) * VOICE_SAMPLE_RATE }))).toBe('The recording is longer than 5 minutes.');
+  });
+});
+
+describe('the longest length', () => {
+  const soundOf = (seconds: number): Uint8Array => new Uint8Array(encodeSamples(new Int16Array(seconds * VOICE_SAMPLE_RATE)));
+
+  it('refuses 301 s by default and reads it for a recording of a storyboard', () => {
+    const bytes = soundOf(MAX_VOICE_SECONDS + 1);
+    expect(reasonOf(bytes)).toBe('The recording is longer than 5 minutes.');
+    const result = readVoiceWav(bytes, MAX_RECORDING_SECONDS);
+    expect(result.ok && result.sound.durationSeconds).toBe(301);
+  });
+
+  it('refuses 901 s for a recording of a storyboard', () => {
+    const result = readVoiceWav(soundOf(MAX_RECORDING_SECONDS + 1), MAX_RECORDING_SECONDS);
+    expect(result.ok ? null : result.reason).toBe('The recording is longer than 15 minutes.');
+  });
+
+  it('keeps the largest file of the lab as it was', () => {
+    expect(MAX_VOICE_BYTES).toBe(9_665_536);
   });
 });
 

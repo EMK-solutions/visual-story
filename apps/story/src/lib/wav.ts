@@ -1,13 +1,27 @@
-/** The voice sound: 16 kHz, mono, 16-bit PCM, at most 5 minutes. Pure: browser and server. */
+/**
+ * The voice sound: 16 kHz, mono, 16-bit PCM. At most 5 minutes in the Script lab, 15 for a recording of a
+ * storyboard. Pure: browser and server.
+ */
 export const VOICE_SAMPLE_RATE = 16_000;
 export const MAX_VOICE_SECONDS = 300;
+export const MAX_RECORDING_SECONDS = 900;
 const BYTES_PER_SAMPLE = 2;
 const HEADER_ALLOWANCE_BYTES = 64 * 1024;
 const HEADER_BYTES = 44;
 /** A recording may run a little over the limit before it is refused. */
 const DURATION_SLACK_SECONDS = 0.5;
+const SECONDS_PER_MINUTE = 60;
 
-export const MAX_VOICE_BYTES = MAX_VOICE_SECONDS * VOICE_SAMPLE_RATE * BYTES_PER_SAMPLE + HEADER_ALLOWANCE_BYTES;
+/** The largest file a voice WAV of this length can be. */
+export function wavBytes(maxSeconds: number): number {
+  return maxSeconds * VOICE_SAMPLE_RATE * BYTES_PER_SAMPLE + HEADER_ALLOWANCE_BYTES;
+}
+
+export function tooLongReason(maxSeconds: number): string {
+  return `The recording is longer than ${maxSeconds / SECONDS_PER_MINUTE} minutes.`;
+}
+
+export const MAX_VOICE_BYTES = wavBytes(MAX_VOICE_SECONDS);
 
 export interface VoiceSound {
   samples: Int16Array;
@@ -18,7 +32,6 @@ export type ReadWavResult = { ok: true; sound: VoiceSound } | { ok: false; reaso
 
 const NOT_WAV = 'This is not a WAV file.';
 const HERTZ_PER_KILOHERTZ = 1000;
-const TOO_LONG = 'The recording is longer than 5 minutes.';
 const EMPTY = 'The recording is empty.';
 
 function writeText(view: DataView, offset: number, text: string): void {
@@ -75,7 +88,7 @@ function isFormat(view: DataView, body: number, sampleRate: number): boolean {
 }
 
 /** Reads a mono 16-bit WAV of the given rate. Never trusts the header; never throws. */
-export function readWav(bytes: Uint8Array, sampleRate: number): ReadWavResult {
+export function readWav(bytes: Uint8Array, sampleRate: number, maxSeconds = MAX_VOICE_SECONDS): ReadWavResult {
   if (bytes.byteLength < 12) return { ok: false, reason: NOT_WAV };
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (readText(view, 0) !== 'RIFF' || readText(view, 8) !== 'WAVE') return { ok: false, reason: NOT_WAV };
@@ -95,7 +108,7 @@ export function readWav(bytes: Uint8Array, sampleRate: number): ReadWavResult {
       const count = Math.floor(Math.min(size, bytes.byteLength - body) / BYTES_PER_SAMPLE);
       if (count === 0) return { ok: false, reason: EMPTY };
       const durationSeconds = count / sampleRate;
-      if (durationSeconds > MAX_VOICE_SECONDS + DURATION_SLACK_SECONDS) return { ok: false, reason: TOO_LONG };
+      if (durationSeconds > maxSeconds + DURATION_SLACK_SECONDS) return { ok: false, reason: tooLongReason(maxSeconds) };
       const samples = new Int16Array(count);
       for (let i = 0; i < count; i += 1) samples[i] = view.getInt16(body + i * BYTES_PER_SAMPLE, true);
       return { ok: true, sound: { samples, durationSeconds } };
@@ -106,6 +119,6 @@ export function readWav(bytes: Uint8Array, sampleRate: number): ReadWavResult {
 }
 
 /** Reads a voice WAV: 16 kHz, mono, 16 bit. Never trusts the header; never throws. */
-export function readVoiceWav(bytes: Uint8Array): ReadWavResult {
-  return readWav(bytes, VOICE_SAMPLE_RATE);
+export function readVoiceWav(bytes: Uint8Array, maxSeconds = MAX_VOICE_SECONDS): ReadWavResult {
+  return readWav(bytes, VOICE_SAMPLE_RATE, maxSeconds);
 }

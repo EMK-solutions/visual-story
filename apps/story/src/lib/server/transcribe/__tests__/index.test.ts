@@ -1,7 +1,7 @@
 import type { SpokenWord } from '@visual-flow/story-core';
 import { transcriptSchema } from '@visual-flow/story-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { encodeWav, VOICE_SAMPLE_RATE } from '@/lib/wav';
+import { encodeSamples, encodeWav, MAX_RECORDING_SECONDS, VOICE_SAMPLE_RATE } from '@/lib/wav';
 
 const transcribe = vi.fn<(sound: unknown, signal: AbortSignal) => Promise<SpokenWord[]>>();
 
@@ -63,6 +63,17 @@ describe('transcribeWav', () => {
     expect(error).toBeInstanceOf(TranscribeError);
     expect(error).toMatchObject({ kind: 'bad-sound', message: 'This is not a WAV file.' });
     expect(transcribe).not.toHaveBeenCalled();
+  });
+
+  it('sends a sound of 301 s only when that length is allowed', async () => {
+    const long = new Uint8Array(encodeSamples(new Int16Array(301 * VOICE_SAMPLE_RATE)));
+    transcribe.mockResolvedValue([{ text: 'Hello', startSeconds: 0, endSeconds: 1 }]);
+
+    await expect(transcribeWav(long)).rejects.toMatchObject({ kind: 'bad-sound' });
+    expect(transcribe).not.toHaveBeenCalled();
+    const result = await transcribeWav(long, MAX_RECORDING_SECONDS);
+    expect(result.transcript.durationSeconds).toBe(301);
+    expect(transcribe).toHaveBeenCalledTimes(1);
   });
 
   it('passes the errors of the service on', async () => {
