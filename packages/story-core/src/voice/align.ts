@@ -41,15 +41,19 @@ interface StoryUnit extends WordUnit {
 /** A story unit and the spoken unit that says it, as positions in their lists. */
 type Match = readonly [story: number, spoken: number];
 
-// Scores in tenths: whole numbers, so that equal scores are really equal.
+// Whole numbers, so that equal scores are really equal.
 const SAME_WORD = 30;
 const SAME_SHORT_WORD = 20;
 const SIMILAR = 24;
-const RUN_START = -25;
-/** Only breaks ties: the last word of a line belongs to its line, not to the run of the next one. */
-const SAME_LINE = 1;
 const NO_MATCH = 0;
-const IMPOSSIBLE = -1_000_000;
+/** One point of these scores in the table: more than the new lines of any script cost together. */
+const POINT = 4096;
+const RUN_START = -25 * POINT;
+/** Only breaks ties: the last word of a line belongs to its line, not to the run of the next one. */
+const SAME_LINE = POINT;
+/** Only decides between equal scores: words that fit two lines go to the one that has the words around them. */
+const NEW_LINE = -1;
+const IMPOSSIBLE = -1_000_000_000;
 
 const SHORT_WORD_LETTERS = 3;
 /** From this length two letters may differ, below it one. */
@@ -179,12 +183,15 @@ interface Table {
   best: Int32Array;
   /** The same when the last of both are matched to each other; `IMPOSSIBLE` when they can't be. */
   matched: Int32Array;
+  /** The best total whose last match is in the line of story unit i, at that unit or before it. */
+  inLine: Int32Array;
 }
 
+/** Is story unit i in the line of the unit before it? */
+const isSameLine = (story: readonly StoryUnit[], i: number): boolean => i > 0 && story[i - 1].line === story[i].line;
+
 /** What it adds that story unit i goes on with the run of the unit before it. */
-function runOn(story: readonly StoryUnit[], i: number): number {
-  return i > 0 && story[i - 1].line === story[i].line ? SAME_LINE : 0;
-}
+const runOn = (story: readonly StoryUnit[], i: number): number => (isSameLine(story, i) ? SAME_LINE : NEW_LINE);
 
 /** The scores of a story unit against all spoken ones. Comparing two words is slow and texts repeat their words, so each pair of keys is compared once. */
 function scoresAgainst(spoken: readonly WordUnit[]): (unit: WordUnit) => Int8Array {
@@ -213,19 +220,25 @@ function fillTable(story: readonly StoryUnit[], spoken: readonly WordUnit[]): Ta
   const width = spoken.length + 1;
   const best = new Int32Array((story.length + 1) * width);
   const matched = new Int32Array(best.length).fill(IMPOSSIBLE);
+  const inLine = new Int32Array(best.length).fill(IMPOSSIBLE);
   const scoresOf = scoresAgainst(spoken);
   for (let i = 1; i <= story.length; i += 1) {
     const bonus = runOn(story, i - 1);
+    const goesOn = isSameLine(story, i - 1);
     const scores = scoresOf(story[i - 1]);
     for (let j = 1; j <= spoken.length; j += 1) {
       const cell = i * width + j;
-      const diagonal = cell - width - 1;
+      const above = cell - width;
       const gain = scores[j - 1];
-      if (gain !== NO_MATCH) matched[cell] = gain + Math.max(matched[diagonal] + bonus, best[diagonal] + RUN_START);
-      best[cell] = Math.max(matched[cell], best[cell - width], best[cell - 1]);
+      if (gain !== NO_MATCH) {
+        const start = Math.max(best[above - 1] + NEW_LINE, goesOn ? inLine[above - 1] : IMPOSSIBLE) + RUN_START;
+        matched[cell] = gain * POINT + Math.max(matched[above - 1] + bonus, start);
+      }
+      best[cell] = Math.max(matched[cell], best[above], best[cell - 1]);
+      inLine[cell] = Math.max(matched[cell], goesOn ? inLine[above] : IMPOSSIBLE, inLine[cell - 1]);
     }
   }
-  return { width, best, matched };
+  return { width, best, matched, inLine };
 }
 
 /**
@@ -234,20 +247,25 @@ function fillTable(story: readonly StoryUnit[], spoken: readonly WordUnit[]): Ta
  * whoever repeats a word means the second.
  */
 function bestMatches(story: readonly StoryUnit[], spoken: readonly WordUnit[]): Match[] {
-  const { width, best, matched } = fillTable(story, spoken);
+  const { width, best, matched, inLine } = fillTable(story, spoken);
   const matches: Match[] = [];
   let i = story.length;
   let j = spoken.length;
   let isInRun = false;
+  /** Where the match before this one is looked for: anywhere, or only in the line of the last one. */
+  let totals = best;
   while (i > 0 && j > 0) {
     const cell = i * width + j;
-    if (isInRun || (best[cell] > 0 && matched[cell] === best[cell])) {
+    if (isInRun || (totals[cell] > 0 && matched[cell] === totals[cell])) {
       matches.push([i - 1, j - 1]);
-      const diagonal = cell - width - 1;
-      isInRun = matched[diagonal] + runOn(story, i - 1) >= best[diagonal] + RUN_START;
+      const before = cell - width - 1;
+      const staysInLine = isSameLine(story, i - 1) && inLine[before] > best[before] + NEW_LINE;
+      const start = (staysInLine ? inLine[before] : best[before] + NEW_LINE) + RUN_START;
+      isInRun = matched[before] + runOn(story, i - 1) >= start;
+      totals = staysInLine ? inLine : best;
       i -= 1;
       j -= 1;
-    } else if (best[cell - width] === best[cell]) {
+    } else if (totals[cell - width] === totals[cell]) {
       i -= 1;
     } else {
       j -= 1;

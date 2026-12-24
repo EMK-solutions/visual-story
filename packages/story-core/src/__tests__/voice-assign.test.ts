@@ -216,6 +216,40 @@ describe('words that stand in several scenes', () => {
   });
 });
 
+describe('the same words read several times', () => {
+  const scene = (sceneId: string, ...lines: string[]): SceneLines => ({ sceneId, lines });
+  const THRICE = [scene('s1', RED), scene('s2', BLUE), scene('s3', RED), scene('s4', GREEN), scene('s5', RED)];
+
+  it('go to the first scenes that have them, one after the other', () => {
+    expect(propose(THRICE, recording('r1', RED, RED)).said).toEqual({ s1: [RED], s3: [RED] });
+  });
+
+  it('never go to one scene twice, also when the first reading moves on', () => {
+    // The matching takes s1 and s5, where the words stand in one line.
+    const scenes = THRICE.map((one) => (one.sceneId === 's3' ? scene('s3', 'Red apples', 'grow here') : one));
+    const own = [{ ...scenes[0], hasOwnVoice: true }, ...scenes.slice(1)];
+    expect(propose(own, recording('r1', RED, RED)).said).toEqual({ s3: [RED], s5: [RED] });
+  });
+
+  it('go to one scene each when every reading is a file of its own', () => {
+    const { scenes, unused } = propose(THRICE.slice(0, 4), recording('r1', RED), recording('r2', RED));
+    expect(scenes.map(({ sceneId, parts }) => [sceneId, parts.map(({ recordingId }) => recordingId)])).toEqual([['s1', ['r1']], ['s3', ['r2']]]);
+    expect(unused).toEqual([]);
+  });
+
+  it('replace the first take when every scene that has them got one', () => {
+    const { scenes, unusedTexts } = propose(THRICE.slice(0, 4), recording('r1', RED), recording('r2', RED), recording('r3', RED));
+    expect(scenes.map(({ sceneId, parts }) => [sceneId, parts.map(({ recordingId }) => recordingId)])).toEqual([['s1', ['r3']], ['s3', ['r2']]]);
+    expect(unusedTexts).toEqual([['r1', RED]]);
+  });
+
+  it('stay with a scene that was read only in part', () => {
+    const { said, unusedTexts } = propose(THRICE.slice(0, 4), recording('r1', 'Red apples'), recording('r2', RED));
+    expect(said).toEqual({ s1: [RED] });
+    expect(unusedTexts).toEqual([['r1', 'Red apples']]);
+  });
+});
+
 describe('scenes with similar words', () => {
   const scenesOf = (...lines: string[]): SceneLines[] => lines.map((line, index) => ({ sceneId: `s${index + 1}`, lines: [line] }));
   const COUNTRIES = [
@@ -235,6 +269,17 @@ describe('scenes with similar words', () => {
   it('do not get what was read for the other one', () => {
     expect(propose(scenesOf(BERLIN, MUNICH), recording('r1', MUNICH)).said).toEqual({ s2: [MUNICH] });
     expect(propose(scenesOf(MUNICH, BERLIN), recording('r1', MUNICH)).said).toEqual({ s1: [MUNICH] });
+  });
+
+  it.each([
+    'Our team in um Munich grew this year',
+    'Our team um in Munich grew this year',
+    'Our team in Munich um grew this year',
+    'Our team in the Munich grew this um year',
+  ])('get a file whole when a word is added in it: %s', (text) => {
+    expect(propose(scenesOf(BERLIN, MUNICH), recording('r1', text)).said).toEqual({ s2: [text] });
+    const berlin = text.replace('Munich', 'Berlin');
+    expect(propose(scenesOf(BERLIN, MUNICH), recording('r1', berlin)).said).toEqual({ s1: [berlin] });
   });
 
   it('get a new reading also when only the other one has no own voice', () => {

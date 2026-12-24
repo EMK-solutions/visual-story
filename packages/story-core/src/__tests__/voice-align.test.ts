@@ -130,6 +130,25 @@ describe('skipped lines and added sentences', () => {
   });
 });
 
+describe('lines with similar words', () => {
+  const LINES = ['Our team in Berlin grew this year', 'Our team in Munich grew this year'];
+
+  it.each([
+    ['Our team in um Munich grew this year', 1],
+    ['Our team in Munich um grew this year', 1],
+    ['Our team in Berlin um grew this year', 0],
+    ['Our team in um Berlin grew this year', 0],
+  ])('%s: an added word does not divide it between two lines', (text, line) => {
+    const { lineOfWord } = alignWords(LINES, say(text));
+    expect(lineOfWord).toEqual(text.split(' ').map((word) => (word === 'um' ? null : line)));
+  });
+
+  it('keeps the last word of a line after an added word when the next line starts with the same one', () => {
+    const { lineOfWord } = alignWords(['Sales with this year', 'Year Munich growth in Spain'], say('Sales with this um year um Munich growth in Spain'));
+    expect(lineOfWord).toEqual([0, 0, 0, null, 0, null, 1, 1, 1, 1]);
+  });
+});
+
 describe('the same thing said differently', () => {
   it('matches numbers, signs and contractions', () => {
     const said = say('we grew twenty percent to two point four million dollars in twenty twenty-six');
