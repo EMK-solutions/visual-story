@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '@visual-flow/story-core';
 import { costOf, createChat } from '..';
-import { FREE_METER, UsageError, type PaidRequest, type UsageMeter } from '../../usage/usage-meter';
+import { recordingMeter } from '../../usage/__tests__/recording-meter';
+import { FREE_METER, UsageError } from '../../usage/usage-meter';
 import { countAnswer, mostMicrosOf } from '../model-cost';
 import { addUsage, ModelError, type ChatRequest } from '../types';
 
@@ -11,21 +12,6 @@ vi.mock('../openai', () => ({ listOpenAiModels: vi.fn(), openAiChat: (request: C
 const SOL = { provider: 'openai', model: 'gpt-6.2-sol' } as const;
 const SCHEMA = { type: 'object' };
 const MESSAGES: ChatMessage[] = [{ role: 'user', content: 'Brief' }];
-
-/** Writes down each operation and what was paid in it. */
-function recordingMeter(): { meter: UsageMeter; operations: { request: PaidRequest; paid: number[] }[] } {
-  const operations: { request: PaidRequest; paid: number[] }[] = [];
-  return {
-    operations,
-    meter: {
-      run: (request, work) => {
-        const paid: number[] = [];
-        operations.push({ request, paid });
-        return work((micros) => paid.push(micros));
-      },
-    },
-  };
-}
 
 /** The adapter answers and counts these tokens. */
 const answers = (inputTokens: number, outputTokens: number): void => {

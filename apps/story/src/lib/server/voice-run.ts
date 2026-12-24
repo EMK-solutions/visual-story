@@ -4,6 +4,7 @@ import type { VoiceRunState } from '@/lib/voice-run';
 import { createRequestGate } from './request-gate';
 import { isRateLimit, makeSceneVoice, type SceneVoiceOutcome, type VoiceRunContext, type VoiceRunScene } from './scene-voice';
 import { changeVoice } from './story-voices';
+import type { UsageMeter } from './usage/usage-meter';
 
 export type { VoiceRunScene } from './scene-voice';
 
@@ -47,8 +48,8 @@ async function sweepUnused(storyboardId: string): Promise<number> {
   return swept?.kind === 'ok' ? swept.value.recordingsMade : 0;
 }
 
-/** Null: one is under way for this storyboard. */
-export function startVoiceRun(storyboardId: string, scenes: readonly VoiceRunScene[], voice: SpeechVoice): VoiceRunState | null {
+/** Null: one is under way for this storyboard. `meter`: of the request that starts it; it counts to the end of the run, also after the page is closed. */
+export function startVoiceRun(storyboardId: string, scenes: readonly VoiceRunScene[], voice: SpeechVoice, meter: UsageMeter): VoiceRunState | null {
   const before = voiceRunOf(storyboardId);
   if (before !== null && before.status !== 'done') return null;
   const gate = createRequestGate({ isLimit: isRateLimit, onWaiting: (isWaiting) => changeRun(storyboardId, (state) => ({ ...state, isWaiting })) });
@@ -60,7 +61,7 @@ export function startVoiceRun(storyboardId: string, scenes: readonly VoiceRunSce
   runs().set(storyboardId, { state, end });
 
   // First in the queue of the voice, so before this run adds a recording: what a crash left goes.
-  const run: VoiceRunContext = { storyboardId, voice, gate, madeBefore: sweepUnused(storyboardId) };
+  const run: VoiceRunContext = { storyboardId, voice, gate, meter, madeBefore: sweepUnused(storyboardId) };
   // Shared by the workers: each takes the next scene of the script.
   const waiting = scenes.values();
   const work = async (): Promise<void> => {

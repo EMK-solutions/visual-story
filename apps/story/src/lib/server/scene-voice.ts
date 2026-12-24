@@ -8,6 +8,7 @@ import { SpeakError, speakText } from './speak';
 import { addRecording, changeVoice, saveRecordingWords, type VoiceWrite } from './story-voices';
 import { TranscribeError, transcribeWav, type TranscribeResult } from './transcribe';
 import { endWithScript } from './transcribe/script-end';
+import { UsageError, type UsageMeter } from './usage/usage-meter';
 
 /** The voice of one scene: read, transcribed, saved and given to the scene. */
 
@@ -22,6 +23,8 @@ export interface VoiceRunContext {
   storyboardId: string;
   voice: SpeechVoice;
   gate: RequestGate;
+  /** Counts each request by itself. It is used inside the gate, so that a waiting piece holds no credits. */
+  meter: UsageMeter;
   /** How many recordings were ever made when the run started. Of these, the ones no scene has may go; newer ones are the run's own. */
   madeBefore: Promise<number>;
 }
@@ -50,7 +53,8 @@ const ENDING_KINDS: readonly string[] = ['rate-limit', 'no-key', 'unreachable'];
 
 function outcomeOf(error: unknown): SceneVoiceOutcome {
   if (error instanceof GateStopped) return { kind: 'stopped' };
-  if (error instanceof EndsRun) return { kind: 'ends-run', message: error.message };
+  // At the limit, the scenes under way still finish when their credits fit.
+  if (error instanceof EndsRun || error instanceof UsageError) return { kind: 'ends-run', message: error.message };
   if (!isServiceError(error)) return { kind: 'failed', message: NOT_SAVED };
   return { kind: ENDING_KINDS.includes(error.kind) ? 'ends-run' : 'failed', message: error.message };
 }
@@ -59,8 +63,8 @@ function outcomeOf(error: unknown): SceneVoiceOutcome {
 const REPEATED_KINDS: readonly string[] = ['timeout', 'bad-reply'];
 
 /** The words of a sound. Asked for once more after a slow or bad answer: the speech is paid for already. */
-async function wordsOf(wav: Uint8Array, gate: RequestGate): Promise<TranscribeResult> {
-  const ask = (): Promise<TranscribeResult> => gate.run(() => transcribeWav(wav, MAX_RECORDING_SECONDS));
+async function wordsOf(wav: Uint8Array, { gate, meter }: VoiceRunContext): Promise<TranscribeResult> {
+  const ask = (): Promise<TranscribeResult> => gate.run(() => transcribeWav(wav, meter, MAX_RECORDING_SECONDS));
   try {
     return await ask();
   } catch (error) {
@@ -77,9 +81,10 @@ interface MadePiece {
   endSeconds: number;
 }
 
-async function makePiece(piece: SpeechPiece, { voice, gate }: VoiceRunContext): Promise<MadePiece> {
-  const { wav, durationSeconds } = await gate.run(() => speakText(piece.text, voice));
-  const words = await wordsOf(wav, gate);
+async function makePiece(piece: SpeechPiece, run: VoiceRunContext): Promise<MadePiece> {
+  const { voice, gate, meter } = run;
+  const { wav, durationSeconds } = await gate.run(() => speakText(piece.text, voice, meter));
+  const words = await wordsOf(wav, run);
   const ended = endWithScript(wav, words.transcript, piece.lines);
   return { piece, wav, words, endSeconds: ended?.transcript.durationSeconds ?? durationSeconds };
 }

@@ -17,6 +17,7 @@ import { createStoryboard } from '../storyboards';
 import * as voices from '../story-voices';
 import { quiet, sound, tone, word } from '../transcribe/__tests__/synthetic-sound';
 import { TranscribeError, type TranscribeErrorKind } from '../transcribe/types';
+import { FREE_METER, UsageError } from '../usage/usage-meter';
 import { SCENES_AT_ONCE, startVoiceRun, stopVoiceRun, voiceRunOf, type VoiceRunScene } from '../voice-run';
 
 const SECONDS = 0.5;
@@ -47,7 +48,7 @@ async function finished(of = id): Promise<VoiceRunState> {
   return state;
 }
 async function made(of: readonly VoiceRunScene[]): Promise<VoiceRunState> {
-  expect(startVoiceRun(id, of, 'Charon')).not.toBeNull();
+  expect(startVoiceRun(id, of, 'Charon', FREE_METER)).not.toBeNull();
   return finished();
 }
 const waits = () => vi.waitFor(() => expect(voiceRunOf(id)?.isWaiting).toBe(true), { timeout: 5_000, interval: 5 });
@@ -92,7 +93,7 @@ afterEach(() => {
 
 describe('a run', () => {
   it('makes each scene its voice and saves the words', async () => {
-    const started = startVoiceRun(id, scenes(2), 'Charon');
+    const started = startVoiceRun(id, scenes(2), 'Charon', FREE_METER);
     expect(started).toEqual({ startedAt: expect.any(Number), total: 2, done: [], failed: [], status: 'running', isWaiting: false, message: null });
     const state = await finished();
     expect(state).toMatchObject({ total: 2, failed: [], message: null, isWaiting: false });
@@ -106,8 +107,8 @@ describe('a run', () => {
       expect(voice.recordings.find((recording) => recording.id === recordingId)).toEqual({ id: recordingId, source: 'generated', name, spokenText: speech, voiceName: 'Charon', durationSeconds: SECONDS });
       expect(await voices.readRecordingWords(id, recordingId)).toEqual(heard());
     }
-    expect(service.speakText).toHaveBeenCalledWith('Words of scene 1.', 'Charon');
-    expect(service.transcribeWav).toHaveBeenCalledWith(expect.any(Uint8Array), 900);
+    expect(service.speakText).toHaveBeenCalledWith('Words of scene 1.', 'Charon', FREE_METER);
+    expect(service.transcribeWav).toHaveBeenCalledWith(expect.any(Uint8Array), FREE_METER, 900);
   });
 
   it('reads a long scene in pieces, as parts in order', async () => {
@@ -143,7 +144,7 @@ describe('a run', () => {
   it('makes three scenes at a time, and each is saved while others still run', async () => {
     const all = scenes(8);
     const { release } = heldSpeech();
-    startVoiceRun(id, all, 'Sulafat');
+    startVoiceRun(id, all, 'Sulafat', FREE_METER);
     expect(asked()).toEqual(all.slice(0, SCENES_AT_ONCE).map(({ speech }) => speech));
     await release(all[1].speech);
     await vi.waitFor(() => expect(voiceRunOf(id)?.done).toEqual(['scene-2']), { timeout: 5_000, interval: 5 });
@@ -170,7 +171,7 @@ describe('a run', () => {
   it('keeps what it replaces until it ends, also after a scene was copied meanwhile', async () => {
     await made(scenes(3));
     const { release } = heldSpeech();
-    startVoiceRun(id, scenes(3), 'Charon');
+    startVoiceRun(id, scenes(3), 'Charon', FREE_METER);
     await release('Words of scene 1.');
     await release('Words of scene 2.');
     await vi.waitFor(() => expect(voiceRunOf(id)?.done).toHaveLength(2), { timeout: 5_000, interval: 5 });
@@ -188,7 +189,7 @@ describe('a run', () => {
     await voices.addRecording(id, { source: 'microphone', name: 'Take' }, wavOf(1));
     await voices.addRecording(id, { source: 'generated', name: 'Left', spokenText: 'Left.', voiceName: 'Charon' }, wavOf(1));
     const { release } = heldSpeech();
-    startVoiceRun(id, scenes(1), 'Charon');
+    startVoiceRun(id, scenes(1), 'Charon', FREE_METER);
     await vi.waitFor(async () => expect((await voiceNow()).recordings.map((recording) => recording.id)).toEqual(['r1']), { timeout: 5_000, interval: 5 });
     expect(voiceRunOf(id)?.status).toBe('running');
     await release('Words of scene 1.');
@@ -244,10 +245,37 @@ describe('when something goes wrong', () => {
     expect(asked()).toHaveLength(SCENES_AT_ONCE);
   });
 
+  it('ends at the limit of the credits, and the finished scenes keep their voice', async () => {
+    const limit = 'This can take up to 135 credits, and you have 12 left. New credits come on 1 January.';
+    const { release } = heldSpeech();
+    startVoiceRun(id, scenes(8), 'Sulafat', FREE_METER);
+    await release('Words of scene 1.');
+    await vi.waitFor(() => expect(voiceRunOf(id)?.done).toEqual(['scene-1']), { timeout: 5_000, interval: 5 });
+    // The words of the second scene are refused; the third one still fits.
+    service.transcribeWav.mockRejectedValueOnce(new UsageError('limit', limit));
+    await release('Words of scene 2.');
+    await vi.waitFor(() => expect(voiceRunOf(id)).toMatchObject({ status: 'stopping', message: limit }), { timeout: 5_000, interval: 5 });
+    await release('Words of scene 3.');
+    await release('Words of scene 4.');
+    const state = await finished();
+    expect(state).toMatchObject({ failed: [], message: limit });
+    expect([...state.done].sort()).toEqual(['scene-1', 'scene-3', 'scene-4']);
+    expect(asked()).toHaveLength(SCENES_AT_ONCE + 1);
+    const voice = await voiceNow();
+    expect(partsInUse(voice, 'scene-1')).toHaveLength(1);
+    expect(partsInUse(voice, 'scene-2')).toHaveLength(0);
+  });
+
+  it.each(['not-checked', 'no-price'] as const)('ends when the credits say %s, and asks only the scenes under way', async (kind) => {
+    service.speakText.mockRejectedValue(new UsageError(kind, 'Why.'));
+    expect(await made(scenes(8))).toMatchObject({ done: [], failed: [], message: 'Why.' });
+    expect(asked()).toHaveLength(SCENES_AT_ONCE);
+  });
+
   it('finishes the scenes under way when the run ends', async () => {
     const { release } = heldSpeech();
     service.transcribeWav.mockRejectedValueOnce(transcribeError('no-key'));
-    startVoiceRun(id, scenes(8), 'Sulafat');
+    startVoiceRun(id, scenes(8), 'Sulafat', FREE_METER);
     await release('Words of scene 1.');
     await vi.waitFor(() => expect(voiceRunOf(id)).toMatchObject({ status: 'stopping', message: 'Why: no-key.' }), { timeout: 5_000, interval: 5 });
     await release('Words of scene 2.');
@@ -259,7 +287,7 @@ describe('when something goes wrong', () => {
 
   it('waits for the limit of the voice and goes on by itself', async () => {
     speechFails('Words of scene 1.', speakError('rate-limit'), true);
-    startVoiceRun(id, scenes(1), 'Sulafat');
+    startVoiceRun(id, scenes(1), 'Sulafat', FREE_METER);
     await waits();
     expect(voiceRunOf(id)?.status).toBe('running');
     await vi.advanceTimersByTimeAsync(LIMIT_WAIT_MS);
@@ -269,7 +297,7 @@ describe('when something goes wrong', () => {
 
   it('waits for the limit of the transcription without asking for the voice again', async () => {
     service.transcribeWav.mockRejectedValueOnce(transcribeError('rate-limit'));
-    startVoiceRun(id, scenes(1), 'Sulafat');
+    startVoiceRun(id, scenes(1), 'Sulafat', FREE_METER);
     await waits();
     await vi.advanceTimersByTimeAsync(LIMIT_WAIT_MS);
     expect((await finished()).done).toEqual(['scene-1']);
@@ -279,7 +307,7 @@ describe('when something goes wrong', () => {
 
   it('ends after three waits in vain', async () => {
     service.speakText.mockRejectedValue(speakError('rate-limit'));
-    startVoiceRun(id, scenes(8), 'Sulafat');
+    startVoiceRun(id, scenes(8), 'Sulafat', FREE_METER);
     for (let wait = 0; wait < MAX_LIMIT_WAITS; wait += 1) {
       await waits();
       await vi.advanceTimersByTimeAsync(LIMIT_WAIT_MS);
@@ -291,7 +319,7 @@ describe('when something goes wrong', () => {
 
   it('ends when the storyboard is gone', async () => {
     const { release } = heldSpeech();
-    startVoiceRun(id, scenes(4), 'Sulafat');
+    startVoiceRun(id, scenes(4), 'Sulafat', FREE_METER);
     rmSync(path.join(tmp, 'storyboards', id), { recursive: true });
     for (const number of [1, 2, 3]) await release(`Words of scene ${number}.`);
     expect(await finished()).toMatchObject({ done: [], failed: [], message: 'The storyboard is no longer there.' });
@@ -315,7 +343,7 @@ describe('when something goes wrong', () => {
     const own = Array.from({ length: MAX_RECORDINGS - 3 }, (_, index) => ({ id: `r${index + 3}`, source: 'microphone' as const, name: 'Take', durationSeconds: 1 }));
     await voices.changeVoice(id, (voice) => ({ ...voice, recordings: [...voice.recordings, ...own], recordingsMade: MAX_RECORDINGS - 1 }));
     const { release } = heldSpeech();
-    startVoiceRun(id, scenes(2), 'Charon');
+    startVoiceRun(id, scenes(2), 'Charon', FREE_METER);
     await release('Words of scene 1.');
     await vi.waitFor(() => expect(voiceRunOf(id)?.done).toEqual(['scene-1']), { timeout: 5_000, interval: 5 });
     expect((await voiceNow()).recordings).toHaveLength(MAX_RECORDINGS);
@@ -349,7 +377,7 @@ describe('when something goes wrong', () => {
 describe('stopping and starting', () => {
   it('starts no new scene and keeps those under way', async () => {
     const { release } = heldSpeech();
-    startVoiceRun(id, scenes(8), 'Sulafat');
+    startVoiceRun(id, scenes(8), 'Sulafat', FREE_METER);
     expect(stopVoiceRun(id)?.status).toBe('stopping');
     for (const number of [1, 2, 3]) await release(`Words of scene ${number}.`);
     const state = await finished();
@@ -362,7 +390,7 @@ describe('stopping and starting', () => {
   it('deletes what the scenes under way have replaced', async () => {
     await made(scenes(4));
     const { release } = heldSpeech();
-    startVoiceRun(id, scenes(4), 'Charon');
+    startVoiceRun(id, scenes(4), 'Charon', FREE_METER);
     stopVoiceRun(id);
     for (const number of [1, 2, 3]) await release(`Words of scene ${number}.`);
     expect((await finished()).done).toHaveLength(3);
@@ -374,7 +402,7 @@ describe('stopping and starting', () => {
 
   it('ends a wait: the scene is neither done nor failed', async () => {
     speechFails('Words of scene 1.', speakError('rate-limit'));
-    startVoiceRun(id, scenes(1), 'Sulafat');
+    startVoiceRun(id, scenes(1), 'Sulafat', FREE_METER);
     await waits();
     expect(stopVoiceRun(id)).toMatchObject({ status: 'stopping', isWaiting: false });
     expect(await finished()).toMatchObject({ done: [], failed: [], message: null });
@@ -389,15 +417,15 @@ describe('stopping and starting', () => {
   it('runs once per storyboard at a time, and again after the end', async () => {
     const other = (await createStoryboard('Other')).id;
     const { release } = heldSpeech();
-    expect(startVoiceRun(id, [scene(1)], 'Sulafat')).not.toBeNull();
-    expect(startVoiceRun(id, [scene(2)], 'Sulafat')).toBeNull();
-    expect(startVoiceRun(other, [scene(3)], 'Sulafat')).not.toBeNull();
+    expect(startVoiceRun(id, [scene(1)], 'Sulafat', FREE_METER)).not.toBeNull();
+    expect(startVoiceRun(id, [scene(2)], 'Sulafat', FREE_METER)).toBeNull();
+    expect(startVoiceRun(other, [scene(3)], 'Sulafat', FREE_METER)).not.toBeNull();
     await release('Words of scene 1.');
     await release('Words of scene 3.');
     expect((await finished()).done).toEqual(['scene-1']);
     expect((await finished(other)).done).toEqual(['scene-3']);
     expect(Object.keys((await voiceNow(other)).scenes)).toEqual(['scene-3']);
-    expect(startVoiceRun(id, [scene(2)], 'Sulafat')).toMatchObject({ status: 'running', done: [] });
+    expect(startVoiceRun(id, [scene(2)], 'Sulafat', FREE_METER)).toMatchObject({ status: 'running', done: [] });
     await release('Words of scene 2.');
     expect((await finished()).done).toEqual(['scene-2']);
   });

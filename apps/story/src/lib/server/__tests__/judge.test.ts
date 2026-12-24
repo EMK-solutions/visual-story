@@ -3,7 +3,8 @@ import { inventedProject } from '../../__tests__/invented-project';
 import { judgeStills } from '../../judge-stills';
 import { askJudge, judgePrompt, parseJudgeAnswer, visionFor } from '../judge';
 import { emptyUsage, ModelError } from '../models/types';
-import { FREE_METER, UsageError, type PaidRequest } from '../usage/usage-meter';
+import { recordingMeter } from '../usage/__tests__/recording-meter';
+import { FREE_METER, UsageError } from '../usage/usage-meter';
 
 const anthropicCreate = vi.hoisted(() => vi.fn());
 const openAiCreate = vi.hoisted(() => vi.fn());
@@ -123,14 +124,7 @@ describe('visionFor', () => {
   });
 
   it('counts each answer by itself, also one without text', async () => {
-    const operations: { request: PaidRequest; paid: number[] }[] = [];
-    const meter = {
-      run: <T>(request: PaidRequest, work: (paid: (micros: number) => void) => Promise<T>): Promise<T> => {
-        const paid: number[] = [];
-        operations.push({ request, paid });
-        return work((micros) => paid.push(micros));
-      },
-    };
+    const { meter, operations } = recordingMeter();
     openAiCreate
       .mockResolvedValueOnce({ output_text: 'ok', usage: { input_tokens: 1000, output_tokens: 100 } })
       .mockResolvedValueOnce({ output_text: '', usage: { input_tokens: 2000, output_tokens: 100 } });

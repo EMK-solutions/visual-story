@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MODEL_ROUTES } from '@/app/api/__tests__/paid-routes';
+import { MODEL_ROUTES, VOICE_ROUTES } from '@/app/api/__tests__/paid-routes';
 
 /** Reads the source: nothing can pay a service without the meter (ADR-021). A new file belongs in a list here only when it is counted. */
 
@@ -24,11 +24,18 @@ const PROVIDER_FILES = [
 const PROVIDER = /from '(openai|@anthropic-ai\/|@google\/genai)|googleapis\.com\/v|api\.(openai|anthropic|elevenlabs)\.|\/api\/(chat|generate)`|\bpostInteraction\b/;
 
 /** What a route calls to ask a paid service. The files that make these functions are the only others that name them. */
-const PAID_FUNCTION = /\b(createChat|visionFor)\b/;
-const PAID_FUNCTION_FILES = ['lib/server/judge.ts', 'lib/server/models/index.ts'];
+const PAID_FUNCTION = /\b(createChat|visionFor|speakText|transcribeWav|startVoiceRun)\b/;
+const PAID_FUNCTION_FILES = [
+  'lib/server/judge.ts',
+  'lib/server/models/index.ts',
+  'lib/server/scene-voice.ts',
+  'lib/server/speak/index.ts',
+  'lib/server/transcribe/index.ts',
+  'lib/server/voice-run.ts',
+];
 
 const ROUTE = /^app\/api\/(.+)\/route\.ts$/;
-const COUNTED_ROUTES = new Set(MODEL_ROUTES.map(([name]) => name.split(' ')[0]));
+const COUNTED_ROUTES = new Set([...MODEL_ROUTES, ...VOICE_ROUTES].map(([name]) => name.split(' ')[0]));
 
 /** What is wrong in these files, by their path under `src`. */
 function problemsOf(files: ReadonlyMap<string, string>): string[] {

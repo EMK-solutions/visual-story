@@ -7,6 +7,7 @@ import { SCRIPT_NAME, readVoiceOrigin, readVoiceSound, replaceVoiceSound, writeS
 import { speakText } from '@/lib/server/speak';
 import { speechFailure } from '@/lib/server/speak/failure';
 import { unreadableVoice } from '@/lib/server/unreadable-voice';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 
 const body = z.object({
   name: z.string().regex(SCRIPT_NAME),
@@ -37,12 +38,14 @@ export async function POST(request: NextRequest) {
   if (before !== null && !replaceRecording && (await readVoiceOrigin(name)).source !== 'generated') {
     return NextResponse.json({ error: OWN_RECORDING, kind: 'own-recording' }, { status: 409 });
   }
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   // The text is safe whatever happens to the voice.
   await writeScript(name, text, 'narration');
   let spoken: Awaited<ReturnType<typeof speakText>>;
   try {
     // Scene lines (`# title`, `> what it shows`) are for the pictures, never read aloud.
-    spoken = await speakText(spokenScript(text), voice);
+    spoken = await speakText(spokenScript(text), voice, meter);
   } catch (error) {
     return speechFailure(error);
   }

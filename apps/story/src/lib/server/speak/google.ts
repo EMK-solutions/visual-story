@@ -62,6 +62,7 @@ function speakError(error: GoogleRequestError): SpeakError {
 
 /** The request tried in TS0.4. No `sample_rate`: the service refuses it. */
 export const googleSpeech: SpeechService = {
+  id: MODEL,
   async speak(text: string, voice: SpeechVoice, signal: AbortSignal): Promise<Float32Array> {
     const body = {
       model: MODEL,

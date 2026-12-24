@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TranscribeErrorKind } from '@/lib/server/transcribe';
 import { TranscribeError } from '@/lib/server/transcribe/types';
+import { FREE_METER } from '@/lib/server/usage/usage-meter';
 
 const mocks = vi.hoisted(() => ({ readRecordingSound: vi.fn(), readRecordingWords: vi.fn(), saveRecordingWords: vi.fn(), transcribeWav: vi.fn() }));
 vi.mock('@/lib/server/story-voices', () => ({
@@ -40,7 +41,7 @@ describe('POST /api/storyboards/[id]/voice/recordings/[recordingId]/transcribe',
   it('saves the words with the service and answers them', async () => {
     const response = await post();
     expect(await response.json()).toEqual({ transcript });
-    expect(mocks.transcribeWav).toHaveBeenCalledWith(SOUND, 900);
+    expect(mocks.transcribeWav).toHaveBeenCalledWith(SOUND, FREE_METER, 900);
     expect(mocks.saveRecordingWords).toHaveBeenCalledWith(ID, 'r1', { service: 'svc', transcript });
   });
 

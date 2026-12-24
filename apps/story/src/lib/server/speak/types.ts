@@ -14,6 +14,7 @@ export class SpeakError extends Error {
 }
 
 export interface SpeechService {
+  id: string;
   /** Mono samples from -1 to 1 at VOICE_SAMPLE_RATE. The adapter converts what its service sends. */
   speak(text: string, voice: SpeechVoice, signal: AbortSignal): Promise<Float32Array>;
 }
