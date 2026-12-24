@@ -2,17 +2,25 @@ import { z } from 'zod';
 import { parseAnswer, type ChatFn, type ChatMessage } from '@visual-flow/story-core';
 import { goalLines } from '@/lib/guide-presets';
 import { RUN_LIMITS } from '@/lib/run-limits';
-import { proposedSceneSchema, type ProposalRequest, type ProposedScene } from '@/lib/scene-proposal';
+import { proposedSceneSchema, type ProposalEstimate, type ProposalRequest, type ProposedScene } from '@/lib/scene-proposal';
 import { oneLine } from '@/lib/storyboard-scenes';
 import { SCENE_LIMITS } from '@/lib/version-record';
 import { chatRoundsFrom, type Checked, type Rounds } from './agent-rounds';
+import { CATALOG, priceOf } from './models/catalog';
+import type { ModelChoice, ProviderId } from './models';
+import { CHARS_PER_TOKEN, labelOf, modelOf } from './storyboard-estimate';
 
-/** Asks a model where scenes start and what they are called, and checks its answer (SN5.1). An answer with a fault is not used at all. */
+/** Asks a model where scenes start and what they are called, checks its answer and says what that costs (SN5). An answer with a fault is not used at all. */
 
 /** The first answer, and one more after faults. */
 const MAX_ANSWERS = 2;
 /** Shorter pauses say nothing about scenes. */
 const TOLD_PAUSE_SECONDS = 1;
+/** Output tokens of one answer, thinking included. An assumption, not measured: replace it after the first real runs. */
+const ASSUMED_OUTPUT_TOKENS = 2000;
+/** The number of a sentence, its pause and its line break. */
+const CHARS_PER_SENTENCE = 8;
+const TOKENS_PER_MILLION = 1e6;
 
 const SYSTEM_MESSAGE = `You divide a spoken text into scenes of an animated story. You get its sentences, one per line, each with a number.
 
@@ -96,4 +104,32 @@ function titleFaults(title: string, number: number): string[] {
 export function proposeScenes(chat: ChatFn, request: ProposalRequest): Promise<Rounds<ProposedScene[]>> {
   const check = (answer: string): Checked<ProposedScene[]> => readProposal(answer, request.sentences.length, request.maxScenes);
   return chatRoundsFrom(chat, proposalMessages(request), check, { most: MAX_ANSWERS });
+}
+
+// ---- The estimate --------------------------------------------------------------
+
+export interface ProposalSize {
+  /** Characters of all sentences. */
+  chars: number;
+  sentences: number;
+  /** Omitted: the default of the app. */
+  model?: { provider: ProviderId; model?: string };
+}
+
+/** What a proposal would about cost, and which model answers. Calls no model. */
+export function estimateProposal(size: ProposalSize, env: Record<string, string | undefined> = process.env): ProposalEstimate {
+  const { choice, problem } = modelOf(size, env);
+  const isLocal = choice.provider === 'ollama';
+  // The page says itself that a local model runs on this computer.
+  const provider = CATALOG[choice.provider].label.replace(' (local)', '');
+  return { model: `${provider} · ${labelOf(choice)}`, isLocal, usd: isLocal ? { from: 0, to: 0 } : proposalCost(size, choice), problem };
+}
+
+/** Dollars of one answer, and of two: the second is asked with about twice the input. Null without a price. */
+function proposalCost({ chars, sentences }: ProposalSize, choice: ModelChoice): ProposalEstimate['usd'] {
+  const price = priceOf(choice);
+  if (price === null) return null;
+  const input = (Math.ceil((SYSTEM_MESSAGE.length + chars + sentences * CHARS_PER_SENTENCE) / CHARS_PER_TOKEN) * price.input) / TOKENS_PER_MILLION;
+  const output = (ASSUMED_OUTPUT_TOKENS * price.output) / TOKENS_PER_MILLION;
+  return { from: input + output, to: 3 * input + 2 * output };
 }
