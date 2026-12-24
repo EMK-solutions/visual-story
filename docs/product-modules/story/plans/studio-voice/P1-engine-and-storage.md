@@ -324,7 +324,7 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Acceptance: `story src/app/api/transcribe src/app/api/speak`
 - Parallel: yes
 
-### [ ] SN1.8 The voice document
+### [x] SN1.8 The voice document
 - Files: `apps/story/src/lib/story-voice.ts` (create): as designed
 - Tests: `apps/story/src/lib/__tests__/story-voice.test.ts`:
   - schema: a full example with a generated, a microphone and a video recording passes; one case for each thing it refuses; `EMPTY_VOICE` passes; a part ending 0.005 s after its recording passes
@@ -336,7 +336,7 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Acceptance: `story src/lib/__tests__/story-voice.test.ts`
 - Parallel: no (needs SN1.1, SN1.3)
 
-### [ ] SN1.9 The files of a voice
+### [x] SN1.9 The files of a voice
 - Files: `apps/story/src/lib/server/story-voices.ts` (create): all but `saveOriginal`; queue key `visualstory.storyboard-voice-queues`. `lib/server/storyboards.ts` (change): export `storyboardFolder(id: string): Promise<string | null>`
 - Tests: `apps/story/src/lib/server/__tests__/story-voices.test.ts`, set up as `storyboards.test.ts` (temp folder as `cwd`):
   - no voice yet: `EMPTY_VOICE`, and nothing is written; bad ids (`../x`, `nul`, ''), a storyboard nobody made: null or 'missing' from every function; recording ids `../r1`, `r0`, `R1`
