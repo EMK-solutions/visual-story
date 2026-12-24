@@ -312,3 +312,13 @@ For the lead to confirm.
 
 **Browser check (2026-12-24, a stand-in for Ollama, nothing paid):** for recordings, *Propose scenes* sets three scenes with titles, the focus goes to the first title, the result line stays in sight. A first answer with faults is asked again with its faults and then used; two such answers, or no JSON, change nothing and say *The answer could not be used, so nothing has changed. Try again.* A pasted script: *Split into scenes*, *Propose scenes*, *Make 3 scenes* end in three scenes with every word unchanged, one PUT, no request for the voice, and no draft left in the browser. Not checked: the quality of real proposals.
 
+**Round 1 (2026-12-24, SN5.1 to SN5.6):** no blocking finding, 6 nits, no plan note. 42,000 random scripts with random proposals: every word kept, once and in order. Decisions of the lead for SN5.fix:
+
+| Finding | Decision |
+|---|---|
+| 1 No word about where the text goes when the estimate fails | A sentence says it |
+| 2 *Runs on this computer* also for an Ollama on another machine or a cloud model | Said only when it is true |
+| 3 A scene line behind a no-break space or a BOM is not recognized | Recognized |
+| 4 An empty reply of OpenAI is asked again inside one answer; a paid first answer before a failed second is not told | The first is accepted: rare, and at most two calls more. The second: the message says the cost so far |
+| 5 A hot reload during a run locks the page | Fixed |
+| 6 No test for another variant during a run | Added |

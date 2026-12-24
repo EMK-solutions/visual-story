@@ -470,3 +470,4 @@ For the lead to confirm.
 | 4 With full storage an older draft comes back | The old entry is removed, and the page says that the draft is not kept |
 | 5 Functions over 50 lines | Split |
 
+**Fixed** in 013fb487; second review of the fix under way.
