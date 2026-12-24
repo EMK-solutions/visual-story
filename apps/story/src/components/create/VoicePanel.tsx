@@ -4,9 +4,12 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { SpeechVoice } from '@/lib/narration';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { lastSpeechVoice, type SceneVoiceRow } from '@/lib/voice-needs';
+import { MyRecordings } from './MyRecordings';
 import { PAGE_BUTTON } from './page-field';
 import { ScopeMark } from './ScopeMark';
+import type { RecordingsState } from './use-recordings';
 import type { StoryVoiceState } from './use-story-voice';
+import { useVoicePlayer } from './use-voice-player';
 import { VoiceMaker } from './VoiceMaker';
 import { VoiceRunStatus } from './VoiceRunStatus';
 import { VoiceSceneList } from './VoiceSceneList';
@@ -17,12 +20,14 @@ export interface VoicePanelProps {
   /** How the voice of each scene stands; [] while there is no voice to show. */
   rows: readonly SceneVoiceRow[];
   voice: StoryVoiceState;
+  recordings: RecordingsState;
   onClose: () => void;
 }
 
-/** In the place of the scene: makes the voice of the story. A run stays in sight also while the voice cannot be read. */
-export function VoicePanel({ storyboardId, scenes, rows, voice, onClose }: VoicePanelProps) {
+/** In the place of the scene: makes the voice of the story, and takes the author's own recordings. A run stays in sight also while the voice cannot be read. */
+export function VoicePanel({ storyboardId, scenes, rows, voice, recordings, onClose }: VoicePanelProps) {
   const { view, run } = voice;
+  const player = useVoicePlayer(storyboardId);
   const heading = useRef<HTMLHeadingElement>(null);
   /** Null: nobody chosen, so the reader of the last recording. */
   const [chosen, setChosen] = useState<SpeechVoice | null>(null);
@@ -58,7 +63,14 @@ export function VoicePanel({ storyboardId, scenes, rows, voice, onClose }: Voice
         </div>
       ) : null}
       <VoiceRunStatus scenes={scenes} voice={voice} />
-      {view === null ? null : <VoiceSceneList storyboardId={storyboardId} scenes={scenes} rows={rows} view={view} />}
+      {player.message === null ? null : (
+        <p role="alert" className="text-sm text-amber-800">
+          {player.message}
+        </p>
+      )}
+      <MyRecordings scenes={scenes} view={view} recordings={recordings} player={player} />
+      {view === null ? null : <VoiceSceneList scenes={scenes} rows={rows} view={view} player={player} />}
+      <audio ref={player.audio} hidden data-testid="voice-sound" />
     </div>
   );
 }

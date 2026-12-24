@@ -13,6 +13,7 @@ import { useSceneActions } from './use-scene-actions';
 import { useSceneVoiceRows } from './use-scene-voice-rows';
 import type { ScriptPlace } from './use-script-place';
 import { useScriptTools } from './use-script-tools';
+import type { RecordingsState } from './use-recordings';
 import type { StoryVoiceState } from './use-story-voice';
 import { VoicePanel } from './VoicePanel';
 import { fittingSeconds, voiceLinkWords } from './voice-words';
@@ -30,13 +31,15 @@ export interface ScenesStepProps {
   storyboardId?: string;
   /** Without it neither the link *Voice* nor its panel. */
   voice?: StoryVoiceState;
+  /** Given together with `voice`. */
+  recordings?: RecordingsState;
 }
 
 const NO_ROWS: readonly SceneVoiceRow[] = [];
 const PANEL = 'relative min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-7 pt-4 pb-7 review-wide:min-h-0 review-wide:overflow-y-auto';
 
 /** Step 2: the scenes in a list, one of them open beside it; in its place the voice of the story, or the page to import or copy the script. */
-export function ScenesStep({ scenes, update, format, name, rename, place, storyboardId, voice }: ScenesStepProps) {
+export function ScenesStep({ scenes, update, format, name, rename, place, storyboardId, voice, recordings }: ScenesStepProps) {
   const actions = useSceneActions(scenes, update, place, voice?.copyScene);
   const tools = useScriptTools(actions, place, scenes.length === 0);
   const index = openIndex(scenes, place.sceneId);
@@ -63,8 +66,8 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
       <div className={PANEL}>
         <div className="mx-auto flex max-w-[70rem] flex-col review-wide:h-full">
           <ImportNotices notices={scene === undefined ? [] : place.notices} onHide={tools.hideNotices} />
-          {tools.page === 'voice' && voice !== undefined && storyboardId !== undefined && scenes.length > 0 ? (
-            <VoicePanel storyboardId={storyboardId} scenes={scenes} rows={voiceRows ?? NO_ROWS} voice={voice} onClose={tools.close} />
+          {tools.page === 'voice' && voice !== undefined && recordings !== undefined && storyboardId !== undefined && scenes.length > 0 ? (
+            <VoicePanel storyboardId={storyboardId} scenes={scenes} rows={voiceRows ?? NO_ROWS} voice={voice} recordings={recordings} onClose={tools.close} />
           ) : scene === undefined ? (
             <ScriptTools scenes={scenes} update={update} name={name} rename={rename} text={place.importText} onText={place.setImportText} onImported={tools.onImported} onFirstScene={actions.add} onClose={tools.close} />
           ) : (

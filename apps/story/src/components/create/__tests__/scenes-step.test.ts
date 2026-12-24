@@ -11,6 +11,7 @@ import { ScenesStep } from '../ScenesStep';
 import { useScriptPlace } from '../use-script-place';
 import type { StoryVoiceState } from '../use-story-voice';
 import { fakeApi, jsonResponse } from './fake-api';
+import { recordingsStateOf } from './recordings-state';
 import { voiceStateOf, voiceViewOf } from './voice-state';
 
 const scene = (id: string, title: string, speech = ''): StoryboardScene => ({ id, title, shows: '', speech });
@@ -30,6 +31,7 @@ function Harness({ initial, format, voice }: { initial: StoryboardScene[]; forma
     place,
     storyboardId: 'q3',
     voice,
+    recordings: voice && recordingsStateOf(),
   });
   return createElement('div', null, createElement('button', { type: 'button', onClick: () => setHere(!isHere) }, 'Other step'), isHere ? step : null);
 }

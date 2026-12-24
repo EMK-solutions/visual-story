@@ -6,6 +6,7 @@ import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneVoiceRows } from '@/lib/voice-needs';
 import { VoicePanel } from '../VoicePanel';
 import { DOC_ID, fakeApi, jsonResponse, type FakeRoute } from './fake-api';
+import { recordingsStateOf } from './recordings-state';
 import { voiceStateOf, voiceViewOf } from './voice-state';
 
 const JOINED = `POST /api/storyboards/${DOC_ID}/voice/joined`;
@@ -24,9 +25,9 @@ const press = async (name: string) => {
 const sound = () => screen.getByTestId<HTMLAudioElement>('voice-sound');
 const runsOf = (body: unknown) => (body as { runs: { recordingId: string }[] }).runs.map(({ recordingId }) => recordingId);
 
-function show(route: FakeRoute = wav) {
+function show(route: FakeRoute = wav, view = VIEW) {
   const api = fakeApi({ [JOINED]: route });
-  const page = render(createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, rows: sceneVoiceRows(SCENES, VIEW), voice: voiceStateOf(VIEW), onClose: () => undefined }));
+  const page = render(createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, rows: sceneVoiceRows(SCENES, view), voice: voiceStateOf(view), recordings: recordingsStateOf(), onClose: () => undefined }));
   return { ...page, api };
 }
 
@@ -66,6 +67,17 @@ describe('playing the voice in the panel', () => {
     await press('Play scene 1');
     expect(runsOf(api.calls[1].body)).toEqual(['r2', 'r3']);
     expect(button('Play scene 3')).not.toBeNull();
+    expect(revoked).toEqual(['blob:1']);
+  });
+
+  it('plays a recording from its start to its end, until a scene is played', async () => {
+    const own = { id: 'r4', source: 'sound-file' as const, name: 'intro.mp3', durationSeconds: 12.5 };
+    const { api } = show(wav, { ...VIEW, voice: { ...VIEW.voice, recordings: [...VIEW.voice.recordings, own], recordingsMade: 4 } });
+    await press('Play recording 1');
+    expect(api.calls[0].body).toEqual({ runs: [{ recordingId: 'r4', fromSeconds: 0, toSeconds: 12.5, startSeconds: 0 }], durationSeconds: 12.5 });
+    expect([sound().paused, button('Stop recording 1') !== null]).toEqual([false, true]);
+    await press('Play scene 1');
+    expect([button('Play recording 1') !== null, button('Stop scene 1') !== null]).toEqual([true, true]);
     expect(revoked).toEqual(['blob:1']);
   });
 

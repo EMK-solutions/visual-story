@@ -174,7 +174,7 @@ export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, stat
           />
         ) : (
           <StudioStepPage step={step} head={head} onStep={go} takesFocus={takesFocus}>
-            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} voice={voice} onStep={goTo} />}
+            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} voice={voice} recordings={recordings} onStep={goTo} />}
           </StudioStepPage>
         )}
       </main>

@@ -1,31 +1,38 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { joinVoice, type JoinedVoice } from '@visual-flow/story-core';
-import { partsInUse, type VoiceView } from '@/lib/story-voice';
-import type { StoryboardScene } from '@/lib/storyboard-doc';
+import { joinVoice, type JoinedVoice, type RecordingPart } from '@visual-flow/story-core';
 import { fetchJoinedSound } from './voice-api';
 
-/** All scenes, or one by its id. */
-export type VoiceTarget = 'all' | string;
+/** The names of what the Voice panel plays, so that a scene and a recording never have the same one. */
+export const playKey = {
+  all: 'all',
+  scene: (sceneId: string): string => `scene ${sceneId}`,
+  recording: (recordingId: string): string => `recording ${recordingId}`,
+};
+
+/** The parts of each scene, in the order they are played; a scene without parts is passed over. */
+export type PlayedScenes = readonly (readonly RecordingPart[])[];
 
 export interface VoicePlayer {
-  /** Loading or playing. */
-  target: VoiceTarget | null;
+  /** The key of what is loading or playing. */
+  target: string | null;
   isLoading: boolean;
   message: string | null;
   /** Give it to `<audio hidden data-testid="voice-sound">`. */
   audio: RefObject<HTMLAudioElement | null>;
-  /** Plays this; stops it when it is loading or playing. */
-  toggle(target: VoiceTarget): void;
+  /** Plays these parts; stops them when what is loading or playing has the same key. */
+  toggle(key: string, scenes: PlayedScenes): void;
+  /** Stops the sound with this key; any other one goes on. */
+  stop(key: string): void;
 }
 
 const NOT_PLAYED = 'The voice could not be played.';
 
-/** The voice of these scenes in one sound, in this order. A scene without a voice is passed over. */
-export function joinedScenes(scenes: readonly StoryboardScene[], { voice, transcripts }: VoiceView): JoinedVoice {
-  const parts = scenes.map(({ id }) => partsInUse(voice, id)).filter((own) => own.length > 0);
-  return joinVoice(parts.map((own) => ({ parts: own, silentSeconds: 0 })), transcripts);
+/** The parts in one sound; its words are not needed to hear it. */
+export function joinedSound(scenes: PlayedScenes): JoinedVoice {
+  const voiced = scenes.filter((parts) => parts.length > 0);
+  return joinVoice(voiced.map((parts) => ({ parts: [...parts], silentSeconds: 0 })), {});
 }
 
 /** The one sound that is loading or playing. */
@@ -62,8 +69,8 @@ class Playback {
   }
 }
 
-/** Plays the voice of one scene or of all, never two sounds at once. It stops on unmount. */
-export function useVoicePlayer(storyboardId: string, scenes: readonly StoryboardScene[], view: VoiceView): VoicePlayer {
+/** Plays parts of recordings, never two sounds at once. It stops on unmount. */
+export function useVoicePlayer(storyboardId: string): VoicePlayer {
   const [now, setNow] = useState<Pick<VoicePlayer, 'target' | 'isLoading' | 'message'>>({ target: null, isLoading: false, message: null });
   const audio = useRef<HTMLAudioElement>(null);
   const playback = useRef<Playback | null>(null);
@@ -76,14 +83,14 @@ export function useVoicePlayer(storyboardId: string, scenes: readonly Storyboard
     setNow({ target: null, isLoading: false, message });
   }, []);
 
-  const start = async (target: VoiceTarget, element: HTMLAudioElement): Promise<void> => {
+  const start = async (target: string, scenes: PlayedScenes, element: HTMLAudioElement): Promise<void> => {
     playback.current?.end();
     const mine = new Playback(element);
     playback.current = mine;
     setNow({ target, isLoading: true, message: null });
     let wav: Blob;
     try {
-      wav = await mine.load(storyboardId, joinedScenes(target === 'all' ? scenes : scenes.filter(({ id }) => id === target), view));
+      wav = await mine.load(storyboardId, joinedSound(scenes));
     } catch (error) {
       if (!mine.isOver) end(error instanceof Error ? error.message : NOT_PLAYED);
       return;
@@ -97,10 +104,14 @@ export function useVoicePlayer(storyboardId: string, scenes: readonly Storyboard
     }
   };
 
-  const toggle = (target: VoiceTarget): void => {
-    if (now.target === target) end(null);
-    else if (audio.current) void start(target, audio.current);
+  const stop = (key: string): void => {
+    if (now.target === key) end(null);
   };
 
-  return { ...now, audio, toggle };
+  const toggle = (key: string, scenes: PlayedScenes): void => {
+    if (now.target === key) end(null);
+    else if (audio.current) void start(key, scenes, audio.current);
+  };
+
+  return { ...now, audio, toggle, stop };
 }
