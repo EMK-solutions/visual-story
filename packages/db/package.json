@@ -10,13 +10,14 @@
     }
   },
   "scripts": {
-    "lint": "emk-accounts check --dir ../../supabase/migrations",
+    "lint": "emk-accounts check --dir ../../supabase/migrations && emk-billing check --dir ../../supabase/migrations",
     "test": "vitest run",
     "test:db": "node test-database/run.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@emk/accounts": "catalog:",
+    "@emk/billing": "catalog:",
     "zod": "^4.6.7"
   },
   "devDependencies": {

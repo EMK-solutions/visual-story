@@ -33,6 +33,7 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | Web animation | motion.dev 12 | Deck web player only |
 | Video | Remotion 4 (deck, lazy-loaded); Hyperframes (story) | |
 | Data / Auth | Supabase Postgres + RLS, Supabase Auth through `@emk/auth`, organizations and workspaces from `@emk/accounts` | Shared packages, versions in the `catalog` of `pnpm-workspace.yaml`. Email codes, no passwords (ADR-019). Content belongs to a workspace (ADR-020) |
+| Usage and limits | `@emk/billing` | Shared package. Credits per organization, a monthly limit, a ledger of paid requests (ADR-021) |
 | AI | OpenAI (script analysis), ElevenLabs (TTS) | |
 | Storage / Payments | Cloudflare R2, Stripe (planned) | |
 | i18n | next-intl | `[locale]/...` routes |
@@ -103,6 +104,7 @@ Start here to find a feature. Docs carry status and user stories; code columns a
 | Demos | `docs/product-modules/demo/` | `app/[locale]/(app)/demo/`, `transitions-demo/`, `components/demo/`, `components/transitions-demo/`, `config/demo-slides.ts` | `components/demo/__tests__/`, `components/transitions-demo/__tests__/` |
 | Projects / presentations library | `docs/product-modules/user-profile/` | `app/[locale]/(app)/dashboard/`, `presentations/`, `components/projects/`, `components/presentations/`, `services/projects/`, `services/presentations/`, `app/api/presentations/` | — |
 | Billing | `docs/product-modules/user-profile/subscription-billing.md`, `pricing/` | `config/plans.ts`, `components/billing/`, `app/api/billing/` and `app/api/webhooks/stripe/` (placeholders, 501) | — |
+| Usage limits (story, `InProgress`: the tables and the meter; not yet used by a route) | ADR-021 (`docs/technical-architecture/adr-021-usage-limits.md`) | `apps/story/src/lib/server/usage/` (`usage-meter.ts` (what a paid request says, `FREE_METER`), `billing-meter.ts` (reserve, settle, release), `request-meter.ts` (`usageMeter()`: the meter of a request, or its refusal)), tables from `@emk/billing`, the allowance in `supabase/migrations/` | `apps/story/src/lib/server/usage/__tests__/`, `packages/db/test-database/usage-limits.test.ts` |
 | Auth, organizations and workspaces | `docs/product-modules/auth/`, ADR-019 (`docs/technical-architecture/adr-019-shared-sign-in.md`), ADR-020 (`docs/technical-architecture/adr-020-shared-accounts.md`) | Deck: `app/[locale]/auth/`, `app/auth/callback/`, `lib/auth/`, `lib/accounts/` (the current workspace), `lib/supabase/`, `components/auth/`, `app/api/tenants/`. Story: `apps/story/src/proxy.ts`, `lib/auth/`, `lib/accounts/` (the current workspace), `components/auth/`, `app/auth/`. Forms and actions: `@emk/auth`. Database: `supabase/migrations/`, `packages/db/`, tables from `@emk/accounts` | `lib/auth/__tests__/`, `lib/accounts/__tests__/`, `lib/supabase/__tests__/`; story `src/__tests__/proxy.test.ts`, `src/lib/auth/__tests__/`, `src/lib/accounts/__tests__/`, `src/app/create/__tests__/`; `packages/db/test-database/` |
 | Marketing / pricing pages | `docs/product-modules/home-page/`, `pricing/` | `app/[locale]/(marketing)/` | — |
 

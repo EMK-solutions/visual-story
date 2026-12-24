@@ -32,3 +32,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-018 | 2026-12-24 | [Recordings, and scenes that use parts of them](./adr-018-recordings-and-scene-parts.md) | Accepted |
 | ADR-019 | 2026-12-24 | [Sign-in from a shared package, with email codes](./adr-019-shared-sign-in.md) | Accepted |
 | ADR-020 | 2026-12-24 | [Organizations and workspaces from a shared package](./adr-020-shared-accounts.md) | Accepted |
+| ADR-021 | 2026-12-24 | [Credits, and a limit for paid requests](./adr-021-usage-limits.md) | Accepted |

@@ -1,6 +1,6 @@
 import { createAuthServerClient } from '@emk/auth/server/create-auth-server-client';
 import { isSecureRequest } from '@emk/auth/server/is-secure-request';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { cookies, headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { loginRequired, NEEDS_ACCOUNT } from './access';
@@ -29,14 +29,22 @@ export async function createServerAuthClient(): Promise<SupabaseClient | null> {
   });
 }
 
-/** The email or id of the person who is logged in, checked with the Supabase project. */
-export async function currentAccount(): Promise<string | null> {
+/** The person who is logged in, checked with the Supabase project. */
+async function currentUser(): Promise<User | null> {
   const client = await createServerAuthClient();
   if (client === null) return null;
-  return withinWait(async () => {
-    const { data } = await client.auth.getUser();
-    return data.user ? data.user.email || data.user.id : null;
-  }, null);
+  return withinWait(async () => (await client.auth.getUser()).data.user, null);
+}
+
+/** The email or id of the person who is logged in. */
+export async function currentAccount(): Promise<string | null> {
+  const user = await currentUser();
+  return user ? user.email || user.id : null;
+}
+
+/** The id of the person who is logged in. */
+export async function currentUserId(): Promise<string | null> {
+  return (await currentUser())?.id ?? null;
 }
 
 /** For the one route that `proxy.ts` leaves out: the 401 answer, or null when the request may go on. */
