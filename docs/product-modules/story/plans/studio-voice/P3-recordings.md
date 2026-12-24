@@ -481,7 +481,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/lib/__tests__/limiter.test.ts src/components/create/__tests__/voice-api-recordings.test.ts src/components/create/__tests__/use-adding.test.ts`
 - Parallel: yes (beside SN3.3 and SN3.5, after SN3.2)
 
-### [ ] SN3.8 Recordings of the open storyboard
+### [x] SN3.8 Recordings of the open storyboard
 - Files:
   - create `create/use-originals.ts` (`{ originals, keep(list), retry(recordingId) }`, one at a time, then `refresh()`), `create/use-recordings.ts` (section 3)
   - `create/use-story-voice.ts` (change): `refresh`, `changeScenes`; `copyScene` uses `changeScenes`; `tests/voice-state.ts` follows
@@ -490,7 +490,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/components/create`
 - Parallel: no
 
-### [ ] SN3.9 *Add files* and the list of recordings
+### [x] SN3.9 *Add files* and the list of recordings
 - Files:
   - `create/use-voice-player.ts` (change): `useVoicePlayer(storyboardId)`, `toggle(key: string, scenes: readonly (readonly RecordingPart[])[])`, `target: string | null`; it no longer knows scenes. `create/VoiceSceneList.tsx` (change): gets the player as a prop; `create/VoicePanel.tsx` makes it and holds the `<audio>`
   - create `create/recording-words.ts` (texts of section 6, and `recordingUse(voice, scenes, recordingId)`: places of the scenes that play it, and of those that only keep it), `create/MyRecordings.tsx` (heading, *Add files* with a hidden `<input type="file" multiple accept="…">`, the privacy line, items, list), `create/AddingList.tsx`, `create/RecordingRow.tsx` (with `TopBarMenu isNarrow`)
@@ -500,7 +500,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/components/create`
 - Parallel: no
 
-### [ ] SN3.10 The question which scenes it voices
+### [x] SN3.10 The question which scenes it voices
 - Files: create `create/PlaceProposal.tsx` (props `{ scenes, view, batch, player, onUse: (changes: SceneVoiceChanges) => Promise<void>, onClose }`), `create/ProposalRow.tsx`; `create/recording-words.ts`; `create/MyRecordings.tsx`: shows it when `batch.recordingIds` is there and the view has the words of all of them that still exist
   - The proposal is worked out **once**, when the question opens; later reads of the voice do not start it again. Before that, *Comparing with the script…* is drawn
   - *Use* sends all ticked scenes in one change, then closes. A failure stays in the question, with its sentence
