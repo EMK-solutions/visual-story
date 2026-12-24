@@ -479,13 +479,13 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/components/create/__tests__/review-time.test.ts src/components/create/__tests__/voice-play.test.ts src/components/__tests__/scene-range.test.ts`
 - Parallel: yes
 
-### [ ] SN2.10 A version with its voice and its sound
+### [x] SN2.10 A version with its voice and its sound
 - Files (create): `lib/voiced-version.ts`, `create/use-joined-sound.ts`
 - Tests: `lib/__tests__/voiced-version.test.ts` (versions as in `version-voice.test.ts`, the parcel story): both scenes voiced: every frame starts on its words; only the second: the first is silent for its estimated time and in `silentScenes`; a script reordered since: the voice in the order of the version; a word changed in the script and made again: the older version still plays, the word is not heard; no voice, unknown scenes, a voice in which no word fits: null; the given project is unchanged. `tests/use-joined-sound.test.ts`: none, loading, ready; failed and `retry`; another `joined` aborts the first; unmount releases the URL
 - Acceptance: `story src/lib/__tests__/voiced-version.test.ts src/components/create/__tests__/use-joined-sound.test.ts`
 - Parallel: yes (after SN2.5)
 
-### [ ] SN2.11 Playing with the voice
+### [x] SN2.11 Playing with the voice
 - Files: `create/use-review-playback.ts`, `create/use-review-choices.ts` (`PLAY_AS`, `playAsOf`). The switch of `ReviewFrame.tsx` leaves out *With voice* when `!playback.hasVoice`, so nothing changes on the page yet
 - Tests: `tests/use-review-playback.test.ts`, a new part with `VOICED_PARCEL` and a fake media element: opens on *With voice*, resting; each row of the table in section 6, with the time the element was given and whether it plays; the time comes from the element; → does not play a move; Stills, *With speech timing* and *Motion only* keep the frame, and the element is paused; back to *With voice* too; `media` null and ready: plays silently on the times of the voice; not ready: *Play* does nothing; chosen *Motion only* stays for the next version with a voice; *With voice* chosen, version without: *With speech timing*. All existing tests unchanged
 - Acceptance: `story src/components/create/__tests__/use-review-playback.test.ts src/components/create/__tests__/review-frame.test.ts src/components/create/__tests__/review-board.test.ts`
