@@ -6,6 +6,7 @@ import { answerRounds, chatRoundsFrom, type Built, type Checked, type OnRound, t
 import { devOnly } from '@/lib/server/dev-only';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
 import { ModelError, createChat, type ModelChoice, type ModelUsage } from '@/lib/server/models';
+import { withVoiceSeconds, type SpokenScene } from '@/lib/server/run-seconds';
 import { streamRun } from '@/lib/server/run-stream';
 import { editionFailure } from '@/lib/server/edition-request';
 import { addVersion, readEdition, readVersion, type CarryMarks, type EditionView } from '@/lib/server/storyboards';
@@ -120,6 +121,10 @@ function settingsOf(doc: StoryboardDoc, data: Body): RunSettings | NextResponse 
   if (!made.ok) return fail(made.error, 400);
   return data.model ? { ...made.settings, model: data.model } : made.settings;
 }
+
+/** The prompt of a run, with the times of the storyboard's voice; null when the guide cannot be loaded. `scenes`: omitted, those of the run. */
+const promptOf = async (run: StoryboardRun, open: Open | null, scenes?: readonly SpokenScene[]): Promise<StoryboardPrompt | null> =>
+  storyboardPrompt(open === null ? run : await withVoiceSeconds(run, open.doc.id, scenes)).catch(() => null);
 
 type StoredVersion = Awaited<ReturnType<typeof readVersion>>;
 
@@ -247,7 +252,7 @@ function runRounds<T extends StoryboardResult>(data: Body, spec: RunSpec<T>) {
 /** A create (`key-frames`, `animated`); `open`: where it is kept, null: nowhere. */
 async function runCreate(data: Body, run: StoryboardRun, open: Open | null) {
   const { mode } = run;
-  const prompt = await storyboardPrompt(run).catch(() => null);
+  const prompt = await promptOf(run, open);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
   if (data.run === 'prompt') return NextResponse.json({ ok: true, mode, system: prompt.system, user: prompt.user, guideVersion: prompt.version });
   const spec: RunSpec<StoryboardResult> = {
@@ -282,7 +287,7 @@ async function updatePlanOf(data: Body, doc: StoryboardDoc, basedOn: string): Pr
 async function runUpdate(data: Body, open: Open, basedOn: string) {
   const plan = await updatePlanOf(data, open.doc, basedOn);
   if (plan instanceof NextResponse) return plan;
-  const prompt = await storyboardPrompt(plan.run).catch(() => null);
+  const prompt = await promptOf(plan.run, open, plan.scenes);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
   if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: 'update', system: prompt.system, user: prompt.user, update: updateText(plan), guideVersion: prompt.version });
   const spec: RunSpec<UpdateResult> = {
@@ -331,7 +336,7 @@ async function runScenes(data: Body, open: Open, sceneIds: readonly string[], ba
   if (planned instanceof NextResponse) return planned;
   if (planned.kind === 'create') return runCreate(data, planned.run, open);
   const { plan } = planned;
-  const prompt = await storyboardPrompt(plan.run).catch(() => null);
+  const prompt = await promptOf(plan.run, open, plan.scenes);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
   if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: 'key-frames', system: prompt.system, user: prompt.user, request: scenesText(plan), guideVersion: prompt.version });
   const spec: RunSpec<ScenesResult> = {
