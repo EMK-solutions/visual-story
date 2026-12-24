@@ -1,6 +1,6 @@
 # P3: Own recordings for an existing script
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: in review
 
 ## Context
 
@@ -631,4 +631,19 @@ They change what is seen. The steps are written for the recommendation.
 | *Use the recorded words* | The word and the line break as they should be; the scene says *My voice* |
 
 Not checked: a real microphone, files straight from a phone or camera. Chrome's fake microphone only plays its beep here, so the stream was made in the page. A dev server in a worktree loses the shared key when a new route is added while it runs (Next.js reads its environment again): restart it.
+
+**Round 1 (2026-12-24, SN3.1 to SN3.14):** 1 blocking, 9 nits, 1 plan note. Decisions of the lead for SN3.fix:
+
+| Finding | Decision |
+|---|---|
+| 1, blocking: *Record again* drops the waiting take before there is a new one; a busy microphone, *Cancel* or a failed conversion loses it | The old take stays until the new one is handed over, and shows again after each of these |
+| 2 A deleted recording goes on sounding | *Delete* stops the player when what it plays names the recording |
+| 3 *Leave anyway?* comes after a variant is created or archived | Asked before |
+| 4 Moving a scene can empty the range | The smaller and the larger place; while recording, the recorded scenes by id |
+| 5 Functions over 50 lines | Split |
+| 6 Words that stand in two scenes go to the later one | With equal fit, a scene without an own voice, then the first |
+| 7 Two halves of a scene join only in script order | Joined in line order, whatever the order of the files |
+| 8 The page stands still for a long proposal (0.6 s for 2,250 words, 5 s for 9,000, after SN6.1) | A turn for the page between recordings |
+| 9, 10 Status, feature map | Corrected |
+| 11, plan note: a recording whose conversion fails is lost | The browser's file is kept, with *Try again* and *Save the file* |
 

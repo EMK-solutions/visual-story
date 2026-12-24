@@ -168,7 +168,7 @@ Each phase ends with a green `pnpm check`, updated docs, and something to try.
 | P0 | done | `P0-decisions-and-trial.md` | ready | verify-only | lead | none |
 | P1 | done | `P1-engine-and-storage.md` | ready | opus | opus | none |
 | P2 | done | `P2-generated-voice.md` | ready | opus | sonnet | answered in P0: per scene |
-| P3 | in progress | `P3-recordings.md` | ready | opus | opus | none |
+| P3 | in review | `P3-recordings.md` | ready | opus | opus | none |
 | P4 | todo | `P4-script-from-recordings.md` | ready | opus | opus | none |
 | P5 | todo | `P5-scene-proposal.md` | ready | opus | sonnet | none |
 | P6 | todo | `P6-timing-and-close.md` | ready | opus | sonnet | none |
@@ -284,6 +284,8 @@ By the product owner, 2026-12-24.
 | 17 | Scenes from recordings (P4) | The page starts with one scene per recording; scenes are started at a sentence and joined, not dragged; new scenes come after the last one; recordings already in use are not ticked; more choices under *Choices* in the phase file |
 | 18 | AI proposal (P5) | Titles and breaks only, with the storyboard's own model; a pasted script opens the same page and adds scenes; more choices under *Choices* in the phase file |
 | 19 | Real timing (P6) | All runs of a model get the measured seconds, updates too; a new voice alone does not make a scene *Script changed*; more choices under *Choices* in the phase file |
+| 20 | A microphone recording that cannot be converted | The browser's own file is kept, with *Try again* and *Save the file* |
+| 21 | Words that fit two scenes equally | The scene without an own voice, then the first |
 
 ## Sources
 
@@ -301,3 +303,4 @@ By the product owner, 2026-12-24.
 - 2026-12-24 P2 built (SN2.1 to SN2.15), browser check done; review: 2 blocking, 10 nits, being fixed; P3 planned in detail and started
 - 2026-12-24 P4 and P5 planned in detail; the parts that share no files with P3 start early
 - 2026-12-24 P2 done: second review without blocking findings; its small points are fixed beside P3
+- 2026-12-24 P3 built, gate green, browser check done; review: 1 blocking, 9 nits, 1 plan note, being fixed; P4 and P6 (timing) under way
