@@ -647,3 +647,4 @@ Not checked: a real microphone, files straight from a phone or camera. Chrome's 
 | 9, 10 Status, feature map | Corrected |
 | 11, plan note: a recording whose conversion fails is lost | The browser's file is kept, with *Try again* and *Save the file* |
 
+**Fixed** in 020c23ce and d842eea6 (three files stand in a66b9476). Second review of these fixes under way.
