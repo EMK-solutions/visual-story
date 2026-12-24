@@ -403,7 +403,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/lib/server/__tests__/request-gate.test.ts`
 - Parallel: yes
 
-### [ ] SN2.3 The run on the server
+### [x] SN2.3 The run on the server
 - Files (create): `lib/voice-run.ts`, `lib/server/voice-run.ts` (section 1; when it gets long, one scene's work goes to `lib/server/scene-voice.ts`)
 - Tests: `lib/server/__tests__/voice-run.test.ts`, on the real store in a temporary folder (as `story-voices.test.ts` does), `speakText` and `transcribeWav` mocked, fake timers where it waits:
   - two scenes: both have one generated part over the sound, the words are saved, `spokenText`, `voiceName` and name are there, `status` ends as `done`
@@ -417,13 +417,13 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/lib/server/__tests__/voice-run.test.ts`
 - Parallel: no
 
-### [ ] SN2.4 The route of the run
+### [x] SN2.4 The route of the run
 - Files (create): `apps/story/src/app/api/storyboards/[id]/voice/generate/route.ts`
 - Tests: `apps/story/src/app/api/storyboards/__tests__/voice-generate.test.ts` (storyboard in a temporary folder, `lib/server/voice-run` mocked): 404 outside development for every method, nothing started; bad id, bad body, unknown voice, no scenes, one scene twice: 400; 404; 202 with the scenes in script order, whatever the order of the ids, and their words from the disk; blank title gives `Scene 2`; unknown ids, scenes without words and scenes that use an own voice are left out; only such scenes: 400; one runs already: 409; GET null and a state; DELETE; a store that throws: 500 without a path in the text
 - Acceptance: `story src/app/api/storyboards/__tests__/voice-generate.test.ts`
 - Parallel: no
 
-### [ ] SN2.5 The voice in the page
+### [x] SN2.5 The voice in the page
 - Files: create `create/voice-api.ts`, `create/use-story-voice.ts` (section 3). `create/StudioWorkspace.tsx`: `const voice = useStoryVoice({ storyboardId: doc.id, flush, hasUnsaved: state.hasUnsaved })`, given to `StudioStepBody` as `voice` (it passes it on in SN2.6)
 - Tests: `tests/use-story-voice.test.ts` (`fakeApi`, `renderHook`, fake timers): loads; a failure, then `reload`; an ended run on mount is ignored, a running one is followed; `generate` saves first, refuses with `NOT_SAVED` and sends nothing; its 409 and 400 become `runMessage`; a second call while running sends nothing; the voice is read again after each finished scene and at the end; `settled` and its `revision` stay the same until the end, go up by one then, and stay when the voice is the same; server answers null; three failed questions, then a good one; `stop`; `copyScene` with both kinds and `use`, nothing without a voice, a 409 changes nothing; after unmount no request
   - Existing studio tests now see GET `/voice` and GET `/voice/generate`; the fake API answers 404, which is "no voice". Where a test counts or orders **all** calls, leave out paths with `/voice` in its filter. Change no other expectation
@@ -563,6 +563,8 @@ For the lead to confirm.
 **Answers of the product owner (2026-12-24)**: Review opens on *With voice*, paused; another reader makes all generated scenes again; without a voice *With voice* is not shown. All as written here.
 
 **Addition to SN2.11, very short holds.** When a picture stands for 0.1 s or less, its still and its `restSeconds` are the same moment, so `voicePlay` would say the frame again on every *Play*. SN2.11 gives `voicePlay` one more input, whether playback stopped by itself at the end of this frame's words (cleared by a seek, a click on a frame, or *Pause*). Then *Play* goes on to the next frame, and with *This scene* at the last frame it starts the scene again. Tests: a hold of 0.05 s in the middle and as the last frame of a scene.
+
+**Addition to SN2.6, while a run is under way.** The running line and *Stop* stay also when the voice cannot be read for a moment (`view` null). A 409 from another tab makes the page read again and follow that run.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
