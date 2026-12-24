@@ -540,7 +540,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: links resolve; the texts are those of the page
 - Parallel: no
 
-### [ ] SN3.15 The whole way in the browser
+### [x] SN3.15 The whole way in the browser
 **Paid: the words of two short recordings, about $0.01.** No drawing model. Test files: the folder of the trial that the lead names (`a.mp4`, `b-hevc.mov`, `c-pcm.mov`, `d.webm`, `e.m4a`, `f.mp3`, `g-late.mp4`, `h-long.mp4` with 994 MB, `gen-<n>.wav` with the words in `gen-<n>.json`). Never copied into the repository.
 
 1. Preparation, with a throwaway script in the scratchpad (as in SN2.15): a storyboard with five scenes and a storyboard version of it. Scenes 1 and 2 say what is said in `a.mp4` (all files from `a` to `g` hold the sound of `apps/story/scripts/uc-voice-001.voice.wav` in the main checkout; its words are in the `.voice.json` beside it), with one other word in scene 2; scenes 3, 4 and 5 say `gen-1`, `gen-2`, `gen-3`. Scene 5 has a generated voice (`addRecording`, `saveRecordingWords`, `changeVoice` with `gen-3.wav`), and `gen-2.wav` is there twice as an own recording with its words that no scene uses.
@@ -617,3 +617,18 @@ They change what is seen. The steps are written for the recommendation.
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
 
 **Browser check, first part (2026-12-24, before SN3.11):** a real M4A of 48 s (about $0.003): read, saved and its words found in about 4 s; the question ticks scenes 1 and 2, scene 2 with *1 word differs*, and names 55 words that fit no scene; after *Use for 2 scenes* the scenes say *My voice* and *1 word differs*, and *Review* plays both parts without a jump, sound and time line together, the word marked in the captions. *Choose scenes* for a recording with words: scene 4, no request. A talk of 9:58 with 1,630 words over 10 scenes: the page stands still for 0.24 s once, all ten *Fits*.
+
+**Browser check, second part (2026-12-24, after SN3.14; gate green: 13,536 tests).** Paid: three short requests, under $0.01.
+
+| Check | Result |
+|---|---|
+| Eight files at once (MP4, HEVC MOV, PCM MOV, WebM, M4A, MP3, late sound, 994 MB) and a text file; words blocked, so nothing was paid | All read and saved, each with its own line; the text file refused with its sentence. 994 MB: read in 4 s, stored whole in the background 10 s after it was chosen; the page uses about 40 MB |
+| Late sound | `videoOffsetSeconds` 0.479, the others 0 |
+| Without a key | The recording and its original are kept, the row says *Words not known yet*, *Find the words* in its menu |
+| Record scene 3 from its menu (page fed with a sound file as microphone) | The text of the scene, *Stop*, listen, *Use this recording*, *Fits*, *My voice*; `r16.original.webm` kept |
+| Leave while recording | *Voice · recording not saved*; the take waits on the page |
+| A beep instead of speech | *No speech*, and the question with *Use the whole recording for* |
+| *Use the recorded words* | The word and the line break as they should be; the scene says *My voice* |
+
+Not checked: a real microphone, files straight from a phone or camera. Chrome's fake microphone only plays its beep here, so the stream was made in the page. A dev server in a worktree loses the shared key when a new route is added while it runs (Next.js reads its environment again): restart it.
+
