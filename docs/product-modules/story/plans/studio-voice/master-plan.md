@@ -1,7 +1,7 @@
 # Voice in the Storyboard studio (SN): master plan
 
 Plan folder: `docs/product-modules/story/plans/studio-voice/`
-Status: in progress (accepted by the product owner 2026-12-24)
+Status: done, one pull request into `dev`
 Auto-merge: all automatically (the one pull request is squash-merged into `dev` when CI is green)
 
 ## Execution
@@ -168,10 +168,10 @@ Each phase ends with a green `pnpm check`, updated docs, and something to try.
 | P0 | done | `P0-decisions-and-trial.md` | ready | verify-only | lead | none |
 | P1 | done | `P1-engine-and-storage.md` | ready | opus | opus | none |
 | P2 | done | `P2-generated-voice.md` | ready | opus | sonnet | answered in P0: per scene |
-| P3 | in review | `P3-recordings.md` | ready | opus | opus | none |
-| P4 | in review | `P4-script-from-recordings.md` | ready | opus | opus | none |
-| P5 | in review | `P5-scene-proposal.md` | ready | opus | sonnet | none |
-| P6 | in progress | `P6-timing-and-close.md` | ready | opus | sonnet | none |
+| P3 | done | `P3-recordings.md` | ready | opus | opus | none |
+| P4 | done | `P4-script-from-recordings.md` | ready | opus | opus | none |
+| P5 | done | `P5-scene-proposal.md` | ready | opus | sonnet | none |
+| P6 | done | `P6-timing-and-close.md` | ready | opus | sonnet | none |
 
 ### P0 — Decisions and trial
 

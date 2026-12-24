@@ -1,6 +1,6 @@
 # P6: The pictures know the voice's timing, and the close
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -266,7 +266,7 @@ Each row of the table below gets a result. What SN2.15, SN3.15, SN4.10 or SN5.7 
 - Commit: `docs(story): voice in the studio is done (SN6.7)`
 - Parallel: no
 
-### [ ] SN6.8 Check, pull request, merge
+### [x] SN6.8 Check, pull request, merge
 1. `git fetch origin`. When `origin/dev` has moved since SN6.5: SN6.5 again, and of SN6.6 what the new commits touch.
 2. **Clean up** in the worktree: in `apps/story/storyboards/` only the folders of the checks (`sn2-…`, `sn3-…` and those of SN4.10, SN5.7 and SN6.6). Read the list before anything is deleted; a storyboard nobody of this plan made stays. The scratchpad's test files stay out of the repository.
 3. **On the final commit**: stop the dev servers of this worktree (they share `.next` with the build), `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm build`. All green, `git status --short` empty. A commit after that means all again.

@@ -1,6 +1,6 @@
 # P5: AI proposes the scenes
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 

@@ -1,6 +1,6 @@
 # P4: Script from recordings
 
-Master plan: [master-plan.md](./master-plan.md) · Status: todo
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 

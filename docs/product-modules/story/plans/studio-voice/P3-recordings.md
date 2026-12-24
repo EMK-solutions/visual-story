@@ -1,6 +1,6 @@
 # P3: Own recordings for an existing script
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -670,3 +670,5 @@ Not checked: a real microphone, files straight from a phone or camera. Chrome's 
 | 7 Holding Enter on *Throw away* drops both | Fixed |
 
 **Fixed** in d4b68633 and 9b18459a. The "um" is kept although equal scores can now fall the other way: in 3,000 random stories per row with parallel lines and 5 to 30% altered words, 174 were better and 30 worse; unrelated lines are the same up to 15%.
+
+**Round 4 (2026-12-24, d4b68633 and 882d962a):** no blocking finding, 5 nits. Fixed: *Use this recording* dropped a take of other scenes; the Script lab kept a silent take instead of a good new one; the words after *Save the file*. Left, both rare: after a failed *Try again* on one of two files the page can show the scenes of the other until *Record again* is pressed; after a reload while *Make scenes* is being saved, a recording the author ticked by hand can be offered once more.
