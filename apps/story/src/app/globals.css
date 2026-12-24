@@ -1,9 +1,10 @@
 @import 'tailwindcss';
-/* The colors of the shared sign-in forms and the left panel. They are variables only: the app keeps its own page background and font. */
+/* The colors of the shared sign-in forms, the left panel and the credits. They are variables only: the app keeps its own page background and font. */
 @import '@emk/ui-kit/theme.css';
 @import '@emk/ui-kit/motion.css';
 @import '@emk/app-nav/styles.css';
 @import '@emk/auth/styles.css';
+@import '@emk/billing/styles.css';
 
 /* The steps of the storyboard studio with the window's height, Review's parts side by side. In any smaller window the parts stack and the page scrolls. */
 @custom-variant review-wide (@media (min-width: 64rem) and (min-height: 37.5rem));

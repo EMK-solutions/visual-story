@@ -20,6 +20,11 @@ describe('what is open without an account', () => {
     expect(addresses().length).toBeGreaterThan(40);
   });
 
+  it('is not the page with the credits', () => {
+    expect(addresses()).toContain('/usage');
+    expect(isOpen('/usage', 'GET')).toBe(false);
+  });
+
   it.each(['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])('is never a %s', (method) => {
     expect(addresses().filter((address) => isOpen(address, method))).toEqual([]);
   });

@@ -38,6 +38,29 @@ When the workspace cannot be opened, the page says "Your workspace could not be 
 
 Why it is built like this, and who may do what in each table: [ADR-020](../../technical-architecture/adr-020-shared-accounts.md).
 
+## Credits
+
+Each request that costs money takes credits from the organization of the current workspace: an answer of a model, a generated voice and a transcription. One credit is 0.001 US dollars of model cost. A model that runs on the own computer, words that are saved already and everything without a paid service cost nothing.
+
+- Every organization gets **3,000 credits a month**. The month is the calendar month in UTC.
+- **At the limit nothing new starts.** The page says how many credits the request can take, how many are left and when new ones come. What is finished stays. The credits that a request can take at most are reserved while it runs, so a request can be refused before the last credit is used.
+- **The page `/usage`** shows what is used and left, what is reserved, and prepaid credits. The name of the account, in the bar and in the left panel, leads to it. Only members of the organization see it. A guest of a workspace cannot start a paid request.
+- On a dev server without the lock nothing is counted.
+
+**Give an organization more credits by hand**, in the SQL editor of the Supabase project. Prepaid credits are used after the monthly ones. The key makes the grant safe to repeat: the same key adds nothing the second time.
+
+```sql
+-- The organization of a person
+select tenant_id, role from public.tenant_members
+where user_id = (select id from auth.users where email = 'ann@example.com');
+
+-- 5,000 credits until the end of March. null instead of the date: they never expire
+select public.grant_credits(
+  '00000000-0000-0000-0000-000000000000', 'gift-2027-01-ann', 5000, '2027-04-01T00:00:00Z', 'Trial of a long story');
+```
+
+Why it is built like this: [ADR-021](../../technical-architecture/adr-021-usage-limits.md).
+
 ## Try it locally
 
 You need Docker.
@@ -46,7 +69,8 @@ You need Docker.
 2. Put both in `apps/story/.env.local` and `apps/web/.env.local`:
    `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:56321` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...`
 3. For the lock in the story app, also set `STORY_REQUIRE_LOGIN=on` there.
-4. Restart the app and log in with any address. The emails do not leave your computer: read them at http://127.0.0.1:56324.
+4. To try paid requests with the lock on, also set `SUPABASE_SECRET_KEY` in `apps/story/.env.local`, to the secret key that step 1 prints. Without it they answer "Your credits could not be checked".
+5. Restart the app and log in with any address. The emails do not leave your computer: read them at http://127.0.0.1:56324.
 
 After an update of the repository, run `pnpm supabase:update`. It brings the new migrations into your local database and keeps the accounts.
 
@@ -64,13 +88,16 @@ Steps for the owner of the accounts:
 4. Add the address of the site and `<site>/auth/callback` to the allowed redirect addresses.
 5. For Google and GitHub: create the keys, add them in Supabase, and set `NEXT_PUBLIC_AUTH_PROVIDERS=google,github`.
 6. Set the two `NEXT_PUBLIC_SUPABASE_*` values, and `NEXT_PUBLIC_AUTH_PROVIDERS` if you use it, in the hosting service **before** the build, because the build copies them into the pages.
-7. Check that Next.js has no published security holes: `pnpm audit --prod` must show none for `next`. Older versions had ways around the proxy that locks the pages, so update again when it names one. On 2026-12-24 both apps moved from 16.1.6 to 16.5.3, which had none. Do not go below 16.5.2: it closed more holes, one of them in the proxy.
+7. Set `SUPABASE_SECRET_KEY` in the hosting service of the story app, for the server only and never with `NEXT_PUBLIC_` in its name. Without it no paid request starts. Step 1 has made the tables of the credits.
+8. Set a monthly spending limit at each model provider and at Google for the voice. It holds also when the count of the credits is wrong.
+9. Check that Next.js has no published security holes: `pnpm audit --prod` must show none for `next`. Older versions had ways around the proxy that locks the pages, so update again when it names one. On 2026-12-24 both apps moved from 16.1.6 to 16.5.3, which had none. Do not go below 16.5.2: it closed more holes, one of them in the proxy.
 
 Work in this repository before making stories works on a hosted site:
 
 - Stories are files without an owner. Everybody with an account would see and change all of them. The workspace that will own them exists. Still missing: a database table with a `workspace_id` whose rules use `can_edit_workspace_content`, and storage for pictures and sound.
 - `devOnly()` must go, one route at a time. Each route then asks `currentWorkspace()` for the workspace, and never takes its id from the request.
-- Anybody can get an account, and the model calls cost money. This needs a limit per account, and bot protection for the codes.
+- Anybody can get an account, and the model calls cost money. The limit for each organization is done ([Credits](#credits)). Still missing: bot protection for the codes. Each new account has its own 3,000 credits, about 3 US dollars, so many accounts cost much.
+- Before a route that costs money is opened: show credits instead of dollars in the studio, take `costUsd` out of its answers, and count its requests with `usageMeter()`. A test fails for a route that does not (`paid-calls.test.ts`).
 
 ## Code
 
@@ -80,12 +107,14 @@ Work in this repository before making stories works on a hosted site:
 | Rules about what needs an account | `lib/auth/access.ts` | `lib/supabase/middleware.ts` |
 | Session refresh and lock | `proxy.ts` | `proxy.ts` |
 | Current workspace | `lib/accounts/current-workspace.ts` | `lib/accounts/current-workspace.ts` |
+| Credits: count and refuse a paid request | `lib/server/usage/` | - |
+| Credits: the page | `app/usage/`, `components/usage/` | - |
 | Pages | `app/auth/` | `app/[locale]/auth/`, `app/auth/callback/` |
 | Screens and account control | `components/auth/` (`WorkspaceFailed`: the workspace did not open) | `components/auth/`, `components/app-nav/user-menu.tsx` |
 
 Database: the function `ensure_personal_access` in `supabase/migrations/` (`..._personal_access.sql`) gives the workspace and creates it at the first use. `ensurePersonalAccess` of `packages/db` calls it for both apps. The account tables are in `..._emk_accounts_0001_accounts.sql`, a copy from `@emk/accounts`, and the rights on content in `..._workspace_access.sql`.
 
-Tests: `access.test.ts`, `settings.test.ts`, `session.test.ts`, `shared-copies.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.ts` of the studio in the story app; `site-config.test.ts`, `shared-copies.test.ts`, `middleware.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.tsx` of the dashboard in the deck app; `personal-access.test.ts` in `packages/db/src`, and the database tests in `packages/db/test-database/` (`pnpm test:db`).
+Tests: `access.test.ts`, `settings.test.ts`, `session.test.ts`, `shared-copies.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.ts` of the studio and of the credits in the story app; `site-config.test.ts`, `shared-copies.test.ts`, `middleware.test.ts`, `proxy.test.ts`, `callback.test.ts`, `current-workspace.test.ts` and the `page.test.tsx` of the dashboard in the deck app; `personal-access.test.ts` in `packages/db/src`, and the database tests in `packages/db/test-database/` (`pnpm test:db`).
 
 To update the package, change its address in the `catalog` of `pnpm-workspace.yaml` and run `pnpm install`. Both apps use the same version.
 
@@ -93,5 +122,6 @@ To update the package, change its address in the `catalog` of `pnpm-workspace.ya
 
 - [ADR-019](../../technical-architecture/adr-019-shared-sign-in.md): why a shared package, and codes without passwords
 - [ADR-020](../../technical-architecture/adr-020-shared-accounts.md): organizations and workspaces
+- [ADR-021](../../technical-architecture/adr-021-usage-limits.md): credits, and a limit for paid requests
 - [Presentations library](../user-profile/presentations-library.md)
 - [Subscription billing](../user-profile/subscription-billing.md)
