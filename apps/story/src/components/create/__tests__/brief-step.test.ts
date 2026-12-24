@@ -35,6 +35,7 @@ function Harness({ initial }: { initial: StoryboardSettings }) {
   const [settings, setSettings] = useState(initial);
   latest = settings;
   return createElement(BriefStep, {
+    variants: null,
     settings,
     update: (change: (current: StoryboardSettings) => StoryboardSettings) => setSettings((current) => (latest = change(current))),
   });

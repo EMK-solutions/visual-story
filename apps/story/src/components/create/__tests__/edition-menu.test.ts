@@ -16,7 +16,7 @@ import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT
 configure({ asyncUtilTimeout: 2_500 });
 
 const PATH = `/api/storyboards/${DOC_ID}`;
-const TALL: EditionSummary = { id: 'e2', name: 'Tall', isArchived: false, shape: '9:16', style: 'business', versions: 0, keyFramesId: null, keyFramesShape: null };
+const TALL: EditionSummary = { id: 'e2', name: 'Tall', isArchived: false, shape: '9:16', look: ORIGINAL.look, hasOwnLook: false, versions: 0, keyFramesId: null, keyFramesShape: null };
 const BOLD: EditionSummary = { ...TALL, name: 'Bold', shape: '16:9', versions: 1, keyFramesId: 'v2', keyFramesShape: '16:9' };
 const { input, scenes, answerFile, projectFile } = scenesVersion();
 /** Made for the second variant on its own, with a scene that v1 does not have. */
@@ -42,7 +42,7 @@ function server(second: EditionSummary | null, outdated: Record<string, number |
       return jsonResponse({ doc: docs[id] });
     },
     [`GET ${PATH}/estimate`]: () => jsonResponse({ problem: null, segments: 0, estimates: null }),
-    [`GET ${PATH}/editions`]: () => jsonResponse({ editions: editions.map((edition) => ({ ...edition, outdated: outdated[edition.id] ?? null })) }),
+    [`GET ${PATH}/editions`]: () => jsonResponse({ editions: editions.map((edition) => ({ ...edition, outdated: outdated[edition.id] ?? null, isLookNew: null })) }),
     [`POST ${PATH}/editions`]: (init) => {
       const { name, shape } = JSON.parse(String(init?.body)) as EditionSummary;
       const made = { ...TALL, name, shape };
@@ -100,7 +100,7 @@ describe('a story with one variant', () => {
     expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe('Tall');
     await user.click(screen.getByRole('button', { name: 'Make the variant' }));
     await menu(/^Variant: *Tall/);
-    expect(sent('POST').map(({ body }) => body)).toEqual([{ name: 'Tall', from: 'e1', shape: '9:16', start: 'empty' }]);
+    expect(sent('POST').map(({ body }) => body)).toEqual([{ name: 'Tall', from: 'e1', shape: '9:16', start: 'empty', look: 'shared' }]);
     expect(window.location.search).toBe(`?id=${DOC_ID}&edition=e2&step=1`);
     expect(screen.getAllByText('This variant').length).toBeGreaterThan(0);
     expect(screen.getAllByText('All variants').length).toBeGreaterThan(0);
@@ -111,7 +111,7 @@ describe('a story with one variant', () => {
     const user = show();
     await user.click(await menu('New variant'));
     await user.click(screen.getByRole('button', { name: 'Make the variant' }));
-    await waitFor(() => expect(sent('POST').map(({ body }) => body)).toEqual([{ name: 'New look', from: 'e1', shape: '16:9', start: 'copy' }]));
+    await waitFor(() => expect(sent('POST').map(({ body }) => body)).toEqual([{ name: 'New look', from: 'e1', shape: '16:9', start: 'copy', look: 'own' }]));
   });
 });
 

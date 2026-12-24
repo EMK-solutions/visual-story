@@ -141,7 +141,7 @@ export const FrameBand = memo(function FrameBand(props: FrameBandProps) {
   return (
     <nav aria-label="Frames" className="flex min-h-0 min-w-0 gap-2 review-wide:flex-col">
       {onLayout && <LayoutToggle layout={layout} onLayout={onLayout} />}
-      <div ref={list} className="relative flex min-h-0 min-w-0 flex-1 gap-4 overflow-x-auto p-0.5 review-wide:block review-wide:overflow-x-hidden review-wide:overflow-y-auto">
+      <div ref={list} className="relative flex min-h-0 min-w-0 flex-1 gap-3 overflow-x-auto p-0.5 review-wide:block review-wide:space-y-3 review-wide:overflow-x-hidden review-wide:overflow-y-auto">
         {entries.map((entry) =>
           entry.kind === 'place' ? (
             <BandPlace key={entry.place.sceneId} place={entry.place} isCurrent={entry.place.sceneId === placeId} isPortrait={isVertical} onOpen={onPlace} />

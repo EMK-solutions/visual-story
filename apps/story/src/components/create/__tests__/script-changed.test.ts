@@ -78,7 +78,7 @@ describe('the bar of a changed scene', () => {
     const lines = within(screen.getByRole('region', { name: 'Words' })).getAllByRole('listitem');
     expect(lines.map((line) => line.textContent)).toEqual([ROAD.speech.split('\n')[0], `Before ${ROAD.speech.split('\n')[1]}`, 'Now It rains.']);
     expect(lines.map((line) => line.querySelector('del, ins')?.tagName)).toEqual([undefined, 'DEL', 'INS']);
-    expect(screen.queryByRole('region', { name: 'What the picture shows' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'What the scene shows' })).toBeNull();
     await openFrame(user, '1.1');
     expect(screen.queryByRole('heading', { name: 'What changed in this scene' })).toBeNull();
   });

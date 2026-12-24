@@ -19,7 +19,7 @@ const request = (url: string, method = 'GET', body?: unknown) => new NextRequest
 const read = async (response: Response) => ({ status: response.status, data: (await response.json()) as { error?: string; doc: StoryboardDoc; editionId: string; editions: { id: string; name: string }[] } });
 
 const make = async (body: unknown) => read(await postEdition(request(`/${id}/editions`, 'POST', body), ctx({ id })));
-const VERTICAL = { name: 'Vertical', from: 'e1', shape: '9:16', start: 'empty' };
+const VERTICAL = { name: 'Vertical', from: 'e1', shape: '9:16', start: 'empty', look: 'shared' };
 const editOf = ({ name, settings, scenes, notes, approvals }: StoryboardDoc) => ({ name, settings, scenes, notes, approvals });
 
 beforeEach(async () => {
@@ -75,6 +75,16 @@ describe('the variants of a storyboard', () => {
     expect((await patch('e1', { isArchived: true })).status).toBe(200);
     expect(await patch('e2', { isArchived: true })).toMatchObject({ status: 409, data: { error: expect.stringContaining('only variant') } });
     expect((await patch('nope', { name: 'X' })).status).toBe(400);
+  });
+
+  it('take a look of their own and the shared one again', async () => {
+    const patch = async (body: unknown) => read(await patchEdition(request(`/${id}/editions/e2`, 'PATCH', body), ctx({ id, editionId: 'e2' })));
+    await make(VERTICAL);
+    expect((await patch({ hasOwnLook: true })).data.editions[1]).toMatchObject({ hasOwnLook: true, look: { style: { presetId: 'business' } } });
+    expect((await patch({ hasOwnLook: false })).data.editions[1]).toMatchObject({ hasOwnLook: false });
+    expect((await patch({ hasOwnLook: 'yes' })).status).toBe(400);
+    const { look: _look, ...without } = VERTICAL;
+    expect((await make(without)).status).toBe(400);
   });
 
   it('refuse a body that is not valid, and a copy without key frames in words for the author', async () => {

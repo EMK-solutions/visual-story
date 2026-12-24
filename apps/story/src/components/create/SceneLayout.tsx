@@ -19,7 +19,7 @@ export interface SceneLayoutProps {
 }
 
 const NO_ROOM: Staging = { kind: 'content' };
-const NOT_DRAWN = 'Nothing is drawn, so "What the picture shows" is not used.';
+const NOT_DRAWN = 'Nothing is drawn, so "What the scene shows" is not used.';
 
 /** Where the speaker is in this scene: one line, and all layouts in place after *Change*. */
 export function SceneLayout({ scene, format, onChange }: SceneLayoutProps) {

@@ -31,9 +31,12 @@ import {
   withEdition,
   withEditionEdit,
   withEditionMarks,
+  withOwnLook,
+  withSharedLookOf,
   type EditionChange,
   type EditionSummary,
   type NewEdition,
+  type OldSchema,
   type StoredStoryboard,
   type StoredVersion,
   type StoryEdition,
@@ -49,8 +52,8 @@ import { EditionError } from './edition-error';
  * Every id is checked before a path is joined; file names are made from the version id.
  */
 const DOC_FILE = 'storyboard.json';
-/** The document as it was before variants, kept once, at its first change since. */
-const OLD_DOC_FILE = 'storyboard.schema1.json';
+/** The document in an older form (before variants, before the shared look), kept once, at its first change since. */
+const oldDocFile = (schema: 1 | 2): string => `storyboard.schema${schema}.json`;
 const SUFFIX_LENGTH = 6;
 const MAX_ID_TRIES = 3;
 const MAX_SLUG_LENGTH = 40;
@@ -125,10 +128,10 @@ async function readText(file: string): Promise<string | null> {
   }
 }
 
-/** A document as read; `isOld`: its file is from before variants. */
+/** A document as read; `oldSchema`: the older form its file is in. */
 interface Held {
   stored: StoredStoryboard;
-  isOld: boolean;
+  oldSchema: OldSchema;
 }
 
 /** The document of a storyboard, checked. Throws when it can't be read or is damaged. */
@@ -141,18 +144,18 @@ async function readDoc(id: string): Promise<Held | null> {
   return held;
 }
 
-/** Keeps the file from before variants beside the document; one that is there already stays. */
-async function keepOldDoc(id: string): Promise<void> {
-  const kept = path.join(folderOf(id), OLD_DOC_FILE);
+/** Keeps the file in its older form beside the document; one that is there already stays. */
+async function keepOldDoc(id: string, schema: 1 | 2): Promise<void> {
+  const kept = path.join(folderOf(id), oldDocFile(schema));
   if ((await readText(kept)) !== null) return;
   const text = await readText(path.join(folderOf(id), DOC_FILE));
   if (text !== null) await writeFileAtomic(kept, text);
 }
 
 /** Writes the document into the folder `id` (checked by the caller), after proving that it reads back. */
-async function writeDoc(id: string, stored: StoredStoryboard, isOld: boolean): Promise<void> {
+async function writeDoc(id: string, stored: StoredStoryboard, oldSchema: OldSchema): Promise<void> {
   const checked = storedStoryboardSchema.parse(stored);
-  if (isOld) await keepOldDoc(id);
+  if (oldSchema !== null) await keepOldDoc(id, oldSchema);
   await writeFileAtomic(path.join(folderOf(id), DOC_FILE), jsonText(checked));
 }
 
@@ -266,7 +269,7 @@ export async function createStoryboard(name: string, now: Date = new Date(), ran
       throw error;
     }
     const doc = newStoryboard(id, name, now);
-    await inQueue(id, () => writeDoc(id, storedFromDoc(doc), false));
+    await inQueue(id, () => writeDoc(id, storedFromDoc(doc), null));
     return doc;
   }
   throw new Error('No free storyboard id');
@@ -284,7 +287,7 @@ export function updateStoryboard(id: string, edit: StoryboardSave, now: Date = n
     if (!held) return { kind: 'missing' };
     const edition = editionOf(held.stored, editionId).id;
     const next: StoredStoryboard = { ...withEditionEdit(held.stored, edition, edit), updatedAt: now.toISOString() };
-    await writeDoc(id, next, held.isOld);
+    await writeDoc(id, next, held.oldSchema);
     return { kind: 'ok', value: editionDoc(next, edition) };
   });
 }
@@ -298,7 +301,7 @@ export function restoreVersion(id: string, versionId: string, now: Date = new Da
     const edition = held.stored.versions.find((version) => version.id === versionId)?.editionId;
     if (edition === undefined) return { kind: 'unknown-version' };
     const next: StoredStoryboard = { ...withEdition(held.stored, edition, { currentVersionId: versionId }), updatedAt: now.toISOString() };
-    await writeDoc(id, next, held.isOld);
+    await writeDoc(id, next, held.oldSchema);
     return { kind: 'ok', value: editionDoc(next, edition) };
   });
 }
@@ -382,7 +385,7 @@ export function addVersion(
     await writeFileAtomic(path.join(folder, record.answerFile), version.answer);
     if (record.projectFile !== null) await writeFileAtomic(path.join(folder, record.projectFile), jsonText(checked.project));
     if (record.promptFile !== null) await writeFileAtomic(path.join(folder, record.promptFile), jsonText(version.prompt));
-    await writeDoc(id, next, held.isOld);
+    await writeDoc(id, next, held.oldSchema);
     return { kind: 'ok', value: { doc: editionDoc(next, edition), version: record } };
   });
 }
@@ -418,19 +421,19 @@ function copySource(stored: StoredStoryboard, from: StoryEdition, shape: NewEdit
   return source;
 }
 
-/** The storyboard with a new variant: the settings and layouts of another in a shape, and with `copy` its key frames with their notes and approvals. */
-export function createEdition(id: string, { name, from, shape, start }: NewEdition, now: Date = new Date()): Promise<EditionView | null> {
+/** The storyboard with a new variant: the settings and layouts of another in a shape, the shared look or a copy of the other's as its own, and with `copy` its key frames with their notes and approvals. */
+export function createEdition(id: string, { name, from, shape, start, look }: NewEdition, now: Date = new Date()): Promise<EditionView | null> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve(null);
   return inQueue(id, async () => {
     const held = await readDoc(id);
     if (!held) return null;
-    const { stored } = held;
+    const stored = look === 'shared' ? withSharedLookOf(held.stored, editionOf(held.stored, from).id) : held.stored;
     if (stored.editions.length >= MAX_EDITIONS) throw new EditionError(`A storyboard holds at most ${MAX_EDITIONS} variants, archived ones included.`, 409);
     const base = editionOf(stored, from);
     const editionId = nextId('e', stored.editions);
     const format = { ...base.settings.format, shape };
     const at = now.toISOString();
-    const edition: StoryEdition = { id: editionId, name, createdAt: at, settings: { ...base.settings, format }, stagings: base.stagings, currentVersionId: null };
+    const edition: StoryEdition = { id: editionId, name, createdAt: at, settings: { ...base.settings, format }, ...(look === 'own' ? { look: base.look ?? stored.look } : {}), stagings: base.stagings, currentVersionId: null };
     const empty: StoredStoryboard = { ...stored, editions: [...stored.editions, edition], updatedAt: at };
     let next = empty;
     if (start === 'copy') {
@@ -443,12 +446,12 @@ export function createEdition(id: string, { name, from, shape, start }: NewEditi
         approvals: approvalsOf(stored.approvals, source.id).map((approval) => ({ ...approval, versionId })),
       });
     }
-    await writeDoc(id, next, held.isOld);
+    await writeDoc(id, next, held.oldSchema);
     return viewOf(next, editionId);
   });
 }
 
-/** Renames a variant, archives it or brings it back. The last one that is not archived stays. */
+/** Renames a variant, archives it or brings it back, or gives it a look of its own or the shared one. The last one that is not archived stays. */
 export function changeEdition(id: string, editionId: string, change: EditionChange, now: Date = new Date()): Promise<EditionView | null> {
   if (!STORYBOARD_ID.test(id)) return Promise.resolve(null);
   return inQueue(id, async () => {
@@ -460,9 +463,14 @@ export function changeEdition(id: string, editionId: string, change: EditionChan
     if ('isArchived' in change && change.isArchived && !stored.editions.some((other) => other.id !== editionId && isActive(other))) {
       throw new EditionError('This is the only variant that is not archived, so it stays.', 409);
     }
-    const patch = 'name' in change ? { name: change.name } : { archivedAt: change.isArchived ? (edition.archivedAt ?? at) : undefined };
-    const next = { ...withEdition(stored, editionId, patch), updatedAt: at };
-    await writeDoc(id, next, held.isOld);
+    const changed =
+      'name' in change
+        ? withEdition(stored, editionId, { name: change.name })
+        : 'isArchived' in change
+          ? withEdition(stored, editionId, { archivedAt: change.isArchived ? (edition.archivedAt ?? at) : undefined })
+          : withOwnLook(stored, editionId, change.hasOwnLook);
+    const next = { ...changed, updatedAt: at };
+    await writeDoc(id, next, held.oldSchema);
     return viewOf(next, editionId);
   });
 }

@@ -61,7 +61,7 @@ describe('the layout of a scene', () => {
   it('says what is not used when the speaker fills the scene', () => {
     show(DEFAULT_STORY_FORMAT, { kind: 'speaker' });
     expect(text()).toContain('Layout: speaker only');
-    expect(text()).toContain('Nothing is drawn, so "What the picture shows" is not used.');
+    expect(text()).toContain('Nothing is drawn, so "What the scene shows" is not used.');
   });
 
   it('names its own choice also when it is the usual layout, and *As the story* clears it', async () => {

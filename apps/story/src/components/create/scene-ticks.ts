@@ -1,4 +1,3 @@
-import type { StoryboardSettings, StoryboardVersion } from '@/lib/storyboard-doc';
 import type { ShapeChange } from './change-words';
 import type { CreateSceneRow } from './create-scenes';
 
@@ -74,13 +73,4 @@ export function runOutlook(rows: readonly CreateSceneRow[], ticked: readonly Cre
     noted: numbersOf(ticked.filter(({ status }) => (status?.notes ?? 0) > 0)),
     removed,
   };
-}
-
-/** Whether style or pace (preset or own text) differ from those the version was made with; false without a guide record. */
-export function isStyleOrPaceNew({ style, pace }: Pick<StoryboardSettings, 'style' | 'pace'>, { input }: StoryboardVersion): boolean {
-  const isNew = (name: string, { presetId, text }: { presetId: string; text?: string }): boolean => {
-    const made = input.guide?.params.find((param) => param.name === name);
-    return made !== undefined && (made.preset !== presetId || (made.text ?? '').trim() !== (text ?? '').trim());
-  };
-  return isNew('style', style) || isNew('pace', pace);
 }

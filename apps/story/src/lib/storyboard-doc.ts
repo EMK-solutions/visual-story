@@ -169,6 +169,8 @@ export type StoryboardEdit = Pick<StoryboardDoc, 'name' | 'settings' | 'scenes' 
 export interface StoryboardSave extends StoryboardEdit {
   /** The newest version the page had; null: none. The stored notes and approvals of later ones are kept. Absent: both lists are replaced as they are. */
   knownVersionId?: string | null;
+  /** Whether the page took the look for the variant's own or for the shared one. When it is the other kind by now, the look is not written. Absent: it is written where it belongs. */
+  hasOwnLook?: boolean;
 }
 
 /** The POST body of a new version; the server gives id, createdAt and file names. */
@@ -349,6 +351,7 @@ export const storyboardSaveSchema: z.ZodType<StoryboardSave> = z.strictObject({
   notes: notesSchema,
   approvals: approvalsSchema,
   knownVersionId: currentVersionSchema.optional(),
+  hasOwnLook: z.boolean().optional(),
 });
 
 /** The POST body of *Restore*: which version becomes the current one. */

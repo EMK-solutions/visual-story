@@ -13,6 +13,8 @@ export interface ReviewScript extends ScriptNow {
   onCreate: (sceneIds: readonly string[]) => void;
   /** To Script with this scene open. */
   onEdit: (sceneId: string) => void;
+  /** Review shows this scene now, so Script opens it too. */
+  onShow: (sceneId: string) => void;
 }
 
 /** A scene of the script without key frames: a dashed place. `first`: the first line that is spoken, '' without words. */
@@ -50,7 +52,8 @@ function placeOf(scene: StoryboardScene): ScenePlace {
   return { sceneId: scene.id, title: scene.title.trim() || UNTITLED, first: firstSpokenLine(scene) };
 }
 
-const scriptIdOf = (entry: BandEntry): string | null => (entry.kind === 'place' ? entry.place.sceneId : entry.scriptSceneId);
+/** Its scene in the script; null: none, or not known. */
+export const scriptIdOf = (entry: BandEntry): string | null => (entry.kind === 'place' ? entry.place.sceneId : entry.scriptSceneId);
 
 /** Each scene without key frames comes after the scene that is before it in the script, else first. */
 function withPlaces(made: BandEntry[], scenes: readonly StoryboardScene[], states: readonly SceneStatus[]): BandEntry[] {
@@ -74,7 +77,7 @@ const NEEDS_FRAMES: readonly SceneStatus['state'][] = ['no-key-frames', 'script-
  * The scenes of the version in its own order, which is what plays, with places for those of the script it does not
  * have. `script` null, or a version that does not say which scenes it has: the version alone.
  */
-export function reviewScenes(script: ScriptNow | null, { version, project, view }: LoadedBoard): ReviewScenes {
+export function reviewScenes(script: ScriptNow | null, { version, project, view }: Pick<LoadedBoard, 'version' | 'project' | 'view'>): ReviewScenes {
   if (script === null || scenesOfVersion(version, project) === null) return { entries: plainEntries(view), toCreate: [] };
   // The marks of the author change no place.
   const states = sceneStates(script, { version, project }, { notes: [], approvals: [] });

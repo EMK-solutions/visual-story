@@ -190,7 +190,7 @@ describe('step 2, the open scene', () => {
   it('shows the words and the description of the open scene at once (AC-SB-002-5)', () => {
     show([{ ...scene('scene-a', 'One', 'Some words.'), shows: 'A chart.' }]);
     expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What is said').value).toBe('Some words.');
-    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What the picture shows').value).toBe('A chart.');
+    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What the scene shows').value).toBe('A chart.');
     expect(within(card(1)).getByText('optional, never spoken')).toBeTruthy();
   });
 
@@ -203,7 +203,7 @@ describe('step 2, the open scene', () => {
   it('limits the three fields', () => {
     show([scene('scene-a', 'One')]);
     expect(title(1).maxLength).toBe(200);
-    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What the picture shows').maxLength).toBe(3000);
+    expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What the scene shows').maxLength).toBe(3000);
     expect(within(card(1)).getByLabelText<HTMLTextAreaElement>('What is said').maxLength).toBe(20000);
   });
 });

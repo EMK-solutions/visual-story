@@ -107,6 +107,15 @@ describe('FrameBand', () => {
     expect(tiles()).toHaveLength(2);
   });
 
+  it('marks the card of the scene of the frame shown, and counts an open scene too', () => {
+    const { rerender } = render(band('p1'));
+    const marked = () => screen.getAllByRole('region').map((card) => card.hasAttribute('data-current'));
+    expect(marked()).toEqual([true, false]);
+    expect(screen.getByText('2 frames · 1 approved · 3 notes')).toBeDefined();
+    rerender(band('p3'));
+    expect(marked()).toEqual([false, true]);
+  });
+
   it('unfolds the scene of a new frame by itself and leaves the others folded', async () => {
     const user = userEvent.setup();
     const { rerender } = render(band('p3'));

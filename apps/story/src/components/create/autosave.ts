@@ -19,9 +19,13 @@ export function editOf(doc: StoryboardEdit): StoryboardEdit {
   return { name: doc.name, settings: doc.settings, scenes: doc.scenes, notes: doc.notes, approvals: doc.approvals };
 }
 
-/** What is sent of an edit: those fields, and the newest version the page knew when it was made. */
+/** What is sent of an edit: those fields, the newest version the page knew when it was made, and whose look it took it for. */
 function saveOf(edit: StoryboardSave): StoryboardSave {
-  return { ...editOf(edit), ...(edit.knownVersionId !== undefined ? { knownVersionId: edit.knownVersionId } : {}) };
+  return {
+    ...editOf(edit),
+    ...(edit.knownVersionId !== undefined ? { knownVersionId: edit.knownVersionId } : {}),
+    ...(edit.hasOwnLook !== undefined ? { hasOwnLook: edit.hasOwnLook } : {}),
+  };
 }
 
 /** A plain sentence for the first issue of a refused edit. */

@@ -9,6 +9,7 @@ import { FrameTile } from './FrameTile';
 import { frameGrid } from './frame-grid';
 import type { BoardStates } from './frame-states';
 import type { BandEntry } from './review-scenes';
+import { sceneCard } from './scene-card';
 import { SceneMarkLine } from './SceneMarkLine';
 
 export interface AllFramesProps {
@@ -33,7 +34,7 @@ export function AllFrames({ project, entries, states, frameId, onOpen, onPlace }
         entry.kind === 'place' ? (
           <BandPlace key={entry.place.sceneId} place={entry.place} isCurrent={false} isInGrid isPortrait={isVertical} onOpen={onPlace} />
         ) : (
-          <div key={entry.scene.sceneId} className="space-y-2">
+          <div key={entry.scene.sceneId} className={`space-y-2 p-3 ${sceneCard(entry.scene.frames.some(({ snapshotId }) => snapshotId === frameId))}`}>
             <div>
               <h3 className="text-sm font-semibold text-slate-900">{sceneLabel(entry.scene.number, entry.scene.title)}</h3>
               <SceneMarkLine mark={entry.mark} />

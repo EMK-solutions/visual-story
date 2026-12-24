@@ -1,6 +1,7 @@
 'use client';
 
 import { frameGrid } from './frame-grid';
+import { sceneCard } from './scene-card';
 import { UNTITLED, placeWords, type ScenePlace } from './review-scenes';
 
 export interface BandPlaceProps {
@@ -32,15 +33,15 @@ export function BandPlace({ place, isCurrent, isInGrid = false, isPortrait, onOp
   );
   if (isInGrid) {
     return (
-      <div className="space-y-2">
+      <div className={`space-y-2 p-3 ${sceneCard(false)}`}>
         <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
         <div className={frameGrid(isPortrait)}>{tile}</div>
       </div>
     );
   }
   return (
-    <section aria-label={title} className="w-36 shrink-0 space-y-2 review-wide:w-auto review-wide:pb-3">
-      <p title={title} className="truncate px-1 text-xs font-semibold text-slate-900">
+    <section aria-label={title} data-current={isCurrent ? '' : undefined} className={`w-40 shrink-0 space-y-2 p-2 review-wide:w-auto ${sceneCard(isCurrent)}`}>
+      <p className="px-1 text-sm font-semibold break-words text-slate-900">
         {title}
       </p>
       {tile}

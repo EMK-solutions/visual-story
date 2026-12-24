@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent } from 'react';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import { sceneCard } from './scene-card';
 import { NO_WORDS, sceneLabel, sceneMoveOf } from './scene-list';
 
 export interface SceneListItemProps {
@@ -34,7 +35,7 @@ export function SceneListItem({ scene, position, time, hasProblems, ownLayout, i
     onMove(delta);
   };
   const shared = { type: 'button' as const, 'aria-current': isCurrent ? ('true' as const) : undefined, onClick: onSelect, onKeyDown };
-  const border = `rounded-md border-2 bg-white text-slate-900 ${FOCUS} ${isCurrent ? 'border-slate-900' : 'border-slate-300 hover:border-slate-500'}`;
+  const border = `${sceneCard(isCurrent)} ${FOCUS} ${isCurrent ? '' : 'hover:border-slate-500'}`;
 
   if (isCollapsed) {
     const name = `Scene ${n}${isBlank ? '' : ` ${scene.title}`}${ownLayout === null ? '' : `, ${ownLayout}`}${hasProblems ? ', check the words' : ''}`;

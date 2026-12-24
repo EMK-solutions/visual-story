@@ -6,6 +6,7 @@ import { sceneLabel } from './create-outcome';
 import { FrameTile } from './FrameTile';
 import { sceneSummary, summaryWords, type BoardStates } from './frame-states';
 import type { SceneMark } from './review-scenes';
+import { sceneCard } from './scene-card';
 import { SceneMarkLine } from './SceneMarkLine';
 import { SceneMenu, type SceneMenuProps } from './SceneMenu';
 import type { SceneView, StoryboardView } from './storyboard-view';
@@ -42,7 +43,7 @@ function SceneTitle({ scene, notes, isSelected, onScene }: Pick<BandSceneProps, 
   const title = `${scene.number} ${scene.title}`;
   if (!onScene) {
     return (
-      <span title={title} className="min-w-0 truncate">
+      <span className="min-w-0 flex-1 px-1 break-words">
         {title}
       </span>
     );
@@ -53,9 +54,9 @@ function SceneTitle({ scene, notes, isSelected, onScene }: Pick<BandSceneProps, 
       title="Write a note on this scene"
       aria-pressed={isSelected}
       onClick={() => onScene(scene.sceneId)}
-      className={`flex min-w-0 flex-1 items-center gap-1 rounded px-1 text-left ${isSelected ? 'bg-teal-400 text-slate-950 ring-2 ring-slate-900' : 'hover:bg-slate-100'}`}
+      className={`flex min-w-0 flex-1 items-start gap-1 rounded px-1 text-left ${isSelected ? 'bg-teal-400 text-slate-950 ring-2 ring-slate-900' : 'hover:bg-slate-100'}`}
     >
-      <span className="min-w-0 truncate">{title}</span>
+      <span className="min-w-0 break-words">{title}</span>
       {notes > 0 && (
         <>
           <span aria-hidden className="ml-auto shrink-0 font-normal">
@@ -68,7 +69,7 @@ function SceneTitle({ scene, notes, isSelected, onScene }: Pick<BandSceneProps, 
   );
 }
 
-/** One scene of the band: its fold button, title and menu, then its tiles or, folded, one line about them. */
+/** One scene of the band as a card: its fold button, title and menu, one line about its frames, and unfolded their tiles. The card is not positioned: the band measures its tiles from the list. */
 export function BandScene(props: BandSceneProps) {
   const { project, view, scene, mark, states, frameId, isFolded, isSelected, isMenuOpen, isLocked, onFold, onMenu, onOpen, onScene, onApproveScene, onMakeAgain, isPortrait } = props;
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -76,6 +77,7 @@ export function BandScene(props: BandSceneProps) {
     onMenu(scene.sceneId);
     menuButton.current?.focus();
   };
+  const isCurrent = scene.frames.some(({ snapshotId }) => snapshotId === frameId);
   // The focus is still on the button right after it opened the menu.
   const onMenuKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || !isMenuOpen) return;
@@ -85,8 +87,8 @@ export function BandScene(props: BandSceneProps) {
     closeMenu();
   };
   return (
-    <section aria-label={sceneLabel(scene.number, scene.title)} className="w-min min-w-36 shrink-0 space-y-2 review-wide:w-auto review-wide:pb-3">
-      <div className="flex items-center gap-1 text-xs font-semibold text-slate-900">
+    <section aria-label={sceneLabel(scene.number, scene.title)} data-current={isCurrent ? '' : undefined} className={`w-min min-w-40 shrink-0 space-y-2 p-2 review-wide:w-auto ${sceneCard(isCurrent)}`}>
+      <div className="flex items-start gap-1 text-sm font-semibold text-slate-900">
         <button type="button" aria-expanded={!isFolded} aria-label={`${isFolded ? 'Unfold' : 'Fold'} scene ${scene.number}`} onClick={() => onFold(scene.sceneId)} className="shrink-0 rounded px-1 hover:bg-slate-100">
           <span aria-hidden>{isFolded ? '▸' : '▾'}</span>
         </button>
@@ -97,11 +99,12 @@ export function BandScene(props: BandSceneProps) {
           </button>
         )}
       </div>
-      <SceneMarkLine mark={mark} />
+      <div>
+        <p className="px-1 text-xs text-slate-600">{summaryWords(sceneSummary(scene, states))}</p>
+        <SceneMarkLine mark={mark} />
+      </div>
       {onApproveScene && isMenuOpen && <SceneMenu view={view} scene={scene} states={states} isLocked={isLocked} onApprove={onApproveScene} onMakeAgain={onMakeAgain} onClose={closeMenu} />}
-      {isFolded ? (
-        <p className="px-1 text-xs text-slate-500">{summaryWords(sceneSummary(scene, states))}</p>
-      ) : (
+      {isFolded ? null : (
         <ol className="flex gap-2 review-wide:flex-col">
           {scene.frames.map((frame) => (
             <li key={frame.snapshotId} className="w-36 shrink-0 review-wide:w-auto">

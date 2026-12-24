@@ -3,17 +3,20 @@
 import type { StoryboardDoc, StoryboardScene, StoryboardSettings } from '@/lib/storyboard-doc';
 import { BriefStep } from './BriefStep';
 import { CreateStep } from './CreateStep';
+import { hasSeveral } from './edition-words';
 import { ScenesStep } from './ScenesStep';
 import type { StudioStep } from './studio-steps';
 import type { EstimatesState } from './use-estimates';
 import type { ScriptPlace } from './use-script-place';
 import type { StoryboardState } from './use-storyboard';
 import type { StudioVersions } from './use-studio-versions';
+import type { WorkspaceEditions } from './use-workspace-editions';
 
 export interface StudioStepBodyProps extends Pick<StoryboardState, 'change' | 'flush'> {
   step: StudioStep;
   doc: StoryboardDoc;
   editionId: string;
+  variants: WorkspaceEditions;
   place: ScriptPlace;
   versions: StudioVersions;
   /** Of the whole story. */
@@ -22,10 +25,10 @@ export interface StudioStepBodyProps extends Pick<StoryboardState, 'change' | 'f
 }
 
 /** The content of steps 1 to 3; their edits go into the local document. */
-export function StudioStepBody({ step, doc, editionId, change, flush, place, versions, estimates, onStep }: StudioStepBodyProps) {
+export function StudioStepBody({ step, doc, editionId, change, flush, variants, place, versions, estimates, onStep }: StudioStepBodyProps) {
   if (step === 1) {
     const update = (next: (settings: StoryboardSettings) => StoryboardSettings): void => change((edit) => ({ ...edit, settings: next(edit.settings) }));
-    return <BriefStep settings={doc.settings} update={update} />;
+    return <BriefStep settings={doc.settings} update={update} variants={hasSeveral(variants.editions) ? { ...variants, editionId } : null} />;
   }
   if (step === 2) {
     const update = (next: (scenes: StoryboardScene[]) => StoryboardScene[]): void => change((edit) => ({ ...edit, scenes: next(edit.scenes) }));

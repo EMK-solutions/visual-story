@@ -74,7 +74,7 @@ const run = async (body: Record<string, unknown>) => {
   return { status: response.status, data: (await response.json()) as { error?: string; ok?: boolean } };
 };
 const versionsOf = async (editionId: string): Promise<string[]> => (await docOf(editionId)).versions.map(({ id: version, mode }) => `${version} ${mode}`);
-const TALL = { name: 'Tall', from: 'e1', shape: '9:16', start: 'empty' } as const;
+const TALL = { name: 'Tall', from: 'e1', shape: '9:16', start: 'empty', look: 'shared' } as const;
 const REMAKE = { mode: 'key-frames', sceneIds: ['scene-a', 'scene-b'], basedOn: 'v1', answers: [PARCEL] };
 
 describe('a run is kept in the variant it was planned from', () => {
@@ -109,7 +109,7 @@ describe('a copy', () => {
   it('is updated, partly made again and given a new look, and the first variant stays as it was', async () => {
     await store.addVersion(id, BASE);
     const before = await docOf('e1');
-    await store.createEdition(id, { ...TALL, name: 'Bold', shape: '16:9', start: 'copy' });
+    await store.createEdition(id, { ...TALL, name: 'Bold', shape: '16:9', start: 'copy', look: 'own' });
 
     const [note] = KEY_FRAMES_UPDATE_FIXTURE.request.notes;
     await save('e2', { notes: withNote([], 'v2', { scope: 'frame', target: 'p3' }, note?.text ?? '', new Date()) });

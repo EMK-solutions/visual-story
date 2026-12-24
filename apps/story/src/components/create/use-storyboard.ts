@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { EditionSummary } from '@/lib/story-editions';
-import type { StoryboardDoc, StoryboardEdit } from '@/lib/storyboard-doc';
+import type { StoryboardDoc, StoryboardEdit, StoryboardSettings } from '@/lib/storyboard-doc';
 import { newestVersionId, withLaterMarks } from '@/lib/storyboard-notes';
 import { createAutosave, editOf, type Autosave, type SaveState } from './autosave';
 import { readStoryboard, saveStoryboard } from './studio-api';
@@ -14,6 +14,7 @@ export interface StoryboardState {
   editionId: string | null;
   /** All variants of the storyboard. */
   editions: readonly EditionSummary[];
+  /** Takes the variants as the server has them. When the open one went from the shared look to its own or back, the page takes that look too. */
   setEditions(editions: readonly EditionSummary[]): void;
   /** 'missing' means there is no such storyboard. */
   loadError: 'missing' | string | null;
@@ -28,13 +29,20 @@ export interface StoryboardState {
   hasUnsaved(): boolean;
 }
 
+/** The settings with the look of the open variant, when it is now of the other kind (own, shared); null: nothing to take over. */
+function lookTaken(settings: StoryboardSettings, before: EditionSummary | undefined, now: EditionSummary | undefined): StoryboardSettings | null {
+  if (before === undefined || now === undefined || before.hasOwnLook === now.hasOwnLook) return null;
+  return { ...settings, ...now.look };
+}
+
 const NOT_LOADED = 'The storyboard is not loaded.';
 
 /** The open variant of a storyboard and its autosave. `wanted` null: the first one. The screen never waits for the server. */
 export function useStoryboard(id: string, wanted: string | null = null): StoryboardState {
   const [doc, setDoc] = useState<StoryboardDoc | null>(null);
   const [editionId, setEditionId] = useState<string | null>(null);
-  const [editions, setEditions] = useState<readonly EditionSummary[]>([]);
+  const [editions, setEditionList] = useState<readonly EditionSummary[]>([]);
+  const editionsRef = useRef<readonly EditionSummary[]>([]);
   const editionRef = useRef<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [save, setSave] = useState<SaveState>({ kind: 'saved' });
@@ -46,6 +54,19 @@ export function useStoryboard(id: string, wanted: string | null = null): Storybo
     docRef.current = next;
     setDoc(next);
   }, []);
+
+  const setEditions = useCallback(
+    (next: readonly EditionSummary[]) => {
+      const openOf = (all: readonly EditionSummary[]) => all.find(({ id: each }) => each === editionRef.current);
+      const local = docRef.current;
+      const settings = local === null ? null : lookTaken(local.settings, openOf(editionsRef.current), openOf(next));
+      editionsRef.current = next;
+      setEditionList(next);
+      // Not an edit: the server has it already.
+      if (local !== null && settings !== null) commit({ ...local, settings });
+    },
+    [commit],
+  );
 
   const adopt = useCallback(
     (server: StoryboardDoc) => {
@@ -80,7 +101,7 @@ export function useStoryboard(id: string, wanted: string | null = null): Storybo
     return () => {
       isCurrent = false;
     };
-  }, [id, wanted, attempt, commit]);
+  }, [id, wanted, attempt, commit, setEditions]);
 
   useEffect(() => {
     const autosave = createAutosave({
@@ -115,7 +136,9 @@ export function useStoryboard(id: string, wanted: string | null = null): Storybo
       if (!current) return;
       const next = editOf(update(editOf(current)));
       commit({ ...current, ...next });
-      autosaveRef.current?.push({ ...next, knownVersionId: newestVersionId(current.versions) });
+      const all = editionsRef.current;
+      const hasOwnLook = all.length > 1 ? all.find(({ id: each }) => each === editionRef.current)?.hasOwnLook : undefined;
+      autosaveRef.current?.push({ ...next, knownVersionId: newestVersionId(current.versions), ...(hasOwnLook === undefined ? {} : { hasOwnLook }) });
     },
     [commit],
   );

@@ -1,6 +1,6 @@
 import { stagingSchema, type Staging } from '@visual-flow/story-core';
 import { z } from 'zod';
-import type { StoryGoal, StylePresetId } from '@/lib/guide-presets';
+import type { StoryGoal } from '@/lib/guide-presets';
 import { layoutOfVersion, type StoryShape } from '@/lib/story-format';
 import {
   STORYBOARD_ID,
@@ -25,14 +25,17 @@ import {
 } from '@/lib/storyboard-doc';
 import { withLaterMarks } from '@/lib/storyboard-notes';
 import { SCENE_ID } from '@/lib/version-record';
+import { isSameLook, lookOf, type StoryLook } from '@/lib/story-look';
 
 /**
- * A storyboard as it is stored: one script and its variants (SV, ADR-016). The studio says *Variant*, the code `edition`,
+ * A storyboard as it is stored: one script, one look, and its variants (SV, ADR-016, ADR-017). The studio says *Variant*, the code `edition`,
  * as `variant` is the look of an element (ADR-011). Everything else works with one variant in the shape of
  * `StoryboardDoc`: only `editionDoc` decides which words a variant has. Pure and client-safe.
  */
 
-export const STORED_SCHEMA = 2;
+export const STORED_SCHEMA = 3;
+/** Variants, each with a copy of the look. */
+const COPIED_LOOKS_SCHEMA = 2;
 export const EDITION_ID = /^e[1-9][0-9]{0,3}$/;
 /** Archived ones count. */
 export const MAX_EDITIONS = 12;
@@ -41,7 +44,8 @@ const FIRST_EDITION = 'e1';
 /** The name of the variant a storyboard starts with; seen once there is a second. */
 export const FIRST_EDITION_NAME = 'Original';
 
-export type EditionSettings = Omit<StoryboardSettings, 'goal'>;
+/** What is always a variant's own. */
+export type EditionSettings = Pick<StoryboardSettings, 'format' | 'model'>;
 
 export interface StoryEdition {
   /** 'e1', 'e2', …; never used again. */
@@ -50,6 +54,8 @@ export interface StoryEdition {
   createdAt: string;
   archivedAt?: string;
   settings: EditionSettings;
+  /** Its own look; omitted: the one all variants share. */
+  look?: StoryLook;
   /** The layouts of scenes that have one of their own, by scene id. */
   stagings: Record<string, Staging>;
   currentVersionId: string | null;
@@ -66,6 +72,8 @@ export interface StoredStoryboard {
   createdAt: string;
   updatedAt: string;
   goal: StoryGoal;
+  /** The look of every variant without its own. */
+  look: StoryLook;
   scenes: ScriptScene[];
   editions: StoryEdition[];
   /** Of all variants, in the order they were made; ids are unique in the storyboard. */
@@ -81,7 +89,9 @@ export interface EditionSummary {
   name: string;
   isArchived: boolean;
   shape: StoryShape;
-  style: StylePresetId;
+  look: StoryLook;
+  /** False: the look is the one the variants share. */
+  hasOwnLook: boolean;
   versions: number;
   /** The storyboard a new variant can start with; null: it has no key frames yet. */
   keyFramesId: string | null;
@@ -93,6 +103,8 @@ export interface EditionSummary {
 export interface EditionState extends EditionSummary {
   /** How many scenes are new, changed or gone since its key frames were made; null: not known, or it has none. */
   outdated: number | null;
+  /** Its key frames were made in another look than it has now; null: not known, or it has none. */
+  isLookNew: boolean | null;
 }
 
 /** The storyboard of these versions that has key frames: the wanted one, or the newest; null without any. */
@@ -104,15 +116,15 @@ export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id' | 'mode'
 export const isActive = ({ archivedAt }: StoryEdition): boolean => archivedAt === undefined;
 
 /** The parts of a summary that follow from the settings and versions of a variant. */
-export function editionFacts({ format, style }: Pick<StoryboardSettings, 'format' | 'style'>, versions: readonly StoryboardVersion[], currentVersionId: string | null): Omit<EditionSummary, 'id' | 'name' | 'isArchived'> {
+export function editionFacts({ format }: Pick<StoryboardSettings, 'format'>, versions: readonly StoryboardVersion[], currentVersionId: string | null): Omit<EditionSummary, 'id' | 'name' | 'isArchived' | 'look' | 'hasOwnLook'> {
   const source = keyFramesVersion(versions, currentVersionId);
-  return { shape: format.shape, style: style.presetId, versions: versions.length, keyFramesId: source?.id ?? null, keyFramesShape: source && layoutOfVersion(source).shape };
+  return { shape: format.shape, versions: versions.length, keyFramesId: source?.id ?? null, keyFramesShape: source && layoutOfVersion(source).shape };
 }
 
-export function editionSummaries({ editions, versions }: Pick<StoredStoryboard, 'editions' | 'versions'>): EditionSummary[] {
+export function editionSummaries({ look, editions, versions }: Pick<StoredStoryboard, 'look' | 'editions' | 'versions'>): EditionSummary[] {
   return editions.map((edition) => {
     const own = versions.filter(({ editionId }) => editionId === edition.id);
-    return { id: edition.id, name: edition.name, isArchived: !isActive(edition), ...editionFacts(edition.settings, own, edition.currentVersionId) };
+    return { id: edition.id, name: edition.name, isArchived: !isActive(edition), look: edition.look ?? look, hasOwnLook: edition.look !== undefined, ...editionFacts(edition.settings, own, edition.currentVersionId) };
   });
 }
 
@@ -125,7 +137,7 @@ function belongsTo({ editions, versions }: Pick<StoredStoryboard, 'editions' | '
 
 export const plainVersion = ({ editionId: _editionId, ...version }: StoredVersion): StoryboardVersion => version;
 
-/** One variant as the document the studio and the runs work with: the shared script and goal, its own settings, layouts, versions and marks. Throws for an unknown variant. */
+/** One variant as the document the studio and the runs work with: the shared script and goal, the shared look or its own, its own settings, layouts, versions and marks. Throws for an unknown variant. */
 export function editionDoc(stored: StoredStoryboard, editionId: string): StoryboardDoc {
   const edition = stored.editions.find(({ id }) => id === editionId);
   if (edition === undefined) throw new Error('No such variant');
@@ -136,7 +148,7 @@ export function editionDoc(stored: StoredStoryboard, editionId: string): Storybo
     name: stored.name,
     createdAt: stored.createdAt,
     updatedAt: stored.updatedAt,
-    settings: { goal: stored.goal, ...edition.settings },
+    settings: { goal: stored.goal, ...(edition.look ?? stored.look), ...edition.settings },
     scenes: stored.scenes.map((scene) => {
       const staging = Object.hasOwn(edition.stagings, scene.id) ? edition.stagings[scene.id] : undefined;
       return staging === undefined ? scene : { ...scene, staging };
@@ -148,7 +160,7 @@ export function editionDoc(stored: StoredStoryboard, editionId: string): Storybo
   };
 }
 
-const withoutGoal = ({ goal: _goal, ...settings }: StoryboardSettings): EditionSettings => settings;
+const ownSettings = ({ format, model }: StoryboardSettings): EditionSettings => ({ format, model });
 const withoutStaging = ({ staging: _staging, ...scene }: StoryboardScene): ScriptScene => scene;
 const stagingsOf = (scenes: readonly StoryboardScene[]): Record<string, Staging> => Object.fromEntries(scenes.flatMap(({ id, staging }) => (staging === undefined ? [] : [[id, staging]])));
 
@@ -165,7 +177,8 @@ export const withEdition = (stored: StoredStoryboard, editionId: string, change:
 });
 
 /**
- * An autosave of `editionDoc`, put back: name, goal and words into the storyboard, the rest into the variant. Marks on
+ * An autosave of `editionDoc`, put back: name, goal and words into the storyboard, the look into the variant's own one or the
+ * shared one, the rest into the variant. A look the page took for the other kind (`hasOwnLook`) is left out. Marks on
  * versions of other variants are not the page's to write and are left out. The other variants keep the layouts of a scene that is
  * gone: a page with an older script can take a scene away for a moment, and no other scene ever gets its id.
  */
@@ -175,12 +188,15 @@ export function withEditionEdit(stored: StoredStoryboard, editionId: string, edi
   const isOwn = belongsTo(stored, editionId);
   const sent = { notes: edit.notes.filter(isOwn), approvals: edit.approvals.filter(isOwn) };
   const marks = knownVersionId === undefined ? sent : withLaterMarks(sent, doc, knownVersionId);
+  const own = stored.editions.find(({ id }) => id === editionId)?.look !== undefined;
+  const look = edit.hasOwnLook === undefined || edit.hasOwnLook === own ? lookOf(settings) : null;
   const shared: StoredStoryboard = {
     ...stored,
     name,
     goal: settings.goal,
+    ...(look === null || own ? {} : { look }),
     scenes: scenes.map(withoutStaging),
-    editions: stored.editions.map((edition) => (edition.id === editionId ? { ...edition, settings: withoutGoal(settings), stagings: stagingsOf(scenes) } : edition)),
+    editions: stored.editions.map((edition) => (edition.id === editionId ? { ...edition, settings: ownSettings(settings), ...(look === null || !own ? {} : { look }), stagings: stagingsOf(scenes) } : edition)),
   };
   return withEditionMarks(shared, editionId, marks);
 }
@@ -191,7 +207,7 @@ export function storedFromDoc(doc: StoryboardDoc): StoredStoryboard {
     id: FIRST_EDITION,
     name: FIRST_EDITION_NAME,
     createdAt: doc.createdAt,
-    settings: withoutGoal(doc.settings),
+    settings: ownSettings(doc.settings),
     stagings: stagingsOf(doc.scenes),
     currentVersionId: doc.currentVersionId,
   };
@@ -203,6 +219,7 @@ export function storedFromDoc(doc: StoryboardDoc): StoredStoryboard {
     createdAt,
     updatedAt,
     goal: doc.settings.goal,
+    look: lookOf(doc.settings),
     scenes: doc.scenes.map(withoutStaging),
     editions: [edition],
     versions: doc.versions.map((version) => ({ ...version, editionId: FIRST_EDITION })),
@@ -215,12 +232,15 @@ const isoTime = z.iso.datetime();
 const editionIdSchema = z.string().regex(EDITION_ID);
 export const editionNameSchema = z.string().trim().min(1).max(EDITION_NAME_LIMIT);
 
+export const lookSchema: z.ZodType<StoryLook> = settingsSchema.pick({ style: true, pace: true, themeId: true, font: true });
+
 const editionSchema: z.ZodType<StoryEdition> = z.strictObject({
   id: editionIdSchema,
   name: editionNameSchema,
   createdAt: isoTime,
   archivedAt: isoTime.optional(),
-  settings: settingsSchema.omit({ goal: true }),
+  settings: settingsSchema.pick({ format: true, model: true }),
+  look: lookSchema.optional(),
   stagings: z.record(z.string().regex(SCENE_ID), stagingSchema),
   currentVersionId: currentVersionSchema,
 });
@@ -264,6 +284,7 @@ export const storedStoryboardSchema: z.ZodType<StoredStoryboard> = z
     createdAt: isoTime,
     updatedAt: isoTime,
     goal: goalSchema,
+    look: lookSchema,
     scenes: z.array(sceneSchema.omit({ staging: true })),
     editions: z.array(editionSchema).min(1).max(MAX_EDITIONS).refine(uniqueIds, 'Variant ids must be unique'),
     versions: z.array(storedVersionSchema).refine(uniqueIds, 'Version ids must be unique'),
@@ -272,10 +293,52 @@ export const storedStoryboardSchema: z.ZodType<StoredStoryboard> = z
   })
   .superRefine(checkEditions);
 
-/** What a file holds, checked; `isOld`: it is from before variants. Throws when it is damaged. */
-export function readStored(value: unknown): { stored: StoredStoryboard; isOld: boolean } {
-  const isOld = typeof value === 'object' && value !== null && 'schema' in value && value.schema === STORYBOARD_SCHEMA;
-  return { stored: isOld ? storedFromDoc(storyboardDocSchema.parse(value)) : storedStoryboardSchema.parse(value), isOld };
+const isActiveCopy = z.object({ archivedAt: z.unknown().optional() });
+/** The parts of a document with copied looks that change; the rest is checked in the form of now. */
+const copiedLooksSchema = z.looseObject({ editions: z.array(z.looseObject({ settings: settingsSchema.omit({ goal: true }) })).min(1) });
+
+/** The look most of them have; of several, the first. */
+function commonLook(looks: readonly StoryLook[]): StoryLook | undefined {
+  const count = (look: StoryLook): number => looks.filter((other) => isSameLook(look, other)).length;
+  return looks.reduce<StoryLook | undefined>((best, look) => (best === undefined || count(look) > count(best) ? look : best), undefined);
+}
+
+/** From variants with a copy of the look each: the look most active ones have is the shared one, any other stays its variant's own. No variant looks different after it. */
+function withSharedLook(value: unknown): unknown {
+  const { editions, ...rest } = copiedLooksSchema.parse(value);
+  const active = editions.filter((edition) => isActiveCopy.parse(edition).archivedAt === undefined);
+  const look = commonLook((active.length > 0 ? active : editions).map(({ settings }) => lookOf(settings)));
+  return {
+    ...rest,
+    schema: STORED_SCHEMA,
+    look,
+    editions: editions.map(({ settings: { format, model, ...own }, ...edition }) => ({ ...edition, settings: { format, model }, ...(look !== undefined && isSameLook(look, own) ? {} : { look: own }) })),
+  };
+}
+
+/** The storyboard with a variant that has its own look, or uses the shared one. The own look starts as the shared one. */
+export function withOwnLook(stored: StoredStoryboard, editionId: string, hasOwnLook: boolean): StoredStoryboard {
+  return { ...stored, editions: stored.editions.map((edition) => (edition.id === editionId ? { ...edition, look: hasOwnLook ? (edition.look ?? stored.look) : undefined } : edition)) };
+}
+
+/** The storyboard where an active variant uses the shared look: when none does, that of `editionId` becomes it, and archived ones keep the one before as their own. */
+export function withSharedLookOf(stored: StoredStoryboard, editionId: string): StoredStoryboard {
+  const look = stored.editions.find(({ id }) => id === editionId)?.look;
+  if (look === undefined || stored.editions.some((edition) => isActive(edition) && edition.look === undefined)) return stored;
+  return { ...stored, look, editions: stored.editions.map((edition) => ({ ...edition, look: edition.id === editionId ? undefined : (edition.look ?? stored.look) })) };
+}
+
+/** The form a file was written in: 1 before variants, 2 before the shared look; null: the form of now. */
+export type OldSchema = 1 | 2 | null;
+
+const schemaOf = (value: unknown): unknown => (typeof value === 'object' && value !== null && 'schema' in value ? value.schema : undefined);
+
+/** What a file holds, checked, and the form it was written in. Throws when it is damaged. */
+export function readStored(value: unknown): { stored: StoredStoryboard; oldSchema: OldSchema } {
+  const schema = schemaOf(value);
+  if (schema === STORYBOARD_SCHEMA) return { stored: storedFromDoc(storyboardDocSchema.parse(value)), oldSchema: 1 };
+  if (schema === COPIED_LOOKS_SCHEMA) return { stored: storedStoryboardSchema.parse(withSharedLook(value)), oldSchema: 2 };
+  return { stored: storedStoryboardSchema.parse(value), oldSchema: null };
 }
 
 /** The requests that make and change a variant. */
@@ -286,8 +349,10 @@ export const newEditionSchema = z.strictObject({
   shape: z.enum(['16:9', '9:16']),
   /** `copy`: with the key frames of `from` too, only in the same shape. */
   start: z.enum(['empty', 'copy']),
+  /** `own`: a look of its own, at first that of `from`; `shared`: the one the variants share. */
+  look: z.enum(['shared', 'own']),
 });
 export type NewEdition = z.infer<typeof newEditionSchema>;
 
-export const editionChangeSchema = z.union([z.strictObject({ name: editionNameSchema }), z.strictObject({ isArchived: z.boolean() })]);
+export const editionChangeSchema = z.union([z.strictObject({ name: editionNameSchema }), z.strictObject({ isArchived: z.boolean() }), z.strictObject({ hasOwnLook: z.boolean() })]);
 export type EditionChange = z.infer<typeof editionChangeSchema>;

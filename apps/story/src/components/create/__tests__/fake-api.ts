@@ -1,7 +1,8 @@
 import { vi } from 'vitest';
 import { RUN_LINES_TYPE, type RunLine } from '@/lib/run-lines';
 import type { EditionSummary } from '@/lib/story-editions';
-import { newStoryboard, type StoryboardDoc, type StoryboardSave } from '@/lib/storyboard-doc';
+import { lookOf } from '@/lib/story-look';
+import { DEFAULT_STORYBOARD_SETTINGS, newStoryboard, type StoryboardDoc, type StoryboardSave } from '@/lib/storyboard-doc';
 import { withLaterMarks } from '@/lib/storyboard-notes';
 
 /** A fake `fetch` for component tests: routes keyed '<METHOD> <path>' (no query); unknown ones answer 404 `{ error }`. */
@@ -39,7 +40,7 @@ export function openRun(): { response: Response; send: (line: RunLine) => void; 
 }
 
 /** The one variant of a storyboard whose test names none. */
-export const ORIGINAL: EditionSummary = { id: 'e1', name: 'Original', isArchived: false, shape: '16:9', style: 'business', versions: 1, keyFramesId: 'v1', keyFramesShape: '16:9' };
+export const ORIGINAL: EditionSummary = { id: 'e1', name: 'Original', isArchived: false, shape: '16:9', look: lookOf(DEFAULT_STORYBOARD_SETTINGS), hasOwnLook: false, versions: 1, keyFramesId: 'v1', keyFramesShape: '16:9' };
 
 /** The answer of the read route, with one variant when the test gives a document only. */
 async function withEditions(response: Response): Promise<Response> {
@@ -99,6 +100,6 @@ export function storedDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
 
 /** The document after a PUT, as the store writes it: the edit, and the marks of versions the page did not know. */
 export function savedIn(doc: StoryboardDoc, init: RequestInit | undefined): StoryboardDoc {
-  const { knownVersionId, ...edit } = JSON.parse(String(init?.body)) as StoryboardSave;
+  const { knownVersionId, hasOwnLook: _own, ...edit } = JSON.parse(String(init?.body)) as StoryboardSave;
   return { ...doc, ...edit, ...(knownVersionId === undefined ? {} : withLaterMarks(edit, doc, knownVersionId)) };
 }
