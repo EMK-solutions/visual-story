@@ -1,10 +1,12 @@
-import { mkdir, readFile, rm } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { mkdir, open, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { transcriptSchema, type Transcript } from '@visual-flow/story-core';
 import { z } from 'zod';
-import { EMPTY_VOICE, MAX_RECORDINGS, RECORDING_ID, storyVoiceSchema, type NewRecording, type Recording, type StoryVoice, type VoiceView } from '@/lib/story-voice';
+import { EMPTY_VOICE, MAX_RECORDINGS, RECORDING_ID, storyVoiceSchema, type NewRecording, type OriginalExtension, type Recording, type StoryVoice, type VoiceView } from '@/lib/story-voice';
 import { MAX_RECORDING_SECONDS, readVoiceWav } from '@/lib/wav';
-import { hasCode, jsonText, readText, writeFileAtomic } from './files';
+import { hasCode, jsonText, readText, renameFile, writeFileAtomic } from './files';
 import { createQueue } from './queue';
 import { storyboardFolder } from './storyboards';
 
@@ -17,6 +19,8 @@ import { storyboardFolder } from './storyboards';
  */
 const VOICE_FOLDER = 'voice';
 const DOC_FILE = 'voice.json';
+/** The largest file an author may give as the original of a recording. */
+export const MAX_ORIGINAL_BYTES = 4 * 1024 ** 3;
 
 /** `missing`: no such storyboard or recording. `invalid`: the document would not be a voice, so nothing was written. */
 export type VoiceWrite<T> = { kind: 'ok'; value: T } | { kind: 'missing' } | { kind: 'invalid' } | { kind: 'full' };
@@ -154,4 +158,81 @@ export function saveRecordingWords(id: string, recordingId: string, words: Recor
     await writeFileAtomic(path.join(folder, wordsFile(recordingId)), jsonText(wordsFileSchema.parse(words)));
     return true;
   });
+}
+
+class TooLargeError extends Error {}
+
+/** The same pieces; throws as soon as there are more bytes than allowed. */
+async function* atMost(source: AsyncIterable<Uint8Array>, maxBytes: number): AsyncGenerator<Uint8Array> {
+  let bytes = 0;
+  for await (const piece of source) {
+    bytes += piece.byteLength;
+    if (bytes > maxBytes) throw new TooLargeError();
+    yield piece;
+  }
+}
+
+/** Writes a new file piece by piece. The file is closed when this settles, also after an error, so it can be renamed or removed. */
+async function writePieces(file: string, pieces: AsyncIterable<Uint8Array>): Promise<void> {
+  const handle = await open(file, 'wx');
+  try {
+    await pipeline(pieces, handle.createWriteStream());
+  } finally {
+    await handle.close();
+  }
+}
+
+/** The voice in which a recording names its original file. A generated recording has none: 'invalid'. */
+function withOriginal(voice: StoryVoice, recordingId: string, originalFile: string): VoiceWrite<StoryVoice> {
+  const recording = voice.recordings.find(({ id }) => id === recordingId);
+  if (recording === undefined) return { kind: 'missing' };
+  if (recording.source === 'generated') return { kind: 'invalid' };
+  const recordings = voice.recordings.map((one) => (one === recording ? { ...one, originalFile } : one));
+  const checked = storyVoiceSchema.safeParse({ ...voice, recordings });
+  return checked.success ? { kind: 'ok', value: checked.data } : { kind: 'invalid' };
+}
+
+/** Puts a file that is written completely in its place, as the original of a recording that is still there. */
+function placeOriginal(id: string, recordingId: string, originalFile: string, draft: string): Promise<VoiceWrite<StoryVoice>> {
+  return inQueue(id, async () => {
+    const folder = await voiceFolder(id);
+    if (folder === null) return { kind: 'missing' };
+    const before = await readDoc(folder);
+    const after = withOriginal(before, recordingId, originalFile);
+    if (after.kind !== 'ok') return after;
+    await renameFile(draft, path.join(folder, originalFile));
+    const replaced = before.recordings.find((recording) => recording.id === recordingId)?.originalFile;
+    if (replaced === originalFile) return after;
+    await writeDoc(folder, after.value);
+    if (replaced !== undefined) await rm(path.join(folder, replaced), { force: true }).catch(() => undefined);
+    return after;
+  });
+}
+
+/**
+ * Keeps the file a recording was made from, as it came. It can be gigabytes, so it is written piece by piece and outside
+ * the queue: other changes go on meanwhile. What would be refused anyway is refused before the first piece is read.
+ */
+export async function saveOriginal(
+  id: string,
+  recordingId: string,
+  extension: OriginalExtension,
+  source: AsyncIterable<Uint8Array>,
+  maxBytes: number = MAX_ORIGINAL_BYTES,
+): Promise<VoiceWrite<StoryVoice> | { kind: 'too-large' }> {
+  const folder = await voiceFolder(id);
+  if (folder === null) return { kind: 'missing' };
+  const originalFile = `${recordingId}.original.${extension}`;
+  const possible = withOriginal(await readDoc(folder), recordingId, originalFile);
+  if (possible.kind !== 'ok') return possible;
+  const draft = path.join(folder, `${originalFile}.${randomUUID()}.tmp`);
+  try {
+    await writePieces(draft, atMost(source, maxBytes));
+    return await placeOriginal(id, recordingId, originalFile, draft);
+  } catch (error) {
+    if (error instanceof TooLargeError) return { kind: 'too-large' };
+    throw error;
+  } finally {
+    await rm(draft, { force: true }).catch(() => undefined);
+  }
 }
