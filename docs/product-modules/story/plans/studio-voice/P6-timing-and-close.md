@@ -57,7 +57,7 @@ The Script lab writes it the same way (`segmentRow` in `verbs/generate-narration
  scene ─▶ partsInUse ─▶ joinVoice (this scene alone) ─▶ segmentTimes(its segments) ─▶ end − start of each
 ```
 
-- The time of a segment goes from its first word to the first word of the next one, so its pause is included. The last one of a scene goes to the end of the scene's voice. That is how long its picture stands in *Review*.
+- The time of a segment goes from its first word to the first word of the next one, so its pause is included. The last one of a scene goes to the end of the scene's voice. That is how long it is spoken, its pause included; silence or words before the first script word of a scene, and the 0.5 s between recordings, belong to no segment, so a picture can stand longer in *Review*.
 - A segment is **measured** when `segmentTimes` found it (`found` or `weak`) and it takes at least 0.05 s. Every other one keeps the estimate: a scene without a voice, a recording whose words are not known, a segment that was not heard. So a request can have both kinds of lines.
 - A voice that is out of date or differs is used all the same, segment by segment: it is what plays.
 
@@ -318,3 +318,12 @@ For the lead to confirm.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+**Review of SN6.1 to SN6.3 (2026-12-24, 36bd0930, 0ec7281e, ac139916):** nothing blocking; requests without a voice are the same byte for byte, old and new matching agree on 6,000 random texts. Decisions:
+
+| Finding | Decision |
+|---|---|
+| plan: the seconds are not always how long the picture stands | The number stays "how long it is spoken", as the guide says and the lab does; the sentences are corrected. Alternative: count the lead-in and the join pause |
+| nit: an update misses the voice of a scene whose stored id is empty | Fixed (SN6.fix) |
+| nit: notes to a faulty animated draft name estimated times | Accepted: they name the picture too, and whether there is a fault does not depend on them |
+

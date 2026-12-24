@@ -349,7 +349,7 @@ SN4.1 and SN4.2 at once (disjoint files). The rest in order.
 - Acceptance: `story src/lib/__tests__/scene-draft-store.test.ts src/components/create/__tests__/use-scene-draft.test.ts src/components/create/__tests__/storyboard-studio.test.ts`
 - Parallel: no
 
-### [ ] SN4.5 The page and its recordings
+### [x] SN4.5 The page and its recordings
 - Files:
   - create `create/DraftPage.tsx` (props `{ storyboardId, scenes, voice, recordings, sceneDraft, onClose, onMade: (sceneId: string, count: number) => void }`; heading, voice loading or not read with *Try again* as in the panel, recordings), `create/DraftRecordings.tsx`, `create/AddRecordings.tsx` (out of `MyRecordings`), `create/draft-words.ts`, `create/use-draft-sentences.ts` (own recordings in order with their sentences, `isUsed`, and the sentences of the used ones; the memory of section 6)
   - change `create/RecordingRow.tsx`, `create/MyRecordings.tsx`, `create/RecordPage.tsx` and its hook (`isFree`, `Take.sceneIds` null), `create/use-script-tools.ts` (`'recordings'`; `close` as in *Ways in*), `create/ScriptTools.tsx` (*Start from recordings*), `create/VoicePanel.tsx` (*Make scenes from recordings*), `create/ScenesStep.tsx` (the page, also without scenes; prop `sceneDraft`), `create/StudioStepBody.tsx`
@@ -357,13 +357,13 @@ SN4.1 and SN4.2 at once (disjoint files). The rest in order.
 - Acceptance: `story src/components/create`
 - Parallel: no
 
-### [ ] SN4.6 Scenes and sentences
+### [x] SN4.6 Scenes and sentences
 - Files: create `create/DraftScenes.tsx` (the list), `create/DraftSceneBlock.tsx` (heading: play, title, length, *Join*), `create/DraftSentenceRow.tsx` (`memo`; play, time, words, *Start a scene here*), `create/use-draft-focus.ts` (the focus after *Start* and *Join*); `create/DraftPage.tsx`, `create/draft-words.ts`
 - Tests: `tests/draft-scenes.test.ts`: two recordings: two scenes with their names, times and words; *Start a scene here* divides, the focus is in the new title; *Join with scene 1* puts it together, the focus is on the button of that sentence; the first scene has no *Join*, the first sentence of a scene no *Start*; the name of a recording stands above its first sentence, also inside a joined scene; a title is typed and stays after a new mount; ▶ of a sentence, of a scene over two recordings and of a recording ask for exactly these parts; a second press stops; typing in a title does not draw the rows again (count the draws of `DraftSentenceRow` through a mock); unticking a recording takes its sentences out and ticking brings its scenes back
 - Acceptance: `story src/components/create/__tests__/draft-scenes.test.ts src/components/create/__tests__/draft-page.test.ts`
 - Parallel: no
 
-### [ ] SN4.7 Correct the words
+### [x] SN4.7 Correct the words
 - Files: create `create/SentenceEditor.tsx`; `create/DraftSentenceRow.tsx`, `create/DraftScenes.tsx`, `create/draft-words.ts`
 - Tests: `tests/sentence-editor.test.ts`: the click opens a field with the words and the focus; *Enter* and leaving keep, *Esc* does not, the focus goes back to the words; pasted line breaks become spaces; blank: what was heard is back; *Heard:* stands under a corrected sentence only; another row closes the first and keeps its words; the line about corrections, one and several; the sound asked for by ▶ is the same as before
 - Acceptance: `story src/components/create/__tests__/sentence-editor.test.ts src/components/create/__tests__/draft-scenes.test.ts`
