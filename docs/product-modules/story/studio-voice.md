@@ -38,7 +38,7 @@ Decision: [ADR-018](../../technical-architecture/adr-018-recordings-and-scene-pa
 - [ ] AC-4: A scene whose words differ from its recording says so. I can take the recorded words, record again or leave it.
 - [ ] AC-5: A scene can use its generated voice while others use mine, and I can switch back.
 
-#### US-SN-103: Make the script from recordings — `ToDo`
+#### US-SN-103: Make the script from recordings — `InProgress`
 
 - [ ] AC-1: Recordings in an order give a transcript with sentences I can play.
 - [ ] AC-2: I can start a scene at any sentence, join scenes, and correct titles and words.
@@ -97,7 +97,7 @@ The *Voice* panel also takes the author's own voice, from the microphone or from
 
 *Record* opens a page in place of the panel.
 
-1. **Choose the scenes**: *From* and *to*. It starts with the first scene that does not use my voice and ends with the last one. *Record* in the menu of a scene starts with that scene only. Scenes without words are not offered. Above 15 minutes the page says *A recording ends at 15 minutes. Choose fewer scenes.*
+1. **Choose the scenes**: *From* and *to*. It starts with the first scene that does not use my voice and ends with the last one. *Record* in the menu of a scene starts with that scene only. Scenes without words are not offered. Scenes can be moved meanwhile: before the recording the range has all scenes between its two ends, and from its start on the scenes stay the ones that were chosen. Above 15 minutes the page says *A recording ends at 15 minutes. Choose fewer scenes.*
 2. **Read**: the words stand below in large type, a line per speech segment. The bar with *Stop*, the time and the level stays in sight. Other sounds of the page are paused.
 3. **Listen first**: nothing leaves the page before *Use this recording*. *Record again* and *Throw away* drop the recording at once. An almost silent recording cannot be used.
 
@@ -122,7 +122,7 @@ When the words are known, the panel asks *Which scenes this voices*. Nothing cha
 | Nothing fits | A single recording can be given to a scene as a whole |
 | *Not now* | The recording stays in the list as *Not used*. *Choose scenes* asks again, at no cost |
 
-The list shows every own recording with the scenes that play it. *Delete* first says which scenes lose it.
+The list shows every own recording with the scenes that play it. *Delete* first says which scenes lose it, and stops the sound when it plays a part of this recording.
 
 ### Generated or my voice
 
@@ -151,6 +151,57 @@ A generated voice that was made from other words is then *Voice out of date*, an
 | The microphone is on, a recording is not used yet, a sound is being read or saved, or its original file is not kept yet | The browser asks first. *All storyboards* and another variant ask too |
 | The words of a saved recording are being found, and no original file waits | The app finishes. The recording is in the list the next time |
 | An original file could not be kept | Nothing is asked: the sound is safe. The row says *Only the sound is kept.* |
+
+## Script from recordings
+
+The author speaks first, and the words become the script. The page *Scenes from recordings* opens in place of the scene:
+
+| Way in | Where |
+|---|---|
+| *Start from recordings* | On the page of an empty storyboard |
+| *Make scenes from recordings* | Under *My recordings* in the *Voice* panel. New scenes come after the ones that are there |
+
+*Back* goes to where the author came from.
+
+### The recordings
+
+- *Record* and *Add files* work as [above](#my-recordings), but no scenes are chosen: nothing asks which scenes a sound voices. The page to record says *Say what the story tells, in your own words. You divide it into scenes afterwards.*
+- The list shows every own recording in the order in which it is used. ↑ and ↓ change the order.
+- Ticked recordings become scenes. A recording that no scene plays is ticked, one that is in the script already is not. One without words cannot be ticked: *Words not known yet* or *No words in it*.
+
+### Scenes and sentences
+
+| Action | How |
+|---|---|
+| Hear a sentence, a scene or a recording | The play button beside it |
+| Start a scene | *Start a scene here* beside a sentence. The first sentence of a recording starts one by itself |
+| Join two scenes | *Join with scene 1* above the second one. A scene can go through several recordings |
+| Give a title | The field at the top of a scene. It can stay blank |
+| Correct words | A click on the sentence. *Enter* or leaving the field keeps the words, *Esc* does not. A blank field brings back what was heard |
+
+**How sentences are cut.** By the marks of the transcript first. A sentence of more than 20 words is also cut at a pause of at least half a second, then at a comma and the like. None has more than 40 words. Every word of a recording is in exactly one sentence, in the order it was said.
+
+**What is left out of the script.** Sounds such as "um" and "uh". They stay in the sound. A `#` or `>` at the start of a sentence is left out too, because it would make a line of the script that is not spoken.
+
+**Corrected words.** *Heard: …* stands under a corrected sentence. The sound does not change, so its scene shows *1 word differs* afterwards. The page says so before the scenes are made. A word that sounds almost the same does not count.
+
+### The draft
+
+Titles, starts, corrected words and ticks are a draft in this browser. It stays through another step, a reload and a closed browser, and is the same for all variants. It is not on another computer or in another browser. The order of the recordings is kept with the storyboard.
+
+### Make scenes
+
+The bar at the bottom shows how much the scenes are, such as *3 scenes · 190 words · 1:20*. *Nothing in the storyboard changes before this.*
+
+- *Make 3 scenes* adds them after the scenes that are there, each with its title, its words and its part of the recordings as *My voice*. Existing scenes and their voices do not change. The first new scene opens, with *3 scenes were added from your recordings.*
+- The recordings that were used lose their tick and their draft. The rest of the draft stays.
+- The voice is saved first. If that fails, no scene is made, the reason stands above the button, and the draft is as before.
+
+| Limit | What the page does |
+|---|---|
+| 40 scenes in a storyboard, 20,000 characters in a scene, 50 recordings in a scene | The button is off, and a line says which scene to divide or that scenes must be joined |
+| 80 sentences in a scene, 200 in a story | A hint only: the scenes can be made, but not their key frames |
+| More than one run in *Create* | A hint says how many runs the scenes take at least |
 
 ## In Review
 
@@ -192,8 +243,9 @@ Beside the storyboard, in `apps/story/storyboards/<id>/voice/`:
 1. Each recording is compared with the words of all scenes, so recordings can come in any order and cover any scenes.
 2. A scene gets a part when enough of its words are heard.
 3. The cut between two scenes is in the longest pause between them.
-4. When a scene is said twice, the later take counts, unless it has fewer of the words. A take that goes on where the scene stopped is added.
-5. Words that fit no scene are listed as not used. Nothing is dropped silently.
+4. When a scene is said twice, the later take counts, unless it has fewer of the words. Takes of different lines of a scene are put together in the order of the lines, whatever the order of the recordings.
+5. Words that fit several scenes equally well go to a scene without my voice, else to the first of them. Scenes that were read one after the other stay together.
+6. Words that fit no scene are listed as not used. Nothing is dropped silently.
 
 ## Limits
 
