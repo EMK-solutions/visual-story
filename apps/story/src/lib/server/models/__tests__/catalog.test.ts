@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { defaultChoice, isConfigured, resolveChoice } from '../catalog';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { defaultChoice, isConfigured, priceOf, resolveChoice } from '../catalog';
 
 describe('isConfigured', () => {
   it('needs one of the provider keys, and ignores blank values', () => {
@@ -15,6 +15,23 @@ describe('isConfigured', () => {
 
   it('treats Anthropic as usable when it is chosen explicitly (signed in with `ant auth login`)', () => {
     expect(isConfigured('anthropic', { STORY_MODEL_PROVIDER: 'anthropic' })).toBe(true);
+  });
+});
+
+describe('priceOf', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('is 0 for every model on this computer, also one that is not listed', () => {
+    vi.stubEnv('OLLAMA_URL', 'http://localhost:11434');
+    for (const model of ['qwen3.5:9b', 'unlisted:7b']) expect(priceOf({ provider: 'ollama', model })).toMatchObject({ input: 0, output: 0 });
+  });
+
+  it('is not known for a cloud model of Ollama, an unlisted one elsewhere, and an unlisted one of another provider', () => {
+    vi.stubEnv('OLLAMA_URL', 'http://localhost:11434');
+    expect(priceOf({ provider: 'ollama', model: 'gpt-oss:120b-cloud' })).toBeNull();
+    expect(priceOf({ provider: 'openai', model: 'unlisted:7b' })).toBeNull();
+    vi.stubEnv('OLLAMA_URL', 'https://ollama.example.com');
+    expect(priceOf({ provider: 'ollama', model: 'unlisted:7b' })).toBeNull();
   });
 });
 

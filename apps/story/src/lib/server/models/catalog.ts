@@ -1,3 +1,4 @@
+import { isOnThisComputer } from './ollama';
 import { isProviderId, PROVIDERS, type ModelChoice, type ProviderId } from './types';
 
 /** US dollars per million tokens. */
@@ -119,6 +120,10 @@ export function resolveChoice(requested: Partial<ModelChoice> | undefined, env: 
   return { provider: requested.provider, model: requested.model?.trim() || defaultModel(requested.provider, env) };
 }
 
-export function priceOf(choice: ModelChoice): ModelPrice | null {
-  return CATALOG[choice.provider].models.find((model) => model.id === choice.model)?.price ?? null;
+const NO_COST: ModelPrice = { input: 0, output: 0, source: 'local' };
+
+/** The price in the catalog. Any other model that runs on this computer costs nothing; a cloud model of Ollama has no known price. */
+export function priceOf({ provider, model }: ModelChoice): ModelPrice | null {
+  const listed = CATALOG[provider].models.find(({ id }) => id === model)?.price ?? null;
+  return listed ?? (provider === 'ollama' && isOnThisComputer(model) ? NO_COST : null);
 }
