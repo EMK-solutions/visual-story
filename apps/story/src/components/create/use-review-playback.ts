@@ -1,20 +1,31 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motionOnly, projectDuration, storylineOutline, type Project, type StorylineOutline } from '@visual-flow/story-core';
 import { sceneRange, type SceneRange, type SceneScope } from '../scene-range';
 import { useMapOutlines } from '../use-map-outlines';
 import type { Playhead } from '../use-playhead';
 import { useStoryClock } from '../use-story-clock';
 import { KEY_FRAME_STAY_SECONDS } from './review-config';
-import { isHeldAt, moveStart, reviewStops, stopIndexAt, stopsOfOutline, type ReviewStop } from './review-time';
-import { useReviewChoices, type PlayAs, type ReviewChoices } from './use-review-choices';
+import { isHeldAt, moveStart, reviewOutline, reviewStops, stopIndexAt, stopsOfOutline, type ReviewStop } from './review-time';
+import { playAsOf, useReviewChoices, type PlayAs, type ReviewChoices } from './use-review-choices';
+import { voicePlay } from './voice-play';
 
 /** still: rests on a frame. playing: plays on. moving: plays one move to its end and rests there. scrubbing: the slider is held. */
 export type ReviewPlayStatus = 'still' | 'playing' | 'moving' | 'scrubbing';
 
+/** The voice of a version, for *With voice*. */
+export interface PlaybackVoice {
+  /** The project with its voice. */
+  project: Project;
+  /** The sound, which is the clock; null: silent, on the times of the voice. */
+  media: HTMLMediaElement | null;
+  /** The sound is there, or it is known that it will not come. */
+  isReady: boolean;
+}
+
 export interface ReviewPlayback {
-  /** The story as it plays: with *Motion only* without the waits for its speech. */
+  /** The story as it plays: *With voice* on the words of the voice, with *Motion only* without the waits for its speech. */
   project: Project;
   outline: StorylineOutline;
   stops: readonly ReviewStop[];
@@ -27,14 +38,16 @@ export interface ReviewPlayback {
   isWhole: boolean;
   durationSeconds: number;
   status: ReviewPlayStatus;
-  /** The maps of the story are loaded; before that nothing plays. */
+  /** The maps of the story are loaded, and *With voice* its sound; before that nothing plays. */
   isReady: boolean;
-  /** The frame shown. In a move that will rest: the frame it leads to. In a move while playing on: the frame it leaves. */
+  /** The version has a voice, whether it plays with it or not. */
+  hasVoice: boolean;
+  /** The frame shown. In a move that will rest, and with a voice in every move: the frame it leads to. In another move while playing on: the frame it leaves. */
   frameId: string | null;
   choices: ReviewChoices;
   pick(frameId: string): void;
   step(by: 1 | -1): void;
-  /** Plays or pauses. Playing turns to *Motion only* until the author has chosen how it plays. */
+  /** Plays or pauses. Without a voice, playing turns to *Motion only* until the author has chosen how it plays. */
   toggle(): void;
   /** From the first frame of the scenes covered. */
   restart(): void;
@@ -54,18 +67,24 @@ export interface ReviewPlayback {
 interface Course {
   aim: number | null;
   isScrubbing: boolean;
+  /** Where *Play* stops by itself; null after anything else moved or stopped the story. */
+  endSeconds: number | null;
 }
 
-const FREE: Course = { aim: null, isScrubbing: false };
+const FREE: Course = { aim: null, isScrubbing: false, endSeconds: null };
+const TOLERANCE = 1e-6;
 
 /** What the actions read when they are called. */
 interface Now {
   clock: Playhead;
+  /** Without a voice. */
   project: Project;
+  voice: PlaybackVoice | null;
   stops: readonly ReviewStop[];
   range: SceneRange;
   status: ReviewPlayStatus;
   isReady: boolean;
+  course: Course;
   /** The stop shown, by its position. */
   index: number;
   sceneId: string | null;
@@ -100,28 +119,29 @@ function pickAt(now: Now, index: number): void {
 function moveTo({ clock, stops, setCourse }: Now, index: number): void {
   const stop = stops[index];
   if (!stop) return clock.setPlaying(false);
-  setCourse({ aim: index, isScrubbing: false });
+  setCourse({ ...FREE, aim: index });
   clock.playTo(stop.stillSeconds);
 }
 
-/** In a move while playing on, the frame shown is the one the move leaves. */
-const isLeaving = ({ status, stops, clock }: Now): boolean => status === 'playing' && !isHeldAt(stops, clock.timeSeconds);
+/** In a move while playing on, the frame shown is the one the move leaves; with a voice it is the next one, whose words are said. */
+const isLeaving = ({ status, stops, clock, choices }: Now): boolean => status === 'playing' && choices.playAs !== 'voice' && !isHeldAt(stops, clock.timeSeconds);
 
 function stepBy(now: Now, by: 1 | -1): void {
   const { index, stops, clock, choices, isReady } = now;
   if (by === -1) return pickAt(now, isLeaving(now) ? index : Math.max(index - 1, 0));
   const next = index + 1;
-  if (next >= stops.length || choices.playAs === 'stills' || !isReady) return pickAt(now, Math.min(next, stops.length - 1));
+  const isMoveLess = choices.playAs === 'stills' || choices.playAs === 'voice';
+  if (next >= stops.length || isMoveLess || !isReady) return pickAt(now, Math.min(next, stops.length - 1));
   choose(now, next);
   // A move that is under way goes on; else it starts from the hold before.
   if (!isLeaving(now)) clock.setTimeSeconds(moveStart(stops, next));
   moveTo(now, next);
 }
 
-/** Plays on to the end of the scenes covered. */
-function playOn({ clock, range, setCourse }: Now): void {
-  setCourse(FREE);
-  clock.playTo(range.endSeconds);
+/** Plays on to a moment, else to the end of the scenes covered. */
+function playOn({ clock, range, setCourse }: Now, endSeconds = range.endSeconds): void {
+  setCourse({ ...FREE, endSeconds });
+  clock.playTo(endSeconds);
 }
 
 function restartRange(now: Now): void {
@@ -131,21 +151,47 @@ function restartRange(now: Now): void {
   playOn(now);
 }
 
+/** Stops the sound at once. Where a picture stands it stays there; in a move it rests on the frame that was coming. */
+function pauseVoice(now: Now): void {
+  const { clock, stops, range, index, setCourse } = now;
+  const { timeSeconds } = clock;
+  if (!isHeldAt(stops, timeSeconds)) {
+    const coming = stops.findIndex((stop) => stop.startSeconds > timeSeconds);
+    return restAt(now, coming >= 0 && coming <= range.lastStop ? coming : index);
+  }
+  setCourse(FREE);
+  clock.setPlaying(false);
+  // The sound may be a little further than the picture drawn, already in the next move.
+  clock.setTimeSeconds(timeSeconds);
+}
+
 function pause(now: Now): void {
   const { clock, stops, index, choices } = now;
+  if (choices.playAs === 'voice') return pauseVoice(now);
   if (isHeldAt(stops, clock.timeSeconds)) return clock.setPlaying(false);
   // The page never rests between two frames: a move is finished; where none shows, the frame shown stays.
   if (choices.playAs !== 'stills') moveTo(now, index + 1);
   else restAt(now, index);
 }
 
+function playVoice(now: Now): void {
+  const { clock, stops, index, range, choices, course } = now;
+  const { timeSeconds } = clock;
+  const isSaid = course.endSeconds !== null && Math.abs(timeSeconds - course.endSeconds) <= TOLERANCE;
+  const next = voicePlay({ stops, index, timeSeconds, range, isPlayAll: choices.isPlayAll, isSaid });
+  if (next.kind === 'rest') return restAt(now, next.index);
+  if (next.fromSeconds !== timeSeconds) clock.setTimeSeconds(next.fromSeconds);
+  playOn(now, next.toSeconds);
+}
+
 function togglePlay(now: Now): void {
   const { clock, range, status, isReady, index, choices } = now;
   if (!isReady) return;
   if (status === 'playing') return pause(now);
+  if (choices.playAs === 'voice') return playVoice(now);
   if (!choices.isPlayAll) return index === range.lastStop ? restAt(now, range.firstStop) : stepBy(now, 1);
   const { timeSeconds } = clock;
-  if (timeSeconds >= range.endSeconds - 1e-6 || index < range.firstStop) return restartRange(now);
+  if (timeSeconds >= range.endSeconds - TOLERANCE || index < range.firstStop) return restartRange(now);
   playOn(now);
 }
 
@@ -159,29 +205,38 @@ function playMoveInto(now: Now): void {
 function scrubTo({ clock, setCourse }: Now, seconds: number): void {
   clock.setPlaying(false);
   clock.setTimeSeconds(seconds);
-  setCourse({ aim: null, isScrubbing: true });
+  setCourse({ ...FREE, isScrubbing: true });
 }
 
-const playedAs = (project: Project, playAs: PlayAs): Project => (playAs === 'motion' ? motionOnly(project, { keyStaySeconds: KEY_FRAME_STAY_SECONDS }) : project);
+/** The time line of a way to play. Stills and the speech timing share one. */
+type Timing = Exclude<PlayAs, 'stills'>;
+const timingOf = (playAs: PlayAs): Timing => (playAs === 'stills' ? 'speech' : playAs);
+
+function playedAs(project: Project, voiced: Project | undefined, timing: Timing): Project {
+  if (timing === 'voice') return voiced ?? project;
+  return timing === 'motion' ? motionOnly(project, { keyStaySeconds: KEY_FRAME_STAY_SECONDS }) : project;
+}
 
 /** The author chose how the storyboard plays. When that gives it other times, it rests on the frame shown, whose position is the same in both. */
 function choosePlayAs(now: Now, playAs: PlayAs): void {
-  const { choices, project, index, status } = now;
+  const { choices, project, voice, index, status } = now;
   now.setChoices({ playAs, isPlayAsChosen: true });
-  if ((playAs === 'motion') !== (choices.playAs === 'motion')) restAt({ ...now, stops: reviewStops(playedAs(project, playAs)) }, index);
+  const timing = timingOf(playAs);
+  if (timing !== timingOf(choices.playAs)) restAt({ ...now, stops: reviewStops(playedAs(project, voice?.project, timing)) }, index);
   // Without moves the page does not rest in one.
   else if (playAs === 'stills' && status === 'moving') restAt(now, index);
 }
 
-/** What *Play* and *Restart* start from: a storyboard has no animation yet, so its moves are simulated, without the waits, unless the author chose how it plays. */
+/** What *Play* and *Restart* start from: a storyboard has no animation yet, so its moves are simulated, without the waits, unless it has a voice or the author chose how it plays. */
 function withMotion(now: Now): Now {
-  if (now.choices.isPlayAsChosen || !now.isReady || now.choices.playAs === 'motion') return now;
+  const { isPlayAsChosen, playAs } = now.choices;
+  if (isPlayAsChosen || !now.isReady || playAs === 'motion' || playAs === 'voice') return now;
   const choices: ReviewChoices = { ...now.choices, playAs: 'motion' };
   now.setChoices({ playAs: 'motion' });
-  const outline = storylineOutline(playedAs(now.project, 'motion'));
+  const outline = storylineOutline(playedAs(now.project, undefined, 'motion'));
   const stops = stopsOfOutline(outline);
   const range = sceneRange(outline, now.sceneId, choices.scope);
-  const isAtEnd = now.clock.timeSeconds >= now.range.endSeconds - 1e-6;
+  const isAtEnd = now.clock.timeSeconds >= now.range.endSeconds - TOLERANCE;
   const timeSeconds = isAtEnd ? range.endSeconds : (stops[now.index]?.stillSeconds ?? 0);
   now.clock.setTimeSeconds(timeSeconds);
   return { ...now, choices, stops, range, clock: { ...now.clock, timeSeconds } };
@@ -192,24 +247,32 @@ function cover(now: Now): void {
   pickAt(now, now.index);
 }
 
+/** The story as it plays, on the time line of the way chosen. */
+function useTimeLine(project: Project, voiced: Project | undefined, timing: Timing) {
+  const played = useMemo(() => playedAs(project, voiced, timing), [project, voiced, timing]);
+  return useMemo(() => {
+    const outline = reviewOutline(played);
+    return { played, outline, stops: stopsOfOutline(outline), durationSeconds: projectDuration(played) };
+  }, [played]);
+}
+
 /**
  * The player of step 4: a story that plays, and that otherwise rests on the still of a key frame. Its moves are
- * simulated from the hints, or it goes from still to still in the same time.
+ * simulated from the hints, or it goes from still to still in the same time. With a voice it plays that, on its words.
  * It opens on `startFrameId`, else on the first frame. Its actions stay the same while the time runs.
  */
-export function useReviewPlayback(project: Project, startFrameId?: string): ReviewPlayback {
-  const [choices, setChoices] = useReviewChoices();
-  // Stills and the speech timing share one time line.
-  const timing: PlayAs = choices.playAs === 'motion' ? 'motion' : 'speech';
-  const played = useMemo(() => playedAs(project, timing), [project, timing]);
-  const outline = useMemo(() => storylineOutline(played), [played]);
-  const stops = useMemo(() => stopsOfOutline(outline), [outline]);
-  const durationSeconds = useMemo(() => projectDuration(played), [played]);
+export function useReviewPlayback(project: Project, startFrameId?: string, voice: PlaybackVoice | null = null): ReviewPlayback {
+  const [chosen, setChoices] = useReviewChoices();
+  const hasVoice = voice !== null;
+  const choices = useMemo(() => ({ ...chosen, playAs: playAsOf(chosen, hasVoice) }), [chosen, hasVoice]);
+  const isWithVoice = choices.playAs === 'voice';
+  const { played, outline, stops, durationSeconds } = useTimeLine(project, voice?.project, timingOf(choices.playAs));
   const start = stops.find((stop) => stop.frameId === startFrameId) ?? stops[0];
   const [sceneId, setSceneId] = useState(start?.sceneId ?? null);
   const range = useMemo(() => sceneRange(outline, sceneId, choices.scope), [outline, sceneId, choices.scope]);
-  const clock = useStoryClock(null, durationSeconds, start?.stillSeconds ?? 0);
-  const isReady = useMapOutlines(project).status === 'ready';
+  const clock = useStoryClock(isWithVoice && voice ? voice.media : null, durationSeconds, start?.stillSeconds ?? 0);
+  const areMapsReady = useMapOutlines(project).status === 'ready';
+  const isReady = areMapsReady && (!isWithVoice || voice?.isReady === true);
   const [course, setCourse] = useState<Course>(FREE);
   const { aim } = course;
   const status: ReviewPlayStatus = clock.playing ? (aim === null ? 'playing' : 'moving') : course.isScrubbing ? 'scrubbing' : 'still';
@@ -217,10 +280,14 @@ export function useReviewPlayback(project: Project, startFrameId?: string): Revi
   const isMoveShown = choices.playAs !== 'stills' || status === 'moving';
 
   const nowRef = useRef<Now | null>(null);
-  nowRef.current = { clock, project, stops, range, status, isReady, index, sceneId, choices, setChoices, setCourse, setSceneId };
+  nowRef.current = { clock, project, voice, stops, range, status, isReady, course, index, sceneId, choices, setChoices, setCourse, setSceneId };
   const withNow = useCallback((act: (now: Now) => void) => {
     if (nowRef.current) act(nowRef.current);
   }, []);
+  // The sound is asked for again while the story plays silently: it waits on the frame shown.
+  useEffect(() => {
+    if (!isReady) withNow((now) => now.clock.playing && restAt(now, now.index));
+  }, [isReady, withNow]);
   const actions = useMemo(
     () => ({
       pick: (frameId: string) => withNow((now) => pickAt(now, now.stops.findIndex((stop) => stop.frameId === frameId))),
@@ -256,6 +323,7 @@ export function useReviewPlayback(project: Project, startFrameId?: string): Revi
     durationSeconds,
     status,
     isReady,
+    hasVoice,
     frameId: stops[index]?.frameId ?? null,
     choices,
   };

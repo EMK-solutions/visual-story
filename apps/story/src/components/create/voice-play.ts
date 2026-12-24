@@ -15,6 +15,8 @@ export interface VoicePlayNow {
   /** The scenes the controls cover. */
   range: SceneRange;
   isPlayAll: boolean;
+  /** It stopped here by itself at the end of the words. In a very short hold that is also the still of the frame, and only this tells them apart. */
+  isSaid?: boolean;
 }
 
 const wordsStart = (stop: ReviewStop): number => stop.enterSeconds ?? stop.startSeconds;
@@ -22,12 +24,12 @@ const wordsEnd = (stop: ReviewStop): number => stop.restSeconds ?? stop.endSecon
 
 /**
  * What *Play* does with a voice. On the still of a frame it says the words of that frame from their beginning, although
- * they begin before its picture stands; paused inside a line it goes on from there. Pure.
+ * they begin before its picture stands; paused inside a line, or with its words said, it goes on from there. Pure.
  */
 export function voicePlay(now: VoicePlayNow): VoicePlay {
-  const { stops, index, timeSeconds, isPlayAll } = now;
+  const { stops, index, timeSeconds, isPlayAll, isSaid = false } = now;
   const stop = stops[index];
-  const isResting = stop !== undefined && Math.abs(timeSeconds - stop.stillSeconds) <= TOLERANCE;
+  const isResting = stop !== undefined && !isSaid && Math.abs(timeSeconds - stop.stillSeconds) <= TOLERANCE;
   return isPlayAll ? playRange(now, isResting ? wordsStart(stop) : timeSeconds) : playFrame(now, isResting ? wordsStart(stop) : timeSeconds);
 }
 

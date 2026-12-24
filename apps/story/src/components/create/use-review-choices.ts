@@ -3,8 +3,9 @@
 import { useCallback, useState } from 'react';
 import type { SceneScope } from '../scene-range';
 
-/** How a storyboard plays, which has no animation yet: *Play as*. */
+/** How a storyboard plays, which has no animation yet: *Play as*. *With voice* is only there for a version that has one. */
 export const PLAY_AS = [
+  { id: 'voice', label: 'With voice', hint: 'Simulated moves between the frames, on the words of the voice' },
   { id: 'stills', label: 'Stills', hint: 'One frame after another, each for as long as its words take' },
   { id: 'speech', label: 'With speech timing', hint: 'Simulated moves between the frames, each held for as long as its words take' },
   { id: 'motion', label: 'Motion only', hint: 'Simulated moves between the frames, without waiting for the speech and without captions' },
@@ -15,7 +16,7 @@ export type PlayAs = (typeof PLAY_AS)[number]['id'];
 /** What the controls of step 4 are set to. *Motion only* is its own here: the player and an animated draft do not open with it because a storyboard played with it. */
 export interface ReviewChoices {
   playAs: PlayAs;
-  /** The author chose it; before that *Play* turns to *Motion only*. */
+  /** The author chose it; before that a voice is played, and without one *Play* turns to *Motion only*. */
   isPlayAsChosen: boolean;
   /** Off: *Play* goes one frame on. */
   isPlayAll: boolean;
@@ -24,6 +25,12 @@ export interface ReviewChoices {
 }
 
 const FIRST: ReviewChoices = { playAs: 'stills', isPlayAsChosen: false, isPlayAll: true, hasCaptions: true, scope: 'all' };
+
+/** How this version plays: with its voice until the author chooses, and never with one it does not have. */
+export function playAsOf({ playAs, isPlayAsChosen }: Pick<ReviewChoices, 'playAs' | 'isPlayAsChosen'>, hasVoice: boolean): PlayAs {
+  if (hasVoice) return isPlayAsChosen ? playAs : 'voice';
+  return playAs === 'voice' ? 'speech' : playAs;
+}
 
 /** Kept outside the page of a version, which is new for each one: the choices last until the page is reloaded. */
 let last = FIRST;

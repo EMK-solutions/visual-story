@@ -48,6 +48,8 @@ function FrameHead({ title, isEnlarged, onEnlarge, button, action }: { title: st
   );
 }
 
+const PLAY_AS_WITHOUT_VOICE = PLAY_AS.filter(({ id }) => id !== 'voice');
+
 const FRAME_STEPS = { back: 'Previous frame', on: 'Next frame' } as const;
 
 /** The player's controls, for a storyboard: its frames by their names, simulated moves, and the scenes they cover. */
@@ -80,7 +82,7 @@ function FrameControls({ playback, labels, playButton }: { playback: ReviewPlayb
     >
       <span className="flex items-center gap-2 text-sm">
         <span aria-hidden>Play as</span>
-        <SegmentedSwitch name="Play as" options={PLAY_AS} value={choices.playAs} onChange={playback.setPlayAs} />
+        <SegmentedSwitch name="Play as" options={playback.hasVoice ? PLAY_AS : PLAY_AS_WITHOUT_VOICE} value={choices.playAs} onChange={playback.setPlayAs} />
       </span>
       <SegmentedSwitch name="Scenes in the time line" options={SCENE_SCOPES} value={choices.scope} onChange={playback.setScope} />
     </PlayerControls>

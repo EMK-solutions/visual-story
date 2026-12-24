@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sceneRange, type SceneScope } from '../../scene-range';
 import { reviewOutline, stopIndexAt, stopsOfOutline, type ReviewStop } from '../review-time';
 import { voicePlay, type VoicePlay } from '../voice-play';
-import { VOICED_PARCEL } from './voiced-parcel';
+import { VOICED_PARCEL, withShortHold } from './voiced-parcel';
 
 const OUTLINE = reviewOutline(VOICED_PARCEL);
 const STOPS = stopsOfOutline(OUTLINE) as Required<ReviewStop>[];
@@ -78,5 +78,26 @@ describe('voicePlay with Play all off', () => {
   it('stays in the scene covered', () => {
     expect(playAt(p2.restSeconds, { ...off, scope: 'scene', sceneId: p1.sceneId })).toEqual({ kind: 'rest', index: 0 });
     expect(playAt(END, { ...off, scope: 'scene', sceneId: p3.sceneId })).toEqual({ kind: 'rest', index: 2 });
+  });
+});
+
+describe('voicePlay in a hold of 0.05 s', () => {
+  const outline = reviewOutline(withShortHold(VOICED_PARCEL));
+  const stops = stopsOfOutline(outline) as Required<ReviewStop>[];
+  const [first, short, next] = stops as [Required<ReviewStop>, Required<ReviewStop>, Required<ReviewStop>];
+  const playShort = (isSaid: boolean, { isPlayAll = false, scope = 'all' }: Case = {}): VoicePlay =>
+    voicePlay({ stops, index: 1, timeSeconds: short.restSeconds, range: sceneRange(outline, short.sceneId, scope), isPlayAll, isSaid });
+
+  it('says the frame on its still, and goes on once its words are said', () => {
+    expect(short.endSeconds - short.startSeconds).toBeCloseTo(0.05, 6);
+    expect(short.restSeconds).toBeCloseTo(short.stillSeconds, 6);
+    expect(playShort(false)).toEqual(play(short.enterSeconds, short.restSeconds));
+    expect(playShort(true)).toEqual(play(short.restSeconds, next.restSeconds));
+    expect(playShort(true, { isPlayAll: true })).toEqual(play(short.restSeconds, outline.durationSeconds));
+  });
+
+  it('starts the scene again when it is the last frame of it', () => {
+    expect(playShort(true, { scope: 'scene' })).toEqual({ kind: 'rest', index: 0 });
+    expect(playShort(true, { scope: 'scene', isPlayAll: true })).toEqual(play(first.enterSeconds, short.restSeconds));
   });
 });
