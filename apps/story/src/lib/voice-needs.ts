@@ -1,6 +1,6 @@
 import { DEFAULT_SPEECH_VOICE, SPEECH_VOICES, type SpeechVoice } from '@/lib/narration';
 import { hasSpokenWord } from '@/lib/speech-pieces';
-import { partsInUse, sceneVoiceState, type SceneVoiceState, type StoryVoice, type VoiceView } from '@/lib/story-voice';
+import { partsInUse, sceneVoiceState, type SceneVoice, type SceneVoiceState, type StoryVoice, type VoiceView } from '@/lib/story-voice';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneStats } from '@/lib/storyboard-scenes';
 
@@ -10,6 +10,8 @@ export interface SceneVoiceRow {
   hasWords: boolean;
   /** The scene uses the author's own voice: never made here. */
   isOwn: boolean;
+  /** The kind of voice the scene has and does not use. */
+  kept: SceneVoice['use'] | null;
   state: SceneVoiceState;
   /** Seconds of the parts in use; null without. */
   voiceSeconds: number | null;
@@ -32,6 +34,13 @@ function readerOf(voice: StoryVoice, recordingIds: readonly string[]): string | 
   return names.size === 1 ? (name ?? null) : null;
 }
 
+function keptKind({ scenes }: StoryVoice, sceneId: string): SceneVoice['use'] | null {
+  if (!Object.hasOwn(scenes, sceneId)) return null;
+  const { use, generated, own } = scenes[sceneId];
+  const [kind, parts] = use === 'own' ? (['generated', generated] as const) : (['own', own] as const);
+  return parts === undefined || parts.length === 0 ? null : kind;
+}
+
 /** Works out how the voice of a scene stands to its lines. */
 export type StateOfScene = (scene: StoryboardScene, lines: readonly string[]) => SceneVoiceState;
 
@@ -42,6 +51,7 @@ function sceneVoiceRow(scene: StoryboardScene, view: VoiceView, stateOf: StateOf
     sceneId: scene.id,
     hasWords: segments.some(hasSpokenWord),
     isOwn: parts.length > 0 && view.voice.scenes[scene.id].use === 'own',
+    kept: keptKind(view.voice, scene.id),
     state: stateOf(scene, segments),
     voiceSeconds: parts.length === 0 ? null : parts.reduce((sum, part) => sum + part.toSeconds - part.fromSeconds, 0),
     estimateSeconds: seconds,

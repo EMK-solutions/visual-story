@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import type { SceneVoiceRow } from '@/lib/voice-needs';
-import { formatDuration, sceneLabel } from './scene-list';
+import { formatDuration, numberedLabel } from './scene-list';
 import { voiceStateWords } from './voice-words';
 
 export interface VoiceSceneRowProps {
@@ -10,6 +11,8 @@ export interface VoiceSceneRowProps {
   /** Its sound is loading or playing. */
   isPlaying: boolean;
   onPlay: () => void;
+  /** Its menu. */
+  children: ReactNode;
 }
 
 /** The time of the voice, also of one that is out of date: it is what plays. Without one, about how long the words take. */
@@ -18,12 +21,11 @@ function timeOf({ hasWords, voiceSeconds, estimateSeconds }: SceneVoiceRow): str
   return hasWords ? `about ${formatDuration(estimateSeconds)}` : '';
 }
 
-/** One scene of the Voice panel: the button to hear it, its name, how its voice stands, and how long it is. */
-export function VoiceSceneRow({ scene, position, row, isPlaying, onPlay }: VoiceSceneRowProps) {
+/** One scene of the Voice panel: the button to hear it, its name, how its voice stands, how long it is, and its menu. */
+export function VoiceSceneRow({ scene, position, row, isPlaying, onPlay, children }: VoiceSceneRowProps) {
   const state = voiceStateWords(row);
-  const label = sceneLabel(scene, position);
   return (
-    <li className="grid grid-cols-[2.125rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2 sm:grid-cols-[2.125rem_minmax(0,1fr)_12rem_5.5rem]">
+    <li className="grid min-h-[3.25rem] grid-cols-[2.125rem_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 py-1 sm:grid-cols-[2.125rem_minmax(0,1fr)_12rem_5.5rem_2.75rem]">
       {row.voiceSeconds === null ? (
         <span />
       ) : (
@@ -31,9 +33,10 @@ export function VoiceSceneRow({ scene, position, row, isPlaying, onPlay }: Voice
           <span aria-hidden>{isPlaying ? '■' : '▶'}</span>
         </button>
       )}
-      <span className="text-sm font-semibold break-words text-slate-900">{scene.title.trim() === '' ? label : `${position + 1} ${label}`}</span>
+      <span className="text-sm font-semibold break-words text-slate-900">{numberedLabel(scene, position)}</span>
       <span className={`text-[13px] max-sm:col-start-2 max-sm:row-start-2 ${state.isToDo ? 'text-amber-800' : 'text-slate-600'}`}>{state.text}</span>
       <span className="text-right text-[13px] text-slate-600 tabular-nums max-sm:col-start-3 max-sm:row-start-1">{timeOf(row)}</span>
+      {children}
     </li>
   );
 }

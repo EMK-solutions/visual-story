@@ -38,7 +38,7 @@ export function VoicePanel({ storyboardId, scenes, rows, voice, recordings, onCl
   return (
     <div className="max-w-3xl">
       {start === null ? (
-        <VoiceOverview scenes={scenes} rows={rows} voice={voice} recordings={recordings} player={player} chosenReader={chosenReader} onReader={setChosenReader} onRecord={() => openRecord(null)} onClose={onClose} />
+        <VoiceOverview scenes={scenes} rows={rows} voice={voice} recordings={recordings} player={player} chosenReader={chosenReader} onReader={setChosenReader} onRecord={openRecord} onClose={onClose} />
       ) : (
         <RecordPage scenes={scenes} rows={rows} recordings={recordings} sceneId={start.sceneId} onClose={() => setStart(null)} />
       )}

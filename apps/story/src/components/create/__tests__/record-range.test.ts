@@ -5,7 +5,7 @@ import { firstRange, rangeAround, readingSeconds, scenesInRange, scenesToRead, w
 
 const scene = (id: string, speech: string, title = ''): StoryboardScene => ({ id, title, shows: '', speech });
 const OFFERED = scenesToRead([scene('a', 'One line.\nAnother line.', 'Why now'), scene('b', ' … '), scene('c', 'Third scene.'), scene('d', 'Fourth scene.')]);
-const rows = (...own: string[]) => ['a', 'b', 'c', 'd'].map((sceneId): SceneVoiceRow => ({ sceneId, hasWords: true, isOwn: own.includes(sceneId), state: { kind: 'none' }, voiceSeconds: null, estimateSeconds: 1, voiceName: null }));
+const rows = (...own: string[]) => ['a', 'b', 'c', 'd'].map((sceneId): SceneVoiceRow => ({ sceneId, hasWords: true, isOwn: own.includes(sceneId), kept: null, state: { kind: 'none' }, voiceSeconds: null, estimateSeconds: 1, voiceName: null }));
 
 describe('the scenes to read', () => {
   it('have words, with their number, their title and a line per segment', () => {

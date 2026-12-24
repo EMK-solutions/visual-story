@@ -25,8 +25,8 @@ export interface VoiceOverviewProps {
   /** Who the author chose to read; null: nobody, so the reader of the last recording. */
   chosenReader: SpeechVoice | null;
   onReader: (reader: SpeechVoice) => void;
-  /** Opens the page to record. */
-  onRecord: () => void;
+  /** Opens the page to record; null: with the scenes that do not use the author's voice yet. */
+  onRecord: (sceneId: string | null) => void;
   onClose: () => void;
 }
 
@@ -71,8 +71,8 @@ export function VoiceOverview({ scenes, rows, voice, recordings, player, chosenR
           {player.message}
         </p>
       )}
-      <MyRecordings scenes={scenes} view={view} recordings={recordings} player={player} onRecord={onRecord} onUse={voice.changeScenes} />
-      {view === null ? null : <VoiceSceneList scenes={scenes} rows={rows} view={view} player={player} />}
+      <MyRecordings scenes={scenes} view={view} recordings={recordings} player={player} onRecord={() => onRecord(null)} onUse={voice.changeScenes} />
+      {view === null ? null : <VoiceSceneList scenes={scenes} rows={rows} view={view} player={player} changeScenes={voice.changeScenes} isRecordLocked={recordings.batch !== null} onRecord={onRecord} />}
     </div>
   );
 }

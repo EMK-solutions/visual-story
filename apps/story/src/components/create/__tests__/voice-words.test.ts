@@ -4,7 +4,7 @@ import type { SceneVoiceRow } from '@/lib/voice-needs';
 import { failedSceneWords, generateWords, makeAllAgainWords, runEndWords, runWords, voiceEstimateWords, voiceLinkWords, voiceStateWords } from '../voice-words';
 import { runOf } from './voice-state';
 
-const row = (over: Partial<SceneVoiceRow> = {}): SceneVoiceRow => ({ sceneId: 'scene-a', hasWords: true, isOwn: false, state: { kind: 'none' }, voiceSeconds: null, estimateSeconds: 10, voiceName: null, ...over });
+const row = (over: Partial<SceneVoiceRow> = {}): SceneVoiceRow => ({ sceneId: 'scene-a', hasWords: true, isOwn: false, kept: null, state: { kind: 'none' }, voiceSeconds: null, estimateSeconds: 10, voiceName: null, ...over });
 const voiced = row({ state: { kind: 'fits' }, voiceSeconds: 9, voiceName: 'Sulafat' });
 const why = (sceneId: string) => ({ sceneId, message: 'Why.' });
 

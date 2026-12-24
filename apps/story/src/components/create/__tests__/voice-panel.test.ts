@@ -45,7 +45,7 @@ describe('making the voice', () => {
   it('offers only the scene whose words changed', async () => {
     const user = userEvent.setup();
     const { voice } = show(voiceStateOf(voiceViewOf({ 'scene-a': FIRST, 'scene-b': { ...SECOND, text: 'We start in June.' } })));
-    expect(rows()).toEqual(['▶1 Why nowGenerated voice21 s', '▶2 The planVoice out of date27 s', 'Scene 3No words yet']);
+    expect(rows()).toEqual(['▶1 Why nowGenerated voice21 s⋯', '▶2 The planVoice out of date27 s⋯', 'Scene 3No words yet']);
     await user.click(button('Generate voice for 1 scene')!);
     expect(voice.generate).toHaveBeenCalledExactlyOnceWith({ voice: 'Sulafat', sceneIds: ['scene-b'], recordingsMade: 2 });
   });
@@ -76,7 +76,7 @@ describe('making the voice', () => {
 
   it('leaves out a scene with an own voice', () => {
     show(voiceStateOf(voiceViewOf({ 'scene-a': {}, 'scene-b': SECOND })));
-    expect(rows()[0]).toBe('▶1 Why nowMy voice, words not known yet21 s');
+    expect(rows()[0]).toBe('▶1 Why nowMy voice, words not known yet21 s⋯');
     expect(screen.getByText('Every scene has its voice.')).toBeTruthy();
   });
 });

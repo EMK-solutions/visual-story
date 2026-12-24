@@ -1,5 +1,6 @@
 import type { Recording } from '@/lib/story-voice';
 import { TEXT_BUTTON } from './option-card';
+import { MENU_ITEM } from './page-field';
 import { formatDuration } from './scene-list';
 import { TopBarMenu } from './TopBarMenu';
 import type { OriginalState } from './use-originals';
@@ -24,8 +25,6 @@ export interface RecordingRowProps {
   onDelete: () => void;
 }
 
-const ITEM = 'min-h-9 rounded px-2 text-left text-sm text-slate-800 hover:bg-slate-100 disabled:opacity-40';
-
 /** One of the author's own recordings: the button to hear it, its name, which scenes play it, how long it is, and its menu. */
 export function RecordingRow({ recording, number, use, hasWords, original, originalState, isPlaying, isLocked, onPlay, onChooseScenes, onFindWords, onRetryOriginal, onDelete }: RecordingRowProps) {
   return (
@@ -45,10 +44,10 @@ export function RecordingRow({ recording, number, use, hasWords, original, origi
           };
           return (
             <div className="flex flex-col">
-              <button type="button" disabled={isLocked} onClick={closeAnd(hasWords ? onChooseScenes : onFindWords)} className={ITEM}>
+              <button type="button" disabled={isLocked} onClick={closeAnd(hasWords ? onChooseScenes : onFindWords)} className={MENU_ITEM}>
                 {hasWords ? 'Choose scenes' : 'Find the words'}
               </button>
-              <button type="button" disabled={isLocked} onClick={closeAnd(onDelete)} className={ITEM}>
+              <button type="button" disabled={isLocked} onClick={closeAnd(onDelete)} className={MENU_ITEM}>
                 Delete
               </button>
             </div>

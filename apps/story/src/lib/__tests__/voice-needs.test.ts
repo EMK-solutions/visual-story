@@ -19,7 +19,7 @@ describe('sceneVoiceRows', () => {
     const rows = sceneVoiceRows([scene('scene-a', ' - '), scene('scene-b')], { voice: voiceOf([]), transcripts: {} });
     expect(rows).toEqual([
       expect.objectContaining({ sceneId: 'scene-a', hasWords: false, state: { kind: 'none' }, voiceSeconds: null }),
-      { sceneId: 'scene-b', hasWords: true, isOwn: false, state: { kind: 'none' }, voiceSeconds: null, estimateSeconds: sceneStats(scene('scene-b')).seconds, voiceName: null },
+      { sceneId: 'scene-b', hasWords: true, isOwn: false, kept: null, state: { kind: 'none' }, voiceSeconds: null, estimateSeconds: sceneStats(scene('scene-b')).seconds, voiceName: null },
     ]);
   });
 
@@ -35,6 +35,13 @@ describe('sceneVoiceRows', () => {
   it('tells an own voice, which has no reader', () => {
     const recorded = voiceOf([own('r1')], { 'scene-a': mine('r1') });
     expect(rowOf(scene('scene-a'), recorded)).toMatchObject({ isOwn: true, state: { kind: 'not-transcribed' }, voiceSeconds: 3, voiceName: null });
+  });
+
+  it('tells the kind that a scene has and does not use', () => {
+    const both = { ...made('r1'), own: mine('r2').own };
+    const voice = voiceOf([generated('r1'), own('r2')], { 'scene-a': both, 'scene-b': { ...both, use: 'own' }, 'scene-c': made('r1') });
+    const rows = sceneVoiceRows(['scene-a', 'scene-b', 'scene-c', 'scene-d'].map((id) => scene(id)), { voice, transcripts: {} });
+    expect(rows.map(({ isOwn, kept }) => [isOwn, kept])).toEqual([[false, 'own'], [true, 'generated'], [false, null], [false, null]]);
   });
 
   it('takes two pieces of one scene together', () => {
@@ -79,7 +86,7 @@ describe('lastSpeechVoice', () => {
 });
 
 describe('voiceEstimate', () => {
-  const row = (sceneId: string, estimateSeconds: number): SceneVoiceRow => ({ sceneId, hasWords: true, isOwn: false, state: { kind: 'none' }, voiceSeconds: null, estimateSeconds, voiceName: null });
+  const row = (sceneId: string, estimateSeconds: number): SceneVoiceRow => ({ sceneId, hasWords: true, isOwn: false, kept: null, state: { kind: 'none' }, voiceSeconds: null, estimateSeconds, voiceName: null });
   const rows = [row('scene-a', 20), row('scene-b', 18), row('scene-c', 1_200)];
 
   it('counts only the scenes asked for, and rounds up to a cent', () => {
