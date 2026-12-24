@@ -21,13 +21,13 @@ describe('useVoiceView', () => {
     const now = () => result.current;
     expect(now().loaded).toMatchObject({ status: 'loading', view: null });
     await act(async () => answers[0]?.(jsonResponse(VIEW)));
-    await vi.waitFor(() => expect(now().loaded.status).toBe('ready'));
+    await vi.waitFor(() => expect(now().loaded.status).toBe('ready'), { timeout: 5_000 });
     const { view } = now().loaded;
     act(() => void now().readAnew());
     expect(now().loaded).toMatchObject({ status: 'ready', view });
     await act(async () => answers[1]?.(jsonResponse(VIEW)));
     // A new object says that the read has ended; for Review nothing is new.
-    await vi.waitFor(() => expect(now().loaded.view).not.toBe(view));
+    await vi.waitFor(() => expect(now().loaded.view).not.toBe(view), { timeout: 5_000 });
     expect(now().settled).toEqual({ view, revision: 0 });
     expect(now().settled.view).toBe(view);
   });

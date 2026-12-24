@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, configure, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,9 @@ import { useScriptPlace } from '../use-script-place';
 import { useStoryVoice } from '../use-story-voice';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
 import { partOf, saidView, saying, SPEECHES, SPOKEN_SCENES } from './spoken-scenes';
+
+// The default of one second is too short when all test files run at once.
+configure({ asyncUtilTimeout: 5_000 });
 
 vi.mock('@/components/voice/file-sound', () => ({ soundOfFile: vi.fn() }));
 

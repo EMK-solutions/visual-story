@@ -54,7 +54,7 @@ describe('useJoinedSound', () => {
     expect(result.current).toEqual({ status: 'loading' });
     expect(requests).toMatchObject([{ url: '/api/storyboards/sb-1/voice/joined', body: { runs: FIRST.runs, durationSeconds: 2 } }]);
     await requests[0]?.answer(sound());
-    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'ready', url: 'blob:1' }));
+    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'ready', url: 'blob:1' }), { timeout: 5_000 });
     rerender({ joined: FIRST });
     expect(requests).toHaveLength(1);
   });
@@ -62,13 +62,13 @@ describe('useJoinedSound', () => {
   it('says why it failed, and asks again on retry', async () => {
     const { result } = setUp(FIRST);
     await requests[0]?.answer(refusal());
-    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'failed', message: 'This recording is gone.' }));
+    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'failed', message: 'This recording is gone.' }), { timeout: 5_000 });
     act(() => {
       if (result.current.status === 'failed') result.current.retry();
     });
     expect(result.current).toEqual({ status: 'loading' });
     await requests[1]?.answer(sound());
-    await vi.waitFor(() => expect(result.current.status).toBe('ready'));
+    await vi.waitFor(() => expect(result.current.status).toBe('ready'), { timeout: 5_000 });
   });
 
   it.each(['ready', 'failed'] as const)('reads the voice again before it asks again, and asks also when that read is %s', async (ending) => {
@@ -76,7 +76,7 @@ describe('useJoinedSound', () => {
     const before: VoiceReads = { status: 'ready', view: BOTH_SCENES, reload };
     const { result, rerender } = renderHook((voice: VoiceReads) => useJoinedSound('sb-1', FIRST, voice), { initialProps: before });
     await requests[0]?.answer(refusal());
-    await vi.waitFor(() => expect(result.current.status).toBe('failed'));
+    await vi.waitFor(() => expect(result.current.status).toBe('failed'), { timeout: 5_000 });
     act(() => {
       if (result.current.status === 'failed') result.current.retry();
     });
@@ -86,13 +86,13 @@ describe('useJoinedSound', () => {
     rerender({ status: ending, view: ending === 'ready' ? { ...BOTH_SCENES } : null, reload });
     expect(requests).toHaveLength(2);
     await requests[1]?.answer(sound());
-    await vi.waitFor(() => expect(result.current.status).toBe('ready'));
+    await vi.waitFor(() => expect(result.current.status).toBe('ready'), { timeout: 5_000 });
   });
 
   it('counts a sound that cannot be played as failed, and gives another one on retry', async () => {
     const { result } = setUp(FIRST);
     await requests[0]?.answer(sound());
-    await vi.waitFor(() => expect(result.current.status).toBe('ready'));
+    await vi.waitFor(() => expect(result.current.status).toBe('ready'), { timeout: 5_000 });
     act(() => {
       if (result.current.status === 'ready') result.current.fail();
     });
@@ -102,7 +102,7 @@ describe('useJoinedSound', () => {
       if (result.current.status === 'failed') result.current.retry();
     });
     await requests[1]?.answer(sound());
-    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'ready', url: 'blob:2' }));
+    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'ready', url: 'blob:2' }), { timeout: 5_000 });
   });
 
   it('aborts the request when the voice is another one', async () => {
@@ -113,7 +113,7 @@ describe('useJoinedSound', () => {
     await act(async () => {});
     expect(result.current).toEqual({ status: 'loading' });
     await requests[1]?.answer(sound());
-    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'ready', url: 'blob:1' }));
+    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'ready', url: 'blob:1' }), { timeout: 5_000 });
     rerender({ joined: FIRST });
     expect(result.current).toEqual({ status: 'loading' });
     expect(urls.released).toEqual(['blob:1']);
@@ -122,7 +122,7 @@ describe('useJoinedSound', () => {
   it('releases the sound and aborts on the way out', async () => {
     const { result, unmount } = setUp(FIRST);
     await requests[0]?.answer(sound());
-    await vi.waitFor(() => expect(result.current.status).toBe('ready'));
+    await vi.waitFor(() => expect(result.current.status).toBe('ready'), { timeout: 5_000 });
     unmount();
     expect(urls.released).toEqual(['blob:1']);
     setUp(SECOND).unmount();

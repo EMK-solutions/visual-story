@@ -63,13 +63,13 @@ it('never acts when the storyboard is gone from the server', async () => {
     const state = useStoryboard(DOC_ID);
     return { state, whenSaved: useWhenSaved(state) };
   });
-  await vi.waitFor(() => expect(result.current.state.doc).not.toBeNull());
+  await vi.waitFor(() => expect(result.current.state.doc).not.toBeNull(), { timeout: 5_000 });
   const done = vi.fn();
   act(() => {
     result.current.state.change((edit) => ({ ...edit, name: 'Renamed' }));
     result.current.whenSaved(done);
   });
-  await vi.waitFor(() => expect(result.current.state.save).toEqual({ kind: 'gone' }));
+  await vi.waitFor(() => expect(result.current.state.save).toEqual({ kind: 'gone' }), { timeout: 5_000 });
   await act(async () => undefined);
   expect(done).not.toHaveBeenCalled();
 });

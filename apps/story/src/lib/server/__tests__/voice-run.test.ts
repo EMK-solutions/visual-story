@@ -50,14 +50,14 @@ async function made(of: readonly VoiceRunScene[]): Promise<VoiceRunState> {
   expect(startVoiceRun(id, of, 'Charon')).not.toBeNull();
   return finished();
 }
-const waits = () => vi.waitFor(() => expect(voiceRunOf(id)?.isWaiting).toBe(true), { interval: 5 });
+const waits = () => vi.waitFor(() => expect(voiceRunOf(id)?.isWaiting).toBe(true), { timeout: 5_000, interval: 5 });
 
 /** `speakText` answers for a text only when the test says so. */
 function heldSpeech() {
   const open = new Map<string, () => void>();
   service.speakText.mockImplementation((text: string) => new Promise((resolve) => open.set(text, () => resolve(spoken()))));
   const release = async (text: string): Promise<void> => {
-    await vi.waitFor(() => expect(open.has(text)).toBe(true), { interval: 5 });
+    await vi.waitFor(() => expect(open.has(text)).toBe(true), { timeout: 5_000, interval: 5 });
     open.get(text)?.();
   };
   return { release };
@@ -146,7 +146,7 @@ describe('a run', () => {
     startVoiceRun(id, all, 'Sulafat');
     expect(asked()).toEqual(all.slice(0, SCENES_AT_ONCE).map(({ speech }) => speech));
     await release(all[1].speech);
-    await vi.waitFor(() => expect(voiceRunOf(id)?.done).toEqual(['scene-2']), { interval: 5 });
+    await vi.waitFor(() => expect(voiceRunOf(id)?.done).toEqual(['scene-2']), { timeout: 5_000, interval: 5 });
     expect(Object.keys((await voiceNow()).scenes)).toEqual(['scene-2']);
     expect(asked()).toEqual(all.slice(0, SCENES_AT_ONCE + 1).map(({ speech }) => speech));
     for (const { speech } of all.filter((_, index) => index !== 1)) await release(speech);
@@ -173,7 +173,7 @@ describe('a run', () => {
     startVoiceRun(id, scenes(3), 'Charon');
     await release('Words of scene 1.');
     await release('Words of scene 2.');
-    await vi.waitFor(() => expect(voiceRunOf(id)?.done).toHaveLength(2), { interval: 5 });
+    await vi.waitFor(() => expect(voiceRunOf(id)?.done).toHaveLength(2), { timeout: 5_000, interval: 5 });
     const during = await voiceNow();
     expect(during.recordings.map((recording) => recording.id)).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
     expect(filesNow()).toEqual(expect.arrayContaining(['r1.wav', 'r1.words.json', 'r2.wav', 'r2.words.json']));
@@ -189,7 +189,7 @@ describe('a run', () => {
     await voices.addRecording(id, { source: 'generated', name: 'Left', spokenText: 'Left.', voiceName: 'Charon' }, wavOf(1));
     const { release } = heldSpeech();
     startVoiceRun(id, scenes(1), 'Charon');
-    await vi.waitFor(async () => expect((await voiceNow()).recordings.map((recording) => recording.id)).toEqual(['r1']), { interval: 5 });
+    await vi.waitFor(async () => expect((await voiceNow()).recordings.map((recording) => recording.id)).toEqual(['r1']), { timeout: 5_000, interval: 5 });
     expect(voiceRunOf(id)?.status).toBe('running');
     await release('Words of scene 1.');
     await finished();
@@ -249,7 +249,7 @@ describe('when something goes wrong', () => {
     service.transcribeWav.mockRejectedValueOnce(transcribeError('no-key'));
     startVoiceRun(id, scenes(8), 'Sulafat');
     await release('Words of scene 1.');
-    await vi.waitFor(() => expect(voiceRunOf(id)).toMatchObject({ status: 'stopping', message: 'Why: no-key.' }), { interval: 5 });
+    await vi.waitFor(() => expect(voiceRunOf(id)).toMatchObject({ status: 'stopping', message: 'Why: no-key.' }), { timeout: 5_000, interval: 5 });
     await release('Words of scene 2.');
     await release('Words of scene 3.');
     const state = await finished();
@@ -317,7 +317,7 @@ describe('when something goes wrong', () => {
     const { release } = heldSpeech();
     startVoiceRun(id, scenes(2), 'Charon');
     await release('Words of scene 1.');
-    await vi.waitFor(() => expect(voiceRunOf(id)?.done).toEqual(['scene-1']), { interval: 5 });
+    await vi.waitFor(() => expect(voiceRunOf(id)?.done).toEqual(['scene-1']), { timeout: 5_000, interval: 5 });
     expect((await voiceNow()).recordings).toHaveLength(MAX_RECORDINGS);
     await release('Words of scene 2.');
     expect(await finished()).toMatchObject({ done: ['scene-1', 'scene-2'], message: null });

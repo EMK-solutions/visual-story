@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
-import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { act, cleanup, configure, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useTextFocus } from '../use-text-focus';
+
+// The default of one second is too short when all test files run at once.
+configure({ asyncUtilTimeout: 5_000 });
 
 afterEach(() => {
   cleanup();

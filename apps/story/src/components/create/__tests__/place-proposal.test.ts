@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,9 @@ import * as proposals from '@/lib/voice-proposal';
 import { PlaceProposal } from '../PlaceProposal';
 import type { VoicePlayer } from '../use-voice-player';
 import { partOf, saidView, SPEECHES, SPOKEN_SCENES } from './spoken-scenes';
+
+// The default of one second is too short when all test files run at once.
+configure({ asyncUtilTimeout: 5_000 });
 
 const STRAY = 'Hello everybody can you hear me';
 const BOTH = `${SPEECHES[0]} ${SPEECHES[1]}`;

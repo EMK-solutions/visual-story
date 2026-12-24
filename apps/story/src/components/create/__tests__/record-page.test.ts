@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,6 +13,9 @@ import type { StoryVoiceState } from '../use-story-voice';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
 import { itemOf } from './recordings-state';
 import { voiceStateOf, voiceViewOf } from './voice-state';
+
+// The default of one second is too short when all test files run at once.
+configure({ asyncUtilTimeout: 5_000 });
 
 const recorder = vi.hoisted(() => ({ openRecording: vi.fn(), prepareRecording: vi.fn() }));
 vi.mock('@/components/voice/recording', async (original) => ({ ...(await original<typeof import('@/components/voice/recording')>()), ...recorder }));
@@ -191,7 +194,7 @@ describe('the recording', () => {
     expect(api.calls).toEqual([]);
     await user.click(button('Use this recording')!);
     expect(document.activeElement).toBe(heading('Voice'));
-    await vi.waitFor(() => expect(latest.batch).toEqual({ sceneIds: ['scene-a', 'scene-b', 'scene-d'], recordingIds: ['r1'] }));
+    await vi.waitFor(() => expect(latest.batch).toEqual({ sceneIds: ['scene-a', 'scene-b', 'scene-d'], recordingIds: ['r1'] }), { timeout: 5_000 });
     expect(api.calls.filter(({ path }) => path === SAVE)).toHaveLength(1);
   });
 
@@ -309,7 +312,7 @@ describe('the recording', () => {
     microphone(new UnpreparedRecordingError(new Blob(['newer']), new Error('x')));
     await user.click(button('Record again')!);
     await user.click(await screen.findByRole('button', { name: 'Stop' }));
-    await vi.waitFor(() => expect(screen.getAllByRole('link', { name: 'Save the file' })).toHaveLength(2));
+    await vi.waitFor(() => expect(screen.getAllByRole('link', { name: 'Save the file' })).toHaveLength(2), { timeout: 5_000 });
     expect(screen.getAllByRole('button', { name: 'Record again' })).toHaveLength(1);
     await user.dblClick(screen.getAllByRole('button', { name: 'Throw the file away' })[0]);
     await user.click(button('Throw the file away')!);

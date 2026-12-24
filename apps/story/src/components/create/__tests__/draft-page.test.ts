@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,9 @@ import { DOC_ID } from './fake-api';
 import { itemOf, recordingOf, recordingsStateOf } from './recordings-state';
 import { partOf, saidView, SPEECHES, SPOKEN_SCENES } from './spoken-scenes';
 import { voiceStateOf } from './voice-state';
+
+// The default of one second is too short when all test files run at once.
+configure({ asyncUtilTimeout: 5_000 });
 
 const SAID = saidView({ r1: SPEECHES[0], r2: SPEECHES[1], r3: 'um uh', r4: SPEECHES[2] }, {
   'scene-1': { own: [partOf('r1', 0, 2)], use: 'own' },

@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, configure, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NOT_KEPT } from '../draft-words';
 import { button, draftNow, draftScene, draftTitle, HEARD, showDraft } from './draft-host';
 import { saidView, partOf } from './spoken-scenes';
+
+// The default of one second is too short when all test files run at once.
+configure({ asyncUtilTimeout: 5_000 });
 
 const [ONE, TWO, THREE] = HEARD;
 const field = () => screen.queryByRole<HTMLTextAreaElement>('textbox', { name: 'Correct the words' });
