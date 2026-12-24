@@ -58,12 +58,15 @@ function without<T>(record: Readonly<Record<string, T>>, isGone: (id: string) =>
   return Object.fromEntries(Object.entries(record).filter(([id]) => !isGone(id)));
 }
 
-/** One line that is spoken, as a correction is kept: without the signs at its start that would make it a scene line. */
-export function spokenLine(text: string): string {
-  let line = oneLine(text);
+/** A trimmed line without the signs at its start that would make it a scene line. */
+function withoutSceneSigns(trimmed: string): string {
+  let line = trimmed;
   while (isSceneLine(line)) line = line.slice(1).trim();
   return line;
 }
+
+/** One line that is spoken, as a correction is kept. */
+export const spokenLine = (text: string): string => withoutSceneSigns(oneLine(text));
 
 // ---- Sentences and scenes ------------------------------------------------------
 
@@ -88,8 +91,11 @@ export function recordingSentences(recordingId: string, transcript: Transcript):
 /** The sentences of a pasted script without scene lines. The author's own white space stays between them, so paragraphs do. */
 export function scriptSentences(text: string): DraftSentence[] {
   const pieces: { heard: string; before: string }[] = [];
-  for (const { text: heard, before } of splitSegments(text.replace(/\r\n?/g, '\n'))) {
+  for (const { text: written, before } of splitSegments(text.replace(/\r\n?/g, '\n'))) {
     const last = pieces.at(-1);
+    // Nothing stands before the first piece to join it with, so it loses its signs and keeps its words.
+    const heard = last === undefined ? withoutSceneSigns(written) : written;
+    if (heard === '') continue;
     // A piece such as "> 5 days" would be a scene line at the start of a scene, and its words would be lost.
     if (last !== undefined && isSceneLine(heard)) pieces[pieces.length - 1] = { ...last, heard: last.heard + before + heard };
     else pieces.push({ heard, before });

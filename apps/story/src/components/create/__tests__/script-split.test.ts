@@ -81,6 +81,8 @@ describe('Split into scenes', () => {
     ['  \n ', 'Paste a script first.'],
     ['Hello.\n# A title\nWords.', 'This script has scenes already. Use "Read into scenes".'],
     ['> A board\nWords.', 'This script has scenes already. Use "Read into scenes".'],
+    ['\u00a0# A title\nWords.', 'This script has scenes already. Use "Read into scenes".'],
+    ['\ufeff> A board\nWords.', 'This script has scenes already. Use "Read into scenes".'],
   ])('refuses %j', async (text, problem) => {
     const { user } = studio();
     await screen.findByLabelText('Script text');

@@ -53,12 +53,16 @@ function useProposalRun() {
   const [run, setRun] = useState<SceneProposalState['run']>(null);
   const [outcome, setOutcome] = useState<ProposalOutcome | null>(null);
   const current = useRef<SceneProposalState['run']>(null);
-  useEffect(
-    () => () => {
-      current.current = null;
-    },
-    [],
-  );
+  const isMounted = useRef(true);
+  // Set again in the body: a Fast Refresh runs the cleanup and the effect of a page that stays, with its run.
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+  /** Whether the answer of this run is still wanted. */
+  const isWanted = useCallback((mine: SceneProposalState['run']): boolean => isMounted.current && current.current === mine, []);
   const begin = useCallback((source: ProposalSource): NonNullable<SceneProposalState['run']> => {
     const mine = { for: source, startedAt: Date.now() };
     current.current = mine;
@@ -71,12 +75,12 @@ function useProposalRun() {
     setRun(null);
     setOutcome(next);
   }, []);
-  return { run, outcome, setOutcome, current, begin, end };
+  return { run, outcome, setOutcome, current, isWanted, begin, end };
 }
 
 /** Asks a model for the scenes of a draft. It lives with the workspace, so a run goes on while another step is open; when the workspace goes away, the answer is thrown away. */
 export function useSceneProposal({ settings, scenes }: Pick<StoryboardDoc, 'settings' | 'scenes'>): SceneProposalState {
-  const { run, outcome, setOutcome, current, begin, end } = useProposalRun();
+  const { run, outcome, setOutcome, current, isWanted, begin, end } = useProposalRun();
   /** The scenes a proposal gave: while they are as they came, they can be replaced without a question. */
   const given = useRef<Partial<Record<ProposalSource, string>>>({});
   const model = settings.model ?? undefined;
@@ -93,17 +97,17 @@ export function useSceneProposal({ settings, scenes }: Pick<StoryboardDoc, 'sett
       const mine = begin(source);
       try {
         const answer = await askProposal({ sentences: sentences.map((sentence) => askedSentence(sentence, draft)), ...now.current });
-        if (current.current !== mine) return;
+        if (!isWanted(mine)) return;
         const { scenes: proposed } = answer;
         if (proposed === null) return end({ for: source, text: unusableWords(answer.costUsd), isFault: true });
         given.current[source] = outlineOf(sentences, withProposal(draft, sentences, proposed));
         change((latest) => withProposal(latest, sentences, proposed));
         end({ for: source, text: proposedWords(proposed.length, answer), isFault: false });
       } catch (error) {
-        if (current.current === mine) end({ for: source, text: error instanceof Error ? error.message : NOT_PROPOSED, isFault: true });
+        if (isWanted(mine)) end({ for: source, text: error instanceof Error ? error.message : NOT_PROPOSED, isFault: true });
       }
     },
-    [current, begin, end],
+    [current, isWanted, begin, end],
   );
 
   const clear = useCallback((source: ProposalSource): void => {

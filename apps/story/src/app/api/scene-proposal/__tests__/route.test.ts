@@ -33,6 +33,7 @@ beforeEach(() => {
   vi.stubEnv('NODE_ENV', 'development');
   for (const name of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_PROFILE', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'STORY_MODEL_PROVIDER', 'STORY_MODEL', 'OPENAI_MODEL', 'STORY_AGENT_MODEL']) vi.stubEnv(name, '');
   vi.stubEnv('OPENAI_API_KEY', 'test-key');
+  for (const name of ['OLLAMA_URL', 'STORY_AGENT_BASE_URL']) vi.stubEnv(name, undefined);
   mocks.chat.mockReset().mockResolvedValue(GOOD);
   mocks.createChat.mockReset().mockReturnValue({ chat: mocks.chat, usage: { calls: 1, inputTokens: 1000, outputTokens: 100, cachedInputTokens: 0 } });
 });
@@ -97,9 +98,17 @@ describe('POST /api/scene-proposal', () => {
     ['a model that is not reached', new ModelError('unreachable', 'Ollama is not running.'), { error: 'Ollama is not running.', kind: 'unreachable' }],
     ['any other failure', new Error('Bad request: The lantern hangs outside.'), { error: 'The call to "gpt-6.2-sol" failed.', kind: 'failed' }],
   ])('answers 502 for %s, without the words', async (_case, failure, body) => {
+    mocks.createChat.mockReturnValue({ chat: mocks.chat, usage: { calls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 } });
     mocks.chat.mockRejectedValue(failure);
     const response = await post(REQUEST);
     expect([response.status, await response.json()]).toEqual([502, body]);
+  });
+
+  it('says what the run cost when a second answer fails after a faulty one', async () => {
+    mocks.createChat.mockReturnValue({ chat: mocks.chat, usage: { calls: 1, inputTokens: 1000, outputTokens: 2000, cachedInputTokens: 0 } });
+    mocks.chat.mockResolvedValueOnce(FAULTY).mockRejectedValueOnce(new ModelError('rate-limit', 'OpenAI is busy'));
+    const response = await post(REQUEST);
+    expect([response.status, await response.json()]).toEqual([429, { error: 'OpenAI is busy. This run cost $0.02.', kind: 'rate-limit' }]);
   });
 });
 
@@ -122,7 +131,19 @@ describe('GET /api/scene-proposal', () => {
     expect(await estimateOf('chars=400&sentences=5&provider=openai&model=new-one')).toEqual({ model: 'OpenAI · new-one', isLocal: false, usd: null, problem: null });
   });
 
-  it('a local model costs nothing', async () => {
+  it.each([
+    ['another computer', 'http://192.168.1.20:11434', 'qwen3.5:9b'],
+    ['a name that only looks local', 'http://localhost.example.com:11434', 'qwen'],
+    ['no address', 'here', 'qwen'],
+    ['a cloud model', 'http://localhost:11434', 'gpt-oss:120b-cloud'],
+    ['a cloud tag', 'http://localhost:11434', 'glm-4.6:cloud'],
+  ])('names an Ollama model that is not on this computer, without a cost: %s', async (_case, url, model) => {
+    vi.stubEnv('OLLAMA_URL', url);
+    expect(await estimateOf(`chars=400&sentences=5&provider=ollama&model=${model}`)).toEqual({ model: expect.stringMatching(/^Ollama · /), isLocal: false, usd: null, problem: null });
+  });
+
+  it.each([undefined, 'http://127.0.0.1:11434', 'http://127.8.0.1:11434/', 'http://[::1]:11434'])('a model on this computer costs nothing (%s)', async (url) => {
+    vi.stubEnv('OLLAMA_URL', url);
     expect(await estimateOf('chars=400&sentences=5&provider=ollama&model=qwen')).toEqual({ model: 'Ollama · qwen', isLocal: true, usd: { from: 0, to: 0 }, problem: null });
   });
 

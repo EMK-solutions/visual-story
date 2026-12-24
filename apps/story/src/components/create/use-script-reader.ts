@@ -21,7 +21,8 @@ export interface ScriptReaderInput {
 }
 
 const NO_SCRIPT = 'Paste a script first.';
-const hasSceneLines = (text: string): boolean => text.split(/[\r\n\u2028\u2029]/).some(isSceneLine);
+/** Trimmed, as the words of a scene are: also behind a no-break space or a byte order mark. */
+const hasSceneLines = (text: string): boolean => text.split(/[\r\n\u2028\u2029]/).some((line) => isSceneLine(line.trim()));
 
 const readFile = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {

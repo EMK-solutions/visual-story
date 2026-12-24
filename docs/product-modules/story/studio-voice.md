@@ -215,9 +215,9 @@ The bar at the bottom shows how much the scenes are, such as *3 scenes · 190 wo
 | Question | Answer |
 |---|---|
 | What is sent? | The sentences as they stand on the page, corrections included, each with a number; the pauses, and where a recording starts; the goal from *Brief*. No sound |
-| To whom? | To the model of the storyboard (*Brief*, *Advanced*). The page names it and what it costs before the press: *About $0.01 to $0.05, not measured yet.* A model on this computer costs nothing, and no word leaves it |
+| To whom? | To the model of the storyboard (*Brief*, *Advanced*). The page names it and what it costs before the press: *About $0.01 to $0.05, not measured yet.* When the estimate fails, it says *The words go to the model chosen in Brief, under Advanced.* A model on this computer costs nothing, and no word leaves it: an Ollama at `localhost`, `127.x.x.x` or `[::1]`. An Ollama on another computer and an Ollama cloud model (its name ends in `-cloud` or `:cloud`) are named like any other model, and their cost is not known |
 | What comes back? | Titles and the numbers of the first sentences. Never a word of the script, so none can change |
-| How is it checked? | Every scene has a title and starts after the one before, the first one at sentence 1. No scene has more than 80 sentences, and there are no more scenes than the storyboard has room for. An answer with a fault is not used: the model is asked once more, then the page says so and stays as it was |
+| How is it checked? | Every scene has a title and starts after the one before, the first one at sentence 1. No scene has more than 80 sentences, and there are no more scenes than the storyboard has room for. An answer with a fault is not used: the model is asked once more, then the page says so and stays as it was. When the second call fails, the message says what the first one cost: *This run cost $0.02.* |
 
 - The answer only fills the page: *7 scenes proposed ($0.02, 14 s). Change what does not fit.* Scenes can be joined, divided and renamed as before, and only *Make scenes* puts them into the script.
 - A proposal replaces all scenes and titles of the page. When the author has made some, the page asks first. Corrected words stay.
@@ -231,7 +231,7 @@ The bar at the bottom shows how much the scenes are, such as *3 scenes · 190 wo
 - Paragraphs stay as they were written. A corrected sentence shows *Before: …*.
 - *Make scenes* adds the scenes after those that are there, without a voice, and empties the box: *7 scenes were added from your script.*
 - *Back* leads to the text. The same text keeps its draft, another text starts a new one. The draft stays through another step, not through a reload, and goes when the script with its scenes is saved.
-- A script with lines that start with `#` or `>` is refused: *This script has scenes already. Use "Read into scenes".*
+- A script with lines that start with `#` or `>` is refused: *This script has scenes already. Use "Read into scenes".* This also counts for such a line behind a no-break space or a byte order mark.
 
 ## In Review
 

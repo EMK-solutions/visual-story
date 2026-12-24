@@ -16,7 +16,7 @@ import {
   type SceneDraft,
 } from '../scene-draft';
 import type { ProposedScene } from '../scene-proposal';
-import { sceneStats } from '../storyboard-scenes';
+import { sceneStats, storyboardPlan } from '../storyboard-scenes';
 
 /** Half a second per word. */
 const heard = (text: string): Transcript => {
@@ -114,6 +114,19 @@ describe('scriptSentences', () => {
     expect(splitSegments(script).some(({ text }) => text.startsWith('#'))).toBe(true);
     expect(scriptSentences(script).map(({ before, heard: text }) => before + text).join('')).toBe(script);
     expect(scriptSentences(script).some(({ heard: text }) => text.startsWith('#'))).toBe(false);
+  });
+
+  it.each([
+    ['\u00a0# Five more days. Rain falls.', 'Five more days. Rain falls.'],
+    ['\ufeff> 5 days\nRain falls.', '5 days\nRain falls.'],
+    ['\u00a0# > # Taxis  wait.', 'Taxis  wait.'],
+    ['\u00a0>\nRain falls.', 'Rain falls.'],
+    ['Rain falls.\n\u00a0# Taxis wait.', 'Rain falls.\n\u00a0# Taxis wait.'],
+  ])('keeps every word and gives no scene line for %j', (script, speech) => {
+    const sentences = scriptSentences(script);
+    expect(draftScenes(sentences, EMPTY_DRAFT).map((scene) => scene.speech)).toEqual([speech]);
+    const { scenes } = scenesToAdd(draftScenes(sentences, EMPTY_DRAFT), new Set());
+    expect(storyboardPlan(scenes).problems).toEqual([]);
   });
 
   it('a sentence that is left as it was, is not corrected', () => {

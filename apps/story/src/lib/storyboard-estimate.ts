@@ -100,6 +100,12 @@ export function aboutUsd(usd: number): string {
 /** `under $0.01`, else `$0.04`. */
 export const dollars = (usd: number): string => (usd < CENT ? 'under $0.01' : `$${usd.toFixed(2)}`);
 
+/** Why a run failed, with what it cost when it paid for an answer before. */
+export function failedRunWords(error: string, costUsd: number | null | undefined): string {
+  if (costUsd === null || costUsd === undefined || costUsd <= 0) return error;
+  return `${/[.!?]$/.test(error) ? error : `${error}.`} This run cost ${dollars(costUsd)}.`;
+}
+
 const capitalized = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 /** `short`: 'About 30 s, about $0.04'. `more`: what up to three answers take, and where the numbers come from; [] when not measured. */

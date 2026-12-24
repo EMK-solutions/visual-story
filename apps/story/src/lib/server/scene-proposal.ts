@@ -8,6 +8,7 @@ import { SCENE_LIMITS } from '@/lib/version-record';
 import { chatRoundsFrom, type Checked, type Rounds } from './agent-rounds';
 import { CATALOG, priceOf } from './models/catalog';
 import type { ModelChoice, ProviderId } from './models';
+import { isOnThisComputer } from './models/ollama';
 import { CHARS_PER_TOKEN, labelOf, modelOf } from './storyboard-estimate';
 
 /** Asks a model where scenes start and what they are called, checks its answer and says what that costs (SN5). An answer with a fault is not used at all. */
@@ -119,15 +120,15 @@ export interface ProposalSize {
 /** What a proposal would about cost, and which model answers. Calls no model. */
 export function estimateProposal(size: ProposalSize, env: Record<string, string | undefined> = process.env): ProposalEstimate {
   const { choice, problem } = modelOf(size, env);
-  const isLocal = choice.provider === 'ollama';
-  // The page says itself that a local model runs on this computer.
+  const isLocal = choice.provider === 'ollama' && isOnThisComputer(choice.model, env);
+  // The page says itself when a model runs on this computer.
   const provider = CATALOG[choice.provider].label.replace(' (local)', '');
   return { model: `${provider} · ${labelOf(choice)}`, isLocal, usd: isLocal ? { from: 0, to: 0 } : proposalCost(size, choice), problem };
 }
 
-/** Dollars of one answer, and of two: the second is asked with about twice the input. Null without a price. */
+/** Dollars of one answer, and of two: the second is asked with about twice the input. Null without a price, and for an Ollama elsewhere: the catalog has the price of a model on this computer only. */
 function proposalCost({ chars, sentences }: ProposalSize, choice: ModelChoice): ProposalEstimate['usd'] {
-  const price = priceOf(choice);
+  const price = choice.provider === 'ollama' ? null : priceOf(choice);
   if (price === null) return null;
   const input = (Math.ceil((SYSTEM_MESSAGE.length + chars + sentences * CHARS_PER_SENTENCE) / CHARS_PER_TOKEN) * price.input) / TOKENS_PER_MILLION;
   const output = (ASSUMED_OUTPUT_TOKENS * price.output) / TOKENS_PER_MILLION;

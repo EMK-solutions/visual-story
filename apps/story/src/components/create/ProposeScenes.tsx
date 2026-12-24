@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react';
 import type { DraftSentence } from '@/lib/scene-draft';
 import { proposalProblem } from '@/lib/scene-proposal';
 import { PAGE_BUTTON } from './page-field';
-import { COST_NOT_ESTIMATED, ESTIMATING, FINDING, otherRunWords, PROPOSE, proposalCostWords, whereWords, WHAT_COMES, type ProposalSource } from './proposal-words';
+import { COST_NOT_ESTIMATED, ESTIMATING, FINDING, otherRunWords, PROPOSE, proposalCostWords, unnamedWhereWords, whereWords, WHAT_COMES, type ProposalSource } from './proposal-words';
 import { RunNow } from './RunNow';
 import { useElapsed } from './use-elapsed';
 import { useLostFocus } from './use-lost-focus';
@@ -30,7 +30,7 @@ interface Said {
 
 function saidOf(state: ProposalEstimateState, source: ProposalSource): Said {
   if (state.status === 'loading') return { cost: ESTIMATING, where: '', problem: null };
-  if (state.status === 'failed') return { cost: COST_NOT_ESTIMATED, where: WHAT_COMES, problem: null };
+  if (state.status === 'failed') return { cost: COST_NOT_ESTIMATED, where: `${unnamedWhereWords(source)} ${WHAT_COMES}`, problem: null };
   const { estimate } = state;
   return { cost: proposalCostWords(estimate), where: `${whereWords(estimate, source)} ${WHAT_COMES}`.trim(), problem: estimate.problem };
 }

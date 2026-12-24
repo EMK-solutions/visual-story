@@ -34,6 +34,10 @@ export function whereWords({ model, isLocal }: ProposalEstimate, source: Proposa
   return isLocal ? '' : `The words go to ${model}${source === 'recordings' ? ', no sound' : ''}.`;
 }
 
+/** The same when the estimate failed, so the model is not known by name. */
+export const unnamedWhereWords = (source: ProposalSource): string =>
+  `The words go to the model chosen in Brief, under Advanced.${source === 'recordings' ? ' No sound is sent.' : ''}`;
+
 const paidWords = (costUsd: number | null): string[] => (costUsd === null || costUsd === 0 ? [] : [dollars(costUsd)]);
 
 export const proposedWords = (scenes: number, { costUsd, seconds }: Pick<ProposalAnswer, 'costUsd' | 'seconds'>): string =>

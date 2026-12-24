@@ -5,10 +5,11 @@ import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProposalAnswer, ProposalEstimate, ProposalRequest } from '@/lib/scene-proposal';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
+import type { EditionSummary } from '@/lib/story-editions';
 import { StoryboardStudio } from '../StoryboardStudio';
-import { proposalCostWords, unusableWords } from '../proposal-words';
+import { proposalCostWords, unnamedWhereWords, unusableWords } from '../proposal-words';
 import { button, draftSentences, draftTitle, HEARD, TWO_RECORDINGS } from './draft-host';
-import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
+import { DOC_ID, ORIGINAL, fakeApi, jsonResponse, storedDoc } from './fake-api';
 import { saidView } from './spoken-scenes';
 
 configure({ asyncUtilTimeout: 5_000 });
@@ -26,15 +27,17 @@ interface Options {
   answer?: ProposalAnswer | string;
   scenes?: StoryboardScene[];
   view?: typeof TWO_RECORDINGS;
+  editions?: EditionSummary[];
 }
 
-function studio({ estimate = ESTIMATE, answer, scenes = [], view = TWO_RECORDINGS }: Options = {}) {
+function studio({ estimate = ESTIMATE, answer, scenes = [], view = TWO_RECORDINGS, editions = [ORIGINAL] }: Options = {}) {
   const base = storedDoc({ versions: [], currentVersionId: null, scenes });
   const doc = { ...base, settings: { ...base.settings, model: { provider: 'openai', model: 'gpt-6.2-sol' } } };
   const waiting: ((response: Response) => void)[] = [];
   const reply = (value: object | string): Response => (typeof value === 'string' ? jsonResponse({ error: value }, 502) : jsonResponse(value));
   const api = fakeApi({
-    [`GET ${DOC}`]: () => jsonResponse({ doc }),
+    [`GET ${DOC}`]: (_init, url) => jsonResponse({ doc, editionId: new URL(url, 'http://localhost').searchParams.get('edition') ?? 'e1', editions }),
+    [`GET ${DOC}/editions`]: () => jsonResponse({ editions: editions.map((edition) => ({ ...edition, outdated: null, isLookNew: null })) }),
     [`GET ${DOC}/voice`]: () => jsonResponse(view),
     [`GET ${DOC}/voice/generate`]: () => jsonResponse({ run: null }),
     [`GET ${ROUTE}`]: () => reply(estimate),
@@ -97,7 +100,8 @@ describe('before a proposal', () => {
 
   it('works when the cost could not be estimated', async () => {
     await open({ estimate: 'Broken.' });
-    expect(part().textContent).toContain('The cost could not be estimated.');
+    expect(part().textContent).toBe(`Propose scenesThe cost could not be estimated.The words go to the model chosen in Brief, under Advanced. No sound is sent. ${WHAT}`);
+    expect(unnamedWhereWords('script')).toBe('The words go to the model chosen in Brief, under Advanced.');
   });
 
   it('is off without a key', async () => {
@@ -238,6 +242,36 @@ describe('while it runs', () => {
     await start(user);
     expect(await screen.findByText(/^3 scenes proposed/)).toBeTruthy();
     expect(draftTitle(2).value).toBe('The sea');
+  });
+
+  it('throws the answer away when another variant is opened, and the draft of both stays', async () => {
+    const tall: EditionSummary = { ...ORIGINAL, id: 'e2', name: 'Tall', versions: 0, keyFramesId: null, keyFramesShape: null };
+    const { user, asked, answer } = await open({ editions: [ORIGINAL, tall] });
+    await user.type(draftTitle(1), 'Mine');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await propose(user);
+    const kept = JSON.stringify(window.localStorage);
+    expect(kept).toContain('Mine');
+    const openVariant = async (from: RegExp, to: RegExp) => {
+      await user.click(await screen.findByRole('button', { name: from }));
+      await user.click(within(screen.getByRole('list', { name: 'Variants' })).getByRole('button', { name: to }));
+      await screen.findByRole('button', { name: new RegExp(`^Variant: *${to.source.slice(1)}`) });
+      await start(user);
+      await screen.findByRole('textbox', { name: 'Title of scene 1' });
+    };
+    const isUnchanged = () => {
+      expect(sizes()).toEqual([2, 2]);
+      expect([1, 2].map((n) => draftTitle(n).value)).toEqual(['Mine', '']);
+      expect(draftTitle(1).disabled).toBe(false);
+      expect(screen.queryByText(/scenes proposed|Finding the scenes/)).toBeNull();
+    };
+    await openVariant(/^Variant: *Original/, /^Tall/);
+    await answer(ANSWER);
+    isUnchanged();
+    await openVariant(/^Variant: *Tall/, /^Original/);
+    isUnchanged();
+    expect(JSON.stringify(window.localStorage)).toBe(kept);
+    expect(asked()).toHaveLength(1);
   });
 
   it('throws the answer away when the workspace is gone', async () => {

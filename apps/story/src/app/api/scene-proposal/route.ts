@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { PROPOSAL_LIMITS, proposalProblem, proposalRequestSchema, type ProposalAnswer } from '@/lib/scene-proposal';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { devOnly } from '@/lib/server/dev-only';
-import { createChat } from '@/lib/server/models';
+import { createChat, type ModelUsage } from '@/lib/server/models';
 import { estimateProposal, proposalJsonSchema, proposeScenes } from '@/lib/server/scene-proposal';
+import { failedRunWords } from '@/lib/storyboard-estimate';
 
 const requestSchema = proposalRequestSchema.extend({ model: modelField });
 /** As much of a request as `proposalProblem` needs: a script that is too long gets its own sentence, not that of a bad request. */
@@ -25,6 +26,12 @@ export async function GET(request: NextRequest) {
   return parsed.success ? NextResponse.json(estimateProposal(parsed.data)) : badRequest('The numbers could not be read.');
 }
 
+/** The error response of a run; its text says what the run cost when an answer before the failure was paid for. */
+async function withCost(response: NextResponse, costUsd: number | null): Promise<NextResponse> {
+  const { error, ...rest } = (await response.json()) as { error: string };
+  return NextResponse.json({ error: failedRunWords(error, costUsd), ...rest }, { status: response.status });
+}
+
 /**
  * POST `ProposalRequest`: a model says where scenes start and what they are called. `scenes: null`: no answer could be
  * used. Nothing is written to a file, and the sentences are not logged.
@@ -41,13 +48,15 @@ export async function POST(request: NextRequest) {
   const choice = chooseModel(parsed.data.model);
   if (choice instanceof NextResponse) return choice;
   const started = Date.now();
+  let usage: ModelUsage | null = null;
   try {
-    const { chat, usage } = createChat(choice, proposalJsonSchema());
-    const { built, attempts } = await proposeScenes(chat, parsed.data);
-    const { provider, model, costUsd, seconds } = modelReport(choice, usage, started);
-    const answer: ProposalAnswer = { scenes: built?.value ?? null, answers: attempts.length, provider, model, costUsd, seconds };
+    const model = createChat(choice, proposalJsonSchema());
+    ({ usage } = model);
+    const { built, attempts } = await proposeScenes(model.chat, parsed.data);
+    const { provider, model: modelId, costUsd, seconds } = modelReport(choice, usage, started);
+    const answer: ProposalAnswer = { scenes: built?.value ?? null, answers: attempts.length, provider, model: modelId, costUsd, seconds };
     return NextResponse.json(answer);
   } catch (error) {
-    return modelErrorResponse(error, choice);
+    return withCost(modelErrorResponse(error, choice), usage === null ? null : modelReport(choice, usage, started).costUsd);
   }
 }
