@@ -96,6 +96,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -166,14 +167,46 @@ describe('openRecording', () => {
     expect(onEnded).toHaveBeenCalledTimes(1);
   });
 
-  it('releases the microphone and says so when the recorder fails', async () => {
+  it('releases the microphone and says so when the recorder fails and hands nothing over', async () => {
+    vi.useFakeTimers();
     const onEnded = vi.fn();
     const session = await openRecording(onEnded);
+    recorders[0].state = 'inactive';
     recorders[0].onerror?.();
     expect(onEnded).toHaveBeenCalledWith('failed');
     expect(tracks[0].stopped).toBe(1);
     expect(closed).toBe(1);
-    await expect(session.stop()).rejects.toThrow();
+    const stopped = expect(session.stop()).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(1_000);
+    await stopped;
+  });
+
+  it.each([
+    ['as the standard says', true],
+    ['without a stop', false],
+  ])('keeps what the browser hands over after an error, %s', async (_way, hasStop) => {
+    vi.useFakeTimers();
+    const session = await openRecording(() => undefined);
+    const [recorder] = recorders;
+    recorder.state = 'inactive';
+    recorder.ondataavailable?.({ data: new Blob(['so ']) });
+    recorder.onerror?.();
+    const stopped = session.stop();
+    recorder.ondataavailable?.({ data: new Blob(['far']) });
+    if (hasStop) recorder.onstop?.();
+    else await vi.advanceTimersByTimeAsync(1_000);
+    expect(await (await stopped).original?.text()).toBe('so far');
+  });
+
+  it('keeps the sound also when the error comes while it is stopped', async () => {
+    const session = await openRecording(() => undefined);
+    const [recorder] = recorders;
+    recorder.stop = () => {
+      recorder.onerror?.();
+      recorder.ondataavailable?.({ data: new Blob(['abc']) });
+      recorder.onstop?.();
+    };
+    expect(await (await session.stop()).original?.text()).toBe('abc');
   });
 
   it('reads a level between 0 and 1', async () => {

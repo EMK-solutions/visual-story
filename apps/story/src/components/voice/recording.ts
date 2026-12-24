@@ -25,6 +25,8 @@ export interface RecordingSession {
 const BITS_PER_SECOND = 128_000;
 const FLOOR_DB = -60;
 const ANALYSER_SIZE = 1024;
+/** How long the browser has after an error to hand over what it recorded. */
+const FAILED_WAIT_MS = 1_000;
 const UNSUPPORTED = 'UnsupportedError';
 
 const MESSAGES = {
@@ -121,8 +123,8 @@ function unsupportedError(): Error {
 /**
  * Asks for the microphone and starts recording. Every way out (stop, cancel, an
  * error while opening) stops the tracks and closes the audio context.
- * `onEnded`: the recording ended by itself. After `disconnected`, `stop` still gives the sound so far;
- * after `failed` there is none, and the microphone is already released.
+ * `onEnded`: the recording ended by itself. `stop` still gives the sound so far; it rejects when the
+ * browser hands nothing over. After `failed` the microphone is already released.
  */
 export async function openRecording(onEnded: (reason: EndReason) => void, maxSeconds = MAX_VOICE_SECONDS): Promise<RecordingSession> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -162,19 +164,19 @@ export async function openRecording(onEnded: (reason: EndReason) => void, maxSec
 
     let stopping: Promise<RecordedSound> | null = null;
     const chunks: Blob[] = [];
-    const finished = new Promise<Blob>((resolve, reject) => {
+    const finished = new Promise<Blob>((resolve) => {
+      const finish = () => resolve(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }));
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.push(event.data);
       };
-      recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }));
+      recorder.onstop = finish;
       recorder.onerror = () => {
-        reject(new Error('The recording failed.'));
+        // By the standard the data and `stop` follow the error; not every browser may keep to it.
+        setTimeout(finish, FAILED_WAIT_MS);
         release();
-        // While stopping, whoever called `stop` gets the error.
         if (stopping === null) onEnded('failed');
       };
     });
-    finished.catch(() => undefined);
     recorder.start();
     const startedAt = Date.now();
 
@@ -186,6 +188,7 @@ export async function openRecording(onEnded: (reason: EndReason) => void, maxSec
             if (recorder.state !== 'inactive') recorder.stop();
             const blob = await finished;
             release();
+            if (blob.size === 0) throw new Error('The browser recorded nothing.');
             return await prepareRecording(blob, maxSeconds);
           } finally {
             release();

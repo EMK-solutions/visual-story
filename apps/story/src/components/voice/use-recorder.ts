@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { MAX_VOICE_SECONDS } from '@/lib/wav';
-import { IDLE_VIEW, RecorderControl, type RecorderView } from './recorder-control';
-import type { RecordedSound } from './recording';
+import { IDLE_VIEW, RecorderControl, type RecorderOptions, type RecorderView } from './recorder-control';
 
 export type { RecorderState } from './recorder-control';
 
@@ -15,7 +14,7 @@ export interface Recorder extends RecorderView, Pick<RecorderControl, 'start' | 
  * the browser's permission when it arrives. At `maxSeconds` the recording stops and is handed on.
  * `fileMessage`: what is said when no sound could be made of a recording and its file is kept; for a page that offers the file.
  */
-export function useRecorder(onRecorded: (sound: RecordedSound) => void, maxSeconds = MAX_VOICE_SECONDS, fileMessage?: string): Recorder {
+export function useRecorder(onRecorded: RecorderOptions['onRecorded'], maxSeconds = MAX_VOICE_SECONDS, fileMessage?: string): Recorder {
   const [view, setView] = useState<RecorderView>(IDLE_VIEW);
   const [control] = useState(() => new RecorderControl({ onRecorded, maxSeconds, fileMessage }, (change) => setView((before) => ({ ...before, ...change }))));
   useEffect(() => {

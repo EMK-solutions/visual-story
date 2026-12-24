@@ -75,12 +75,20 @@ describe('VoicePanel while recording', () => {
     expect((button('Record again') as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('goes back to Record with a message when the recorder fails', async () => {
+  it('goes back to Record with a message when the recorder fails and nothing was recorded', async () => {
+    session.stop.mockRejectedValue(new Error('x'));
     await startRecording();
     act(() => ended('failed'));
     expect(button('Stop')).toBeNull();
-    expect(button('Record')).not.toBeNull();
+    await waitFor(() => expect(button('Record')).not.toBeNull());
     expect(screen.getByRole('alert').textContent).toContain('The recording did not work');
+  });
+
+  it('keeps what was recorded before the recorder failed', async () => {
+    await startRecording();
+    act(() => ended('failed'));
+    await waitFor(() => expect(button('Transcribe')).not.toBeNull());
+    expect(screen.getByRole('alert').textContent).toBe('The recording stopped. What was recorded so far is kept.');
   });
 
   it('cancels a microphone that is allowed after the panel went away', async () => {

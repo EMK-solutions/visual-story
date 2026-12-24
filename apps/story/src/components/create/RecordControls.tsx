@@ -18,9 +18,10 @@ export interface RecordControlsProps {
 
 /** What can be done now: record, stop, or decide about the recording that waits. */
 export function RecordControls({ recordings, sceneIds, onUse }: RecordControlsProps) {
-  const { recorder, take, unprepared, batch, dropTake } = recordings;
+  const { recorder, take, takeNotice, unprepared, batch } = recordings;
   const box = useRef<HTMLDivElement>(null);
   const onFocus = useLostFocus(box);
+  const problem = recorder.problem ?? takeNotice;
   const isIdle = recorder.state.kind === 'idle';
   const start = (record: () => void) => {
     // The microphone would hear them.
@@ -31,20 +32,36 @@ export function RecordControls({ recordings, sceneIds, onUse }: RecordControlsPr
   return (
     <div ref={box} role="group" aria-label="Recorder" tabIndex={-1} onFocus={onFocus} className="flex flex-col gap-2 rounded outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
       <RecorderProgress recorder={recorder} />
-      {isIdle && take !== null ? <TakeBar sound={take.sound} isLocked={batch !== null} onUse={onUse} onRecordAgain={recordAgain} onThrowAway={dropTake} /> : null}
+      {isIdle && take !== null ? (
+        <TakeBar
+          sound={take.sound}
+          isLocked={batch !== null}
+          other={recordings.otherTake}
+          onShowOther={recordings.showOtherTake}
+          onUse={onUse}
+          onRecordAgain={recordAgain}
+          onThrowAway={recordings.dropTake}
+        />
+      ) : null}
       {isIdle && !hasWaiting(recordings) ? (
         <button type="button" onClick={() => start(() => recordings.record(sceneIds))} className={PRIMARY_BUTTON}>
           Record
         </button>
       ) : null}
-      {recorder.problem === null ? null : (
+      {problem === null ? null : (
         <p role="alert" className="text-sm text-amber-800">
-          {recorder.problem}
+          {problem}
         </p>
       )}
-      {isIdle && unprepared !== null ? (
-        <UnpreparedBar file={unprepared} onRetry={recordings.prepareAgain} onRecordAgain={take === null ? recordAgain : null} onThrowAway={recordings.dropUnprepared} />
-      ) : null}
+      {(isIdle ? unprepared : []).map((file, index) => (
+        <UnpreparedBar
+          key={index}
+          file={file}
+          onRetry={() => recordings.prepareAgain(file)}
+          onRecordAgain={take === null && index === unprepared.length - 1 ? recordAgain : null}
+          onThrowAway={() => recordings.dropUnprepared(file)}
+        />
+      ))}
     </div>
   );
 }

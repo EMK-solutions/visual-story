@@ -212,7 +212,7 @@ describe('the recording', () => {
     expect(button('Use this recording')?.disabled).toBe(true);
   });
 
-  it('is replaced by *Record again* for the same scenes, and gone after *Throw away*', async () => {
+  it('stays beside a new one for the same scenes until both are thrown away', async () => {
     const { session } = microphone();
     const { user } = await show();
     await pressRecord(user);
@@ -222,10 +222,37 @@ describe('the recording', () => {
     await user.click(await screen.findByRole('button', { name: 'Record again' }));
     await user.click(await screen.findByRole('button', { name: 'Stop' }));
     expect(session.stop).toHaveBeenCalledTimes(2);
-    await user.click(await screen.findByRole('button', { name: 'Throw away' }));
+    await user.click(await screen.findByRole('button', { name: 'Back to the earlier recording' }));
+    await user.click(button('Back to the new recording')!);
+    expect(button('Back to the earlier recording')).not.toBeNull();
+    // A double click throws only one away.
+    await user.dblClick(button('Throw away')!);
+    expect([latest.take, latest.otherTake, button(/^Back to the/)]).toEqual([expect.anything(), null, null]);
+    await user.click(button('Throw away')!);
     expect(latest).toMatchObject({ take: null, hasUnsaved: false, recordedScenes: ['scene-a'] });
     expect(button('Record')).not.toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Recorder' }));
+  });
+
+  it('is shown with the reason when the new one is almost silent, and the sounds that are dropped are freed', async () => {
+    const urls = new Map<unknown, string>();
+    const freed: string[] = [];
+    URL.createObjectURL = (blob) => urls.set(blob, `blob:${urls.size}`).get(blob)!;
+    URL.revokeObjectURL = (url) => void freed.push(url);
+    microphone();
+    const { user } = await show();
+    await recordTake(user);
+    const silent = { ...SOUND, wav: new Blob(['hush']), isSilent: true };
+    microphone(silent);
+    await user.click(button('Record again')!);
+    await user.click(await screen.findByRole('button', { name: 'Stop' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('The new recording is almost silent, so the earlier one is shown first.');
+    expect(screen.getByLabelText('Your recording').getAttribute('src')).toBe(urls.get(SOUND.wav));
+    await user.click(button('Back to the new recording')!);
+    expect(screen.queryByRole('alert')).toBeNull();
+    await user.click(button('Throw away')!);
+    expect(freed.at(-1)).toBe(urls.get(silent.wav));
+    expect(button('Use this recording')?.disabled).toBe(false);
   });
 
   it('is there again when *Record again* is cancelled or finds no microphone', async () => {
@@ -266,15 +293,20 @@ describe('the recording', () => {
     expect(latest.take?.sceneIds).toEqual(['scene-a', 'scene-b', 'scene-d']);
   });
 
-  it('that cannot be prepared is recorded again or thrown away', async () => {
+  it('that cannot be prepared stays beside the next one until it is thrown away', async () => {
     microphone(new UnpreparedRecordingError(new Blob(['file']), new Error('x')));
     const { user } = await show();
     await pressRecord(user);
     await pressRecord(user);
     await user.click(await screen.findByRole('button', { name: 'Stop' }));
-    await user.click(await screen.findByRole('button', { name: 'Record again' }));
+    await screen.findByRole('button', { name: 'Record again' });
+    microphone(new UnpreparedRecordingError(new Blob(['newer']), new Error('x')));
+    await user.click(button('Record again')!);
     await user.click(await screen.findByRole('button', { name: 'Stop' }));
-    await user.click(await screen.findByRole('button', { name: 'Throw the file away' }));
+    await vi.waitFor(() => expect(screen.getAllByRole('link', { name: 'Save the file' })).toHaveLength(2));
+    expect(screen.getAllByRole('button', { name: 'Record again' })).toHaveLength(1);
+    await user.dblClick(screen.getAllByRole('button', { name: 'Throw the file away' })[0]);
+    await user.click(button('Throw the file away')!);
     expect(latest.hasUnsaved).toBe(false);
     expect(button('Record')).not.toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();

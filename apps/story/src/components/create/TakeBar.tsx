@@ -5,11 +5,15 @@ import { MAX_RECORDING_SECONDS } from '@/lib/wav';
 import { useObjectUrl } from '../lab/use-object-url';
 import { TEXT_BUTTON } from './option-card';
 import { PRIMARY_BUTTON } from './page-field';
+import type { OtherTake } from './takes';
 
 export interface TakeBarProps {
   sound: RecordedSound;
   /** Other sounds are being added, or wait for an answer. */
   isLocked: boolean;
+  /** The take behind this one; null: there is none. */
+  other: OtherTake | null;
+  onShowOther: () => void;
   onUse: () => void;
   onRecordAgain: () => void;
   onThrowAway: () => void;
@@ -18,8 +22,10 @@ export interface TakeBarProps {
 /** The browser needs a moment to start and to stop, so a recording that was ended by the limit can be a little shorter. */
 const LIMIT_SLACK_SECONDS = 1;
 
+const SHOW_OTHER: Record<OtherTake, string> = { earlier: 'Back to the earlier recording', new: 'Back to the new recording' };
+
 /** A recording that is only in this page: the author hears it first, and nothing is sent before *Use this recording*. */
-export function TakeBar({ sound, isLocked, onUse, onRecordAgain, onThrowAway }: TakeBarProps) {
+export function TakeBar({ sound, isLocked, other, onShowOther, onUse, onRecordAgain, onThrowAway }: TakeBarProps) {
   const url = useObjectUrl(sound.wav);
   return (
     <div className="flex flex-col gap-2">
@@ -32,7 +38,13 @@ export function TakeBar({ sound, isLocked, onUse, onRecordAgain, onThrowAway }: 
         <button type="button" onClick={onRecordAgain} className={TEXT_BUTTON}>
           Record again
         </button>
-        <button type="button" onClick={onThrowAway} className={TEXT_BUTTON}>
+        {other === null ? null : (
+          <button type="button" onClick={onShowOther} className={TEXT_BUTTON}>
+            {SHOW_OTHER[other]}
+          </button>
+        )}
+        {/* The second click of a double click would meet the other recording. */}
+        <button type="button" onClick={({ detail }) => (detail > 1 ? undefined : onThrowAway())} className={TEXT_BUTTON}>
           Throw away
         </button>
       </div>

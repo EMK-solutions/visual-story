@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UnpreparedRecordingError, type RecordedSound, type RecordingSession } from '../recording';
+import { UnpreparedRecordingError, type EndReason, type RecordedSound, type RecordingSession } from '../recording';
 import { useRecorder } from '../use-recorder';
 
 const recording = vi.hoisted(() => ({ openRecording: vi.fn(), prepareRecording: vi.fn() }));
@@ -24,7 +24,7 @@ function later<T>() {
 let elapsed: number;
 let prepared: ReturnType<typeof later<RecordedSound>>;
 let session: { [K in keyof RecordingSession]: ReturnType<typeof vi.fn> };
-let onRecorded: ReturnType<typeof vi.fn<(sound: RecordedSound) => void>>;
+let onRecorded: ReturnType<typeof vi.fn<(sound: RecordedSound, endedBy: EndReason | null) => void>>;
 
 const mount = () => renderHook(() => useRecorder(onRecorded, LIMIT));
 
@@ -45,7 +45,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   elapsed = 1;
   prepared = later();
-  onRecorded = vi.fn<(sound: RecordedSound) => void>();
+  onRecorded = vi.fn<(sound: RecordedSound, endedBy: EndReason | null) => void>();
   session = { stop: vi.fn(() => prepared.promise), cancel: vi.fn(), level: vi.fn(() => 0.5), elapsedSeconds: vi.fn(() => elapsed) };
   recording.openRecording.mockReset();
   recording.openRecording.mockResolvedValue(session);
@@ -102,27 +102,57 @@ describe('a recording that cannot be prepared', () => {
 
   it('keeps the file until a sound could be made of it', async () => {
     const { result } = await failed('Its file is kept.');
-    expect(result.current).toMatchObject({ state: { kind: 'idle' }, problem: 'Its file is kept.', file: FILE });
+    expect(result.current).toMatchObject({ state: { kind: 'idle' }, problem: 'Its file is kept.', files: [FILE] });
     recording.prepareRecording.mockRejectedValueOnce(new UnpreparedRecordingError(FILE, new Error('x')));
-    act(() => result.current.prepareFile());
+    act(() => result.current.prepareFile(FILE));
     expect(result.current).toMatchObject({ state: { kind: 'converting' }, problem: null });
     await settle(() => undefined);
-    expect(result.current).toMatchObject({ problem: 'Its file is kept.', file: FILE });
+    expect(result.current).toMatchObject({ problem: 'Its file is kept.', files: [FILE] });
     recording.prepareRecording.mockResolvedValueOnce(SOUND);
-    act(() => result.current.prepareFile());
+    act(() => result.current.prepareFile(FILE));
     await settle(() => undefined);
     expect(recording.prepareRecording).toHaveBeenLastCalledWith(FILE, LIMIT);
-    expect(onRecorded.mock.calls).toEqual([[SOUND]]);
-    expect(result.current).toMatchObject({ state: { kind: 'idle' }, problem: null, file: null });
+    expect(onRecorded.mock.calls).toEqual([[SOUND, null]]);
+    expect(result.current).toMatchObject({ state: { kind: 'idle' }, problem: null, files: [] });
+  });
+
+  it('is kept beside the next one, and when the next recording has a sound', async () => {
+    const { result } = await failed('Its file is kept.');
+    const newer = new Blob(['newer'], { type: 'audio/webm' });
+    const next = async (end: () => void) => {
+      prepared = later();
+      await act(() => result.current.start());
+      act(() => result.current.stop());
+      await settle(end);
+    };
+    await next(() => prepared.refuse(new UnpreparedRecordingError(newer, new Error('x'))));
+    expect(result.current.files).toEqual([FILE, newer]);
+    await next(() => prepared.answer({ ...SOUND, isSilent: true }));
+    expect(result.current.files).toEqual([FILE, newer]);
+    recording.prepareRecording.mockResolvedValueOnce(SOUND);
+    act(() => result.current.prepareFile(newer));
+    await settle(() => undefined);
+    expect(result.current.files).toEqual([FILE]);
   });
 
   it('is gone when it is thrown away', async () => {
     const { result } = await failed();
-    act(() => result.current.dropFile());
-    expect(result.current).toMatchObject({ problem: null, file: null });
-    act(() => result.current.prepareFile());
+    act(() => result.current.dropFile(FILE));
+    expect(result.current).toMatchObject({ problem: null, files: [] });
+    act(() => result.current.prepareFile(FILE));
     expect(result.current.state.kind).toBe('idle');
   });
+});
+
+it.each([
+  ['disconnected', 'The microphone was disconnected. The recording so far was kept.'],
+  ['failed', 'The recording stopped. What was recorded so far is kept.'],
+] as const)('hands on what was recorded before it ended by itself: %s', async (reason, words) => {
+  const view = await mountRecording();
+  act(() => recording.openRecording.mock.calls[0][0](reason));
+  await settle(() => prepared.answer(SOUND));
+  expect(onRecorded.mock.calls).toEqual([[SOUND, reason]]);
+  expect(view.result.current).toMatchObject({ state: { kind: 'idle' }, problem: words });
 });
 
 it('stops by itself at the limit it was given', async () => {
@@ -136,5 +166,5 @@ it('stops by itself at the limit it was given', async () => {
   expect(session.stop).toHaveBeenCalledTimes(1);
   await settle(() => prepared.answer(SOUND));
   expect(view.result.current.state.kind).toBe('idle');
-  expect(onRecorded.mock.calls).toEqual([[SOUND]]);
+  expect(onRecorded.mock.calls).toEqual([[SOUND, null]]);
 });

@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { soundOfFile, type SavableSound } from '@/components/voice/file-sound';
-import { UnpreparedRecordingError, type RecordedSound } from '@/components/voice/recording';
+import { UnpreparedRecordingError, type EndReason, type RecordedSound } from '@/components/voice/recording';
 import { useRecordings } from '../use-recordings';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
 import { voiceViewOf } from './voice-state';
@@ -165,11 +165,11 @@ describe('a take that is recorded again', () => {
     await rest();
   };
 
-  it('stays until the new sound is there', async () => {
+  it('stays beside the new one', async () => {
     const page = show();
     await again(page, async () => sessionOf(async () => NEWER));
     await stop(page);
-    expect(page.now().take).toEqual({ sound: NEWER, sceneIds: ['scene-2'] });
+    expect(page.now()).toMatchObject({ take: { sound: NEWER, sceneIds: ['scene-2'] }, otherTake: 'earlier', takeNotice: null });
   });
 
   it('stays when the microphone does not work, or is not allowed after all', async () => {
@@ -182,15 +182,92 @@ describe('a take that is recorded again', () => {
     expect(page.now()).toMatchObject({ take: { sound: WEBM }, recorder: { state: { kind: 'idle' } }, hasUnsaved: true });
   });
 
-  it('stays beside the file of a new one that cannot be prepared, and goes when that works', async () => {
+  it('stays beside the file of a new one that cannot be prepared, and beside the new one when that works', async () => {
     const page = show();
     await again(page, async () => sessionOf(() => Promise.reject(new UnpreparedRecordingError(FILE, new Error('x')))));
     await stop(page);
-    expect(page.now()).toMatchObject({ take: { sound: WEBM }, unprepared: FILE, hasUnsaved: true });
+    expect(page.now()).toMatchObject({ take: { sound: WEBM }, unprepared: [FILE], hasUnsaved: true });
     recorder.prepareRecording.mockResolvedValue(NEWER);
-    act(() => page.now().prepareAgain());
+    act(() => page.now().prepareAgain(FILE));
     await rest();
-    expect(page.now()).toMatchObject({ take: { sound: NEWER, sceneIds: ['scene-2'] }, unprepared: null });
+    expect(page.now()).toMatchObject({ take: { sound: NEWER, sceneIds: ['scene-2'] }, otherTake: 'earlier', unprepared: [] });
+  });
+
+  /** The first take and then this one, which ended by itself for `reason`. */
+  const two = async (page: Page, sound = NEWER, reason?: EndReason) => {
+    await again(page, async () => sessionOf(async () => sound));
+    if (reason) act(() => recorder.openRecording.mock.lastCall?.[0](reason));
+    await (reason ? rest() : stop(page));
+  };
+  const show2 = ({ now }: Page) => act(() => now().showOtherTake());
+
+  it('is shown again, and the new one after that', async () => {
+    const page = show();
+    await two(page);
+    show2(page);
+    expect(page.now()).toMatchObject({ take: { sound: WEBM }, otherTake: 'new' });
+    show2(page);
+    expect(page.now()).toMatchObject({ take: { sound: NEWER }, otherTake: 'earlier' });
+  });
+
+  it.each<[string, RecordedSound, EndReason | undefined, string]>([
+    ['is almost silent', { ...NEWER, isSilent: true }, undefined, 'The new recording is almost silent, so the earlier one is shown first.'],
+    ['lost its microphone', NEWER, 'disconnected', 'The microphone was disconnected, so the earlier recording is shown first.'],
+    ['stopped by itself', NEWER, 'failed', 'The new recording stopped by itself, so the earlier one is shown first.'],
+  ])('is shown first when the new one %s', async (_why, sound, reason, words) => {
+    const page = show();
+    await two(page, sound, reason);
+    expect(page.now()).toMatchObject({ take: { sound: WEBM }, otherTake: 'new', takeNotice: words, recorder: { problem: null } });
+    show2(page);
+    expect(page.now()).toMatchObject({ take: { sound }, otherTake: 'earlier', takeNotice: null });
+  });
+
+  it('does not hide a better one when it is silent itself', async () => {
+    const page = show();
+    await record(page, ['scene-2'], { ...WEBM, isSilent: true });
+    recorder.openRecording.mockResolvedValue(sessionOf(async () => NEWER));
+    act(() => page.now().recordAgain());
+    await rest();
+    act(() => recorder.openRecording.mock.lastCall?.[0]('disconnected'));
+    await rest();
+    expect(page.now()).toMatchObject({ take: { sound: NEWER }, otherTake: 'earlier', recorder: { problem: expect.stringMatching(/^The microphone was disconnected/) } });
+  });
+
+  it('goes when the other one is used', async () => {
+    const page = show();
+    await two(page);
+    show2(page);
+    await useTake(page);
+    expect(page.now()).toMatchObject({ take: null, otherTake: null });
+    expect(page.puts().map(({ init }) => init?.body)).toEqual([WEBM.original]);
+    expect(page.saved).toHaveLength(1);
+  });
+
+  it('is shown when the new one is thrown away, and still unsaved', async () => {
+    const page = show();
+    await two(page);
+    act(() => page.now().dropTake());
+    expect(page.now()).toMatchObject({ take: { sound: WEBM }, otherTake: null });
+    expect(unsaved(page)).toBe(true);
+    act(() => page.now().dropTake());
+    expect([page.now().take, unsaved(page)]).toEqual([null, false]);
+  });
+
+  it('is one of two at most: the shown one stays beside a third', async () => {
+    const page = show();
+    await two(page);
+    show2(page);
+    const third = takeOf('audio/mp4');
+    recorder.openRecording.mockResolvedValue(sessionOf(async () => third));
+    act(() => page.now().recordAgain());
+    await rest();
+    act(() => page.now().recorder.stop());
+    await rest();
+    expect(page.now().take?.sound).toBe(third);
+    show2(page);
+    expect(page.now().take?.sound).toBe(WEBM);
+    show2(page);
+    expect(page.now().take?.sound).toBe(third);
   });
 
   it('is not recorded again when there is none', async () => {
@@ -211,7 +288,7 @@ it('the file of a recording that cannot be prepared counts as unsaved until it i
   expect(unsaved(page)).toBe(true);
   act(() => page.now().record(['scene-9']));
   expect(recorder.openRecording).toHaveBeenCalledOnce();
-  act(() => page.now().dropUnprepared());
+  act(() => page.now().dropUnprepared(page.now().unprepared[0]));
   expect(unsaved(page)).toBe(false);
 });
 

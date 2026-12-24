@@ -9,7 +9,7 @@ export interface UnpreparedBarProps {
   /** What the browser recorded. */
   file: Blob;
   onRetry: () => void;
-  /** Null: another recording waits, which has this button. */
+  /** Null: another recording that waits has this button. */
   onRecordAgain: (() => void) | null;
   onThrowAway: () => void;
 }
@@ -34,7 +34,8 @@ export function UnpreparedBar({ file, onRetry, onRecordAgain, onThrowAway }: Unp
             Record again
           </button>
         )}
-        <button type="button" onClick={onThrowAway} className={TEXT_BUTTON}>
+        {/* The second click of a double click would meet the next file. */}
+        <button type="button" onClick={({ detail }) => (detail > 1 ? undefined : onThrowAway())} className={TEXT_BUTTON}>
           Throw the file away
         </button>
       </div>
