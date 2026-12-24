@@ -43,3 +43,8 @@ it('stands beside its part, measured where the animation shows', () => {
 it('measures the picture while there is no layer', () => {
   expect(leftOf(false)).toBe('612px');
 });
+
+it('counts as the note as a whole, so that a new voice waits while Done has the focus', () => {
+  leftOf(true);
+  expect(screen.getByRole('button', { name: 'Done' }).closest('[data-note-editor]')).not.toBeNull();
+});

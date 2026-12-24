@@ -82,7 +82,7 @@ export function NotePopup({ box, onDone, ...editor }: NotePopupProps) {
   useFocusHandedOn(root, editor.onLeave);
   return (
     // Above the pins and outlines on the picture.
-    <div ref={root} role="group" aria-label="Note" style={placed} className="absolute z-30 w-80 max-w-full space-y-2 overflow-y-auto rounded-md border border-slate-300 bg-white p-3 shadow-lg">
+    <div ref={root} data-note-editor role="group" aria-label="Note" style={placed} className="absolute z-30 w-80 max-w-full space-y-2 overflow-y-auto rounded-md border border-slate-300 bg-white p-3 shadow-lg">
       <NoteEditor {...editor} />
       <div className="flex justify-end">
         <button type="button" onClick={onDone} className="rounded-md bg-slate-900 px-3 py-1 text-xs text-white hover:bg-slate-700">
