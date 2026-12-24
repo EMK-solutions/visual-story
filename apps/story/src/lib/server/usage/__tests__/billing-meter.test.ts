@@ -173,6 +173,18 @@ describe('a request that must not start', () => {
     expect(argsOf('release_usage')[0].p_operation_key).toBe(argsOf('reserve_usage')[0].p_operation_key);
   });
 
+  it.each([
+    ['reserved', RESERVED, 2],
+    ['refused', ok([{ is_reserved: false, credits_left: 0 }]), 1],
+    ['failed', failure('55000'), 1],
+  ])('gives the credits back again when the late answer is %s', async (_name, late, releases) => {
+    answers({ reserve_usage: [() => new Promise((resolve) => setTimeout(() => resolve(late), ACCOUNT_WAIT_MS + 5000))] });
+    const error = await errorOf(meter.run(REQUEST, work));
+    expect(error).toMatchObject({ kind: 'not-checked' });
+    const released = argsOf('release_usage').map((args) => args.p_operation_key);
+    expect(released).toEqual(Array(releases).fill(argsOf('reserve_usage')[0].p_operation_key));
+  });
+
   it('is refused without a known price', async () => {
     const error = await errorOf(meter.run({ ...REQUEST, mostMicros: null }, work));
     expect(error).toMatchObject({ kind: 'no-price', message: 'This model has no known price, so it cannot be used here. Choose another one.' });

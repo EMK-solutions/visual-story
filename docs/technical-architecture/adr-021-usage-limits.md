@@ -13,11 +13,14 @@ Anybody can create an account, and a story costs real money: about 0.73 US dolla
 2. Each organization gets **3,000 credits a month**, about 3 US dollars, or 3 to 4 complete stories. The month is the calendar month in UTC. Prepaid credits can be added by hand.
 3. At the limit the app **stops**: no paid request starts.
 4. The tables and functions come from [`@emk/billing`](https://github.com/EMK-solutions/shared-packages), a versioned release of the shared packages. Its SQL is copied into `supabase/migrations/` and never edited there. The allowance is a migration of this repository.
-5. **Each request to a service counts, not each run.** One answer of a model, one spoken piece and one transcription are one operation each. Before the request, the most it can cost is reserved. After it, the real cost is booked, also when the answer cannot be used. A request that cost nothing gives its credits back.
+5. **Each request to a service counts, not each run.** One answer of a model, one spoken piece and one transcription are one operation each. Before the request, the most it can cost is reserved. After it, the real cost is booked, also when the answer cannot be used. A request that cost nothing gives its credits back. An answer that comes without token counts is booked at the reserved amount.
 6. The organization of the person's **current workspace** pays. A guest of a workspace cannot start a paid request.
-7. **When the credits cannot be checked, nothing starts** (503, after at most 3 seconds). When the booking fails after a paid answer, the person still gets the answer. The server tries three times and then writes one line to its log.
+7. **When the credits cannot be checked, nothing starts** (503). A request waits at most 3 seconds for each of three answers: the workspace, the person and the reservation. A reservation that is made later is given back. When the booking fails after a paid answer, the person still gets the answer. The server tries three times and then writes one line to its log.
 8. A model without a known price is refused while requests are counted. A model that runs on this computer costs nothing and is not counted. A cloud model that a local Ollama passes on has no known price.
-9. On a dev server without the log-in nothing is counted. A production build always counts.
+9. The price is the one for the length of the prompt: some models cost more for the whole request above a number of input tokens. The reservation takes the length from the text, on the high side, and the booking takes the counted tokens.
+10. **One operation asks one model.** The app does not send `fallbacks` to Claude: then the API may ask a second model in the same request, at another price, and nobody reserved credits for it. A request that Claude declines ends as declined. It is booked when it is billed: after some output, or in a category that is billed before any output.
+11. The server waits at most 10 minutes for a model and never repeats a request after a timeout or a lost connection, because the first one may be paid. It repeats only when the service was too busy to take the request. So an operation always ends before its reservation, which is valid for 30 minutes.
+12. On a dev server without the log-in nothing is counted. A production build always counts.
 
 ## Alternatives
 
@@ -28,6 +31,8 @@ Anybody can create an account, and a story costs real money: about 0.73 US dolla
 - **Let requests through when the check fails.** Then a database that does not answer means no limit.
 
 ## Consequences
+
+- A test reads the source of the story app: it fails when a file outside a fixed list calls a provider or uses the meter that counts nothing, and when a route that asks a model is not in the table of counted routes (`paid-calls.test.ts`).
 
 - A run can stop after a paid answer, when the next one does not fit. It then ends with the error and with what it cost so far, as after any other failure.
 - Reserved credits can refuse a request that would have fit. The message says how many credits it needs and how many are left.

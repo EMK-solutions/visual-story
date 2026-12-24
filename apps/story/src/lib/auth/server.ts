@@ -42,9 +42,20 @@ export async function currentAccount(): Promise<string | null> {
   return user ? user.email || user.id : null;
 }
 
-/** The id of the person who is logged in. */
-export async function currentUserId(): Promise<string | null> {
-  return (await currentUser())?.id ?? null;
+export type PersonAnswer = { kind: 'person'; id: string } | { kind: 'signed-out' } | { kind: 'failed' };
+
+const TOO_MANY_REQUESTS = 429;
+
+/** The id of the person who is logged in. `failed`: the Supabase project did not answer, so nobody knows. */
+export async function currentPerson(): Promise<PersonAnswer> {
+  const client = await createServerAuthClient();
+  if (client === null) return { kind: 'signed-out' };
+  return withinWait<PersonAnswer>(async () => {
+    const { data, error } = await client.auth.getUser();
+    if (data.user) return { kind: 'person', id: data.user.id };
+    const hasNoAnswer = error?.name === 'AuthRetryableFetchError' || error?.status === TOO_MANY_REQUESTS;
+    return { kind: hasNoAnswer ? 'failed' : 'signed-out' };
+  }, { kind: 'failed' });
 }
 
 /** For the one route that `proxy.ts` leaves out: the 401 answer, or null when the request may go on. */

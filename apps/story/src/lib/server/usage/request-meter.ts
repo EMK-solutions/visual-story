@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { currentWorkspace } from '@/lib/accounts/current-workspace';
 import { loginRequired, NEEDS_ACCOUNT } from '@/lib/auth/access';
-import { currentUserId } from '@/lib/auth/server';
+import { currentPerson } from '@/lib/auth/server';
 import { authSettings } from '@/lib/auth/settings';
 import { createBillingMeter } from './billing-meter';
 import { FREE_METER, notChecked, usageAnswer, type UsageMeter } from './usage-meter';
@@ -30,8 +30,9 @@ export async function usageMeter(): Promise<UsageMeter | NextResponse> {
   const answer = await currentWorkspace();
   if (answer.kind === 'signed-out') return needsAccount();
   if (answer.kind === 'failed') return usageAnswer(notChecked());
-  const userId = await currentUserId();
-  if (userId === null) return needsAccount();
+  const person = await currentPerson();
+  if (person.kind === 'signed-out') return needsAccount();
+  if (person.kind === 'failed') return usageAnswer(notChecked());
   const client = billingClient();
   if (client === null) {
     console.error('usage: the server has no secret key, so no paid request can start');
@@ -39,5 +40,5 @@ export async function usageMeter(): Promise<UsageMeter | NextResponse> {
   }
   const { workspaceId, organizationId, access } = answer.workspace;
   if (!isWorkspaceMember(access)) return NextResponse.json(NO_GUESTS, { status: 403 });
-  return createBillingMeter(client, { organizationId, workspaceId, userId });
+  return createBillingMeter(client, { organizationId, workspaceId, userId: person.id });
 }

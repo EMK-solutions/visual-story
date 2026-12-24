@@ -13,9 +13,7 @@ export interface ModelChoice {
   model: string;
 }
 
-/** Token counts summed over every call of one agent request (retries included). */
-export interface ModelUsage {
-  calls: number;
+export interface TokenCounts {
   /** All input, cached or not. */
   inputTokens: number;
   outputTokens: number;
@@ -23,12 +21,21 @@ export interface ModelUsage {
   cachedInputTokens: number;
 }
 
+/** Token counts summed over every call of one agent request (retries included). */
+export interface ModelUsage extends TokenCounts {
+  calls: number;
+  /** The part of the sums that costs the prices for a long prompt. */
+  long?: TokenCounts;
+  /** Calls that were answered without token counts. */
+  uncounted?: number;
+}
+
 export function emptyUsage(): ModelUsage {
   return { calls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 };
 }
 
 /** Adds one call's counts to a running total, in place on a meter owned by one request. */
-export function addUsage(total: ModelUsage, call: Partial<Omit<ModelUsage, 'calls'>>): void {
+export function addUsage(total: ModelUsage, call: Partial<TokenCounts>): void {
   total.calls += 1;
   total.inputTokens += call.inputTokens ?? 0;
   total.outputTokens += call.outputTokens ?? 0;

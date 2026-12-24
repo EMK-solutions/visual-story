@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ACCOUNT_WAIT_MS } from '@/lib/auth/within-wait';
 import { usageMeter } from '../request-meter';
 import { FREE_METER, usageFailure } from '../usage-meter';
 
@@ -86,12 +87,27 @@ describe('usageMeter refuses', () => {
     expect(await refusal()).toEqual([401, { error: 'Log in to do this.' }]);
   });
 
-  it.each([
-    ['is not known', () => mocks.getUser.mockResolvedValue({ data: { user: null } })],
-    ['cannot be read', () => mocks.getUser.mockRejectedValue(new Error('no network'))],
-  ])('a person whose id %s', async (_name, arrange) => {
-    arrange();
+  it.each([null, { name: 'AuthSessionMissingError', status: 400 }, { name: 'AuthApiError', status: 403 }])('a person who is not known (%j)', async (error) => {
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error });
     expect(await refusal()).toEqual([401, { error: 'Log in to do this.' }]);
+  });
+
+  it.each([
+    ['does not reach the project', () => mocks.getUser.mockResolvedValue({ data: { user: null }, error: { name: 'AuthRetryableFetchError', status: 0 } })],
+    ['is limited', () => mocks.getUser.mockResolvedValue({ data: { user: null }, error: { name: 'AuthApiError', status: 429 } })],
+    ['fails', () => mocks.getUser.mockRejectedValue(new Error('no network'))],
+  ])('as not checked when the question who asks %s', async (_name, arrange) => {
+    arrange();
+    expect(await refusal()).toEqual([503, NOT_CHECKED]);
+  });
+
+  it('as not checked when the sign-in service is slow', async () => {
+    vi.useFakeTimers();
+    mocks.getUser.mockReturnValue(new Promise(() => {}));
+    const answer = refusal();
+    await vi.advanceTimersByTimeAsync(ACCOUNT_WAIT_MS);
+    expect(await answer).toEqual([503, NOT_CHECKED]);
+    vi.useRealTimers();
   });
 
   it('when the workspace cannot be opened', async () => {

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '@visual-flow/story-core';
 import { costOf, createChat } from '..';
 import { FREE_METER, UsageError, type PaidRequest, type UsageMeter } from '../../usage/usage-meter';
-import { mostMicrosOf } from '../model-cost';
+import { countAnswer, mostMicrosOf } from '../model-cost';
 import { addUsage, ModelError, type ChatRequest } from '../types';
 
 const ask = vi.hoisted(() => vi.fn<(request: ChatRequest, messages: ChatMessage[]) => Promise<string>>());
@@ -63,6 +63,37 @@ describe('createChat', () => {
     });
     await expect(createChat(SOL, SCHEMA, meter).chat(MESSAGES)).rejects.toBe(refused);
     expect(operations.map(({ paid }) => paid)).toEqual([[2100]]);
+  });
+
+  it.each([
+    ['its only answer', 1],
+    ['the second of two answers', 2],
+  ])('books what was reserved when %s has no token counts', async (_name, calls) => {
+    const { meter, operations } = recordingMeter();
+    ask.mockImplementationOnce(async ({ usage }) => {
+      if (calls === 2) countAnswer(usage, SOL, { inputTokens: 1000, outputTokens: 0 });
+      countAnswer(usage, SOL, {});
+      return 'text';
+    });
+    const { chat } = createChat(SOL, SCHEMA, meter);
+    await chat(MESSAGES);
+    answers(1000, 100);
+    await chat(MESSAGES);
+    expect(operations.map(({ paid }) => paid)).toEqual([[mostMicrosOf(SOL, MESSAGES, SCHEMA)], [3000]]);
+  });
+
+  it('books each answer at the prices of its own length', async () => {
+    const { meter, operations } = recordingMeter();
+    const { chat, usage } = createChat(SOL, SCHEMA, meter);
+    for (const inputTokens of [272_000, 272_001]) {
+      ask.mockImplementationOnce(async (request) => {
+        countAnswer(request.usage, SOL, { inputTokens, outputTokens: 1000 });
+        return 'text';
+      });
+      await chat(MESSAGES);
+    }
+    expect(operations.map(({ paid }) => paid)).toEqual([[554_000], [1_103_004]]);
+    expect(costOf(SOL, usage)).toBe(1.657);
   });
 
   it('pays nothing when the provider was not reached', async () => {

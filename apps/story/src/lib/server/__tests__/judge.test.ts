@@ -136,7 +136,7 @@ describe('visionFor', () => {
       .mockResolvedValueOnce({ output_text: '', usage: { input_tokens: 2000, output_tokens: 100 } });
     const vision = visionFor({ provider: 'openai', model: 'gpt-6.2-sol' }, emptyUsage(), meter);
     const pictures = [{ label: 'key 1', pngBase64: 'AAAA' }, { label: 'key 2', pngBase64: 'AAAA' }];
-    await vision('p'.repeat(2989), pictures);
+    await vision('p'.repeat(2489), pictures);
     await expect(vision('prompt', [])).rejects.toMatchObject({ kind: 'bad-reply' });
     expect(operations.map(({ paid }) => paid)).toEqual([[3000], [5000]]);
     // (1,000 tokens of text + 2 pictures of 5,000) × 2 × 1.25 + 8,000 × 10

@@ -19,8 +19,8 @@ interface Operation {
 
 /** One credit is 0.001 US dollars of model cost. */
 const MICROS_PER_CREDIT = 1000;
-/** Longer than any request. The longest known run took 6 minutes. */
-const VALID_SECONDS = 1800;
+/** Longer than any request: the longest is an OpenAI answer that is asked for twice (`MODEL_WAIT_MS`). */
+export const VALID_SECONDS = 1800;
 /** The waits before each try to settle. The money is spent, so one failure is not the end. */
 const SETTLE_WAITS_MS = [0, 1000, 3000];
 /** The same call would fail again: a wrong value, no organization, or no reservation. */
@@ -52,10 +52,15 @@ async function release(client: BillingClient, operation: Operation): Promise<voi
 async function reserve(client: BillingClient, payer: Payer, operation: Operation, request: PaidRequest, mostMicros: number): Promise<void> {
   const credits = creditsForCost(mostMicros, MICROS_PER_CREDIT);
   const usage = { ...operation, workspaceId: payer.workspaceId, userId: payer.userId, feature: request.feature, credits, validSeconds: VALID_SECONDS };
-  const answer = await withinWait(() => reserveUsage(client, usage), NO_ANSWER);
+  const asked = reserveUsage(client, usage);
+  const answer = await withinWait(() => asked, NO_ANSWER);
   if (answer.kind === 'failed') {
     // Without an answer the reservation may exist. Nobody waits for this.
-    if (answer.code === null) void release(client, operation);
+    if (answer.code === null) {
+      void release(client, operation);
+      // The reservation can also be made after that. Then it is given back again.
+      asked.then((late) => (late.kind === 'reserved' ? release(client, operation) : undefined)).catch(() => {});
+    }
     console.error('usage: not reserved', { code: answer.code });
     throw notChecked();
   }
