@@ -1,10 +1,12 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import { withoutRecordings, type DraftScene, type SceneDraft } from '@/lib/scene-draft';
+import { withoutSaved, withoutTicks, type DraftScene, type SceneDraft } from '@/lib/scene-draft';
 import { readDraft, writeDraft } from '@/lib/scene-draft-store';
 import { browserStorage } from '@/lib/text-edits/edit-store';
+import { NOT_KEPT } from './draft-words';
 import { useMakeScenes, type MakeScenesOptions } from './use-make-scenes';
+import type { WhenSaved } from './use-when-saved';
 
 export interface SceneDraftState {
   draft: SceneDraft;
@@ -14,12 +16,16 @@ export interface SceneDraftState {
   isMaking: boolean;
   /** Why nothing was made. */
   message: string | null;
+  /** Why the draft would be gone after a reload; null: it is kept, or the page does not promise it. */
+  notKept: string | null;
   /** Adds the scenes with their voice. The id of the first one; null when nothing was made. */
   make(drafted: readonly DraftScene[]): Promise<string | null>;
 }
 
 export interface SceneDraftOptions extends Omit<MakeScenesOptions, 'onMade'> {
   storyboardId: string;
+  /** The draft of the scenes stays until the script with them is saved. */
+  whenSaved: WhenSaved;
   /** After the scenes were made. */
   onMade?: () => void;
 }
@@ -27,30 +33,34 @@ export interface SceneDraftOptions extends Omit<MakeScenesOptions, 'onMade'> {
 /** The draft as it is kept in the browser. `latest` is right also before the next drawing. */
 function useStoredDraft(storyboardId: string) {
   const [draft, setDraft] = useState(() => readDraft(browserStorage(), storyboardId));
+  const [isKept, setIsKept] = useState(true);
   const latest = useRef(draft);
   const store = useCallback(
     (next: SceneDraft): void => {
       latest.current = next;
       setDraft(next);
-      writeDraft(browserStorage(), storyboardId, next);
+      setIsKept(writeDraft(browserStorage(), storyboardId, next));
     },
     [storyboardId],
   );
-  return { draft, latest, store };
+  return { draft, isKept, latest, store };
 }
 
 /** What the author does with recordings before they are scenes, and the step that makes the scenes. It lives with the workspace. */
-export function useSceneDraft({ storyboardId, scenes, update, voice, onMade }: SceneDraftOptions): SceneDraftState {
-  const { draft, latest, store } = useStoredDraft(storyboardId);
+export function useSceneDraft({ storyboardId, scenes, update, voice, whenSaved, onMade }: SceneDraftOptions): SceneDraftState {
+  const { draft, isKept, latest, store } = useStoredDraft(storyboardId);
   const { isMaking, message, edit, make } = useMakeScenes({
     scenes,
     update,
     voice,
     onMade: (drafted) => {
-      store(withoutRecordings(latest.current, drafted.flatMap(({ parts }) => parts.map(({ recordingId }) => recordingId))));
+      const used = drafted.flatMap(({ parts }) => parts.map(({ recordingId }) => recordingId));
+      const made = withoutTicks(latest.current, used);
+      store(made);
+      whenSaved(() => store(withoutSaved(latest.current, made, used)));
       onMade?.();
     },
   });
   const change = useCallback((next: (draft: SceneDraft) => SceneDraft): void => edit(() => store(next(latest.current))), [edit, latest, store]);
-  return { draft, change, isMaking, message, make };
+  return { draft, change, isMaking, message, notKept: isKept ? null : NOT_KEPT, make };
 }

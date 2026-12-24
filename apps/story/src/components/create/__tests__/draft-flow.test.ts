@@ -3,6 +3,7 @@ import { cleanup, configure, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { draftStorageKey } from '@/lib/scene-draft-store';
 import { withSceneChanges, type SceneVoiceChanges, type VoiceView } from '@/lib/story-voice';
 import type { StoryboardDoc, StoryboardScene } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
@@ -57,6 +58,7 @@ type User = ReturnType<typeof userEvent.setup>;
 
 const start = async (user: User) => user.click(await screen.findByRole('button', { name: 'Start from recordings' }));
 const items = () => within(within(screen.getByRole('navigation', { name: 'Scenes' })).getByRole('list')).getAllByRole('button').map((item) => item.textContent);
+const keptDraft = () => window.localStorage.getItem(draftStorageKey(DOC_ID));
 const saved = async () => screen.findByText('Saved');
 const step = (user: User, name: RegExp) => user.click(within(screen.getByRole('navigation', { name: 'Steps' })).getByRole('button', { name }));
 
@@ -148,6 +150,10 @@ describe('when something fails', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('The recordings have changed.');
     expect(draftTitle(2).value).toBe('Taxis');
     expect(writes()).toEqual(['PATCH']);
+    // It goes when a sentence is opened, not when its field is left by the press.
+    await waitFor(() => expect(button(HEARD[0])?.disabled).toBe(false));
+    await user.click(button(HEARD[0])!);
+    expect(screen.queryByRole('alert')).toBeNull();
     await user.click(await waitFor(() => {
       const make = button('Make 3 scenes')!;
       expect(make.disabled).toBe(false);
@@ -167,5 +173,39 @@ describe('when something fails', () => {
     await user.click(button('Retry')!);
     await saved();
     expect(store.doc.scenes.map(({ id }) => id)).toEqual(Object.keys(store.view.voice.scenes));
+  });
+
+  it('has the draft again after a reload when the script was not saved', async () => {
+    const { store, page, open, user } = studio({ failing: 'PUT' });
+    await start(user);
+    await draft(user);
+    await user.click(button('Make 3 scenes')!);
+    await screen.findByText(/Not saved/);
+    page.unmount();
+    open();
+    await start(user);
+    await screen.findByRole('button', { name: 'Make 3 scenes' });
+    expect(draftTitle(2).value).toBe('Taxis');
+    expect(button('Purple storms touch clouds.')).not.toBeNull();
+    await user.click(button('Make 3 scenes')!);
+    await waitFor(() => expect(store.doc.scenes).toHaveLength(3));
+    expect(items()).toHaveLength(3);
+    // The voice of the first try is there and belongs to no scene.
+    expect(Object.keys(store.view.voice.scenes)).toHaveLength(6);
+    await waitFor(() => expect(keptDraft()).toBeNull());
+  });
+
+  it('keeps the draft until Retry has saved the script, and makes no scene twice', async () => {
+    const { store, user } = studio({ failing: 'PUT' });
+    await start(user);
+    await draft(user);
+    await user.click(button('Make 3 scenes')!);
+    await screen.findByText(/Not saved/);
+    expect(keptDraft()).toContain('Taxis');
+    await user.click(button('Retry')!);
+    await saved();
+    expect(store.doc.scenes).toHaveLength(3);
+    expect(items()).toHaveLength(3);
+    expect(keptDraft()).toBeNull();
   });
 });

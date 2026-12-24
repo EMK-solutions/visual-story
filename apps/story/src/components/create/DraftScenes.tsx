@@ -8,6 +8,7 @@ import { correctionWords } from './draft-words';
 import { useDraftActions } from './use-draft-actions';
 import { useDraftFocus, useFirstTitleFocus } from './use-draft-focus';
 import type { SceneDraftState } from './use-scene-draft';
+import type { TypedWordsState } from './use-typed-words';
 import type { VoicePlayer } from './use-voice-player';
 
 export interface DraftScenesProps {
@@ -19,6 +20,8 @@ export interface DraftScenesProps {
   player?: VoicePlayer;
   /** The last proposal that was put in: when another one comes, the first title gets the focus. */
   proposed?: object | null;
+  /** The words in the field, counted already while they are typed. */
+  typed: TypedWordsState;
 }
 
 /** Counted as the scene will count: another comma or capital, or a word that was only misheard a little, does not differ. */
@@ -32,14 +35,14 @@ const correctedCount = (drafted: readonly DraftScene[], draft: SceneDraft): numb
   drafted.flatMap(({ sentences }) => sentences).filter((sentence) => sentence.part !== null && Object.hasOwn(draft.texts, sentence.id) && saysOtherWords(sentenceText(sentence, draft), sentence.heard)).length;
 
 /** The new scenes, cut out of the sentences: the author starts and joins them, gives them titles, and corrects their words. */
-export function DraftScenes({ drafted, names, sceneDraft, player, proposed = null }: DraftScenesProps) {
+export function DraftScenes({ drafted, names, sceneDraft, player, proposed = null, typed }: DraftScenesProps) {
   const { draft, change, isMaking } = sceneDraft;
   const box = useRef<HTMLDivElement>(null);
   const focus = useDraftFocus(box);
   useFirstTitleFocus(box, proposed);
   const [editingId, setEditing] = useState<string | null>(null);
-  const actions = useDraftActions({ drafted, change, player, focus, setEditing });
-  const corrected = correctedCount(drafted, draft);
+  const actions = useDraftActions({ drafted, change, player, focus, setEditing, onType: typed.onType });
+  const corrected = correctedCount(typed.drafted, typed.draft);
   if (drafted.length === 0) return null;
   return (
     // What gets the focus stops above the footer, which always covers the end of the page.

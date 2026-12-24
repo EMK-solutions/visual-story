@@ -48,29 +48,41 @@ const askedSentence = (sentence: DraftSentence, draft: SceneDraft): ProposalRequ
 /** Where scenes start and what they are called. */
 const outlineOf = (sentences: readonly DraftSentence[], draft: SceneDraft): string => JSON.stringify(draftScenes(sentences, draft).map(({ id, title }) => [id, title]));
 
-/** Asks a model for the scenes of a draft. It lives with the workspace, so a run goes on while another step is open; when the workspace goes away, the answer is thrown away. */
-export function useSceneProposal({ settings, scenes }: Pick<StoryboardDoc, 'settings' | 'scenes'>): SceneProposalState {
+/** The one run and how the last one ended. */
+function useProposalRun() {
   const [run, setRun] = useState<SceneProposalState['run']>(null);
   const [outcome, setOutcome] = useState<ProposalOutcome | null>(null);
   const current = useRef<SceneProposalState['run']>(null);
-  /** The scenes a proposal gave: while they are as they came, they can be replaced without a question. */
-  const given = useRef<Partial<Record<ProposalSource, string>>>({});
-  const model = settings.model ?? undefined;
-  const maxScenes = Math.max(0, SCENE_LIMITS.scenes - scenes.length);
-  const now = useRef({ goal: settings.goal, model, maxScenes });
-  now.current = { goal: settings.goal, model, maxScenes };
   useEffect(
     () => () => {
       current.current = null;
     },
     [],
   );
-
+  const begin = useCallback((source: ProposalSource): NonNullable<SceneProposalState['run']> => {
+    const mine = { for: source, startedAt: Date.now() };
+    current.current = mine;
+    setRun(mine);
+    setOutcome(null);
+    return mine;
+  }, []);
   const end = useCallback((next: ProposalOutcome | null): void => {
     current.current = null;
     setRun(null);
     setOutcome(next);
   }, []);
+  return { run, outcome, setOutcome, current, begin, end };
+}
+
+/** Asks a model for the scenes of a draft. It lives with the workspace, so a run goes on while another step is open; when the workspace goes away, the answer is thrown away. */
+export function useSceneProposal({ settings, scenes }: Pick<StoryboardDoc, 'settings' | 'scenes'>): SceneProposalState {
+  const { run, outcome, setOutcome, current, begin, end } = useProposalRun();
+  /** The scenes a proposal gave: while they are as they came, they can be replaced without a question. */
+  const given = useRef<Partial<Record<ProposalSource, string>>>({});
+  const model = settings.model ?? undefined;
+  const maxScenes = Math.max(0, SCENE_LIMITS.scenes - scenes.length);
+  const now = useRef({ goal: settings.goal, model, maxScenes });
+  now.current = { goal: settings.goal, model, maxScenes };
 
   const propose = useCallback<SceneProposalState['propose']>(
     async (source, sentences, draft, change) => {
@@ -78,10 +90,7 @@ export function useSceneProposal({ settings, scenes }: Pick<StoryboardDoc, 'sett
       const outline = outlineOf(sentences, draft);
       const isUntouched = outline === outlineOf(sentences, { ...draft, starts: {}, titles: {} }) || outline === given.current[source];
       if (!isUntouched && !window.confirm(REPLACE_QUESTION)) return;
-      const mine = { for: source, startedAt: Date.now() };
-      current.current = mine;
-      setRun(mine);
-      setOutcome(null);
+      const mine = begin(source);
       try {
         const answer = await askProposal({ sentences: sentences.map((sentence) => askedSentence(sentence, draft)), ...now.current });
         if (current.current !== mine) return;
@@ -94,14 +103,14 @@ export function useSceneProposal({ settings, scenes }: Pick<StoryboardDoc, 'sett
         if (current.current === mine) end({ for: source, text: error instanceof Error ? error.message : NOT_PROPOSED, isFault: true });
       }
     },
-    [end],
+    [current, begin, end],
   );
 
   const clear = useCallback((source: ProposalSource): void => {
     delete given.current[source];
     if (current.current?.for === source) end(null);
     else setOutcome((last) => (last?.for === source ? null : last));
-  }, [end]);
+  }, [current, end, setOutcome]);
 
   return useMemo(() => ({ model, maxScenes, run, outcome, propose, clear }), [model, maxScenes, run, outcome, propose, clear]);
 }

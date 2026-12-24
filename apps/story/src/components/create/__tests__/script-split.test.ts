@@ -20,11 +20,12 @@ const OLD: StoryboardScene = { id: 'scene-old', title: 'Old one', shows: '', spe
 const answerOf = (...scenes: [string, number][]): ProposalAnswer => ({ scenes: scenes.map(([title, first]) => ({ title, first })), answers: 1, provider: 'ollama', model: 'qwen', costUsd: 0, seconds: 3 });
 
 function studio(scenes: StoryboardScene[] = [], view: VoiceView = { voice: EMPTY_VOICE, transcripts: {} }) {
-  const store = { doc: storedDoc({ versions: [], currentVersionId: null, scenes }) };
+  const store = { isFull: false, doc: storedDoc({ versions: [], currentVersionId: null, scenes }) };
   const waiting: ((response: Response) => void)[] = [];
   const api = fakeApi({
     [`GET ${DOC}`]: () => jsonResponse({ doc: store.doc }),
     [`PUT ${DOC}`]: (init) => {
+      if (store.isFull) return jsonResponse({ error: 'No room.' }, 500);
       store.doc = { ...savedIn(store.doc, init), updatedAt: new Date().toISOString() };
       return jsonResponse({ doc: store.doc });
     },
@@ -147,6 +148,30 @@ describe('Split into scenes', () => {
     expect(draftTitle(1).value).toBe('');
     // Nothing of it is kept in the browser.
     expect(Object.keys(window.localStorage).some((key) => key.includes('scene-draft'))).toBe(false);
+  });
+
+  it('keeps the draft until the script is saved, and one that is opened again after that too', async () => {
+    const { user, store } = studio();
+    store.isFull = true;
+    const makeTwo = async () => {
+      await user.click(button('Start a scene here: We see it at once.')!);
+      await user.keyboard('At once');
+      await user.click(button('Make 2 scenes')!);
+      await screen.findByText(/Not saved/);
+    };
+    const again = async () => {
+      await user.click(button('Import or copy the script')!);
+      await open(user);
+    };
+    await open(user);
+    await makeTwo();
+    await again();
+    expect(draftTitle(2).value).toBe('At once');
+    store.isFull = false;
+    await user.click(button('Retry')!);
+    await screen.findByText('Saved');
+    expect(store.doc.scenes).toHaveLength(2);
+    expect(draftTitle(2).value).toBe('At once');
   });
 
   it('goes back to the page to import in a story with scenes', async () => {

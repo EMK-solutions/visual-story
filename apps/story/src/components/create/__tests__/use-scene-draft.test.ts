@@ -28,13 +28,16 @@ function show({ scenes: first = oldScenes(2), view = voiceViewOf({}) }: { scenes
     log.push('voice');
     return new Promise<void>((resolve, reject) => answers.push({ resolve, reject }));
   });
+  const saves: (() => void)[] = [];
+  /** The server has the script. */
+  const save = (): void => act(() => saves.splice(0).forEach((done) => done()));
   const hook = renderHook(() => {
     const [scenes, setScenes] = useState(first);
     const update = (change: (all: StoryboardScene[]) => StoryboardScene[]): void => {
       log.push('script');
       setScenes(change);
     };
-    return { scenes, setScenes, state: useSceneDraft({ storyboardId: 'plan', scenes, update, voice: { view, changeScenes } }) };
+    return { scenes, setScenes, state: useSceneDraft({ storyboardId: 'plan', scenes, update, voice: { view, changeScenes }, whenSaved: (done) => void saves.push(done) }) };
   });
   const now = () => hook.result.current;
   const drafted = (): DraftScene[] => draftScenes(SENTENCES, now().state.draft);
@@ -44,7 +47,7 @@ function show({ scenes: first = oldScenes(2), view = voiceViewOf({}) }: { scenes
     return made;
   };
   const answer = (error?: Error): Promise<void> => act(async () => (error === undefined ? answers.shift()?.resolve() : answers.shift()?.reject(error)));
-  return { ...hook, now, log, changeScenes, press, answer };
+  return { ...hook, now, log, changeScenes, press, answer, save };
 }
 const changeDraft = (page: ReturnType<typeof show>): void =>
   act(() => page.now().state.change((draft) => withTitle(withStart(draft, 'r1:1-1', true), 'r1:1-1', 'Second')));
@@ -87,10 +90,26 @@ describe('making scenes', () => {
     expect(page.changeScenes.mock.calls[0][0]).toEqual(
       Object.fromEntries(scenes.slice(2).map(({ id }, index) => [id, { own: [SENTENCES[index].part], use: 'own' }])),
     );
+    // Until the script is saved only the ticks are gone.
+    expect(state.draft).toEqual({ ticks: {}, starts: { 'r1:1-1': true, 'r9:4-6': true }, titles: { 'r1:1-1': 'Second' }, texts: {} });
+    page.save();
     // Only what belongs to a recording that was not used is left.
-    expect(state).toMatchObject({ draft: { ...EMPTY_DRAFT, starts: { 'r9:4-6': true } }, isMaking: false, message: null });
+    const left = page.now().state;
+    expect(left).toMatchObject({ draft: { ...EMPTY_DRAFT, starts: { 'r9:4-6': true } }, isMaking: false, message: null });
     page.unmount();
-    expect(show().now().state.draft).toEqual(state.draft);
+    expect(show().now().state.draft).toEqual(left.draft);
+  });
+
+  it('keeps what the author does with the same recording before the script is saved', async () => {
+    const page = show();
+    changeDraft(page);
+    act(() => page.now().state.change((draft) => withTitle(draft, 'r2:0-0', 'Other')));
+    const made = page.press();
+    await page.answer();
+    await made;
+    act(() => page.now().state.change((draft) => withTitle(withTick(draft, 'r1', true), 'r1:1-1', 'Again')));
+    page.save();
+    expect(page.now().state.draft).toEqual({ ticks: { r1: true }, starts: { 'r1:1-1': true }, titles: { 'r1:1-1': 'Again' }, texts: {} });
   });
 
   it('changes nothing when the voice refuses, and works at the next press', async () => {

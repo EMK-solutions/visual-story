@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { button, draftNow, draftScene, HEARD, showDraft } from './draft-host';
-import { partOf } from './spoken-scenes';
+import { NOT_KEPT } from '../draft-words';
+import { button, draftNow, draftScene, draftTitle, HEARD, showDraft } from './draft-host';
+import { saidView, partOf } from './spoken-scenes';
 
 const [ONE, TWO, THREE] = HEARD;
 const field = () => screen.queryByRole<HTMLTextAreaElement>('textbox', { name: 'Correct the words' });
@@ -12,6 +13,7 @@ const ID_TWO = 'r1:4-7';
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   window.localStorage.clear();
 });
 
@@ -36,6 +38,16 @@ describe('the words of a sentence', () => {
     expect(field()).toBeNull();
     expect(texts()).toEqual({ [ID_TWO]: `${TWO} Yes.` });
     expect(document.activeElement).not.toBe(button(`${TWO} Yes.`));
+  });
+
+  it('stay in the field while the author is in another window', async () => {
+    const { user } = showDraft();
+    await user.click(button(TWO)!);
+    await user.type(field()!, ' Yes');
+    fireEvent.blur(field()!);
+    expect(field()?.value).toBe(`${TWO} Yes`);
+    await user.keyboard('.{Enter}');
+    expect(texts()).toEqual({ [ID_TWO]: `${TWO} Yes.` });
   });
 
   it('stay as they were after Esc', async () => {
@@ -99,5 +111,55 @@ describe('a correction', () => {
     expect(screen.getByText('You corrected 1 sentence. The sound stays as it is, so its scene will say that words differ.')).toBeTruthy();
     await correct(THREE, 'Seven pirates crossed the ocean.');
     expect(screen.getByText('You corrected 2 sentences. The sound stays as it is, so their scenes will say that words differ.')).toBeTruthy();
+  });
+});
+
+describe('leaving the field by a press on a button', () => {
+  const footer = () => screen.getByRole('group', { name: 'Make scenes' });
+  const said = () => [screen.queryByText(/^You corrected/)?.textContent ?? null, footer().textContent];
+
+  it('moves nothing: what a correction leads to stands there while it is typed, and goes with Esc', async () => {
+    const { user, onMake } = showDraft({ view: saidView({ r1: Array.from({ length: 80 }, () => 'We go on.').join(' ') }) });
+    const before = said();
+    await user.click(screen.getAllByRole('button', { name: 'We go on.' })[0]);
+    await user.type(field()!, ' Purple storms rise.');
+    const typed = said();
+    expect(typed[0]).toMatch(/^You corrected 1 sentence\./);
+    expect(typed[1]).toContain('Scene 1 has 81 sentences.');
+    await user.keyboard('{Escape}');
+    expect(said()).toEqual(before);
+
+    await user.click(screen.getAllByRole('button', { name: 'We go on.' })[0]);
+    await user.type(field()!, ' Purple storms rise.');
+    await user.pointer({ keys: '[MouseLeft>]', target: button('Make 1 scene')! });
+    expect(field()).toBeNull();
+    expect(said()).toEqual(typed);
+    await user.pointer('[/MouseLeft]');
+    expect(onMake).toHaveBeenCalledOnce();
+    expect(onMake.mock.calls[0][0][0].speech).toContain('Purple storms rise.');
+  });
+
+  it('shows in a blank field what comes back, with its room', async () => {
+    const { user } = showDraft();
+    await user.click(button(TWO)!);
+    await user.clear(field()!);
+    expect(field()?.placeholder).toBe(TWO);
+  });
+
+  it('says that the browser does not keep the draft once the pointer is up', async () => {
+    const { user } = showDraft();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    await user.click(button(TWO)!);
+    await user.type(field()!, ' Yes.');
+    await user.pointer({ keys: '[MouseLeft>]', target: button('Make 2 scenes')! });
+    expect(texts()).toEqual({ [ID_TWO]: `${TWO} Yes.` });
+    expect(screen.queryByText(NOT_KEPT)).toBeNull();
+    await user.pointer('[/MouseLeft]');
+    expect(await screen.findByText(NOT_KEPT)).toBeTruthy();
+    vi.restoreAllMocks();
+    await user.type(draftTitle(1), 'A');
+    expect(screen.queryByText(NOT_KEPT)).toBeNull();
   });
 });

@@ -33,7 +33,7 @@ function Harness({ initial, format, voice }: { initial: StoryboardScene[]; forma
     storyboardId: 'q3',
     voice,
     recordings: voice && recordingsStateOf(),
-    sceneDraft: voice && { draft: EMPTY_DRAFT, change: () => undefined, isMaking: false, message: null, make: async () => null },
+    sceneDraft: voice && { draft: EMPTY_DRAFT, change: () => undefined, isMaking: false, message: null, notKept: null, make: async () => null },
   });
   return createElement('div', null, createElement('button', { type: 'button', onClick: () => setHere(!isHere) }, 'Other step'), isHere ? step : null);
 }

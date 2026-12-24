@@ -52,6 +52,8 @@ export const draftTotalsWords = (drafted: readonly DraftScene[]): string => {
   return `${plural(drafted.length, 'scene')} · ${plural(words, 'word')} · ${formatDuration(seconds)}`;
 };
 export const makeWords = (scenes: number): string => `Make ${plural(scenes, 'scene')}`;
+/** The storage of the browser is full or not allowed. */
+export const NOT_KEPT = 'This browser cannot keep your changes on this page. They are gone when you reload it, close the storyboard or open another variant.';
 export const MAKING = 'Making the scenes…';
 /** Under the button. `existing`: how many scenes the story has. */
 export function beforeMakeWords(scenes: number, existing: number): string {

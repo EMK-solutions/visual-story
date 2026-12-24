@@ -46,7 +46,7 @@ export const DraftSentenceRow = memo(function DraftSentenceRow({ sentence, text,
           </>
         )}
         {isEditing ? (
-          <SentenceEditor text={text} heard={sentence.heard} isWritten={isWritten} onKeep={(next, isLeft) => actions.keepText(sentence, next, isLeft)} onCancel={() => actions.cancelEdit(id)} />
+          <SentenceEditor text={text} heard={sentence.heard} isWritten={isWritten} onType={(next) => actions.type(sentence, next)} onKeep={(next, isLeft) => actions.keepText(sentence, next, isLeft)} onCancel={() => actions.cancelEdit(id)} />
         ) : (
           <div className="min-w-0">
             <button type="button" data-draft={draftTarget.words(id)} title="Correct the words" disabled={isLocked} onClick={() => actions.edit(id)} className="w-full cursor-text rounded-md border border-transparent px-2 py-1 text-left text-[15px] break-words text-slate-900 hover:border-slate-300 disabled:cursor-default disabled:border-transparent">

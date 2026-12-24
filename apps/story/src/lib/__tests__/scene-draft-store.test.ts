@@ -37,13 +37,23 @@ describe('the kept draft of scenes', () => {
 
   it('goes on without a storage and with one that refuses', () => {
     expect(readDraft(null, 'plan')).toEqual(EMPTY_DRAFT);
-    expect(() => writeDraft(null, 'plan', DRAFT)).not.toThrow();
+    expect([writeDraft(null, 'plan', DRAFT), writeDraft(null, 'plan', EMPTY_DRAFT), writeDraft(storage, 'plan', DRAFT)]).toEqual([false, true, true]);
     const refuse = (): never => {
       throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
     };
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse);
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(refuse);
-    expect(() => writeDraft(storage, 'plan', DRAFT)).not.toThrow();
+    expect(writeDraft(storage, 'plan', DRAFT)).toBe(false);
     expect(readDraft(storage, 'plan')).toEqual(EMPTY_DRAFT);
+  });
+
+  it('removes the older draft when there is no room for the new one', () => {
+    writeDraft(storage, 'plan', { ...EMPTY_DRAFT, ticks: { r1: true } });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    expect(writeDraft(storage, 'plan', DRAFT)).toBe(false);
+    expect(readDraft(storage, 'plan')).toEqual(EMPTY_DRAFT);
+    expect(storage.length).toBe(0);
   });
 });

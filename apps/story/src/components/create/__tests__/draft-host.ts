@@ -33,7 +33,7 @@ export function showDraft(options: DraftHostOptions = {}) {
   const onMake = vi.fn();
   function Host({ view = TWO_RECORDINGS, scenes = [], player: play, over, isOutdated = false }: DraftHostOptions) {
     const voice = voiceStateOf(view, { isOutdated });
-    const sceneDraft = { ...useSceneDraft({ storyboardId: DOC_ID, scenes, update: () => undefined, voice }), ...over };
+    const sceneDraft = { ...useSceneDraft({ storyboardId: DOC_ID, scenes, update: () => undefined, voice, whenSaved: () => undefined }), ...over };
     draftNow.state = sceneDraft;
     return createElement(DraftOverview, { scenes, voice, recordings: recordingsStateOf(), sceneDraft, player: { ...player, ...play }, onRecord: () => undefined, onMake, onClose: () => undefined });
   }

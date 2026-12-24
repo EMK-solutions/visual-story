@@ -8,6 +8,7 @@ import type { ProposalSource } from './proposal-words';
 import { ProposeScenes } from './ProposeScenes';
 import type { SceneDraftState } from './use-scene-draft';
 import { isProposing, type SceneProposalState } from './use-scene-proposal';
+import { useTypedWords } from './use-typed-words';
 import type { VoicePlayer } from './use-voice-player';
 
 export interface DraftBodyProps {
@@ -33,14 +34,15 @@ const NO_NAMES: ReadonlyMap<string, string> = new Map();
 
 /** The new scenes of a page: a model can propose them, the author changes them, and the button at the end makes them. While a proposal is on its way they are locked. */
 export function DraftBody({ source, sentences, drafted, names = NO_NAMES, existing, sceneDraft, proposal, player, isOutdated, onMake }: DraftBodyProps) {
+  const typed = useTypedWords(sentences, sceneDraft.draft, drafted);
   const isAsking = isProposing(proposal, source);
   const outcome = proposal?.outcome ?? null;
   const proposed = outcome?.for === source && !outcome.isFault ? outcome : null;
   return (
     <>
       {proposal === undefined ? null : <ProposeScenes source={source} sentences={sentences} sceneDraft={sceneDraft} proposal={proposal} />}
-      <DraftScenes drafted={drafted} names={names} sceneDraft={isAsking ? { ...sceneDraft, isMaking: true } : sceneDraft} player={player} proposed={proposed} />
-      <DraftFooter drafted={drafted} existing={existing} sceneDraft={sceneDraft} isOutdated={isOutdated || isAsking} onMake={onMake} />
+      <DraftScenes drafted={drafted} names={names} sceneDraft={isAsking ? { ...sceneDraft, isMaking: true } : sceneDraft} player={player} proposed={proposed} typed={typed} />
+      <DraftFooter drafted={typed.drafted} existing={existing} sceneDraft={sceneDraft} isOutdated={isOutdated || isAsking} onMake={onMake} />
     </>
   );
 }

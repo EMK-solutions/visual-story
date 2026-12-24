@@ -27,12 +27,27 @@ export function readDraft(storage: Storage | null, storyboardId: string): SceneD
 
 const isEmpty = (draft: SceneDraft): boolean => Object.values(draft).every((changes) => Object.keys(changes).length === 0);
 
-/** An empty draft removes the entry. A storage that refuses is ignored: the draft then lives as long as the page. */
-export function writeDraft(storage: Storage | null, storyboardId: string, draft: SceneDraft): void {
+/**
+ * An empty draft removes the entry. False: the browser does not keep this draft (no storage, no room, not allowed), so it
+ * lives as long as the storyboard is open. An older one is then removed, so that it never comes back in its place.
+ */
+export function writeDraft(storage: Storage | null, storyboardId: string, draft: SceneDraft): boolean {
+  if (storage === null) return isEmpty(draft);
+  const key = draftStorageKey(storyboardId);
   try {
-    if (isEmpty(draft)) storage?.removeItem(draftStorageKey(storyboardId));
-    else storage?.setItem(draftStorageKey(storyboardId), JSON.stringify(draft));
+    if (isEmpty(draft)) storage.removeItem(key);
+    else storage.setItem(key, JSON.stringify(draft));
+    return true;
   } catch {
-    // No room, or not allowed: the page goes on with its own draft.
+    removeEntry(storage, key);
+    return false;
+  }
+}
+
+function removeEntry(storage: Storage, key: string): void {
+  try {
+    storage.removeItem(key);
+  } catch {
+    // Nothing more can be done; the page says that the draft is not kept.
   }
 }

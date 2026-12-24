@@ -9,6 +9,7 @@ import { useSceneProposal, type SceneProposalState } from './use-scene-proposal'
 import { useSplitDraft, type SplitDraftState } from './use-split-draft';
 import { useStoryVoice, type StoryVoiceState } from './use-story-voice';
 import type { StoryboardState } from './use-storyboard';
+import { useWhenSaved } from './use-when-saved';
 
 export interface WorkspaceSounds {
   voice: StoryVoiceState;
@@ -22,11 +23,12 @@ export interface WorkspaceSounds {
 }
 
 /** The voice of the open storyboard, the author's recordings, and the drafts of scenes from them and from a pasted script. */
-export function useWorkspaceSounds({ id, scenes, settings }: StoryboardDoc, { change, flush, hasUnsaved }: StoryboardState): WorkspaceSounds {
+export function useWorkspaceSounds({ id, scenes, settings }: StoryboardDoc, { change, save, flush, hasUnsaved }: StoryboardState): WorkspaceSounds {
+  const whenSaved = useWhenSaved({ save, flush, hasUnsaved });
   const voice = useStoryVoice({ storyboardId: id, flush, hasUnsaved });
   const recordings = useRecordings({ storyboardId: id, refresh: voice.refresh });
   const proposal = useSceneProposal({ settings, scenes });
-  const making = { scenes, voice, update: (next: Parameters<ScenesUpdate>[0]) => change((edit) => ({ ...edit, scenes: next(edit.scenes) })) };
+  const making = { scenes, voice, whenSaved, update: (next: Parameters<ScenesUpdate>[0]) => change((edit) => ({ ...edit, scenes: next(edit.scenes) })) };
   const sceneDraft = useSceneDraft({ ...making, storyboardId: id, onMade: () => proposal.clear('recordings') });
   const splitDraft = useSplitDraft({ ...making, onOver: () => proposal.clear('script') });
   // Asked after a save, when the page may have been drawn again.

@@ -179,24 +179,27 @@ The author speaks first, and the words become the script. The page *Scenes from 
 | Start a scene | *Start a scene here* beside a sentence. The first sentence of a recording starts one by itself |
 | Join two scenes | *Join with scene 1* above the second one. A scene can go through several recordings |
 | Give a title | The field at the top of a scene. It can stay blank |
-| Correct words | A click on the sentence. *Enter* or leaving the field keeps the words, *Esc* does not. A blank field brings back what was heard |
+| Correct words | A click on the sentence. *Enter* or leaving the field keeps the words, *Esc* does not. Going to another window leaves it open. A blank field shows and brings back what was heard |
 
 **How sentences are cut.** By the marks of the transcript first. A sentence of more than 20 words is also cut at a pause of at least half a second, then at a comma and the like. None has more than 40 words. Every word of a recording is in exactly one sentence, in the order it was said.
 
 **What is left out of the script.** Sounds such as "um" and "uh". They stay in the sound. A `#` or `>` at the start of a sentence is left out too, because it would make a line of the script that is not spoken.
 
-**Corrected words.** *Heard: …* stands under a corrected sentence. The sound does not change, so its scene shows *1 word differs* afterwards. The page says so before the scenes are made. A word that sounds almost the same does not count.
+**Corrected words.** *Heard: …* stands under a corrected sentence. The sound does not change, so its scene shows *1 word differs* afterwards. The page says so while the words are typed, so nothing moves when the field is left by a press on a button. A word that sounds almost the same does not count.
 
 ### The draft
 
 Titles, starts, corrected words and ticks are a draft in this browser. It stays through another step, a reload and a closed browser, and is the same for all variants. It is not on another computer or in another browser. The order of the recordings is kept with the storyboard.
+
+When the browser has no room for it or does not allow it, the bar at the bottom says so: *This browser cannot keep your changes on this page. They are gone when you reload it, close the storyboard or open another variant.* An older draft is removed then, so it never comes back in the place of the new one.
 
 ### Make scenes
 
 The bar at the bottom shows how much the scenes are, such as *3 scenes · 190 words · 1:20*. *Nothing in the storyboard changes before this.*
 
 - *Make 3 scenes* adds them after the scenes that are there, each with its title, its words and its part of the recordings as *My voice*. Existing scenes and their voices do not change. The first new scene opens, with *3 scenes were added from your recordings.*
-- The recordings that were used lose their tick and their draft. The rest of the draft stays.
+- The recordings that were used lose their tick at once, and their titles, starts and corrected words when the script is saved. The rest of the draft stays, and so does what the author does with the same recordings before that save.
+- If the script cannot be saved, *Retry* at the top saves it. After a reload without that, the page offers the same scenes again. The voice stored for the first try then belongs to no scene and does nothing.
 - The voice is saved first. If that fails, no scene is made, the reason stands above the button, and the draft is as before.
 
 | Limit | What the page does |
@@ -227,7 +230,7 @@ The bar at the bottom shows how much the scenes are, such as *3 scenes · 190 wo
 
 - Paragraphs stay as they were written. A corrected sentence shows *Before: …*.
 - *Make scenes* adds the scenes after those that are there, without a voice, and empties the box: *7 scenes were added from your script.*
-- *Back* leads to the text. The same text keeps its draft, another text starts a new one. The draft stays through another step, not through a reload.
+- *Back* leads to the text. The same text keeps its draft, another text starts a new one. The draft stays through another step, not through a reload, and goes when the script with its scenes is saved.
 - A script with lines that start with `#` or `>` is refused: *This script has scenes already. Use "Read into scenes".*
 
 ## In Review

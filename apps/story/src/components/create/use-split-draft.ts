@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { EMPTY_DRAFT, scriptSentences, type DraftSentence, type SceneDraft } from '@/lib/scene-draft';
 import { useMakeScenes, type MakeScenesOptions } from './use-make-scenes';
 import type { SceneDraftState } from './use-scene-draft';
+import type { WhenSaved } from './use-when-saved';
 
 export interface SplitDraftState extends SceneDraftState {
   /** Of the script that is divided; none without one. */
@@ -13,6 +14,8 @@ export interface SplitDraftState extends SceneDraftState {
 }
 
 export interface SplitDraftOptions extends Omit<MakeScenesOptions, 'onMade'> {
+  /** The draft of the scenes stays until the script with them is saved. */
+  whenSaved: WhenSaved;
   /** The draft of a script is over: another one begins, or its scenes were made. */
   onOver: () => void;
 }
@@ -24,7 +27,7 @@ interface Split {
 }
 
 /** A pasted script that becomes scenes. It lives with the workspace: it stays through another step, not through a reload. */
-export function useSplitDraft({ onOver, ...options }: SplitDraftOptions): SplitDraftState {
+export function useSplitDraft({ whenSaved, onOver, ...options }: SplitDraftOptions): SplitDraftState {
   const [split, setSplit] = useState<Split | null>(null);
   const latest = useRef(split);
   const over = useRef(onOver);
@@ -33,11 +36,17 @@ export function useSplitDraft({ onOver, ...options }: SplitDraftOptions): SplitD
     latest.current = next;
     setSplit(next);
   }, []);
-  const begin = (next: Split | null): void => {
-    store(next);
-    over.current();
-  };
-  const { isMaking, message, edit, make } = useMakeScenes({ ...options, onMade: () => begin(null) });
+  const { isMaking, message, edit, make } = useMakeScenes({
+    ...options,
+    onMade: () => {
+      const made = latest.current;
+      over.current();
+      whenSaved(() => {
+        // Opened again meanwhile, it is another object and stays.
+        if (latest.current === made) store(null);
+      });
+    },
+  });
 
   const change = useCallback(
     (update: (draft: SceneDraft) => SceneDraft): void =>
@@ -47,10 +56,14 @@ export function useSplitDraft({ onOver, ...options }: SplitDraftOptions): SplitD
       }),
     [edit, store],
   );
-  const open = (text: string): void => {
-    if (latest.current?.text !== text) edit(() => begin({ text, draft: EMPTY_DRAFT }));
-  };
+  const open = (text: string): void =>
+    edit(() => {
+      const { current } = latest;
+      if (current?.text === text) return store({ ...current });
+      store({ text, draft: EMPTY_DRAFT });
+      over.current();
+    });
   const text = split?.text ?? '';
   const sentences = useMemo(() => scriptSentences(text), [text]);
-  return { draft: split?.draft ?? EMPTY_DRAFT, sentences, change, open, isMaking, message, make };
+  return { draft: split?.draft ?? EMPTY_DRAFT, sentences, change, open, isMaking, message, notKept: null, make };
 }

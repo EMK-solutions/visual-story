@@ -5,14 +5,16 @@ import { draftReport, type DraftScene } from '@/lib/scene-draft';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { beforeMakeWords, draftTotalsWords, makeWords, MAKING } from './draft-words';
 import { PRIMARY_BUTTON } from './page-field';
+import { useAfterPress } from './use-after-press';
 import type { SceneDraftState } from './use-scene-draft';
 import { useLostFocus } from './use-lost-focus';
 
 export interface DraftFooterProps {
+  /** With the words that are being typed: what they lead to is said before the field is left. */
   drafted: readonly DraftScene[];
   /** The scenes of the story, which stay. */
   existing: readonly StoryboardScene[];
-  sceneDraft: Pick<SceneDraftState, 'isMaking' | 'message'>;
+  sceneDraft: Pick<SceneDraftState, 'isMaking' | 'message' | 'notKept'>;
   /** What is shown is being read again. */
   isOutdated: boolean;
   onMake: () => void;
@@ -21,6 +23,7 @@ export interface DraftFooterProps {
 /** Always in sight under the new scenes: how much they are, what is wrong with them, and the button that makes them. */
 export function DraftFooter({ drafted, existing, sceneDraft, isOutdated, onMake }: DraftFooterProps) {
   const { isMaking, message } = sceneDraft;
+  const notKept = useAfterPress(sceneDraft.notKept);
   const box = useRef<HTMLDivElement>(null);
   const onFocus = useLostFocus(box);
   // It cuts all words again, so it may come a little after a letter in a title.
@@ -35,6 +38,11 @@ export function DraftFooter({ drafted, existing, sceneDraft, isOutdated, onMake 
           {problem}
         </p>
       ))}
+      {notKept === null ? null : (
+        <p role="status" className="text-sm text-amber-800">
+          {notKept}
+        </p>
+      )}
       {hints.map((hint) => (
         <p key={hint} className="text-sm text-slate-700">
           {hint}

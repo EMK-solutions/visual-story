@@ -4,6 +4,7 @@ import { useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
 import { withStart, withText, withTitle, type DraftScene, type DraftSentence } from '@/lib/scene-draft';
 import type { DraftFocus } from './use-draft-focus';
 import type { SceneDraftState } from './use-scene-draft';
+import type { TypedWordsState } from './use-typed-words';
 import { playKey, type VoicePlayer } from './use-voice-player';
 
 /** What can be done with the scenes and sentences of the page. */
@@ -16,6 +17,8 @@ export interface DraftActions {
   setTitle(sceneId: string, title: string): void;
   /** Opens the words of a sentence in a field; the one that was open closes. */
   edit(sentenceId: string): void;
+  /** What stands in the field after each letter. */
+  type(sentence: DraftSentence, text: string): void;
   /** Closes the field with these words; `isLeft`: the focus is elsewhere already. */
   keepText(sentence: DraftSentence, text: string, isLeft: boolean): void;
   /** Closes the field, and the words stay as they were. */
@@ -30,6 +33,7 @@ export interface DraftActionsOptions {
   focus: DraftFocus;
   /** The sentence in the field. */
   setEditing: Dispatch<SetStateAction<string | null>>;
+  onType: TypedWordsState['onType'];
 }
 
 /** The same object at every drawing, so that a letter in a title does not draw the rows of 250 sentences again. */
@@ -37,7 +41,10 @@ export function useDraftActions(options: DraftActionsOptions): DraftActions {
   const now = useRef(options);
   now.current = options;
   return useMemo(() => {
-    const close = (sentenceId: string): void => now.current.setEditing((id) => (id === sentenceId ? null : id));
+    const close = (sentenceId: string): void => {
+      now.current.onType(null);
+      now.current.setEditing((id) => (id === sentenceId ? null : id));
+    };
     return {
       playScene: (sceneId) => {
         const scene = now.current.drafted.find(({ id }) => id === sceneId);
@@ -55,7 +62,12 @@ export function useDraftActions(options: DraftActionsOptions): DraftActions {
         now.current.change((draft) => withStart(draft, sceneId, false));
       },
       setTitle: (sceneId, title) => now.current.change((draft) => withTitle(draft, sceneId, title)),
-      edit: (sentenceId) => now.current.setEditing(sentenceId),
+      edit: (sentenceId) => {
+        // Why the last press made nothing goes away now, and not when the field is left: that would move the buttons.
+        now.current.change((draft) => draft);
+        now.current.setEditing(sentenceId);
+      },
+      type: (sentence, text) => now.current.onType({ sentence, text }),
       keepText: (sentence, text, isLeft) => {
         if (!isLeft) now.current.focus.toWords(sentence.id);
         now.current.change((draft) => withText(draft, sentence, text));

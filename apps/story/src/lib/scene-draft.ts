@@ -58,8 +58,8 @@ function without<T>(record: Readonly<Record<string, T>>, isGone: (id: string) =>
   return Object.fromEntries(Object.entries(record).filter(([id]) => !isGone(id)));
 }
 
-/** One line that is spoken: without the signs at its start that would make it a scene line. */
-function spokenLine(text: string): string {
+/** One line that is spoken, as a correction is kept: without the signs at its start that would make it a scene line. */
+export function spokenLine(text: string): string {
   let line = oneLine(text);
   while (isSceneLine(line)) line = line.slice(1).trim();
   return line;
@@ -169,15 +169,31 @@ export function withProposal(draft: SceneDraft, sentences: readonly DraftSentenc
   return scenes.reduce((next, { first, title }) => (first <= sentences.length ? withTitle(next, sentences[first - 1].id, title) : next), cleared);
 }
 
-/** What is left of the draft after its scenes were made: that of the recordings that were not used. */
+/** Without what the author ticked: a recording that is in the script now is left out by itself, and used again when its scenes never got there. */
+export function withoutTicks(draft: SceneDraft, recordingIds: readonly string[]): SceneDraft {
+  return { ...draft, ticks: without(draft.ticks, (id) => recordingIds.includes(id)) };
+}
+
+/** Without anything of these recordings. */
 export function withoutRecordings(draft: SceneDraft, recordingIds: readonly string[]): SceneDraft {
   const isOfThem = (sentenceId: string): boolean => recordingIds.some((id) => sentenceId.startsWith(idPrefix(id)));
   return {
-    ticks: without(draft.ticks, (id) => recordingIds.includes(id)),
+    ...withoutTicks(draft, recordingIds),
     starts: without(draft.starts, isOfThem),
     titles: without(draft.titles, isOfThem),
     texts: without(draft.texts, isOfThem),
   };
+}
+
+/** What the draft says about one recording, to compare. */
+function changesOf(draft: SceneDraft, recordingId: string): string {
+  const own = (record: Readonly<Record<string, boolean | string>>) => Object.entries(record).filter(([id]) => id.startsWith(idPrefix(recordingId))).sort(([a], [b]) => (a < b ? -1 : 1));
+  return JSON.stringify([givenIn(draft.ticks, recordingId) ?? null, own(draft.starts), own(draft.titles), own(draft.texts)]);
+}
+
+/** What is left once the script with the new scenes is saved. `made`: the draft right after they were made. A recording the author has worked on again since then keeps everything. */
+export function withoutSaved(draft: SceneDraft, made: SceneDraft, recordingIds: readonly string[]): SceneDraft {
+  return withoutRecordings(draft, recordingIds.filter((id) => changesOf(draft, id) === changesOf(made, id)));
 }
 
 // ---- The scenes to make ------------------------------------------------------------

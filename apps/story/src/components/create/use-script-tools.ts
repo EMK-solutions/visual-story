@@ -33,14 +33,19 @@ function useFocusAfterPage(page: ScriptPage | null): (button: ButtonRef) => void
   return (button) => void (wanted.current = button);
 }
 
+/** The button that opened each page. */
+function usePageLinks(): ScriptToolsState['linkOf'] {
+  const script = useRef<HTMLButtonElement>(null);
+  const voice = useRef<HTMLButtonElement>(null);
+  const recordings = useRef<HTMLButtonElement>(null);
+  const split = useRef<HTMLButtonElement>(null);
+  return (of) => ({ script, voice, recordings, split })[of];
+}
+
 /** Opens and closes the pages that stand in the place of the scene, one at a time, and keeps what the last import changed. */
 export function useScriptTools(actions: SceneActions, place: ScriptPlace, isEmpty: boolean): ScriptToolsState {
   const [page, setPage] = useState<ScriptPage | null>(null);
-  const scriptLink = useRef<HTMLButtonElement>(null);
-  const voiceLink = useRef<HTMLButtonElement>(null);
-  const recordingsButton = useRef<HTMLButtonElement>(null);
-  const splitButton = useRef<HTMLButtonElement>(null);
-  const linkOf = (of: ScriptPage) => ({ script: scriptLink, voice: voiceLink, recordings: recordingsButton, split: splitButton })[of];
+  const linkOf = usePageLinks();
   const focusAfterPage = useFocusAfterPage(page);
   const { notices, setNotices } = place;
 
@@ -59,12 +64,12 @@ export function useScriptTools(actions: SceneActions, place: ScriptPlace, isEmpt
     toggle: (next) => setPage(page === next ? null : next),
     close: () => {
       if (page === 'recordings') {
-        if (isEmpty) focusAfterPage(recordingsButton);
+        if (isEmpty) focusAfterPage(linkOf('recordings'));
         // The panel gives its heading the focus.
         return setPage(isEmpty ? null : 'voice');
       }
       if (page === 'split') {
-        focusAfterPage(splitButton);
+        focusAfterPage(linkOf('split'));
         return setPage(isEmpty ? null : 'script');
       }
       setPage(null);
