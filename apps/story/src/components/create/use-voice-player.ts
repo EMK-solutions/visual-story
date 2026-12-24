@@ -4,13 +4,16 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { joinVoice, type JoinedVoice, type RecordingPart } from '@visual-flow/story-core';
 import { fetchJoinedSound } from './voice-api';
 
-/** The names of what the Voice panel plays, so that a scene and a recording never have the same one. */
+/** The names of what the Voice panel and *Scenes from recordings* play, so that a scene and a recording never have the same one. */
 export const playKey = {
   all: 'all',
   scene: (sceneId: string): string => `scene ${sceneId}`,
   recording: (recordingId: string): string => `recording ${recordingId}`,
   /** What a recording would give a scene. */
   proposed: (sceneId: string): string => `proposed ${sceneId}`,
+  /** A scene that is not in the script yet. */
+  drafted: (sceneId: string): string => `drafted ${sceneId}`,
+  sentence: (sentenceId: string): string => `sentence ${sentenceId}`,
 };
 
 /** The parts of each scene, in the order they are played; a scene without parts is passed over. */

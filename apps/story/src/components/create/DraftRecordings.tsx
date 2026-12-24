@@ -20,7 +20,8 @@ export interface DraftRecordingsProps {
   scenes: readonly StoryboardScene[];
   /** Null while the voice cannot be read: only what is on its way is shown. */
   view: VoiceView | null;
-  drafted: readonly DraftRecording[];
+  /** All own recordings. */
+  own: readonly DraftRecording[];
   recordings: RecordingsState;
   sceneDraft: Pick<SceneDraftState, 'change' | 'isMaking'>;
   orderRecordings: StoryVoiceState['orderRecordings'];
@@ -29,12 +30,12 @@ export interface DraftRecordingsProps {
 }
 
 /** The recordings the scenes are made of: adds them, ticks them and puts them in order. */
-export function DraftRecordings({ scenes, view, drafted, recordings, sceneDraft, orderRecordings, player, onRecord }: DraftRecordingsProps) {
+export function DraftRecordings({ scenes, view, own, recordings, sceneDraft, orderRecordings, player, onRecord }: DraftRecordingsProps) {
   const { change, isMaking } = sceneDraft;
   const { message, take } = recordings;
   const box = useRef<HTMLElement>(null);
   const onFocus = useLostFocus(box);
-  const moves = useRecordingMoves(drafted.map(({ recording }) => recording.id), orderRecordings, box);
+  const moves = useRecordingMoves(own.map(({ recording }) => recording.id), orderRecordings, box);
   const problems = [message, moves.message].filter((problem) => problem !== null);
   return (
     <section ref={box} aria-label="Recordings" tabIndex={-1} onFocus={onFocus} className="flex flex-col gap-3 rounded outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
@@ -45,16 +46,16 @@ export function DraftRecordings({ scenes, view, drafted, recordings, sceneDraft,
           {problem}
         </p>
       ))}
-      {view === null || drafted.length === 0 ? null : (
+      {view === null || own.length === 0 ? null : (
         <ol aria-label="Recordings to use" className="flex flex-col divide-y divide-slate-200 border-y border-slate-300">
-          {drafted.map(({ recording, sentences, isTicked }, index) => {
+          {own.map(({ recording, sentences, isTicked }, index) => {
             const row = recordingRowProps({ scenes, view, recordings, player }, recording, index);
             const choice = {
               isTicked,
               canTick: sentences.length > 0 && !isMaking,
               onTick: (next: boolean) => change((draft) => withTick(draft, recording.id, next)),
               isFirst: index === 0,
-              isLast: index === drafted.length - 1,
+              isLast: index === own.length - 1,
               onMove: (delta: -1 | 1) => moves.move(index, delta),
             };
             return <RecordingRow key={recording.id} {...row} isLocked={row.isLocked || isMaking} use={draftUseWords(view.voice, scenes, recording.id, { hasWords: row.hasWords, sentences: sentences.length })} choice={choice} />;

@@ -1,7 +1,7 @@
 import type { StoryVoice } from '@/lib/story-voice';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { recordingUse, scenesWords } from './recording-words';
-import { plural } from './scene-list';
+import { formatDuration, plural } from './scene-list';
 
 /** What the page *Scenes from recordings* and the ways to it say. Pure. */
 
@@ -22,3 +22,13 @@ export function draftUseWords(voice: StoryVoice, scenes: readonly StoryboardScen
   if (plays.length > 0) return scenesWords(plays);
   return keeps.length > 0 ? `Kept by ${scenesWords(keeps).toLowerCase()}` : '';
 }
+
+/** Above the first sentence of a recording. `number`: in the list, from 1. */
+export const recordingLabel = (number: number, name: string): string => `Recording ${number} · ${name}`;
+
+export const START_SCENE = 'Start a scene here';
+/** `number`: of the scene that goes to the one before it. */
+export const joinWords = (number: number): string => `Join with scene ${number - 1}`;
+
+export const wordCount = (text: string): number => text.match(/\S+/g)?.length ?? 0;
+export const sceneLengthWords = (seconds: number, words: number): string => `${formatDuration(seconds)} · ${plural(words, 'word')}`;

@@ -1,15 +1,17 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { draftScenes, type DraftScene } from '@/lib/scene-draft';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { DraftRecordings } from './DraftRecordings';
-import { NO_RECORDINGS, NOTHING_TICKED } from './draft-words';
+import { DraftScenes } from './DraftScenes';
+import { NO_RECORDINGS, NOTHING_TICKED, recordingLabel } from './draft-words';
 import { PAGE_BUTTON } from './page-field';
-import { useDraftSentences } from './use-draft-sentences';
+import { useDraftSentences, type DraftRecording } from './use-draft-sentences';
 import type { RecordingsState } from './use-recordings';
 import type { SceneDraftState } from './use-scene-draft';
 import type { StoryVoiceState } from './use-story-voice';
-import type { VoicePlayer } from './use-voice-player';
+import { playKey, type VoicePlayer } from './use-voice-player';
 import { VoiceLoadState } from './VoiceLoadState';
 
 export interface DraftOverviewProps {
@@ -23,12 +25,31 @@ export interface DraftOverviewProps {
   onClose: () => void;
 }
 
+/** The name of each recording, by the id of its first sentence. */
+function useNames(recordings: readonly DraftRecording[]): ReadonlyMap<string, string> {
+  return useMemo(() => new Map(recordings.flatMap(({ recording, sentences: [first] }, index) => (first === undefined ? [] : [[first.id, recordingLabel(index + 1, recording.name)] as const]))), [recordings]);
+}
+
+/** Stops the sound whose button is gone: its recording was left out, or its scene joined. */
+function useStopGone({ target, stop }: VoicePlayer, recordings: readonly DraftRecording[], drafted: readonly DraftScene[]): void {
+  useEffect(() => {
+    if (target === null) return;
+    const isShown =
+      recordings.some(({ recording }) => playKey.recording(recording.id) === target) ||
+      drafted.some(({ id, sentences }) => playKey.drafted(id) === target || sentences.some((sentence) => playKey.sentence(sentence.id) === target));
+    if (!isShown) stop(target);
+  }, [target, stop, recordings, drafted]);
+}
+
 /** What the page *Scenes from recordings* shows while nothing is recorded: the recordings, and the scenes made of their sentences. */
 export function DraftOverview({ scenes, voice, recordings, sceneDraft, player, onRecord, onClose }: DraftOverviewProps) {
   const { view } = voice;
   const heading = useRef<HTMLHeadingElement>(null);
-  const drafted = useDraftSentences(view, scenes, sceneDraft.draft);
-  const canTick = drafted.recordings.some(({ sentences }) => sentences.length > 0);
+  const { recordings: own, sentences } = useDraftSentences(view, scenes, sceneDraft.draft);
+  const drafted = useMemo(() => draftScenes(sentences, sceneDraft.draft), [sentences, sceneDraft.draft]);
+  const names = useNames(own);
+  useStopGone(player, own, drafted);
+  const canTick = own.some(({ sentences }) => sentences.length > 0);
 
   // Opened by its button, or back from recording: the focus follows.
   useLayoutEffect(() => heading.current?.focus(), []);
@@ -49,9 +70,10 @@ export function DraftOverview({ scenes, voice, recordings, sceneDraft, player, o
           {player.message}
         </p>
       )}
-      <DraftRecordings scenes={scenes} view={view} drafted={drafted.recordings} recordings={recordings} sceneDraft={sceneDraft} orderRecordings={voice.orderRecordings} player={player} onRecord={onRecord} />
-      {view !== null && drafted.recordings.length === 0 ? <p className="text-sm text-slate-700">{NO_RECORDINGS}</p> : null}
-      {canTick && drafted.sentences.length === 0 ? <p className="text-sm text-slate-700">{NOTHING_TICKED}</p> : null}
+      <DraftRecordings scenes={scenes} view={view} own={own} recordings={recordings} sceneDraft={sceneDraft} orderRecordings={voice.orderRecordings} player={player} onRecord={onRecord} />
+      {view !== null && own.length === 0 ? <p className="text-sm text-slate-700">{NO_RECORDINGS}</p> : null}
+      {canTick && sentences.length === 0 ? <p className="text-sm text-slate-700">{NOTHING_TICKED}</p> : null}
+      <DraftScenes drafted={drafted} names={names} sceneDraft={sceneDraft} player={player} />
     </div>
   );
 }
