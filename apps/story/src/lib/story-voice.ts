@@ -18,6 +18,9 @@ export const FILE_SOURCES = ['microphone', 'sound-file', 'video-file'] as const;
 export const ORIGINAL_EXTENSIONS = ['mp4', 'm4v', 'mov', 'webm', 'mkv', 'm4a', 'mp3', 'wav', 'ogg', 'opus', 'aac', 'flac'] as const;
 export type OriginalExtension = (typeof ORIGINAL_EXTENSIONS)[number];
 
+/** The largest file that is kept as the original of a recording. */
+export const MAX_ORIGINAL_BYTES = 4 * 1024 ** 3;
+
 /** A part may end this much after its recording: times are rounded on the way. */
 const END_SLACK_SECONDS = 0.01;
 const EPSILON = 1e-9;
@@ -190,17 +193,32 @@ const scenesFrom = (entries: readonly (readonly [string, SceneVoice | null])[]):
 const heldRecordings = (scenes: Readonly<Record<string, SceneVoice>>): Set<string> =>
   new Set(Object.values(scenes).flatMap((scene) => KINDS.flatMap((kind) => (scene[kind] ?? []).map((part) => part.recordingId))));
 
+/** The voice with other parts for some scenes, and all its recordings: a run keeps the replaced ones until it ends. */
+export function withSceneParts(voice: StoryVoice, changes: SceneVoiceChanges): StoryVoice {
+  const changed = Object.entries(changes).map(([id, change]) => [id, changedScene(sceneOf(voice, id), change)] as const);
+  return { ...voice, scenes: scenesFrom([...new Map([...Object.entries(voice.scenes), ...changed])]) };
+}
+
 /**
  * The voice with other parts for some scenes. A generated recording that a scene had before and none has after it was
  * replaced, so it goes. An author's own recording always stays.
  */
 export function withSceneChanges(voice: StoryVoice, changes: SceneVoiceChanges): StoryVoice {
-  const changed = Object.entries(changes).map(([id, change]) => [id, changedScene(sceneOf(voice, id), change)] as const);
-  const scenes = scenesFrom([...new Map([...Object.entries(voice.scenes), ...changed])]);
+  const changed = withSceneParts(voice, changes);
   const before = heldRecordings(voice.scenes);
-  const after = heldRecordings(scenes);
+  const after = heldRecordings(changed.scenes);
   const isReplaced = ({ id, source }: Recording): boolean => source === 'generated' && before.has(id) && !after.has(id);
-  return { ...voice, recordings: voice.recordings.filter((recording) => !isReplaced(recording)), scenes };
+  return { ...changed, recordings: voice.recordings.filter((recording) => !isReplaced(recording)) };
+}
+
+/**
+ * The voice without the generated recordings that no scene has parts of; the same object when there are none.
+ * `madeBefore`: only among the first so many that were ever made, so that newer ones can still be given to a scene.
+ */
+export function withoutUnusedGenerated(voice: StoryVoice, madeBefore = voice.recordingsMade): StoryVoice {
+  const held = heldRecordings(voice.scenes);
+  const recordings = voice.recordings.filter(({ id, source }) => source !== 'generated' || held.has(id) || numberOf(id) > madeBefore);
+  return recordings.length === voice.recordings.length ? voice : { ...voice, recordings };
 }
 
 /** The voice without a recording and its parts; the same object when there is no such recording. */

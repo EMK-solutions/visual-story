@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { transcriptSchema, type Transcript } from '@visual-flow/story-core';
 import { z } from 'zod';
-import { EMPTY_VOICE, MAX_RECORDINGS, RECORDING_ID, storyVoiceSchema, type NewRecording, type OriginalExtension, type Recording, type StoryVoice, type VoiceView } from '@/lib/story-voice';
+import { EMPTY_VOICE, MAX_ORIGINAL_BYTES, MAX_RECORDINGS, RECORDING_ID, storyVoiceSchema, type NewRecording, type OriginalExtension, type Recording, type StoryVoice, type VoiceView } from '@/lib/story-voice';
 import { MAX_RECORDING_SECONDS, readVoiceWav } from '@/lib/wav';
 import { hasCode, jsonText, readText, renameFile, writeFileAtomic } from './files';
 import { createQueue } from './queue';
@@ -19,8 +19,6 @@ import { storyboardFolder } from './storyboards';
  */
 const VOICE_FOLDER = 'voice';
 const DOC_FILE = 'voice.json';
-/** The largest file an author may give as the original of a recording. */
-export const MAX_ORIGINAL_BYTES = 4 * 1024 ** 3;
 
 /** `missing`: no such storyboard or recording. `invalid`: the document would not be a voice, so nothing was written. */
 export type VoiceWrite<T> = { kind: 'ok'; value: T } | { kind: 'missing' } | { kind: 'invalid' } | { kind: 'full' };

@@ -9,8 +9,11 @@ const BYTES_PER_SAMPLE = 2;
 const HEADER_ALLOWANCE_BYTES = 64 * 1024;
 const HEADER_BYTES = 44;
 /** A recording may run a little over the limit before it is refused. */
-const DURATION_SLACK_SECONDS = 0.5;
+export const DURATION_SLACK_SECONDS = 0.5;
 const SECONDS_PER_MINUTE = 60;
+/** A sound whose loudest sample is below this (of 1) holds no voice. */
+export const SILENT_PEAK = 0.005;
+const FULL_SCALE = 32_768;
 
 /** The largest file a voice WAV of this length can be. */
 export function wavBytes(maxSeconds: number): number {
@@ -68,6 +71,11 @@ export function encodeSamples(samples: Int16Array): ArrayBuffer {
   view.setUint32(40, dataBytes, true);
   samples.forEach((value, index) => view.setInt16(HEADER_BYTES + index * BYTES_PER_SAMPLE, value, true));
   return buffer;
+}
+
+/** No sample reaches `SILENT_PEAK`; true without samples. */
+export function isAlmostSilent(samples: Int16Array): boolean {
+  return samples.every((value) => Math.abs(value) / FULL_SCALE < SILENT_PEAK);
 }
 
 function readText(view: DataView, offset: number): string {

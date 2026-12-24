@@ -4,7 +4,7 @@ import { EMPTY_VOICE } from '@/lib/story-voice';
 import { PUT } from '../[id]/voice/recordings/[recordingId]/original/route';
 
 const store = vi.hoisted(() => ({ saveOriginal: vi.fn() }));
-vi.mock('@/lib/server/story-voices', () => ({ MAX_ORIGINAL_BYTES: 4 * 1024 ** 3, saveOriginal: store.saveOriginal }));
+vi.mock('@/lib/server/story-voices', () => ({ saveOriginal: store.saveOriginal }));
 
 const ID = 'parcel-1a2b3c';
 
