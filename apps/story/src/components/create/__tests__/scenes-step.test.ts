@@ -3,16 +3,22 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { EMPTY_DRAFT } from '@/lib/scene-draft';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { DEFAULT_STORY_FORMAT, type StoryFormat } from '@/lib/story-format';
+import { sceneStats } from '@/lib/storyboard-scenes';
+import { formatDuration } from '../scene-list';
 import { ScenesStep } from '../ScenesStep';
 import { useScriptPlace } from '../use-script-place';
+import type { StoryVoiceState } from '../use-story-voice';
 import { fakeApi, jsonResponse } from './fake-api';
+import { ownViewOf, recordingOf, recordingsStateOf } from './recordings-state';
+import { voiceStateOf, voiceViewOf } from './voice-state';
 
 const scene = (id: string, title: string, speech = ''): StoryboardScene => ({ id, title, shows: '', speech });
 const EXAMPLE = { id: 'board', title: 'Planning board', hasScenes: true };
 let latest: StoryboardScene[] = [];
-function Harness({ initial, format }: { initial: StoryboardScene[]; format: StoryFormat }) {
+function Harness({ initial, format, voice }: { initial: StoryboardScene[]; format: StoryFormat; voice?: StoryVoiceState }) {
   const [scenes, setScenes] = useState(initial);
   latest = scenes;
   const place = useScriptPlace();
@@ -24,16 +30,20 @@ function Harness({ initial, format }: { initial: StoryboardScene[]; format: Stor
     name: 'Q3',
     rename: () => undefined,
     place,
+    storyboardId: 'q3',
+    voice,
+    recordings: voice && recordingsStateOf(),
+    sceneDraft: voice && { draft: EMPTY_DRAFT, change: () => undefined, isMaking: false, message: null, notKept: null, make: async () => null },
   });
   return createElement('div', null, createElement('button', { type: 'button', onClick: () => setHere(!isHere) }, 'Other step'), isHere ? step : null);
 }
-const show = (initial: StoryboardScene[] = [], format: StoryFormat = DEFAULT_STORY_FORMAT) => {
+const show = (initial: StoryboardScene[] = [], format: StoryFormat = DEFAULT_STORY_FORMAT, voice?: StoryVoiceState) => {
   latest = initial;
   fakeApi({
     'GET /api/storyboard-examples': () => jsonResponse({ examples: [EXAMPLE] }),
     'GET /api/storyboard-examples/board': () => jsonResponse({ example: { ...EXAMPLE, text: '# First\nWords.\n\n# Second\nMore.' } }),
   });
-  return render(createElement(Harness, { initial, format }));
+  return render(createElement(Harness, { initial, format, voice }));
 };
 const card = (n: number) => screen.getByRole('region', { name: `Scene ${n}` });
 const title = (n: number) => within(card(n)).getByLabelText<HTMLInputElement>('Title');
@@ -87,15 +97,10 @@ describe('step 2, the open scene', () => {
     expect(screen.getByText(/^2 scenes · 6 words · about \d+ s$/)).toBeTruthy();
   });
 
-  it('shows the voice note above 360 words only', async () => {
-    const user = userEvent.setup();
-    show([scene('scene-a', 'One')]);
-    const speech = within(card(1)).getByLabelText('What is said');
-    await user.click(speech);
-    await user.paste(words(360));
-    expect(screen.queryByText(/a generated voice takes at most/)).toBeNull();
-    await user.type(speech, ' more');
-    expect(screen.getByText(/361 words: a generated voice takes at most 360/)).toBeTruthy();
+  it('has no limit of words for a voice in one scene', () => {
+    show([scene('scene-a', 'One', words(361))]);
+    expect(screen.getByText(/^1 scene · 361 words · about /)).toBeTruthy();
+    expect(screen.queryByRole('note')).toBeNull();
   });
 
   it('lists speech lines that would be read as scene lines', () => {
@@ -313,9 +318,10 @@ describe('step 2, the scene list', () => {
     expect(items().map((item) => item.getAttribute('aria-label'))).toEqual(['Scene 1 One', 'Scene 2 Two, check the words']);
   });
 
-  it('counts the words of all scenes for the voice note', () => {
+  it('has no limit of words for a voice in all scenes', () => {
     show([scene('scene-a', 'One', words(200)), scene('scene-b', 'Two', words(161))]);
-    expect(screen.getByText(/361 words: a generated voice takes at most 360/)).toBeTruthy();
+    expect(screen.getByText(/^2 scenes · 361 words · about /)).toBeTruthy();
+    expect(screen.queryByRole('note')).toBeNull();
   });
 });
 
@@ -508,6 +514,150 @@ describe('step 2, import and copy', () => {
     await waitFor(() => expect(items()).toHaveLength(2));
     expect(title(1).value).toBe('First');
     expect(document.activeElement).toBe(title(1));
+  });
+});
+
+describe('step 2, the voice', () => {
+  const two = () => [scene('scene-a', 'One', 'Some words.'), scene('scene-b', 'Two', 'More words.')];
+  const link = (name = 'Voice') => screen.getByRole('button', { name });
+  const heading = () => screen.queryByRole('heading', { name: 'Voice' });
+  const importLink = () => screen.getByRole('button', { name: 'Import or copy the script' });
+
+  it('opens from its link with the focus on the heading, and Done goes back', async () => {
+    const user = userEvent.setup();
+    show(two(), undefined, voiceStateOf(voiceViewOf({})));
+    await open(user, 2);
+    await user.click(link());
+    expect(document.activeElement).toBe(heading());
+    expect(link().getAttribute('aria-expanded')).toBe('true');
+    expect(items().some((item) => item.hasAttribute('aria-current'))).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(title(2).value).toBe('Two');
+    expect(document.activeElement).toBe(link());
+  });
+
+  it('closes when a scene is chosen or added', async () => {
+    const user = userEvent.setup();
+    show(two(), undefined, voiceStateOf(voiceViewOf({})));
+    await user.click(link());
+    await open(user, 2);
+    expect(heading()).toBeNull();
+    expect(title(2).value).toBe('Two');
+    await user.click(link());
+    await user.click(screen.getByRole('button', { name: 'Add scene' }));
+    expect(heading()).toBeNull();
+    expect(document.activeElement).toBe(title(3));
+  });
+
+  it('and the script page replace each other', async () => {
+    const user = userEvent.setup();
+    show(two(), undefined, voiceStateOf(voiceViewOf({})));
+    await user.click(importLink());
+    await user.click(link());
+    expect([importLink(), link()].map((item) => item.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+    expect(screen.queryByLabelText('Script text')).toBeNull();
+    await user.click(importLink());
+    expect(heading()).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Import or copy the script' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(document.activeElement).toBe(importLink());
+  });
+
+  it('counts the scenes that have one in the link', () => {
+    show(two(), undefined, voiceStateOf(voiceViewOf({ 'scene-a': { text: 'Some words.' } })));
+    expect(link('Voice · 1 of 2 scenes')).toBeTruthy();
+  });
+
+  it('stands in the list, with its own time where it says the words', async () => {
+    const user = userEvent.setup();
+    const scenes = [...two(), scene('scene-c', 'Three', 'Last words.'), scene('scene-d', 'Four')];
+    show(scenes, undefined, voiceStateOf(voiceViewOf({ 'scene-a': { text: 'Some words.', seconds: 50 }, 'scene-b': { text: 'Older words.', seconds: 40 } })));
+    const estimate = formatDuration(sceneStats(scenes[1]).seconds);
+    expect(items().map((item) => item.textContent?.trim().replace(/\s+/g, ' '))).toEqual([
+      '1 One 50 s Generated voice',
+      `2 Two ${estimate} Voice out of date`,
+      `3 Three ${estimate} No voice yet`,
+      '4 Four No words yet',
+    ]);
+    expect(within(card(1)).getByText('50 s')).toBeTruthy();
+    expect(screen.getByText(`4 scenes · 6 words · about ${formatDuration(50 + 2 * sceneStats(scenes[1]).seconds)}`)).toBeTruthy();
+    await open(user, 2);
+    expect(within(card(2)).getByText(estimate)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Hide the scene list' }));
+    expect(items().map((item) => item.getAttribute('aria-label'))).toEqual(['Scene 1 One', 'Scene 2 Two, voice out of date', 'Scene 3 Three', 'Scene 4 Four']);
+  });
+
+  it('is not in the list while no scene has one', () => {
+    show(two(), undefined, voiceStateOf(voiceViewOf({})));
+    const withVoice = items().map((item) => item.textContent);
+    cleanup();
+    show(two());
+    expect(withVoice).toEqual(items().map((item) => item.textContent));
+    expect(withVoice.join()).not.toContain('voice');
+  });
+
+  it('goes with a copy; moving and deleting a scene say nothing to it', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const voice = voiceStateOf(voiceViewOf({ 'scene-a': { text: 'Some words.' } }));
+    show(two(), undefined, voice);
+    await press(user, 'Duplicate');
+    expect(voice.copyScene).toHaveBeenCalledExactlyOnceWith('scene-a', latest[1]?.id);
+    await press(user, 'Move up');
+    await press(user, 'Delete');
+    expect(latest.map(({ id }) => id)).toEqual(['scene-a', 'scene-b']);
+    expect(voice.copyScene).toHaveBeenCalledOnce();
+  });
+
+  it('has a link also while it cannot be read, and none without a voice or without scenes', () => {
+    show(two(), undefined, voiceStateOf(null));
+    expect(link()).toBeTruthy();
+    cleanup();
+    show(two());
+    expect(screen.queryByRole('button', { name: /^Voice/ })).toBeNull();
+    cleanup();
+    show([], undefined, voiceStateOf(voiceViewOf({})));
+    expect(screen.queryByRole('button', { name: /^Voice/ })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Start the script' })).toBeTruthy();
+  });
+});
+
+describe('step 2, scenes from recordings', () => {
+  const button = (name: string) => screen.queryByRole('button', { name });
+  const heading = () => screen.queryByRole('heading', { name: 'Scenes from recordings' });
+
+  it('start an empty storyboard, and Back leads to their button', async () => {
+    const user = userEvent.setup();
+    show([], undefined, voiceStateOf(ownViewOf([recordingOf('r1'), recordingOf('r2')])));
+    expect(screen.getByText('Speak first, write later. The words of your recordings become the script. 2 recordings are here.')).toBeTruthy();
+    await user.click(button('Start from recordings')!);
+    expect(document.activeElement).toBe(heading());
+    expect(button('Write the first scene')).toBeNull();
+    await user.click(button('Back')!);
+    expect(heading()).toBeNull();
+    expect(document.activeElement).toBe(button('Start from recordings'));
+  });
+
+  it('open from the Voice panel when there is an own recording, and Back leads there', async () => {
+    const user = userEvent.setup();
+    show([scene('scene-a', 'One', 'Some words.')], undefined, voiceStateOf(ownViewOf([recordingOf('r1')])));
+    expect(button('Start from recordings')).toBeNull();
+    await user.click(button('Voice')!);
+    await user.click(button('Make scenes from recordings')!);
+    expect(document.activeElement).toBe(heading());
+    expect(button('Voice')?.getAttribute('aria-expanded')).toBe('false');
+    await user.click(button('Back')!);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Voice' }));
+  });
+
+  it('have no button without a voice, and none in the panel without an own recording', async () => {
+    const user = userEvent.setup();
+    show();
+    expect(button('Start from recordings')).toBeNull();
+    cleanup();
+    show([scene('scene-a', 'One', 'Some words.')], undefined, voiceStateOf(voiceViewOf({ 'scene-a': { text: 'Some words.' } })));
+    await user.click(button('Voice · 1 of 1 scene')!);
+    expect(button('Make scenes from recordings')).toBeNull();
   });
 });
 

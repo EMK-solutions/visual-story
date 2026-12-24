@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { DEFAULT_SPEECH_VOICE, SPEECH_VOICES, scriptProblem } from '@/lib/narration';
 import { devOnly } from '@/lib/server/dev-only';
 import { SCRIPT_NAME, readVoiceOrigin, readVoiceSound, replaceVoiceSound, writeScript } from '@/lib/server/scripts-store';
-import { SpeakError, speakText, type SpeakErrorKind } from '@/lib/server/speak';
+import { speakText } from '@/lib/server/speak';
+import { speechFailure } from '@/lib/server/speak/failure';
 import { unreadableVoice } from '@/lib/server/unreadable-voice';
 
 const body = z.object({
@@ -15,23 +16,9 @@ const body = z.object({
   replaceRecording: z.boolean().default(false),
 });
 
-const STATUS: Record<SpeakErrorKind, number> = {
-  'no-key': 401,
-  'rate-limit': 429,
-  timeout: 504,
-  unreachable: 502,
-  'bad-reply': 502,
-  failed: 502,
-};
-
 const OWN_RECORDING = 'This story has your own recording.';
 const CHANGED = 'The voice of this story was changed meanwhile, so the new one was not saved. Make it again.';
 const NOT_SAVED = 'The new voice could not be saved. Another program may be using the files of this story: close it and make the voice again.';
-
-function speechFailure(error: unknown): NextResponse {
-  if (error instanceof SpeakError) return NextResponse.json({ error: error.message, kind: error.kind }, { status: STATUS[error.kind] });
-  return NextResponse.json({ error: 'Google could not make the voice.', kind: 'failed' }, { status: STATUS.failed });
-}
 
 /**
  * POST `{ name, text, voice?, replaceRecording? }`: saves the script as `<name>.narration.md`, has it read in

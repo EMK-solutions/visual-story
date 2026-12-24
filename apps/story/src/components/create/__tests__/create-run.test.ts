@@ -145,7 +145,7 @@ describe('step 3: the place of a run', () => {
     show();
     await create(user);
     const title = await screen.findByRole('heading', { name: 'Creating key frames for 2 scenes' });
-    expect(document.activeElement).toBe(title);
+    await waitFor(() => expect(document.activeElement).toBe(title));
     expect(screen.getByText('You can keep writing. This run uses the words as they were when it started.')).toBeTruthy();
     expect(screen.getByText('Business presentation, Balanced, Midnight, Inter')).toBeTruthy();
   });
@@ -177,7 +177,7 @@ describe('step 3: the place of a run', () => {
     show();
     await create(user);
     const alert = await screen.findByRole('alert');
-    expect(document.activeElement).toBe(screen.getByRole('status', { name: 'Progress' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('status', { name: 'Progress' })));
     expect(screen.getByText('The key frames were not created.')).toBeTruthy();
     expect(button('Other options').getAttribute('aria-expanded')).toBe('false');
     expect(button(CREATE).compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -225,7 +225,7 @@ describe('step 3: the place of a run', () => {
     await user.click(name);
     held.resolve(jsonResponse(failedResponse()));
     await screen.findByRole('alert');
-    expect(document.activeElement).toBe(name);
+    await waitFor(() => expect(document.activeElement).toBe(name));
   });
 });
 

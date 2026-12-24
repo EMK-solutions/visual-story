@@ -537,6 +537,8 @@ export interface ProjectVoice {
   /** Length of the sound. */
   durationSeconds: number;
   beats: VoiceBeat[];
+  /** Lines without a heard word have captions too, for their time. Omitted: nothing shows for them. */
+  captionsUnheard?: true;
 }
 
 export interface Project {

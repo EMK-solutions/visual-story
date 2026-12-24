@@ -27,6 +27,8 @@ export interface StoryboardState {
   adopt(server: StoryboardDoc): void;
   /** The autosave holds an edit that is not on the server (waiting, saving, failed, refused). */
   hasUnsaved(): boolean;
+  /** Every edit is on the server; false when the storyboard is gone from it. */
+  isSaved(): boolean;
 }
 
 /** The settings with the look of the open variant, when it is now of the other kind (own, shared); null: nothing to take over. */
@@ -151,6 +153,7 @@ export function useStoryboard(id: string, wanted: string | null = null): Storybo
   const flush = useCallback(() => autosaveRef.current?.flush() ?? Promise.resolve(), []);
 
   const hasUnsaved = useCallback(() => autosaveRef.current?.hasUnsaved() ?? false, []);
+  const isSaved = useCallback(() => autosaveRef.current?.isSaved() ?? false, []);
 
-  return { doc, editionId, editions, setEditions, loadError, save, change, retry, flush, adopt, hasUnsaved };
+  return { doc, editionId, editions, setEditions, loadError, save, change, retry, flush, adopt, hasUnsaved, isSaved };
 }

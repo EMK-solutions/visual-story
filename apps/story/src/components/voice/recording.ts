@@ -1,4 +1,4 @@
-import { encodeWav, MAX_VOICE_SECONDS, VOICE_SAMPLE_RATE } from '@/lib/wav';
+import { encodeWav, MAX_VOICE_SECONDS, SILENT_PEAK, VOICE_SAMPLE_RATE } from '@/lib/wav';
 
 /** Why a recording ended by itself: the microphone went away, or the browser's recorder failed. */
 export type EndReason = 'disconnected' | 'failed';
@@ -8,10 +8,12 @@ export interface RecordedSound {
   wav: Blob;
   durationSeconds: number;
   isSilent: boolean;
+  /** What the browser recorded, in its own format and better quality. */
+  original?: Blob;
 }
 
 export interface RecordingSession {
-  /** Also releases the microphone. A second call gives the same promise. */
+  /** Also releases the microphone. A second call gives the same promise. Rejects with an `UnpreparedRecordingError` when only the browser's file is there. */
   stop(): Promise<RecordedSound>;
   /** Releases the microphone and keeps nothing. */
   cancel(): void;
@@ -21,9 +23,10 @@ export interface RecordingSession {
 }
 
 const BITS_PER_SECOND = 128_000;
-const SILENT_PEAK = 0.005;
 const FLOOR_DB = -60;
 const ANALYSER_SIZE = 1024;
+/** How long the browser has after an error to hand over what it recorded. */
+const FAILED_WAIT_MS = 1_000;
 const UNSUPPORTED = 'UnsupportedError';
 
 const MESSAGES = {
@@ -31,7 +34,7 @@ const MESSAGES = {
     'The browser may not use the microphone. Allow it with the icon beside the address, and check Windows Settings › Privacy › Microphone. Then press Record again. If the browser never asks, as in the pane of the Claude app, open this page in Chrome or Edge.',
   missing: 'No microphone was found. Connect one and press Record again.',
   busy: 'The microphone is used by another program, or Windows blocks it. Close that program and press Record again.',
-  unsupported: "This browser can't record here. Open the lab at http://localhost in Chrome or Edge.",
+  unsupported: "This browser can't record here. Open this page at http://localhost in Chrome or Edge.",
   other: 'The recording did not work. Press Record again.',
 };
 
@@ -65,8 +68,8 @@ export function levelOf(samples: Float32Array): number {
   return Math.max(0, Math.min(1, (db - FLOOR_DB) / -FLOOR_DB));
 }
 
-function monoSamples(buffer: AudioBuffer): Float32Array {
-  const length = Math.min(buffer.length, MAX_VOICE_SECONDS * VOICE_SAMPLE_RATE);
+function monoSamples(buffer: AudioBuffer, maxSeconds: number): Float32Array {
+  const length = Math.min(buffer.length, maxSeconds * VOICE_SAMPLE_RATE);
   const channels = Math.max(1, buffer.numberOfChannels);
   const mono = new Float32Array(length);
   for (let channel = 0; channel < channels; channel += 1) {
@@ -76,18 +79,39 @@ function monoSamples(buffer: AudioBuffer): Float32Array {
   return mono;
 }
 
-/** Decodes what the browser recorded, converts it to 16 kHz mono and writes the WAV. */
-export async function toVoiceSound(recording: Blob): Promise<RecordedSound> {
+/** Decodes what the browser recorded, converts it to 16 kHz mono and writes the WAV. What is longer than `maxSeconds` is cut. */
+export async function toVoiceSound(recording: Blob, maxSeconds = MAX_VOICE_SECONDS): Promise<RecordedSound> {
   const context = new OfflineAudioContext(1, 1, VOICE_SAMPLE_RATE);
   const buffer = await context.decodeAudioData(await recording.arrayBuffer());
-  const samples = monoSamples(buffer);
+  const samples = monoSamples(buffer, maxSeconds);
   let peak = 0;
   for (const value of samples) peak = Math.max(peak, Math.abs(value));
   return {
     wav: new Blob([encodeWav(samples)], { type: 'audio/wav' }),
     durationSeconds: samples.length / VOICE_SAMPLE_RATE,
     isSilent: peak < SILENT_PEAK,
+    original: recording,
   };
+}
+
+/** The microphone gave a recording, and no sound could be made of it. `cause`: why; `file`: what the browser recorded. */
+export class UnpreparedRecordingError extends Error {
+  constructor(
+    readonly file: Blob,
+    cause: unknown,
+  ) {
+    super('The recording could not be prepared.', { cause });
+  }
+}
+
+/** `toVoiceSound` that gives the recording back when it fails. */
+export async function prepareRecording(recording: Blob, maxSeconds = MAX_VOICE_SECONDS): Promise<RecordedSound> {
+  try {
+    return await toVoiceSound(recording, maxSeconds);
+  } catch (error) {
+    // There is nothing to keep of an empty one.
+    throw recording.size === 0 ? error : new UnpreparedRecordingError(recording, error);
+  }
 }
 
 function unsupportedError(): Error {
@@ -99,10 +123,10 @@ function unsupportedError(): Error {
 /**
  * Asks for the microphone and starts recording. Every way out (stop, cancel, an
  * error while opening) stops the tracks and closes the audio context.
- * `onEnded`: the recording ended by itself. After `disconnected`, `stop` still gives the sound so far;
- * after `failed` there is none, and the microphone is already released.
+ * `onEnded`: the recording ended by itself. `stop` still gives the sound so far; it rejects when the
+ * browser hands nothing over. After `failed` the microphone is already released.
  */
-export async function openRecording(onEnded: (reason: EndReason) => void): Promise<RecordingSession> {
+export async function openRecording(onEnded: (reason: EndReason) => void, maxSeconds = MAX_VOICE_SECONDS): Promise<RecordingSession> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
     throw unsupportedError();
   }
@@ -140,19 +164,19 @@ export async function openRecording(onEnded: (reason: EndReason) => void): Promi
 
     let stopping: Promise<RecordedSound> | null = null;
     const chunks: Blob[] = [];
-    const finished = new Promise<Blob>((resolve, reject) => {
+    const finished = new Promise<Blob>((resolve) => {
+      const finish = () => resolve(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }));
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.push(event.data);
       };
-      recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }));
+      recorder.onstop = finish;
       recorder.onerror = () => {
-        reject(new Error('The recording failed.'));
+        // By the standard the data and `stop` follow the error; not every browser may keep to it.
+        setTimeout(finish, FAILED_WAIT_MS);
         release();
-        // While stopping, whoever called `stop` gets the error.
         if (stopping === null) onEnded('failed');
       };
     });
-    finished.catch(() => undefined);
     recorder.start();
     const startedAt = Date.now();
 
@@ -164,7 +188,8 @@ export async function openRecording(onEnded: (reason: EndReason) => void): Promi
             if (recorder.state !== 'inactive') recorder.stop();
             const blob = await finished;
             release();
-            return await toVoiceSound(blob);
+            if (blob.size === 0) throw new Error('The browser recorded nothing.');
+            return await prepareRecording(blob, maxSeconds);
           } finally {
             release();
           }

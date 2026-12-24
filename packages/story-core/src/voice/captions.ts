@@ -94,21 +94,20 @@ function spokenCaptions(project: Project, voice: ProjectVoice): TimedCaption[] {
   const texts = lineTexts(project);
   const captions: TimedCaption[] = [];
   let silentFrom = 0;
-  for (const beat of voice.beats) {
-    const { beatId } = beat;
-    // One text per speech segment, each with its own words and start.
-    [beat, ...(beat.more ?? [])].forEach(({ startSeconds, words = [] }, index) => {
-      const text = texts.get(beatId)?.[index] ?? '';
-      if (text.trim() === '') return;
-      if (words.length === 0) {
-        // A segment that was not heard has no caption and ends the one before, but not while that is still spoken.
-        captions.push({ startSeconds: Math.max(startSeconds, silentFrom), beatId, words: [], times: [] });
-        return;
-      }
-      captions.push(...spokenParts(beatId, text, words));
-      silentFrom = words[words.length - 1].endSeconds;
-    });
-  }
+  // One text per speech segment, each with its own words and start.
+  const parts = voice.beats.flatMap((beat) => [beat, ...(beat.more ?? [])].map((part, index) => ({ ...part, beatId: beat.beatId, text: texts.get(beat.beatId)?.[index] ?? '' })));
+  parts.forEach(({ beatId, text, startSeconds, words = [] }, index) => {
+    if (text.trim() === '') return;
+    if (words.length === 0) {
+      // A segment that was not heard ends the caption before, but not while that is still spoken.
+      const from = Math.max(startSeconds, silentFrom);
+      const end = parts[index + 1]?.startSeconds ?? voice.durationSeconds;
+      captions.push(...(voice.captionsUnheard ? sharedParts(beatId, text, from, Math.max(0, end - from)) : [{ startSeconds: from, beatId, words: [], times: [] }]));
+      return;
+    }
+    captions.push(...spokenParts(beatId, text, words));
+    silentFrom = words[words.length - 1].endSeconds;
+  });
   return captions;
 }
 
@@ -141,21 +140,25 @@ function estimatedCaptions(project: Project): TimedCaption[] {
   });
 }
 
-/** The parts of each speech segment share the time of that segment by their number of words. */
+/** The parts of a speech segment share its time by their number of words. */
+function sharedParts(beatId: string, text: string, from: number, seconds: number): TimedCaption[] {
+  const parts = captionParts(text);
+  if (parts.length === 0) return [{ startSeconds: from, beatId, words: [], times: [] }];
+  const count = parts.reduce((sum, part) => sum + part.length, 0);
+  let passed = 0;
+  return parts.map((words) => {
+    const startSeconds = from + (seconds * passed) / count;
+    passed += words.length;
+    return { startSeconds, beatId, words, times: [] };
+  });
+}
+
 function heldCaptions(hold: HoldSegment, texts: readonly string[]): TimedCaption[] {
   const starts = [hold.startSeconds, ...(hold.moreStartSeconds ?? [])];
   return texts.flatMap((text, index): TimedCaption[] => {
     const from = starts[index];
     const seconds = index + 1 < starts.length ? starts[index + 1] - from : hold.durationSeconds - (from - hold.startSeconds);
-    const parts = captionParts(text);
-    if (parts.length === 0) return [{ startSeconds: from, beatId: hold.beatId, words: [], times: [] }];
-    const count = parts.reduce((sum, part) => sum + part.length, 0);
-    let passed = 0;
-    return parts.map((words) => {
-      const startSeconds = from + (seconds * passed) / count;
-      passed += words.length;
-      return { startSeconds, beatId: hold.beatId, words, times: [] };
-    });
+    return sharedParts(hold.beatId, text, from, seconds);
   });
 }
 

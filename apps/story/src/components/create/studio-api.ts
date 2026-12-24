@@ -32,7 +32,7 @@ export type SaveResult =
 /** The browser's keepalive cap is 64 KiB of body. */
 const KEEPALIVE_LIMIT = 60_000;
 const NO_CONNECTION = 'No connection to the app. Your changes are kept here.';
-const NO_CONNECTION_READ = 'No connection to the app.';
+export const NO_CONNECTION_READ = 'No connection to the app.';
 const NOT_READ_BACK = 'The saved storyboard could not be read back.';
 const NOT_READ = 'The storyboard could not be read.';
 const ESTIMATE_NOT_READ = 'The estimate could not be read.';
@@ -95,7 +95,7 @@ export interface OpenStoryboard {
   editions: EditionSummary[];
 }
 
-const pathOf = (id: string): string => `/api/storyboards/${encodeURIComponent(id)}`;
+export const pathOf = (id: string): string => `/api/storyboards/${encodeURIComponent(id)}`;
 const inEdition = (editionId: string): string => `edition=${encodeURIComponent(editionId)}`;
 
 function openOf(answer: unknown, message: string): OpenStoryboard {
@@ -265,7 +265,7 @@ export const createResponseSchema: z.ZodType<CreateResponse> = z.object({
 
 const versionAnswerSchema = z.object({ version: storyboardVersionSchema, answer: z.string().nullable(), project: z.unknown() });
 
-async function getOrThrow(url: string): Promise<Response> {
+export async function getOrThrow(url: string): Promise<Response> {
   try {
     return await fetch(url, { cache: 'no-store' });
   } catch {

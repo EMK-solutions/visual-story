@@ -57,7 +57,7 @@ export function NoteEditor({ view, scene, frame, selection, note, review, onLeav
     onLeave();
   };
   return (
-    <div ref={root} className="space-y-2">
+    <div ref={root} data-note-editor className="space-y-2">
       <NotePath scene={scene} frame={frame} selection={selection} />
       <div onKeyDown={onKeyDown} className="flex flex-col gap-1 text-xs">
         {note.blocked === 'approved' ? (

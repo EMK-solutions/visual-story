@@ -1,6 +1,6 @@
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from './VoiceControls';
 import { VoiceTranscript } from './VoiceTranscript';
-import type { RecordedSound } from './recording';
+import type { RecordedSound } from '../voice/recording';
 import { usePlayFrom } from './use-play-from';
 import type { SavedVoice } from './use-saved-voice';
 import type { VoiceOrigin } from '@/lib/voice-record';

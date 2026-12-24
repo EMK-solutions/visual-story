@@ -61,6 +61,16 @@ describe('Paste or open a script', () => {
     expect(box().value).toBe('');
   });
 
+  it('knows a scene line behind a no-break space or a byte order mark', async () => {
+    const user = await show();
+    await paste(user, '\uFEFF# Fruit\nWe buy fruit.\n\u00a0# Bread\n\u00a0> a loaf\nWe bake bread.');
+    await read(user);
+    expect(latest.map(({ title, shows, speech }) => ({ title, shows, speech }))).toEqual([
+      { title: 'Fruit', shows: '', speech: 'We buy fruit.' },
+      { title: 'Bread', shows: 'a loaf', speech: 'We bake bread.' },
+    ]);
+  });
+
   it('asks before replacing, keeps the ids of as many scenes by position, and cancel changes nothing', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     const user = await show([old('scene-a'), old('scene-b')]);

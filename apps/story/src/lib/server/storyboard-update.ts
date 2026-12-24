@@ -103,6 +103,16 @@ export function baseScenes(doc: StoryboardDoc, version: StoryboardVersion, proje
   return scenes.map((scene) => ({ ...scene, sceneId: idOf.get(scene) ?? null }));
 }
 
+/**
+ * The scenes whose voice an update takes its seconds from: an id the version does not have is found by its words, as
+ * `versionVoice` finds it for *Review*. For the seconds only: what the version stores keeps its ids.
+ */
+export function spokenScenes(doc: StoryboardDoc, { scenes, run }: Pick<UpdatePlan, 'scenes' | 'run'>): VersionScene[] {
+  const { bySceneId } = matchScenes(doc.scenes, scenes, run.segments);
+  const idOf = new Map([...bySceneId].map(([sceneId, scene]) => [scene, sceneId]));
+  return scenes.map((scene) => ({ ...scene, sceneId: scene.sceneId ?? idOf.get(scene) ?? null }));
+}
+
 /** The settings of a run on a stored storyboard: when the model chooses the colours, in the theme its key frames are drawn in. */
 export function settingsOn(settings: RunSettings, chosen: Pick<StoryboardSettings, 'themeId'>, look: VersionLook): RunSettings {
   const theme = themeFor(chosen, look);

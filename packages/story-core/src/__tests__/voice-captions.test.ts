@@ -114,6 +114,40 @@ describe('captions with a voice', () => {
   });
 });
 
+describe('captions of lines without a voice, when they are asked for', () => {
+  const story = testStory([
+    { id: 'red', shot: 'a', text: 'Red apples grow.' },
+    { id: 'lost', shot: 'b', text: LONG },
+    { id: 'blue', shot: 'c', text: 'Blue boats.' },
+    { id: 'end', shot: 'd', text: 'The end.' },
+  ]);
+  const project = withVoice(story, {
+    durationSeconds: 24,
+    captionsUnheard: true,
+    beats: [
+      { beatId: 'red', startSeconds: 0, words: [said(0, 1), said(1, 1.5), said(2, 2.5)] },
+      { beatId: 'lost', startSeconds: 5 },
+      { beatId: 'blue', startSeconds: 18, words: [said(0, 19), said(1, 19.5)] },
+      { beatId: 'end', startSeconds: 21 },
+    ],
+  });
+
+  it('shares the time of the line among its parts, without a mark', () => {
+    expect(shown(project, 4.9)).toEqual(['Red apples grow.', null]);
+    expect(shown(project, 5)).toEqual(['One two three four five six seven,', null]);
+    expect(shown(project, 11.9)?.[0]).toBe('One two three four five six seven,');
+    expect(shown(project, 12.1)).toEqual(['eight nine ten eleven twelve thirteen.', null]);
+    expect(shown(project, 19)).toEqual(['Blue boats.', 'Blue']);
+    expect(shown(project, 24)).toEqual(['The end.', null]);
+  });
+
+  it('waits for the last word of the line before', () => {
+    const early = withVoice(story, { durationSeconds: 9, captionsUnheard: true, beats: [{ beatId: 'red', startSeconds: 0, words: [said(2, 3)] }, { beatId: 'lost', startSeconds: 2 }] });
+    expect(shown(early, 3.2)).toEqual(['Red apples grow.', 'grow.']);
+    expect(shown(early, 3.5)?.[0]).toBe('One two three four five six seven,');
+  });
+});
+
 describe('captions on estimated time', () => {
   // Holds at 0–13, 14–16 (silent) and 17–19, with moves of 1 s between them.
   const story = testStory([

@@ -1,5 +1,5 @@
 import { runLineSchema, type RunAnswer, type RunLine } from '@/lib/run-lines';
-import { dollars } from '@/lib/storyboard-estimate';
+import { failedRunWords } from '@/lib/storyboard-estimate';
 
 /** Reads a run of the Storyboard studio that comes as lines (`lib/run-lines.ts`). */
 
@@ -37,7 +37,7 @@ function lineOf(text: string): RunLine {
 
 /** The text of an `error` line, with what the run cost when it paid for an answer. */
 function errorText({ error, costUsd }: Extract<RunLine, { type: 'error' }>): string {
-  return typeof costUsd === 'number' && costUsd > 0 ? `${error} This run cost ${dollars(costUsd)}.` : error;
+  return failedRunWords(error, costUsd);
 }
 
 /** The result of a run's lines, unchecked. Throws the text of an `error` line (`errorText`), RUN_LOST when the lines stop before the result. */

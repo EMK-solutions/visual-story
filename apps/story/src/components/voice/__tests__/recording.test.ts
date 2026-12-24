@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readVoiceWav } from '@/lib/wav';
-import { levelOf, microphoneMessage, openRecording, toVoiceSound } from '../recording';
+import { levelOf, microphoneMessage, openRecording, toVoiceSound, UnpreparedRecordingError } from '../recording';
 
 class FakeTrack {
   stopped = 0;
@@ -96,6 +96,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -118,6 +119,14 @@ describe('openRecording', () => {
     expect(sound.isSilent).toBe(false);
     expect(tracks.map((track) => track.stopped)).toEqual([1, 1]);
     expect(closed).toBe(1);
+  });
+
+  it('keeps what the browser recorded beside the WAV', async () => {
+    const session = await openRecording(() => undefined);
+    const { original, wav } = await session.stop();
+    expect(original?.type).toBe('audio/webm');
+    expect(await original?.text()).toBe('abc');
+    expect(wav.type).toBe('audio/wav');
   });
 
   it('gives the same result for a second stop', async () => {
@@ -158,14 +167,46 @@ describe('openRecording', () => {
     expect(onEnded).toHaveBeenCalledTimes(1);
   });
 
-  it('releases the microphone and says so when the recorder fails', async () => {
+  it('releases the microphone and says so when the recorder fails and hands nothing over', async () => {
+    vi.useFakeTimers();
     const onEnded = vi.fn();
     const session = await openRecording(onEnded);
+    recorders[0].state = 'inactive';
     recorders[0].onerror?.();
     expect(onEnded).toHaveBeenCalledWith('failed');
     expect(tracks[0].stopped).toBe(1);
     expect(closed).toBe(1);
-    await expect(session.stop()).rejects.toThrow();
+    const stopped = expect(session.stop()).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(1_000);
+    await stopped;
+  });
+
+  it.each([
+    ['as the standard says', true],
+    ['without a stop', false],
+  ])('keeps what the browser hands over after an error, %s', async (_way, hasStop) => {
+    vi.useFakeTimers();
+    const session = await openRecording(() => undefined);
+    const [recorder] = recorders;
+    recorder.state = 'inactive';
+    recorder.ondataavailable?.({ data: new Blob(['so ']) });
+    recorder.onerror?.();
+    const stopped = session.stop();
+    recorder.ondataavailable?.({ data: new Blob(['far']) });
+    if (hasStop) recorder.onstop?.();
+    else await vi.advanceTimersByTimeAsync(1_000);
+    expect(await (await stopped).original?.text()).toBe('so far');
+  });
+
+  it('keeps the sound also when the error comes while it is stopped', async () => {
+    const session = await openRecording(() => undefined);
+    const [recorder] = recorders;
+    recorder.stop = () => {
+      recorder.onerror?.();
+      recorder.ondataavailable?.({ data: new Blob(['abc']) });
+      recorder.onstop?.();
+    };
+    expect(await (await session.stop()).original?.text()).toBe('abc');
   });
 
   it('reads a level between 0 and 1', async () => {
@@ -178,7 +219,25 @@ describe('openRecording', () => {
   });
 });
 
+describe('a recording of which no sound can be made', () => {
+  it('comes back as the browser gave it, with the reason', async () => {
+    const reason = new Error('Unable to decode');
+    vi.spyOn(FakeOfflineContext.prototype, 'decodeAudioData').mockRejectedValueOnce(reason);
+    const session = await openRecording(() => undefined);
+    const error: unknown = await session.stop().catch((failure: unknown) => failure);
+    expect(error).toBeInstanceOf(UnpreparedRecordingError);
+    const { file, cause } = error as UnpreparedRecordingError;
+    expect([await file.text(), file.type, cause]).toEqual(['abc', 'audio/webm', reason]);
+    expect(tracks.map(({ stopped }) => stopped)).toEqual([1]);
+  });
+});
+
 describe('toVoiceSound', () => {
+  it('gives back the recording it was given as the original', async () => {
+    const recording = new Blob(['x'], { type: 'audio/mp4' });
+    expect((await toVoiceSound(recording)).original).toBe(recording);
+  });
+
   it('averages two channels into one', async () => {
     decoded = { channels: [tone(1, 0.5), tone(1, -0.5)] };
     const sound = await toVoiceSound(new Blob(['x']));
@@ -192,6 +251,14 @@ describe('toVoiceSound', () => {
     const sound = await toVoiceSound(new Blob(['x']));
     expect(sound.durationSeconds).toBe(300);
     expect(readVoiceWav(new Uint8Array(await sound.wav.arrayBuffer())).ok).toBe(true);
+  });
+
+  it('cuts to the largest length that is given', async () => {
+    decoded = { channels: [tone(3, 0.2)] };
+    const sound = await toVoiceSound(new Blob(['x']), 2);
+    expect(sound.durationSeconds).toBe(2);
+    const read = readVoiceWav(new Uint8Array(await sound.wav.arrayBuffer()));
+    expect(read.ok && read.sound.samples.length).toBe(2 * 16_000);
   });
 
   it('marks an almost silent sound', async () => {
@@ -224,7 +291,7 @@ describe('microphoneMessage', () => {
     expect(message('NotFoundError')).toContain('No microphone was found');
     expect(message('OverconstrainedError')).toBe(message('NotFoundError'));
     expect(message('NotReadableError')).toContain('used by another program');
-    expect(message('UnsupportedError')).toContain("can't record here");
+    expect(message('UnsupportedError')).toBe("This browser can't record here. Open this page at http://localhost in Chrome or Edge.");
     expect(message('Whatever')).toBe('The recording did not work. Press Record again.');
   });
 

@@ -78,7 +78,7 @@ const segmentsMade = ({ input, kept, scenes }: StoryboardVersion): number =>
 
 const roundCost = (usd: number): number => Math.round(usd * CENTS_FACTOR) / CENTS_FACTOR;
 const plural = (count: number): string => `${count} segment${count === 1 ? '' : 's'}`;
-const labelOf = (choice: ModelChoice): string => CATALOG[choice.provider].models.find((model) => model.id === choice.model)?.label ?? choice.model;
+export const labelOf = (choice: ModelChoice): string => CATALOG[choice.provider].models.find((model) => model.id === choice.model)?.label ?? choice.model;
 const sameModel = (left: ModelChoice, right: ModelChoice): boolean => left.provider === right.provider && left.model === right.model;
 
 function span(one: number | null, most: number | null, round: (value: number) => number): Span | null {
@@ -152,7 +152,7 @@ export function estimateMode(input: EstimateInput, bases: Readonly<Record<Storyb
 type Env = Record<string, string | undefined>;
 
 /** The model that would answer, and why it cannot; without a key the numbers are still told. */
-function modelOf({ model }: Pick<StoryboardRun, 'model'>, env: Env): { choice: ModelChoice; problem: string | null } {
+export function modelOf({ model }: Pick<StoryboardRun, 'model'>, env: Env): { choice: ModelChoice; problem: string | null } {
   const resolved = resolveChoice(model, env);
   if (resolved !== null) return { choice: resolved, problem: null };
   const provider = model?.provider ?? 'openai';

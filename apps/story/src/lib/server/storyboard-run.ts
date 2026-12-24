@@ -1,5 +1,6 @@
 import { drawingContrast, sameStaging, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type LeftOutScene, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
 import { guideRequestOf, MAX_VERSIONS, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode, type StoryboardScene } from '@/lib/storyboard-doc';
+import { RUN_LIMITS, STORY_LIMITS } from '@/lib/run-limits';
 import { oneLine, storyboardPlan } from '@/lib/storyboard-scenes';
 import { layoutFitsSegments, stagingOfScene, storyLayout, type StoryLayout } from '@/lib/story-format';
 import { fitsSegments, type VersionScene } from '@/lib/version-record';
@@ -24,14 +25,13 @@ import { v3ModelName } from './v3-run';
 
 export { STORYBOARD_MODES, type StoryboardMode } from '@/lib/storyboard-doc';
 export const AGENT_RUNS = ['model', 'prompt', 'answers'] as const;
-/** The most one run may make. */
-export const RUN_LIMITS = { segments: 80, segmentChars: 600, scenes: 12 } as const;
-/** The most a story made scene by scene, or updated, may hold. */
-export const STORY_LIMITS = { segments: 200, scenes: 40 } as const;
+export { RUN_LIMITS, STORY_LIMITS };
 
 export interface StoryboardRun {
   mode: StoryboardMode;
   segments: string[];
+  /** Spoken seconds of each segment; null: estimated. Omitted: no voice, all are estimated. */
+  seconds?: readonly (number | null)[];
   scenes: SceneNote[];
   /** The document's scene of each of `scenes`, for the version record; omitted for a run given inline. */
   sceneIds?: string[];
@@ -119,7 +119,7 @@ export async function storyboardPrompt(run: StoryboardRun): Promise<StoryboardPr
   const isKeyFrames = run.mode === 'key-frames';
   const system = isKeyFrames ? await loadKeyFramesGuide(run.guide, run.layout) : await loadV3Guide(run.guide, run.layout);
   const scenes = drawnScenes(run.scenes, run.layout);
-  const script = isKeyFrames ? keyFramesRequest(run.segments, run.style, scenes, run.leftOut) : v3ScriptRequest(run.segments, run.style, scenes);
+  const script = isKeyFrames ? keyFramesRequest(run.segments, run.style, scenes, run.leftOut, run.seconds) : v3ScriptRequest(run.segments, run.style, scenes, undefined, run.seconds);
   const user = run.layout === undefined ? script : `${script}\n\n${layoutRequest(run.layout, run.scenes, run.mode)}`;
   return { system, user, version: guideVersion(system) };
 }

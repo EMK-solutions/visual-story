@@ -1,5 +1,4 @@
 import { estimateSpeechSeconds, isSceneLine, sceneBlocks, scenePlan, splitSegments, type ScenePlan } from '@visual-flow/story-core';
-import { MAX_SCRIPT_WORDS } from '@/lib/narration';
 import { SCENE_ID, type StoryboardScene } from '@/lib/storyboard-doc';
 
 /**
@@ -97,11 +96,11 @@ export function sceneStats(scene: StoryboardScene): { words: number; seconds: nu
   };
 }
 
-export function storyboardTotals(scenes: readonly StoryboardScene[]): { scenes: number; words: number; seconds: number; isOverVoiceLimit: boolean } {
+export function storyboardTotals(scenes: readonly StoryboardScene[]): { scenes: number; words: number; seconds: number } {
   const stats = scenes.map(sceneStats);
   const words = stats.reduce((sum, item) => sum + item.words, 0);
   const seconds = Math.round(stats.reduce((sum, item) => sum + item.seconds, 0) * 100) / 100;
-  return { scenes: scenes.length, words, seconds, isOverVoiceLimit: words > MAX_SCRIPT_WORDS };
+  return { scenes: scenes.length, words, seconds };
 }
 
 /** What `storyboardPlan` would say about this scene's lines; [] for a scene without words (the page says *No words yet*). `position` from 0, for a blank title. */

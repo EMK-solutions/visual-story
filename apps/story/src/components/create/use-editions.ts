@@ -36,6 +36,8 @@ export interface EditionsOptions {
   hasUnsaved: () => boolean;
   /** Why the open variant cannot be left now; null: it can. */
   blocked: string | null;
+  /** Asked before a variant is opened, added or archived, all of which leave the open one. False: nothing happens. */
+  mayLeave: () => boolean;
   /** Opens a variant; `step`: where, else at the step of now. */
   onOpen: (editionId: string, step?: StudioStep) => void;
 }
@@ -118,6 +120,58 @@ function useStandings(options: OptionsRef, isMounted: RefObject<boolean>) {
   return { standings, refresh, drop };
 }
 
+/** Changes a variant, and has the page show all of them as they are then. */
+function useChange(options: OptionsRef, isMounted: RefObject<boolean>, drop: () => void) {
+  return useMemo(() => {
+    const show = (editions: readonly EditionSummary[]): void => {
+      drop();
+      if (isMounted.current) options.current.setEditions(editions);
+    };
+    const change = async (editionId: string, patch: EditionChange): Promise<EditionSummary[]> => {
+      const { editions } = await changeEdition(options.current.storyboardId, editionId, patch);
+      show(editions);
+      return editions;
+    };
+    return { show, change };
+  }, [options, isMounted, drop]);
+}
+
+/** What leaves the open variant. It is asked about before anything is made or changed. */
+function useLeaving(options: OptionsRef, isMounted: RefObject<boolean>, run: ReturnType<typeof useOneAction>['run'], { show, change }: ReturnType<typeof useChange>): Pick<EditionActions, 'open' | 'create' | 'archive'> {
+  return useMemo(() => {
+    const leaveFor = async (editionId: string, step?: StudioStep): Promise<void> => {
+      await savedAndFree(options);
+      if (isMounted.current) options.current.onOpen(editionId, step);
+    };
+    const leave = async (act: () => Promise<void>): Promise<void> => {
+      await run(async () => {
+        await savedAndFree(options);
+        if (options.current.mayLeave()) await act();
+      });
+    };
+    return {
+      open: (editionId) => {
+        const { step, editions } = options.current;
+        // Nothing to review there yet.
+        const isEmpty = editions.find(({ id }) => id === editionId)?.versions === 0;
+        return leave(() => leaveFor(editionId, step === 4 && isEmpty ? 3 : undefined));
+      },
+      create: (edition) =>
+        leave(async () => {
+          const { editionId, editions } = await createEdition(options.current.storyboardId, edition);
+          show(editions);
+          // Its format and look come next.
+          await leaveFor(editionId, 1);
+        }),
+      archive: (editionId) =>
+        leave(async () => {
+          const next = activeEditions(await change(editionId, { isArchived: true }))[0];
+          if (next !== undefined) await leaveFor(next.id);
+        }),
+    };
+  }, [options, isMounted, run, show, change]);
+}
+
 /** Opens and changes the variants of a storyboard, one action at a time. The page stays editable meanwhile, so it saves and looks again right before it opens another one. */
 export function useEditions(options: EditionsOptions): EditionActions {
   const optionsRef = useRef(options);
@@ -125,23 +179,12 @@ export function useEditions(options: EditionsOptions): EditionActions {
   const isMounted = useMounted();
   const { isBusy, message, run, clear } = useOneAction(isMounted);
   const { standings, refresh, drop } = useStandings(optionsRef, isMounted);
+  const changes = useChange(optionsRef, isMounted, drop);
+  const leaving = useLeaving(optionsRef, isMounted, run, changes);
 
-  const actions = useMemo(() => {
-    const leaveFor = async (editionId: string, step?: StudioStep): Promise<void> => {
-      await savedAndFree(optionsRef);
-      if (isMounted.current) optionsRef.current.onOpen(editionId, step);
-    };
-    const show = (editions: readonly EditionSummary[]): void => {
-      drop();
-      if (isMounted.current) optionsRef.current.setEditions(editions);
-    };
-    const change = async (editionId: string, patch: EditionChange): Promise<EditionSummary[]> => {
-      const { editions } = await changeEdition(optionsRef.current.storyboardId, editionId, patch);
-      show(editions);
-      return editions;
-    };
+  const staying = useMemo((): Pick<EditionActions, 'look' | 'rename' | 'bringBack' | 'setOwnLook'> => {
     const changeAndCount = async (editionId: string, patch: EditionChange): Promise<void> => {
-      await change(editionId, patch);
+      await changes.change(editionId, patch);
       void refresh();
     };
     return {
@@ -149,36 +192,14 @@ export function useEditions(options: EditionsOptions): EditionActions {
         clear();
         return refresh();
       },
-      open: async (editionId: string) => {
-        const { step, editions } = optionsRef.current;
-        // Nothing to review there yet.
-        const isEmpty = editions.find(({ id }) => id === editionId)?.versions === 0;
-        await run(() => leaveFor(editionId, step === 4 && isEmpty ? 3 : undefined));
-      },
-      create: async (edition: NewEdition) => {
-        await run(async () => {
-          await savedAndFree(optionsRef);
-          const { editionId, editions } = await createEdition(optionsRef.current.storyboardId, edition);
-          show(editions);
-          // Its format and look come next.
-          await leaveFor(editionId, 1);
-        });
-      },
-      rename: (editionId: string, name: string) => run(() => changeAndCount(editionId, { name })),
-      archive: async (editionId: string) => {
-        await run(async () => {
-          await savedAndFree(optionsRef);
-          const next = activeEditions(await change(editionId, { isArchived: true }))[0];
-          if (next !== undefined) await leaveFor(next.id);
-        });
-      },
-      bringBack: async (editionId: string) => void (await run(() => changeAndCount(editionId, { isArchived: false }))),
-      setOwnLook: (editionId: string, hasOwnLook: boolean) =>
+      rename: (editionId, name) => run(() => changeAndCount(editionId, { name })),
+      bringBack: async (editionId) => void (await run(() => changeAndCount(editionId, { isArchived: false }))),
+      setOwnLook: (editionId, hasOwnLook) =>
         run(async () => {
           await savedAndFree(optionsRef);
           await changeAndCount(editionId, { hasOwnLook });
         }),
     };
-  }, [run, clear, refresh, drop, isMounted]);
-  return useMemo(() => ({ isBusy, message, standings, ...actions }), [isBusy, message, standings, actions]);
+  }, [run, clear, refresh, changes]);
+  return useMemo(() => ({ isBusy, message, standings, ...leaving, ...staying }), [isBusy, message, standings, leaving, staying]);
 }

@@ -10,6 +10,10 @@ export const NO_WORDS = 'No words yet';
 /** The scene's title, or 'Scene n' while it has none. `position` from 0. */
 export const sceneLabel = (scene: StoryboardScene, position: number): string => (scene.title.trim() === '' ? `Scene ${position + 1}` : scene.title);
 
+/** '2 The plan', or 'Scene 2' while it has no title. */
+export const numberedLabel = (scene: StoryboardScene, position: number): string =>
+  scene.title.trim() === '' ? sceneLabel(scene, position) : `${position + 1} ${scene.title}`;
+
 /** The place of the open scene: that of `sceneId`, 0 when it is null or gone, -1 without scenes. */
 export function openIndex(scenes: readonly StoryboardScene[], sceneId: string | null): number {
   if (scenes.length === 0) return -1;

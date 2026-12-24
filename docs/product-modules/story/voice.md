@@ -87,6 +87,10 @@ The times are in `packages/story-core/src/voice/pacing.ts`, the rule is in `cues
 | UC-VOICE-006 | A picture grows in steps, with rests in between | TS2 |
 | UC-VOICE-007 | One sentence runs from one scene into the next | TS2 |
 
+## In the studio
+
+The Storyboard studio gets a voice of its own kind, with several recordings per story: [voice in the studio](./studio-voice.md).
+
 ## Links
 
 - Decisions, options and the service comparison: [ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)
@@ -97,6 +101,6 @@ The times are in `packages/story-core/src/voice/pacing.ts`, the rule is in `cues
 ## Notes
 
 - **Privacy.** On Gemini's free tier Google may use the content to improve its products; on the paid tier it does not. Google is asked not to keep the request (`store: false`). The GitHub repository is public, so recordings are git-ignored and never committed. They are kept in `apps/story/scripts/` of the main checkout, and the app uses them from there in every worktree: a recording made, replaced or deleted in one copy of the app is so in all. The key stays on the server, and the route is dev-only like the other lab routes.
-- **Limits of the first plan.** One recording per story, up to 5 minutes, one speaker, English, reading the story's lines.
+- **Limits of the first plan** (the Script lab; the studio [differs](./studio-voice.md)). One recording per story, up to 5 minutes, one speaker, English, reading the story's lines.
 - **Starts of words.** Since TS1 the server also corrects the start of a word from the sound, not only its end: a start inside a pause moves to where the pause ends. Saved transcripts are not computed again. See [ADR-006](../../technical-architecture/adr-006-script-to-draft.md).
 - **Service confirmed.** Word starts were off by 0.03 s in the middle case in the [trial](./plans/voice-sync/tests/vs1-1-word-times.md), at about $0.0032 per minute.

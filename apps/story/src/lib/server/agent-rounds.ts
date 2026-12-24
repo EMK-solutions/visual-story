@@ -27,6 +27,8 @@ export type OnRound = (report: RoundReport, round: number) => void;
 
 export interface ChatRoundOptions extends RoundOptions {
   onRound?: OnRound;
+  /** The most answers. Omitted: `MAX_ROUNDS`. */
+  most?: number;
 }
 
 /** One answer checked: what it built (null when nothing) and its faults. */
@@ -76,17 +78,17 @@ function withRound<T>(rounds: Rounds<T>, answer: string, checked: Checked<T>, se
 
 const NO_ROUNDS = { attempts: [], built: null, answer: '', ok: false } as const;
 
-/** Up to three answers in one chat that starts with `messages`; after a faulty one, the answer and the retry note (`options.retry`) are added and the model asked again. `options.onRound` is told of each checked answer, the last one too. `built`: the last round whose answer built a value. A check that throws counts as a fault (`UNCHECKED_ANSWER`); a chat that throws ends the rounds. */
+/** Up to three answers (`options.most`) in one chat that starts with `messages`; after a faulty one, the answer and the retry note (`options.retry`) are added and the model asked again. `options.onRound` is told of each checked answer, the last one too. `built`: the last round whose answer built a value. A check that throws counts as a fault (`UNCHECKED_ANSWER`); a chat that throws ends the rounds. */
 export async function chatRoundsFrom<T>(
   chat: ChatFn,
   messages: readonly ChatMessage[],
   check: (answer: string) => Checked<T>,
   options: ChatRoundOptions = {},
 ): Promise<Rounds<T>> {
-  const { retry = retryNote, onRound } = options;
+  const { retry = retryNote, onRound, most = MAX_ROUNDS } = options;
   let turns: ChatMessage[] = [...messages];
   let rounds: Rounds<T> = { ...NO_ROUNDS, attempts: [] };
-  for (let round = 1; round <= MAX_ROUNDS; round += 1) {
+  for (let round = 1; round <= most; round += 1) {
     const started = Date.now();
     const answer = await chat([...turns]);
     const checked = checkedAnswer(check, answer);

@@ -38,7 +38,7 @@ The page before this one showed everything at once, with the details first. Meas
 │ ▸ 2 How long │ ▒ Five steps ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ How long ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ │ [✓ Approve frame]                        │
 │              │ ──●────●────○────○────○─────────────────────────────────── │                                          │
 │              │ (Play all) ← [Play] → Restart  9.0s / 41.0s  ☑ Captions    │                                          │
-│              │ Play as [Stills|With speech timing|Motion only] [All|This] │                                          │
+│              │ Play as [With voice|Stills|…] [Sound] [All|This]           │                                          │
 └──────────────┴────────────────────────────────────────────────────────────┴──────────────────────────────────────────┘
 ```
 
@@ -48,13 +48,26 @@ The page uses the full width of the window. Only on large screens is the width l
 
 ### 1. Open and watch
 
-1. Step 4 opens paused on the first frame. The frame is the player, with the same controls as the [player's page](./storyline-playback.md) (`PlayerControls`).
+1. Step 4 opens paused on the first frame (or where the author left it, see below). The frame is the player, with the same controls as the [player's page](./storyline-playback.md) (`PlayerControls`).
 2. *Play* plays the story. While it plays there are no pins, no selection and no notes, only the picture, its caption and the time line.
-3. A storyboard has no animation yet. *Play as* says how it plays: *Stills* shows one frame after another, each for as long as its words take; *With speech timing* adds the moves made from the hints (*rough play*); *Motion only* plays those moves without the waits for the speech. It is on *Stills* at first, and *Play* or *Restart* turns it to *Motion only*, until the author chooses one; that choice stays until the page is reloaded. *Play this move* in the *Motion* tab shows its one move either way.
+3. A storyboard has no animation yet. *Play as* says how it plays. With a [voice](./studio-voice.md) it has *With voice* first and opens on it, paused (point 8). Without one: *Stills* shows one frame after another, each for as long as its words take; *With speech timing* adds the moves made from the hints (*rough play*); *Motion only* plays those moves without the waits for the speech. Without a voice it is on *Stills* at first, and *Play* or *Restart* turns it to *Motion only*, until the author chooses one; that choice stays until the page is reloaded. *Play this move* in the *Motion* tab shows its one move either way.
 4. *Pause* always ends on a frame. Pressed in the middle of a simulated move, the player finishes the move and stops on the frame it leads to. The slider can be dragged anywhere; let go, it settles on the frame shown.
 5. With *Play all* off, *Play* goes one frame on; from the last one it goes back to the first. *Captions* off gives the picture their room; *Motion only* has no captions. In *Motion only* each key frame stays 2 seconds longer than its motion needs, so that it can be looked at (`KEY_FRAME_STAY_SECONDS` in `review-config.ts`; no control on the page). It is not the *Motion only* of the player: neither switches the other.
 6. *All scenes*, *This scene* and *With neighbours* choose which scenes the strip and the slider cover, and where *Play* ends. *This scene* is that of the frame last chosen in the band, on the strip or with the arrows; playing does not change it. *With neighbours* adds the scene before and the one after. ← and → can leave these scenes, and the strip follows. The band always shows the whole story.
 7. These choices last until the page is reloaded, also in another version.
+8. *With voice* is shown only when the version has a voice. It plays the simulated moves on the words of the voice: the picture moves in while its line is said, and captions show the words.
+
+| With voice | Behavior |
+|---|---|
+| A click on a frame, ← →, the slider let go | Rests on the frame, silent; no move is played |
+| *Play* | From the first word of the frame shown to the end of the scenes covered. Paused inside a line, it goes on from there. At the end, it starts the scenes covered again |
+| *Pause* | While the picture stands, stops there. In a move, stops the sound at once and rests on the frame that was coming |
+| *Play all* off | *Play* says the words of one frame and stops; the next press says those of the next frame. After the last one it goes back to the first |
+| *Play this move* | Plays the move into the frame shown, with sound |
+| *Sound* | A button beside *Play as*; off, the story plays on the same times without sound |
+
+9. While *With voice* is on, one line below the controls says *Loading the voice…*, or why the sound did not come (*It plays without sound.*, with *Try again*), or which scenes are silent: *Scene 3 has no voice and plays silently.* A silent scene takes as long as it would without a voice.
+10. When the author had chosen *With voice* and a version has none, it plays *With speech timing*. A new voice opens the same frame again, paused.
 
 ### 2. Move between frames
 
@@ -233,6 +246,7 @@ Paths without a folder are in `apps/story/src/components/create/`.
 | Selection | `SelectionLayer`, `use-selection.ts`, `use-frame-parts.ts`, `packages/story-core/src/key-frames/parts.ts` |
 | Notes | `NoteEditor`, `NoteList`, `NotePins`, `NotePopup`, `use-open-note.ts`, `note-list.ts`, `note-places.ts`, `reach-words.ts`, `apps/story/src/lib/storyboard-notes.ts` |
 | Update | `UpdateMenu`, `UpdateSummary`, `update-summary.ts`, `RunStatus`, `RunNow`, `RunSteps`, `run-view.ts` (the steps of a run), `UpdateTab`, `update-report.ts`, `use-update-tabs.ts`, `HoldBeforeButton`, `use-hold-before.ts`, `use-base-version.ts`, `packages/story-core/src/key-frames/part-change.ts` |
+| Voice (SN P2) | `use-voiced-version.ts`, `use-joined-sound.ts`, `voice-play.ts`, `VoiceNotice`, `voice-notice-words.ts`, `apps/story/src/lib/voiced-version.ts` |
 | Keys | `use-review-keys.ts` |
 | CSS | `.review-page`, `.review-room`, `.review-picture`, `review-wide` in `apps/story/src/app/globals.css` |
 

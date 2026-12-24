@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { encodeSamples, encodeWav, MAX_VOICE_SECONDS, readVoiceWav, readWav, VOICE_SAMPLE_RATE } from '../wav';
+import {
+  encodeSamples,
+  encodeWav,
+  isAlmostSilent,
+  MAX_RECORDING_SECONDS,
+  MAX_VOICE_BYTES,
+  MAX_VOICE_SECONDS,
+  readVoiceWav,
+  readWav,
+  SILENT_PEAK,
+  VOICE_SAMPLE_RATE,
+} from '../wav';
 
 function reasonOf(bytes: Uint8Array): string | null {
   const result = readVoiceWav(bytes);
@@ -93,6 +104,26 @@ describe('encodeWav and readVoiceWav', () => {
   });
 });
 
+describe('the longest length', () => {
+  const soundOf = (seconds: number): Uint8Array => new Uint8Array(encodeSamples(new Int16Array(seconds * VOICE_SAMPLE_RATE)));
+
+  it('refuses 301 s by default and reads it for a recording of a storyboard', () => {
+    const bytes = soundOf(MAX_VOICE_SECONDS + 1);
+    expect(reasonOf(bytes)).toBe('The recording is longer than 5 minutes.');
+    const result = readVoiceWav(bytes, MAX_RECORDING_SECONDS);
+    expect(result.ok && result.sound.durationSeconds).toBe(301);
+  });
+
+  it('refuses 901 s for a recording of a storyboard', () => {
+    const result = readVoiceWav(soundOf(MAX_RECORDING_SECONDS + 1), MAX_RECORDING_SECONDS);
+    expect(result.ok ? null : result.reason).toBe('The recording is longer than 15 minutes.');
+  });
+
+  it('keeps the largest file of the lab as it was', () => {
+    expect(MAX_VOICE_BYTES).toBe(9_665_536);
+  });
+});
+
 describe('readWav with a rate', () => {
   const RATE_24K = 24_000;
 
@@ -110,5 +141,21 @@ describe('readWav with a rate', () => {
     expect(first.ok).toBe(false);
     if (!first.ok) expect(first.reason).toBe('The sound must be 24 kHz, mono, 16 bit.');
     expect(readVoiceWav(at24).ok).toBe(false);
+  });
+});
+
+describe('isAlmostSilent', () => {
+  // The first whole sample value that reaches the limit.
+  const LIMIT = Math.ceil(SILENT_PEAK * 32_768);
+
+  it('is true below the limit and false from it on, above and below zero', () => {
+    expect(isAlmostSilent(Int16Array.of(0, LIMIT - 1, 1 - LIMIT))).toBe(true);
+    expect(isAlmostSilent(Int16Array.of(0, LIMIT, 0))).toBe(false);
+    expect(isAlmostSilent(Int16Array.of(0, -LIMIT, 0))).toBe(false);
+    expect(isAlmostSilent(Int16Array.of(0, 12_000, -32_768))).toBe(false);
+  });
+
+  it('is true without samples', () => {
+    expect(isAlmostSilent(new Int16Array(0))).toBe(true);
   });
 });

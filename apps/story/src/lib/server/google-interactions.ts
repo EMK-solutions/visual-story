@@ -38,8 +38,15 @@ async function errorFor(response: Response): Promise<GoogleRequestError> {
   return new GoogleRequestError('failed', status);
 }
 
+/** `fetch` of Node gives up by itself when no answer starts within 5 minutes, also when the signal allows more. */
+const FETCH_TIMEOUT_CODES: readonly unknown[] = ['UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT'];
+
+const isFetchTimeout = ({ cause }: Error): boolean =>
+  typeof cause === 'object' && cause !== null && FETCH_TIMEOUT_CODES.includes((cause as { code?: unknown }).code);
+
 function fetchError(error: unknown): GoogleRequestError {
   if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) return new GoogleRequestError('timeout');
+  if (error instanceof TypeError && isFetchTimeout(error)) return new GoogleRequestError('timeout');
   if (error instanceof TypeError) return new GoogleRequestError('unreachable');
   return new GoogleRequestError('failed');
 }

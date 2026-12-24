@@ -5,6 +5,16 @@ export function ollamaBaseUrl(env: Record<string, string | undefined> = process.
   return (env.OLLAMA_URL ?? env.STORY_AGENT_BASE_URL ?? 'http://localhost:11434').replace(/\/$/, '');
 }
 
+const LOOPBACK_HOST = /^(localhost|127(\.\d+){3}|\[::1\])$/;
+/** 'gpt-oss:120b-cloud', 'glm-4.6:cloud': the local server passes these on to ollama.com. */
+const CLOUD_MODEL = /[-:]cloud$/i;
+
+/** Whether this model runs on this computer, so that no word leaves it. */
+export function isOnThisComputer(model: string, env: Record<string, string | undefined> = process.env): boolean {
+  const base = ollamaBaseUrl(env);
+  return URL.canParse(base) && LOOPBACK_HOST.test(new URL(base).hostname) && !CLOUD_MODEL.test(model.trim());
+}
+
 /**
  * Context window. Ollama's default (4096) is smaller than the guide plus a script; a second attempt
  * carries the guide, the first answer and its faults, and with 16k its answer was cut off midway.

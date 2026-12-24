@@ -131,6 +131,7 @@ describe('autosave', () => {
     autosave.push(edit('A'));
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
     expect(states.at(-1)).toEqual({ kind: 'gone' });
+    expect([autosave.hasUnsaved(), autosave.isSaved()]).toEqual([false, false]);
     autosave.push(edit('B'));
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
     expect(save).toHaveBeenCalledTimes(1);
@@ -170,7 +171,7 @@ describe('autosave', () => {
     expect(autosave.hasUnsaved()).toBe(true);
     autosave.retry();
     await vi.advanceTimersByTimeAsync(0);
-    expect(autosave.hasUnsaved()).toBe(false);
+    expect([autosave.hasUnsaved(), autosave.isSaved()]).toEqual([false, true]);
     autosave.push(edit(' '));
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
     expect(autosave.hasUnsaved()).toBe(true);

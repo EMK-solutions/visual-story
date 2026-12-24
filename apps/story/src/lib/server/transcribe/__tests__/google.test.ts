@@ -150,7 +150,7 @@ describe('googleTranscription errors', () => {
     ['429', () => new Response(SERVICE_TEXT, { status: 429 }), 'rate-limit', /limit for this key/],
     ['503', () => new Response(SERVICE_TEXT, { status: 503 }), 'failed', /error 503/],
     ['TypeError', () => new TypeError(`fetch failed ${SERVICE_TEXT}`), 'unreachable', /Could not reach Google/],
-    ['TimeoutError', () => new DOMException(SERVICE_TEXT, 'TimeoutError'), 'timeout', /within 2 minutes/],
+    ['TimeoutError', () => new DOMException(SERVICE_TEXT, 'TimeoutError'), 'timeout', /^Google did not answer in time\. Try again\.$/],
     ['an answer that is not JSON', () => new Response(`not json ${SERVICE_TEXT}`, { status: 200 }), 'bad-reply', /no usable word times/],
   ];
 

@@ -6,7 +6,9 @@ import { Captions } from '../Captions';
 import { PlayerControls } from '../PlayerControls';
 import { SCENE_SCOPES } from '../scene-range';
 import { SegmentedSwitch } from '../SegmentedSwitch';
+import { SoundSwitch } from '../SoundSwitch';
 import { Stage } from '../Stage';
+import { useSoundChoice } from '../use-sound-choice';
 import { keepTabInside } from './focus-trap';
 import { makeRestInert } from './inert-rest';
 import type { FrameView } from './storyboard-view';
@@ -27,6 +29,8 @@ export interface ReviewFrameProps {
   headAction?: ReactNode;
   /** Placed in the section, over the room of the picture but not in it. */
   popup?: ReactNode;
+  /** One line below the controls, there while the story plays with its voice. */
+  voiceNotice?: ReactNode;
 }
 
 const FRAME = 'flex min-h-0 min-w-0 flex-col gap-2';
@@ -48,11 +52,14 @@ function FrameHead({ title, isEnlarged, onEnlarge, button, action }: { title: st
   );
 }
 
+const PLAY_AS_WITHOUT_VOICE = PLAY_AS.filter(({ id }) => id !== 'voice');
+
 const FRAME_STEPS = { back: 'Previous frame', on: 'Next frame' } as const;
 
 /** The player's controls, for a storyboard: its frames by their names, simulated moves, and the scenes they cover. */
 function FrameControls({ playback, labels, playButton }: { playback: ReviewPlayback; labels: ReadonlyMap<string, string>; playButton: Ref<HTMLButtonElement> }) {
   const { choices, frameId } = playback;
+  const [isSoundOn, setSoundOn] = useSoundChoice();
   const frames = useMemo(() => ({ labels, currentId: frameId }), [labels, frameId]);
   return (
     <PlayerControls
@@ -80,8 +87,9 @@ function FrameControls({ playback, labels, playButton }: { playback: ReviewPlayb
     >
       <span className="flex items-center gap-2 text-sm">
         <span aria-hidden>Play as</span>
-        <SegmentedSwitch name="Play as" options={PLAY_AS} value={choices.playAs} onChange={playback.setPlayAs} />
+        <SegmentedSwitch name="Play as" options={playback.hasVoice ? PLAY_AS : PLAY_AS_WITHOUT_VOICE} value={choices.playAs} onChange={playback.setPlayAs} />
       </span>
+      {choices.playAs === 'voice' && <SoundSwitch isOn={isSoundOn} onChange={setSoundOn} />}
       <SegmentedSwitch name="Scenes in the time line" options={SCENE_SCOPES} value={choices.scope} onChange={playback.setScope} />
     </PlayerControls>
   );
@@ -104,7 +112,7 @@ function useEnlargedFocus(isEnlarged: boolean) {
  * The large frame of step 4, which is also the player. Enlarged it covers the page; the same
  * elements stay mounted, so the time, the focus and the picture are kept.
  */
-export function ReviewFrame({ frames, playback, isEnlarged, onEnlarge, children, bar, headAction, popup }: ReviewFrameProps) {
+export function ReviewFrame({ frames, playback, isEnlarged, onEnlarge, children, bar, headAction, popup, voiceNotice }: ReviewFrameProps) {
   const { project, timeSeconds, stageSeconds, isWhole, frameId, choices } = playback;
   const { section, play, close } = useEnlargedFocus(isEnlarged);
   const labels = useMemo(() => new Map(frames.map((frame) => [frame.snapshotId, `${frame.label} ${frame.title}`])), [frames]);
@@ -132,6 +140,7 @@ export function ReviewFrame({ frames, playback, isEnlarged, onEnlarge, children,
       {popup}
       {choices.hasCaptions && <Captions caption={captionAt(project, timeSeconds)} />}
       <FrameControls playback={playback} labels={labels} playButton={play} />
+      {choices.playAs === 'voice' && voiceNotice}
     </section>
   );
 }
