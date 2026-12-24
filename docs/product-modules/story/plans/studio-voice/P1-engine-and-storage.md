@@ -248,7 +248,7 @@ export function versionVoice(version: StoryboardVersion, project: Project, scene
 
 Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine, one after the other: all change `index.ts`); **B** SN1.4, SN1.5, SN1.6, SN1.7 (app, disjoint). Then SN1.8 → SN1.9. Then **C** SN1.10 to SN1.14, disjoint. Last SN1.15.
 
-### [ ] SN1.1 Parts joined into one transcript
+### [x] SN1.1 Parts joined into one transcript
 - Files: `packages/story-core/src/voice/parts.ts` (create): as designed; `packages/story-core/src/index.ts` (change): export `joinVoice`, `wordsOfPart`, `cutBefore`, `JOIN_PAUSE_SECONDS` and the types `RecordingPart`, `JoinScene`, `JoinedRun`, `JoinedVoice`
 - Tests: `packages/story-core/src/__tests__/voice-parts.test.ts`:
   - `voice-clean-read` and `voice-pauses`, one part from 0 to the end, and the same cut at 10.51, 32.35 and 42.62 s (14.78, 47.28 and 60.35 s) into four scenes: `joinVoice` gives one run and a transcript that is `toEqual` the original, and `matchVoice` of the story `uc-voice-001` (`demo` in `__tests__/acceptance/demo-scripts.ts`) gives the same result
@@ -263,7 +263,7 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Acceptance: `core voice-parts.test.ts`
 - Parallel: yes
 
-### [ ] SN1.2 Words of recordings to scenes
+### [x] SN1.2 Words of recordings to scenes
 - Files: `packages/story-core/src/voice/assign.ts` (create): as designed, functions under 50 lines; `index.ts` (change): export `assignRecordings` and its types
 - Tests: `packages/story-core/src/__tests__/voice-assign.test.ts`. With `uc-voice-001`, its lines per scene from `storyLines` without the blank ones:
   - each of the two data sets as one recording: four parts, cut at the times of SN1.1, nothing unused
@@ -281,7 +281,7 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Acceptance: `core voice-assign.test.ts`
 - Parallel: no
 
-### [ ] SN1.3 Words that differ
+### [x] SN1.3 Words that differ
 - Files: `packages/story-core/src/voice/word-differences.ts` (create); `voice/align.ts` (change): export `isSameWord` and `NUMBER_PAUSE_SECONDS`, nothing else changes; `index.ts` (change): export `wordDifferences`
 - Tests: `packages/story-core/src/__tests__/voice-word-differences.test.ts`:
   - the four scenes of `uc-voice-001`: `voice-clean-read` 0, 0, 0, 0 ("Analyse" is no difference), `voice-pauses` 0, 1, 0, 0 (one "then"; "um" does not count)
@@ -291,7 +291,7 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Acceptance: `core voice-word-differences.test.ts`, `core voice-align.test.ts`, `core voice-numbers.test.ts`
 - Parallel: no
 
-### [ ] SN1.4 A recording may be longer than in the lab
+### [x] SN1.4 A recording may be longer than in the lab
 - Files: `apps/story/src/lib/wav.ts` (change):
   - `MAX_RECORDING_SECONDS = 900`; `wavBytes(maxSeconds: number): number`, with `MAX_VOICE_BYTES = wavBytes(MAX_VOICE_SECONDS)`; `tooLongReason(maxSeconds: number): string`, "The recording is longer than 5 minutes." for 300
   - `readWav(bytes, sampleRate, maxSeconds = MAX_VOICE_SECONDS)`, `readVoiceWav(bytes, maxSeconds = MAX_VOICE_SECONDS)`
@@ -302,7 +302,7 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Acceptance: `story src/lib/__tests__/wav.test.ts src/lib/server/transcribe src/app/api/voice src/app/api/transcribe src/lib/server/speak`; no existing expectation changed
 - Parallel: yes
 
-### [ ] SN1.5 The recorder outside the lab
+### [x] SN1.5 The recorder outside the lab
 - Files: move with `git mv` to `apps/story/src/components/voice/`: `components/lab/recording.ts`, `components/lab/use-recorder.ts`; `components/lab/__tests__/recording.test.ts` to `components/voice/__tests__/`. Change:
   - `toVoiceSound(recording, maxSeconds = MAX_VOICE_SECONDS)`, `openRecording(onEnded, maxSeconds = MAX_VOICE_SECONDS)`, `useRecorder(onRecorded, maxSeconds = MAX_VOICE_SECONDS)`: the hook stops there and hands it on
   - imports in `components/lab/VoicePanel.tsx`, `VoiceViews.tsx`, and the imports and `vi.mock` paths of `components/lab/__tests__/script-lab-draft.test.ts` and `voice-panel-actions.test.ts`
@@ -312,13 +312,13 @@ Steps of one group may run side by side: **A** SN1.1 → SN1.2 → SN1.3 (engine
 - Acceptance: `story src/components/voice src/components/lab`; `git grep "lab/recording\|lab/use-recorder" apps/story` finds nothing
 - Parallel: yes
 
-### [ ] SN1.6 File and queue helpers of the stores
+### [x] SN1.6 File and queue helpers of the stores
 - Files: `apps/story/src/lib/server/files.ts` (create), moved out of `storyboards.ts` unchanged but for the type of the content: `hasCode`, `renameFile`, `writeFileAtomic(file: string, data: string | Uint8Array)`, `readText`, `jsonText`. `apps/story/src/lib/server/queue.ts` (create): `createQueue(key: string): <T>(id: string, change: () => Promise<T>) => Promise<T>`, the code of `inQueue` with the map on `globalThis[Symbol.for(key)]`. `lib/server/storyboards.ts` (change): imports them; `const inQueue = createQueue('visualstory.storyboard-queues')`, the same key as now. `scripts-store.ts` is not touched
 - Tests: `apps/story/src/lib/server/__tests__/files.test.ts`: writes bytes and text, replaces a file, leaves no `.tmp`; `readText` of no file is null. `queue.test.ts`: changes of one id run one after the other, also after one that failed; those of two ids side by side; two queues of one key share their map, of two keys not
 - Acceptance: `story src/lib/server/__tests__/files.test.ts src/lib/server/__tests__/queue.test.ts src/lib/server/__tests__/storyboards.test.ts src/lib/server/__tests__/storyboards-editions.test.ts`; the existing tests are unchanged
 - Parallel: yes
 
-### [ ] SN1.7 One answer for failed speech services
+### [x] SN1.7 One answer for failed speech services
 - Files: `apps/story/src/lib/server/transcribe/failure.ts` (create): `transcribeFailure(error: unknown): NextResponse`; `lib/server/speak/failure.ts` (create): `speechFailure(error: unknown): NextResponse`; both with the `STATUS` table, words and `kind` of the routes as they are. `app/api/transcribe/route.ts`, `app/api/speak/route.ts` (change): use them, their own tables go
 - Tests: none new; the route tests cover every kind. Where one is missing in `app/api/transcribe/__tests__/route.test.ts` or `app/api/speak/__tests__/route.test.ts`, add it
 - Acceptance: `story src/app/api/transcribe src/app/api/speak`
@@ -430,6 +430,7 @@ Of form, for the lead to confirm; none changes what the author gets.
 7. **New limits**: 200 recordings per storyboard, 60 minutes for one joined sound, 4 GB per original file.
 
 `scene-breaks.ts`, named with the engine code in the master plan, is part of P4.
+8. **A silent scene's first picture** comes right after the last heard word, up to half a pause (0.25 s) before the silence starts: `matchVoice` places it so, and it stays unchanged. The test of SN1.1 expects 10.26 s, not 10.51 s.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
