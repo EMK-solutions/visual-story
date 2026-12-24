@@ -48,6 +48,9 @@ export class ModelError extends Error {
   }
 }
 
+/** The most tokens of one answer, thinking included. What an answer can cost is counted with it (`mostMicrosOf`). */
+export const MAX_ANSWER_TOKENS = 16_000;
+
 /** What an adapter needs for one agent request. */
 export interface ChatRequest {
   model: string;

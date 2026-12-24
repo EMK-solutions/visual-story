@@ -9,6 +9,7 @@ import { isKnownIcon } from '@/lib/server/icons';
 import { DEFAULT_GUIDE_SETTINGS } from '@/lib/server/mixed-guide';
 import { drawnScenes, layoutRequest } from '@/lib/server/layout-request';
 import { createChat } from '@/lib/server/models';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 import { givenLayoutError } from '@/lib/server/storyboard-run';
 import { loadV3Guide, v3ScriptRequest } from '@/lib/server/v3-guide';
 import { checkV3Answer } from '@/lib/server/v3-story';
@@ -132,8 +133,10 @@ async function askModel(data: Body, segments: readonly FreeSegment[]) {
   const loaded = await promptOrNull(data);
   if (loaded === null) return guideFailed();
   const { system, user, version } = loaded;
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   try {
-    const { chat, usage } = createChat(choice, V3_SCHEMA);
+    const { chat, usage } = createChat(choice, V3_SCHEMA, meter);
     const messages: ChatMessage[] = [
       { role: 'system', content: system },
       { role: 'user', content: user },

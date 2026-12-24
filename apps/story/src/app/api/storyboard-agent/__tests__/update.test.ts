@@ -5,6 +5,7 @@ import { ANSWER_SCHEMAS } from '@/lib/server/storyboard-run';
 import { updateRetryNote } from '@/lib/server/storyboard-update';
 import { MAX_VERSIONS, newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
+import { FREE_METER } from '@/lib/server/usage/usage-meter';
 import { GET, POST } from '../route';
 
 const mocks = vi.hoisted(() => ({ createChat: vi.fn(), chat: vi.fn(), guideFails: false }));
@@ -165,7 +166,7 @@ describe('POST /api/storyboard-agent, mode update', () => {
     savedOk();
     mocks.chat.mockResolvedValueOnce(CHANGES);
     await json(UPDATE_BODY);
-    expect(mocks.createChat).toHaveBeenCalledWith(expect.anything(), ANSWER_SCHEMAS.update);
+    expect(mocks.createChat).toHaveBeenCalledWith(expect.anything(), ANSWER_SCHEMAS.update, FREE_METER);
     expect(ANSWER_SCHEMAS.update).toMatchObject({ required: ['notApplied'], additionalProperties: true });
   });
 

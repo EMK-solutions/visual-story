@@ -6,6 +6,7 @@ import { guideVersion, loadScriptSpecGuide, loadSpecGuide } from '@/lib/server/g
 import { isKnownIcon } from '@/lib/server/icons';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
 import { createChat } from '@/lib/server/models';
+import { usageMeter } from '@/lib/server/usage/request-meter';
 
 const place = { scene: z.number().int().min(1).max(20), snapshot: z.number().int().min(1).max(50) };
 /** A note quotes what is spoken there, and one picture may have several segments of a script. */
@@ -40,11 +41,13 @@ export async function POST(request: NextRequest) {
   if (!spec.ok) return NextResponse.json({ error: 'The spec has issues; fix them before revising' }, { status: 400 });
   const choice = chooseModel(parsed.data.model);
   if (choice instanceof NextResponse) return choice;
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   const started = Date.now();
   const { keepWords } = parsed.data;
   const guide = await (keepWords ? loadScriptSpecGuide() : loadSpecGuide());
   try {
-    const { chat, usage } = createChat(choice, keepWords ? narrationRevisionJsonSchema() : revisionDraftJsonSchema());
+    const { chat, usage } = createChat(choice, keepWords ? narrationRevisionJsonSchema() : revisionDraftJsonSchema(), meter);
     const result = await reviseStoryboardSpec({
       spec: spec.spec,
       notes: parsed.data.notes,

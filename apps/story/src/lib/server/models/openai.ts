@@ -1,9 +1,8 @@
 import OpenAI from 'openai';
 import { toOpenAiSchema, withoutNulls } from './schema';
 import type { ChatMessage } from '@visual-flow/story-core';
-import { addUsage, JSON_ONLY, ModelError, type ChatFactory } from './types';
+import { addUsage, JSON_ONLY, MAX_ANSWER_TOKENS, ModelError, type ChatFactory } from './types';
 
-const MAX_TOKENS = 16_000;
 /** A reply without text is rare, and the same request again gets one. */
 const EMPTY_REPLY_TRIES = 2;
 
@@ -33,7 +32,7 @@ export const openAiChat: ChatFactory = ({ model, schema, usage }) => {
     const withJsonNote = strict ? messages : [...messages, { role: 'system' as const, content: JSON_ONLY }];
     const response = await client.chat.completions.create({
       model,
-      max_completion_tokens: MAX_TOKENS,
+      max_completion_tokens: MAX_ANSWER_TOKENS,
       messages: withJsonNote,
       response_format: strict
         ? { type: 'json_schema', json_schema: { name: 'reply', schema: strict, strict: true } }
@@ -57,7 +56,7 @@ export const openAiChat: ChatFactory = ({ model, schema, usage }) => {
         isCutOff = choice?.finish_reason === 'length';
         if (isCutOff) break;
       }
-      throw new ModelError('bad-reply', isCutOff ? `The OpenAI model used all ${MAX_TOKENS} tokens before it wrote its reply.` : 'The OpenAI model replied without text.');
+      throw new ModelError('bad-reply', isCutOff ? `The OpenAI model used all ${MAX_ANSWER_TOKENS} tokens before it wrote its reply.` : 'The OpenAI model replied without text.');
     } catch (error) {
       throw openAiError(error);
     }

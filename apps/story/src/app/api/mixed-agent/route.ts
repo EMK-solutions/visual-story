@@ -9,6 +9,8 @@ import { guideSettingsField, retryNote, scenesField, scenesInOrder } from '@/lib
 import { DEFAULT_GUIDE_SETTINGS, loadMixedGuide, MIXED_VARIANTS, scriptRequest } from '@/lib/server/mixed-guide';
 import { assembleMixedProject, type MixedMode } from '@/lib/server/mixed-story';
 import { costOf, createChat, type ModelChoice } from '@/lib/server/models';
+import { usageMeter } from '@/lib/server/usage/request-meter';
+import type { UsageMeter } from '@/lib/server/usage/usage-meter';
 
 const MAX_ATTEMPTS = 3;
 const MAX_SEGMENTS = 80;
@@ -54,8 +56,8 @@ interface AttemptReport {
 const ASK_SCHEMA: Record<string, unknown> = { type: 'object', properties: { answer: { type: 'string' } }, required: ['answer'], additionalProperties: false };
 
 /** Asks the question after the answer, in the same chat; the reply and what it cost. */
-async function askAbout(choice: ModelChoice, messages: ChatMessage[], answer: string, question: string): Promise<{ question: string; reply: string; costUsd: number | null }> {
-  const { chat, usage } = createChat(choice, ASK_SCHEMA);
+async function askAbout(choice: ModelChoice, meter: UsageMeter, messages: ChatMessage[], answer: string, question: string): Promise<{ question: string; reply: string; costUsd: number | null }> {
+  const { chat, usage } = createChat(choice, ASK_SCHEMA, meter);
   const raw = await chat([...messages, { role: 'assistant', content: answer }, { role: 'user', content: `${question}\n\nAnswer as JSON: { "answer": "<your answer>" }.` }]);
   const value = parseAnswer(raw);
   const reply = value !== null && typeof value === 'object' && 'answer' in value && typeof value.answer === 'string' ? value.answer : raw;
@@ -88,15 +90,17 @@ export async function POST(request: NextRequest) {
   if (!scenesInOrder(scenes, segments.length)) {
     return NextResponse.json({ error: 'The scenes must take the segments in order, from the first to the last.' }, { status: 400 });
   }
+  const meter = await usageMeter();
+  if (meter instanceof NextResponse) return meter;
   try {
     const guide = await loadMixedGuide(parsed.data.variant, { ...DEFAULT_GUIDE_SETTINGS, ...parsed.data.guide });
-    const { chat, usage } = createChat(choice, MIXED_SCHEMA);
+    const { chat, usage } = createChat(choice, MIXED_SCHEMA, meter);
     const messages: ChatMessage[] = [
       { role: 'system', content: guide },
       { role: 'user', content: scriptRequest(parsed.data.segments, parsed.data.style, scenes) },
     ];
     const { revise, ask } = parsed.data;
-    if (ask?.previous) return NextResponse.json({ ok: true, asked: await askAbout(choice, messages, ask.previous, ask.question) });
+    if (ask?.previous) return NextResponse.json({ ok: true, asked: await askAbout(choice, meter, messages, ask.previous, ask.question) });
     if (revise) messages.push({ role: 'assistant', content: revise.answer }, { role: 'user', content: reviseNote(revise.notes) });
     const attempts: AttemptReport[] = [];
     let project: Project | null = null;
@@ -115,7 +119,7 @@ export async function POST(request: NextRequest) {
     const last = attempts[attempts.length - 1];
     // A last answer with faults is already in the chat, with the note on them: ask about it as the model left it.
     const history = last && last.faults.length > 0 ? messages.slice(0, -2) : messages;
-    const asked = ask ? await askAbout(choice, history, answer, ask.question) : undefined;
+    const asked = ask ? await askAbout(choice, meter, history, answer, ask.question) : undefined;
     return NextResponse.json({ ok: last?.faults.length === 0, variant: parsed.data.variant, guideVersion: guideVersion(guide), attempts, project, answer, ...modelReport(choice, usage, started), ...(asked ? { asked } : {}) });
   } catch (error) {
     return modelErrorResponse(error, choice);

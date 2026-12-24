@@ -1,8 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { toAnthropicSchema } from './schema';
-import { addUsage, JSON_ONLY, ModelError, splitSystem, type ChatFactory } from './types';
-
-const MAX_TOKENS = 16_000;
+import { addUsage, JSON_ONLY, MAX_ANSWER_TOKENS, ModelError, splitSystem, type ChatFactory } from './types';
 
 /** `low` … `max`; Claude Opus 5.5 defaults to `medium` when unset. */
 function effort(): 'low' | 'medium' | 'high' | 'xhigh' | 'max' | undefined {
@@ -40,7 +38,7 @@ export const anthropicChat: ChatFactory = ({ model, schema, usage }) => {
     try {
       const response = await client.beta.messages.create({
         model,
-        max_tokens: MAX_TOKENS,
+        max_tokens: MAX_ANSWER_TOKENS,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         thinking: { type: 'adaptive' },

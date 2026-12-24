@@ -16,7 +16,7 @@ Anybody can create an account, and a story costs real money: about 0.73 US dolla
 5. **Each request to a service counts, not each run.** One answer of a model, one spoken piece and one transcription are one operation each. Before the request, the most it can cost is reserved. After it, the real cost is booked, also when the answer cannot be used. A request that cost nothing gives its credits back.
 6. The organization of the person's **current workspace** pays. A guest of a workspace cannot start a paid request.
 7. **When the credits cannot be checked, nothing starts** (503, after at most 3 seconds). When the booking fails after a paid answer, the person still gets the answer. The server tries three times and then writes one line to its log.
-8. A model without a known price is refused while requests are counted. A local model costs nothing and is not counted.
+8. A model without a known price is refused while requests are counted. A local model of the catalog costs nothing and is not counted.
 9. On a dev server without the log-in nothing is counted. A production build always counts.
 
 ## Alternatives
@@ -34,4 +34,5 @@ Anybody can create an account, and a story costs real money: about 0.73 US dolla
 - A process that dies loses at most one operation for each request that was running. Its reservation holds no credits after 30 minutes.
 - The cost is an estimate from list prices. A request that ends without an answer can have cost money, and is not counted.
 - The story app needs the secret key of the Supabase project, on the server only. One file reads it: `apps/story/src/lib/server/usage/request-meter.ts`.
+- Not every paid request goes through the meter yet: the voice, the transcription and the picture judge (`/api/judge`, a test tool) call their services directly. They must be counted before they are opened on a hosted site.
 - The limit is per organization, and every new account has one. It does not replace bot protection at the sign-up or a spending limit at the services.
