@@ -1,6 +1,6 @@
 # P1: Engine and storage
 
-Master plan: [master-plan.md](./master-plan.md) · Status: in review
+Master plan: [master-plan.md](./master-plan.md) · Status: done
 
 ## Context
 
@@ -434,7 +434,7 @@ Of form, for the lead to confirm; none changes what the author gets.
 
 ## Review
 
-**Round 1 (2026-12-24, a7c70ad5..53f0a972):** no blocking findings, 7 nits, all to be fixed in SN1.fix:
+**Round 1 (2026-12-24, a7c70ad5..53f0a972):** no blocking findings, 7 nits, all fixed in 8f6a2aaf (SN1.fix):
 
 1. Two transcribe requests for one recording at once both pay: a queue per recording around read, ask and save.
 2. "Words differ" compares times of two recordings where they meet: use the joined transcript.
@@ -445,3 +445,5 @@ Of form, for the lead to confirm; none changes what the author gets.
 7. Two routes have their own copy of the shared error answers.
 
 Not checked by the reviewer: the manual test of the Script lab (SN1.15). It is done with the browser step of P2.
+
+Left as it is: `fetch` gives up after 5 minutes without an answer, so a sound over about 12.5 minutes waits 5 minutes, not 6. The trial needed 12 s for 15 minutes.
