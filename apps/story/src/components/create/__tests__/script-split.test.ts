@@ -117,7 +117,7 @@ describe('Split into scenes', () => {
     await user.click(button('Make 2 scenes')!);
 
     expect(await screen.findByText('2 scenes were added from your script.')).toBeTruthy();
-    expect(document.activeElement).toBe(screen.getByLabelText('Title'));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Title')));
     await waitFor(() => expect(store.doc.scenes).toHaveLength(3));
     expect(store.doc.scenes[0]).toEqual(OLD);
     expect(store.doc.scenes.slice(1).map(({ title, speech }) => [title, speech])).toEqual([

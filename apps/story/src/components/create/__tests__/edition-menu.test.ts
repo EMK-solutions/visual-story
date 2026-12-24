@@ -296,7 +296,7 @@ describe('a story with several variants', () => {
     await user.click(await menu(/^Variant: *Original/));
     await user.click(within(list()).getByRole('button', { name: /^Tall/ }));
     const button = await menu(/^Variant: *Tall/);
-    expect(document.activeElement).toBe(button);
+    await waitFor(() => expect(document.activeElement).toBe(button));
     expect(window.location.search).toBe(`?id=${DOC_ID}&edition=e2&step=3`);
   });
 

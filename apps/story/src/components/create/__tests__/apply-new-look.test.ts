@@ -194,7 +194,7 @@ describe('Apply new look', () => {
     await openVersions(user);
     await pressOffer(user);
     const result = await screen.findByText('New look applied.');
-    expect(document.activeElement).toBe(result);
+    await waitFor(() => expect(document.activeElement).toBe(result));
     expect(screen.getByRole('button', { name: /^Version 2 of 2/ }).getAttribute('aria-expanded')).toBe('true');
     expect(step()).toMatch(/^4 Review/);
   });

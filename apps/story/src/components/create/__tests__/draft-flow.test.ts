@@ -92,7 +92,7 @@ describe('a story that starts from recordings', () => {
     await user.click(button('Make 3 scenes')!);
 
     expect(await screen.findByText('3 scenes were added from your recordings.')).toBeTruthy();
-    expect(document.activeElement).toBe(screen.getByLabelText('Title'));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Title')));
     expect(screen.getByLabelText<HTMLTextAreaElement>('What is said').value).toBe(HEARD[0]);
     expect(items().map((text) => /My voice|\d+ words? differs?/.exec(text ?? '')?.[0])).toEqual(['My voice', 'My voice', '1 word differs']);
     await waitFor(() => expect(store.doc.scenes).toHaveLength(3));

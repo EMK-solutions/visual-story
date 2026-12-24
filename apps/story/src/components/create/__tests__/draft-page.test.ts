@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, configure, render, screen, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -100,7 +100,7 @@ describe('the recordings of the page', () => {
     await user.click(button('Move recording 2 down')!);
     expect(orderRecordings).toHaveBeenCalledExactlyOnceWith(['r1', 'r3', 'r2', 'r4', 'r5']);
     expect((await screen.findByRole('alert')).textContent).toBe('No connection to the app.');
-    expect(document.activeElement).toBe(button('Move recording 2 down'));
+    await waitFor(() => expect(document.activeElement).toBe(button('Move recording 2 down')));
   });
 
   it('have a menu to find the words and to delete, and no scenes to choose', async () => {
