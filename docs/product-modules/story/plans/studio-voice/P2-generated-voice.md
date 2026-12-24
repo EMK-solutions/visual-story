@@ -491,7 +491,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/components/create/__tests__/use-review-playback.test.ts src/components/create/__tests__/review-frame.test.ts src/components/create/__tests__/review-board.test.ts`
 - Parallel: no
 
-### [ ] SN2.12 *With voice* on the page of a storyboard
+### [x] SN2.12 *With voice* on the page of a storyboard
 - Files:
   - create `create/voice-notice-words.ts` (`silentWords(scenes: readonly number[]): string | null`), `create/VoiceNotice.tsx` (props `{ sound: JoinedSound; silentScenes: readonly number[] }`, the line below the controls)
   - `create/ReviewStep.tsx`: prop `voice`, the voiced version (`useMemo`), waiting and key as in section 6. `create/ReviewBoard.tsx`: prop `voiced?: { storyboardId: string; version: VoicedVersion } | null`, `useJoinedSound`, the `<audio>`, the third argument of `useReviewPlayback`. `create/OneFrame.tsx`, `create/ReviewFrame.tsx`: optional `voiceNotice?: ReactNode`, `SoundSwitch`
@@ -500,7 +500,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/components/create`
 - Parallel: no
 
-### [ ] SN2.13 The animated draft with the voice
+### [x] SN2.13 The animated draft with the voice
 - Files: `create/ReviewStep.tsx` (voiced version of a draft, key), `create/AnimatedDraftView.tsx` (prop `voiced`, `useJoinedSound`, `StoryViewer` with voiced project, `soundUrl`, `voiceLabel="With voice"`, `VoiceNotice` in the note)
 - Tests: `tests/animated-draft-voice.test.ts`: the timing switch says *With voice* and is on; the element has the sound and *Play* starts it; captions on the words; *Motion only* works as before; a silent scene is named; without a voice the viewer gets the same project object as today and no sound
 - Acceptance: `story src/components/create/__tests__/animated-draft-voice.test.ts src/components/create/__tests__/review-step.test.ts`
@@ -570,3 +570,5 @@ For the lead to confirm.
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
 
 **To fix with the review (SN2.fix):** when a run ends, the buttons are on again until the new voice has been read. A press in that moment makes, and pays for, the same scenes again. The buttons stay off until that read has ended.
+
+**Also in SN2.fix:** one failed read of the voice while Review is open must not reopen the board without the voice: `use-voiced-version.ts` uses the last good voice (`settled.view`) whenever there is one.
