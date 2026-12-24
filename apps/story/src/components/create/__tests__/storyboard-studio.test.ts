@@ -9,6 +9,19 @@ import { DOC_ID, fakeApi, jsonResponse, savedIn, storedDoc } from './fake-api';
 import { openFrame, openVersions, pickVersion } from './review-page';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, parcelDoc } from './parcel-versions';
 
+/** Whether the page has a take, as if one had been recorded. */
+const recorded = vi.hoisted(() => ({ hasTake: false }));
+vi.mock('../use-recordings', async (original) => {
+  const real = await original<typeof import('../use-recordings')>();
+  return {
+    ...real,
+    useRecordings: (options: Parameters<typeof real.useRecordings>[0]) => {
+      const recordings = real.useRecordings(options);
+      return recorded.hasTake ? { ...recordings, hasUnsaved: true } : recordings;
+    },
+  };
+});
+
 // The autosave waits 800 ms before it saves.
 configure({ asyncUtilTimeout: 5_000 });
 
@@ -22,6 +35,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 });
 afterEach(() => {
+  recorded.hasTake = false;
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -175,6 +189,26 @@ describe('the Storyboard studio', () => {
     await user.click(screen.getByRole('button', { name: 'All storyboards' }));
     expect(await screen.findByText('No storyboards yet.')).toBeTruthy();
     expect(replace).toHaveBeenLastCalledWith(null, '', '/create');
+  });
+
+  it('asks before it leaves a recording that is not saved, and only then', async () => {
+    fakeApi({ 'GET /api/storyboards': () => jsonResponse({ storyboards: [] }), [GET]: () => jsonResponse({ doc: storedDoc() }) });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const user = userEvent.setup();
+    recorded.hasTake = true;
+    const first = show(DOC_ID);
+    const back = () => screen.findByRole('button', { name: 'All storyboards' });
+    await user.click(await back());
+    expect(confirm).toHaveBeenLastCalledWith('Some sound is not saved yet and would be lost. Leave anyway?');
+    expect(screen.getByRole('textbox', { name: 'Storyboard name' })).toBeTruthy();
+    await user.click(await back());
+    expect(await screen.findByText('No storyboards yet.')).toBeTruthy();
+    first.unmount();
+    recorded.hasTake = false;
+    show(DOC_ID);
+    await user.click(await back());
+    expect(await screen.findByText('No storyboards yet.')).toBeTruthy();
+    expect(confirm).toHaveBeenCalledTimes(2);
   });
 
   it('saves a rename: Saving…, then Saved, and PUTs the name', async () => {

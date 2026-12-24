@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { SceneVoiceChange } from '@/lib/story-voice';
+import type { SceneVoiceChange, SceneVoiceChanges } from '@/lib/story-voice';
 import type { VoiceRunAsk, VoiceRunState } from '@/lib/voice-run';
 import { useVoiceRun } from './use-voice-run';
 import { useVoiceView, type LoadedVoice, type SettledVoice } from './use-voice-view';
@@ -13,6 +13,10 @@ export type { SettledVoice } from './use-voice-view';
 export interface StoryVoiceState extends LoadedVoice {
   /** Reads the voice again, and looks for a run that goes on. */
   reload(): void;
+  /** Reads the voice again without showing *Loading*. */
+  refresh(): Promise<void>;
+  /** Other parts for some scenes, then reads the voice, also after a refusal. Rejects with a sentence. */
+  changeScenes(changes: SceneVoiceChanges): Promise<void>;
   /** For Review: stays the same while a run is under way. */
   settled: SettledVoice;
   /** A run of now, or one that this page saw end. */
@@ -70,20 +74,32 @@ export function useStoryVoice({ storyboardId, flush, hasUnsaved }: StoryVoiceOpt
     void look();
   }, [readAnew, look]);
 
+  const refresh = useCallback(async (): Promise<void> => {
+    if (isMounted.current) await readChanged();
+  }, [readChanged]);
+
+  const changeScenes = useCallback(
+    async (changes: SceneVoiceChanges): Promise<void> => {
+      try {
+        await changeSceneVoices(storyboardId, changes);
+      } finally {
+        // Read, not taken from the answer: a read under way could bring the voice before the change.
+        await refresh();
+      }
+    },
+    [storyboardId, refresh],
+  );
+
   const copyScene = useCallback(
     (fromId: string, toId: string): void => {
       const scenes = viewRef.current?.voice.scenes ?? {};
       if (!Object.hasOwn(scenes, fromId)) return;
       const copy: SceneVoiceChange = { ...scenes[fromId] };
-      changeSceneVoices(storyboardId, { [toId]: copy }).then(
-        // Read, not taken from the answer: a read under way could bring the voice before the copy.
-        () => (isMounted.current ? readChanged() : undefined),
-        // The copy has no voice then, and the scene list says so.
-        () => undefined,
-      );
+      // When it fails the copy has no voice, and the scene list says so.
+      changeScenes({ [toId]: copy }).catch(() => undefined);
     },
-    [storyboardId, readChanged],
+    [changeScenes],
   );
 
-  return { ...loaded, reload, settled, ...run, isOutdated, copyScene };
+  return { ...loaded, reload, refresh, changeScenes, settled, ...run, isOutdated, copyScene };
 }

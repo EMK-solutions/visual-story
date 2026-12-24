@@ -16,6 +16,7 @@ import { StudioStepPage } from './StudioStepPage';
 import type { StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
 import { useEstimates } from './use-estimates';
+import { LEAVE_QUESTION, useRecordings } from './use-recordings';
 import { useReviewPlaces, type ReviewPlaces } from './use-review-places';
 import { useScriptPlace, type ScriptPlace } from './use-script-place';
 import { useStoryVoice } from './use-story-voice';
@@ -114,7 +115,7 @@ function useReviewScript({ scenes, format }: ScriptNow, { base, setTickChoice }:
   );
 }
 
-/** A loaded variant of a storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes, the open scene and the voice live here, so they survive step changes. */
+/** A loaded variant of a storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes, the open scene, the voice and the recordings live here, so they survive step changes. */
 export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, state, step, onStep, onEdition, onClose }: StudioWorkspaceProps) {
   const { save, change, retry, flush } = state;
   const updateTabs = useUpdateTabs();
@@ -135,13 +136,20 @@ export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, stat
     },
   });
   const { shownVersionId, run, newLook } = versions;
-  const variants = useWorkspaceEditions(doc, editionId, state, step, versions, (id, to) => onEdition(id, to, activeIn(step)));
-  const estimates = useEstimates(doc.id, editionId, flush, run.kept + entries);
   const voice = useStoryVoice({ storyboardId: doc.id, flush, hasUnsaved: state.hasUnsaved });
+  const recordings = useRecordings({ storyboardId: doc.id, refresh: voice.refresh });
+  const mayLeave = (): boolean => !recordings.hasUnsaved || window.confirm(LEAVE_QUESTION);
+  const variants = useWorkspaceEditions(doc, editionId, state, step, versions, (id, to) => {
+    if (mayLeave()) onEdition(id, to, activeIn(step));
+  });
+  const estimates = useEstimates(doc.id, editionId, flush, run.kept + entries);
   const script = useReviewScript({ scenes: doc.scenes, format: doc.settings.format }, versions, lead, place.select);
 
   const menu = <EditionMenu {...variants} editionId={editionId} takesFocus={isSwitched} />;
-  const head = <StudioHead doc={doc} shownVersionId={shownVersionId} step={step} editions={menu} save={save} onRetry={retry} onRename={(name) => change((edit) => ({ ...edit, name }))} onClose={() => void flush().then(onClose)} onStep={go} />;
+  const close = () => {
+    if (mayLeave()) void flush().then(onClose);
+  };
+  const head = <StudioHead doc={doc} shownVersionId={shownVersionId} step={step} editions={menu} save={save} onRetry={retry} onRename={(name) => change((edit) => ({ ...edit, name }))} onClose={close} onStep={go} />;
 
   return (
     <SeveralVariants value={hasSeveral(variants.editions)}>

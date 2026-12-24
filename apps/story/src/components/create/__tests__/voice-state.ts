@@ -37,6 +37,8 @@ export function voiceStateOf(view: VoiceView | null, over: Partial<StoryVoiceSta
     view,
     loadMessage: view === null ? 'No connection to the app.' : null,
     reload: vi.fn(),
+    refresh: vi.fn(async () => undefined),
+    changeScenes: vi.fn(async () => undefined),
     settled: { view, revision: 0 },
     run: null,
     isStarting: false,

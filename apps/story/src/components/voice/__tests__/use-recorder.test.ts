@@ -2,14 +2,13 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RecordedSound, RecordingSession } from '../recording';
-import { useRecorder, type RecorderOptions } from '../use-recorder';
+import { useRecorder } from '../use-recorder';
 
 const recording = vi.hoisted(() => ({ openRecording: vi.fn() }));
 vi.mock('../recording', async (original) => ({ ...(await original<typeof import('../recording')>()), ...recording }));
 
 const SOUND: RecordedSound = { wav: new Blob(['sound']), durationSeconds: 2, isSilent: false, original: new Blob(['better']) };
 const LIMIT = 900;
-const KEEPS: RecorderOptions = { keepsOnLeave: true };
 
 /** A promise that the test answers. */
 function later<T>() {
@@ -27,10 +26,10 @@ let prepared: ReturnType<typeof later<RecordedSound>>;
 let session: { [K in keyof RecordingSession]: ReturnType<typeof vi.fn> };
 let onRecorded: ReturnType<typeof vi.fn<(sound: RecordedSound) => void>>;
 
-const mount = (options?: RecorderOptions) => renderHook(() => useRecorder(onRecorded, LIMIT, options));
+const mount = () => renderHook(() => useRecorder(onRecorded, LIMIT));
 
-async function mountRecording(options?: RecorderOptions) {
-  const view = mount(options);
+async function mountRecording() {
+  const view = mount();
   await act(() => view.result.current.start());
   expect(view.result.current.state.kind).toBe('recording');
   return view;
@@ -56,63 +55,24 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('useRecorder with keepsOnLeave', () => {
-  it('ends a running recording on leaving and hands the sound on once', async () => {
-    const view = await mountRecording(KEEPS);
+describe('leaving', () => {
+  it('throws a running recording away on leaving', async () => {
+    const view = await mountRecording();
     view.unmount();
-    expect(session.stop).toHaveBeenCalledTimes(1);
-    expect(session.cancel).not.toHaveBeenCalled();
-    expect(vi.getTimerCount()).toBe(0);
-    await settle(() => prepared.answer(SOUND));
-    expect(onRecorded.mock.calls).toEqual([[SOUND]]);
-  });
-
-  it('hands a sound that is being prepared on once', async () => {
-    const view = await mountRecording(KEEPS);
-    act(() => view.result.current.stop());
-    expect(view.result.current.state.kind).toBe('converting');
-    view.unmount();
-    await settle(() => prepared.answer(SOUND));
-    expect(session.stop).toHaveBeenCalledTimes(1);
-    expect(onRecorded.mock.calls).toEqual([[SOUND]]);
-  });
-
-  it('hands nothing on when the recording cannot be prepared', async () => {
-    const view = await mountRecording(KEEPS);
-    view.unmount();
-    await settle(() => prepared.refuse(new Error('no sound')));
+    expect(session.cancel).toHaveBeenCalledTimes(1);
+    expect(session.stop).not.toHaveBeenCalled();
     expect(onRecorded).not.toHaveBeenCalled();
   });
 
   it('cancels when the browser still asks', async () => {
     const asked = later<RecordingSession>();
     recording.openRecording.mockReturnValue(asked.promise);
-    const view = mount(KEEPS);
+    const view = mount();
     act(() => void view.result.current.start());
     expect(view.result.current.state.kind).toBe('asking');
     view.unmount();
     await settle(() => asked.answer(session as unknown as RecordingSession));
     expect(session.cancel).toHaveBeenCalledTimes(1);
-    expect(session.stop).not.toHaveBeenCalled();
-    expect(onRecorded).not.toHaveBeenCalled();
-  });
-
-  it('hands a sound on once when it was stopped before leaving', async () => {
-    const view = await mountRecording(KEEPS);
-    act(() => view.result.current.stop());
-    await settle(() => prepared.answer(SOUND));
-    expect(view.result.current.state.kind).toBe('idle');
-    view.unmount();
-    expect(onRecorded).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('useRecorder without it', () => {
-  it('throws a running recording away on leaving', async () => {
-    const view = await mountRecording();
-    view.unmount();
-    expect(session.cancel).toHaveBeenCalledTimes(1);
-    expect(session.stop).not.toHaveBeenCalled();
     expect(onRecorded).not.toHaveBeenCalled();
   });
 

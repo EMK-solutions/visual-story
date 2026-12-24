@@ -425,6 +425,50 @@ describe('a copied scene', () => {
   });
 });
 
+describe('reading and changing for the recordings', () => {
+  it('reads again without a word of loading, also after a failure', async () => {
+    const { server, now, hook } = await show({ isGone: true });
+    expect(now().status).toBe('failed');
+    const statuses = new Set<string>();
+    server.isGone = false;
+    server.view = viewOf('scene-1');
+    const reading = now().refresh();
+    hook.rerender();
+    statuses.add(now().status);
+    await act(() => reading);
+    statuses.add(now().status);
+    expect([...statuses]).toEqual(['failed', 'ready']);
+    expect(now()).toMatchObject({ view: server.view, isOutdated: false });
+  });
+
+  it('sends other parts, then reads the voice', async () => {
+    const { server, now, api } = await show();
+    server.view = viewOf('scene-1');
+    const changes = { 'scene-1': { own: null, use: 'generated' as const } };
+    api.calls.length = 0;
+    await act(() => now().changeScenes(changes));
+    expect(api.calls.map(({ method, body }) => [method, body])).toEqual([['PATCH', { scenes: changes }], ['GET', undefined]]);
+    expect(now().view).toEqual(server.view);
+  });
+
+  it('rejects with the sentence of the route after it has read the voice', async () => {
+    const { server, now } = await show({}, { [`PATCH ${VOICE}`]: () => jsonResponse({ error: 'That recording is gone.' }, 409) });
+    server.view = viewOf('scene-1');
+    let message = '';
+    await act(() => now().changeScenes({ 'scene-1': { own: null } }).catch((error: Error) => void (message = error.message)));
+    expect(message).toBe('That recording is gone.');
+    expect(now().view).toEqual(server.view);
+  });
+
+  it('reads nothing once the page was left', async () => {
+    const { hook, now, count } = await show();
+    const { refresh } = now();
+    hook.unmount();
+    await refresh();
+    expect(count(`GET ${VOICE}`)).toBe(1);
+  });
+});
+
 describe('after unmount', () => {
   it('asks for nothing and leaves no timer', async () => {
     const { hook, api } = await show({ run: runOf() });
