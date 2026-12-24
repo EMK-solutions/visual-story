@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { USE_CASE_DEMO_IDS, useCaseSpec, type UseCaseDemoId } from '@visual-flow/story-core';
 import { frameOrigins, type FrameSourceInput } from '@/lib/frame-origins';
+import { PLAYER_PART } from './player-keys';
 import { StoryNav } from './StoryNav';
 import { StoryViewer } from './StoryViewer';
 import { DEMO_STORIES, type FixtureId } from './demo-stories';
@@ -32,12 +33,9 @@ export function Player() {
   const select = (id: FixtureId, version: StoryVersion = 'v1') => setCurrent({ id, version });
 
   return (
-    <main className="flex min-h-screen gap-4 px-4 py-4">
+    <div {...PLAYER_PART} className="flex min-h-full shrink-0 gap-4 bg-[#e7e5e4] px-4 py-4">
       <StoryNav current={current} v2Ids={v2Ids} best={best} onSelect={select} />
       <div className="flex min-w-0 flex-1 flex-col gap-4">
-        <header>
-          <h1 className="text-lg font-semibold">Visual Story</h1>
-        </header>
         {project ? (
           <StoryViewer
             key={`${fixtureId}-${current.version}`}
@@ -50,7 +48,7 @@ export function Player() {
           <p className="text-sm text-slate-500">{v2.status === 'failed' ? 'This v2 could not be loaded.' : 'Loading v2…'}</p>
         )}
       </div>
-    </main>
+    </div>
   );
 }
 

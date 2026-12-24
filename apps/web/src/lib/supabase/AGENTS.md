@@ -26,18 +26,19 @@ const supabase = createClient();
 
 ## Authentication
 
-Auth is handled by Supabase Auth with `@supabase/ssr` for cookie-based sessions:
+Auth is handled by Supabase Auth. The clients, forms and actions come from the shared package `@emk/auth`; do not copy them here:
 
 ```typescript
 // Get the authenticated user
 const { data: { user }, error } = await supabase.auth.getUser();
 
-// Sign out
-await supabase.auth.signOut();
+// Sign out, on this device only
+import { signOut } from '@emk/auth/actions/sign-out';
+await signOut(supabase);
 ```
 
 - Auth middleware in `lib/supabase/middleware.ts` refreshes sessions on every request.
-- Google OAuth + email/password supported.
+- People log in with an email code. There are no passwords. Google and GitHub are options (`docs/product-modules/auth/authentication.md`).
 - Always check `user` before data operations — never assume auth state.
 
 ## Multi-Tenant Data Access

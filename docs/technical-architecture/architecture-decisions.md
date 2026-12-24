@@ -30,3 +30,4 @@ Each decision is recorded in its own file with the following structure:
 | ADR-016 | 2026-12-23 | [Variants of a story](./adr-016-story-variants.md) | Accepted |
 | ADR-017 | 2026-12-24 | [One look for all variants](./adr-017-one-look-for-all-variants.md) | Accepted |
 | ADR-018 | 2026-12-24 | [Recordings, and scenes that use parts of them](./adr-018-recordings-and-scene-parts.md) | Accepted |
+| ADR-019 | 2026-12-24 | [Sign-in from a shared package, with email codes](./adr-019-shared-sign-in.md) | Accepted |

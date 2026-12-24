@@ -1,27 +1,8 @@
-import { createBrowserClient } from "@supabase/ssr";
+import { createAuthBrowserClient, type AuthBrowserClient } from '@emk/auth/browser/create-auth-browser-client';
+import { SESSION_COOKIE } from '@/lib/auth/site-config';
+import { supabaseSettings } from './settings';
 
-export function createClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error(
-      "Supabase URL and key are required. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
-    );
-  }
-
-  return createBrowserClient(supabaseUrl, supabaseKey, {
-    cookieOptions: {
-      path: "/",
-      sameSite: "none",
-      secure: true,
-    },
-    isSingleton: true,
-    auth: {
-      flowType: "pkce",
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false,
-    },
-  });
+/** The one Supabase client of the page: every call returns the same. */
+export function createClient(): AuthBrowserClient {
+  return createAuthBrowserClient({ ...supabaseSettings(), cookieName: SESSION_COOKIE });
 }

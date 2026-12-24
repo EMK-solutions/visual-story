@@ -1,11 +1,16 @@
-import { LoginForm } from "@/components/auth/login-form";
+import { LogInScreen } from '@/components/auth/LogInScreen';
+import { getUser } from '@/lib/supabase/server';
+import { hasEnvVars } from '@/lib/utils';
 
-export default function Page() {
-  return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <LoginForm />
-      </div>
-    </div>
-  );
+interface LogInPageProps {
+  searchParams: Promise<{ next?: string | string[] }>;
+}
+
+export default async function LogInPage({ searchParams }: LogInPageProps): Promise<React.JSX.Element> {
+  if (!hasEnvVars) {
+    return <p className="text-sm text-muted-foreground">Accounts are not set up on this site, so nobody can log in.</p>;
+  }
+  const { next } = await searchParams;
+  const user = await getUser();
+  return <LogInScreen next={typeof next === 'string' ? next : null} account={user ? user.email || user.id : null} />;
 }

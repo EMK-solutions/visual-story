@@ -16,7 +16,7 @@ The user profile module provides the authenticated user's dashboard experience �
 
 ## Future Features (Phase 2+)
 
-- **Account settings** — Profile name, email, avatar, password change
+- **Account settings** — Profile name, email, avatar
 - **Team management** — Invite members, assign roles, manage seats (Team/Enterprise tiers)
 - **Workspace switching** — Switch between personal and team workspaces
 - **Usage analytics** — Presentation view counts, export history, storage usage
@@ -24,6 +24,6 @@ The user profile module provides the authenticated user's dashboard experience �
 
 ## Related Modules
 
-- [auth/](../auth/) — Authentication flows (login, register, password reset)
+- [auth/](../auth/) — Log in and sign up by email code
 - [pricing/](../pricing/) — Plan comparison page that links to subscription management
 - [slide-editor/](../slide-editor/) — Users open projects from the library into the editor

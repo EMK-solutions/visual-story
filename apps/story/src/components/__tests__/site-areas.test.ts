@@ -21,4 +21,9 @@ describe('site areas', () => {
     expect(showsBar('/lab/gallery/still')).toBe(false);
     expect(showsBar('/lab/gallery')).toBe(true);
   });
+
+  it('draws no bar on the home page, which has the left panel', () => {
+    expect(showsBar('/')).toBe(false);
+    expect(showsBar('/create')).toBe(true);
+  });
 });

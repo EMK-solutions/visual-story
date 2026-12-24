@@ -27,7 +27,7 @@
 | **Video Engine** | Remotion | 4.x | React-based video rendering (lazy-loaded) |
 | **Database** | PostgreSQL | 15+ | Via Supabase |
 | **ORM** | Prisma | 5.x | Type-safe database access |
-| **Auth** | NextAuth.js | 5.x (Auth.js) | OAuth + credentials |
+| **Auth** | Supabase Auth through `@emk/auth` | 0.2.x | Email codes, Google and GitHub ([ADR-019](./adr-019-shared-sign-in.md)) |
 | **AI - LLM** | OpenAI | GPT-4o | Script analysis, generation |
 | **AI - TTS** | ElevenLabs | v1 | Text-to-speech |
 | **Storage** | Cloudflare R2 | - | S3-compatible object storage |
@@ -463,7 +463,7 @@ flowchart LR
 
 | Layer | Measure | Implementation |
 |-------|---------|----------------|
-| Auth | OAuth 2.0 + JWT | NextAuth.js with secure cookies |
+| Auth | Email codes, OAuth 2.0, JWT | Supabase Auth through `@emk/auth`, with `Secure` cookies on HTTPS |
 | API | Rate limiting | Upstash Redis rate limiter |
 | Data | Row-level security | Supabase RLS policies |
 | Storage | Signed URLs | Time-limited access to R2 objects |

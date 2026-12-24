@@ -22,6 +22,16 @@ A story with a voice opens, and restarts, before its first word instead ([Playin
 
 **A story with a speaker.** The stage is the *output*: the whole picture, 16:9 or 9:16. The animation is drawn in the *viewport*, the part of the output that the [layout of the picture](./speaker-room.md) leaves for it, and nothing of its world shows outside. The *speaker* is drawn above it, as a quiet silhouette until video is supported. Where both are follows from the time alone (`FrameState.viewport`, `speakerAt`), so playing, stepping and scrubbing show the same picture at the same moment, also in the middle of a change of layout. A story without a speaker has the whole output as its viewport.
 
+## The left panel (trial)
+
+The home page has the shared left panel (`@emk/app-nav`) with the areas *Watch*, *Make* and *Review*, in place of the top bar. The other pages keep the top bar (`SiteBar`). Both read the same list, `site-areas.ts`.
+
+The menu at the top of the panel offers *Expanded* and *Icons only*, and three options: close on a click, float over the page, and a button at the left edge. `Ctrl+B` hides and shows the panel. On a phone it opens as a sheet. Cookies with the prefix `story` keep the choice.
+
+On a screen of 1440 px, the expanded panel makes the stage 14 % narrower (912 px in place of 1060 px), because the list of stories stands beside it. With icons only, or hidden, the stage has its full size.
+
+To take the panel to all pages, move `HomePanel` from `app/page.tsx` to the layout. The panel's frame scrolls the page inside itself, so the pages that use the window's height (the studio) need a check first.
+
 ## Stories with a map
 
 The outlines of a [map](./maps.md) are a file of their own, loaded when a story shows the map. Until they are there the stage says "Loading the map…": it never shows a picture without its map. The player waits with it: its buttons, the time slider and the keys work from then on, and the story editor's player, which starts by itself, starts its clock. A jump on the strip before that keeps its time, so the first picture is the one asked for. When loading fails, the stage says so and has a *Try again* button.

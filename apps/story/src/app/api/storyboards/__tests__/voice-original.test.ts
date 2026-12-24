@@ -1,10 +1,13 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_VOICE } from '@/lib/story-voice';
 import { PUT } from '../[id]/voice/recordings/[recordingId]/original/route';
 
 const store = vi.hoisted(() => ({ saveOriginal: vi.fn() }));
 vi.mock('@/lib/server/story-voices', () => ({ saveOriginal: store.saveOriginal }));
+
+const auth = vi.hoisted(() => ({ refusedWithoutAccount: vi.fn() }));
+vi.mock('@/lib/auth/server', () => auth);
 
 const ID = 'parcel-1a2b3c';
 
@@ -24,6 +27,7 @@ async function put({ id = ID, recordingId = 'r1', query = '?extension=mov', body
 
 beforeEach(() => {
   vi.stubEnv('NODE_ENV', 'development');
+  auth.refusedWithoutAccount.mockReset().mockResolvedValue(null);
   store.saveOriginal.mockReset().mockResolvedValue({ kind: 'ok', value: EMPTY_VOICE });
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -38,6 +42,12 @@ describe('PUT /api/storyboards/[id]/voice/recordings/[recordingId]/original', ()
     expect(await put()).toEqual({ status: 200, data: { voice: EMPTY_VOICE } });
     expect(store.saveOriginal.mock.calls[0]?.slice(0, 3)).toEqual([ID, 'r1', 'mov']);
     expect(bytes).toEqual([1, 2, 3]);
+  });
+
+  it('checks the account itself, because the proxy does not see this route', async () => {
+    auth.refusedWithoutAccount.mockResolvedValue(NextResponse.json({ error: 'Log in to do this.' }, { status: 401 }));
+    expect(await put()).toEqual({ status: 401, data: { error: 'Log in to do this.' } });
+    expect(store.saveOriginal).not.toHaveBeenCalled();
   });
 
   it('is not there outside development', async () => {

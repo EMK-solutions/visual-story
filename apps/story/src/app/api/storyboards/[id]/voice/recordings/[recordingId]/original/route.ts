@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { refusedWithoutAccount } from '@/lib/auth/server';
 import { devOnly } from '@/lib/server/dev-only';
 import { saveOriginal } from '@/lib/server/story-voices';
 import { badVoiceId, noRecording, voiceError, voiceFailure } from '@/lib/server/voice-request';
@@ -25,6 +26,9 @@ async function* piecesOf(body: ReadableStream<Uint8Array>): AsyncGenerator<Uint8
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string; recordingId: string }> }) {
   const blocked = devOnly();
   if (blocked) return blocked;
+  // `proxy.ts` leaves this route out, because of the size of the file.
+  const refused = await refusedWithoutAccount();
+  if (refused) return refused;
   const { id, recordingId } = await params;
   const bad = badVoiceId(id, recordingId);
   if (bad) return bad;

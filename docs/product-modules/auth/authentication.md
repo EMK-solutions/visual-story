@@ -1,148 +1,80 @@
 # Feature: Authentication
 
-## Module
-User Management
+> **Status:** `InProgress`: works with the local Supabase project. Google and GitHub are not tested, because they need keys. Nothing is hosted.
 
-## Overview
-Authentication handles user sign-up, login, and session management. The system uses NextAuth.js (Auth.js) to provide secure OAuth and email-based authentication.
+## What a person can do
 
-## User Stories
+- **Log in or sign up**: type an email address, get a code of 8 digits, type the code. It works once, for 10 minutes. A new address gets an account and a personal workspace.
+- **Come back to the same page**: a page that needs an account leads to the log-in page and back. A return address on another site is ignored.
+- **Log out**: in the bar or the left panel of the story app, or in the account menu of the deck app.
 
-### US-AU-001: Sign Up with Email
-**As a** new user  
-**I want to** create an account with my email  
-**So that** I can start using VisualFlow
+## What needs an account
 
-**Acceptance Criteria:**
-- [ ] Email input with validation
-- [ ] Password with strength requirements
-- [ ] Email verification required
-- [ ] Welcome email sent
-- [ ] Automatic login after verification
+| App | Open | Needs an account |
+|---|---|---|
+| `apps/story` | The player, what it reads, the sign-in pages | Everything else: the studio, the lab, reviewing, and all other API routes |
+| `apps/web` | All pages except the next column | `/dashboard`, `/projects`. The API routes are placeholders without a check |
 
-### US-AU-002: Sign Up with Google
-**As a** new user  
-**I want to** sign up using my Google account  
-**So that** I can get started quickly without creating a password
+In `apps/story` the list of open addresses is in `src/lib/auth/access.ts`. **An address that is not in it is locked**, so a new page is never open by accident. A test lists every page and route.
 
-**Acceptance Criteria:**
-- [ ] "Continue with Google" button
-- [ ] OAuth consent flow
-- [ ] Automatic account creation
-- [ ] Profile picture imported
+- In a production build the lock is always on. Without Supabase settings nobody can log in, and the locked part stays locked.
+- On the dev server the lock is off, so daily work and scripts need no account. `STORY_REQUIRE_LOGIN=on` turns it on.
+- One route is not seen by `src/proxy.ts`: the upload of an original recording, up to 4 GB, because Next.js keeps the body of each request in memory for a proxy. That route checks the account itself.
+- When the Supabase project does not answer within 3 seconds, a request goes on as without an account.
 
-### US-AU-003: Log In
-**As a** returning user  
-**I want to** log into my account  
-**So that** I can access my projects
+Most API routes of `apps/story` also answer 404 outside development (`devOnly()`). So a hosted story app can only play stories today, with or without an account.
 
-**Acceptance Criteria:**
-- [ ] Email + password login
-- [ ] Google OAuth login
-- [ ] "Remember me" option
-- [ ] Redirect to dashboard after login
+## Try it locally
 
-### US-AU-004: Reset Password
-**As a** user who forgot my password  
-**I want to** reset my password  
-**So that** I can regain access to my account
+You need Docker.
 
-**Acceptance Criteria:**
-- [ ] "Forgot password" link
-- [ ] Email with reset link
-- [ ] Link expires after 1 hour
-- [ ] Password update confirmation
+1. `pnpm supabase:start`. It prints the address of the project and a publishable key. `pnpm supabase:status` shows them again.
+2. Put both in `apps/story/.env.local` and `apps/web/.env.local`:
+   `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:56321` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...`
+3. For the lock in the story app, also set `STORY_REQUIRE_LOGIN=on` there.
+4. Restart the app and log in with any address. The emails do not leave your computer: read them at http://127.0.0.1:56324.
 
-### US-AU-005: Log Out
-**As a** logged-in user  
-**I want to** log out  
-**So that** I can secure my account
+`pnpm supabase:stop` stops it and keeps the accounts. On one computer, one log-in works in both apps.
 
-**Acceptance Criteria:**
-- [ ] Logout button in header/menu
-- [ ] Session destroyed
-- [ ] Redirect to homepage
-- [ ] Clear local data
+In a second worktree of the repository, put these values in that worktree's own `.env.local`. An own `.env.local` in `apps/story` replaces the shared one, so also set `STORY_ENV_FILE` to the main checkout's file to keep its model keys.
 
-## Technical Specifications
+## Before the site is hosted
 
-### NextAuth.js Configuration
+Steps for the owner of the accounts:
 
-> **Implementation**: See `src/lib/auth/index.ts` for the NextAuth configuration (Google + Credentials providers, PrismaAdapter, JWT callbacks) — placeholder file; user will copy their config
+1. Create a Supabase project, and apply `supabase/migrations/`.
+2. Copy the settings of `supabase/config.toml`: sign-up on, *Confirm email* on, codes of 8 digits for 600 seconds, and `supabase/templates/code.html` for both the *Confirm signup* and the *Magic link* email. The standard emails hold a link, and no page here confirms a link. Do not copy the local email limits (`max_frequency`, `[auth.rate_limit]`): they are loose on purpose.
+3. Set up an email sender. The built-in one of Supabase is only for tests.
+4. Add the address of the site and `<site>/auth/callback` to the allowed redirect addresses.
+5. For Google and GitHub: create the keys, add them in Supabase, and set `NEXT_PUBLIC_AUTH_PROVIDERS=google,github`.
+6. Set the two `NEXT_PUBLIC_SUPABASE_*` values, and `NEXT_PUBLIC_AUTH_PROVIDERS` if you use it, in the hosting service **before** the build, because the build copies them into the pages.
+7. Update Next.js to 16.4.5 or later. The version here (16.1.6) has published security holes, also ways around the proxy that locks the pages.
 
-### Sign Up API
+Work in this repository before making stories works on a hosted site:
 
-> **Implementation**: See `src/app/api/auth/signup/route.ts` for the sign-up handler (input validation, password hashing, user creation, verification email) — TODO
+- Stories are files without an owner. Everybody with an account would see and change all of them. They need a database table with an owner, and storage for pictures and sound.
+- `devOnly()` must go, one route at a time, with a check of who owns the story.
+- The rule "Users can update own profile" in the database does not limit the columns, so a person could set the own `plan`. Allow only the columns that a person may change.
+- Anybody can get an account, and the model calls cost money. This needs a limit per account, and bot protection for the codes.
 
-### Password Reset Flow
+## Code
 
-> **Implementation**: See `src/app/api/auth/` routes for forgot-password and reset-password handlers (token generation, expiration, email enumeration protection) — TODO
+| What | `apps/story/src` | `apps/web/src` |
+|---|---|---|
+| Settings of the sign-in | `lib/auth/site-config.ts`, `settings.ts` | `lib/auth/site-config.ts`, `lib/supabase/settings.ts` |
+| Rules about what needs an account | `lib/auth/access.ts` | `lib/supabase/middleware.ts` |
+| Session refresh and lock | `proxy.ts` | `proxy.ts` |
+| Pages | `app/auth/` | `app/[locale]/auth/`, `app/auth/callback/` |
+| Screens and account control | `components/auth/` | `components/auth/`, `components/app-nav/user-menu.tsx` |
 
-### Protected Routes Middleware
+Database: `supabase/migrations/00001_initial_schema.sql` (profile and tenant of a new account) and `00002_new_user_search_path.sql` (a fix, without which no account could be created).
 
-> **Implementation**: See `src/middleware.ts` for route protection logic (redirect unauthenticated users, redirect logged-in users from auth pages)
+Tests: `access.test.ts`, `settings.test.ts`, `session.test.ts`, `shared-copies.test.ts`, `proxy.test.ts` and `callback.test.ts` in the story app; `site-config.test.ts`, `shared-copies.test.ts`, `middleware.test.ts`, `proxy.test.ts` and `callback.test.ts` in the deck app.
 
-## UI Components
+To update the package, change its address in the `catalog` of `pnpm-workspace.yaml` and run `pnpm install`. Both apps use the same version.
 
-### Login Page
+## Related
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                                                             │
-│                    VisualFlow Logo                         │
-│                                                             │
-│                    Welcome back                             │
-│                                                             │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │ 🔵 Continue with Google                               │  │
-│  └───────────────────────────────────────────────────────┘  │
-│                                                             │
-│                    ────── or ──────                         │
-│                                                             │
-│  Email                                                      │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │ email@example.com                                     │  │
-│  └───────────────────────────────────────────────────────┘  │
-│                                                             │
-│  Password                                                   │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │ ••••••••                                              │  │
-│  └───────────────────────────────────────────────────────┘  │
-│                                                             │
-│  ☐ Remember me              [Forgot password?]              │
-│                                                             │
-│  ┌───────────────────────────────────────────────────────┐  │
-│  │                     Log In                            │  │
-│  └───────────────────────────────────────────────────────┘  │
-│                                                             │
-│              Don't have an account? [Sign up]               │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Component Implementation
-
-> **Implementation**: See `src/components/auth/` for the LoginForm component (Google OAuth + credentials login, error handling, routing) — user will copy
-
-## Database Schema
-
-> **Implementation**: See `supabase/migrations/00001_initial_schema.sql` for User, Account, Session, VerificationToken, PasswordResetToken tables and Plan enum
-
-## Security Considerations
-
-- Passwords hashed with bcrypt (12 rounds)
-- JWT tokens for session management
-- CSRF protection via SameSite cookies
-- Rate limiting on auth endpoints
-- Account lockout after failed attempts
-- Secure password reset flow
-
-## Dependencies
-- next-auth v5 (Auth.js)
-- bcryptjs
-- @auth/prisma-adapter
-- Resend for email delivery
-
-## Related Features
-- [Presentations Library](../user-profile/presentations-library.md)
-- [Subscription Billing](../user-profile/subscription-billing.md)
+- [ADR-019](../../technical-architecture/adr-019-shared-sign-in.md): why a shared package, and codes without passwords
+- [Presentations library](../user-profile/presentations-library.md)
+- [Subscription billing](../user-profile/subscription-billing.md)

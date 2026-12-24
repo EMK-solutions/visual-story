@@ -45,4 +45,4 @@ Routes live under `apps/web/src/app/[locale]/(app)/`. Use the locale `en`.
 
 ## Environment
 
-Supabase, Stripe, OpenAI and ElevenLabs features need keys in `apps/web/.env.local` (copy from `.env.example`). Without Supabase env vars the auth middleware is skipped. Only `/dashboard` and `/projects` require a login (`protectedPrefixes` in `apps/web/src/lib/supabase/middleware.ts`). The editor, demo and story pages use local demo data.
+Supabase, Stripe, OpenAI and ElevenLabs features need keys in `apps/web/.env.local` (copy from `.env.example`). Without Supabase env vars the auth middleware is skipped. `pnpm supabase:start` runs a local project with an email inbox; how to log in with it: `docs/product-modules/auth/authentication.md`. The story app asks for an account on the dev server only with `STORY_REQUIRE_LOGIN=on`. Only `/dashboard` and `/projects` require a login (`protectedPrefixes` in `apps/web/src/lib/supabase/middleware.ts`). The editor, demo and story pages use local demo data.

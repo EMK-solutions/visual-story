@@ -29,6 +29,7 @@ import { FrameInspector } from './FrameInspector';
 import { KeyFrameRail } from './KeyFrameRail';
 import { LayoutSwitch } from './LayoutSwitch';
 import { MotionOnlySwitch } from './MotionOnlySwitch';
+import { isControlBesidePlayer } from './player-keys';
 import { PlayerControls } from './PlayerControls';
 import { SoundSwitch } from './SoundSwitch';
 import { StageMeasuringProvider } from './stage-measuring';
@@ -210,6 +211,8 @@ export function StoryViewer({
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
+      // A menu of the left panel has used the key.
+      if (event.defaultPrevented || (event.key === ' ' && isControlBesidePlayer(target))) return;
       // Space on a section header opens or closes it.
       if (event.key === ' ' && target instanceof Element && target.closest('summary')) return;
       if (event.key === 'ArrowRight' || event.key === 'PageDown') stepForward();
