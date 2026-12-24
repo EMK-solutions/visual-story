@@ -307,3 +307,8 @@ For the lead to confirm.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+**Gate (2026-12-24, state 034ebc80):** typecheck, lint and tests of all packages exit 0: story-core 7,492, story 5,715, web 251, story-maps 204.
+
+**Browser check (2026-12-24, a stand-in for Ollama, nothing paid):** for recordings, *Propose scenes* sets three scenes with titles, the focus goes to the first title, the result line stays in sight. A first answer with faults is asked again with its faults and then used; two such answers, or no JSON, change nothing and say *The answer could not be used, so nothing has changed. Try again.* A pasted script: *Split into scenes*, *Propose scenes*, *Make 3 scenes* end in three scenes with every word unchanged, one PUT, no request for the voice, and no draft left in the browser. Not checked: the quality of real proposals.
+
