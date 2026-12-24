@@ -12,6 +12,8 @@ import { isFiller, lineWords, wordUnits } from './word-units';
 export interface SceneLines {
   sceneId: string;
   lines: readonly string[];
+  /** The scene has a voice of the author already: words that fit another scene as well go there. */
+  hasOwnVoice?: boolean;
 }
 
 export interface RecordedWords {
@@ -40,9 +42,9 @@ interface HeardScene {
   lastWord: number;
 }
 
-/** What one or several recordings give for a scene. */
+/** What one recording gives for a scene. */
 interface Take {
-  parts: RecordingPart[];
+  part: RecordingPart;
   heardWords: number;
   firstLine: number;
   lastLine: number;
@@ -56,34 +58,44 @@ interface CutRecording {
 const EPSILON = 1e-9;
 
 export function assignRecordings(scenes: readonly SceneLines[], recordings: readonly RecordedWords[]): VoiceAssignment {
-  const taken = new Map<number, Take>();
+  const steps = assignmentSteps(scenes, recordings);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/** `assignRecordings` with a stop between two recordings: a long one takes a while, and a page can draw meanwhile. */
+export function* assignmentSteps(allScenes: readonly SceneLines[], recordings: readonly RecordedWords[]): Generator<void, VoiceAssignment, void> {
+  // One without words can neither be said nor skipped.
+  const scenes = allScenes.filter(({ lines }) => wordCount(lines) > 0);
+  const taken = new Map<number, Take[]>();
   const unused: UnusedPart[] = [];
-  recordings.forEach((recording) => {
+  for (const [index, recording] of recordings.entries()) {
+    if (index > 0) yield;
     const cut = cutRecording(scenes, recording);
     const lost = cut.takes.flatMap(({ scene, take }) => {
-      const { kept, left } = betterTake(taken.get(scene), take);
+      const { kept, left } = betterTakes(taken.get(scene) ?? [], take);
       taken.set(scene, kept);
-      return left;
+      return left.map(({ part }) => part);
     });
     unused.push(...[...cut.unused, ...lost].map((part) => withText(part, recordings)));
-  });
+  }
   return {
     scenes: scenes.flatMap(({ sceneId }, scene) => {
-      const take = taken.get(scene);
-      return take ? [{ sceneId, parts: take.parts }] : [];
+      const takes = taken.get(scene);
+      return takes ? [{ sceneId, parts: takes.map(({ part }) => part) }] : [];
     }),
     unused: inOrder(unused, recordings),
   };
 }
 
-/** A second take goes on with the scene, or replaces it when it says at least as much: of two equal takes the later counts. */
-function betterTake(before: Take | undefined, take: Take): { kept: Take; left: RecordingPart[] } {
-  if (!before) return { kept: take, left: [] };
-  if (take.firstLine > before.lastLine) {
-    const both = { ...take, firstLine: before.firstLine, parts: [...before.parts, ...take.parts], heardWords: before.heardWords + take.heardWords };
-    return { kept: both, left: [] };
+/** A take of other lines joins the ones before it, in the order of the lines. Else it replaces them when it says at least as much: of two equal takes the later counts. */
+function betterTakes(before: readonly Take[], take: Take): { kept: Take[]; left: Take[] } {
+  if (before.every(({ firstLine, lastLine }) => take.firstLine > lastLine || take.lastLine < firstLine)) {
+    return { kept: [...before, take].sort((a, b) => a.firstLine - b.firstLine), left: [] };
   }
-  return take.heardWords >= before.heardWords ? { kept: take, left: before.parts } : { kept: before, left: take.parts };
+  const heardBefore = before.reduce((sum, { heardWords }) => sum + heardWords, 0);
+  return take.heardWords >= heardBefore ? { kept: [take], left: [...before] } : { kept: [...before], left: [take] };
 }
 
 function withText(part: RecordingPart, recordings: readonly RecordedWords[]): UnusedPart {
@@ -103,7 +115,7 @@ function inOrder(unused: readonly UnusedPart[], recordings: readonly RecordedWor
 function cutRecording(scenes: readonly SceneLines[], { recordingId, transcript }: RecordedWords): CutRecording {
   const { words, durationSeconds } = transcript;
   const part = (fromSeconds: number, toSeconds: number): RecordingPart => ({ recordingId, fromSeconds, toSeconds });
-  const heard = heardScenes(scenes, words);
+  const heard = inEqualScenes(scenes, words, heardScenes(scenes, words));
   if (heard.length === 0) return { takes: [], unused: hasWords(words) ? [part(0, durationSeconds)] : [] };
 
   // One gap before every scene, and one after the last.
@@ -111,7 +123,7 @@ function cutRecording(scenes: readonly SceneLines[], { recordingId, transcript }
   return {
     takes: heard.map(({ scene, heardWords, firstLine, lastLine }, index) => ({
       scene,
-      take: { heardWords, firstLine, lastLine, parts: [part(gaps[index].toSeconds, gaps[index + 1].fromSeconds)] },
+      take: { heardWords, firstLine, lastLine, part: part(gaps[index].toSeconds, gaps[index + 1].fromSeconds) },
     })),
     unused: gaps.filter(({ isUnused }) => isUnused).map(({ fromSeconds, toSeconds }) => part(fromSeconds, toSeconds)),
   };
@@ -129,8 +141,8 @@ function gapBetween(scenes: readonly SceneLines[], transcript: Transcript, last:
   const { words, durationSeconds } = transcript;
   const firstFree = last ? last.lastWord + 1 : 0;
   const nextWord = next ? next.firstWord : words.length;
-  const between = scenes.slice(last ? last.scene + 1 : 0, next ? next.scene : scenes.length);
-  if (between.some(({ lines }) => wordCount(lines) > 0) && hasWords(words.slice(firstFree, nextWord))) {
+  const skipped = (next ? next.scene : scenes.length) - (last ? last.scene + 1 : 0);
+  if (skipped > 0 && hasWords(words.slice(firstFree, nextWord))) {
     return { fromSeconds: cutBefore(transcript, firstFree), toSeconds: cutBefore(transcript, nextWord), isUnused: true };
   }
   const cutInside = (): number => cutBefore(transcript, longestPause(words, firstFree, nextWord));
@@ -150,6 +162,59 @@ function heardScenes(scenes: readonly SceneLines[], words: readonly SpokenWord[]
     if (firstWord < 0 || heardWords < MISSING_SHARE * wordCount(lines)) return [];
     return [{ scene, heardWords, firstLine: heardLines[0], lastLine: heardLines[heardLines.length - 1], firstWord, lastWord: sceneOfWord.lastIndexOf(scene) }];
   });
+}
+
+// ---- Words that stand in several scenes --------------------------------------
+
+/** Heard scenes that follow each other in the script too. */
+type HeardRun = readonly HeardScene[];
+
+function runsOf(heard: readonly HeardScene[]): HeardRun[] {
+  return heard.reduce<HeardRun[]>((runs, scene) => {
+    const run = runs.at(-1);
+    return run?.at(-1)?.scene === scene.scene - 1 ? [...runs.slice(0, -1), [...run, scene]] : [...runs, [scene]];
+  }, []);
+}
+
+/**
+ * The matching takes the last of several places that fit equally well. The author means a scene that has no own voice yet,
+ * else the first. A run moves as a whole, and never past its neighbours: what was read beside it belongs to the fit.
+ */
+function inEqualScenes(scenes: readonly SceneLines[], words: readonly SpokenWord[], heard: readonly HeardScene[]): HeardScene[] {
+  const runs = runsOf(heard);
+  const counts = scenes.map(({ lines }) => wordCount(lines));
+  const voicedIn = (run: HeardRun): number => run.filter(({ scene }) => scenes[scene].hasOwnVoice).length;
+  return runs.flatMap((run, index) => {
+    const from = (runs[index - 1]?.at(-1)?.scene ?? -1) + 1;
+    const to = (runs[index + 1]?.[0].scene ?? scenes.length) - run.length;
+    let best = run;
+    // From the last place to the first, so that the first of equal ones stays.
+    for (let place = to; place >= from; place -= 1) {
+      if (run.some(({ scene }, at) => counts[scene] !== counts[place + at])) continue;
+      const next = place === run[0].scene ? run : equalRun(scenes, words, run, place);
+      if (next !== null && voicedIn(next) <= voicedIn(best)) best = next;
+    }
+    return best;
+  });
+}
+
+/** The same words as the run that starts at `place`; null when a scene there says fewer or more of them. */
+function equalRun(scenes: readonly SceneLines[], words: readonly SpokenWord[], run: HeardRun, place: number): HeardRun | null {
+  const firstWord = run[0].firstWord;
+  const said = words.slice(firstWord, run[run.length - 1].lastWord + 1);
+  const heardAt = (start: number): HeardScene[] => heardScenes(scenes.slice(start, start + run.length), said);
+  const moved = heardAt(place);
+  const before = heardAt(run[0].scene);
+  if (moved.length !== run.length || moved.some(({ heardWords }, index) => heardWords !== before[index]?.heardWords)) return null;
+  const linesBefore = scenes.slice(0, place).reduce((sum, { lines }) => sum + lines.length, 0);
+  return moved.map((heard) => ({
+    ...heard,
+    scene: heard.scene + place,
+    firstLine: heard.firstLine + linesBefore,
+    lastLine: heard.lastLine + linesBefore,
+    firstWord: heard.firstWord + firstWord,
+    lastWord: heard.lastWord + firstWord,
+  }));
 }
 
 const wordCount = (lines: readonly string[]): number => lines.reduce((sum, line) => sum + lineWords(line).length, 0);

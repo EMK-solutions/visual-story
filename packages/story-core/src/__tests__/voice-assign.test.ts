@@ -165,9 +165,47 @@ describe('several recordings', () => {
     expect(propose(scenes, recording('r1', RED), recording('r2', BLUE)).said).toEqual({ s1: [RED, BLUE] });
   });
 
+  it('puts a scene together in the order of its lines, whatever the order of the recordings', () => {
+    const scenes = [{ sceneId: 's1', lines: [RED, BLUE, GREEN] }];
+    expect(propose(scenes, recording('r1', BLUE), recording('r2', RED)).said).toEqual({ s1: [RED, BLUE] });
+    const { said, unused } = propose(scenes, recording('r1', GREEN), recording('r2', RED), recording('r3', BLUE));
+    expect(said).toEqual({ s1: [RED, BLUE, GREEN] });
+    expect(unused).toEqual([]);
+  });
+
   it('lists what is unused in the order of the recordings and their times', () => {
     const { unusedTexts } = propose(FOUR, recording('r1', RED, 'Ships leave the harbour', GREEN), recording('r2', 'Nothing of this fits'), recording('r3', RED));
     expect(unusedTexts).toEqual([['r1', RED], ['r1', 'Ships leave the harbour'], ['r2', 'Nothing of this fits']]);
+  });
+});
+
+describe('words that stand in several scenes', () => {
+  const scenesOf = (...lines: string[]): SceneLines[] => lines.map((line, index) => ({ sceneId: `s${index + 1}`, lines: [line] }));
+  const withOwn = (scenes: readonly SceneLines[], ...own: string[]): SceneLines[] => scenes.map((scene) => ({ ...scene, hasOwnVoice: own.includes(scene.sceneId) }));
+  const TWICE = scenesOf(RED, BLUE, RED, GREEN);
+
+  it('go to the first of them', () => {
+    expect(propose(TWICE, recording('r1', RED)).said).toEqual({ s1: [RED] });
+    expect(propose(scenesOf(RED, RED, RED), recording('r1', RED, RED)).said).toEqual({ s1: [RED], s2: [RED] });
+  });
+
+  it('go to a scene without an own voice before that', () => {
+    expect(propose(withOwn(TWICE, 's1'), recording('r1', RED)).said).toEqual({ s3: [RED] });
+    expect(propose(withOwn(TWICE, 's1', 's3'), recording('r1', RED)).said).toEqual({ s1: [RED] });
+  });
+
+  it('stay beside the scene that was read with them', () => {
+    expect(propose(withOwn(TWICE, 's3'), recording('r1', RED, GREEN)).said).toEqual({ s3: [RED], s4: [GREEN] });
+    expect(propose(TWICE, recording('r1', BLUE, RED)).said).toEqual({ s2: [BLUE], s3: [RED] });
+  });
+
+  it('move together when several scenes stand there twice, also over one without words', () => {
+    const scenes = [...scenesOf(RED, '', BLUE, GREEN), ...scenesOf(RED, BLUE).map(({ lines }, index) => ({ sceneId: `t${index + 1}`, lines }))];
+    expect(propose(scenes, recording('r1', RED, BLUE)).said).toEqual({ s1: [RED], s3: [BLUE] });
+  });
+
+  it('stay where more of the scene is said', () => {
+    expect(propose(scenesOf(`${RED} every single year`, BLUE, RED), recording('r1', RED)).said).toEqual({ s3: [RED] });
   });
 });
 

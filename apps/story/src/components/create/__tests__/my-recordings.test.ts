@@ -17,7 +17,7 @@ const VIEW = ownViewOf([generatedOf('r1'), recordingOf('r2', { name: 'intro.mp4'
   'scene-3': { generated: wholes('r1'), use: 'generated' },
 }, ['r2', 'r3']);
 
-const playerOf = (over: Partial<VoicePlayer> = {}): VoicePlayer => ({ target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn(), ...over });
+const playerOf = (over: Partial<VoicePlayer> = {}): VoicePlayer => ({ target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn(), stopRecording: vi.fn(), ...over });
 const part = (recordings: RecordingsState, view: VoiceView | null, player: VoicePlayer) => createElement(MyRecordings, { scenes: SCENES, view, recordings, player, onRecord: () => undefined, onUse: async () => undefined });
 function show(over: Partial<RecordingsState> = {}, view: VoiceView | null = VIEW, player = playerOf()) {
   const recordings = recordingsStateOf(over);
@@ -179,10 +179,10 @@ describe('the list', () => {
     };
     await press();
     expect(confirm).toHaveBeenCalledWith('Delete the recording "intro.mp4"? Scenes 1 and 2 lose this voice. The file on your computer stays.');
-    expect([recordings.remove, player.stop].map((called) => vi.mocked(called).mock.calls)).toEqual([[], []]);
+    expect([recordings.remove, player.stopRecording].map((called) => vi.mocked(called).mock.calls)).toEqual([[], []]);
     await press();
     expect(recordings.remove).toHaveBeenCalledExactlyOnceWith('r2');
-    expect(player.stop).toHaveBeenCalledExactlyOnceWith('recording r2');
+    expect(player.stopRecording).toHaveBeenCalledExactlyOnceWith('r2');
   });
 
   it('gives the focus to the heading when the row is gone, and says why one could not be deleted', async () => {

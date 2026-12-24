@@ -2,7 +2,7 @@ import type { RecordingPart, SpokenWord } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import { withSceneChanges, type Recording, type SceneVoice, type VoiceView } from '../story-voice';
 import type { StoryboardScene } from '../storyboard-doc';
-import { proposalChanges, voiceProposal, wholeRow } from '../voice-proposal';
+import { proposalChanges, proposalSteps, voiceProposal, wholeRow } from '../voice-proposal';
 
 const SPEECHES = ['Red apples grow here.', 'Yellow taxis wait outside.', 'Seven sailors crossed the ocean.', 'Purple mountains touch clouds.', 'Our budget doubled last year.'];
 const sceneOf = (speech: string, index: number): StoryboardScene => ({ id: `scene-${index + 1}`, title: '', shows: '', speech });
@@ -62,6 +62,28 @@ describe('voiceProposal for files', () => {
     const { rows, unused } = voiceProposal(SCENES, viewOf({ r1: SPEECHES[0], r2: SPEECHES[0] }), filesOf('r1', 'r2'));
     expect(rows.map(({ parts }) => parts)).toEqual([[part('r2', 0, 2)]]);
     expect(unused).toEqual([{ ...part('r1', 0, 2), text: SPEECHES[0] }]);
+  });
+});
+
+describe('words that stand in two scenes', () => {
+  const scenes = [SPEECHES[0], SPEECHES[1], SPEECHES[0]].map(sceneOf);
+  const own = { own: [part('r2', 0, 1)], use: 'own' as const };
+  it.each<[string, Record<string, SceneVoice>, number]>([
+    ['the first', {}, 0],
+    ['the one without an own voice', { 'scene-1': own }, 2],
+    ['the first when both have one', { 'scene-1': own, 'scene-3': own }, 0],
+  ])('go to %s', (_, voices, position) => {
+    const { rows } = voiceProposal(scenes, viewOf({ r1: SPEECHES[0], r2: SPEECHES[3] }, voices), filesOf('r1'));
+    expect(rows.map((row) => row.position)).toEqual([position]);
+  });
+});
+
+describe('proposalSteps', () => {
+  it('stops after each recording but the last, and gives what voiceProposal gives', () => {
+    const view = viewOf({ r1: SPEECHES[0], r2: SPEECHES[1], r3: SPEECHES[2] });
+    const steps = proposalSteps(SCENES, view, filesOf('r1', 'r2', 'r3'));
+    expect([steps.next().done, steps.next().done]).toEqual([false, false]);
+    expect(steps.next()).toEqual({ done: true, value: voiceProposal(SCENES, view, filesOf('r1', 'r2', 'r3')) });
   });
 });
 

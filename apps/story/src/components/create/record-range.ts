@@ -64,4 +64,7 @@ export const scenesInRange = (offered: readonly ReadingScene[], range: ReadingRa
   return ends.length === 0 ? [] : offered.slice(Math.min(...ends), Math.max(...ends) + 1);
 };
 
+/** Those of these scenes that can be read, in the order of the ids. */
+export const scenesById = (offered: readonly ReadingScene[], sceneIds: readonly string[]): ReadingScene[] => sceneIds.flatMap((id) => offered.find((scene) => scene.id === id) ?? []);
+
 export const readingSeconds = (scenes: readonly ReadingScene[]): number => scenes.reduce((sum, { seconds }) => sum + seconds, 0);

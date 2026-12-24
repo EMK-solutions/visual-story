@@ -124,6 +124,23 @@ describe('playing the voice in the panel', () => {
     expect(button('Play all 42 s')).not.toBeNull();
   });
 
+  it('is silent when a recording that a playing scene uses is deleted, and goes on when another one is', async () => {
+    const recordings = ['r4', 'r5'].map((id) => ({ id, source: 'sound-file' as const, name: `${id}.mp3`, durationSeconds: 5 }));
+    const scenes = { ...VIEW.voice.scenes, 'scene-a': { own: [{ recordingId: 'r4', fromSeconds: 0, toSeconds: 5 }], use: 'own' as const } };
+    show(wav, { ...VIEW, voice: { ...VIEW.voice, recordings: [...VIEW.voice.recordings, ...recordings], recordingsMade: 5, scenes } });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const remove = async (n: number) => {
+      await press(`Actions for recording ${n}`);
+      await press('Delete');
+    };
+    await press('Play scene 3');
+    await remove(2);
+    expect(sound().paused).toBe(false);
+    await remove(1);
+    expect(sound().paused).toBe(true);
+    expect(button('Play scene 3')).not.toBeNull();
+  });
+
   it('is ready to play again at the end of the sound', async () => {
     show();
     await press('Play scene 1');

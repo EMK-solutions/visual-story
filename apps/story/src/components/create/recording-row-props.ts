@@ -20,8 +20,8 @@ export function recordingRowProps({ scenes, view, recordings, player }: Recordin
   const isAdding = recordings.items.some(({ recordingId, stage }) => recordingId === id && stage !== 'failed');
   const remove = (): void => {
     if (!window.confirm(deleteRecordingWords(view.voice, scenes, recording))) return;
-    // Its button goes away with it.
-    player.stop(key);
+    // Also a scene that uses it: its button goes away with the voice.
+    player.stopRecording(id);
     void recordings.remove(id);
   };
   return {

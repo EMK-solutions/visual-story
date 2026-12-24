@@ -35,10 +35,26 @@ export interface ProposalState {
 
 const tickedIn = ({ rows }: VoiceProposal): Set<string> => new Set(rows.filter(({ isTicked }) => isTicked).map(({ sceneId }) => sceneId));
 
-/** Which scenes the recordings of a batch would voice, worked out once: a later read of the voice does not start it again. */
+/** Works the proposal out once, from what was there when the question opened: a later read of the voice does not start it again. */
+function useWorkedOut(options: ProposalOptions, onDone: (proposal: VoiceProposal) => void): void {
+  const first = useRef({ options, onDone });
+  useEffect(() => {
+    const opened = first.current.options;
+    const steps = proposalSteps(opened.scenes, opened.view, opened.batch);
+    const next = (): void => {
+      const step = steps.next();
+      // Between two recordings the page has a turn; one that is closed then drops the rest.
+      if (step.done) first.current.onDone(step.value);
+      else timer = setTimeout(next);
+    };
+    let timer = setTimeout(next, COMPARE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+}
+
+/** Which scenes the recordings of a batch would voice, and what the author chooses of it. */
 export function useProposal(options: ProposalOptions): ProposalState {
   const { scenes, view, batch, onUse, onClose } = options;
-  const first = useRef(options);
   const [proposal, setProposal] = useState<VoiceProposal | null>(null);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [wholeSceneId, setWholeSceneId] = useState<string | null>(null);
@@ -50,18 +66,7 @@ export function useProposal(options: ProposalOptions): ProposalState {
     setTicked(tickedIn(next));
   };
 
-  useEffect(() => {
-    const opened = first.current;
-    const steps = proposalSteps(opened.scenes, opened.view, opened.batch);
-    const next = (): void => {
-      const step = steps.next();
-      // Between two recordings the page has a turn; one that is closed then drops the rest.
-      if (step.done) show(step.value);
-      else timer = setTimeout(next);
-    };
-    let timer = setTimeout(next, COMPARE_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  useWorkedOut(options, show);
 
   const tick = (sceneId: string, isTicked: boolean): void => {
     const others = [...ticked].filter((id) => id !== sceneId);

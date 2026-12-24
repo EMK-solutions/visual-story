@@ -1,4 +1,4 @@
-import { assignRecordings, splitSegments, type RecordedWords, type RecordingPart, type UnusedPart } from '@visual-flow/story-core';
+import { assignmentSteps, splitSegments, type RecordedWords, type RecordingPart, type UnusedPart } from '@visual-flow/story-core';
 import { hasSpokenWord } from '@/lib/speech-pieces';
 import { sceneVoiceState, type Recording, type SceneVoiceChanges, type SceneVoiceState, type VoiceView } from '@/lib/story-voice';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
@@ -36,7 +36,15 @@ export interface ProposalBatch {
 /** The rule for the first ticks: an own voice is only replaced at once where the author chose the scene to record it. */
 const isTickedAtFirst = (replaces: ProposalRow['replaces'], isChosen: boolean): boolean => replaces !== 'own' || isChosen;
 
-export function voiceProposal(scenes: readonly StoryboardScene[], view: VoiceView, { recordingIds, sceneIds }: ProposalBatch): VoiceProposal {
+export function voiceProposal(scenes: readonly StoryboardScene[], view: VoiceView, batch: ProposalBatch): VoiceProposal {
+  const steps = proposalSteps(scenes, view, batch);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/** `voiceProposal` with a stop between two recordings, so that a page can draw and answer meanwhile. */
+export function* proposalSteps(scenes: readonly StoryboardScene[], view: VoiceView, { recordingIds, sceneIds }: ProposalBatch): Generator<void, VoiceProposal, void> {
   const chosen = sceneIds === null ? null : new Set(sceneIds);
   if (chosen?.size === 1) {
     const [sceneId] = chosen;
@@ -45,8 +53,8 @@ export function voiceProposal(scenes: readonly StoryboardScene[], view: VoiceVie
     return { rows, unused: [], notHeard: notHeard(scenes, chosen, rows) };
   }
   const offered = chosen === null ? scenes : scenes.filter(({ id }) => chosen.has(id));
-  const { scenes: heard, unused } = assignRecordings(
-    offered.map((scene) => ({ sceneId: scene.id, lines: sceneStats(scene).segments })),
+  const { scenes: heard, unused } = yield* assignmentSteps(
+    offered.map((scene) => ({ sceneId: scene.id, lines: sceneStats(scene).segments, hasOwnVoice: ownParts(view, scene.id).length > 0 })),
     recordedWords(view, recordingIds),
   );
   const rows = heard.flatMap(({ sceneId, parts }) => rowOf(scenes, view, { sceneId, parts, isChosen: chosen !== null }) ?? []);
@@ -98,6 +106,9 @@ function rowOf(scenes: readonly StoryboardScene[], view: VoiceView, { sceneId, p
     isTicked: isTickedAtFirst(replaces, isChosen),
   };
 }
+
+/** The parts of the author, used or kept. */
+const ownParts = ({ voice }: VoiceView, sceneId: string): readonly RecordingPart[] => (Object.hasOwn(voice.scenes, sceneId) ? (voice.scenes[sceneId].own ?? []) : []);
 
 function replacedBy({ voice }: VoiceView, sceneId: string, parts: readonly RecordingPart[]): ProposalRow['replaces'] {
   const before = Object.hasOwn(voice.scenes, sceneId) ? voice.scenes[sceneId] : undefined;

@@ -19,9 +19,9 @@ const rows = () => within(screen.getByRole('list', { name: 'Scenes this voices' 
 const chooser = () => screen.queryByRole<HTMLSelectElement>('combobox', { name: 'Use the whole recording for' });
 
 async function show(view: VoiceView, { recordingIds = Object.keys(view.transcripts), sceneIds = null as string[] | null, onUse = vi.fn(async (_changes: SceneVoiceChanges): Promise<void> => undefined) } = {}) {
-  const player: VoicePlayer = { target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn() };
+  const player: VoicePlayer = { target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn(), stopRecording: vi.fn() };
   const onClose = vi.fn();
-  const compared = vi.spyOn(proposals, 'voiceProposal');
+  const compared = vi.spyOn(proposals, 'proposalSteps');
   const part = (now: VoiceView) => createElement(PlaceProposal, { scenes: SPOKEN_SCENES, view: now, batch: { recordingIds, sceneIds }, player, onUse, onClose });
   const page = render(part(view));
   expect(screen.getByRole('status').textContent).toBe('Comparing with the script…');
@@ -32,6 +32,7 @@ async function show(view: VoiceView, { recordingIds = Object.keys(view.transcrip
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -123,6 +124,23 @@ describe('while the question is open', () => {
     await user.click(button('Use for 1 scene')!);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('waits for its turn between two recordings, and drops the rest when it is closed', async () => {
+    vi.useFakeTimers();
+    const steps = vi.spyOn(proposals, 'proposalSteps');
+    const player: VoicePlayer = { target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn(), stopRecording: vi.fn() };
+    const options = { scenes: SPOKEN_SCENES, view: saidView({ r1: SPEECHES[0], r2: SPEECHES[1], r3: SPEECHES[2] }), batch: { recordingIds: ['r1', 'r2', 'r3'], sceneIds: null }, player, onUse: async () => undefined, onClose: () => undefined };
+    const first = render(createElement(PlaceProposal, options));
+    const next = vi.spyOn(steps.mock.results[0].value as ReturnType<typeof proposals.proposalSteps>, 'next');
+    await act(async () => void vi.advanceTimersByTime(30));
+    expect([next.mock.calls.length, screen.queryByRole('status') !== null]).toEqual([1, true]);
+    first.unmount();
+    await act(async () => void vi.runAllTimers());
+    expect(next).toHaveBeenCalledOnce();
+    render(createElement(PlaceProposal, options));
+    await act(async () => void vi.runAllTimers());
+    expect(rows()).toHaveLength(3);
   });
 
   it('sends one change however often the button is pressed', async () => {

@@ -185,11 +185,8 @@ function useBatch(options: AddingOptions, { now, isLeft, show }: AddItems) {
   return { batch, hasWaitingOriginals, current, showBatch, sounds, start };
 }
 
-/** From sounds to recordings with words, one batch at a time: while there is one, nothing else starts. */
-export function useAdding(options: AddingOptions): Adding {
-  const shown = useAddItems();
-  const { items, now, show } = shown;
-  const { batch, hasWaitingOriginals, current, showBatch, sounds, start } = useBatch(options, shown);
+/** The ways a batch starts: with files, a sound, or a recording that has no words. While there is a batch they do nothing. */
+function useStarts({ now, show }: AddItems, { current, sounds, start }: Pick<ReturnType<typeof useBatch>, 'current' | 'sounds' | 'start'>): Pick<Adding, 'addFiles' | 'addSound' | 'retry' | 'findWords'> {
   const lastKey = useRef(0);
   const newKey = (): number => (lastKey.current += 1);
 
@@ -229,6 +226,16 @@ export function useAdding(options: AddingOptions): Adding {
     void start([{ key, from: { recordingId: id } }], null);
   };
 
+  return { addFiles, addSound, retry, findWords };
+}
+
+/** From sounds to recordings with words, one batch at a time: while there is one, nothing else starts. */
+export function useAdding(options: AddingOptions): Adding {
+  const shown = useAddItems();
+  const { items, now, show } = shown;
+  const { batch, hasWaitingOriginals, current, showBatch, sounds, start } = useBatch(options, shown);
+  const starts = useStarts(shown, { current, sounds, start });
+
   const chooseScenes = (recordingId: string): void => {
     if (current.current === null) showBatch({ sceneIds: null, recordingIds: [recordingId] });
   };
@@ -244,5 +251,5 @@ export function useAdding(options: AddingOptions): Adding {
     if (current.current?.recordingIds != null) showBatch(null);
   };
 
-  return { items, batch, hasWaitingOriginals, addFiles, addSound, findWords, chooseScenes, retry, hide, endBatch };
+  return { items, batch, hasWaitingOriginals, ...starts, chooseScenes, hide, endBatch };
 }

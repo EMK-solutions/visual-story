@@ -32,6 +32,7 @@ function Harness({ scenes, voice, over }: { scenes: StoryboardScene[]; voice: St
 const button = (name: string | RegExp) => screen.queryByRole<HTMLButtonElement>('button', { name });
 const select = (name: string) => screen.getByRole<HTMLSelectElement>('combobox', { name });
 const shown = () => ['Why now', 'The plan', 'Empty', 'Costs'].filter((title, index) => screen.queryByRole('region', { name: `${[1, 2, 3, 4][index]} ${title}` }) !== null);
+const regions = () => screen.queryAllByRole('region').map((region) => region.getAttribute('aria-label'));
 const heading = (name: string) => screen.queryByRole('heading', { name });
 
 /** Opens the Voice panel and its page to record. */
@@ -40,7 +41,7 @@ async function show({ scenes = SCENES, own = {}, over = {} }: { scenes?: Storybo
   const api = fakeApi({ [`POST ${SAVE}`]: () => jsonResponse({ recordingId: 'r1' }, 201), [`POST ${SAVE}/r1/transcribe`]: () => jsonResponse({ transcript: { words: [], durationSeconds: 1 } }) });
   const page = render(createElement(Harness, { scenes, voice: voiceStateOf(voiceViewOf(own)), over }));
   await user.click(button(/^Voice/)!);
-  const again = (next: Partial<RecordingsState>) => page.rerender(createElement(Harness, { scenes, voice: voiceStateOf(voiceViewOf(own)), over: next }));
+  const again = (next: Partial<RecordingsState>, moved = scenes) => page.rerender(createElement(Harness, { scenes: moved, voice: voiceStateOf(voiceViewOf(own)), over: next }));
   return { user, api, again };
 }
 type User = ReturnType<typeof userEvent.setup>;
@@ -97,6 +98,27 @@ describe('what is read', () => {
     expect([select('From').disabled, select('to').disabled]).toEqual([true, true]);
     expect(shown()).toEqual(['Why now', 'The plan']);
     expect(latest.recordedScenes).toEqual(['scene-a', 'scene-b']);
+  });
+
+  it('has the scenes between both ends when one is moved past the other', async () => {
+    const { user, again } = await show();
+    await pressRecord(user);
+    await user.selectOptions(select('From'), 'scene-b');
+    await user.selectOptions(select('to'), 'scene-d');
+    again({}, [SCENES[0], SCENES[3], SCENES[1], SCENES[2]]);
+    expect([select('From').value, select('to').value]).toEqual(['scene-d', 'scene-b']);
+    expect(regions()).toEqual(['2 Costs', '3 The plan']);
+  });
+
+  it('are the same scenes while it is recorded, wherever they are moved', async () => {
+    microphone();
+    const { user, again } = await show();
+    await pressRecord(user);
+    await user.selectOptions(select('to'), 'scene-b');
+    await pressRecord(user);
+    await screen.findByRole('button', { name: 'Stop' });
+    again({}, [SCENES[1], SCENES[3], SCENES[0], SCENES[2]]);
+    expect(regions()).toEqual(['3 Why now', '1 The plan']);
   });
 
   it('is too long for one recording: a hint, not a lock', async () => {

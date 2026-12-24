@@ -29,7 +29,7 @@ export interface DraftHostOptions {
 
 /** The page *Scenes from recordings* with the real draft, and a player that only notes what it is asked for. */
 export function showDraft(options: DraftHostOptions = {}) {
-  const player: VoicePlayer = { target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn(), ...options.player };
+  const player: VoicePlayer = { target: null, isLoading: false, message: null, audio: { current: null }, toggle: vi.fn(), stop: vi.fn(), stopRecording: vi.fn(), ...options.player };
   const onMake = vi.fn();
   function Host({ view = TWO_RECORDINGS, scenes = [], player: play, over, isOutdated = false }: DraftHostOptions) {
     const voice = voiceStateOf(view, { isOutdated });

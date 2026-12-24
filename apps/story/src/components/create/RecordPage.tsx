@@ -7,7 +7,7 @@ import { SPEAK_FREELY } from './draft-words';
 import { PAGE_BUTTON } from './page-field';
 import { RangePicker } from './RangePicker';
 import { ReadingText } from './ReadingText';
-import { firstRange, rangeAround, scenesInRange, scenesToRead, type ReadingRange } from './record-range';
+import { firstRange, rangeAround, scenesById, scenesInRange, scenesToRead, type ReadingRange } from './record-range';
 import { RecordControls } from './RecordControls';
 import type { RecordingsState } from './use-recordings';
 
@@ -28,13 +28,17 @@ function useReading({ scenes, rows, recordings, sceneId, isFree = false }: Recor
   const isLocked = recorder.state.kind !== 'idle' || take !== null;
   const recordedIds = take === null ? recordedScenes : take.sceneIds;
   const offered = useMemo(() => scenesToRead(scenes), [scenes]);
-  const recorded = useMemo(() => rangeAround(offered, recordedIds ?? []), [offered, recordedIds]);
   const [chosen, setChosen] = useState<ReadingRange | null>(() => {
-    const wanted = isLocked ? recorded : sceneId === null ? null : rangeAround(offered, [sceneId]);
-    return wanted ?? firstRange(offered, rows);
+    const wanted = isLocked ? recordedIds : sceneId === null ? null : [sceneId];
+    return rangeAround(offered, wanted ?? []) ?? firstRange(offered, rows);
   });
-  const range = isLocked ? recorded : chosen;
-  const read = useMemo(() => scenesInRange(offered, range), [offered, range]);
+  // A scene can be moved or go away while the page is open: the range has its ends in the order of the script.
+  const range = useMemo(() => {
+    if (isLocked) return rangeAround(offered, recordedIds ?? []);
+    return rangeAround(offered, chosen === null ? [] : [chosen.fromId, chosen.toId]) ?? firstRange(offered, rows);
+  }, [offered, rows, isLocked, recordedIds, chosen]);
+  // What is being read keeps its scenes and their order.
+  const read = useMemo(() => (isLocked ? scenesById(offered, recordedIds ?? []) : scenesInRange(offered, range)), [offered, isLocked, recordedIds, range]);
   return { isLocked, isFree: isLocked ? recordedIds === null : isFree, offered, range, read, setChosen };
 }
 

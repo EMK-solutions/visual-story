@@ -30,6 +30,8 @@ export interface VoicePlayer {
   toggle(key: string, scenes: PlayedScenes): void;
   /** Stops the sound with this key; any other one goes on. The function stays the same. */
   stop(key: string): void;
+  /** Stops a sound that has a part of this recording: the recording goes away. */
+  stopRecording(recordingId: string): void;
 }
 
 const NOT_PLAYED = 'The voice could not be played.';
@@ -48,11 +50,16 @@ class Playback {
 
   constructor(
     readonly key: string,
+    private readonly scenes: PlayedScenes,
     private readonly element: HTMLAudioElement,
   ) {}
 
-  load(storyboardId: string, joined: JoinedVoice): Promise<Blob> {
-    return fetchJoinedSound(storyboardId, joined, this.request.signal);
+  has(recordingId: string): boolean {
+    return this.scenes.some((parts) => parts.some((part) => part.recordingId === recordingId));
+  }
+
+  load(storyboardId: string): Promise<Blob> {
+    return fetchJoinedSound(storyboardId, joinedSound(this.scenes), this.request.signal);
   }
 
   play(wav: Blob, onEnd: (message: string | null) => void): Promise<void> {
@@ -77,10 +84,9 @@ class Playback {
   }
 }
 
-/** Plays parts of recordings, never two sounds at once. It stops on unmount. */
-export function useVoicePlayer(storyboardId: string): VoicePlayer {
+/** What is loading or playing now; `end` makes it silent. It ends on unmount. */
+function usePlayback() {
   const [now, setNow] = useState<Pick<VoicePlayer, 'target' | 'isLoading' | 'message'>>({ target: null, isLoading: false, message: null });
-  const audio = useRef<HTMLAudioElement>(null);
   const playback = useRef<Playback | null>(null);
 
   useEffect(() => () => playback.current?.end(), []);
@@ -91,14 +97,22 @@ export function useVoicePlayer(storyboardId: string): VoicePlayer {
     setNow({ target: null, isLoading: false, message });
   }, []);
 
+  return { now, setNow, playback, end };
+}
+
+/** Plays parts of recordings, never two sounds at once. It stops on unmount. */
+export function useVoicePlayer(storyboardId: string): VoicePlayer {
+  const audio = useRef<HTMLAudioElement>(null);
+  const { now, setNow, playback, end } = usePlayback();
+
   const start = async (target: string, scenes: PlayedScenes, element: HTMLAudioElement): Promise<void> => {
     playback.current?.end();
-    const mine = new Playback(target, element);
+    const mine = new Playback(target, scenes, element);
     playback.current = mine;
     setNow({ target, isLoading: true, message: null });
     let wav: Blob;
     try {
-      wav = await mine.load(storyboardId, joinedSound(scenes));
+      wav = await mine.load(storyboardId);
     } catch (error) {
       if (!mine.isOver) end(error instanceof Error ? error.message : NOT_PLAYED);
       return;
@@ -116,13 +130,17 @@ export function useVoicePlayer(storyboardId: string): VoicePlayer {
     (key: string): void => {
       if (playback.current?.key === key) end(null);
     },
-    [end],
+    [playback, end],
   );
+
+  const stopRecording = (recordingId: string): void => {
+    if (playback.current?.has(recordingId)) end(null);
+  };
 
   const toggle = (key: string, scenes: PlayedScenes): void => {
     if (now.target === key) end(null);
     else if (audio.current) void start(key, scenes, audio.current);
   };
 
-  return { ...now, audio, toggle, stop };
+  return { ...now, audio, toggle, stop, stopRecording };
 }
