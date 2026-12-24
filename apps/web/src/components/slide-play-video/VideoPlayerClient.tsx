@@ -50,9 +50,9 @@ function totalDurationFrames(): number {
 // ---------------------------------------------------------------------------
 
 export function VideoPlayerClient() {
-  const presentation = useMemo(buildDemoPresentation, []);
+  const presentation = useMemo(() => buildDemoPresentation(), []);
   const [voiceConfig] = useState<VoiceConfig | null>(null);
-  const durationFrames = useMemo(totalDurationFrames, []);
+  const durationFrames = useMemo(() => totalDurationFrames(), []);
 
   const inputProps: PresentationProps = {
     project: presentation,

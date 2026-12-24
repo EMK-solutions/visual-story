@@ -50,5 +50,9 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: '/((?!api|trpc|_next|_vercel|.*\\..*).*)'
+  matcher: [
+    '/((?!api|trpc|_next|_vercel|.*\\..*).*)',
+    // The data of a page also has an address of its own, `/en/dashboard.rsc`. The line above leaves out every dot.
+    '/((?!api|trpc|_next|_vercel).*\\.rsc)',
+  ],
 };

@@ -19,7 +19,8 @@ In `apps/story` the list of open addresses is in `src/lib/auth/access.ts`. **An 
 
 - In a production build the lock is always on. Without Supabase settings nobody can log in, and the locked part stays locked.
 - On the dev server the lock is off, so daily work and scripts need no account. `STORY_REQUIRE_LOGIN=on` turns it on.
-- One route is not seen by `src/proxy.ts`: the upload of an original recording, up to 4 GB, because Next.js keeps the body of each request in memory for a proxy. That route checks the account itself.
+- In `apps/web` the proxy skips addresses with a dot, except the data files of the pages (`/en/dashboard.rsc`), which need the same check as the page.
+- In `apps/story` one route is not seen by `src/proxy.ts`: the upload of an original recording, up to 4 GB, because Next.js keeps the body of each request in memory for a proxy. That route checks the account itself.
 - When the Supabase project does not answer within 3 seconds, a request goes on as without an account.
 
 Most API routes of `apps/story` also answer 404 outside development (`devOnly()`). So a hosted story app can only play stories today, with or without an account.
@@ -48,7 +49,7 @@ Steps for the owner of the accounts:
 4. Add the address of the site and `<site>/auth/callback` to the allowed redirect addresses.
 5. For Google and GitHub: create the keys, add them in Supabase, and set `NEXT_PUBLIC_AUTH_PROVIDERS=google,github`.
 6. Set the two `NEXT_PUBLIC_SUPABASE_*` values, and `NEXT_PUBLIC_AUTH_PROVIDERS` if you use it, in the hosting service **before** the build, because the build copies them into the pages.
-7. Update Next.js to 16.4.5 or later. The version here (16.1.6) has published security holes, also ways around the proxy that locks the pages.
+7. Check that Next.js has no published security holes: `pnpm audit --prod` must show none for `next`. Older versions had ways around the proxy that locks the pages, so update again when it names one. On 2026-12-24 both apps moved from 16.1.6 to 16.5.3, which had none. Do not go below 16.5.2: it closed more holes, one of them in the proxy.
 
 Work in this repository before making stories works on a hosted site:
 

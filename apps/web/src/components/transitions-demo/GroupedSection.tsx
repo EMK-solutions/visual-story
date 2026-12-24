@@ -1115,6 +1115,7 @@ function ItemsGridDemo({ themeMode, triggerMode }: DemoProps) {
 
   // Reset transition phase on replay
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a replay starts again from the grid
     setTransitionPhase('grid');
   }, [step === 0 ? 'reset' : '']); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1124,11 +1125,9 @@ function ItemsGridDemo({ themeMode, triggerMode }: DemoProps) {
   }, [replay]);
 
   // Build row-based grid structure
-  let itemIdx = 0;
-  const rows = layout.rows.map((rowCount) => {
-    const rowItems = items.slice(itemIdx, itemIdx + rowCount);
-    itemIdx += rowCount;
-    return rowItems;
+  const rows = layout.rows.map((rowCount, row) => {
+    const start = layout.rows.slice(0, row).reduce((sum, count) => sum + count, 0);
+    return items.slice(start, start + rowCount);
   });
 
   return (
