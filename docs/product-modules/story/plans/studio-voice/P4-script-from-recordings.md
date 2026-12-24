@@ -471,3 +471,5 @@ For the lead to confirm.
 | 5 Functions over 50 lines | Split |
 
 **Fixed** in 013fb487; second review of the fix under way.
+
+**Round 2 (2026-12-24, the fixes only):** no blocking finding, 2 nits, both to be fixed: a save answered with 404 counts as saved and drops the draft; after a failed save a recording that an older scene uses too is not ticked again.

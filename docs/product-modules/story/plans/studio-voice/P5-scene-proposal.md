@@ -322,3 +322,5 @@ For the lead to confirm.
 | 4 An empty reply of OpenAI is asked again inside one answer; a paid first answer before a failed second is not told | The first is accepted: rare, and at most two calls more. The second: the message says the cost so far |
 | 5 A hot reload during a run locks the page | Fixed |
 | 6 No test for another variant during a run | Added |
+
+**Fixed** in d82de3bc; a33b45a6 lets *Read into scenes* know the same lines as *Split into scenes*.

@@ -658,3 +658,13 @@ Not checked: a real microphone, files straight from a phone or camera. Chrome's 
 | 3 A kept file is lost when the next recording fails too | Kept the same way |
 | 4 Tests miss parallel sentences | Added |
 | 5 An error of the browser's recorder drops everything so far | What was handed over before the error is kept, when the browser still gives it |
+
+**Round 3 (2026-12-24, the second fixes only):** 1 blocking, 6 nits. The skill asks the product owner after two rounds; the owner's rule is to take the lead's recommendations without asking. Decisions for the third SN3.fix:
+
+| Finding | Decision |
+|---|---|
+| 1, blocking: a second *Record again*, or *Try again* on a kept file, silently drops the take that is not shown | With two takes, the author throws one away first; the page says so. Nothing is dropped without a press |
+| 2 One "um" splits a file between two parallel scenes | Fixed when no other result of the matching changes |
+| 3, 4 Script lab: a fragment after an error replaces a good take; files pile up | Fixed |
+| 5, 6 The same sentence in three scenes read twice; two files for two scenes with the same words | Fixed |
+| 7 Holding Enter on *Throw away* drops both | Fixed |
