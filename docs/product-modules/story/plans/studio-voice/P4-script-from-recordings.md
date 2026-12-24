@@ -460,3 +460,13 @@ For the lead to confirm.
 
 **Browser check (2026-12-24, nothing paid):** two recordings ticked; a scene started at a sentence, the focus goes to its title; a title typed, a sentence corrected, *Heard: …* below it and the hint that words will differ; after a reload the draft is there with recording, start, title and correction. *Make 3 scenes*: PATCH of the voice, then PUT of the script; the three scenes stand after the five old ones, each with exactly its part of the recording (0 to 13.3 s and 13.3 to 26.37 s of one file), the corrected one says *1 word differs*, the focus is in the title of the first new scene, and the page says *3 scenes were added from your recordings.* At 1280, 800 and 390 px nothing is wider than the page. Found and fixed: sentences showed below the bar with *Make scenes*. Open for SN6.6: 250 sentences, *Review* of made scenes.
 
+**Round 1 (2026-12-24, SN4.1 to SN4.9):** 1 blocking, 4 nits. 4,500 random stories: every word in exactly one scene, once and in order. 250 sentences open in 52 ms, 1,000 in 116 ms. Decisions of the lead for SN4.fix:
+
+| Finding | Decision |
+|---|---|
+| 1, blocking: *Make scenes* deletes the draft before the script is saved; a failed save loses the work | After the press only the ticks of the used recordings go; starts, titles and corrections go when the script is saved |
+| 2 The first press on *Make scenes* is lost while a correction is open: a line appears and moves the button | The line has its room from the start |
+| 3 Going to another window closes the field | It stays open |
+| 4 With full storage an older draft comes back | The old entry is removed, and the page says that the draft is not kept |
+| 5 Functions over 50 lines | Split |
+
