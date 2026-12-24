@@ -327,3 +327,30 @@ For the lead to confirm.
 | nit: an update misses the voice of a scene whose stored id is empty | Fixed in 0aa5f299 (SN6.fix) |
 | nit: notes to a faulty animated draft name estimated times | Accepted: they name the picture too, and whether there is a fault does not depend on them |
 
+**SN6.5 (2026-12-24):** `origin/dev` has nothing new since the branch was made (8074869d); no merge needed.
+
+**SN6.6, the walk through all criteria (2026-12-24, states a33b45a6 and before; speech about $0.03).** The tests of the table all exist and pass.
+
+| Criterion | Seen in the browser |
+|---|---|
+| 101 AC-1 | Three scenes voiced in one press; above 360 words by tests only |
+| 101 AC-2 | After one added sentence: *Voice out of date* on that scene, *Generate voice for 1 scene*, only its voice made again |
+| 101 AC-3 | A storyboard and an animated draft play to the end with sound, captions and the spoken word marked; the figure counts while it is spoken |
+| 101 AC-4 | By SN2.15 and tests; a scene without a voice is an estimate in the request |
+| 101 AC-5 | A scene moved up and another deleted: every voice stayed with its scene |
+| 101 AC-6 | A second variant has the same voices in its list and in *Review* |
+| 102 AC-1 | Files: here and in SN3.15 (eight files at once); recording: SN3.15, with a sound fed into the page |
+| 102 AC-2 | SN3.15 (one M4A over two scenes, ten minutes over ten) |
+| 102 AC-3 | *Which scenes this voices*, *The generated voice is kept*, nothing changed before *Use for 1 scene* |
+| 102 AC-4 | *1 word differs*, *Use the recorded words* (SN3.15, SN4.10) |
+| 102 AC-5 | *Use the generated voice* and *Use my voice* on one scene, both ways |
+| 103 AC-1 to AC-4 | SN4.10: sentences, start, join, title, correction, reload; three scenes with exactly their parts |
+| 104 AC-1 to AC-3 | SN5.7 with a stand-in for the model: recordings and a pasted script, words unchanged |
+| 105 AC-1 | Measured seconds for voiced scenes, "about" for the others |
+| 105 AC-2 | After the voice was taken away the request equals, byte for byte, that of a copy that never had one |
+
+**Long story** (3,000 words, 200 segments, 20 scenes, two recordings of 621 s): the longest standstill is 0.32 s in *Review* (target 0.5 s) and 0.06 s in *Script*, development build.
+
+**A failed save** (PUT answered 500) after *Make scenes*: *Not saved*, and after a reload the corrections are still there.
+
+Not tried by anyone: a real microphone, files straight from a phone or camera, free speech, proposals of a real model, pictures drawn for measured seconds.
