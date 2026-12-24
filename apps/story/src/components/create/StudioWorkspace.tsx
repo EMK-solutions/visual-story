@@ -18,6 +18,7 @@ import type { StoryboardState } from './use-storyboard';
 import { useEstimates } from './use-estimates';
 import { useReviewPlaces, type ReviewPlaces } from './use-review-places';
 import { useScriptPlace, type ScriptPlace } from './use-script-place';
+import { useStoryVoice } from './use-story-voice';
 import { useStudioVersions, type StudioVersions } from './use-studio-versions';
 import { useUpdateTabs } from './use-update-tabs';
 import { useWorkspaceEditions } from './use-workspace-editions';
@@ -113,7 +114,7 @@ function useReviewScript({ scenes, format }: ScriptNow, { base, setTickChoice }:
   );
 }
 
-/** A loaded variant of a storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes and the open scene live here, so they survive step changes. */
+/** A loaded variant of a storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes, the open scene and the voice live here, so they survive step changes. */
 export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, state, step, onStep, onEdition, onClose }: StudioWorkspaceProps) {
   const { save, change, retry, flush } = state;
   const updateTabs = useUpdateTabs();
@@ -136,6 +137,7 @@ export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, stat
   const { shownVersionId, run, newLook } = versions;
   const variants = useWorkspaceEditions(doc, editionId, state, step, versions, (id, to) => onEdition(id, to, activeIn(step)));
   const estimates = useEstimates(doc.id, editionId, flush, run.kept + entries);
+  const voice = useStoryVoice({ storyboardId: doc.id, flush, hasUnsaved: state.hasUnsaved });
   const script = useReviewScript({ scenes: doc.scenes, format: doc.settings.format }, versions, lead, place.select);
 
   const menu = <EditionMenu {...variants} editionId={editionId} takesFocus={isSwitched} />;
@@ -163,7 +165,7 @@ export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, stat
           />
         ) : (
           <StudioStepPage step={step} head={head} onStep={go} takesFocus={takesFocus}>
-            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} onStep={goTo} />}
+            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} voice={voice} onStep={goTo} />}
           </StudioStepPage>
         )}
       </main>
