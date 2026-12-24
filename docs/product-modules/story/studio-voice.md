@@ -21,7 +21,7 @@ Decision: [ADR-018](../../technical-architecture/adr-018-recordings-and-scene-pa
 
 ## User stories
 
-#### US-SN-101: Hear my storyboard with a generated voice — `ToDo`
+#### US-SN-101: Hear my storyboard with a generated voice — `InProgress`
 
 - [ ] AC-1: *Generate voice* makes the voice of all scenes that have words, also above 360 words in total.
 - [ ] AC-2: After a change of words only the scenes that changed are offered to be made again.
@@ -55,6 +55,55 @@ Decision: [ADR-018](../../technical-architecture/adr-018-recordings-and-scene-pa
 
 - [ ] AC-1: With a voice, a request to the drawing model has the real seconds of each segment.
 - [ ] AC-2: Without a voice, requests are unchanged.
+
+## Generated voice
+
+In *Script*, the link *Voice* under the scene list opens the *Voice* panel in place of the scene. *Done*, a click on a scene or *Add scene* closes it. An empty storyboard has no list, so no link. All variants use the same voice.
+
+| Part of the panel | What it does |
+|---|---|
+| *Read by* | One of three voices: Sulafat, Charon or Achird. It starts with the reader of the newest generated recording, else Sulafat |
+| *Generate voice* (or *Generate voice for 2 scenes*) | Makes the scenes that need it. With nothing to make, the panel says *Every scene has its voice.* |
+| *Make all again* | Makes every generated scene again, after a question |
+| Estimate | Such as *2 scenes · about 38 s of speech · at most $0.03* |
+| Scene rows | Play one scene, see how its voice stands and how long it is. *Play all* plays every scene that has a voice, in script order |
+
+### Which scenes are made
+
+| Scene | Made by the main button |
+|---|---|
+| *No voice yet* | Yes |
+| *Voice out of date*: its words changed. A comma, a capital letter, the title or the place in the script does not count | Yes |
+| Read by another voice than the one chosen | Yes, so the story has one speaker. Choosing another reader makes all generated scenes again |
+| *Generated voice* by the chosen reader | No, only with *Make all again* |
+| Uses my own recording | Never. The generated voice does not replace it |
+| No words | No |
+
+### The run
+
+- The run lives in the app on this computer, not in the page. It goes on when the page is closed, and the page finds it again. If the app restarts, the scenes that were ready are kept.
+- Three scenes are made at a time. Each one is saved as soon as it is ready, so a scene never plays half new.
+- *Stop* starts no new scene. The scenes under way are finished.
+- A scene that fails keeps the voice it had and is named with the reason.
+- **Google's limit.** The run waits about a minute and repeats the request by itself. After three waits in a row without success it ends.
+- **Long scenes.** A scene above 360 words (or 4,000 characters) is read in pieces, cut between speech segments where possible. The scene plays them in order.
+- **Price and privacy.** The estimate is an upper bound. The panel says: *The words go to Google. With a free key it costs nothing, and Google may use the words to improve its products.*
+
+## In Review
+
+*With voice* stands first under *Play as* when the version has a voice. Without a voice it is not shown, and Review works as before.
+
+| With voice | Behavior |
+|---|---|
+| Opening a version | On *With voice*, paused, until the author chooses another way to play |
+| A click on a frame, the arrows, the slider let go | Rests on the frame, silent |
+| *Play* | From the first word of the frame shown to the end of the scenes covered. Paused inside a line, it goes on from there |
+| *Pause* | On a still picture it stops there. In a move it rests on the frame that was coming |
+| *Play all* off | *Play* says the words of one frame, the next press those of the next |
+| Captions | The words that are said |
+| A scene without a voice | Plays silently, for as long as it takes without a voice. A line below the controls names it |
+
+An animated draft plays in the player with the same voice. Its timing switch says *With voice*. A version plays the voice its scenes have now, also an older version. More in [Storyboard review](./storyboard-review.md#1-open-and-watch).
 
 ## How it is kept
 
