@@ -87,6 +87,10 @@ The times are in `packages/story-core/src/voice/pacing.ts`, the rule is in `cues
 | UC-VOICE-006 | A picture grows in steps, with rests in between | TS2 |
 | UC-VOICE-007 | One sentence runs from one scene into the next | TS2 |
 
+## In the studio
+
+The Storyboard studio gets a voice of its own kind, with several recordings per story: [voice in the studio](./studio-voice.md).
+
 ## Links
 
 - Decisions, options and the service comparison: [ADR-005](../../technical-architecture/adr-005-voice-drives-the-story.md)

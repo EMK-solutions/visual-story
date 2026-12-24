@@ -165,9 +165,9 @@ Each phase ends with a green `pnpm check`, updated docs, and something to try.
 
 | Phase | Status | Phase file | Detail | Review | Implementer | Blocking questions |
 |---|---|---|---|---|---|---|
-| P0 | in progress | `P0-decisions-and-trial.md` | ready | verify-only | lead | none |
+| P0 | done | `P0-decisions-and-trial.md` | ready | verify-only | lead | none |
 | P1 | todo | `P1-engine-and-storage.md` | needed | opus | opus | none |
-| P2 | todo | `P2-generated-voice.md` | needed | opus | sonnet | per scene or blocks: answered by the trial in P0 |
+| P2 | todo | `P2-generated-voice.md` | needed | opus | sonnet | answered in P0: per scene |
 | P3 | todo | `P3-recordings.md` | needed | opus | opus | none |
 | P4 | todo | `P4-script-from-recordings.md` | needed | opus | opus | none |
 | P5 | todo | `P5-scene-proposal.md` | needed | opus | sonnet | none |
@@ -268,8 +268,8 @@ By the product owner, 2026-12-24.
 | 1 | Recordings with parts per scene (option C)? | Yes |
 | 2 | Generated voice first, or own recordings? | Generated first |
 | 3 | The speaker's video as a plan of its own? | Yes; the original files are kept from P3 on |
-| 4 | Limit per recording | 15 minutes, when the trial confirms it |
-| 5 | Mediabunny for sound from videos? | Yes, when the trial passes |
+| 4 | Limit per recording | 15 minutes, confirmed in P0 |
+| 5 | Mediabunny for sound from videos? | Yes, passed in P0 |
 | 6 | Pull requests | One at the end, commits per step, merged automatically |
 | 7 | Trials with paid models | Speech only |
 
@@ -282,3 +282,4 @@ By the product owner, 2026-12-24.
 ## Progress log
 
 - 2026-12-24 Plan accepted; worktree and branch created from `dev` (8074869d). P0 in progress
+- 2026-12-24 P0 done: ADR-018, product doc, trials passed ([voice](./tests/sn0-voice-trial.md), [files](./tests/sn0-file-trial.md)); check green

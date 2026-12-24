@@ -385,8 +385,9 @@ Filled in as the phases land.
 
 - Spec v3 and frame areas ([ADR-008](../../technical-architecture/adr-008-frame-areas.md)): the format of every frame.
 - Scene notes and speech segments ([script to draft](./script-to-draft.md)).
+- Voice of a storyboard: [voice in the studio](./studio-voice.md).
 - Project fonts ([text and fonts](./text-and-fonts.md)).
 
 ## Out of scope
 
-In the [roadmap](./roadmap.md#storyboard-studio-later): animating approved scenes (the next plan), a scene breakdown proposed by the AI, alternatives of a frame, direct edits on a frame, a brand kit, the voice in the studio, storage in Supabase (M5), other aspect ratios.
+In the [roadmap](./roadmap.md#storyboard-studio-later): animating approved scenes (the next plan), a scene breakdown proposed by the AI, alternatives of a frame, direct edits on a frame, a brand kit, storage in Supabase (M5), other aspect ratios.
