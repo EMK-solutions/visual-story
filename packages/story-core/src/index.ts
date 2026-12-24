@@ -337,6 +337,7 @@ export { alignWords } from './voice/align';
 export type { AlignedLine, AlignedWord, Alignment, LineStatus } from './voice/align';
 export { assignRecordings } from './voice/assign';
 export type { RecordedWords, SceneLines, UnusedPart, VoiceAssignment } from './voice/assign';
+export { wordDifferences } from './voice/word-differences';
 export { projectVoiceSchema, withoutVoice } from './voice/project-voice';
 export { motionOnly, MOTION_REST_SECONDS } from './motion-only';
 export { matchVoice } from './voice/match';

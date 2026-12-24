@@ -57,7 +57,7 @@ const LONG_WORD_LETTERS = 8;
 const SMALL_WORD_WEIGHT = 0.5;
 const MAX_MISHEARD = 3;
 /** A longer silence between two number words: they are two numbers. */
-const NUMBER_PAUSE_SECONDS = 0.3;
+export const NUMBER_PAUSE_SECONDS = 0.3;
 const EPSILON = 1e-9;
 
 export function alignWords(lines: readonly string[], words: readonly SpokenWord[]): Alignment {
@@ -145,6 +145,14 @@ function isSimilar(a: string, b: string): boolean {
   if (shorter <= SHORT_WORD_LETTERS) return false;
   const allowed = shorter >= LONG_WORD_LETTERS ? 2 : 1;
   return Math.abs(a.length - b.length) <= allowed && wrongLetters(a, b) <= allowed;
+}
+
+/** Numbers by their value ("26", "twenty six"); other words equal, or as similar as a transcription can make them. */
+export function isSameWord(a: WordUnit, b: WordUnit): boolean {
+  if (a.key === b.key) return true;
+  if (!a.isNumber && !b.isNumber) return isSimilar(a.key, b.key);
+  const value = a.isNumber && b.isNumber ? numberValue(a.key) : null;
+  return value !== null && value === numberValue(b.key);
 }
 
 /** How many letters are wrong, missing, added, or swapped with their neighbour. */
