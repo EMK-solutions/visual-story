@@ -316,13 +316,13 @@ SN4.1 and SN4.2 at once (disjoint files). The rest in order.
 - Acceptance: `core voice-scene-breaks.test.ts`, `core voice-narration.test.ts` (unchanged)
 - Parallel: yes
 
-### [ ] SN4.2 The order of recordings
+### [x] SN4.2 The order of recordings
 - Files: `lib/story-voice.ts`, `app/api/storyboards/[id]/voice/route.ts`, `create/voice-api.ts`, `create/use-story-voice.ts` (change, section 5); `tests/voice-state.ts` follows
 - Tests: `lib/__tests__/story-voice.test.ts` (add): own ones in the given order, generated ones behind them; an own one that is not named comes after them; unknown ids; the same order: the same object; the result passes the schema; scenes and `recordingsMade` as before. `app/api/storyboards/__tests__/voice.test.ts` (add): `{ order }` 200; both fields, no field, an id twice, a bad id, an empty list: 400; `{ scenes }` as before. `tests/use-story-voice.test.ts` (add): `orderRecordings` sends, reads, keeps `settled` the same object, and rejects with the sentence
 - Acceptance: `story src/lib/__tests__/story-voice.test.ts src/app/api/storyboards/__tests__/voice.test.ts src/components/create/__tests__/use-story-voice.test.ts`
 - Parallel: yes
 
-### [ ] SN4.3 The draft of the scenes
+### [x] SN4.3 The draft of the scenes
 - Files: `lib/run-limits.ts` (create): `RUN_LIMITS`, `STORY_LIMITS`; `lib/server/storyboard-run.ts` (change): imports and exports them on. `lib/scene-draft.ts` (create, section 2)
 - Tests: `lib/__tests__/scene-draft.test.ts`, two recordings of 4 and 3 short sentences:
   - no changes: two scenes, each its whole recording; the parts pass `sceneVoiceChangesSchema`

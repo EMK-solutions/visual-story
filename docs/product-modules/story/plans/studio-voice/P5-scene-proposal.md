@@ -205,7 +205,7 @@ It opens the page of P4 without recordings (`ScriptPage` value `'split'`, `creat
 
 SN5.1 and SN5.3 at once (disjoint files). The rest in order.
 
-### [ ] SN5.1 Ask and check
+### [x] SN5.1 Ask and check
 - Files: `lib/scene-proposal.ts`, `lib/server/scene-proposal.ts` (create, sections 1 and 2, without the estimate); `lib/server/agent-rounds.ts` (change): `most` in `ChatRoundOptions`
 - Tests: `lib/server/__tests__/scene-proposal.test.ts`, with a chat that gives invented answers:
   - a good answer; one in a code fence; one scene
@@ -300,6 +300,8 @@ For the lead to confirm.
 2. **For a pasted script the button is one press further**: *Split into scenes* opens the page, *Propose scenes* is there. In the import box itself there would be nothing to show the proposal in before scenes are made.
 3. **The page of P4 also works for a pasted script without AI.** It comes with 2.
 4. **US-SN-104 can be `Done` without a real model having answered**, by the product owner's limit on paid calls. The docs say so.
+
+- **From SN5.1 for SN5.2:** the route runs `proposalProblem` before `proposalRequestSchema`, so that a script that is too long gets its own sentence, and replaces the schema's `model` with `modelField`.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
