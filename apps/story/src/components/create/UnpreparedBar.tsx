@@ -23,7 +23,7 @@ export interface UnpreparedBarProps {
 }
 
 const NOT_SAVED = 'The file of a recording is not saved yet. Try again, or save the file and add it with Add files.';
-const SAVED = 'You saved the file of this recording. Add it with Add files, or try again here.';
+const SAVED = 'Check that the file is on your computer before you leave. Then add it with Add files, or try again here.';
 
 /** A recording that could not be prepared: its file is only in this page, so the author can try again or save it. */
 export function UnpreparedBar({ file, isSaved, onSaved, isFull, isBlocking, onRetry, onRecordAgain, onThrowAway }: UnpreparedBarProps) {

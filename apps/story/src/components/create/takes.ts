@@ -45,4 +45,11 @@ export function withNewTake(takes: Takes, take: Take, endedBy: EndReason | null)
 
 export const withOtherShown = ({ kept, shown }: Takes): Takes => ({ kept, shown: kept.length < 2 ? shown : 1 - shown, notice: null });
 
+/** The shown take is used. One of the same scenes was the other choice and goes; one of other scenes still waits. */
+export function withoutUsed(takes: Takes): Takes {
+  const used = shownTake(takes)?.sceneIds ?? null;
+  const isSame = ({ sceneIds }: Take): boolean => JSON.stringify(sceneIds) === JSON.stringify(used);
+  return { ...NO_TAKES, kept: takes.kept.filter((take) => !isSame(take)) };
+}
+
 export const withoutShown = ({ kept, shown }: Takes): Takes => ({ ...NO_TAKES, kept: kept.filter((_, index) => index !== shown) });

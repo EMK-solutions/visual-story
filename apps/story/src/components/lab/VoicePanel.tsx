@@ -35,8 +35,8 @@ interface VoicePanelProps {
 
 /** Said when a new recording ended by itself: it may be a fragment, so the take that waited stays. */
 const KEPT_EARLIER: Record<EndReason, string> = {
-  disconnected: 'The microphone was disconnected. The earlier recording was kept.',
-  failed: 'The recording stopped. The earlier recording was kept.',
+  disconnected: 'The microphone was disconnected. The earlier recording was kept, not the new one.',
+  failed: 'The recording stopped. The earlier recording was kept, not the new one.',
 };
 
 function Hint({ children }: { children: ReactNode }) {
@@ -55,8 +55,8 @@ export function VoicePanel({ name, lines, saved, open, onOpenChange, isDrafting 
   const pressedRef = useRef<string[]>([]);
   const [keptNotice, setKeptNotice] = useState<string | null>(null);
   const recorder = useRecorder((sound, endedBy) => {
-    setTake((before) => (before !== null && endedBy !== null ? before : { sound, lines: pressedRef.current }));
-    if (take === null || endedBy === null) return;
+    // An almost silent one is nothing to keep.
+    if (take === null || take.sound.isSilent || endedBy === null) return setTake({ sound, lines: pressedRef.current });
     // It says that the new one was kept.
     recorder.clearProblem();
     setKeptNotice(KEPT_EARLIER[endedBy]);

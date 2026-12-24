@@ -339,6 +339,24 @@ it('a file that the author saved is not unsaved any more, blocks no recording, a
   expect(page.now()).toMatchObject({ take: { sceneIds: ['scene-1'] }, hasUnsaved: true });
 });
 
+it('using a take drops the other choice for its scenes, but never one of other scenes', async () => {
+  const page = show();
+  const file = new Blob(['file']);
+  recorder.openRecording.mockResolvedValue({ stop: () => Promise.reject(new UnpreparedRecordingError(file, new Error('x'))), cancel: vi.fn(), level: () => 0, elapsedSeconds: () => 1 });
+  act(() => page.now().record(['scene-1']));
+  await rest();
+  act(() => page.now().recorder.stop());
+  await rest();
+  act(() => page.now().noteFileSaved(file));
+  await record(page, ['scene-9']);
+  recorder.prepareRecording.mockResolvedValue(WEBM);
+  act(() => page.now().prepareAgain(file));
+  await rest();
+  expect(page.now().take?.sceneIds).toEqual(['scene-1']);
+  act(() => page.now().useTake());
+  expect(page.now()).toMatchObject({ take: { sceneIds: ['scene-9'] }, otherTake: null, hasUnsaved: true });
+});
+
 describe('the original files', () => {
   const addTwo = async (page: Page): Promise<void> => {
     act(() => page.now().addFiles(['a.mp3', 'b.mp3'].map((name) => new File([name], name))));

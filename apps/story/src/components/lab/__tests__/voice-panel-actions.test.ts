@@ -92,8 +92,8 @@ describe('VoicePanel while recording', () => {
   });
 
   it.each([
-    ['disconnected', 'The microphone was disconnected. The earlier recording was kept.'],
-    ['failed', 'The recording stopped. The earlier recording was kept.'],
+    ['disconnected', 'The microphone was disconnected. The earlier recording was kept, not the new one.'],
+    ['failed', 'The recording stopped. The earlier recording was kept, not the new one.'],
   ] as const)('keeps the earlier take when a new one ends by itself: %s', async (reason, words) => {
     await startRecording();
     press('Stop');
@@ -108,6 +108,23 @@ describe('VoicePanel while recording', () => {
     press('Transcribe');
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('No key.'));
     expect(api.saveVoiceSound).toHaveBeenCalledWith('story', wav, ['Line as read.']);
+  });
+
+  it('takes the new one when the earlier take is almost silent', async () => {
+    session.stop.mockResolvedValue({ ...sound, isSilent: true });
+    await startRecording();
+    press('Stop');
+    await waitFor(() => expect(button('Record again')).not.toBeNull());
+    const read = new Blob(['read']);
+    session.stop.mockResolvedValue({ ...sound, wav: read });
+    press('Record again');
+    await waitFor(() => expect(button('Stop')).not.toBeNull());
+    act(() => ended('disconnected'));
+    await waitFor(() => expect(button('Transcribe')).not.toBeNull());
+    api.transcribeVoice.mockRejectedValue(new Error('No key.'));
+    press('Transcribe');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('No key.'));
+    expect(api.saveVoiceSound).toHaveBeenCalledWith('story', read, ['Line as read.']);
   });
 
   it('cancels a microphone that is allowed after the panel went away', async () => {

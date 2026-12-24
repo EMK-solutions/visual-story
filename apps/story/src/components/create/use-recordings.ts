@@ -7,7 +7,7 @@ import { useRecorder, type Recorder } from '@/components/voice/use-recorder';
 import { MAX_RECORDING_SECONDS } from '@/lib/wav';
 import type { AddItem } from './adding';
 import { recordedExtension } from './recording-file';
-import { NO_TAKES, otherTake, shownTake, withNewTake, withOtherShown, withoutShown, type OtherTake, type Take, type Takes } from './takes';
+import { NO_TAKES, otherTake, shownTake, withNewTake, withOtherShown, withoutShown, withoutUsed, type OtherTake, type Take, type Takes } from './takes';
 import { useAdding, type Adding } from './use-adding';
 import { useOriginals, type Originals } from './use-originals';
 import { deleteRecording } from './voice-api';
@@ -176,7 +176,7 @@ function useTakes() {
     takeNotice: takes.notice,
     showOtherTake: () => decide(withOtherShown(latest())),
     dropTake: () => decide(withoutShown(latest())),
-    dropTakes: () => decide(NO_TAKES),
+    dropUsed: () => decide(withoutUsed(latest())),
     latestTake: () => shownTake(latest()),
   };
 }
@@ -185,7 +185,7 @@ function useTakes() {
 export function useRecordings({ storyboardId, refresh }: RecordingsOptions): RecordingsState {
   const { originals, keep, retry: retryOriginal, forget } = useOriginals({ storyboardId, refresh });
   const { addSound, hasWaitingOriginals, ...adding } = useAdding({ storyboardId, refresh, onSaved: keep });
-  const { recorder, latestTake, dropTakes, ...takes } = useTakes();
+  const { recorder, latestTake, dropUsed, ...takes } = useTakes();
   const unprepared = recorder.files;
   const [message, setMessage] = useState<string | null>(null);
   const latestItems = useRef(adding.items);
@@ -199,7 +199,7 @@ export function useRecordings({ storyboardId, refresh }: RecordingsOptions): Rec
     const waiting = latestTake();
     if (waiting === null || adding.batch !== null) return;
     addSound(savableTake(waiting.sound), waiting.sceneIds);
-    dropTakes();
+    dropUsed();
   };
 
   const remove = async (recordingId: string): Promise<void> => {

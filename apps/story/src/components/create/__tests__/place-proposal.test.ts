@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -25,8 +25,8 @@ async function show(view: VoiceView, { recordingIds = Object.keys(view.transcrip
   const part = (now: VoiceView) => createElement(PlaceProposal, { scenes: SPOKEN_SCENES, view: now, batch: { recordingIds, sceneIds }, player, onUse, onClose });
   const page = render(part(view));
   expect(screen.getByRole('status').textContent).toBe('Comparing with the script…');
-  await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 40))));
-  expect(screen.queryByRole('status')).toBeNull();
+  // Each recording takes a turn of its own.
+  await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   return { user: userEvent.setup(), player, onUse, onClose, compared, page, again: (next: VoiceView) => page.rerender(part(next)) };
 }
 
