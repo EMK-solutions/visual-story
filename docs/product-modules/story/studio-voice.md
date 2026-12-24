@@ -45,7 +45,7 @@ Decision: [ADR-018](../../technical-architecture/adr-018-recordings-and-scene-pa
 - [ ] AC-3: Nothing in the storyboard changes before *Make scenes*. Existing scenes stay.
 - [ ] AC-4: Every sentence of the recordings is in exactly one scene, in order.
 
-#### US-SN-104: Let the AI propose the scenes — `ToDo`
+#### US-SN-104: Let the AI propose the scenes — `InProgress`
 
 - [ ] AC-1: The proposal has a title and a start for every scene, and never changes a word.
 - [ ] AC-2: I can change the proposal before scenes are made.
@@ -204,6 +204,31 @@ The bar at the bottom shows how much the scenes are, such as *3 scenes · 190 wo
 | 40 scenes in a storyboard, 20,000 characters in a scene, 50 recordings in a scene | The button is off, and a line says which scene to divide or that scenes must be joined |
 | 80 sentences in a scene, 200 in a story | A hint only: the scenes can be made, but not their key frames |
 | More than one run in *Create* | A hint says how many runs the scenes take at least |
+
+### Let AI propose the scenes
+
+*Propose scenes* stands between the recordings and the scenes once there are two sentences. A model then says where scenes start and what they are called. It has not been tried with a real model yet, only with invented answers, so how good the proposals are is not known.
+
+| Question | Answer |
+|---|---|
+| What is sent? | The sentences as they stand on the page, corrections included, each with a number; the pauses, and where a recording starts; the goal from *Brief*. No sound |
+| To whom? | To the model of the storyboard (*Brief*, *Advanced*). The page names it and what it costs before the press: *About $0.01 to $0.05, not measured yet.* A model on this computer costs nothing, and no word leaves it |
+| What comes back? | Titles and the numbers of the first sentences. Never a word of the script, so none can change |
+| How is it checked? | Every scene has a title and starts after the one before, the first one at sentence 1. No scene has more than 80 sentences, and there are no more scenes than the storyboard has room for. An answer with a fault is not used: the model is asked once more, then the page says so and stays as it was |
+
+- The answer only fills the page: *7 scenes proposed ($0.02, 14 s). Change what does not fit.* Scenes can be joined, divided and renamed as before, and only *Make scenes* puts them into the script.
+- A proposal replaces all scenes and titles of the page. When the author has made some, the page asks first. Corrected words stay.
+- While it runs, only playing works on the page. It goes on when another step is open. Closing the storyboard or opening another variant throws the answer away, though it is paid.
+- At most 1,000 sentences and 100,000 characters.
+
+### From a pasted script
+
+*Split into scenes* under the box of *Paste or open a script* opens the same page for a text without scene titles: *Scenes from your script*, with no recordings, no play buttons and no times. The author chooses the scenes or presses *Propose scenes*.
+
+- Paragraphs stay as they were written. A corrected sentence shows *Before: …*.
+- *Make scenes* adds the scenes after those that are there, without a voice, and empties the box: *7 scenes were added from your script.*
+- *Back* leads to the text. The same text keeps its draft, another text starts a new one. The draft stays through another step, not through a reload.
+- A script with lines that start with `#` or `>` is refused: *This script has scenes already. Use "Read into scenes".*
 
 ## In Review
 
