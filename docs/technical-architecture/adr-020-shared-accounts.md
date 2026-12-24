@@ -22,7 +22,7 @@ Content needs a clear owner before stories move into the database. Invitations a
    | `presentation_views` | Everybody in the workspace | Only the server |
    | `exports` | The person | The person adds, the server changes |
 
-   An owner of the organization who is not in the workspace sees none of its content. Nobody moves a row to another workspace.
+   An owner of the organization who is not in the workspace sees none of its content. Nobody moves a row to another workspace, also not by giving it another presentation: `update` is granted per column.
 4. The workspace is created at the first use, not at the sign-up.
 5. A profile holds only the name and the picture. Billing will belong to the organization.
 6. The change is made of new migrations. The old files stay as they are, so a database that exists keeps its accounts.

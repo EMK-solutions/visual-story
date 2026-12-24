@@ -102,12 +102,17 @@ revoke all on public.presentations, public.slides, public.smart_list_sources, pu
 grant select, insert, update, delete on public.presentations, public.slides, public.smart_list_sources, public.voice_configs,
   public.exports, public.published_presentations, public.presentation_views to service_role;
 
--- Without the columns that say where a row belongs and who made it: nobody moves a row into another workspace.
+-- Without the columns that say where a row belongs and who made it: nobody moves a row into another workspace, also not
+-- through another presentation. A list may change its presentation, because its key keeps it in the workspace.
 grant select, insert, delete on public.presentations, public.smart_list_sources to authenticated;
 grant update (name, description, intent, script, settings, status, thumbnail_url, is_published, published_at)
   on public.presentations to authenticated;
 grant update (presentation_id, name, description, icon_set_id, secondary_icon_set_id, data, share_token)
   on public.smart_list_sources to authenticated;
-grant select, insert, update, delete on public.slides, public.voice_configs, public.published_presentations to authenticated;
+grant select, insert, delete on public.slides, public.voice_configs, public.published_presentations to authenticated;
+grant update ("order", content, animation_template, elements, duration, transition) on public.slides to authenticated;
+grant update (voice_id, global_audio_url, slide_configs) on public.voice_configs to authenticated;
+grant update (share_id, visibility, password, allow_embed, allow_download, expires_at, published_at, view_count, thumbnail_url,
+  og_image_url) on public.published_presentations to authenticated;
 grant select on public.presentation_views to authenticated;
 grant select, insert on public.exports to authenticated;

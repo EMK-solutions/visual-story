@@ -116,6 +116,20 @@ async function expectNoChange(table: keyof typeof CHANGES, personId: string): Pr
   expect(await remove(table, byAnn.ids[table])).toBe(0);
 }
 
+/** Olga is only an owner of the organization, Ben a stranger who sees only what is his own. */
+async function expectClosedOutside(table: keyof typeof CHANGES): Promise<void> {
+  await as(olga, async () => {
+    expect((await client.query(`select from public.${table}`)).rowCount).toBe(0);
+    await expectNoChange(table, olga);
+  });
+  await as(ben.id, async () => {
+    const { rows } = await client.query<{ id: string }>(`select id from public.${table}`);
+    expect(rows).toEqual([{ id: byBen.ids[table] }]);
+    expect(await read(table, byAnn.ids[table])).toBe(0);
+    await expectNoChange(table, ben.id);
+  });
+}
+
 async function expectNothingForAnon(table: keyof typeof CHANGES): Promise<void> {
   await actingAs(client, 'anon', null, async () => {
     const id = byAnn.ids[table];
@@ -140,16 +154,7 @@ describe.each(EDITABLE_TABLES)('%s', (table) => {
   });
 
   it('is closed for an owner of the organization and for a stranger', async () => {
-    await as(olga, async () => {
-      expect((await client.query(`select from public.${table}`)).rowCount).toBe(0);
-      await expectNoChange(table, olga);
-    });
-    await as(ben.id, async () => {
-      const { rows } = await client.query<{ id: string }>(`select id from public.${table}`);
-      expect(rows).toEqual([{ id: byBen.ids[table] }]);
-      expect(await read(table, byAnn.ids[table])).toBe(0);
-      await expectNoChange(table, ben.id);
-    });
+    await expectClosedOutside(table);
   });
 
   it('is closed without a person', async () => {
@@ -168,6 +173,10 @@ describe('published_presentations', () => {
       expect((await client.query('select from public.published_presentations')).rowCount).toBe(0);
       await expectNoChange('published_presentations', gus);
     });
+  });
+
+  it('is closed for an owner of the organization and for a stranger', async () => {
+    await expectClosedOutside('published_presentations');
   });
 
   it('is closed without a person', async () => {
@@ -222,6 +231,15 @@ describe('the workspace and the author of a row', () => {
       ).toBe(NOT_ALLOWED);
       const sameWorkspace = 'update public.smart_list_sources set workspace_id = workspace_id';
       expect(await errorCode(() => touched(sameWorkspace, byAnn.ids.smart_list_sources))).toBe(NOT_ALLOWED);
+    });
+  });
+
+  it.each(['slides', 'voice_configs', 'published_presentations'] as const)('never change through another presentation: %s', async (table) => {
+    await as(ann.id, async () => {
+      for (const column of ['presentation_id', 'id']) {
+        const same = `update public.${table} set ${column} = ${column}`;
+        expect(await errorCode(() => touched(same, byAnn.ids[table])), column).toBe(NOT_ALLOWED);
+      }
     });
   });
 

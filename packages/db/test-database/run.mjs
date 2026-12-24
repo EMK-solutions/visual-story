@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Starts a database in a container of its own, runs the database tests, and stops the container.
+// Starts a database in a container of its own, runs the database tests, and removes the container.
 // Docker chooses a free port of this computer, so the tests never meet a database that runs already.
 // Further arguments go to Vitest, for example the name of one test file.
 import { spawn } from 'node:child_process';
@@ -15,6 +15,7 @@ const IMAGE =
 const LABEL = 'visual-story-tests';
 const PASSWORD = 'postgres';
 const READY_SECONDS = 90;
+const LOG_LINES = 20;
 const SIGNAL_EXIT_CODES = { SIGINT: 130, SIGTERM: 143 };
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -54,10 +55,11 @@ function docker(args, { input = '', showErrors = false } = {}) {
   });
 }
 
+/** Without `--rm`, so the log of a container that ends at once can still be read. */
 async function startContainer() {
   const { code, stdout } = await docker(
     [
-      'run', '--detach', '--rm', '--label', LABEL,
+      'run', '--detach', '--label', LABEL,
       '--env', `POSTGRES_PASSWORD=${PASSWORD}`,
       '--publish', '127.0.0.1::5432',
       IMAGE,
@@ -68,8 +70,18 @@ async function startContainer() {
   const id = stdout.trim();
   if (code === 0) return id;
   // Docker prints the id also when it made the container and could not start it.
-  if (id !== '') await docker(['rm', '--force', '--volumes', id]);
+  if (id !== '') await removeContainer(id);
   throw new RunError('Docker did not start the container. Is Docker running?');
+}
+
+/** Throws with the end of the log when the container has stopped, because the database then never answers. */
+async function checkRunning(id) {
+  const { code, stdout, stderr } = await docker(['inspect', '--format', '{{.State.Running}} {{.State.ExitCode}}', id]);
+  if (code !== 0) throw new RunError(`The container cannot be read.\n${stderr}`);
+  const [running, exitCode] = stdout.trim().split(' ');
+  if (running === 'true') return;
+  const log = await docker(['logs', '--tail', String(LOG_LINES), id]);
+  throw new RunError(`The container stopped at its start with exit code ${exitCode}. The end of its log:\n${log.stdout}${log.stderr}`);
 }
 
 async function waitUntilReady(id) {
@@ -79,6 +91,7 @@ async function waitUntilReady(id) {
     // With -h, because the server also answers on its socket while it sets itself up.
     const { code } = await docker(['exec', id, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']);
     if (code === 0) return;
+    await checkRunning(id);
     await sleep(200);
   }
   throw new RunError(`The database did not answer within ${READY_SECONDS} seconds.`);
@@ -124,12 +137,12 @@ function runTests(port) {
   });
 }
 
-/** Stops only the container with this id. `--rm` deletes it then. */
-async function stopContainer(id) {
-  const { code, stderr } = await docker(['stop', id]);
+/** Stops and deletes only the container with this id. */
+async function removeContainer(id) {
+  const { code, stderr } = await docker(['rm', '--force', '--volumes', id]);
   if (code === 0) return;
   // Printed and not thrown, so an earlier error is still shown.
-  console.error(`The container was not stopped. Stop it by hand: docker stop ${id}\n${stderr}`);
+  console.error(`The container was not removed. Remove it by hand: docker rm --force --volumes ${id}\n${stderr}`);
   process.exitCode = 1;
 }
 
@@ -142,7 +155,7 @@ async function runAll() {
     interruption.signal.throwIfAborted();
     process.exitCode = await runTests(port);
   } finally {
-    await stopContainer(id);
+    await removeContainer(id);
   }
 }
 

@@ -31,7 +31,7 @@
 | **AI - LLM** | OpenAI | GPT-4o | Script analysis, generation |
 | **AI - TTS** | ElevenLabs | v1 | Text-to-speech |
 | **Storage** | Cloudflare R2 | - | S3-compatible object storage |
-| **Payments** | Stripe | - | Subscriptions, metering |
+| **Payments** | Stripe (planned) | - | Subscriptions, metering |
 | **Hosting** | Vercel | - | Frontend + API |
 | **Video Render** | Remotion Lambda | - | Serverless video rendering |
 
