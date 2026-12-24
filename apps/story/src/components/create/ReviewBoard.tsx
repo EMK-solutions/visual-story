@@ -22,13 +22,14 @@ import type { BaseVersion } from './use-base-version';
 import { useBoardView, type BoardView } from './use-board-view';
 import { useHoldBefore, type HoldBefore } from './use-hold-before';
 import { useFrameParts } from './use-frame-parts';
-import { useJoinedSound } from './use-joined-sound';
+import { useJoinedSound, type VoiceReads } from './use-joined-sound';
 import { useOpenNote, type OpenNote } from './use-open-note';
 import { useReviewKeys, type ReviewKeys } from './use-review-keys';
 import { useReviewPlayback, type PlaybackVoice, type ReviewPlayback } from './use-review-playback';
 import { useScenePlace, type ScenePlaceState } from './use-scene-place';
 import { useScriptChange } from './use-script-change';
 import { useSelection, type SelectionState } from './use-selection';
+import { useSoundFaults } from './use-sound-faults';
 import type { UpdateTabs } from './use-update-tabs';
 import { VoiceNotice } from './VoiceNotice';
 
@@ -47,8 +48,8 @@ export interface ReviewBoardProps {
   updateTabs?: UpdateTabs;
   /** The version this one was made from; absent or null: it is no update. */
   base?: BaseVersion | null;
-  /** The version with its voice; absent or null: it has none. The same object while the board is mounted. */
-  voiced?: { storyboardId: string; version: VoicedVersion } | null;
+  /** The version with its voice, the same `version` while the board is mounted; absent or null: it has none. `voice`: the voice as it is read now. */
+  voiced?: { storyboardId: string; version: VoicedVersion; voice?: VoiceReads } | null;
 }
 
 const COLUMNS: Readonly<Record<ReviewLayout, string>> = {
@@ -200,8 +201,9 @@ function useSceneShown(entries: readonly BandEntry[], { place }: ScenePlaceState
 /** The sound of the version's voice, its element, and what the player needs of them. */
 function useBoardVoice(voiced: ReviewBoardProps['voiced']) {
   const version = voiced?.version ?? null;
-  const sound = useJoinedSound(voiced?.storyboardId ?? '', version?.joined ?? null);
+  const sound = useJoinedSound(voiced?.storyboardId ?? '', version?.joined ?? null, voiced?.voice);
   const [media, setMedia] = useState<HTMLAudioElement | null>(null);
+  useSoundFaults(media, sound);
   const isReady = sound.status === 'failed' || (sound.status === 'ready' && media !== null);
   const voice = useMemo<PlaybackVoice | null>(() => version && { project: version.project, media, isReady }, [version, media, isReady]);
   return { sound, setMedia, voice };

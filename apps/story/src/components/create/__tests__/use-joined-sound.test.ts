@@ -2,7 +2,8 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { JoinedVoice } from '@visual-flow/story-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useJoinedSound } from '../use-joined-sound';
+import { useJoinedSound, type VoiceReads } from '../use-joined-sound';
+import { BOTH_SCENES } from './sound-host';
 
 const joinedOf = (recordingId: string): JoinedVoice => ({
   runs: [{ recordingId, fromSeconds: 0, toSeconds: 2, startSeconds: 0 }],
@@ -53,7 +54,7 @@ describe('useJoinedSound', () => {
     expect(result.current).toEqual({ status: 'loading' });
     expect(requests).toMatchObject([{ url: '/api/storyboards/sb-1/voice/joined', body: { runs: FIRST.runs, durationSeconds: 2 } }]);
     await requests[0]?.answer(sound());
-    await vi.waitFor(() => expect(result.current).toEqual({ status: 'ready', url: 'blob:1' }));
+    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'ready', url: 'blob:1' }));
     rerender({ joined: FIRST });
     expect(requests).toHaveLength(1);
   });
@@ -70,6 +71,40 @@ describe('useJoinedSound', () => {
     await vi.waitFor(() => expect(result.current.status).toBe('ready'));
   });
 
+  it.each(['ready', 'failed'] as const)('reads the voice again before it asks again, and asks also when that read is %s', async (ending) => {
+    const reload = vi.fn();
+    const before: VoiceReads = { status: 'ready', view: BOTH_SCENES, reload };
+    const { result, rerender } = renderHook((voice: VoiceReads) => useJoinedSound('sb-1', FIRST, voice), { initialProps: before });
+    await requests[0]?.answer(refusal());
+    await vi.waitFor(() => expect(result.current.status).toBe('failed'));
+    act(() => {
+      if (result.current.status === 'failed') result.current.retry();
+    });
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(result.current).toEqual({ status: 'loading' });
+    expect(requests).toHaveLength(1);
+    rerender({ status: ending, view: ending === 'ready' ? { ...BOTH_SCENES } : null, reload });
+    expect(requests).toHaveLength(2);
+    await requests[1]?.answer(sound());
+    await vi.waitFor(() => expect(result.current.status).toBe('ready'));
+  });
+
+  it('counts a sound that cannot be played as failed, and gives another one on retry', async () => {
+    const { result } = setUp(FIRST);
+    await requests[0]?.answer(sound());
+    await vi.waitFor(() => expect(result.current.status).toBe('ready'));
+    act(() => {
+      if (result.current.status === 'ready') result.current.fail();
+    });
+    expect(result.current).toMatchObject({ status: 'failed', message: 'The sound of the voice could not be played.' });
+    expect(urls.released).toEqual(['blob:1']);
+    act(() => {
+      if (result.current.status === 'failed') result.current.retry();
+    });
+    await requests[1]?.answer(sound());
+    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'ready', url: 'blob:2' }));
+  });
+
   it('aborts the request when the voice is another one', async () => {
     const { result, rerender } = setUp(FIRST);
     rerender({ joined: SECOND });
@@ -78,7 +113,7 @@ describe('useJoinedSound', () => {
     await act(async () => {});
     expect(result.current).toEqual({ status: 'loading' });
     await requests[1]?.answer(sound());
-    await vi.waitFor(() => expect(result.current).toEqual({ status: 'ready', url: 'blob:1' }));
+    await vi.waitFor(() => expect(result.current).toMatchObject({ status: 'ready', url: 'blob:1' }));
     rerender({ joined: FIRST });
     expect(result.current).toEqual({ status: 'loading' });
     expect(urls.released).toEqual(['blob:1']);

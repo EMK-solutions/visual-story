@@ -14,7 +14,7 @@ export interface SettledVoice {
 
 export interface LoadedVoice {
   status: 'loading' | 'ready' | 'failed';
-  /** Null while loading and after a failure. */
+  /** Null until the first read has ended and after a failure; while it is read again the one before. */
   view: VoiceView | null;
   /** Why it could not be read. */
   loadMessage: string | null;
@@ -53,7 +53,8 @@ export function useVoiceView(storyboardId: string, isUnderWay: RefObject<boolean
   }, [storyboardId, isUnderWay]);
 
   const readAnew = useCallback((): void => {
-    setLoaded(LOADING);
+    // A voice that is there stays while it is read again.
+    setLoaded((before) => (before.view === null ? LOADING : before));
     void read();
   }, [read]);
 

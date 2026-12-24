@@ -132,6 +132,39 @@ describe('useReviewPlayback with a voice', () => {
     expect(now()).toMatchObject({ status: 'playing', timeSeconds: p3.enterSeconds });
   });
 
+  it('rests on the frame that was coming when a key of the keyboard stops the sound in a move', () => {
+    const { now, passTo, call, sound } = start();
+    const stopOutside = () => call(() => {
+      sound.pause();
+      sound.dispatchEvent(new Event('pause'));
+    });
+    call(() => now().toggle());
+    passTo((p3.enterSeconds + p3.startSeconds) / 2);
+    stopOutside();
+    expect(now()).toMatchObject(resting(p3));
+    call(() => now().pick('p2'));
+    call(() => now().toggle());
+    passTo(p2.startSeconds + 1);
+    const { timeSeconds } = now();
+    stopOutside();
+    expect(now()).toMatchObject({ status: 'still', frameId: 'p2' });
+    expect(now().timeSeconds).toBeCloseTo(timeSeconds, 1);
+  });
+
+  it('forgets the frame of Play this move once the move has ended', () => {
+    const { now, pass, call, sound } = start({ frameId: 'p2' });
+    call(() => now().playMove());
+    pass(30);
+    expect(now()).toMatchObject(resting(p2));
+    call(() => {
+      void sound.play();
+      sound.dispatchEvent(new Event('play'));
+    });
+    expect(now().status).toBe('playing');
+    pass(p3.startSeconds + 0.5 - now().timeSeconds);
+    expect(now().frameId).toBe('p3');
+  });
+
   it('rests silently on a pick, on both steps and when the slider is let go', () => {
     const { now, passTo, call, sound } = start();
     const isSilentOn = (stop: VoicedStop) => {

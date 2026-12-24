@@ -11,8 +11,9 @@ import { boardStates } from './frame-states';
 import { plainEntries, reviewScenes, scriptIdOf, type ReviewScript } from './review-scenes';
 import { openingPlace } from './review-view';
 import { draftView } from './storyboard-view';
-import { useJoinedSound } from './use-joined-sound';
+import { useJoinedSound, type JoinedSound, type VoiceReads } from './use-joined-sound';
 import type { ReviewPlaces } from './use-review-places';
+import { useSoundFaults } from './use-sound-faults';
 import { VoiceNotice } from './VoiceNotice';
 
 export interface AnimatedDraftViewProps {
@@ -21,11 +22,13 @@ export interface AnimatedDraftViewProps {
   /** The script as it is now; absent: the draft stands alone. */
   script?: ReviewScript;
   places: ReviewPlaces;
-  /** The draft with its voice, which the player plays; absent or null: it has none. */
-  voiced?: { storyboardId: string; version: VoicedVersion } | null;
+  /** The draft with its voice, which the player plays; absent or null: it has none. `voice`: the voice as it is read now. */
+  voiced?: { storyboardId: string; version: VoicedVersion; voice?: VoiceReads } | null;
   /** A line under the player. */
   note?: string;
 }
+
+const NO_SCENES: readonly number[] = [];
 
 /** A draft has no places to open: its frames stand alone, without the script. */
 const noPlace = (): void => undefined;
@@ -64,11 +67,21 @@ function useDraftPlace({ version, project, script, places }: AnimatedDraftViewPr
   return { start, onFrame };
 }
 
-/** An animated draft in the player, as soon as its version is loaded, with the band of its key frames at the left: view only, a click jumps there. */
+/** False until the first request for the sound has an answer: the player opens with its clock, and does not change it at once. */
+function useIsAnswered({ status }: JoinedSound): boolean {
+  const [isAnswered, setAnswered] = useState(status !== 'loading');
+  if (!isAnswered && status !== 'loading') setAnswered(true);
+  return isAnswered;
+}
+
+/** An animated draft in the player, as soon as its version and the sound of its voice are loaded, with the band of its key frames at the left: view only, a click jumps there. */
 export function AnimatedDraftView(props: AnimatedDraftViewProps) {
   const { project, voiced, note } = props;
   const voice = voiced?.version ?? null;
-  const sound = useJoinedSound(voiced?.storyboardId ?? '', voice?.joined ?? null);
+  const sound = useJoinedSound(voiced?.storyboardId ?? '', voice?.joined ?? null, voiced?.voice);
+  const isAnswered = useIsAnswered(sound);
+  const [player, setPlayer] = useState<HTMLElement | null>(null);
+  useSoundFaults(player, sound);
   const board = useMemo(() => {
     const view = draftView(project);
     return { view, entries: plainEntries(view), states: boardStates(view, undefined) };
@@ -79,7 +92,7 @@ export function AnimatedDraftView(props: AnimatedDraftViewProps) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 review-wide:h-full review-wide:min-h-0 review-wide:grid-cols-[13rem_minmax(0,1fr)] review-wide:grid-rows-[minmax(0,1fr)]" style={stageVars(project.frame)}>
         <FrameFollower snapshotId={snapshotId} onPick={onPick} start={start} onFrame={onFrame} />
         <FrameBand project={project} {...board} frameId={snapshotId} placeId={null} selectedSceneId={null} layout="one" onOpen={onPick} onPlace={noPlace} />
-        <section aria-label="Animated draft" className="relative min-h-0 min-w-0 review-wide:overflow-y-auto">
+        <section ref={setPlayer} aria-label="Animated draft" className="relative min-h-0 min-w-0 review-wide:overflow-y-auto">
           <div className="mx-auto max-w-5xl space-y-2">
             <p className="text-sm text-slate-600">Every picture and every move from one model call.</p>
             {viewer}
@@ -91,5 +104,12 @@ export function AnimatedDraftView(props: AnimatedDraftViewProps) {
     ),
     [project, board, voice, sound, note, start, onFrame],
   );
+  if (!isAnswered) {
+    return (
+      <section aria-label="Animated draft">
+        <VoiceNotice sound={sound} silentScenes={NO_SCENES} />
+      </section>
+    );
+  }
   return <StoryViewer project={voice?.project ?? project} soundUrl={sound.status === 'ready' ? sound.url : null} voiceLabel="With voice" around={around} />;
 }

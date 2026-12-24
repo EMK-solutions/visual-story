@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +14,7 @@ import { ReviewStep } from '../ReviewStep';
 import type { ReviewVoice } from '../use-voiced-version';
 import { DOC_ID, fakeApi, jsonResponse, type FakeRoute } from './fake-api';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1 } from './parcel-versions';
-import { BOTH_SCENES, FIRST_SCENE, SAID, SOUND_URL, readyVoice, sound, soundAt, stubMedia, viewOf, wav, wordSaid } from './sound-host';
+import { BOTH_SCENES, FIRST_SCENE, SAID, SOUND_URL, noVoice, readyVoice, sound, soundAt, stubMedia, viewOf, wav, wordSaid } from './sound-host';
 import { transcriptOf } from './voiced-parcel';
 
 /** What the player was given, last first. */
@@ -48,8 +48,10 @@ function show(voice: ReviewVoice | undefined, joined: FakeRoute = wav) {
   const api = fakeApi({ [`GET /api/storyboards/${DOC_ID}/versions/v1`]: () => jsonResponse({ version: DRAFT, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }), [SOUND_URL]: joined });
   const page = (now: ReviewVoice | undefined) =>
     createElement(ReviewStep, { storyboardId: DOC_ID, versions: [DRAFT], currentVersionId: 'v1', versionId: 'v1', onView: vi.fn(), outcome: null, onHideOutcome: vi.fn(), head: null, script: SCRIPT, voice: now });
-  const { rerender } = render(page(voice));
-  return { user: userEvent.setup(), asked: () => api.calls.filter(({ path: url }) => url.endsWith('/joined')), setVoice: (next: ReviewVoice) => rerender(page(next)) };
+  // Reading the voice again brings the same one, unless the test sets another.
+  const readAgain = (now: ReviewVoice | undefined): ReviewVoice | undefined => now && { ...now, reload: () => rerender(page(readAgain({ ...now, status: 'ready', view: now.settled.view && { ...now.settled.view } }))) };
+  const { rerender } = render(page(readAgain(voice)));
+  return { user: userEvent.setup(), asked: () => api.calls.filter(({ path: url }) => url.endsWith('/joined')), setVoice: (next: ReviewVoice) => rerender(page(readAgain(next))) };
 }
 
 const player = () => screen.findByRole('region', { name: 'Animated draft' }, { timeout: 5_000 });
@@ -103,9 +105,36 @@ describe('an animated draft with a voice', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('opens the player only once the sound has come', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    show(readyVoice(BOTH_SCENES), () => new Promise<Response>((resolve) => (answer = resolve)));
+    expect(within(await player()).getByRole('status').textContent).toBe('Loading the voice…');
+    expect(given.props).toEqual([]);
+    await act(async () => answer(wav()));
+    await soundReady();
+    expect(given.props.at(-1)).toMatchObject({ soundUrl: 'blob:voice' });
+  });
+
+  it.each<[string, () => Promise<void>]>([
+    ['its element cannot read it', async () => act(() => void sound().dispatchEvent(new Event('error')))],
+    ['the browser refuses to play it', async () => {
+      vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new DOMException('No', 'NotAllowedError'));
+      await userEvent.click(button('Play'));
+    }],
+  ])('plays without sound when %s', async (_why, fault) => {
+    show(readyVoice(BOTH_SCENES));
+    await player();
+    await soundReady();
+    await fault();
+    expect((await screen.findByRole('alert')).textContent).toContain('The sound of the voice could not be played. It plays without sound.');
+    expect(screen.queryByTestId('story-sound')).toBeNull();
+    expect(button('Play')).toBeTruthy();
+  });
+
   it('opens the same frame again, paused, with another voice', async () => {
     const { user, setVoice } = show(readyVoice(FIRST_SCENE));
     await player();
+    await soundReady();
     const tiles = () => within(screen.getByRole('navigation', { name: 'Frames' })).getAllByRole('button', { name: /^Frame / });
     await user.click(tiles()[2] as HTMLElement);
     setVoice(readyVoice(BOTH_SCENES, 1));
@@ -115,7 +144,7 @@ describe('an animated draft with a voice', () => {
   });
 
   it('waits until the voice is known', async () => {
-    const { setVoice } = show({ status: 'loading', settled: { view: null, revision: 0 } });
+    const { setVoice } = show(noVoice('loading'));
     await screen.findByText('Version 1 of 1', undefined, { timeout: 5_000 });
     expect(screen.getByText('Loading the version…')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Animated draft' })).toBeNull();
@@ -127,7 +156,7 @@ describe('an animated draft with a voice', () => {
 describe('an animated draft without a voice', () => {
   it.each<[string, ReviewVoice | undefined]>([
     ['no scene has one', readyVoice(viewOf({}))],
-    ['it could not be read', { status: 'failed', settled: { view: null, revision: 0 } }],
+    ['it could not be read', noVoice('failed')],
     ['the page is given none', undefined],
   ])('plays as before when %s', async (_why, voice) => {
     const { asked } = show(voice);

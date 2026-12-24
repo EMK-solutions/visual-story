@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,7 @@ import { silentWords } from '../voice-notice-words';
 import { DOC_ID, fakeApi, jsonResponse, type FakeRoute } from './fake-api';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1 } from './parcel-versions';
 import { openFrame } from './review-page';
-import { BOTH_SCENES, FIRST_SCENE, SAID, SOUND_URL, readyVoice, sound, soundAt, stubMedia, viewOf, wav, wordSaid } from './sound-host';
+import { BOTH_SCENES, FIRST_SCENE, SAID, SOUND_URL, noVoice, readyVoice, sound, soundAt, stubMedia, viewOf, wav, wordSaid } from './sound-host';
 
 const VERSION = `GET /api/storyboards/${DOC_ID}/versions/v1`;
 const SCRIPT: ReviewScript = { scenes: PARCEL_SCENES, format: DEFAULT_STORYBOARD_SETTINGS.format, onCreate: vi.fn(), onEdit: vi.fn(), onShow: vi.fn() };
@@ -34,8 +34,10 @@ function show(voice: ReviewVoice | undefined, joined: FakeRoute = wav) {
   const api = fakeApi({ [VERSION]: () => jsonResponse({ version: PARCEL_V1, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }), [SOUND_URL]: joined });
   const page = (now: ReviewVoice | undefined) =>
     createElement(ReviewStep, { storyboardId: DOC_ID, versions: [PARCEL_V1], currentVersionId: 'v1', versionId: 'v1', onView: vi.fn(), outcome: null, onHideOutcome: vi.fn(), head: null, script: SCRIPT, voice: now });
-  const { rerender } = render(page(voice));
-  return { user: userEvent.setup(), asked: () => api.calls.filter(({ path }) => path.endsWith('/joined')), setVoice: (next: ReviewVoice) => rerender(page(next)) };
+  // Reading the voice again brings the same one, unless the test sets another.
+  const readAgain = (now: ReviewVoice | undefined): ReviewVoice | undefined => now && { ...now, reload: () => rerender(page(readAgain({ ...now, status: 'ready', view: now.settled.view && { ...now.settled.view } }))) };
+  const { rerender } = render(page(readAgain(voice)));
+  return { user: userEvent.setup(), asked: () => api.calls.filter(({ path }) => path.endsWith('/joined')), setVoice: (next: ReviewVoice) => rerender(page(readAgain(next))) };
 }
 
 const playAs = () => screen.findByRole('group', { name: 'Play as' }, { timeout: 5_000 });
@@ -59,7 +61,7 @@ describe('Review of a storyboard with a voice', () => {
 
   it('says that the voice is on its way, and does not play before', async () => {
     show(readyVoice(BOTH_SCENES), NEVER);
-    expect(await screen.findByText('Loading the voice…', undefined, { timeout: 5_000 })).toBeTruthy();
+    expect((await screen.findByText('Loading the voice…', undefined, { timeout: 5_000 })).getAttribute('role')).toBe('status');
     expect((button('Play') as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -102,6 +104,78 @@ describe('Review of a storyboard with a voice', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     expect(button('Play')).toBeTruthy();
     expect(asked()).toHaveLength(2);
+    // The button is gone: its place has the focus, not the page.
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement?.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('keeps the page while the voice is read again, and with the last good voice when that failed', async () => {
+    const { asked, setVoice } = show(readyVoice(BOTH_SCENES));
+    await playAs();
+    await soundReady();
+    const before = sound();
+    const { settled } = readyVoice(BOTH_SCENES);
+    setVoice({ ...noVoice('loading'), settled });
+    expect(sound()).toBe(before);
+    setVoice({ ...noVoice('failed'), settled });
+    expect(sound()).toBe(before);
+    expect(await isOn('With voice')).toBe(true);
+    expect(asked()).toHaveLength(1);
+  });
+
+  it.each<[string, () => Promise<void>]>([
+    ['its element cannot read it', async () => act(() => void sound().dispatchEvent(new Event('error')))],
+    ['the browser refuses to play it', async () => {
+      vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new DOMException('No', 'NotAllowedError'));
+      await userEvent.click(button('Play'));
+    }],
+  ])('plays without sound when %s', async (_why, fault) => {
+    const { user } = show(readyVoice(BOTH_SCENES));
+    await playAs();
+    await soundReady();
+    await fault();
+    expect((await screen.findByRole('alert')).textContent).toContain('The sound of the voice could not be played. It plays without sound.');
+    expect(screen.queryByTestId('story-sound')).toBeNull();
+    await user.click(button('Play'));
+    expect(button('Pause')).toBeTruthy();
+    await user.click(button('Try again'));
+    await soundReady();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows the words of a silent scene, which nobody hears', async () => {
+    const { user } = show(readyVoice(FIRST_SCENE));
+    await openFrame(user, '2.1');
+    expect(screen.getByTestId('speech').textContent).not.toBe('');
+    expect(wordSaid()).toBeNull();
+  });
+
+  it('waits with another voice until the author has typed', async () => {
+    const field = document.body.appendChild(document.createElement('textarea'));
+    try {
+      const { user, asked, setVoice } = show(readyVoice(FIRST_SCENE));
+      await openFrame(user, '1.2');
+      await soundReady();
+      const before = sound();
+      await user.click(field);
+      await user.keyboard('One ');
+      setVoice(readyVoice(BOTH_SCENES, 1));
+      await user.keyboard('n b two');
+      expect(field.value).toBe('One n b two');
+      expect(document.activeElement).toBe(field);
+      expect(sound()).toBe(before);
+      expect(before.paused).toBe(true);
+      expect(asked()).toHaveLength(1);
+      // The click that ends the typing still does what it says.
+      await user.click(screen.getByRole('checkbox', { name: 'Captions' }));
+      await waitFor(() => expect(asked()).toHaveLength(2));
+      await soundReady();
+      expect(screen.queryByTestId('speech')).toBeNull();
+      expect(heading()).toMatch(/^1\.2 /);
+      expect(button('Play')).toBeTruthy();
+    } finally {
+      field.remove();
+    }
   });
 
   it('keeps the sound under All', async () => {
@@ -156,7 +230,7 @@ describe('Review of a storyboard with a voice', () => {
   });
 
   it('waits until the voice is known', async () => {
-    const { setVoice } = show({ status: 'loading', settled: { view: null, revision: 0 } });
+    const { setVoice } = show(noVoice('loading'));
     expect(await screen.findByText('Version 1 of 1', undefined, { timeout: 5_000 })).toBeTruthy();
     expect(screen.getByText('Loading the version…')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Frame' })).toBeNull();
@@ -168,7 +242,7 @@ describe('Review of a storyboard with a voice', () => {
 describe('Review of a storyboard without a voice', () => {
   it.each<[string, ReviewVoice | undefined]>([
     ['no scene has one', readyVoice(viewOf({}))],
-    ['it could not be read', { status: 'failed', settled: { view: null, revision: 0 } }],
+    ['it could not be read', noVoice('failed')],
     ['the page is given none', undefined],
   ])('is as before when %s', async (_why, voice) => {
     const { asked } = show(voice);

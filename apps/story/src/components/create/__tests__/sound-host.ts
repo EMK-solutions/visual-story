@@ -25,7 +25,9 @@ export function viewOf(recordings: Readonly<Record<string, string>>, transcripts
 export const BOTH_SCENES = viewOf({ [WAREHOUSE]: 'r1', [ROAD]: 'r2' });
 export const FIRST_SCENE = viewOf({ [WAREHOUSE]: 'r1' });
 
-export const readyVoice = (view: VoiceView, revision = 0): ReviewVoice => ({ status: 'ready', settled: { view, revision } });
+export const readyVoice = (view: VoiceView, revision = 0): ReviewVoice => ({ status: 'ready', view, settled: { view, revision }, reload: vi.fn() });
+/** Before the first read has ended, and after it failed. */
+export const noVoice = (status: 'loading' | 'failed'): ReviewVoice => ({ status, view: null, settled: { view: null, revision: 0 }, reload: vi.fn() });
 
 /** For `beforeEach`, undone by `vi.restoreAllMocks`: elements play and pause, and only `soundAt` moves their time. */
 export function stubMedia(): void {

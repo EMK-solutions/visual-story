@@ -82,6 +82,7 @@ interface Now {
   voice: PlaybackVoice | null;
   stops: readonly ReviewStop[];
   range: SceneRange;
+  durationSeconds: number;
   status: ReviewPlayStatus;
   isReady: boolean;
   course: Course;
@@ -151,18 +152,33 @@ function restartRange(now: Now): void {
   playOn(now);
 }
 
+/** Rests on the frame a move leads to. */
+function restOnComing(now: Now): void {
+  const { clock, stops, range, index } = now;
+  const coming = stops.findIndex((stop) => stop.startSeconds > clock.timeSeconds);
+  restAt(now, coming >= 0 && coming <= range.lastStop ? coming : index);
+}
+
 /** Stops the sound at once. Where a picture stands it stays there; in a move it rests on the frame that was coming. */
 function pauseVoice(now: Now): void {
-  const { clock, stops, range, index, setCourse } = now;
+  const { clock, stops, setCourse } = now;
   const { timeSeconds } = clock;
-  if (!isHeldAt(stops, timeSeconds)) {
-    const coming = stops.findIndex((stop) => stop.startSeconds > timeSeconds);
-    return restAt(now, coming >= 0 && coming <= range.lastStop ? coming : index);
-  }
+  if (!isHeldAt(stops, timeSeconds)) return restOnComing(now);
   setCourse(FREE);
   clock.setPlaying(false);
   // The sound may be a little further than the picture drawn, already in the next move.
   clock.setTimeSeconds(timeSeconds);
+}
+
+/** After the clock has stopped. A key of the keyboard for sounds stops it anywhere: in a move it rests on the frame that was coming. */
+function afterStop(now: Now): void {
+  const { clock, stops, course, durationSeconds, setCourse } = now;
+  const { timeSeconds } = clock;
+  if (clock.playing || course.isScrubbing) return;
+  const isAtEnd = timeSeconds >= durationSeconds - TOLERANCE || (course.endSeconds !== null && Math.abs(timeSeconds - course.endSeconds) <= TOLERANCE);
+  if (!isAtEnd && !isHeldAt(stops, timeSeconds)) restOnComing(now);
+  // The move has ended: what plays next does not lead to its frame.
+  else if (course.aim !== null) setCourse(FREE);
 }
 
 function pause(now: Now): void {
@@ -256,39 +272,11 @@ function useTimeLine(project: Project, voiced: Project | undefined, timing: Timi
   }, [played]);
 }
 
-/**
- * The player of step 4: a story that plays, and that otherwise rests on the still of a key frame. Its moves are
- * simulated from the hints, or it goes from still to still in the same time. With a voice it plays that, on its words.
- * It opens on `startFrameId`, else on the first frame. Its actions stay the same while the time runs.
- */
-export function useReviewPlayback(project: Project, startFrameId?: string, voice: PlaybackVoice | null = null): ReviewPlayback {
-  const [chosen, setChoices] = useReviewChoices();
-  const hasVoice = voice !== null;
-  const choices = useMemo(() => ({ ...chosen, playAs: playAsOf(chosen, hasVoice) }), [chosen, hasVoice]);
-  const isWithVoice = choices.playAs === 'voice';
-  const { played, outline, stops, durationSeconds } = useTimeLine(project, voice?.project, timingOf(choices.playAs));
-  const start = stops.find((stop) => stop.frameId === startFrameId) ?? stops[0];
-  const [sceneId, setSceneId] = useState(start?.sceneId ?? null);
-  const range = useMemo(() => sceneRange(outline, sceneId, choices.scope), [outline, sceneId, choices.scope]);
-  const clock = useStoryClock(isWithVoice && voice ? voice.media : null, durationSeconds, start?.stillSeconds ?? 0);
-  const areMapsReady = useMapOutlines(project).status === 'ready';
-  const isReady = areMapsReady && (!isWithVoice || voice?.isReady === true);
-  const [course, setCourse] = useState<Course>(FREE);
-  const { aim } = course;
-  const status: ReviewPlayStatus = clock.playing ? (aim === null ? 'playing' : 'moving') : course.isScrubbing ? 'scrubbing' : 'still';
-  const index = status === 'moving' && aim !== null ? aim : stopIndexAt(stops, clock.timeSeconds);
-  const isMoveShown = choices.playAs !== 'stills' || status === 'moving';
+type WithNow = (act: (now: Now) => void) => void;
 
-  const nowRef = useRef<Now | null>(null);
-  nowRef.current = { clock, project, voice, stops, range, status, isReady, course, index, sceneId, choices, setChoices, setCourse, setSceneId };
-  const withNow = useCallback((act: (now: Now) => void) => {
-    if (nowRef.current) act(nowRef.current);
-  }, []);
-  // The sound is asked for again while the story plays silently: it waits on the frame shown.
-  useEffect(() => {
-    if (!isReady) withNow((now) => now.clock.playing && restAt(now, now.index));
-  }, [isReady, withNow]);
-  const actions = useMemo(
+/** What the author can do; the same functions while the time runs. */
+function useActions(withNow: WithNow, setChoices: Now['setChoices']) {
+  return useMemo(
     () => ({
       pick: (frameId: string) => withNow((now) => pickAt(now, now.stops.findIndex((stop) => stop.frameId === frameId))),
       step: (by: 1 | -1) => withNow((now) => stepBy(now, by)),
@@ -310,9 +298,61 @@ export function useReviewPlayback(project: Project, startFrameId?: string, voice
     }),
     [withNow, setChoices],
   );
+}
+
+/** What happens to the player without the author: its sound is asked for again, or its clock has stopped. */
+function useStops(withNow: WithNow, isReady: boolean, { playing, timeSeconds }: Playhead, course: Course): void {
+  // The sound is asked for again while the story plays silently: it waits on the frame shown.
+  useEffect(() => {
+    if (!isReady) withNow((now) => now.clock.playing && restAt(now, now.index));
+  }, [isReady, withNow]);
+  useEffect(() => {
+    if (!playing) withNow(afterStop);
+  }, [withNow, playing, timeSeconds, course]);
+}
+
+function statusOf({ playing }: Playhead, { aim, isScrubbing }: Course): ReviewPlayStatus {
+  if (playing) return aim === null ? 'playing' : 'moving';
+  return isScrubbing ? 'scrubbing' : 'still';
+}
+
+/** The choices as this version plays, with or without a voice. */
+function useChoicesFor(hasVoice: boolean): ReturnType<typeof useReviewChoices> {
+  const [chosen, setChoices] = useReviewChoices();
+  const choices = useMemo(() => ({ ...chosen, playAs: playAsOf(chosen, hasVoice) }), [chosen, hasVoice]);
+  return [choices, setChoices];
+}
+
+/**
+ * The player of step 4: a story that plays, and that otherwise rests on the still of a key frame. Its moves are
+ * simulated from the hints, or it goes from still to still in the same time. With a voice it plays that, on its words.
+ * It opens on `startFrameId`, else on the first frame. Its actions stay the same while the time runs.
+ */
+export function useReviewPlayback(project: Project, startFrameId?: string, voice: PlaybackVoice | null = null): ReviewPlayback {
+  const hasVoice = voice !== null;
+  const [choices, setChoices] = useChoicesFor(hasVoice);
+  const isWithVoice = choices.playAs === 'voice';
+  const { played, outline, stops, durationSeconds } = useTimeLine(project, voice?.project, timingOf(choices.playAs));
+  const start = stops.find((stop) => stop.frameId === startFrameId) ?? stops[0];
+  const [sceneId, setSceneId] = useState(start?.sceneId ?? null);
+  const range = useMemo(() => sceneRange(outline, sceneId, choices.scope), [outline, sceneId, choices.scope]);
+  const clock = useStoryClock(isWithVoice && voice ? voice.media : null, durationSeconds, start?.stillSeconds ?? 0);
+  const areMapsReady = useMapOutlines(project).status === 'ready';
+  const isReady = areMapsReady && (!isWithVoice || voice?.isReady === true);
+  const [course, setCourse] = useState<Course>(FREE);
+  const status = statusOf(clock, course);
+  const index = status === 'moving' && course.aim !== null ? course.aim : stopIndexAt(stops, clock.timeSeconds);
+  const isMoveShown = choices.playAs !== 'stills' || status === 'moving';
+
+  const nowRef = useRef<Now | null>(null);
+  nowRef.current = { clock, project, voice, stops, range, durationSeconds, status, isReady, course, index, sceneId, choices, setChoices, setCourse, setSceneId };
+  const withNow = useCallback<WithNow>((act) => {
+    if (nowRef.current) act(nowRef.current);
+  }, []);
+  useStops(withNow, isReady, clock, course);
 
   return {
-    ...actions,
+    ...useActions(withNow, setChoices),
     project: played,
     outline,
     stops,
