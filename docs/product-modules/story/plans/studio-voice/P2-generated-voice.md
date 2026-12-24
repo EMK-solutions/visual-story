@@ -604,3 +604,5 @@ Not done: *Delete* of a scene (the pane cannot answer the question; covered by t
 | N6 Long scripts freeze the page | To P6, which measures long stories: about 0.4 s for 1,500 words, 1.8 s for 3,000 |
 | Plan note: a transcription that fails once loses paid speech | The transcription is repeated once after a timeout or a bad answer |
 | Known | Captions in silent scenes; `SceneList` under 50 lines |
+
+**Fixed** in c52e62f1 and 1827a005 (a few lines in 58cecc68). Seen in the browser: a note typed while a run ends keeps every letter and no key acts as a shortcut; when the field is left, the same frame opens with the new voice, paused. A silent scene shows its captions.

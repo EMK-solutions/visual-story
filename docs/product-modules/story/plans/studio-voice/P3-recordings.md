@@ -401,7 +401,7 @@ export function useSceneVoiceRows(scenes: readonly StoryboardScene[], view: Voic
 
 First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 and SN3.7 at once. Then SN3.8 to SN3.15 in order.
 
-### [ ] SN3.1 The script beside what was said
+### [x] SN3.1 The script beside what was said
 - Files: `packages/story-core/src/voice/word-differences.ts` (change): `compareWords`, `withRecordedWords` (section 5), one table for all three functions; the way back through the table may move to `voice/compare-words.ts` when the file gets long. `packages/story-core/src/index.ts` (change): export both and `WordPiece`
 - Tests: `packages/story-core/src/__tests__/voice-compare-words.test.ts`, half a second per word:
   - same words: one piece, letter for letter; the new text is the text. A word replaced, left out at the start, middle and end, added at the start, middle and end: the pieces, and the new text
@@ -442,7 +442,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/components/voice src/components/lab`; no lab test changes
 - Parallel: yes (beside SN3.5 and SN3.7)
 
-### [ ] SN3.4 States that wait for a pause in typing
+### [x] SN3.4 States that wait for a pause in typing
 - Files: `lib/voice-needs.ts` (change): `sceneVoiceRows(scenes, view, stateOf = …)` with `stateOf: (scene: StoryboardScene, lines: readonly string[]) => SceneVoiceState`, by default `sceneVoiceState`. `create/use-scene-voice-rows.ts` (create, section 7). `create/ScenesStep.tsx`: uses it, and gives `rows` to `create/VoicePanel.tsx`, which no longer works them out (new prop `rows: readonly SceneVoiceRow[]`, `[]` without a voice)
 - Tests: `tests/use-scene-voice-rows.test.ts` (fake timers, `sceneVoiceState` counted through a mock that calls the real one): 10 changes of one own scene within the delay: worked out once, 400 ms after the last; until then the old state with the new estimate; other scenes never again; new scene objects with the same words: not again; a generated scene is out of date at once; another part, words that arrive, a scene added, moved, deleted: right at once and in the right order; `view` null: undefined; unmount leaves no timer. `tests/voice-panel.test.ts`: its helper gives `rows: sceneVoiceRows(SCENES, view)`; no expectation changes
 - Acceptance: `story src/components/create/__tests__/use-scene-voice-rows.test.ts src/components/create/__tests__/voice-panel.test.ts src/components/create/__tests__/scenes-step.test.ts src/lib/__tests__/voice-needs.test.ts`
@@ -454,7 +454,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/components/create/__tests__/use-story-voice.test.ts src/components/create/__tests__/review-voice.test.ts src/lib/__tests__/story-voice.test.ts`
 - Parallel: yes (beside SN3.3 and SN3.7, after SN3.2)
 
-### [ ] SN3.6 Which scenes a recording voices
+### [x] SN3.6 Which scenes a recording voices
 - Files: `lib/voice-proposal.ts` (create, section 4)
 - Tests: `lib/__tests__/voice-proposal.test.ts`, with short scenes and invented words:
   - one recording over scenes 1 and 2 of five: two ticked rows that meet at one time, 'fits'; one wrong word: 'differs' 1
@@ -468,7 +468,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/lib/__tests__/voice-proposal.test.ts`
 - Parallel: yes
 
-### [ ] SN3.7 From a sound to a recording with words
+### [x] SN3.7 From a sound to a recording with words
 - Files: `lib/limiter.ts`, `create/adding.ts`, `create/use-adding.ts` (create, section 2); `create/voice-api.ts` (change): the four calls; `send` also takes a body that is no JSON
 - Tests: `lib/__tests__/limiter.test.ts`: never more than the count, the order, a failure. `tests/voice-api-recordings.test.ts` (`fakeApi`): form fields `sound` and `recording`; the file itself as the body with its extension; the route's sentence; no connection. `tests/use-adding.test.ts` (`soundOfFile` mocked, `fakeApi`):
   - three files: read one at a time, saved in the order chosen although the first takes longest, words asked for 3 at a time; then one read of the voice, `recordingIds` in order, items gone, `onSaved` once with the three originals, after the words
