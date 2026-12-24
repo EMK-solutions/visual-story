@@ -457,3 +457,6 @@ For the lead to confirm.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->
+
+**Browser check (2026-12-24, nothing paid):** two recordings ticked; a scene started at a sentence, the focus goes to its title; a title typed, a sentence corrected, *Heard: …* below it and the hint that words will differ; after a reload the draft is there with recording, start, title and correction. *Make 3 scenes*: PATCH of the voice, then PUT of the script; the three scenes stand after the five old ones, each with exactly its part of the recording (0 to 13.3 s and 13.3 to 26.37 s of one file), the corrected one says *1 word differs*, the focus is in the title of the first new scene, and the page says *3 scenes were added from your recordings.* At 1280, 800 and 390 px nothing is wider than the page. Found and fixed: sentences showed below the bar with *Make scenes*. Open for SN6.6: 250 sentences, *Review* of made scenes.
+
