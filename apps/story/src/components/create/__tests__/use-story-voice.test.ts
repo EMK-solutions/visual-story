@@ -96,6 +96,50 @@ describe('reading the voice', () => {
   });
 });
 
+describe('what Review plays, after the voice is read again', () => {
+  const words = { words: [], durationSeconds: 1 };
+  /** Scene 1 plays r1; r2 is a take that no scene names. */
+  const withTake = (): VoiceView => {
+    const { voice } = viewOf('scene-1');
+    const take = { id: 'r2', source: 'microphone' as const, name: 'Take', durationSeconds: 1 };
+    return { voice: { ...voice, recordings: [...voice.recordings, take], recordingsMade: 2 }, transcripts: {} };
+  };
+  async function readAgain(next: (view: VoiceView) => VoiceView) {
+    const shown = await show({ view: withTake() });
+    const before = shown.now().settled;
+    shown.server.view = next(withTake());
+    act(() => shown.now().reload());
+    await rest();
+    expect(shown.now().view).toEqual(shown.server.view);
+    return { before, after: shown.now().settled, view: shown.server.view };
+  }
+  const withVoice = (view: VoiceView, over: Partial<StoryVoice>): VoiceView => ({ ...view, voice: { ...view.voice, ...over } });
+
+  it.each<[string, (view: VoiceView) => VoiceView]>([
+    ['an unused recording more', (view) => withVoice(view, { recordings: [...view.voice.recordings, { id: 'r3', source: 'microphone', name: 'Other', durationSeconds: 1 }], recordingsMade: 3 })],
+    ['an unused recording less', (view) => withVoice(view, { recordings: view.voice.recordings.slice(0, 1) })],
+    ['an original file', (view) => withVoice(view, { recordings: view.voice.recordings.map((one) => ({ ...one, originalFile: `${one.id}.original.wav` })) })],
+    ['words of an unused recording', (view) => ({ ...view, transcripts: { r2: words } })],
+  ])('stays the same object with %s', async (_what, next) => {
+    const { before, after } = await readAgain(next);
+    expect(after).toBe(before);
+  });
+
+  it('gets the words of a used recording without opening anew', async () => {
+    const { before, after, view } = await readAgain((read) => ({ ...read, transcripts: { r1: words } }));
+    expect(after).not.toBe(before);
+    expect(after).toEqual({ view, revision: before.revision });
+  });
+
+  it.each<[string, SceneVoice]>([
+    ['other parts', { generated: [{ recordingId: 'r1', fromSeconds: 0, toSeconds: 0.5 }], use: 'generated' }],
+    ['another kind in use', { generated: [{ recordingId: 'r1', fromSeconds: 0, toSeconds: 1 }], own: [{ recordingId: 'r2', fromSeconds: 0, toSeconds: 1 }], use: 'own' }],
+  ])('is another one with %s', async (_what, scene) => {
+    const { before, after, view } = await readAgain((read) => withVoice(read, { scenes: { 'scene-1': scene } }));
+    expect(after).toEqual({ view, revision: before.revision + 1 });
+  });
+});
+
 describe('a run', () => {
   it('that ended before the page came is not shown', async () => {
     const { now, count } = await show({ run: runOf({ status: 'done', done: ['scene-1'] }) });

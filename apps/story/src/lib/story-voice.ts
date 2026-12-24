@@ -190,7 +190,7 @@ const scenesFrom = (entries: readonly (readonly [string, SceneVoice | null])[]):
   Object.fromEntries(entries.filter((entry): entry is [string, SceneVoice] => entry[1] !== null));
 
 /** The recordings that scenes have parts of, whether that kind is used or kept. */
-const heldRecordings = (scenes: Readonly<Record<string, SceneVoice>>): Set<string> =>
+export const heldRecordings = (scenes: Readonly<Record<string, SceneVoice>>): Set<string> =>
   new Set(Object.values(scenes).flatMap((scene) => KINDS.flatMap((kind) => (scene[kind] ?? []).map((part) => part.recordingId))));
 
 /** The voice with other parts for some scenes, and all its recordings: a run keeps the replaced ones until it ends. */

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import type { VoiceView } from '@/lib/story-voice';
+import { heldRecordings, type VoiceView } from '@/lib/story-voice';
 import { fetchVoice } from './voice-api';
 
 /** The voice for Review: it stays the same while a run is under way. */
@@ -22,15 +22,19 @@ export interface LoadedVoice {
 
 const LOADING: LoadedVoice = { status: 'loading', view: null, loadMessage: null };
 
-const isSameVoice = (one: VoiceView, other: VoiceView): boolean => JSON.stringify(one.voice) === JSON.stringify(other.voice);
-/** The words of a recording never change, so it is enough to see which ones are there. */
-const hasSameTranscripts = (one: VoiceView, other: VoiceView): boolean => Object.keys(one.transcripts).join() === Object.keys(other.transcripts).join();
+const hasSameParts = (one: VoiceView, other: VoiceView): boolean => JSON.stringify(one.voice.scenes) === JSON.stringify(other.voice.scenes);
 
-/** The same object when nothing is new, so nothing is drawn or joined again for it. */
+/** Which recordings that the scenes name have words. The words of a recording never change, so it is enough to see which are there. */
+const transcribedParts = ({ voice, transcripts }: VoiceView): string => [...heldRecordings(voice.scenes)].filter((id) => Object.hasOwn(transcripts, id)).join();
+
+/**
+ * The same object when nothing that can be heard is new, so nothing is drawn or joined again for it. A recording that
+ * no scene names, a name or a kept original are not heard.
+ */
 function settledWith(before: SettledVoice, view: VoiceView): SettledVoice {
   if (before.view === null) return { view, revision: before.revision };
-  if (!isSameVoice(before.view, view)) return { view, revision: before.revision + 1 };
-  return hasSameTranscripts(before.view, view) ? before : { ...before, view };
+  if (!hasSameParts(before.view, view)) return { view, revision: before.revision + 1 };
+  return transcribedParts(before.view) === transcribedParts(view) ? before : { ...before, view };
 }
 
 /** Reads the voice of a storyboard, on mount and on `read`; the answer to an older read is dropped. `isUnderWay`: a run is making a voice now. */
