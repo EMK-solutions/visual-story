@@ -100,6 +100,17 @@ describe('chatRoundsFrom', () => {
     await chatRoundsFrom(chatOf('first', 'second', 'third'), given, check);
     expect(given).toEqual(START);
   });
+
+  it.each([
+    [1, { most: 1 }],
+    [3, {}],
+  ])('asks %i times at most with %o', async (count, options) => {
+    const chat = chatOf('first', 'second', 'third', 'clean');
+    const rounds = await chatRoundsFrom(chat, START, check, options);
+    expect(chat).toHaveBeenCalledTimes(count);
+    expect(rounds.attempts).toHaveLength(count);
+    expect(rounds.ok).toBe(false);
+  });
 });
 
 describe('onRound', () => {

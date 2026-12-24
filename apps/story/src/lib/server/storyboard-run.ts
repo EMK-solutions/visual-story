@@ -1,5 +1,6 @@
 import { drawingContrast, sameStaging, withThemePreset, type FontId, type FreeSegment, type KeyFramesSheet, type LeftOutScene, type Project, type SceneNote, type ThemePresetId } from '@visual-flow/story-core';
 import { guideRequestOf, MAX_VERSIONS, type AgentMode, type NewVersion, type StoryboardDoc, type StoryboardMode, type StoryboardScene } from '@/lib/storyboard-doc';
+import { RUN_LIMITS, STORY_LIMITS } from '@/lib/run-limits';
 import { oneLine, storyboardPlan } from '@/lib/storyboard-scenes';
 import { layoutFitsSegments, stagingOfScene, storyLayout, type StoryLayout } from '@/lib/story-format';
 import { fitsSegments, type VersionScene } from '@/lib/version-record';
@@ -24,10 +25,7 @@ import { v3ModelName } from './v3-run';
 
 export { STORYBOARD_MODES, type StoryboardMode } from '@/lib/storyboard-doc';
 export const AGENT_RUNS = ['model', 'prompt', 'answers'] as const;
-/** The most one run may make. */
-export const RUN_LIMITS = { segments: 80, segmentChars: 600, scenes: 12 } as const;
-/** The most a story made scene by scene, or updated, may hold. */
-export const STORY_LIMITS = { segments: 200, scenes: 40 } as const;
+export { RUN_LIMITS, STORY_LIMITS };
 
 export interface StoryboardRun {
   mode: StoryboardMode;
