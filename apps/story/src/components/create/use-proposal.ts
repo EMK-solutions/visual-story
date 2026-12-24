@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SceneVoiceChanges, VoiceView } from '@/lib/story-voice';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
-import { proposalChanges, voiceProposal, wholeRow, type ProposalBatch, type VoiceProposal } from '@/lib/voice-proposal';
+import { proposalChanges, proposalSteps, wholeRow, type ProposalBatch, type VoiceProposal } from '@/lib/voice-proposal';
 
 /** Lets the page draw first: comparing a long recording with a long script holds it up. */
 const COMPARE_DELAY_MS = 30;
@@ -51,10 +51,15 @@ export function useProposal(options: ProposalOptions): ProposalState {
   };
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      const opened = first.current;
-      show(voiceProposal(opened.scenes, opened.view, opened.batch));
-    }, COMPARE_DELAY_MS);
+    const opened = first.current;
+    const steps = proposalSteps(opened.scenes, opened.view, opened.batch);
+    const next = (): void => {
+      const step = steps.next();
+      // Between two recordings the page has a turn; one that is closed then drops the rest.
+      if (step.done) show(step.value);
+      else timer = setTimeout(next);
+    };
+    let timer = setTimeout(next, COMPARE_DELAY_MS);
     return () => clearTimeout(timer);
   }, []);
 

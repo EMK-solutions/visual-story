@@ -58,7 +58,10 @@ export const withFrom = (offered: readonly ReadingScene[], { toId }: ReadingRang
 export const withTo = (offered: readonly ReadingScene[], { fromId }: ReadingRange, toId: string): ReadingRange =>
   placeOf(offered, toId) < placeOf(offered, fromId) ? { fromId: toId, toId } : { fromId, toId };
 
-export const scenesInRange = (offered: readonly ReadingScene[], range: ReadingRange | null): ReadingScene[] =>
-  range === null ? [] : offered.slice(placeOf(offered, range.fromId), placeOf(offered, range.toId) + 1);
+/** The scenes between both ends. A scene can be moved past the other end while the page is open. */
+export const scenesInRange = (offered: readonly ReadingScene[], range: ReadingRange | null): ReadingScene[] => {
+  const ends = range === null ? [] : [range.fromId, range.toId].map((id) => placeOf(offered, id)).filter((place) => place >= 0);
+  return ends.length === 0 ? [] : offered.slice(Math.min(...ends), Math.max(...ends) + 1);
+};
 
 export const readingSeconds = (scenes: readonly ReadingScene[]): number => scenes.reduce((sum, { seconds }) => sum + seconds, 0);

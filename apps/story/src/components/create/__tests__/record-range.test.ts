@@ -33,6 +33,16 @@ describe('a range', () => {
     expect(scenesInRange(OFFERED, null)).toEqual([]);
   });
 
+  it('has the scenes between both ends when a scene was moved past the other', () => {
+    const [a, c, d] = OFFERED;
+    expect(scenesInRange([a, d, c], { fromId: 'c', toId: 'd' }).map(({ id }) => id)).toEqual(['d', 'c']);
+  });
+
+  it('has the end that is left when the scene of the other is gone', () => {
+    expect(scenesInRange(OFFERED, { fromId: 'c', toId: 'gone' }).map(({ id }) => id)).toEqual(['c']);
+    expect(scenesInRange(OFFERED, { fromId: 'gone', toId: 'gone' })).toEqual([]);
+  });
+
   it('never ends before it starts', () => {
     const range = { fromId: 'c', toId: 'c' };
     expect(withFrom(OFFERED, range, 'a')).toEqual({ fromId: 'a', toId: 'c' });

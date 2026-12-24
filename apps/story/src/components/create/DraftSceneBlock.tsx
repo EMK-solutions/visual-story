@@ -14,12 +14,14 @@ export interface DraftSceneBlockProps {
   names: ReadonlyMap<string, string>;
   /** What is loading or playing. */
   target: string | null;
+  /** The sentence whose words are in a field. */
+  editingId: string | null;
   isLocked: boolean;
   actions: DraftActions;
 }
 
 /** One new scene with its sentences. */
-export function DraftSceneBlock({ scene, number, draft, names, target, isLocked, actions }: DraftSceneBlockProps) {
+export function DraftSceneBlock({ scene, number, draft, names, target, editingId, isLocked, actions }: DraftSceneBlockProps) {
   const { id, title, seconds, speech, sentences } = scene;
   return (
     <section aria-label={`Scene ${number}`} className="flex flex-col gap-1">
@@ -33,6 +35,7 @@ export function DraftSceneBlock({ scene, number, draft, names, target, isLocked,
             recording={names.get(sentence.id) ?? null}
             isFirst={index === 0}
             isPlaying={target === playKey.sentence(sentence.id)}
+            isEditing={editingId === sentence.id}
             isLocked={isLocked}
             actions={actions}
           />

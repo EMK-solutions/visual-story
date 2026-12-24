@@ -7,15 +7,18 @@ export interface DraftFocus {
   toTitle(sceneId: string): void;
   /** The same for *Start a scene here* of a sentence. */
   toStart(sentenceId: string): void;
+  /** The same for the words of a sentence. */
+  toWords(sentenceId: string): void;
 }
 
-/** How the two are found: what stands in `data-draft`. */
+/** How they are found: what stands in `data-draft`. */
 export const draftTarget = {
   title: (sceneId: string): string => `title ${sceneId}`,
   start: (sentenceId: string): string => `start ${sentenceId}`,
+  words: (sentenceId: string): string => `words ${sentenceId}`,
 };
 
-/** The focus after a scene was started or joined: the button that was pressed goes away with it. */
+/** The focus after a scene was started or joined, or words were corrected: what had it goes away. */
 export function useDraftFocus(box: RefObject<HTMLElement | null>): DraftFocus {
   const wanted = useRef<string | null>(null);
   useLayoutEffect(() => {
@@ -28,6 +31,7 @@ export function useDraftFocus(box: RefObject<HTMLElement | null>): DraftFocus {
     () => ({
       toTitle: (id) => void (wanted.current = draftTarget.title(id)),
       toStart: (id) => void (wanted.current = draftTarget.start(id)),
+      toWords: (id) => void (wanted.current = draftTarget.words(id)),
     }),
     [],
   );

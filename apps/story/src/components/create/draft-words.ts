@@ -32,3 +32,9 @@ export const joinWords = (number: number): string => `Join with scene ${number -
 
 export const wordCount = (text: string): number => text.match(/\S+/g)?.length ?? 0;
 export const sceneLengthWords = (seconds: number, words: number): string => `${formatDuration(seconds)} · ${plural(words, 'word')}`;
+
+/** Under a corrected sentence. */
+export const heardWords = (heard: string): string => `Heard: ${heard}`;
+/** What a corrected word means for the voice, said before the scenes are made. */
+export const correctionWords = (sentences: number): string =>
+  `You corrected ${plural(sentences, 'sentence')}. The sound stays as it is, so ${sentences === 1 ? 'its scene' : 'their scenes'} will say that words differ.`;

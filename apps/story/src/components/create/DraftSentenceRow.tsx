@@ -1,8 +1,9 @@
 import { memo } from 'react';
 import type { DraftSentence } from '@/lib/scene-draft';
 import { formatElapsed } from './create-outcome';
-import { START_SCENE } from './draft-words';
+import { heardWords, START_SCENE } from './draft-words';
 import { TEXT_BUTTON } from './option-card';
+import { SentenceEditor } from './SentenceEditor';
 import type { DraftActions } from './use-draft-actions';
 import { draftTarget } from './use-draft-focus';
 
@@ -15,13 +16,15 @@ export interface DraftSentenceRowProps {
   /** Its scene starts with it already. */
   isFirst: boolean;
   isPlaying: boolean;
+  /** Its words are in a field. */
+  isEditing: boolean;
   isLocked: boolean;
   /** Always the same object. */
   actions: DraftActions;
 }
 
-/** One sentence: hear it, its time in the recording, its words, and a scene that starts with it. Remembered: there can be 250. */
-export const DraftSentenceRow = memo(function DraftSentenceRow({ sentence, text, recording, isFirst, isPlaying, isLocked, actions }: DraftSentenceRowProps) {
+/** One sentence: hear it, its time in the recording, its words, which a click opens in a field, and a scene that starts with it. Remembered: there can be 250. */
+export const DraftSentenceRow = memo(function DraftSentenceRow({ sentence, text, recording, isFirst, isPlaying, isEditing, isLocked, actions }: DraftSentenceRowProps) {
   const { id, part } = sentence;
   return (
     <li>
@@ -35,7 +38,16 @@ export const DraftSentenceRow = memo(function DraftSentenceRow({ sentence, text,
             <span className="py-2 text-[13px] text-slate-600 tabular-nums">{formatElapsed(part.fromSeconds)}</span>
           </>
         )}
-        <p className="py-1.5 text-[15px] break-words text-slate-900">{text}</p>
+        {isEditing ? (
+          <SentenceEditor text={text} heard={sentence.heard} onKeep={(next, isLeft) => actions.keepText(sentence, next, isLeft)} onCancel={() => actions.cancelEdit(id)} />
+        ) : (
+          <div className="min-w-0">
+            <button type="button" data-draft={draftTarget.words(id)} title="Correct the words" disabled={isLocked} onClick={() => actions.edit(id)} className="w-full cursor-text rounded-md border border-transparent px-2 py-1 text-left text-[15px] break-words text-slate-900 hover:border-slate-300 disabled:cursor-default disabled:border-transparent">
+              {text}
+            </button>
+            {text === sentence.heard ? null : <p className="px-2 pb-1 text-[13px] text-slate-600">{heardWords(sentence.heard)}</p>}
+          </div>
+        )}
         {isFirst ? null : (
           // Seen with the pointer or the focus in the row; a touch screen has no pointer over it.
           <button

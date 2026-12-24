@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
-import { withStart, withTitle, type DraftScene, type DraftSentence } from '@/lib/scene-draft';
+import { useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
+import { withStart, withText, withTitle, type DraftScene, type DraftSentence } from '@/lib/scene-draft';
 import type { DraftFocus } from './use-draft-focus';
 import type { SceneDraftState } from './use-scene-draft';
 import { playKey, type VoicePlayer } from './use-voice-player';
@@ -14,6 +14,12 @@ export interface DraftActions {
   /** Puts a scene to the one before it. */
   join(sceneId: string): void;
   setTitle(sceneId: string, title: string): void;
+  /** Opens the words of a sentence in a field; the one that was open closes. */
+  edit(sentenceId: string): void;
+  /** Closes the field with these words; `isLeft`: the focus is elsewhere already. */
+  keepText(sentence: DraftSentence, text: string, isLeft: boolean): void;
+  /** Closes the field, and the words stay as they were. */
+  cancelEdit(sentenceId: string): void;
 }
 
 export interface DraftActionsOptions {
@@ -21,14 +27,17 @@ export interface DraftActionsOptions {
   change: SceneDraftState['change'];
   player: VoicePlayer;
   focus: DraftFocus;
+  /** The sentence in the field. */
+  setEditing: Dispatch<SetStateAction<string | null>>;
 }
 
 /** The same object at every drawing, so that a letter in a title does not draw the rows of 250 sentences again. */
 export function useDraftActions(options: DraftActionsOptions): DraftActions {
   const now = useRef(options);
   now.current = options;
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const close = (sentenceId: string): void => now.current.setEditing((id) => (id === sentenceId ? null : id));
+    return {
       playScene: (sceneId) => {
         const scene = now.current.drafted.find(({ id }) => id === sceneId);
         if (scene !== undefined) now.current.player.toggle(playKey.drafted(sceneId), [scene.parts]);
@@ -45,7 +54,16 @@ export function useDraftActions(options: DraftActionsOptions): DraftActions {
         now.current.change((draft) => withStart(draft, sceneId, false));
       },
       setTitle: (sceneId, title) => now.current.change((draft) => withTitle(draft, sceneId, title)),
-    }),
-    [],
-  );
+      edit: (sentenceId) => now.current.setEditing(sentenceId),
+      keepText: (sentence, text, isLeft) => {
+        if (!isLeft) now.current.focus.toWords(sentence.id);
+        now.current.change((draft) => withText(draft, sentence, text));
+        close(sentence.id);
+      },
+      cancelEdit: (sentenceId) => {
+        now.current.focus.toWords(sentenceId);
+        close(sentenceId);
+      },
+    };
+  }, []);
 }
