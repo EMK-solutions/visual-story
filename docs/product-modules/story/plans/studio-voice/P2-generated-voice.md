@@ -383,7 +383,7 @@ export function voicePlay(now: { stops: readonly ReviewStop[]; index: number; ti
 
 At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to SN2.8. The rest in order.
 
-### [ ] SN2.1 Pieces of a long scene, and what needs a voice
+### [x] SN2.1 Pieces of a long scene, and what needs a voice
 - Files (create): `lib/speech-pieces.ts`, `lib/voice-needs.ts` (section 1 and 2)
 - Tests: `lib/__tests__/speech-pieces.test.ts`:
   - a short scene is one piece with its text (line breaks kept) and all its lines; no words, white space, only a dash: `[]`; a line that starts with `>` is not in a piece
@@ -397,7 +397,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/lib/__tests__/speech-pieces.test.ts src/lib/__tests__/voice-needs.test.ts`
 - Parallel: yes
 
-### [ ] SN2.2 The gate for refused requests
+### [x] SN2.2 The gate for refused requests
 - Files (create): `lib/server/request-gate.ts`
 - Tests: `lib/server/__tests__/request-gate.test.ts`, fake timers: a request that works passes its answer; another error is thrown at once, without a wait; refused once: nothing is asked again before 65 s, then exactly this request, and `onWaiting` said true, then false; two running requests refused one after the other share one wait; a new request during a wait is held up; refused, a success, refused …: never ends; four refusals in a row: the fourth is thrown, after three waits; `stop` during a wait: `GateStopped` for all that wait, `onWaiting(false)`; after `stop` a request still runs, but its refusal is `GateStopped`
 - Acceptance: `story src/lib/server/__tests__/request-gate.test.ts`
@@ -473,7 +473,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: `story src/components/create src/lib/__tests__/storyboard-scenes.test.ts`
 - Parallel: no
 
-### [ ] SN2.9 The time line of Review with a voice
+### [x] SN2.9 The time line of Review with a voice
 - Files: `create/review-time.ts`, `components/scene-range.ts`; create `create/voice-play.ts`, `tests/voiced-parcel.ts` (test helper: `VOICED_PARCEL: Project`, the parcel project with `matchVoice` of a transcript that says `PARCEL_SEGMENTS`, one word each 0.4 s, 1 s between the segments; and that transcript)
 - Tests: `tests/review-time.test.ts`: the same frames and positions as without a voice, also for a project whose voice runs across a key frame (one segment without words after a long one) and for one with an interim beat; `enterSeconds` never before the end of the stop before; the index changes at `enterSeconds`, at `stillSeconds` and `restSeconds` it is that frame; without a voice every function answers as before. `components/__tests__/scene-range.test.ts`: a middle scene with a voice starts at its first word and ends before the next frame shows; first, last and all. `tests/voice-play.test.ts`: each line of the rule in section 6, also the first and the last frame and *This scene*
 - Acceptance: `story src/components/create/__tests__/review-time.test.ts src/components/create/__tests__/voice-play.test.ts src/components/__tests__/scene-range.test.ts`
@@ -559,6 +559,10 @@ For the lead to confirm.
 4. **The note above 360 words is removed**: the limit no longer exists for the author.
 5. **The chosen reader is not stored.** It follows from the last generated recording.
 6. **The proof of a story above 360 words is by tests**, to keep the paid part small.
+
+**Answers of the product owner (2026-12-24)**: Review opens on *With voice*, paused; another reader makes all generated scenes again; without a voice *With voice* is not shown. All as written here.
+
+**Addition to SN2.11, very short holds.** When a picture stands for 0.1 s or less, its still and its `restSeconds` are the same moment, so `voicePlay` would say the frame again on every *Play*. SN2.11 gives `voicePlay` one more input, whether playback stopped by itself at the end of this frame's words (cleared by a seek, a click on a frame, or *Pause*). Then *Play* goes on to the next frame, and with *This scene* at the last frame it starts the scene again. Tests: a hold of 0.05 s in the middle and as the last frame of a scene.
 
 ## Review
 <!-- per round: findings (blocking, nit, plan), what was fixed, fix commit -->

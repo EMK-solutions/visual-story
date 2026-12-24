@@ -274,6 +274,9 @@ By the product owner, 2026-12-24.
 | 7 | Trials with paid models | Speech only |
 | 8 | A generated recording that was replaced and that no scene uses | Deleted with its files. Own recordings are never removed automatically |
 | 9 | Limits | 200 recordings per storyboard, 60 minutes of joined sound, 4 GB per original file |
+| 10 | How Review opens when there is a voice | On *With voice*, paused |
+| 11 | Another of the three generated voices is chosen | All generated scenes are made again; own recordings stay |
+| 12 | *With voice* without a voice | Not shown |
 
 ## Sources
 
