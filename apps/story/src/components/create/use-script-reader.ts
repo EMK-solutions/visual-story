@@ -24,6 +24,9 @@ const NO_SCRIPT = 'Paste a script first.';
 /** Trimmed, as the words of a scene are: also behind a no-break space or a byte order mark. */
 const hasSceneLines = (text: string): boolean => text.split(/[\r\n\u2028\u2029]/).some((line) => isSceneLine(line.trim()));
 
+/** Texts copied from a web page or a document can have such signs before a `#` or `>`; the engine only knows spaces and tabs there. */
+const withPlainStarts = (text: string): string => text.replace(/^[^\S\r\n\u2028\u2029]+(?=[#>])/gm, '');
+
 const readFile = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -38,7 +41,7 @@ export function useScriptReader({ scenes, update, text, onText, onImported, onSp
 
   const read = () => {
     if (text.trim() === '') return setProblems([NO_SCRIPT]);
-    const answer = importScenes(text, scenes);
+    const answer = importScenes(withPlainStarts(text), scenes);
     if (answer.kind === 'cancelled') return;
     if (answer.kind === 'refused') return setProblems(answer.problems);
     update(() => answer.scenes);
