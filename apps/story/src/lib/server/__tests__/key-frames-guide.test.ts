@@ -125,4 +125,12 @@ describe('keyFramesRequest', () => {
     expect(lead).toBe(KEY_FRAMES_REQUEST_LEAD);
     expect(rest).toEqual(v3Rest);
   });
+
+  it('writes the measured seconds of a segment without "about", and nothing else in another way', () => {
+    const leftOut = [{ title: 'Later', after: 1 }];
+    const plain = keyFramesRequest(['One.', 'Two.'], undefined, [], leftOut);
+    const estimated = plain.split('\n').find((line) => line.startsWith('s1 (about ')) ?? '';
+    expect(estimated).not.toBe('');
+    expect(keyFramesRequest(['One.', 'Two.'], undefined, [], leftOut, [3.4, null])).toBe(plain.replace(estimated, 's1 (3.4 s) One.'));
+  });
 });

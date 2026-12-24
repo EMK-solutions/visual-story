@@ -102,6 +102,15 @@ describe('storyboardPrompt', () => {
     expect(animated.user.startsWith('Write the story for this script.')).toBe(true);
     expect(animated.version).not.toBe(keyFrames.version);
   });
+
+  it.each(['key-frames', 'animated'] as const)('has the seconds of the voice in the request only (%s)', async (mode) => {
+    const plain = await storyboardPrompt(inlineRun({ mode }));
+    const voiced = await storyboardPrompt(inlineRun({ mode, seconds: [3.4, null, null, null] }));
+    expect([voiced.system, voiced.version]).toEqual([plain.system, plain.version]);
+    expect(voiced.user).toContain(`s1 (3.4 s) ${texts[0]}`);
+    expect(voiced.user).toContain('s2 (about ');
+    expect(voiced.user).toBe(plain.user.replace(/^s1 \(about [\d.]+ s\)/m, 's1 (3.4 s)'));
+  });
 });
 
 describe('checkStoryboardAnswer', () => {

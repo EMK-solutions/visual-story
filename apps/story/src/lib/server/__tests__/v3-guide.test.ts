@@ -276,6 +276,17 @@ describe('v3ScriptRequest', () => {
     expect(request).not.toMatch(/layouts/i);
   });
 
+  it('writes the measured seconds of a segment without "about", and nothing else in another way', () => {
+    const segments = ['Every order starts in our warehouse.', 'From there the parcel goes to your door.'];
+    const plain = v3ScriptRequest(segments, 'Calm.');
+    const second = plain.split('\n').find((line) => line.startsWith('s2 (about '));
+    const lines = v3ScriptRequest(segments, 'Calm.', [], undefined, [3.4, null]).split('\n');
+    expect(lines).toContain(`s1 (3.4 s) ${segments[0]}`);
+    expect(lines).toContain(second);
+    expect(lines.filter((line) => !line.startsWith('s1 '))).toEqual(plain.split('\n').filter((line) => !line.startsWith('s1 ')));
+    expect(v3ScriptRequest(segments, 'Calm.', [], undefined, [null, null])).toBe(plain);
+  });
+
   it('adds the style and the scenes of the author', () => {
     expect(v3ScriptRequest(['One.'], 'Calm and plain.')).toContain('Expected style, from the author: Calm and plain.');
     const request = v3ScriptRequest(['One.', 'Two.'], undefined, [

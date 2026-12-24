@@ -30,6 +30,8 @@ export { RUN_LIMITS, STORY_LIMITS };
 export interface StoryboardRun {
   mode: StoryboardMode;
   segments: string[];
+  /** Spoken seconds of each segment; null: estimated. Omitted: no voice, all are estimated. */
+  seconds?: readonly (number | null)[];
   scenes: SceneNote[];
   /** The document's scene of each of `scenes`, for the version record; omitted for a run given inline. */
   sceneIds?: string[];
@@ -117,7 +119,7 @@ export async function storyboardPrompt(run: StoryboardRun): Promise<StoryboardPr
   const isKeyFrames = run.mode === 'key-frames';
   const system = isKeyFrames ? await loadKeyFramesGuide(run.guide, run.layout) : await loadV3Guide(run.guide, run.layout);
   const scenes = drawnScenes(run.scenes, run.layout);
-  const script = isKeyFrames ? keyFramesRequest(run.segments, run.style, scenes, run.leftOut) : v3ScriptRequest(run.segments, run.style, scenes);
+  const script = isKeyFrames ? keyFramesRequest(run.segments, run.style, scenes, run.leftOut, run.seconds) : v3ScriptRequest(run.segments, run.style, scenes, undefined, run.seconds);
   const user = run.layout === undefined ? script : `${script}\n\n${layoutRequest(run.layout, run.scenes, run.mode)}`;
   return { system, user, version: guideVersion(system) };
 }
