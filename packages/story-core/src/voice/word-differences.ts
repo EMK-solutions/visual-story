@@ -8,12 +8,18 @@ const EPSILON = 1e-9;
 /** How many words must be changed, added or left out to get from the script to what was said. */
 export function wordDifferences(lines: readonly string[], said: readonly SpokenWord[]): number {
   const script = lines.flatMap((line) => withoutFillers(wordUnits(lineWords(line))));
-  const isPauseAfter = (word: number): boolean =>
-    word + 1 < said.length && said[word + 1].startSeconds - said[word].endSeconds > NUMBER_PAUSE_SECONDS + EPSILON;
-  return editDistance(script, withoutFillers(wordUnits(said.map(({ text }) => text), isPauseAfter)));
+  const spoken = spokenUnits(said);
+  return changeTable(script, spoken)[script.length][spoken.length];
 }
 
-const withoutFillers = (units: readonly WordUnit[]): WordUnit[] => units.filter(({ key }) => !isFiller(key));
+/** What was said, ready to be compared: a pause ends a number, and sounds of thinking are left out. */
+export function spokenUnits(said: readonly SpokenWord[]): WordUnit[] {
+  const isPauseAfter = (word: number): boolean =>
+    word + 1 < said.length && said[word + 1].startSeconds - said[word].endSeconds > NUMBER_PAUSE_SECONDS + EPSILON;
+  return withoutFillers(wordUnits(said.map(({ text }) => text), isPauseAfter));
+}
+
+export const withoutFillers = (units: readonly WordUnit[]): WordUnit[] => units.filter(({ key }) => !isFiller(key));
 
 /**
  * For a script unit: is it the same word as the spoken unit at each position? Comparing two words is slow and texts repeat
@@ -32,16 +38,18 @@ function sameWords(said: readonly WordUnit[]): (unit: WordUnit) => readonly bool
   };
 }
 
-function editDistance(script: readonly WordUnit[], said: readonly WordUnit[]): number {
+/** Row `i`, column `j`: how many changes lead from the first `i` units of the script to the first `j` that were said. */
+export function changeTable(script: readonly WordUnit[], said: readonly WordUnit[]): Uint32Array[] {
   const sameAs = sameWords(said);
-  let last = Array.from({ length: said.length + 1 }, (_, count) => count);
+  const table = [Uint32Array.from({ length: said.length + 1 }, (_, count) => count)];
   script.forEach((unit, index) => {
-    const row = [index + 1];
+    const last = table[index];
+    const row = new Uint32Array(said.length + 1);
+    row[0] = index + 1;
     sameAs(unit).forEach((isSame, j) => {
-      const changed = last[j] + (isSame ? 0 : 1);
-      row.push(Math.min(changed, last[j + 1] + 1, row[j] + 1));
+      row[j + 1] = Math.min(last[j] + (isSame ? 0 : 1), last[j + 1] + 1, row[j] + 1);
     });
-    last = row;
+    table.push(row);
   });
-  return last[said.length];
+  return table;
 }
