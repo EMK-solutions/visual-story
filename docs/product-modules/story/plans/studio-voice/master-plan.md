@@ -277,6 +277,10 @@ By the product owner, 2026-12-24.
 | 10 | How Review opens when there is a voice | On *With voice*, paused |
 | 11 | Another of the three generated voices is chosen | All generated scenes are made again; own recordings stay |
 | 12 | *With voice* without a voice | Not shown |
+| 13 | Product questions from P3 on | The lead's recommendation is taken without asking; the product owner fine-tunes after testing by hand. Every such choice is listed here |
+| 14 | A file covers a scene that already has an own voice | Not ticked; a scene chosen to be recorded again is ticked |
+| 15 | After *Stop* | The author listens first, then *Use this recording* |
+| 16 | *Use the recorded words* | The differences are shown before; no extra *Undo* |
 
 ## Sources
 

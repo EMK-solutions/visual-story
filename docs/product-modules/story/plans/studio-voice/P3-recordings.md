@@ -416,7 +416,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `core voice-compare-words.test.ts`, `core voice-word-differences.test.ts` (unchanged)
 - Parallel: yes
 
-### [ ] SN3.2 Sound out of a file
+### [x] SN3.2 Sound out of a file
 - Files:
   - `apps/story/package.json` and the lock file: `pnpm --filter @visual-flow/story add mediabunny@1.66.8 --save-exact`
   - `voice/file-sound.ts` (create, section 1)
