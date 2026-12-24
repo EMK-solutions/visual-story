@@ -7,3 +7,4 @@ catalog:
   "@emk/ui-kit": https://github.com/EMK-solutions/shared-packages/releases/download/ui-kit-v0.1.1/emk-ui-kit-0.1.1.tgz
   "@emk/app-nav": https://github.com/EMK-solutions/shared-packages/releases/download/app-nav-v0.1.0/emk-app-nav-0.1.0.tgz
   "@emk/auth": https://github.com/EMK-solutions/shared-packages/releases/download/auth-v0.2.0/emk-auth-0.2.0.tgz
+  "@emk/accounts": https://github.com/EMK-solutions/shared-packages/releases/download/accounts-v0.1.0/emk-accounts-0.1.0.tgz

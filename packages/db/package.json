@@ -10,10 +10,13 @@
     }
   },
   "scripts": {
-    "lint": "echo 'no lint configured yet'",
+    "lint": "emk-accounts check --dir ../../supabase/migrations",
     "test": "echo 'no tests yet'",
     "test:db": "node test-database/run.mjs",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@emk/accounts": "catalog:"
   },
   "devDependencies": {
     "@types/node": "^20",

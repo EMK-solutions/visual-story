@@ -204,7 +204,13 @@ graph TB
 
 ```mermaid
 erDiagram
-    USER ||--o{ PRESENTATION : owns
+    ORGANIZATION ||--o{ ORGANIZATION_MEMBER : has
+    USER ||--o{ ORGANIZATION_MEMBER : "is"
+    ORGANIZATION ||--o{ WORKSPACE : contains
+    WORKSPACE ||--o{ WORKSPACE_MEMBER : has
+    USER ||--o{ WORKSPACE_MEMBER : "is"
+    WORKSPACE ||--o{ PRESENTATION : owns
+    USER ||--o{ PRESENTATION : creates
     USER ||--o{ SUBSCRIPTION : has
     PRESENTATION ||--o{ SLIDE : contains
     PRESENTATION ||--o{ SLIDE_SECTION : "organised by"
@@ -227,9 +233,39 @@ erDiagram
         timestamp created_at
     }
     
+    ORGANIZATION {
+        uuid id PK "table tenants"
+        string name
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ORGANIZATION_MEMBER {
+        uuid tenant_id PK, FK "table tenant_members"
+        uuid user_id PK, FK
+        enum role "owner | admin | member"
+        timestamp created_at
+    }
+
+    WORKSPACE {
+        uuid id PK "table workspaces"
+        uuid tenant_id FK
+        string name
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    WORKSPACE_MEMBER {
+        uuid workspace_id PK, FK "table workspace_members"
+        uuid user_id PK, FK
+        enum role "admin | member | guest"
+        timestamp created_at
+    }
+
     PRESENTATION {
         uuid id PK
-        uuid user_id FK
+        uuid workspace_id FK
+        uuid created_by_user_id FK
         string name
         text script
         enum intent

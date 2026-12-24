@@ -32,7 +32,7 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | State | Zustand 5 | Stores by domain |
 | Web animation | motion.dev 12 | Deck web player only |
 | Video | Remotion 4 (deck, lazy-loaded); Hyperframes (story) | |
-| Data / Auth | Supabase Postgres + RLS, Supabase Auth through `@emk/auth` | Shared package, version in the `catalog` of `pnpm-workspace.yaml`. Email codes, no passwords (ADR-019) |
+| Data / Auth | Supabase Postgres + RLS, Supabase Auth through `@emk/auth`, organizations and workspaces from `@emk/accounts` | Shared packages, versions in the `catalog` of `pnpm-workspace.yaml`. Email codes, no passwords (ADR-019). Content belongs to a workspace (ADR-020) |
 | AI | OpenAI (script analysis), ElevenLabs (TTS) | |
 | Storage / Payments | Cloudflare R2, Stripe | |
 | i18n | next-intl | `[locale]/...` routes |
@@ -60,6 +60,7 @@ The story engine never imports the deck's slide, scene, or widget-layer types.
 | `pnpm typecheck` | `tsc --noEmit` in every package |
 | `pnpm test` / `pnpm lint` / `pnpm build` | Workspace-wide via Turborepo |
 | `pnpm test:db` | Database tests: migrations and access rules. Needs Docker. Uses a container of its own, never your local Supabase. A file name after it runs one test file |
+| `pnpm supabase:update` | Runs new migrations on your local Supabase and keeps its rows |
 | `pnpm --filter @visual-flow/<pkg> test` | One package (e.g. `story-core`) |
 | `pnpm --filter @visual-flow/web add <pkg>` | Add a dependency |
 
@@ -102,7 +103,7 @@ Start here to find a feature. Docs carry status and user stories; code columns a
 | Demos | `docs/product-modules/demo/` | `app/[locale]/(app)/demo/`, `transitions-demo/`, `components/demo/`, `components/transitions-demo/`, `config/demo-slides.ts` | `components/demo/__tests__/`, `components/transitions-demo/__tests__/` |
 | Projects / presentations library | `docs/product-modules/user-profile/` | `app/[locale]/(app)/dashboard/`, `presentations/`, `components/projects/`, `components/presentations/`, `services/projects/`, `services/presentations/`, `app/api/presentations/` | — |
 | Billing | `docs/product-modules/user-profile/subscription-billing.md`, `pricing/` | `lib/stripe/`, `lib/usage/`, `components/billing/`, `app/api/billing/`, `app/api/webhooks/stripe/` | — |
-| Auth / tenants | `docs/product-modules/auth/`, ADR-019 (`docs/technical-architecture/adr-019-shared-sign-in.md`) | Deck: `app/[locale]/auth/`, `app/auth/callback/`, `lib/auth/`, `lib/supabase/`, `components/auth/`, `app/api/tenants/`. Story: `apps/story/src/proxy.ts`, `lib/auth/`, `components/auth/`, `app/auth/`. Forms and actions: `@emk/auth` | `lib/auth/__tests__/`, `lib/supabase/__tests__/`; story `src/__tests__/proxy.test.ts`, `src/lib/auth/__tests__/` |
+| Auth, organizations and workspaces | `docs/product-modules/auth/`, ADR-019 (`docs/technical-architecture/adr-019-shared-sign-in.md`), ADR-020 (`docs/technical-architecture/adr-020-shared-accounts.md`) | Deck: `app/[locale]/auth/`, `app/auth/callback/`, `lib/auth/`, `lib/supabase/`, `components/auth/`, `app/api/tenants/`. Story: `apps/story/src/proxy.ts`, `lib/auth/`, `components/auth/`, `app/auth/`. Forms and actions: `@emk/auth`. Database: `supabase/migrations/`, `packages/db/`, tables from `@emk/accounts` | `lib/auth/__tests__/`, `lib/supabase/__tests__/`; story `src/__tests__/proxy.test.ts`, `src/lib/auth/__tests__/`; `packages/db/test-database/` |
 | Marketing / pricing pages | `docs/product-modules/home-page/`, `pricing/` | `app/[locale]/(marketing)/` | — |
 
 Paths under `app/`, `components/`, `stores/`, `lib/`, `services/`, `config/`, `remotion/` are relative to `apps/web/src/`.
@@ -145,7 +146,7 @@ Deck-only: **SlideItem** = `LayoutItem | CardItem | AtomItem` tree in `Slide.ite
 
 - No secrets in code; env vars only (see `.env.example`); never commit `.env*`.
 - Protected API routes check `supabase.auth.getUser()` (401/403). Stripe webhooks verify signatures.
-- Every user-data table has RLS; app code also filters by tenant. Admin Supabase client only in webhooks/migrations/scripts.
+- Every user-data table has RLS; app code also filters by workspace. Admin Supabase client only in webhooks/migrations/scripts.
 - Rate-limit mutations and expensive calls (AI, TTS, export). Signed, expiring R2 URLs. No internal details in error responses.
 
 ## Testing
