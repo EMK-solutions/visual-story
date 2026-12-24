@@ -18,7 +18,7 @@ import { useSceneVoiceRows } from './use-scene-voice-rows';
 import type { SceneDraftState } from './use-scene-draft';
 import type { ScriptPlace } from './use-script-place';
 import { useScriptTools } from './use-script-tools';
-import type { RecordingsState } from './use-recordings';
+import { hasWaiting, type RecordingsState } from './use-recordings';
 import type { StoryVoiceState } from './use-story-voice';
 import { VoicePanel } from './VoicePanel';
 import { fittingSeconds, voiceLinkWords } from './voice-words';
@@ -55,7 +55,7 @@ interface Sound {
 /** *Start from recordings* on the page of an empty storyboard. */
 const startOf = ({ voice, recordings }: Sound, button: StartFromRecordingsProps['button'], onStart: () => void): StartFromRecordingsProps => ({
   count: voice.view === null ? 0 : ownRecordings(voice.view.voice).length,
-  hasTake: recordings.take !== null,
+  hasTake: hasWaiting(recordings),
   button,
   onStart,
 });
@@ -91,7 +91,7 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
           onAdd={() => tools.toScene(actions.add)}
           voiceRows={voiceRows}
         >
-          <ScriptPageLinks tools={tools} voiceWords={sound === null ? null : voiceLinkWords(voiceRows ?? NO_ROWS, sound.recordings.take !== null)} />
+          <ScriptPageLinks tools={tools} voiceWords={sound === null ? null : voiceLinkWords(voiceRows ?? NO_ROWS, hasWaiting(sound.recordings))} />
         </SceneList>
       )}
       <div className={PANEL}>

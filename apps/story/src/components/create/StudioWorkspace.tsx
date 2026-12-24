@@ -16,14 +16,12 @@ import { StudioStepPage } from './StudioStepPage';
 import type { StudioStep } from './studio-steps';
 import type { StoryboardState } from './use-storyboard';
 import { useEstimates } from './use-estimates';
-import { LEAVE_QUESTION, useRecordings } from './use-recordings';
 import { useReviewPlaces, type ReviewPlaces } from './use-review-places';
-import { useSceneDraft } from './use-scene-draft';
 import { useScriptPlace, type ScriptPlace } from './use-script-place';
-import { useStoryVoice } from './use-story-voice';
 import { useStudioVersions, type StudioVersions } from './use-studio-versions';
 import { useUpdateTabs } from './use-update-tabs';
 import { useWorkspaceEditions } from './use-workspace-editions';
+import { useWorkspaceSounds } from './use-workspace-sounds';
 import { reviewActions } from './workspace-actions';
 
 /** Opens a variant; `step`: where, else at the step of now; `sceneId`: the scene the author is at. */
@@ -116,14 +114,13 @@ function useReviewScript({ scenes, format }: ScriptNow, { base, setTickChoice }:
   );
 }
 
-/** A loaded variant of a storyboard: one page for every step, with one top row and the current step under it. Create run, estimates, the viewed version, the ticked scenes, the open scene, the voice, the recordings and the draft of scenes from them live here, so they survive step changes. */
-export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, state, step, onStep, onEdition, onClose }: StudioWorkspaceProps) {
-  const { save, change, retry, flush } = state;
+/** What lives as long as the workspace, so that it survives a change of step: the create run, estimates, the viewed version, the ticked scenes, the open scene, the voice, the recordings and the draft of scenes from them. */
+function useWorkspace({ doc, editionId, startSceneId, state, step, onStep, onEdition }: StudioWorkspaceProps) {
   const updateTabs = useUpdateTabs();
   const place = useScriptPlace(startSceneId);
   const places = useReviewPlaces(startSceneId);
   const { activeIn, onLeave } = useSceneKept(doc.scenes, place, places);
-  const { entries, takesFocus, go, lead, leaveCreate } = useStepWays(step, doc.versions.length === 0, onStep, onLeave);
+  const { entries, leaveCreate, ...ways } = useStepWays(step, doc.versions.length === 0, onStep, onLeave);
   const versions = useStudioVersions({
     doc,
     editionId,
@@ -136,22 +133,25 @@ export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, stat
       places.ask(null);
     },
   });
+  const { mayLeave, ...sounds } = useWorkspaceSounds(doc, state);
+  const variants = useWorkspaceEditions(doc, editionId, state, step, versions, { mayLeave, onOpen: (id, to) => onEdition(id, to, activeIn(step)) });
+  const estimates = useEstimates(doc.id, editionId, state.flush, versions.run.kept + entries);
+  const script = useReviewScript({ scenes: doc.scenes, format: doc.settings.format }, versions, ways.lead, place.select);
+  return { updateTabs, place, places, ways, versions, sounds, mayLeave, variants, estimates, script };
+}
+
+/** A loaded variant of a storyboard: one page for every step, with one top row and the current step under it. */
+export function StudioWorkspace(props: StudioWorkspaceProps) {
+  const { doc, editionId, isSwitched, state, step, onClose } = props;
+  const { save, change, retry, flush } = state;
+  const { updateTabs, place, places, ways, versions, sounds, mayLeave, variants, estimates, script } = useWorkspace(props);
   const { shownVersionId, run, newLook } = versions;
-  const voice = useStoryVoice({ storyboardId: doc.id, flush, hasUnsaved: state.hasUnsaved });
-  const recordings = useRecordings({ storyboardId: doc.id, refresh: voice.refresh });
-  const sceneDraft = useSceneDraft({ storyboardId: doc.id, scenes: doc.scenes, update: (next) => change((edit) => ({ ...edit, scenes: next(edit.scenes) })), voice });
-  const mayLeave = (): boolean => !recordings.hasUnsaved || window.confirm(LEAVE_QUESTION);
-  const variants = useWorkspaceEditions(doc, editionId, state, step, versions, (id, to) => {
-    if (mayLeave()) onEdition(id, to, activeIn(step));
-  });
-  const estimates = useEstimates(doc.id, editionId, flush, run.kept + entries);
-  const script = useReviewScript({ scenes: doc.scenes, format: doc.settings.format }, versions, lead, place.select);
 
   const menu = <EditionMenu {...variants} editionId={editionId} takesFocus={isSwitched} />;
   const close = () => {
     if (mayLeave()) void flush().then(onClose);
   };
-  const head = <StudioHead doc={doc} shownVersionId={shownVersionId} step={step} editions={menu} save={save} onRetry={retry} onRename={(name) => change((edit) => ({ ...edit, name }))} onClose={close} onStep={go} />;
+  const head = <StudioHead doc={doc} shownVersionId={shownVersionId} step={step} editions={menu} save={save} onRetry={retry} onRename={(name) => change((edit) => ({ ...edit, name }))} onClose={close} onStep={ways.go} />;
 
   return (
     <SeveralVariants value={hasSeveral(variants.editions)}>
@@ -170,13 +170,13 @@ export function StudioWorkspace({ doc, editionId, isSwitched, startSceneId, stat
             updateTabs={updateTabs}
             script={script}
             places={places}
-            voice={voice}
+            voice={sounds.voice}
             look={{ settings: doc.settings, newLook }}
             head={head}
           />
         ) : (
-          <StudioStepPage step={step} head={head} onStep={go} takesFocus={takesFocus}>
-            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} voice={voice} recordings={recordings} sceneDraft={sceneDraft} onStep={goTo} />}
+          <StudioStepPage step={step} head={head} onStep={ways.go} takesFocus={ways.takesFocus}>
+            {(goTo) => <StudioStepBody step={step} doc={doc} editionId={editionId} change={change} flush={flush} variants={variants} place={place} versions={versions} estimates={estimates} {...sounds} onStep={goTo} />}
           </StudioStepPage>
         )}
       </main>

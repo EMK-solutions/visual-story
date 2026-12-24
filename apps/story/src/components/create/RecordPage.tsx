@@ -9,7 +9,7 @@ import { RangePicker } from './RangePicker';
 import { ReadingText } from './ReadingText';
 import { firstRange, rangeAround, scenesById, scenesInRange, scenesToRead, type ReadingRange } from './record-range';
 import { RecordControls } from './RecordControls';
-import type { RecordingsState } from './use-recordings';
+import { hasWaiting, type RecordingsState } from './use-recordings';
 
 export interface RecordPageProps {
   scenes: readonly StoryboardScene[];
@@ -25,7 +25,7 @@ export interface RecordPageProps {
 /** What is read: the scenes of the recording when there is one or one is being made, else those the author chooses. In the same way it says whether the author speaks freely. */
 function useReading({ scenes, rows, recordings, sceneId, isFree = false }: RecordPageProps) {
   const { recorder, take, recordedScenes } = recordings;
-  const isLocked = recorder.state.kind !== 'idle' || take !== null;
+  const isLocked = recorder.state.kind !== 'idle' || hasWaiting(recordings);
   const recordedIds = take === null ? recordedScenes : take.sceneIds;
   const offered = useMemo(() => scenesToRead(scenes), [scenes]);
   const [chosen, setChosen] = useState<ReadingRange | null>(() => {
@@ -45,7 +45,7 @@ function useReading({ scenes, rows, recordings, sceneId, isFree = false }: Recor
 /** In the place of the Voice panel or of *Scenes from recordings*: the author reads scenes into the microphone or speaks freely, and hears the recording before it is used. Going elsewhere stops the microphone and keeps the recording. */
 export function RecordPage(props: RecordPageProps) {
   const { recordings, onClose } = props;
-  const { recorder, take } = recordings;
+  const { recorder } = recordings;
   const { isLocked, isFree, offered, range, read, setChosen } = useReading(props);
   const heading = useRef<HTMLHeadingElement>(null);
   const { stop } = recorder;
@@ -55,7 +55,7 @@ export function RecordPage(props: RecordPageProps) {
 
   const back = () => {
     // It was seen here, and there is nothing it speaks of.
-    if (recorder.state.kind === 'idle' && take === null) recorder.clearProblem();
+    if (recorder.state.kind === 'idle' && !hasWaiting(recordings)) recorder.clearProblem();
     onClose();
   };
   const use = () => {
@@ -76,7 +76,7 @@ export function RecordPage(props: RecordPageProps) {
       {isFree || range === null ? null : <RangePicker offered={offered} range={range} isLocked={isLocked} onChange={setChosen} />}
       {!isFree && offered.length === 0 ? <p className="text-sm text-slate-700">No scene has words yet.</p> : null}
       {!isFree && offered.length === 0 && !isLocked ? null : (
-        <div className="sticky top-0 z-10 border-b border-slate-200 bg-white py-3">
+        <div className="sticky top-0 z-10 border-b review-wide:-top-4 border-slate-200 bg-white py-3">
           <RecordControls recordings={recordings} sceneIds={isFree ? null : read.map(({ id }) => id)} onUse={use} />
         </div>
       )}

@@ -6,7 +6,7 @@ import type { StoryboardScene } from '@/lib/storyboard-doc';
 import type { SceneVoiceRow } from '@/lib/voice-needs';
 import { DraftOverview } from './DraftOverview';
 import { RecordPage } from './RecordPage';
-import type { RecordingsState } from './use-recordings';
+import { hasWaiting, type RecordingsState } from './use-recordings';
 import type { SceneDraftState } from './use-scene-draft';
 import type { StoryVoiceState } from './use-story-voice';
 import { useVoicePlayer } from './use-voice-player';
@@ -28,7 +28,7 @@ const NO_ROWS: readonly SceneVoiceRow[] = [];
 /** In the place of the scene: new scenes made of the author's recordings, or the page to record. That page opens by itself while a recording waits to be used. */
 export function DraftPage({ storyboardId, scenes, voice, recordings, sceneDraft, onClose, onMade }: DraftPageProps) {
   const player = useVoicePlayer(storyboardId);
-  const [isRecording, setIsRecording] = useState(() => recordings.take !== null || recordings.recorder.state.kind !== 'idle');
+  const [isRecording, setIsRecording] = useState(() => hasWaiting(recordings) || recordings.recorder.state.kind !== 'idle');
   const { batch, endBatch } = recordings;
   const isAsking = batch !== null && batch.recordingIds !== null;
 

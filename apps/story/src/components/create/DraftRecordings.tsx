@@ -11,7 +11,7 @@ import { RecordingRow } from './RecordingRow';
 import type { DraftRecording } from './use-draft-sentences';
 import { useLostFocus } from './use-lost-focus';
 import { useRecordingMoves } from './use-recording-moves';
-import type { RecordingsState } from './use-recordings';
+import { hasWaiting, type RecordingsState } from './use-recordings';
 import type { SceneDraftState } from './use-scene-draft';
 import type { StoryVoiceState } from './use-story-voice';
 import type { VoicePlayer } from './use-voice-player';
@@ -32,7 +32,7 @@ export interface DraftRecordingsProps {
 /** The recordings the scenes are made of: adds them, ticks them and puts them in order. */
 export function DraftRecordings({ scenes, view, own, recordings, sceneDraft, orderRecordings, player, onRecord }: DraftRecordingsProps) {
   const { change, isMaking } = sceneDraft;
-  const { message, take } = recordings;
+  const { message } = recordings;
   const box = useRef<HTMLElement>(null);
   const onFocus = useLostFocus(box);
   const moves = useRecordingMoves(own.map(({ recording }) => recording.id), orderRecordings, box);
@@ -40,7 +40,7 @@ export function DraftRecordings({ scenes, view, own, recordings, sceneDraft, ord
   return (
     <section ref={box} aria-label="Recordings" tabIndex={-1} onFocus={onFocus} className="flex flex-col gap-3 rounded outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
       <AddRecordings recordings={recordings} isReady={view !== null} isLocked={isMaking} onRecord={onRecord} />
-      {take === null ? null : <p className="text-sm text-amber-800">{UNSAVED_TAKE}</p>}
+      {hasWaiting(recordings) ? <p className="text-sm text-amber-800">{UNSAVED_TAKE}</p> : null}
       {problems.map((problem) => (
         <p key={problem} role="alert" className="text-sm text-amber-800">
           {problem}

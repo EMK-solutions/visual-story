@@ -5,7 +5,7 @@ import type { SpeechVoice } from '@/lib/narration';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import type { SceneVoiceRow } from '@/lib/voice-needs';
 import { RecordPage } from './RecordPage';
-import type { RecordingsState } from './use-recordings';
+import { hasWaiting, type RecordingsState } from './use-recordings';
 import type { StoryVoiceState } from './use-story-voice';
 import { useVoicePlayer } from './use-voice-player';
 import { VoiceOverview } from './VoiceOverview';
@@ -33,7 +33,7 @@ interface RecordStart {
 export function VoicePanel({ storyboardId, scenes, rows, voice, recordings, onSpeech, onMakeScenes, onClose }: VoicePanelProps) {
   const player = useVoicePlayer(storyboardId);
   const [chosenReader, setChosenReader] = useState<SpeechVoice | null>(null);
-  const [start, setStart] = useState<RecordStart | null>(() => (recordings.take !== null || recordings.recorder.state.kind !== 'idle' ? { sceneId: null } : null));
+  const [start, setStart] = useState<RecordStart | null>(() => (hasWaiting(recordings) || recordings.recorder.state.kind !== 'idle' ? { sceneId: null } : null));
   const openRecord = (sceneId: string | null) => {
     // Its button goes away, and a sound that is still loading would start while the microphone is on.
     if (player.target !== null) player.stop(player.target);

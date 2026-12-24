@@ -20,10 +20,10 @@ export interface WorkspaceEditions {
 }
 
 /** The variants for the workspace: the open one follows the page, and none is left during a run or a new look. */
-export function useWorkspaceEditions(doc: StoryboardDoc, editionId: string, state: StoryboardState, step: StudioStep, { run, newLook }: StudioVersions, onOpen: EditionsOptions['onOpen']): WorkspaceEditions {
+export function useWorkspaceEditions(doc: StoryboardDoc, editionId: string, state: StoryboardState, step: StudioStep, { run, newLook }: StudioVersions, { mayLeave, onOpen }: Pick<EditionsOptions, 'mayLeave' | 'onOpen'>): WorkspaceEditions {
   const { flush, hasUnsaved, setEditions } = state;
   const editions = useMemo(() => withOpenEdition(state.editions, editionId, doc), [state.editions, editionId, doc]);
   const blocked = isRunning(run) || newLook.state.kind === 'applying' ? RUN_UNDER_WAY : null;
-  const actions = useEditions({ storyboardId: doc.id, step, editions, setEditions, flush, hasUnsaved, blocked, onOpen });
+  const actions = useEditions({ storyboardId: doc.id, step, editions, setEditions, flush, hasUnsaved, blocked, mayLeave, onOpen });
   return { editions, actions, blocked };
 }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readVoiceWav } from '@/lib/wav';
-import { levelOf, microphoneMessage, openRecording, toVoiceSound } from '../recording';
+import { levelOf, microphoneMessage, openRecording, toVoiceSound, UnpreparedRecordingError } from '../recording';
 
 class FakeTrack {
   stopped = 0;
@@ -183,6 +183,19 @@ describe('openRecording', () => {
     expect(level).toBeLessThanOrEqual(1);
     session.cancel();
     expect(session.level()).toBe(0);
+  });
+});
+
+describe('a recording of which no sound can be made', () => {
+  it('comes back as the browser gave it, with the reason', async () => {
+    const reason = new Error('Unable to decode');
+    vi.spyOn(FakeOfflineContext.prototype, 'decodeAudioData').mockRejectedValueOnce(reason);
+    const session = await openRecording(() => undefined);
+    const error: unknown = await session.stop().catch((failure: unknown) => failure);
+    expect(error).toBeInstanceOf(UnpreparedRecordingError);
+    const { file, cause } = error as UnpreparedRecordingError;
+    expect([await file.text(), file.type, cause]).toEqual(['abc', 'audio/webm', reason]);
+    expect(tracks.map(({ stopped }) => stopped)).toEqual([1]);
   });
 });
 

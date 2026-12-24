@@ -11,6 +11,19 @@ import { create, ESTIMATE, estimateRoute, POST, waitForCreate } from './create-h
 import { DOC_ID, ORIGINAL, fakeApi, jsonResponse, savedIn, type FakeRoute } from './fake-api';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, parcelDoc, scenesVersion } from './parcel-versions';
 
+/** Whether the page has a take, as if one had been recorded. */
+const recorded = vi.hoisted(() => ({ hasTake: false }));
+vi.mock('../use-recordings', async (original) => {
+  const real = await original<typeof import('../use-recordings')>();
+  return {
+    ...real,
+    useRecordings: (options: Parameters<typeof real.useRecordings>[0]) => {
+      const recordings = real.useRecordings(options);
+      return recorded.hasTake ? { ...recordings, hasUnsaved: true } : recordings;
+    },
+  };
+});
+
 /** The variants of a story in the studio (SV P3, P4), with a fake server that keeps them. */
 
 configure({ asyncUtilTimeout: 2_500 });
@@ -75,7 +88,9 @@ const list = () => screen.getByRole('list', { name: 'Variants' });
 
 beforeEach(() => vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} }));
 afterEach(() => {
+  recorded.hasTake = false;
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   window.history.replaceState(null, '', '/');
 });
@@ -112,6 +127,40 @@ describe('a story with one variant', () => {
     await user.click(await menu('New variant'));
     await user.click(screen.getByRole('button', { name: 'Make the variant' }));
     await waitFor(() => expect(sent('POST').map(({ body }) => body)).toEqual([{ name: 'New look', from: 'e1', shape: '16:9', start: 'copy', look: 'own' }]));
+  });
+});
+
+describe('with a recording that is not saved', () => {
+  it('asks once before another variant is made, and makes none after a no', async () => {
+    const { sent } = server(null);
+    recorded.hasTake = true;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const user = show();
+    await user.click(await menu('New variant'));
+    const make = () => user.click(screen.getByRole('button', { name: 'Make the variant' }));
+    await make();
+    await waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    expect(sent('POST')).toEqual([]);
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Make the variant' }).disabled).toBe(false));
+    await make();
+    await menu(/^Variant: *New look/);
+    expect([confirm.mock.calls.length, sent('POST').length]).toEqual([2, 1]);
+  });
+
+  it('asks once before a variant is archived, and changes nothing after a no', async () => {
+    const { sent } = server(TALL);
+    recorded.hasTake = true;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const user = show(1, 'e2');
+    await user.click(await menu(/^Variant: *Tall/));
+    const archive = () => user.click(screen.getByRole('button', { name: 'Archive' }));
+    await archive();
+    await waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    expect(sent('PATCH')).toEqual([]);
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Archive' }).disabled).toBe(false));
+    await archive();
+    await menu(/^Variant: *Original/);
+    expect([confirm.mock.calls.length, sent('PATCH').length]).toEqual([2, 1]);
   });
 });
 

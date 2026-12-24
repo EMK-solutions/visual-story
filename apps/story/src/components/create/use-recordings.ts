@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { OriginalFile, SavableSound } from '@/components/voice/file-sound';
 import type { RecordedSound } from '@/components/voice/recording';
 import { useRecorder, type Recorder } from '@/components/voice/use-recorder';
-import type { OriginalExtension } from '@/lib/story-voice';
 import { MAX_RECORDING_SECONDS } from '@/lib/wav';
 import type { AddItem } from './adding';
+import { recordedExtension } from './recording-file';
 import { useAdding, type Adding } from './use-adding';
 import { useOriginals, type Originals } from './use-originals';
 import { deleteRecording } from './voice-api';
@@ -22,9 +22,16 @@ export interface RecordingsState extends Omit<Adding, 'addSound' | 'hasWaitingOr
   recorder: Pick<Recorder, 'state' | 'problem' | 'stop' | 'clearProblem'>;
   /** The scenes chosen at the last `record`; null: none, the author speaks freely. */
   recordedScenes: readonly string[] | null;
-  /** Starts the microphone. Nothing while it is on, or a take is prepared or waits: a late take never replaces a newer one. */
+  /** Starts the microphone. Nothing while it is on, or a take is prepared, or one or its file waits: only `recordAgain` replaces those. */
   record(sceneIds: readonly string[] | null): void;
+  /** Records what waits once more, for the same scenes. The old one stays until the new sound is there. */
+  recordAgain(): void;
   take: Take | null;
+  /** What the browser recorded when no sound could be made of it; it belongs to `recordedScenes`. */
+  unprepared: Blob | null;
+  /** Tries again to make the sound of `unprepared`: then it is the take. */
+  prepareAgain(): void;
+  dropUnprepared(): void;
   /** Saves the take and looks for its words. Nothing while there is a batch: the take stays. */
   useTake(): void;
   /** Throws the take away. */
@@ -34,7 +41,7 @@ export interface RecordingsState extends Omit<Adding, 'addSound' | 'hasWaitingOr
   remove(recordingId: string): Promise<void>;
   /** Why the last deletion failed. */
   message: string | null;
-  /** Something would be lost with the page: the microphone is on, a take, a sound on its way or whose saving failed, an original that waits or is on its way. */
+  /** Something would be lost with the page: the microphone is on, a take or its file, a sound on its way or whose saving failed, an original that waits or is on its way. */
   hasUnsaved: boolean;
 }
 
@@ -48,12 +55,14 @@ export interface RecordingsOptions {
 export const LEAVE_QUESTION = 'Some sound is not saved yet and would be lost. Leave anyway?';
 
 const TAKE_NAME = 'Microphone';
-const EXTENSION_OF_TYPE: Readonly<Record<string, OriginalExtension>> = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg' };
+const UNPREPARED = 'The recording could not be prepared. Its file is kept.';
+
+/** A recording waits for the author on the page to record. */
+export const hasWaiting = ({ take, unprepared }: Pick<RecordingsState, 'take' | 'unprepared'>): boolean => take !== null || unprepared !== null;
 
 /** Null for a type the server does not keep. */
 function originalOf(blob: Blob | undefined): OriginalFile | null {
-  // The browser adds parameters: 'audio/webm;codecs=opus'.
-  const extension = EXTENSION_OF_TYPE[blob?.type.split(';')[0].trim().toLowerCase() ?? ''];
+  const extension = blob && recordedExtension(blob);
   return blob === undefined || extension === undefined ? null : { blob, extension };
 }
 
@@ -81,13 +90,19 @@ function useTakes() {
     now.current = { ...now.current, take: next };
     setTake(next);
   };
-  const recorder = useRecorder((sound) => showTake({ sound, sceneIds: now.current.recordedScenes }), MAX_RECORDING_SECONDS);
+  const recorder = useRecorder((sound) => showTake({ sound, sceneIds: now.current.recordedScenes }), MAX_RECORDING_SECONDS, UNPREPARED);
+  const isIdle = recorder.state.kind === 'idle';
 
   const record = (sceneIds: readonly string[] | null): void => {
-    if (recorder.state.kind !== 'idle' || now.current.take !== null) return;
+    if (!isIdle || now.current.take !== null || recorder.file !== null) return;
     now.current = { ...now.current, recordedScenes: sceneIds };
     setRecordedScenes(sceneIds);
     void recorder.start();
+  };
+
+  /** Its sound replaces the take when it is handed over, and not before: the microphone or the preparing can fail. */
+  const recordAgain = (): void => {
+    if (isIdle && hasWaiting({ take: now.current.take, unprepared: recorder.file })) void recorder.start();
   };
 
   const dropTake = (): void => {
@@ -95,20 +110,21 @@ function useTakes() {
     showTake(null);
   };
 
-  return { recorder, take, now, recordedScenes, record, dropTake };
+  return { recorder, take, now, recordedScenes, record, recordAgain, dropTake };
 }
 
 /** The author's own recordings of the open storyboard: recording, adding, deleting. It lives with the workspace, so all of it goes on in another scene or step. */
 export function useRecordings({ storyboardId, refresh }: RecordingsOptions): RecordingsState {
   const { originals, keep, retry: retryOriginal, forget } = useOriginals({ storyboardId, refresh });
   const { addSound, hasWaitingOriginals, ...adding } = useAdding({ storyboardId, refresh, onSaved: keep });
-  const { recorder, take, now, recordedScenes, record, dropTake } = useTakes();
+  const { recorder, now, dropTake, ...takes } = useTakes();
+  const unprepared = recorder.file;
   const [message, setMessage] = useState<string | null>(null);
   const latestItems = useRef(adding.items);
   latestItems.current = adding.items;
 
   const hasUnsaved =
-    recorder.state.kind !== 'idle' || take !== null || adding.items.some(isUnsavedItem) || hasWaitingOriginals || Object.values(originals).some(({ status }) => status === 'sending');
+    recorder.state.kind !== 'idle' || hasWaiting({ take: takes.take, unprepared }) || adding.items.some(isUnsavedItem) || hasWaitingOriginals || Object.values(originals).some(({ status }) => status === 'sending');
   useCloseQuestion(hasUnsaved);
 
   const saveTake = (): void => {
@@ -132,5 +148,5 @@ export function useRecordings({ storyboardId, refresh }: RecordingsOptions): Rec
     await refresh();
   };
 
-  return { ...adding, recorder, recordedScenes, record, take, useTake: saveTake, dropTake, originals, retryOriginal, remove, message, hasUnsaved };
+  return { ...adding, ...takes, recorder, unprepared, prepareAgain: recorder.prepareFile, dropUnprepared: recorder.dropFile, useTake: saveTake, dropTake, originals, retryOriginal, remove, message, hasUnsaved };
 }

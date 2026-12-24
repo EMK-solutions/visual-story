@@ -13,7 +13,7 @@ export interface RecordedSound {
 }
 
 export interface RecordingSession {
-  /** Also releases the microphone. A second call gives the same promise. */
+  /** Also releases the microphone. A second call gives the same promise. Rejects with an `UnpreparedRecordingError` when only the browser's file is there. */
   stop(): Promise<RecordedSound>;
   /** Releases the microphone and keeps nothing. */
   cancel(): void;
@@ -92,6 +92,26 @@ export async function toVoiceSound(recording: Blob, maxSeconds = MAX_VOICE_SECON
   };
 }
 
+/** The microphone gave a recording, and no sound could be made of it. `cause`: why; `file`: what the browser recorded. */
+export class UnpreparedRecordingError extends Error {
+  constructor(
+    readonly file: Blob,
+    cause: unknown,
+  ) {
+    super('The recording could not be prepared.', { cause });
+  }
+}
+
+/** `toVoiceSound` that gives the recording back when it fails. */
+export async function prepareRecording(recording: Blob, maxSeconds = MAX_VOICE_SECONDS): Promise<RecordedSound> {
+  try {
+    return await toVoiceSound(recording, maxSeconds);
+  } catch (error) {
+    // There is nothing to keep of an empty one.
+    throw recording.size === 0 ? error : new UnpreparedRecordingError(recording, error);
+  }
+}
+
 function unsupportedError(): Error {
   const error = new Error('Recording is not supported here.');
   error.name = UNSUPPORTED;
@@ -166,7 +186,7 @@ export async function openRecording(onEnded: (reason: EndReason) => void, maxSec
             if (recorder.state !== 'inactive') recorder.stop();
             const blob = await finished;
             release();
-            return await toVoiceSound(blob, maxSeconds);
+            return await prepareRecording(blob, maxSeconds);
           } finally {
             release();
           }

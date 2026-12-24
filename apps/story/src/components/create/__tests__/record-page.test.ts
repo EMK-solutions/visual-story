@@ -3,7 +3,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RecordedSound } from '@/components/voice/recording';
+import { UnpreparedRecordingError, type RecordedSound } from '@/components/voice/recording';
 import { DEFAULT_STORY_FORMAT } from '@/lib/story-format';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { ScenesStep } from '../ScenesStep';
@@ -14,7 +14,7 @@ import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
 import { itemOf } from './recordings-state';
 import { voiceStateOf, voiceViewOf } from './voice-state';
 
-const recorder = vi.hoisted(() => ({ openRecording: vi.fn() }));
+const recorder = vi.hoisted(() => ({ openRecording: vi.fn(), prepareRecording: vi.fn() }));
 vi.mock('@/components/voice/recording', async (original) => ({ ...(await original<typeof import('@/components/voice/recording')>()), ...recorder }));
 
 const scene = (id: string, title: string, speech: string): StoryboardScene => ({ id, title, shows: '', speech });
@@ -226,6 +226,58 @@ describe('the recording', () => {
     expect(latest).toMatchObject({ take: null, hasUnsaved: false, recordedScenes: ['scene-a'] });
     expect(button('Record')).not.toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Recorder' }));
+  });
+
+  it('is there again when *Record again* is cancelled or finds no microphone', async () => {
+    microphone();
+    const { user } = await show();
+    await recordTake(user);
+    recorder.openRecording.mockReturnValue(new Promise(() => undefined));
+    await user.click(button('Record again')!);
+    expect(button('Use this recording')).toBeNull();
+    await user.click(button('Cancel')!);
+    expect(button('Use this recording')).not.toBeNull();
+    recorder.openRecording.mockRejectedValue(Object.assign(new Error('x'), { name: 'NotReadableError' }));
+    await user.click(button('Record again')!);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^The microphone is used/);
+    expect(button('Use this recording')).not.toBeNull();
+    expect(screen.getByLabelText('Your recording')).toBeTruthy();
+  });
+
+  it('that cannot be prepared can be tried again or saved as a file, also after going elsewhere', async () => {
+    microphone(new UnpreparedRecordingError(new Blob(['file'], { type: 'audio/mp4' }), new Error('x')));
+    const { user } = await show();
+    await pressRecord(user);
+    await pressRecord(user);
+    await user.click(await screen.findByRole('button', { name: 'Stop' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('The recording could not be prepared. Its file is kept.');
+    expect(button('Record')).toBeNull();
+    await user.click(button('Back')!);
+    const link = button('Voice · recording not saved')!;
+    await user.click(link);
+    await user.click(link);
+    const file = screen.getByRole('link', { name: 'Save the file' });
+    expect([file.getAttribute('href'), file.getAttribute('download')]).toEqual(['blob:take', 'My recording.m4a']);
+    expect(shown()).toEqual(['Why now', 'The plan', 'Costs']);
+    recorder.prepareRecording.mockResolvedValue(SOUND);
+    await user.click(button('Try again')!);
+    expect(await screen.findByRole('button', { name: 'Use this recording' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Save the file' })).toBeNull();
+    expect(latest.take?.sceneIds).toEqual(['scene-a', 'scene-b', 'scene-d']);
+  });
+
+  it('that cannot be prepared is recorded again or thrown away', async () => {
+    microphone(new UnpreparedRecordingError(new Blob(['file']), new Error('x')));
+    const { user } = await show();
+    await pressRecord(user);
+    await pressRecord(user);
+    await user.click(await screen.findByRole('button', { name: 'Stop' }));
+    await user.click(await screen.findByRole('button', { name: 'Record again' }));
+    await user.click(await screen.findByRole('button', { name: 'Stop' }));
+    await user.click(await screen.findByRole('button', { name: 'Throw the file away' }));
+    expect(latest.hasUnsaved).toBe(false);
+    expect(button('Record')).not.toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('says that it ended at the limit', async () => {

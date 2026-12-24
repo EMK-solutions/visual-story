@@ -2,12 +2,12 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { soundOfFile, type SavableSound } from '@/components/voice/file-sound';
-import type { RecordedSound } from '@/components/voice/recording';
+import { UnpreparedRecordingError, type RecordedSound } from '@/components/voice/recording';
 import { useRecordings } from '../use-recordings';
 import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
 import { voiceViewOf } from './voice-state';
 
-const recorder = vi.hoisted(() => ({ openRecording: vi.fn() }));
+const recorder = vi.hoisted(() => ({ openRecording: vi.fn(), prepareRecording: vi.fn() }));
 vi.mock('@/components/voice/recording', async (original) => ({ ...(await original<typeof import('@/components/voice/recording')>()), ...recorder }));
 vi.mock('@/components/voice/file-sound', () => ({ soundOfFile: vi.fn() }));
 
@@ -144,6 +144,75 @@ describe('a take', () => {
     await rest();
     expect(page.now()).toMatchObject({ take: null, hasUnsaved: false, recorder: { problem: 'The recording did not work. Press Record again.' } });
   });
+});
+
+describe('a take that is recorded again', () => {
+  const NEWER = takeOf('audio/ogg');
+  const FILE = new Blob(['file'], { type: 'audio/webm' });
+  const sessionOf = (stop: () => Promise<RecordedSound>) => ({ stop, cancel: vi.fn(), level: () => 0, elapsedSeconds: () => 1 });
+  /** With a take that waits; every state after that is unsaved. */
+  const again = async (page: Page, open: () => Promise<unknown>) => {
+    await record(page);
+    recorder.openRecording.mockImplementation(open);
+    act(() => page.now().recordAgain());
+    expect([page.now().take?.sound, unsaved(page)]).toEqual([WEBM, true]);
+    await rest();
+    expect([page.now().take?.sound, unsaved(page)]).toEqual([WEBM, true]);
+  };
+  const stop = async (page: Page) => {
+    act(() => page.now().recorder.stop());
+    expect([page.now().take?.sound, unsaved(page)]).toEqual([WEBM, true]);
+    await rest();
+  };
+
+  it('stays until the new sound is there', async () => {
+    const page = show();
+    await again(page, async () => sessionOf(async () => NEWER));
+    await stop(page);
+    expect(page.now().take).toEqual({ sound: NEWER, sceneIds: ['scene-2'] });
+  });
+
+  it('stays when the microphone does not work, or is not allowed after all', async () => {
+    const page = show();
+    await again(page, () => Promise.reject(Object.assign(new Error('x'), { name: 'NotReadableError' })));
+    expect(page.now()).toMatchObject({ take: { sound: WEBM }, recorder: { state: { kind: 'idle' }, problem: expect.stringMatching(/^The microphone is used/) } });
+    recorder.openRecording.mockImplementation(() => new Promise(() => undefined));
+    act(() => page.now().recordAgain());
+    act(() => page.now().recorder.stop());
+    expect(page.now()).toMatchObject({ take: { sound: WEBM }, recorder: { state: { kind: 'idle' } }, hasUnsaved: true });
+  });
+
+  it('stays beside the file of a new one that cannot be prepared, and goes when that works', async () => {
+    const page = show();
+    await again(page, async () => sessionOf(() => Promise.reject(new UnpreparedRecordingError(FILE, new Error('x')))));
+    await stop(page);
+    expect(page.now()).toMatchObject({ take: { sound: WEBM }, unprepared: FILE, hasUnsaved: true });
+    recorder.prepareRecording.mockResolvedValue(NEWER);
+    act(() => page.now().prepareAgain());
+    await rest();
+    expect(page.now()).toMatchObject({ take: { sound: NEWER, sceneIds: ['scene-2'] }, unprepared: null });
+  });
+
+  it('is not recorded again when there is none', async () => {
+    const page = show();
+    act(() => page.now().recordAgain());
+    await rest();
+    expect(recorder.openRecording).not.toHaveBeenCalled();
+  });
+});
+
+it('the file of a recording that cannot be prepared counts as unsaved until it is thrown away', async () => {
+  const page = show();
+  recorder.openRecording.mockResolvedValue({ stop: () => Promise.reject(new UnpreparedRecordingError(new Blob(['file']), new Error('x'))), cancel: vi.fn(), level: () => 0, elapsedSeconds: () => 1 });
+  act(() => page.now().record(['scene-1']));
+  await rest();
+  act(() => page.now().recorder.stop());
+  await rest();
+  expect(unsaved(page)).toBe(true);
+  act(() => page.now().record(['scene-9']));
+  expect(recorder.openRecording).toHaveBeenCalledOnce();
+  act(() => page.now().dropUnprepared());
+  expect(unsaved(page)).toBe(false);
 });
 
 describe('the original files', () => {
