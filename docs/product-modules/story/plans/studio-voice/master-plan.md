@@ -171,7 +171,7 @@ Each phase ends with a green `pnpm check`, updated docs, and something to try.
 | P3 | in progress | `P3-recordings.md` | ready | opus | opus | none |
 | P4 | todo | `P4-script-from-recordings.md` | ready | opus | opus | none |
 | P5 | todo | `P5-scene-proposal.md` | ready | opus | sonnet | none |
-| P6 | todo | `P6-timing-and-close.md` | needed | opus | sonnet | none |
+| P6 | todo | `P6-timing-and-close.md` | ready | opus | sonnet | none |
 
 ### P0 — Decisions and trial
 
@@ -283,6 +283,7 @@ By the product owner, 2026-12-24.
 | 16 | *Use the recorded words* | The differences are shown before; no extra *Undo* |
 | 17 | Scenes from recordings (P4) | The page starts with one scene per recording; scenes are started at a sentence and joined, not dragged; new scenes come after the last one; recordings already in use are not ticked; more choices under *Choices* in the phase file |
 | 18 | AI proposal (P5) | Titles and breaks only, with the storyboard's own model; a pasted script opens the same page and adds scenes; more choices under *Choices* in the phase file |
+| 19 | Real timing (P6) | All runs of a model get the measured seconds, updates too; a new voice alone does not make a scene *Script changed*; more choices under *Choices* in the phase file |
 
 ## Sources
 
