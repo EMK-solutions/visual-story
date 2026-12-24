@@ -104,8 +104,8 @@ Content belongs to a workspace. Never return data without filtering by the works
 ```
 app/api/
 ├── projects/           # Project CRUD, generation, export
-├── billing/            # Stripe checkout, portal
-├── webhooks/stripe/    # Stripe webhook handler (signature verified)
+├── billing/            # Checkout, portal (placeholders, 501)
+├── webhooks/stripe/    # Webhook of Stripe (placeholder, 501)
 ├── ai/                 # AI endpoints (script feedback, generation)
 ├── exports/            # Export status polling
 └── dev/                # Development/debugging (disabled in production)

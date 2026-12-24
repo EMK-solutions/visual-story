@@ -112,7 +112,7 @@ grant update (presentation_id, name, description, icon_set_id, secondary_icon_se
 grant select, insert, delete on public.slides, public.voice_configs, public.published_presentations to authenticated;
 grant update ("order", content, animation_template, elements, duration, transition) on public.slides to authenticated;
 grant update (voice_id, global_audio_url, slide_configs) on public.voice_configs to authenticated;
-grant update (share_id, visibility, password, allow_embed, allow_download, expires_at, published_at, view_count, thumbnail_url,
+grant update (share_id, visibility, password, allow_embed, allow_download, expires_at, published_at, thumbnail_url,
   og_image_url) on public.published_presentations to authenticated;
 grant select on public.presentation_views to authenticated;
 grant select, insert on public.exports to authenticated;

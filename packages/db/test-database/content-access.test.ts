@@ -182,6 +182,12 @@ describe('published_presentations', () => {
   it('is closed without a person', async () => {
     await expectNothingForAnon('published_presentations');
   });
+
+  it('lets nobody set the number of views', async () => {
+    await as(ann.id, async () => {
+      expect(await errorCode(() => client.query('update public.published_presentations set view_count = 1000'))).toBe(NOT_ALLOWED);
+    });
+  });
 });
 
 describe('presentation_views', () => {
