@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { copyFile, mkdir, readdir } from 'node:fs/promises';
+import { access, copyFile, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { validateProject, type Project } from '@visual-flow/story-core';
 import { promptRecordSchema, type PromptRecord } from '@/lib/generation-input';
@@ -68,6 +68,18 @@ export type AddVersionResult = StoryboardWrite<{ doc: StoryboardDoc; version: St
 const rootDir = (): string => path.join(process.cwd(), 'storyboards');
 const folderOf = (id: string): string => path.join(rootDir(), id);
 const inQueue = createQueue('visualstory.storyboard-queues');
+
+/** The folder of a storyboard, for what is kept beside its document; null for a bad id or when there is no such storyboard. */
+export async function storyboardFolder(id: string): Promise<string | null> {
+  if (!STORYBOARD_ID.test(id)) return null;
+  try {
+    await access(path.join(folderOf(id), DOC_FILE));
+    return folderOf(id);
+  } catch (error) {
+    if (hasCode(error, 'ENOENT')) return null;
+    throw error;
+  }
+}
 
 /** A document as read; `oldSchema`: the older form its file is in. */
 interface Held {
