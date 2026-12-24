@@ -516,7 +516,7 @@ At once (disjoint files): SN2.1, SN2.2 and SN2.9. SN2.10 can go beside SN2.6 to 
 - Acceptance: links resolve; texts on the page and in the docs are the same
 - Parallel: no
 
-### [ ] SN2.15 The whole way in the browser
+### [x] SN2.15 The whole way in the browser
 **Paid calls: speech only, about $0.02.** No drawing model: the versions come from the stored parcel answer.
 
 1. Preparation: a throwaway script in the session's scratchpad (never in the repository), run with `pnpm --filter @visual-flow/story exec tsx <path>` so that the working folder is `apps/story`. It uses `createStoryboard`, `updateStoryboard`, `addVersion` of `lib/server/storyboards.ts` and `KEY_FRAMES_FIXTURES.parcel` (as `app/api/storyboards/__tests__/look.test.ts` does) to make a storyboard with the two parcel scenes, a storyboard version and an animated version. Start `story-3011` from the worktree.
@@ -591,3 +591,16 @@ For the lead to confirm.
 Not done: *Delete* of a scene (the pane cannot answer the question; covered by tests), recording in the lab (no microphone here), listening by a person.
 
 **Also in SN2.fix:** a silent scene shows no captions. The words should show there as they do without a voice, since nobody can hear them.
+
+**Round 1 (2026-12-24, 53f0a972..b5218392):** 2 blocking, 10 nits, 1 plan note. Decisions of the lead for SN2.fix:
+
+| Finding | Decision |
+|---|---|
+| B1 Review has no sound while scenes are made again; *Try again* cannot help | A run deletes replaced recordings when it ends, not scene by scene; a generated recording that no scene has parts of is also swept when a run starts. *Try again* reads the voice again first, then asks for the sound. A read keeps the voice shown while it is under way |
+| B2 A run that ends while a note is typed drops what is typed next, and Space plays | A new revision is taken over only when no text field of the page has the focus; until then the board stays |
+| N1 A tab with an old view makes everything again | The page sends the `recordingsMade` it knows; 409 when it differs, and the page reads again |
+| N2, and the known gap | Buttons stay off until the voice has been read after a run, in every way a run can end |
+| N3 to N5, N7 to N10 | Fixed as proposed |
+| N6 Long scripts freeze the page | To P6, which measures long stories: about 0.4 s for 1,500 words, 1.8 s for 3,000 |
+| Plan note: a transcription that fails once loses paid speech | The transcription is repeated once after a timeout or a bad answer |
+| Known | Captions in silent scenes; `SceneList` under 50 lines |
