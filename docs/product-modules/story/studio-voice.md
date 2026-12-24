@@ -89,6 +89,69 @@ In *Script*, the link *Voice* under the scene list opens the *Voice* panel in pl
 - **Long scenes.** A scene above 360 words (or 4,000 characters) is read in pieces, cut between speech segments where possible. The scene plays them in order.
 - **Price and privacy.** The estimate is an upper bound. The panel says: *The words go to Google. With a free key it costs nothing, and Google may use the words to improve its products.*
 
+## My recordings
+
+The *Voice* panel also takes the author's own voice, from the microphone or from files. One batch of sounds is handled at a time: until its question is answered, *Record*, *Add files*, *Find the words*, *Choose scenes* and *Delete* are off.
+
+### Record
+
+*Record* opens a page in place of the panel.
+
+1. **Choose the scenes**: *From* and *to*. It starts with the first scene that does not use my voice and ends with the last one. *Record* in the menu of a scene starts with that scene only. Scenes without words are not offered. Above 15 minutes the page says *A recording ends at 15 minutes. Choose fewer scenes.*
+2. **Read**: the words stand below in large type, a line per speech segment. The bar with *Stop*, the time and the level stays in sight. Other sounds of the page are paused.
+3. **Listen first**: nothing leaves the page before *Use this recording*. *Record again* and *Throw away* drop the recording at once. An almost silent recording cannot be used.
+
+*Back*, a click on a scene or another step stops the microphone and keeps the recording. The link then says *Voice · recording not saved*, and the page opens with it the next time.
+
+### Add files
+
+*Add files* takes up to 20 sound or video files at once: MP4, MOV, M4V, WebM, MKV, M4A, MP3, WAV, OGG, Opus, AAC and FLAC, up to 15 minutes each. The browser takes the sound out of the file. A file that cannot be read says why, and the others go on. Where saving or finding the words failed, *Try again* goes on from there.
+
+### Which scenes this voices
+
+When the words are known, the panel asks *Which scenes this voices*. Nothing changes before *Use for 2 scenes*.
+
+| Case | What happens |
+|---|---|
+| Files, or *Choose scenes* in the menu of a recording | Compared with all scenes |
+| Several scenes were chosen to record | Compared with these only. One that was not heard is named |
+| One scene was chosen to record | It gets the whole recording, whatever was said |
+| The scene has a generated voice | It is ticked. *The generated voice is kept* |
+| The scene has my voice already | *Replaces my voice*. Not ticked, unless the scene was chosen to be recorded |
+| Words that fit no scene | Counted, and listed on a click |
+| Nothing fits | A single recording can be given to a scene as a whole |
+| *Not now* | The recording stays in the list as *Not used*. *Choose scenes* asks again, at no cost |
+
+The list shows every own recording with the scenes that play it. *Delete* first says which scenes lose it.
+
+### Generated or my voice
+
+A scene keeps both kinds and uses one. Its menu in the panel has:
+
+| Entry | What it does |
+|---|---|
+| *Record*, *Record again* | Opens the page to record with this scene |
+| *Use the generated voice*, *Use my voice* | Switches to the other voice, when the scene has both |
+| *Remove my voice* | The scene goes back to its generated voice, or has none. The recording stays in the list |
+
+A generated voice that was made from other words is then *Voice out of date*, and can be made again.
+
+### Words that differ
+
+*4 words differ* in a scene row opens the script beside what was said. Struck through is only in the script, underlined only in the recording.
+
+- *Use the recorded words* writes them into the scene. It is the only place where a recording changes the script. Words that are the same, their marks and the line breaks stay. Above 20,000 characters it is off.
+- *Record again* opens the page to record with this scene.
+- Or leave it: the scene plays the recording.
+
+### When the page is closed
+
+| At that moment | Then |
+|---|---|
+| The microphone is on, a recording is not used yet, a sound is being read or saved, or its original file is not kept yet | The browser asks first. *All storyboards* and another variant ask too |
+| The words of a saved recording are being found, and no original file waits | The app finishes. The recording is in the list the next time |
+| An original file could not be kept | Nothing is asked: the sound is safe. The row says *Only the sound is kept.* |
+
 ## In Review
 
 *With voice* stands first under *Play as* when the version has a voice. Without a voice it is not shown, and Review works as before.
@@ -116,8 +179,9 @@ Beside the storyboard, in `apps/story/storyboards/<id>/voice/`:
 | `voice.json` | The recordings, and for each scene its generated and own parts and which of them is used |
 | `r1.wav` | The sound of a recording, 16 kHz mono |
 | `r1.words.json` | Its words with their times, once it is transcribed. They are paid for only once |
-| `r1.original.mov` | The file it came from, unchanged |
+| `r1.original.mov` | The file it came from, unchanged. For the microphone: what the browser recorded, in better quality than the WAV |
 
+- **A file above 4 GB** is not kept: only its sound is used.
 - **Deleting a recording** takes its files and its parts out of all scenes.
 - **A generated recording that was replaced** is deleted when no scene has parts of it any more. The author's own recordings are never deleted automatically.
 - **Deleting a scene** keeps its voice, so bringing the scene back brings the voice back.
@@ -140,4 +204,5 @@ One speaker, English. 15 minutes per recording, 200 recordings per storyboard, 6
 ## Notes
 
 - **Privacy.** The words of a generated voice and the sound of a recording go to Google. With a free key Google may use them to improve its products. A video never leaves the computer; only its sound is sent.
+- **Licence.** [Mediabunny](https://mediabunny.dev) reads the files in the browser. It is under MPL-2.0 and used unchanged from npm, so nothing of VisualStory has to be published. A changed copy of its files would have to be.
 - **Not covered**: showing the video of the speaker, cutting pauses and retakes.
