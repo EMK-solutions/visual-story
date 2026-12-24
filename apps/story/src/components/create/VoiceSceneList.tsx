@@ -1,17 +1,16 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { partsInUse, type VoiceView } from '@/lib/story-voice';
 import type { SceneVoiceRow } from '@/lib/voice-needs';
 import { PAGE_BUTTON } from './page-field';
 import { formatDuration } from './scene-list';
-import { SceneVoiceMenu } from './SceneVoiceMenu';
 import { useLostFocus } from './use-lost-focus';
 import { useSceneVoiceChange } from './use-scene-voice-change';
 import type { StoryVoiceState } from './use-story-voice';
 import { joinedSound, playKey, type PlayedScenes, type VoicePlayer } from './use-voice-player';
-import { VoiceSceneRow } from './VoiceSceneRow';
+import { VoiceSceneEntry } from './VoiceSceneEntry';
 
 export interface VoiceSceneListProps {
   scenes: StoryboardScene[];
@@ -25,6 +24,8 @@ export interface VoiceSceneListProps {
   isRecordLocked: boolean;
   /** Opens the page to record with this scene. */
   onRecord: (sceneId: string) => void;
+  /** Writes other words into a scene. */
+  onSpeech: (sceneId: string, speech: string) => void;
 }
 
 function PlayAll({ played, player }: { played: PlayedScenes; player: VoicePlayer }) {
@@ -45,9 +46,11 @@ function PlayAll({ played, player }: { played: PlayedScenes; player: VoicePlayer
 }
 
 /** The scenes of the script with the voice each one has, to be heard one by one or all in a row, and to be changed. */
-export function VoiceSceneList({ scenes, rows, view, player, changeScenes, isRecordLocked, onRecord }: VoiceSceneListProps) {
+export function VoiceSceneList({ scenes, rows, view, player, changeScenes, isRecordLocked, onRecord, onSpeech }: VoiceSceneListProps) {
   const played = useMemo(() => scenes.map(({ id }) => partsInUse(view.voice, id)), [scenes, view]);
   const { message, change } = useSceneVoiceChange(changeScenes);
+  /** The scene whose differing words are shown. */
+  const [openId, setOpenId] = useState<string | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const onFocus = useLostFocus(list);
   return (
@@ -59,25 +62,23 @@ export function VoiceSceneList({ scenes, rows, view, player, changeScenes, isRec
         </p>
       )}
       <ol ref={list} tabIndex={-1} onFocus={onFocus} aria-label="Voice of the scenes" className="flex flex-col divide-y divide-slate-200 border-y border-slate-300 outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
-        {scenes.map((scene, index) => {
-          const row = rows[index];
-          const key = playKey.scene(scene.id);
-          return (
-            <VoiceSceneRow key={scene.id} scene={scene} position={index} row={row} isPlaying={player.target === key} onPlay={() => player.toggle(key, [played[index]])}>
-              <SceneVoiceMenu
-                row={row}
-                number={index + 1}
-                isRecordLocked={isRecordLocked}
-                onRecord={() => onRecord(scene.id)}
-                onChange={(next) => {
-                  // It would go on with the voice the scene had.
-                  player.stop(key);
-                  void change(scene.id, next);
-                }}
-              />
-            </VoiceSceneRow>
-          );
-        })}
+        {scenes.map((scene, index) => (
+          <VoiceSceneEntry
+            key={scene.id}
+            scene={scene}
+            position={index}
+            row={rows[index]}
+            view={view}
+            parts={played[index]}
+            player={player}
+            isRecordLocked={isRecordLocked}
+            isOpen={openId === scene.id}
+            onOpen={(isOpen) => setOpenId(isOpen ? scene.id : null)}
+            onRecord={() => onRecord(scene.id)}
+            onChange={(next) => void change(scene.id, next)}
+            onSpeech={(speech) => onSpeech(scene.id, speech)}
+          />
+        ))}
       </ol>
     </div>
   );

@@ -34,7 +34,7 @@ function show({ scene, speech = SPEECHES[0], recordings, changeScenes }: Options
       await changes(next);
       setView((before) => ({ ...before, voice: withSceneChanges(before.voice, next) }));
     };
-    return createElement(VoicePanel, { storyboardId: DOC_ID, scenes, rows: sceneVoiceRows(scenes, view), voice: voiceStateOf(view, { changeScenes: change }), recordings: recordingsStateOf(recordings), onClose: () => undefined });
+    return createElement(VoicePanel, { storyboardId: DOC_ID, scenes, rows: sceneVoiceRows(scenes, view), voice: voiceStateOf(view, { changeScenes: change }), recordings: recordingsStateOf(recordings), onSpeech: () => undefined, onClose: () => undefined });
   }
   render(createElement(Harness));
   return { user: userEvent.setup(), changes };

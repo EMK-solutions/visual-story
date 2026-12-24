@@ -9,6 +9,7 @@ import {
   ownRecordingSchema,
   partsInUse,
   recordingOrderSchema,
+  saidWords,
   sceneVoiceChangesSchema,
   sceneVoiceState,
   storyVoiceSchema,
@@ -274,6 +275,17 @@ describe('sceneVoiceState', () => {
     expect(stateOf(voice, 'Red apples never grow outside')).toEqual({ kind: 'differs', words: 2 });
     expect(stateOf(voice)).toEqual({ kind: 'differs', words: 4 });
     expect(stateOf({ ...voice, transcripts: { r1: transcripts.r1 } }, 'Red apples')).toEqual({ kind: 'not-transcribed' });
+  });
+
+  it('has the words a scene plays, with times that go on over its recordings', () => {
+    const scene = { own: [part('r1', 0, 1), part('r2', 1, 2)], use: 'own' as const };
+    const transcripts = { r1: heard('Red apples go away'), r2: heard('They say grow here') };
+    const voice = view([own('r1'), own('r2')], scene, transcripts);
+    const said = saidWords(voice, 'scene-a');
+    expect(said.map(({ text }) => text)).toEqual(['Red', 'apples', 'grow', 'here']);
+    expect(said.map(({ startSeconds }) => startSeconds)).toEqual([...said.map(({ startSeconds }) => startSeconds)].sort((a, b) => a - b));
+    expect(saidWords(voice, 'scene-z')).toEqual([]);
+    expect(saidWords({ ...voice, transcripts: {} }, 'scene-a')).toEqual([]);
   });
 
   it('does not read a number across two recordings', () => {

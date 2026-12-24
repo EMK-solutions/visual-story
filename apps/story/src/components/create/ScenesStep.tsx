@@ -8,7 +8,7 @@ import { OpenScene } from './OpenScene';
 import { SceneList } from './SceneList';
 import { ScriptPageLinks } from './ScriptPageLinks';
 import { ScriptTools } from './ScriptTools';
-import { openIndex, type ScenesUpdate } from './scene-list';
+import { openIndex, updateScene, type ScenesUpdate } from './scene-list';
 import { useSceneActions } from './use-scene-actions';
 import { useSceneVoiceRows } from './use-scene-voice-rows';
 import type { ScriptPlace } from './use-script-place';
@@ -67,7 +67,7 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
         <div className="mx-auto flex max-w-[70rem] flex-col review-wide:h-full">
           <ImportNotices notices={scene === undefined ? [] : place.notices} onHide={tools.hideNotices} />
           {tools.page === 'voice' && voice !== undefined && recordings !== undefined && storyboardId !== undefined && scenes.length > 0 ? (
-            <VoicePanel storyboardId={storyboardId} scenes={scenes} rows={voiceRows ?? NO_ROWS} voice={voice} recordings={recordings} onClose={tools.close} />
+            <VoicePanel storyboardId={storyboardId} scenes={scenes} rows={voiceRows ?? NO_ROWS} voice={voice} recordings={recordings} onSpeech={(id, speech) => update((current) => updateScene(current, id, { speech }))} onClose={tools.close} />
           ) : scene === undefined ? (
             <ScriptTools scenes={scenes} update={update} name={name} rename={rename} text={place.importText} onText={place.setImportText} onImported={tools.onImported} onFirstScene={actions.add} onClose={tools.close} />
           ) : (

@@ -27,7 +27,7 @@ const runsOf = (body: unknown) => (body as { runs: { recordingId: string }[] }).
 
 function show(route: FakeRoute = wav, view = VIEW) {
   const api = fakeApi({ [JOINED]: route });
-  const page = render(createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, rows: sceneVoiceRows(SCENES, view), voice: voiceStateOf(view), recordings: recordingsStateOf(), onClose: () => undefined }));
+  const page = render(createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, rows: sceneVoiceRows(SCENES, view), voice: voiceStateOf(view), recordings: recordingsStateOf(), onSpeech: () => undefined, onClose: () => undefined }));
   return { ...page, api };
 }
 

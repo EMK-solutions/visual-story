@@ -17,6 +17,8 @@ export interface VoicePanelProps {
   rows: readonly SceneVoiceRow[];
   voice: StoryVoiceState;
   recordings: RecordingsState;
+  /** Writes other words into a scene. */
+  onSpeech: (sceneId: string, speech: string) => void;
   onClose: () => void;
 }
 
@@ -26,7 +28,7 @@ interface RecordStart {
 }
 
 /** In the place of the scene: the voice of the story and the author's own recordings, or the page to record. That page opens by itself while a recording waits to be used. */
-export function VoicePanel({ storyboardId, scenes, rows, voice, recordings, onClose }: VoicePanelProps) {
+export function VoicePanel({ storyboardId, scenes, rows, voice, recordings, onSpeech, onClose }: VoicePanelProps) {
   const player = useVoicePlayer(storyboardId);
   const [chosenReader, setChosenReader] = useState<SpeechVoice | null>(null);
   const [start, setStart] = useState<RecordStart | null>(() => (recordings.take !== null || recordings.recorder.state.kind !== 'idle' ? { sceneId: null } : null));
@@ -38,7 +40,7 @@ export function VoicePanel({ storyboardId, scenes, rows, voice, recordings, onCl
   return (
     <div className="max-w-3xl">
       {start === null ? (
-        <VoiceOverview scenes={scenes} rows={rows} voice={voice} recordings={recordings} player={player} chosenReader={chosenReader} onReader={setChosenReader} onRecord={openRecord} onClose={onClose} />
+        <VoiceOverview scenes={scenes} rows={rows} voice={voice} recordings={recordings} player={player} chosenReader={chosenReader} onReader={setChosenReader} onRecord={openRecord} onSpeech={onSpeech} onClose={onClose} />
       ) : (
         <RecordPage scenes={scenes} rows={rows} recordings={recordings} sceneId={start.sceneId} onClose={() => setStart(null)} />
       )}

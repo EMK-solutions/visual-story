@@ -1,4 +1,4 @@
-import { hasSameWords, joinVoice, wordDifferences, type RecordingPart, type Transcript } from '@visual-flow/story-core';
+import { hasSameWords, joinVoice, wordDifferences, type RecordingPart, type SpokenWord, type Transcript } from '@visual-flow/story-core';
 import { z } from 'zod';
 import { SCENE_ID, SCENE_LIMITS } from '@/lib/version-record';
 import { MAX_RECORDING_SECONDS } from '@/lib/wav';
@@ -248,6 +248,13 @@ export function withRecordingOrder(voice: StoryVoice, order: readonly string[]):
   return recordings.every((recording, index) => recording === voice.recordings[index]) ? voice : { ...voice, recordings };
 }
 
+/**
+ * The words that a scene plays; those of a recording that is not transcribed are left out. Joined, so that the times go on
+ * from one recording to the next: pauses decide where a number ends.
+ */
+export const saidWords = ({ voice, transcripts }: VoiceView, sceneId: string): SpokenWord[] =>
+  joinVoice([{ parts: partsInUse(voice, sceneId), silentSeconds: 0 }], transcripts).transcript.words;
+
 export type SceneVoiceState =
   | { kind: 'none' }
   | { kind: 'fits' }
@@ -271,8 +278,6 @@ export function sceneVoiceState({ voice, transcripts }: VoiceView, sceneId: stri
     return { kind: hasSameWords(spoken.join(' '), lines.join(' ')) ? 'fits' : 'out-of-date' };
   }
   if (parts.some((part) => !Object.hasOwn(transcripts, part.recordingId))) return { kind: 'not-transcribed' };
-  // Joined, so that the times go on from one recording to the next: pauses decide where a number ends.
-  const { transcript } = joinVoice([{ parts, silentSeconds: 0 }], transcripts);
-  const words = wordDifferences(lines, transcript.words);
+  const words = wordDifferences(lines, saidWords({ voice, transcripts }, sceneId));
   return words === 0 ? { kind: 'fits' } : { kind: 'differs', words };
 }

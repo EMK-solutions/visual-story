@@ -27,11 +27,13 @@ export interface VoiceOverviewProps {
   onReader: (reader: SpeechVoice) => void;
   /** Opens the page to record; null: with the scenes that do not use the author's voice yet. */
   onRecord: (sceneId: string | null) => void;
+  /** Writes other words into a scene. */
+  onSpeech: (sceneId: string, speech: string) => void;
   onClose: () => void;
 }
 
 /** What the Voice panel shows while nothing is recorded: makes the voice of the story, and takes the author's own recordings. A run stays in sight also while the voice cannot be read. */
-export function VoiceOverview({ scenes, rows, voice, recordings, player, chosenReader, onReader, onRecord, onClose }: VoiceOverviewProps) {
+export function VoiceOverview({ scenes, rows, voice, recordings, player, chosenReader, onReader, onRecord, onSpeech, onClose }: VoiceOverviewProps) {
   const { view, run } = voice;
   const heading = useRef<HTMLHeadingElement>(null);
   const isLocked = voice.isStarting || voice.isOutdated || (run !== null && run.status !== 'done');
@@ -72,7 +74,7 @@ export function VoiceOverview({ scenes, rows, voice, recordings, player, chosenR
         </p>
       )}
       <MyRecordings scenes={scenes} view={view} recordings={recordings} player={player} onRecord={() => onRecord(null)} onUse={voice.changeScenes} />
-      {view === null ? null : <VoiceSceneList scenes={scenes} rows={rows} view={view} player={player} changeScenes={voice.changeScenes} isRecordLocked={recordings.batch !== null} onRecord={onRecord} />}
+      {view === null ? null : <VoiceSceneList scenes={scenes} rows={rows} view={view} player={player} changeScenes={voice.changeScenes} isRecordLocked={recordings.batch !== null} onRecord={onRecord} onSpeech={onSpeech} />}
     </div>
   );
 }

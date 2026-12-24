@@ -16,7 +16,7 @@ const SCENES = [scene('scene-a', 'Why now', 'The time is right.'), scene('scene-
 const FIRST: FakeSceneVoice = { text: 'The time is right.' };
 const SECOND: FakeSceneVoice = { text: 'We start in May.', seconds: 27 };
 
-const panel = (voice: StoryVoiceState) => createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, rows: voice.view === null ? [] : sceneVoiceRows(SCENES, voice.view), voice, recordings: recordingsStateOf(), onClose: () => undefined });
+const panel = (voice: StoryVoiceState) => createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, rows: voice.view === null ? [] : sceneVoiceRows(SCENES, voice.view), voice, recordings: recordingsStateOf(), onSpeech: () => undefined, onClose: () => undefined });
 const show = (voice: StoryVoiceState) => ({ ...render(panel(voice)), voice });
 const button = (name: string | RegExp) => screen.queryByRole<HTMLButtonElement>('button', { name });
 const reader = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Read by' });
