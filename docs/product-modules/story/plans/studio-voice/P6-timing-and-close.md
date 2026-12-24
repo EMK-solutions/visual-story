@@ -190,7 +190,7 @@ SN6.1 and SN6.2 at once (disjoint files). The rest in order. The review of the p
 - Commit: `feat(story): pictures are asked for with the real times of the voice (SN6.3)`
 - Parallel: no
 
-### [ ] SN6.4 Docs of the timing
+### [x] SN6.4 Docs of the timing
 - Files, docs only:
   - `docs/product-modules/story/studio-voice.md`: US-SN-105 `InProgress`; a section *What the model is told* (measured seconds, which runs, when a segment keeps the estimate, that a new voice alone does not make a scene *Script changed*); in *Limits* how long *Review* takes to open a long story
   - `docs/product-modules/story/storyboard-studio.md`: Step 3 and the row of `POST /api/storyboard-agent`: seconds of the voice where there is one
@@ -324,6 +324,6 @@ For the lead to confirm.
 | Finding | Decision |
 |---|---|
 | plan: the seconds are not always how long the picture stands | The number stays "how long it is spoken", as the guide says and the lab does; the sentences are corrected. Alternative: count the lead-in and the join pause |
-| nit: an update misses the voice of a scene whose stored id is empty | Fixed (SN6.fix) |
+| nit: an update misses the voice of a scene whose stored id is empty | Fixed in 0aa5f299 (SN6.fix) |
 | nit: notes to a faulty animated draft name estimated times | Accepted: they name the picture too, and whether there is a fault does not depend on them |
 
