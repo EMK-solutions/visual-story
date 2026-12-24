@@ -157,8 +157,10 @@ describe('soundOfFile', () => {
 
   it('uses the sound of a file above 4 GB and does not keep the file', async () => {
     const file = await wavFile({ seconds: 1 });
-    Object.defineProperty(file, 'size', { value: MAX_ORIGINAL_BYTES + 1 });
-    const { wav, original } = await soundOfFile(file, ignore);
+    // Only once it is read: Mediabunny would read ahead to where the size says the file ends.
+    const claimSize = (): void => void Object.defineProperty(file, 'size', { value: MAX_ORIGINAL_BYTES + 1, configurable: true });
+    const { wav, original } = await soundOfFile(file, claimSize);
+    expect(file.size).toBe(MAX_ORIGINAL_BYTES + 1);
     expect(original).toBeNull();
     expect(wav.size).toBeGreaterThan(VOICE_SAMPLE_RATE);
   });
