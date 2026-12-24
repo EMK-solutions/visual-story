@@ -508,7 +508,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/components/create/__tests__/place-proposal.test.ts src/components/create/__tests__/voice-recordings-flow.test.ts src/components/create/__tests__/my-recordings.test.ts`
 - Parallel: no
 
-### [ ] SN3.11 Record in the app
+### [x] SN3.11 Record in the app
 - Files: create `create/RecordPage.tsx` (range, recorder, take), `create/RecorderBar.tsx` (*Stop*, time of 15:00, level, *30 seconds left* at the end), `create/TakeBar.tsx`, `create/ReadingText.tsx`, `create/record-range.ts` (pure: scenes offered, first range, scene ids and seconds of a range); `create/VoicePanel.tsx`: opens it, also when there is a take; `create/MyRecordings.tsx`: *Record*; `create/voice-words.ts` (`voiceLinkWords(rows, hasTake)`), `create/ScenesStep.tsx`
   - `useRecorder(onRecorded, MAX_RECORDING_SECONDS, { keepsOnLeave: true })`; `setRecording` while its state is not 'idle'. The scenes of a take are those of the moment *Record* was pressed; while it records the range cannot be changed. An old take stays until the new one is there
   - A range longer than 15 minutes: *A recording ends at 15 minutes. Choose fewer scenes.* It is a hint, not a lock
@@ -516,14 +516,14 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/components/create/__tests__/record-range.test.ts src/components/create/__tests__/record-page.test.ts src/components/create/__tests__/voice-panel.test.ts src/components/create/__tests__/scenes-step.test.ts src/components/create/__tests__/voice-words.test.ts`
 - Parallel: no
 
-### [ ] SN3.12 Generated or my voice, per scene
+### [x] SN3.12 Generated or my voice, per scene
 - Files: `lib/voice-needs.ts` (change): `SceneVoiceRow.kept: 'generated' | 'own' | null` (the kind the scene has and does not use). Create `create/SceneVoiceMenu.tsx` (section 6); `create/VoiceSceneRow.tsx`, `create/VoiceSceneList.tsx`, `create/VoicePanel.tsx`: the menu, `voice.changeScenes`, *Record* opens the page with that scene; a failure stands above the list
   - *Use the generated voice* `{ use: 'generated' }`, *Use my voice* `{ use: 'own' }`, *Remove my voice* `{ own: null }`. A scene without words and without a voice has no menu
 - Tests: `lib/__tests__/voice-needs.test.ts` (add): `kept`. `tests/scene-voice-menu.test.ts`: which entries for: no voice, generated, own, both with either in use, no words with an own voice; what each one sends; *Record again*; a failed change shows its sentence; after the switch to a generated voice made from other words the row says *Voice out of date*, and *Generate voice for 1 scene* is offered
 - Acceptance: `story src/components/create/__tests__/scene-voice-menu.test.ts src/components/create/__tests__/voice-panel.test.ts src/lib/__tests__/voice-needs.test.ts`
 - Parallel: no
 
-### [ ] SN3.13 *4 words differ*
+### [x] SN3.13 *4 words differ*
 - Files: `lib/story-voice.ts` (change): `saidWords(view: VoiceView, sceneId: string): SpokenWord[]` (the words of the parts in use, joined), used by `sceneVoiceState`. Create `create/WordDifferences.tsx`. `create/VoiceSceneRow.tsx`: for 'differs' the state is a button (`aria-expanded`) that opens it under the row, one at a time. `create/VoicePanel.tsx`: new prop `onSpeech: (sceneId: string, speech: string) => void`; `create/ScenesStep.tsx` gives it with `updateScene`
   - It shows the script with what differs: words of the script struck through (`<del>`), recorded ones underlined (`<ins>`), under the line *Struck through: only in the script. Underlined: only in the recording.*
   - *Use the recorded words* (writes `withRecordedWords` into the scene: **the only place where a recording changes the script**), *Record again*, and *Or leave it as it is: the scene plays the recording.*
@@ -532,7 +532,7 @@ First SN3.1, SN3.2, SN3.4 and SN3.6 at once (disjoint files). Then SN3.3, SN3.5 
 - Acceptance: `story src/components/create/__tests__/word-differences.test.ts src/components/create/__tests__/scenes-step.test.ts src/lib/__tests__/story-voice.test.ts`
 - Parallel: no
 
-### [ ] SN3.14 Docs
+### [x] SN3.14 Docs
 - Files, docs only:
   - `docs/product-modules/story/studio-voice.md`: US-SN-102 `InProgress` (SN3.15 closes it); a section *My recordings* (recording, files and their formats, the question, what is replaced and what is kept, the switch, words that differ, what happens when the page is closed); in *How it is kept* that the microphone's own file is kept too and that a file above 4 GB leaves only its sound; in *Notes* the licence of Mediabunny and that only the sound is sent
   - `docs/product-modules/story/storyboard-studio.md`, Step 2: *Voice* also records and takes files
