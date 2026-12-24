@@ -198,8 +198,8 @@ When the browser has no room for it or does not allow it, the bar at the bottom 
 The bar at the bottom shows how much the scenes are, such as *3 scenes · 190 words · 1:20*. *Nothing in the storyboard changes before this.*
 
 - *Make 3 scenes* adds them after the scenes that are there, each with its title, its words and its part of the recordings as *My voice*. Existing scenes and their voices do not change. The first new scene opens, with *3 scenes were added from your recordings.*
-- The recordings that were used lose their tick at once, and their titles, starts and corrected words when the script is saved. The rest of the draft stays, and so does what the author does with the same recordings before that save.
-- If the script cannot be saved, *Retry* at the top saves it. After a reload without that, the page offers the same scenes again. The voice stored for the first try then belongs to no scene and does nothing.
+- The recordings that were used lose their tick on the page at once, and their titles, starts and corrected words when the script is saved. The browser keeps the ticks until then too. The rest of the draft stays, and so does what the author does with the same recordings before that save.
+- If the script cannot be saved, *Retry* at the top saves it. After a reload without that, the page offers the same scenes again, also from a recording that an older scene uses. A storyboard that is no longer on the server was not saved, so the draft stays. The voice stored for the first try then belongs to no scene and does nothing.
 - The voice is saved first. If that fails, no scene is made, the reason stands above the button, and the draft is as before.
 
 | Limit | What the page does |

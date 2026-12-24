@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import { withoutSaved, withoutTicks, type DraftScene, type SceneDraft } from '@/lib/scene-draft';
+import { ticksOf, withoutSaved, withoutTicks, type DraftScene, type SceneDraft } from '@/lib/scene-draft';
 import { readDraft, writeDraft } from '@/lib/scene-draft-store';
 import { browserStorage } from '@/lib/text-edits/edit-store';
 import { NOT_KEPT } from './draft-words';
@@ -30,25 +30,26 @@ export interface SceneDraftOptions extends Omit<MakeScenesOptions, 'onMade'> {
   onMade?: () => void;
 }
 
-/** The draft as it is kept in the browser. `latest` is right also before the next drawing. */
+/** The draft as it is kept in the browser. `latest` is right also before the next drawing. `storedTicks`: ticks that only the stored copy has, for a reload before the script is saved; those of the page count first. */
 function useStoredDraft(storyboardId: string) {
   const [draft, setDraft] = useState(() => readDraft(browserStorage(), storyboardId));
   const [isKept, setIsKept] = useState(true);
   const latest = useRef(draft);
+  const storedTicks = useRef<SceneDraft['ticks']>({});
   const store = useCallback(
     (next: SceneDraft): void => {
       latest.current = next;
       setDraft(next);
-      setIsKept(writeDraft(browserStorage(), storyboardId, next));
+      setIsKept(writeDraft(browserStorage(), storyboardId, { ...next, ticks: { ...storedTicks.current, ...next.ticks } }));
     },
     [storyboardId],
   );
-  return { draft, isKept, latest, store };
+  return { draft, isKept, latest, storedTicks, store };
 }
 
 /** What the author does with recordings before they are scenes, and the step that makes the scenes. It lives with the workspace. */
 export function useSceneDraft({ storyboardId, scenes, update, voice, whenSaved, onMade }: SceneDraftOptions): SceneDraftState {
-  const { draft, isKept, latest, store } = useStoredDraft(storyboardId);
+  const { draft, isKept, latest, storedTicks, store } = useStoredDraft(storyboardId);
   const { isMaking, message, edit, make } = useMakeScenes({
     scenes,
     update,
@@ -56,8 +57,13 @@ export function useSceneDraft({ storyboardId, scenes, update, voice, whenSaved, 
     onMade: (drafted) => {
       const used = drafted.flatMap(({ parts }) => parts.map(({ recordingId }) => recordingId));
       const made = withoutTicks(latest.current, used);
+      storedTicks.current = { ...storedTicks.current, ...ticksOf(latest.current, used) };
       store(made);
-      whenSaved(() => store(withoutSaved(latest.current, made, used)));
+      whenSaved(() => {
+        // They wait for the same save, also those of scenes that were made after these.
+        storedTicks.current = {};
+        store(withoutSaved(latest.current, made, used));
+      });
       onMade?.();
     },
   });

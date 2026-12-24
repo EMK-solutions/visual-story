@@ -7,7 +7,7 @@ import type { StoryboardState } from './use-storyboard';
 export type WhenSaved = (act: () => void) => void;
 
 /** For what must stay until the script is saved. It saves at once; after a failure it waits for *Retry* or the next change. */
-export function useWhenSaved({ save, flush, hasUnsaved }: Pick<StoryboardState, 'save' | 'flush' | 'hasUnsaved'>): WhenSaved {
+export function useWhenSaved({ save, flush, isSaved }: Pick<StoryboardState, 'save' | 'flush' | 'isSaved'>): WhenSaved {
   const waiting = useRef<(() => void)[]>([]);
   const isMounted = useRef(true);
   useEffect(() => {
@@ -18,12 +18,12 @@ export function useWhenSaved({ save, flush, hasUnsaved }: Pick<StoryboardState, 
   }, []);
 
   const settle = useCallback((): void => {
-    // Without the page there is no saver, and nothing would count as unsaved.
-    if (!isMounted.current || hasUnsaved()) return;
+    // A storyboard that is gone from the server has nothing unsaved, but was not saved either.
+    if (!isMounted.current || !isSaved()) return;
     const acts = waiting.current;
     waiting.current = [];
     acts.forEach((act) => act());
-  }, [hasUnsaved]);
+  }, [isSaved]);
 
   // A later save: after *Retry*, or together with another change.
   useEffect(settle, [save, settle]);

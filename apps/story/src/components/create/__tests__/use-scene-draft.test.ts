@@ -3,6 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { draftScenes, EMPTY_DRAFT, withStart, withTick, withTitle, type DraftScene, type DraftSentence } from '@/lib/scene-draft';
+import { readDraft } from '@/lib/scene-draft-store';
 import type { SceneVoiceChanges, VoiceView } from '@/lib/story-voice';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import { useSceneDraft } from '../use-scene-draft';
@@ -110,6 +111,21 @@ describe('making scenes', () => {
     act(() => page.now().state.change((draft) => withTitle(withTick(draft, 'r1', true), 'r1:1-1', 'Again')));
     page.save();
     expect(page.now().state.draft).toEqual({ ticks: { r1: true }, starts: { 'r1:1-1': true }, titles: { 'r1:1-1': 'Again' }, texts: {} });
+  });
+
+  it('keeps the ticks in the browser until the script is saved, also through other changes', async () => {
+    const page = show();
+    act(() => page.now().state.change((draft) => withTick(withTick(draft, 'r1', true), 'r2', true)));
+    const made = page.press();
+    await page.answer();
+    await made;
+    act(() => page.now().state.change((draft) => withTick(withTitle(draft, 'r9:0-0', 'Other'), 'r2', false)));
+    const kept = () => readDraft(window.localStorage, 'plan').ticks;
+    expect(page.now().state.draft.ticks).toEqual({ r2: false });
+    expect(kept()).toEqual({ r1: true, r2: false });
+    page.save();
+    expect(kept()).toEqual({ r2: false });
+    expect(page.now().state.draft.ticks).toEqual({ r2: false });
   });
 
   it('changes nothing when the voice refuses, and works at the next press', async () => {

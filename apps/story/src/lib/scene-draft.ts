@@ -175,7 +175,12 @@ export function withProposal(draft: SceneDraft, sentences: readonly DraftSentenc
   return scenes.reduce((next, { first, title }) => (first <= sentences.length ? withTitle(next, sentences[first - 1].id, title) : next), cleared);
 }
 
-/** Without what the author ticked: a recording that is in the script now is left out by itself, and used again when its scenes never got there. */
+/** What the author ticked or unticked of these recordings. */
+export function ticksOf(draft: SceneDraft, recordingIds: readonly string[]): SceneDraft['ticks'] {
+  return without(draft.ticks, (id) => !recordingIds.includes(id));
+}
+
+/** Without what the author ticked: a recording that is in the script now is left out by itself. The stored draft keeps the ticks until the script is saved: without its new scenes, one that an older scene uses too would be left out as well. */
 export function withoutTicks(draft: SceneDraft, recordingIds: readonly string[]): SceneDraft {
   return { ...draft, ticks: without(draft.ticks, (id) => recordingIds.includes(id)) };
 }

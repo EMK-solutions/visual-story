@@ -23,8 +23,8 @@ export interface WorkspaceSounds {
 }
 
 /** The voice of the open storyboard, the author's recordings, and the drafts of scenes from them and from a pasted script. */
-export function useWorkspaceSounds({ id, scenes, settings }: StoryboardDoc, { change, save, flush, hasUnsaved }: StoryboardState): WorkspaceSounds {
-  const whenSaved = useWhenSaved({ save, flush, hasUnsaved });
+export function useWorkspaceSounds({ id, scenes, settings }: StoryboardDoc, { change, save, flush, hasUnsaved, isSaved }: StoryboardState): WorkspaceSounds {
+  const whenSaved = useWhenSaved({ save, flush, isSaved });
   const voice = useStoryVoice({ storyboardId: id, flush, hasUnsaved });
   const recordings = useRecordings({ storyboardId: id, refresh: voice.refresh });
   const proposal = useSceneProposal({ settings, scenes });

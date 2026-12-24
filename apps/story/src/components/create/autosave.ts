@@ -51,6 +51,8 @@ export interface Autosave {
   retry(): void;
   /** Waiting, saving, failed or refused. */
   hasUnsaved(): boolean;
+  /** Everything is on the server. False also when the storyboard is gone from it, where nothing is left to send. */
+  isSaved(): boolean;
   /** Clears the timer; a waiting edit is sent at once (result ignored); no more onState or onSaved. */
   dispose(): void;
 }
@@ -134,6 +136,7 @@ export function createAutosave(options: AutosaveOptions): Autosave {
     hasUnsaved() {
       return state.kind === 'waiting' || state.kind === 'saving' || state.kind === 'failed' || state.kind === 'refused';
     },
+    isSaved: () => state.kind === 'saved',
     dispose() {
       clearTimer();
       isDisposed = true;

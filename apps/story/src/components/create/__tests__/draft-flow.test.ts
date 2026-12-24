@@ -195,6 +195,28 @@ describe('when something fails', () => {
     await waitFor(() => expect(keptDraft()).toBeNull());
   });
 
+  it('ticks a recording again after a reload, also one that an older scene uses', async () => {
+    const view = { ...TWO_RECORDINGS, voice: { ...TWO_RECORDINGS.voice, scenes: { 'scene-old1': { own: [partOf('r1', 0, 2)], use: 'own' as const } } } };
+    const { store, page, open, user } = studio({ doc: storedDoc({ versions: [], currentVersionId: null, scenes: OLD }), view, failing: 'PUT' });
+    const openDraft = async () => {
+      await user.click(await screen.findByRole('button', { name: /^Voice/ }));
+      await user.click(await screen.findByRole('button', { name: 'Make scenes from recordings' }));
+    };
+    const ticks = () => screen.getAllByRole<HTMLInputElement>('checkbox').map(({ checked }) => checked);
+    await openDraft();
+    expect(ticks()).toEqual([false, true]);
+    await user.click(screen.getAllByRole('checkbox')[0]);
+    await user.click(await screen.findByRole('button', { name: 'Make 2 scenes' }));
+    await screen.findByText(/Not saved/);
+    page.unmount();
+    open();
+    await openDraft();
+    expect(ticks()).toEqual([true, true]);
+    await user.click(await screen.findByRole('button', { name: 'Make 2 scenes' }));
+    await waitFor(() => expect(store.doc.scenes).toHaveLength(4));
+    await waitFor(() => expect(keptDraft()).toBeNull());
+  });
+
   it('keeps the draft until Retry has saved the script, and makes no scene twice', async () => {
     const { store, user } = studio({ failing: 'PUT' });
     await start(user);
