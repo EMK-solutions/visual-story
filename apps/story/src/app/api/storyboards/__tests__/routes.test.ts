@@ -168,7 +168,7 @@ describe('/api/storyboards/[id]/versions/[versionId]', () => {
 });
 
 describe('every route', () => {
-  it('answers 404 outside development', async () => {
+  it('needs an account outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     const answers = await Promise.all([
       getList(),
@@ -179,7 +179,7 @@ describe('every route', () => {
       postRestore(request({ versionId: 'v1' }), ctx({ id: ID })),
       getVersion(request(), ctx({ id: ID, versionId: 'v1' })),
     ]);
-    expect(answers.map((answer) => answer.status)).toEqual([404, 404, 404, 404, 404, 404, 404]);
+    expect(answers.map((answer) => answer.status)).toEqual([401, 401, 401, 401, 401, 401, 401]);
   });
 
   it('answers 500 with a fixed sentence, never the error text', async () => {

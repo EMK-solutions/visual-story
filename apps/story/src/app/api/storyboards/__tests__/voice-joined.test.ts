@@ -42,9 +42,9 @@ describe('POST /api/storyboards/[id]/voice/joined', () => {
     expect(mocks.readRecordingSound.mock.calls).toEqual([[ID, 'r1']]);
   });
 
-  it('is there in development only', async () => {
+  it('needs an account outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    expect((await post(BODY)).status).toBe(404);
+    expect((await post(BODY)).status).toBe(401);
     expect(mocks.readRecordingSound).not.toHaveBeenCalled();
   });
 

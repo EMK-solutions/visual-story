@@ -100,9 +100,9 @@ describe('GET /api/storyboards/[id]/estimate', () => {
     expect(await get()).toEqual({ status: 500, data: { error: 'The guide could not be loaded.' } });
   });
 
-  it('answers 404 outside development', async () => {
+  it('needs an account outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    expect((await get()).status).toBe(404);
+    expect((await get()).status).toBe(401);
     expect(store.readStoryboard).not.toHaveBeenCalled();
   });
 });

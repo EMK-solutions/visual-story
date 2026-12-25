@@ -1,13 +1,13 @@
 import { validateProject } from '@visual-flow/story-core';
 import { NextResponse, type NextRequest } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { badEdition, editionFailure, editionParam } from '@/lib/server/edition-request';
 import { addVersion } from '@/lib/server/storyboards';
 import { STORYBOARD_ID, newVersionSchema } from '@/lib/storyboard-doc';
 
 /** POST `NewVersion` (`?edition=`, needed when there are several variants and it is based on none): keeps a version's answer, project and prompt, and makes it the current one. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return NextResponse.json({ error: 'Not a storyboard id.' }, { status: 400 });

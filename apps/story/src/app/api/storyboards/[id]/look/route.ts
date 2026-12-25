@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { carriedMarks, noRoomForMarks } from '@/lib/carried-marks';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { newLookVersion } from '@/lib/server/storyboard-look';
 import { versionsFullError } from '@/lib/server/storyboard-run';
 import { editionFailure } from '@/lib/server/edition-request';
@@ -33,7 +33,7 @@ async function applyLook(id: string, versionId: string, now: Date): Promise<Next
 
 /** POST `{ versionId }`: *Apply new look* (SS P5). The version in the colours and the font of the settings, as a new version; no model is asked. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return fail('Not a storyboard id.', 400);

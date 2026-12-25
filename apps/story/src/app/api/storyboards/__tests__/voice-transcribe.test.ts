@@ -66,9 +66,9 @@ describe('POST /api/storyboards/[id]/voice/recordings/[recordingId]/transcribe',
     expect(mocks.transcribeWav).toHaveBeenCalledTimes(1);
   });
 
-  it('answers 404 outside development', async () => {
+  it('needs an account outside development', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    expect((await post()).status).toBe(404);
+    expect((await post()).status).toBe(401);
     expect(mocks.readRecordingWords).not.toHaveBeenCalled();
     expect(mocks.transcribeWav).not.toHaveBeenCalled();
   });

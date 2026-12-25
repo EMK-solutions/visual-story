@@ -1,6 +1,6 @@
 # Auth
 
-> **Status:** `InProgress` (built and working with a local Supabase project; there is no hosted project yet)
+> **Status:** `InProgress` (working with a local Supabase project; the hosted project is set up and has no own email sender yet)
 > **MVP:** Yes
 
 ## Overview

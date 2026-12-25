@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { restoreVersion } from '@/lib/server/storyboards';
 import { STORYBOARD_ID, restoreRequestSchema } from '@/lib/storyboard-doc';
 
 /** POST `{ versionId }`: makes an earlier version the current one (*Restore*). The only way besides adding a version. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return NextResponse.json({ error: 'Not a storyboard id.' }, { status: 400 });

@@ -8,8 +8,8 @@ import './project-fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Visual Story',
-  description: 'Preview a story by seeking element state on a 16:9 stage.',
+  title: 'Animastory',
+  description: 'Animated stories from your script.',
 };
 
 /** The server reads the layout of the panel, so the first picture already has it. */

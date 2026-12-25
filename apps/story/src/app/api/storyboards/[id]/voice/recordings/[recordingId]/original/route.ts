@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { refusedWithoutAccount } from '@/lib/auth/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { saveOriginal } from '@/lib/server/story-voices';
 import { badVoiceId, noRecording, voiceError, voiceFailure } from '@/lib/server/voice-request';
 import { MAX_ORIGINAL_BYTES, ORIGINAL_EXTENSIONS, type OriginalExtension } from '@/lib/story-voice';
@@ -24,7 +24,7 @@ async function* piecesOf(body: ReadableStream<Uint8Array>): AsyncGenerator<Uint8
 
 /** PUT `?extension=mov` with the file itself as the body: keeps the file a recording was made from. It is never held in memory as a whole. Answers `{ voice }`. */
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string; recordingId: string }> }) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   // `proxy.ts` leaves this route out, because of the size of the file.
   const refused = await refusedWithoutAccount();

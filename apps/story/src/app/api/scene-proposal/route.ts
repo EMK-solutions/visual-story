@@ -2,11 +2,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { PROPOSAL_LIMITS, proposalProblem, proposalRequestSchema, type ProposalAnswer } from '@/lib/scene-proposal';
 import { chooseModel, modelErrorResponse, modelField, modelReport } from '@/lib/server/agent-model';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { createChat, type ModelUsage } from '@/lib/server/models';
 import { usageMeter } from '@/lib/server/usage/request-meter';
 import { estimateProposal, proposalJsonSchema, proposeScenes } from '@/lib/server/scene-proposal';
 import { failedRunWords } from '@/lib/storyboard-estimate';
+
+/** Seconds. The most the free plan of the hosting service gives; a plan that is paid allows more. */
+export const maxDuration = 300;
 
 const requestSchema = proposalRequestSchema.extend({ model: modelField });
 /** As much of a request as `proposalProblem` needs: a script that is too long gets its own sentence, not that of a bad request. */
@@ -19,7 +22,7 @@ const badRequest = (error: string): NextResponse => NextResponse.json({ error },
 
 /** GET `?chars=&sentences=&provider=&model=`: about what a proposal costs. Numbers only, so no text stands in an address. No model call. */
 export async function GET(request: NextRequest) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   const { provider, model, ...size } = Object.fromEntries(request.nextUrl.searchParams);
   const isNamed = provider !== undefined || model !== undefined;
@@ -38,7 +41,7 @@ async function withCost(response: NextResponse, costUsd: number | null): Promise
  * used. Nothing is written to a file, and the sentences are not logged.
  */
 export async function POST(request: NextRequest) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const body: unknown = await request.json().catch(() => null);
   const size = sizeSchema.safeParse(body);

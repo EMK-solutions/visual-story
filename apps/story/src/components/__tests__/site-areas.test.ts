@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { SITE_AREAS, isBare } from '../site-areas';
+import { SITE_AREAS, isBare, siteAreas } from '../site-areas';
 
 describe('site areas', () => {
   it('opens Make with the Storyboard studio', () => {
     const make = SITE_AREAS.find((area) => area.label === 'Make');
     expect(make?.pages[0]).toEqual({ href: '/create', label: 'Storyboard studio' });
+  });
+
+  it('leaves the pages of the lab and the review out on a hosted site', () => {
+    const hrefs = siteAreas(false).flatMap((area) => area.pages.map((page) => page.href));
+    expect(hrefs).toEqual(['/', '/create']);
+    expect(siteAreas(true)).toEqual(SITE_AREAS);
   });
 
   it('puts the panel on every page of the areas', () => {

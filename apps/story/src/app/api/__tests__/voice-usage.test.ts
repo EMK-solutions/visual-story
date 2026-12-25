@@ -7,8 +7,20 @@ import { generateVoiceOf, VOICE_ROUTES } from './paid-routes';
 /** Every route of the voice, with the real meter: only the account, the database, the service and the files are fakes. */
 
 const mocks = vi.hoisted(() => ({ access: vi.fn(), createBillingClient: vi.fn(), count: vi.fn(), fetch: vi.fn(), savedWords: vi.fn(), writeScript: vi.fn(), sound: vi.fn(), scenes: vi.fn() }));
+/** A query that any step can follow. It finds the story, no earlier run, and nobody who stops the run. */
+const query = vi.hoisted(() => (table: string) => {
+  const answer = { data: table === 'stories' ? { id: 'row' } : null, error: null };
+  const steps: unknown = new Proxy({}, {
+    get: (_target, step) => {
+      if (step === 'then') return (resolve: (value: unknown) => void) => resolve({ data: [], error: null });
+      return step === 'maybeSingle' ? async () => answer : () => steps;
+    },
+  });
+  return steps;
+});
+vi.mock('next/server', async (importOriginal) => ({ ...(await importOriginal<typeof import('next/server')>()), after: vi.fn() }));
 vi.mock('@emk/auth/server/create-auth-server-client', () => ({
-  createAuthServerClient: () => ({ rpc: mocks.access, auth: { getUser: async () => ({ data: { user: { id: 'person' } }, error: null }) } }),
+  createAuthServerClient: () => ({ from: query, rpc: mocks.access, auth: { getUser: async () => ({ data: { user: { id: 'person' } }, error: null }) } }),
 }));
 vi.mock('@supabase/supabase-js', () => ({ createClient: mocks.createBillingClient }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], set: vi.fn() }), headers: async () => new Headers() }));
@@ -116,7 +128,6 @@ describe('the credits of a voice', () => {
   it('takes nothing for words that are saved', async () => {
     mocks.savedWords.mockResolvedValue({ service: 'svc', transcript: { words: [], durationSeconds: 1 } });
     expect((await routeOf('storyboards/[id]/voice/recordings/[recordingId]/transcribe')()).status).toBe(200);
-    expect(mocks.access).not.toHaveBeenCalled();
     expect(mocks.count).not.toHaveBeenCalled();
     expect(mocks.fetch).not.toHaveBeenCalled();
   });

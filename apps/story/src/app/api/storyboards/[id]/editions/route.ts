@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { editionFailure } from '@/lib/server/edition-request';
 import { editionStates } from '@/lib/server/edition-states';
 import { createEdition } from '@/lib/server/storyboards';
@@ -8,7 +8,7 @@ import { STORYBOARD_ID } from '@/lib/storyboard-doc';
 
 /** GET: every variant with how many of its scenes are out of date. Reads their projects; no model call. */
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return NextResponse.json({ error: 'Not a storyboard id.' }, { status: 400 });
@@ -22,7 +22,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
 /** POST `{ name, from, shape, start }`: a new variant of the story (SV, ADR-016) with the settings of `from`; `start: 'copy'` brings its key frames too, in the same shape. No model is asked. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return NextResponse.json({ error: 'Not a storyboard id.' }, { status: 400 });
