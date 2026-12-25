@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { keptStoryboard } from './create-scenes';
 import type { TickChoice } from './scene-ticks';
-import { restoreStoryboardVersion } from './studio-api';
+import { deleteVersions, restoreStoryboardVersion } from './studio-api';
 import type { StudioStep } from './studio-steps';
 import { isRunning, useCreateRun, type CreateRun } from './use-create-run';
 import { useNewLook, type NewLook } from './use-new-look';
@@ -17,6 +17,8 @@ export interface StudioVersionsOptions {
   step: StudioStep;
   /** A run kept this version, which is shown now. */
   onMade: (version: StoryboardVersion | undefined) => void;
+  /** All versions of the variant were deleted. */
+  onDeleted: () => void;
 }
 
 export type SetTickChoice = (change: TickChoice | null | ((choice: TickChoice | null) => TickChoice | null)) => void;
@@ -31,6 +33,8 @@ export interface StudioVersions {
   view: (versionId: string) => void;
   /** Makes an earlier version the current one. */
   restore: (versionId: string) => Promise<void>;
+  /** Deletes every version of the variant, for good; throws the route's sentence. */
+  deleteAll: () => Promise<void>;
   run: CreateRun;
   newLook: NewLook;
   /** What the author ticked in Create on `base`; null: nothing. */
@@ -56,10 +60,12 @@ function useLookForgotten({ state, forget }: NewLook, step: StudioStep, shownVer
 }
 
 /** Which version the studio shows and works on, and what makes a new one: a run, *Apply new look*, *Restore*. */
-export function useStudioVersions({ doc, editionId, state, step, onMade }: StudioVersionsOptions): StudioVersions {
+export function useStudioVersions({ doc, editionId, state, step, onMade, onDeleted }: StudioVersionsOptions): StudioVersions {
   const { flush, hasUnsaved, adopt } = state;
   const [viewedVersionId, setViewedVersionId] = useState<string | null>(null);
-  const shownVersionId = viewedVersionId ?? doc.currentVersionId ?? doc.versions.at(-1)?.id ?? null;
+  // A version viewed here can have been deleted in another window.
+  const viewed = doc.versions.some(({ id }) => id === viewedVersionId) ? viewedVersionId : null;
+  const shownVersionId = viewed ?? doc.currentVersionId ?? doc.versions.at(-1)?.id ?? null;
   const base = keptStoryboard(doc.versions, shownVersionId);
   const [tickChoice, setTickChoice] = useTickChoice(base?.id ?? null);
   const run = useCreateRun({
@@ -95,5 +101,14 @@ export function useStudioVersions({ doc, editionId, state, step, onMade }: Studi
     },
     [adopt, doc.id],
   );
-  return { shownVersionId, base, newestId: keptStoryboard(doc.versions, null)?.id ?? null, view: setViewedVersionId, restore, run, newLook, tickChoice, setTickChoice };
+  const lastId = doc.versions.at(-1)?.id ?? null;
+  const { clear } = run;
+  const deleteAll = useCallback(async (): Promise<void> => {
+    if (lastId === null) return;
+    adopt(await deleteVersions(doc.id, editionId, lastId));
+    setViewedVersionId(null);
+    clear();
+    onDeleted();
+  }, [adopt, doc.id, editionId, lastId, clear, onDeleted]);
+  return { shownVersionId, base, newestId: keptStoryboard(doc.versions, null)?.id ?? null, view: setViewedVersionId, restore, deleteAll, run, newLook, tickChoice, setTickChoice };
 }

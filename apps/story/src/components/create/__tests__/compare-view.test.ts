@@ -34,6 +34,7 @@ const actions: ReviewActions = {
   setApproved: vi.fn(),
   run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
   restore: vi.fn(),
+  deleteAll: vi.fn(),
 };
 
 function Harness({ versions, initial }: { versions: StoryboardVersion[]; initial: string }) {

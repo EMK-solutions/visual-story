@@ -13,6 +13,8 @@ export type VersionMode = (typeof VERSION_MODES)[number];
 export const BASED_MODES: readonly VersionMode[] = ['update', 'scenes', 'look'];
 
 export const VERSION_ID = /^v[1-9][0-9]{0,3}$/;
+/** The highest number `VERSION_ID` allows. */
+export const MAX_VERSION_NUMBER = 9999;
 export const SCENE_ID = /^scene-[a-z0-9]{1,32}$/;
 /** Limits of the scene list; inputs and imports in the studio use the same numbers as the schema. */
 export const SCENE_LIMITS = { scenes: 40, title: 200, shows: 3000, speech: 20000 } as const;

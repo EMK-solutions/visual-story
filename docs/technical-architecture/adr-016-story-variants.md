@@ -32,7 +32,7 @@ Option A.
 3. **One variant is read in the shape the document had before** (`editionDoc` gives a `StoryboardDoc`). Runs, estimates, scene states, review and comparison work on it unchanged. Only the store, the routes and the parts of the studio that deal with variants know the stored form (`StoredStoryboard`, schema 2).
 4. **Only `editionDoc` decides which words a variant has.** No other code reads the scenes of the stored form for a run.
 5. **Version ids are unique in the whole storyboard**, so file names, notes, approvals and `basedOn` need no variant. `basedOn` never crosses variants. A copied version has the mode `copy` and names its source in `copiedFrom`.
-6. **Variants are archived, not deleted.** No id and no file is used again.
+6. **Variants are archived, not deleted.** No id and no file is used again, also after all versions of a variant are deleted (*Delete all versions*, 2026-12-25): `lastVersion` keeps the highest number given, and a `copiedFrom` may name a deleted version.
 7. **Each variant is generated for itself.** A picture is made for its shape (ADR-015), so 9:16 is not converted from 16:9.
 
 ## Languages later
