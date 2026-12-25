@@ -1,6 +1,6 @@
 # Feature: Authentication
 
-> **Status:** `InProgress`: works with the local Supabase project. Google and GitHub are not tested, because they need keys. Nothing is hosted.
+> **Status:** `InProgress`: works with the local Supabase project. The hosted project is set up ([ADR-023](../../technical-architecture/adr-023-hosted-stories.md)), still without an own email sender. Google and GitHub are not tested, because they need keys.
 
 ## What a person can do
 
@@ -23,7 +23,7 @@ In `apps/story` the list of open addresses is in `src/lib/auth/access.ts`. **An 
 - In `apps/story` one route is not seen by `src/proxy.ts`: the upload of an original recording, up to 4 GB, because Next.js keeps the body of each request in memory for a proxy. That route checks the account itself.
 - When the Supabase project does not answer within 3 seconds, a request goes on as without an account.
 
-Most API routes of `apps/story` also answer 404 outside development (`devOnly()`). So a hosted story app can only play stories today, with or without an account.
+The API routes of the studio (`/create`) ask `refusedStudio()`: 401 without an account, 403 for a guest who wants to change something. The routes and pages of the lab and the review answer 404 outside development.
 
 ## Organization and workspace
 
@@ -84,7 +84,7 @@ Steps for the owner of the accounts:
 
 1. Create a Supabase project, and apply `supabase/migrations/`.
 2. Copy the settings of `supabase/config.toml`: sign-up on, *Confirm email* on, codes of 8 digits for 600 seconds, and `supabase/templates/code.html` for both the *Confirm signup* and the *Magic link* email. The standard emails hold a link, and no page here confirms a link. Do not copy the local email limits (`max_frequency`, `[auth.rate_limit]`): they are loose on purpose.
-3. Set up an email sender. The built-in one of Supabase is only for tests.
+3. Set up an email sender. The built-in one of Supabase is only for tests. On the free plan Supabase also refuses our email template until an own sender is set (seen on 2026-12-25). Its standard email holds a link and no code, so **nobody can log in on the hosted site before this step**. After it, run `supabase config push` again.
 4. Add the address of the site and `<site>/auth/callback` to the allowed redirect addresses.
 5. For Google and GitHub: create the keys, add them in Supabase, and set `NEXT_PUBLIC_AUTH_PROVIDERS=google,github`.
 6. Set the two `NEXT_PUBLIC_SUPABASE_*` values, and `NEXT_PUBLIC_AUTH_PROVIDERS` if you use it, in the hosting service **before** the build, because the build copies them into the pages.
@@ -92,12 +92,12 @@ Steps for the owner of the accounts:
 8. Set a monthly spending limit at each model provider and at Google for the voice. It holds also when the count of the credits is wrong.
 9. Check that Next.js has no published security holes: `pnpm audit --prod` must show none for `next`. Older versions had ways around the proxy that locks the pages, so update again when it names one. On 2026-12-24 both apps moved from 16.1.6 to 16.5.3, which had none. Do not go below 16.5.2: it closed more holes, one of them in the proxy.
 
-Work in this repository before making stories works on a hosted site:
+The hosted project is `animastory-db`. Steps 1, 2 and 4 are kept in this repository: `supabase db push` applies the migrations, and `supabase config push` the settings under `[remotes.production]` of `supabase/config.toml`.
 
-- Stories are files without an owner. Everybody with an account would see and change all of them. The workspace that will own them exists. Still missing: a database table with a `workspace_id` whose rules use `can_edit_workspace_content`, and storage for pictures and sound.
-- `devOnly()` must go, one route at a time. Each route then asks `currentWorkspace()` for the workspace, and never takes its id from the request.
-- Anybody can get an account, and the model calls cost money. The limit for each organization is done ([Credits](#credits)). Still missing: [bot protection](./README.md#before-the-site-is-hosted). Each new account has its own 3,000 credits, about 3 US dollars, so many accounts cost much.
-- Before a route that costs money is opened: show credits instead of dollars in the studio, take `costUsd` out of its answers, and count its requests with `usageMeter()`. A test fails for a route that does not (`paid-calls.test.ts`).
+Work in this repository before model keys are set on the hosted site and anybody can log in:
+
+- Show credits instead of dollars in the studio, and take `costUsd` out of its answers.
+- [Bot protection](./README.md#before-the-site-is-hosted). Each new account has its own 3,000 credits, about 3 US dollars, so many accounts cost much.
 
 ## Code
 

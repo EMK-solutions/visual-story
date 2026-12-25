@@ -56,6 +56,8 @@ export interface OneFrameProps {
   scriptChange: ScriptChange | null;
   /** The version shown. */
   versionId: string;
+  /** Its moves are its own, not simulated, and its scenes cannot be made again. */
+  isAnimated?: boolean;
   /** One line about its voice, below the controls. */
   voiceNotice?: ReactNode;
 }
@@ -125,7 +127,7 @@ function useLayerFocus() {
 
 /** *One frame*: the frame that plays, whose parts can be selected while it rests, and its panel. */
 export function OneFrame(props: OneFrameProps) {
-  const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, scriptChange, versionId, voiceNotice, ...shown } = props;
+  const { frames, parts, playback, isEnlarged, onEnlarge, onTab, base, hold, scriptChange, versionId, voiceNotice, isAnimated = false, ...shown } = props;
   const { project, frame, selection, note, groups, review } = shown;
   const place = useMemo(() => picturePlace(project, frame.snapshotId), [project, frame.snapshotId]);
   const pins = useMemo(() => notePins(groups, frame.snapshotId, parts), [groups, frame.snapshotId, parts]);
@@ -138,7 +140,7 @@ export function OneFrame(props: OneFrameProps) {
   const onSelect = (part: FramePartRef | null) => selection.select(part && { kind: 'part', part });
   return (
     <>
-      <ReviewFrame frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} bar={changedBar(props)} voiceNotice={voiceNotice} {...frameExtras(props, onLeave)}>
+      <ReviewFrame isAnimated={isAnimated} frames={frames} playback={playback} isEnlarged={isEnlarged} onEnlarge={onEnlarge} bar={changedBar(props)} voiceNotice={voiceNotice} {...frameExtras(props, onLeave)}>
         {review && playback.status === 'still' && (
           <SelectionLayer
             ref={layer}
@@ -155,7 +157,7 @@ export function OneFrame(props: OneFrameProps) {
         )}
         {hold.isOn && base?.status === 'ready' && <BeforePicture base={base} frameId={frame.snapshotId} shownId={versionId} />}
       </ReviewFrame>
-      <ReviewPanel {...shown} change={scriptChange?.change ?? null} status={playback.status} onTab={onTab} onLeave={onLeave} hasEditor={!isEnlarged} onPlayMove={playback.playMove} />
+      <ReviewPanel {...shown} isAnimated={isAnimated} change={scriptChange?.change ?? null} status={playback.status} onTab={onTab} onLeave={onLeave} hasEditor={!isEnlarged} onPlayMove={playback.playMove} />
     </>
   );
 }

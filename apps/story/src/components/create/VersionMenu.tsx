@@ -3,8 +3,9 @@
 import type { ReactNode } from 'react';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from './loaded-board';
+import { versionKind } from '@/lib/version-kind';
 import { TopBarMenu } from './TopBarMenu';
-import { versionModeText, versionPlace } from './studio-steps';
+import { versionLabel, versionPlace } from './studio-steps';
 import { countWords } from './update-report';
 import { VersionBar } from './VersionBar';
 
@@ -20,16 +21,18 @@ export interface VersionMenuProps {
   onRestore?: () => Promise<void>;
   /** *Apply new look*, under the version's data. */
   newLook?: ReactNode;
+  /** *Delete all versions*, last. */
+  deleteAll?: ReactNode;
   /** Opens the *Update* tab of the version shown. */
   onShowUpdate?: () => void;
 }
 
 /** "Version 3 of 3" (`versionPlace`), with the kind of an animated draft, which opens in the player: the picker, the version's data and *Restore*; for an update version also what came of its notes. */
-export function VersionMenu({ versions, currentVersionId, version, board, onView, onRestore, newLook, onShowUpdate }: VersionMenuProps) {
+export function VersionMenu({ versions, currentVersionId, version, board, onView, onRestore, newLook, deleteAll, onShowUpdate }: VersionMenuProps) {
   const label = (
     <>
       <span>{versionPlace(versions, version.id)}</span>
-      {version.mode === 'animated' && <span> · {versionModeText(version)}</span>}
+      {versionKind(version) === 'animated' && <span> · {versionLabel(version)}</span>}
       {version.id !== currentVersionId && <span className="text-slate-500"> · not current</span>}
     </>
   );
@@ -57,6 +60,7 @@ export function VersionMenu({ versions, currentVersionId, version, board, onView
               )}
             </div>
           )}
+          {deleteAll}
         </div>
       )}
     </TopBarMenu>

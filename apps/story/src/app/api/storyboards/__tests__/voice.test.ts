@@ -51,9 +51,9 @@ const askAll = (id = ID, recordingId = 'r1') => [
 ];
 
 describe('the routes of a voice', () => {
-  it('answer 404 outside development and never ask the store', async () => {
+  it('need an account outside development and never ask the store', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    for (const ask of askAll()) expect((await ask()).status).toBe(404);
+    for (const ask of askAll()) expect((await ask()).status).toBe(401);
     for (const asked of Object.values(store)) expect(asked).not.toHaveBeenCalled();
   });
 

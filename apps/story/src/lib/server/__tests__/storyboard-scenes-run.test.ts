@@ -103,7 +103,6 @@ describe('what a run of scenes refuses', () => {
     ['81 segments', { scenes: [WAREHOUSE, long('scene-l', 81)] }, ['scene-l'], 'v1', null, 400, TOO_MUCH],
     ['no base although there are key frames', {}, ['scene-h'], null, null, 400, 'This storyboard has key frames by now. Reload the page.'],
     ['a version that is not there', {}, ['scene-h'], 'v9', null, 404, 'No such version.'],
-    ['an animated draft', {}, ['scene-h'], 'v1', { ...BASE, version: versionOf({ mode: 'animated' }) }, 400, 'Only a storyboard can be updated; version v1 is an animated draft.'],
     ['an answer that does not read', {}, ['scene-h'], 'v1', { ...BASE, answer: 'Sorry.' }, 400, UNREADABLE],
     ['a base without an answer', {}, ['scene-h'], 'v1', { ...BASE, answer: null }, 400, UNREADABLE],
     ['scenes that are not in the answer', {}, ['scene-h'], 'v1', { ...BASE, version: versionOf({ scenes: renamed }) }, 400, UNREADABLE],
@@ -262,8 +261,9 @@ describe('the first run', () => {
     expect(await storyboardPrompt(run)).toEqual(await storyboardPrompt(today.run));
   });
 
-  it('is also the run after animated drafts only', () => {
-    expect(createOf(docOf({ versions: [versionOf({ mode: 'animated' })] }), ['scene-a']).sceneIds).toEqual(['scene-a']);
+  it('is refused when there is a version by now, an animated draft too', () => {
+    const doc = docOf({ versions: [versionOf({ mode: 'animated', input: { ...versionOf().input, format: 'v3' } })] });
+    expect(resultOf(doc, ['scene-a'], null)).toEqual({ ok: false, status: 400, error: 'This storyboard has key frames by now. Reload the page.' });
   });
 });
 

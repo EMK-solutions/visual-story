@@ -209,6 +209,13 @@ type Marks = Pick<StoryboardDoc, 'notes' | 'approvals'>;
 /** The newest version of a storyboard; null: it has none. */
 export const newestVersionId = (versions: readonly Pick<StoryboardVersion, 'id'>[]): string | null => versions.at(-1)?.id ?? null;
 
+/** The marks of a page without those on versions it had and the server has no more: they were deleted. The same lists when there are none. */
+export function withoutGoneMarks({ notes, approvals }: Marks, had: StoryboardDoc['versions'], versions: StoryboardDoc['versions']): Marks {
+  const gone = new Set(had.map(({ id }) => id).filter((id) => !versions.some((version) => version.id === id)));
+  if (gone.size === 0) return { notes, approvals };
+  return { notes: notes.filter(({ versionId }) => versionId === undefined || !gone.has(versionId)), approvals: approvals.filter(({ versionId }) => !gone.has(versionId)) };
+}
+
 const upTo = <T>(list: T[], limit: number): T[] => (list.length > limit ? list.slice(0, limit) : list);
 
 /**

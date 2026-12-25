@@ -19,6 +19,8 @@ interface Run {
   state: VoiceRunState;
   /** No new scene starts, and waits end. */
   end: () => void;
+  /** Hears every new state. */
+  onChange?: (state: VoiceRunState) => void;
 }
 
 const RUNS = Symbol.for('visual-flow.voice-runs');
@@ -32,7 +34,10 @@ function runs(): Map<string, Run> {
 /** A run is only replaced by another one after it is done, so a change always finds its own. */
 function changeRun(storyboardId: string, change: (state: VoiceRunState) => VoiceRunState): void {
   const run = runs().get(storyboardId);
-  if (run !== undefined) runs().set(storyboardId, { ...run, state: change(run.state) });
+  if (run === undefined) return;
+  const state = change(run.state);
+  runs().set(storyboardId, { ...run, state });
+  run.onChange?.(state);
 }
 
 function withOutcome(state: VoiceRunState, sceneId: string, outcome: SceneVoiceOutcome): VoiceRunState {
@@ -49,7 +54,13 @@ async function sweepUnused(storyboardId: string): Promise<number> {
 }
 
 /** Null: one is under way for this storyboard. `meter`: of the request that starts it; it counts to the end of the run, also after the page is closed. */
-export function startVoiceRun(storyboardId: string, scenes: readonly VoiceRunScene[], voice: SpeechVoice, meter: UsageMeter): VoiceRunState | null {
+export function startVoiceRun(
+  storyboardId: string,
+  scenes: readonly VoiceRunScene[],
+  voice: SpeechVoice,
+  meter: UsageMeter,
+  onChange?: (state: VoiceRunState) => void,
+): VoiceRunState | null {
   const before = voiceRunOf(storyboardId);
   if (before !== null && before.status !== 'done') return null;
   const gate = createRequestGate({ isLimit: isRateLimit, onWaiting: (isWaiting) => changeRun(storyboardId, (state) => ({ ...state, isWaiting })) });
@@ -58,7 +69,7 @@ export function startVoiceRun(storyboardId: string, scenes: readonly VoiceRunSce
     gate.stop();
   };
   const state: VoiceRunState = { startedAt: Date.now(), total: scenes.length, done: [], failed: [], status: 'running', isWaiting: false, message: null };
-  runs().set(storyboardId, { state, end });
+  runs().set(storyboardId, { state, end, onChange });
 
   // First in the queue of the voice, so before this run adds a recording: what a crash left goes.
   const run: VoiceRunContext = { storyboardId, voice, gate, meter, madeBefore: sweepUnused(storyboardId) };

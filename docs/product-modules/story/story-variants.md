@@ -89,7 +89,7 @@ The stored form is `StoredStoryboard` (`apps/story/src/lib/story-editions.ts`); 
 | `PUT …?edition=` with `hasOwnLook` | Whether the page took the look for the variant's own. When it is the other kind by now, the look is left out of the save |
 | `PUT …?edition=`, `GET …/estimate?edition=`, `POST …/versions?edition=`, `editionId` in `POST /api/storyboard-agent` | Work on this variant. Without it: the variant of the base version, else the only one there is; with several, archived ones included, 400 |
 | `GET …/editions` | All variants with `outdated`: how many scenes are new, changed or gone since their key frames were made; null: not known, or no key frames; and `isLookNew`: they were made in another look. Reads their projects |
-| `POST …/editions` | `{ name, from, shape, start: 'empty' \| 'copy', look: 'shared' \| 'own' }`: a new variant. `copy` takes the current key frames of `from` with their notes and approvals; 400 in another shape |
+| `POST …/editions` | `{ name, from, shape, start: 'empty' \| 'copy', look: 'shared' \| 'own' }`: a new variant. `copy` takes the current key frames of `from` with their notes and approvals, or the current animated draft, which stays one; 400 in another shape |
 | `PATCH …/editions/<e>` | `{ name }`, `{ isArchived }` or `{ hasOwnLook }`; 409 for archiving the last one |
 
 *Restore* and *Apply new look* find the variant from the version.

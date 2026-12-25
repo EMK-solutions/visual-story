@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { outputLayers } from '../staging/speaker';
-import { frameLabels, type CompareOptions, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
+import { frameDifferences, frameLabels, type CompareOptions, type FixedInput, type KeyFramesComparison, type KeyFramesSide } from './compare';
 import { frameParts, partInAnswer, partPath, type FramePart, type FramePartRef, type NoteOrigin } from './parts';
+import { isMoveWrittenAlike } from './moves';
 import { partIsSame } from './part-change';
+import { DRAFT_ANSWER_LINES, DRAFT_FIXED_WORDS, DRAFT_HOW_TO } from './draft-words';
 import type { KeyFramesSheet } from './sheet';
 
 /**
@@ -198,8 +200,8 @@ function earlierLine(base: KeyFramesSide, note: EarlierNote, labels: ReadonlyMap
 }
 
 /** The section of the earlier notes with the empty line after it; nothing without them. */
-function earlierLines(base: KeyFramesSide, earlier: readonly EarlierNote[], labels: ReadonlyMap<string, string>): string[] {
-  return earlier.length === 0 ? [] : [EARLIER_LINE, ...earlier.map((note) => earlierLine(base, note, labels)), ''];
+function earlierLines(base: KeyFramesSide, earlier: readonly EarlierNote[], labels: ReadonlyMap<string, string>, head: string): string[] {
+  return earlier.length === 0 ? [] : [head, ...earlier.map((note) => earlierLine(base, note, labels)), ''];
 }
 
 /** Your own icons and the palette are drawn once for the whole storyboard. */
@@ -229,7 +231,7 @@ const UPDATE_HINTS: FixedHintWords = {
 export const FIXED_LINE = 'Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.';
 
 /** The fixed input in words. `hasSpeaker`: a picture of the story has a layout with a speaker, which stays too. */
-export function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>, hints: FixedHintWords = UPDATE_HINTS, hasSpeaker = false): string[] {
+export function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string>, hints: FixedHintWords = UPDATE_HINTS, hasSpeaker = false, hasKeyVisuals = true): string[] {
   const frames = fixed.frames.map((id) => `${id} (${labels.get(id) ?? '?'}${fixed.approved.includes(id) ? ', approved' : ''})`);
   const frameLine =
     frames.length === 0
@@ -239,7 +241,7 @@ export function fixedLines(fixed: FixedInput, labels: ReadonlyMap<string, string
     fixed.keyVisuals.length === 0
       ? '- Key visuals: none.'
       : `- Key visuals: ${fixed.keyVisuals.join(', ')}. Same id, name, role and element, and the element looks the same.`;
-  return [frameLine, ...(frames.length === 0 ? [] : [`${TAKES_OVER_LINE} ${hints.takesOver}`]), visualLine, SHARED_LINE, NUMBERS_LINE];
+  return [frameLine, ...(frames.length === 0 ? [] : [`${TAKES_OVER_LINE} ${hints.takesOver}`]), ...(hasKeyVisuals ? [visualLine] : []), SHARED_LINE, NUMBERS_LINE];
 }
 
 const HOW_TO = [
@@ -258,8 +260,11 @@ const PART_LINE =
 const EXAMPLE_LINE =
   '- "as an example" names where the author wrote the note: it is about everything like it in the key frames the note is on, not about that one alone.';
 
+/** The guide of a draft speaks of a story, never of a storyboard. */
+export const inStoryWords = (line: string): string => line.replaceAll('storyboard', 'story');
+
 /** `HOW_TO`, and what a note on a part or with an example needs, only when there is one. */
-const howTo = ({ notes }: UpdateRequest): string[] => [...HOW_TO, ...(notes.some(isPartNote) ? [PART_LINE] : []), ...(notes.some(isExampleNote) ? [EXAMPLE_LINE] : [])];
+const howTo = ({ notes }: UpdateRequest, lines: readonly string[]): string[] => [...lines, ...(notes.some(isPartNote) ? [PART_LINE] : []), ...(notes.some(isExampleNote) ? [EXAMPLE_LINE] : [])];
 
 /** How an answer of changes is written. `example`: the JSON object with its fields. */
 export const changesAnswerLines = (example: string): string[] => [
@@ -274,23 +279,23 @@ const ANSWER_LINES = [
   '- "notApplied" is [] when every note was carried out.',
 ];
 
-/** The user turn after the base answer. */
-export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateRequest, fixed: FixedInput): string {
+/** The user turn after the base answer. `isDraft`: the base is an animated draft, whose moves can be changed (ADR-022). */
+export function keyFramesUpdateRequest(base: KeyFramesSide, request: UpdateRequest, fixed: FixedInput, { isDraft = false }: { isDraft?: boolean } = {}): string {
   const labels = frameLabels(base.sheet);
   const notes = request.notes.map((note) => `- ${note.handle} · ${notePlace(base, note, labels)}: ${oneLine(note.text)}`);
   return [
-    'Update the storyboard of your answer above. Carry out each note below and change nothing the notes do not ask for.',
+    `Update the ${isDraft ? 'story' : 'storyboard'} of your answer above. Carry out each note below and change nothing the notes do not ask for.`,
     '',
     'Notes of the author:',
     ...notes,
     '',
-    ...earlierLines(base, request.earlier ?? [], labels),
-    FIXED_LINE,
-    ...fixedLines(fixed, labels, UPDATE_HINTS, outputLayers(base.project).includes('speaker')),
+    ...earlierLines(base, request.earlier ?? [], labels, isDraft ? inStoryWords(EARLIER_LINE) : EARLIER_LINE),
+    isDraft ? inStoryWords(FIXED_LINE) : FIXED_LINE,
+    ...fixedLines(fixed, labels, isDraft ? DRAFT_FIXED_WORDS : UPDATE_HINTS, outputLayers(base.project).includes('speaker'), !isDraft),
     '',
-    ...howTo(request),
+    ...howTo(request, isDraft ? DRAFT_HOW_TO : HOW_TO),
     '',
-    ...ANSWER_LINES,
+    ...(isDraft ? DRAFT_ANSWER_LINES : ANSWER_LINES),
   ].join('\n');
 }
 
@@ -357,6 +362,25 @@ function untouchedNote(base: KeyFramesSide, note: UpdateNote, isSame: (frameId: 
   return null;
 }
 
+/**
+ * For the notes of an animated draft: a move the engine timed anew, of which the model wrote nothing, carries
+ * out no note. `before`, `after`: the base answer and the merged one.
+ */
+export function withoutEngineMoves(comparison: KeyFramesComparison, before: unknown, after: unknown): KeyFramesComparison {
+  const looksSame = (frameId: string): boolean => comparison.frames.find((frame) => frame.frameId === frameId)?.change === 'same';
+  const snapshotsOf = (answer: unknown): unknown[] => (isRecord(answer) && Array.isArray(answer.snapshots) ? answer.snapshots : []);
+  const written = (answer: unknown, id: string): string => JSON.stringify(snapshotsOf(answer).find((one) => isRecord(one) && one.id === id) ?? null);
+  const frames = comparison.frames.map((frame) => {
+    const [only] = frame.differences;
+    if (frame.differences.length !== 1 || only?.kind !== 'move' || !isMoveWrittenAlike(before, after, frame.frameId)) return frame;
+    // A hidden place written on this frame or the one before shows nowhere but in the move.
+    if (written(before, frame.frameId) !== written(after, frame.frameId)) return frame;
+    if (only.from.some((source) => looksSame(source) && written(before, source) !== written(after, source))) return frame;
+    return { ...frame, change: 'same' as const, differences: [] };
+  });
+  return { ...comparison, frames };
+}
+
 /** Some frame changed, is new or gone, or some key visual is not the same. */
 export function keyFramesChanged(comparison: KeyFramesComparison): boolean {
   return comparison.frames.some((frame) => frame.change !== 'same') || comparison.keyVisuals.some((visual) => visual.change !== 'same');
@@ -391,9 +415,14 @@ interface SentUpdate {
 
 /** The handles of the notes written on a part that came back the same, though nobody listed them (ADR-012 Decision 5), in note order. A part of a fixed key frame had to stay, so its notes are left out. */
 export function notesToCheck(base: KeyFramesSide, after: KeyFramesSide, { request, fixed, notApplied }: SentUpdate, options: CompareOptions = {}): string[] {
+  // A draft: when only the move into the frame changed, its note was about motion, which a part does not show.
+  const isMotionOnly = (frameId: string): boolean => {
+    const differences = options.moves === true ? frameDifferences(base, after, frameId, options) : [];
+    return differences.length > 0 && differences.every(({ kind }) => kind === 'move');
+  };
   return request.notes
     .filter(({ handle, on }) => {
-      if (on?.part === undefined || notApplied.includes(handle) || fixed.frames.includes(on.frameId)) return false;
+      if (on?.part === undefined || notApplied.includes(handle) || fixed.frames.includes(on.frameId) || isMotionOnly(on.frameId)) return false;
       return partIsSame(base, after, on.frameId, on.part, options);
     })
     .map(({ handle }) => handle);

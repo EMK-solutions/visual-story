@@ -29,6 +29,12 @@ export const SITE_AREAS: Area[] = [
   },
 ];
 
+export const isDevelopment = (): boolean => process.env.NODE_ENV !== 'production';
+
+/** The areas of this site: a hosted one has no pages under `/lab` and `/review`, which work with files of the repository. */
+export const siteAreas = (hasLab: boolean = isDevelopment()): Area[] =>
+  hasLab ? SITE_AREAS : SITE_AREAS.map((area) => ({ ...area, pages: area.pages.filter(({ href }) => !/^\/(lab|review)(\/|$)/.test(href)) })).filter(({ pages }) => pages.length > 0);
+
 /**
  * Pages without the panel: drawn for a machine (the judge's stills), developer checks that measure or picture the
  * page, and signing in.

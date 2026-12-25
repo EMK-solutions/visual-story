@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { storiesInDatabase } from './story-store';
 import { RECORDING_ID } from '@/lib/story-voice';
 import { STORYBOARD_ID } from '@/lib/storyboard-doc';
 
@@ -17,3 +18,22 @@ export function badVoiceId(id: string, recordingId?: string): NextResponse | nul
   if (!STORYBOARD_ID.test(id)) return voiceError('Not a storyboard id.', 400);
   return recordingId === undefined || RECORDING_ID.test(recordingId) ? null : voiceError('Not a recording id.', 400);
 }
+
+const PIECE_BYTES = 256 * 1024;
+
+/** The bytes one piece after the other. */
+function piecesOf(sound: Uint8Array): ReadableStream<Uint8Array> {
+  let at = 0;
+  return new ReadableStream({
+    pull(controller) {
+      if (at >= sound.byteLength) return controller.close();
+      controller.enqueue(sound.slice(at, (at += PIECE_BYTES)));
+    },
+  });
+}
+
+/** A WAV as the answer. A hosted server answers at most 4.5 MB at once, and more only as a stream. */
+export const soundAnswer = (sound: Uint8Array): NextResponse =>
+  storiesInDatabase()
+    ? new NextResponse(piecesOf(sound), { headers: { 'content-type': 'audio/wav' } })
+    : new NextResponse(sound as BodyInit, { headers: { 'content-type': 'audio/wav', 'content-length': String(sound.byteLength) } });

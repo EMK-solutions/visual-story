@@ -361,9 +361,9 @@ describe('POST /api/storyboard-agent, errors', () => {
     expect(await json(INLINE)).toEqual({ status: 402, data: { error: 'You have 5 left.', kind: 'limit', ...PAID } });
   });
 
-  it('is not there in production', async () => {
+  it('needs an account in production', async () => {
     vi.stubEnv('NODE_ENV', 'production');
-    expect((await post({ ...INLINE, run: 'prompt' })).status).toBe(404);
-    expect((await GET()).status).toBe(404);
+    expect((await post({ ...INLINE, run: 'prompt' })).status).toBe(401);
+    expect((await GET()).status).toBe(401);
   });
 });

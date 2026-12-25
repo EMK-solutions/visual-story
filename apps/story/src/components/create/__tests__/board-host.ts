@@ -19,9 +19,9 @@ import { STEPS_ANSWER, STEPS_PROJECT, STEPS_SHEET } from './steps-parts';
 const PROJECT = PARCEL_PROJECT as Project;
 const SHEET = sheetOfVersion(PROJECT, PARCEL_ANSWER);
 /** An update version, so that there are notes of a last update to leave out. */
-export const BOARD: LoadedBoard = { version: updateVersion(), project: PROJECT, answer: PARCEL_ANSWER, sheet: SHEET, view: storyboardView(PROJECT, SHEET) };
+export const BOARD: LoadedBoard = { version: updateVersion(), kind: 'storyboard', project: PROJECT, answer: PARCEL_ANSWER, sheet: SHEET, view: storyboardView(PROJECT, SHEET) };
 /** Its second frame, `k2`, has an area with cards that hold texts. */
-export const STEPS_BOARD: LoadedBoard = { version: updateVersion(), project: STEPS_PROJECT, answer: STEPS_ANSWER, sheet: STEPS_SHEET, view: storyboardView(STEPS_PROJECT, STEPS_SHEET) };
+export const STEPS_BOARD: LoadedBoard = { version: updateVersion(), kind: 'storyboard', project: STEPS_PROJECT, answer: STEPS_ANSWER, sheet: STEPS_SHEET, view: storyboardView(STEPS_PROJECT, STEPS_SHEET) };
 export const STOPS = reviewStops(PROJECT);
 const NOTES = withNote([], 'v2', { scope: 'frame', target: 'p2' }, 'Bigger parcel', new Date('2026-12-19T10:00:00.000Z'));
 
@@ -35,6 +35,7 @@ export function Harness({ board = BOARD, isViewOnly = false, initialNotes = NOTE
     setApproved: vi.fn(),
     run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
+    deleteAll: vi.fn(),
   }));
   const actions = useMemo(() => ({ ...fixed, notes }), [fixed, notes]);
   return createElement(

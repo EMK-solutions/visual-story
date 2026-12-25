@@ -8,7 +8,7 @@ import { DOC_ID, fakeApi, jsonResponse } from './fake-api';
 
 const ROUTE = `GET /api/storyboards/${DOC_ID}/estimate`;
 const answerOf = (segments: number): ScenesEstimate => ({ problem: null, segments, estimate: null });
-const ask = (...sceneIds: string[]): ScenesAsk => ({ sceneIds, basedOn: 'v1' });
+const ask = (...sceneIds: string[]): ScenesAsk => ({ mode: 'key-frames', sceneIds, basedOn: 'v1' });
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => {

@@ -18,7 +18,7 @@ function TickButtons({ list }: Pick<CreateScenesProps, 'list'>) {
   const isLoading = list.status === 'loading';
   const hasSeveral = list.rows.filter(canTick).length > 1;
   const buttons = [
-    ...(list.isKnown ? [{ label: 'New and changed', onClick: list.tickAsAtFirst }] : []),
+    ...(list.isKnown ? [{ label: 'New and changed', onClick: list.tickNewAndChanged }] : []),
     ...(hasSeveral ? [{ label: 'All', onClick: () => list.tickAll(true) }, { label: 'None', onClick: () => list.tickAll(false) }] : []),
   ];
   return (

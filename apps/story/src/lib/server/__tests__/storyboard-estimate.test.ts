@@ -1,7 +1,8 @@
-import { KEY_FRAMES_FIXTURES } from '@visual-flow/story-core';
+import { DRAFT_SCENES, KEY_FRAMES_FIXTURES } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { GenerationInput } from '@/lib/generation-input';
 import { MAX_NOTES, MAX_VERSIONS, newStoryboard, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { checkV3Value } from '../v3-story';
 import { CHARS_PER_TOKEN, ESTIMATE_BASIS, estimateMode, estimateScenes, estimateStoryboard, type EstimateInput, type MeasuredBasis } from '../storyboard-estimate';
 
 const SOL = { provider: 'openai', model: 'gpt-6.2-sol' } as const;
@@ -247,6 +248,28 @@ describe('estimateScenes', () => {
     });
   });
 
+  it('gives the numbers of animated scenes on an animated draft', async () => {
+    const { answer: whole, segments } = DRAFT_SCENES.base;
+    const project = checkV3Value(whole, segments, 'v3-story', { requirePanelTypes: false }).project;
+    const draft = { ...stored({ mode: 'animated', input: { ...version('v1').input, format: 'v3' } }), answer: JSON.stringify(whole), project };
+    const doc = docOf({ versions: [draft.version] });
+    const some = await estimateScenes(doc, [HALL.id], draft, ENV);
+    expect(some).toMatchObject({ problem: null, segments: 2 });
+    const all = await estimateScenes(doc, doc.scenes.map(({ id }) => id), draft, ENV);
+    expect(all.estimate).toEqual((await estimateStoryboard(doc, ENV)).estimates?.animated);
+    expect(some.estimate?.seconds?.one).toBeLessThan(all.estimate?.seconds?.one ?? 0);
+  });
+
+  it('takes the numbers of a mode from versions of its own kind', () => {
+    const run = version('v1', { mode: 'scenes' });
+    const draftRun = version('v1', { mode: 'scenes', input: { ...run.input, format: 'v3' } });
+    const basisOf = (mode: EstimateInput['mode'], one: StoryboardVersion) => estimateMode(input({ mode, doc: { versions: [one] } })).basis;
+    const none = estimateMode(input({ mode: 'animated', doc: { versions: [] } })).basis;
+    expect(basisOf('animated', run)).toEqual(none);
+    expect(basisOf('animated', draftRun)).not.toEqual(none);
+    expect(basisOf('key-frames', draftRun)).toEqual(estimateMode(input({ mode: 'key-frames', doc: { versions: [] } })).basis);
+  });
+
   /** Numbers share one width: the kept road would change without the wide one of the warehouse. */
   const withNumbers = (): string => {
     const { elements, snapshots, ...rest } = KEY_FRAMES_FIXTURES.parcel.answer as { elements: { id: string }[]; snapshots: { id: string; states?: unknown }[] };
@@ -265,7 +288,6 @@ describe('estimateScenes', () => {
     ['notes that do not fit', { notes: many(MAX_NOTES, (index) => ({ id: `n-${index}`, scope: 'story' as const, versionId: 'v1', text: 'Calmer', at: NOW.toISOString() })) }, [HALL.id], stored(), /too many notes/],
     ['a scene that is gone', {}, ['scene-gone'], stored(), /not in the script/],
     ['no base though there is one', {}, [HALL.id], null, /by now/],
-    ['an animated draft', {}, [HALL.id], stored({ mode: 'animated' }), /animated draft/],
     ['a base that does not read', {}, [HALL.id], { ...stored(), answer: 'Sorry.' }, /can no longer be read/],
     ['a kept scene that would change', {}, ['scene-aaaa1111', HALL.id], { ...stored(), answer: withNumbers() }, /which is no longer the same\. Tick it too\.$/],
     ['a model that is not known', { settings: { ...docOf().settings, model: { provider: 'gone', model: 'x' } } as StoryboardDoc['settings'] }, [HALL.id], stored(), /model of this storyboard is not known/],

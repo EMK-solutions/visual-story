@@ -85,7 +85,7 @@ export function storedDoc(over: Partial<StoryboardDoc> = {}): StoryboardDoc {
         id: 'v1',
         createdAt: '2026-12-01T11:00:00.000Z',
         mode: 'storyboard',
-        input: { schema: 1, made: 'model', format: 'v3', script: { segments: ['One.'] } },
+        input: { schema: 1, made: 'model', format: 'key-frames', script: { segments: ['One.'] } },
         answerFile: 'v1.answer.json',
         projectFile: null,
         promptFile: null,

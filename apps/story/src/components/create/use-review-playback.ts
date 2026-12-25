@@ -90,6 +90,8 @@ interface Now {
   index: number;
   sceneId: string | null;
   choices: ReviewChoices;
+  /** An animated draft plays its own moves. */
+  isAnimated: boolean;
   setChoices: (change: Partial<ReviewChoices>) => void;
   setCourse: (course: Course) => void;
   /** The scene the controls cover, or the middle one of them. */
@@ -200,6 +202,12 @@ function playVoice(now: Now): void {
   playOn(now, next.toSeconds);
 }
 
+/** The first frame covered rests whole, though its reveal has not played: *Play* starts with its first step. */
+function isBeforeReveal({ clock, stops, range, index }: Now): boolean {
+  const stop = stops[index];
+  return index === range.firstStop && stop?.leadSeconds !== undefined && Math.abs(clock.timeSeconds - stop.stillSeconds) <= TOLERANCE;
+}
+
 function togglePlay(now: Now): void {
   const { clock, range, status, isReady, index, choices } = now;
   if (!isReady) return;
@@ -207,7 +215,7 @@ function togglePlay(now: Now): void {
   if (choices.playAs === 'voice') return playVoice(now);
   if (!choices.isPlayAll) return index === range.lastStop ? restAt(now, range.firstStop) : stepBy(now, 1);
   const { timeSeconds } = clock;
-  if (timeSeconds >= range.endSeconds - TOLERANCE || index < range.firstStop) return restartRange(now);
+  if (timeSeconds >= range.endSeconds - TOLERANCE || index < range.firstStop || isBeforeReveal(now)) return restartRange(now);
   playOn(now);
 }
 
@@ -243,10 +251,10 @@ function choosePlayAs(now: Now, playAs: PlayAs): void {
   else if (playAs === 'stills' && status === 'moving') restAt(now, index);
 }
 
-/** What *Play* and *Restart* start from: a storyboard has no animation yet, so its moves are simulated, without the waits, unless it has a voice or the author chose how it plays. */
+/** What *Play* and *Restart* start from: a draft has its own moves. A storyboard has no animation yet, so its moves are simulated, without the waits, unless it has a voice or the author chose how it plays. */
 function withMotion(now: Now): Now {
   const { isPlayAsChosen, playAs } = now.choices;
-  if (isPlayAsChosen || !now.isReady || playAs === 'motion' || playAs === 'voice') return now;
+  if (now.isAnimated || isPlayAsChosen || !now.isReady || playAs === 'motion' || playAs === 'voice') return now;
   const choices: ReviewChoices = { ...now.choices, playAs: 'motion' };
   now.setChoices({ playAs: 'motion' });
   const outline = storylineOutline(playedAs(now.project, undefined, 'motion'));
@@ -317,9 +325,9 @@ function statusOf({ playing }: Playhead, { aim, isScrubbing }: Course): ReviewPl
 }
 
 /** The choices as this version plays, with or without a voice. */
-function useChoicesFor(hasVoice: boolean): ReturnType<typeof useReviewChoices> {
+function useChoicesFor(hasVoice: boolean, isAnimated: boolean): ReturnType<typeof useReviewChoices> {
   const [chosen, setChoices] = useReviewChoices();
-  const choices = useMemo(() => ({ ...chosen, playAs: playAsOf(chosen, hasVoice) }), [chosen, hasVoice]);
+  const choices = useMemo(() => ({ ...chosen, playAs: playAsOf(chosen, hasVoice, isAnimated) }), [chosen, hasVoice, isAnimated]);
   return [choices, setChoices];
 }
 
@@ -328,9 +336,9 @@ function useChoicesFor(hasVoice: boolean): ReturnType<typeof useReviewChoices> {
  * simulated from the hints, or it goes from still to still in the same time. With a voice it plays that, on its words.
  * It opens on `startFrameId`, else on the first frame. Its actions stay the same while the time runs.
  */
-export function useReviewPlayback(project: Project, startFrameId?: string, voice: PlaybackVoice | null = null): ReviewPlayback {
+export function useReviewPlayback(project: Project, startFrameId?: string, voice: PlaybackVoice | null = null, isAnimated = false): ReviewPlayback {
   const hasVoice = voice !== null;
-  const [choices, setChoices] = useChoicesFor(hasVoice);
+  const [choices, setChoices] = useChoicesFor(hasVoice, isAnimated);
   const isWithVoice = choices.playAs === 'voice';
   const { played, outline, stops, durationSeconds } = useTimeLine(project, voice?.project, timingOf(choices.playAs));
   const start = stops.find((stop) => stop.frameId === startFrameId) ?? stops[0];
@@ -345,7 +353,7 @@ export function useReviewPlayback(project: Project, startFrameId?: string, voice
   const isMoveShown = choices.playAs !== 'stills' || status === 'moving';
 
   const nowRef = useRef<Now | null>(null);
-  nowRef.current = { clock, project, voice, stops, range, durationSeconds, status, isReady, course, index, sceneId, choices, setChoices, setCourse, setSceneId };
+  nowRef.current = { clock, project, voice, stops, range, durationSeconds, status, isReady, course, index, sceneId, choices, isAnimated, setChoices, setCourse, setSceneId };
   const withNow = useCallback<WithNow>((act) => {
     if (nowRef.current) act(nowRef.current);
   }, []);

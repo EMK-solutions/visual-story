@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { badEdition, editionFailure, editionParam } from '@/lib/server/edition-request';
 import { openEdition, updateStoryboard } from '@/lib/server/storyboards';
 import { STORYBOARD_ID, storyboardSaveSchema } from '@/lib/storyboard-doc';
@@ -11,7 +11,7 @@ const notFound = () => NextResponse.json({ error: 'No such storyboard.' }, { sta
 
 /** GET: one variant of a storyboard as a document (`?edition=`; without it the first that is not archived), its id, and all variants. */
 export async function GET(request: NextRequest, { params }: Context) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return badId();
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest, { params }: Context) {
 
 /** PUT `StoryboardSave` (`?edition=`, needed when there are several variants): replaces name, settings, scenes, notes and approvals; with `knownVersionId` those of later versions stay. The current version is not here (a body with it is refused): see `/restore`. */
 export async function PUT(request: NextRequest, { params }: Context) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return badId();

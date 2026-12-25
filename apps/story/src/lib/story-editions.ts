@@ -24,7 +24,7 @@ import {
   type StoryboardVersion,
 } from '@/lib/storyboard-doc';
 import { withLaterMarks } from '@/lib/storyboard-notes';
-import { SCENE_ID } from '@/lib/version-record';
+import { MAX_VERSION_NUMBER, SCENE_ID } from '@/lib/version-record';
 import { isSameLook, lookOf, type StoryLook } from '@/lib/story-look';
 
 /**
@@ -78,6 +78,8 @@ export interface StoredStoryboard {
   editions: StoryEdition[];
   /** Of all variants, in the order they were made; ids are unique in the storyboard. */
   versions: StoredVersion[];
+  /** The highest version number given when versions were last deleted, so that no id is given twice; omitted: none was ever deleted. */
+  lastVersion?: number;
   /** Of all versions; one that names no version of the storyboard belongs to the first variant. */
   notes: StoryboardNote[];
   approvals: StoryboardApproval[];
@@ -93,7 +95,7 @@ export interface EditionSummary {
   /** False: the look is the one the variants share. */
   hasOwnLook: boolean;
   versions: number;
-  /** The storyboard a new variant can start with; null: it has no key frames yet. */
+  /** The version a new variant can start with; null: it has no key frames yet. */
   keyFramesId: string | null;
   /** Their shape, which may be another than `shape` when the format was changed since. */
   keyFramesShape: StoryShape | null;
@@ -107,10 +109,9 @@ export interface EditionState extends EditionSummary {
   isLookNew: boolean | null;
 }
 
-/** The storyboard of these versions that has key frames: the wanted one, or the newest; null without any. */
-export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id' | 'mode'>>(versions: readonly V[], wantedId: string | null): V | null {
-  const storyboards = versions.filter(({ mode }) => mode !== 'animated');
-  return storyboards.find(({ id }) => id === wantedId) ?? storyboards.at(-1) ?? null;
+/** The version whose key frames count: the wanted one, or the newest; null without any. An animated draft has key frames too (ADR-022). */
+export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id'>>(versions: readonly V[], wantedId: string | null): V | null {
+  return versions.find(({ id }) => id === wantedId) ?? versions.at(-1) ?? null;
 }
 
 export const isActive = ({ archivedAt }: StoryEdition): boolean => archivedAt === undefined;
@@ -127,6 +128,14 @@ export function editionSummaries({ look, editions, versions }: Pick<StoredStoryb
     return { id: edition.id, name: edition.name, isArchived: !isActive(edition), look: edition.look ?? look, hasOwnLook: edition.look !== undefined, ...editionFacts(edition.settings, own, edition.currentVersionId) };
   });
 }
+
+const numberOf = (versionId: string): number => Number(versionId.slice(1));
+
+/** The highest version number given so far, those of deleted versions counted; 0: none. */
+export const lastVersionOf = ({ versions, lastVersion = 0 }: Pick<StoredStoryboard, 'versions' | 'lastVersion'>): number => Math.max(lastVersion, ...versions.map(({ id }) => numberOf(id)));
+
+/** Whether there was a version with this id, which is deleted now. */
+const isDeleted = ({ versions, lastVersion = 0 }: Pick<StoredStoryboard, 'versions' | 'lastVersion'>, versionId: string): boolean => numberOf(versionId) <= lastVersion && !versions.some(({ id }) => id === versionId);
 
 /** Whether a mark of this version belongs to the variant. */
 function belongsTo({ editions, versions }: Pick<StoredStoryboard, 'editions' | 'versions'>, editionId: string): (mark: { versionId?: string }) => boolean {
@@ -176,16 +185,30 @@ export const withEdition = (stored: StoredStoryboard, editionId: string, change:
   editions: stored.editions.map((edition) => (edition.id === editionId ? { ...edition, ...change } : edition)),
 });
 
+/** The storyboard without the versions of one variant, and without their notes and approvals. The variant itself, the script and the other variants stay; a copy made from a deleted version keeps its `copiedFrom`. */
+export function withoutVersions(stored: StoredStoryboard, editionId: string): StoredStoryboard {
+  const isOwn = belongsTo(stored, editionId);
+  const stays = (mark: { versionId?: string }): boolean => mark.versionId === undefined || !isOwn(mark);
+  return {
+    ...withEdition(stored, editionId, { currentVersionId: null }),
+    versions: stored.versions.filter((version) => version.editionId !== editionId),
+    lastVersion: lastVersionOf(stored),
+    notes: stored.notes.filter(stays),
+    approvals: stored.approvals.filter(stays),
+  };
+}
+
 /**
  * An autosave of `editionDoc`, put back: name, goal and words into the storyboard, the look into the variant's own one or the
  * shared one, the rest into the variant. A look the page took for the other kind (`hasOwnLook`) is left out. Marks on
- * versions of other variants are not the page's to write and are left out. The other variants keep the layouts of a scene that is
+ * versions of other variants are not the page's to write and are left out, and so are marks on deleted versions, from a page that has not seen them go. The other variants keep the layouts of a scene that is
  * gone: a page with an older script can take a scene away for a moment, and no other scene ever gets its id.
  */
 export function withEditionEdit(stored: StoredStoryboard, editionId: string, edit: StoryboardSave): StoredStoryboard {
   const { name, settings, scenes, knownVersionId } = edit;
   const doc = editionDoc(stored, editionId);
-  const isOwn = belongsTo(stored, editionId);
+  const belongs = belongsTo(stored, editionId);
+  const isOwn = (mark: { versionId?: string }): boolean => belongs(mark) && (mark.versionId === undefined || !isDeleted(stored, mark.versionId));
   const sent = { notes: edit.notes.filter(isOwn), approvals: edit.approvals.filter(isOwn) };
   const marks = knownVersionId === undefined ? sent : withLaterMarks(sent, doc, knownVersionId);
   const own = stored.editions.find(({ id }) => id === editionId)?.look !== undefined;
@@ -269,7 +292,7 @@ function checkEditions(stored: StoredStoryboard, ctx: z.RefinementCtx): void {
   if (!stored.editions.some(isActive)) issue(['editions'], 'One variant must not be archived');
   if (stored.versions.some(({ editionId }) => !ids.has(editionId))) return issue(['versions'], 'A version belongs to one of the variants');
   const known = new Set(stored.versions.map(({ id }) => id));
-  if (stored.versions.some(({ copiedFrom }) => copiedFrom !== undefined && !known.has(copiedFrom))) issue(['versions'], 'A copy is made from a version of the storyboard');
+  if (stored.versions.some(({ copiedFrom }) => copiedFrom !== undefined && !known.has(copiedFrom) && !isDeleted(stored, copiedFrom))) issue(['versions'], 'A copy is made from a version of the storyboard');
   stored.editions.forEach(({ id }, index) => {
     const read = storyboardDocSchema.safeParse(editionDoc(stored, id));
     if (!read.success) for (const { path, message } of read.error.issues) issue(['editions', index, ...path.map((part) => (typeof part === 'symbol' ? String(part) : part))], message);
@@ -288,6 +311,7 @@ export const storedStoryboardSchema: z.ZodType<StoredStoryboard> = z
     scenes: z.array(sceneSchema.omit({ staging: true })),
     editions: z.array(editionSchema).min(1).max(MAX_EDITIONS).refine(uniqueIds, 'Variant ids must be unique'),
     versions: z.array(storedVersionSchema).refine(uniqueIds, 'Version ids must be unique'),
+    lastVersion: z.number().int().min(1).max(MAX_VERSION_NUMBER).optional(),
     notes: z.array(storyboardNoteSchema),
     approvals: z.array(storyboardApprovalSchema),
   })

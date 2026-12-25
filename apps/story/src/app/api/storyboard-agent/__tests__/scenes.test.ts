@@ -1,8 +1,9 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { assembleKeyFrames, KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, sceneRunRetryNote, type ChatMessage, type Project } from '@visual-flow/story-core';
+import { assembleKeyFrames, DRAFT_SCENES, KEY_FRAMES_FIXTURES, KEY_FRAMES_SCENES_FIXTURE, sceneRunRetryNote, type ChatMessage, type Project } from '@visual-flow/story-core';
 import { ANSWER_SCHEMAS } from '@/lib/server/storyboard-run';
 import { MAX_NOTES, MAX_VERSIONS, newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardNote, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { checkV3Value } from '@/lib/server/v3-story';
 import { FREE_METER } from '@/lib/server/usage/usage-meter';
 import { POST } from '../route';
 
@@ -88,9 +89,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('the shape of a run of scenes', () => {
-  const SHAPE = /^"sceneIds" goes with mode "key-frames"/;
+  const SHAPE = /^"sceneIds" goes with a create/;
   it.each<[string, Json, RegExp]>([
-    ['mode animated', { ...BODY, mode: 'animated' }, SHAPE],
+    ['mode animated without a version', { ...BODY, mode: 'animated', basedOn: null }, SHAPE],
     ['no basedOn', { ...BODY, basedOn: undefined }, SHAPE],
     ['segments in place of a storyboard', { ...BODY, storyboardId: undefined, segments: TEXTS }, SHAPE],
     ['basedOn null without sceneIds', { ...BODY, sceneIds: undefined, basedOn: null }, /Only an update takes "basedOn"/],
@@ -106,6 +107,47 @@ describe('the shape of a run of scenes', () => {
     expect(status).toBe(400);
     expect(data.error).toMatch(error);
     expect(store.readStoryboard).not.toHaveBeenCalled();
+  });
+});
+
+describe('a run of scenes on an animated draft', () => {
+  const { base, changes: moved } = DRAFT_SCENES;
+  const version = versionOf({ mode: 'animated', input: { ...versionOf().input, format: 'v3' }, projectFile: 'v1.project.json' });
+  const project = checkV3Value(base.answer, base.segments, 'v3-story', { requirePanelTypes: false }).project;
+  const ANIMATED = { ...BODY, mode: 'animated' };
+  beforeEach(() => {
+    store.readStoryboard.mockResolvedValue(docOf({ versions: [version], notes: [{ ...note('n-1'), target: 'p4' }] }));
+    store.readVersion.mockResolvedValue({ version, answer: JSON.stringify(base.answer), project, prompt: null });
+  });
+
+  it('asks for moves too, and keeps an animated draft with the marks of the kept scenes', async () => {
+    mocks.chat.mockResolvedValueOnce(JSON.stringify(moved));
+    const { status, data } = await json(ANIMATED);
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ ok: true, done: true, mode: 'animated', basedOn: 'v1' });
+    expect(mocks.createChat).toHaveBeenCalledWith(expect.anything(), ANSWER_SCHEMAS['draft-scenes'], FREE_METER);
+    expect(store.addVersion.mock.calls[0]?.[1]).toMatchObject({ mode: 'scenes', basedOn: 'v1', input: { format: 'v3' }, kept: { scenes: ['warehouse', 'delivery'] } });
+    const carry = store.addVersion.mock.calls[0]?.[3] as Carry;
+    const { notes, approvals } = carry(docOf({ notes: [{ ...note('n-1'), target: 'p4' }] }), 'v2');
+    expect(notes).toMatchObject([{ versionId: 'v2', target: 'p4' }]);
+    expect(approvals).toMatchObject([{ versionId: 'v2', frameId: 'p1' }]);
+  });
+
+  it('sends the faults back in the words of a draft', async () => {
+    const elements = [...(moved.elements as Json[]), { ...(base.answer.elements as Json[]).find(({ id }) => id === 'parcel'), tone: 'positive' }];
+    mocks.chat.mockResolvedValueOnce(JSON.stringify({ ...moved, elements })).mockResolvedValueOnce(JSON.stringify(moved));
+    const { data } = await json(ANIMATED);
+    expect(data).toMatchObject({ ok: true, projectAttempt: 2 });
+    const [{ faults }] = data.attempts as [{ faults: string[] }];
+    expect((mocks.chat.mock.calls[1]?.[0] as ChatMessage[]).at(-1)?.content).toBe(sceneRunRetryNote(faults, true));
+  });
+
+  it('refuses the other mode, on a storyboard too, and pays nothing', async () => {
+    expect(await json(BODY)).toMatchObject({ status: 400, data: { error: expect.stringMatching(/another kind/) } });
+    store.readStoryboard.mockResolvedValue(docOf());
+    store.readVersion.mockResolvedValue({ version: versionOf(), answer: PARCEL, project: null, prompt: null });
+    expect(await json(ANIMATED)).toMatchObject({ status: 400, data: { error: expect.stringMatching(/another kind/) } });
+    expect(mocks.chat).not.toHaveBeenCalled();
   });
 });
 

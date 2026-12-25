@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { createQueue } from '@/lib/server/queue';
 import { readRecordingSound, readRecordingWords, saveRecordingWords } from '@/lib/server/story-voices';
 import { transcribeWav, type TranscribeResult } from '@/lib/server/transcribe';
@@ -8,6 +8,9 @@ import { usageMeter } from '@/lib/server/usage/request-meter';
 import type { UsageMeter } from '@/lib/server/usage/usage-meter';
 import { badVoiceId, noRecording, voiceError, voiceFailure } from '@/lib/server/voice-request';
 import { MAX_RECORDING_SECONDS } from '@/lib/wav';
+
+/** Seconds. The most the free plan of the hosting service gives; a plan that is paid allows more. */
+export const maxDuration = 300;
 
 type Context = { params: Promise<{ id: string; recordingId: string }> };
 
@@ -47,7 +50,7 @@ async function savedOrTranscribed(id: string, recordingId: string): Promise<Next
  * They are kept whole, also for a generated voice that goes on after its script.
  */
 export async function POST(_request: NextRequest, { params }: Context) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('change');
   if (blocked) return blocked;
   const { id, recordingId } = await params;
   const bad = badVoiceId(id, recordingId);

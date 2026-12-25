@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { sceneIdsField } from '@/lib/server/agent-fields';
-import { devOnly } from '@/lib/server/dev-only';
+import { refusedStudio } from '@/lib/server/story-store';
 import { estimateScenes, estimateStoryboard } from '@/lib/server/storyboard-estimate';
 import { badEdition, editionFailure, editionParam } from '@/lib/server/edition-request';
 import { readAllVersions, readStoryboard, readVersion } from '@/lib/server/storyboards';
@@ -27,7 +27,7 @@ function askedOf(params: URLSearchParams): z.infer<typeof query> | null | undefi
  * (left out: a first run). `edition=<id>`: the variant, needed when there are several and no base says it. Reads the storyboard; calls no model.
  */
 export async function GET(request: NextRequest, { params }: Context) {
-  const blocked = devOnly();
+  const blocked = await refusedStudio('read');
   if (blocked) return blocked;
   const { id } = await params;
   if (!STORYBOARD_ID.test(id)) return fail('Not a storyboard id.', 400);

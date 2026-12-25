@@ -3,22 +3,27 @@ import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 
 /** What the stores that keep their data as files share. */
 
-const RENAME_WAITS_MS = [30, 100, 250];
+const HELD_WAITS_MS = [30, 100, 250];
 
 export const hasCode = (error: unknown, ...codes: string[]): boolean => error instanceof Error && 'code' in error && typeof error.code === 'string' && codes.includes(error.code);
 
-/** On Windows a virus scanner can hold a file for a moment, so the rename is tried again. */
-export async function renameFile(from: string, to: string): Promise<void> {
-  for (const wait of RENAME_WAITS_MS) {
+/** On Windows a virus scanner can hold a file for a moment, so the change is tried again. */
+async function patiently(act: () => Promise<void>): Promise<void> {
+  for (const wait of HELD_WAITS_MS) {
     try {
-      return await rename(from, to);
+      return await act();
     } catch (error) {
       if (!hasCode(error, 'EPERM', 'EBUSY')) throw error;
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
   }
-  await rename(from, to);
+  await act();
 }
+
+export const renameFile = (from: string, to: string): Promise<void> => patiently(() => rename(from, to));
+
+/** Deletes a file; one that is not there is fine. */
+export const removeFile = (file: string): Promise<void> => patiently(() => rm(file, { force: true }));
 
 /** Writes to a temp file, then renames it over the old one, so a crash never leaves half a file. */
 export async function writeFileAtomic(file: string, data: string | Uint8Array): Promise<void> {

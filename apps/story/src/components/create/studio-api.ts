@@ -156,6 +156,17 @@ export async function restoreStoryboardVersion(id: string, versionId: string): P
   return docOf(await json<unknown>(response), NOT_READ);
 }
 
+/** *Delete all versions*: DELETE /api/storyboards/<id>/versions?edition=<e>&newest=<v>: the server's document without them. `newestId`: the newest version the author sees. Throws the route's sentence. */
+export async function deleteVersions(id: string, editionId: string, newestId: string): Promise<StoryboardDoc> {
+  let response: Response;
+  try {
+    response = await fetch(`${pathOf(id)}/versions?${inEdition(editionId)}&newest=${encodeURIComponent(newestId)}`, { method: 'DELETE', cache: 'no-store' });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  return docOf(await json<unknown>(response), 'The answer could not be read. Reload the page to see whether the versions were deleted.');
+}
+
 /** *Apply new look*: POST /api/storyboards/<id>/look with exactly `{ versionId }`: the server's document and the new version. No model is asked. Throws the route's sentence. */
 export async function applyLook(id: string, versionId: string): Promise<{ doc: StoryboardDoc; version: StoryboardVersion }> {
   let response: Response;
@@ -281,8 +292,10 @@ export async function fetchEstimates(id: string, editionId: string): Promise<Est
   return answer.data;
 }
 
-/** The scenes to make, in the order of the script, and the storyboard the others are kept from; null: there is none. */
+/** The scenes to make, in the order of the script, and the version the others are kept from; null: there is none. */
 export interface ScenesAsk {
+  /** What that version holds; `key-frames` without one. */
+  mode: StoryboardMode;
   sceneIds: readonly string[];
   basedOn: string | null;
 }
@@ -326,9 +339,9 @@ export function createVersion(id: string, editionId: string, mode: StoryboardMod
   return askAgent({ mode, storyboardId: id, editionId }, onAnswer);
 }
 
-/** Key frames for chosen scenes: POST /api/storyboard-agent with exactly `{ mode: 'key-frames', storyboardId: id, editionId, sceneIds, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
-export function createScenes(id: string, editionId: string, { sceneIds, basedOn }: ScenesAsk, onAnswer?: OnAnswer): Promise<CreateResponse> {
-  return askAgent({ mode: 'key-frames', storyboardId: id, editionId, sceneIds, basedOn }, onAnswer);
+/** Key frames, or animated scenes on a draft, for chosen scenes: POST /api/storyboard-agent with exactly `{ mode, storyboardId: id, editionId, sceneIds, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */
+export function createScenes(id: string, editionId: string, { mode, sceneIds, basedOn }: ScenesAsk, onAnswer?: OnAnswer): Promise<CreateResponse> {
+  return askAgent({ mode, storyboardId: id, editionId, sceneIds, basedOn }, onAnswer);
 }
 
 /** *Update storyboard*: POST /api/storyboard-agent with exactly `{ mode: 'update', storyboardId: id, editionId, basedOn, stream: true }`; `onAnswer` as in `createVersion`. */

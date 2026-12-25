@@ -3,7 +3,8 @@
 import { PAGE_BUTTON } from './page-field';
 import { placeWords, type ReviewScript, type ScenePlace } from './review-scenes';
 
-export interface ScenePlaceViewProps extends Pick<ReviewScript, 'onCreate' | 'onEdit'> {
+export interface ScenePlaceViewProps extends Pick<ReviewScript, 'onEdit'> {
+  onCreate: ReviewScript['onCreate'];
   place: ScenePlace;
   /** The box of a vertical story is narrow: it keeps enough width for its words and buttons, and ends with the room. */
   isPortrait: boolean;

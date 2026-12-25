@@ -13,7 +13,7 @@ export interface CreateScenesInput extends Pick<StoryboardDoc, 'notes' | 'approv
   storyboardId: string;
   scenes: readonly StoryboardScene[];
   format: StoryFormat;
-  /** The storyboard the run starts from; null: there is none. */
+  /** The version the run starts from; null: there is none. */
   version: StoryboardVersion | null;
   choice: TickChoice | null;
   onChoice: (change: (choice: TickChoice | null) => TickChoice | null) => void;
@@ -39,7 +39,7 @@ export interface CreateScenesState {
   /** Every scene with words on, or off. */
   tickAll: (isTicked: boolean) => void;
   /** *New and changed*. */
-  tickAsAtFirst: () => void;
+  tickNewAndChanged: () => void;
 }
 
 const NO_ROWS: CreateSceneRow[] = [];
@@ -66,6 +66,6 @@ export function useCreateScenes({ storyboardId, scenes, format, notes, approvals
     ticked,
     onTick,
     tickAll,
-    tickAsAtFirst: () => onChoice(() => null),
+    tickNewAndChanged: () => onChoice(() => null),
   };
 }

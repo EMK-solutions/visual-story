@@ -118,3 +118,6 @@ export function scenesVersion(over: Partial<StoryboardVersion> = {}): Storyboard
     ...over,
   };
 }
+
+/** The same version as an animated draft: every picture and move from the model (ADR-022). */
+export const asDraft = <V extends StoryboardVersion>(version: V): V => ({ ...version, mode: 'animated', input: { ...version.input, format: 'v3' } });

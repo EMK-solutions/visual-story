@@ -1,6 +1,7 @@
 import { noRoomForMarks } from '@/lib/carried-marks';
 import type { ModeEstimate, EstimateAnswer, ScenesEstimate, Span } from '@/lib/storyboard-estimate';
 import { STORYBOARD_MODES, type StoryboardDoc, type StoryboardMode, type StoryboardVersion } from '@/lib/storyboard-doc';
+import { versionKind } from '@/lib/version-kind';
 import type { VersionKept, VersionScene } from '@/lib/version-record';
 import { MAX_ROUNDS } from './agent-rounds';
 import { resolveChoice, type ModelChoice } from './models';
@@ -65,8 +66,9 @@ export interface EstimateInput {
   choice: ModelChoice;
 }
 
-/** The versions a mode's numbers can come from. An update and a new look say nothing about new key frames. */
-const VERSION_MODES_OF: Readonly<Record<StoryboardMode, readonly StoryboardVersion['mode'][]>> = { 'key-frames': ['storyboard', 'scenes'], animated: ['animated'] };
+/** The versions a mode's numbers can come from, of the kind the mode makes. An update and a new look say nothing about new key frames. */
+const VERSION_MODES_OF: Readonly<Record<StoryboardMode, readonly StoryboardVersion['mode'][]>> = { 'key-frames': ['storyboard', 'scenes'], animated: ['animated', 'scenes'] };
+const KIND_OF = { 'key-frames': 'storyboard', animated: 'animated' } as const;
 
 /** The segments of the scenes that were not kept. */
 const segmentsToMake = (scenes: readonly VersionScene[], kept: VersionKept): number =>
@@ -89,6 +91,7 @@ function span(one: number | null, most: number | null, round: (value: number) =>
 function lastVersion(input: EstimateInput): StoryboardVersion | null {
   const isMatch = (version: StoryboardVersion): boolean =>
     VERSION_MODES_OF[input.mode].includes(version.mode) &&
+    versionKind(version) === KIND_OF[input.mode] &&
     version.input.made === 'model' &&
     version.input.model?.provider === input.choice.provider &&
     version.input.model.id === input.choice.model &&
@@ -178,7 +181,7 @@ export async function estimateStoryboard(doc: StoryboardDoc, env: Env = process.
 type StoredBase = Parameters<typeof planScenes>[4];
 
 /**
- * Key frames for the ticked scenes on `base` (null: a first run), as the run itself plans them: what it refuses is the
+ * Key frames for the ticked scenes on `base`, or animated scenes on a draft (null: a first run), as the run itself plans them: what it refuses is the
  * problem. Counts the kept storyboard, which is sent along. Throws when the guide cannot be loaded.
  */
 export async function estimateScenes(doc: StoryboardDoc, sceneIds: readonly string[], base: StoredBase, env: Env = process.env, history: readonly StoryboardVersion[] = doc.versions): Promise<ScenesEstimate> {
@@ -190,9 +193,10 @@ export async function estimateScenes(doc: StoryboardDoc, sceneIds: readonly stri
   const planned = planScenes(doc, made.settings, sceneIds, base?.version.id ?? null, base);
   if (!planned.ok) return refused(planned.error);
   const { choice, problem } = modelOf(made.settings, env);
+  const { mode } = planned.kind === 'create' ? planned.run : planned.plan.run;
   const answer = (segments: number, texts: readonly string[]): ScenesEstimate => {
     const promptChars = texts.reduce((sum, text) => sum + text.length, 0);
-    return { problem, segments, estimate: estimateMode({ mode: 'key-frames', doc, history, segments, promptChars, choice }) };
+    return { problem, segments, estimate: estimateMode({ mode, doc, history, segments, promptChars, choice }) };
   };
   if (planned.kind === 'create') {
     const { system, user } = await storyboardPrompt(planned.run);

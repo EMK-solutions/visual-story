@@ -45,6 +45,7 @@ const PAID_FUNCTION_FILES = [
   'lib/server/scene-voice.ts',
   'lib/server/speak/index.ts',
   'lib/server/transcribe/index.ts',
+  'lib/server/voice-run-hosted.ts',
   'lib/server/voice-run.ts',
 ];
 

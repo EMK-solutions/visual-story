@@ -9,7 +9,7 @@ import { HALL_SCENE, PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_SEGMEN
 
 const project = PARCEL_PROJECT as Project;
 const sheet = sheetOfVersion(project, PARCEL_ANSWER);
-const boardOf = (over: Partial<StoryboardVersion> = {}): LoadedBoard => ({ version: { ...PARCEL_V1, ...over }, project, answer: PARCEL_ANSWER, sheet, view: storyboardView(project, sheet) });
+const boardOf = (over: Partial<StoryboardVersion> = {}): LoadedBoard => ({ version: { ...PARCEL_V1, ...over }, kind: 'storyboard', project, answer: PARCEL_ANSWER, sheet, view: storyboardView(project, sheet) });
 const BOARD = boardOf();
 const [WAREHOUSE, ROAD] = PARCEL_SCENES as [StoryboardScene, StoryboardScene];
 const sceneOf = (n: number, over: Partial<StoryboardScene> = {}): StoryboardScene => ({ id: `scene-new${n}`, title: `New ${n}`, shows: '', speech: `Words of ${n}.\nAnd more.`, ...over });

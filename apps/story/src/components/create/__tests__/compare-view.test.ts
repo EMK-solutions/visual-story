@@ -9,10 +9,10 @@ import { ReviewStep } from '../ReviewStep';
 import type { ReviewActions } from '../review-actions';
 import { DOC_ID, fakeApi, jsonResponse, type FakeCall } from './fake-api';
 import { openFrame, openTab, openUpdate, openVersions, pickVersion } from './review-page';
-import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_V1, SCENES_ANSWER, SCENES_PROJECT, UPDATE_ANSWER, UPDATE_PROJECT, scenesVersion, updateVersion, asDraft } from './parcel-versions';
 
 const V2 = updateVersion();
-const V3: StoryboardVersion = { ...PARCEL_V1, id: 'v3', mode: 'animated', createdAt: '2026-12-03T11:00:00.000Z', answerFile: 'v3.answer.json', projectFile: 'v3.project.json' };
+const V3: StoryboardVersion = asDraft({ ...PARCEL_V1, id: 'v3', createdAt: '2026-12-03T11:00:00.000Z', answerFile: 'v3.answer.json', projectFile: 'v3.project.json' });
 const V4: StoryboardVersion = { ...PARCEL_V1, id: 'v4', createdAt: '2026-12-04T11:00:00.000Z', answerFile: 'v4.answer.json', projectFile: 'v4.project.json' };
 /** v5: a scene added between the two of v1, in other colours. */
 const V5 = scenesVersion({ id: 'v5', answerFile: 'v5.answer.json', projectFile: 'v5.project.json' });
@@ -34,6 +34,7 @@ const actions: ReviewActions = {
   setApproved: vi.fn(),
   run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
   restore: vi.fn(),
+  deleteAll: vi.fn(),
 };
 
 function Harness({ versions, initial }: { versions: StoryboardVersion[]; initial: string }) {
@@ -107,7 +108,7 @@ describe('Compare', () => {
     await user.click(compareButton());
     await comparedRows();
     const select = screen.getByLabelText('Compare with') as HTMLSelectElement;
-    expect([...select.options].map((option) => option.value)).toEqual(['v4', 'v1']);
+    expect([...select.options].map((option) => option.value)).toEqual(['v4', 'v3', 'v1']);
     await user.selectOptions(select, 'v4');
     expect(await screen.findByText('v4 · Storyboard')).toBeTruthy();
     expect(calls.some((call) => call.path.endsWith('/versions/v4'))).toBe(true);
@@ -154,8 +155,8 @@ describe('Compare', () => {
     expect(screen.queryByText(/^Shape:/)).toBeNull();
   });
 
-  it('is disabled when there is no other storyboard version', async () => {
-    await show([PARCEL_V1, V3], 'v1');
+  it('is disabled when there is no other version', async () => {
+    await show([PARCEL_V1], 'v1');
     expect(compareButton().hasAttribute('disabled')).toBe(true);
   });
 

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardDoc, StoryboardScene } from '@/lib/storyboard-doc';
 import { StoryboardStudio } from '../StoryboardStudio';
 import { DOC_ID, jsonResponse } from './fake-api';
-import { HALL_SCENE, PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1 } from './parcel-versions';
+import { HALL_SCENE, PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_V1, asDraft } from './parcel-versions';
 import { noteField, openFrame, openTab, openUpdate, startUpdate } from './review-page';
 import { AGENT, GET, V2, app, withNotes } from './update-host';
 
@@ -52,6 +52,16 @@ describe('the bar of a changed scene', () => {
     expect(bar()?.textContent).toContain('The script of this scene changed after these key frames were made.');
     await user.click(screen.getByRole('button', { name: 'Enlarge' }));
     expect(bar()).toBeNull();
+  });
+
+  it('leads from an animated draft to Create, which animates the scene again', async () => {
+    const draft = asDraft(V1);
+    const { user } = await show(undefined, { versions: [draft] }, { [`${GET}/versions/v1`]: () => jsonResponse({ version: draft, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }) });
+    expect(topButton()?.textContent).toBe('1 scene needs key frames');
+    await openFrame(user, '2.1');
+    await user.click(inBar('Create again'));
+    await screen.findByRole('button', { name: 'Animate 1 scene' });
+    expect(ticks()).toEqual([false, true]);
   });
 
   it('takes no room in a version without a changed scene', async () => {

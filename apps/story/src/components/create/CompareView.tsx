@@ -102,7 +102,7 @@ function OtherSide({ storyboardId, compareWith, versions, shown, others, ownName
   return <VariantComparison left={{ ...left, name }} right={{ ...shown, name: ownName }} />;
 }
 
-/** *Compare*: the shown version beside another storyboard or update version, frame by frame, or beside another variant, scene by scene. Read-only: it only reads versions. */
+/** *Compare*: the shown version beside another version, frame by frame, or beside another variant, scene by scene. Read-only: it only reads versions. */
 export function CompareView({ storyboardId, versions, currentVersionId, shown, compareWith, others, ownName, onCompareWith }: CompareViewProps) {
   const candidates = compareCandidates(versions, shown.version.id);
   return (

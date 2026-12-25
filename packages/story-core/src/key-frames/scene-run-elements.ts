@@ -1,4 +1,5 @@
 import { isBackdropId } from '../areas/drawn';
+import { isOneByOne, newLeavesIn } from '../areas/free-fields';
 import { textVersionBase } from '../areas/texts';
 import { walkthroughEntry } from '../areas/walkthrough';
 import { withInner } from '../free/fields';
@@ -111,6 +112,17 @@ export function withTakenOver(frames: readonly BaseFrame[], index: number, proje
     ...(hasEntries(contents) ? { contents: { ...own, ...contents } } : {}),
     ...(hasEntries(texts) ? { texts: { ...recordOf(written.texts), ...texts } } : {}),
   };
+}
+
+/**
+ * A frame whose "reveal" is "one by one" with its steps written out: they are what the picture before it did not hold,
+ * and that picture is another one now. The same object without such a reveal. `frames`: in the order they are written in.
+ */
+export function withWrittenSteps(frame: Json, frames: readonly BaseFrame[], index: number): Json {
+  const areas = frames[index]?.still.areas;
+  if (areas === undefined || typeof frame.reveal !== 'string' || !isOneByOne(frame.reveal)) return frame;
+  const earlier = new Set((frames[index - 1]?.still.areas ?? []).flatMap((area) => area.ids ?? []));
+  return { ...frame, reveal: { steps: newLeavesIn(areas, (id) => earlier.has(id)) } };
 }
 
 /** Every key and every string of a value, at any depth. */

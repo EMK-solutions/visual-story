@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
-import { assembleKeyFrames, KEY_FRAMES_FIXTURES, withThemePreset, type Project } from '@visual-flow/story-core';
+import { assembleFreeStory, assembleKeyFrames, DRAFT_UPDATE, KEY_FRAMES_FIXTURES, withThemePreset, type Project } from '@visual-flow/story-core';
 import { assembleStoryboard } from '@/lib/server/key-frames-story';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_NOTES, MAX_VERSIONS, type NewVersion, type StoryboardDoc, type StoryboardNote, type StoryboardVersion } from '@/lib/storyboard-doc';
@@ -87,11 +87,22 @@ describe('POST /api/storyboards/[id]/look', () => {
     expect(kept?.story.snapshots.map((snapshot) => snapshot.staging)).toEqual(Array(4).fill(staging));
   });
 
-  it('refuses the look it has, an animated draft and a body that is none', async () => {
+  it('gives an animated draft the look too: it stays a draft, with its notes and approvals', async () => {
+    const { project } = assembleFreeStory(DRAFT_UPDATE.answer, DRAFT_UPDATE.segments, 'v3-story', { requirePanelTypes: false });
+    if (project === null) throw new Error('not assembled');
+    const input: NewVersion['input'] = { ...VERSION.input, format: 'v3', script: { segments: DRAFT_UPDATE.segments.map(({ text }) => text) } };
+    const id = await stored({ ...VERSION, mode: 'animated', input, answer: JSON.stringify(DRAFT_UPDATE.answer), project: withThemePreset(project, 'ocean') });
+    const { status, data } = await post(id, { versionId: 'v1' });
+    expect(status).toBe(201);
+    expect(data.version).toMatchObject({ id: 'v2', mode: 'look', basedOn: 'v1', input: { format: 'v3' } });
+    expect(data.doc.notes.map(({ versionId, target, text }) => [versionId, target, text])).toEqual([['v1', 'p1', 'Larger'], ['v2', 'p1', 'Larger']]);
+    expect(data.doc.approvals.map(({ versionId, frameId }) => [versionId, frameId])).toEqual([['v1', 'p3'], ['v2', 'p3']]);
+    expect((await store.readVersion(id, 'v2'))?.project?.story.transitions).toEqual(project.story.transitions);
+  });
+
+  it('refuses the look it has and a body that is none', async () => {
     const same = await stored(VERSION, [], { themeId: 'ocean', font: 'inter' });
     expect(await post(same, { versionId: 'v1' })).toEqual({ status: 400, data: { error: 'This storyboard has these colours and this font already.' } });
-    const animated = await stored({ ...VERSION, mode: 'animated' });
-    expect((await post(animated, { versionId: 'v1' })).status).toBe(400);
     expect(await post(same, { versionId: '1' })).toEqual({ status: 400, data: { error: 'The version is not valid.' } });
     expect((await store.readStoryboard(same))?.versions).toHaveLength(1);
   });

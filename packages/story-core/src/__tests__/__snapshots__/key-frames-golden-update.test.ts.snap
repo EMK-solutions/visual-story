@@ -1,0 +1,253 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`updates of storyboards stay as they were > asks in the same words 1`] = `
+"Update the storyboard of your answer above. Carry out each note below and change nothing the notes do not ask for.
+
+Notes of the author:
+- N1 · key frame "p1" (1.1 "The warehouse"): Make the number larger
+
+Fixed: these must look exactly as in the storyboard you are updating. Leave them out of your answer, unless a line below says to send one.
+- Key frames: p2 (1.2), p3 (2.1), p4 (2.2). Same id, the same elements in the same places and sizes, the same contents and looks, the same camera, the same segments. Their hints may change when the key frame before them changed.
+- A key frame also shows what it takes over from the key frames before it: a header or footer it does not write itself, a pinned element, a changed text. So a change in one key frame can show in a later fixed one. Then send that fixed key frame too, complete, with what keeps it looking the same written in it, such as its own "header" in "contents". Send it too when its hint no longer fits the key frame before it.
+- Key visuals: warehouse, parcel. Same id, name, role and element, and the element looks the same.
+- Your own icons ("icons") and the palette ("palette") are shared by every key frame, so an icon or a tone seen in a fixed key frame cannot change.
+- Numbers side by side share one width across the story, and a number keeps the decimals it has anywhere: when a number elsewhere changes and a fault names the "width" and "decimals" a number of a fixed key frame had, set those values on it and send that element.
+
+How to carry out the notes:
+- A note on a key frame changes that frame; it may add a key frame next to it, or remove it. The segments of a removed key frame go to a key frame next to it that is not fixed. The beats say which key frames are shown and in which order, so send the scene too when you add one. To remove one, put its id in "remove" and send its scene without its beat.
+- A note on a scene may change the key frames of that scene that are not fixed. A note on the whole story may change every key frame that is not fixed.
+- A note on a key visual changes its element, and so every key frame it is in. An element looks the same in every key frame, so an element seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.
+- A note on a building block changes that element ("element:<id>"), or that template in "templates" ("template:<name>") and so every copy made from it, and so every key frame they are in. A building block seen in a fixed key frame cannot change its look: list such a note in "notApplied" and name the fixed key frame.
+- An entry you send takes the place of the one with the same id, so keep the ids; a new key frame, element or key visual gets a new id.
+- The words are the author's: every segment stays, exactly once, in order, in its scene.
+- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.
+
+Answer with your changes only: one JSON object with the fields of a storyboard, holding just the entries that are new or changed. Everything you leave out stays as it is in the storyboard you are updating. A correction is again all your changes to that storyboard, not only what you corrected, and never the whole JSON, whatever is said above.
+{ "elements": [ … ], "snapshots": [ … ], "remove": { "snapshots": [], "elements": [], "keyVisuals": [] }, "notApplied": [{ "note": "N2", "partly": false, "reason": "…" }] }
+- "elements", "snapshots", "keyVisuals" and "scenes" are lists of complete entries: send the whole entry even when one field changes, a panel with all its children, a scene with all its beats.
+- "templates", "icons" and "palette" are objects: send only the names that are new or changed, each complete. Send "title" only when it changes.
+- "remove" lists the ids to take out, such as elements that no key frame shows any more. Leaving an entry out does not take it out. Leave "remove" out when nothing goes.
+- "notApplied" is [] when every note was carried out."
+`;
+
+exports[`updates of storyboards stay as they were > compares and faults the same way 1`] = `
+{
+  "frames": [
+    {
+      "change": "same",
+      "differences": [],
+      "frameId": "p1",
+    },
+    {
+      "change": "same",
+      "differences": [],
+      "frameId": "p2",
+    },
+    {
+      "change": "same",
+      "differences": [],
+      "frameId": "p3",
+    },
+    {
+      "change": "same",
+      "differences": [],
+      "frameId": "p4",
+    },
+  ],
+  "keyVisuals": [
+    {
+      "change": "same",
+      "id": "warehouse",
+    },
+    {
+      "change": "same",
+      "id": "parcel",
+    },
+  ],
+}
+`;
+
+exports[`updates of storyboards stay as they were > compares and faults the same way 2`] = `[]`;
+
+exports[`updates of storyboards stay as they were > merges the same way 1`] = `
+{
+  "answer": {
+    "elements": [
+      {
+        "content": {
+          "align": "center",
+          "kind": "text",
+          "style": "title",
+          "text": "From shelf to door",
+        },
+        "id": "title",
+      },
+      {
+        "content": {
+          "icon": "lucide:warehouse",
+          "kind": "icon",
+          "shape": "circle",
+        },
+        "id": "warehouse",
+        "tone": "primary",
+      },
+      {
+        "content": {
+          "icon": "lucide:package",
+          "kind": "icon",
+          "shape": "circle",
+        },
+        "id": "parcel",
+        "tone": "accent",
+      },
+      {
+        "content": {
+          "icon": "lucide:house",
+          "kind": "icon",
+          "shape": "circle",
+        },
+        "id": "house",
+        "tone": "primary",
+      },
+      {
+        "content": {
+          "kind": "figure",
+          "label": "Arrive the next day",
+          "suffix": "%",
+          "value": 98,
+        },
+        "id": "on-time",
+        "tone": "positive",
+      },
+    ],
+    "keyVisuals": [
+      {
+        "elementId": "warehouse",
+        "id": "warehouse",
+        "name": "The warehouse",
+        "role": "Where every order starts.",
+      },
+      {
+        "elementId": "parcel",
+        "id": "parcel",
+        "name": "The parcel",
+        "role": "One order on its way to the customer.",
+      },
+    ],
+    "scenes": [
+      {
+        "beats": [
+          {
+            "id": "b1",
+            "snapshotId": "p1",
+            "speechSegmentId": "s1",
+          },
+          {
+            "id": "b2",
+            "snapshotId": "p2",
+            "speechSegmentId": "s2",
+          },
+        ],
+        "id": "warehouse",
+        "title": "In the warehouse",
+      },
+      {
+        "beats": [
+          {
+            "id": "b3",
+            "snapshotId": "p3",
+            "speechSegmentId": "s3",
+          },
+          {
+            "id": "b4",
+            "snapshotId": "p4",
+            "speechSegmentId": "s4",
+          },
+        ],
+        "id": "delivery",
+        "title": "On the road",
+      },
+    ],
+    "snapshots": [
+      {
+        "areas": {
+          "template": "header-main",
+        },
+        "contents": {
+          "header": {
+            "ids": [
+              "title",
+            ],
+          },
+          "main": {
+            "ids": [
+              "warehouse",
+            ],
+          },
+        },
+        "id": "p1",
+        "title": "The warehouse",
+      },
+      {
+        "areas": {
+          "template": "header-main",
+        },
+        "contents": {
+          "main": {
+            "arrange": "row",
+            "ids": [
+              "warehouse",
+              "parcel",
+            ],
+          },
+        },
+        "hint": {
+          "keeps": [
+            "title",
+            "warehouse",
+          ],
+          "moves": [
+            "build",
+          ],
+          "text": "The warehouse makes room and the parcel appears beside it.",
+        },
+        "id": "p2",
+        "title": "A parcel leaves the shelf",
+      },
+      {
+        "areas": {
+          "template": "header-main",
+        },
+        "contents": {
+          "main": {
+            "arrange": "row",
+            "ids": [
+              "parcel",
+              "house",
+            ],
+          },
+        },
+        "hint": {
+          "keeps": [
+            "parcel",
+          ],
+          "moves": [
+            "move",
+            "replace",
+          ],
+          "text": "The parcel goes on while the customer's house takes the warehouse's place.",
+        },
+        "id": "p3",
+        "title": "To the door",
+      },
+    ],
+    "title": "Changed",
+    "transitions": [
+      {
+        "id": "t9",
+      },
+    ],
+  },
+  "faults": [],
+}
+`;
