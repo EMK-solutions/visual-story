@@ -35,6 +35,8 @@ export interface StoryStore {
   /** Saves the document with the content of the versions it newly lists. `oldSchema`: the older form that was read. Throws `StaleStoryError` when it was changed since `revision`. */
   save(stored: StoredStoryboard, held: { revision: number; oldSchema: OldSchema }, added: readonly NewVersionContent[]): Promise<void>;
   readVersion(id: string, version: NewVersionContent['version']): Promise<VersionContent>;
+  /** Deletes the content of versions that the document no longer lists. */
+  removeVersions(id: string, versions: readonly NewVersionContent['version'][]): Promise<void>;
 }
 
 /** Another server changed the document since it was read. The change is made again from the new state. */

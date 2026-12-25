@@ -98,5 +98,11 @@ export function databaseStore(owner: StoryOwner): StoryStore {
       failOn(error, 'the version was not read');
       return data === null ? { answer: null, project: null, prompt: null } : { answer: data.answer, project: textOf(data.project), prompt: textOf(data.prompt) };
     },
+
+    async removeVersions(id, versions) {
+      const ids = versions.map((version) => version.id);
+      const { error } = await client.from('story_versions').delete().eq('story_id', await rowIdOf(id)).in('version_id', ids);
+      failOn(error, 'the versions were not deleted');
+    },
   };
 }

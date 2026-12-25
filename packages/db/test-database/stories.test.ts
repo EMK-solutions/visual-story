@@ -86,6 +86,12 @@ describe('a story', () => {
     }
   });
 
+  it('loses its versions only by the hand of a member', async () => {
+    const remove = () => count("delete from public.story_versions where story_id = $1 and version_id in ('v1')");
+    await as(max, async () => expect(await remove()).toBe(1));
+    for (const person of [gus, ben.id]) await as(person, async () => expect(await remove()).toBe(0));
+  });
+
   it('cannot be moved to another workspace, nor made in the name of somebody else', async () => {
     await as(ann.id, async () => {
       expect(await errorCode(() => count('update public.stories set workspace_id = $2 where id = $1', [storyId, ben.workspaceId]))).toBe(NOT_ALLOWED);

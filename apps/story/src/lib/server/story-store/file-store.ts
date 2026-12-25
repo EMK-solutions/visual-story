@@ -1,7 +1,7 @@
 import { access, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { STORYBOARD_ID } from '@/lib/storyboard-doc';
-import { hasCode, jsonText, readText, writeFileAtomic } from '../files';
+import { hasCode, jsonText, readText, removeFile, writeFileAtomic } from '../files';
 import type { StoryStore } from './types';
 
 /**
@@ -94,5 +94,10 @@ export const fileStore: StoryStore & { exists(id: string): Promise<boolean> } = 
     const read = async (file: string | null): Promise<string | null> => (file === null ? null : readText(path.join(folderOf(id), file)));
     const [answer, project, prompt] = await Promise.all([read(answerFile), read(projectFile), read(promptFile)]);
     return { answer, project, prompt };
+  },
+
+  async removeVersions(id, versions) {
+    const files = versions.flatMap(({ answerFile, projectFile, promptFile }) => [answerFile, projectFile, promptFile]).filter((file) => file !== null);
+    await Promise.allSettled(files.map((file) => removeFile(path.join(folderOf(id), file))));
   },
 };

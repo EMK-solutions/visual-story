@@ -246,3 +246,64 @@ describe('changeEdition', () => {
     expect((await store.openEdition(id))?.editionId).toBe('e2');
   });
 });
+
+describe('deleteVersions', () => {
+  const FILES = ['answer', 'project', 'prompt'];
+  const note = (versionId: string, text: string) => ({ id: `n-${versionId}`, scope: 'story' as const, versionId, text, at: AT });
+  const remove = async (newestId: string, editionId?: string) => {
+    const result = await store.deleteVersions(id, newestId, NOW, editionId);
+    if (result.kind !== 'ok') throw new Error(result.kind);
+    return result.value;
+  };
+
+  it('takes the versions of one variant with their files, notes and approvals; a copy in another one stays valid', async () => {
+    await add(newVersion({ prompt }));
+    const first = await docOf('e1');
+    await store.updateStoryboard(id, { ...edited(first), notes: [note('v1', 'Calmer')], approvals: [{ versionId: 'v1', frameId: 'p1', at: AT }] }, NOW);
+    await variant({ shape: '16:9', start: 'copy' });
+    await add(newVersion({ mode: 'update', basedOn: 'v1', update: { notes: [], fixed: { frames: [], approved: [], keyVisuals: [] }, notApplied: [] } }), 'e1');
+    const other = await docOf('e2');
+
+    const doc = await remove('v3', 'e1');
+    expect(doc).toMatchObject({ versions: [], currentVersionId: null, notes: [], approvals: [] });
+    expect([doc.name, doc.settings, doc.scenes]).toEqual([first.name, first.settings, first.scenes]);
+    for (const part of FILES) expect([existsSync(file(`v1.${part}.json`)), existsSync(file(`v3.${part}.json`)), existsSync(file(`v2.${part}.json`))]).toEqual([false, false, true]);
+    expect(await docOf('e2')).toEqual(other);
+    expect(other.versions).toMatchObject([{ id: 'v2', copiedFrom: 'v1' }]);
+    expect(await store.readVersion(id, 'v2')).toMatchObject({ version: { copiedFrom: 'v1' } });
+  });
+
+  it('never gives the number of a deleted version again', async () => {
+    await add(newVersion());
+    await add(newVersion());
+    await remove('v2');
+    expect((await add(newVersion())).version.id).toBe('v3');
+    await remove('v3');
+    expect((await add(newVersion())).version.id).toBe('v4');
+  });
+
+  it('drops the marks a page that has not seen it still sends', async () => {
+    await add(newVersion());
+    const stale = { ...edited(await docOf('e1')), notes: [note('v1', 'Late')], approvals: [{ versionId: 'v1', frameId: 'p1', at: AT }], knownVersionId: 'v1' };
+    await remove('v1');
+    await add(newVersion());
+    await store.updateStoryboard(id, { ...stale, name: 'Renamed' }, NOW);
+    expect(await docOf('e1')).toMatchObject({ name: 'Renamed', notes: [], approvals: [], currentVersionId: 'v2' });
+  });
+
+  it('deletes nothing when there is a version the page has not shown', async () => {
+    await add(newVersion());
+    await add(newVersion());
+    await expect(store.deleteVersions(id, 'v1', NOW)).rejects.toMatchObject({ status: 409 });
+    expect((await docOf('e1')).versions).toHaveLength(2);
+    expect(existsSync(file('v1.answer.json'))).toBe(true);
+  });
+
+  it('needs the variant when there are several, and knows a missing storyboard', async () => {
+    await add(newVersion());
+    await variant();
+    await expect(store.deleteVersions(id, 'v1', NOW)).rejects.toMatchObject({ status: 400 });
+    expect(await store.deleteVersions('none-1a2b3c', 'v1')).toEqual({ kind: 'missing' });
+    expect(await store.deleteVersions('../x', 'v1')).toEqual({ kind: 'missing' });
+  });
+});

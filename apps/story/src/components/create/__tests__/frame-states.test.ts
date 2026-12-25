@@ -32,6 +32,7 @@ function reviewOf() {
     setApproved: vi.fn(),
     run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
+    deleteAll: vi.fn(),
   };
   return boardReview(actions, 'v1');
 }

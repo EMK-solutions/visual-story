@@ -17,4 +17,6 @@ export interface ReviewActions {
   run: CreateRun;
   /** Makes a version current; throws the route's sentence. */
   restore(versionId: string): Promise<void>;
+  /** Deletes every version of the variant, for good; throws the route's sentence. */
+  deleteAll(): Promise<void>;
 }

@@ -22,6 +22,7 @@ import {
   editionSummaries,
   isActive,
   keyFramesVersion,
+  lastVersionOf,
   plainVersion,
   readStored,
   storedFromDoc,
@@ -31,6 +32,7 @@ import {
   withEditionMarks,
   withOwnLook,
   withSharedLookOf,
+  withoutVersions,
   type EditionChange,
   type EditionSummary,
   type NewEdition,
@@ -227,8 +229,29 @@ export function restoreVersion(id: string, versionId: string, now: Date = new Da
   });
 }
 
-/** The next free number behind a letter, over all variants, so no file of a version is ever written over. */
-const nextId = (letter: 'v' | 'e', used: readonly { id: string }[]): string => `${letter}${Math.max(0, ...used.map(({ id }) => Number(id.slice(1)))) + 1}`;
+/**
+ * *Delete all versions*: takes the versions of one variant away with their content, notes and approvals. `newestId` is the
+ * newest one the author was asked about: when the variant has another by now, nothing is deleted.
+ * The document goes first: content that cannot be deleted then belongs to nothing, and as no id is given twice, it is never read again.
+ */
+export function deleteVersions(id: string, newestId: string, now: Date = new Date(), editionId?: string): Promise<UpdateResult> {
+  if (!STORYBOARD_ID.test(id)) return Promise.resolve({ kind: 'missing' });
+  return inQueue(id, async (store): Promise<UpdateResult> => {
+    const held = await readDoc(id, store);
+    if (!held) return { kind: 'missing' };
+    const edition = editionOf(held.stored, editionId).id;
+    const { versions } = editionDoc(held.stored, edition);
+    if (versions.at(-1)?.id !== newestId) throw new EditionError('The versions have changed since this page was loaded, so nothing was deleted. Reload the page.', 409);
+    const next: StoredStoryboard = { ...withoutVersions(held.stored, edition), updatedAt: now.toISOString() };
+    await writeDoc(store, id, next, held);
+    await store.removeVersions(id, versions).catch(() => undefined);
+    return { kind: 'ok', value: editionDoc(next, edition) };
+  });
+}
+
+/** The next free number, over all variants and also after versions were deleted, so no file of a version is ever written over. */
+const nextVersionId = (stored: StoredStoryboard): string => `v${lastVersionOf(stored) + 1}`;
+const nextEditionId = (editions: readonly StoryEdition[]): string => `e${Math.max(0, ...editions.map(({ id }) => Number(id.slice(1)))) + 1}`;
 
 /** The project as `validateProject` returns it, or the first problem; null stays null. */
 function checkedProject(project: unknown): { ok: true; project: Project | null } | { ok: false; issue: string } {
@@ -283,7 +306,7 @@ export function addVersion(
     const doc = editionDoc(stored, editionOf(stored, edition).id);
     if (version.basedOn !== undefined && !doc.versions.some((earlier) => earlier.id === version.basedOn)) return { kind: 'unknown-version' };
     if (doc.versions.length >= MAX_VERSIONS) return { kind: 'full' };
-    const versionId = nextId('v', stored.versions);
+    const versionId = nextVersionId(stored);
     const record: StoryboardVersion = {
       id: versionId,
       createdAt: now.toISOString(),
@@ -350,7 +373,7 @@ export function createEdition(id: string, { name, from, shape, start, look }: Ne
     const stored = look === 'shared' ? withSharedLookOf(held.stored, editionOf(held.stored, from).id) : held.stored;
     if (stored.editions.length >= MAX_EDITIONS) throw new EditionError(`A storyboard holds at most ${MAX_EDITIONS} variants, archived ones included.`, 409);
     const base = editionOf(stored, from);
-    const editionId = nextId('e', stored.editions);
+    const editionId = nextEditionId(stored.editions);
     const format = { ...base.settings.format, shape };
     const at = now.toISOString();
     const edition: StoryEdition = { id: editionId, name, createdAt: at, settings: { ...base.settings, format }, ...(look === 'own' ? { look: base.look ?? stored.look } : {}), stagings: base.stagings, currentVersionId: null };
@@ -359,7 +382,7 @@ export function createEdition(id: string, { name, from, shape, start, look }: Ne
     const added: NewVersionContent[] = [];
     if (start === 'copy') {
       const source = copySource(stored, base, shape);
-      const versionId = nextId('v', stored.versions);
+      const versionId = nextVersionId(stored);
       const { version, content } = await copyVersion(store, id, source, versionId, editionId, now);
       added.push({ version, content });
       const withVersion = { ...withEdition(empty, editionId, { currentVersionId: versionId }), versions: [...stored.versions, version] };
