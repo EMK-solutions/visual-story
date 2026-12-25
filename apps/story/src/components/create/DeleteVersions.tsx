@@ -54,7 +54,7 @@ export function DeleteVersions({ count, variantName, isOff, onDelete }: DeleteVe
           {message}
         </p>
       )}
-      <p className="text-[13px] text-slate-600">{isOff ? 'Wait until the run is over.' : `To start over, for example in another style. Deletes ${plural(count, 'version')} for good; the brief, the script and the voice stay.`}</p>
+      <p className="text-[13px] text-slate-600">{isOff ? 'Versions can be deleted when nothing is being made.' : `To start over, for example in another style. Deletes ${plural(count, 'version')} for good; the brief, the script and the voice stay.`}</p>
     </div>
   );
 }
