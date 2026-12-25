@@ -31,5 +31,6 @@ A draft has key frames: its key snapshots. What kept notes away was that the cod
 - A draft answer may have no tone on an element, which then takes its colour from its place in the list. An update must keep the colours of the frames it may not change, so the project keeps the old position of each such element (`Element.colorSlot`).
 - A reveal splits a frame into steps. The Review page shows one frame with the words of all its steps.
 - Requests to the model for storyboards stay as they are.
+- The pictures of a draft are never kept as key frames. A run of scenes on a draft makes a new storyboard of the ticked scenes, as after a change of shape, until single scenes of a draft can be made again.
 
 The plan: [draft-notes](../product-modules/story/plans/draft-notes/master-plan.md).
