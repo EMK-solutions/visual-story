@@ -5,7 +5,7 @@ import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from './loaded-board';
 import { versionKind } from '@/lib/version-kind';
 import { TopBarMenu } from './TopBarMenu';
-import { versionModeText, versionPlace } from './studio-steps';
+import { versionLabel, versionPlace } from './studio-steps';
 import { countWords } from './update-report';
 import { VersionBar } from './VersionBar';
 
@@ -30,7 +30,7 @@ export function VersionMenu({ versions, currentVersionId, version, board, onView
   const label = (
     <>
       <span>{versionPlace(versions, version.id)}</span>
-      {versionKind(version) === 'animated' && <span> · {version.mode === 'animated' ? versionModeText(version) : 'Animated draft'}</span>}
+      {versionKind(version) === 'animated' && <span> · {versionLabel(version)}</span>}
       {version.id !== currentVersionId && <span className="text-slate-500"> · not current</span>}
     </>
   );

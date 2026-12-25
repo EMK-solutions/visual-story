@@ -10,7 +10,7 @@ import { UpdateMenu } from './UpdateMenu';
 import { isRunning } from './use-create-run';
 import { VersionMenu } from './VersionMenu';
 
-/** The *Compare* toggle: on, off, or disabled when there is no other storyboard or update version. */
+/** The *Compare* toggle: on, off, or disabled when there is no other version. */
 interface CompareToggle {
   isOn: boolean;
   canCompare: boolean;

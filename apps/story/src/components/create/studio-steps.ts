@@ -3,6 +3,7 @@ import { PACE_PRESETS, STYLE_PRESETS } from '@/lib/guide-presets';
 import { EDITION_ID } from '@/lib/story-editions';
 import { STORYBOARD_ID, THEME_CHOICE_MODEL, type StoryboardDoc, type StoryboardSettings, type StoryboardVersion, type VersionMode } from '@/lib/storyboard-doc';
 import { firstSpokenLine } from '@/lib/storyboard-scenes';
+import { versionKind } from '@/lib/version-kind';
 import type { VersionLook } from '@/lib/version-look';
 import { presetHeading, titleOfPreset } from './preset-words';
 
@@ -30,11 +31,20 @@ export const NARROW_PAGE = 'mx-auto max-w-5xl p-6';
 export const VERSION_MODE_LABELS: Record<VersionMode, string> = { storyboard: 'Storyboard', animated: 'Animated draft', update: 'Update', scenes: 'New scenes', look: 'New look', copy: 'Copy' };
 const BASED_WORDS: Partial<Record<VersionMode, string>> = { update: 'Update of', scenes: 'New scenes on', look: 'New look of' };
 
-/** `Storyboard`, `Animated draft`, `Update of v1`, `New scenes on v1`, `New look of v1`, `Copy of v1` (of another variant). */
-export function versionModeText({ mode, basedOn, copiedFrom }: Pick<StoryboardVersion, 'mode' | 'basedOn' | 'copiedFrom'>): string {
-  if (copiedFrom !== undefined) return `Copy of ${copiedFrom}`;
+/** `words` say how a version was made; one that holds an animated draft says that first: `Animated draft · update of v2`. */
+function withKind({ mode, input }: Pick<StoryboardVersion, 'mode' | 'input'>, words: string): string {
+  if (mode === 'animated' || versionKind({ input }) === 'storyboard') return words;
+  return `${VERSION_MODE_LABELS.animated} · ${words.charAt(0).toLowerCase()}${words.slice(1)}`;
+}
+
+/** `Storyboard`, `Animated draft`, `Update`, `Animated draft · update`: without the version it was made from. */
+export const versionLabel = (version: Pick<StoryboardVersion, 'mode' | 'input'>): string => withKind(version, VERSION_MODE_LABELS[version.mode]);
+
+/** `Storyboard`, `Animated draft`, `Update of v1`, `New scenes on v1`, `New look of v1`, `Copy of v1` (of another variant); of a draft `Animated draft · update of v1`. */
+export function versionModeText({ mode, basedOn, copiedFrom, input }: Pick<StoryboardVersion, 'mode' | 'basedOn' | 'copiedFrom' | 'input'>): string {
+  if (copiedFrom !== undefined) return withKind({ mode, input }, `Copy of ${copiedFrom}`);
   const words = BASED_WORDS[mode];
-  return words !== undefined && basedOn !== undefined ? `${words} ${basedOn}` : VERSION_MODE_LABELS[mode];
+  return withKind({ mode, input }, words !== undefined && basedOn !== undefined ? `${words} ${basedOn}` : VERSION_MODE_LABELS[mode]);
 }
 
 /** Steps 1 to 3 are always open; step 4 once a version exists. */
@@ -105,7 +115,7 @@ function reviewMeta(versions: readonly StoryboardVersion[], shownVersionId: stri
   if (total === 0) return 'No versions yet';
   const shown = versions.find((version) => version.id === shownVersionId);
   if (shown === undefined) return `${total} ${total === 1 ? 'version' : 'versions'}`;
-  return `${versionPlace(versions, shown.id)} · ${VERSION_MODE_LABELS[shown.mode]}`;
+  return `${versionPlace(versions, shown.id)} · ${versionLabel(shown)}`;
 }
 
 /** The grey line under a step's title. `shownVersionId`: the version Review shows, which can be another than the current one. */

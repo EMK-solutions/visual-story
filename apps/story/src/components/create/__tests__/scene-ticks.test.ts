@@ -52,6 +52,13 @@ describe('the choice of the author', () => {
     expect(ids(tickedScenes([...ROWS, rowOf(4, 'no-key-frames')], 'v1', choice))).toEqual(['scene-4']);
   });
 
+  it('ticks every scene with words when one changed since an animated draft, none when nothing did', () => {
+    const rows = [rowOf(1, 'approved'), rowOf(2, 'script-changed'), rowOf(3, 'no-words')];
+    expect(ids(tickedScenes(rows, 'v1', null, true))).toEqual(['scene-1', 'scene-2']);
+    expect(ids(tickedScenes(rows, 'v1', withTicks(null, 'v1', { 'scene-1': false }), true))).toEqual(['scene-2']);
+    expect(tickedScenes([rowOf(1, 'approved'), rowOf(2, 'needs-review')], 'v1', null, true)).toEqual([]);
+  });
+
   it('leaves out a ticked scene that lost its words', () => {
     expect(tickedScenes([rowOf(1, 'no-words')], 'v1', withTicks(null, 'v1', { 'scene-1': true }))).toEqual([]);
   });
@@ -62,12 +69,12 @@ describe('runOutlook', () => {
 
   it('counts what is kept, also with changed words and without words', () => {
     const rows = [rowOf(1, 'approved', made({ approved: 2 })), rowOf(2, 'script-changed', made({ changes: ['words'] })), rowOf(3, 'no-words', made({ segments: 0 })), rowOf(4, 'no-words'), rowOf(5, 'no-key-frames', { segments: 3 })];
-    expect(runOutlook(rows, rows.slice(4), 1)).toEqual({ sceneIds: ['scene-5'], segments: 3, shape: null, notMade: [], kept: 3, keptOld: [2, 3], keptLayout: [], approved: [], noted: [], removed: 1 });
+    expect(runOutlook(rows, rows.slice(4), 1)).toEqual({ sceneIds: ['scene-5'], segments: 3, shape: null, draft: null, notMade: [], kept: 3, keptOld: [2, 3], keptLayout: [], approved: [], noted: [], removed: 1 });
   });
 
   it('keeps nothing when everything is ticked, and names the approved and the noted ones', () => {
     const rows = [rowOf(1, 'approved', made({ approved: 2, notes: 1 })), rowOf(2, 'needs-review', made({ approved: 1 })), rowOf(3, 'needs-review', made({ notes: 2 }))];
-    expect(runOutlook(rows, rows, 0)).toEqual({ sceneIds: ['scene-1', 'scene-2', 'scene-3'], segments: 6, shape: null, notMade: [], kept: 0, keptOld: [], keptLayout: [], approved: [1, 2], noted: [1, 3], removed: 0 });
+    expect(runOutlook(rows, rows, 0)).toEqual({ sceneIds: ['scene-1', 'scene-2', 'scene-3'], segments: 6, shape: null, draft: null, notMade: [], kept: 0, keptOld: [], keptLayout: [], approved: [1, 2], noted: [1, 3], removed: 0 });
   });
 
   it('tells kept scenes with an old layout from those with old words; one can be both', () => {
@@ -81,6 +88,13 @@ describe('runOutlook', () => {
     const rows = [1, 2, 3].map((n) => rowOf(n, 'script-changed', made({ changes: ['shape', 'words'] })));
     const all = [...rows, rowOf(4, 'no-words', made()), rowOf(5, 'no-key-frames')];
     expect(runOutlook(all, rows.slice(0, 1), 0, shape)).toMatchObject({ sceneIds: ['scene-1'], shape, notMade: [2, 3, 5], kept: 0, keptOld: [], keptLayout: [] });
+  });
+
+  it('keeps nothing of an animated draft, and names the scenes with words that are not ticked', () => {
+    const draft = { id: 'v2', keepsInstead: 'v1' };
+    const rows = [rowOf(1, 'approved', made({ approved: 2 })), rowOf(2, 'script-changed', made({ changes: ['words'] })), rowOf(3, 'no-words', made())];
+    expect(runOutlook(rows, rows.slice(1, 2), 0, null, draft)).toMatchObject({ sceneIds: ['scene-2'], draft, notMade: [1], kept: 0, keptOld: [] });
+    expect(runOutlook(rows, rows.slice(0, 2), 0, null, draft).notMade).toEqual([]);
   });
 
   it('knows nothing of scenes whose state is not known', () => {

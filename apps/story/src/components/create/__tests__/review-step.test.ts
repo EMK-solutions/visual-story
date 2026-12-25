@@ -228,7 +228,7 @@ describe('the player of step 4', () => {
 describe('step 4 for an animated draft', () => {
   const route = { [VERSION_URL('v2')]: () => jsonResponse({ version: v2, answer: ANSWER, project: PROJECT }) };
 
-  it('opens the same page as a storyboard, on its moves with speech timing, without Compare', async () => {
+  it('opens the same page as a storyboard, on its moves with speech timing, and can be compared', async () => {
     fakeApi(route);
     show({ versionId: 'v2' });
     expect(await screen.findByRole('region', { name: 'Details' })).toBeTruthy();
@@ -236,7 +236,7 @@ describe('step 4 for an animated draft', () => {
     expect(within(playAs).getByRole('button', { name: 'With speech timing' }).getAttribute('aria-pressed')).toBe('true');
     expect(within(playAs).getByRole('button', { name: 'With speech timing' }).getAttribute('title')).toMatch(/^The moves/);
     expect(screen.getByRole('button', { name: /Version 2 of 2.*Animated draft/ })).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Compare' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Compare' }) as HTMLButtonElement).disabled).toBe(false);
     const band = screen.getByRole('navigation', { name: 'Frames' });
     expect(within(band).getAllByRole('button', { name: /^Frame / })).toHaveLength(4);
   });

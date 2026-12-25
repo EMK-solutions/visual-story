@@ -18,15 +18,26 @@ export function isTickedAtFirst({ status }: CreateSceneRow): boolean {
 /** It has words. */
 export const canTick = (row: CreateSceneRow): boolean => row.first !== '';
 
-/** The scenes ticked, in the order of the script. A choice made on another storyboard does not count. */
-export function tickedScenes(rows: readonly CreateSceneRow[], baseId: string | null, choice: TickChoice | null): CreateSceneRow[] {
+/**
+ * The scenes ticked, in the order of the script. A choice made on another storyboard does not count. `isDraft`: the base
+ * is an animated draft, of which a run keeps nothing, so one new or changed scene ticks them all at first.
+ */
+export function tickedScenes(rows: readonly CreateSceneRow[], baseId: string | null, choice: TickChoice | null, isDraft = false): CreateSceneRow[] {
+  const isAll = isDraft && rows.some((row) => canTick(row) && isTickedAtFirst(row));
   const ticks = new Map(Object.entries(choice?.baseId === baseId ? (choice?.ticks ?? {}) : {}));
-  return rows.filter((row) => canTick(row) && (ticks.get(row.sceneId) ?? isTickedAtFirst(row)));
+  return rows.filter((row) => canTick(row) && (ticks.get(row.sceneId) ?? (isAll || isTickedAtFirst(row))));
 }
 
 /** The choice with some ticks set; starts anew when it was made on another storyboard. */
 export function withTicks(choice: TickChoice | null, baseId: string | null, ticks: Readonly<Record<string, boolean>>): TickChoice {
   return { baseId, ticks: { ...(choice?.baseId === baseId ? choice.ticks : {}), ...ticks } };
+}
+
+/** An animated draft a run starts from. */
+export interface DraftBase {
+  id: string;
+  /** The newest storyboard whose key frames a run for single scenes can keep; null: there is none. */
+  keepsInstead: string | null;
 }
 
 /** What a run with the ticked scenes would make, and what of the storyboard stays. */
@@ -36,7 +47,9 @@ export interface RunOutlook {
   segments: number;
   /** The story has another shape than the storyboard: nothing of it can be kept. */
   shape: ShapeChange | null;
-  /** Only with another shape: numbers of the scenes with words that are not ticked. */
+  /** The base when it is an animated draft: its pictures are no key frames to keep (ADR-022). Null: it is none. */
+  draft: DraftBase | null;
+  /** Only when nothing can be kept, with another shape or on a draft: numbers of the scenes with words that are not ticked. */
   notMade: number[];
   /** Scenes that have key frames and are not ticked, whatever their state: the server keeps them. */
   kept: number;
@@ -56,16 +69,18 @@ const numbersOf = (rows: readonly CreateSceneRow[]): number[] => rows.map(({ num
 /** Its words or its description are not those of the script now. */
 const hasOldWords = ({ status }: CreateSceneRow): boolean => status?.state === 'no-words' || (status?.changes.some((kind) => kind === 'words' || kind === 'shows') ?? false);
 
-/** `shape`: how the shape of the story differs from that of the storyboard; null: not at all, or there is no storyboard. */
-export function runOutlook(rows: readonly CreateSceneRow[], ticked: readonly CreateSceneRow[], removed: number, shape: ShapeChange | null = null): RunOutlook {
+/** `shape`: how the shape of the story differs from that of the storyboard; null: not at all, or there is no storyboard. `draft`: the base, when it is an animated draft. */
+export function runOutlook(rows: readonly CreateSceneRow[], ticked: readonly CreateSceneRow[], removed: number, shape: ShapeChange | null = null, draft: DraftBase | null = null): RunOutlook {
+  const canKeep = shape === null && draft === null;
   const isMade = new Set(ticked.map(({ sceneId }) => sceneId));
   const others = rows.filter(({ sceneId }) => !isMade.has(sceneId));
-  const kept = shape === null ? others.filter(({ status }) => (status?.made ?? null) !== null) : [];
+  const kept = canKeep ? others.filter(({ status }) => (status?.made ?? null) !== null) : [];
   return {
     sceneIds: ticked.map(({ sceneId }) => sceneId),
     segments: ticked.reduce((sum, { status }) => sum + (status?.segments ?? 0), 0),
     shape,
-    notMade: shape === null ? [] : numbersOf(others.filter(canTick)),
+    draft,
+    notMade: canKeep ? [] : numbersOf(others.filter(canTick)),
     kept: kept.length,
     keptOld: numbersOf(kept.filter(hasOldWords)),
     keptLayout: numbersOf(kept.filter(({ status }) => status?.changes.includes('layout') ?? false)),

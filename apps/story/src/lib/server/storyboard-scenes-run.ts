@@ -250,7 +250,7 @@ function createRun(doc: StoryboardDoc, settings: RunSettings, sceneIds: readonly
 
 /**
  * Pure. What a run of the ticked scenes makes, keeps and leaves out, or why it cannot run. `settings`:
- * `runSettings(doc)`, model override applied by the route. `basedOn`: the storyboard shown, null when there is none;
+ * `runSettings(doc)`, model override applied by the route. `basedOn`: the version shown, null when there is none;
  * `base`: what `readVersion` gave for it, null when none. A kept scene that cannot stay exactly is refused, never sent
  * to the model. The number of versions, and the room for copied notes and approvals, are the route's to check.
  */
@@ -263,7 +263,8 @@ export function planScenes(doc: StoryboardDoc, settings: RunSettings, sceneIds: 
   }
   if (base === null) return refuse(404, 'No such version.');
   const { version } = base;
-  if (versionKind(version) === 'animated') return refuse(400, `Only a storyboard can be made scene by scene; version ${basedOn} is an animated draft.`);
+  // The pictures of a draft are no key frames to keep (ADR-022): a new storyboard of the ticked scenes.
+  if (versionKind(version) === 'animated') return createRun(doc, settings, sceneIds);
   // Every picture is laid out for the shape of its story, so none can stay in another one.
   if (layoutOfVersion(version).shape !== doc.settings.format.shape) return createRun(doc, settings, sceneIds);
   if (doc.scenes.every(({ id }) => sceneIds.includes(id))) return createRun(doc, settings, sceneIds);

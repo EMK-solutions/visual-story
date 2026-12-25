@@ -30,10 +30,23 @@ function shapeWarnings({ shape, notMade }: RunOutlook, base: OutlookBase | null)
   ];
 }
 
+/** A draft's pictures are never kept as key frames: which scenes stay without. Said also when the draft could not be read. */
+function draftWarnings({ draft, shape, notMade }: RunOutlook): string[] {
+  if (draft === null || shape !== null || notMade.length === 0) return [];
+  const without = `${capital(scenesNamed(notMade))} ${either(notMade.length, 'is not ticked and has', 'are not ticked and have')} no key frames in the new storyboard until you make ${either(notMade.length, 'it', 'them')}.`;
+  return [`Version ${draft.id} is an animated draft, and a run for single scenes cannot keep the rest of it. ${without}`];
+}
+
+/** The storyboard from which a run would need fewer scenes. */
+function keepsInsteadLines({ draft }: RunOutlook): string[] {
+  return draft === null || draft.keepsInstead === null ? [] : [`To keep the key frames of ${draft.keepsInstead} instead, show that version in Review first.`];
+}
+
 function warningsOf(outlook: RunOutlook, base: OutlookBase | null): string[] {
   const { approved, segments } = outlook;
   return [
     ...shapeWarnings(outlook, base),
+    ...draftWarnings(outlook),
     ...(approved.length > 0 ? [`${capital(scenesNamed(approved))} ${either(approved.length, 'has', 'have')} approved key frames. They will be made again.`] : []),
     ...(segments > ADVISED_SEGMENTS ? ['This is a lot for one run. It is safer to tick fewer scenes and make the rest after them.'] : []),
   ];
@@ -42,7 +55,7 @@ function warningsOf(outlook: RunOutlook, base: OutlookBase | null): string[] {
 /** What the run starts from, and what the Brief changes in it. */
 export interface OutlookBase {
   id: string;
-  /** The newest version that has key frames. */
+  /** The newest version. */
   newestId: string;
   isStyleOrPaceNew: boolean;
   /** What of the look the kept scenes get too. */
@@ -79,7 +92,7 @@ function detailsOf({ kept, keptOld, keptLayout, noted, removed }: RunOutlook, { 
 /** Each line only with its reason, and none while nothing is ticked. `base` null: there is none, or it cannot be read. */
 export function outlookLines(outlook: RunOutlook, base: OutlookBase | null): OutlookLines {
   if (outlook.sceneIds.length === 0) return { warnings: [], lines: [], details: [] };
-  return { warnings: warningsOf(outlook, base), lines: linesOf(outlook, base), details: base === null ? [] : detailsOf(outlook, base) };
+  return { warnings: warningsOf(outlook, base), lines: [...linesOf(outlook, base), ...keepsInsteadLines(outlook)], details: base === null ? [] : detailsOf(outlook, base) };
 }
 
 /** What stands under the button while nothing is ticked; null without scenes. */

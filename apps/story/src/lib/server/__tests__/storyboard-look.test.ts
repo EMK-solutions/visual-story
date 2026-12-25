@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assembleKeyFrames, compareKeyFrames, KEY_FRAMES_FIXTURES, stagingOf, THEME_PRESETS, VERTICAL_FRAME, withThemePreset, type FontId, type Project, type ThemePresetId } from '@visual-flow/story-core';
+import { assembleFreeStory, assembleKeyFrames, compareKeyFrames, DRAFT_UPDATE, stateAt, KEY_FRAMES_FIXTURES, stagingOf, THEME_PRESETS, VERTICAL_FRAME, withThemePreset, type FontId, type Project, type ThemePresetId } from '@visual-flow/story-core';
 import { newStoryboard, newVersionSchema, type NewVersion, type StoryboardDoc, type StoryboardVersion } from '@/lib/storyboard-doc';
 import type { StoryLayout } from '@/lib/story-format';
 import { assembleStoryboard } from '../key-frames-story';
@@ -165,8 +165,72 @@ describe('newLookVersion', () => {
     expect(newLookVersion(docOf('daylight', 'lora'), first, AT).ok).toBe(false);
   });
 
+  describe('of an animated draft', () => {
+    const answer = JSON.stringify(DRAFT_UPDATE.answer);
+    const script = { segments: DRAFT_UPDATE.segments.map(({ text }) => text) };
+    const draftVersion = (over: Partial<StoryboardVersion> = {}): StoryboardVersion => versionOf(OCEAN, { mode: 'animated', input: { ...versionOf(OCEAN).input, format: 'v3', script }, ...over });
+    const made = assembleFreeStory(DRAFT_UPDATE.answer, DRAFT_UPDATE.segments, 'v3-story', { requirePanelTypes: false }).project;
+    if (made === null) throw new Error('The draft did not assemble');
+    const project = withThemePreset(made, 'ocean');
+    const draftBase = (over: Partial<Base> = {}): Base => ({ version: draftVersion(), answer, project, ...over });
+
+    it.each<[string, StoryboardDoc]>([['new colours', docOf('daylight')], ['a new font', docOf('ocean', 'lora')], ["the model's choice in a new font", docOf('model', 'lora')]])('changes the theme only, no picture and no move: %s', (_, doc) => {
+      const { version, sides } = lookOf(doc, draftBase());
+      const after = version.project as Project;
+      const { theme, ...rest } = after;
+      const { theme: before, ...same } = project;
+      expect(rest).toEqual(same);
+      expect(theme).not.toEqual(before);
+      for (let at = 0; at <= 12; at += 0.25) expect(stateAt(after, at)).toEqual(stateAt(project, at));
+      expect(compareKeyFrames(sides.before, sides.after, { moves: true }).frames.map(({ change }) => change)).toEqual(['same', 'same', 'same', 'same']);
+      expect([sides.after.sheet.keyVisuals, sides.after.sheet.rows.every(({ hint }) => hint === null)]).toEqual([[], true]);
+    });
+
+    it('stays a draft with its answer, its record in the new look, also after an update', () => {
+      const { version } = lookOf(docOf('daylight', 'lora'), draftBase({ version: draftVersion({ mode: 'update', basedOn: 'v2' }) }));
+      expect(version).toMatchObject({ mode: 'look', basedOn: 'v3', costUsd: 0, answer, input: { format: 'v3', note: 'New look of v3: Daylight, Lora.' } });
+      expect(newVersionSchema.safeParse(version).success).toBe(true);
+    });
+
+    it('counts only the faults that its present look does not have', () => {
+      const broken = { ...DRAFT_UPDATE.answer, elements: (DRAFT_UPDATE.answer.elements as { id: string }[]).map((element, index) => (index === 0 ? { ...element, content: { kind: 'icon', icon: 'lucide:not-an-icon' } } : element)) };
+      const drawnBroken = assembleFreeStory(broken, DRAFT_UPDATE.segments, 'v3-story', { requirePanelTypes: false }).project;
+      if (drawnBroken === null) throw new Error('The draft did not assemble');
+      const { input } = draftVersion();
+      const faultsOf = (run: StoryboardVersion['input']['run']) => {
+        const { run: _run, ...rest } = input;
+        const version = draftVersion({ input: { ...rest, ...(run === undefined ? {} : { run }) } });
+        return lookOf(docOf('daylight', 'lora'), draftBase({ version, answer: JSON.stringify(broken), project: withThemePreset(drawnBroken, 'ocean') })).version.input.run?.faults;
+      };
+      expect(input.run).toBeDefined();
+      expect(faultsOf(input.run && { ...input.run, faults: 0 })).toBe(0);
+      expect(faultsOf(input.run && { ...input.run, faults: 2 })).toBe(2);
+      expect(faultsOf(undefined)).toBeGreaterThan(0);
+    });
+
+    it('takes words that hardly showed in the present colours for no new fault, but those that showed', () => {
+      const words = { kind: 'drawing', width: 400, height: 100, parts: [{ tag: 'text', attrs: { x: 10, y: 60, fontSize: 40, fill: 'tone:dark' }, text: 'Dark words' }] };
+      const dark = { ...DRAFT_UPDATE.answer, elements: (DRAFT_UPDATE.answer.elements as { id: string }[]).map((element, index) => (index === 0 ? { ...element, content: words } : element)) };
+      const drawnDark = assembleFreeStory(dark, DRAFT_UPDATE.segments, 'v3-story', { requirePanelTypes: false }).project;
+      if (drawnDark === null) throw new Error('The draft did not assemble');
+      const faultsFrom = (from: ThemePresetId, to: ThemePresetId) => {
+        const version = draftVersion();
+        const params = [{ name: 'theme', preset: from }];
+        const run = { ...(version.input.run as NonNullable<StoryboardVersion['input']['run']>), faults: 0 };
+        const input = { ...version.input, run, guide: { core: 'c', version: 'g', params, notes: [] } };
+        return lookOf(docOf(to), draftBase({ version: { ...version, input }, answer: JSON.stringify(dark), project: withThemePreset(drawnDark, from) })).version.input.run?.faults;
+      };
+      expect(faultsFrom('midnight', 'slate')).toBe(0);
+      expect(faultsFrom('daylight', 'midnight')).toBeGreaterThan(0);
+    });
+
+    it('refuses one that does not read, and the look it has', () => {
+      expect(newLookVersion(docOf('daylight'), draftBase({ answer: 'Sorry.' }), AT)).toEqual({ ok: false, status: 400, error: 'Version v3 can no longer be read as an animated draft, so it cannot have a new look.' });
+      expect(newLookVersion(docOf('ocean'), draftBase(), AT)).toEqual({ ok: false, status: 400, error: 'This draft has these colours and this font already.' });
+    });
+  });
+
   it.each<[string, Base, RegExp]>([
-    ['an animated draft', baseOf({ version: versionOf(OCEAN, { mode: 'animated', input: { ...versionOf(OCEAN).input, format: 'v3' } }) }), /version v3 is an animated draft\.$/],
     ['an answer that does not read', baseOf({ answer: 'Sorry.' }), /can no longer be read/],
     ['no answer', baseOf({ answer: null }), /can no longer be read/],
     ['no project', baseOf({ project: null }), /can no longer be read/],

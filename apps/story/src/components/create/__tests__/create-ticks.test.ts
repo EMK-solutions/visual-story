@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { StoryboardDoc, StoryboardScene } from '@/lib/storyboard-doc';
 import { ESTIMATE, GET, POST, PUT, VERSION, answer, baseRoutes, button, clearPage, current, defer, estimateRoute, failedResponse, posts, scenesAnswer, show, stepButtons, stubPage } from './create-host';
 import { DOC_ID, fakeApi, jsonResponse, savedIn } from './fake-api';
-import { HALL_SCENE, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, SCENES_ANSWER, SCENES_PROJECT, parcelDoc, scenesVersion } from './parcel-versions';
+import { asDraft, HALL_SCENE, PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, SCENES_ANSWER, SCENES_PROJECT, parcelDoc, scenesVersion } from './parcel-versions';
 
 /** *Create* after a first run: which scenes are ticked, what the run would do, and what is sent (AC-SB-003-8, 9, 10). */
 
@@ -40,6 +40,33 @@ function open(doc: StoryboardDoc = grownDoc(), over: Parameters<typeof baseRoute
 
 beforeEach(stubPage);
 afterEach(clearPage);
+
+describe('on an animated draft', () => {
+  const [v1] = grownDoc().versions;
+  if (v1 === undefined) throw new Error('The grown storyboard has a version.');
+  const draft = asDraft({ ...v1, id: 'v2', answerFile: 'v2.answer.json', projectFile: 'v2.project.json' });
+  const draftRoute = { [VERSION.replace(/v1$/, 'v2')]: () => jsonResponse({ version: draft, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }) };
+  const both = () => ({ ...grownDoc(), versions: [v1, draft], currentVersionId: 'v2' });
+
+  it('ticks all scenes with words when one is new or changed; New and changed ticks those alone', async () => {
+    const { user } = open(both(), draftRoute);
+    await enabled('Create key frames for 3 scenes');
+    expect(ticks()).toEqual([true, true, true, false]);
+    expect(panel().getByText('This makes a whole new storyboard. Version v2 stays as it is.')).toBeTruthy();
+    expect(panel().queryByText(/is an animated draft/)).toBeNull();
+    await user.click(button('New and changed'));
+    expect(ticks()).toEqual([false, true, true, false]);
+    expect(panel().getByText(/^Version v2 is an animated draft, and a run for single scenes cannot keep the rest of it\. Scene 1 is not ticked/)).toBeTruthy();
+    expect(panel().getByText('To keep the key frames of v1 instead, show that version in Review first.')).toBeTruthy();
+  });
+
+  it('names no storyboard to keep when there is none', async () => {
+    const { user } = open({ ...both(), versions: [draft], notes: [], approvals: [] }, draftRoute);
+    await enabled('Create key frames for 3 scenes');
+    await user.click(button('New and changed'));
+    expect(panel().queryByText(/^To keep the key frames/)).toBeNull();
+  });
+});
 
 describe('the scenes to make', () => {
   it('ticks the new and the changed scene, and shows how each stands', async () => {

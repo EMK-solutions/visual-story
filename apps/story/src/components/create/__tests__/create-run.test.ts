@@ -168,7 +168,7 @@ describe('step 3: the place of a run', () => {
     await startUpdate(user);
     await screen.findByText('Writing the changes');
     await user.click(stepButtons()[2] as HTMLElement);
-    const title = await screen.findByRole('heading', { name: 'Updating the storyboard' });
+    const title = await screen.findByRole('heading', { name: 'Updating from your notes' });
     expect(document.activeElement).not.toBe(title);
   });
 

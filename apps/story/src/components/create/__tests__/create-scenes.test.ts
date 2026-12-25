@@ -23,18 +23,18 @@ describe('keptStoryboard', () => {
     expect(keptStoryboard([PARCEL_V1, v2, v3], 'v2')).toBe(v2);
   });
 
-  it('gives the newest storyboard or update for an animated draft', () => {
-    expect(keptStoryboard([PARCEL_V1, v2, v3], 'v3')).toBe(v2);
-    expect(keptStoryboard([PARCEL_V1, v3], 'v3')).toBe(PARCEL_V1);
+  it('gives an animated draft that is shown, as it has key frames too', () => {
+    expect(keptStoryboard([PARCEL_V1, v2, v3], 'v3')).toBe(v3);
+    expect(keptStoryboard([v3], 'v3')).toBe(v3);
   });
 
   it('gives the newest one for an unknown id and for none', () => {
     expect(keptStoryboard([PARCEL_V1, v2], 'v9')).toBe(v2);
     expect(keptStoryboard([PARCEL_V1, v2], null)).toBe(v2);
+    expect(keptStoryboard([PARCEL_V1, v3], null)).toBe(v3);
   });
 
-  it('gives null without a storyboard', () => {
-    expect(keptStoryboard([v3], 'v3')).toBeNull();
+  it('gives null without a version', () => {
     expect(keptStoryboard([], null)).toBeNull();
   });
 });

@@ -103,7 +103,6 @@ describe('what a run of scenes refuses', () => {
     ['81 segments', { scenes: [WAREHOUSE, long('scene-l', 81)] }, ['scene-l'], 'v1', null, 400, TOO_MUCH],
     ['no base although there are key frames', {}, ['scene-h'], null, null, 400, 'This storyboard has key frames by now. Reload the page.'],
     ['a version that is not there', {}, ['scene-h'], 'v9', null, 404, 'No such version.'],
-    ['an animated draft', {}, ['scene-h'], 'v1', { ...BASE, version: versionOf({ mode: 'animated', input: { ...versionOf().input, format: 'v3' } }) }, 400, 'Only a storyboard can be made scene by scene; version v1 is an animated draft.'],
     ['an answer that does not read', {}, ['scene-h'], 'v1', { ...BASE, answer: 'Sorry.' }, 400, UNREADABLE],
     ['a base without an answer', {}, ['scene-h'], 'v1', { ...BASE, answer: null }, 400, UNREADABLE],
     ['scenes that are not in the answer', {}, ['scene-h'], 'v1', { ...BASE, version: versionOf({ scenes: renamed }) }, 400, UNREADABLE],
@@ -260,6 +259,17 @@ describe('the first run', () => {
     expect(run).toEqual(today.run);
     expect('leftOut' in run).toBe(false);
     expect(await storyboardPrompt(run)).toEqual(await storyboardPrompt(today.run));
+  });
+
+  it('is also the run on an animated draft, updated ones too: none of its pictures is kept as a key frame', () => {
+    const input = { ...versionOf().input, format: 'v3' as const };
+    const doc = docOf();
+    for (const draft of [versionOf({ mode: 'animated', input }), versionOf({ mode: 'update', input })]) {
+      const planned = resultOf(doc, ['scene-h'], 'v1', { ...BASE, version: draft });
+      if (!planned.ok || planned.kind !== 'create') throw new Error('Not a run that keeps nothing.');
+      expect(planned.run.sceneIds).toEqual(['scene-h']);
+      expect(planned.run.segments).toEqual([NEW_SEGMENTS[2]?.text, NEW_SEGMENTS[3]?.text]);
+    }
   });
 
   it('is also the run after animated drafts only', () => {

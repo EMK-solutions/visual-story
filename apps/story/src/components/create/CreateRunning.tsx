@@ -17,7 +17,7 @@ export interface CreateRunningProps {
 const TITLES: Record<AgentMode, string> = {
   'key-frames': 'Creating the key frames',
   animated: 'Creating the animated draft',
-  update: 'Updating the storyboard',
+  update: 'Updating from your notes',
 };
 
 /** 'Creating key frames for 2 scenes'; a run without a number of scenes by its kind. */

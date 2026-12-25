@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { StoryboardSettings } from '@/lib/storyboard-doc';
+import type { StoryboardSettings, StoryboardVersion } from '@/lib/storyboard-doc';
+import { versionKind } from '@/lib/version-kind';
 import { ApplyNewLook } from './ApplyNewLook';
 import { shapeChangeOf } from './change-words';
 import { CreatePanel } from './CreatePanel';
@@ -21,8 +22,10 @@ import { useScenesEstimate } from './use-scenes-estimate';
 export interface CreateStepProps extends Omit<CreateScenesInput, 'format'> {
   editionId: string;
   settings: StoryboardSettings;
-  /** The newest version that has key frames; null: there is none. */
+  /** The newest version; null: there is none. */
   newestId: string | null;
+  /** The newest one that is no animated draft; null: there is none. */
+  newestStoryboard: StoryboardVersion | null;
   onScript: () => void;
   /** Saves the last changes: the server estimates what is stored. */
   flush: () => Promise<void>;
@@ -33,14 +36,17 @@ export interface CreateStepProps extends Omit<CreateScenesInput, 'format'> {
 }
 
 /** Step 3: the scenes with what there is of each, and beside them the create action for the ticked ones and the run as it goes. */
-export function CreateStep({ editionId, settings, newestId, onScript, flush, estimates, run, newLook, ...input }: CreateStepProps) {
+export function CreateStep({ editionId, settings, newestId, newestStoryboard, onScript, flush, estimates, run, newLook, ...input }: CreateStepProps) {
   const { storyboardId, version } = input;
   const list = useCreateScenes({ ...input, format: settings.format });
   const { rows, ticked, removed, isKnown } = list;
   const baseId = version?.id ?? null;
+  // One in another shape could not keep its key frames either.
+  const keepsInstead = newestStoryboard !== null && shapeChangeOf(newestStoryboard, settings.format) === null ? newestStoryboard.id : null;
+  const draft = useMemo(() => (version !== null && versionKind(version) === 'animated' ? { id: version.id, keepsInstead } : null), [version, keepsInstead]);
   const outlook = useMemo(
-    () => runOutlook(rows, ticked, removed, version === null ? null : shapeChangeOf(version, settings.format)),
-    [rows, ticked, removed, version, settings.format],
+    () => runOutlook(rows, ticked, removed, version === null ? null : shapeChangeOf(version, settings.format), draft),
+    [rows, ticked, removed, version, settings.format, draft],
   );
   const ask: ScenesAsk | null = ticked.length === 0 ? null : { sceneIds: outlook.sceneIds, basedOn: baseId };
   const estimate = useScenesEstimate(storyboardId, editionId, ask, flush);

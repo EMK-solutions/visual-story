@@ -56,12 +56,13 @@ describe('step 3: the scenes', () => {
     });
   });
 
-  it('shows the storyboard before an animated draft that is the current version', async () => {
+  it('shows the animated draft that is the current version, not the storyboard before it', async () => {
     const draft = asDraft({ ...PARCEL_V1, id: 'v2', answerFile: 'v2.answer.json', projectFile: 'v2.project.json' });
-    const api = fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: parcelDoc({ versions: [PARCEL_V1, draft], currentVersionId: 'v2' }) }) }));
+    const api = fakeApi(baseRoutes({ [GET]: () => jsonResponse({ doc: parcelDoc({ versions: [PARCEL_V1, draft], currentVersionId: 'v2' }) }), [VERSION.replace(/v1$/, 'v2')]: () => jsonResponse({ version: draft, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }) }));
     show();
     await waitFor(() => expect(listed()[0]?.textContent).toContain('2 key frames'));
-    expect(versionCalls(api).map((call) => call.path)).toEqual([VERSION.replace('GET ', '')]);
+    expect(listed()[0]?.textContent).not.toContain('No key frames yet');
+    expect(versionCalls(api).map((call) => call.path)).toEqual([VERSION.replace('GET ', '').replace(/v1$/, 'v2')]);
   });
 
   it('says why a version cannot be read and reads it again; a scene can be ticked meanwhile', async () => {

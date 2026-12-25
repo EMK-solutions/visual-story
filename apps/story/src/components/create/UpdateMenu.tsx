@@ -15,12 +15,12 @@ export interface UpdateMenuProps {
   isApplyingLook?: boolean;
 }
 
-/** "Update storyboard · 2 notes": always opens, so that the reason why an update cannot run can be read. */
+/** "Update storyboard · 2 notes", "Update draft · 2 notes": always opens, so that the reason why an update cannot run can be read. */
 export function UpdateMenu({ board, versions, actions, isApplyingLook = false }: UpdateMenuProps) {
-  const { version, sheet } = board;
+  const { version, sheet, kind } = board;
   const count = updateRequestOf(actions.notes, actions.approvals, version.id, sheet).request.notes.length;
   return (
-    <TopBarMenu isPrimary label={`Update storyboard · ${count} ${count === 1 ? 'note' : 'notes'}`}>
+    <TopBarMenu isPrimary label={`Update ${kind === 'animated' ? 'draft' : 'storyboard'} · ${count} ${count === 1 ? 'note' : 'notes'}`}>
       {(close) => (
         <UpdateMenuBody
           board={board}

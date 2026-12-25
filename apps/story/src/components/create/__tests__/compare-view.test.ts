@@ -107,7 +107,7 @@ describe('Compare', () => {
     await user.click(compareButton());
     await comparedRows();
     const select = screen.getByLabelText('Compare with') as HTMLSelectElement;
-    expect([...select.options].map((option) => option.value)).toEqual(['v4', 'v1']);
+    expect([...select.options].map((option) => option.value)).toEqual(['v4', 'v3', 'v1']);
     await user.selectOptions(select, 'v4');
     expect(await screen.findByText('v4 · Storyboard')).toBeTruthy();
     expect(calls.some((call) => call.path.endsWith('/versions/v4'))).toBe(true);
@@ -154,8 +154,8 @@ describe('Compare', () => {
     expect(screen.queryByText(/^Shape:/)).toBeNull();
   });
 
-  it('is disabled when there is no other storyboard version', async () => {
-    await show([PARCEL_V1, V3], 'v1');
+  it('is disabled when there is no other version', async () => {
+    await show([PARCEL_V1], 'v1');
     expect(compareButton().hasAttribute('disabled')).toBe(true);
   });
 

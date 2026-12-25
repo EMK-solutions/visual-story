@@ -346,7 +346,7 @@ describe('while a run is under way and in other views', () => {
     await user.type(noteField(), 'Slower move');
     expect(held.approvals.map(({ versionId }) => versionId)).toEqual(['v3']);
     expect(held.notes).toMatchObject([{ versionId: 'v3', text: 'Slower move' }]);
-    await user.click(screen.getByRole('button', { name: /^Update storyboard/ }));
+    await user.click(screen.getByRole('button', { name: 'Update draft · 1 note' }));
     expect((screen.getByRole('button', { name: 'Start update' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

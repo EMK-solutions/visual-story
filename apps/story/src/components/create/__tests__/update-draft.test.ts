@@ -56,6 +56,7 @@ describe('an updated animated draft', () => {
     await screen.findByRole('navigation', { name: 'Frames' }, { timeout: 5_000 });
     const user = userEvent.setup();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'With speech timing' }).title).not.toContain('Simulated');
+    expect(screen.getByRole('button', { name: /^Version 2 of 2.*Animated draft · update/ })).toBeTruthy();
     await openVersions(user);
     await user.click(screen.getByRole('button', { name: 'Show this update' }));
     const panel = screen.getByRole('tabpanel');
