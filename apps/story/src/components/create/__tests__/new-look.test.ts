@@ -2,6 +2,7 @@ import { withFont, withThemePreset, type Project } from '@visual-flow/story-core
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STORYBOARD_SETTINGS, type StoryboardSettings, type StoryboardVersion } from '@/lib/storyboard-doc';
 import type { LoadedBoard } from '../loaded-board';
+import { versionKind } from '@/lib/version-kind';
 import { keptLookChange, newLookOffer } from '../new-look';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { PARCEL_ANSWER, PARCEL_PROJECT, PARCEL_V1 } from './parcel-versions';
@@ -10,13 +11,14 @@ const OWN = JSON.stringify({ ...(JSON.parse(PARCEL_ANSWER) as object), palette: 
 const settings = (themeId: StoryboardSettings['themeId'], font: StoryboardSettings['font'] = 'inter'): StoryboardSettings => ({ ...DEFAULT_STORYBOARD_SETTINGS, themeId, font });
 
 /** `theme`: the preset the version was drawn in, null for the model's colours, 'no guide' for a version without that record. */
-function boardOf(theme: 'midnight' | null | 'no guide', answer = PARCEL_ANSWER, over: Partial<StoryboardVersion> = {}): LoadedBoard {
+function boardOf(theme: 'midnight' | null | 'no guide', answer = PARCEL_ANSWER, format = PARCEL_V1.input.format): LoadedBoard {
   const plain = withFont(PARCEL_PROJECT as Project, 'inter');
   const project = theme === 'midnight' ? withThemePreset(plain, theme) : plain;
   const params = theme === 'midnight' ? [{ name: 'theme', preset: theme }] : [];
   const input = theme === 'no guide' ? PARCEL_V1.input : { ...PARCEL_V1.input, guide: { core: 'c', version: 'g', params, notes: [] } };
   const sheet = sheetOfVersion(project, answer);
-  return { version: { ...PARCEL_V1, input, ...over }, project, answer, sheet, view: storyboardView(project, sheet) };
+  const version: StoryboardVersion = { ...PARCEL_V1, input: { ...input, format } };
+  return { version, kind: versionKind(version), project, answer, sheet, view: storyboardView(project, sheet) };
 }
 
 describe('newLookOffer', () => {
@@ -48,8 +50,9 @@ describe('newLookOffer', () => {
     expect(newLookOffer(settings('daylight', 'lora'), { ...boardOf('midnight'), answer: null })).toBeNull();
   });
 
-  it('is null for an animated draft', () => {
-    expect(newLookOffer(settings('daylight'), boardOf('midnight', PARCEL_ANSWER, { mode: 'animated' }))).toBeNull();
+  it('is the same for an animated draft', () => {
+    expect(newLookOffer(settings('daylight'), boardOf('midnight', PARCEL_ANSWER, 'v3'))).toEqual({ versionId: 'v1', from: 'Midnight, Inter', to: 'Daylight, Inter' });
+    expect(newLookOffer(settings('midnight'), boardOf('midnight', PARCEL_ANSWER, 'v3'))).toBeNull();
   });
 });
 

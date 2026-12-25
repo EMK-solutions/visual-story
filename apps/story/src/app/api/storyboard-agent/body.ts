@@ -18,7 +18,7 @@ export const body = z.strictObject({
   editionId: z.string().regex(EDITION_ID).optional(),
   /** Always with mode `update`: the version whose notes are carried out. Always with `sceneIds`: the version shown, null when there is none. */
   basedOn: z.string().regex(VERSION_ID).nullable().optional(),
-  /** Only with mode `key-frames` and a storyboard: the scenes to make; those with key frames in `basedOn` are kept. */
+  /** Only with a create and a storyboard: the scenes to make; the others of `basedOn` are kept. Mode `animated` when that is an animated draft. */
   sceneIds: sceneIdsField.optional(),
   segments: z.array(z.string().trim().min(1).max(RUN_LIMITS.segmentChars)).min(1).max(RUN_LIMITS.segments).optional(),
   scenes: scenesField,
@@ -39,13 +39,13 @@ export const body = z.strictObject({
 export type Body = z.infer<typeof body>;
 
 export const UPDATE_SHAPE = 'Send the storyboardId and the version to update ("basedOn").';
-const SCENES_SHAPE = '"sceneIds" goes with mode "key-frames", a storyboardId and "basedOn": the version shown, or null when there is none.';
+const SCENES_SHAPE = '"sceneIds" goes with a create, a storyboardId and "basedOn": the version shown, or null when there is none (then only with mode "key-frames").';
 
 /** The fault of a body's shape that the schema cannot say, or null. */
 export function shapeError(data: Body): string | null {
   const hasId = data.storyboardId !== undefined;
   if (data.mode === 'update' && (!hasId || typeof data.basedOn !== 'string')) return UPDATE_SHAPE;
-  if (data.sceneIds !== undefined && (data.mode !== 'key-frames' || !hasId || data.basedOn === undefined)) return SCENES_SHAPE;
+  if (data.sceneIds !== undefined && (data.mode === 'update' || !hasId || data.basedOn === undefined || (data.mode === 'animated' && data.basedOn === null))) return SCENES_SHAPE;
   if (data.mode !== 'update' && data.sceneIds === undefined && data.basedOn !== undefined) return 'Only an update takes "basedOn".';
   if (hasId === (data.segments !== undefined)) return 'Send a storyboardId or segments, one of the two.';
   const hasSettings = data.scenes !== undefined || data.style !== undefined || data.guide !== undefined || data.font !== undefined || data.layout !== undefined;

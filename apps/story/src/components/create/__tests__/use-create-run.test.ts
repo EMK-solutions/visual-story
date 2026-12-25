@@ -75,7 +75,7 @@ describe('useCreateRun: a run in lines', () => {
 });
 
 describe('useCreateRun: chosen scenes', () => {
-  const ASK = { sceneIds: ['scene-a', 'scene-b'], basedOn: 'v3' };
+  const ASK = { mode: 'key-frames' as const, sceneIds: ['scene-a', 'scene-b'], basedOn: 'v3' };
 
   /** A page whose changes are being saved until the test says so. */
   function page(isUnsaved = false) {
@@ -94,7 +94,7 @@ describe('useCreateRun: chosen scenes', () => {
     expect(api.calls).toHaveLength(0);
     await save();
     await waitFor(() => expect(state()).toMatchObject({ kind: 'asking', mode: 'key-frames', scenes: 2, estimateSeconds: 29, answers: [] }));
-    expect(api.calls.map((call) => call.body)).toEqual([{ mode: 'key-frames', storyboardId: DOC_ID, editionId: 'e1', ...ASK, stream: true }]);
+    expect(api.calls.map((call) => call.body)).toEqual([{ storyboardId: DOC_ID, editionId: 'e1', ...ASK, stream: true }]);
   });
 
   it('asks nothing when the last changes are not saved', async () => {
@@ -108,10 +108,10 @@ describe('useCreateRun: chosen scenes', () => {
   it('does nothing on a second start while it saves and while it asks', async () => {
     const { api, flush, hook, state, save } = page();
     act(() => void hook.result.current.startScenes(ASK));
-    act(() => void hook.result.current.startScenes({ sceneIds: ['scene-c'], basedOn: null }));
+    act(() => void hook.result.current.startScenes({ mode: 'key-frames', sceneIds: ['scene-c'], basedOn: null }));
     await save();
     await waitFor(() => expect(state().kind).toBe('asking'));
-    act(() => void hook.result.current.startScenes({ sceneIds: ['scene-c'], basedOn: null }));
+    act(() => void hook.result.current.startScenes({ mode: 'key-frames', sceneIds: ['scene-c'], basedOn: null }));
     expect(state()).toMatchObject({ kind: 'asking', scenes: 2 });
     expect(flush).toHaveBeenCalledTimes(1);
     expect(api.calls).toHaveLength(1);

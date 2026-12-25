@@ -18,6 +18,8 @@ import type { ScenesEstimateState } from './use-scenes-estimate';
 
 export interface CreatePanelProps {
   settings: StoryboardSettings;
+  /** The version shown is an animated draft: the action animates scenes, and key frames alone are the other option. */
+  isDraft: boolean;
   /** *Apply new look*, under the names of the look. */
   newLook: ReactNode;
   /** A new look is being made: no run starts. */
@@ -31,7 +33,7 @@ export interface CreatePanelProps {
   outlook: OutlookLines;
   /** Of the ticked scenes. */
   estimate: ScenesEstimateState;
-  /** Of the whole story, for the animated draft. */
+  /** Of the whole story, for the other option. */
   estimates: EstimatesState;
   run: CreateRun;
   onCreate: () => void;
@@ -57,10 +59,16 @@ function useRunFocus(isRunning: boolean) {
   return { title, result };
 }
 
-type MainActionProps = Pick<CreatePanelProps, 'isApplyingLook' | 'tickedCount' | 'nothingTicked' | 'outlook' | 'estimate' | 'onCreate'>;
+type MainActionProps = Pick<CreatePanelProps, 'isDraft' | 'isApplyingLook' | 'tickedCount' | 'nothingTicked' | 'outlook' | 'estimate' | 'onCreate'>;
+
+/** 'Create key frames for 2 scenes'; on an animated draft 'Animate 2 scenes'. */
+function actionWords(isDraft: boolean, count: number): string {
+  if (isDraft) return count === 0 ? 'Animate scenes' : `Animate ${plural(count, 'scene')}`;
+  return count === 0 ? 'Create key frames' : `Create key frames for ${plural(count, 'scene')}`;
+}
 
 /** *Create key frames for 2 scenes*: why it cannot run, its time and cost, and what it does to the storyboard. */
-function MainAction({ isApplyingLook, tickedCount, nothingTicked, outlook, estimate, onCreate }: MainActionProps) {
+function MainAction({ isDraft, isApplyingLook, tickedCount, nothingTicked, outlook, estimate, onCreate }: MainActionProps) {
   const problem = estimate.status === 'ready' ? estimate.answer.problem : null;
   const isDisabled = isApplyingLook || tickedCount === 0 || estimate.status === 'loading' || problem !== null;
   return (
@@ -71,7 +79,7 @@ function MainAction({ isApplyingLook, tickedCount, nothingTicked, outlook, estim
         </p>
       )}
       <button type="button" disabled={isDisabled} onClick={onCreate} className={MAIN}>
-        {tickedCount === 0 ? 'Create key frames' : `Create key frames for ${plural(tickedCount, 'scene')}`}
+        {actionWords(isDraft, tickedCount)}
       </button>
       {tickedCount > 0 || nothingTicked === null ? null : <p className="text-sm text-slate-600">{nothingTicked}</p>}
       {estimate.status === 'none' ? null : <EstimateNote estimate={estimate.status === 'ready' ? { status: 'ready', estimate: estimate.answer.estimate } : estimate} />}
@@ -94,13 +102,14 @@ function FormatNames({ format }: Pick<StoryboardSettings, 'format'>) {
   );
 }
 
-/** The right side of *Create*: one action with its time and cost, the look, and the animated draft under *Other options*; during a run its steps. */
+/** The right side of *Create*: one action with its time and cost, the look, and the other kind of version for the whole story under *Other options*; during a run its steps. */
 export function CreatePanel({ settings, newLook, hasScenes, estimates, run, ...main }: CreatePanelProps) {
   const { state } = run;
   const running = state.kind === 'saving' || state.kind === 'asking' ? state : null;
   const panel = useRef<HTMLElement>(null);
   const { title, result } = useRunFocus(running !== null);
-  const startAnimated = () => void run.start('animated', estimates.status === 'ready' ? estimates.answer.estimates?.animated.seconds?.one : undefined);
+  const other = main.isDraft ? 'key-frames' : 'animated';
+  const startOther = () => void run.start(other, estimates.status === 'ready' ? estimates.answer.estimates?.[other].seconds?.one : undefined);
   const hide = () => {
     panel.current?.focus();
     run.clear();
@@ -124,7 +133,7 @@ export function CreatePanel({ settings, newLook, hasScenes, estimates, run, ...m
         {newLook}
         <FormatNames format={settings.format} />
       </div>
-      {running === null ? <OtherOptions startsOpen={state.kind === 'failed' && state.mode === 'animated'} estimates={estimates} isDisabled={!hasScenes || main.isApplyingLook} onAnimated={startAnimated} /> : null}
+      {running === null ? <OtherOptions mode={other} startsOpen={state.kind === 'failed' && state.mode === other} estimates={estimates} isDisabled={!hasScenes || main.isApplyingLook} onStart={startOther} /> : null}
     </section>
   );
 }

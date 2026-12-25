@@ -1,8 +1,9 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, type ChatMessage } from '@visual-flow/story-core';
+import { DRAFT_UPDATE, KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE, type ChatMessage } from '@visual-flow/story-core';
 import { ANSWER_SCHEMAS } from '@/lib/server/storyboard-run';
 import { updateRetryNote } from '@/lib/server/storyboard-update';
+import { checkV3Value } from '@/lib/server/v3-story';
 import { MAX_VERSIONS, newStoryboard, newVersionSchema, type StoryboardDoc, type StoryboardScene, type StoryboardVersion } from '@/lib/storyboard-doc';
 import { noteId, withApproval, withNote } from '@/lib/storyboard-notes';
 import { FREE_METER } from '@/lib/server/usage/usage-meter';
@@ -319,6 +320,46 @@ describe('POST /api/storyboard-agent, mode update', () => {
   });
 });
 
+describe('POST /api/storyboard-agent, mode update, on an animated draft', () => {
+  const draft = versionOf({ mode: 'animated', input: { ...versionOf().input, format: 'v3' } });
+  const { project } = checkV3Value(DRAFT_UPDATE.answer, DRAFT_UPDATE.segments, 'v3-story', { requirePanelTypes: false });
+  beforeEach(() => {
+    savedOk();
+    const notes = withNote([], 'v1', N1, 'Let it come in more slowly.', NOW);
+    store.readStoryboard.mockResolvedValue(parcelDoc({ versions: [draft], notes, approvals: [] }));
+    store.readVersion.mockResolvedValue({ version: draft, answer: JSON.stringify(DRAFT_UPDATE.answer), project, prompt: null });
+  });
+
+  it('keeps an animated update, asked for with the schema that has moves', async () => {
+    mocks.chat.mockResolvedValueOnce(JSON.stringify(DRAFT_UPDATE.movesFixedFrame)).mockResolvedValueOnce(JSON.stringify(DRAFT_UPDATE.goodChanges));
+    const { status, data } = await json(UPDATE_BODY);
+    expect(status).toBe(200);
+    expect(data).toMatchObject({ ok: true, mode: 'update', projectAttempt: 2, fixed: { frames: ['p1', 'p2', 'p4'] }, notApplied: [] });
+    expect(mocks.createChat).toHaveBeenCalledWith(expect.anything(), ANSWER_SCHEMAS['draft-update'], FREE_METER);
+    const [, version] = store.addVersion.mock.calls[0] as [string, Json];
+    expect(version).toMatchObject({ mode: 'update', basedOn: 'v1', input: { format: 'v3' }, answer: data.projectAnswer });
+    const retry = (mocks.chat.mock.calls[1]?.[0] as ChatMessage[]).at(-1)?.content;
+    expect(retry).toContain('Key frame "p2" (1.2) is fixed');
+    expect(retry).not.toContain('storyboard');
+  });
+
+  it('streams the checked answers, then the result', async () => {
+    mocks.chat.mockResolvedValueOnce(JSON.stringify(DRAFT_UPDATE.goodChanges));
+    const response = await post({ ...UPDATE_BODY, stream: true });
+    const lines = (await response.text()).trim().split('\n').map((line) => JSON.parse(line) as Json);
+    expect(lines.map(({ type }) => type)).toEqual(['start', 'answer', 'result']);
+    expect(lines[1]).toMatchObject({ number: 1, faults: 0 });
+    expect((lines[2]?.result as Json).saved).toBeTruthy();
+  });
+
+  it('gives the guide of animated drafts and the request without a model call', async () => {
+    const { data } = await json({ ...UPDATE_BODY, run: 'prompt' });
+    expect(String(data.system)).not.toMatch(/^# Drawing a storyboard/);
+    expect(String(data.update)).toMatch(/^Update the story of your answer above\./);
+    expect(mocks.createChat).not.toHaveBeenCalled();
+  });
+});
+
 describe('POST /api/storyboard-agent, mode update, errors', () => {
   it('refuses a body without the version, and basedOn with a create', async () => {
     expect(await json({ mode: 'update', storyboardId: ID })).toEqual({ status: 400, data: { error: 'Send the storyboardId and the version to update ("basedOn").' } });
@@ -332,9 +373,10 @@ describe('POST /api/storyboard-agent, mode update, errors', () => {
     expect(await json(UPDATE_BODY)).toEqual({ status: 404, data: { error: 'No such version.' } });
   });
 
-  it('refuses an animated base', async () => {
-    store.readVersion.mockResolvedValue({ version: versionOf({ mode: 'animated' }), answer: PARCEL, project: null, prompt: null });
-    expect(await json(UPDATE_BODY)).toEqual({ status: 400, data: { error: 'Only a storyboard can be updated; version v1 is an animated draft.' } });
+  it('refuses an animated draft whose project is gone', async () => {
+    const version = versionOf({ mode: 'animated', input: { ...versionOf().input, format: 'v3' } });
+    store.readVersion.mockResolvedValue({ version, answer: PARCEL, project: null, prompt: null });
+    expect(await json(UPDATE_BODY)).toEqual({ status: 400, data: { error: 'Version v1 can no longer be read as an animated draft, so it cannot be updated.' } });
   });
 
   it('keeps the words of the version when the script changed', async () => {

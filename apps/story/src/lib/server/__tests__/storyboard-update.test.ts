@@ -96,7 +96,6 @@ describe('planUpdate', () => {
 
   it.each([
     ['no version', null, 404, 'No such version.'],
-    ['an animated base', { version: versionOf({ mode: 'animated' }), answer: PARCEL }, 400, 'Only a storyboard can be updated; version v1 is an animated draft.'],
     [
       'a base larger than a storyboard may be',
       { version: versionOf({ input: { schema: 1, made: 'model', format: 'key-frames', script: { segments: [...TEXTS, ...Array.from({ length: 197 }, (_unused, index) => `More ${index}.`)] } } }), answer: PARCEL },

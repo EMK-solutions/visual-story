@@ -94,9 +94,9 @@ interface Context {
   written: Map<string, Json>;
 }
 
-/** Rule 1: the snapshot of every beat, scenes in order, each once, only those of the project. */
+/** Rule 1: the key snapshot of every beat, scenes in order, each once, only those of the project; a step of a reveal is no key frame. */
 function keyFrameIds(project: Project): string[] {
-  const known = new Set(project.story.snapshots.map((snapshot) => snapshot.id));
+  const known = new Set(project.story.snapshots.filter((snapshot) => snapshot.kind !== 'interim').map((snapshot) => snapshot.id));
   const ids = project.story.sceneIds.flatMap((sceneId) => (project.story.scenes[sceneId]?.beats ?? []).map((beat) => beat.snapshotId));
   return [...new Set(ids)].filter((id) => known.has(id));
 }

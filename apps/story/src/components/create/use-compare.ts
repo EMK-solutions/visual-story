@@ -9,7 +9,7 @@ export interface CompareState {
   /** The other version; null while *Compare* is off. */
   compareWith: string | null;
   choose: (versionId: string | null) => void;
-  /** There is another storyboard to compare with. */
+  /** There is another version to compare with. */
   canCompare: boolean;
   toggle: () => void;
 }

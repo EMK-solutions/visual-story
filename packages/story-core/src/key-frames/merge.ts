@@ -1,4 +1,5 @@
 import { withInner } from '../free/fields';
+import { usableTransitions, withNewFramesPlaced, withPlayedMoves } from './merge-moves';
 import { shownBeats } from './read';
 
 /**
@@ -21,15 +22,17 @@ const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []
 /** A field that is `null` or missing counts as left out. */
 const isLeftOut = (value: unknown): boolean => value === undefined || value === null;
 
-const REMOVABLE_FIELDS = ['snapshots', 'elements', 'keyVisuals'] as const;
+const REMOVABLE_FIELDS = ['snapshots', 'elements', 'keyVisuals', 'transitions'] as const;
 type RemovableField = (typeof REMOVABLE_FIELDS)[number];
-const LIST_FIELDS = ['elements', 'snapshots', 'keyVisuals', 'scenes'] as const;
+const LIST_FIELDS = ['elements', 'snapshots', 'keyVisuals', 'scenes', 'transitions'] as const;
 type ListField = (typeof LIST_FIELDS)[number];
 const MAP_FIELDS = ['templates', 'icons', 'palette'] as const;
 
-const ENTRY_NAMES: Readonly<Record<ListField, string>> = { elements: 'Element', snapshots: 'Key frame', keyVisuals: 'Key visual', scenes: 'Scene' };
+const ENTRY_NAMES: Readonly<Record<ListField, string>> = { elements: 'Element', snapshots: 'Key frame', keyVisuals: 'Key visual', scenes: 'Scene', transitions: 'Transition' };
 
-const isRemovable = (field: string): field is RemovableField => REMOVABLE_FIELDS.some((name) => name === field);
+/** A storyboard has no transitions of its own: code makes its moves, so its lists leave them to `otherFields`. */
+const isListed = (field: ListField, isDraft: boolean): boolean => isDraft || field !== 'transitions';
+const isRemovable = (field: string, isDraft: boolean): field is RemovableField => REMOVABLE_FIELDS.some((name) => name === field && isListed(name, isDraft));
 
 interface Entry {
   id: string;
@@ -65,8 +68,8 @@ function readSentList(field: ListField, list: unknown): SentList {
 }
 
 type RemovedIds = Readonly<Record<RemovableField, readonly string[]>>;
-const NOTHING_REMOVED: RemovedIds = { snapshots: [], elements: [], keyVisuals: [] };
-const REMOVE_SHAPE = '"remove" is { "snapshots": [], "elements": [], "keyVisuals": [] }: lists of the ids to take out.';
+const NOTHING_REMOVED: RemovedIds = { snapshots: [], elements: [], keyVisuals: [], transitions: [] };
+const removeShape = (isDraft: boolean): string => `"remove" is { "snapshots": [], "elements": [], "${isDraft ? 'transitions' : 'keyVisuals'}": [] }: lists of the ids to take out.`;
 
 /** The ids of one list of `remove`, each once; null when it does not read. */
 function idsToRemove(value: unknown): string[] | null {
@@ -76,15 +79,15 @@ function idsToRemove(value: unknown): string[] | null {
 }
 
 /** The lists of `remove` that read, and the fault of its shape. */
-function readRemove(remove: unknown): { ids: RemovedIds; faults: string[] } {
+function readRemove(remove: unknown, isDraft: boolean): { ids: RemovedIds; faults: string[] } {
   if (isLeftOut(remove)) return { ids: NOTHING_REMOVED, faults: [] };
-  if (!isRecord(remove)) return { ids: NOTHING_REMOVED, faults: [REMOVE_SHAPE] };
+  if (!isRecord(remove)) return { ids: NOTHING_REMOVED, faults: [removeShape(isDraft)] };
   const lists = Object.entries(remove).map(([field, value]) => ({ field, ids: idsToRemove(value) }));
-  const hasFault = lists.some(({ field, ids }) => ids === null || (!isRemovable(field) && ids.length > 0));
+  const hasFault = lists.some(({ field, ids }) => ids === null || (!isRemovable(field, isDraft) && ids.length > 0));
   const idsOf = (name: RemovableField): string[] => lists.find(({ field }) => field === name)?.ids ?? [];
   return {
-    ids: { snapshots: idsOf('snapshots'), elements: idsOf('elements'), keyVisuals: idsOf('keyVisuals') },
-    faults: hasFault ? [REMOVE_SHAPE] : [],
+    ids: { snapshots: idsOf('snapshots'), elements: idsOf('elements'), keyVisuals: idsOf('keyVisuals'), transitions: isDraft ? idsOf('transitions') : [] },
+    faults: hasFault ? [removeShape(isDraft)] : [],
   };
 }
 
@@ -118,17 +121,18 @@ interface MergedFields {
 }
 
 /** The lists of entries, merged by id, with the ids of `remove` taken out. A list neither side has stays out. */
-function mergeLists(base: Json, changes: Json, removedIds: RemovedIds): MergedFields {
+function mergeLists(base: Json, changes: Json, removedIds: RemovedIds, isDraft: boolean): MergedFields {
   const fields: Json = {};
   const faults: string[] = [];
   const removeFaults: string[] = [];
   for (const field of LIST_FIELDS) {
+    if (!isListed(field, isDraft)) continue;
     const sent = readSentList(field, changes[field]);
     faults.push(...sent.faults);
     const baseEntries = entriesOf(base[field]);
     const sentEntries = sent.entries ?? [];
-    const removed = isRemovable(field) ? removedIds[field] : [];
-    if (isRemovable(field)) removeFaults.push(...removed.flatMap((id) => removeFault(field, id, baseEntries, sentEntries) ?? []));
+    const removed = isRemovable(field, isDraft) ? removedIds[field] : [];
+    if (isRemovable(field, isDraft)) removeFaults.push(...removed.flatMap((id) => removeFault(field, id, baseEntries, sentEntries) ?? []));
     if (sent.entries !== null || Array.isArray(base[field])) fields[field] = mergeEntries(baseEntries, sentEntries, new Set(removed));
   }
   return { fields, faults: [...faults, ...removeFaults] };
@@ -147,10 +151,10 @@ function mergeMaps(base: Json, changes: Json): MergedFields {
   return { fields, faults };
 }
 
-const MERGED_FIELDS: readonly string[] = [...LIST_FIELDS, ...MAP_FIELDS, 'remove'];
+const mergedFields = (isDraft: boolean): readonly string[] => [...LIST_FIELDS.filter((field) => isListed(field, isDraft)), ...MAP_FIELDS, 'remove'];
 
 /** Every other field that is sent, such as `title`, as it is; the checks of a whole answer judge it. */
-const otherFields = (changes: Json): Json => Object.fromEntries(Object.entries(changes).filter(([field, value]) => !MERGED_FIELDS.includes(field) && !isLeftOut(value)));
+const otherFields = (changes: Json, merged: readonly string[]): Json => Object.fromEntries(Object.entries(changes).filter(([field, value]) => !merged.includes(field) && !isLeftOut(value)));
 
 /** The snapshots in the order of the first beat that shows each; those no beat shows last, in their old order. */
 export function inBeatOrder(answer: Json): Json {
@@ -163,13 +167,28 @@ export function inBeatOrder(answer: Json): Json {
   return { ...answer, snapshots };
 }
 
+export interface MergeOptions {
+  /** An animated draft (ADR-022): `transitions` are merged by id and can be removed, and every move there is is written. */
+  isDraft?: boolean;
+}
+
 /** `base`: a storyboard answer that assembled, without `notApplied`. `changes`: the update answer after `splitUpdateAnswer`. Pure; never changes its inputs. */
-export function mergeUpdateAnswer(base: unknown, changes: unknown): MergedUpdate {
+export function mergeUpdateAnswer(base: unknown, changes: unknown, { isDraft = false }: MergeOptions = {}): MergedUpdate {
   if (!isRecord(changes)) return { answer: null, faults: ['The answer is not one JSON object.'] };
   const baseFields = Object.fromEntries(Object.entries(isRecord(base) ? base : {}).filter(([field]) => field !== 'remove'));
-  const remove = readRemove(changes.remove);
-  const lists = mergeLists(baseFields, changes, remove.ids);
+  const remove = readRemove(changes.remove, isDraft);
   const maps = mergeMaps(baseFields, changes);
-  const answer = inBeatOrder({ ...baseFields, ...otherFields(changes), ...lists.fields, ...maps.fields });
-  return { answer, faults: [...lists.faults, ...maps.faults, ...remove.faults] };
+  const withChanges = (sent: Json) => {
+    const lists = mergeLists(baseFields, sent, remove.ids, isDraft);
+    return { faults: lists.faults, answer: { ...baseFields, ...otherFields(sent, mergedFields(isDraft)), ...lists.fields, ...maps.fields } };
+  };
+  if (!isDraft) {
+    const { faults, answer } = withChanges(changes);
+    return { answer: inBeatOrder(answer), faults: [...faults, ...maps.faults, ...remove.faults] };
+  }
+  // Which sent transitions can be played depends on the merged beats, so the changes are merged twice.
+  const usable = usableTransitions(withChanges(changes).answer, changes.transitions);
+  const { faults, answer } = withChanges({ ...changes, transitions: usable.sent });
+  const placed = withPlayedMoves(baseFields, withNewFramesPlaced(baseFields, answer), usable.sent);
+  return { answer: placed, faults: [...faults, ...maps.faults, ...remove.faults, ...usable.faults] };
 }

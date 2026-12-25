@@ -7,9 +7,9 @@ import { createElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { ReviewStep, type ReviewStepProps } from '../ReviewStep';
-import { draftView } from '../storyboard-view';
+import { sheetOfVersion, storyboardView } from '../storyboard-view';
 import { DOC_ID, fakeApi, jsonResponse, storedDoc } from './fake-api';
-import { SCENES_ANSWER, SCENES_PROJECT, scenesVersion } from './parcel-versions';
+import { SCENES_ANSWER, SCENES_PROJECT, scenesVersion, asDraft } from './parcel-versions';
 import { openFrame, openTab, openVersions, pickVersion } from './review-page';
 
 const { parcel } = KEY_FRAMES_FIXTURES;
@@ -17,7 +17,7 @@ const PROJECT = JSON.parse(JSON.stringify(assembleKeyFrames(parcel.answer, parce
 const ANSWER = JSON.stringify(parcel.answer);
 const v1 = storedDoc().versions[0] as StoryboardVersion;
 const v1Made: StoryboardVersion = { ...v1, seconds: 41, costUsd: 0.04, input: { ...v1.input, model: { provider: 'openai', id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' }, run: { at: v1.createdAt, attempts: 2, faults: 0, costUsd: 0.04, seconds: 41 } } };
-const v2: StoryboardVersion = { ...v1, id: 'v2', answerFile: 'v2.answer.json', mode: 'animated', createdAt: '2026-12-01T12:00:00.000Z' };
+const v2: StoryboardVersion = asDraft({ ...v1, id: 'v2', answerFile: 'v2.answer.json', createdAt: '2026-12-01T12:00:00.000Z' });
 const v3: StoryboardVersion = { ...v1Made, id: 'v3', answerFile: 'v3.answer.json', projectFile: 'v3.project.json' };
 const VERSION_URL = (id: string) => `GET /api/storyboards/${DOC_ID}/versions/${id}`;
 
@@ -226,33 +226,31 @@ describe('the player of step 4', () => {
 });
 
 describe('step 4 for an animated draft', () => {
-  it('opens the player at once, without panel, Compare or Update', async () => {
-    fakeApi({ [VERSION_URL('v2')]: () => jsonResponse({ version: v2, answer: ANSWER, project: PROJECT }) });
+  const route = { [VERSION_URL('v2')]: () => jsonResponse({ version: v2, answer: ANSWER, project: PROJECT }) };
+
+  it('opens the same page as a storyboard, on its moves with speech timing, and can be compared', async () => {
+    fakeApi(route);
     show({ versionId: 'v2' });
-    const draft = await screen.findByRole('region', { name: 'Animated draft' });
-    expect(within(draft).getByRole('button', { name: 'Play' })).toBeTruthy();
-    expect(within(draft).getByText('Every picture and every move from one model call.')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('Version 2 of 2')).toBeTruthy());
+    expect(await screen.findByRole('region', { name: 'Details' })).toBeTruthy();
+    const playAs = screen.getByRole('group', { name: 'Play as' });
+    expect(within(playAs).getByRole('button', { name: 'With speech timing' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(playAs).getByRole('button', { name: 'With speech timing' }).getAttribute('title')).toMatch(/^The moves/);
     expect(screen.getByRole('button', { name: /Version 2 of 2.*Animated draft/ })).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Details' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Compare' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Update storyboard/ })).toBeNull();
+    expect((screen.getByRole('button', { name: 'Compare' }) as HTMLButtonElement).disabled).toBe(false);
+    const band = screen.getByRole('navigation', { name: 'Frames' });
+    expect(within(band).getAllByRole('button', { name: /^Frame / })).toHaveLength(4);
   });
 
-  it('has the band of its key frames, view only: a click jumps there', async () => {
-    fakeApi({ [VERSION_URL('v2')]: () => jsonResponse({ version: v2, answer: ANSWER, project: PROJECT }) });
+  it('shows the move into a frame without a hint', async () => {
+    fakeApi(route);
     show({ versionId: 'v2' });
     const user = userEvent.setup();
     const band = await screen.findByRole('navigation', { name: 'Frames' });
-    const tiles = within(band).getAllByRole('button', { name: /^Frame / });
-    expect(tiles).toHaveLength(4);
-    expect(tiles[0]?.getAttribute('aria-current')).toBe('true');
-    await user.click(tiles[2] as HTMLElement);
-    expect(tiles[2]?.getAttribute('aria-current')).toBe('true');
-    expect(tiles[0]?.getAttribute('aria-current')).not.toBe('true');
-    expect(within(screen.getByRole('region', { name: 'Animated draft' })).getByRole('button', { name: 'Play' })).toBeTruthy();
-    expect(within(band).queryByRole('button', { name: 'All' })).toBeNull();
-    expect(within(band).queryByRole('button', { name: /^Menu of scene/ })).toBeNull();
+    await user.click(within(band).getAllByRole('button', { name: /^Frame / })[1] as HTMLElement);
+    await user.click(screen.getByRole('tab', { name: 'Motion' }));
+    expect(screen.getByText('The move into this frame.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play this move' })).toBeTruthy();
+    expect(screen.queryByText(/No hint that reads/)).toBeNull();
   });
 
   it('leaves out interim pictures, and shows a picture that comes back once', () => {
@@ -271,7 +269,7 @@ describe('step 4 for an animated draft', () => {
         scenes: { ...story.scenes, [second]: { ...later, beats: [...later.beats, { ...opening, id: 'back' }] } },
       },
     };
-    const ids = draftView(changed).scenes.map((scene) => scene.frames.map(({ snapshotId }) => snapshotId));
+    const ids = storyboardView(changed, sheetOfVersion(changed, null)).scenes.map((scene) => scene.frames.map(({ snapshotId }) => snapshotId));
     expect(ids).toEqual([[opening.snapshotId], later.beats.map(({ snapshotId }) => snapshotId)]);
   });
 });

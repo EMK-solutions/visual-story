@@ -1,7 +1,8 @@
-import { capFaults, fixedFrameFaults, mergeSceneRun, parseAnswer, settleJoints, withThemePreset, writtenAlike, type KeyFramesSide } from '@visual-flow/story-core';
+import { capFaults, fixedFrameFaults, mergeSceneRun, newFaults, parseAnswer, settleJoints, silenceBefore, withThemePreset, writtenAlike, writtenMoveInto, type KeyFramesSide } from '@visual-flow/story-core';
 import type { Checked } from './agent-rounds';
+import { checkDraftValue, type DraftCheck } from './draft-side';
 import { isKnownIcon } from './icons';
-import { checkKeyFramesValue, type KeyFramesCheck } from './key-frames-story';
+import { checkKeyFramesValue } from './key-frames-story';
 import type { StoryboardResult } from './storyboard-run';
 import { withoutUnusedVisuals, type ScenesPlan } from './storyboard-scenes-run';
 import { segmentsOf, STORY_ID } from './storyboard-update';
@@ -17,13 +18,14 @@ export interface ScenesResult extends StoryboardResult {
 
 interface Whole {
   answer: Record<string, unknown>;
-  check: KeyFramesCheck;
+  check: DraftCheck;
 }
 
 /** The merged storyboard checked, once more when code gave a kept key frame the hint the model left out. */
-function checkWhole({ run, sceneRun }: ScenesPlan, merged: Record<string, unknown>): Whole {
+function checkWhole({ run, sceneRun, draft }: ScenesPlan, merged: Record<string, unknown>): Whole {
   const options = { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, isUncapped: true, ...(run.layout === undefined ? {} : { layout: run.layout }) };
-  const check = (answer: Record<string, unknown>): KeyFramesCheck => checkKeyFramesValue(answer, segmentsOf(run), STORY_ID, options);
+  if (draft !== null) return { answer: merged, check: checkDraftValue(draft, merged, segmentsOf(run), options) };
+  const check = (answer: Record<string, unknown>): DraftCheck => checkKeyFramesValue(answer, segmentsOf(run), STORY_ID, options);
   const first = check(merged);
   const settled = first.project === null ? merged : settleJoints(sceneRun, merged, first.project);
   return { answer: settled, check: settled === merged ? first : check(settled) };
@@ -40,23 +42,39 @@ const hasScenes = (plan: ScenesPlan, { project }: KeyFramesSide): boolean =>
   project.story.sceneIds.length === plan.scenes.length && plan.scenes.every(({ answerSceneId }, index) => answerSceneId === project.story.sceneIds[index]);
 
 /**
+ * The faults of the whole that the kept scenes do not have themselves. Of a draft a longer silence before a kept frame
+ * is none either, unless the model wrote the move into it: the clock alone can carry it over the limit.
+ */
+function faultsToSend({ sceneRun, baseFaults, draft }: ScenesPlan, faults: readonly string[]): string[] {
+  if (draft === null) return faults.filter((fault) => !baseFaults.includes(fault));
+  const joints = new Set(sceneRun.joints.map(({ frameId }) => frameId));
+  const isStill = (fault: string): boolean => {
+    const frame = silenceBefore(fault)?.replace(/--step-\d+$/, '') ?? '';
+    return sceneRun.fixed.frames.includes(frame) && !joints.has(frame);
+  };
+  return newFaults(baseFaults, faults.filter((fault) => !isStill(fault)));
+}
+
+/**
  * `parseAnswer` → `mergeSceneRun` into the kept scenes (never into an earlier answer of the run) → `checkKeyFramesValue`
  * → `settleJoints` → `fixedFrameFaults` against the base as it was (any: nothing built). Nothing is built either when
- * its scenes are not those of the run (the faults of the merge say which). The value drawn in the theme.
+ * its scenes are not those of the run (the faults of the merge say which). The value drawn in the theme. A draft has the
+ * checks of a draft (`checkDraftValue`) and its moves compared; its joints have a move from the merge.
  */
 export function checkScenesAnswer(plan: ScenesPlan, answer: string): Checked<ScenesResult> {
-  const { run, sceneRun, baseFaults } = plan;
+  const { run, sceneRun, draft } = plan;
   const parsed = parseAnswer(answer);
   if (parsed === null) return { value: null, faults: ['The answer is not valid JSON.'] };
   const merged = mergeSceneRun(sceneRun, parsed);
   if (merged.answer === null) return { value: null, faults: merged.faults };
   const { answer: whole, check } = checkWhole(plan, withKeptPalette(sceneRun, withoutUnusedVisuals(sceneRun, merged.answer)));
-  const faults = [...merged.faults, ...capFaults(check.faults.filter((fault) => !baseFaults.includes(fault)))];
+  const toSend = faultsToSend(plan, check.faults);
+  const faults = [...merged.faults, ...capFaults(toSend)];
   if (check.project === null || check.sheet === null) return { value: null, faults };
   const after: KeyFramesSide = { project: check.project, sheet: check.sheet };
-  const options = { palette: run.theme === null, labels: sceneRun.labels, fixedBy: 'scenes', isWrittenAlike: writtenAlike(sceneRun.answer, whole) } as const;
+  const options = { palette: run.theme === null, labels: sceneRun.labels, fixedBy: 'scenes', isWrittenAlike: writtenAlike(sceneRun.answer, whole), ...(draft === null ? {} : { moves: true, writtenMove: writtenMoveInto(sceneRun.answer) }) } as const;
   const fixedFaults = fixedFrameFaults(sceneRun.held, after, sceneRun.fixed, options);
   if (fixedFaults.length > 0 || !hasScenes(plan, after)) return { value: null, faults: [...faults, ...fixedFaults] };
-  const keptFaults = check.faults.filter((fault) => baseFaults.includes(fault));
+  const keptFaults = check.faults.filter((fault) => !toSend.includes(fault));
   return { value: { project: withThemePreset(check.project, run.theme), sheet: check.sheet, answerText: JSON.stringify(whole), keptFaults }, faults };
 }

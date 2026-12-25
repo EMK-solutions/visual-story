@@ -1,5 +1,5 @@
 import { segmentIdsOf } from '../speech';
-import type { Project } from '../types';
+import type { Beat, Project } from '../types';
 import { buildingBlocks, type BuildingBlock } from './blocks';
 import { withHeldKeeps } from './checks';
 import type { KeyFramesRead } from './read';
@@ -37,23 +37,44 @@ export interface KeyFramesSheet {
   blocks: BuildingBlock[];
 }
 
-/** The rows of the sheet: scenes in `story.sceneIds` order, then each scene's beats. */
+/** The beats of a scene, each key frame with the words of the interim pictures before it (the steps of a reveal); words after the last one stay with it. */
+function frameBeats(beats: readonly Beat[], interim: ReadonlySet<string>): { snapshotId: string; segmentIds: string[] }[] {
+  const frames: { snapshotId: string; segmentIds: string[] }[] = [];
+  let before: string[] = [];
+  for (const beat of beats) {
+    if (interim.has(beat.snapshotId)) before = [...before, ...segmentIdsOf(beat)];
+    else {
+      frames.push({ snapshotId: beat.snapshotId, segmentIds: [...before, ...segmentIdsOf(beat)] });
+      before = [];
+    }
+  }
+  const last = frames.at(-1);
+  if (last && before.length > 0) last.segmentIds = [...last.segmentIds, ...before];
+  return frames;
+}
+
+/** The rows of the sheet: scenes in `story.sceneIds` order, then each scene's key frames; a picture shown again has one row, its first, with the words of every visit. */
 function sheetRows(project: Project, hints: KeyFramesRead['hints']): KeyFrameRow[] {
   const { sceneIds, scenes, snapshots } = project.story;
-  return sceneIds.flatMap((sceneId) =>
-    (scenes[sceneId]?.beats ?? []).map((beat, index) => {
-      const snapshot = snapshots.find((one) => one.id === beat.snapshotId);
-      const isFirst = sceneId === sceneIds[0] && index === 0;
-      return {
-        snapshotId: beat.snapshotId,
-        sceneId,
-        title: snapshot?.title ?? beat.snapshotId,
-        segmentIds: segmentIdsOf(beat),
-        hint: isFirst ? null : (hints[beat.snapshotId] ?? null),
-      };
-    }),
-  );
+  const interim = new Set(snapshots.filter(({ kind }) => kind === 'interim').map(({ id }) => id));
+  const rows = sceneIds.flatMap((sceneId) => frameBeats(scenes[sceneId]?.beats ?? [], interim).map((frame) => ({ ...frame, sceneId })));
+  const shown = new Map<string, (typeof rows)[number]>();
+  for (const row of rows) {
+    const first = shown.get(row.snapshotId);
+    shown.set(row.snapshotId, first ? { ...first, segmentIds: [...first.segmentIds, ...row.segmentIds] } : row);
+  }
+  return [...shown.values()].map(({ snapshotId, sceneId, segmentIds }, index) => ({
+    snapshotId,
+    sceneId,
+    title: snapshots.find((one) => one.id === snapshotId)?.title ?? snapshotId,
+    segmentIds,
+    hint: index === 0 ? null : (hints[snapshotId] ?? null),
+  }));
 }
+
+/** The sheet of an assembled animated draft (ADR-022): no hints and no key visuals; `answer`: its spec v3 answer. Pure. */
+export const draftSheet = (project: Project, answer: unknown): KeyFramesSheet =>
+  keyFramesSheet(project, { hints: {}, keyVisuals: [], v3: typeof answer === 'object' && answer !== null && !Array.isArray(answer) ? (answer as Record<string, unknown>) : null });
 
 /** The sheet of an assembled storyboard; its hints keep only what really stays (`withHeldKeeps`), also in a version stored before. `read`: what `readKeyFramesAnswer` gave. Pure. */
 export function keyFramesSheet(project: Project, read: Pick<KeyFramesRead, 'hints' | 'keyVisuals' | 'v3'>): KeyFramesSheet {

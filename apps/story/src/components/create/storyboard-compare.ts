@@ -4,10 +4,11 @@ import { shapeOfFrame } from '@/lib/story-format';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { lookOfVersion } from '@/lib/version-look';
 import { compareScenes, type SceneCounts } from './compare-scenes';
+import { versionKind } from '@/lib/version-kind';
 import { sheetOfVersion, storyboardView, type FrameView, type StoryboardView } from './storyboard-view';
 import { lookWords } from './studio-steps';
 
-/** *Compare* in words: two kept storyboards, frame by frame, as stored (read-only). Pure. */
+/** *Compare* in words: two kept versions, frame by frame, as stored (read-only). Pure. */
 
 export interface CompareSide {
   version: StoryboardVersion;
@@ -70,6 +71,8 @@ export function differenceText(difference: FrameDifference, names: ReadonlyMap<s
       return 'The view changed';
     case 'hint':
       return 'The move into it changed';
+    case 'move':
+      return difference.reveal && difference.from.length === 0 ? 'The way it is revealed changed' : 'The move into it changed';
     case 'title':
       return 'Its title changed';
     case 'shown':
@@ -110,18 +113,19 @@ export function compareSummary(comparison: KeyFramesComparison, scenes: SceneCou
   return [...parts, ...sceneParts(scenes)].join(' · ');
 }
 
-/** Storyboard and update versions other than `shownId`, newest first. */
+/** The versions other than `shownId`, newest first. */
 export function compareCandidates(versions: readonly StoryboardVersion[], shownId: string): StoryboardVersion[] {
-  return [...versions].reverse().filter((version) => version.mode !== 'animated' && version.id !== shownId);
+  return [...versions].reverse().filter((version) => version.id !== shownId);
 }
 
-/** The version the shown one was made from, else the newest earlier storyboard or update, else the newest other one; null when none. */
+/** The version the shown one was made from, else the newest earlier one of its kind, else the newest of its kind, else the newest earlier one, else the newest other one; null when none. */
 export function defaultCompareWith(versions: readonly StoryboardVersion[], shown: StoryboardVersion): string | null {
   const candidates = compareCandidates(versions, shown.id);
   if (shown.basedOn !== undefined && candidates.some((version) => version.id === shown.basedOn)) return shown.basedOn;
   const shownAt = versions.findIndex((version) => version.id === shown.id);
-  const earlier = candidates.find((candidate) => versions.findIndex((version) => version.id === candidate.id) < shownAt);
-  return (earlier ?? candidates[0])?.id ?? null;
+  const earlier = candidates.filter((candidate) => versions.findIndex((version) => version.id === candidate.id) < shownAt);
+  const isAlike = (candidate: StoryboardVersion): boolean => versionKind(candidate) === versionKind(shown);
+  return (earlier.find(isAlike) ?? candidates.find(isAlike) ?? earlier[0] ?? candidates[0])?.id ?? null;
 }
 
 interface SideView {
@@ -167,11 +171,17 @@ function shapeLineOf(left: CompareSide, right: CompareSide): string | null {
   return before === after ? null : `Shape: ${before} → ${after}`;
 }
 
+/** Without what only a storyboard has, hints and key visuals: beside a draft they would all be changed or gone. */
+const picturesOnly = ({ project, sheet }: SideView['side']): SideView['side'] => ({ project, sheet: { ...sheet, keyVisuals: [], rows: sheet.rows.map((row) => ({ ...row, hint: null })) } });
+
 /** `left` is "before", `right` "after" (the shown version); rows as `compareKeyFrames` orders them, named by the right side (the left one for a gone frame). */
 export function compareVersions(left: CompareSide, right: CompareSide): VersionComparison {
   const before = sideView(left);
   const after = sideView(right);
-  const comparison = compareKeyFrames(before.side, after.side);
+  const [leftKind, rightKind] = [versionKind(left.version), versionKind(right.version)];
+  const isMixed = leftKind !== rightKind;
+  const [from, to] = isMixed ? [picturesOnly(before.side), picturesOnly(after.side)] : [before.side, after.side];
+  const comparison = compareKeyFrames(from, to, { moves: !isMixed && rightKind === 'animated' });
   const names = new Map([...before.view.keyVisuals, ...after.view.keyVisuals].map((visual) => [visual.elementId, visual.name] as const));
   const rows = comparison.frames.map(({ frameId, change, differences }): CompareRow => {
     const leftFrame = before.frames.get(frameId) ?? null;

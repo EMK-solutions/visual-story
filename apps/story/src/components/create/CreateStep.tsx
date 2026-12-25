@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import type { StoryboardSettings } from '@/lib/storyboard-doc';
+import { versionKind } from '@/lib/version-kind';
 import { ApplyNewLook } from './ApplyNewLook';
 import { shapeChangeOf } from './change-words';
 import { CreatePanel } from './CreatePanel';
@@ -21,7 +22,7 @@ import { useScenesEstimate } from './use-scenes-estimate';
 export interface CreateStepProps extends Omit<CreateScenesInput, 'format'> {
   editionId: string;
   settings: StoryboardSettings;
-  /** The newest version that has key frames; null: there is none. */
+  /** The newest version; null: there is none. */
   newestId: string | null;
   onScript: () => void;
   /** Saves the last changes: the server estimates what is stored. */
@@ -38,16 +39,18 @@ export function CreateStep({ editionId, settings, newestId, onScript, flush, est
   const list = useCreateScenes({ ...input, format: settings.format });
   const { rows, ticked, removed, isKnown } = list;
   const baseId = version?.id ?? null;
+  // What is made is what the version shown holds (ADR-022).
+  const isDraft = version !== null && versionKind(version) === 'animated';
   const outlook = useMemo(
     () => runOutlook(rows, ticked, removed, version === null ? null : shapeChangeOf(version, settings.format)),
     [rows, ticked, removed, version, settings.format],
   );
-  const ask: ScenesAsk | null = ticked.length === 0 ? null : { sceneIds: outlook.sceneIds, basedOn: baseId };
+  const ask: ScenesAsk | null = ticked.length === 0 ? null : { mode: isDraft ? 'animated' : 'key-frames', sceneIds: outlook.sceneIds, basedOn: baseId };
   const estimate = useScenesEstimate(storyboardId, editionId, ask, flush);
   const { board } = list;
   const base = useMemo(
-    () => (version === null || board === null || !isKnown ? null : { id: version.id, newestId: newestId ?? version.id, isStyleOrPaceNew: isStyleOrPaceNew(settings, version), newLook: keptLookChange(settings, board) }),
-    [version, board, isKnown, newestId, settings],
+    () => (version === null || board === null || !isKnown ? null : { id: version.id, isDraft, newestId: newestId ?? version.id, isStyleOrPaceNew: isStyleOrPaceNew(settings, version), newLook: keptLookChange(settings, board) }),
+    [version, isDraft, board, isKnown, newestId, settings],
   );
   const offer = useMemo(() => (board === null ? null : newLookOffer(settings, board)), [settings, board]);
   const create = () => {
@@ -62,6 +65,7 @@ export function CreateStep({ editionId, settings, newestId, onScript, flush, est
       </div>
       <CreatePanel
         settings={settings}
+        isDraft={isDraft}
         newLook={<ApplyNewLook offer={offer} newLook={newLook} shownId={baseId} isOff={isRunning(run)} />}
         isApplyingLook={newLook.state.kind === 'applying'}
         hasScenes={rows.length > 0}
