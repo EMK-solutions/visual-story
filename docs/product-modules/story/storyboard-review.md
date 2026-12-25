@@ -1,7 +1,7 @@
 # Feature: Storyboard review, one frame at a time
 
 > **Module:** Story playback, [Storyboard studio](./storyboard-studio.md) step 4
-> **Status:** `Done`
+> **Status:** `InProgress` (notes on animated drafts, US-SR-005, are to come)
 > **Priority:** `P1-high`
 > **MVP:** Yes
 
@@ -185,6 +185,20 @@ The test files under *Tested by* are in `apps/story/src/components/create/__test
 | AC-SR-004-3 | The band marks exactly the frames *Compare* calls changed or new; of a frame the update kept fixed, only a changed title, hint or words | auto | `changed-frames.test.ts` |
 | AC-SR-004-4 | *Approve all frames* never approves a frame that has a note of its own | auto | `board-review.test.ts`, `scene-menu.test.ts` |
 
+### US-SR-005: Change an animated draft with notes — `ToDo`
+
+A story that was animated straight from the script is reviewed and changed like a storyboard, and stays animated ([ADR-022](../../technical-architecture/adr-022-notes-on-animated-drafts.md), [plan](./plans/draft-notes/master-plan.md)). Until it is built, a draft opens in the player with its frames, view only.
+
+| ID | Criterion | Check | Tested by |
+|---|---|---|---|
+| AC-DN-1 | A draft opens in *Review* with its frames, its notes panel and its real moves | auto | — |
+| AC-DN-2 | I write notes and approvals on a draft's frames, scenes, parts and building blocks, and they are kept with the version | auto | — |
+| AC-DN-3 | A frame of a draft shows all the words spoken on it, also when it is revealed in steps | auto | — |
+| AC-DN-4 | *Update* on a draft gives a new version that is animated | auto | — |
+| AC-DN-5 | A frame without a note looks and moves as before; the move into it may change only when the frame before it changed | auto | — |
+| AC-DN-6 | A note that asks only for another move is carried out, or listed as not applied with a reason | auto, a paid run | — |
+| AC-DN-7 | Storyboards of key frames behave as before; their requests to the model are byte-identical | auto | — |
+
 ## What the code did before
 
 Facts the implementation had to deal with, checked on 2026-12-22 (`dev`, f225412). Kept to explain the decisions; [ADR-012](../../technical-architecture/adr-012-notes-on-parts-of-a-frame.md) and the code say what holds now.
@@ -228,7 +242,7 @@ Product owner, 2026-12-23:
 - **Direct edits** on the selected part (text, alignment, place in the layout, look), with no model run. This is the next step after this page, and the selection is built so that it can carry them.
 - A check by code that only the selected part changed. Changing one part often moves its neighbours.
 - Groups of scenes, replies to notes, several reviewers.
-- Notes on an animated draft: it opens in the app's player with the band of its key frames, view only.
+- Editing a move of an animated draft by hand. Notes on a draft are in scope since 2026-12-25 (US-SR-005).
 - Phones and narrow windows beyond keeping the page usable.
 
 ## Code

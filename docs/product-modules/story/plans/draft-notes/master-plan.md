@@ -1,0 +1,78 @@
+# Notes and updates on animated drafts (DN): master plan
+
+Plan folder: `docs/product-modules/story/plans/draft-notes/`
+Status: in progress (P0 done)
+Auto-merge: not decided (ask before the first merge)
+
+## Execution
+
+- Base: `dev` · Branch: `feat/draft-notes` · Worktree of its own, beside the main checkout
+- One pull request at the end, one commit per step
+- Check: `pnpm check`
+- Commits: `feat(story): <what> (DN<n>.<m>)` (or `docs`, `test`, `refactor`)
+- Pull request and merge: `.claude/skills/ship-to-dev/SKILL.md` steps 3 to 6; never into `main`
+- Paid calls: only the trial of updates in P3, with the product owner's yes and a budget
+
+## Goal
+
+An author writes notes on what was generated and asks for changes, whether the story was made as key frames first or animated straight from the script. An updated animated draft **stays animated** and keeps the model's motion where no note asked for a change.
+
+## Why it does not work now
+
+A draft has key frames, but the code treats "has key frames" as a version type (`mode !== 'animated'`).
+
+| Where | Today |
+|---|---|
+| `components/create/loaded-board.ts` | A draft gets no board, so no notes panel |
+| `lib/server/storyboard-update.ts` (`planUpdate`) | Refuses a draft |
+| `key-frames/read.ts` (`shapeFaults`) | An answer with `transitions` cannot be assembled |
+| `key-frames/assemble.ts` | Replaces motion with code-made rough motion |
+| `key-frames/compare.ts` | Does not compare moves, so a note on motion counts as not carried out |
+| `key-frames/merge.ts` | Merges no `transitions` by id |
+
+## Phases
+
+| Phase | Status | Phase file | Result the author sees | Implementer | Review |
+|---|---|---|---|---|---|
+| P0 | done | `P0-decisions.md` | Decisions, ADR-022, criteria | lead | product owner |
+| P1 | planned | `P1-notes.md` | Notes and approvals on a draft; *Update* still off | opus | opus |
+| P2 | planned | `P2-engine.md` | Nothing yet: merge, checks and comparison for drafts | opus | opus |
+| P3 | planned | `P3-update.md` | *Update* on a draft gives a new animated version | opus | opus |
+| P4 | planned | `P4-rest.md` | *Create*, *Compare* and *Apply new look* treat drafts alike | sonnet | opus |
+| P5 | optional | `P5-scene-runs.md` | Make single scenes of a draft again | opus | opus |
+
+P1 is worth shipping alone only if the author accepts notes that cannot be sent yet. It is useful with P3.
+
+## Decisions
+
+By the product owner, 2026-12-25: all six as recommended. See [ADR-022](../../../../technical-architecture/adr-022-notes-on-animated-drafts.md).
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | After an update, is a draft still a draft? | Yes. Turning it into key frames would lose its motion |
+| 2 | May an update change the move into a frame that has no note? | Only when the frame before it changed. Else the move stays as it was |
+| 3 | Can a note be about motion only? | Yes, as a note on the frame the move leads to. No new kind of note |
+| 4 | Approving a frame: does it also fix the move into it? | Yes, with the exception of decision 2 |
+| 5 | Default way to play a draft in *Review* | As today in the draft's player: its real moves with speech timing |
+| 6 | Scene runs on a draft (P5) | Later; a whole new draft already works |
+
+## Not in this plan
+
+- Pictures of the frames in step 2 *Script*. It shows none for any version today.
+- Editing a move by hand.
+- Turning a draft into key frames.
+
+## Risks
+
+| Risk | Handling |
+|---|---|
+| Colours of a draft's elements depend on their position in the list, so adding one can recolour fixed frames | P2 writes the tones the base draws into its answer before the merge |
+| A reveal splits a frame into steps, and the sheet shows only the last step's words | P1 joins the steps' segments into their frame |
+| The animated guide is long and a draft answer is large: updates cost more and take longer than for key frames | An update answers with changes only; measured in P3 before the estimate is shown |
+| Models held to the answer schema (Gemini, Ollama) drop `transitions` | P3 adds them to the update schema |
+| This reverses "notes on an animated draft: view only" of the Review spec | ADR-022 and the spec change in P0 |
+
+## Progress log
+
+- 2026-12-25 Plan written from a reading of the code. No update was tried on a draft.
+- 2026-12-25 P0 done: decisions taken, ADR-022, criteria as US-SR-005 in the Review spec.
