@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { isPanelKey } from '../panel-keys';
 import { SPACE_PLAYS } from '../space-plays';
 import { shortcutKey } from './shortcut-key';
 
@@ -61,7 +62,7 @@ export function useReviewKeys(keys: ReviewKeys, isOn: boolean): void {
     if (!isOn) return;
     const onKeyDown = (event: KeyboardEvent) => {
       // With Ctrl, Alt or Meta the key is the browser's (Alt+Left is *Back*), with Shift it selects text.
-      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (isPanelKey(event) || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
       if (event.shiftKey && !['n', 'b'].includes(shortcutKey(event))) return;
       if (isIn(event.target, TYPING)) return;
       if (handleKey(event, keysRef.current)) event.preventDefault();

@@ -39,7 +39,7 @@ export function VoiceSceneRow({ scene, position, row, isPlaying, onPlay, menu, d
       )}
       <span className="text-sm font-semibold break-words text-slate-900">{numberedLabel(scene, position)}</span>
       <span className={`text-[13px] max-sm:col-start-2 max-sm:row-start-2 ${state.isToDo ? 'text-amber-800' : 'text-slate-600'}`}>
-        {row.state.kind === 'differs' && row.hasWords ? (
+        {(row.state.kind === 'differs' || row.state.kind === 'out-of-date') && row.hasWords ? (
           <button type="button" aria-label={`${state.text} in scene ${position + 1}`} aria-expanded={differences !== null} onClick={onDifferences} className={`${TEXT_BUTTON} text-left text-[13px] text-amber-800`}>
             {state.text}
           </button>

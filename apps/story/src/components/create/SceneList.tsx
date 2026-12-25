@@ -30,7 +30,7 @@ export interface SceneListProps {
 }
 
 /** Beside the scene. In a low window, where the page scrolls, it stays in sight and is at most as high as the window. */
-const SIDE = 'min-[56.25rem]:sticky min-[56.25rem]:top-3 min-[56.25rem]:max-h-[calc(100dvh-1.5rem)]';
+const SIDE = 'min-[56.25rem]:sticky min-[56.25rem]:top-3 min-[56.25rem]:max-h-[calc(100dvh-4.5rem)]';
 /** The part that scrolls. `relative`: the items' places count from it; the padding leaves room for the focus ring. */
 const LIST = 'relative flex max-h-64 gap-2 overflow-y-auto p-1 min-[56.25rem]:max-h-none min-[56.25rem]:min-h-0';
 const OPEN = 'flex-col';

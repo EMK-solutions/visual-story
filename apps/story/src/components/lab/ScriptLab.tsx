@@ -375,11 +375,8 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
   const isAsking = draft.busy || generation.busy || isRevising;
 
   return (
-    <main className="flex h-screen gap-4 overflow-hidden px-4 py-4">
+    <div className="flex min-h-0 flex-1 gap-4 overflow-hidden px-4 py-4">
       <aside className="flex w-96 shrink-0 flex-col gap-2 overflow-y-auto pr-1">
-        <a href="/" className="text-sm text-slate-600 hover:text-slate-900">
-          ← Demos
-        </a>
         <PanelSection
           title="Test runs"
           meta={runs.runs.length > 0 ? `${runs.runs.length} run${runs.runs.length === 1 ? '' : 's'}` : undefined}
@@ -490,7 +487,7 @@ export function ScriptLab({ initialName }: { initialName: string | null }) {
         onOpenVoice={openVoiceSection}
         isLocked={isRevising}
       />
-    </main>
+    </div>
   );
 }
 

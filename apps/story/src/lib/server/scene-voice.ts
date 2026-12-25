@@ -5,6 +5,7 @@ import { MAX_RECORDINGS, withSceneParts, withoutRecording, withoutUnusedGenerate
 import { MAX_RECORDING_SECONDS } from '@/lib/wav';
 import { GateStopped, type RequestGate } from './request-gate';
 import { SpeakError, speakText } from './speak';
+import { checkSpeechSound } from './speak/sound-check';
 import { addRecording, changeVoice, saveRecordingWords, type VoiceWrite } from './story-voices';
 import { TranscribeError, transcribeWav, type TranscribeResult } from './transcribe';
 import { endWithScript } from './transcribe/script-end';
@@ -62,6 +63,21 @@ function outcomeOf(error: unknown): SceneVoiceOutcome {
 /** The service may do better the second time. A limit is the gate's business, and without a key nothing helps. */
 const REPEATED_KINDS: readonly string[] = ['timeout', 'bad-reply'];
 
+/** A sound that can be used. Asked for once more after a silent or unusable one; that is paid again. */
+async function soundOfText(text: string, { voice, gate, meter }: VoiceRunContext): ReturnType<typeof speakText> {
+  const ask = async (): ReturnType<typeof speakText> => {
+    const sound = await gate.run(() => speakText(text, voice, meter));
+    checkSpeechSound(sound.wav, text);
+    return sound;
+  };
+  try {
+    return await ask();
+  } catch (error) {
+    if (error instanceof SpeakError && error.kind === 'bad-reply') return ask();
+    throw error;
+  }
+}
+
 /** The words of a sound. Asked for once more after a slow or bad answer: the speech is paid for already. */
 async function wordsOf(wav: Uint8Array, { gate, meter }: VoiceRunContext): Promise<TranscribeResult> {
   const ask = (): Promise<TranscribeResult> => gate.run(() => transcribeWav(wav, meter, MAX_RECORDING_SECONDS));
@@ -82,8 +98,7 @@ interface MadePiece {
 }
 
 async function makePiece(piece: SpeechPiece, run: VoiceRunContext): Promise<MadePiece> {
-  const { voice, gate, meter } = run;
-  const { wav, durationSeconds } = await gate.run(() => speakText(piece.text, voice, meter));
+  const { wav, durationSeconds } = await soundOfText(piece.text, run);
   const words = await wordsOf(wav, run);
   const ended = endWithScript(wav, words.transcript, piece.lines);
   return { piece, wav, words, endSeconds: ended?.transcript.durationSeconds ?? durationSeconds };

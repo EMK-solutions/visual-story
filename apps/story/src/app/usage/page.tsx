@@ -40,11 +40,11 @@ export default async function UsagePage(): Promise<React.JSX.Element> {
   if (answer.kind === 'signed-out') redirect(withNext(LOGIN_PATH, '/usage'));
   if (answer.kind === 'failed') return <WorkspaceFailed />;
   return (
-    <main className="flex justify-center px-4 py-10 sm:py-20">
+    <div className="flex justify-center px-4 py-10 sm:py-20">
       <div className="w-full max-w-sm">
-        <h1 className="mb-6 text-2xl font-semibold">Credits</h1>
+        <h2 className="mb-6 text-2xl font-semibold">Credits</h2>
         {await Credits({ organizationId: answer.workspace.organizationId })}
       </div>
-    </main>
+    </div>
   );
 }

@@ -65,7 +65,7 @@ describe('step 1, the page', () => {
     show({ ...DEFAULT_STORYBOARD_SETTINGS, goal: GOAL });
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Brief');
+    expect(screen.getByRole('heading', { level: 2, name: 'Brief' }).textContent).toBe('Brief');
     for (const value of Object.values(GOAL)) expect(text()).toContain(value);
     for (const name of ['Goal', 'Format: 16:9', 'Colours: Midnight', 'Font: Inter', 'Style: Business presentation', 'Pace: Balanced']) expect(screen.getByRole('region', { name })).toBeTruthy();
     expect(text()).toContain(STYLE_PRESETS[0]?.description);

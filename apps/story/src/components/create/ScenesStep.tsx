@@ -13,6 +13,7 @@ import { ScriptPageLinks } from './ScriptPageLinks';
 import { ScriptPagePanel, type StorySound } from './ScriptPagePanel';
 import type { ScriptSplitProps } from './ScriptImport';
 import { ScriptTools } from './ScriptTools';
+import { SceneVoiceBar } from './SceneVoiceBar';
 import type { StartFromRecordingsProps } from './StartFromRecordings';
 import { openIndex, updateScene, type ScenesUpdate } from './scene-list';
 import { useSceneActions } from './use-scene-actions';
@@ -88,6 +89,20 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
   const toRecordings = sound === null || sceneDraft === undefined ? undefined : () => tools.toggle('recordings');
   const start = sound === null || toRecordings === undefined ? undefined : startOf(sound, tools.linkOf('recordings'), toRecordings);
   const split = splitDraft && splitOf(splitDraft, tools);
+  const onSpeech = (id: string, speech: string) => update((current) => updateScene(current, id, { speech }));
+  const voiceBar =
+    scene === undefined || sound === null || sound.voice.view === null || voiceRows === undefined ? null : (
+      <SceneVoiceBar
+        storyboardId={sound.storyboardId}
+        scene={scene}
+        scenes={scenes}
+        row={voiceRows[index]}
+        view={sound.voice.view}
+        changeScenes={sound.voice.changeScenes}
+        onSpeech={(speech) => onSpeech(scene.id, speech)}
+        onOpenVoice={() => tools.toggle('voice')}
+      />
+    );
   const pages = { tools, scenes, sound, rows: voiceRows ?? NO_ROWS, sceneDraft, splitDraft, proposal };
 
   return (
@@ -110,11 +125,11 @@ export function ScenesStep({ scenes, update, format, name, rename, place, storyb
       <div className={PANEL}>
         <div className="mx-auto flex max-w-[70rem] flex-col review-wide:h-full">
           <ImportNotices notices={scene === undefined ? [] : place.notices} onHide={tools.hideNotices} />
-          <ScriptPagePanel {...pages} onSpeech={(id, speech) => update((current) => updateScene(current, id, { speech }))} onMakeScenes={toRecordings} onMade={showMade(place, tools, actions)}>
+          <ScriptPagePanel {...pages} onSpeech={onSpeech} onMakeScenes={toRecordings} onMade={showMade(place, tools, actions)}>
             {scene === undefined ? (
               <ScriptTools scenes={scenes} update={update} name={name} rename={rename} text={place.importText} onText={place.setImportText} onImported={tools.onImported} onFirstScene={actions.add} start={start} split={split} onClose={tools.close} />
             ) : (
-              <OpenScene key={scene.id} scene={scene} position={index} scenes={scenes} format={format} update={update} actions={actions} voiceSeconds={voiceRows && fittingSeconds(voiceRows[index])} />
+              <OpenScene key={scene.id} scene={scene} position={index} scenes={scenes} format={format} update={update} actions={actions} voiceSeconds={voiceRows && fittingSeconds(voiceRows[index])} voiceBar={voiceBar} />
             )}
           </ScriptPagePanel>
         </div>

@@ -7,8 +7,10 @@ import { MAX_RECORDINGS, partsInUse, withSceneChanges, type StoryVoice } from '@
 import { VOICE_SAMPLE_RATE, encodeSamples } from '@/lib/wav';
 import { voiceRunSchema, type VoiceRunState } from '@/lib/voice-run';
 
-const service = vi.hoisted(() => ({ speakText: vi.fn(), transcribeWav: vi.fn() }));
+const service = vi.hoisted(() => ({ speakText: vi.fn(), transcribeWav: vi.fn(), checkSound: vi.fn() }));
 vi.mock('../speak', async () => ({ SpeakError: (await import('../speak/types')).SpeakError, speakText: service.speakText }));
+// The sounds here are silent; the check has its own tests.
+vi.mock('../speak/sound-check', () => ({ checkSpeechSound: service.checkSound }));
 vi.mock('../transcribe', async () => ({ TranscribeError: (await import('../transcribe/types')).TranscribeError, transcribeWav: service.transcribeWav }));
 
 import { LIMIT_WAIT_MS, MAX_LIMIT_WAITS } from '../request-gate';
@@ -371,6 +373,26 @@ describe('when something goes wrong', () => {
     expect(await made([scene(1)])).toMatchObject({ failed: [{ sceneId: 'scene-1', message: 'The voice could not be saved.' }], message: null });
     expect(await voiceNow()).toMatchObject({ recordings: [], scenes: {} });
     expect(filesNow()).toEqual(['voice.json']);
+  });
+});
+
+describe('a sound that cannot be used', () => {
+  const silent = () => {
+    throw new SpeakError('bad-reply', 'Silent.');
+  };
+
+  it('is asked for once more', async () => {
+    service.checkSound.mockImplementationOnce(silent);
+    expect(await made([scene(1)])).toMatchObject({ done: ['scene-1'], failed: [] });
+    expect(service.speakText).toHaveBeenCalledTimes(2);
+    expect((await voiceNow()).recordings).toHaveLength(1);
+  });
+
+  it('fails the scene the second time, and saves nothing', async () => {
+    service.checkSound.mockImplementation(silent);
+    expect(await made([scene(1)])).toMatchObject({ done: [], failed: [{ sceneId: 'scene-1', message: 'Silent.' }] });
+    expect(service.speakText).toHaveBeenCalledTimes(2);
+    expect((await voiceNow()).recordings).toEqual([]);
   });
 });
 

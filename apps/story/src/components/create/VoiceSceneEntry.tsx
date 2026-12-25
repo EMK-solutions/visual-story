@@ -2,6 +2,7 @@ import type { RecordingPart } from '@visual-flow/story-core';
 import type { StoryboardScene } from '@/lib/storyboard-doc';
 import type { SceneVoiceChange, VoiceView } from '@/lib/story-voice';
 import type { SceneVoiceRow } from '@/lib/voice-needs';
+import { OutOfDateVoice } from './OutOfDateVoice';
 import { SceneVoiceMenu } from './SceneVoiceMenu';
 import { playKey, type VoicePlayer } from './use-voice-player';
 import { VoiceSceneRow } from './VoiceSceneRow';
@@ -37,7 +38,13 @@ export function VoiceSceneEntry({ scene, position, row, view, parts, player, isR
     onOpen(false);
     onSpeech(speech);
   };
-  const differences = isOpen && row.state.kind === 'differs' ? <WordDifferences scene={scene} view={view} isRecordLocked={isRecordLocked} onUse={takeWords} onRecord={onRecord} /> : null;
+  const keep = () => {
+    onOpen(false);
+    onChange({ acceptedText: scene.speech });
+  };
+  let differences = null;
+  if (isOpen && row.state.kind === 'differs') differences = <WordDifferences scene={scene} view={view} isRecordLocked={isRecordLocked} onUse={takeWords} onRecord={onRecord} />;
+  else if (isOpen && row.state.kind === 'out-of-date' && row.hasWords) differences = <OutOfDateVoice scene={scene} view={view} onKeep={keep} onRestore={takeWords} />;
   return (
     <VoiceSceneRow
       scene={scene}

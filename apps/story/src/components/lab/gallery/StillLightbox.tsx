@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import type { Project } from '@visual-flow/story-core';
+import { isPanelKey } from '../../panel-keys';
 import { Stage } from '../../Stage';
 import { isPortrait, stageVars } from '../../stage-shape';
 
@@ -26,6 +27,7 @@ export function StillLightbox({ project, stills, index, onChange }: Props) {
   const still = stills[index];
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (isPanelKey(event)) return;
       if (event.key === 'Escape') onChange(null);
       else if (event.key === 'ArrowRight') onChange(stepIndex(index, 1, stills.length));
       else if (event.key === 'ArrowLeft') onChange(stepIndex(index, -1, stills.length));

@@ -144,8 +144,8 @@ describe('the Storyboard studio', () => {
       await user.click(await screen.findByRole('button', { name: new RegExp(`^${index + 1} ${title}`) }));
       if (index === 3) await screen.findByText('This version has no pictures.');
       else expect(screen.getByRole('region', { name: title })).toBeTruthy();
-      expect(container.querySelectorAll('main.review-page')).toHaveLength(1);
-      expect(container.querySelectorAll('main header')).toHaveLength(1);
+      expect(container.querySelectorAll('div.review-page')).toHaveLength(1);
+      expect(container.querySelectorAll('.review-page header')).toHaveLength(1);
       expect(screen.getByRole('button', { name: 'All storyboards' })).toBeTruthy();
       expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Storyboard name' }).value).toBe('Q3 review');
       expect(screen.getByRole('status').textContent).toBe('Saved');

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type KeyboardEvent } from 'react';
+import { useMemo, type KeyboardEvent, type ReactNode } from 'react';
 import { SCENE_LIMITS, type StoryboardScene } from '@/lib/storyboard-doc';
 import { sceneProblems, sceneStats } from '@/lib/storyboard-scenes';
 import type { StoryFormat } from '@/lib/story-format';
@@ -20,6 +20,8 @@ export interface ScenePageProps {
   canAdd: boolean;
   /** How long its voice is, in place of the estimate. */
   voiceSeconds?: number;
+  /** The voice it has, above its words. */
+  voiceBar?: ReactNode;
   onChange: (patch: Partial<Omit<StoryboardScene, 'id'>>) => void;
   onMove: (delta: -1 | 1) => void;
   onDuplicate: () => void;
@@ -27,7 +29,7 @@ export interface ScenePageProps {
 }
 
 /** The open scene: its title, its layout, and what is said beside what the picture shows. Alt+↑ / Alt+↓ move it. */
-export function ScenePage({ scene, position, count, format, canAdd, voiceSeconds, onChange, onMove, onDuplicate, onDelete }: ScenePageProps) {
+export function ScenePage({ scene, position, count, format, canAdd, voiceSeconds, voiceBar, onChange, onMove, onDuplicate, onDelete }: ScenePageProps) {
   const stats = useMemo(() => sceneStats(scene), [scene]);
   const problems = useMemo(() => sceneProblems(scene, position), [scene, position]);
   const n = position + 1;
@@ -48,7 +50,12 @@ export function ScenePage({ scene, position, count, format, canAdd, voiceSeconds
       </div>
       <SceneLayout scene={scene} format={format} onChange={(staging) => onChange({ staging })} />
       <div className="grid gap-x-8 gap-y-6 min-[56.25rem]:grid-cols-2 review-wide:min-h-0 review-wide:flex-1 review-wide:grid-rows-1">
-        <SceneColumn title="What is said" placeholder="Write what the voice says." limit={SCENE_LIMITS.speech} value={scene.speech} onChange={(speech) => onChange({ speech })} note={<WordsToCheck problems={problems} />}>
+        <SceneColumn title="What is said" placeholder="Write what the voice says." limit={SCENE_LIMITS.speech} value={scene.speech} onChange={(speech) => onChange({ speech })} note={
+          <>
+            {voiceBar}
+            <WordsToCheck problems={problems} />
+          </>
+        }>
           {stats.words === 0 ? null : (
             <details className="shrink-0 text-[13px] text-slate-600">
               <summary className="w-fit cursor-pointer">{`${plural(stats.words, 'word')} · ${plural(stats.segments.length, 'segment')}`}</summary>

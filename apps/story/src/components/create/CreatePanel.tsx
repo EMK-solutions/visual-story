@@ -38,7 +38,7 @@ export interface CreatePanelProps {
 }
 
 /** Beside a page that scrolls the panel stays in sight, so the button is in reach; with the window's height it is as high as the scenes. */
-const SIDE = 'min-[56.25rem]:sticky min-[56.25rem]:top-3 min-[56.25rem]:max-h-[calc(100dvh-1.5rem)] min-[56.25rem]:w-80 min-[56.25rem]:self-start min-[56.25rem]:overflow-y-auto review-wide:h-full review-wide:max-h-none';
+const SIDE = 'min-[56.25rem]:sticky min-[56.25rem]:top-3 min-[56.25rem]:max-h-[calc(100dvh-4.5rem)] min-[56.25rem]:w-80 min-[56.25rem]:self-start min-[56.25rem]:overflow-y-auto review-wide:h-full review-wide:max-h-none';
 const PANEL = `relative flex shrink-0 flex-col gap-3.5 rounded-lg border border-slate-300 bg-white px-5 py-[18px] outline-none focus-visible:ring-2 focus-visible:ring-slate-500 ${SIDE}`;
 const MAIN = 'min-h-[46px] shrink-0 rounded-md border border-slate-900 bg-slate-900 px-3 text-[15px] font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50';
 
