@@ -35,6 +35,7 @@ export function Harness({ board = BOARD, isViewOnly = false, initialNotes = NOTE
     setApproved: vi.fn(),
     run: { state: { kind: 'idle' }, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
     restore: vi.fn(),
+    deleteAll: vi.fn(),
   }));
   const actions = useMemo(() => ({ ...fixed, notes }), [fixed, notes]);
   return createElement(

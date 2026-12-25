@@ -156,6 +156,17 @@ export async function restoreStoryboardVersion(id: string, versionId: string): P
   return docOf(await json<unknown>(response), NOT_READ);
 }
 
+/** *Delete all versions*: DELETE /api/storyboards/<id>/versions?edition=<e>&newest=<v>: the server's document without them. `newestId`: the newest version the author sees. Throws the route's sentence. */
+export async function deleteVersions(id: string, editionId: string, newestId: string): Promise<StoryboardDoc> {
+  let response: Response;
+  try {
+    response = await fetch(`${pathOf(id)}/versions?${inEdition(editionId)}&newest=${encodeURIComponent(newestId)}`, { method: 'DELETE', cache: 'no-store' });
+  } catch {
+    throw new Error(NO_CONNECTION_READ);
+  }
+  return docOf(await json<unknown>(response), 'The answer could not be read. Reload the page to see whether the versions were deleted.');
+}
+
 /** *Apply new look*: POST /api/storyboards/<id>/look with exactly `{ versionId }`: the server's document and the new version. No model is asked. Throws the route's sentence. */
 export async function applyLook(id: string, versionId: string): Promise<{ doc: StoryboardDoc; version: StoryboardVersion }> {
   let response: Response;

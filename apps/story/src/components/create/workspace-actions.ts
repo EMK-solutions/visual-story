@@ -8,8 +8,8 @@ import type { StoryboardState } from './use-storyboard';
 
 type Change = StoryboardState['change'];
 
-/** Step 4's actions: notes and approvals go into the local edit (saved by the autosave), *Restore* through its route. Nothing that changes nothing is sent. */
-export function reviewActions(doc: StoryboardDoc, change: Change, run: CreateRun, restore: ReviewActions['restore']): ReviewActions {
+/** Step 4's actions: notes and approvals go into the local edit (saved by the autosave), *Restore* and *Delete all versions* through their routes. Nothing that changes nothing is sent. */
+export function reviewActions(doc: StoryboardDoc, change: Change, run: CreateRun, { restore, deleteAll }: Pick<ReviewActions, 'restore' | 'deleteAll'>): ReviewActions {
   return {
     notes: doc.notes,
     approvals: doc.approvals,
@@ -31,5 +31,6 @@ export function reviewActions(doc: StoryboardDoc, change: Change, run: CreateRun
     },
     run,
     restore,
+    deleteAll,
   };
 }

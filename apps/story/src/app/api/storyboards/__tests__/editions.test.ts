@@ -8,7 +8,7 @@ import { GET as getOne, PUT as putOne } from '../[id]/route';
 import { GET as getEstimate } from '../[id]/estimate/route';
 import { GET as getEditions, POST as postEdition } from '../[id]/editions/route';
 import { PATCH as patchEdition } from '../[id]/editions/[editionId]/route';
-import { POST as postVersion } from '../[id]/versions/route';
+import { DELETE as deleteVersions, POST as postVersion } from '../[id]/versions/route';
 import { POST as postStoryboard } from '../route';
 
 const BASE = 'http://localhost/api/storyboards';
@@ -90,5 +90,32 @@ describe('the variants of a storyboard', () => {
   it('refuse a body that is not valid, and a copy without key frames in words for the author', async () => {
     expect((await make({ ...VERTICAL, shape: '4:5' })).status).toBe(400);
     expect(await make({ ...VERTICAL, shape: '16:9', start: 'copy' })).toMatchObject({ status: 400, data: { error: '"Original" has no key frames to start with.' } });
+  });
+});
+
+describe('DELETE versions', () => {
+  const version = { mode: 'storyboard', input: { schema: 1, made: 'model', format: 'v3', script: { segments: ['One.'] } }, answer: '{}', project: null, costUsd: null, seconds: 1 };
+  const remove = async (query: string, of = id) => read(await deleteVersions(request(`/${of}/versions${query}`, 'DELETE'), ctx({ id: of })));
+
+  it('empties the variant named and leaves the others', async () => {
+    await make(VERTICAL);
+    for (const edition of ['e1', 'e2']) expect((await postVersion(request(`/${id}/versions?edition=${edition}`, 'POST', version), ctx({ id }))).status).toBe(201);
+    expect(await remove('?edition=e1&newest=v1')).toMatchObject({ status: 200, data: { doc: { versions: [], currentVersionId: null } } });
+    expect((await read(await getOne(request(`/${id}?edition=e2`), ctx({ id })))).data.doc.versions).toMatchObject([{ id: 'v2' }]);
+  });
+
+  it('answers 400, 404 and 409 with a sentence', async () => {
+    await postVersion(request(`/${id}/versions`, 'POST', version), ctx({ id }));
+    expect((await remove('?edition=e1')).status).toBe(400);
+    expect((await remove('?edition=x&newest=v1')).status).toBe(400);
+    expect((await remove('?newest=v1', 'X')).status).toBe(400);
+    expect((await remove('?newest=v1', 'none-1a2b3c')).status).toBe(404);
+    expect((await remove('?edition=e9&newest=v1')).status).toBe(404);
+    expect(await remove('?newest=v7')).toMatchObject({ status: 409, data: { error: expect.stringContaining('nothing was deleted') } });
+  });
+
+  it('is for development only', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    expect((await deleteVersions(request(`/${id}/versions?newest=v1`, 'DELETE'), ctx({ id }))).status).toBe(404);
   });
 });

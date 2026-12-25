@@ -35,6 +35,8 @@ export interface ReviewTopBarProps {
   actions?: ReviewActions;
   /** *Apply new look* of the version shown, for its menu. */
   newLook?: ReactNode;
+  /** *Delete all versions*, last in the version menu. */
+  deleteAll?: ReactNode;
   /** A new look is being made: no update starts. */
   isApplyingLook?: boolean;
   /** To Create with the scenes that need key frames; absent: none does. */
@@ -58,12 +60,12 @@ function RunOrUpdate({ board, versions, actions, isApplyingLook, isComparing }: 
 }
 
 /** The one row on top of step 4: the studio's head, then the version menu, *Compare* and *Update storyboard*. */
-export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, newLook, isApplyingLook, toCreate, onShowUpdate }: ReviewTopBarProps) {
+export function ReviewTopBar({ head, versions, currentVersionId, shown, board, compare, onView, actions, newLook, deleteAll, isApplyingLook, toCreate, onShowUpdate }: ReviewTopBarProps) {
   const canCreate = board !== null && !compare.isOn && !(actions && isRunning(actions.run));
   return (
     <StudioTopBar head={head}>
       {shown !== null && (
-        <VersionMenu versions={versions} currentVersionId={currentVersionId} version={shown} board={board} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined} newLook={newLook} onShowUpdate={onShowUpdate && (() => onShowUpdate(shown.id))} />
+        <VersionMenu versions={versions} currentVersionId={currentVersionId} version={shown} board={board} onView={onView} onRestore={actions ? () => actions.restore(shown.id) : undefined} newLook={newLook} deleteAll={deleteAll} onShowUpdate={onShowUpdate && (() => onShowUpdate(shown.id))} />
       )}
       {board !== null && (
         <button type="button" aria-pressed={compare.isOn} disabled={!compare.canCompare} onClick={compare.onToggle} className={`${BUTTON} ${compare.isOn ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-50'}`}>
