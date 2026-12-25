@@ -12,13 +12,14 @@ vi.mock('../use-account', () => ({ useAccount: () => mocks.account }));
 afterEach(cleanup);
 
 describe.each([
-  ['AccountControl', AccountControl],
-  ['PanelAccount', PanelAccount],
-])('%s', (_name, Control) => {
+  ['AccountControl', AccountControl, 'ann@example.com'],
+  ['PanelAccount', PanelAccount, 'Credits of ann@example.com'],
+])('%s', (_name, Control, name) => {
   it('leads from the name of the account to its credits', () => {
     mocks.account = { status: 'in', name: 'ann@example.com' };
     render(createElement(Control, { pathname: '/create' }));
-    const link = screen.getByRole('link', { name: 'ann@example.com' });
+    const link = screen.getByRole('link', { name });
+    expect(link.textContent).toBe('ann@example.com');
     expect([link.getAttribute('href'), link.title]).toEqual(['/usage', 'Credits of ann@example.com']);
   });
 

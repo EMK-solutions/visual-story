@@ -44,7 +44,7 @@ Each request that costs money takes credits from the organization of the current
 
 - Every organization gets **3,000 credits a month**. The month is the calendar month in UTC.
 - **At the limit nothing new starts.** The page says how many credits the request can take, how many are left and when new ones come. What is finished stays. The credits that a request can take at most are reserved while it runs, so a request can be refused before the last credit is used.
-- **The page `/usage`** shows what is used and left, what is reserved, and prepaid credits. The name of the account, in the bar and in the left panel, leads to it. Only members of the organization see it. A guest of a workspace cannot start a paid request.
+- **The page `/usage`** shows what is used and left, what is reserved, and prepaid credits. The name of the account, in the bar and in the left panel, leads to it. A panel that shows only icons has an icon for it. Only members of the organization see it. A guest of a workspace cannot start a paid request.
 - On a dev server without the lock nothing is counted.
 
 **Give an organization more credits by hand**, in the SQL editor of the Supabase project. Prepaid credits are used after the monthly ones. The key makes the grant safe to repeat: the same key adds nothing the second time.

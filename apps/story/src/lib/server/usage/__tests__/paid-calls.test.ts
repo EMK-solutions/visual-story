@@ -21,7 +21,21 @@ const PROVIDER_FILES = [
   'lib/server/speak/google.ts',
   'lib/server/transcribe/google.ts',
 ];
-const PROVIDER = /from '(openai|@anthropic-ai\/|@google\/genai)|googleapis\.com\/v|api\.(openai|anthropic|elevenlabs)\.|\/api\/(chat|generate)`|\bpostInteraction\b/;
+const PROVIDER = /\b(from|import|require)\s*\(?\s*['"`](openai|@anthropic-ai\/|@google\/genai)|googleapis\.com\/v|api\.(openai|anthropic|elevenlabs)\.|\/api\/(chat|generate)`|\bpostInteraction\b/;
+
+/** The adapters: they pay a service, and count nothing by themselves. Only the files that give them a meter name them. */
+const ADAPTER = /\b(googleSpeech|googleTranscription|anthropicChat|openAiChat|googleChat|ollamaChat)\b/;
+const ADAPTER_FILES = [
+  'lib/server/models/anthropic.ts',
+  'lib/server/models/google.ts',
+  'lib/server/models/index.ts',
+  'lib/server/models/ollama.ts',
+  'lib/server/models/openai.ts',
+  'lib/server/speak/google.ts',
+  'lib/server/speak/index.ts',
+  'lib/server/transcribe/google.ts',
+  'lib/server/transcribe/index.ts',
+];
 
 /** What a route calls to ask a paid service. The files that make these functions are the only others that name them. */
 const PAID_FUNCTION = /\b(createChat|visionFor|speakText|transcribeWav|startVoiceRun)\b/;
@@ -45,6 +59,7 @@ function problemsOf(files: ReadonlyMap<string, string>): string[] {
     return [
       ...(source.includes('FREE_METER') && !FREE_METER_FILES.includes(file) ? [`${file} uses FREE_METER`] : []),
       ...(PROVIDER.test(source) && !PROVIDER_FILES.includes(file) ? [`${file} calls a provider`] : []),
+      ...(ADAPTER.test(source) && !ADAPTER_FILES.includes(file) ? [`${file} calls an adapter`] : []),
       ...(isPaid && route === undefined && !PAID_FUNCTION_FILES.includes(file) ? [`${file} asks a paid service, and is no route`] : []),
       ...(isPaid && route !== undefined && !COUNTED_ROUTES.has(route) ? [`${file} is missing in paid-routes.ts`] : []),
       ...(isPaid && route !== undefined && !source.includes('usageMeter()') ? [`${file} does not call usageMeter()`] : []),
@@ -67,6 +82,7 @@ describe('paid services', () => {
 
   it('are asked by every file and route of the lists', () => {
     for (const file of PROVIDER_FILES) expect(sources.get(file), file).toMatch(PROVIDER);
+    for (const file of ADAPTER_FILES) expect(sources.get(file), file).toMatch(ADAPTER);
     for (const file of PAID_FUNCTION_FILES) expect(sources.get(file), file).toMatch(PAID_FUNCTION);
     for (const route of COUNTED_ROUTES) expect(sources.get(`app/api/${route}/route.ts`), route).toMatch(PAID_FUNCTION);
   });
@@ -80,6 +96,9 @@ describe('paid services', () => {
     ],
     ['a listed route without the meter', 'app/api/v3-agent/route.ts', 'createChat(choice, schema, meter);', ['does not call usageMeter()']],
     ['a client of a provider', 'app/api/new-agent/route.ts', "import OpenAI from 'openai';", ['calls a provider']],
+    ['a client in double quotes', 'lib/server/new.ts', 'import Anthropic from "@anthropic-ai/sdk";', ['calls a provider']],
+    ['a client that is loaded later', 'lib/server/new.ts', "const { GoogleGenAI } = await import('@google/genai');", ['calls a provider']],
+    ['an adapter without its meter', 'app/api/new-voice/route.ts', "import { googleSpeech } from '@/lib/server/speak/google';", ['calls an adapter']],
     ['the address of a provider', 'lib/server/new.ts', "fetch('https://api.openai.com/v1/images');", ['calls a provider']],
     ['a helper that hides the call', 'lib/server/new.ts', 'createChat(choice, schema, meter);', ['asks a paid service, and is no route']],
   ])('are found in %s', (_name, file, source, problems) => {

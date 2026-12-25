@@ -146,8 +146,8 @@ export function resolveChoice(requested: Partial<ModelChoice> | undefined, env: 
 
 const NO_COST: ModelPrice = { input: 0, output: 0, source: 'local' };
 
-/** The price in the catalog. Any other model that runs on this computer costs nothing; a cloud model of Ollama has no known price. */
+/** The price in the catalog. A model of Ollama costs nothing when it runs on this computer; anywhere else its price is not known, also when it is listed. */
 export function priceOf({ provider, model }: ModelChoice): ModelPrice | null {
-  const listed = CATALOG[provider].models.find(({ id }) => id === model)?.price ?? null;
-  return listed ?? (provider === 'ollama' && isOnThisComputer(model) ? NO_COST : null);
+  if (provider === 'ollama') return isOnThisComputer(model) ? NO_COST : null;
+  return CATALOG[provider].models.find(({ id }) => id === model)?.price ?? null;
 }

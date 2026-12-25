@@ -23,15 +23,18 @@ describe('priceOf', () => {
 
   it('is 0 for every model on this computer, also one that is not listed', () => {
     vi.stubEnv('OLLAMA_URL', 'http://localhost:11434');
-    for (const model of ['qwen3.5:9b', 'unlisted:7b']) expect(priceOf({ provider: 'ollama', model })).toMatchObject({ input: 0, output: 0 });
+    for (const model of ['qwen3.5:9b', 'unlisted:7b', 'cloudy:7b']) expect(priceOf({ provider: 'ollama', model })).toMatchObject({ input: 0, output: 0 });
   });
 
-  it('is not known for a cloud model of Ollama, an unlisted one elsewhere, and an unlisted one of another provider', () => {
+  it.each(['gpt-oss:120b-cloud', 'glm-4.6:cloud', 'glm-4.6:Cloud-120b', 'glm-4.6:120b-cloud-preview', 'cloud/glm:7b'])('is not known for a cloud model of Ollama (%s)', (model) => {
     vi.stubEnv('OLLAMA_URL', 'http://localhost:11434');
-    expect(priceOf({ provider: 'ollama', model: 'gpt-oss:120b-cloud' })).toBeNull();
+    expect(priceOf({ provider: 'ollama', model })).toBeNull();
+  });
+
+  it('is not known for a model of Ollama elsewhere, also a listed one, and for an unlisted one of another provider', () => {
     expect(priceOf({ provider: 'openai', model: 'unlisted:7b' })).toBeNull();
     vi.stubEnv('OLLAMA_URL', 'https://ollama.example.com');
-    expect(priceOf({ provider: 'ollama', model: 'unlisted:7b' })).toBeNull();
+    for (const model of ['qwen3.5:9b', 'unlisted:7b']) expect(priceOf({ provider: 'ollama', model })).toBeNull();
   });
 });
 
