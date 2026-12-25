@@ -244,10 +244,10 @@ async function askModel<T extends StoryboardResult>(spec: RunSpec<T>, isStreamed
   return isStreamed ? streamRun(ask) : ask();
 }
 
-/** Run `answers` or `model` of a spec. */
 /** Where the version of a run is kept. */
 const keptIn = ({ doc, editionId }: Open): Pick<Keeper<never>, 'storyboardId' | 'editionId'> => ({ storyboardId: doc.id, editionId });
 
+/** Run `answers` or `model` of a spec. */
 function runRounds<T extends StoryboardResult>(data: Body, spec: RunSpec<T>) {
   if (data.run === 'answers' && data.answers !== undefined && data.source !== undefined) return checkAnswers(spec, data.answers, data.source);
   return askModel(spec, data.stream);
@@ -294,14 +294,15 @@ async function runUpdate(data: Body, open: Open, basedOn: string) {
   const prompt = await promptOf(plan.run, open, spokenScenes(open.doc, plan));
   if (prompt === null) return fail(GUIDE_ERROR, 500);
   if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: 'update', system: prompt.system, user: prompt.user, update: updateText(plan), guideVersion: prompt.version });
+  const isDraft = plan.run.mode === 'animated';
   const spec: RunSpec<UpdateResult> = {
     mode: 'update',
     prompt,
     model: plan.run.model,
     messages: updateMessages(plan, prompt),
-    schema: 'update',
+    schema: isDraft ? 'draft-update' : 'update',
     check: (answer) => checkUpdateAnswer(plan, answer),
-    retry: updateRetryNote,
+    retry: (faults) => updateRetryNote(faults, isDraft),
     keep: { ...keptIn(open), version: (built, attempts, call, at) => newUpdateVersionOf({ plan, prompt, built, attempts, ...call, at }) },
     isStop: (answer) => stoppedNotApplied(plan, answer) !== null,
     // `projectAnswer`: the merged storyboard, as it is kept; `answer` stays the model's text.

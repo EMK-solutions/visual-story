@@ -1,7 +1,7 @@
 # Notes and updates on animated drafts (DN): master plan
 
 Plan folder: `docs/product-modules/story/plans/draft-notes/`
-Status: in progress (P0, P1, P2 done)
+Status: in progress (P0, P1, P2 done; P3 built, its paid trial DN3.6 is open)
 Auto-merge: not decided (ask before the first merge)
 
 ## Execution
@@ -37,7 +37,7 @@ A draft has key frames, but the code treats "has key frames" as a version type (
 | P0 | done | `P0-decisions.md` | Decisions, ADR-022, criteria | lead | product owner |
 | P1 | done | `P1-notes.md` | Notes and approvals on a draft; *Update* still off | opus | opus |
 | P2 | done | `P2-engine.md` | Nothing yet: merge, checks and comparison for drafts | opus | opus |
-| P3 | planned | `P3-update.md` | *Update* on a draft gives a new animated version | opus | opus |
+| P3 | built, trial open | `P3-update.md` | *Update* on a draft gives a new animated version | opus | opus |
 | P4 | planned | `P4-rest.md` | *Create*, *Compare* and *Apply new look* treat drafts alike | sonnet | opus |
 | P5 | optional | `P5-scene-runs.md` | Make single scenes of a draft again | opus | opus |
 
@@ -78,3 +78,5 @@ By the product owner, 2026-12-25: all six as recommended. See [ADR-022](../../..
 - 2026-12-25 P0 done: decisions taken, ADR-022, criteria as US-SR-005 in the Review spec.
 - 2026-12-25 P1 done: drafts open on the Review page with notes and approvals; checked with a stored draft in the browser.
 - 2026-12-25 P2 done: merge, checks, comparison and request for drafts; tried with invented answers only, no model call.
+- 2026-12-25 P1 and P2 checked again: moves are compared within the tolerances of a still, hidden places of a panel's parts count, a note on motion written on a part is not listed as *to check*, a draft that begins with a reveal opens on its whole first frame.
+- 2026-12-25 P3 built: *Update* on a draft, tried with invented answers in tests and in the browser. No model call yet.

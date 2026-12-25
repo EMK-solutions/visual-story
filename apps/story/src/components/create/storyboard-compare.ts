@@ -72,7 +72,7 @@ export function differenceText(difference: FrameDifference, names: ReadonlyMap<s
     case 'hint':
       return 'The move into it changed';
     case 'move':
-      return 'The move into it changed';
+      return difference.reveal && difference.from.length === 0 ? 'The way it is revealed changed' : 'The move into it changed';
     case 'title':
       return 'Its title changed';
     case 'shown':
@@ -174,7 +174,7 @@ function shapeLineOf(left: CompareSide, right: CompareSide): string | null {
 export function compareVersions(left: CompareSide, right: CompareSide): VersionComparison {
   const before = sideView(left);
   const after = sideView(right);
-  const comparison = compareKeyFrames(before.side, after.side);
+  const comparison = compareKeyFrames(before.side, after.side, { moves: [left, right].every(({ version }) => versionKind(version) === 'animated') });
   const names = new Map([...before.view.keyVisuals, ...after.view.keyVisuals].map((visual) => [visual.elementId, visual.name] as const));
   const rows = comparison.frames.map(({ frameId, change, differences }): CompareRow => {
     const leftFrame = before.frames.get(frameId) ?? null;

@@ -337,7 +337,7 @@ describe('while a run is under way and in other views', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('keeps notes and approvals on an animated draft, and does not update it yet', async () => {
+  it('keeps notes and approvals on an animated draft, and offers to update it', async () => {
     const user = userEvent.setup();
     render(createElement(Harness, { versionId: 'v3' }));
     await screen.findByRole('navigation', { name: 'Frames' });
@@ -347,8 +347,7 @@ describe('while a run is under way and in other views', () => {
     expect(held.approvals.map(({ versionId }) => versionId)).toEqual(['v3']);
     expect(held.notes).toMatchObject([{ versionId: 'v3', text: 'Slower move' }]);
     await user.click(screen.getByRole('button', { name: /^Update storyboard/ }));
-    expect(screen.getByText('Updates of animated drafts are not there yet.')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Start update' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Start update' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });
 

@@ -12,7 +12,7 @@ const version = (id: string, over: Partial<StoryboardVersion> = {}): StoryboardV
   id,
   createdAt: AT,
   mode: 'storyboard',
-  input: { schema: 1, made: 'model', format: 'v3', script: { segments: ['One.'] } },
+  input: { schema: 1, made: 'model', format: 'key-frames', script: { segments: ['One.'] } },
   answerFile: `${id}.answer.json`,
   projectFile: null,
   promptFile: null,

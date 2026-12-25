@@ -51,7 +51,7 @@ export interface DraftCheck {
 }
 
 /** A merged answer (`mergeUpdateAnswer` with `isDraft`) checked against the base it came from. */
-export function checkDraftValue(base: DraftSide, answer: unknown, segments: readonly FreeSegment[], options: V3CheckOptions = {}): DraftCheck {
+export function checkDraftValue(base: Pick<DraftSide, 'project' | 'requirePanelTypes'>, answer: unknown, segments: readonly FreeSegment[], options: V3CheckOptions = {}): DraftCheck {
   const { project, faults } = checkV3Value(answer, segments, STORY_ID, { ...options, requirePanelTypes: base.requirePanelTypes });
   if (project === null) return { project: null, sheet: null, faults };
   const coloured = withColourSlots(base.project, project);

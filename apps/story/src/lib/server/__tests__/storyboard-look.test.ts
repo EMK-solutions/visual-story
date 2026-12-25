@@ -166,7 +166,7 @@ describe('newLookVersion', () => {
   });
 
   it.each<[string, Base, RegExp]>([
-    ['an animated draft', baseOf({ version: versionOf(OCEAN, { mode: 'animated' }) }), /version v3 is an animated draft\.$/],
+    ['an animated draft', baseOf({ version: versionOf(OCEAN, { mode: 'animated', input: { ...versionOf(OCEAN).input, format: 'v3' } }) }), /version v3 is an animated draft\.$/],
     ['an answer that does not read', baseOf({ answer: 'Sorry.' }), /can no longer be read/],
     ['no answer', baseOf({ answer: null }), /can no longer be read/],
     ['no project', baseOf({ project: null }), /can no longer be read/],

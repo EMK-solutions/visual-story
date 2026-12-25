@@ -1,4 +1,4 @@
-import { KEY_FRAMES_FIXTURES, VERTICAL_FRAME, assembleKeyFrames, withFont, withThemePreset, type FrameDifference, type KeyFramesComparison, type Project } from '@visual-flow/story-core';
+import { DRAFT_UPDATE, KEY_FRAMES_FIXTURES, VERTICAL_FRAME, assembleFreeStory, assembleKeyFrames, mergeUpdateAnswer, withFont, withThemePreset, type FrameDifference, type KeyFramesComparison, type Project } from '@visual-flow/story-core';
 import { describe, expect, it } from 'vitest';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { compareCandidates, compareSummary, compareVersions, defaultCompareWith, differenceText, type CompareSide } from '../storyboard-compare';
@@ -28,6 +28,26 @@ function withoutP4(): CompareSide {
 }
 
 const marks = (left: CompareSide, right: CompareSide) => compareVersions(left, right).rows.map((row) => [row.label, row.change]);
+
+describe('compareVersions of animated drafts', () => {
+  const sideOf = (id: string, changes: unknown): CompareSide => {
+    const merged = mergeUpdateAnswer(DRAFT_UPDATE.answer, changes, { isDraft: true }).answer;
+    const { project } = assembleFreeStory(merged, DRAFT_UPDATE.segments, 'v3-story', { requirePanelTypes: false });
+    if (project === null) throw new Error('The draft did not assemble.');
+    return { version: asDraft({ ...PARCEL_V1, id }), project, answer: JSON.stringify(merged) };
+  };
+
+  it('marks a frame whose move alone changed', () => {
+    const { rows } = compareVersions(sideOf('v1', {}), sideOf('v2', DRAFT_UPDATE.goodChanges));
+    expect(rows.map(({ change }) => change)).toEqual(['same', 'same', 'changed', 'same']);
+    expect(rows[2]?.lines).toEqual(['The move into it changed']);
+  });
+
+  it('compares a draft with a storyboard by its pictures only', () => {
+    const storyboard: CompareSide = { ...sideOf('v1', {}), version: PARCEL_V1 };
+    expect(compareVersions(storyboard, sideOf('v2', DRAFT_UPDATE.goodChanges)).rows.every(({ change }) => change === 'same')).toBe(true);
+  });
+});
 
 describe('compareVersions', () => {
   it('marks the update fixture against the parcel: only 2.1 changed, with the truck in place of the house', () => {

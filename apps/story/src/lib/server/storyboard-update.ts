@@ -3,6 +3,7 @@ import {
   fixedFrameFaults,
   fixedInputOf,
   ignoredNotes,
+  inStoryWords,
   keyFramesChanged,
   keyFramesUpdateRequest,
   mergeUpdateAnswer,
@@ -13,12 +14,15 @@ import {
   updateRequestFaults,
   withoutStagings,
   withStagings,
+  withoutEngineMoves,
   withThemePreset,
   writtenAlike,
+  writtenMoveInto,
   type ChatMessage,
   type FixedInput,
   type FontId,
   type FreeSegment,
+  type KeyFramesCompareOptions,
   type KeyFramesComparison,
   type KeyFramesSheet,
   type KeyFramesSide,
@@ -32,8 +36,10 @@ import { MAX_UPDATE_ITEMS, type NewVersion, type StoryboardDoc, type StoryboardN
 import { earlierNotes, leavesNoFrameFree, updateRequestOf } from '@/lib/storyboard-notes';
 import { lookOfVersion, themeFor, type VersionLook } from '@/lib/version-look';
 import type { VersionScene } from '@/lib/version-record';
+import { versionKind } from '@/lib/version-kind';
 import { matchScenes, scenesOfVersion } from '@/lib/version-scenes';
 import type { Built, Checked } from './agent-rounds';
+import { checkDraftValue, draftSide } from './draft-side';
 import { isKnownIcon } from './icons';
 import { assembleStoryboard, checkKeyFramesValue } from './key-frames-story';
 import { newVersionOf, scenesInProject, storySizeError, type NewVersionArgs, type RunSettings, type StoryboardPrompt, type StoryboardResult, type StoryboardRun } from './storyboard-run';
@@ -42,7 +48,8 @@ import { newVersionOf, scenesInProject, storySizeError, type NewVersionArgs, typ
  * *Update storyboard* (SB P5, ADR-010 Decision 4): the notes of a version sent with its answer as the model's own
  * turn, what stays fixed, the model's changes merged into that answer (ADR-013), the check of the merged storyboard
  * (a fixed frame changed → nothing built), and the version kept. The route `/api/storyboard-agent` (mode `update`)
- * stays thin; everything it decides is here.
+ * stays thin; everything it decides is here. An animated draft is updated the same way (ADR-022): with the guide it was
+ * made with, its moves part of every comparison, and no code-made moves; its two sides come from `draft-side.ts`.
  */
 
 /** The story id of a project based on another version, as a created storyboard's. */
@@ -51,14 +58,20 @@ const NO_NOTES: UpdateRequest = { notes: [], approved: [] };
 /** The page does not offer this run: it got here from a page with older approvals. */
 const NOTHING_FREE = 'No frame may change: every frame the notes reach is approved. Reload the page to see the approvals, then take one back.';
 
+/** The base answer assembled again now (unthemed) and its text without `notApplied` (`JSON.stringify` of the parsed answer). */
+export interface UpdateBase extends KeyFramesSide {
+  answerText: string;
+  /** Of a draft only (`draftSide`); omitted: true. */
+  requirePanelTypes?: boolean;
+}
+
 export interface UpdatePlan {
-  /** The words, scenes and layouts of the base version, the rest from the document's settings. */
+  /** The words, scenes and layouts of the base version, the rest from the document's settings. Mode `animated`: the base is an animated draft. */
   run: StoryboardRun;
   /** The scenes of the base version, with the document's ids; [] when they cannot be told. */
   scenes: VersionScene[];
   basedOn: string;
-  /** The base answer assembled again now (unthemed) and its text without `notApplied` (`JSON.stringify` of the parsed answer). */
-  base: KeyFramesSide & { answerText: string };
+  base: UpdateBase;
   /** The doc notes sent, in handle order; `request.notes[i]` is `notes[i]`. */
   notes: StoryboardNote[];
   request: UpdateRequest;
@@ -93,6 +106,22 @@ export function baseSide(run: SideInput, answer: string | null): (KeyFramesSide 
   if (project === null || sheet === null) return null;
   return { project, sheet, answerText: JSON.stringify(rest) };
 }
+
+/** What an update starts from, as `readVersion` gives it. The project is needed for a draft only: its elements keep their colours. */
+export interface StoredBase {
+  version: StoryboardVersion;
+  answer: string | null;
+  project?: Project | null;
+}
+
+/** The base assembled again as what it is; null when it cannot be. */
+function updateBase({ version, answer, project = null }: StoredBase, input: SideInput): UpdateBase | null {
+  if (versionKind(version) === 'storyboard') return baseSide(input, answer);
+  const { font, layout } = input;
+  return project === null ? null : draftSide(answer, segmentsOf(input), project, { font, ...(layout === undefined ? {} : { layout }) });
+}
+
+const isDraftPlan = ({ run }: Pick<UpdatePlan, 'run'>): boolean => run.mode === 'animated';
 
 /** The scenes of the base; for one from before versions stored them, matched with the document's. */
 export function baseScenes(doc: StoryboardDoc, version: StoryboardVersion, project: Project): VersionScene[] {
@@ -131,14 +160,14 @@ export function planUpdate(
   doc: StoryboardDoc,
   settings: RunSettings,
   basedOn: string,
-  base: { version: StoryboardVersion; answer: string | null } | null,
+  base: StoredBase | null,
 ): PlanResult {
   if (base === null) return refuse(404, 'No such version.');
-  if (base.version.mode === 'animated') return refuse(400, `Only a storyboard can be updated; version ${basedOn} is an animated draft.`);
+  const isDraft = versionKind(base.version) === 'animated';
   const input = baseInput(base.version, settings.font);
   const { segments, layout } = input;
-  const side = baseSide(input, base.answer);
-  if (side === null) return refuse(400, `Version ${basedOn} can no longer be read as a storyboard, so it cannot be updated.`);
+  const side = updateBase(base, input);
+  if (side === null) return refuse(400, `Version ${basedOn} can no longer be read as ${isDraft ? 'an animated draft' : 'a storyboard'}, so it cannot be updated.`);
   const scenes = baseScenes(doc, base.version, side.project);
   const tooLarge = storySizeError(segments.length, scenes.length);
   if (tooLarge !== null) return refuse(400, tooLarge);
@@ -156,7 +185,7 @@ export function planUpdate(
   const earlier = earlierNotes(doc.versions, basedOn, side.sheet, { request, fixed });
   const sent = earlier.length > 0 ? { ...request, earlier } : request;
   const run: StoryboardRun = {
-    mode: 'key-frames',
+    mode: isDraft ? 'animated' : 'key-frames',
     segments,
     scenes: sceneNotesOf(scenes),
     ...(layout === undefined ? {} : { layout }),
@@ -170,7 +199,7 @@ const LAYOUT_LINE =
 
 /** The user turn after the base answer. */
 export function updateText(plan: UpdatePlan): string {
-  const request = keyFramesUpdateRequest(plan.base, plan.request, plan.fixed);
+  const request = keyFramesUpdateRequest(plan.base, plan.request, plan.fixed, { isDraft: isDraftPlan(plan) });
   return plan.run.layout === undefined ? request : `${request}\n\n${LAYOUT_LINE}`;
 }
 
@@ -188,7 +217,7 @@ const RETRY_LINE =
   'Nothing of your last answer was taken over. Fix the faults and send all your changes to the storyboard you are updating again, also those without a fault: the new and changed entries only, each complete, "remove" when something goes, and "notApplied". A fault can name an entry you did not send: then change what causes it, or send that entry too. Answer with the JSON object, nothing else.';
 
 /** The user turn after an update answer with faults. The server keeps no state: every answer is checked against the base, so all changes are asked for again. */
-export const updateRetryNote = (faults: readonly string[]): string => `## Faults of your last answer\n\n${faults.join('\n')}\n\n${RETRY_LINE}`;
+export const updateRetryNote = (faults: readonly string[], isDraft = false): string => `## Faults of your last answer\n\n${faults.join('\n')}\n\n${isDraft ? inStoryWords(RETRY_LINE) : RETRY_LINE}`;
 
 /** The prompt as the model read it, the two turns after the script request written into `user`. */
 export function updatePromptRecord(plan: UpdatePlan, prompt: StoryboardPrompt): PromptRecord {
@@ -237,21 +266,40 @@ function withoutFreeChanges(comparison: KeyFramesComparison, fixedFrames: readon
   return { ...comparison, frames };
 }
 
+/** The merged answer with every check of what it is; the author's scenes stop it. */
+function checkMerged({ run, base }: UpdatePlan, answer: unknown): { project: Project | null; sheet: KeyFramesSheet | null; faults: string[] } {
+  const options = { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, ...(run.layout === undefined ? {} : { layout: run.layout }) };
+  if (run.mode === 'key-frames') return checkKeyFramesValue(answer, segmentsOf(run), STORY_ID, options);
+  return checkDraftValue({ ...base, requirePanelTypes: base.requirePanelTypes ?? true }, answer, segmentsOf(run), options);
+}
+
+/**
+ * The faults an update has to answer for. A draft can be older than some checks: a fault its base has as well would
+ * be sent back in every round, also when it is in a frame that must not change, so it is left out.
+ */
+function faultsToSend(plan: UpdatePlan, base: unknown, faults: readonly string[]): string[] {
+  if (!isDraftPlan(plan) || faults.length === 0) return [...faults];
+  const standing = new Set(checkMerged(plan, base).faults);
+  return faults.filter((fault) => !standing.has(fault));
+}
+
 /** The model answers with its changes: they are merged into the base (never into an earlier answer of the run), and the checks see the whole storyboard. */
 function readUpdate(plan: UpdatePlan, answer: string): Reading {
   const parsed = parseAnswer(answer);
   if (parsed === null) return { kind: 'unread', faults: ['The answer is not valid JSON.'] };
+  const isDraft = isDraftPlan(plan);
   const split = splitUpdateAnswer(parsed, plan.request);
   const base = parseAnswer(plan.base.answerText);
-  const merged = mergeUpdateAnswer(base, split.answer);
+  const merged = mergeUpdateAnswer(base, split.answer, { isDraft });
   const answerFaults = [...split.faults, ...merged.faults];
   if (merged.answer === null) return { kind: 'unread', faults: answerFaults };
   const { run } = plan;
-  const checked = checkKeyFramesValue(merged.answer, segmentsOf(run), STORY_ID, { scenes: run.scenes, isKnownIcon, font: run.font, theme: run.theme, ...(run.layout === undefined ? {} : { layout: run.layout }) });
+  const checked = checkMerged(plan, merged.answer);
   if (checked.project === null || checked.sheet === null) return { kind: 'unread', faults: [...answerFaults, ...checked.faults] };
   const after: KeyFramesSide = { project: checked.project, sheet: checked.sheet };
-  const options = { palette: run.theme === null };
-  const comparison = withoutFreeChanges(compareKeyFrames(plan.base, after, options), plan.fixed.frames);
+  const options: KeyFramesCompareOptions = { palette: run.theme === null, ...(isDraft ? { moves: true, writtenMove: writtenMoveInto(base) } : {}) };
+  const compared = compareKeyFrames(plan.base, after, options);
+  const comparison = withoutFreeChanges(isDraft ? withoutEngineMoves(compared, base, merged.answer) : compared, plan.fixed.frames);
   const ignored = ignoredNotes(plan.base, comparison, plan.request, split.notApplied);
   const notApplied = [...split.notApplied.map((entry) => entry.note), ...ignored.handles];
   const isWrittenAlike = writtenAlike(base, merged.answer);
@@ -260,7 +308,7 @@ function readUpdate(plan: UpdatePlan, answer: string): Reading {
     notApplied: split.notApplied,
     answerFaults,
     answerText: JSON.stringify(merged.answer),
-    checked: { project: checked.project, sheet: checked.sheet, faults: checked.faults },
+    checked: { project: checked.project, sheet: checked.sheet, faults: faultsToSend(plan, base, checked.faults) },
     fixedFaults: fixedFrameFaults(plan.base, after, plan.fixed, { ...options, isWrittenAlike }),
     ignored,
     toCheck: notesToCheck(plan.base, after, { request: plan.request, fixed: plan.fixed, notApplied }, options),
@@ -334,7 +382,7 @@ export interface UpdateVersionArgs extends Omit<NewVersionArgs, 'built' | 'run'>
 }
 
 /**
- * The version to keep: as a created storyboard's (`newVersionOf`, format 'key-frames'), of mode `update`, with its note,
+ * The version to keep: as a created one's (`newVersionOf`: format 'key-frames', or 'v3' for a draft, which stays one), of mode `update`, with its note,
  * prompt record and `update` record. Its answer is the merged storyboard (`answerText`), not the model's changes: the
  * next update starts from it.
  */

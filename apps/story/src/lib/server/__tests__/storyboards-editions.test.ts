@@ -9,7 +9,7 @@ type Store = typeof import('../storyboards');
 
 const NOW = new Date('2026-12-23T10:00:00.000Z');
 const AT = NOW.toISOString();
-const input = { schema: 1 as const, made: 'model' as const, format: 'v3' as const, script: { segments: ['One.'] } };
+const input = { schema: 1 as const, made: 'model' as const, format: 'key-frames' as const, script: { segments: ['One.'] } };
 const newVersion = (patch: Partial<NewVersion> = {}): NewVersion => ({ mode: 'storyboard', input, answer: '{"scenes":[]}', project: beyondSlidesStory(), costUsd: 0.5, seconds: 4, ...patch });
 const prompt = { guideVersion: 'abc', system: 'S', user: 'U' };
 
@@ -78,7 +78,7 @@ describe('createEdition', () => {
     await add(newVersion({ prompt }));
     const note = { id: 'n-1', scope: 'story' as const, versionId: 'v1', text: 'Calmer', at: AT };
     await store.updateStoryboard(id, { ...edited(await docOf('e1')), notes: [note], approvals: [{ versionId: 'v1', frameId: 'p1', at: AT }] }, NOW);
-    await add(newVersion({ mode: 'animated' }));
+    await add(newVersion({ mode: 'animated', input: { ...input, format: 'v3' } }));
 
     const { doc, editions } = await variant({ name: 'Bold', shape: '16:9', start: 'copy' });
     expect(doc.versions).toMatchObject([{ id: 'v3', mode: 'copy', copiedFrom: 'v1', costUsd: 0, seconds: 0 }]);

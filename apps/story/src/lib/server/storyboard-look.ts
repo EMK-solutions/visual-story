@@ -2,6 +2,7 @@ import { drawingContrast, fontOf, keyFramesSheet, parseAnswer, readKeyFramesAnsw
 import type { CarryFrom } from '@/lib/carried-marks';
 import type { GenerationInput } from '@/lib/generation-input';
 import type { NewVersion, StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
+import { versionKind } from '@/lib/version-kind';
 import { hasOwnPalette, lookOfVersion, newLookOf, type VersionLook } from '@/lib/version-look';
 import { fitsSegments, type VersionScene } from '@/lib/version-record';
 import { isKnownIcon } from './icons';
@@ -65,7 +66,7 @@ function inputOf({ id, input }: StoryboardVersion, look: VersionLook, project: P
 /** Pure. The version `base` (what `readVersion` gave) in the look of the settings, and both sides for the copies of its notes; or why there is none. */
 export function newLookVersion(doc: StoryboardDoc, base: StoredVersion, at: string): NewLookResult {
   const { version, answer, project: stored } = base;
-  if (version.mode === 'animated') return refuse(`Only a storyboard can have a new look; version ${version.id} is an animated draft.`);
+  if (versionKind(version) === 'animated') return refuse(`Only a storyboard can have a new look; version ${version.id} is an animated draft.`);
   const { segments } = version.input.script;
   const current = stored === null ? null : lookOfVersion(version, stored);
   const read = current === null ? null : baseSide(baseInput(version, current.font), answer);

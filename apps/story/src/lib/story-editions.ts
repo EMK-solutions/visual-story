@@ -24,6 +24,7 @@ import {
   type StoryboardVersion,
 } from '@/lib/storyboard-doc';
 import { withLaterMarks } from '@/lib/storyboard-notes';
+import { versionKind } from '@/lib/version-kind';
 import { SCENE_ID } from '@/lib/version-record';
 import { isSameLook, lookOf, type StoryLook } from '@/lib/story-look';
 
@@ -108,8 +109,8 @@ export interface EditionState extends EditionSummary {
 }
 
 /** The storyboard of these versions that has key frames: the wanted one, or the newest; null without any. */
-export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id' | 'mode'>>(versions: readonly V[], wantedId: string | null): V | null {
-  const storyboards = versions.filter(({ mode }) => mode !== 'animated');
+export function keyFramesVersion<V extends Pick<StoryboardVersion, 'id' | 'input'>>(versions: readonly V[], wantedId: string | null): V | null {
+  const storyboards = versions.filter((version) => versionKind(version) !== 'animated');
   return storyboards.find(({ id }) => id === wantedId) ?? storyboards.at(-1) ?? null;
 }
 

@@ -417,6 +417,7 @@ export { leftOutLine, sceneRunRequest, sceneRunRetryNote } from './key-frames/sc
 export type { LeftOutScene, SceneRunRequest } from './key-frames/scene-run-request';
 export { withElementTones } from './key-frames/tones';
 export { KEY_FRAMES_FIXTURES, KEY_FRAMES_UPDATE_FIXTURE } from './fixtures/key-frames';
+export { DRAFT_UPDATE } from './fixtures/draft-update';
 export type { KeyFramesFixture, KeyFramesUpdateFixture } from './fixtures/key-frames';
 export { KEY_FRAMES_SCENES_FIXTURE } from './fixtures/key-frames-scenes';
 export type { KeyFramesScenesFixture } from './fixtures/key-frames-scenes';

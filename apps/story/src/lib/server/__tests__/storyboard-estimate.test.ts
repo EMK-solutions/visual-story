@@ -265,7 +265,7 @@ describe('estimateScenes', () => {
     ['notes that do not fit', { notes: many(MAX_NOTES, (index) => ({ id: `n-${index}`, scope: 'story' as const, versionId: 'v1', text: 'Calmer', at: NOW.toISOString() })) }, [HALL.id], stored(), /too many notes/],
     ['a scene that is gone', {}, ['scene-gone'], stored(), /not in the script/],
     ['no base though there is one', {}, [HALL.id], null, /by now/],
-    ['an animated draft', {}, [HALL.id], stored({ mode: 'animated' }), /animated draft/],
+    ['an animated draft', {}, [HALL.id], stored({ mode: 'animated', input: { ...version('v1').input, format: 'v3' } }), /animated draft/],
     ['a base that does not read', {}, [HALL.id], { ...stored(), answer: 'Sorry.' }, /can no longer be read/],
     ['a kept scene that would change', {}, ['scene-aaaa1111', HALL.id], { ...stored(), answer: withNumbers() }, /which is no longer the same\. Tick it too\.$/],
     ['a model that is not known', { settings: { ...docOf().settings, model: { provider: 'gone', model: 'x' } } as StoryboardDoc['settings'] }, [HALL.id], stored(), /model of this storyboard is not known/],

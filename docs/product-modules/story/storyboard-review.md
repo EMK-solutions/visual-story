@@ -185,18 +185,18 @@ The test files under *Tested by* are in `apps/story/src/components/create/__test
 | AC-SR-004-3 | The band marks exactly the frames *Compare* calls changed or new; of a frame the update kept fixed, only a changed title, hint or words | auto | `changed-frames.test.ts` |
 | AC-SR-004-4 | *Approve all frames* never approves a frame that has a note of its own | auto | `board-review.test.ts`, `scene-menu.test.ts` |
 
-### US-SR-005: Change an animated draft with notes — `ToDo`
+### US-SR-005: Change an animated draft with notes — `InProgress`
 
-A story that was animated straight from the script is reviewed and changed like a storyboard, and stays animated ([ADR-022](../../technical-architecture/adr-022-notes-on-animated-drafts.md), [plan](./plans/draft-notes/master-plan.md)). Built so far: the draft on this page with notes and approvals. *Update*, *Compare*, *Apply new look* and making single scenes again are off for a draft.
+A story that was animated straight from the script is reviewed and changed like a storyboard, and stays animated ([ADR-022](../../technical-architecture/adr-022-notes-on-animated-drafts.md), [plan](./plans/draft-notes/master-plan.md)). Built: the draft on this page with notes, approvals and *Update*, not tried with a model yet. *Compare*, *Apply new look* and making single scenes again are off for a draft.
 
 | ID | Criterion | Check | Tested by |
 |---|---|---|---|
 | AC-DN-1 | A draft opens in *Review* with its frames, its notes panel and its real moves | auto | `review-step.test.ts`, `animated-draft-voice.test.ts` |
 | AC-DN-2 | I write notes and approvals on a draft's frames, scenes, parts and building blocks, and they are kept with the version | auto | `review-notes.test.ts` |
 | AC-DN-3 | A frame of a draft shows all the words spoken on it, also when it is revealed in steps | auto | `key-frames-sheet.test.ts` |
-| AC-DN-4 | *Update* on a draft gives a new version that is animated | auto | — |
-| AC-DN-5 | A frame without a note looks and moves as before; the move into it may change only when the frame before it changed | auto | `draft-update.test.ts` |
-| AC-DN-6 | A note that asks only for another move is carried out, or listed as not applied with a reason | auto, a paid run | — |
+| AC-DN-4 | *Update* on a draft gives a new version that is animated | auto | `storyboard-update-draft.test.ts`, `update.test.ts`, `update-draft.test.ts` |
+| AC-DN-5 | A frame without a note looks and moves as before; the move into it may change only when the frame before it changed | auto | `draft-update.test.ts`, `storyboard-update-draft.test.ts` |
+| AC-DN-6 | A note that asks only for another move is carried out, or listed as not applied with a reason | auto, a paid run | `storyboard-update-draft.test.ts`, `update-draft.test.ts`; the paid run is open |
 | AC-DN-7 | Storyboards of key frames behave as before; their requests to the model are byte-identical | auto | `key-frames-golden-update.test.ts` |
 
 ## What the code did before

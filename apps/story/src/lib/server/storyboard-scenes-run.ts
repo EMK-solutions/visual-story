@@ -21,6 +21,7 @@ import type { PromptRecord } from '@/lib/generation-input';
 import { layoutOfVersion, stagingAt, stagingOfScene, storyLayout, type StoryLayout } from '@/lib/story-format';
 import type { NewVersion, StoryboardDoc, StoryboardVersion } from '@/lib/storyboard-doc';
 import { approvalsOf, storyNotesOf } from '@/lib/storyboard-notes';
+import { versionKind } from '@/lib/version-kind';
 import { lookOfVersion } from '@/lib/version-look';
 import { sceneStats } from '@/lib/storyboard-scenes';
 import { fitsSegments, versionKeptSchema, type VersionKept, type VersionScene } from '@/lib/version-record';
@@ -257,12 +258,12 @@ export function planScenes(doc: StoryboardDoc, settings: RunSettings, sceneIds: 
   const made = wordsToMake(doc, sceneIds);
   if (!made.ok) return refuse(400, made.error);
   if (basedOn === null) {
-    if (doc.versions.some(({ mode }) => mode !== 'animated')) return refuse(400, 'This storyboard has key frames by now. Reload the page.');
+    if (doc.versions.some((version) => versionKind(version) !== 'animated')) return refuse(400, 'This storyboard has key frames by now. Reload the page.');
     return createRun(doc, settings, sceneIds);
   }
   if (base === null) return refuse(404, 'No such version.');
   const { version } = base;
-  if (version.mode === 'animated') return refuse(400, `Only a storyboard can be updated; version ${basedOn} is an animated draft.`);
+  if (versionKind(version) === 'animated') return refuse(400, `Only a storyboard can be made scene by scene; version ${basedOn} is an animated draft.`);
   // Every picture is laid out for the shape of its story, so none can stay in another one.
   if (layoutOfVersion(version).shape !== doc.settings.format.shape) return createRun(doc, settings, sceneIds);
   if (doc.scenes.every(({ id }) => sceneIds.includes(id))) return createRun(doc, settings, sceneIds);

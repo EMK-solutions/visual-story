@@ -70,8 +70,8 @@ const STORY_IDS: Readonly<Record<StoryboardMode, string>> = { 'key-frames': 'key
 const OPEN_MAP = { type: 'object', additionalProperties: true } as const;
 const ID_LIST = { type: 'array', items: { type: 'string' } } as const;
 
-/** `scenes`: the answer of a run that keeps scenes (SS P5). */
-export type AnswerSchemaId = AgentMode | 'scenes';
+/** `scenes`: the answer of a run that keeps scenes (SS P5). `draft-update`: an update of an animated draft, which has moves too (ADR-022). */
+export type AnswerSchemaId = AgentMode | 'scenes' | 'draft-update';
 
 /** What both answers that hold changes only may have. */
 const CHANGES_PROPERTIES = {
@@ -103,6 +103,17 @@ export const ANSWER_SCHEMAS: Readonly<Record<AnswerSchemaId, Record<string, unkn
   update: {
     type: 'object',
     properties: { ...CHANGES_PROPERTIES, notApplied: { type: 'array' } },
+    required: ['notApplied'],
+    additionalProperties: true,
+  },
+  'draft-update': {
+    type: 'object',
+    properties: {
+      ...CHANGES_PROPERTIES,
+      transitions: { type: 'array' },
+      remove: { type: 'object', properties: { ...CHANGES_PROPERTIES.remove.properties, transitions: ID_LIST } },
+      notApplied: { type: 'array' },
+    },
     required: ['notApplied'],
     additionalProperties: true,
   },

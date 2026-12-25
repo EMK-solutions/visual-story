@@ -6,7 +6,7 @@ import { createSceneRows, keptStoryboard, type SceneBase } from '../create-scene
 import { canTick, isTickedAtFirst } from '../scene-ticks';
 import type { LoadedBoard } from '../loaded-board';
 import { sheetOfVersion, storyboardView } from '../storyboard-view';
-import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_SEGMENTS, PARCEL_V1, updateVersion } from './parcel-versions';
+import { PARCEL_ANSWER, PARCEL_APPROVALS, PARCEL_NOTES, PARCEL_PROJECT, PARCEL_SCENES, PARCEL_SEGMENTS, PARCEL_V1, asDraft, updateVersion } from './parcel-versions';
 
 const project = PARCEL_PROJECT as Project;
 const SHEET = sheetOfVersion(project, PARCEL_ANSWER);
@@ -16,7 +16,7 @@ const NEW_SCENE: StoryboardScene = { id: 'scene-cccc3333', title: 'At the door',
 
 describe('keptStoryboard', () => {
   const v2 = updateVersion();
-  const v3: StoryboardVersion = { ...PARCEL_V1, id: 'v3', mode: 'animated' };
+  const v3: StoryboardVersion = asDraft({ ...PARCEL_V1, id: 'v3' });
 
   it('gives the storyboard or the update that is shown', () => {
     expect(keptStoryboard([PARCEL_V1, v2, v3], 'v1')).toBe(PARCEL_V1);

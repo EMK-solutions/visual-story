@@ -22,6 +22,18 @@ A further update starts from the merged answer, as for storyboards.
 - **DN3.5** Browser check with invented answers.
 - **DN3.6** **Trial with a real model** (ask first, with a budget): two stored drafts, three notes each, one of them on motion only. Recorded: notes carried out, fixed frames kept, cost, seconds. Report in `test-plans/draft-updates-trial.md`.
 
+## As built
+
+- `planUpdate`, `readUpdate` and `newUpdateVersionOf` (`storyboard-update.ts`) serve both kinds: `plan.run.mode` is `animated` for a draft, which picks the guide, the check (`checkDraftValue`), the merge and a comparison with moves. The sides stay in `draft-side.ts`.
+- The answer schema of a draft's update is an entry of its own, `draft-update`, so that of a storyboard is unchanged.
+- **Faults the draft had before are not sent back.** One of the six stored drafts breaks a rule that is newer than it is (labels under the smallest size). Every update of it would have been sent back three times for frames it may not change.
+- A draft whose stored project is gone cannot be updated: its colours are read from there.
+- The checks of a version's type in *Apply new look*, runs of scenes and `keyFramesVersion` ask `versionKind` now, since an updated draft has the mode `update`. What they allow is unchanged until P4.
+- The *Update* tab, the marks and *Hold to see before* work from the comparison of two drafts. Of a fixed frame, a changed move is not marked. *Hold to see before* shows the still, so a change of motion alone is seen by playing.
+- No time or cost is shown for an update of either kind, so the row *Estimate* needed no change.
+
+Browser check (DN3.5) on a copy of a stored draft: a note on motion, the request read, an answer that also changed another frame's move refused, a good one kept as an animated version with *Changed: frame 2.2*. The answers were invented.
+
 ## Done when
 
 AC-DN-4 to 6 hold in tests and in the trial.

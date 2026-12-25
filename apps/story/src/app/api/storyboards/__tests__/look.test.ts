@@ -90,7 +90,7 @@ describe('POST /api/storyboards/[id]/look', () => {
   it('refuses the look it has, an animated draft and a body that is none', async () => {
     const same = await stored(VERSION, [], { themeId: 'ocean', font: 'inter' });
     expect(await post(same, { versionId: 'v1' })).toEqual({ status: 400, data: { error: 'This storyboard has these colours and this font already.' } });
-    const animated = await stored({ ...VERSION, mode: 'animated' });
+    const animated = await stored({ ...VERSION, mode: 'animated', input: { ...VERSION.input, format: 'v3' } });
     expect((await post(animated, { versionId: 'v1' })).status).toBe(400);
     expect(await post(same, { versionId: '1' })).toEqual({ status: 400, data: { error: 'The version is not valid.' } });
     expect((await store.readStoryboard(same))?.versions).toHaveLength(1);
