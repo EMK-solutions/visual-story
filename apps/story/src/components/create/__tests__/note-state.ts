@@ -31,6 +31,7 @@ export function useNoteState({ notes: firstNotes = [], approvals: firstApprovals
       setApproved: (version, frameId, approved) => setApprovals((list) => withApproval(list, version, frameId, approved, NOTED_NOW)),
       run: { state: runState, kept: 0, start: vi.fn(), startScenes: vi.fn(), update: vi.fn(), clear: vi.fn() },
       restore: vi.fn(),
+      deleteAll: vi.fn(),
     }),
     [notes, approvals, runState],
   );

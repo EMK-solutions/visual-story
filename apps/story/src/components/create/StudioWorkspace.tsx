@@ -132,6 +132,8 @@ function useWorkspace({ doc, editionId, startSceneId, state, step, onStep, onEdi
       // A new version opens at what is new in it.
       places.ask(null);
     },
+    // Before the way out of an empty Review, so that Create gets the focus.
+    onDeleted: () => ways.lead(3),
   });
   const { mayLeave, ...sounds } = useWorkspaceSounds(doc, state);
   const variants = useWorkspaceEditions(doc, editionId, state, step, versions, { mayLeave, onOpen: (id, to) => onEdition(id, to, activeIn(step)) });
@@ -166,7 +168,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
             onView={versions.view}
             outcome={run.state.kind === 'done' ? run.state.outcome : null}
             onHideOutcome={run.clear}
-            actions={reviewActions(doc, change, run, versions.restore)}
+            actions={reviewActions(doc, change, run, versions)}
             updateTabs={updateTabs}
             script={script}
             places={places}

@@ -1,8 +1,11 @@
 'use client';
 
 import { useMemo, type ReactNode } from 'react';
+import type { EditionSummary } from '@/lib/story-editions';
 import type { StoryboardSettings, StoryboardVersion } from '@/lib/storyboard-doc';
 import { ApplyNewLook } from './ApplyNewLook';
+import { DeleteVersions } from './DeleteVersions';
+import { hasSeveral } from './edition-words';
 import type { LoadedBoard } from './loaded-board';
 import { newLookOffer } from './new-look';
 import type { ReviewActions } from './review-actions';
@@ -15,6 +18,8 @@ import type { UpdateTabs } from './use-update-tabs';
 
 /** What step 4 hands on to its top bar. */
 export interface ReviewStepBarInput {
+  /** All variants of the storyboard and the open one; absent: *Compare* knows this one only. */
+  variants?: { editionId: string; editions: readonly EditionSummary[] };
   versions: readonly StoryboardVersion[];
   currentVersionId: string | null;
   /** The version shown. */
@@ -41,9 +46,11 @@ export interface ReviewStepBarProps extends ReviewStepBarInput {
 }
 
 /** The top bar of step 4 with what its menus do; another version, or the *Update* tab of one, ends *Compare*. */
-export function ReviewStepBar({ versions, currentVersionId, versionId, onView, actions, updateTabs, script, look, head, shown, board, toCreate, compare }: ReviewStepBarProps) {
+export function ReviewStepBar({ variants, versions, currentVersionId, versionId, onView, actions, updateTabs, script, look, head, shown, board, toCreate, compare }: ReviewStepBarProps) {
   const settings = look?.settings ?? null;
   const offer = useMemo(() => (settings === null || board === null ? null : newLookOffer(settings, board)), [settings, board]);
+  const variantName = variants !== undefined && hasSeveral(variants.editions) ? (variants.editions.find(({ id }) => id === variants.editionId)?.name ?? null) : null;
+  const isApplyingLook = look?.newLook.state.kind === 'applying';
   const thenLeaveCompare = (act: (id: string) => void) => (id: string) => {
     compare.choose(null);
     act(id);
@@ -59,7 +66,8 @@ export function ReviewStepBar({ versions, currentVersionId, versionId, onView, a
       onView={thenLeaveCompare(onView)}
       actions={actions}
       newLook={look && actions && <ApplyNewLook offer={offer} newLook={look.newLook} shownId={versionId} isOff={isRunning(actions.run)} />}
-      isApplyingLook={look?.newLook.state.kind === 'applying'}
+      deleteAll={actions && <DeleteVersions count={versions.length} variantName={variantName} isOff={isRunning(actions.run) || isApplyingLook} onDelete={actions.deleteAll} />}
+      isApplyingLook={isApplyingLook}
       toCreate={script && toCreate.length > 0 ? { count: toCreate.length, onCreate: () => script.onCreate(toCreate) } : undefined}
       onShowUpdate={updateTabs && thenLeaveCompare(updateTabs.open)}
     />

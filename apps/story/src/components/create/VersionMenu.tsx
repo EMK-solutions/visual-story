@@ -21,12 +21,14 @@ export interface VersionMenuProps {
   onRestore?: () => Promise<void>;
   /** *Apply new look*, under the version's data. */
   newLook?: ReactNode;
+  /** *Delete all versions*, last. */
+  deleteAll?: ReactNode;
   /** Opens the *Update* tab of the version shown. */
   onShowUpdate?: () => void;
 }
 
 /** "Version 3 of 3" (`versionPlace`), with the kind of an animated draft, which opens in the player: the picker, the version's data and *Restore*; for an update version also what came of its notes. */
-export function VersionMenu({ versions, currentVersionId, version, board, onView, onRestore, newLook, onShowUpdate }: VersionMenuProps) {
+export function VersionMenu({ versions, currentVersionId, version, board, onView, onRestore, newLook, deleteAll, onShowUpdate }: VersionMenuProps) {
   const label = (
     <>
       <span>{versionPlace(versions, version.id)}</span>
@@ -58,6 +60,7 @@ export function VersionMenu({ versions, currentVersionId, version, board, onView
               )}
             </div>
           )}
+          {deleteAll}
         </div>
       )}
     </TopBarMenu>

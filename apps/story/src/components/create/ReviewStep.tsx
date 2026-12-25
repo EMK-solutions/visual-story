@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { EditionSummary } from '@/lib/story-editions';
 import type { StoryboardVersion } from '@/lib/storyboard-doc';
 import { comparableEditions } from './compare-variants';
 import type { CreateOutcome } from './create-outcome';
@@ -20,8 +19,6 @@ import { useVoicedVersion, type HeldVoice, type ReviewVoice } from './use-voiced
 
 export interface ReviewStepProps extends ReviewStepBarInput {
   storyboardId: string;
-  /** All variants of the storyboard and the open one; absent: *Compare* knows this one only. */
-  variants?: { editionId: string; editions: readonly EditionSummary[] };
   /** What the last create run did, shown above the version until hidden (without `actions`; with them, the run's own state is shown). */
   outcome: CreateOutcome | null;
   onHideOutcome: () => void;
