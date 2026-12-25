@@ -13,7 +13,7 @@ import { retryStale, StaleStoryError, storiesInDatabase, voiceFolderOf, voiceSto
 
 /**
  * The voice of a storyboard (ADR-018): its document, the sound and words of each recording and, on a developer's machine,
- * the original files. Where they are kept is behind `voiceStore()` (ADR-022). All changes of one voice run one after the
+ * the original files. Where they are kept is behind `voiceStore()` (ADR-023). All changes of one voice run one after the
  * other, in a queue of their own; a paid call never runs in it. A sound is kept before the document names it and removed
  * after it no longer does, so a crash leaves at most a sound nobody names.
  * Every id is checked before a store is asked; file names are made from ids, never from a name that was sent.

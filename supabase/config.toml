@@ -75,7 +75,7 @@ content_path = "./supabase/templates/code.html"
 subject = "Your Animastory code"
 content_path = "./supabase/templates/code.html"
 
-# The hosted project of app.animastory.app (ADR-022). `supabase config push` takes these values instead of the local ones above.
+# The hosted project of app.animastory.app (ADR-023). `supabase config push` takes these values instead of the local ones above.
 [remotes.production]
 project_id = "kxonplratpgfkmibwmlh"
 

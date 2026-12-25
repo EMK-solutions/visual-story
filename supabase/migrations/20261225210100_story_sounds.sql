@@ -1,4 +1,4 @@
--- The sounds of the recordings (ADR-022), in a private bucket: <workspace id>/<story id>/<recording id>.wav
+-- The sounds of the recordings (ADR-023), in a private bucket: <workspace id>/<story id>/<recording id>.wav
 
 -- The workspace that the first folder names; null for any other name, so such a file belongs to nobody.
 create function public.workspace_of_sound(file_name text) returns uuid

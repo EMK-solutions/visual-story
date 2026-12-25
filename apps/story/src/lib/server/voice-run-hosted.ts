@@ -5,7 +5,7 @@ import type { UsageMeter } from './usage/usage-meter';
 import { startVoiceRun, stopVoiceRun, type VoiceRunScene } from './voice-run';
 
 /**
- * A voice run on a hosted site (ADR-022). It works in the server that got the request, and the page may ask another one.
+ * A voice run on a hosted site (ADR-023). It works in the server that got the request, and the page may ask another one.
  * So the run writes how far it is into the database every few seconds, and reads there whether it is to stop.
  */
 const BEAT_MS = 3_000;

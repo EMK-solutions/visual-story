@@ -1,4 +1,4 @@
-/** Where the voice of one storyboard is kept (ADR-018, ADR-022): beside its files, or in the database and the storage. */
+/** Where the voice of one storyboard is kept (ADR-018, ADR-023): beside its files, or in the database and the storage. */
 export interface VoiceStore {
   /** Null: the storyboard has no voice yet. Throws when it cannot be read. */
   read(): Promise<{ document: unknown; revision: number } | null>;

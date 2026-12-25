@@ -1,6 +1,6 @@
 # Feature: Authentication
 
-> **Status:** `InProgress`: works with the local Supabase project. The hosted project is set up ([ADR-022](../../technical-architecture/adr-022-hosted-stories.md)), still without an own email sender. Google and GitHub are not tested, because they need keys.
+> **Status:** `InProgress`: works with the local Supabase project. The hosted project is set up ([ADR-023](../../technical-architecture/adr-023-hosted-stories.md)), still without an own email sender. Google and GitHub are not tested, because they need keys.
 
 ## What a person can do
 

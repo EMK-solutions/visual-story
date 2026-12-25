@@ -1,4 +1,4 @@
-# ADR-022: Stories in the database, and the hosted site
+# ADR-023: Stories in the database, and the hosted site
 
 **Status:** Accepted
 **Date:** 2026-12-25

@@ -47,7 +47,7 @@ import { createQueue } from './queue';
 import { retryStale, storyStore, type NewVersionContent, type StoryStore } from './story-store';
 
 /**
- * Storyboards: what one is and how it changes. Where they are kept is behind `storyStore()` (ADR-022): files in
+ * Storyboards: what one is and how it changes. Where they are kept is behind `storyStore()` (ADR-023): files in
  * development, the database of the person's workspace on a hosted site.
  * The document holds all variants of the story (ADR-016); every function here works on one of them and hands it out as a
  * `StoryboardDoc`. Without the name of a variant a storyboard must have only one: else a page that is open while another

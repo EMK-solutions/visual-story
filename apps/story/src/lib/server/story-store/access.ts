@@ -7,7 +7,7 @@ import { createServerAuthClient, currentPerson } from '@/lib/auth/server';
 import { authSettings } from '@/lib/auth/settings';
 import type { StoryOwner } from './database-store';
 
-/** Whose stories a request works on (ADR-022). The workspace always comes from the session, never from the request. */
+/** Whose stories a request works on (ADR-023). The workspace always comes from the session, never from the request. */
 
 const NOT_OPENED = { error: 'Your workspace could not be opened. Try again in a moment.' } as const;
 const READ_ONLY = { error: 'Guests cannot make anything here.' } as const;

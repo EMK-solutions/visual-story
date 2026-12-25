@@ -1,7 +1,7 @@
 import type { OldSchema, StoredStoryboard, StoredVersion } from '@/lib/story-editions';
 
 /**
- * Where storyboards are kept (ADR-022): as files on a developer's machine, in the database on a hosted site. A store only
+ * Where storyboards are kept (ADR-023): as files on a developer's machine, in the database on a hosted site. A store only
  * keeps and finds; what a storyboard is and how it changes stays in `storyboards.ts`.
  * The caller has checked every id.
  */

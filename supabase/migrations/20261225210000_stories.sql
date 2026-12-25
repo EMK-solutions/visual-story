@@ -1,4 +1,4 @@
--- The stories of the storyboard studio (ADR-022). A story belongs to a workspace: everybody in it reads, its admins and
+-- The stories of the storyboard studio (ADR-023). A story belongs to a workspace: everybody in it reads, its admins and
 -- members also create, change and delete. The rules are those of the presentations (ADR-020).
 --
 -- The app checks every document when it reads and before it writes. Here a document is one value, because the studio
