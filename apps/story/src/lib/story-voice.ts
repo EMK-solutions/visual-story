@@ -44,6 +44,8 @@ export interface SceneVoice {
   generated?: RecordingPart[];
   own?: RecordingPart[];
   use: 'generated' | 'own';
+  /** The words of the scene the author kept the generated voice for, though it was made from other ones. */
+  acceptedText?: string;
 }
 
 export interface StoryVoice {
@@ -67,6 +69,8 @@ export interface SceneVoiceChange {
   generated?: RecordingPart[] | null;
   own?: RecordingPart[] | null;
   use?: SceneVoice['use'];
+  /** Left out: stays, unless the generated parts change. Null: none. */
+  acceptedText?: string | null;
 }
 export type SceneVoiceChanges = Record<string, SceneVoiceChange>;
 
@@ -113,8 +117,10 @@ const recordingSchema = z
   .refine(hasFittingOffset, OFFSET_ONLY_VIDEO)
   .refine(isOriginalOf, 'The original file is not named after its recording');
 
+const acceptedText = z.string().min(1).max(SCENE_LIMITS.speech);
+
 const sceneVoiceSchema = z
-  .strictObject({ generated: partsSchema.optional(), own: partsSchema.optional(), use })
+  .strictObject({ generated: partsSchema.optional(), own: partsSchema.optional(), use, acceptedText: acceptedText.optional() })
   .refine((scene) => hasParts(scene[scene.use]), 'The used kind has no parts');
 
 const numberOf = (id: string): number => Number(id.slice(1));
@@ -152,7 +158,7 @@ export const storyVoiceSchema: z.ZodType<StoryVoice> = z
   });
 
 export const sceneVoiceChangesSchema: z.ZodType<SceneVoiceChanges> = z
-  .record(sceneIdSchema, z.strictObject({ generated: partsSchema.nullable().optional(), own: partsSchema.nullable().optional(), use: use.optional() }))
+  .record(sceneIdSchema, z.strictObject({ generated: partsSchema.nullable().optional(), own: partsSchema.nullable().optional(), use: use.optional(), acceptedText: acceptedText.nullable().optional() }))
   .refine((changes) => {
     const count = Object.keys(changes).length;
     return count >= 1 && count <= SCENE_LIMITS.scenes;
@@ -181,8 +187,9 @@ export function partsInUse(voice: StoryVoice, sceneId: string): RecordingPart[] 
 }
 
 /** The scene with these parts: the wanted kind is used when it has parts, else the other one. Null without any parts. */
-function sceneWith({ generated, own }: Pick<SceneVoiceChange, 'generated' | 'own'>, wanted: SceneVoice['use'] | undefined): SceneVoice | null {
-  const kinds = { ...(hasParts(generated) ? { generated } : {}), ...(hasParts(own) ? { own } : {}) };
+function sceneWith({ generated, own, acceptedText }: Omit<SceneVoiceChange, 'use'>, wanted: SceneVoice['use'] | undefined): SceneVoice | null {
+  const kept = hasParts(generated) ? { generated, ...(acceptedText ? { acceptedText } : {}) } : {};
+  const kinds: Omit<SceneVoice, 'use'> = { ...kept, ...(hasParts(own) ? { own } : {}) };
   const [fallback] = [wanted, 'own' as const, 'generated' as const].filter((kind) => kind !== undefined && hasParts(kinds[kind]));
   return fallback === undefined ? null : { ...kinds, use: fallback };
 }
@@ -190,7 +197,10 @@ function sceneWith({ generated, own }: Pick<SceneVoiceChange, 'generated' | 'own
 function changedScene(before: SceneVoice | undefined, change: SceneVoiceChange): SceneVoice | null {
   const generated = change.generated === undefined ? before?.generated : change.generated;
   const own = change.own === undefined ? before?.own : change.own;
-  return sceneWith({ generated, own }, change.use ?? before?.use);
+  // Other generated parts were not accepted by anybody.
+  const stays = change.generated === undefined ? before?.acceptedText : undefined;
+  const accepted = change.acceptedText === undefined ? stays : change.acceptedText;
+  return sceneWith({ generated, own, acceptedText: accepted }, change.use ?? before?.use);
 }
 
 const scenesFrom = (entries: readonly (readonly [string, SceneVoice | null])[]): Record<string, SceneVoice> =>
@@ -232,7 +242,12 @@ export function withoutUnusedGenerated(voice: StoryVoice, madeBefore = voice.rec
 export function withoutRecording(voice: StoryVoice, recordingId: string): StoryVoice {
   if (!voice.recordings.some(({ id }) => id === recordingId)) return voice;
   const others = (parts: RecordingPart[] | undefined): RecordingPart[] | undefined => parts?.filter((part) => part.recordingId !== recordingId);
-  const scenes = Object.entries(voice.scenes).map(([id, scene]) => [id, sceneWith({ generated: others(scene.generated), own: others(scene.own) }, scene.use)] as const);
+  const changed = (scene: SceneVoice): SceneVoice | null => {
+    const generated = others(scene.generated);
+    const acceptedText = generated?.length === scene.generated?.length ? scene.acceptedText : undefined;
+    return sceneWith({ generated, own: others(scene.own), acceptedText }, scene.use);
+  };
+  const scenes = Object.entries(voice.scenes).map(([id, scene]) => [id, changed(scene)] as const);
   return { ...voice, recordings: voice.recordings.filter(({ id }) => id !== recordingId), scenes: scenesFrom(scenes) };
 }
 
@@ -255,6 +270,12 @@ export function withRecordingOrder(voice: StoryVoice, order: readonly string[]):
 export const saidWords = ({ voice, transcripts }: VoiceView, sceneId: string): SpokenWord[] =>
   joinVoice([{ parts: partsInUse(voice, sceneId), silentSeconds: 0 }], transcripts).transcript.words;
 
+/** The words the generated voice of a scene was made from; its pieces as paragraphs. */
+export function generatedText(voice: StoryVoice, sceneId: string): string {
+  const ids = [...new Set((sceneOf(voice, sceneId)?.generated ?? []).map((part) => part.recordingId))];
+  return ids.map((id) => voice.recordings.find((recording) => recording.id === id)?.spokenText ?? '').join('\n\n');
+}
+
 export type SceneVoiceState =
   | { kind: 'none' }
   | { kind: 'fits' }
@@ -267,15 +288,15 @@ export type SceneVoiceState =
 
 /**
  * Whether the voice a scene uses says its lines. A generated one is judged by the text it was made from, not by its
- * transcript: a misheard word never makes it out of date.
+ * transcript: a misheard word never makes it out of date. It also fits the words the author kept it for.
  */
 export function sceneVoiceState({ voice, transcripts }: VoiceView, sceneId: string, lines: readonly string[]): SceneVoiceState {
   const parts = partsInUse(voice, sceneId);
   if (parts.length === 0) return { kind: 'none' };
-  if (sceneOf(voice, sceneId)?.use === 'generated') {
-    const ids = [...new Set(parts.map((part) => part.recordingId))];
-    const spoken = ids.map((id) => voice.recordings.find((recording) => recording.id === id)?.spokenText ?? '');
-    return { kind: hasSameWords(spoken.join(' '), lines.join(' ')) ? 'fits' : 'out-of-date' };
+  const scene = sceneOf(voice, sceneId);
+  if (scene?.use === 'generated') {
+    const texts = [generatedText(voice, sceneId), ...(scene.acceptedText === undefined ? [] : [scene.acceptedText])];
+    return { kind: texts.some((text) => hasSameWords(text, lines.join(' '))) ? 'fits' : 'out-of-date' };
   }
   if (parts.some((part) => !Object.hasOwn(transcripts, part.recordingId))) return { kind: 'not-transcribed' };
   const words = wordDifferences(lines, saidWords({ voice, transcripts }, sceneId));

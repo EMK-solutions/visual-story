@@ -79,6 +79,19 @@ In *Script*, the link *Voice* under the scene list opens the *Voice* panel in pl
 | Uses my own recording | Never. The generated voice does not replace it |
 | No words | No |
 
+### A voice that is out of date
+
+*Voice out of date* in the panel opens the scene's text beside the words the voice was made from, with what differs marked. Besides making the voice again, there are two ways to settle it, both free:
+
+| Button | What it does |
+|---|---|
+| *Keep this voice* | The voice counts as fitting the scene's words as they are now. The text does not change. Another change of the words makes it out of date again; going back to the words of the voice makes it fit |
+| *Go back to the voice's text* | Replaces the scene's text with the words the voice was made from. The pieces of a long scene become paragraphs |
+
+### A sound that cannot be used
+
+A generated sound that is mostly silent, or far longer than its words take to read (more than 0.9 s a word plus 15 s), is asked for once more, and counts against the credits both times. If the second one is no better, the scene fails and keeps the voice it had. The same repeat follows any answer without a usable sound, also one above 5 minutes. The *Script lab* has no check for silence.
+
 ### The run
 
 - The run lives in the app on this computer, not in the page. It goes on when the page is closed, and the page finds it again. If the app restarts, the scenes that were ready are kept.
@@ -88,6 +101,19 @@ In *Script*, the link *Voice* under the scene list opens the *Voice* panel in pl
 - **Google's limit.** The run waits about a minute and repeats the request by itself. After three waits in a row without success it ends.
 - **Long scenes.** A scene above 360 words (or 4,000 characters) is read in pieces, cut between speech segments where possible. The scene plays them in order.
 - **Price and privacy.** The estimate is an upper bound. The panel says: *The words go to Google. With a free key it costs nothing, and Google may use the words to improve its products.*
+
+## The voice on the scene
+
+In *Script*, a bar above *What is said* shows the voice of the open scene.
+
+| Part of the bar | What it does |
+|---|---|
+| *Play* | Plays what the scene plays. A voice that does not say the words shows its length here |
+| How the voice stands | As in the panel. *Voice out of date* and *4 words differ* open the comparison in place |
+| Where it comes from | For an own recording, each part: its file and the stretch of it, and which other scenes use the same file |
+| *Delete voice* | Deletes a generated voice, after a question. A recording that another scene has parts of stays for that scene |
+| *Remove from scene* | Takes an own voice off the scene. The recording stays under *My recordings* |
+| *Add voice*, *All voice options* | Opens the *Voice* panel |
 
 ## My recordings
 
@@ -280,7 +306,7 @@ Beside the storyboard, in `apps/story/storyboards/<id>/voice/`:
 
 | File | Holds |
 |---|---|
-| `voice.json` | The recordings, and for each scene its generated and own parts and which of them is used |
+| `voice.json` | The recordings, and for each scene its generated and own parts and which of them is used; the words the author kept a generated voice for |
 | `r1.wav` | The sound of a recording, 16 kHz mono |
 | `r1.words.json` | Its words with their times, once it is transcribed. They are paid for only once |
 | `r1.original.mov` | The file it came from, unchanged. For the microphone: what the browser recorded, in better quality than the WAV |

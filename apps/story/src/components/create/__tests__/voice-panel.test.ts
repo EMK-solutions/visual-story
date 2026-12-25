@@ -27,6 +27,30 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('a voice that is out of date', () => {
+  const changed = () => voiceStateOf(voiceViewOf({ 'scene-b': { ...SECOND, text: 'We start in June.' } }));
+
+  it('shows what differs, and is kept for the words of the scene', async () => {
+    const user = userEvent.setup();
+    const { voice } = show(changed());
+    await user.click(button('Voice out of date in scene 2')!);
+    expect(screen.getByTestId('word-differences').querySelector('del')?.textContent).toContain('May');
+    expect(screen.getByTestId('word-differences').querySelector('ins')?.textContent).toContain('June');
+    await user.click(button('Keep this voice')!);
+    expect(voice.changeScenes).toHaveBeenCalledExactlyOnceWith({ 'scene-b': { acceptedText: 'We start in May.' } });
+  });
+
+  it('gives its words back to the scene', async () => {
+    const user = userEvent.setup();
+    const onSpeech = vi.fn();
+    const voice = changed();
+    render(createElement(VoicePanel, { storyboardId: DOC_ID, scenes: SCENES, rows: sceneVoiceRows(SCENES, voice.view!), voice, recordings: recordingsStateOf(), onSpeech, onClose: () => undefined }));
+    await user.click(button('Voice out of date in scene 2')!);
+    await user.click(button('Go back to the voice\u2019s text') ?? button("Go back to the voice's text")!);
+    expect(onSpeech).toHaveBeenCalledExactlyOnceWith('scene-b', 'We start in June.');
+  });
+});
+
 describe('making the voice', () => {
   it('offers all scenes with words to a story without a voice, by the chosen reader', async () => {
     const user = userEvent.setup();

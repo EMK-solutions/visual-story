@@ -157,7 +157,8 @@ describe('the credits of a voice', () => {
     await vi.waitFor(() => expect(voiceRunOf('parcel-1a2b3c')?.status).toBe('done'), { timeout: 20_000 });
     expect(voiceRunOf('parcel-1a2b3c')?.failed).toHaveLength(5);
     const booked = mocks.count.mock.calls.filter(([name]) => name === 'settle_usage').map(([, args]) => [args.p_credits, args.p_cost_micros]);
-    expect(booked).toEqual(ids.map(() => [136, 135_450]));
+    // Each scene is asked for once more.
+    expect(booked).toEqual([...ids, ...ids].map(() => [136, 135_450]));
   }, 30_000);
 
   it('ends the run at the limit with the sentence', async () => {
