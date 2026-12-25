@@ -20,8 +20,9 @@ const TITLES: Record<AgentMode, string> = {
   update: 'Updating from your notes',
 };
 
-/** 'Creating key frames for 2 scenes'; a run without a number of scenes by its kind. */
-const titleOf = ({ mode, scenes }: RunningState): string => (scenes === undefined ? TITLES[mode] : `Creating key frames for ${plural(scenes, 'scene')}`);
+/** 'Creating key frames for 2 scenes', 'Animating 2 scenes'; a run without a number of scenes by its kind. */
+const titleOf = ({ mode, scenes }: RunningState): string =>
+  scenes === undefined ? TITLES[mode] : `${mode === 'animated' ? 'Animating' : 'Creating key frames for'} ${plural(scenes, 'scene')}`;
 
 /** A run under way, in the place of the create actions. */
 export function CreateRunning({ state, titleRef }: CreateRunningProps) {

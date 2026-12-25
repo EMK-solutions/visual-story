@@ -41,7 +41,8 @@ import { UPDATE_SHAPE, body, shapeError, type Body } from './body';
  * (*Animated draft*) and `update` (*Update storyboard*: the notes of version `basedOn`, its approved and unnoted
  * frames fixed). The settings and scenes come from a storyboard (`storyboardId`; a finished run is kept as a version)
  * or, for a create, are given inline (the runner, tests; nothing is kept). Runs as `/api/v3-agent`: `model`, `prompt`, `answers`.
- * `key-frames` with `sceneIds` makes only these scenes and keeps the others of version `basedOn` (SS P5, ADR-014).
+ * `key-frames` with `sceneIds` makes only these scenes and keeps the others of version `basedOn` (SS P5, ADR-014);
+ * `animated` with `sceneIds` does it for an animated draft (ADR-022).
  * An answer whose check breaks is a faulty answer, and an error after a paid answer comes with `costUsd` and `seconds`.
  * With `stream`, a run `model` answers in lines (`lib/run-lines.ts`): each checked answer as it comes, then the result.
  */
@@ -91,6 +92,8 @@ interface RunSpec<T extends StoryboardResult> {
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 const GUIDE_ERROR = 'The guide could not be loaded.';
 const READ_ERROR = 'The storyboard could not be read.';
+/** The page asked for scenes of the other kind than the version it shows. */
+const OTHER_KIND = 'This version holds another kind of pictures. Reload the page.';
 const RUN_ERROR = 'The storyboard could not be made.';
 
 /** GET: no model call; says only that the route is there. */
@@ -327,6 +330,8 @@ async function scenesPlanOf(data: Body, doc: StoryboardDoc, sceneIds: readonly s
   if (base instanceof NextResponse) return base;
   const planned = planScenes(doc, settings, sceneIds, basedOn, base);
   if (!planned.ok) return fail(planned.error, planned.status);
+  const { mode } = planned.kind === 'create' ? planned.run : planned.plan.run;
+  if (mode !== data.mode) return fail(OTHER_KIND, 400);
   const noRoom = planned.kind === 'scenes' && data.run === 'model' ? noRoomForMarks(doc, planned.plan.basedOn, keptOf(planned.plan.sceneRun), planned.plan.redrawn) : null;
   return noRoom === null ? planned : fail(noRoom, 409);
 }
@@ -335,7 +340,7 @@ async function scenesPlanOf(data: Body, doc: StoryboardDoc, sceneIds: readonly s
 const carryOf = ({ basedOn, sceneRun, redrawn }: ScenesPlan, { value: { project, sheet } }: Built<ScenesResult>, now: Date): CarryMarks | undefined =>
   sheet === null ? undefined : (doc, versionId) => carriedMarks(doc, { basedOn, kept: keptOf(sceneRun), redrawn, before: sceneRun.held, after: { project, sheet } }, versionId, now);
 
-/** Key frames for chosen scenes: the kept scenes as the model's own turn. Nothing to keep: a create of these scenes. */
+/** Key frames for chosen scenes, or animated scenes of a draft: the kept scenes as the model's own turn. Nothing to keep: a create of these scenes. */
 async function runScenes(data: Body, open: Open, sceneIds: readonly string[], basedOn: string | null) {
   const planned = await scenesPlanOf(data, open.doc, sceneIds, basedOn);
   if (planned instanceof NextResponse) return planned;
@@ -343,15 +348,16 @@ async function runScenes(data: Body, open: Open, sceneIds: readonly string[], ba
   const { plan } = planned;
   const prompt = await promptOf(plan.run, open, plan.scenes);
   if (prompt === null) return fail(GUIDE_ERROR, 500);
-  if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: 'key-frames', system: prompt.system, user: prompt.user, request: scenesText(plan), guideVersion: prompt.version });
+  if (data.run === 'prompt') return NextResponse.json({ ok: true, mode: plan.run.mode, system: prompt.system, user: prompt.user, request: scenesText(plan), guideVersion: prompt.version });
+  const isDraft = plan.draft !== null;
   const spec: RunSpec<ScenesResult> = {
-    mode: 'key-frames',
+    mode: plan.run.mode,
     prompt,
     model: plan.run.model,
     messages: scenesMessages(plan, prompt),
-    schema: 'scenes',
+    schema: isDraft ? 'draft-scenes' : 'scenes',
     check: (answer) => checkScenesAnswer(plan, answer),
-    retry: sceneRunRetryNote,
+    retry: (faults) => sceneRunRetryNote(faults, isDraft),
     keep: {
       ...keptIn(open),
       version: (built, attempts, call, at) => newScenesVersionOf({ plan, prompt, built, attempts, ...call, at }),

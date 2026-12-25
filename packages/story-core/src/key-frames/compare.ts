@@ -96,6 +96,8 @@ function stableJson(value: unknown): string {
  * does: one drawing is shared by every key frame.
  */
 export interface CompareOptions {
+  /** Fixed frames that get a new move from the frame before them anyway: only their reveal is held. */
+  newMoves?: ReadonlySet<string>;
   /** The palette is the model's (theme "Let the model choose"): the colours (`project.theme.palette`) of the tones an element uses count as part of it. Omitted: false. */
   palette?: boolean;
   /** For the faults' words only: whether the model wrote an element as in the base answer (`writtenAlike`); a change of it then came from the engine. */
@@ -508,7 +510,7 @@ function isMoveFree(before: KeyFramesSide, after: KeyFramesSide, frameId: string
 /** The difference with the moves that may change taken out; the reveal of a fixed frame always stays. */
 function keptMove(before: KeyFramesSide, after: KeyFramesSide, frameId: string, difference: FrameDifference, options: CompareOptions): FrameDifference[] {
   if (difference.kind !== 'move') return [difference];
-  const from = difference.from.filter((source) => !isMoveFree(before, after, frameId, source, options));
+  const from = options.newMoves?.has(frameId) ? [] : difference.from.filter((source) => !isMoveFree(before, after, frameId, source, options));
   return from.length === 0 && !difference.reveal ? [] : [{ ...difference, from }];
 }
 
@@ -518,11 +520,18 @@ function moveAdvice(frameId: string, options: CompareOptions): string {
   return written === undefined ? ' Keep its transition and its reveal as they were.' : ` Keep it as it was: ${written}`;
 }
 
+/**
+ * The differences a fixed frame must not have. Decision 4: the hint into it may change (the frame before it may have
+ * changed), and so may its title; with `options.moves` the move from a frame that is new before it or looks different.
+ */
+export function fixedFrameDifferences(before: KeyFramesSide, after: KeyFramesSide, frameId: string, options: CompareOptions = {}): FrameDifference[] {
+  const found = frameDifferences(before, after, frameId, options).filter((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
+  return found.flatMap((difference) => keptMove(before, after, frameId, difference, options));
+}
+
 function fixedFrameFault(before: KeyFramesSide, after: KeyFramesSide, frameId: string, context: FaultContext): string | null {
   const { fixed, labels } = context;
-  // Decision 4: the hint into a fixed frame may change (the frame before it may have changed), and so may its title.
-  const found = frameDifferences(before, after, frameId, context.options).filter((difference) => difference.kind !== 'hint' && difference.kind !== 'title');
-  const differences = found.flatMap((difference) => keptMove(before, after, frameId, difference, context.options));
+  const differences = fixedFrameDifferences(before, after, frameId, context.options);
   if (differences.length === 0) return null;
   const why = fixed.approved.includes(frameId) ? 'approved' : fixedWords(context.options).frame;
   const head = `Key frame "${frameId}" (${labels.get(frameId) ?? '?'}) is fixed (${why})`;

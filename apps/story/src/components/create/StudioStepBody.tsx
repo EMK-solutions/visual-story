@@ -58,7 +58,6 @@ export function StudioStepBody({ step, doc, editionId, change, flush, variants, 
       approvals={doc.approvals}
       version={versions.base}
       newestId={versions.newestId}
-      newestStoryboard={versions.newestStoryboard}
       choice={versions.tickChoice}
       onChoice={versions.setTickChoice}
       flush={flush}

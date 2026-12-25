@@ -261,19 +261,9 @@ describe('the first run', () => {
     expect(await storyboardPrompt(run)).toEqual(await storyboardPrompt(today.run));
   });
 
-  it('is also the run on an animated draft, updated ones too: none of its pictures is kept as a key frame', () => {
-    const input = { ...versionOf().input, format: 'v3' as const };
-    const doc = docOf();
-    for (const draft of [versionOf({ mode: 'animated', input }), versionOf({ mode: 'update', input })]) {
-      const planned = resultOf(doc, ['scene-h'], 'v1', { ...BASE, version: draft });
-      if (!planned.ok || planned.kind !== 'create') throw new Error('Not a run that keeps nothing.');
-      expect(planned.run.sceneIds).toEqual(['scene-h']);
-      expect(planned.run.segments).toEqual([NEW_SEGMENTS[2]?.text, NEW_SEGMENTS[3]?.text]);
-    }
-  });
-
-  it('is also the run after animated drafts only', () => {
-    expect(createOf(docOf({ versions: [versionOf({ mode: 'animated', input: { ...versionOf().input, format: 'v3' } })] }), ['scene-a']).sceneIds).toEqual(['scene-a']);
+  it('is refused when there is a version by now, an animated draft too', () => {
+    const doc = docOf({ versions: [versionOf({ mode: 'animated', input: { ...versionOf().input, format: 'v3' } })] });
+    expect(resultOf(doc, ['scene-a'], null)).toEqual({ ok: false, status: 400, error: 'This storyboard has key frames by now. Reload the page.' });
   });
 });
 

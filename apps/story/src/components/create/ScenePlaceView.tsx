@@ -4,8 +4,7 @@ import { PAGE_BUTTON } from './page-field';
 import { placeWords, type ReviewScript, type ScenePlace } from './review-scenes';
 
 export interface ScenePlaceViewProps extends Pick<ReviewScript, 'onEdit'> {
-  /** Absent: the scene cannot be made on its own. */
-  onCreate?: ReviewScript['onCreate'];
+  onCreate: ReviewScript['onCreate'];
   place: ScenePlace;
   /** The box of a vertical story is narrow: it keeps enough width for its words and buttons, and ends with the room. */
   isPortrait: boolean;
@@ -28,7 +27,7 @@ export function ScenePlaceView({ place, isPortrait, onCreate, onEdit }: ScenePla
               <p className="text-[22px] leading-tight font-semibold text-slate-900">{placeWords(place)}</p>
               {first === '' ? null : <p className="line-clamp-3 max-w-[460px] text-base text-slate-700">{first}</p>}
               <div className="flex flex-wrap justify-center gap-2.5">
-                {first === '' || onCreate === undefined ? null : (
+                {first === '' ? null : (
                   <button type="button" onClick={() => onCreate([sceneId])} className={CREATE}>
                     Create this scene
                   </button>

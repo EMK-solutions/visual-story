@@ -18,6 +18,19 @@ export const DRAFT_HOW_TO = [
   '- Never make a different change in place of the one asked. When a note, or a part of it, cannot be carried out, leave that part as it is and list the note in "notApplied" with a short reason the author can act on; "partly": true when the rest of the note was carried out.',
 ];
 
+/** The words of a run of scenes (`scene-run-request.ts`) that differ for a draft. */
+export const DRAFT_RUN_WORDS = {
+  lead: 'The JSON above is the story so far: the scenes of the script that keep their pictures and moves. The other scenes of the script have none yet. Make the pictures and the moves for these, and for no others:',
+  how: 'The new scenes belong to the same story: the same look, the same kinds of areas, the same things drawn by the same elements. Reuse elements, templates and icons of the story by their ids. New key frames, elements and transitions get ids that the JSON above does not have.',
+  moves: 'Every new key frame needs its move in "transitions": from the key frame before it, also when that is a kept one ("fromSnapshotId" is the last key frame of the kept scene before).',
+  joints: 'These kept key frames now come after another key frame. Send a new move into each, a transition whose "toSnapshotId" is that key frame, which fits what is seen before it:',
+  frames: 'The move into each of them stays as it was too, with the stills it passes through ("via") and its "reveal".',
+  framesButJoints: 'The move into each of them stays as it was too, with the stills it passes through ("via"), but for the key frames listed below; its "reveal" always stays.',
+  takesOver: 'Leave its move out.',
+  takesOverButJoints: 'Leave its move out; only the key frames listed below need one, in "transitions".',
+  example: '{ "elements": [ … ], "snapshots": [ … ], "scenes": [ … ], "transitions": [ … ], "remove": { "snapshots": [], "elements": [] } }',
+};
+
 export const DRAFT_ANSWER_LINES = [
   'Answer with your changes only: one JSON object with the fields of your answer above, holding just the entries that are new or changed. Everything you leave out stays as it is. A correction is again all your changes to that answer, not only what you corrected, and never the whole JSON, whatever is said above.',
   '{ "elements": [ … ], "snapshots": [ … ], "transitions": [ … ], "remove": { "snapshots": [], "elements": [], "transitions": [] }, "notApplied": [{ "note": "N2", "partly": false, "reason": "…" }] }',

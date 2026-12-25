@@ -4,8 +4,8 @@ import { nothingTickedLine, outlookLines, type OutlookBase } from '../outlook-wo
 import type { RunOutlook } from '../scene-ticks';
 import { rowOf } from './scene-rows';
 
-const outlook = (over: Partial<RunOutlook> = {}): RunOutlook => ({ sceneIds: ['scene-1'], segments: 2, shape: null, draft: null, notMade: [], kept: 0, keptOld: [], keptLayout: [], approved: [], noted: [], removed: 0, ...over });
-const base = (over: Partial<OutlookBase> = {}): OutlookBase => ({ id: 'v3', newestId: 'v3', isStyleOrPaceNew: false, newLook: { colours: false, font: false }, ...over });
+const outlook = (over: Partial<RunOutlook> = {}): RunOutlook => ({ sceneIds: ['scene-1'], segments: 2, shape: null, notMade: [], kept: 0, keptOld: [], keptLayout: [], approved: [], noted: [], removed: 0, ...over });
+const base = (over: Partial<OutlookBase> = {}): OutlookBase => ({ id: 'v3', isDraft: false, newestId: 'v3', isStyleOrPaceNew: false, newLook: { colours: false, font: false }, ...over });
 const NOTHING = { warnings: [], lines: [], details: [] };
 
 describe('outlookLines', () => {
@@ -26,22 +26,13 @@ describe('outlookLines', () => {
     ]);
   });
 
-  it('says that nothing of an animated draft is kept, only when a scene stays without', () => {
-    const draft = outlook({ draft: { id: 'v3', keepsInstead: null }, notMade: [2, 3] });
-    expect(outlookLines(draft, base()).warnings).toEqual(['Version v3 is an animated draft, and a run for single scenes cannot keep the rest of it. Scenes 2 and 3 are not ticked and have no key frames in the new storyboard until you make them.']);
-    expect(outlookLines({ ...draft, notMade: [2] }, base()).warnings).toEqual(['Version v3 is an animated draft, and a run for single scenes cannot keep the rest of it. Scene 2 is not ticked and has no key frames in the new storyboard until you make it.']);
-  });
-
-  it('warns of it also when the draft cannot be read', () => {
-    expect(outlookLines(outlook({ draft: { id: 'v3', keepsInstead: null }, notMade: [1] }), null).warnings).toHaveLength(1);
-  });
-
-  it('names the storyboard that could keep its key frames, also with every scene ticked', () => {
-    expect(outlookLines(outlook({ draft: { id: 'v3', keepsInstead: 'v1' } }), base())).toEqual({
-      warnings: [],
-      lines: ['This makes a whole new storyboard. Version v3 stays as it is.', 'To keep the key frames of v1 instead, show that version in Review first.'],
-      details: [],
-    });
+  it('names the moves too on an animated draft', () => {
+    const draft = base({ isDraft: true });
+    expect(outlookLines(outlook({ kept: 1 }), draft).details).toEqual(['Only the move into a kept scene that follows another scene than before is made again.']);
+    expect(outlookLines(outlook(), draft).details).toEqual([]);
+    expect(outlookLines(outlook({ kept: 1 }), draft).lines).toEqual(['1 scene keeps its key frames, moves, notes and approvals.']);
+    expect(outlookLines(outlook({ kept: 2 }), draft).lines).toEqual(['2 scenes keep their key frames, moves, notes and approvals.']);
+    expect(outlookLines(outlook(), draft).lines).toEqual(['This makes a whole new animated draft. Version v3 stays as it is.']);
   });
 
   it('says what is kept, or that everything is new', () => {

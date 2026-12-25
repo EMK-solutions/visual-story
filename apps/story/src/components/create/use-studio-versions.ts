@@ -29,8 +29,6 @@ export interface StudioVersions {
   base: StoryboardVersion | null;
   /** The newest version. */
   newestId: string | null;
-  /** The newest one that is no animated draft: a run of single scenes can keep its key frames. */
-  newestStoryboard: StoryboardVersion | null;
   view: (versionId: string) => void;
   /** Makes an earlier version the current one. */
   restore: (versionId: string) => Promise<void>;
@@ -98,5 +96,5 @@ export function useStudioVersions({ doc, editionId, state, step, onMade }: Studi
     },
     [adopt, doc.id],
   );
-  return { shownVersionId, base, newestId: doc.versions.at(-1)?.id ?? null, newestStoryboard: doc.versions.findLast((version) => versionKind(version) === 'storyboard') ?? null, view: setViewedVersionId, restore, run, newLook, tickChoice, setTickChoice };
+  return { shownVersionId, base, newestId: doc.versions.at(-1)?.id ?? null, view: setViewedVersionId, restore, run, newLook, tickChoice, setTickChoice };
 }

@@ -48,23 +48,24 @@ describe('on an animated draft', () => {
   const draftRoute = { [VERSION.replace(/v1$/, 'v2')]: () => jsonResponse({ version: draft, answer: PARCEL_ANSWER, project: PARCEL_PROJECT }) };
   const both = () => ({ ...grownDoc(), versions: [v1, draft], currentVersionId: 'v2' });
 
-  it('ticks all scenes with words when one is new or changed; New and changed ticks those alone', async () => {
-    const { user } = open(both(), draftRoute);
-    await enabled('Create key frames for 3 scenes');
-    expect(ticks()).toEqual([true, true, true, false]);
-    expect(panel().getByText('This makes a whole new storyboard. Version v2 stays as it is.')).toBeTruthy();
-    expect(panel().queryByText(/is an animated draft/)).toBeNull();
-    await user.click(button('New and changed'));
+  it('ticks what is new or changed, says what stays, and animates it', async () => {
+    const { api, user } = open(both(), { ...draftRoute, [POST]: () => defer().promise });
+    await enabled('Animate 2 scenes');
     expect(ticks()).toEqual([false, true, true, false]);
-    expect(panel().getByText(/^Version v2 is an animated draft, and a run for single scenes cannot keep the rest of it\. Scene 1 is not ticked/)).toBeTruthy();
-    expect(panel().getByText('To keep the key frames of v1 instead, show that version in Review first.')).toBeTruthy();
+    expect(panel().getByText('1 scene keeps its key frames, moves, notes and approvals.')).toBeTruthy();
+    await user.click(button('Animate 2 scenes'));
+    expect(await screen.findByRole('heading', { name: 'Animating 2 scenes' })).toBeTruthy();
+    expect(posts(api).map(({ body }) => body)).toMatchObject([{ mode: 'animated', sceneIds: [HALL_SCENE.id, ROAD.id], basedOn: 'v2' }]);
   });
 
-  it('names no storyboard to keep when there is none', async () => {
-    const { user } = open({ ...both(), versions: [draft], notes: [], approvals: [] }, draftRoute);
-    await enabled('Create key frames for 3 scenes');
-    await user.click(button('New and changed'));
-    expect(panel().queryByText(/^To keep the key frames/)).toBeNull();
+  it('offers key frames of the whole story under the other options', async () => {
+    const { api, user } = open(both(), { ...draftRoute, [POST]: () => defer().promise });
+    await enabled('Animate 2 scenes');
+    await user.click(button('Other options'));
+    expect(screen.queryByRole('button', { name: 'Create animated draft' })).toBeNull();
+    await user.click(button('Create key frames only'));
+    await waitFor(() => expect(posts(api).map(({ body }) => body)).toEqual([expect.objectContaining({ mode: 'key-frames' })]));
+    expect(posts(api)[0]?.body).not.toHaveProperty('sceneIds');
   });
 });
 

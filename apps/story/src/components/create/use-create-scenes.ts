@@ -4,10 +4,9 @@ import { useCallback, useMemo } from 'react';
 import type { Project } from '@visual-flow/story-core';
 import type { StoryFormat } from '@/lib/story-format';
 import type { StoryboardDoc, StoryboardScene, StoryboardVersion } from '@/lib/storyboard-doc';
-import { versionKind } from '@/lib/version-kind';
 import { createSceneRows, type CreateSceneRow } from './create-scenes';
 import { useLoadedBoard, type LoadedBoard } from './loaded-board';
-import { canTick, isTickedAtFirst, tickedScenes, withTicks, type TickChoice } from './scene-ticks';
+import { canTick, tickedScenes, withTicks, type TickChoice } from './scene-ticks';
 import { useStoryboardVersion } from './use-storyboard-version';
 
 export interface CreateScenesInput extends Pick<StoryboardDoc, 'notes' | 'approvals'> {
@@ -52,8 +51,7 @@ export function useCreateScenes({ storyboardId, scenes, format, notes, approvals
   const base = version === null ? 'none' : (board ?? 'unknown');
   const { rows, removed } = useMemo(() => createSceneRows({ scenes, format }, base, { notes, approvals }), [scenes, format, base, notes, approvals]);
   const status = version === null ? 'none' : loaded.status;
-  const isDraft = version !== null && versionKind(version) === 'animated';
-  const ticked = useMemo(() => (status === 'loading' ? NO_ROWS : tickedScenes(rows, baseId, choice, isDraft)), [status, rows, baseId, choice, isDraft]);
+  const ticked = useMemo(() => (status === 'loading' ? NO_ROWS : tickedScenes(rows, baseId, choice)), [status, rows, baseId, choice]);
   const onTick = useCallback((sceneId: string, isTicked: boolean) => onChoice((now) => withTicks(now, baseId, { [sceneId]: isTicked })), [onChoice, baseId]);
   const tickAll = (isTicked: boolean) => onChoice((now) => withTicks(now, baseId, Object.fromEntries(rows.filter(canTick).map(({ sceneId }) => [sceneId, isTicked]))));
   return {
@@ -68,6 +66,6 @@ export function useCreateScenes({ storyboardId, scenes, format, notes, approvals
     ticked,
     onTick,
     tickAll,
-    tickNewAndChanged: () => onChoice(() => (isDraft ? withTicks(null, baseId, Object.fromEntries(rows.filter(canTick).map((row) => [row.sceneId, isTickedAtFirst(row)]))) : null)),
+    tickNewAndChanged: () => onChoice(() => null),
   };
 }

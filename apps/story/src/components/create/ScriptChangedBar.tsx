@@ -6,8 +6,7 @@ export interface ScriptChangedBarProps {
   words: string;
   /** Absent: there is no change to show. */
   onShowChange?: () => void;
-  /** Absent: the scene cannot be made again. */
-  onCreateAgain?: () => void;
+  onCreateAgain: () => void;
 }
 
 /** Above the picture of a scene whose script, layout or shape changed after its key frames were made. */
@@ -20,11 +19,9 @@ export function ScriptChangedBar({ isShown, words, onShowChange, onCreateAgain }
           Show the change
         </button>
       )}
-      {onCreateAgain === undefined ? null : (
-        <button type="button" onClick={onCreateAgain} className="shrink-0 rounded-md border border-[#b45309] bg-white px-3 py-1 hover:bg-amber-50">
-          Create again
-        </button>
-      )}
+      <button type="button" onClick={onCreateAgain} className="shrink-0 rounded-md border border-[#b45309] bg-white px-3 py-1 hover:bg-amber-50">
+        Create again
+      </button>
     </div>
   );
 }

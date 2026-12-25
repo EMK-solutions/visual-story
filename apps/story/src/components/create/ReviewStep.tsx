@@ -93,7 +93,7 @@ export function ReviewStep(props: ReviewStepProps) {
   const { isWaiting, voiced, playKey, onPlaying } = review.shownVoice;
   return (
     <>
-      <ReviewStepBar {...props} shown={shown} board={board} toCreate={board?.kind === 'animated' ? [] : (scenes?.toCreate ?? [])} compare={compare} />
+      <ReviewStepBar {...props} shown={shown} board={board} toCreate={scenes?.toCreate ?? []} compare={compare} />
       <RunProgress outcome={outcome} onHideOutcome={onHideOutcome} actions={actions} />
       {board !== null && compare.compareWith === null && !isWaiting ? (
         // Mounted anew for another version or voice: it starts at that version's first frame, or where `openingPlace` says.

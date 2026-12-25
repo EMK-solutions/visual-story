@@ -257,8 +257,7 @@ export function ReviewBoard(props: ReviewBoardProps) {
   const { playback, layout: boardLayout, entries, place: scenePlace, states, shown, picks, approveScene, ...open } = useBoard(props, voice);
   const { layout, chooseLayout, openFrame, isEnlarged, setEnlarged, tab, setTab } = boardLayout;
   const isAnimated = board.kind === 'animated';
-  // Single scenes of a draft cannot be made again: a run of scenes makes key frames.
-  const makeAgain = useMakeAgain(isAnimated ? undefined : script);
+  const makeAgain = useMakeAgain(script);
   if (!shown) return null;
   const { review, selection } = open;
   // The band and the panel get single values: `playback` is new on every tick.
@@ -288,7 +287,7 @@ export function ReviewBoard(props: ReviewBoardProps) {
       {layout === 'all' ? (
         <AllFrames project={project} entries={entries} states={states} frameId={frameId} onOpen={openFrame} onPlace={scenePlace.open} />
       ) : place !== null && script ? (
-        <ScenePlaceView place={place} isPortrait={isPortrait(project.frame)} onCreate={isAnimated ? undefined : script.onCreate} onEdit={script.onEdit} />
+        <ScenePlaceView place={place} isPortrait={isPortrait(project.frame)} onCreate={script.onCreate} onEdit={script.onEdit} />
       ) : (
         <OneFrame {...open} {...shown} isAnimated={isAnimated} base={base} versionId={version.id} project={project} view={view} playback={playback} isEnlarged={isEnlarged} onEnlarge={setEnlarged} tab={tab} onTab={setTab} onOpen={openFrame} voiceNotice={voiced && <VoiceNotice sound={sound} silentScenes={voiced.version.silentScenes} />} />
       )}
